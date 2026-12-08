@@ -1,0 +1,125 @@
+// Engine types. Type-only: this module has no runtime exports.
+
+export type Faction = 'VILLAGE' | 'WEREWOLF' | 'INDEPENDENT' | 'SPECIAL';
+
+/** One element of the registry's `roles` array. Extra fields are kept and never read (BR-01). */
+export interface Role {
+  id: string;
+  name_en: string;
+  name_vi: string;
+  faction: Faction;
+  color: string;
+}
+
+export type RegistryErrorCode =
+  | 'REGISTRY_NOT_A_LIST'
+  | 'REGISTRY_EMPTY'
+  | 'REGISTRY_MISSING_ID'
+  | 'REGISTRY_DUPLICATE_ID'
+  | 'REGISTRY_MISSING_NAME_VI'
+  | 'REGISTRY_MISSING_NAME_EN'
+  | 'REGISTRY_NAME_VI_TOO_LONG'
+  | 'REGISTRY_NAME_EN_TOO_LONG'
+  | 'REGISTRY_DUPLICATE_NAME_VI'
+  | 'REGISTRY_DUPLICATE_NAME_EN'
+  | 'REGISTRY_FACTION_INVALID'
+  | 'REGISTRY_COLOR_INVALID';
+
+export type SetupErrorCode = RegistryErrorCode | 'COUNT_OUT_OF_RANGE' | 'CLOCK_OUT_OF_RANGE' | 'SEED_INVALID';
+
+/** `ids` names the roles by id, or `#index` for an entry without a usable id (A-75). */
+export interface RegistryError {
+  code: RegistryErrorCode;
+  ids: string[];
+}
+
+export interface SetupError {
+  code: SetupErrorCode;
+  ids: string[];
+}
+
+export type GameState =
+  | 'SETUP'
+  | 'ROLE_SHUFFLING'
+  | 'CHARACTER_REVEAL'
+  | 'READY'
+  | 'START_COUNTDOWN'
+  | 'RACING'
+  | 'FINISHED'
+  | 'WINNER_CELEBRATION';
+
+export interface Setup {
+  names: string[];
+  clockSeconds: number;
+  /** uint32 drawn by the caller (A-35, A-42). */
+  seed: number;
+}
+
+export type WinMethod = 'finish' | 'timeout';
+
+export interface Winner {
+  lane: number;
+  method: WinMethod;
+  /** Race ms: the interpolated crossing time for a finish, T for a timeout pick (A-79). */
+  atMs: number;
+}
+
+export type GameEvent =
+  | { type: 'state'; state: GameState }
+  | { type: 'setupRejected'; errors: SetupError[] }
+  | ({ type: 'winner' } & Winner)
+  | { type: 'stopped' };
+
+export interface Participant {
+  lane: number;
+  name: string;
+  roleId: string;
+}
+
+export interface Ranking {
+  lane: number;
+  position: number;
+  /** Interpolated crossing time in race ms, or null for a runner that has not crossed. */
+  crossedAtMs: number | null;
+  /** Set on the winner only. */
+  method?: WinMethod;
+}
+
+export interface LastSetup {
+  names: string[];
+  clockSeconds: number;
+}
+
+export interface Snapshot {
+  state: GameState;
+  seed: number | null;
+  clockSeconds: number | null;
+  remainingMs: number;
+  participants: Participant[];
+  positions: number[];
+  top10: number[];
+  winner?: Winner;
+  rankings?: Ranking[];
+  lastSetup?: LastSetup;
+  lastRaceStopped: boolean;
+}
+
+/** Every command returns the events it caused; [] means ignored (A-49, BR-07). */
+export interface Game {
+  confirmSetup(setup: Setup): GameEvent[];
+  revealDone(): GameEvent[];
+  startRace(nowMs: number): GameEvent[];
+  advance(nowMs: number): GameEvent[];
+  stopRace(nowMs: number): GameEvent[];
+  celebrationStarted(): GameEvent[];
+  restart(seed: number): GameEvent[];
+  newRace(): GameEvent[];
+  snapshot(): Snapshot;
+}
+
+export interface DrawCounts {
+  deal: number;
+  movement: number;
+  tieBreak: number;
+  timeout: number;
+}
