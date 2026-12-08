@@ -204,7 +204,7 @@ class RaceGame implements Game {
     return snap;
   }
 
-  /** Static, so the probe is not reachable from a game instance. */
+  /** Reachable only from this module: callers never see the class, only the facade below (RV-01). */
   static drawCounts(game: RaceGame): DrawCounts {
     const s = game.#streams;
     return {
@@ -216,10 +216,25 @@ class RaceGame implements Game {
   }
 }
 
+/** A frozen plain object of arrow functions: no constructor, prototype or field leads back to RaceGame. */
+function facade(g: RaceGame): Game {
+  return Object.freeze({
+    confirmSetup: (setup: Setup) => g.confirmSetup(setup),
+    revealDone: () => g.revealDone(),
+    startRace: (nowMs: number) => g.startRace(nowMs),
+    advance: (nowMs: number) => g.advance(nowMs),
+    stopRace: (nowMs: number) => g.stopRace(nowMs),
+    celebrationStarted: () => g.celebrationStarted(),
+    restart: (seed: number) => g.restart(seed),
+    newRace: () => g.newRace(),
+    snapshot: () => g.snapshot(),
+  });
+}
+
 /** Internal: a game with the given rules and its draw-count probe. Only game.ts, testing.ts and tests name it. */
 export function newGameWithRules(registry: unknown, rules: RaceRules): { game: Game; drawCounts: () => DrawCounts } {
-  const game = new RaceGame(registry, { baseCrossSeconds: rules.baseCrossSeconds });
-  return { game, drawCounts: () => RaceGame.drawCounts(game) };
+  const g = new RaceGame(registry, { baseCrossSeconds: rules.baseCrossSeconds });
+  return { game: facade(g), drawCounts: () => RaceGame.drawCounts(g) };
 }
 
 /** A game in SETUP over the parsed `roles` array; the registry is checked at confirmSetup (A-56). */

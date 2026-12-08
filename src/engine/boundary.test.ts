@@ -91,6 +91,35 @@ describe('engine boundaries (AC-FE-12, TC-11)', () => {
     expect(SHIPPED.filter((p) => importsOf(p).includes('/src/engine/testing.ts'))).toEqual([]);
   });
 
+  it('AC-FE-12 d (RV-01): a real game exposes no path to other rules or to draw counts', () => {
+    const game = indexModule.createGame([]);
+    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'snapshot', 'startRace', 'stopRace'];
+    expect(Object.getPrototypeOf(game)).toBe(Object.prototype);
+    expect(game.constructor).toBe(Object);
+    expect(Reflect.ownKeys(game).map(String).sort()).toEqual(METHODS);
+    // Walk every value reachable through properties and prototypes, functions included.
+    const seen = new Set<unknown>();
+    const todo: unknown[] = [game];
+    while (todo.length > 0) {
+      const v = todo.pop();
+      if ((typeof v !== 'object' && typeof v !== 'function') || v === null || seen.has(v)) continue;
+      seen.add(v);
+      if (v === Object || v === Function || v === Object.prototype || v === Function.prototype) continue;
+      for (const key of Reflect.ownKeys(v)) {
+        expect(key).not.toBe('drawCounts');
+        const d = Reflect.getOwnPropertyDescriptor(v, key);
+        if (d && 'value' in d) todo.push(d.value);
+      }
+      todo.push(Object.getPrototypeOf(v));
+    }
+    // Every reachable function is a plain method, not a class that builds games.
+    for (const v of seen) {
+      if (typeof v === 'function' && v !== Object && v !== Function) {
+        expect(() => Reflect.construct(v as new () => unknown, [[], { baseCrossSeconds: 5 }])).toThrow(TypeError);
+      }
+    }
+  });
+
   it('the boundary checks catch a planted violation', () => {
     expect(findHits("import { now } from './clock'; const t = performance.now();")).toEqual(['performance']);
     expect(scan("import { dealRoles } from './roles';").importSources.map((s) => resolve('/src/engine/race.ts', s))).toEqual([

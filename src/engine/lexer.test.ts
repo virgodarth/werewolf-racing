@@ -34,6 +34,12 @@ describe('boundary lexer (AC-FE-12 e)', () => {
     expect(findHits(src)).toEqual(['perf_hooks', 'timers/promises']);
   });
 
+  it('AC-FE-12 b, e (RV-03): an identifier escape in code is a hit; escapes in strings are not', () => {
+    expect(findHits('const t = \\u0044ate.now();')).toEqual(['\\']);
+    expect(findHits('const n = Math.\\u{72}andom();')).toEqual(['\\']);
+    expect(findHits('const s = "\\u0044ate"; const r = /\\d/;')).toEqual([]);
+  });
+
   it('treats a slash after ) ] an identifier or a number as division', () => {
     expect(findHits('const a = (b) / c / Date;')).toEqual(['Date']);
     expect(findHits('const a = x[1] / 2 / Date;')).toEqual(['Date']);

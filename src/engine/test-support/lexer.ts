@@ -5,6 +5,8 @@ export interface ScanResult {
   identifiers: string[];
   /** Strings after `from` or a bare `import`, and the string argument of `import(…)` / `require(…)`. */
   importSources: string[];
+  /** Backslashes in code state: identifier escapes such as `Date`, which this lexer does not decode (RV-03). */
+  codeEscapes: number;
 }
 
 const REGEX_AFTER_KEYWORDS = new Set([
@@ -33,6 +35,7 @@ export function scan(src: string): ScanResult {
   const importSources: string[] = [];
   // Each frame is the brace depth of a `${…}` expression; code inside it returns to template text at depth 0.
   const templateStack: number[] = [];
+  let codeEscapes = 0;
   let prev = { kind: 'start' } as Tok;
   let prev2 = { kind: 'start' } as Tok;
   let i = 0;
@@ -139,19 +142,30 @@ export function scan(src: string): ScanResult {
         if (depth !== undefined) templateStack[templateStack.length - 1] = depth - 1;
         push({ kind: 'punct', value: '}' });
       }
+    } else if (c === '\\') {
+      // An identifier escape (`Date`, `\u{72}andom`): not decoded, so the whole word counts as a hit.
+      codeEscapes++;
+      i++;
+      if (src[i] === 'u' && src[i + 1] === '{') {
+        const end = src.indexOf('}', i);
+        i = end < 0 ? n : end + 1;
+      }
+      while (i < n && (isIdPart(src[i] as string) || src[i] === '\\')) i++;
+      push({ kind: 'ident', value: '\\' });
     } else {
       i++;
       push({ kind: 'punct', value: c });
     }
   }
-  return { identifiers, importSources };
+  return { identifiers, importSources, codeEscapes };
 }
 
-/** Banned time or entropy identifiers, and import sources that are not relative paths. */
+/** Banned time or entropy identifiers, identifier escapes ('\\'), and import sources that are not relative paths. */
 export function findHits(src: string): string[] {
-  const { identifiers, importSources } = scan(src);
+  const { identifiers, importSources, codeEscapes } = scan(src);
   return [
     ...identifiers.filter((id) => BANNED_IDENTIFIERS.has(id)),
+    ...Array.from({ length: codeEscapes }, () => '\\'),
     ...importSources.filter((s) => !s.startsWith('./') && !s.startsWith('../')),
   ];
 }
