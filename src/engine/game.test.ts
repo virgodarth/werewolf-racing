@@ -192,7 +192,7 @@ describe('race clock (AC-FE-08)', () => {
     expect(game.snapshot().positions.every((p) => p > 0)).toBe(true);
   });
 
-  it('AC-FE-08 b, d: a 22 s timeout is simulated at step 1320 and reported by the first call at or past wall T (TC-08)', () => {
+  it('AC-FE-08 d: a 22 s timeout (expiry step 1320) is reported by the first call at or past wall T (TC-08)', () => {
     const game = slowGame();
     toReady(game, { names: makeNames(200), clockSeconds: 22, seed: 3 });
     expect(game.startRace(0)).toHaveLength(1);
