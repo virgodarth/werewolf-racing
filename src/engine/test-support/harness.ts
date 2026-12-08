@@ -43,6 +43,25 @@ export interface RunResult {
   lastNowMs: number;
 }
 
+export interface Trace {
+  roleIds: string[];
+  /** Positions after every step, lanes concatenated. */
+  positions: number[];
+  winner: Winner | undefined;
+}
+
+/** Runs a READY game one simulated step per advance call and records the deal, every step's positions and the winner. */
+export function traceRace(game: Game): Trace {
+  const positions: number[] = [];
+  game.startRace(0);
+  for (let k = 1; !game.snapshot().winner && k < 60 * 1000; k++) {
+    game.advance(3000 + Math.ceil((k * 1000) / 60)); // exactly step k is due
+    positions.push(...game.snapshot().positions);
+  }
+  const s = game.snapshot();
+  return { roleIds: s.participants.map((p) => p.roleId), positions, winner: s.winner };
+}
+
 /** startRace, then advance at the given cadence until a winner is reported (plus extraCalls). */
 export function runToWinner(game: Game, opts: RunOptions): RunResult {
   const start = opts.startMs ?? 0;
