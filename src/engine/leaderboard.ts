@@ -1,14 +1,6 @@
 // Display rankings (A-14, A-43). Never feeds the winner decision.
 import { stepsToMs } from './clock';
-
-export interface Ranking {
-  lane: number;
-  position: number;
-  /** Interpolated crossing time in race ms, or null for a runner that has not crossed. */
-  crossedAtMs: number | null;
-  /** Set on the winner only. */
-  method?: 'finish' | 'timeout';
-}
+import type { Ranking, WinMethod } from './types';
 
 const byPosition = (positions: Float64Array) => (a: number, b: number) =>
   (positions[b] as number) - (positions[a] as number) || a - b;
@@ -23,7 +15,7 @@ export function top10(positions: Float64Array): number[] {
 export function rank(
   positions: Float64Array,
   crossedAt: Float64Array,
-  winner: { lane: number; method: 'finish' | 'timeout' },
+  winner: { lane: number; method: WinMethod },
 ): Ranking[] {
   const crossed = (l: number) => !Number.isNaN(crossedAt[l] as number);
   const rest = Array.from(positions.keys()).filter((l) => l !== winner.lane);

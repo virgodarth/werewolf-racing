@@ -1,0 +1,72 @@
+// Test-only helpers: drive a game through a race the way the arena would.
+import roster from '../__fixtures__/role-roster-195.json';
+import type { Game, GameEvent, Setup, Winner } from '../types';
+
+export const ROSTER: unknown[] = roster.roles;
+
+const FACTIONS = ['VILLAGE', 'WEREWOLF', 'INDEPENDENT', 'SPECIAL'];
+
+/** A valid registry of k roles, ids F001..; the 8-role fixture of A-59 is fixtureRegistry(8). */
+export function fixtureRegistry(k: number): Record<string, unknown>[] {
+  return Array.from({ length: k }, (_, i) => {
+    const id = `F${String(i + 1).padStart(3, '0')}`;
+    return { id, name_vi: `Vai ${id}`, name_en: `Role ${id}`, faction: FACTIONS[i % 4], color: '#D4AC67' };
+  });
+}
+
+export function makeNames(n: number, prefix = 'Người'): string[] {
+  return Array.from({ length: n }, (_, i) => `${prefix} ${i + 1}`);
+}
+
+/** confirmSetup then revealDone; throws if the setup is rejected. */
+export function toReady(game: Game, setup: Setup): void {
+  const ev = game.confirmSetup(setup);
+  if (ev.some((e) => e.type === 'setupRejected')) throw new Error(`setup rejected: ${JSON.stringify(ev)}`);
+  game.revealDone();
+}
+
+export interface RunOptions {
+  startMs?: number;
+  /** Wall ms between advance calls. */
+  gapMs: number;
+  /** One stall: the first call at or after race time `fromRaceMs` is followed by a gap of `ms`. */
+  stall?: { fromRaceMs: number; ms: number };
+  /** advance calls made after the winner, to prove none adds a second winner. */
+  extraCalls?: number;
+  onCall?: (nowMs: number, events: GameEvent[]) => void;
+}
+
+export interface RunResult {
+  events: GameEvent[];
+  winners: Winner[];
+  calls: number;
+  lastNowMs: number;
+}
+
+/** startRace, then advance at the given cadence until a winner is reported (plus extraCalls). */
+export function runToWinner(game: Game, opts: RunOptions): RunResult {
+  const start = opts.startMs ?? 0;
+  const events: GameEvent[] = [...game.startRace(start)];
+  const clockMs = (game.snapshot().clockSeconds ?? 0) * 1000;
+  const giveUp = start + 3000 + clockMs + 120_000;
+  let t = start;
+  let calls = 0;
+  let stalled = false;
+  let extra = -1;
+  while (t <= giveUp) {
+    let gap = opts.gapMs;
+    if (opts.stall && !stalled && t - start - 3000 >= opts.stall.fromRaceMs) {
+      gap = opts.stall.ms;
+      stalled = true;
+    }
+    t += gap;
+    const ev = game.advance(t);
+    calls++;
+    events.push(...ev);
+    opts.onCall?.(t, ev);
+    if (extra < 0 && ev.some((e) => e.type === 'winner')) extra = opts.extraCalls ?? 0;
+    if (extra >= 0 && extra-- === 0) break;
+  }
+  const winners = events.filter((e): e is Extract<GameEvent, { type: 'winner' }> => e.type === 'winner').map(({ lane, method, atMs }) => ({ lane, method, atMs }));
+  return { events, winners, calls, lastNowMs: t };
+}
