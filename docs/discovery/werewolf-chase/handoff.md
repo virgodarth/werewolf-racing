@@ -9,6 +9,10 @@ Source: `discovery-package.md`, Option B (MVP first on a registry-agnostic engin
 | Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | shape | waiting on design step and WI-01 |
 | Epic-4 Roster roles and original sprites (Task 4.a art pilot, Stories 4.2, 4.3). Story 4.1, loading the 195-role registry file, is carried by WI-20261204-03 | WI-20261204-04 | feature | 0.8 | shape | role data supplied 2026-12-04; art approach (Q-06) open |
 | Epic-5 Polish: audio, effects, pacing, mobile (Stories 5.1, 5.2) | WI-20261204-05 | feature | 1.6 | shape | waiting |
+| FU-01 Engine Brief wording: AC-FE-16 d (a stop at the same `nowMs` adds the draws of a step backlog) and AC-FE-12 e (the `node:crypto` import line gives two hits), both accepted as built; and what "the step that holds `nowMs`" means in AC-FE-16 b | WI-20261204-01 follow-up | debt (docs) | — | backlog | next engine Brief version (strategist) |
+| FU-02 Review `package-lock.json`, left unreviewed by Virgo's ruling of 2026-12-08 | WI-20261204-01 follow-up | debt | — | backlog | before the first deployment (WI-02 or WI-03) |
+| FU-03 Refresh the expired lane skill pins: nextjs-principal-agent, nextjs-reviewer-agent, qa-automation-agent, delivery-orchestrator | WI-20261204-01 follow-up | debt | — | backlog | before WI-02 build starts |
+| FU-04 Caller note: engine game objects are frozen plain objects since the RV-01 fix, so callers cannot attach properties. Put it in the WI-02 and WI-03 Briefs | WI-20261204-01 follow-up | note | — | backlog | at WI-02 and WI-03 shaping |
 
 Order: WI-01 first because WI-02 and WI-03 call its engine. WI-02 before WI-03 because the 200-runner test (Task 3.a) can reshape the arena. WI keys are minted here because there is no Jira issue.
 
@@ -122,3 +126,9 @@ Later the same day Virgo added: "plugin use active claude on this session". He p
 ## WI-04 art Brief accepted, 2026-12-08
 
 Virgo accepted SB-WI-20261204-04-v1 (G0), confirming A-83 to A-97. The build starts with the Task 4.a art pilot. It draws V001, W076, I131 and N172 two ways (code-drawn by the active Claude session, and the active session driving the plugin with the Codex CLI as image tool), shown beside the example sheet. Virgo picks the route at the pilot gate, before any batch. The last observer round was "fix then ship" (2 Major); the orchestrator verified the fixes by script and by reading the changed sections, with no further observer round, as Virgo chose.
+
+## Virgo's answer of 2026-12-08, at the WI-01 launch checklist (L8)
+
+Asked what to do with the engine run's follow-ups, Virgo: "Backlog all follow-ups, close L8"
+
+Effect: the follow-ups of `docs/delivery/WI-20261204-01/delivery-report.md` §7 are rows FU-01 to FU-04 of the backlog table above. The Node 22/24 coverage follow-up was already closed by the launch evidence of 2026-12-08 (L3 to L7). No S1 to S4 finding is open.

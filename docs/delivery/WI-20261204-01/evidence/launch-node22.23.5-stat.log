@@ -1,0 +1,41 @@
+
+> masoi-race@0.1.0 test:stat
+> vitest run --config vitest.stat.config.ts
+
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/948195715692/scratchpad/run-node22.23.5
+
+stdout | src/engine/stat/shuffle.stat.test.ts > shuffle uniformity (AC-FE-03, NFR-06) > AC-FE-03 a: 100,000 shuffles of 8 give a per-position chi-square <= 18.475 at every position
+AC-FE-03 a position 0: 0.623 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 1: 17.335 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 2: 4.084 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 3: 8.460 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 4: 4.741 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 5: 16.060 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 6: 13.950 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 7: 10.262 (limit 18.475, seeds 10000000+100000)
+
+stdout | src/engine/stat/shuffle.stat.test.ts > shuffle uniformity (AC-FE-03, NFR-06) > AC-FE-03 b: 100,000 shuffles of the 195-role roster give a table Pearson sum <= 38,474.50
+AC-FE-03 b 195x195 table: 37977.736 (limit 38474.5, seeds 30000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-17 b: 10,000 200-runner races at a 60 s clock give a wins-per-lane chi-square <= 248.33 (TC-18)
+AC-FE-17 b 200 lanes: 226.400 (limit 248.33, seeds 70000000+10000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness (AC-FE-10, NFR-05) > AC-FE-10 a: wins per lane over 100,000 races give chi-square <= 18.475
+AC-FE-10 a lane: 2.690 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness (AC-FE-10, NFR-05) > AC-FE-10 b: wins per role over 100,000 races give chi-square <= 18.475
+AC-FE-10 b role: 4.452 (limit 18.475, seeds 52000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-18 a: 100,000 slowed 8-runner races at 22 s all end in a timeout pick, uniform over lanes (TC-19)
+AC-FE-18 a timeout pick: 7.824 (limit 18.475, seeds 72000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-18 b: over 100,000 tie-break seeds an 8-way exact tie picks each runner uniformly (TC-19)
+AC-FE-18 b tie draw: 8.804 (limit 18.475, seeds 74000000+100000)
+
+
+ Test Files  4 passed (4)
+      Tests  8 passed (8)
+   Start at  14:56:20
+   Duration  30.66s (tests 100%)
+

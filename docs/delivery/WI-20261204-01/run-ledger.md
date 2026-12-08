@@ -49,3 +49,9 @@
 | 2026-12-08T03:54Z | RUN-WI-20261204-01-20261207T1049 | Trunk read | - | - | - | review/human-read.md | Virgo |
 | 2026-12-08T03:54Z | RUN-WI-20261204-01-20261207T1049 | G4 approval | - | PASS | - | - | approved by Virgo |
 | 2026-12-08T03:58Z | RUN-WI-20261204-01-20261207T1049 | Ruling | - | - | - | - | Virgo accepted AC-FE-16 d and AC-FE-12 e as built (2026-12-08): a stop at the last nowMs adds the draws of any step backlog, equal to a twin's advance; the node:crypto import line gives two hits / why: Virgo's own message 'Accept as built'; behaviour follows A-77 and rule (b), and is tested / cost if wrong: the Brief's AC text and the code differ until the next Brief version corrects the wording |
+| 2026-12-08T08:42Z | RUN-WI-20261204-01-20261207T1049 | Launch | - | - | - | launch.md | L3 done by Virgo |
+| 2026-12-08T08:42Z | RUN-WI-20261204-01-20261207T1049 | Launch | - | - | - | launch.md | L4 done by Virgo |
+| 2026-12-08T08:42Z | RUN-WI-20261204-01-20261207T1049 | Launch | - | - | - | launch.md | L5 done by Virgo |
+| 2026-12-08T08:42Z | RUN-WI-20261204-01-20261207T1049 | Launch | - | - | - | launch.md | L6 done by Virgo |
+| 2026-12-08T08:42Z | RUN-WI-20261204-01-20261207T1049 | Launch | - | - | - | launch.md | L7 done by Virgo |
+| 2026-12-08T09:50Z | RUN-WI-20261204-01-20261207T1049 | Launch | - | - | - | launch.md | L8 done by Virgo |

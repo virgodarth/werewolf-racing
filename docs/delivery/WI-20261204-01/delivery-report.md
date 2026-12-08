@@ -214,6 +214,8 @@
 
 ## 7. Follow-ups
 
+Virgo put every follow-up in the backlog on 2026-12-08: rows FU-01 to FU-04 of `docs/discovery/werewolf-chase/handoff.md`. The Node coverage item is closed by the launch evidence (L3 to L7).
+
 - **Brief wording (strategist):** Virgo accepted AC-FE-16 d and AC-FE-12 e as built on 2026-12-08. The next Brief version should state that a stop at the same `nowMs` adds the draws of any step backlog (equal to a twin's `advance`), and that the `node:crypto` import line gives two hits.
 - **Brief wording (strategist):** the meaning of "the step that holds `nowMs`" in AC-FE-16 b (reviewer question).
 - **Node coverage (debt):** every run used Node 26.13; Node 22.12+ and 24 from `engines` were not exercised, including the AC-FE-15 speed budget.
