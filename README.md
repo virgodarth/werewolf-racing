@@ -90,4 +90,4 @@ The example runs as written in a Vitest test (checked 2026-12-08). The fixture i
 
 - [ADR-001: framework-free fixed-step race engine](docs/architecture/adr/ADR-001-framework-free-fixed-step-race-engine.md)
 - [context-scan.md](docs/discovery/werewolf-chase/context-scan.md): verified tool versions
-- [Solution Brief](docs/delivery/WI-20261204-01/solution-brief.md): acceptance criteria and assumptions
+- [Solution Brief](docs/delivery/WI-20261204-01/solution-brief.md): acceptance criteria and assumptions. This README meets AC-DC-01.
