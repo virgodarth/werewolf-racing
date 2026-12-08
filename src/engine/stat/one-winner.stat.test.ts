@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newGameWithRules } from '../game';
+import { createTestGame } from '../testing';
 import { createGame } from '../index';
 import { makeNames, ROSTER, runToWinner, toReady, type RunOptions } from '../test-support/harness';
 
@@ -19,8 +19,8 @@ describe('one winner (AC-FE-09, NFR-04)', () => {
       const runners = 1 + ((i * 37) % 200);
       const slowed = i % 4 === 3;
       // A slowed game cannot cross before 60 / 1.25 = 48 s, so a 22-47 s clock must end in a timeout pick.
-      const clockSeconds = slowed ? 22 + ((i * 7) % 26) : 22 + ((i * 131) % 879);
-      const game = slowed ? newGameWithRules(ROSTER, { baseCrossSeconds: 60 }).game : createGame(ROSTER);
+      const clockSeconds = slowed ? 22 + (((i >> 2) * 7) % 26) : 22 + ((i * 131) % 879);
+      const game = slowed ? createTestGame(ROSTER, { baseCrossSeconds: 60 }) : createGame(ROSTER);
       toReady(game, { names: makeNames(runners), clockSeconds, seed: SEED_BASE + i });
       const run = runToWinner(game, CADENCE[i % 3] as RunOptions);
       expect(run.winners, `race ${i}`).toHaveLength(1);

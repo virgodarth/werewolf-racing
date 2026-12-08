@@ -126,6 +126,22 @@ class RaceGame implements Game {
     }
   }
 
+  /**
+   * FR-39 to FR-41, A-77: first simulates up to nowMs exactly as advance(nowMs) would. A winner recorded
+   * there discards the stop; otherwise the race ends with no winner and the game returns to SETUP.
+   * The stop itself draws nothing, and the stopped race's streams are never used again.
+   */
+  stopRace(nowMs: number): GameEvent[] {
+    if (this.current !== 'START_COUNTDOWN' && this.current !== 'RACING') return [];
+    if (!validNow(nowMs)) return [];
+    const events = this.advance(nowMs); // [] for a nowMs below the last call: nothing simulated (FAQ Q-18)
+    if (this.winner) return events;
+    this.toSetup();
+    this.lastRaceStopped = true;
+    events.push({ type: 'stopped' }, state('SETUP'));
+    return events;
+  }
+
   celebrationStarted(): GameEvent[] {
     if (this.current !== 'FINISHED') return [];
     this.current = 'WINNER_CELEBRATION';

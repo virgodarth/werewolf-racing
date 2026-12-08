@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createGame, newGameWithRules, validateRegistry } from './game';
+import { createGame, validateRegistry } from './game';
+import { createTestGame } from './testing';
 import { fixtureRegistry, makeNames, ROSTER, runToWinner, toReady } from './test-support/harness';
 import type { Game, GameEvent, GameState, Setup } from './types';
 
 const SETUP8: Setup = { names: makeNames(8), clockSeconds: 60, seed: 11 };
-const slowGame = (registry: unknown = ROSTER): Game => newGameWithRules(registry, { baseCrossSeconds: 60 }).game;
+const slowGame = (registry: unknown = ROSTER): Game => createTestGame(registry, { baseCrossSeconds: 60 });
 const states = (ev: GameEvent[]) => ev.filter((e) => e.type === 'state').map((e) => (e as { state: GameState }).state);
 const rejected = (ev: GameEvent[]) => {
   expect(ev).toHaveLength(1);
@@ -116,6 +117,7 @@ const COMMANDS: Record<string, { accepted: GameState[]; run: (g: Game) => GameEv
   revealDone: { accepted: ['CHARACTER_REVEAL'], run: (g) => g.revealDone() },
   startRace: { accepted: ['READY'], run: (g) => g.startRace(100_000) },
   advance: { accepted: ['START_COUNTDOWN', 'RACING'], run: (g) => g.advance(100_000) },
+  stopRace: { accepted: ['START_COUNTDOWN', 'RACING'], run: (g) => g.stopRace(100_000) },
   celebrationStarted: { accepted: ['FINISHED'], run: (g) => g.celebrationStarted() },
   restart: { accepted: ['WINNER_CELEBRATION'], run: (g) => g.restart(7) },
   newRace: { accepted: ['READY', 'WINNER_CELEBRATION'], run: (g) => g.newRace() },

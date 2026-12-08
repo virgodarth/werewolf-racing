@@ -67,7 +67,8 @@ export interface Winner {
 export type GameEvent =
   | { type: 'state'; state: GameState }
   | { type: 'setupRejected'; errors: SetupError[] }
-  | ({ type: 'winner' } & Winner);
+  | ({ type: 'winner' } & Winner)
+  | { type: 'stopped' };
 
 export interface Participant {
   lane: number;
@@ -109,6 +110,7 @@ export interface Game {
   revealDone(): GameEvent[];
   startRace(nowMs: number): GameEvent[];
   advance(nowMs: number): GameEvent[];
+  stopRace(nowMs: number): GameEvent[];
   celebrationStarted(): GameEvent[];
   restart(seed: number): GameEvent[];
   newRace(): GameEvent[];
