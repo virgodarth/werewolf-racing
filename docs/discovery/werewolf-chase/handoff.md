@@ -1,0 +1,104 @@
+# Handoff: werewolf-chase (MA SÓI RACE)
+
+Source: `discovery-package.md`, Option B (MVP first on a registry-agnostic engine), accepted by Virgo on 2026-12-04.
+
+| Backlog item | WI | Type | WSJF | Phase | Status |
+|---|---|---|---|---|---|
+| Epic-1 Race core engine (Stories 1.1 to 1.5, Tasks 1.a, 1.b) | WI-20261204-01 | feature | 6.8 | shape | strategist running |
+| Epic-3 Arena at 200 runners (Task 3.a first, Stories 3.1, 3.2) | WI-20261204-02 | feature | 5.2 | shape | waiting on design step and WI-01 |
+| Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | shape | waiting on design step and WI-01 |
+| Epic-4 Roster roles and original sprites (Task 4.a art pilot, Stories 4.2, 4.3). Story 4.1, loading the 195-role registry file, is carried by WI-20261204-03 | WI-20261204-04 | feature | 0.8 | shape | role data supplied 2026-12-04; art approach (Q-06) open |
+| Epic-5 Polish: audio, effects, pacing, mobile (Stories 5.1, 5.2) | WI-20261204-05 | feature | 1.6 | shape | waiting |
+
+Order: WI-01 first because WI-02 and WI-03 call its engine. WI-02 before WI-03 because the 200-runner test (Task 3.a) can reshape the arena. WI keys are minted here because there is no Jira issue.
+
+## Virgo's answers on 2026-12-04
+
+| Question | Answer | Effect |
+|---|---|---|
+| Q-02 pace-to-clock | On by default | A-04 confirmed. FR-34 and NFR-13 stay. It ships with WI-05. |
+| Q-03 card images in the role file | They are Virgo's own art | The images may be used as style reference and as portraits once Virgo supplies the files. Sprites are still made with agent-sprite-forge. No file has been received yet. |
+| Q-01 authoritative role registry | Virgo replied "approve" | Read as accepting the package's recommendation: Virgo supplies the full registry before WI-04. Which list is authoritative is still not stated. WI-04 stays blocked until the full file arrives. |
+
+## Still assumed
+
+A-02 to A-34 in the package's section 7, except A-04 (now confirmed). The quality targets A-21 to A-33 are proposals Virgo has not individually confirmed.
+
+## Virgo's change of 2026-12-04: the 195-role roster
+
+Virgo supplied the full roster (`role-roster-source.txt`) and said: "we have 195 roles and add random".
+
+| Item | Effect |
+|---|---|
+| Q-01 authoritative role registry | Answered: the 195-role roster "Ma Sói: The Grand Grimoire", Virgo's own unofficial expansion. Extracted and verified in `role-roster-195.json` (195 unique ids, counts 75/55/40/25, no duplicate names) |
+| "Official Ultimate Deluxe roles only" (spec section 14, C-03) | Superseded by the roster. The product must not present the roles as the official edition's |
+| A-02 placeholder registry of 8 roles | Replaced: the MVP ships the 195-role registry |
+| "add random" | Read as: roles are dealt at random from the 195, which the shuffled deck already does. Not confirmed by Virgo |
+| Discovery package | Being revised to a new version. It needs Virgo's acceptance again before any Brief relies on it |
+| Solution Brief WI-20261204-01 | To be checked against the revised package before Virgo is asked to accept it. The engine takes the registry as input, so a large change is not expected |
+
+## Virgo's answers of 2026-12-04, after package version 2
+
+Virgo replied "as your suggest, and one roles will has 8 frames to take running action", with a sprite sheet (`design/reference/run-cycle-reference.png`).
+
+| Item | Answer | Effect |
+|---|---|---|
+| Package version 2 | Accepted (P2 approved) | Version 2 is the requirements baseline |
+| "add random" (Q-05) | The orchestrator's reading stands: roles are dealt at random from the 195 | A-52 confirmed. No new feature |
+| Art approach (Q-06) | "As you suggest": delivered in batches. Shared-body parts are in doubt, see below | A-54 partly confirmed |
+| Run animation | 8 frames per role | New stated requirement. Goes into the asset manifest (WI-20261204-02 and -03) and the art work item (WI-20261204-04). No engine effect |
+| Art style | The reference sheet: detailed fantasy pixel-art, side view, one distinct character per role | Supersedes the flat concept characters on the design canvas as the style target. Its source and rights are not stated |
+
+Open after this answer:
+
+- The reference shows 16 characters with 7 frames each, and each is a distinct character, not a shared body with parts. Virgo has not said whether "parts-based" still applies.
+- Where the sheet came from, and whether these 16 characters may be used as assets.
+- How many roles his card art covers (the rest of Q-06).
+
+## Virgo's answers of 2026-12-07, on the eleven open decisions
+
+Given in the Claude Code session of 2026-12-07, answering the decisions listed in `CLAUDE.md`.
+
+| # | Decision | Answer | Effect |
+|---|---|---|---|
+| 1 | Abort a race (MV-10) | Add a "Stop race" control | New requirement in version 3: a guarded stop returns to Setup with the names kept and declares no winner. Reaches the engine API (WI-20261204-01) and the host flow (WI-20261204-03) |
+| 2 | Arena direction (P3) | Tốp đầu: camera on the lead pack | P3 decided. Version 3 rewrites FR-16, FR-17, FR-25, FR-26 and FR-27 to fit it. Design rework builds on this direction |
+| 3 | The sprite sheet | Style reference only; a run is 8 frames | The 16 characters on the sheet do not ship. New art follows its style. Run cycle is 8 frames for every role |
+| 4 | Unique characters or shared body | One distinct character per role | A-54's shared body is withdrawn; batches stay. The design review's pipeline (E-03 to E-08) applies. The art job is 195 full characters |
+| 5 | Idle and defeat animations | Keep both | Design review item E-05 is changed: idle and defeat stay for every role. The design rework must give them a use or record them as stored for later |
+| 6 | Interface language | Both, switchable | New requirement: a language toggle, a string table, and a check that every string fits in English and Vietnamese |
+| 7 | Button wording | "Deal the roles", "Start the race", "Race again" | Closes MV-07 |
+| 8 | Short clocks | Raise the minimum clock to 16 s | The race clock accepts 16 to 900 s. Affects the Setup validation and the engine's config check |
+| 9 | Phaser | Phaser 4.2.1 | The arena (WI-20261204-02) uses Phaser 4.2.1. Constraint C-01 changes |
+| 10 | Card art | Covers all 195 roles | Virgo will supply the files. Portraits come from his cards. The placeholder portrait stays for any role whose file has not arrived |
+| 11 | Accept the engine's Brief | Not asked yet | The Brief is re-checked against version 3 first, then offered |
+
+Still open: where the sprite sheet came from (it is style reference only, so this no longer blocks), and when the card files arrive.
+
+## Version 3 accepted, 2026-12-07
+
+Virgo accepted requirements version 3 as is (P2 approved), including the proposed assumptions A-60 to A-72 and A-74 (A-73 withdrawn). The independent observer's verdict was ship with 6 Minor findings, in `discovery-package.observer.md`. Next: design rework on Tốp đầu, and Solution Brief version 3 for WI-20261204-01.
+
+## Virgo's answers of 2026-12-07, on the engine Brief's blocking items
+
+| Item | Answer | Effect |
+|---|---|---|
+| Short clocks (Brief §12 item 1) | Raise the minimum race clock to 22 s (22 to 900 s) | Replaces V-8's 16 s. Under A-36 no runner crosses before about 18 s and nearly every race finishes on the track from 22 s. Changes FR-01 and C-04 in requirements version 3, the Brief, and the design spec |
+| A-36 movement model | Confirmed as written | Every race's timing builds on it |
+| A-77 stop near a finish | Confirmed: a finish recorded at or before the stop's catch-up stands and the stop is discarded | Engine API frozen for WI-03 |
+| A-78 roster check at load | Confirmed: the engine exports `validateRegistry`; the app calls it at load | Engine API frozen for WI-03 |
+
+## Virgo's answers of 2026-12-07, at P2 re-confirmation, P3 and before G0
+
+| Item | Answer | Effect |
+|---|---|---|
+| Requirements version 3 with the 22 s clock | Re-confirmed (P2) | Version 3 stands as the baseline |
+| Camera cap during a cut to a found runner | At most 10 characters; the found runner replaces the lowest-ranked one | FR-17 stands. A-74 and the glossary "Lead pack" are corrected to match after P2, as Virgo's own wording; the observer did not re-read this edit |
+| Design spec v2 (Tốp đầu) | Approved (P3) | Design baseline for WI-02 and WI-03 |
+| Fourth faction name | "Đặc Biệt" in Vietnamese, "Special" in English | Package glossary and design string table use these names |
+| Engine Brief v3, missing timing test | Fix it, then ask Virgo | The strategist adds an acceptance test on the real engine's timing and the three scanner fixes; the orchestrator verifies; then G0 is asked. No further observer round |
+| Statistical checks | Keep p 0.01 for all 14 (about 13% first-run false-alarm chance); a failure is rerun once with new seeds before it counts | A-81 stands |
+
+## Engine Brief accepted, 2026-12-07
+
+Virgo accepted SB-WI-20261204-01-v3 (G0), confirming its remaining technical assumptions (A-35, A-37, A-40, A-41, A-43, A-46 to A-49, A-56, A-59, A-75, A-76, A-79). The last observer round on the Brief was "fix then ship" (1 Major, 3 Minor); the orchestrator verified the fixes by script and by re-running `sim-first-crossing.py`, with no further observer round, as Virgo chose.

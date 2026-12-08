@@ -1,0 +1,652 @@
+Ma Sói – 195 Character Card Collection
+We'll treat this as a complete 195-card character system, not merely a list of 195 names.
+
+The goal is to build a playable, internally consistent expansion inspired by the Ma Sói Ultimate Deluxe Edition, with a distinct identity and visual design for every character.
+
+The collection will need to cover:
+- Character identity, faction and alignment.
+- Nighttime and daytime abilities.
+- Activation timing and target-selection rules.
+- Win conditions and special interactions.
+- Balance, counters and edge cases.
+- Individual illustrated card designs.
+- A searchable character catalogue and game-rule reference.
+1. Research findings: original edition
+The Rubik Online article identifies these official-edition facts:
+Attribute	Source information
+Game	Ultimate Werewolf: Ultimate Deluxe Edition
+Designer	Ted Alspach
+Publisher	Bézier Games
+Player capacity	5–75
+Unique roles	More than 40
+Scenarios	18
+Illustrated cards	78
+Source: Rubik Online – Ma Sói Ultimate Deluxe rules. H2 Rubik Shop+1
+
+
+The article divides the roles into three factions:
+Village
+
+Information, protection, investigation
+Werewolves
+
+Hunting, deception, transformation
+Independent
+
+Individual and alternative victory conditions
+Other expansion references include Classic Movie Monsters, Night Terrors, Urban Legends, Wolfpack and Hunting Party. Thế Giới Board Game+1
+
+2. Proposed 195-card collection
+I recommend treating this as an original, unofficial expansion inspired by the source, rather than claiming that the original Deluxe Edition contains 195 unique characters.
+195 cards
+Proposed collection allocation – subject to balancing
+Village
+
+75
+Werewolves
+
+55
+Independent
+
+40
+Neutral / special
+
+25
+Total
+195
+These are design allocations, not official faction counts.
+3. Card design direction
+14
+Each card should have:
+1. Character illustration – unique artwork.
+2. Character name – Vietnamese and English.
+3. Faction – identifiable by color and symbol.
+4. Ability – precise, concise description.
+5. Activation – first night, every night, daytime or passive.
+6. Win condition – faction or individual.
+7. Difficulty – beginner, intermediate or advanced.
+8. Interaction rules – important exceptions and counters.
+4. Character data specification
+I recommend maintaining the 195 roles in a structured database or JSON catalogue.
+
+Example:
+{
+  "id": "VIL-001",
+  "name_en": "Seer",
+  "name_vi": "Tiên Tri",
+  "faction": "VILLAGE",
+  "alignment": "GOOD",
+  "activation": "NIGHT",
+  "frequency": "EVERY_NIGHT",
+  "ability": {
+    "type": "INVESTIGATE",
+    "target_count": 1,
+    "description": "Investigate one player's identity."
+  },
+  "win_condition": "VILLAGE_VICTORY",
+  "difficulty": "BEGINNER"
+}
+5. Production deliverables
+Deliverable	Scope
+Character catalogue	195 roles
+Character specifications	195 complete rule definitions
+Card illustrations	195 unique illustrations
+Card layouts	Front and back
+Game mechanics	Timing, targeting and interactions
+Balance framework	Faction balance and counters
+Game scenarios	Recommended role combinations
+Rulebook	Vietnamese and English
+One important decision before building all 195
+1. What does 195 mean?
+195 unique characters, each with different abilities
+195 physical cards, including duplicate copies of characters
+2. Visual direction
+Premium Deluxe – gothic fantasy, ornate frames, detailed artwork
+Classic Ultimate Werewolf visual identity
+Modern fantasy – clean, minimal, collectible card design
+3. Language
+Vietnamese
+English
+Vietnamese + English
+Confirm 195-card project
+My recommendation is 195 unique characters, Premium Deluxe visual direction, bilingual Vietnamese–English.
+
+Proceed with the 195-card Ma Sói project. Scope: unique. Visual direction: deluxe. Language: both. Research, define the complete roster, mechanics, balance and card design.
+Worked for 1m 10s
+Edit
+Project master design — Ma Sói: The Grand Grimoire
+Project specification
+195 unique roles
+Bilingual
+Creative direction: Premium gothic fantasy, inspired by medieval folklore, dark fairytales, supernatural horror and collectible tabletop games.
+
+This is an original expansion concept. Existing Ultimate Werewolf roles will be used as research references, while newly created characters will have original names, abilities, artwork and descriptions.
+1. Research and design principles
+The reference article provides a useful starting roster: Seer, Aura Seer, Bodyguard, Cupid, Hunter, Witch, Prince, Old Hag, Werewolf, Wolf Cub, Dream Wolf, White Wolf, Vampire, Cult Leader, Tanner and others. H2 Rubik Shop+1
+
+
+The official publisher confirms the central gameplay structure: the moderator controls alternating nights and days, wolves secretly select victims, villagers discuss and vote, and each faction has its own victory condition. Bezier Games+1
+
+
+There is one important distinction in our design:
+- 195 unique character designs does not mean all 195 characters are used in one game.
+- Each game uses a balanced selection based on player count and scenario.
+- Characters must have deterministic rules so moderators can resolve conflicting abilities consistently.
+- New abilities should create meaningful decisions rather than simply making existing characters stronger.
+2. Faction architecture
+I. The Village — 75 characters
+75
+Investigation · Protection · Healing · Politics · Information
+II. The Werewolf Dominion — 55 characters
+55
+Hunting · Deception · Corruption · Pack coordination
+III. Independent Factions — 40 characters
+40
+Vampires · Cults · Assassins · Personal victory conditions
+IV. Neutral & Special Allegiances — 25 characters
+25
+Shapeshifters · Cursed roles · Conditional allegiances · Chaos
+The fourth category is an organizational category, not a promise that every character has the same victory condition. Each role will specify its actual team and win condition.
+3. Core rules engine
+Before designing individual powers, we need one consistent rules engine.
+Mechanic	Standard rule
+Night	Moderator activates roles in numbered order
+Target	A living player unless explicitly stated otherwise
+Death	Player is eliminated and loses normal actions
+Protection	Cancels eligible attacks, not all elimination
+Investigation	Returns a defined team/alignment result
+Transformation	Changes role or team according to explicit timing
+Silence	Prevents speaking, not voting, unless specified
+Voting	One vote per living player by default
+Tie	No elimination unless a scenario says otherwise
+Win check	After all simultaneous effects resolve
+Priority order for conflicting effects:
+1. Target redirection.
+2. Protection and immunity.
+3. Attacks and elimination.
+4. Death-triggered abilities.
+5. Transformation and allegiance changes.
+6. Information disclosure.
+7. Victory evaluation.
+A moderator should never need to invent an interpretation during a game.
+4. The complete 195-character master roster
+The following is the proposed original roster. Every entry has its own ID, English name, Vietnamese name and gameplay identity.
+I. Village faction — 75 roles
+VILLAGE · V001–V075
+A. Investigation & information (15)
+ID	Character	Ability
+V001	Seer / Tiên Tri	Inspects one player's faction each night.
+V002	Aura Seer / Tiên Tri Hào Quang	Detects whether a player used a night ability.
+V003	Apprentice Seer / Tiên Tri Tập Sự	Inherits the Seer's ability after their death.
+V004	Oracle / Nhà Tiên Tri	Receives one cryptic clue about the village each night.
+V005	Detective / Thám Tử	Checks whether either neighbor is a wolf.
+V006	Investigator / Điều Tra Viên	Investigates two players and learns whether they share a faction.
+V007	Archivist / Người Lưu Trữ	Once per game, examines one eliminated role.
+V008	Watcher / Người Quan Sát	Learns who visited a selected player.
+V009	Tracker / Kẻ Theo Dấu	Learns whom a selected player targeted.
+V010	Medium / Nhà Ngoại Cảm	Receives a limited clue from one dead player.
+V011	Dream Reader / Người Đọc Mộng	Receives a symbolic clue about a wolf each night.
+V012	Bloodhound / Chó Săn	Knows whether a selected player has a wolf-aligned scent.
+V013	Cartographer / Nhà Bản Đồ	Learns the number of hostile players in one half of the seating circle.
+V014	Truthkeeper / Người Giữ Sự Thật	Once per game verifies one public claim as true or false.
+V015	Census Keeper / Người Kiểm Kê	Learns how many players belong to a specified faction.
+B. Protection & healing (15)
+ID	Character	Ability
+V016	Bodyguard / Vệ Sĩ	Protects one other player each night.
+V017	Priest / Linh Mục	Grants one player night immunity once per game.
+V018	Witch / Phù Thủy	Uses one healing potion and one poison potion, each once.
+V019	Herbalist / Thầy Thuốc	Prevents one status effect each night.
+V020	Guardian Angel / Thiên Thần Hộ Mệnh	Protects one assigned player until they die or the game ends.
+V021	Shieldbearer / Người Mang Khiên	Absorbs the first attack against themselves.
+V022	Medic / Bác Sĩ	Can save a player from a normal night attack once per game.
+V023	Plague Doctor / Bác Sĩ Dịch Hạch	Cures a harmful condition affecting one player.
+V024	Sentinel / Người Canh Gác	Makes one location immune to a special attack.
+V025	Lifebinder / Người Kết Sinh Mệnh	Links two players; the first attack on either is shared and prevented once.
+V026	Alchemist / Nhà Giả Kim	Converts one incoming poison into protection.
+V027	Purifier / Người Thanh Tẩy	Removes one curse or conversion attempt.
+V028	Ward Keeper / Người Trấn Ấn	Prevents a target from being redirected tonight.
+V029	Phoenix Keeper / Người Giữ Phượng Hoàng	Revives one eliminated villager once per game.
+V030	Sanctuary Keeper / Người Giữ Thánh Địa	Creates a one-night sanctuary protecting adjacent players.
+C. Politics & voting (15)
+ID	Character	Ability
+V031	Mayor / Thị Trưởng	Has two votes after publicly revealing their role.
+V032	Prince / Hoàng Tử	Survives the first successful daytime execution.
+V033	Pacifist / Người Hòa Giải	Must vote to spare a nominated player.
+V034	Magistrate / Quan Tòa	Once per game breaks a voting tie.
+V035	Judge / Thẩm Phán	Can demand one immediate public vote once per game.
+V036	Orator / Nhà Hùng Biện	Gains a public bonus vote after correctly identifying a wolf.
+V037	Silencer / Người Giữ Im Lặng	Once per game prevents one player from speaking next day.
+V038	Rebel / Kẻ Nổi Loạn	Can reject one public nomination once per game.
+V039	Bailiff / Chấp Pháp Viên	Can prevent a tied vote from resulting in execution.
+V040	Town Crier / Người Đánh Chuông	Announces a moderator-confirmed public clue.
+V041	Senator / Nghị Sĩ	Their vote counts double on the final day.
+V042	Advocate / Luật Sư	Once per game grants a nominated player an additional defense turn.
+V043	Sheriff / Cảnh Trưởng	Once per game investigates a player before voting.
+V044	Elector / Người Bầu Chọn	Can transfer their vote to another player once.
+V045	Executioner / Đao Phủ Công Lý	Once per game executes a player only if the village has unanimously approved.
+D. Special abilities & utility (15)
+ID	Character	Ability
+V046	Hunter / Thợ Săn	On elimination, chooses one player to eliminate with them.
+V047	Tough Guy / Kẻ Cứng Cỏi	Survives one wolf attack and dies at the next dawn.
+V048	Insomniac / Người Mất Ngủ	Learns whether at least one neighbor awakened.
+V049	Mason / Thành Viên Hội Tam Điểm	Recognizes other Masons on the first night.
+V050	Little Girl / Cô Bé	Secretly observes the wolf phase, with a risk of discovery.
+V051	Ghost / Hồn Ma	After death, sends one moderator-approved symbolic clue each night.
+V052	Martyr / Người Tử Vì Đạo	Can sacrifice themselves to cancel one attack against another player.
+V053	Old Hag / Phù Thủy Già	Exiles one player from the next day's discussion.
+V054	Cupid / Thần Tình Yêu	Links two players; if one dies, the other dies too.
+V055	Fortune Teller / Thầy Bói	Learns the exact role of one player once per night.
+V056	Blacksmith / Thợ Rèn	Creates a one-use protective token.
+V057	Locksmith / Thợ Khóa	Locks one player's night ability for one round.
+V058	Bell Keeper / Người Giữ Chuông	Receives a warning when an attack is redirected.
+V059	Timekeeper / Người Giữ Thời Gian	Once per game delays one ability's resolution until dawn.
+V060	Alibi Maker / Người Tạo Bằng Chứng Ngoại Phạm	Gives one player a false but publicly unverified alibi marker.
+E. Village specialists (15)
+ID	Character	Ability
+V061	Baker / Thợ Làm Bánh	Receives a clue if a hostile player sits beside them.
+V062	Innkeeper / Chủ Quán Trọ	Protects one guest from ordinary attacks.
+V063	Gravekeeper / Người Giữ Nghĩa Trang	Knows the faction of the most recently eliminated player.
+V064	Librarian / Thủ Thư	Receives a clue about one randomly selected role in play.
+V065	Blacksmith Apprentice / Học Việc Thợ Rèn	Repairs one destroyed protective item.
+V066	Falconer / Người Huấn Luyện Chim Ưng	Tracks one player and learns if they moved targets.
+V067	Falcon / Chim Ưng	Delivers a one-time message from one living player to another anonymously.
+V068	Astronomer / Nhà Thiên Văn	Learns whether the number of hostile players increased or decreased.
+V069	Gardener / Người Làm Vườn	Plants a mark that reveals whether its target was attacked.
+V070	Clockmaker / Thợ Đồng Hồ	Learns the number of distinct night actions used.
+V071	Locksmith's Daughter / Con Gái Thợ Khóa	Detects whether a target's ability was blocked.
+V072	Pilgrim / Người Hành Hương	Becomes immune to the first conversion attempt.
+V073	Relic Keeper / Người Giữ Thánh Vật	Holds a relic that reveals one faction once per game.
+V074	Storyteller / Người Kể Chuyện	Once per game asks the moderator for a clue about the previous night.
+V075	Last Survivor / Người Sống Sót Cuối Cùng	Gains one extra protection if they are the final living villager specialist.
+II. Werewolf Dominion — 55 roles
+WEREWOLF · W076–W130
+A. Alpha & leadership (10)
+ID	Character	Ability
+W076	Alpha Wolf / Lang Vương	Leads the pack and breaks a wolf-vote tie.
+W077	White Wolf / Bạch Lang	Secretly hunts wolves on alternating nights; wins alone.
+W078	Dire Wolf / Sói Khổng Lồ	Bonds with a player; gains a special survival condition.
+W079	Blood Alpha / Huyết Lang	Once per game turns an eligible attack into a conversion.
+W080	Elder Wolf / Sói Cổ Đại	Survives one additional execution attempt.
+W081	Shadow Alpha / Ảnh Lang	Hides their identity from one investigation.
+W082	War Chief / Thủ Lĩnh Chiến Tranh	Enables a second pack target once per game.
+W083	Iron Wolf / Thiết Lang	Cannot be redirected by ordinary redirection abilities.
+W084	Moon King / Nguyệt Vương	Chooses one wolf ability to strengthen each night.
+W085	Pack Regent / Nhiếp Chính Lang	Takes leadership if the Alpha dies.
+B. Hunters & attackers (10)
+ID	Character	Ability
+W086	Wolf / Người Sói	Participates in the pack's nightly attack.
+W087	Wolf Cub / Sói Con	Death enables one additional pack attack next night.
+W088	Big Bad Wolf / Sói Đại Ác	Attacks an additional eligible neighbor under specific conditions.
+W089	Rabid Wolf / Sói Dại	Inflicts a one-night illness instead of immediate elimination.
+W090	Execution Wolf / Sói Hành Quyết	Gains an attack bonus against an unprotected target once.
+W091	Ambush Wolf / Sói Phục Kích	Can bypass one ordinary protective ability once.
+W092	Bone Crusher / Sói Nghiền Xương	Leaves a wound that prevents the target from using their ability.
+W093	Night Stalker / Sói Rình Đêm	Avoids one tracking ability.
+W094	Blood Hunter / Sói Săn Máu	Receives a clue about previously attacked targets.
+W095	Siege Wolf / Sói Công Thành	Can target a protected player once per game, subject to immunity.
+C. Deception & intelligence (10)
+ID	Character	Ability
+W096	Sorcerer / Pháp Sư Sói	Investigates one player's role for the pack.
+W097	Minion / Kẻ Phản Bội	Knows the wolves and supports their victory.
+W098	Black Wolf / Hắc Lang	Silences one player during the next day.
+W099	Masked Wolf / Sói Đeo Mặt Nạ	Appears village-aligned to one investigation.
+W100	Mimic Wolf / Sói Bắt Chước	Copies one passive ability until dawn.
+W101	Whisper Wolf / Sói Thì Thầm	Sends an anonymous message through the moderator.
+W102	False Seer / Tiên Tri Giả	Gives one false investigation result to a designated information role.
+W103	Dream Wolf / Sói Trong Mơ	Remains hidden from the pack until a condition is met.
+W104	Veil Wolf / Sói Màn Sương	Hides one wolf's identity after death.
+W105	Spy Wolf / Sói Gián Điệp	Learns which player was investigated by a selected role.
+D. Transformation & curses (10)
+ID	Character	Ability
+W106	Cursed Wolf / Sói Nguyền	Converts an eligible cursed villager under defined conditions.
+W107	Wild Wolf / Sói Hoang	Becomes stronger when the pack loses members.
+W108	Shapeshifter Wolf / Sói Biến Hình	Changes their displayed role once per game.
+W109	Moon Cursed / Kẻ Nguyền Trăng	Passively corrupts one player's faction reading.
+W110	Feral Wolf / Sói Hoang Dã	Cannot be affected by ordinary silence effects.
+W111	Frost Wolf / Sói Băng	Freezes one player's night ability for a round.
+W112	Ash Wolf / Sói Tro	Leaves a false attack trace.
+W113	Thorn Wolf / Sói Gai	Retaliates against an attacker once.
+W114	Hollow Wolf / Sói Rỗng	Appears dead to one information ability.
+W115	Moonbound Wolf / Sói Trói Trăng	Gains a special bonus when bonded with another wolf.
+E. Specialist wolves (15)
+ID	Character	Ability
+W116	Lone Wolf / Sói Cô Độc	Wins only if they meet their special final-survivor condition.
+W117	Fruit Brute / Sói Ăn Chay	Changes the pack's attack condition when last wolf alive.
+W118	Pack Healer / Lang Y	Protects one wolf from an attack.
+W119	Pack Guardian / Hộ Vệ Bầy Sói	Protects the Alpha once per game.
+W120	Pack Seer / Tiên Tri Bầy Sói	Learns whether a player is village or hostile.
+W121	Wolf Tactician / Quân Sư Sói	Learns whether a proposed target has protection.
+W122	Wolf Messenger / Sứ Giả Sói	Communicates one secret pack decision to another wolf.
+W123	Wolf Trapper / Sói Đặt Bẫy	Punishes a player who targets a chosen wolf.
+W124	Wolf Necromancer / Sói Gọi Hồn	Temporarily conceals the faction of a dead wolf.
+W125	Wolf Alchemist / Sói Giả Kim	Alters one attack's status effect.
+W126	Wolf Puppeteer / Sói Điều Khiển	Redirects one eligible player's ability.
+W127	Wolf Illusionist / Sói Ảo Thuật	Creates a false trace of a night action.
+W128	Wolf Berserker / Sói Cuồng Nộ	Gains a one-time attack after a pack member dies.
+W129	Wolf Prophet / Tiên Tri Sói	Predicts one player's next action category.
+W130	Wolf Assassin / Sói Ám Sát	Once per game makes an attack that ignores ordinary protection.
+III. Independent factions — 40 roles
+INDEPENDENT · I131–I170
+A. Vampires (10)
+ID	Character	Ability
+I131	Vampire Lord / Ma Cà Rồng Chúa	Leads the vampire faction and coordinates attacks.
+I132	Vampire / Ma Cà Rồng	Participates in the vampire attack.
+I133	Vampire Queen / Nữ Hoàng Ma Cà Rồng	Converts one eligible player once.
+I134	Blood Knight / Huyết Kỵ Sĩ	Protects the vampire leader.
+I135	Nosferatu / Ma Cà Rồng Nosferatu	Appears village-aligned to one investigation.
+I136	Blood Seer / Huyết Tiên Tri	Investigates whether a target belongs to a supernatural faction.
+I137	Night Bride / Cô Dâu Bóng Đêm	Bonds two players; their elimination affects each other.
+I138	Crimson Priest / Hồng Y Huyết Giáo	Blocks one healing ability.
+I139	Daywalker / Kẻ Đi Dưới Ánh Mặt Trời	Survives one daytime elimination attempt.
+I140	Blood Collector / Kẻ Thu Thập Máu	Wins after collecting marks from three eliminated players.
+B. Cult & supernatural (10)
+ID	Character	Ability
+I141	Cult Leader / Giáo Chủ	Recruits one eligible player per night.
+I142	High Priestess / Nữ Tế Tối Cao	Protects one cult member from conversion.
+I143	Cult Acolyte / Tín Đồ	Knows the cult leader and supports cult victory.
+I144	Plague Lord / Chúa Dịch Bệnh	Spreads a persistent plague mark.
+I145	Demon / Ác Quỷ	Wins if a specified number of players die by their ability.
+I146	Banshee / Nữ Quỷ Báo Tử	On elimination, silences a target for the next day.
+I147	Revenant / Kẻ Báo Thù	Returns once after death and seeks a designated target.
+I148	Necromancer / Pháp Sư Hắc Ám	Commands one dead player's ability once.
+I149	Shadow King / Vua Bóng Tối	Wins when all players of a specified faction are eliminated.
+I150	Soul Collector / Người Thu Thập Linh Hồn	Collects a soul mark whenever a player is eliminated.
+C. Personal victory conditions (10)
+ID	Character	Ability
+I151	Tanner / Kẻ Tự Hủy	Wins if eliminated by daytime execution.
+I152	Hoodlum / Kẻ Lưu Manh	Selects two targets; wins if both die while they survive.
+I153	Nostradamus / Nhà Tiên Tri Định Mệnh	Predicts a winning faction and wins alone if correct and alive.
+I154	Assassin / Sát Thủ	Wins by eliminating a designated target.
+I155	Gambler / Con Bạc	Bets on a player surviving the next day; wins after three correct bets.
+I156	Jester / Chú Hề	Wins if the village executes them.
+I157	Survivor / Kẻ Sống Sót	Wins by surviving until the game's end.
+I158	Collector / Người Sưu Tầm	Wins by collecting three unique role marks.
+I159	Rival / Kẻ Đối Đầu	Wins if their assigned rival is eliminated before them.
+I160	Martyr of Chaos / Tử Sĩ Hỗn Mang	Wins if eliminated by a hostile faction.
+D. Other independent entities (10)
+ID	Character	Ability
+I161	Chupacabra / Quái Thú Chupacabra	Hunts wolves; receives a new victory condition if none remain.
+I162	Sasquatch / Người Tuyết	Changes allegiance after the pack misses an attack.
+I163	Leprechaun / Yêu Tinh	Redirects an eligible attack to an adjacent target.
+I164	Bogeyman / Ông Kẹ	Wins if all players who perform night actions are eliminated.
+I165	Doppelgänger / Kẻ Song Trùng	Copies a selected player's role after their elimination.
+I166	Plague Carrier / Người Mang Dịch	Wins when all living players have been marked.
+I167	Phantom / Bóng Ma	Wins by surviving in a state of partial elimination.
+I168	Chaos Weaver / Kẻ Dệt Hỗn Mang	Changes one player's win condition once.
+I169	Collector of Names / Kẻ Đánh Cắp Danh Tính	Wins by correctly identifying three hidden roles.
+I170	The Nameless / Kẻ Vô Danh	Wins if no player correctly identifies their role before the end.
+IV. Neutral & special allegiances — 25 roles
+SPECIAL · N171–N195
+These are flexible, conditional or scenario-specific characters. Their exact faction is established by the role specification.
+ID	Character	Ability
+N171	Cursed Villager / Dân Làng Bị Nguyền	Becomes a wolf after an eligible wolf attack.
+N172	Wild Child / Đứa Trẻ Hoang Dã	Changes faction when their chosen role model dies.
+N173	Drunk / Kẻ Say Rượu	Receives a random replacement role at a specified night.
+N174	Lycan / Người Hóa Sói	Village member who appears wolf-aligned to specified investigations.
+N175	The Thing / Sinh Vật Bí Ẩn	Secretly taps an adjacent player each night.
+N176	Mirror Soul / Linh Hồn Phản Chiếu	Copies the result of one ability used against them.
+N177	Shifting Child / Đứa Trẻ Biến Đổi	Changes role when a scenario condition is fulfilled.
+N178	Broken Crown / Vương Miện Vỡ	Changes the vote count of the player holding it.
+N179	The Witness / Nhân Chứng	Knows a public event happened but not who caused it.
+N180	Moon Oracle / Nguyệt Tiên Tri	Receives a faction clue on every full-moon round.
+N181	False Martyr / Kẻ Tử Vì Đạo Giả	Creates a false death report once per game.
+N182	Doppel Shade / Ảnh Song Trùng	Mimics one role's visible behavior but not its actual win condition.
+N183	The Forgotten / Kẻ Bị Lãng Quên	Their identity is hidden from the first role-reveal event.
+N184	Soulbound / Người Trói Hồn	Shares one special condition with an assigned player.
+N185	The Herald / Sứ Giả	Announces one moderator-approved hidden event.
+N186	Moon Child / Đứa Con Mặt Trăng	Gains a temporary ability during a full-moon round.
+N187	The Wanderer / Kẻ Lữ Hành	Moves their seat-linked target once per game.
+N188	The Mimic / Kẻ Bắt Chước	Copies a selected role's faction, not its ability.
+N189	The Arbiter / Người Phân Xử	Can change a tie outcome once per game.
+N190	The Gambit / Kẻ Đánh Cược	Selects one of two hidden victory conditions at setup.
+N191	The Sealed One / Kẻ Bị Phong Ấn	Cannot activate their ability until a condition is met.
+N192	The Time Weaver / Người Dệt Thời Gian	Repeats one previously used passive effect once.
+N193	The Oathkeeper / Người Giữ Lời Thề	Must fulfill a public or secret objective.
+N194	The Void Walker / Kẻ Du Hành Hư Không	Ignores one targeting effect per game.
+N195	The Grand Trickster / Đại Ma Thuật Gia	Changes one eligible public game rule once per game.
+Roster status: 195 distinct role concepts, organized into 75 + 55 + 40 + 25. This is the master-design roster, not yet a fully playtested or rules-locked edition. Several roles deliberately have narrow or scenario-dependent powers; those require final wording and balance tests before printing.
+5. Game balance and competitive design
+The 195 characters should not be treated as equally powerful. They are designed for different game sizes and difficulty levels.
+Power classification
+Tier	Design role	Examples
+C – Common	No ability or limited passive power	Villager, Baker
+U – Uncommon	Small information or utility advantage	Watcher, Herbalist
+R – Rare	Strong information or protection	Seer, Bodyguard
+E – Epic	Game-changing abilities with restrictions	Witch, Alpha Wolf
+L – Legendary	Unique victory conditions or major transformations	White Wolf, Cult Leader
+Rarity is a collection and design classification, not a measure of how frequently a role should appear in a game.
+Balance constraints
+Mechanic	Recommended limit
+Investigation	Usually one target per night
+Protection	One target per night; no repeated protection unless specified
+Conversion	Normally once per game
+Resurrection	Once per game, with a defined timing window
+Extra elimination	Maximum one additional elimination per activation
+Role copying	Must define whether faction and win condition transfer
+Voting manipulation	Must specify whether it changes votes or execution thresholds
+Solo victory	Must have a measurable, achievable condition
+Matchmaking by player count
+These are proposed starting configurations, not official scenarios.
+Players	Wolves	Special roles	Independent
+6–8	1–2	2–3	0
+9–12	2–3	3–5	0–1
+13–17	3–4	5–7	1
+18–25	4–6	7–11	1–2
+26–40	6–9	10–16	2–4
+41–60	9–13	15–24	3–5
+61–75	13–17	20–30	4–7
+The moderator is additional to the player count if not playing.
+
+Critical balance rule: Independent roles should not all be included in one game. Vampires, cultists and solo killers can create competing elimination systems that overwhelm ordinary village deduction.
+6. Card visual identity
+Deluxe art direction
+The generated concept establishes the visual direction: three distinct premium character cards with gothic frames, cinematic character portraits and faction-specific palettes.
+tabletopfinder.eu
+Visual design system
+Element	Design specification
+Card size	70 × 120 mm
+Bleed	3 mm
+Safe area	4 mm
+Artwork	Approximately 65% of card face
+Frame	Ornate metallic gold
+Typography	Decorative serif title + highly readable body
+Finish	Matte laminate, optional foil details
+Back	Shared collection emblem and faction-independent pattern
+Faction palette
+Village
+
+Antique gold · #D4AC67
+Werewolf
+
+Blood crimson · #A94A48
+Independent
+
+Royal violet · #8062A8
+Neutral
+
+Mystic teal · #57969B
+Card front layout
+VILLAGE
+V001
+THE SEER
+TIÊN TRI
+werewolfcup.com
+ABILITY / NĂNG LỰC
+Investigate one living player each night to learn their faction.
+
+Mỗi đêm, kiểm tra một người chơi còn sống để biết phe của họ.
+☾ NIGHT / BAN ĐÊM
+
+RARE / HIẾM
+Illustrative layout – final production artwork will have a consistent frame and typography system.
+Character artwork rules
+Every illustration must have:
+- A recognizable silhouette.
+- A distinct facial identity.
+- A faction-consistent costume and environment.
+- A unique visual symbol related to the character's ability.
+- Consistent lighting, rendering quality and art direction.
+- No reuse of the same portrait across different characters.
+For production, each character will have an individual artwork brief and a consistent character-art reference sheet.
+7. Eighteen proposed game scenarios
+Inspired by the source edition's 18-scenario structure, I recommend developing these as a separate scenario collection. H2 Rubik Shop+1
+
+#	Scenario	Gameplay focus
+01	The First Moon / Trăng Đầu Tiên	Beginner village vs wolves
+02	Blood Moon / Trăng Máu	Strong wolf abilities
+03	The Vampire Court / Triều Đình Ma Cà Rồng	Vampire faction
+04	The Forgotten Village / Ngôi Làng Bị Lãng Quên	Hidden identities
+05	Cult of Shadows / Giáo Phái Bóng Tối	Conversion
+06	The Broken Oath / Lời Thề Tan Vỡ	Secret objectives
+07	Hunter's Night / Đêm Thợ Săn	Aggressive elimination
+08	The Last Kingdom / Vương Quốc Cuối Cùng	Large-scale faction war
+09	The Cursed Forest / Khu Rừng Nguyền Rủa	Transformation
+10	The Silent Village / Ngôi Làng Câm Lặng	Communication restrictions
+11	The Masquerade / Dạ Hội Mặt Nạ	Deception
+12	The Necropolis / Thành Phố Người Chết	Death-trigger abilities
+13	The Three Crowns / Ba Vương Miện	Three competing factions
+14	The Lone Survivor / Kẻ Sống Sót Cuối Cùng	Solo victory
+15	The Witching Hour / Giờ Phù Thủy	Magic and potions
+16	The Alpha War / Cuộc Chiến Lang Vương	Wolf civil conflict
+17	The End of Time / Tận Thế	Time and event manipulation
+18	The Grand Eclipse / Nhật Thực Vĩnh Cửu	Full advanced collection
+Each scenario needs its own exact player count, role list, moderator script, night order and victory conditions.
+8. Character database and production specification
+I recommend storing each character independently rather than maintaining a large static document.
+
+A character record should contain:
+{
+  "id": "V001",
+  "name": {
+    "en": "Seer",
+    "vi": "Tiên Tri"
+  },
+  "faction": "VILLAGE",
+  "alignment": "GOOD",
+  "category": "INVESTIGATION",
+  "rarity": "RARE",
+  "difficulty": "BEGINNER",
+  "activation": {
+    "phase": "NIGHT",
+    "order": 10,
+    "frequency": "EVERY_NIGHT"
+  },
+  "ability": {
+    "type": "INVESTIGATE",
+    "targets": 1,
+    "description": {
+      "en": "Investigate one living player's faction.",
+      "vi": "Kiểm tra phe của một người chơi còn sống."
+    }
+  },
+  "win_condition": {
+    "type": "FACTION",
+    "value": "VILLAGE"
+  },
+  "artwork": {
+    "style": "DARK_FANTASY_DELUXE",
+    "portrait": "V001.webp"
+  },
+  "status": "DRAFT"
+}
+Additional fields needed for production
+- target_restrictions
+- self_target_allowed
+- repeat_target_allowed
+- priority
+- death_trigger
+- transformation_rules
+- investigation_visibility
+- protection_interaction
+- win_condition
+- scenario_compatibility
+- moderator_instruction
+- balance_version
+These fields will prevent ambiguous rules from appearing on the physical cards.
+9. Production roadmap
+1. Phase 1 – Research and roster validation
+   - Validate all 195 role identities.
+   - Compare legacy-inspired characters with the reference edition.
+   - Remove redundant or conflicting abilities.
+   - Lock the faction and role taxonomy.
+2. Phase 2 – Rules engineering
+   - Write complete bilingual ability definitions.
+   - Define interaction and priority rules.
+   - Create moderator scripts.
+   - Establish victory conditions.
+3. Phase 3 – Visual identity
+   - Finalize card templates.
+   - Create 195 individual illustration briefs.
+   - Generate and review character artwork.
+   - Produce bilingual card faces and card backs.
+4. Phase 4 – Game balancing
+   - Test different player counts.
+   - Test faction win rates.
+   - Identify dominant combinations.
+   - Adjust abilities and scenarios.
+5. Phase 5 – Publishing
+   - Export print-ready cards.
+   - Produce bilingual rulebook.
+   - Produce moderator reference guide.
+   - Produce digital character catalogue.
+10. Quality acceptance criteria
+Requirement	Target
+Unique character IDs	195/195
+Bilingual names	195/195
+Bilingual ability text	195/195
+Defined victory conditions	195/195
+Activation timing	195/195
+Individual artwork	195/195
+Rule interaction tests	All active abilities
+Scenario definitions	18
+Duplicate character IDs	0
+The generated image above is a visual direction sample, not 195 completed illustrations. Likewise, the roster is a first-pass design catalogue: several abilities still need precise edge-case rules and playtesting before they can be considered final.
+11. Recommended final project structure
+ma-soi-grand-grimoire/
+├── research/
+│   ├── original-edition.md
+│   ├── role-comparison.md
+│   └── design-decisions.md
+├── characters/
+│   ├── village/
+│   ├── werewolf/
+│   ├── independent/
+│   ├── neutral/
+│   └── master-roster.json
+├── mechanics/
+│   ├── core-rules.md
+│   ├── night-order.md
+│   ├── interactions.md
+│   ├── death-resolution.md
+│   └── victory-conditions.md
+├── scenarios/
+│   ├── scenario-01.json
+│   └── ...
+├── artwork/
+│   ├── characters/
+│   ├── frames/
+│   ├── icons/
+│   └── card-backs/
+├── cards/
+│   ├── templates/
+│   └── print-ready/
+├── rulebook/
+│   ├── en/
+│   └── vi/
+└── tests/
+    ├── ability-interactions/
+    ├── faction-balance/
+    └── scenario-validation/
+12. Final design recommendation
+I would build this as a premium tabletop collection with three connected products:
+1. The Grand Grimoire – Character Collection: 195 collectible, illustrated character cards.
+2. The Grand Grimoire – Rulebook: Complete Vietnamese and English rules.
+3. The Grand Grimoire – Scenario Book: 18 curated game configurations and moderator scripts.
+The most important next milestone is to turn the first-pass roster into a rules-locked catalogue before generating 195 illustrations. Otherwise, artwork and printed cards could become inconsistent when abilities change.
+
+Research references
+- Rubik Online – Ultimate Deluxe Edition rules
+- Ultimate Werewolf official rules PDF
+- Bézier Games – Ultimate Werewolf
+- BoardGameGeek – Historical role list
+This establishes the master design foundation for the 195-card collection.

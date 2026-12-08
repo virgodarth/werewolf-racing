@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+    xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+    xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+    xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+    xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+    xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+    id="Definitions_HostCommandGuard" name="Host command guard" namespace="http://camunda.org/schema/1.0/dmn"
+    exporter="Camunda Modeler" exporterVersion="5.51.1"
+    modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+
+  <decision id="DecideHostCommand" name="Decide host command">
+    <description>Which host command each state accepts, built only from stated requirements: FR-08, FR-13, FR-14, FR-23, FR-24, FR-26, FR-27, FR-28, A-12 and spec 4D (Restart Race and New Race are celebration actions). Hit policy UNIQUE with no catch-all rule on purpose: a state and command pair that no requirement covers returns null, and the coverage script lists those pairs (finding MV-09).</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_DecideHostCommand" hitPolicy="UNIQUE">
+      <input id="Input_DecideHostCommand_State" label="Game state">
+        <inputExpression id="InputExpr_DecideHostCommand_State" typeRef="string"><text>gameState</text></inputExpression>
+      </input>
+      <input id="Input_DecideHostCommand_Command" label="Host command">
+        <inputExpression id="InputExpr_DecideHostCommand_Command" typeRef="string"><text>hostCommand</text></inputExpression>
+      </input>
+      <output id="Output_DecideHostCommand_Outcome" label="Command outcome" name="commandOutcome" typeRef="string" />
+      <rule id="Rule_DecideHostCommand_Toggles">
+        <description>FR-28: fullscreen and mute toggles on every screen</description>
+        <inputEntry id="In_DecideHostCommand_Toggles_0"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_Toggles_1"><text>"toggleSound","toggleFullscreen"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_Toggles_0"><text>"accept"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_Confirm">
+        <description>FR-08: confirm a valid setup in SETUP (validity is DecideSetupOutcome)</description>
+        <inputEntry id="In_DecideHostCommand_Confirm_0"><text>"SETUP"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_Confirm_1"><text>"confirmSetup"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_Confirm_0"><text>"accept"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_Start">
+        <description>FR-13: Start Race in READY</description>
+        <inputEntry id="In_DecideHostCommand_Start_0"><text>"READY"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_Start_1"><text>"startRace"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_Start_0"><text>"accept"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_StartElse">
+        <description>FR-14: Start Race in any other state is ignored</description>
+        <inputEntry id="In_DecideHostCommand_StartElse_0"><text>not("READY")</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_StartElse_1"><text>"startRace"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_StartElse_0"><text>"ignore"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_NewRace">
+        <description>FR-24: New Race in READY or WINNER_CELEBRATION</description>
+        <inputEntry id="In_DecideHostCommand_NewRace_0"><text>"READY","WINNER_CELEBRATION"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_NewRace_1"><text>"newRace"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_NewRace_0"><text>"accept"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_Restart">
+        <description>FR-23, spec 4D: Restart Race from the celebration</description>
+        <inputEntry id="In_DecideHostCommand_Restart_0"><text>"WINNER_CELEBRATION"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_Restart_1"><text>"restartRace"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_Restart_0"><text>"accept"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_NoAbort">
+        <description>A-12: no control to abort, restart or set up anew while RACING</description>
+        <inputEntry id="In_DecideHostCommand_NoAbort_0"><text>"RACING"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_NoAbort_1"><text>"newRace","restartRace"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_NoAbort_0"><text>"ignore"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_Search">
+        <description>FR-26: search a name during the race</description>
+        <inputEntry id="In_DecideHostCommand_Search_0"><text>"RACING"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_Search_1"><text>"searchName"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_Search_0"><text>"accept"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideHostCommand_Follow">
+        <description>FR-27: Follow leader while racing</description>
+        <inputEntry id="In_DecideHostCommand_Follow_0"><text>"RACING"</text></inputEntry>
+        <inputEntry id="In_DecideHostCommand_Follow_1"><text>"toggleFollowLeader"</text></inputEntry>
+        <outputEntry id="Out_DecideHostCommand_Follow_0"><text>"accept"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Definitions_HostCommandGuard">
+      <dmndi:DMNShape id="DMNShape_DecideHostCommand" dmnElementRef="DecideHostCommand">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

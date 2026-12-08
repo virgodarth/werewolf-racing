@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+    xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+    xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+    xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+    xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+    xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+    id="Definitions_DealRoles" name="Deal roles (FR-10, FR-11, BR-05)" namespace="http://camunda.org/schema/1.0/dmn"
+    exporter="Camunda Modeler" exporterVersion="5.51.1"
+    modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+
+  <decision id="DecideDeckPlan" name="Decide deck plan">
+    <description>FR-11, BR-05, Story 1.1: deck size against runner count. Hit policy UNIQUE: the four rules are disjoint on (registrySize, participantCount, fit) and cover the domain, so a second matching rule would be a modelling error worth catching. Expected reshuffles = ceiling(p / n) - 1.</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_DecideDeckPlan" hitPolicy="UNIQUE">
+      <input id="Input_DecideDeckPlan_Size" label="Registry size n">
+        <inputExpression id="InputExpr_DecideDeckPlan_Size" typeRef="number"><text>registrySize</text></inputExpression>
+      </input>
+      <input id="Input_DecideDeckPlan_Count" label="Participant count p">
+        <inputExpression id="InputExpr_DecideDeckPlan_Count" typeRef="number"><text>participantCount</text></inputExpression>
+      </input>
+      <input id="Input_DecideDeckPlan_Fits" label="Participants fit one deck">
+        <inputExpression id="InputExpr_DecideDeckPlan_Fits" typeRef="boolean"><text>participantCount &lt;= registrySize</text></inputExpression>
+      </input>
+      <output id="Output_DecideDeckPlan_Plan" label="Deal plan" name="dealPlan" typeRef="string" />
+      <output id="Output_DecideDeckPlan_Reshuffles" label="Reshuffles needed" name="reshuffleCount" typeRef="number" />
+      <output id="Output_DecideDeckPlan_MaxCopies" label="Most copies of one role" name="maxCopiesPerRole" typeRef="number" />
+      <rule id="Rule_DecideDeckPlan_NoRoles">
+        <description>FR-09 rejects an empty registry first, so unreachable after validation</description>
+        <inputEntry id="In_DecideDeckPlan_NoRoles_0"><text>&lt; 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_NoRoles_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_NoRoles_2"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideDeckPlan_NoRoles_0"><text>"notDealable"</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_NoRoles_1"><text>null</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_NoRoles_2"><text>null</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideDeckPlan_NoRunners">
+        <description>FR-07 rejects 0 participants first, so unreachable after validation</description>
+        <inputEntry id="In_DecideDeckPlan_NoRunners_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_NoRunners_1"><text>&lt; 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_NoRunners_2"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideDeckPlan_NoRunners_0"><text>"notDealable"</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_NoRunners_1"><text>null</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_NoRunners_2"><text>null</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideDeckPlan_OneDeck">
+        <description>FR-11, Story 1.1 AC 3: p &lt;= n, no reshuffle, no role repeats</description>
+        <inputEntry id="In_DecideDeckPlan_OneDeck_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_OneDeck_1"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_OneDeck_2"><text>true</text></inputEntry>
+        <outputEntry id="Out_DecideDeckPlan_OneDeck_0"><text>"oneDeck"</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_OneDeck_1"><text>0</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_OneDeck_2"><text>1</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideDeckPlan_Reshuffle">
+        <description>FR-11, BR-05, Story 1.1 AC 1-2: p &gt; n, reshuffle when the deck runs out</description>
+        <inputEntry id="In_DecideDeckPlan_Reshuffle_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_Reshuffle_1"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDeckPlan_Reshuffle_2"><text>false</text></inputEntry>
+        <outputEntry id="Out_DecideDeckPlan_Reshuffle_0"><text>"reshuffleNeeded"</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_Reshuffle_1"><text>ceiling(participantCount / registrySize) - 1</text></outputEntry>
+        <outputEntry id="Out_DecideDeckPlan_Reshuffle_2"><text>ceiling(participantCount / registrySize)</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="DecideDealStep" name="Decide deal step">
+    <description>FR-11, BR-05: what happens before each card. Reshuffle is lazy, only when a participant still needs a role and the deck is empty; that reading is what Story 1.1 AC 3 needs (finding MV-16). Hit policy UNIQUE: three disjoint, complete rules.</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_DecideDealStep" hitPolicy="UNIQUE">
+      <input id="Input_DecideDealStep_Left" label="Participants still without a role">
+        <inputExpression id="InputExpr_DecideDealStep_Left" typeRef="number"><text>participantsLeftToDeal</text></inputExpression>
+      </input>
+      <input id="Input_DecideDealStep_Cards" label="Cards left in the deck">
+        <inputExpression id="InputExpr_DecideDealStep_Cards" typeRef="number"><text>cardsLeftInDeck</text></inputExpression>
+      </input>
+      <output id="Output_DecideDealStep_Action" label="Deal action" name="dealAction" typeRef="string" />
+      <rule id="Rule_DecideDealStep_Done">
+        <description>FR-11: every participant has exactly one role</description>
+        <inputEntry id="In_DecideDealStep_Done_0"><text>0</text></inputEntry>
+        <inputEntry id="In_DecideDealStep_Done_1"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideDealStep_Done_0"><text>"dealComplete"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideDealStep_Deal">
+        <description>FR-11: give the next card to the next participant in participant order</description>
+        <inputEntry id="In_DecideDealStep_Deal_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDealStep_Deal_1"><text>&gt;= 1</text></inputEntry>
+        <outputEntry id="Out_DecideDealStep_Deal_0"><text>"dealNextCard"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideDealStep_Reshuffle">
+        <description>FR-11, BR-05: deck exhausted, reshuffle the full registry into a new deck, then deal</description>
+        <inputEntry id="In_DecideDealStep_Reshuffle_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideDealStep_Reshuffle_1"><text>0</text></inputEntry>
+        <outputEntry id="Out_DecideDealStep_Reshuffle_0"><text>"reshuffleThenDeal"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Definitions_DealRoles">
+      <dmndi:DMNShape id="DMNShape_DecideDeckPlan" dmnElementRef="DecideDeckPlan">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_DecideDealStep" dmnElementRef="DecideDealStep">
+        <dc:Bounds height="80" width="180" x="420" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

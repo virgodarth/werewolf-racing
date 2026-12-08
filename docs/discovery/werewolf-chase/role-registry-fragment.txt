@@ -1,0 +1,142 @@
+
+    
+  
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Remain hidden from the first role-reveal event.",
+      "image": "cards/N183_the_forgotten.png"
+    },
+    {
+      "id": "N184",
+      "name_en": "Soulbound",
+      "name_vi": "Người Trói Hồn",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Share one special condition with an assigned player.",
+      "image": "cards/N184_soulbound.png"
+    },
+    {
+      "id": "N185",
+      "name_en": "The Herald",
+      "name_vi": "Sứ Giả",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Announce one moderator-approved hidden event.",
+      "image": "cards/N185_the_herald.png"
+    },
+    {
+      "id": "N186",
+      "name_en": "Moon Child",
+      "name_vi": "Đứa Con Mặt Trăng",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Gain a temporary ability during a full-moon round.",
+      "image": "cards/N186_moon_child.png"
+    },
+    {
+      "id": "N187",
+      "name_en": "The Wanderer",
+      "name_vi": "Kẻ Lữ Hành",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Move your seat-linked target once per game.",
+      "image": "cards/N187_the_wanderer.png"
+    },
+    {
+      "id": "N188",
+      "name_en": "The Mimic",
+      "name_vi": "Kẻ Bắt Chước",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Copy a selected role's faction, not its ability.",
+      "image": "cards/N188_the_mimic.png"
+    },
+    {
+      "id": "N189",
+      "name_en": "The Arbiter",
+      "name_vi": "Người Phân Xử",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Change a tie outcome once per game.",
+      "image": "cards/N189_the_arbiter.png"
+    },
+    {
+      "id": "N190",
+      "name_en": "The Gambit",
+      "name_vi": "Kẻ Đánh Cược",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Choose one of two hidden victory conditions at setup.",
+      "image": "cards/N190_the_gambit.png"
+    },
+    {
+      "id": "N191",
+      "name_en": "The Sealed One",
+      "name_vi": "Kẻ Bị Phong Ấn",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Unlock your ability after a specified condition.",
+      "image": "cards/N191_the_sealed_one.png"
+    },
+    {
+      "id": "N192",
+      "name_en": "The Time Weaver",
+      "name_vi": "Người Dệt Thời Gian",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Repeat one previously used passive effect once.",
+      "image": "cards/N192_the_time_weaver.png"
+    },
+    {
+      "id": "N193",
+      "name_en": "The Oathkeeper",
+      "name_vi": "Người Giữ Lời Thề",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Fulfill a public or secret objective.",
+      "image": "cards/N193_the_oathkeeper.png"
+    },
+    {
+      "id": "N194",
+      "name_en": "The Void Walker",
+      "name_vi": "Kẻ Du Hành Hư Không",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Ignore one targeting effect per game.",
+      "image": "cards/N194_the_void_walker.png"
+    },
+    {
+      "id": "N195",
+      "name_en": "The Grand Trickster",
+      "name_vi": "Đại Ma Thuật Gia",
+      "faction": "SPECIAL",
+      "faction_en": "Neutral & Special",
+      "faction_vi": "Trung Lập & Đặc Biệt",
+      "color": "#5F9EA4",
+      "ability_en": "Change one eligible public game rule once per game.",
+      "image": "cards/N195_the_grand_trickster.png"
+    }
+  ]
+}

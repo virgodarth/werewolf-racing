@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+    xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+    xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+    xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+    xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+    xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+    id="Definitions_ValidateRoleRegistry" name="Validate role registry (FR-09)" namespace="http://camunda.org/schema/1.0/dmn"
+    exporter="Camunda Modeler" exporterVersion="5.51.1"
+    modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+
+  <decision id="CheckRoleEntry" name="Check role entry">
+    <description>FR-09 as package v2 states it, per registry entry. Hit policy COLLECT: one entry can break several rules and FR-09 asks to name every faulty entry (Brief A-57: one error per rule). No rule matching means the entry is valid. Rule details the package leaves open (blank name, case, '#') follow Brief A-57 and are flagged in finding MV-05.</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_CheckRoleEntry" hitPolicy="COLLECT">
+      <input id="Input_CheckRoleEntry_DupId" label="Id used by another entry">
+        <inputExpression id="InputExpr_CheckRoleEntry_DupId" typeRef="boolean"><text>count(roles[id = role.id]) &gt; 1</text></inputExpression>
+      </input>
+      <input id="Input_CheckRoleEntry_NameBlank" label="Vietnamese name missing or blank">
+        <inputExpression id="InputExpr_CheckRoleEntry_NameBlank" typeRef="boolean"><text>role.name_vi = null or trim(role.name_vi) = ""</text></inputExpression>
+      </input>
+      <input id="Input_CheckRoleEntry_NameLen" label="Vietnamese name length">
+        <inputExpression id="InputExpr_CheckRoleEntry_NameLen" typeRef="number"><text>string length(role.name_vi)</text></inputExpression>
+      </input>
+      <input id="Input_CheckRoleEntry_Faction" label="Faction">
+        <inputExpression id="InputExpr_CheckRoleEntry_Faction" typeRef="string"><text>role.faction</text></inputExpression>
+      </input>
+      <input id="Input_CheckRoleEntry_ColorOk" label="Color is # plus 6 hex digits">
+        <inputExpression id="InputExpr_CheckRoleEntry_ColorOk" typeRef="boolean"><text>role.color != null and matches(role.color, "^#[0-9A-Fa-f]{6}$")</text></inputExpression>
+      </input>
+      <output id="Output_CheckRoleEntry_Error" label="Entry error" name="entryError" typeRef="string" />
+      <rule id="Rule_CheckRoleEntry_DupId">
+        <description>FR-09: duplicate id</description>
+        <inputEntry id="In_CheckRoleEntry_DupId_0"><text>true</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_DupId_1"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_DupId_2"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_DupId_3"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_DupId_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_CheckRoleEntry_DupId_0"><text>"REGISTRY_DUPLICATE_ID"</text></outputEntry>
+      </rule>
+      <rule id="Rule_CheckRoleEntry_NoName">
+        <description>FR-09: role without a Vietnamese name</description>
+        <inputEntry id="In_CheckRoleEntry_NoName_0"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_NoName_1"><text>true</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_NoName_2"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_NoName_3"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_NoName_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_CheckRoleEntry_NoName_0"><text>"REGISTRY_MISSING_NAME_VI"</text></outputEntry>
+      </rule>
+      <rule id="Rule_CheckRoleEntry_LongName">
+        <description>FR-09, A-53: Vietnamese name longer than 32 characters</description>
+        <inputEntry id="In_CheckRoleEntry_LongName_0"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_LongName_1"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_LongName_2"><text>&gt; 32</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_LongName_3"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_LongName_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_CheckRoleEntry_LongName_0"><text>"REGISTRY_NAME_VI_TOO_LONG"</text></outputEntry>
+      </rule>
+      <rule id="Rule_CheckRoleEntry_Faction">
+        <description>FR-09: faction outside the four</description>
+        <inputEntry id="In_CheckRoleEntry_Faction_0"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Faction_1"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Faction_2"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Faction_3"><text>not("VILLAGE","WEREWOLF","INDEPENDENT","SPECIAL")</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Faction_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_CheckRoleEntry_Faction_0"><text>"REGISTRY_FACTION_INVALID"</text></outputEntry>
+      </rule>
+      <rule id="Rule_CheckRoleEntry_Color">
+        <description>FR-09: color not a 6-digit hex value</description>
+        <inputEntry id="In_CheckRoleEntry_Color_0"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Color_1"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Color_2"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Color_3"><text>-</text></inputEntry>
+        <inputEntry id="In_CheckRoleEntry_Color_4"><text>false</text></inputEntry>
+        <outputEntry id="Out_CheckRoleEntry_Color_0"><text>"REGISTRY_COLOR_INVALID"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="DecideRegistryAcceptance" name="Decide registry acceptance">
+    <description>FR-09 registry level. Hit policy UNIQUE: size 0, faulty and clean are disjoint and cover every registry. faultyEntryCount aggregates CheckRoleEntry over all entries (multi-instance in the process), which is why there is no DRD edge between the two decisions.</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_DecideRegistryAcceptance" hitPolicy="UNIQUE">
+      <input id="Input_DecideRegistryAcceptance_Size" label="Registry size">
+        <inputExpression id="InputExpr_DecideRegistryAcceptance_Size" typeRef="number"><text>count(roles)</text></inputExpression>
+      </input>
+      <input id="Input_DecideRegistryAcceptance_Faulty" label="Faulty entry count">
+        <inputExpression id="InputExpr_DecideRegistryAcceptance_Faulty" typeRef="number"><text>count(entryErrorLists[item != null and count(item) &gt; 0])</text></inputExpression>
+      </input>
+      <output id="Output_DecideRegistryAcceptance_Outcome" label="Registry outcome" name="registryOutcome" typeRef="string" />
+      <rule id="Rule_DecideRegistryAcceptance_Empty">
+        <description>FR-09: registry empty, stay in SETUP</description>
+        <inputEntry id="In_DecideRegistryAcceptance_Empty_0"><text>0</text></inputEntry>
+        <inputEntry id="In_DecideRegistryAcceptance_Empty_1"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideRegistryAcceptance_Empty_0"><text>"rejectEmpty"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideRegistryAcceptance_Faulty">
+        <description>FR-09: one or more faulty entries, stay in SETUP and name them</description>
+        <inputEntry id="In_DecideRegistryAcceptance_Faulty_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideRegistryAcceptance_Faulty_1"><text>&gt; 0</text></inputEntry>
+        <outputEntry id="Out_DecideRegistryAcceptance_Faulty_0"><text>"rejectFaulty"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideRegistryAcceptance_Accept">
+        <description>FR-08, FR-30: registry valid, deal</description>
+        <inputEntry id="In_DecideRegistryAcceptance_Accept_0"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideRegistryAcceptance_Accept_1"><text>0</text></inputEntry>
+        <outputEntry id="Out_DecideRegistryAcceptance_Accept_0"><text>"accept"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Definitions_ValidateRoleRegistry">
+      <dmndi:DMNShape id="DMNShape_CheckRoleEntry" dmnElementRef="CheckRoleEntry">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_DecideRegistryAcceptance" dmnElementRef="DecideRegistryAcceptance">
+        <dc:Bounds height="80" width="180" x="420" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOT CHOSEN: Race Arena, photo finish direction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #D62828;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; font-family: 'Be Vietnam Pro', sans-serif; color: #1F1A17; display: flex; overflow: hidden; background: #BFEDEA">
+<div role="note" style="position: absolute; left: 0; right: 0; top: 0; z-index: 50; background: #9E1B12; color: #FFFFFF; font: 600 16px 'Be Vietnam Pro', sans-serif; padding: 8px 16px; text-align: center">Not chosen. Ảnh về đích was set aside: Virgo picked Tốp đầu (V-2, 2026-12-07). Kept for the record, do not build.</div>
+<aside style="width: 540px; background: #1F1A17; color: #F6EBD3; padding: 22px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column">
+<div style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 34px; line-height: 1; letter-spacing: 1px">MA SÓI RACE</div>
+<div style="font-size: 15px; font-weight: 500; margin-top: 6px">Racing. 200 runners on the field</div>
+</div>
+<div style="display: flex; gap: 6px; align-items: flex-end">
+<sc-for list="{{ clock }}" as="c" hint-placeholder-count="5">
+<div style="min-width: {{ c.w }}; height: 84px; background: {{ c.bg }}; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 72px; line-height: 1; color: #FFB627">{{ c.ch }}</div>
+</sc-for>
+</div>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ rows }}" as="t" hint-placeholder-count="10">
+<li style="display: flex; align-items: stretch; gap: 6px; height: 48px">
+<span style="width: 56px; background: #FFB627; color: #1F1A17; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 34px">{{ t.rank }}</span>
+<span style="flex-grow: 1; background: #F6EBD3; color: #1F1A17; border-radius: 6px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 3px solid #CDBF9F; box-sizing: border-box">
+<span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 30px; white-space: nowrap; text-transform: uppercase">{{ t.name }}</span>
+<span style="font-size: 13px; font-weight: 500; color: #4A413A; white-space: nowrap">{{ t.role }}</span>
+</span>
+<span style="width: 84px; background: #F6EBD3; color: #1F1A17; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; font-size: 24px; border-bottom: 3px solid #CDBF9F; box-sizing: border-box">{{ t.gap }}</span>
+</li>
+</sc-for>
+</ol>
+</aside>
+<main style="flex-grow: 1; display: flex; flex-direction: column; padding: 22px 24px; box-sizing: border-box; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 28px">The field, every lane</h2>
+<div style="display: flex; align-items: center; gap: 10px">
+<label for="find-c" style="font-size: 14px; font-weight: 600">Find a name</label>
+<input id="find-c" type="text" value="Thu Hà" style="height: 44px; width: 170px; border: 2px solid #1F1A17; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; background: #FFFFFF; color: #1F1A17; box-sizing: border-box">
+<button type="button" aria-label="Mute sound" style="width: 44px; height: 44px; border-radius: 10px; border: 2px solid #1F1A17; background: transparent; color: #1F1A17; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M19 6a8 8 0 0 1 0 12"></path></svg>
+</button>
+</div>
+</div>
+<div style="position: relative; height: 380px; background: #F6EBD3; border: 3px solid #1F1A17; border-radius: 12px; overflow: hidden">
+<div style="position: absolute; right: 56px; top: 0; bottom: 0; width: 3px; background: #D62828"></div>
+<div style="position: absolute; right: 8px; top: 8px; font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 18px; color: #A61B1B">LINE</div>
+<sc-for list="{{ field }}" as="f" hint-placeholder-count="60">
+<div style="position: absolute; left: {{ f.x }}; top: {{ f.y }}; width: 14px; height: 5px; border-radius: 3px; background: {{ f.color }}"></div>
+</sc-for>
+<div style="position: absolute; left: 42%; top: 246px; width: 130px; height: 2px; background: #1F1A17"></div>
+<div style="position: absolute; left: 42%; top: 222px; margin-left: 136px; background: #1F1A17; color: #F6EBD3; border-radius: 6px; padding: 2px 10px; font-size: 14px; font-weight: 600; white-space: nowrap">Thu Hà, 48th, lane 131</div>
+</div>
+<div style="flex-grow: 1; display: flex; gap: 14px; align-items: stretch">
+<div style="flex-grow: 1; background: #1F1A17; color: #F6EBD3; border-radius: 12px; padding: 14px 18px; display: flex; gap: 16px; align-items: center">
+<div style="width: 150px; height: 124px; background: #3A322C; border-radius: 6px; position: relative; flex-shrink: 0">
+<div style="position: absolute; left: 96px; top: 0; bottom: 0; width: 2px; background: #D62828"></div>
+<div style="position: absolute; left: 12px; right: 62px; top: 60px; height: 2px; background: #6B5F55"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 26px; color: #FFB627">Finish photo</div>
+<div style="font-size: 15px; line-height: 1.5">Develops here when the first runner reaches the line. It shows the winner and the two closest runners at the moment of crossing.</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var d = [["Minh Anh","Sứ Giả","LEAD"],["Phương Thảo","Kẻ Đánh Cược","+0.4"],["Ngọc Trâm","Đứa Con Mặt Trăng","+1.1"],["Hải Yến","Kẻ Bắt Chước","+1.9"],["Khánh Linh","Kẻ Bị Phong Ấn","+2.6"],["Quốc Bảo","Kẻ Lữ Hành","+3.0"],["Trường Sơn","Đại Ma Thuật Gia","+3.8"],["Gia Huy","Người Trói Hồn","+4.4"],["Đức Long","Người Phân Xử","+5.1"]];
+var rows = d.map(function (r, i) { return { rank: i + 1, name: r[0], role: r[1], gap: r[2] }; });
+var clock = "00:42".split("").map(function (ch) { return { ch: ch, w: ch === ":" ? "22px" : "52px", bg: ch === ":" ? "transparent" : "#3A322C" }; });
+var cols = ["#C8401C","#147A6B","#5B3FD6","#9A6B00","#1D5FBF","#B02E63","#2E7D3A"];
+var field = [];
+for (var i = 0; i < 72; i++) { var p = 6 + ((i * 41) % 71) + (i % 4) * 0.7; field.push({ x: p.toFixed(1) + "%", y: (10 + i * 5) + "px", color: cols[i % 7] }); }
+return { rows: rows, clock: clock, field: field };
+}
+}
+</script>
+</body>
+</html>

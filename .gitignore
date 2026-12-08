@@ -1,0 +1,7 @@
+# graphify knowledge graph output (regenerate with /graphify)
+graphify-out/
+
+# OS and tooling
+.DS_Store
+node_modules/
+.claude/settings.local.json

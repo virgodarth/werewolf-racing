@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NOT CHOSEN: Race Arena, race day direction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #FFD23F;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #CFEBFF; font-family: 'Be Vietnam Pro', sans-serif; color: #1B1F27; display: flex; flex-direction: column; overflow: hidden">
+<div role="note" style="position: absolute; left: 0; right: 0; top: 0; z-index: 50; background: #9E1B12; color: #FFFFFF; font: 600 16px 'Be Vietnam Pro', sans-serif; padding: 8px 16px; text-align: center">Not chosen. Số đeo was set aside: Virgo picked Tốp đầu (V-2, 2026-12-07). Kept for the record, do not build.</div>
+<header style="height: 112px; background: #B93A06; color: #FFFDF5; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 8px solid #1B1F27">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: Archivo, sans-serif; font-stretch: 125%; font-weight: 900; font-size: 30px; letter-spacing: 0.5px">MA SÓI RACE</div>
+<div style="font-size: 16px; font-weight: 500">Racing. 200 runners, lanes 1 to 11 shown</div>
+</div>
+<div style="display: flex; align-items: baseline; gap: 12px; background: #1B1F27; border-radius: 14px; padding: 6px 28px">
+<div style="font-family: Archivo, sans-serif; font-stretch: 112%; font-weight: 900; font-size: 76px; line-height: 1; font-variant-numeric: tabular-nums">00:42</div>
+<div style="font-size: 16px; font-weight: 500">of 01:00</div>
+</div>
+<div style="display: flex; gap: 12px">
+<button type="button" style="height: 48px; padding: 0 18px; border-radius: 10px; border: 2px solid #FFFDF5; background: transparent; color: #FFFDF5; font-weight: 600; font-size: 16px">Follow leader</button>
+<button type="button" aria-label="Mute sound" style="width: 48px; height: 48px; border-radius: 10px; border: 2px solid #FFFDF5; background: transparent; color: #FFFDF5; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M19 6a8 8 0 0 1 0 12"></path></svg>
+</button>
+</div>
+</header>
+<div style="flex-grow: 1; display: flex">
+<main style="flex-grow: 1; position: relative; background: #2B303B">
+<div style="position: absolute; left: 96px; top: 0; bottom: 0; width: 6px; background: #FFFDF5"></div>
+<div style="position: absolute; right: 40px; top: 0; bottom: 0; width: 24px; background-color: #FFFDF5; background-image: repeating-conic-gradient(#1B1F27 0% 25%, #FFFDF5 0% 50%); background-size: 24px 24px"></div>
+<div style="position: absolute; left: calc(96px + 28%); top: 0; bottom: 0; width: 2px; background: rgba(255,253,245,0.25)"></div>
+<div style="position: absolute; left: calc(96px + 56%); top: 0; bottom: 0; width: 2px; background: rgba(255,253,245,0.25)"></div>
+<div style="position: absolute; left: calc(96px + 28%); top: 6px; margin-left: 8px; font-family: Archivo, sans-serif; font-stretch: 80%; font-weight: 700; font-size: 14px; color: #FFD23F">200 m to go</div>
+<div style="position: absolute; left: calc(96px + 56%); top: 6px; margin-left: 8px; font-family: Archivo, sans-serif; font-stretch: 80%; font-weight: 700; font-size: 14px; color: #FFD23F">100 m to go</div>
+<div style="position: absolute; inset: 28px 0 0 0; display: flex; flex-direction: column">
+<sc-for list="{{ lanes }}" as="r" hint-placeholder-count="11">
+<div style="height: 48px; position: relative; border-bottom: 2px dashed rgba(255,253,245,0.3); box-sizing: border-box">
+<div style="position: absolute; left: 16px; top: 12px; width: 64px; font-family: Archivo, sans-serif; font-weight: 700; font-size: 18px; color: #C9D2E3; font-variant-numeric: tabular-nums">{{ r.lane }}</div>
+<div style="position: absolute; left: {{ r.x }}; top: 3px; display: flex; align-items: center; gap: 6px">
+<div style="background: #FFFDF5; border: 2px solid #1B1F27; border-radius: 6px; padding: 2px 10px; display: flex; flex-direction: column; line-height: 1.15">
+<span style="font-family: Archivo, sans-serif; font-stretch: 85%; font-weight: 800; font-size: 19px; color: #1B1F27; white-space: nowrap">{{ r.name }}</span>
+<span style="font-size: 12px; font-weight: 500; color: #3C4352; white-space: nowrap">{{ r.role }}</span>
+</div>
+<svg width="36" height="42" viewBox="0 0 40 48" aria-hidden="true"><ellipse cx="20" cy="45" rx="12" ry="3" fill="#161920"></ellipse><path d="M8 40 14 18h12l6 22z" fill="{{ r.color }}"></path><circle cx="20" cy="12" r="9" fill="#F2C9A0"></circle><path d="M10 12a10 10 0 0 1 20 0l-3-2H13z" fill="{{ r.color }}"></path></svg>
+</div>
+</div>
+</sc-for>
+</div>
+</main>
+<aside style="width: 280px; background: #FFFDF5; border-left: 8px solid #1B1F27; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: Archivo, sans-serif; font-stretch: 112%; font-weight: 900; font-size: 20px">Top 10</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ top }}" as="t" hint-placeholder-count="10">
+<li style="display: flex; align-items: baseline; gap: 10px; height: 32px; border-bottom: 1px solid #D9D4C4">
+<span style="width: 26px; font-family: Archivo, sans-serif; font-weight: 900; font-size: 20px; color: #B93A06; font-variant-numeric: tabular-nums">{{ t.rank }}</span>
+<span style="font-weight: 600; font-size: 16px; flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.name }}</span>
+<span style="font-size: 13px; color: #3C4352; font-variant-numeric: tabular-nums">{{ t.left }}</span>
+</li>
+</sc-for>
+</ol>
+<label for="find-a" style="font-size: 14px; font-weight: 600; margin-top: 4px">Find a name</label>
+<input id="find-a" type="text" value="Thu Hà" style="height: 48px; border: 2px solid #1B1F27; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; background: #FFFFFF; color: #1B1F27">
+<div style="font-size: 14px; color: #3C4352">Thu Hà is 48th, lane 131. Scroll to her lane.</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+var d = [
+["Minh Anh","Sứ Giả","#E4572E",74],["Quốc Bảo","Kẻ Lữ Hành","#1F9D8B",61],["Ngọc Trâm","Đứa Con Mặt Trăng","#7A5CFA",69],
+["Đức Long","Người Phân Xử","#E0A100",48],["Hải Yến","Kẻ Bắt Chước","#2F80ED",66],["Tuấn Kiệt","Người Giữ Lời Thề","#D6437E",39],
+["Phương Thảo","Kẻ Đánh Cược","#3FA34D",71],["Gia Huy","Người Trói Hồn","#E4572E",55],["Khánh Linh","Kẻ Bị Phong Ấn","#1F9D8B",63],
+["Bảo Ngọc","Người Dệt Thời Gian","#7A5CFA",44],["Trường Sơn","Đại Ma Thuật Gia","#E0A100",58]];
+var lanes = d.map(function (r, i) { return { lane: "L" + (i + 1), name: r[0], role: r[1], color: r[2], x: "calc(" + (r[3] * 0.84).toFixed(1) + "% - 94px)" }; });
+var top = d.slice().sort(function (a, b) { return b[3] - a[3]; }).slice(0, 10).map(function (r, i) { return { rank: i + 1, name: r[0], left: Math.round((100 - r[3]) * 3) + " m" }; });
+return { lanes: lanes, top: top };
+}
+}
+</script>
+</body>
+</html>

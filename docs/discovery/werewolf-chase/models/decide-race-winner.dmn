@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+    xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+    xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+    xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+    xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+    xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+    id="Definitions_DecideRaceWinner" name="Decide race winner (D20-1)" namespace="http://camunda.org/schema/1.0/dmn"
+    exporter="Camunda Modeler" exporterVersion="5.51.1"
+    modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+
+  <decision id="DecideRaceWinner" name="Decide race winner">
+    <description>D20-1 as accepted in discovery-package v2; BR-02, BR-03, BR-04, FR-18, FR-19, FR-20. Evaluated once per simulation step (A-16, A-34). D20-1 states hit policy F (First), but rule 1 is the only rule with winner recorded = yes and rules 2 to 5 are pairwise disjoint, so no input matches two rules and order never matters (dmn_coverage.py, finding MV-14). UNIQUE is chosen so that a future overlapping rule is flagged instead of silently shadowed. The package's single column 't_min vs T' is split into two inputs, because rules 4 and 5 compare the step end, not t_min, with T (finding MV-14).</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_DecideRaceWinner" hitPolicy="UNIQUE">
+      <input id="Input_DecideRaceWinner_WinnerRecorded" label="Winner already recorded">
+        <inputExpression id="InputExpr_DecideRaceWinner_WinnerRecorded" typeRef="boolean"><text>winnerRecorded</text></inputExpression>
+      </input>
+      <input id="Input_DecideRaceWinner_Crossings" label="Finish crossings this step">
+        <inputExpression id="InputExpr_DecideRaceWinner_Crossings" typeRef="number"><text>crossingsThisStep</text></inputExpression>
+      </input>
+      <input id="Input_DecideRaceWinner_EarliestVsT" label="Earliest crossing at or before T">
+        <inputExpression id="InputExpr_DecideRaceWinner_EarliestVsT" typeRef="boolean"><text>if crossingsThisStep = 0 then null else earliestCrossingMs &lt;= expiryMs</text></inputExpression>
+      </input>
+      <input id="Input_DecideRaceWinner_StepEndVsT" label="Step end at or after T">
+        <inputExpression id="InputExpr_DecideRaceWinner_StepEndVsT" typeRef="boolean"><text>stepEndMs &gt;= expiryMs</text></inputExpression>
+      </input>
+      <output id="Output_DecideRaceWinner_Action" label="Winner action" name="winnerAction" typeRef="string" />
+      <rule id="Rule_DecideRaceWinner_R1">
+        <description>D20-1 rule 1, FR-20: a winner is already recorded, declare nothing</description>
+        <inputEntry id="In_DecideRaceWinner_R1_0"><text>true</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R1_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R1_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R1_3"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideRaceWinner_R1_0"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideRaceWinner_R2">
+        <description>D20-1 rule 2, BR-03, FR-18: earliest crossing at or before T wins; exact tie on t, seeded draw</description>
+        <inputEntry id="In_DecideRaceWinner_R2_0"><text>false</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R2_1"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R2_2"><text>true</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R2_3"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideRaceWinner_R2_0"><text>"declareFinisher"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideRaceWinner_R3">
+        <description>D20-1 rule 3, BR-04: every crossing in this step is after T, timeout pick over all runners</description>
+        <inputEntry id="In_DecideRaceWinner_R3_0"><text>false</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R3_1"><text>&gt;= 1</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R3_2"><text>false</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R3_3"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideRaceWinner_R3_0"><text>"timeoutPick"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideRaceWinner_R4">
+        <description>D20-1 rule 4, BR-04, FR-19: no crossing and the step reaches T, timeout pick</description>
+        <inputEntry id="In_DecideRaceWinner_R4_0"><text>false</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R4_1"><text>0</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R4_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R4_3"><text>true</text></inputEntry>
+        <outputEntry id="Out_DecideRaceWinner_R4_0"><text>"timeoutPick"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideRaceWinner_R5">
+        <description>D20-1 rule 5: no crossing and T not reached, keep racing</description>
+        <inputEntry id="In_DecideRaceWinner_R5_0"><text>false</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R5_1"><text>0</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R5_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideRaceWinner_R5_3"><text>false</text></inputEntry>
+        <outputEntry id="Out_DecideRaceWinner_R5_0"><text>"none"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Definitions_DecideRaceWinner">
+      <dmndi:DMNShape id="DMNShape_DecideRaceWinner" dmnElementRef="DecideRaceWinner">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

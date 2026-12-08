@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+    xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+    xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+    xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+    xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+    xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+    id="Definitions_ValidateParticipantSetup" name="Validate participant setup" namespace="http://camunda.org/schema/1.0/dmn"
+    exporter="Camunda Modeler" exporterVersion="5.51.1"
+    modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+
+  <decision id="ClassifyNameLine" name="Classify name line">
+    <description>One pasted line (FR-03, FR-04, FR-05, FR-06). Hit policy COLLECT: a line can be counted, too long and a duplicate at once, and FR-05 and FR-06 both ask to mark it, so every applicable mark is returned. duplicateOfAnotherLine is computed by the screen (trim, NFC, case folding, A-08), which FEEL cannot do. Length unit is not stated by FR-06 (finding MV-04); string length() counts code points.</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_ClassifyNameLine" hitPolicy="COLLECT">
+      <input id="Input_ClassifyNameLine_Blank" label="Line blank after trim">
+        <inputExpression id="InputExpr_ClassifyNameLine_Blank" typeRef="boolean"><text>line.text = null or trim(line.text) = ""</text></inputExpression>
+      </input>
+      <input id="Input_ClassifyNameLine_Length" label="Name length after trim">
+        <inputExpression id="InputExpr_ClassifyNameLine_Length" typeRef="number"><text>string length(trim(line.text))</text></inputExpression>
+      </input>
+      <input id="Input_ClassifyNameLine_Duplicate" label="Equal to another line (trim, NFC, case fold)">
+        <inputExpression id="InputExpr_ClassifyNameLine_Duplicate" typeRef="boolean"><text>line.isDuplicate</text></inputExpression>
+      </input>
+      <output id="Output_ClassifyNameLine_Mark" label="Line mark" name="lineMark" typeRef="string" />
+      <rule id="Rule_ClassifyNameLine_Skip">
+        <description>FR-04: blank or whitespace-only line is skipped and not counted</description>
+        <inputEntry id="In_ClassifyNameLine_Skip_0"><text>true</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_Skip_1"><text>-</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_Skip_2"><text>-</text></inputEntry>
+        <outputEntry id="Out_ClassifyNameLine_Skip_0"><text>"skipped"</text></outputEntry>
+      </rule>
+      <rule id="Rule_ClassifyNameLine_Count">
+        <description>FR-03: every non-blank line, trimmed, is one participant</description>
+        <inputEntry id="In_ClassifyNameLine_Count_0"><text>false</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_Count_1"><text>-</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_Count_2"><text>-</text></inputEntry>
+        <outputEntry id="Out_ClassifyNameLine_Count_0"><text>"counted"</text></outputEntry>
+      </rule>
+      <rule id="Rule_ClassifyNameLine_TooLong">
+        <description>FR-06: name longer than 40 characters, mark the line</description>
+        <inputEntry id="In_ClassifyNameLine_TooLong_0"><text>false</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_TooLong_1"><text>&gt; 40</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_TooLong_2"><text>-</text></inputEntry>
+        <outputEntry id="Out_ClassifyNameLine_TooLong_0"><text>"markedTooLong"</text></outputEntry>
+      </rule>
+      <rule id="Rule_ClassifyNameLine_Dup">
+        <description>FR-05: duplicate after trim, NFC, case folding, mark every duplicate line</description>
+        <inputEntry id="In_ClassifyNameLine_Dup_0"><text>false</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_Dup_1"><text>-</text></inputEntry>
+        <inputEntry id="In_ClassifyNameLine_Dup_2"><text>true</text></inputEntry>
+        <outputEntry id="Out_ClassifyNameLine_Dup_0"><text>"markedDuplicate"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="DecideSetupBlockers" name="Decide setup blockers">
+    <description>FR-02, FR-05, FR-06, FR-07: every reason that keeps Start disabled. Hit policy COLLECT, because several reasons can hold at once and the screen shows each. No rule matching means no blocker; DecideSetupOutcome reads the list. clockValueKind is empty, notWhole or whole (FR-02).</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <decisionTable id="Table_DecideSetupBlockers" hitPolicy="COLLECT">
+      <input id="Input_DecideSetupBlockers_Count" label="Participant count">
+        <inputExpression id="InputExpr_DecideSetupBlockers_Count" typeRef="number"><text>count(lineMarks[list contains(item, "counted")])</text></inputExpression>
+      </input>
+      <input id="Input_DecideSetupBlockers_AnyDup" label="Any duplicate line">
+        <inputExpression id="InputExpr_DecideSetupBlockers_AnyDup" typeRef="boolean"><text>some m in lineMarks satisfies list contains(m, "markedDuplicate")</text></inputExpression>
+      </input>
+      <input id="Input_DecideSetupBlockers_AnyLong" label="Any too-long line">
+        <inputExpression id="InputExpr_DecideSetupBlockers_AnyLong" typeRef="boolean"><text>some m in lineMarks satisfies list contains(m, "markedTooLong")</text></inputExpression>
+      </input>
+      <input id="Input_DecideSetupBlockers_ClockKind" label="Race clock value kind">
+        <inputExpression id="InputExpr_DecideSetupBlockers_ClockKind" typeRef="string"><text>clockValueKind</text></inputExpression>
+      </input>
+      <input id="Input_DecideSetupBlockers_Clock" label="Race clock seconds">
+        <inputExpression id="InputExpr_DecideSetupBlockers_Clock" typeRef="number"><text>clockSeconds</text></inputExpression>
+      </input>
+      <output id="Output_DecideSetupBlockers_Blocker" label="Blocker" name="blocker" typeRef="string" />
+      <rule id="Rule_DecideSetupBlockers_Zero">
+        <description>FR-07: no participants</description>
+        <inputEntry id="In_DecideSetupBlockers_Zero_0"><text>0</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Zero_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Zero_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Zero_3"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Zero_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_Zero_0"><text>"COUNT_ZERO"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupBlockers_Over">
+        <description>FR-07: more than 200 participants</description>
+        <inputEntry id="In_DecideSetupBlockers_Over_0"><text>&gt; 200</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Over_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Over_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Over_3"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Over_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_Over_0"><text>"COUNT_OVER_LIMIT"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupBlockers_Dup">
+        <description>FR-05: duplicate names</description>
+        <inputEntry id="In_DecideSetupBlockers_Dup_0"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Dup_1"><text>true</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Dup_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Dup_3"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Dup_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_Dup_0"><text>"DUPLICATE_NAMES"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupBlockers_Long">
+        <description>FR-06: a name longer than 40 characters</description>
+        <inputEntry id="In_DecideSetupBlockers_Long_0"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Long_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Long_2"><text>true</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Long_3"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Long_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_Long_0"><text>"NAME_TOO_LONG"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupBlockers_Empty">
+        <description>FR-02: race clock empty</description>
+        <inputEntry id="In_DecideSetupBlockers_Empty_0"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Empty_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Empty_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Empty_3"><text>"empty"</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Empty_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_Empty_0"><text>"CLOCK_EMPTY"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupBlockers_NotWhole">
+        <description>FR-02: race clock not a whole number</description>
+        <inputEntry id="In_DecideSetupBlockers_NotWhole_0"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_NotWhole_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_NotWhole_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_NotWhole_3"><text>"notWhole"</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_NotWhole_4"><text>-</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_NotWhole_0"><text>"CLOCK_NOT_WHOLE"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupBlockers_Range">
+        <description>FR-01, FR-02: race clock outside 10-900</description>
+        <inputEntry id="In_DecideSetupBlockers_Range_0"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Range_1"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Range_2"><text>-</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Range_3"><text>"whole"</text></inputEntry>
+        <inputEntry id="In_DecideSetupBlockers_Range_4"><text>&lt; 10, &gt; 900</text></inputEntry>
+        <outputEntry id="Out_DecideSetupBlockers_Range_0"><text>"CLOCK_OUT_OF_RANGE"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="DecideSetupOutcome" name="Decide setup outcome">
+    <description>FR-02, FR-05, FR-06, FR-07 and Epic-2 INV-1: Start is enabled only with no blocker. Hit policy UNIQUE: the two rules split the blocker count with no overlap and no gap.</description>
+    <extensionElements><zeebe:versionTag value="v1.0.0" /></extensionElements>
+    <informationRequirement id="InfoReq_DecideSetupOutcome_DecideSetupBlockers">
+      <requiredDecision href="#DecideSetupBlockers" />
+    </informationRequirement>
+    <decisionTable id="Table_DecideSetupOutcome" hitPolicy="UNIQUE">
+      <input id="Input_DecideSetupOutcome_Blockers" label="Number of blockers">
+        <inputExpression id="InputExpr_DecideSetupOutcome_Blockers" typeRef="number"><text>count(if DecideSetupBlockers = null then [] else DecideSetupBlockers)</text></inputExpression>
+      </input>
+      <output id="Output_DecideSetupOutcome_Outcome" label="Setup outcome" name="setupOutcome" typeRef="string" />
+      <rule id="Rule_DecideSetupOutcome_Enable">
+        <description>Epic-2 INV-1: no blocker, enable Start</description>
+        <inputEntry id="In_DecideSetupOutcome_Enable_0"><text>0</text></inputEntry>
+        <outputEntry id="Out_DecideSetupOutcome_Enable_0"><text>"enableStart"</text></outputEntry>
+      </rule>
+      <rule id="Rule_DecideSetupOutcome_Disable">
+        <description>FR-02, FR-05 to FR-07: one or more blockers, Start disabled and reasons shown</description>
+        <inputEntry id="In_DecideSetupOutcome_Disable_0"><text>&gt; 0</text></inputEntry>
+        <outputEntry id="Out_DecideSetupOutcome_Disable_0"><text>"disableStart"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Definitions_ValidateParticipantSetup">
+      <dmndi:DMNShape id="DMNShape_ClassifyNameLine" dmnElementRef="ClassifyNameLine">
+        <dc:Bounds height="80" width="180" x="160" y="300" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_DecideSetupBlockers" dmnElementRef="DecideSetupBlockers">
+        <dc:Bounds height="80" width="180" x="420" y="300" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_DecideSetupOutcome" dmnElementRef="DecideSetupOutcome">
+        <dc:Bounds height="80" width="180" x="420" y="100" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_DecideSetupOutcome_DecideSetupBlockers" dmnElementRef="InfoReq_DecideSetupOutcome_DecideSetupBlockers">
+        <di:waypoint x="510" y="300" />
+        <di:waypoint x="510" y="180" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

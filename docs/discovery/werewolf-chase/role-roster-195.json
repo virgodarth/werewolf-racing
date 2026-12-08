@@ -1,0 +1,1566 @@
+{
+ "source": "role-roster-source.txt, section 4 (Virgo, 2026-12-04)",
+ "note": "Original unofficial roster 'Ma Sói: The Grand Grimoire'. Draft: abilities are not rules-locked. The race uses id, names, faction and color only.",
+ "roles": [
+  {
+   "id": "V001",
+   "name_en": "Seer",
+   "name_vi": "Tiên Tri",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Inspects one player's faction each night."
+  },
+  {
+   "id": "V002",
+   "name_en": "Aura Seer",
+   "name_vi": "Tiên Tri Hào Quang",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Detects whether a player used a night ability."
+  },
+  {
+   "id": "V003",
+   "name_en": "Apprentice Seer",
+   "name_vi": "Tiên Tri Tập Sự",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Inherits the Seer's ability after their death."
+  },
+  {
+   "id": "V004",
+   "name_en": "Oracle",
+   "name_vi": "Nhà Tiên Tri",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Receives one cryptic clue about the village each night."
+  },
+  {
+   "id": "V005",
+   "name_en": "Detective",
+   "name_vi": "Thám Tử",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Checks whether either neighbor is a wolf."
+  },
+  {
+   "id": "V006",
+   "name_en": "Investigator",
+   "name_vi": "Điều Tra Viên",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Investigates two players and learns whether they share a faction."
+  },
+  {
+   "id": "V007",
+   "name_en": "Archivist",
+   "name_vi": "Người Lưu Trữ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game, examines one eliminated role."
+  },
+  {
+   "id": "V008",
+   "name_en": "Watcher",
+   "name_vi": "Người Quan Sát",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns who visited a selected player."
+  },
+  {
+   "id": "V009",
+   "name_en": "Tracker",
+   "name_vi": "Kẻ Theo Dấu",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns whom a selected player targeted."
+  },
+  {
+   "id": "V010",
+   "name_en": "Medium",
+   "name_vi": "Nhà Ngoại Cảm",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Receives a limited clue from one dead player."
+  },
+  {
+   "id": "V011",
+   "name_en": "Dream Reader",
+   "name_vi": "Người Đọc Mộng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Receives a symbolic clue about a wolf each night."
+  },
+  {
+   "id": "V012",
+   "name_en": "Bloodhound",
+   "name_vi": "Chó Săn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Knows whether a selected player has a wolf-aligned scent."
+  },
+  {
+   "id": "V013",
+   "name_en": "Cartographer",
+   "name_vi": "Nhà Bản Đồ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns the number of hostile players in one half of the seating circle."
+  },
+  {
+   "id": "V014",
+   "name_en": "Truthkeeper",
+   "name_vi": "Người Giữ Sự Thật",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game verifies one public claim as true or false."
+  },
+  {
+   "id": "V015",
+   "name_en": "Census Keeper",
+   "name_vi": "Người Kiểm Kê",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns how many players belong to a specified faction."
+  },
+  {
+   "id": "V016",
+   "name_en": "Bodyguard",
+   "name_vi": "Vệ Sĩ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Protects one other player each night."
+  },
+  {
+   "id": "V017",
+   "name_en": "Priest",
+   "name_vi": "Linh Mục",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Grants one player night immunity once per game."
+  },
+  {
+   "id": "V018",
+   "name_en": "Witch",
+   "name_vi": "Phù Thủy",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Uses one healing potion and one poison potion, each once."
+  },
+  {
+   "id": "V019",
+   "name_en": "Herbalist",
+   "name_vi": "Thầy Thuốc",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Prevents one status effect each night."
+  },
+  {
+   "id": "V020",
+   "name_en": "Guardian Angel",
+   "name_vi": "Thiên Thần Hộ Mệnh",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Protects one assigned player until they die or the game ends."
+  },
+  {
+   "id": "V021",
+   "name_en": "Shieldbearer",
+   "name_vi": "Người Mang Khiên",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Absorbs the first attack against themselves."
+  },
+  {
+   "id": "V022",
+   "name_en": "Medic",
+   "name_vi": "Bác Sĩ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Can save a player from a normal night attack once per game."
+  },
+  {
+   "id": "V023",
+   "name_en": "Plague Doctor",
+   "name_vi": "Bác Sĩ Dịch Hạch",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Cures a harmful condition affecting one player."
+  },
+  {
+   "id": "V024",
+   "name_en": "Sentinel",
+   "name_vi": "Người Canh Gác",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Makes one location immune to a special attack."
+  },
+  {
+   "id": "V025",
+   "name_en": "Lifebinder",
+   "name_vi": "Người Kết Sinh Mệnh",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Links two players; the first attack on either is shared and prevented once."
+  },
+  {
+   "id": "V026",
+   "name_en": "Alchemist",
+   "name_vi": "Nhà Giả Kim",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Converts one incoming poison into protection."
+  },
+  {
+   "id": "V027",
+   "name_en": "Purifier",
+   "name_vi": "Người Thanh Tẩy",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Removes one curse or conversion attempt."
+  },
+  {
+   "id": "V028",
+   "name_en": "Ward Keeper",
+   "name_vi": "Người Trấn Ấn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Prevents a target from being redirected tonight."
+  },
+  {
+   "id": "V029",
+   "name_en": "Phoenix Keeper",
+   "name_vi": "Người Giữ Phượng Hoàng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Revives one eliminated villager once per game."
+  },
+  {
+   "id": "V030",
+   "name_en": "Sanctuary Keeper",
+   "name_vi": "Người Giữ Thánh Địa",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Creates a one-night sanctuary protecting adjacent players."
+  },
+  {
+   "id": "V031",
+   "name_en": "Mayor",
+   "name_vi": "Thị Trưởng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Has two votes after publicly revealing their role."
+  },
+  {
+   "id": "V032",
+   "name_en": "Prince",
+   "name_vi": "Hoàng Tử",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Survives the first successful daytime execution."
+  },
+  {
+   "id": "V033",
+   "name_en": "Pacifist",
+   "name_vi": "Người Hòa Giải",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Must vote to spare a nominated player."
+  },
+  {
+   "id": "V034",
+   "name_en": "Magistrate",
+   "name_vi": "Quan Tòa",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game breaks a voting tie."
+  },
+  {
+   "id": "V035",
+   "name_en": "Judge",
+   "name_vi": "Thẩm Phán",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Can demand one immediate public vote once per game."
+  },
+  {
+   "id": "V036",
+   "name_en": "Orator",
+   "name_vi": "Nhà Hùng Biện",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Gains a public bonus vote after correctly identifying a wolf."
+  },
+  {
+   "id": "V037",
+   "name_en": "Silencer",
+   "name_vi": "Người Giữ Im Lặng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game prevents one player from speaking next day."
+  },
+  {
+   "id": "V038",
+   "name_en": "Rebel",
+   "name_vi": "Kẻ Nổi Loạn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Can reject one public nomination once per game."
+  },
+  {
+   "id": "V039",
+   "name_en": "Bailiff",
+   "name_vi": "Chấp Pháp Viên",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Can prevent a tied vote from resulting in execution."
+  },
+  {
+   "id": "V040",
+   "name_en": "Town Crier",
+   "name_vi": "Người Đánh Chuông",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Announces a moderator-confirmed public clue."
+  },
+  {
+   "id": "V041",
+   "name_en": "Senator",
+   "name_vi": "Nghị Sĩ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Their vote counts double on the final day."
+  },
+  {
+   "id": "V042",
+   "name_en": "Advocate",
+   "name_vi": "Luật Sư",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game grants a nominated player an additional defense turn."
+  },
+  {
+   "id": "V043",
+   "name_en": "Sheriff",
+   "name_vi": "Cảnh Trưởng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game investigates a player before voting."
+  },
+  {
+   "id": "V044",
+   "name_en": "Elector",
+   "name_vi": "Người Bầu Chọn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Can transfer their vote to another player once."
+  },
+  {
+   "id": "V045",
+   "name_en": "Executioner",
+   "name_vi": "Đao Phủ Công Lý",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game executes a player only if the village has unanimously approved."
+  },
+  {
+   "id": "V046",
+   "name_en": "Hunter",
+   "name_vi": "Thợ Săn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "On elimination, chooses one player to eliminate with them."
+  },
+  {
+   "id": "V047",
+   "name_en": "Tough Guy",
+   "name_vi": "Kẻ Cứng Cỏi",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Survives one wolf attack and dies at the next dawn."
+  },
+  {
+   "id": "V048",
+   "name_en": "Insomniac",
+   "name_vi": "Người Mất Ngủ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns whether at least one neighbor awakened."
+  },
+  {
+   "id": "V049",
+   "name_en": "Mason",
+   "name_vi": "Thành Viên Hội Tam Điểm",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Recognizes other Masons on the first night."
+  },
+  {
+   "id": "V050",
+   "name_en": "Little Girl",
+   "name_vi": "Cô Bé",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Secretly observes the wolf phase, with a risk of discovery."
+  },
+  {
+   "id": "V051",
+   "name_en": "Ghost",
+   "name_vi": "Hồn Ma",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "After death, sends one moderator-approved symbolic clue each night."
+  },
+  {
+   "id": "V052",
+   "name_en": "Martyr",
+   "name_vi": "Người Tử Vì Đạo",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Can sacrifice themselves to cancel one attack against another player."
+  },
+  {
+   "id": "V053",
+   "name_en": "Old Hag",
+   "name_vi": "Phù Thủy Già",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Exiles one player from the next day's discussion."
+  },
+  {
+   "id": "V054",
+   "name_en": "Cupid",
+   "name_vi": "Thần Tình Yêu",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Links two players; if one dies, the other dies too."
+  },
+  {
+   "id": "V055",
+   "name_en": "Fortune Teller",
+   "name_vi": "Thầy Bói",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns the exact role of one player once per night."
+  },
+  {
+   "id": "V056",
+   "name_en": "Blacksmith",
+   "name_vi": "Thợ Rèn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Creates a one-use protective token."
+  },
+  {
+   "id": "V057",
+   "name_en": "Locksmith",
+   "name_vi": "Thợ Khóa",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Locks one player's night ability for one round."
+  },
+  {
+   "id": "V058",
+   "name_en": "Bell Keeper",
+   "name_vi": "Người Giữ Chuông",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Receives a warning when an attack is redirected."
+  },
+  {
+   "id": "V059",
+   "name_en": "Timekeeper",
+   "name_vi": "Người Giữ Thời Gian",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game delays one ability's resolution until dawn."
+  },
+  {
+   "id": "V060",
+   "name_en": "Alibi Maker",
+   "name_vi": "Người Tạo Bằng Chứng Ngoại Phạm",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Gives one player a false but publicly unverified alibi marker."
+  },
+  {
+   "id": "V061",
+   "name_en": "Baker",
+   "name_vi": "Thợ Làm Bánh",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Receives a clue if a hostile player sits beside them."
+  },
+  {
+   "id": "V062",
+   "name_en": "Innkeeper",
+   "name_vi": "Chủ Quán Trọ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Protects one guest from ordinary attacks."
+  },
+  {
+   "id": "V063",
+   "name_en": "Gravekeeper",
+   "name_vi": "Người Giữ Nghĩa Trang",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Knows the faction of the most recently eliminated player."
+  },
+  {
+   "id": "V064",
+   "name_en": "Librarian",
+   "name_vi": "Thủ Thư",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Receives a clue about one randomly selected role in play."
+  },
+  {
+   "id": "V065",
+   "name_en": "Blacksmith Apprentice",
+   "name_vi": "Học Việc Thợ Rèn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Repairs one destroyed protective item."
+  },
+  {
+   "id": "V066",
+   "name_en": "Falconer",
+   "name_vi": "Người Huấn Luyện Chim Ưng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Tracks one player and learns if they moved targets."
+  },
+  {
+   "id": "V067",
+   "name_en": "Falcon",
+   "name_vi": "Chim Ưng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Delivers a one-time message from one living player to another anonymously."
+  },
+  {
+   "id": "V068",
+   "name_en": "Astronomer",
+   "name_vi": "Nhà Thiên Văn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns whether the number of hostile players increased or decreased."
+  },
+  {
+   "id": "V069",
+   "name_en": "Gardener",
+   "name_vi": "Người Làm Vườn",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Plants a mark that reveals whether its target was attacked."
+  },
+  {
+   "id": "V070",
+   "name_en": "Clockmaker",
+   "name_vi": "Thợ Đồng Hồ",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Learns the number of distinct night actions used."
+  },
+  {
+   "id": "V071",
+   "name_en": "Locksmith's Daughter",
+   "name_vi": "Con Gái Thợ Khóa",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Detects whether a target's ability was blocked."
+  },
+  {
+   "id": "V072",
+   "name_en": "Pilgrim",
+   "name_vi": "Người Hành Hương",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Becomes immune to the first conversion attempt."
+  },
+  {
+   "id": "V073",
+   "name_en": "Relic Keeper",
+   "name_vi": "Người Giữ Thánh Vật",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Holds a relic that reveals one faction once per game."
+  },
+  {
+   "id": "V074",
+   "name_en": "Storyteller",
+   "name_vi": "Người Kể Chuyện",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Once per game asks the moderator for a clue about the previous night."
+  },
+  {
+   "id": "V075",
+   "name_en": "Last Survivor",
+   "name_vi": "Người Sống Sót Cuối Cùng",
+   "faction": "VILLAGE",
+   "color": "#D4AC67",
+   "ability_en": "Gains one extra protection if they are the final living villager specialist."
+  },
+  {
+   "id": "W076",
+   "name_en": "Alpha Wolf",
+   "name_vi": "Lang Vương",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Leads the pack and breaks a wolf-vote tie."
+  },
+  {
+   "id": "W077",
+   "name_en": "White Wolf",
+   "name_vi": "Bạch Lang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Secretly hunts wolves on alternating nights; wins alone."
+  },
+  {
+   "id": "W078",
+   "name_en": "Dire Wolf",
+   "name_vi": "Sói Khổng Lồ",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Bonds with a player; gains a special survival condition."
+  },
+  {
+   "id": "W079",
+   "name_en": "Blood Alpha",
+   "name_vi": "Huyết Lang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Once per game turns an eligible attack into a conversion."
+  },
+  {
+   "id": "W080",
+   "name_en": "Elder Wolf",
+   "name_vi": "Sói Cổ Đại",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Survives one additional execution attempt."
+  },
+  {
+   "id": "W081",
+   "name_en": "Shadow Alpha",
+   "name_vi": "Ảnh Lang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Hides their identity from one investigation."
+  },
+  {
+   "id": "W082",
+   "name_en": "War Chief",
+   "name_vi": "Thủ Lĩnh Chiến Tranh",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Enables a second pack target once per game."
+  },
+  {
+   "id": "W083",
+   "name_en": "Iron Wolf",
+   "name_vi": "Thiết Lang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Cannot be redirected by ordinary redirection abilities."
+  },
+  {
+   "id": "W084",
+   "name_en": "Moon King",
+   "name_vi": "Nguyệt Vương",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Chooses one wolf ability to strengthen each night."
+  },
+  {
+   "id": "W085",
+   "name_en": "Pack Regent",
+   "name_vi": "Nhiếp Chính Lang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Takes leadership if the Alpha dies."
+  },
+  {
+   "id": "W086",
+   "name_en": "Wolf",
+   "name_vi": "Người Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Participates in the pack's nightly attack."
+  },
+  {
+   "id": "W087",
+   "name_en": "Wolf Cub",
+   "name_vi": "Sói Con",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Death enables one additional pack attack next night."
+  },
+  {
+   "id": "W088",
+   "name_en": "Big Bad Wolf",
+   "name_vi": "Sói Đại Ác",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Attacks an additional eligible neighbor under specific conditions."
+  },
+  {
+   "id": "W089",
+   "name_en": "Rabid Wolf",
+   "name_vi": "Sói Dại",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Inflicts a one-night illness instead of immediate elimination."
+  },
+  {
+   "id": "W090",
+   "name_en": "Execution Wolf",
+   "name_vi": "Sói Hành Quyết",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Gains an attack bonus against an unprotected target once."
+  },
+  {
+   "id": "W091",
+   "name_en": "Ambush Wolf",
+   "name_vi": "Sói Phục Kích",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Can bypass one ordinary protective ability once."
+  },
+  {
+   "id": "W092",
+   "name_en": "Bone Crusher",
+   "name_vi": "Sói Nghiền Xương",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Leaves a wound that prevents the target from using their ability."
+  },
+  {
+   "id": "W093",
+   "name_en": "Night Stalker",
+   "name_vi": "Sói Rình Đêm",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Avoids one tracking ability."
+  },
+  {
+   "id": "W094",
+   "name_en": "Blood Hunter",
+   "name_vi": "Sói Săn Máu",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Receives a clue about previously attacked targets."
+  },
+  {
+   "id": "W095",
+   "name_en": "Siege Wolf",
+   "name_vi": "Sói Công Thành",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Can target a protected player once per game, subject to immunity."
+  },
+  {
+   "id": "W096",
+   "name_en": "Sorcerer",
+   "name_vi": "Pháp Sư Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Investigates one player's role for the pack."
+  },
+  {
+   "id": "W097",
+   "name_en": "Minion",
+   "name_vi": "Kẻ Phản Bội",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Knows the wolves and supports their victory."
+  },
+  {
+   "id": "W098",
+   "name_en": "Black Wolf",
+   "name_vi": "Hắc Lang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Silences one player during the next day."
+  },
+  {
+   "id": "W099",
+   "name_en": "Masked Wolf",
+   "name_vi": "Sói Đeo Mặt Nạ",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Appears village-aligned to one investigation."
+  },
+  {
+   "id": "W100",
+   "name_en": "Mimic Wolf",
+   "name_vi": "Sói Bắt Chước",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Copies one passive ability until dawn."
+  },
+  {
+   "id": "W101",
+   "name_en": "Whisper Wolf",
+   "name_vi": "Sói Thì Thầm",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Sends an anonymous message through the moderator."
+  },
+  {
+   "id": "W102",
+   "name_en": "False Seer",
+   "name_vi": "Tiên Tri Giả",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Gives one false investigation result to a designated information role."
+  },
+  {
+   "id": "W103",
+   "name_en": "Dream Wolf",
+   "name_vi": "Sói Trong Mơ",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Remains hidden from the pack until a condition is met."
+  },
+  {
+   "id": "W104",
+   "name_en": "Veil Wolf",
+   "name_vi": "Sói Màn Sương",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Hides one wolf's identity after death."
+  },
+  {
+   "id": "W105",
+   "name_en": "Spy Wolf",
+   "name_vi": "Sói Gián Điệp",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Learns which player was investigated by a selected role."
+  },
+  {
+   "id": "W106",
+   "name_en": "Cursed Wolf",
+   "name_vi": "Sói Nguyền",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Converts an eligible cursed villager under defined conditions."
+  },
+  {
+   "id": "W107",
+   "name_en": "Wild Wolf",
+   "name_vi": "Sói Hoang",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Becomes stronger when the pack loses members."
+  },
+  {
+   "id": "W108",
+   "name_en": "Shapeshifter Wolf",
+   "name_vi": "Sói Biến Hình",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Changes their displayed role once per game."
+  },
+  {
+   "id": "W109",
+   "name_en": "Moon Cursed",
+   "name_vi": "Kẻ Nguyền Trăng",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Passively corrupts one player's faction reading."
+  },
+  {
+   "id": "W110",
+   "name_en": "Feral Wolf",
+   "name_vi": "Sói Hoang Dã",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Cannot be affected by ordinary silence effects."
+  },
+  {
+   "id": "W111",
+   "name_en": "Frost Wolf",
+   "name_vi": "Sói Băng",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Freezes one player's night ability for a round."
+  },
+  {
+   "id": "W112",
+   "name_en": "Ash Wolf",
+   "name_vi": "Sói Tro",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Leaves a false attack trace."
+  },
+  {
+   "id": "W113",
+   "name_en": "Thorn Wolf",
+   "name_vi": "Sói Gai",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Retaliates against an attacker once."
+  },
+  {
+   "id": "W114",
+   "name_en": "Hollow Wolf",
+   "name_vi": "Sói Rỗng",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Appears dead to one information ability."
+  },
+  {
+   "id": "W115",
+   "name_en": "Moonbound Wolf",
+   "name_vi": "Sói Trói Trăng",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Gains a special bonus when bonded with another wolf."
+  },
+  {
+   "id": "W116",
+   "name_en": "Lone Wolf",
+   "name_vi": "Sói Cô Độc",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Wins only if they meet their special final-survivor condition."
+  },
+  {
+   "id": "W117",
+   "name_en": "Fruit Brute",
+   "name_vi": "Sói Ăn Chay",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Changes the pack's attack condition when last wolf alive."
+  },
+  {
+   "id": "W118",
+   "name_en": "Pack Healer",
+   "name_vi": "Lang Y",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Protects one wolf from an attack."
+  },
+  {
+   "id": "W119",
+   "name_en": "Pack Guardian",
+   "name_vi": "Hộ Vệ Bầy Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Protects the Alpha once per game."
+  },
+  {
+   "id": "W120",
+   "name_en": "Pack Seer",
+   "name_vi": "Tiên Tri Bầy Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Learns whether a player is village or hostile."
+  },
+  {
+   "id": "W121",
+   "name_en": "Wolf Tactician",
+   "name_vi": "Quân Sư Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Learns whether a proposed target has protection."
+  },
+  {
+   "id": "W122",
+   "name_en": "Wolf Messenger",
+   "name_vi": "Sứ Giả Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Communicates one secret pack decision to another wolf."
+  },
+  {
+   "id": "W123",
+   "name_en": "Wolf Trapper",
+   "name_vi": "Sói Đặt Bẫy",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Punishes a player who targets a chosen wolf."
+  },
+  {
+   "id": "W124",
+   "name_en": "Wolf Necromancer",
+   "name_vi": "Sói Gọi Hồn",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Temporarily conceals the faction of a dead wolf."
+  },
+  {
+   "id": "W125",
+   "name_en": "Wolf Alchemist",
+   "name_vi": "Sói Giả Kim",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Alters one attack's status effect."
+  },
+  {
+   "id": "W126",
+   "name_en": "Wolf Puppeteer",
+   "name_vi": "Sói Điều Khiển",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Redirects one eligible player's ability."
+  },
+  {
+   "id": "W127",
+   "name_en": "Wolf Illusionist",
+   "name_vi": "Sói Ảo Thuật",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Creates a false trace of a night action."
+  },
+  {
+   "id": "W128",
+   "name_en": "Wolf Berserker",
+   "name_vi": "Sói Cuồng Nộ",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Gains a one-time attack after a pack member dies."
+  },
+  {
+   "id": "W129",
+   "name_en": "Wolf Prophet",
+   "name_vi": "Tiên Tri Sói",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Predicts one player's next action category."
+  },
+  {
+   "id": "W130",
+   "name_en": "Wolf Assassin",
+   "name_vi": "Sói Ám Sát",
+   "faction": "WEREWOLF",
+   "color": "#A94A48",
+   "ability_en": "Once per game makes an attack that ignores ordinary protection."
+  },
+  {
+   "id": "I131",
+   "name_en": "Vampire Lord",
+   "name_vi": "Ma Cà Rồng Chúa",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Leads the vampire faction and coordinates attacks."
+  },
+  {
+   "id": "I132",
+   "name_en": "Vampire",
+   "name_vi": "Ma Cà Rồng",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Participates in the vampire attack."
+  },
+  {
+   "id": "I133",
+   "name_en": "Vampire Queen",
+   "name_vi": "Nữ Hoàng Ma Cà Rồng",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Converts one eligible player once."
+  },
+  {
+   "id": "I134",
+   "name_en": "Blood Knight",
+   "name_vi": "Huyết Kỵ Sĩ",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Protects the vampire leader."
+  },
+  {
+   "id": "I135",
+   "name_en": "Nosferatu",
+   "name_vi": "Ma Cà Rồng Nosferatu",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Appears village-aligned to one investigation."
+  },
+  {
+   "id": "I136",
+   "name_en": "Blood Seer",
+   "name_vi": "Huyết Tiên Tri",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Investigates whether a target belongs to a supernatural faction."
+  },
+  {
+   "id": "I137",
+   "name_en": "Night Bride",
+   "name_vi": "Cô Dâu Bóng Đêm",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Bonds two players; their elimination affects each other."
+  },
+  {
+   "id": "I138",
+   "name_en": "Crimson Priest",
+   "name_vi": "Hồng Y Huyết Giáo",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Blocks one healing ability."
+  },
+  {
+   "id": "I139",
+   "name_en": "Daywalker",
+   "name_vi": "Kẻ Đi Dưới Ánh Mặt Trời",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Survives one daytime elimination attempt."
+  },
+  {
+   "id": "I140",
+   "name_en": "Blood Collector",
+   "name_vi": "Kẻ Thu Thập Máu",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins after collecting marks from three eliminated players."
+  },
+  {
+   "id": "I141",
+   "name_en": "Cult Leader",
+   "name_vi": "Giáo Chủ",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Recruits one eligible player per night."
+  },
+  {
+   "id": "I142",
+   "name_en": "High Priestess",
+   "name_vi": "Nữ Tế Tối Cao",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Protects one cult member from conversion."
+  },
+  {
+   "id": "I143",
+   "name_en": "Cult Acolyte",
+   "name_vi": "Tín Đồ",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Knows the cult leader and supports cult victory."
+  },
+  {
+   "id": "I144",
+   "name_en": "Plague Lord",
+   "name_vi": "Chúa Dịch Bệnh",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Spreads a persistent plague mark."
+  },
+  {
+   "id": "I145",
+   "name_en": "Demon",
+   "name_vi": "Ác Quỷ",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if a specified number of players die by their ability."
+  },
+  {
+   "id": "I146",
+   "name_en": "Banshee",
+   "name_vi": "Nữ Quỷ Báo Tử",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "On elimination, silences a target for the next day."
+  },
+  {
+   "id": "I147",
+   "name_en": "Revenant",
+   "name_vi": "Kẻ Báo Thù",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Returns once after death and seeks a designated target."
+  },
+  {
+   "id": "I148",
+   "name_en": "Necromancer",
+   "name_vi": "Pháp Sư Hắc Ám",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Commands one dead player's ability once."
+  },
+  {
+   "id": "I149",
+   "name_en": "Shadow King",
+   "name_vi": "Vua Bóng Tối",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins when all players of a specified faction are eliminated."
+  },
+  {
+   "id": "I150",
+   "name_en": "Soul Collector",
+   "name_vi": "Người Thu Thập Linh Hồn",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Collects a soul mark whenever a player is eliminated."
+  },
+  {
+   "id": "I151",
+   "name_en": "Tanner",
+   "name_vi": "Kẻ Tự Hủy",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if eliminated by daytime execution."
+  },
+  {
+   "id": "I152",
+   "name_en": "Hoodlum",
+   "name_vi": "Kẻ Lưu Manh",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Selects two targets; wins if both die while they survive."
+  },
+  {
+   "id": "I153",
+   "name_en": "Nostradamus",
+   "name_vi": "Nhà Tiên Tri Định Mệnh",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Predicts a winning faction and wins alone if correct and alive."
+  },
+  {
+   "id": "I154",
+   "name_en": "Assassin",
+   "name_vi": "Sát Thủ",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins by eliminating a designated target."
+  },
+  {
+   "id": "I155",
+   "name_en": "Gambler",
+   "name_vi": "Con Bạc",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Bets on a player surviving the next day; wins after three correct bets."
+  },
+  {
+   "id": "I156",
+   "name_en": "Jester",
+   "name_vi": "Chú Hề",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if the village executes them."
+  },
+  {
+   "id": "I157",
+   "name_en": "Survivor",
+   "name_vi": "Kẻ Sống Sót",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins by surviving until the game's end."
+  },
+  {
+   "id": "I158",
+   "name_en": "Collector",
+   "name_vi": "Người Sưu Tầm",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins by collecting three unique role marks."
+  },
+  {
+   "id": "I159",
+   "name_en": "Rival",
+   "name_vi": "Kẻ Đối Đầu",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if their assigned rival is eliminated before them."
+  },
+  {
+   "id": "I160",
+   "name_en": "Martyr of Chaos",
+   "name_vi": "Tử Sĩ Hỗn Mang",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if eliminated by a hostile faction."
+  },
+  {
+   "id": "I161",
+   "name_en": "Chupacabra",
+   "name_vi": "Quái Thú Chupacabra",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Hunts wolves; receives a new victory condition if none remain."
+  },
+  {
+   "id": "I162",
+   "name_en": "Sasquatch",
+   "name_vi": "Người Tuyết",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Changes allegiance after the pack misses an attack."
+  },
+  {
+   "id": "I163",
+   "name_en": "Leprechaun",
+   "name_vi": "Yêu Tinh",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Redirects an eligible attack to an adjacent target."
+  },
+  {
+   "id": "I164",
+   "name_en": "Bogeyman",
+   "name_vi": "Ông Kẹ",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if all players who perform night actions are eliminated."
+  },
+  {
+   "id": "I165",
+   "name_en": "Doppelgänger",
+   "name_vi": "Kẻ Song Trùng",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Copies a selected player's role after their elimination."
+  },
+  {
+   "id": "I166",
+   "name_en": "Plague Carrier",
+   "name_vi": "Người Mang Dịch",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins when all living players have been marked."
+  },
+  {
+   "id": "I167",
+   "name_en": "Phantom",
+   "name_vi": "Bóng Ma",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins by surviving in a state of partial elimination."
+  },
+  {
+   "id": "I168",
+   "name_en": "Chaos Weaver",
+   "name_vi": "Kẻ Dệt Hỗn Mang",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Changes one player's win condition once."
+  },
+  {
+   "id": "I169",
+   "name_en": "Collector of Names",
+   "name_vi": "Kẻ Đánh Cắp Danh Tính",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins by correctly identifying three hidden roles."
+  },
+  {
+   "id": "I170",
+   "name_en": "The Nameless",
+   "name_vi": "Kẻ Vô Danh",
+   "faction": "INDEPENDENT",
+   "color": "#8062A8",
+   "ability_en": "Wins if no player correctly identifies their role before the end."
+  },
+  {
+   "id": "N171",
+   "name_en": "Cursed Villager",
+   "name_vi": "Dân Làng Bị Nguyền",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Becomes a wolf after an eligible wolf attack."
+  },
+  {
+   "id": "N172",
+   "name_en": "Wild Child",
+   "name_vi": "Đứa Trẻ Hoang Dã",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Changes faction when their chosen role model dies."
+  },
+  {
+   "id": "N173",
+   "name_en": "Drunk",
+   "name_vi": "Kẻ Say Rượu",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Receives a random replacement role at a specified night."
+  },
+  {
+   "id": "N174",
+   "name_en": "Lycan",
+   "name_vi": "Người Hóa Sói",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Village member who appears wolf-aligned to specified investigations."
+  },
+  {
+   "id": "N175",
+   "name_en": "The Thing",
+   "name_vi": "Sinh Vật Bí Ẩn",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Secretly taps an adjacent player each night."
+  },
+  {
+   "id": "N176",
+   "name_en": "Mirror Soul",
+   "name_vi": "Linh Hồn Phản Chiếu",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Copies the result of one ability used against them."
+  },
+  {
+   "id": "N177",
+   "name_en": "Shifting Child",
+   "name_vi": "Đứa Trẻ Biến Đổi",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Changes role when a scenario condition is fulfilled."
+  },
+  {
+   "id": "N178",
+   "name_en": "Broken Crown",
+   "name_vi": "Vương Miện Vỡ",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Changes the vote count of the player holding it."
+  },
+  {
+   "id": "N179",
+   "name_en": "The Witness",
+   "name_vi": "Nhân Chứng",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Knows a public event happened but not who caused it."
+  },
+  {
+   "id": "N180",
+   "name_en": "Moon Oracle",
+   "name_vi": "Nguyệt Tiên Tri",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Receives a faction clue on every full-moon round."
+  },
+  {
+   "id": "N181",
+   "name_en": "False Martyr",
+   "name_vi": "Kẻ Tử Vì Đạo Giả",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Creates a false death report once per game."
+  },
+  {
+   "id": "N182",
+   "name_en": "Doppel Shade",
+   "name_vi": "Ảnh Song Trùng",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Mimics one role's visible behavior but not its actual win condition."
+  },
+  {
+   "id": "N183",
+   "name_en": "The Forgotten",
+   "name_vi": "Kẻ Bị Lãng Quên",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Their identity is hidden from the first role-reveal event."
+  },
+  {
+   "id": "N184",
+   "name_en": "Soulbound",
+   "name_vi": "Người Trói Hồn",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Shares one special condition with an assigned player."
+  },
+  {
+   "id": "N185",
+   "name_en": "The Herald",
+   "name_vi": "Sứ Giả",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Announces one moderator-approved hidden event."
+  },
+  {
+   "id": "N186",
+   "name_en": "Moon Child",
+   "name_vi": "Đứa Con Mặt Trăng",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Gains a temporary ability during a full-moon round."
+  },
+  {
+   "id": "N187",
+   "name_en": "The Wanderer",
+   "name_vi": "Kẻ Lữ Hành",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Moves their seat-linked target once per game."
+  },
+  {
+   "id": "N188",
+   "name_en": "The Mimic",
+   "name_vi": "Kẻ Bắt Chước",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Copies a selected role's faction, not its ability."
+  },
+  {
+   "id": "N189",
+   "name_en": "The Arbiter",
+   "name_vi": "Người Phân Xử",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Can change a tie outcome once per game."
+  },
+  {
+   "id": "N190",
+   "name_en": "The Gambit",
+   "name_vi": "Kẻ Đánh Cược",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Selects one of two hidden victory conditions at setup."
+  },
+  {
+   "id": "N191",
+   "name_en": "The Sealed One",
+   "name_vi": "Kẻ Bị Phong Ấn",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Cannot activate their ability until a condition is met."
+  },
+  {
+   "id": "N192",
+   "name_en": "The Time Weaver",
+   "name_vi": "Người Dệt Thời Gian",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Repeats one previously used passive effect once."
+  },
+  {
+   "id": "N193",
+   "name_en": "The Oathkeeper",
+   "name_vi": "Người Giữ Lời Thề",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Must fulfill a public or secret objective."
+  },
+  {
+   "id": "N194",
+   "name_en": "The Void Walker",
+   "name_vi": "Kẻ Du Hành Hư Không",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Ignores one targeting effect per game."
+  },
+  {
+   "id": "N195",
+   "name_en": "The Grand Trickster",
+   "name_vi": "Đại Ma Thuật Gia",
+   "faction": "SPECIAL",
+   "color": "#57969B",
+   "ability_en": "Changes one eligible public game rule once per game."
+  }
+ ]
+}
