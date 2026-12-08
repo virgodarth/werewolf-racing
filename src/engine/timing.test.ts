@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createGame } from './index';
 import { makeNames, ROSTER, runToWinner, toReady } from './test-support/harness';
 
@@ -20,7 +20,11 @@ function firstCrossings(runners: number, range: { from: number; count: number })
 }
 
 describe('the shipped engine keeps A-36 timing (AC-FE-19, TC-20)', () => {
-  const one = firstCrossings(1, ONE_RUNNER_SEEDS);
+  // Run in beforeAll, not at collection, so a failure names the clause that broke (RV-04).
+  let one: number[] = [];
+  beforeAll(() => {
+    one = firstCrossings(1, ONE_RUNNER_SEEDS);
+  }, 60_000);
 
   it('AC-FE-19 a: over 1,000 one-runner races no crossing is before 16 s', () => {
     expect(Math.min(...one)).toBeGreaterThanOrEqual(16_000);
