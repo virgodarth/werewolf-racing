@@ -1,5 +1,6 @@
 // Movement (A-36): fixed 60 Hz steps on a track of length 1.0. Imports no role code (BR-01).
 // Only + - * / and comparisons on float64, so replay is identical across browsers (FAQ Q-12).
+import { STEPS_PER_SECOND } from './clock';
 import { nextFloat, type Stream } from './rng';
 
 /** Base crossing time in seconds; createGame freezes it at 20 (A-36), only tests slow it (FAQ Q-20). */
@@ -7,7 +8,6 @@ export interface RaceRules {
   readonly baseCrossSeconds: number;
 }
 
-const STEPS_PER_SECOND = 60;
 const TARGET_REDRAW_STEPS = 30;
 const SPEED_MIN = 0.75; // x base
 const SPEED_SPAN = 0.5; // up to 1.25 x base
