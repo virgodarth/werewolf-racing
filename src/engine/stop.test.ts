@@ -114,6 +114,19 @@ describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
     expect(streamDrawCounts(stalled)).toEqual(streamDrawCounts(stalledTwin));
   });
 
+  it('AC-FE-16 d (RV-02): with a backlog, stopRace(lastNowMs) draws exactly what advance(lastNowMs) would', () => {
+    const game = racing();
+    const twin = racing();
+    game.advance(60_000); // 300 steps simulated; most of the stall is still a backlog
+    twin.advance(60_000);
+    const before = streamDrawCounts(game);
+    expect(game.stopRace(60_000)).toEqual([{ type: 'stopped' }, { type: 'state', state: 'SETUP' }]);
+    twin.advance(60_000);
+    expect(streamDrawCounts(game)).toEqual(streamDrawCounts(twin));
+    // the catch-up moved the counts: "do not change at all" holds only with no backlog (AC wording sent to the strategist)
+    expect(streamDrawCounts(game).movement).toBeGreaterThan(before.movement);
+  });
+
   it('a stop with a nowMs lower than the last call simulates nothing and still applies (FAQ Q-18)', () => {
     const game = racing();
     const before = streamDrawCounts(game);
