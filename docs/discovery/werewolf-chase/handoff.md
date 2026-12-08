@@ -102,3 +102,23 @@ Virgo accepted requirements version 3 as is (P2 approved), including the propose
 ## Engine Brief accepted, 2026-12-07
 
 Virgo accepted SB-WI-20261204-01-v3 (G0), confirming its remaining technical assumptions (A-35, A-37, A-40, A-41, A-43, A-46 to A-49, A-56, A-59, A-75, A-76, A-79). The last observer round on the Brief was "fix then ship" (1 Major, 3 Minor); the orchestrator verified the fixes by script and by re-running `sim-first-crossing.py`, with no further observer round, as Virgo chose.
+
+## Virgo's answer of 2026-12-08, on the WI-04 art source
+
+Virgo: "base on my provided images (8 frames per char)", then "they are example".
+
+Reading: the sprite sheet `design/reference/run-cycle-reference.png` is the example of the target. Every role gets its own new character made the same way (a distinct, detailed character in that style, side view, 8 frames per character). The 16 example characters still do not ship. Each role's look comes from its roster entry. The card art stays the portraits (V-10) and is not required for generation. Whether idle, victory and defeat are also 8 frames is recorded as an assumption in the WI-04 Brief for Virgo to confirm.
+
+Later the same day Virgo added: "plugin use active claude on this session". He prefers that the sprite plugin be driven by the active Claude session. Claude Code has no image model, so under the plugin this means code-drawn art (`codeart2d`), which its own documentation says does not suit detailed or painterly art. The WI-04 Brief scores this route against the example sheet. The art pilot (Task 4.a) shows Virgo the result next to the example before any batch.
+
+## Virgo's answers of 2026-12-08, on the WI-04 art Brief
+
+| Item | Answer | Effect |
+|---|---|---|
+| Final observer round on the WI-04 Brief (2 Major) | Fix it, then ask Virgo | The strategist fixes N-01 and N-02 and the quick Minor findings; the orchestrator verifies; then G0 is asked. No further observer round |
+| Frames per animation | 8 for every animation (idle, run, victory, defeat) | 32 frames per role, 6,240 in total. A-82 confirmed; A-63's 4/6/6 is withdrawn. The design spec's strip sizes and D15 follow |
+| Art storage | Plain git; commit only gate-approved art | A-98 confirmed; no Git LFS |
+
+## WI-04 art Brief accepted, 2026-12-08
+
+Virgo accepted SB-WI-20261204-04-v1 (G0), confirming A-83 to A-97. The build starts with the Task 4.a art pilot. It draws V001, W076, I131 and N172 two ways (code-drawn by the active Claude session, and the active session driving the plugin with the Codex CLI as image tool), shown beside the example sheet. Virgo picks the route at the pilot gate, before any batch. The last observer round was "fix then ship" (2 Major); the orchestrator verified the fixes by script and by reading the changed sections, with no further observer round, as Virgo chose.

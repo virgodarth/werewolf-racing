@@ -1,0 +1,200 @@
+diff --git a/src/engine/boundary.test.ts b/src/engine/boundary.test.ts
+index d90b9bf..6fd906a 100644
+--- a/src/engine/boundary.test.ts
++++ b/src/engine/boundary.test.ts
+@@ -91,6 +91,35 @@ describe('engine boundaries (AC-FE-12, TC-11)', () => {
+     expect(SHIPPED.filter((p) => importsOf(p).includes('/src/engine/testing.ts'))).toEqual([]);
+   });
+ 
++  it('AC-FE-12 d (RV-01): a real game exposes no path to other rules or to draw counts', () => {
++    const game = indexModule.createGame([]);
++    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'snapshot', 'startRace', 'stopRace'];
++    expect(Object.getPrototypeOf(game)).toBe(Object.prototype);
++    expect(game.constructor).toBe(Object);
++    expect(Reflect.ownKeys(game).map(String).sort()).toEqual(METHODS);
++    // Walk every value reachable through properties and prototypes, functions included.
++    const seen = new Set<unknown>();
++    const todo: unknown[] = [game];
++    while (todo.length > 0) {
++      const v = todo.pop();
++      if ((typeof v !== 'object' && typeof v !== 'function') || v === null || seen.has(v)) continue;
++      seen.add(v);
++      if (v === Object || v === Function || v === Object.prototype || v === Function.prototype) continue;
++      for (const key of Reflect.ownKeys(v)) {
++        expect(key).not.toBe('drawCounts');
++        const d = Reflect.getOwnPropertyDescriptor(v, key);
++        if (d && 'value' in d) todo.push(d.value);
++      }
++      todo.push(Object.getPrototypeOf(v));
++    }
++    // Every reachable function is a plain method, not a class that builds games.
++    for (const v of seen) {
++      if (typeof v === 'function' && v !== Object && v !== Function) {
++        expect(() => Reflect.construct(v as new () => unknown, [[], { baseCrossSeconds: 5 }])).toThrow(TypeError);
++      }
++    }
++  });
++
+   it('the boundary checks catch a planted violation', () => {
+     expect(findHits("import { now } from './clock'; const t = performance.now();")).toEqual(['performance']);
+     expect(scan("import { dealRoles } from './roles';").importSources.map((s) => resolve('/src/engine/race.ts', s))).toEqual([
+diff --git a/src/engine/game.ts b/src/engine/game.ts
+index 7fb56dd..3066d2c 100644
+--- a/src/engine/game.ts
++++ b/src/engine/game.ts
+@@ -204,7 +204,7 @@ class RaceGame implements Game {
+     return snap;
+   }
+ 
+-  /** Static, so the probe is not reachable from a game instance. */
++  /** Reachable only from this module: callers never see the class, only the facade below (RV-01). */
+   static drawCounts(game: RaceGame): DrawCounts {
+     const s = game.#streams;
+     return {
+@@ -216,10 +216,25 @@ class RaceGame implements Game {
+   }
+ }
+ 
++/** A frozen plain object of arrow functions: no constructor, prototype or field leads back to RaceGame. */
++function facade(g: RaceGame): Game {
++  return Object.freeze({
++    confirmSetup: (setup: Setup) => g.confirmSetup(setup),
++    revealDone: () => g.revealDone(),
++    startRace: (nowMs: number) => g.startRace(nowMs),
++    advance: (nowMs: number) => g.advance(nowMs),
++    stopRace: (nowMs: number) => g.stopRace(nowMs),
++    celebrationStarted: () => g.celebrationStarted(),
++    restart: (seed: number) => g.restart(seed),
++    newRace: () => g.newRace(),
++    snapshot: () => g.snapshot(),
++  });
++}
++
+ /** Internal: a game with the given rules and its draw-count probe. Only game.ts, testing.ts and tests name it. */
+ export function newGameWithRules(registry: unknown, rules: RaceRules): { game: Game; drawCounts: () => DrawCounts } {
+-  const game = new RaceGame(registry, { baseCrossSeconds: rules.baseCrossSeconds });
+-  return { game, drawCounts: () => RaceGame.drawCounts(game) };
++  const g = new RaceGame(registry, { baseCrossSeconds: rules.baseCrossSeconds });
++  return { game: facade(g), drawCounts: () => RaceGame.drawCounts(g) };
+ }
+ 
+ /** A game in SETUP over the parsed `roles` array; the registry is checked at confirmSetup (A-56). */
+diff --git a/src/engine/lexer.test.ts b/src/engine/lexer.test.ts
+index bf6b5b3..c014f65 100644
+--- a/src/engine/lexer.test.ts
++++ b/src/engine/lexer.test.ts
+@@ -34,6 +34,12 @@ describe('boundary lexer (AC-FE-12 e)', () => {
+     expect(findHits(src)).toEqual(['perf_hooks', 'timers/promises']);
+   });
+ 
++  it('AC-FE-12 b, e (RV-03): an identifier escape in code is a hit; escapes in strings are not', () => {
++    expect(findHits('const t = \\u0044ate.now();')).toEqual(['\\']);
++    expect(findHits('const n = Math.\\u{72}andom();')).toEqual(['\\']);
++    expect(findHits('const s = "\\u0044ate"; const r = /\\d/;')).toEqual([]);
++  });
++
+   it('treats a slash after ) ] an identifier or a number as division', () => {
+     expect(findHits('const a = (b) / c / Date;')).toEqual(['Date']);
+     expect(findHits('const a = x[1] / 2 / Date;')).toEqual(['Date']);
+diff --git a/src/engine/stop.test.ts b/src/engine/stop.test.ts
+index a494675..808fc83 100644
+--- a/src/engine/stop.test.ts
++++ b/src/engine/stop.test.ts
+@@ -114,6 +114,19 @@ describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
+     expect(streamDrawCounts(stalled)).toEqual(streamDrawCounts(stalledTwin));
+   });
+ 
++  it('AC-FE-16 d (RV-02): with a backlog, stopRace(lastNowMs) draws exactly what advance(lastNowMs) would', () => {
++    const game = racing();
++    const twin = racing();
++    game.advance(60_000); // 300 steps simulated; most of the stall is still a backlog
++    twin.advance(60_000);
++    const before = streamDrawCounts(game);
++    expect(game.stopRace(60_000)).toEqual([{ type: 'stopped' }, { type: 'state', state: 'SETUP' }]);
++    twin.advance(60_000);
++    expect(streamDrawCounts(game)).toEqual(streamDrawCounts(twin));
++    // the catch-up moved the counts: "do not change at all" holds only with no backlog (AC wording sent to the strategist)
++    expect(streamDrawCounts(game).movement).toBeGreaterThan(before.movement);
++  });
++
+   it('a stop with a nowMs lower than the last call simulates nothing and still applies (FAQ Q-18)', () => {
+     const game = racing();
+     const before = streamDrawCounts(game);
+diff --git a/src/engine/test-support/lexer.ts b/src/engine/test-support/lexer.ts
+index 087de82..36d9b94 100644
+--- a/src/engine/test-support/lexer.ts
++++ b/src/engine/test-support/lexer.ts
+@@ -5,6 +5,8 @@ export interface ScanResult {
+   identifiers: string[];
+   /** Strings after `from` or a bare `import`, and the string argument of `import(…)` / `require(…)`. */
+   importSources: string[];
++  /** Backslashes in code state: identifier escapes such as `Date`, which this lexer does not decode (RV-03). */
++  codeEscapes: number;
+ }
+ 
+ const REGEX_AFTER_KEYWORDS = new Set([
+@@ -33,6 +35,7 @@ export function scan(src: string): ScanResult {
+   const importSources: string[] = [];
+   // Each frame is the brace depth of a `${…}` expression; code inside it returns to template text at depth 0.
+   const templateStack: number[] = [];
++  let codeEscapes = 0;
+   let prev = { kind: 'start' } as Tok;
+   let prev2 = { kind: 'start' } as Tok;
+   let i = 0;
+@@ -139,19 +142,30 @@ export function scan(src: string): ScanResult {
+         if (depth !== undefined) templateStack[templateStack.length - 1] = depth - 1;
+         push({ kind: 'punct', value: '}' });
+       }
++    } else if (c === '\\') {
++      // An identifier escape (`Date`, `\u{72}andom`): not decoded, so the whole word counts as a hit.
++      codeEscapes++;
++      i++;
++      if (src[i] === 'u' && src[i + 1] === '{') {
++        const end = src.indexOf('}', i);
++        i = end < 0 ? n : end + 1;
++      }
++      while (i < n && (isIdPart(src[i] as string) || src[i] === '\\')) i++;
++      push({ kind: 'ident', value: '\\' });
+     } else {
+       i++;
+       push({ kind: 'punct', value: c });
+     }
+   }
+-  return { identifiers, importSources };
++  return { identifiers, importSources, codeEscapes };
+ }
+ 
+-/** Banned time or entropy identifiers, and import sources that are not relative paths. */
++/** Banned time or entropy identifiers, identifier escapes ('\\'), and import sources that are not relative paths. */
+ export function findHits(src: string): string[] {
+-  const { identifiers, importSources } = scan(src);
++  const { identifiers, importSources, codeEscapes } = scan(src);
+   return [
+     ...identifiers.filter((id) => BANNED_IDENTIFIERS.has(id)),
++    ...Array.from({ length: codeEscapes }, () => '\\'),
+     ...importSources.filter((s) => !s.startsWith('./') && !s.startsWith('../')),
+   ];
+ }
+diff --git a/src/engine/timing.test.ts b/src/engine/timing.test.ts
+index 54e7471..4024995 100644
+--- a/src/engine/timing.test.ts
++++ b/src/engine/timing.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, expect, it } from 'vitest';
++import { beforeAll, describe, expect, it } from 'vitest';
+ import { createGame } from './index';
+ import { makeNames, ROSTER, runToWinner, toReady } from './test-support/harness';
+ 
+@@ -20,7 +20,11 @@ function firstCrossings(runners: number, range: { from: number; count: number })
+ }
+ 
+ describe('the shipped engine keeps A-36 timing (AC-FE-19, TC-20)', () => {
+-  const one = firstCrossings(1, ONE_RUNNER_SEEDS);
++  // Run in beforeAll, not at collection, so a failure names the clause that broke (RV-04).
++  let one: number[] = [];
++  beforeAll(() => {
++    one = firstCrossings(1, ONE_RUNNER_SEEDS);
++  }, 60_000);
+ 
+   it('AC-FE-19 a: over 1,000 one-runner races no crossing is before 16 s', () => {
+     expect(Math.min(...one)).toBeGreaterThanOrEqual(16_000);

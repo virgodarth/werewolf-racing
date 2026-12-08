@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="133" failures="0" errors="0" time="9.238700624">
+    <testsuite name="src/engine/boundary.test.ts" timestamp="2026-12-08T03:49:37.557Z" hostname="Virgo-Darth.local" tests="12" failures="0" errors="0" skipped="0" time="0.009162">
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; finds the engine sources" time="0.001225459">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 a: only game.ts imports roles.ts; race, winner and clock reach no role code" time="0.002859416">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 b: no time or entropy source and no non-relative import in shipped engine code" time="0.00093525">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 c: no identifier `name` in race.ts, winner.ts or clock.ts" time="0.000257291">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d1: index.ts exports exactly createGame and validateRegistry at runtime" time="0.000071875">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d2: game.ts exports exactly createGame, validateRegistry and newGameWithRules at runtime" time="0.000068375">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d3: createGame declares exactly one parameter" time="0.000063958">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d4: shipped files outside src/engine import no engine path but index.ts" time="0.000072625">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d5: newGameWithRules is named only in game.ts, testing.ts and test files" time="0.001106708">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d6: no shipped file imports testing.ts" time="0.00115275">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; AC-FE-12 d (RV-01): a real game exposes no path to other rules or to draw counts" time="0.000542">
+        </testcase>
+        <testcase classname="src/engine/boundary.test.ts" name="engine boundaries (AC-FE-12, TC-11) &gt; the boundary checks catch a planted violation" time="0.000076">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/clock.test.ts" timestamp="2026-12-08T03:49:37.558Z" hostname="Virgo-Darth.local" tests="5" failures="0" errors="0" skipped="0" time="0.001854625">
+        <testcase classname="src/engine/clock.test.ts" name="clock (AC-FE-08) &gt; AC-FE-08 a: the countdown lasts 3,000 ms and race time 0 is startRace time + 3,000 ms" time="0.00070125">
+        </testcase>
+        <testcase classname="src/engine/clock.test.ts" name="clock (AC-FE-08) &gt; AC-FE-08 b: simulated expiry falls on step 60 x clock" time="0.000114542">
+        </testcase>
+        <testcase classname="src/engine/clock.test.ts" name="clock (AC-FE-08) &gt; converts wall time to whole steps due, capped at expiry and never negative" time="0.000176167">
+        </testcase>
+        <testcase classname="src/engine/clock.test.ts" name="clock (AC-FE-08) &gt; AC-FE-08 e: at most 300 steps per call" time="0.000129">
+        </testcase>
+        <testcase classname="src/engine/clock.test.ts" name="clock (AC-FE-08) &gt; AC-FE-08 f: remainingMs follows the wall clock, floored at 0 (TC-08)" time="0.000100667">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/game.test.ts" timestamp="2026-12-08T03:49:37.559Z" hostname="Virgo-Darth.local" tests="26" failures="0" errors="0" skipped="0" time="0.043668833">
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 a: a registry that is not a list, or is empty (TC-04)" time="0.001626875">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 b: blank id by index, duplicate id (TC-04)" time="0.000414583">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 c: missing or blank names (TC-04)" time="0.000349125">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 d: names over 32 code points (TC-04)" time="0.000272459">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 e: duplicate names after lower-casing (TC-04)" time="0.000252209">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 f: faction not exactly one of the four (TC-04)" time="0.000179625">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 g: color not # plus 6 hex digits (TC-04)" time="0.000183291">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 h: all broken rules, registry and setup, in one event, matching validateRegistry" time="0.000171333">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 i: participant count outside 1 to 200 (TC-04)" time="0.000990875">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 j: clock not a whole number in 22 to 900 (TC-04)" time="0.002603042">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 k: seed absent or not a whole number in 0 to 4294967295 (TC-04)" time="0.000890792">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="confirmSetup validation (AC-FE-05) &gt; AC-FE-05 l: the roster, 32-code-point names, clocks 22 and 900, 1 and 200 names pass (TC-15)" time="0.001445458">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="state machine (AC-FE-06, D19) &gt; AC-FE-06 a: states follow D19 through revealDone and celebrationStarted" time="0.004405209">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="state machine (AC-FE-06, D19) &gt; AC-FE-06 b: every command outside its D19 states returns [] and changes nothing (TC-05)" time="0.015115375">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="state machine (AC-FE-06, D19) &gt; AC-FE-06 c: a second startRace starts no second countdown (TC-05)" time="0.000341792">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="state machine (AC-FE-06, D19) &gt; AC-FE-06 d: a nowMs that is not finite or is negative changes nothing (TC-05)" time="0.001179125">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="race clock (AC-FE-08) &gt; AC-FE-08 a: the countdown lasts 3,000 ms from startRace; race time 0 is start + 3,000 ms" time="0.000284583">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="race clock (AC-FE-08) &gt; AC-FE-08 d: a 22 s timeout (expiry step 1320) is reported by the first call at or past wall T (TC-08)" time="0.004597458">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="race clock (AC-FE-08) &gt; AC-FE-08 c: a finish is reported by the call that simulates the crossing step, before T" time="0.0008405">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="race clock (AC-FE-08) &gt; AC-FE-08 e: after a stall no call simulates over 300 steps and the real finisher still wins (TC-09)" time="0.001159459">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="race clock (AC-FE-08) &gt; AC-FE-08 f: remainingMs follows the wall clock after every call, with and without a backlog" time="0.001197625">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="race clock (AC-FE-08) &gt; advance ignores a nowMs lower than the previous call; an equal one continues a backlog" time="0.000662083">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="restart and new race (AC-FE-14) &gt; AC-FE-14 a: restart returns to READY with the same participants and roles, positions 0, the given seed (TC-12)" time="0.00084675">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="restart and new race (AC-FE-14) &gt; AC-FE-14 b: newRace from READY or WINNER_CELEBRATION keeps the previous names and clock (TC-12)" time="0.001568209">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="restart and new race (AC-FE-14) &gt; snapshot lists participants by lane with their names and dealt roles, and the top 10 and rankings" time="0.000613667">
+        </testcase>
+        <testcase classname="src/engine/game.test.ts" name="restart and new race (AC-FE-14) &gt; createGame works with other registries (FR-30)" time="0.000279583">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/leaderboard.test.ts" timestamp="2026-12-08T03:49:37.560Z" hostname="Virgo-Darth.local" tests="4" failures="0" errors="0" skipped="0" time="0.002094416">
+        <testcase classname="src/engine/leaderboard.test.ts" name="leaderboard (AC-FE-13) &gt; AC-FE-13 a: top10 lists the 10 leading lanes by position, equal positions by lane" time="0.000973208">
+        </testcase>
+        <testcase classname="src/engine/leaderboard.test.ts" name="leaderboard (AC-FE-13) &gt; AC-FE-13 b: crossed runners by crossing time, then the rest by position, equal positions by lane" time="0.000240541">
+        </testcase>
+        <testcase classname="src/engine/leaderboard.test.ts" name="leaderboard (AC-FE-13) &gt; a tie-broken finisher is first among equal crossing times" time="0.000093458">
+        </testcase>
+        <testcase classname="src/engine/leaderboard.test.ts" name="leaderboard (AC-FE-13) &gt; AC-FE-13 c: a timeout-picked winner is first and marked timeout (TC-12)" time="0.000119333">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/lexer.test.ts" timestamp="2026-12-08T03:49:37.560Z" hostname="Virgo-Darth.local" tests="6" failures="0" errors="0" skipped="0" time="0.002521458">
+        <testcase classname="src/engine/lexer.test.ts" name="boundary lexer (AC-FE-12 e) &gt; AC-FE-12 e: no hit for look-alike names, comments, strings, templates and regex literals" time="0.00116125">
+        </testcase>
+        <testcase classname="src/engine/lexer.test.ts" name="boundary lexer (AC-FE-12 e) &gt; AC-FE-12 e: a hit after a string with //, inside ${…}, after a block comment, and for Math.random" time="0.000188625">
+        </testcase>
+        <testcase classname="src/engine/lexer.test.ts" name="boundary lexer (AC-FE-12 e) &gt; AC-FE-12 e: regex after return, division after ++, destructured random, a node: import" time="0.000148542">
+        </testcase>
+        <testcase classname="src/engine/lexer.test.ts" name="boundary lexer (AC-FE-12 e) &gt; reads import sources from from-clauses, bare imports, import() and require()" time="0.000129709">
+        </testcase>
+        <testcase classname="src/engine/lexer.test.ts" name="boundary lexer (AC-FE-12 e) &gt; AC-FE-12 b, e (RV-03): an identifier escape in code is a hit; escapes in strings are not" time="0.000103166">
+        </testcase>
+        <testcase classname="src/engine/lexer.test.ts" name="boundary lexer (AC-FE-12 e) &gt; treats a slash after ) ] an identifier or a number as division" time="0.000101458">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/names.test.ts" timestamp="2026-12-08T03:49:37.561Z" hostname="Virgo-Darth.local" tests="1" failures="0" errors="0" skipped="0" time="5.122001833">
+        <testcase classname="src/engine/names.test.ts" name="names never change a race (AC-FE-17 a, Story 1.5) &gt; AC-FE-17 a: for seeds 0 to 999, replaced or permuted names leave deal, every step and winner lane unchanged (TC-18)" time="5.121250542">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/perf.test.ts" timestamp="2026-12-08T03:49:37.561Z" hostname="Virgo-Darth.local" tests="1" failures="0" errors="0" skipped="0" time="0.018826875">
+        <testcase classname="src/engine/perf.test.ts" name="step budget (AC-FE-15) &gt; AC-FE-15: 300 steps of 200 runners take at most 16 ms, median of 20 runs (TC-11)" time="0.017960417">
+            <system-out>
+AC-FE-15 median 0.256 ms over 20 runs, max 1.087 ms
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/qa/gap.test.ts" timestamp="2026-12-08T03:49:37.561Z" hostname="Virgo-Darth.local" tests="28" failures="0" errors="0" skipped="0" time="0.213148167">
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q01 package.json pins, no runtime deps, engines, four scripts (AC-FE-01)" time="0.00115425">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q02 nextInt bounds: n=1 gives 0, n=2^32 in range, ~25% rejection at n=3*2^30+1, rejected draws count (AC-FE-02 b-c)" time="0.041708042">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q05 non-object entries and a numeric id fail by index (A-76)" time="0.000491041">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 clock 60 is rejected" time="0.000791875">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 clock NaN is rejected" time="0.000294917">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 clock undefined is rejected" time="0.000286125">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 clock -22 is rejected" time="0.000238125">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 clock Infinity is rejected" time="0.000351208">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 seed 1 is rejected" time="0.00024575">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 seed NaN is rejected" time="0.000232209">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 seed -1 is rejected" time="0.00018325">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 seed 1.5 is rejected" time="0.000179791">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 seed 4294967296 is rejected" time="0.000304542">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q06 seed undefined is rejected" time="0.000230417">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q08 confirmSetup outside SETUP returns []" time="0.000442583">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q10 validateRegistry(null) gives REGISTRY_NOT_A_LIST and does not throw" time="0.000312083">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q10 validateRegistry(undefined) gives REGISTRY_NOT_A_LIST and does not throw" time="0.000051834">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q10 validateRegistry(7) gives REGISTRY_NOT_A_LIST and does not throw" time="0.000054">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q10 validateRegistry(roles) gives REGISTRY_NOT_A_LIST and does not throw" time="0.000042375">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q10 validateRegistry({}) gives REGISTRY_NOT_A_LIST and does not throw" time="0.000039375">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q12/Q13 in SETUP every command but confirmSetup returns []; advance in READY returns []" time="0.000335583">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q14 restart with an invalid seed gives SEED_INVALID and stays in WINNER_CELEBRATION" time="0.001339708">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q15 newRace is [] in SETUP, CHARACTER_REVEAL, START_COUNTDOWN, RACING" time="0.000289375">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q17 a timeout winner has atMs exactly clock x 1000 for clocks 22, 23, 37" time="0.002390708">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q20 after a finish remainingMs = clock x 1000 - atMs; after a timeout 0" time="0.0008385">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q22 lastRaceStopped survives a rejected confirmSetup and clears on an accepted one" time="0.000512792">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q25 renaming and recoloring every role changes no step and no winner" time="0.157999667">
+        </testcase>
+        <testcase classname="src/engine/qa/gap.test.ts" name="QA gap cases &gt; TC-Q26 top10 holds all runners below 10; TC-Q27 a finish winner has no timeout method" time="0.000833375">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/race.test.ts" timestamp="2026-12-08T03:49:37.562Z" hostname="Virgo-Darth.local" tests="6" failures="0" errors="0" skipped="0" time="0.008597417">
+        <testcase classname="src/engine/race.test.ts" name="race movement (A-36) &gt; starts at 0, draws one initial speed per runner in lane order at step 1" time="0.001210917">
+        </testcase>
+        <testcase classname="src/engine/race.test.ts" name="race movement (A-36) &gt; redraws targets every 30 steps, at steps 31, 61, ..." time="0.000140292">
+        </testcase>
+        <testcase classname="src/engine/race.test.ts" name="race movement (A-36) &gt; moves speed toward the target by at most 0.02 x base per step, within 0.75 to 1.25 x base" time="0.005597583">
+        </testcase>
+        <testcase classname="src/engine/race.test.ts" name="race movement (A-36) &gt; reads the base crossing time from the rules object" time="0.000640375">
+        </testcase>
+        <testcase classname="src/engine/race.test.ts" name="race movement (A-36) &gt; interpolates the crossing time inside the step, in step units" time="0.000122917">
+        </testcase>
+        <testcase classname="src/engine/race.test.ts" name="race movement (A-36) &gt; is deterministic for a seed" time="0.000181958">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/replay.test.ts" timestamp="2026-12-08T03:49:37.563Z" hostname="Virgo-Darth.local" tests="1" failures="0" errors="0" skipped="0" time="3.448160459">
+        <testcase classname="src/engine/replay.test.ts" name="seed replay (AC-FE-11) &gt; AC-FE-11: for 1,000 seeds two runs give the same deal, positions after every step and winner (TC-02)" time="3.446799417">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/rng.test.ts" timestamp="2026-12-08T03:49:37.563Z" hostname="Virgo-Darth.local" tests="5" failures="0" errors="0" skipped="0" time="0.011877375">
+        <testcase classname="src/engine/rng.test.ts" name="rng (AC-FE-02) &gt; AC-FE-02 a: same seed and id repeat, different ids differ (TC-13)" time="0.010622417">
+        </testcase>
+        <testcase classname="src/engine/rng.test.ts" name="rng (AC-FE-02) &gt; AC-FE-02 b: nextInt rejects raw values at or above the largest multiple of n (TC-13)" time="0.000270583">
+        </testcase>
+        <testcase classname="src/engine/rng.test.ts" name="rng (AC-FE-02) &gt; AC-FE-02 c: each stream counts the uint32 values it produced" time="0.000091333">
+        </testcase>
+        <testcase classname="src/engine/rng.test.ts" name="rng (AC-FE-02) &gt; nextFloat is in [0, 1)" time="0.00005675">
+        </testcase>
+        <testcase classname="src/engine/rng.test.ts" name="rng (AC-FE-02) &gt; shuffle is a Fisher-Yates permutation drawn from the stream" time="0.00016325">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/roles.test.ts" timestamp="2026-12-08T03:49:37.563Z" hostname="Virgo-Darth.local" tests="15" failures="0" errors="0" skipped="0" time="0.011456208">
+        <testcase classname="src/engine/roles.test.ts" name="dealRoles (AC-FE-04) &gt; AC-FE-04 a: 8 roles, 20 participants: one role each, each block of 8 holds every role, 2 reshuffles" time="0.001178209">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="dealRoles (AC-FE-04) &gt; AC-FE-04 b: 8 roles, 16 participants: 1 reshuffle (deck rebuilt only when still needed)" time="0.000119417">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="dealRoles (AC-FE-04) &gt; AC-FE-04 c: roster, 200 participants: 195 distinct, then 5 distinct, one reshuffle (TC-14)" time="0.000253666">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="dealRoles (AC-FE-04) &gt; AC-FE-04 d: roster, 1 to 195 participants: no repeat, no reshuffle" time="0.006563916">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="dealRoles (AC-FE-04) &gt; AC-FE-04 e: registries of 3, 195 and 200 roles deal with no code change" time="0.001300375">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 a: not a list, or empty" time="0.000150542">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 b: missing or blank id named by index; duplicate id" time="0.000155042">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 c: missing or blank name_vi or name_en" time="0.0000895">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 d: a name over 32 code points after trim and NFC" time="0.000139125">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 e: duplicate names within one field after trim, NFC and lower-casing" time="0.00014925">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 f: faction not exactly one of the four" time="0.000073625">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 g: color not # plus 6 hex digits" time="0.000056542">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 h: one error per broken rule, naming every role, all in one result" time="0.000089084">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; AC-FE-05 l: the roster and names of exactly 32 code points (stored NFD) pass (TC-15)" time="0.000280541">
+        </testcase>
+        <testcase classname="src/engine/roles.test.ts" name="validateRegistry (AC-FE-05) &gt; does not mutate the records it checks" time="0.000076875">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/stop.test.ts" timestamp="2026-12-08T03:49:37.564Z" hostname="Virgo-Darth.local" tests="12" failures="0" errors="0" skipped="0" time="0.037523083">
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 a: accepted only in START_COUNTDOWN and RACING (TC-16)" time="0.009586625">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 b: a winner recorded by the catch-up discards the stop (TC-17)" time="0.001323375">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 c: otherwise stopped then SETUP, no winner, lastSetup kept, lastRaceStopped until the next accepted setup (TC-16)" time="0.000888958">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 c: a stop during START_COUNTDOWN gives stopped then SETUP (TC-17)" time="0.000305875">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 d: the stop adds no draw: counts equal a twin after advance(nowMs), and do not move for an equal nowMs (TC-16)" time="0.002174416">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 d (RV-02): with a backlog, stopRace(lastNowMs) draws exactly what advance(lastNowMs) would" time="0.000749875">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; a stop with a nowMs lower than the last call simulates nothing and still applies (FAQ Q-18)" time="0.000324583">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-06 d: a stop with a nowMs that is not finite or is negative changes nothing" time="0.000442959">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 e: after a stop, advance returns [] (TC-16)" time="0.000373375">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="stopRace (AC-FE-16, FR-39 to FR-41) &gt; AC-FE-16 f: a stopped game set up with seed S2 replays a new game with S2 (TC-16, BR-08)" time="0.012562292">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="test hooks (FAQ Q-20) &gt; createTestGame accepts only a finite baseCrossSeconds above 20, and defaults to 20" time="0.007130042">
+        </testcase>
+        <testcase classname="src/engine/stop.test.ts" name="test hooks (FAQ Q-20) &gt; streamDrawCounts works only on games createTestGame built" time="0.000528916">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/timing.test.ts" timestamp="2026-12-08T03:49:37.565Z" hostname="Virgo-Darth.local" tests="3" failures="0" errors="0" skipped="0" time="0.298443084">
+        <testcase classname="src/engine/timing.test.ts" name="the shipped engine keeps A-36 timing (AC-FE-19, TC-20) &gt; AC-FE-19 a: over 1,000 one-runner races no crossing is before 16 s" time="0.000593584">
+        </testcase>
+        <testcase classname="src/engine/timing.test.ts" name="the shipped engine keeps A-36 timing (AC-FE-19, TC-20) &gt; AC-FE-19 b: at least 99% of those races finish by 22 s" time="0.000110792">
+        </testcase>
+        <testcase classname="src/engine/timing.test.ts" name="the shipped engine keeps A-36 timing (AC-FE-19, TC-20) &gt; AC-FE-19 c: over 100 two-hundred-runner races every first crossing is between 17.5 s and 20 s" time="0.095764083">
+            <system-out>
+AC-FE-19: 1 runner 18655.025325137864-21715.225784553513 ms; 200 runners 18360.783127971776-19097.775050428692 ms
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/winner.test.ts" timestamp="2026-12-08T03:49:37.565Z" hostname="Virgo-Darth.local" tests="8" failures="0" errors="0" skipped="0" time="0.009364791">
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 a: row 1, a recorded winner means no action and no draw (TC-07)" time="0.001102667">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 a: row 2, the earliest crossing at or before T finishes" time="0.000129542">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 a: row 3, crossings only after T give a timeout pick over all runners (TC-07)" time="0.00013075">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 a: row 4, a step ending at T with no crossing gives a timeout pick (TC-07)" time="0.000124125">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 a: row 5, no crossing before T means no action and no draw" time="0.000096166">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 b: a crossing at exactly T is a finish (TC-07)" time="0.000068167">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 c: an exact tie is broken by the tie-break stream" time="0.006807">
+        </testcase>
+        <testcase classname="src/engine/winner.test.ts" name="decideWinner (AC-FE-07, D20-1) &gt; AC-FE-07 d: crossings at 10.205 s and 10.210 s in one step pick 10.205 s (TC-06)" time="0.000120041">
+        </testcase>
+    </testsuite>
+</testsuites>

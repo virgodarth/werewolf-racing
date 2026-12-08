@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Race core engine QA" tests="50" failures="0" errors="0" skipped="0">
+  <testsuite name="Race core engine QA" tests="50" failures="0" errors="0" skipped="0" timestamp="2026-12-08">
+    <testcase classname="Race core engine QA" name="TC-01: Clean clone builds and tests">
+      <system-out>[[ATTACHMENT|clean-clone run]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-02: TC-02">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-03: TC-03">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-04: TC-04">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-05: TC-05">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-06: TC-06">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-07: TC-07">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-08: TC-08">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-09: TC-09">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-10: TC-10">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-11: TC-11">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-12: TC-12">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-13: TC-13">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-14: TC-14">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-15: TC-15">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-16: TC-16">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-17: TC-17">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-18: TC-18">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-19: TC-19">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-20: TC-20">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q01: TC-Q01">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q02: TC-Q02">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q03: TC-Q03">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q04: TC-Q04">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q05: TC-Q05">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q06: TC-Q06">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q07: TC-Q07">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q08: TC-Q08">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q09: TC-Q09">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q10: TC-Q10">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q11: TC-Q11">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q12: TC-Q12">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q13: TC-Q13">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q14: TC-Q14">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q15: TC-Q15">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q16: TC-Q16">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q17: TC-Q17">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q18: TC-Q18">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q19: TC-Q19">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q20: TC-Q20">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q21: TC-Q21">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q22: TC-Q22">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q23: TC-Q23">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q24: TC-Q24">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q25: TC-Q25">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q26: TC-Q26">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q27: TC-Q27">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q28: TC-Q28">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q29: TC-Q29">
+      <system-out>[[ATTACHMENT|junit-npm-test.xml]]
+[[ATTACHMENT|junit-test-stat.xml]]</system-out>
+    </testcase>
+    <testcase classname="Race core engine QA" name="TC-Q30: README Toolchain section"></testcase>
+  </testsuite>
+</testsuites>

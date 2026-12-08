@@ -1,0 +1,99 @@
+ID,Area,Title,Test Steps,Expected Result,Actual Result,Status,Fail class,Severity,Priority,Layer,Defects,Evidence,ms,API calls,Notes
+TC-01,Brief cases,Clean clone builds and tests,1. run the mapped test,1. passes,"Step 1: fresh clone at 9cea9c3, Node v26.13.0: npm ci, typecheck, test (102), build all exit 0",Passed,,,,Unit (Vitest),,clean-clone run,,,
+TC-02,Brief cases,TC-02,1. run the mapped test,1. passes,"Step 1: passes: replay.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-03,Brief cases,TC-03,1. run the mapped test,1. passes,"Step 1: passes: roles.test.ts + stat/shuffle.stat.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-04,Brief cases,TC-04,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-05 a-k, roles.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-05,Brief cases,TC-05,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-06 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-06,Brief cases,TC-06,1. run the mapped test,1. passes,"Step 1: passes: winner.test.ts AC-FE-07 d (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-07,Brief cases,TC-07,1. run the mapped test,1. passes,"Step 1: passes: winner.test.ts rows 1-5 + boundary (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-08,Brief cases,TC-08,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-08 d, f; clock.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-09,Brief cases,TC-09,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-08 e (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-10,Brief cases,TC-10,1. run the mapped test,1. passes,"Step 1: passes: stat/one-winner + stat/fair8 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-11,Brief cases,TC-11,1. run the mapped test,1. passes,"Step 1: passes: boundary/lexer/perf.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-12,Brief cases,TC-12,1. run the mapped test,1. passes,"Step 1: passes: leaderboard.test.ts AC-FE-13 c; game.test.ts AC-FE-14 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-13,Brief cases,TC-13,1. run the mapped test,1. passes,"Step 1: passes: rng.test.ts AC-FE-02 a-b (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-14,Brief cases,TC-14,1. run the mapped test,1. passes,"Step 1: passes: roles.test.ts AC-FE-04 c-e (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-15,Brief cases,TC-15,1. run the mapped test,1. passes,"Step 1: passes: roles.test.ts AC-FE-05 l; game.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-16,Brief cases,TC-16,1. run the mapped test,1. passes,"Step 1: passes: stop.test.ts AC-FE-16 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-17,Brief cases,TC-17,1. run the mapped test,1. passes,"Step 1: passes: stop.test.ts AC-FE-16 b, c (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-18,Brief cases,TC-18,1. run the mapped test,1. passes,"Step 1: passes: names.test.ts + stat/fairness (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-19,Brief cases,TC-19,1. run the mapped test,1. passes,"Step 1: passes: stat/fairness AC-FE-18 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-20,Brief cases,TC-20,1. run the mapped test,1. passes,"Step 1: passes: timing.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q01,Q cases,TC-Q01,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q02,Q cases,TC-Q02,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q03,Q cases,TC-Q03,1. run the mapped test,1. passes,"Step 1: passes: stop.test.ts test hooks (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q04,Q cases,TC-Q04,1. run the mapped test,1. passes,"Step 1: passes: roles.test.ts AC-FE-05 h (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q05,Q cases,TC-Q05,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q06,Q cases,TC-Q06,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q07,Q cases,TC-Q07,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-05 i,j,k,l (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q08,Q cases,TC-Q08,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q09,Q cases,TC-Q09,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-06 a (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q10,Q cases,TC-Q10,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q11,Q cases,TC-Q11,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts + stop.test.ts AC-FE-06 d (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q12,Q cases,TC-Q12,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q13,Q cases,TC-Q13,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q14,Q cases,TC-Q14,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q15,Q cases,TC-Q15,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q16,Q cases,TC-Q16,1. run the mapped test,1. passes,"Step 1: passes: winner.test.ts AC-FE-07 c (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q17,Q cases,TC-Q17,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q18,Q cases,TC-Q18,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-08 e (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q19,Q cases,TC-Q19,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-08 f (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q20,Q cases,TC-Q20,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q21,Q cases,TC-Q21,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-08 a (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q22,Q cases,TC-Q22,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts + stop.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q23,Q cases,TC-Q23,1. run the mapped test,1. passes,"Step 1: passes: stop.test.ts Q-18 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q24,Q cases,TC-Q24,1. run the mapped test,1. passes,"Step 1: passes: game.test.ts AC-FE-08 e (stall) ; stop.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q25,Q cases,TC-Q25,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q26,Q cases,TC-Q26,1. run the mapped test,1. passes,"Step 1: passes: leaderboard.test.ts + qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q27,Q cases,TC-Q27,1. run the mapped test,1. passes,"Step 1: passes: qa/gap.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q28,Q cases,TC-Q28,1. run the mapped test,1. passes,"Step 1: passes: stat/one-winner extraCalls:3 (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q29,Q cases,TC-Q29,1. run the mapped test,1. passes,"Step 1: passes: lexer.test.ts (npm test 130/130 on ba6b6ba, test:stat 8/8)",Passed,,,,Unit (Vitest),,"junit-npm-test.xml
+junit-test-stat.xml",,,
+TC-Q30,Q cases,README Toolchain section,1. run the mapped test,"1. shows typescript 7.0.2, vite 8.4.1, vitest 5.1.2, node range and phaser 4.2.1","`grep -A8 '^## Toolchain' README.md` on ba6b6ba shows typescript, vite and vitest only; the node and phaser rows sit past line 8 (found with -A12). doc_audit.py exit 0 (2 info).",Failed,product-bug,Low,,Unit (Vitest),DEF-001,,,,

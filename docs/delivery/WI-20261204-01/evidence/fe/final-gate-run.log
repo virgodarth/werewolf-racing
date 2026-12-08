@@ -1,0 +1,69 @@
+
+added 38 packages, and audited 39 packages in 784ms
+
+12 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-ae210d62d97826f84
+
+stdout | src/engine/perf.test.ts > step budget (AC-FE-15) > AC-FE-15: 300 steps of 200 runners take at most 16 ms, median of 20 runs (TC-11)
+AC-FE-15 median 0.235 ms over 20 runs, max 1.473 ms
+
+stdout | src/engine/timing.test.ts > the shipped engine keeps A-36 timing (AC-FE-19, TC-20) > AC-FE-19 c: over 100 two-hundred-runner races every first crossing is between 17.5 s and 20 s
+AC-FE-19: 1 runner 18655.025325137864-21715.225784553513 ms; 200 runners 18360.783127971776-19097.775050428692 ms
+
+
+ Test Files  14 passed (14)
+      Tests  102 passed (102)
+   Start at  09:56:28
+   Duration  5.73s (tests 89%, transform 6%, import 4%)
+
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-ae210d62d97826f84
+
+stdout | src/engine/stat/shuffle.stat.test.ts > shuffle uniformity (AC-FE-03, NFR-06) > AC-FE-03 a: 100,000 shuffles of 8 give a per-position chi-square <= 18.475 at every position
+AC-FE-03 a position 0: 0.623 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 1: 17.335 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 2: 4.084 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 3: 8.460 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 4: 4.741 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 5: 16.060 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 6: 13.950 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 7: 10.262 (limit 18.475, seeds 10000000+100000)
+
+stdout | src/engine/stat/shuffle.stat.test.ts > shuffle uniformity (AC-FE-03, NFR-06) > AC-FE-03 b: 100,000 shuffles of the 195-role roster give a table Pearson sum <= 38,474.50
+AC-FE-03 b 195x195 table: 37977.736 (limit 38474.5, seeds 30000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-17 b: 10,000 200-runner races at a 60 s clock give a wins-per-lane chi-square <= 248.33 (TC-18)
+AC-FE-17 b 200 lanes: 226.400 (limit 248.33, seeds 70000000+10000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness (AC-FE-10, NFR-05) > AC-FE-10 a: wins per lane over 100,000 races give chi-square <= 18.475
+AC-FE-10 a lane: 2.690 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness (AC-FE-10, NFR-05) > AC-FE-10 b: wins per role over 100,000 races give chi-square <= 18.475
+AC-FE-10 b role: 4.452 (limit 18.475, seeds 52000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-18 a: 100,000 slowed 8-runner races at 22 s all end in a timeout pick, uniform over lanes (TC-19)
+AC-FE-18 a timeout pick: 7.824 (limit 18.475, seeds 72000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-18 b: over 100,000 tie-break seeds an 8-way exact tie picks each runner uniformly (TC-19)
+AC-FE-18 b tie draw: 8.804 (limit 18.475, seeds 74000000+100000)
+
+
+ Test Files  4 passed (4)
+      Tests  8 passed (8)
+   Start at  09:56:34
+   Duration  31.72s (tests 100%)
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 4 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                0.32 kB │ gzip: 0.24 kB
+dist/assets/index-B_ZyV0-1.js  0.74 kB │ gzip: 0.43 kB
+
+✓ built in 26ms
+EXIT=0

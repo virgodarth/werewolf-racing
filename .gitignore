@@ -4,5 +4,9 @@ graphify-out/
 # OS and tooling
 .DS_Store
 node_modules/
-.claude/settings.local.json
+
 dist/
+
+# Agent worktrees and IDE settings
+.claude/
+.idea/

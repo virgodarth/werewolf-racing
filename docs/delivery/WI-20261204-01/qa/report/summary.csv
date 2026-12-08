@@ -1,0 +1,26 @@
+Item,Detail
+Ticket,WI-20261204-01
+Title,Race core engine QA
+Specification source,"SB-WI-20261204-01-v3, AC-FE-01..19, AC-DC-01"
+Execution date,2026-12-08
+Environment,"worktree wi01-qa, Node v26.13.0, no URL (engine only)"
+Build,"feat/WI-20261204-01@ba6b6ba (code at 9cea9c3, QA specs e13039a, README ba6b6ba)"
+Tester,QA lane
+Execution method,"Vitest 5.1.2 in Node; FE tests mapped per case, gap specs in src/engine/qa"
+,
+TOTAL CASES,50
+Passed,49
+Failed,1
+Blocked,0
+Not run,0
+Execution rate,100.0% (50 of 50 executed)
+Pass rate,98.0% (of 50 executed; Blocked and Not run excluded)
+,
+SPEC COVERAGE (items with >= 1 case),
+  AC,20/20 (100%)
+,
+BY AREA (Pass / Fail / Blocked / Not run / Total),
+Brief cases,20 / 0 / 0 / 0 / 20
+Q cases,29 / 1 / 0 / 0 / 30
+,
+DEFECTS,1 Low

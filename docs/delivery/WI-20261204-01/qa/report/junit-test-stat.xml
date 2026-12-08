@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="54.687211583">
+    <testsuite name="src/engine/stat/fair8.stat.test.ts" timestamp="2026-12-08T03:50:08.320Z" hostname="Virgo-Darth.local" tests="2" failures="0" errors="0" skipped="0" time="17.94079475">
+        <testcase classname="src/engine/stat/fair8.stat.test.ts" name="8-runner fairness (AC-FE-10, NFR-05) &gt; AC-FE-10 a: wins per lane over 100,000 races give chi-square &lt;= 18.475" time="9.086839125">
+            <system-out>
+AC-FE-10 a lane: 2.690 (limit 18.475, seeds 50000000+100000)
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/engine/stat/fair8.stat.test.ts" name="8-runner fairness (AC-FE-10, NFR-05) &gt; AC-FE-10 b: wins per role over 100,000 races give chi-square &lt;= 18.475" time="8.853249875">
+            <system-out>
+AC-FE-10 b role: 4.452 (limit 18.475, seeds 52000000+100000)
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/stat/fairness.stat.test.ts" timestamp="2026-12-08T03:50:08.321Z" hostname="Virgo-Darth.local" tests="3" failures="0" errors="0" skipped="0" time="28.974208209">
+        <testcase classname="src/engine/stat/fairness.stat.test.ts" name="lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) &gt; AC-FE-17 b: 10,000 200-runner races at a 60 s clock give a wins-per-lane chi-square &lt;= 248.33 (TC-18)" time="8.741719334">
+            <system-out>
+AC-FE-17 b 200 lanes: 226.400 (limit 248.33, seeds 70000000+10000)
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/engine/stat/fairness.stat.test.ts" name="lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) &gt; AC-FE-18 a: 100,000 slowed 8-runner races at 22 s all end in a timeout pick, uniform over lanes (TC-19)" time="20.196651834">
+            <system-out>
+AC-FE-18 a timeout pick: 7.824 (limit 18.475, seeds 72000000+100000)
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/engine/stat/fairness.stat.test.ts" name="lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) &gt; AC-FE-18 b: over 100,000 tie-break seeds an 8-way exact tie picks each runner uniformly (TC-19)" time="0.035128292">
+            <system-out>
+AC-FE-18 b tie draw: 8.804 (limit 18.475, seeds 74000000+100000)
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/stat/one-winner.stat.test.ts" timestamp="2026-12-08T03:50:08.321Z" hostname="Virgo-Darth.local" tests="1" failures="0" errors="0" skipped="0" time="6.313071708">
+        <testcase classname="src/engine/stat/one-winner.stat.test.ts" name="one winner (AC-FE-09, NFR-04) &gt; AC-FE-09: 10,000 seeded races with the roster emit exactly one winner and none after it (TC-10)" time="6.312409292">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/engine/stat/shuffle.stat.test.ts" timestamp="2026-12-08T03:50:08.321Z" hostname="Virgo-Darth.local" tests="2" failures="0" errors="0" skipped="0" time="1.459136916">
+        <testcase classname="src/engine/stat/shuffle.stat.test.ts" name="shuffle uniformity (AC-FE-03, NFR-06) &gt; AC-FE-03 a: 100,000 shuffles of 8 give a per-position chi-square &lt;= 18.475 at every position" time="0.056562708">
+            <system-out>
+AC-FE-03 a position 0: 0.623 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 1: 17.335 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 2: 4.084 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 3: 8.460 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 4: 4.741 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 5: 16.060 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 6: 13.950 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 7: 10.262 (limit 18.475, seeds 10000000+100000)
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/engine/stat/shuffle.stat.test.ts" name="shuffle uniformity (AC-FE-03, NFR-06) &gt; AC-FE-03 b: 100,000 shuffles of the 195-role roster give a table Pearson sum &lt;= 38,474.50" time="1.401766708">
+            <system-out>
+AC-FE-03 b 195x195 table: 37977.736 (limit 38474.5, seeds 30000000+100000)
+
+            </system-out>
+        </testcase>
+    </testsuite>
+</testsuites>

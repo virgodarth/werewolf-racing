@@ -1,0 +1,41 @@
+# Impact: fe
+
+CodeGraph impact: unavailable (fill with `codegraph impact <symbol>` per changed symbol when indexed)
+
+- index.html
+- package.json
+- src/engine/boundary.test.ts
+- src/engine/clock.test.ts
+- src/engine/clock.ts
+- src/engine/game.test.ts
+- src/engine/game.ts
+- src/engine/index.ts
+- src/engine/leaderboard.test.ts
+- src/engine/leaderboard.ts
+- src/engine/lexer.test.ts
+- src/engine/names.test.ts
+- src/engine/perf.test.ts
+- src/engine/race.test.ts
+- src/engine/race.ts
+- src/engine/replay.test.ts
+- src/engine/rng.test.ts
+- src/engine/rng.ts
+- src/engine/roles.test.ts
+- src/engine/roles.ts
+- src/engine/stat/chi-square.ts
+- src/engine/stat/fair8.stat.test.ts
+- src/engine/stat/fairness.stat.test.ts
+- src/engine/stat/one-winner.stat.test.ts
+- src/engine/stat/shuffle.stat.test.ts
+- src/engine/stop.test.ts
+- src/engine/test-support/harness.ts
+- src/engine/test-support/lexer.ts
+- src/engine/test-support/stat.ts
+- src/engine/testing.ts
+- src/engine/timing.test.ts
+- src/engine/types.ts
+- src/engine/winner.test.ts
+- src/engine/winner.ts
+- src/main.ts
+- vite.config.ts
+- vitest.stat.config.ts

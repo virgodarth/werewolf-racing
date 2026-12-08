@@ -1,0 +1,13 @@
+
+> masoi-race@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/948195715692/scratchpad/launch-main
+
+
+ Test Files  15 passed (15)
+      Tests  133 passed (133)
+   Start at  11:28:03
+   Duration  5.55s (tests 91%, transform 7%, import 2%)
+

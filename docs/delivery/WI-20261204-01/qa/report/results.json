@@ -1,0 +1,1601 @@
+{
+ "meta": {
+  "ticket": "WI-20261204-01",
+  "title": "Race core engine QA",
+  "spec_source": "SB-WI-20261204-01-v3, AC-FE-01..19, AC-DC-01",
+  "date": "2026-12-08",
+  "environment": "worktree wi01-qa, Node v26.13.0, no URL (engine only)",
+  "build": "feat/WI-20261204-01@43a459f (FE fixes RV-01..RV-04; QA specs e13039a; README 7820705)",
+  "tester": "QA lane",
+  "method": "Vitest 5.1.2 in Node; FE tests mapped per case, gap specs in src/engine/qa"
+ },
+ "inventory": [
+  {
+   "id": "AC-DC-01",
+   "type": "AC",
+   "description": "AC-DC-01"
+  },
+  {
+   "id": "AC-FE-01",
+   "type": "AC",
+   "description": "AC-FE-01"
+  },
+  {
+   "id": "AC-FE-02",
+   "type": "AC",
+   "description": "AC-FE-02"
+  },
+  {
+   "id": "AC-FE-03",
+   "type": "AC",
+   "description": "AC-FE-03"
+  },
+  {
+   "id": "AC-FE-04",
+   "type": "AC",
+   "description": "AC-FE-04"
+  },
+  {
+   "id": "AC-FE-05",
+   "type": "AC",
+   "description": "AC-FE-05"
+  },
+  {
+   "id": "AC-FE-06",
+   "type": "AC",
+   "description": "AC-FE-06"
+  },
+  {
+   "id": "AC-FE-07",
+   "type": "AC",
+   "description": "AC-FE-07"
+  },
+  {
+   "id": "AC-FE-08",
+   "type": "AC",
+   "description": "AC-FE-08"
+  },
+  {
+   "id": "AC-FE-09",
+   "type": "AC",
+   "description": "AC-FE-09"
+  },
+  {
+   "id": "AC-FE-10",
+   "type": "AC",
+   "description": "AC-FE-10"
+  },
+  {
+   "id": "AC-FE-11",
+   "type": "AC",
+   "description": "AC-FE-11"
+  },
+  {
+   "id": "AC-FE-12",
+   "type": "AC",
+   "description": "AC-FE-12"
+  },
+  {
+   "id": "AC-FE-13",
+   "type": "AC",
+   "description": "AC-FE-13"
+  },
+  {
+   "id": "AC-FE-14",
+   "type": "AC",
+   "description": "AC-FE-14"
+  },
+  {
+   "id": "AC-FE-15",
+   "type": "AC",
+   "description": "AC-FE-15"
+  },
+  {
+   "id": "AC-FE-16",
+   "type": "AC",
+   "description": "AC-FE-16"
+  },
+  {
+   "id": "AC-FE-17",
+   "type": "AC",
+   "description": "AC-FE-17"
+  },
+  {
+   "id": "AC-FE-18",
+   "type": "AC",
+   "description": "AC-FE-18"
+  },
+  {
+   "id": "AC-FE-19",
+   "type": "AC",
+   "description": "AC-FE-19"
+  }
+ ],
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "Clean clone builds and tests",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "fresh clone at 9cea9c3, Node v26.13.0: npm ci, typecheck, test (102), build all exit 0",
+     "status": "pass",
+     "evidence": [
+      "clean-clone run"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-01"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-02",
+   "title": "TC-02",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: replay.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-11"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-03",
+   "title": "TC-03",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: roles.test.ts + stat/shuffle.stat.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-03",
+    "AC-FE-04"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-04",
+   "title": "TC-04",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-05 a-k, roles.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-05",
+   "title": "TC-05",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-06 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-06"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-06",
+   "title": "TC-06",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: winner.test.ts AC-FE-07 d (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-07"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-07",
+   "title": "TC-07",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: winner.test.ts rows 1-5 + boundary (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-07"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-08",
+   "title": "TC-08",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-08 d, f; clock.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-09",
+   "title": "TC-09",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-08 e (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-10",
+   "title": "TC-10",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stat/one-winner + stat/fair8 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-09",
+    "AC-FE-10"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-11",
+   "title": "TC-11",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: boundary/lexer/perf.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-12",
+    "AC-FE-15"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-12",
+   "title": "TC-12",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: leaderboard.test.ts AC-FE-13 c; game.test.ts AC-FE-14 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-13",
+    "AC-FE-14"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-13",
+   "title": "TC-13",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: rng.test.ts AC-FE-02 a-b (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-02"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-14",
+   "title": "TC-14",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: roles.test.ts AC-FE-04 c-e (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-04"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-15",
+   "title": "TC-15",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: roles.test.ts AC-FE-05 l; game.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-16",
+   "title": "TC-16",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stop.test.ts AC-FE-16 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-16"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-17",
+   "title": "TC-17",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stop.test.ts AC-FE-16 b, c (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-16"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-18",
+   "title": "TC-18",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: names.test.ts + stat/fairness (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-17"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-19",
+   "title": "TC-19",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stat/fairness AC-FE-18 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-18"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-20",
+   "title": "TC-20",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: timing.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Brief cases",
+   "spec_refs": [
+    "AC-FE-19"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q01",
+   "title": "TC-Q01",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-01"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q02",
+   "title": "TC-Q02",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-02"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q03",
+   "title": "TC-Q03",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stop.test.ts test hooks (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-16"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q04",
+   "title": "TC-Q04",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: roles.test.ts AC-FE-05 h (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q05",
+   "title": "TC-Q05",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q06",
+   "title": "TC-Q06",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q07",
+   "title": "TC-Q07",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-05 i,j,k,l (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q08",
+   "title": "TC-Q08",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q09",
+   "title": "TC-Q09",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-06 a (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-06"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q10",
+   "title": "TC-Q10",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-05"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q11",
+   "title": "TC-Q11",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts + stop.test.ts AC-FE-06 d (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-06"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q12",
+   "title": "TC-Q12",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-06"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q13",
+   "title": "TC-Q13",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-06"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q14",
+   "title": "TC-Q14",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-14"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q15",
+   "title": "TC-Q15",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-14"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q16",
+   "title": "TC-Q16",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: winner.test.ts AC-FE-07 c (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-07"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q17",
+   "title": "TC-Q17",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q18",
+   "title": "TC-Q18",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-08 e (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q19",
+   "title": "TC-Q19",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-08 f (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q20",
+   "title": "TC-Q20",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q21",
+   "title": "TC-Q21",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-08 a (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-08"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q22",
+   "title": "TC-Q22",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts + stop.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-16"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q23",
+   "title": "TC-Q23",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stop.test.ts Q-18 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-16"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q24",
+   "title": "TC-Q24",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: game.test.ts AC-FE-08 e (stall) ; stop.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-16"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q25",
+   "title": "TC-Q25",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-17"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q26",
+   "title": "TC-Q26",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: leaderboard.test.ts + qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-13"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q27",
+   "title": "TC-Q27",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: qa/gap.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-13"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q28",
+   "title": "TC-Q28",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: stat/one-winner extraCalls:3 (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-09"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q29",
+   "title": "TC-Q29",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "passes",
+     "actual": "passes: lexer.test.ts (npm test 133/133 on 43a459f , test:stat 8/8)",
+     "status": "pass",
+     "evidence": [
+      "junit-npm-test.xml",
+      "junit-test-stat.xml"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-FE-12"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass"
+  },
+  {
+   "id": "TC-Q30",
+   "title": "README Toolchain section",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run the mapped test",
+     "expected": "shows typescript 7.0.2, vite 8.4.1, vitest 5.1.2, node range and phaser 4.2.1",
+     "actual": "on 7820705 grep -A8 shows typescript 7.0.2, vite 8.4.1, vitest 5.1.2, node ^22.12.0 || ^24.0.0 || >=26.0.0 and phaser 4.2.1; doc_audit.py exit 0 (2 info)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "",
+   "area": "Q cases",
+   "spec_refs": [
+    "AC-DC-01"
+   ],
+   "layer": "Unit (Vitest)",
+   "status": "pass",
+   "actual": "on 7820705 grep -A8 shows typescript 7.0.2, vite 8.4.1, vitest 5.1.2, node ^22.12.0 || ^24.0.0 || >=26.0.0 and phaser 4.2.1; doc_audit.py exit 0 (2 info)"
+  }
+ ],
+ "defects": [
+  {
+   "id": "DEF-001",
+   "title": "README Toolchain section: node and phaser rows fall outside `grep -A8`",
+   "module": "README.md (DC lane)",
+   "severity": "Low",
+   "priority": "P3",
+   "steps": "grep -A8 '^## Toolchain' README.md",
+   "actual": "typescript, vite, vitest rows only",
+   "expected": "AC-DC-01 check shows typescript, vite, vitest, node and phaser",
+   "trace": "AC-DC-01",
+   "cases": [
+    "TC-Q30"
+   ],
+   "blocks": [],
+   "status": "Fixed (verified on 7820705)",
+   "action": "Closed: README Toolchain now fits the check",
+   "environment": "ba6b6ba",
+   "reported_by": "QA lane",
+   "date": "2026-12-08",
+   "evidence": []
+  }
+ ],
+ "issues": [],
+ "ba": [
+  {
+   "id": "BA-01",
+   "issue": "Internal APIs the specs need are not in the frozen sketch: `createStream`/`nextInt`/draw counter (`rng.ts`), `dealRoles(registry, count, seed) -> {roleIds, reshuffles}`, `decideWinner(...)`, and the lexer module (`findHits`, `findImports`, `identifiers`). Drafts use assumed names (marked ASSUMED).",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "Part 2 adapts imports; expectations stay",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-02",
+   "issue": "`snapshot()` shape is only listed by field name: the element shape of `top10` and `rankings` (lane only, or `{lane, timeout}`), and positions in SETUP, are not fixed.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "AC-FE-13, TC-12",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-03",
+   "issue": "TC-13's \"nextInt(3) rejects raw values >= 4294967295\" cannot be run without injecting raw values; the stream has no such hook. Proxy used: a large n with ~25% rejection.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "AC-FE-02 b is only proven statistically",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-04",
+   "issue": "AC-FE-12 e: `import { randomBytes } from 'node:crypto';` is \"one hit\", yet it holds a banned identifier and a non-relative source. Unclear whether it is one or two hits. Spec asserts at least one.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "lexer contract",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-05",
+   "issue": "Whether a rejected draw counts in the stream's counter (\"counts each uint32 produced\") is implied yes but not stated; behaviour of `nextInt(n)` for n=0, negative, non-integer or > 2^32 is unspecified.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "AC-FE-02, A-37",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-06",
+   "issue": "Return shape of `streamDrawCounts(game)` and its behaviour on a game not built by `createTestGame` (\"works only on\" those) are unspecified (throws? undefined?).",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "AC-FE-16 d",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-07",
+   "issue": "`confirmSetup` rejection: whether `participants` stay empty, and whether several bad indices are grouped in one `REGISTRY_MISSING_ID` error (`#2,#3`) or listed as separate errors.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "TC-Q04, TC-Q05",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-08",
+   "issue": "AC-FE-13 b: after a finish only runners crossing in the winning step have a crossing time, so \"crossed runners by crossing time\" has at most a handful of cases; how a non-winner crossed runner in that step is marked is not specified. No case beyond the timeout and finish winner can be written.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "AC-FE-13 b",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-09",
+   "issue": "AC-FE-01 and AC-DC-01 clean-clone checks are shell commands, not Vitest cases; the Brief's QA lane scope says \"Vitest suites\". They run as scripts in Part 2.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "coverage by command, not by suite",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-10",
+   "issue": "AC-FE-15 (<= 16 ms median) and AC-FE-19 depend on machine speed and a seeded float model; a slow CI host can fail AC-FE-15 without an engine defect. Classified as environment unless the median stays above 16 ms on a quiet machine.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "triage rule",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-11",
+   "issue": "`lastRaceStopped` after a REJECTED `confirmSetup` (spec assumes it stays true: \"until the next accepted\") and `stopRace` with a lower nowMs (Q-18) rest on reading the FAQ; no AC states them.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "TC-Q22, TC-Q23",
+   "cases": [],
+   "blocks_dev": "No"
+  },
+  {
+   "id": "BA-12",
+   "issue": "Story 1.2 says \"the app\" reports errors; the engine's per-rule grouping of ids (sorted? order of entries?) is not specified, so order within `ids` is asserted only where one id exists or the input order is natural.",
+   "spec_vs_actual": "",
+   "question": "Resolved by orchestrator ruling for G-01, G-02, G-04, G-05, G-06, G-07, G-12 (adapt to the engine; G-04 at least one hit; G-05 rejected draws count). Others noted, no ruling asked.",
+   "impact": "TC-04",
+   "cases": [],
+   "blocks_dev": "No"
+  }
+ ]
+}

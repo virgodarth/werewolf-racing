@@ -1,0 +1,2962 @@
+diff --git a/index.html b/index.html
+new file mode 100644
+index 0000000..16d692b
+--- /dev/null
++++ b/index.html
+@@ -0,0 +1,12 @@
++<!doctype html>
++<html lang="vi">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <title>MA SÓI RACE</title>
++  </head>
++  <body>
++    <div id="app"></div>
++    <script type="module" src="/src/main.ts"></script>
++  </body>
++</html>
+diff --git a/package.json b/package.json
+new file mode 100644
+index 0000000..3f2fed6
+--- /dev/null
++++ b/package.json
+@@ -0,0 +1,20 @@
++{
++  "name": "masoi-race",
++  "version": "0.1.0",
++  "private": true,
++  "type": "module",
++  "engines": {
++    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
++  },
++  "scripts": {
++    "typecheck": "tsc --noEmit",
++    "test": "vitest run",
++    "test:stat": "vitest run --config vitest.stat.config.ts",
++    "build": "tsc --noEmit && vite build"
++  },
++  "devDependencies": {
++    "typescript": "7.0.2",
++    "vite": "8.4.1",
++    "vitest": "5.1.2"
++  }
++}
+diff --git a/src/engine/boundary.test.ts b/src/engine/boundary.test.ts
+new file mode 100644
+index 0000000..6fd906a
+--- /dev/null
++++ b/src/engine/boundary.test.ts
+@@ -0,0 +1,129 @@
++import { describe, expect, it } from 'vitest';
++import * as gameModule from './game';
++import * as indexModule from './index';
++import { findHits, scan } from './test-support/lexer';
++
++// Every .ts file under src/, as text, keyed by its path from the project root ('/src/engine/game.ts').
++const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
++
++const isTestFile = (path: string) => path.endsWith('.test.ts') || path.startsWith('/src/engine/test-support/');
++const SHIPPED = Object.keys(SOURCES).filter((p) => !isTestFile(p)).sort();
++const SHIPPED_ENGINE = SHIPPED.filter((p) => p.startsWith('/src/engine/'));
++const src = (path: string) => SOURCES[path] as string;
++
++/** Resolves a relative specifier to a source path, or returns it unchanged when it is not relative. */
++function resolve(from: string, spec: string): string {
++  if (!spec.startsWith('./') && !spec.startsWith('../')) return spec;
++  const base = new URL(spec, `file://${from}`).pathname;
++  for (const candidate of [base, `${base}.ts`, `${base}/index.ts`]) if (candidate in SOURCES) return candidate;
++  return base;
++}
++const importsOf = (path: string) => scan(src(path)).importSources.map((s) => resolve(path, s));
++
++function reachable(from: string): Set<string> {
++  const seen = new Set<string>();
++  const todo = [from];
++  while (todo.length > 0) {
++    const p = todo.pop() as string;
++    if (seen.has(p)) continue;
++    seen.add(p);
++    if (p in SOURCES) todo.push(...importsOf(p));
++  }
++  return seen;
++}
++
++describe('engine boundaries (AC-FE-12, TC-11)', () => {
++  it('finds the engine sources', () => {
++    for (const f of ['game.ts', 'race.ts', 'winner.ts', 'clock.ts', 'rng.ts', 'roles.ts', 'leaderboard.ts', 'types.ts', 'index.ts']) {
++      expect(SHIPPED_ENGINE).toContain(`/src/engine/${f}`);
++    }
++    expect(SHIPPED).toContain('/src/main.ts');
++    expect(SHIPPED).not.toContain('/src/engine/test-support/lexer.ts');
++  });
++
++  it('AC-FE-12 a: only game.ts imports roles.ts; race, winner and clock reach no role code', () => {
++    const importers = SHIPPED.filter((p) => importsOf(p).includes('/src/engine/roles.ts'));
++    expect(importers).toEqual(['/src/engine/game.ts']);
++    for (const f of ['race.ts', 'winner.ts', 'clock.ts']) {
++      const reach = reachable(`/src/engine/${f}`);
++      expect(reach.has('/src/engine/roles.ts')).toBe(false);
++      expect(reach.has('/src/engine/game.ts')).toBe(false);
++    }
++  });
++
++  it('AC-FE-12 b: no time or entropy source and no non-relative import in shipped engine code', () => {
++    const hits = SHIPPED_ENGINE.map((p) => [p, findHits(src(p))] as const).filter(([, h]) => h.length > 0);
++    expect(hits).toEqual([]);
++  });
++
++  it('AC-FE-12 c: no identifier `name` in race.ts, winner.ts or clock.ts', () => {
++    for (const f of ['race.ts', 'winner.ts', 'clock.ts']) {
++      expect(scan(src(`/src/engine/${f}`)).identifiers).not.toContain('name');
++    }
++  });
++
++  it('AC-FE-12 d1: index.ts exports exactly createGame and validateRegistry at runtime', () => {
++    expect(Object.keys(indexModule).sort()).toEqual(['createGame', 'validateRegistry']);
++  });
++
++  it('AC-FE-12 d2: game.ts exports exactly createGame, validateRegistry and newGameWithRules at runtime', () => {
++    expect(Object.keys(gameModule).sort()).toEqual(['createGame', 'newGameWithRules', 'validateRegistry']);
++  });
++
++  it('AC-FE-12 d3: createGame declares exactly one parameter', () => {
++    expect(indexModule.createGame.length).toBe(1);
++  });
++
++  it('AC-FE-12 d4: shipped files outside src/engine import no engine path but index.ts', () => {
++    for (const p of SHIPPED.filter((f) => !f.startsWith('/src/engine/'))) {
++      const engineImports = importsOf(p).filter((i) => i.startsWith('/src/engine/'));
++      expect(engineImports.every((i) => i === '/src/engine/index.ts')).toBe(true);
++    }
++  });
++
++  it('AC-FE-12 d5: newGameWithRules is named only in game.ts, testing.ts and test files', () => {
++    const naming = SHIPPED.filter((p) => scan(src(p)).identifiers.includes('newGameWithRules'));
++    expect(naming.every((p) => p === '/src/engine/game.ts' || p === '/src/engine/testing.ts')).toBe(true);
++    expect(naming).toContain('/src/engine/game.ts');
++  });
++
++  it('AC-FE-12 d6: no shipped file imports testing.ts', () => {
++    expect(SHIPPED.filter((p) => importsOf(p).includes('/src/engine/testing.ts'))).toEqual([]);
++  });
++
++  it('AC-FE-12 d (RV-01): a real game exposes no path to other rules or to draw counts', () => {
++    const game = indexModule.createGame([]);
++    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'snapshot', 'startRace', 'stopRace'];
++    expect(Object.getPrototypeOf(game)).toBe(Object.prototype);
++    expect(game.constructor).toBe(Object);
++    expect(Reflect.ownKeys(game).map(String).sort()).toEqual(METHODS);
++    // Walk every value reachable through properties and prototypes, functions included.
++    const seen = new Set<unknown>();
++    const todo: unknown[] = [game];
++    while (todo.length > 0) {
++      const v = todo.pop();
++      if ((typeof v !== 'object' && typeof v !== 'function') || v === null || seen.has(v)) continue;
++      seen.add(v);
++      if (v === Object || v === Function || v === Object.prototype || v === Function.prototype) continue;
++      for (const key of Reflect.ownKeys(v)) {
++        expect(key).not.toBe('drawCounts');
++        const d = Reflect.getOwnPropertyDescriptor(v, key);
++        if (d && 'value' in d) todo.push(d.value);
++      }
++      todo.push(Object.getPrototypeOf(v));
++    }
++    // Every reachable function is a plain method, not a class that builds games.
++    for (const v of seen) {
++      if (typeof v === 'function' && v !== Object && v !== Function) {
++        expect(() => Reflect.construct(v as new () => unknown, [[], { baseCrossSeconds: 5 }])).toThrow(TypeError);
++      }
++    }
++  });
++
++  it('the boundary checks catch a planted violation', () => {
++    expect(findHits("import { now } from './clock'; const t = performance.now();")).toEqual(['performance']);
++    expect(scan("import { dealRoles } from './roles';").importSources.map((s) => resolve('/src/engine/race.ts', s))).toEqual([
++      '/src/engine/roles.ts',
++    ]);
++  });
++});
+diff --git a/src/engine/clock.test.ts b/src/engine/clock.test.ts
+new file mode 100644
+index 0000000..1a8811d
+--- /dev/null
++++ b/src/engine/clock.test.ts
+@@ -0,0 +1,43 @@
++import { describe, expect, it } from 'vitest';
++import {
++  COUNTDOWN_MS,
++  expiryStep,
++  MAX_STEPS_PER_CALL,
++  raceStartMs,
++  remainingMs,
++  stepsDue,
++  stepsToMs,
++} from './clock';
++
++describe('clock (AC-FE-08)', () => {
++  it('AC-FE-08 a: the countdown lasts 3,000 ms and race time 0 is startRace time + 3,000 ms', () => {
++    expect(COUNTDOWN_MS).toBe(3000);
++    expect(raceStartMs(1000)).toBe(4000);
++  });
++
++  it('AC-FE-08 b: simulated expiry falls on step 60 x clock', () => {
++    expect(expiryStep(22)).toBe(1320);
++    expect(expiryStep(900)).toBe(54000);
++    expect(stepsToMs(expiryStep(22))).toBe(22000);
++  });
++
++  it('converts wall time to whole steps due, capped at expiry and never negative', () => {
++    expect(stepsDue(3000, 3000, 22)).toBe(0);
++    expect(stepsDue(2000, 3000, 22)).toBe(0);
++    expect(stepsDue(3016, 3000, 22)).toBe(0);
++    expect(stepsDue(3017, 3000, 22)).toBe(1);
++    expect(stepsDue(25000, 3000, 22)).toBe(1320); // wall-clock T
++    expect(stepsDue(24999, 3000, 22)).toBe(1319);
++    expect(stepsDue(99999, 3000, 22)).toBe(1320);
++  });
++
++  it('AC-FE-08 e: at most 300 steps per call', () => {
++    expect(MAX_STEPS_PER_CALL).toBe(300);
++  });
++
++  it('AC-FE-08 f: remainingMs follows the wall clock, floored at 0 (TC-08)', () => {
++    expect(remainingMs(22, 10130, 3000)).toBe(14870);
++    expect(remainingMs(22, 25130, 3000)).toBe(0);
++    expect(remainingMs(60, 3000, 3000)).toBe(60000);
++  });
++});
+diff --git a/src/engine/clock.ts b/src/engine/clock.ts
+new file mode 100644
+index 0000000..5d9c961
+--- /dev/null
++++ b/src/engine/clock.ts
+@@ -0,0 +1,34 @@
++// Wall time to simulation steps. Time enters only as the caller's nowMs (INV-4); imports no role code.
++
++export const COUNTDOWN_MS = 3000;
++export const STEPS_PER_SECOND = 60;
++/** 5 s of race time: the most one call may simulate (A-34). */
++export const MAX_STEPS_PER_CALL = 300;
++
++/** Race time 0: the countdown end, not the call that notices it (FAQ Q-06). */
++export function raceStartMs(startRaceNowMs: number): number {
++  return startRaceNowMs + COUNTDOWN_MS;
++}
++
++/** T in steps: the clock expiry, on a step boundary. */
++export function expiryStep(clockSeconds: number): number {
++  return clockSeconds * STEPS_PER_SECOND;
++}
++
++/** Whole steps whose end is at or before nowMs, capped at expiry. */
++export function stepsDue(nowMs: number, raceStart: number, clockSeconds: number): number {
++  const due = Math.floor(((nowMs - raceStart) * STEPS_PER_SECOND) / 1000);
++  if (due < 0) return 0;
++  const t = expiryStep(clockSeconds);
++  return due > t ? t : due;
++}
++
++export function stepsToMs(steps: number): number {
++  return (steps * 1000) / STEPS_PER_SECOND;
++}
++
++/** While racing with no winner: the clock minus wall time since race time 0, floored at 0 (FAQ Q-13). */
++export function remainingMs(clockSeconds: number, lastNowMs: number, raceStart: number): number {
++  const left = clockSeconds * 1000 - (lastNowMs - raceStart);
++  return left > 0 ? left : 0;
++}
+diff --git a/src/engine/game.test.ts b/src/engine/game.test.ts
+new file mode 100644
+index 0000000..b4cbf2f
+--- /dev/null
++++ b/src/engine/game.test.ts
+@@ -0,0 +1,352 @@
++import { describe, expect, it } from 'vitest';
++import { createGame, validateRegistry } from './game';
++import { createTestGame } from './testing';
++import { fixtureRegistry, makeNames, ROSTER, runToWinner, toReady } from './test-support/harness';
++import type { Game, GameEvent, GameState, Setup } from './types';
++
++const SETUP8: Setup = { names: makeNames(8), clockSeconds: 60, seed: 11 };
++const slowGame = (registry: unknown = ROSTER): Game => createTestGame(registry, { baseCrossSeconds: 60 });
++const states = (ev: GameEvent[]) => ev.filter((e) => e.type === 'state').map((e) => (e as { state: GameState }).state);
++const rejected = (ev: GameEvent[]) => {
++  expect(ev).toHaveLength(1);
++  const e = ev[0];
++  if (e?.type !== 'setupRejected') throw new Error('expected setupRejected');
++  return e.errors;
++};
++
++describe('confirmSetup validation (AC-FE-05)', () => {
++  function expectRejected(registry: unknown, setup: Setup, code: string, ids: string[] = []) {
++    const game = createGame(registry);
++    const before = game.snapshot();
++    const errors = rejected(game.confirmSetup(setup));
++    expect(errors).toContainEqual({ code, ids });
++    expect(game.snapshot()).toEqual(before);
++    expect(game.snapshot().state).toBe('SETUP');
++  }
++  const role = (id: string, extra: Record<string, unknown> = {}) => ({
++    id, name_vi: `Vai ${id}`, name_en: `Role ${id}`, faction: 'VILLAGE', color: '#57969A', ...extra,
++  });
++
++  it('AC-FE-05 a: a registry that is not a list, or is empty (TC-04)', () => {
++    expectRejected({ roles: ROSTER }, SETUP8, 'REGISTRY_NOT_A_LIST');
++    expectRejected([], SETUP8, 'REGISTRY_EMPTY');
++  });
++  it('AC-FE-05 b: blank id by index, duplicate id (TC-04)', () => {
++    expectRejected([role('V1'), role('V2'), role('V3'), role('V4'), role('  ')], SETUP8, 'REGISTRY_MISSING_ID', ['#4']);
++    expectRejected([role('V001'), role('V001', { name_vi: 'Khác', name_en: 'Other' })], SETUP8, 'REGISTRY_DUPLICATE_ID', ['V001']);
++  });
++  it('AC-FE-05 c: missing or blank names (TC-04)', () => {
++    expectRejected([role('V003', { name_vi: '  ' })], SETUP8, 'REGISTRY_MISSING_NAME_VI', ['V003']);
++    expectRejected([role('V004', { name_en: undefined })], SETUP8, 'REGISTRY_MISSING_NAME_EN', ['V004']);
++  });
++  it('AC-FE-05 d: names over 32 code points (TC-04)', () => {
++    expectRejected([role('V060', { name_vi: 'ộ'.repeat(33) })], SETUP8, 'REGISTRY_NAME_VI_TOO_LONG', ['V060']);
++    expectRejected([role('V065', { name_en: 'e'.repeat(33) })], SETUP8, 'REGISTRY_NAME_EN_TOO_LONG', ['V065']);
++  });
++  it('AC-FE-05 e: duplicate names after lower-casing (TC-04)', () => {
++    expectRejected([role('V010', { name_vi: 'Dân Làng' }), role('V011', { name_vi: 'dân làng' })], SETUP8, 'REGISTRY_DUPLICATE_NAME_VI', ['V010', 'V011']);
++    expectRejected([role('V012', { name_en: 'Seer' }), role('W080', { name_en: 'SEER' })], SETUP8, 'REGISTRY_DUPLICATE_NAME_EN', ['V012', 'W080']);
++  });
++  it('AC-FE-05 f: faction not exactly one of the four (TC-04)', () => {
++    expectRejected([role('W076', { faction: 'VAMPIRE' })], SETUP8, 'REGISTRY_FACTION_INVALID', ['W076']);
++    expectRejected([role('I131', { faction: 'village' })], SETUP8, 'REGISTRY_FACTION_INVALID', ['I131']);
++  });
++  it('AC-FE-05 g: color not # plus 6 hex digits (TC-04)', () => {
++    expectRejected([role('N171', { color: '#57969' })], SETUP8, 'REGISTRY_COLOR_INVALID', ['N171']);
++    expectRejected([role('N172', { color: 'D4AC67' })], SETUP8, 'REGISTRY_COLOR_INVALID', ['N172']);
++  });
++  it('AC-FE-05 h: all broken rules, registry and setup, in one event, matching validateRegistry', () => {
++    const reg = [role('A1', { faction: 'X' }), role('A1', { name_vi: 'Khác', name_en: 'Other', color: 'red' })];
++    const errors = rejected(createGame(reg).confirmSetup({ names: [], clockSeconds: 21, seed: -1 }));
++    expect(errors).toEqual([
++      ...validateRegistry(reg),
++      { code: 'COUNT_OUT_OF_RANGE', ids: [] },
++      { code: 'CLOCK_OUT_OF_RANGE', ids: [] },
++      { code: 'SEED_INVALID', ids: [] },
++    ]);
++    expect(validateRegistry(reg).map((e) => e.code)).toEqual(['REGISTRY_DUPLICATE_ID', 'REGISTRY_FACTION_INVALID', 'REGISTRY_COLOR_INVALID']);
++  });
++  it('AC-FE-05 i: participant count outside 1 to 200 (TC-04)', () => {
++    expectRejected(ROSTER, { ...SETUP8, names: [] }, 'COUNT_OUT_OF_RANGE');
++    expectRejected(ROSTER, { ...SETUP8, names: makeNames(201) }, 'COUNT_OUT_OF_RANGE');
++    expectRejected(ROSTER, { ...SETUP8, names: 'abc' as unknown as string[] }, 'COUNT_OUT_OF_RANGE');
++  });
++  it('AC-FE-05 j: clock not a whole number in 22 to 900 (TC-04)', () => {
++    for (const clockSeconds of [21, 901, 60.5, NaN, Infinity]) expectRejected(ROSTER, { ...SETUP8, clockSeconds }, 'CLOCK_OUT_OF_RANGE');
++    expectRejected(ROSTER, { ...SETUP8, clockSeconds: '60' as unknown as number }, 'CLOCK_OUT_OF_RANGE');
++  });
++  it('AC-FE-05 k: seed absent or not a whole number in 0 to 4294967295 (TC-04)', () => {
++    const { seed: _omit, ...noSeed } = SETUP8;
++    expectRejected(ROSTER, noSeed as Setup, 'SEED_INVALID');
++    for (const seed of [4294967296, -1, 1.5, NaN]) expectRejected(ROSTER, { ...SETUP8, seed }, 'SEED_INVALID');
++  });
++  it('AC-FE-05 l: the roster, 32-code-point names, clocks 22 and 900, 1 and 200 names pass (TC-15)', () => {
++    const reg32 = [role('X01', { name_vi: 'Ồ'.repeat(32).normalize('NFD'), name_en: 'é'.repeat(32).normalize('NFD') }), role('X02'), role('X03')];
++    for (const registry of [ROSTER, reg32]) {
++      for (const clockSeconds of [22, 900]) {
++        const game = createGame(registry);
++        expect(states(game.confirmSetup({ names: makeNames(20), clockSeconds, seed: 1 }))).toEqual(['ROLE_SHUFFLING', 'CHARACTER_REVEAL']);
++        expect(game.snapshot().state).toBe('CHARACTER_REVEAL');
++      }
++    }
++    for (const n of [1, 200]) expect(states(createGame(ROSTER).confirmSetup({ ...SETUP8, names: makeNames(n), seed: 0 }))).toHaveLength(2);
++    expect(states(createGame(ROSTER).confirmSetup({ ...SETUP8, seed: 4294967295 }))).toHaveLength(2);
++  });
++});
++
++/** Builds a game in each reachable resting state. */
++function gameIn(state: GameState): Game {
++  const game = createGame(ROSTER);
++  if (state === 'SETUP') return game;
++  game.confirmSetup(SETUP8);
++  if (state === 'CHARACTER_REVEAL') return game;
++  game.revealDone();
++  if (state === 'READY') return game;
++  game.startRace(0);
++  if (state === 'START_COUNTDOWN') return game;
++  game.advance(4000);
++  if (state === 'RACING') return game;
++  runToWinner(game, { startMs: 0, gapMs: 16 });
++  if (state === 'FINISHED') return game;
++  game.celebrationStarted();
++  return game;
++}
++
++const COMMANDS: Record<string, { accepted: GameState[]; run: (g: Game) => GameEvent[] }> = {
++  confirmSetup: { accepted: ['SETUP'], run: (g) => g.confirmSetup(SETUP8) },
++  revealDone: { accepted: ['CHARACTER_REVEAL'], run: (g) => g.revealDone() },
++  startRace: { accepted: ['READY'], run: (g) => g.startRace(100_000) },
++  advance: { accepted: ['START_COUNTDOWN', 'RACING'], run: (g) => g.advance(100_000) },
++  stopRace: { accepted: ['START_COUNTDOWN', 'RACING'], run: (g) => g.stopRace(100_000) },
++  celebrationStarted: { accepted: ['FINISHED'], run: (g) => g.celebrationStarted() },
++  restart: { accepted: ['WINNER_CELEBRATION'], run: (g) => g.restart(7) },
++  newRace: { accepted: ['READY', 'WINNER_CELEBRATION'], run: (g) => g.newRace() },
++};
++const RESTING: GameState[] = ['SETUP', 'CHARACTER_REVEAL', 'READY', 'START_COUNTDOWN', 'RACING', 'FINISHED', 'WINNER_CELEBRATION'];
++
++describe('state machine (AC-FE-06, D19)', () => {
++  it('AC-FE-06 a: states follow D19 through revealDone and celebrationStarted', () => {
++    const game = createGame(ROSTER);
++    expect(game.snapshot().state).toBe('SETUP');
++    expect(states(game.confirmSetup(SETUP8))).toEqual(['ROLE_SHUFFLING', 'CHARACTER_REVEAL']);
++    expect(states(game.revealDone())).toEqual(['READY']);
++    expect(states(game.startRace(0))).toEqual(['START_COUNTDOWN']);
++    expect(game.advance(2999)).toEqual([]);
++    expect(states(game.advance(3000))).toEqual(['RACING']);
++    const run = runToWinner(game, { startMs: 0, gapMs: 16 });
++    expect(run.winners).toHaveLength(1);
++    expect(game.snapshot().state).toBe('FINISHED');
++    expect(states(game.celebrationStarted())).toEqual(['WINNER_CELEBRATION']);
++    expect(states(game.restart(5))).toEqual(['READY']);
++    expect(states(game.newRace())).toEqual(['SETUP']);
++  });
++
++  it('AC-FE-06 b: every command outside its D19 states returns [] and changes nothing (TC-05)', () => {
++    for (const state of RESTING) {
++      for (const [, cmd] of Object.entries(COMMANDS)) {
++        if (cmd.accepted.includes(state)) continue;
++        const game = gameIn(state);
++        expect(game.snapshot().state).toBe(state);
++        const before = game.snapshot();
++        expect(cmd.run(game)).toEqual([]);
++        expect(game.snapshot()).toEqual(before);
++      }
++    }
++  });
++
++  it('AC-FE-06 c: a second startRace starts no second countdown (TC-05)', () => {
++    const game = gameIn('READY');
++    expect(states(game.startRace(1000))).toEqual(['START_COUNTDOWN']);
++    expect(game.startRace(1200)).toEqual([]);
++    expect(game.advance(3999)).toEqual([]);
++    expect(states(game.advance(4000))).toEqual(['RACING']); // the first countdown still rules
++  });
++
++  it('AC-FE-06 d: a nowMs that is not finite or is negative changes nothing (TC-05)', () => {
++    const ready = gameIn('READY');
++    const before = ready.snapshot();
++    for (const bad of [NaN, -1, Infinity, -Infinity]) {
++      expect(ready.startRace(bad)).toEqual([]);
++      expect(ready.snapshot()).toEqual(before);
++    }
++    for (const state of ['START_COUNTDOWN', 'RACING'] as GameState[]) {
++      const game = gameIn(state);
++      const snap = game.snapshot();
++      for (const bad of [NaN, -1, Infinity, -Infinity]) {
++        expect(game.advance(bad)).toEqual([]);
++        expect(game.snapshot()).toEqual(snap);
++      }
++    }
++  });
++});
++
++describe('race clock (AC-FE-08)', () => {
++  it('AC-FE-08 a: the countdown lasts 3,000 ms from startRace; race time 0 is start + 3,000 ms', () => {
++    const game = gameIn('READY');
++    game.startRace(500);
++    expect(game.advance(3499)).toEqual([]);
++    expect(game.snapshot().state).toBe('START_COUNTDOWN');
++    expect(states(game.advance(3500))).toEqual(['RACING']);
++    expect(game.snapshot().positions.every((p) => p === 0)).toBe(true); // race time 0: no step yet
++    game.advance(3517); // 17 ms of race time is one whole step
++    expect(game.snapshot().positions.every((p) => p > 0)).toBe(true);
++  });
++
++  it('AC-FE-08 d: a 22 s timeout (expiry step 1320) is reported by the first call at or past wall T (TC-08)', () => {
++    const game = slowGame();
++    toReady(game, { names: makeNames(200), clockSeconds: 22, seed: 3 });
++    expect(game.startRace(0)).toHaveLength(1);
++    const seen: { t: number; ev: GameEvent[]; remaining: number }[] = [];
++    for (let t = 130; t <= 26_000; t += 500) {
++      const ev = game.advance(t);
++      seen.push({ t, ev, remaining: game.snapshot().remainingMs });
++    }
++    expect(states(seen.find((s) => s.t === 3130)!.ev)).toEqual(['RACING']);
++    expect(seen.find((s) => s.t === 10_130)!.remaining).toBe(14_870);
++    const winnerCalls = seen.filter((s) => s.ev.some((e) => e.type === 'winner'));
++    expect(winnerCalls.map((s) => s.t)).toEqual([25_130]);
++    expect(seen.find((s) => s.t === 24_630)!.ev).toEqual([]);
++    const w = winnerCalls[0]!.ev[0];
++    expect(w).toMatchObject({ type: 'winner', method: 'timeout', atMs: 22_000 });
++
++    const again = slowGame();
++    toReady(again, { names: makeNames(200), clockSeconds: 22, seed: 3 });
++    const run = runToWinner(again, { startMs: 0, gapMs: 16 });
++    expect(run.winners).toEqual([{ lane: (w as { lane: number }).lane, method: 'timeout', atMs: 22_000 }]);
++    expect(run.lastNowMs).toBeGreaterThanOrEqual(25_000);
++    expect(run.lastNowMs - 25_000).toBeLessThanOrEqual(33.4);
++  });
++
++  it('AC-FE-08 c: a finish is reported by the call that simulates the crossing step, before T', () => {
++    const game = gameIn('READY');
++    let reportedAt = -1;
++    const run = runToWinner(game, { gapMs: 16, onCall: (t, ev) => { if (ev.some((e) => e.type === 'winner')) reportedAt = t; } });
++    const w = run.winners[0]!;
++    expect(w.method).toBe('finish');
++    expect(w.atMs).toBeLessThan(60_000);
++    const raceMs = reportedAt - 3000;
++    expect(raceMs).toBeGreaterThanOrEqual(w.atMs); // the reporting call's wall time covers the crossing
++    expect(raceMs - 16 - 1000 / 60).toBeLessThan(w.atMs); // ... and the call before it did not
++  });
++
++  it('AC-FE-08 e: after a stall no call simulates over 300 steps and the real finisher still wins (TC-09)', () => {
++    const setup = { names: makeNames(8), clockSeconds: 60, seed: 21 };
++    const reference = gameIn('SETUP');
++    toReady(reference, setup);
++    const ref = runToWinner(reference, { gapMs: 16 });
++    const crossMs = ref.winners[0]!.atMs;
++    expect(ref.winners[0]!.method).toBe('finish');
++    expect(crossMs).toBeGreaterThan(7000);
++
++    const game = gameIn('SETUP');
++    toReady(game, setup);
++    game.startRace(0);
++    game.advance(5000); // race time 2 s: step 120
++    const twin = gameIn('SETUP');
++    toReady(twin, setup);
++    twin.startRace(0);
++    twin.advance(5000);
++    twin.advance(10_000); // race time 7 s: step 420 = 120 + 300
++
++    const calls: GameEvent[][] = [];
++    for (let i = 0; i < 20 && !calls.some((ev) => ev.some((e) => e.type === 'winner')); i++) {
++      calls.push(game.advance(65_000)); // race time 62 s, past T = 60 s
++      if (i === 0) expect(game.snapshot().positions).toEqual(twin.snapshot().positions);
++    }
++    expect(calls.length).toBeGreaterThan(1);
++    const stepOfCrossing = Math.floor((crossMs * 60) / 1000) + 1;
++    expect(calls.length).toBe(Math.ceil((stepOfCrossing - 120) / 300));
++    calls.slice(0, -1).forEach((ev) => expect(ev).toEqual([]));
++    expect(calls.at(-1)!.filter((e) => e.type === 'winner')).toEqual([{ type: 'winner', ...ref.winners[0] }]);
++  });
++
++  it('AC-FE-08 f: remainingMs follows the wall clock after every call, with and without a backlog', () => {
++    const game = gameIn('READY');
++    expect(game.snapshot().remainingMs).toBe(60_000);
++    game.startRace(0);
++    for (const t of [1000, 3000, 3500, 4000, 9000, 9016, 40_000, 40_016]) {
++      game.advance(t);
++      const s = game.snapshot();
++      if (s.winner) break;
++      expect(s.remainingMs).toBe(t < 3000 ? 60_000 : Math.max(0, 60_000 - (t - 3000)));
++    }
++    const fg = gameIn('READY');
++    const finished = runToWinner(fg, { gapMs: 16, extraCalls: 3 });
++    expect(finished.winners[0]!.method).toBe('finish');
++    expect(fg.snapshot().remainingMs).toBe(60_000 - finished.winners[0]!.atMs);
++
++    const timedOut = slowGame();
++    toReady(timedOut, { names: makeNames(8), clockSeconds: 22, seed: 4 });
++    // stalled game past T: remainingMs shows 0 while catch-up runs, and stays 0 after the timeout pick
++    timedOut.startRace(0);
++    timedOut.advance(3000);
++    timedOut.advance(40_000);
++    expect(timedOut.snapshot().remainingMs).toBe(0);
++    expect(timedOut.snapshot().winner).toBeUndefined();
++    while (!timedOut.snapshot().winner) timedOut.advance(40_000);
++    expect(timedOut.snapshot().winner?.method).toBe('timeout');
++    expect(timedOut.snapshot().remainingMs).toBe(0);
++  });
++
++  it('advance ignores a nowMs lower than the previous call; an equal one continues a backlog', () => {
++    const game = gameIn('RACING'); // last call at 4000
++    const snap = game.snapshot();
++    expect(game.advance(3999)).toEqual([]);
++    expect(game.snapshot()).toEqual(snap);
++    game.advance(20_000);
++    const p1 = game.snapshot().positions;
++    game.advance(20_000);
++    expect(game.snapshot().positions).not.toEqual(p1);
++  });
++});
++
++describe('restart and new race (AC-FE-14)', () => {
++  it('AC-FE-14 a: restart returns to READY with the same participants and roles, positions 0, the given seed (TC-12)', () => {
++    const game = gameIn('WINNER_CELEBRATION');
++    const before = game.snapshot();
++    expect(rejected(game.restart(-5))).toEqual([{ code: 'SEED_INVALID', ids: [] }]);
++    expect(game.snapshot()).toEqual(before);
++    expect(states(game.restart(7))).toEqual(['READY']);
++    const s = game.snapshot();
++    expect(s.state).toBe('READY');
++    expect(s.participants).toEqual(before.participants);
++    expect(s.positions.every((p) => p === 0)).toBe(true);
++    expect(s.seed).toBe(7);
++    expect(s.winner).toBeUndefined();
++    expect(s.rankings).toBeUndefined();
++    expect(s.remainingMs).toBe(60_000);
++    // the restarted race runs to its own single winner
++    expect(runToWinner(game, { gapMs: 16 }).winners).toHaveLength(1);
++  });
++
++  it('AC-FE-14 b: newRace from READY or WINNER_CELEBRATION keeps the previous names and clock (TC-12)', () => {
++    for (const state of ['READY', 'WINNER_CELEBRATION'] as GameState[]) {
++      const game = gameIn(state);
++      expect(states(game.newRace())).toEqual(['SETUP']);
++      const s = game.snapshot();
++      expect(s.state).toBe('SETUP');
++      expect(s.lastSetup).toEqual({ names: SETUP8.names, clockSeconds: 60 });
++      expect(s.participants).toEqual([]);
++      expect(s.winner).toBeUndefined();
++      expect(s.lastRaceStopped).toBe(false);
++      expect(states(game.confirmSetup({ ...SETUP8, seed: 99 }))).toEqual(['ROLE_SHUFFLING', 'CHARACTER_REVEAL']);
++    }
++  });
++
++  it('snapshot lists participants by lane with their names and dealt roles, and the top 10 and rankings', () => {
++    const game = gameIn('WINNER_CELEBRATION');
++    const s = game.snapshot();
++    expect(s.participants.map((p) => p.lane)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
++    expect(s.participants.map((p) => p.name)).toEqual(SETUP8.names);
++    expect(new Set(s.participants.map((p) => p.roleId)).size).toBe(8);
++    expect(s.top10).toHaveLength(8);
++    expect(s.rankings?.[0]).toMatchObject({ lane: s.winner?.lane, method: 'finish' });
++    expect(s.rankings).toHaveLength(8);
++  });
++
++  it('createGame works with other registries (FR-30)', () => {
++    const game = createGame(fixtureRegistry(3));
++    toReady(game, { names: makeNames(10), clockSeconds: 30, seed: 2 });
++    expect(runToWinner(game, { gapMs: 16 }).winners).toHaveLength(1);
++  });
++});
+diff --git a/src/engine/game.ts b/src/engine/game.ts
+new file mode 100644
+index 0000000..3066d2c
+--- /dev/null
++++ b/src/engine/game.ts
+@@ -0,0 +1,243 @@
++// The Game facade: holds state, applies D19's command table, and returns the events each command caused.
++// Time enters only as nowMs and randomness only as the caller's seed (INV-4).
++import { expiryStep, MAX_STEPS_PER_CALL, raceStartMs, remainingMs, stepsDue, stepsToMs } from './clock';
++import { rank, top10 } from './leaderboard';
++import { createRace, stepRace, type Race, type RaceRules } from './race';
++import { createStream, STREAM_DEAL, STREAM_MOVEMENT, STREAM_TIE_BREAK, STREAM_TIMEOUT, type Stream } from './rng';
++import { dealRoles, validateRegistry } from './roles';
++import type { DrawCounts, Game, GameEvent, GameState, LastSetup, Setup, SetupError, Snapshot, Winner } from './types';
++import { decideWinner, type Crossing } from './winner';
++
++export { validateRegistry };
++
++const FROZEN_RULES: RaceRules = Object.freeze({ baseCrossSeconds: 20 }); // A-36
++const MAX_PARTICIPANTS = 200;
++const CLOCK_MIN = 22;
++const CLOCK_MAX = 900;
++const SEED_MAX = 4294967295;
++
++const validNow = (nowMs: number): boolean => Number.isFinite(nowMs) && nowMs >= 0;
++const validSeed = (seed: unknown): seed is number =>
++  typeof seed === 'number' && Number.isInteger(seed) && seed >= 0 && seed <= SEED_MAX;
++const state = (s: GameState): GameEvent => ({ type: 'state', state: s });
++
++interface Streams {
++  deal: Stream;
++  movement: Stream;
++  tieBreak: Stream;
++  timeout: Stream;
++}
++
++function streamsFor(seed: number): Streams {
++  return {
++    deal: createStream(seed, STREAM_DEAL),
++    movement: createStream(seed, STREAM_MOVEMENT),
++    tieBreak: createStream(seed, STREAM_TIE_BREAK),
++    timeout: createStream(seed, STREAM_TIMEOUT),
++  };
++}
++
++class RaceGame implements Game {
++  private current: GameState = 'SETUP';
++  private setup: { names: string[]; clockSeconds: number; seed: number } | null = null;
++  private roleIds: string[] = [];
++  #streams: Streams | null = null;
++  private race: Race | null = null;
++  private raceStart = 0;
++  private lastNowMs = 0;
++  private winner: Winner | null = null;
++  private lastSetup: LastSetup | null = null;
++  private lastRaceStopped = false;
++
++  constructor(
++    private readonly registry: unknown,
++    private readonly rules: RaceRules,
++  ) {}
++
++  confirmSetup(setup: Setup): GameEvent[] {
++    if (this.current !== 'SETUP') return [];
++    const errors: SetupError[] = validateRegistry(this.registry);
++    const { names, clockSeconds, seed } = (setup ?? {}) as Partial<Setup>;
++    if (!Array.isArray(names) || names.length < 1 || names.length > MAX_PARTICIPANTS) errors.push({ code: 'COUNT_OUT_OF_RANGE', ids: [] });
++    if (typeof clockSeconds !== 'number' || !Number.isInteger(clockSeconds) || clockSeconds < CLOCK_MIN || clockSeconds > CLOCK_MAX)
++      errors.push({ code: 'CLOCK_OUT_OF_RANGE', ids: [] });
++    if (!validSeed(seed)) errors.push({ code: 'SEED_INVALID', ids: [] });
++    if (errors.length > 0) return [{ type: 'setupRejected', errors }];
++
++    const roles = this.registry as { id: string }[];
++    this.setup = { names: [...(names as string[])], clockSeconds: clockSeconds as number, seed: seed as number };
++    this.#streams = streamsFor(this.setup.seed);
++    this.roleIds = dealRoles(roles.map((r) => r.id), this.setup.names.length, this.#streams.deal).roleIds;
++    this.race = createRace(this.setup.names.length);
++    this.winner = null;
++    this.lastRaceStopped = false;
++    this.current = 'CHARACTER_REVEAL';
++    return [state('ROLE_SHUFFLING'), state('CHARACTER_REVEAL')];
++  }
++
++  revealDone(): GameEvent[] {
++    if (this.current !== 'CHARACTER_REVEAL') return [];
++    this.current = 'READY';
++    return [state('READY')];
++  }
++
++  startRace(nowMs: number): GameEvent[] {
++    if (this.current !== 'READY' || !validNow(nowMs)) return [];
++    this.raceStart = raceStartMs(nowMs);
++    this.lastNowMs = nowMs;
++    this.current = 'START_COUNTDOWN';
++    return [state('START_COUNTDOWN')];
++  }
++
++  advance(nowMs: number): GameEvent[] {
++    if (this.current !== 'START_COUNTDOWN' && this.current !== 'RACING') return [];
++    if (!validNow(nowMs) || nowMs < this.lastNowMs) return [];
++    this.lastNowMs = nowMs;
++    const events: GameEvent[] = [];
++    if (this.current === 'START_COUNTDOWN') {
++      if (nowMs < this.raceStart) return events;
++      this.current = 'RACING';
++      events.push(state('RACING'));
++    }
++    this.simulate(nowMs, events);
++    return events;
++  }
++
++  /** Steps due by nowMs, at most 300, stopping at the deciding step (D20-1). */
++  private simulate(nowMs: number, events: GameEvent[]): void {
++    const race = this.race as Race;
++    const { clockSeconds } = this.setup as { clockSeconds: number };
++    const streams = this.#streams as Streams;
++    const due = stepsDue(nowMs, this.raceStart, clockSeconds);
++    const T = expiryStep(clockSeconds);
++    const runners = race.positions.length;
++    for (let n = 0; race.step < due && n < MAX_STEPS_PER_CALL; n++) {
++      const lanes = stepRace(race, this.rules, streams.movement);
++      const crossings: Crossing[] = lanes.map((lane) => ({ lane, t: race.crossedAt[lane] as number }));
++      const d = decideWinner({ winnerRecorded: false, crossings, T, stepEnd: race.step, runners }, streams.tieBreak, streams.timeout);
++      if (d.action === 'none') continue;
++      this.winner =
++        d.action === 'finish'
++          ? { lane: d.lane, method: 'finish', atMs: stepsToMs(d.t) }
++          : { lane: d.lane, method: 'timeout', atMs: clockSeconds * 1000 };
++      this.current = 'FINISHED';
++      events.push({ type: 'winner', ...this.winner }, state('FINISHED'));
++      return;
++    }
++  }
++
++  /**
++   * FR-39 to FR-41, A-77: first simulates up to nowMs exactly as advance(nowMs) would. A winner recorded
++   * there discards the stop; otherwise the race ends with no winner and the game returns to SETUP.
++   * The stop itself draws nothing, and the stopped race's streams are never used again.
++   */
++  stopRace(nowMs: number): GameEvent[] {
++    if (this.current !== 'START_COUNTDOWN' && this.current !== 'RACING') return [];
++    if (!validNow(nowMs)) return [];
++    const events = this.advance(nowMs); // [] for a nowMs below the last call: nothing simulated (FAQ Q-18)
++    if (this.winner) return events;
++    this.toSetup();
++    this.lastRaceStopped = true;
++    events.push({ type: 'stopped' }, state('SETUP'));
++    return events;
++  }
++
++  celebrationStarted(): GameEvent[] {
++    if (this.current !== 'FINISHED') return [];
++    this.current = 'WINNER_CELEBRATION';
++    return [state('WINNER_CELEBRATION')];
++  }
++
++  restart(seed: number): GameEvent[] {
++    if (this.current !== 'WINNER_CELEBRATION') return [];
++    if (!validSeed(seed)) return [{ type: 'setupRejected', errors: [{ code: 'SEED_INVALID', ids: [] }] }];
++    const setup = this.setup as { names: string[]; clockSeconds: number; seed: number };
++    setup.seed = seed;
++    this.#streams = streamsFor(seed);
++    this.race = createRace(setup.names.length);
++    this.winner = null;
++    this.current = 'READY';
++    return [state('READY')];
++  }
++
++  newRace(): GameEvent[] {
++    if (this.current !== 'READY' && this.current !== 'WINNER_CELEBRATION') return [];
++    this.toSetup();
++    return [state('SETUP')];
++  }
++
++  /** Drops the race, keeping the names and clock for the setup screen (FR-24, FR-40). */
++  private toSetup(): void {
++    const setup = this.setup as { names: string[]; clockSeconds: number };
++    this.lastSetup = { names: [...setup.names], clockSeconds: setup.clockSeconds };
++    this.setup = null;
++    this.roleIds = [];
++    this.race = null;
++    this.winner = null;
++    this.current = 'SETUP';
++  }
++
++  snapshot(): Snapshot {
++    const setup = this.setup;
++    const race = this.race;
++    let remaining = 0;
++    if (setup) {
++      if (this.winner) remaining = setup.clockSeconds * 1000 - (this.winner.method === 'finish' ? this.winner.atMs : setup.clockSeconds * 1000);
++      else if (this.current === 'RACING') remaining = remainingMs(setup.clockSeconds, this.lastNowMs, this.raceStart);
++      else remaining = setup.clockSeconds * 1000;
++    }
++    const snap: Snapshot = {
++      state: this.current,
++      seed: setup ? setup.seed : null,
++      clockSeconds: setup ? setup.clockSeconds : null,
++      remainingMs: remaining,
++      participants: setup ? setup.names.map((n, lane) => ({ lane, name: n, roleId: this.roleIds[lane] as string })) : [],
++      positions: race ? Array.from(race.positions) : [],
++      top10: race ? top10(race.positions) : [],
++      lastRaceStopped: this.lastRaceStopped,
++    };
++    if (this.winner && race) {
++      snap.winner = { ...this.winner };
++      snap.rankings = rank(race.positions, race.crossedAt, this.winner);
++    }
++    if (this.lastSetup) snap.lastSetup = { names: [...this.lastSetup.names], clockSeconds: this.lastSetup.clockSeconds };
++    return snap;
++  }
++
++  /** Reachable only from this module: callers never see the class, only the facade below (RV-01). */
++  static drawCounts(game: RaceGame): DrawCounts {
++    const s = game.#streams;
++    return {
++      deal: s ? s.deal.draws : 0,
++      movement: s ? s.movement.draws : 0,
++      tieBreak: s ? s.tieBreak.draws : 0,
++      timeout: s ? s.timeout.draws : 0,
++    };
++  }
++}
++
++/** A frozen plain object of arrow functions: no constructor, prototype or field leads back to RaceGame. */
++function facade(g: RaceGame): Game {
++  return Object.freeze({
++    confirmSetup: (setup: Setup) => g.confirmSetup(setup),
++    revealDone: () => g.revealDone(),
++    startRace: (nowMs: number) => g.startRace(nowMs),
++    advance: (nowMs: number) => g.advance(nowMs),
++    stopRace: (nowMs: number) => g.stopRace(nowMs),
++    celebrationStarted: () => g.celebrationStarted(),
++    restart: (seed: number) => g.restart(seed),
++    newRace: () => g.newRace(),
++    snapshot: () => g.snapshot(),
++  });
++}
++
++/** Internal: a game with the given rules and its draw-count probe. Only game.ts, testing.ts and tests name it. */
++export function newGameWithRules(registry: unknown, rules: RaceRules): { game: Game; drawCounts: () => DrawCounts } {
++  const g = new RaceGame(registry, { baseCrossSeconds: rules.baseCrossSeconds });
++  return { game: facade(g), drawCounts: () => RaceGame.drawCounts(g) };
++}
++
++/** A game in SETUP over the parsed `roles` array; the registry is checked at confirmSetup (A-56). */
++export function createGame(registry: unknown): Game {
++  return newGameWithRules(registry, FROZEN_RULES).game;
++}
+diff --git a/src/engine/index.ts b/src/engine/index.ts
+new file mode 100644
+index 0000000..3ad1346
+--- /dev/null
++++ b/src/engine/index.ts
+@@ -0,0 +1,20 @@
++// Public surface of the race engine. WI-02 and WI-03 import only this file.
++export { createGame, validateRegistry } from './game';
++export type {
++  Faction,
++  Game,
++  GameEvent,
++  GameState,
++  LastSetup,
++  Participant,
++  Ranking,
++  RegistryError,
++  RegistryErrorCode,
++  Role,
++  Setup,
++  SetupError,
++  SetupErrorCode,
++  Snapshot,
++  Winner,
++  WinMethod,
++} from './types';
+diff --git a/src/engine/leaderboard.test.ts b/src/engine/leaderboard.test.ts
+new file mode 100644
+index 0000000..0838fc8
+--- /dev/null
++++ b/src/engine/leaderboard.test.ts
+@@ -0,0 +1,34 @@
++import { describe, expect, it } from 'vitest';
++import { rank, top10 } from './leaderboard';
++
++describe('leaderboard (AC-FE-13)', () => {
++  it('AC-FE-13 a: top10 lists the 10 leading lanes by position, equal positions by lane', () => {
++    const positions = Float64Array.from([0.1, 0.9, 0.5, 0.5, 0.95, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.05]);
++    expect(top10(positions)).toEqual([4, 1, 10, 9, 8, 2, 3, 7, 6, 5]);
++    expect(top10(Float64Array.from([0.2, 0.3]))).toEqual([1, 0]);
++  });
++
++  it('AC-FE-13 b: crossed runners by crossing time, then the rest by position, equal positions by lane', () => {
++    const positions = Float64Array.from([0.5, 1.01, 0.7, 1.002, 0.7, 0.9]);
++    const crossedAt = Float64Array.from([NaN, 1200.5, NaN, 1200.9, NaN, NaN]); // steps
++    const r = rank(positions, crossedAt, { lane: 1, method: 'finish' });
++    expect(r.map((e) => e.lane)).toEqual([1, 3, 5, 2, 4, 0]);
++    expect(r[0]).toEqual({ lane: 1, position: 1.01, crossedAtMs: (1200.5 * 1000) / 60, method: 'finish' });
++    expect(r[1]).toEqual({ lane: 3, position: 1.002, crossedAtMs: (1200.9 * 1000) / 60 });
++    expect(r[2]).toEqual({ lane: 5, position: 0.9, crossedAtMs: null });
++  });
++
++  it('a tie-broken finisher is first among equal crossing times', () => {
++    const r = rank(Float64Array.from([1.01, 1.01]), Float64Array.from([600.5, 600.5]), { lane: 1, method: 'finish' });
++    expect(r.map((e) => e.lane)).toEqual([1, 0]);
++  });
++
++  it('AC-FE-13 c: a timeout-picked winner is first and marked timeout (TC-12)', () => {
++    const positions = Float64Array.from([0.8, 0.6, 0.8, 0.9]);
++    const crossedAt = new Float64Array(4).fill(NaN);
++    const r = rank(positions, crossedAt, { lane: 1, method: 'timeout' });
++    expect(r.map((e) => e.lane)).toEqual([1, 3, 0, 2]);
++    expect(r[0]).toEqual({ lane: 1, position: 0.6, crossedAtMs: null, method: 'timeout' });
++    expect(r[1]?.method).toBeUndefined();
++  });
++});
+diff --git a/src/engine/leaderboard.ts b/src/engine/leaderboard.ts
+new file mode 100644
+index 0000000..a30b170
+--- /dev/null
++++ b/src/engine/leaderboard.ts
+@@ -0,0 +1,30 @@
++// Display rankings (A-14, A-43). Never feeds the winner decision.
++import { stepsToMs } from './clock';
++import type { Ranking, WinMethod } from './types';
++
++const byPosition = (positions: Float64Array) => (a: number, b: number) =>
++  (positions[b] as number) - (positions[a] as number) || a - b;
++
++/** The 10 leading lanes by position, equal positions by lane ascending. */
++export function top10(positions: Float64Array): number[] {
++  const lanes = Array.from(positions.keys());
++  return lanes.sort(byPosition(positions)).slice(0, 10);
++}
++
++/** Winner first; then crossed runners by crossing time; then the rest by position, equal positions by lane. */
++export function rank(
++  positions: Float64Array,
++  crossedAt: Float64Array,
++  winner: { lane: number; method: WinMethod },
++): Ranking[] {
++  const crossed = (l: number) => !Number.isNaN(crossedAt[l] as number);
++  const rest = Array.from(positions.keys()).filter((l) => l !== winner.lane);
++  const finishers = rest.filter(crossed).sort((a, b) => (crossedAt[a] as number) - (crossedAt[b] as number) || a - b);
++  const others = rest.filter((l) => !crossed(l)).sort(byPosition(positions));
++  const entry = (l: number): Ranking => ({
++    lane: l,
++    position: positions[l] as number,
++    crossedAtMs: crossed(l) ? stepsToMs(crossedAt[l] as number) : null,
++  });
++  return [{ ...entry(winner.lane), method: winner.method }, ...finishers.map(entry), ...others.map(entry)];
++}
+diff --git a/src/engine/lexer.test.ts b/src/engine/lexer.test.ts
+new file mode 100644
+index 0000000..c014f65
+--- /dev/null
++++ b/src/engine/lexer.test.ts
+@@ -0,0 +1,48 @@
++import { describe, expect, it } from 'vitest';
++import { findHits, scan } from './test-support/lexer';
++
++describe('boundary lexer (AC-FE-12 e)', () => {
++  it('AC-FE-12 e: no hit for look-alike names, comments, strings, templates and regex literals', () => {
++    expect(findHits('const processed = isValidDate(renamed, filename); // no crypto, performance or Date here')).toEqual([]);
++    expect(findHits('const q = `a ${"b}"} c`; const r = /\\/\\/ crypto [/]/;')).toEqual([]);
++  });
++
++  it('AC-FE-12 e: a hit after a string with //, inside ${…}, after a block comment, and for Math.random', () => {
++    expect(findHits('const s = "http://x"; const t = Date.now();')).toEqual(['Date']);
++    expect(findHits('const m = `step ${Date.now()}`;')).toEqual(['Date']);
++    expect(findHits('/* performance */ const p = process.hrtime();')).toEqual(['process', 'hrtime']);
++    expect(findHits('const n = Math.random();')).toEqual(['random']);
++  });
++
++  it('AC-FE-12 e: regex after return, division after ++, destructured random, a node: import', () => {
++    expect(findHits(`return /["']/.test(s); const t = Date.now();`)).toEqual(['Date']);
++    expect(findHits('i++ / 2; const u = Date.now();')).toEqual(['Date']);
++    expect(findHits('const { random } = Math;')).toEqual(['random']);
++    expect(findHits("import { randomBytes } from 'node:crypto';")).toEqual(['randomBytes', 'node:crypto']);
++  });
++
++  it('reads import sources from from-clauses, bare imports, import() and require()', () => {
++    const src = [
++      "import { a } from './a';",
++      "export { b } from '../b';",
++      "import './side';",
++      "const c = await import('perf_hooks');",
++      "const d = require('timers/promises');",
++      'const e = (x) / y; const f = `t ${ {k: 1}.k } u`;',
++    ].join('\n');
++    expect(scan(src).importSources).toEqual(['./a', '../b', './side', 'perf_hooks', 'timers/promises']);
++    expect(findHits(src)).toEqual(['perf_hooks', 'timers/promises']);
++  });
++
++  it('AC-FE-12 b, e (RV-03): an identifier escape in code is a hit; escapes in strings are not', () => {
++    expect(findHits('const t = \\u0044ate.now();')).toEqual(['\\']);
++    expect(findHits('const n = Math.\\u{72}andom();')).toEqual(['\\']);
++    expect(findHits('const s = "\\u0044ate"; const r = /\\d/;')).toEqual([]);
++  });
++
++  it('treats a slash after ) ] an identifier or a number as division', () => {
++    expect(findHits('const a = (b) / c / Date;')).toEqual(['Date']);
++    expect(findHits('const a = x[1] / 2 / Date;')).toEqual(['Date']);
++    expect(findHits('const a = 4 / 2 / Date;')).toEqual(['Date']);
++  });
++});
+diff --git a/src/engine/names.test.ts b/src/engine/names.test.ts
+new file mode 100644
+index 0000000..9b96596
+--- /dev/null
++++ b/src/engine/names.test.ts
+@@ -0,0 +1,25 @@
++import { describe, expect, it } from 'vitest';
++import { createGame } from './index';
++import { makeNames, ROSTER, toReady, traceRace } from './test-support/harness';
++
++describe('names never change a race (AC-FE-17 a, Story 1.5)', () => {
++  it('AC-FE-17 a: for seeds 0 to 999, replaced or permuted names leave deal, every step and winner lane unchanged (TC-18)', () => {
++    const original = makeNames(8);
++    const replaced = original.map((_, i) => `Một cái tên khác hẳn #${i * 31} 🐺`);
++    for (let seed = 0; seed < 1000; seed++) {
++      // a per-seed permutation of the names across lanes
++      const permuted = original.map((_, i) => original[(i * 3 + seed) % 8] as string);
++      const [a, b, c] = [original, replaced, permuted].map((names) => {
++        const game = createGame(ROSTER);
++        toReady(game, { names, clockSeconds: 60, seed });
++        return traceRace(game);
++      });
++      for (const other of [b!, c!]) {
++        expect(other.roleIds).toEqual(a!.roleIds);
++        expect(other.winner?.lane).toBe(a!.winner?.lane);
++        expect(other.positions.length).toBe(a!.positions.length);
++        expect(other.positions.every((p, i) => p === a!.positions[i])).toBe(true);
++      }
++    }
++  }, 120_000); // a long deterministic sweep, not a statistical check
++});
+diff --git a/src/engine/perf.test.ts b/src/engine/perf.test.ts
+new file mode 100644
+index 0000000..a9956d2
+--- /dev/null
++++ b/src/engine/perf.test.ts
+@@ -0,0 +1,24 @@
++import { describe, expect, it } from 'vitest';
++import { createGame } from './index';
++import { makeNames, ROSTER, toReady } from './test-support/harness';
++
++describe('step budget (AC-FE-15)', () => {
++  it('AC-FE-15: 300 steps of 200 runners take at most 16 ms, median of 20 runs (TC-11)', () => {
++    const times: number[] = [];
++    for (let run = 0; run < 21; run++) {
++      const game = createGame(ROSTER);
++      toReady(game, { names: makeNames(200), clockSeconds: 60, seed: run });
++      game.startRace(0);
++      game.advance(3000);
++      const t0 = performance.now();
++      game.advance(8000); // 5 s of race time: one capped catch-up of 300 steps
++      const dt = performance.now() - t0;
++      expect(game.snapshot().winner).toBeUndefined(); // no runner can cross before 16 s
++      if (run > 0) times.push(dt); // run 0 warms up the JIT
++    }
++    times.sort((a, b) => a - b);
++    const median = (times[9]! + times[10]!) / 2;
++    console.info(`AC-FE-15 median ${median.toFixed(3)} ms over 20 runs, max ${times[19]!.toFixed(3)} ms`);
++    expect(median).toBeLessThanOrEqual(16);
++  });
++});
+diff --git a/src/engine/qa/gap.test.ts b/src/engine/qa/gap.test.ts
+new file mode 100644
+index 0000000..4c12ea5
+--- /dev/null
++++ b/src/engine/qa/gap.test.ts
+@@ -0,0 +1,86 @@
++// QA cases the engine's own suites do not cover (WI-20261204-01 QA-1: TC-Q02, Q05, Q06, Q08, Q10, Q12 to Q15, Q17, Q20, Q22, Q25 to Q27, Q30).
++import { describe, expect, it } from 'vitest';
++import { createGame, validateRegistry } from '../index';
++import { createTestGame } from '../testing';
++import { createStream, nextInt } from '../rng';
++import { ROSTER, fixtureRegistry, makeNames, toReady, runToWinner } from '../test-support/harness';
++import type { GameEvent, Game } from '../types';
++
++const PKG = import.meta.glob<string>('/package.json', { query: '?raw', import: 'default', eager: true });
++const setup = (n = 8, clockSeconds = 60, seed = 1) => ({ names: makeNames(n), clockSeconds, seed });
++const ready = (reg: unknown = ROSTER, n = 8, clock = 60, seed = 1): Game => { const g = createGame(reg); toReady(g, setup(n, clock, seed)); return g; };
++const codes = (ev: GameEvent[]) => ev.flatMap((e) => (e.type === 'setupRejected' ? e.errors.map((x) => x.code) : []));
++
++describe('QA gap cases', () => {
++  it('TC-Q01 package.json pins, no runtime deps, engines, four scripts (AC-FE-01)', () => {
++    const p = JSON.parse(PKG['/package.json']!);
++    expect(p.devDependencies).toMatchObject({ typescript: '7.0.2', vite: '8.4.1', vitest: '5.1.2' });
++    expect(p.dependencies ?? {}).toEqual({});
++    expect(p.engines.node).toBe('^22.12.0 || ^24.0.0 || >=26.0.0');
++    for (const s of ['typecheck', 'test', 'test:stat', 'build']) expect(p.scripts[s]).toBeTruthy();
++  });
++  it('TC-Q02 nextInt bounds: n=1 gives 0, n=2^32 in range, ~25% rejection at n=3*2^30+1, rejected draws count (AC-FE-02 b-c)', () => {
++    const s = createStream(9, 1);
++    for (let i = 0; i < 50; i++) expect(nextInt(s, 1)).toBe(0);
++    for (let i = 0; i < 50; i++) expect(nextInt(s, 2 ** 32)).toBeLessThan(2 ** 32);
++    const t = createStream(11, 4), n = 3 * 2 ** 30 + 1;
++    for (let i = 0; i < 20000; i++) expect(nextInt(t, n)).toBeLessThan(n);
++    expect(t.draws / 20000).toBeGreaterThan(1.2); expect(t.draws / 20000).toBeLessThan(1.5);
++  });
++  it('TC-Q05 non-object entries and a numeric id fail by index (A-76)', () => {
++    const r: unknown[] = fixtureRegistry(8); r[2] = 'oops'; r[3] = { ...(r[3] as object), id: 42 };
++    const e = validateRegistry(r).find((x) => x.code === 'REGISTRY_MISSING_ID');
++    expect(e?.ids).toEqual(expect.arrayContaining(['#2', '#3']));
++  });
++  it.each([['60'], [NaN], [undefined], [-22], [Infinity]])('TC-Q06 clock %s is rejected', (c) => {
++    const g = createGame(ROSTER); expect(codes(g.confirmSetup({ ...setup(), clockSeconds: c as number }))).toContain('CLOCK_OUT_OF_RANGE'); expect(g.snapshot().state).toBe('SETUP');
++  });
++  it.each([['1'], [NaN], [-1], [1.5], [2 ** 32], [undefined]])('TC-Q06 seed %s is rejected', (s) => {
++    const g = createGame(ROSTER); expect(codes(g.confirmSetup({ ...setup(), seed: s as number }))).toContain('SEED_INVALID'); expect(g.snapshot().state).toBe('SETUP');
++  });
++  it('TC-Q08 confirmSetup outside SETUP returns []', () => { const g = ready(); expect(g.confirmSetup(setup())).toEqual([]); expect(g.snapshot().state).toBe('READY'); });
++  it.each([[null], [undefined], [7], ['roles'], [{}]])('TC-Q10 validateRegistry(%s) gives REGISTRY_NOT_A_LIST and does not throw', (v) => {
++    expect(validateRegistry(v).map((x) => x.code)).toEqual(['REGISTRY_NOT_A_LIST']);
++    expect(() => createGame(v)).not.toThrow();
++  });
++  it('TC-Q12/Q13 in SETUP every command but confirmSetup returns []; advance in READY returns []', () => {
++    const g = createGame(ROSTER);
++    for (const e of [g.revealDone(), g.startRace(0), g.stopRace(0), g.celebrationStarted(), g.restart(1), g.newRace(), g.advance(100)]) expect(e).toEqual([]);
++    const r = ready(); expect(r.advance(100)).toEqual([]);
++  });
++  it('TC-Q14 restart with an invalid seed gives SEED_INVALID and stays in WINNER_CELEBRATION', () => {
++    const g = ready(); runToWinner(g, { gapMs: 16 }); g.celebrationStarted();
++    for (const s of [-1, 1.5, 2 ** 32, NaN, undefined]) expect(codes(g.restart(s as number))).toEqual(['SEED_INVALID']);
++    expect(g.snapshot().state).toBe('WINNER_CELEBRATION');
++  });
++  it('TC-Q15 newRace is [] in SETUP, CHARACTER_REVEAL, START_COUNTDOWN, RACING', () => {
++    const g = createGame(ROSTER); expect(g.newRace()).toEqual([]);
++    g.confirmSetup(setup()); expect(g.newRace()).toEqual([]); g.revealDone(); g.startRace(0); expect(g.newRace()).toEqual([]); g.advance(4000); expect(g.newRace()).toEqual([]);
++  });
++  it('TC-Q17 a timeout winner has atMs exactly clock x 1000 for clocks 22, 23, 37', () => {
++    for (const c of [22, 23, 37]) { const g = createTestGame(ROSTER, { baseCrossSeconds: 60 }); toReady(g, setup(8, c)); expect(runToWinner(g, { gapMs: 16 }).winners).toEqual([expect.objectContaining({ method: 'timeout', atMs: c * 1000 })]); }
++  });
++  it('TC-Q20 after a finish remainingMs = clock x 1000 - atMs; after a timeout 0', () => {
++    const g = ready(ROSTER, 1, 60, 2); const w = runToWinner(g, { gapMs: 16 }).winners[0]!;
++    expect(g.snapshot().remainingMs).toBeCloseTo(60000 - w.atMs, 6);
++    const t = createTestGame(ROSTER, { baseCrossSeconds: 60 }); toReady(t, setup(8, 22)); runToWinner(t, { gapMs: 16 }); expect(t.snapshot().remainingMs).toBe(0);
++  });
++  it('TC-Q22 lastRaceStopped survives a rejected confirmSetup and clears on an accepted one', () => {
++    const g = ready(); g.startRace(0); g.stopRace(1000);
++    g.confirmSetup({ ...setup(), names: [] }); expect(g.snapshot().lastRaceStopped).toBe(true);
++    g.confirmSetup(setup()); expect(g.snapshot().lastRaceStopped).toBe(false);
++  });
++  it('TC-Q25 renaming and recoloring every role changes no step and no winner', () => {
++    const alt = (ROSTER as Record<string, string>[]).map((r) => ({ ...r, name_en: `X ${r.id}`, name_vi: `Y ${r.id}`, color: '#000000' }));
++    for (let seed = 0; seed < 25; seed++) {
++      const a = ready(ROSTER, 8, 60, seed), b = ready(alt, 8, 60, seed); a.startRace(0); b.startRace(0);
++      for (let t = 3016; t < 30000 && !a.snapshot().winner; t += 16) { a.advance(t); b.advance(t); expect(b.snapshot().positions).toEqual(a.snapshot().positions); }
++      expect(b.snapshot().winner).toEqual(a.snapshot().winner);
++    }
++  });
++  it('TC-Q26 top10 holds all runners below 10; TC-Q27 a finish winner has no timeout method', () => {
++    const g = ready(ROSTER, 3); g.startRace(0); g.advance(8000); expect(g.snapshot().top10).toHaveLength(3);
++    const f = ready(ROSTER, 8, 60, 6); runToWinner(f, { gapMs: 16 }); f.celebrationStarted();
++    expect(f.snapshot().rankings![0]!.method).toBe('finish');
++  });
++});
+diff --git a/src/engine/race.test.ts b/src/engine/race.test.ts
+new file mode 100644
+index 0000000..a85ba8b
+--- /dev/null
++++ b/src/engine/race.test.ts
+@@ -0,0 +1,94 @@
++import { describe, expect, it } from 'vitest';
++import { createRace, stepRace, type RaceRules } from './race';
++import { createStream, STREAM_MOVEMENT, type Stream } from './rng';
++
++const RULES: RaceRules = { baseCrossSeconds: 20 };
++const BASE = 1 / (20 * 60);
++
++/** A movement stream that always returns the same raw value. */
++function constant(u: number): Stream {
++  const s: Stream = {
++    draws: 0,
++    nextU32() {
++      s.draws++;
++      return u;
++    },
++  };
++  return s;
++}
++
++describe('race movement (A-36)', () => {
++  it('starts at 0, draws one initial speed per runner in lane order at step 1', () => {
++    const race = createRace(5);
++    expect([...race.positions]).toEqual([0, 0, 0, 0, 0]);
++    const s = createStream(9, STREAM_MOVEMENT);
++    stepRace(race, RULES, s);
++    expect(s.draws).toBe(5);
++    expect(race.step).toBe(1);
++    for (let i = 0; i < 5; i++) {
++      const p = race.positions[i] as number;
++      expect(p).toBeGreaterThanOrEqual(0.75 * BASE);
++      expect(p).toBeLessThan(1.25 * BASE);
++      expect(race.speeds[i]).toBe(p); // first target equals initial speed: no change at step 1
++    }
++  });
++
++  it('redraws targets every 30 steps, at steps 31, 61, ...', () => {
++    const race = createRace(3);
++    const s = createStream(9, STREAM_MOVEMENT);
++    for (let k = 1; k <= 30; k++) stepRace(race, RULES, s);
++    expect(s.draws).toBe(3);
++    stepRace(race, RULES, s);
++    expect(s.draws).toBe(6);
++    for (let k = 32; k <= 61; k++) stepRace(race, RULES, s);
++    expect(s.draws).toBe(9);
++  });
++
++  it('moves speed toward the target by at most 0.02 x base per step, within 0.75 to 1.25 x base', () => {
++    const race = createRace(1);
++    const s = createStream(3, STREAM_MOVEMENT);
++    let prev = 0;
++    for (let k = 1; k <= 600; k++) {
++      stepRace(race, RULES, s);
++      const v = race.speeds[0] as number;
++      if (k > 1) expect(Math.abs(v - prev)).toBeLessThanOrEqual(0.02 * BASE + 1e-15);
++      expect(v).toBeGreaterThanOrEqual(0.75 * BASE - 1e-15);
++      expect(v).toBeLessThanOrEqual(1.25 * BASE + 1e-15);
++      prev = v;
++    }
++  });
++
++  it('reads the base crossing time from the rules object', () => {
++    // raw 2^31 gives speed exactly base: the runner crosses at exactly 60 x baseCrossSeconds steps
++    for (const baseCrossSeconds of [20, 60]) {
++      const race = createRace(1);
++      const s = constant(2 ** 31);
++      let crossed: readonly number[] = [];
++      while (crossed.length === 0) crossed = stepRace(race, { baseCrossSeconds }, s);
++      expect(crossed).toEqual([0]);
++      // float sums of 1/(60 x baseCrossSeconds) may land a hair short of 1.0, so allow the next step
++      expect(Math.abs((race.crossedAt[0] as number) - baseCrossSeconds * 60)).toBeLessThan(1e-6);
++    }
++  });
++
++  it('interpolates the crossing time inside the step, in step units', () => {
++    const race = createRace(1);
++    const s = constant(2 ** 31); // speed = base
++    race.positions[0] = 1 - 0.25 * BASE; // a quarter of a step from the line
++    race.step = 100;
++    race.speeds[0] = BASE;
++    race.targets[0] = BASE;
++    expect(stepRace(race, RULES, s)).toEqual([0]);
++    expect(race.crossedAt[0]).toBeCloseTo(100.25, 9);
++  });
++
++  it('is deterministic for a seed', () => {
++    const run = () => {
++      const race = createRace(8);
++      const s = createStream(77, STREAM_MOVEMENT);
++      for (let k = 0; k < 500; k++) stepRace(race, RULES, s);
++      return [...race.positions];
++    };
++    expect(run()).toEqual(run());
++  });
++});
+diff --git a/src/engine/race.ts b/src/engine/race.ts
+new file mode 100644
+index 0000000..dd58290
+--- /dev/null
++++ b/src/engine/race.ts
+@@ -0,0 +1,74 @@
++// Movement (A-36): fixed 60 Hz steps on a track of length 1.0. Imports no role code (BR-01).
++// Only + - * / and comparisons on float64, so replay is identical across browsers (FAQ Q-12).
++import { STEPS_PER_SECOND } from './clock';
++import { nextFloat, type Stream } from './rng';
++
++/** Base crossing time in seconds; createGame freezes it at 20 (A-36), only tests slow it (FAQ Q-20). */
++export interface RaceRules {
++  readonly baseCrossSeconds: number;
++}
++
++const TARGET_REDRAW_STEPS = 30;
++const SPEED_MIN = 0.75; // x base
++const SPEED_SPAN = 0.5; // up to 1.25 x base
++const MAX_SPEED_CHANGE = 0.02; // x base, per step
++
++export interface Race {
++  /** Steps simulated so far. */
++  step: number;
++  positions: Float64Array;
++  speeds: Float64Array;
++  targets: Float64Array;
++  /** Interpolated crossing time in steps since race time 0; NaN until the runner crosses. */
++  crossedAt: Float64Array;
++}
++
++const NO_CROSSINGS: readonly number[] = Object.freeze([]);
++
++export function createRace(runners: number): Race {
++  return {
++    step: 0,
++    positions: new Float64Array(runners),
++    speeds: new Float64Array(runners),
++    targets: new Float64Array(runners),
++    crossedAt: new Float64Array(runners).fill(NaN),
++  };
++}
++
++/**
++ * Simulates one step. Draws come from the movement stream in lane order (A-37).
++ * Returns the lanes that crossed in this step; their times are in `race.crossedAt`.
++ */
++export function stepRace(race: Race, rules: RaceRules, movement: Stream): readonly number[] {
++  const base = 1 / (rules.baseCrossSeconds * STEPS_PER_SECOND);
++  const n = race.positions.length;
++  const s = race.step + 1;
++  if (s === 1) {
++    for (let i = 0; i < n; i++) {
++      const v = (SPEED_MIN + SPEED_SPAN * nextFloat(movement)) * base;
++      race.speeds[i] = v;
++      race.targets[i] = v;
++    }
++  } else if ((s - 1) % TARGET_REDRAW_STEPS === 0) {
++    for (let i = 0; i < n; i++) race.targets[i] = (SPEED_MIN + SPEED_SPAN * nextFloat(movement)) * base;
++  }
++  const maxChange = MAX_SPEED_CHANGE * base;
++  let crossed: number[] | undefined;
++  for (let i = 0; i < n; i++) {
++    const v0 = race.speeds[i] as number;
++    let d = (race.targets[i] as number) - v0;
++    if (d > maxChange) d = maxChange;
++    else if (d < -maxChange) d = -maxChange;
++    const v = v0 + d;
++    race.speeds[i] = v;
++    const before = race.positions[i] as number;
++    const after = before + v;
++    race.positions[i] = after;
++    if (before < 1 && after >= 1) {
++      race.crossedAt[i] = s - 1 + (1 - before) / v;
++      (crossed ??= []).push(i);
++    }
++  }
++  race.step = s;
++  return crossed ?? NO_CROSSINGS;
++}
+diff --git a/src/engine/replay.test.ts b/src/engine/replay.test.ts
+new file mode 100644
+index 0000000..f4225bf
+--- /dev/null
++++ b/src/engine/replay.test.ts
+@@ -0,0 +1,21 @@
++import { describe, expect, it } from 'vitest';
++import { createGame } from './index';
++import { makeNames, ROSTER, toReady, traceRace } from './test-support/harness';
++
++describe('seed replay (AC-FE-11)', () => {
++  it('AC-FE-11: for 1,000 seeds two runs give the same deal, positions after every step and winner (TC-02)', () => {
++    for (let seed = 0; seed < 1000; seed++) {
++      const runs = [0, 1].map(() => {
++        const game = createGame(ROSTER);
++        toReady(game, { names: makeNames(8), clockSeconds: 60, seed });
++        return traceRace(game);
++      });
++      const [a, b] = runs;
++      expect(a!.winner).toBeDefined();
++      expect(b!.roleIds).toEqual(a!.roleIds);
++      expect(b!.winner).toEqual(a!.winner);
++      expect(b!.positions.length).toBe(a!.positions.length);
++      expect(b!.positions.every((p, i) => p === a!.positions[i])).toBe(true);
++    }
++  }, 120_000); // a long deterministic sweep, not a statistical check
++});
+diff --git a/src/engine/rng.test.ts b/src/engine/rng.test.ts
+new file mode 100644
+index 0000000..51469da
+--- /dev/null
++++ b/src/engine/rng.test.ts
+@@ -0,0 +1,87 @@
++import { describe, expect, it } from 'vitest';
++import { createStream, nextFloat, nextInt, shuffle, STREAM_DEAL, STREAM_MOVEMENT, type Stream } from './rng';
++
++function take(s: Stream, n: number): number[] {
++  const out: number[] = [];
++  for (let i = 0; i < n; i++) out.push(s.nextU32());
++  return out;
++}
++
++/** A stream that replays fixed raw values, to observe rejection sampling. */
++function fixed(values: number[]): Stream {
++  let i = 0;
++  const s: Stream = {
++    draws: 0,
++    nextU32() {
++      s.draws++;
++      const v = values[i++];
++      if (v === undefined) throw new Error('fixed stream exhausted');
++      return v;
++    },
++  };
++  return s;
++}
++
++describe('rng (AC-FE-02)', () => {
++  it('AC-FE-02 a: same seed and id repeat, different ids differ (TC-13)', () => {
++    const a = take(createStream(42, STREAM_DEAL), 1000);
++    const again = take(createStream(42, STREAM_DEAL), 1000);
++    const b = take(createStream(42, STREAM_MOVEMENT), 1000);
++    expect(again).toEqual(a);
++    expect(b).not.toEqual(a);
++    expect(take(createStream(43, STREAM_DEAL), 1000)).not.toEqual(a);
++    for (const v of a) {
++      expect(Number.isInteger(v)).toBe(true);
++      expect(v).toBeGreaterThanOrEqual(0);
++      expect(v).toBeLessThan(2 ** 32);
++    }
++  });
++
++  it('AC-FE-02 b: nextInt rejects raw values at or above the largest multiple of n (TC-13)', () => {
++    // 2^32 mod 3 = 1, so the limit is 4294967295 and only that raw value is rejected.
++    const s = fixed([4294967295, 4294967294, 5]);
++    expect(nextInt(s, 3)).toBe(4294967294 % 3);
++    expect(s.draws).toBe(2);
++    expect(nextInt(s, 3)).toBe(2);
++    expect(s.draws).toBe(3);
++
++    // n = 2^32 accepts every raw value; n = 1 always returns 0.
++    expect(nextInt(fixed([4294967295]), 2 ** 32)).toBe(4294967295);
++    expect(nextInt(fixed([123]), 1)).toBe(0);
++
++    // n = 2^31 + 1: limit is 2^31 + 1, so 2^31 + 1 itself is rejected.
++    const t = fixed([2 ** 31 + 1, 2 ** 31]);
++    expect(nextInt(t, 2 ** 31 + 1)).toBe(2 ** 31);
++    expect(t.draws).toBe(2);
++
++    expect(() => nextInt(fixed([0]), 0)).toThrow(RangeError);
++    expect(() => nextInt(fixed([0]), 2 ** 32 + 1)).toThrow(RangeError);
++    expect(() => nextInt(fixed([0]), 2.5)).toThrow(RangeError);
++  });
++
++  it('AC-FE-02 c: each stream counts the uint32 values it produced', () => {
++    const s = createStream(7, STREAM_DEAL);
++    expect(s.draws).toBe(0);
++    take(s, 5);
++    expect(s.draws).toBe(5);
++    nextFloat(s);
++    expect(s.draws).toBe(6);
++    const other = createStream(7, STREAM_MOVEMENT);
++    expect(other.draws).toBe(0);
++  });
++
++  it('nextFloat is in [0, 1)', () => {
++    expect(nextFloat(fixed([0]))).toBe(0);
++    expect(nextFloat(fixed([4294967295]))).toBeLessThan(1);
++  });
++
++  it('shuffle is a Fisher-Yates permutation drawn from the stream', () => {
++    const s = createStream(1, STREAM_DEAL);
++    const items = [1, 2, 3, 4, 5, 6, 7, 8];
++    const out = shuffle(items, s);
++    expect(items).toEqual([1, 2, 3, 4, 5, 6, 7, 8]); // input untouched
++    expect([...out].sort((x, y) => x - y)).toEqual(items);
++    expect(s.draws).toBeGreaterThanOrEqual(7);
++    expect(shuffle(items, createStream(1, STREAM_DEAL))).toEqual(out);
++  });
++});
+diff --git a/src/engine/rng.ts b/src/engine/rng.ts
+new file mode 100644
+index 0000000..c8aba49
+--- /dev/null
++++ b/src/engine/rng.ts
+@@ -0,0 +1,87 @@
++// Seeded randomness. The engine draws nothing of its own: every stream derives from the caller's seed.
++
++/** A source of uint32 values that counts what it has produced. */
++export interface Stream {
++  nextU32(): number;
++  draws: number;
++}
++
++// Stream ids (FAQ Q-08). Adding a draw to one stream never shifts another.
++export const STREAM_DEAL = 1;
++export const STREAM_MOVEMENT = 2;
++export const STREAM_TIE_BREAK = 3;
++export const STREAM_TIMEOUT = 4;
++
++// Per-id constants XORed into the seed (hex digits of pi), so each id starts from a distinct state.
++const STREAM_SALT = [0, 0x243f6a88, 0x85a308d3, 0x13198a2e, 0x03707344];
++
++const TWO_32 = 4294967296;
++
++function splitmix32(state: number): () => number {
++  let a = state | 0;
++  return () => {
++    a = (a + 0x9e3779b9) | 0;
++    let t = a ^ (a >>> 16);
++    t = Math.imul(t, 0x21f0aaad);
++    t ^= t >>> 15;
++    t = Math.imul(t, 0x735a2d97);
++    return (t ^ (t >>> 15)) >>> 0;
++  };
++}
++
++/** sfc32 seeded from splitmix32(seed XOR salt[id]); warm-up rounds are not counted as draws. */
++export function createStream(seed: number, id: number): Stream {
++  const salt = STREAM_SALT[id];
++  if (salt === undefined) throw new RangeError(`unknown stream id ${id}`);
++  const sm = splitmix32((seed ^ salt) >>> 0);
++  let a = sm();
++  let b = sm();
++  let c = sm();
++  let d = sm();
++  const raw = (): number => {
++    const t = (((a + b) | 0) + d) | 0;
++    d = (d + 1) | 0;
++    a = b ^ (b >>> 9);
++    b = (c + (c << 3)) | 0;
++    c = (c << 21) | (c >>> 11);
++    c = (c + t) | 0;
++    return t >>> 0;
++  };
++  for (let i = 0; i < 12; i++) raw();
++  const stream: Stream = {
++    draws: 0,
++    nextU32() {
++      stream.draws++;
++      return raw();
++    },
++  };
++  return stream;
++}
++
++/** Unbiased integer in [0, n) by rejection sampling, for 1 <= n <= 2^32 (FAQ Q-07). */
++export function nextInt(stream: Stream, n: number): number {
++  if (!Number.isInteger(n) || n < 1 || n > TWO_32) throw new RangeError(`nextInt: n out of range: ${n}`);
++  // Computed in doubles: 2^32 does not fit 32-bit operators.
++  const limit = TWO_32 - (TWO_32 % n);
++  for (;;) {
++    const u = stream.nextU32();
++    if (u < limit) return u % n;
++  }
++}
++
++/** Float in [0, 1) from one uint32. Used for speeds only, never for a decision draw. */
++export function nextFloat(stream: Stream): number {
++  return stream.nextU32() / TWO_32;
++}
++
++/** Fisher-Yates over a copy of `items`. */
++export function shuffle<T>(items: readonly T[], stream: Stream): T[] {
++  const out = items.slice();
++  for (let i = out.length - 1; i > 0; i--) {
++    const j = nextInt(stream, i + 1);
++    const tmp = out[i] as T;
++    out[i] = out[j] as T;
++    out[j] = tmp;
++  }
++  return out;
++}
+diff --git a/src/engine/roles.test.ts b/src/engine/roles.test.ts
+new file mode 100644
+index 0000000..ddba8a7
+--- /dev/null
++++ b/src/engine/roles.test.ts
+@@ -0,0 +1,150 @@
++import { describe, expect, it } from 'vitest';
++import roster from './__fixtures__/role-roster-195.json';
++import { createStream, STREAM_DEAL } from './rng';
++import { dealRoles, validateRegistry } from './roles';
++
++const ROSTER: unknown[] = roster.roles;
++
++function role(id: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
++  return { id, name_vi: `Vai ${id}`, name_en: `Role ${id}`, faction: 'VILLAGE', color: '#D4AC67', ...extra };
++}
++function registry(n: number): Record<string, unknown>[] {
++  return Array.from({ length: n }, (_, i) => role(`R${String(i).padStart(3, '0')}`));
++}
++const ids = (n: number): string[] => registry(n).map((r) => r['id'] as string);
++const deal = (roleIds: string[], count: number, seed = 1) => dealRoles(roleIds, count, createStream(seed, STREAM_DEAL));
++
++describe('dealRoles (AC-FE-04)', () => {
++  it('AC-FE-04 a: 8 roles, 20 participants: one role each, each block of 8 holds every role, 2 reshuffles', () => {
++    const r = deal(ids(8), 20);
++    expect(r.roleIds).toHaveLength(20);
++    expect(r.reshuffles).toBe(2);
++    expect(new Set(r.roleIds.slice(0, 8)).size).toBe(8);
++    expect(new Set(r.roleIds.slice(8, 16)).size).toBe(8);
++    expect(new Set(r.roleIds.slice(16, 20)).size).toBe(4);
++  });
++
++  it('AC-FE-04 b: 8 roles, 16 participants: 1 reshuffle (deck rebuilt only when still needed)', () => {
++    expect(deal(ids(8), 16).reshuffles).toBe(1);
++    expect(deal(ids(8), 8).reshuffles).toBe(0);
++  });
++
++  it('AC-FE-04 c: roster, 200 participants: 195 distinct, then 5 distinct, one reshuffle (TC-14)', () => {
++    const roleIds = ROSTER.map((r) => (r as { id: string }).id);
++    const r = deal(roleIds, 200);
++    expect(r.reshuffles).toBe(1);
++    expect(new Set(r.roleIds.slice(0, 195)).size).toBe(195);
++    expect(new Set(r.roleIds.slice(195)).size).toBe(5);
++    const counts = new Map<string, number>();
++    for (const id of r.roleIds) counts.set(id, (counts.get(id) ?? 0) + 1);
++    expect([...counts.values()].filter((c) => c === 2)).toHaveLength(5);
++  });
++
++  it('AC-FE-04 d: roster, 1 to 195 participants: no repeat, no reshuffle', () => {
++    const roleIds = ROSTER.map((r) => (r as { id: string }).id);
++    for (let n = 1; n <= 195; n++) {
++      const r = deal(roleIds, n, n);
++      expect(r.reshuffles).toBe(0);
++      expect(new Set(r.roleIds).size).toBe(n);
++    }
++  });
++
++  it('AC-FE-04 e: registries of 3, 195 and 200 roles deal with no code change', () => {
++    for (const k of [3, 195, 200]) {
++      const r = deal(ids(k), 200);
++      expect(r.roleIds).toHaveLength(200);
++      expect(validateRegistry(registry(k))).toEqual([]);
++    }
++  });
++});
++
++describe('validateRegistry (AC-FE-05)', () => {
++  it('AC-FE-05 a: not a list, or empty', () => {
++    expect(validateRegistry({ roles: [] })).toEqual([{ code: 'REGISTRY_NOT_A_LIST', ids: [] }]);
++    expect(validateRegistry(null)).toEqual([{ code: 'REGISTRY_NOT_A_LIST', ids: [] }]);
++    expect(validateRegistry([])).toEqual([{ code: 'REGISTRY_EMPTY', ids: [] }]);
++  });
++
++  it('AC-FE-05 b: missing or blank id named by index; duplicate id', () => {
++    const reg = registry(6);
++    reg[4] = { ...reg[4], id: '  ' };
++    delete reg[2]!['id'];
++    expect(validateRegistry(reg)).toEqual([{ code: 'REGISTRY_MISSING_ID', ids: ['#2', '#4'] }]);
++    const dup = registry(3);
++    dup.push(role('R001', { name_vi: 'Khác', name_en: 'Other' }));
++    dup.push(role(' R001 ', { name_vi: 'Khác 2', name_en: 'Other 2' }));
++    expect(validateRegistry(dup)).toEqual([{ code: 'REGISTRY_DUPLICATE_ID', ids: ['R001'] }]);
++  });
++
++  it('AC-FE-05 c: missing or blank name_vi or name_en', () => {
++    const reg = [role('V003', { name_vi: '  ' }), role('V004'), role('V005', { name_en: 7 })];
++    delete reg[1]!['name_en'];
++    expect(validateRegistry(reg)).toEqual([
++      { code: 'REGISTRY_MISSING_NAME_VI', ids: ['V003'] },
++      { code: 'REGISTRY_MISSING_NAME_EN', ids: ['V004', 'V005'] },
++    ]);
++  });
++
++  it('AC-FE-05 d: a name over 32 code points after trim and NFC', () => {
++    const long = 'Ạ'.repeat(33);
++    expect(validateRegistry([role('V060', { name_vi: long }), role('V065', { name_en: 'x'.repeat(33) })])).toEqual([
++      { code: 'REGISTRY_NAME_VI_TOO_LONG', ids: ['V060'] },
++      { code: 'REGISTRY_NAME_EN_TOO_LONG', ids: ['V065'] },
++    ]);
++    // 32 code points padded with spaces passes: trim comes first.
++    expect(validateRegistry([role('V061', { name_vi: `  ${'a'.repeat(32)}  ` })])).toEqual([]);
++  });
++
++  it('AC-FE-05 e: duplicate names within one field after trim, NFC and lower-casing', () => {
++    const reg = [
++      role('V010', { name_vi: 'Dân Làng' }),
++      role('V011', { name_vi: ' dân làng'.normalize('NFD') }),
++      role('V012', { name_en: 'Seer' }),
++      role('W080', { name_en: 'SEER' }),
++      // the same text across fields is allowed
++      role('V013', { name_vi: 'Hunter', name_en: 'Thợ Săn' }),
++      role('V014', { name_vi: 'Thợ Săn', name_en: 'Hunter' }),
++    ];
++    expect(validateRegistry(reg)).toEqual([
++      { code: 'REGISTRY_DUPLICATE_NAME_VI', ids: ['V010', 'V011'] },
++      { code: 'REGISTRY_DUPLICATE_NAME_EN', ids: ['V012', 'W080'] },
++    ]);
++  });
++
++  it('AC-FE-05 f: faction not exactly one of the four', () => {
++    expect(
++      validateRegistry([role('W076', { faction: 'VAMPIRE' }), role('I131', { faction: 'village' }), role('N1', { faction: 'SPECIAL' })]),
++    ).toEqual([{ code: 'REGISTRY_FACTION_INVALID', ids: ['W076', 'I131'] }]);
++  });
++
++  it('AC-FE-05 g: color not # plus 6 hex digits', () => {
++    expect(
++      validateRegistry([role('N171', { color: '#57969' }), role('N172', { color: 'D4AC67' }), role('N173', { color: '#a1B2c3' })]),
++    ).toEqual([{ code: 'REGISTRY_COLOR_INVALID', ids: ['N171', 'N172'] }]);
++  });
++
++  it('AC-FE-05 h: one error per broken rule, naming every role, all in one result', () => {
++    const reg: unknown[] = [role('A1', { faction: 'X', color: 'red' }), role('A2', { faction: 'Y' }), 'not an object'];
++    expect(validateRegistry(reg)).toEqual([
++      { code: 'REGISTRY_MISSING_ID', ids: ['#2'] },
++      { code: 'REGISTRY_MISSING_NAME_VI', ids: ['#2'] },
++      { code: 'REGISTRY_MISSING_NAME_EN', ids: ['#2'] },
++      { code: 'REGISTRY_FACTION_INVALID', ids: ['A1', 'A2', '#2'] },
++      { code: 'REGISTRY_COLOR_INVALID', ids: ['A1', '#2'] },
++    ]);
++  });
++
++  it('AC-FE-05 l: the roster and names of exactly 32 code points (stored NFD) pass (TC-15)', () => {
++    expect(validateRegistry(ROSTER)).toEqual([]);
++    const vi32 = 'Ồ'.repeat(32).normalize('NFD'); // 64 code points in NFD, 32 in NFC
++    const en32 = 'é'.repeat(32).normalize('NFD');
++    expect(validateRegistry([role('X01', { name_vi: vi32, name_en: en32 }), role('X02'), role('X03')])).toEqual([]);
++  });
++
++  it('does not mutate the records it checks', () => {
++    const reg = [role(' V1 ', { name_vi: ' A ' })];
++    const copy = structuredClone(reg);
++    validateRegistry(reg);
++    expect(reg).toEqual(copy);
++  });
++});
+diff --git a/src/engine/roles.ts b/src/engine/roles.ts
+new file mode 100644
+index 0000000..53500a3
+--- /dev/null
++++ b/src/engine/roles.ts
+@@ -0,0 +1,102 @@
++// Role registry checks (FR-09, A-75, A-76) and the shuffled-deck deal (FR-11, BR-05).
++// Only game.ts imports this module, so no race rule can read a role (BR-01).
++import { shuffle, type Stream } from './rng';
++import type { RegistryError, RegistryErrorCode } from './types';
++
++const FACTIONS: readonly string[] = ['VILLAGE', 'WEREWOLF', 'INDEPENDENT', 'SPECIAL'];
++const COLOR = /^#[0-9A-Fa-f]{6}$/;
++const MAX_NAME_CODE_POINTS = 32;
++
++/** Trimmed NFC text, or '' for an absent, non-string or blank field. */
++function text(entry: unknown, field: string): string {
++  if (typeof entry !== 'object' || entry === null) return '';
++  const v = (entry as Record<string, unknown>)[field];
++  return typeof v === 'string' ? v.normalize('NFC').trim() : '';
++}
++
++const codePoints = (s: string): number => [...s].length;
++
++/** Every FR-09 error of the registry, one per broken rule, in a fixed rule order. Empty when valid. */
++export function validateRegistry(roles: unknown): RegistryError[] {
++  if (!Array.isArray(roles)) return [{ code: 'REGISTRY_NOT_A_LIST', ids: [] }];
++  if (roles.length === 0) return [{ code: 'REGISTRY_EMPTY', ids: [] }];
++
++  const found = new Map<RegistryErrorCode, string[]>();
++  const add = (code: RegistryErrorCode, label: string): void => {
++    const list = found.get(code);
++    if (list) list.push(label);
++    else found.set(code, [label]);
++  };
++
++  const ids = roles.map((r) => text(r, 'id'));
++  const labels = ids.map((id, i) => id || `#${i}`);
++  const nameVi = roles.map((r) => text(r, 'name_vi'));
++  const nameEn = roles.map((r) => text(r, 'name_en'));
++
++  roles.forEach((_, i) => {
++    if (!ids[i]) add('REGISTRY_MISSING_ID', labels[i] as string);
++  });
++  const seenIds = new Set<string>();
++  const dupIds = new Set<string>();
++  for (const id of ids) {
++    if (!id) continue;
++    if (seenIds.has(id)) dupIds.add(id);
++    seenIds.add(id);
++  }
++  for (const id of dupIds) add('REGISTRY_DUPLICATE_ID', id);
++
++  roles.forEach((_, i) => {
++    if (!nameVi[i]) add('REGISTRY_MISSING_NAME_VI', labels[i] as string);
++  });
++  roles.forEach((_, i) => {
++    if (!nameEn[i]) add('REGISTRY_MISSING_NAME_EN', labels[i] as string);
++  });
++  roles.forEach((_, i) => {
++    if (codePoints(nameVi[i] as string) > MAX_NAME_CODE_POINTS) add('REGISTRY_NAME_VI_TOO_LONG', labels[i] as string);
++  });
++  roles.forEach((_, i) => {
++    if (codePoints(nameEn[i] as string) > MAX_NAME_CODE_POINTS) add('REGISTRY_NAME_EN_TOO_LONG', labels[i] as string);
++  });
++  addDuplicates(nameVi, labels, (label) => add('REGISTRY_DUPLICATE_NAME_VI', label));
++  addDuplicates(nameEn, labels, (label) => add('REGISTRY_DUPLICATE_NAME_EN', label));
++  roles.forEach((r, i) => {
++    if (!FACTIONS.includes(text(r, 'faction'))) add('REGISTRY_FACTION_INVALID', labels[i] as string);
++  });
++  roles.forEach((r, i) => {
++    if (!COLOR.test(text(r, 'color'))) add('REGISTRY_COLOR_INVALID', labels[i] as string);
++  });
++
++  return [...found].map(([code, list]) => ({ code, ids: list }));
++}
++
++/** Labels every entry whose lower-cased name another entry shares. Blank names are skipped. */
++function addDuplicates(names: string[], labels: string[], add: (label: string) => void): void {
++  const counts = new Map<string, number>();
++  const keys = names.map((n) => n.toLowerCase());
++  for (const k of keys) if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
++  keys.forEach((k, i) => {
++    if (k && (counts.get(k) ?? 0) > 1) add(labels[i] as string);
++  });
++}
++
++export interface Deal {
++  roleIds: string[];
++  reshuffles: number;
++}
++
++/** Deals one role per participant from a shuffled deck, rebuilding it only when a participant still needs a role. */
++export function dealRoles(roleIds: readonly string[], count: number, stream: Stream): Deal {
++  const out: string[] = [];
++  let reshuffles = 0;
++  let deck = shuffle(roleIds, stream);
++  let next = 0;
++  while (out.length < count) {
++    if (next === deck.length) {
++      deck = shuffle(roleIds, stream);
++      next = 0;
++      reshuffles++;
++    }
++    out.push(deck[next++] as string);
++  }
++  return { roleIds: out, reshuffles };
++}
+diff --git a/src/engine/stat/chi-square.ts b/src/engine/stat/chi-square.ts
+new file mode 100644
+index 0000000..4e88bb9
+--- /dev/null
++++ b/src/engine/stat/chi-square.ts
+@@ -0,0 +1,18 @@
++// Pearson's chi-square statistic and the p 0.01 limits of the statistical suite (A-40, A-58).
++
++/** df 7: 8 lanes, 8 roles, 8 shuffle positions, the timeout pick and the tie draw. */
++export const CHI2_DF7_P01 = 18.475;
++/** df 199: wins per lane over 200 lanes. */
++export const CHI2_DF199_P01 = 248.33;
++/** The 195 x 195 role-by-position table: 195/194 x 38,277.19, the df 37,636 critical value (A-58). */
++export const ROLE_TABLE_195_LIMIT = 38474.5;
++
++/** Sum over cells of (observed - expected)^2 / expected, with one expected count for every cell. */
++export function pearson(observed: ArrayLike<number>, expected: number): number {
++  let sum = 0;
++  for (let i = 0; i < observed.length; i++) {
++    const d = (observed[i] as number) - expected;
++    sum += (d * d) / expected;
++  }
++  return sum;
++}
+diff --git a/src/engine/stat/fair8.stat.test.ts b/src/engine/stat/fair8.stat.test.ts
+new file mode 100644
+index 0000000..2cc9ee4
+--- /dev/null
++++ b/src/engine/stat/fair8.stat.test.ts
+@@ -0,0 +1,43 @@
++import { describe, expect, it } from 'vitest';
++import { createGame } from '../index';
++import { fixtureRegistry, makeNames, runToWinner, toReady } from '../test-support/harness';
++import { expectWithinWithRerun, type SeedRange } from '../test-support/stat';
++import { CHI2_DF7_P01, pearson } from './chi-square';
++
++const N = 100_000;
++const REGISTRY = fixtureRegistry(8); // A-59: each runner holds a distinct role
++const ROLE_INDEX = new Map(REGISTRY.map((r, i) => [r['id'] as string, i]));
++
++// Seed ranges fixed before the first run (A-40, A-81).
++const LANE_PRIMARY: SeedRange = { from: 50_000_000, count: N };
++const LANE_RERUN: SeedRange = { from: 51_000_000, count: N };
++const ROLE_PRIMARY: SeedRange = { from: 52_000_000, count: N };
++const ROLE_RERUN: SeedRange = { from: 53_000_000, count: N };
++
++/** Wins per lane and per role over `range`, 8 runners at a 60 s clock, advance every 5 s. */
++function wins(range: SeedRange): { lanes: Float64Array; roles: Float64Array } {
++  const lanes = new Float64Array(8);
++  const roles = new Float64Array(8);
++  for (let seed = range.from; seed < range.from + range.count; seed++) {
++    const game = createGame(REGISTRY);
++    toReady(game, { names: makeNames(8), clockSeconds: 60, seed });
++    const { winners } = runToWinner(game, { gapMs: 5000 });
++    const w = winners[0];
++    expect(winners).toHaveLength(1);
++    expect(w?.method).toBe('finish');
++    const lane = w!.lane;
++    lanes[lane]! += 1;
++    roles[ROLE_INDEX.get(game.snapshot().participants[lane]!.roleId) as number]! += 1;
++  }
++  return { lanes, roles };
++}
++
++describe('8-runner fairness (AC-FE-10, NFR-05)', () => {
++  it('AC-FE-10 a: wins per lane over 100,000 races give chi-square <= 18.475', () => {
++    expectWithinWithRerun('AC-FE-10 a lane', CHI2_DF7_P01, (r) => pearson(wins(r).lanes, r.count / 8), LANE_PRIMARY, LANE_RERUN);
++  });
++
++  it('AC-FE-10 b: wins per role over 100,000 races give chi-square <= 18.475', () => {
++    expectWithinWithRerun('AC-FE-10 b role', CHI2_DF7_P01, (r) => pearson(wins(r).roles, r.count / 8), ROLE_PRIMARY, ROLE_RERUN);
++  });
++});
+diff --git a/src/engine/stat/fairness.stat.test.ts b/src/engine/stat/fairness.stat.test.ts
+new file mode 100644
+index 0000000..2bc4fc6
+--- /dev/null
++++ b/src/engine/stat/fairness.stat.test.ts
+@@ -0,0 +1,67 @@
++import { describe, expect, it } from 'vitest';
++import { createGame } from '../index';
++import { createStream, STREAM_TIE_BREAK, STREAM_TIMEOUT } from '../rng';
++import { makeNames, ROSTER, runToWinner, toReady } from '../test-support/harness';
++import { expectWithinWithRerun, type SeedRange } from '../test-support/stat';
++import { createTestGame } from '../testing';
++import { decideWinner } from '../winner';
++import { CHI2_DF199_P01, CHI2_DF7_P01, pearson } from './chi-square';
++
++// Seed ranges fixed before the first run (A-40, A-81).
++const LANE200_PRIMARY: SeedRange = { from: 70_000_000, count: 10_000 };
++const LANE200_RERUN: SeedRange = { from: 71_000_000, count: 10_000 };
++const TIMEOUT_PRIMARY: SeedRange = { from: 72_000_000, count: 100_000 };
++const TIMEOUT_RERUN: SeedRange = { from: 73_000_000, count: 100_000 };
++const TIE_PRIMARY: SeedRange = { from: 74_000_000, count: 100_000 };
++const TIE_RERUN: SeedRange = { from: 75_000_000, count: 100_000 };
++
++describe('lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18)', () => {
++  it('AC-FE-17 b: 10,000 200-runner races at a 60 s clock give a wins-per-lane chi-square <= 248.33 (TC-18)', () => {
++    const lanes = (range: SeedRange) => {
++      const wins = new Float64Array(200);
++      for (let seed = range.from; seed < range.from + range.count; seed++) {
++        const game = createGame(ROSTER);
++        toReady(game, { names: makeNames(200), clockSeconds: 60, seed });
++        const { winners } = runToWinner(game, { gapMs: 5000 });
++        expect(winners).toHaveLength(1);
++        wins[winners[0]!.lane]! += 1;
++      }
++      return pearson(wins, range.count / 200);
++    };
++    expectWithinWithRerun('AC-FE-17 b 200 lanes', CHI2_DF199_P01, lanes, LANE200_PRIMARY, LANE200_RERUN);
++  });
++
++  it('AC-FE-18 a: 100,000 slowed 8-runner races at 22 s all end in a timeout pick, uniform over lanes (TC-19)', () => {
++    const lanes = (range: SeedRange) => {
++      const wins = new Float64Array(8);
++      for (let seed = range.from; seed < range.from + range.count; seed++) {
++        const game = createTestGame(ROSTER, { baseCrossSeconds: 60 });
++        toReady(game, { names: makeNames(8), clockSeconds: 22, seed });
++        const { winners } = runToWinner(game, { gapMs: 5000 });
++        expect(winners).toHaveLength(1);
++        expect(winners[0]!.method).toBe('timeout');
++        wins[winners[0]!.lane]! += 1;
++      }
++      return pearson(wins, range.count / 8);
++    };
++    expectWithinWithRerun('AC-FE-18 a timeout pick', CHI2_DF7_P01, lanes, TIMEOUT_PRIMARY, TIMEOUT_RERUN);
++  });
++
++  it('AC-FE-18 b: over 100,000 tie-break seeds an 8-way exact tie picks each runner uniformly (TC-19)', () => {
++    const crossings = Array.from({ length: 8 }, (_, lane) => ({ lane, t: 1200.5 }));
++    const picks = (range: SeedRange) => {
++      const wins = new Float64Array(8);
++      for (let seed = range.from; seed < range.from + range.count; seed++) {
++        const d = decideWinner(
++          { winnerRecorded: false, crossings, T: 3600, stepEnd: 1201, runners: 8 },
++          createStream(seed, STREAM_TIE_BREAK),
++          createStream(seed, STREAM_TIMEOUT),
++        );
++        if (d.action !== 'finish') throw new Error('expected a finish');
++        wins[d.lane]! += 1;
++      }
++      return pearson(wins, range.count / 8);
++    };
++    expectWithinWithRerun('AC-FE-18 b tie draw', CHI2_DF7_P01, picks, TIE_PRIMARY, TIE_RERUN);
++  });
++});
+diff --git a/src/engine/stat/one-winner.stat.test.ts b/src/engine/stat/one-winner.stat.test.ts
+new file mode 100644
+index 0000000..d78dc28
+--- /dev/null
++++ b/src/engine/stat/one-winner.stat.test.ts
+@@ -0,0 +1,35 @@
++import { describe, expect, it } from 'vitest';
++import { createTestGame } from '../testing';
++import { createGame } from '../index';
++import { makeNames, ROSTER, runToWinner, toReady, type RunOptions } from '../test-support/harness';
++
++const RACES = 10_000;
++const SEED_BASE = 60_000_000; // fixed before the first run (A-40)
++
++const CADENCE: RunOptions[] = [
++  { gapMs: 16, extraCalls: 3 },
++  { gapMs: 500, extraCalls: 3 },
++  { gapMs: 16, stall: { fromRaceMs: 5000, ms: 8000 }, extraCalls: 3 },
++];
++
++describe('one winner (AC-FE-09, NFR-04)', () => {
++  it('AC-FE-09: 10,000 seeded races with the roster emit exactly one winner and none after it (TC-10)', () => {
++    let timeouts = 0;
++    for (let i = 0; i < RACES; i++) {
++      const runners = 1 + ((i * 37) % 200);
++      const slowed = i % 4 === 3;
++      // A slowed game cannot cross before 60 / 1.25 = 48 s, so a 22-47 s clock must end in a timeout pick.
++      const clockSeconds = slowed ? 22 + (((i >> 2) * 7) % 26) : 22 + ((i * 131) % 879);
++      const game = slowed ? createTestGame(ROSTER, { baseCrossSeconds: 60 }) : createGame(ROSTER);
++      toReady(game, { names: makeNames(runners), clockSeconds, seed: SEED_BASE + i });
++      const run = runToWinner(game, CADENCE[i % 3] as RunOptions);
++      expect(run.winners, `race ${i}`).toHaveLength(1);
++      if (slowed) {
++        expect(run.winners[0]?.method, `race ${i}`).toBe('timeout');
++        timeouts++;
++      }
++      expect(game.advance(run.lastNowMs + 100_000)).toEqual([]);
++    }
++    expect(timeouts).toBe(RACES / 4);
++  });
++});
+diff --git a/src/engine/stat/shuffle.stat.test.ts b/src/engine/stat/shuffle.stat.test.ts
+new file mode 100644
+index 0000000..c81eaa8
+--- /dev/null
++++ b/src/engine/stat/shuffle.stat.test.ts
+@@ -0,0 +1,58 @@
++import { describe, expect, it } from 'vitest';
++import { createStream, shuffle, STREAM_DEAL } from '../rng';
++import { ROSTER } from '../test-support/harness';
++import { expectWithinWithRerun, type SeedRange } from '../test-support/stat';
++import { CHI2_DF7_P01, pearson, ROLE_TABLE_195_LIMIT } from './chi-square';
++
++const N = 100_000;
++
++// Seed ranges fixed before the first run (A-40, A-81).
++const SHUFFLE8_PRIMARY: SeedRange = { from: 10_000_000, count: N };
++const SHUFFLE8_RERUN: SeedRange = { from: 20_000_000, count: N };
++const SHUFFLE195_PRIMARY: SeedRange = { from: 30_000_000, count: N };
++const SHUFFLE195_RERUN: SeedRange = { from: 40_000_000, count: N };
++
++/** counts[item * k + position] over `count` shuffles of k items, one deal stream per seed. */
++function positionTable(k: number, range: SeedRange): Float64Array {
++  const items = Array.from({ length: k }, (_, i) => i);
++  const counts = new Float64Array(k * k);
++  for (let s = range.from; s < range.from + range.count; s++) {
++    const out = shuffle(items, createStream(s, STREAM_DEAL));
++    for (let pos = 0; pos < k; pos++) counts[(out[pos] as number) * k + pos]! += 1;
++  }
++  return counts;
++}
++
++function positionChi2(k: number, range: SeedRange, pos: number): number {
++  const table = positionTable(k, range);
++  const column = Array.from({ length: k }, (_, item) => table[item * k + pos] as number);
++  return pearson(column, range.count / k);
++}
++
++describe('shuffle uniformity (AC-FE-03, NFR-06)', () => {
++  it('AC-FE-03 a: 100,000 shuffles of 8 give a per-position chi-square <= 18.475 at every position', () => {
++    const primary = positionTable(8, SHUFFLE8_PRIMARY);
++    for (let pos = 0; pos < 8; pos++) {
++      const column = Array.from({ length: 8 }, (_, item) => primary[item * 8 + pos] as number);
++      const first = pearson(column, N / 8);
++      expectWithinWithRerun(
++        `AC-FE-03 a position ${pos}`,
++        CHI2_DF7_P01,
++        (range) => (range === SHUFFLE8_PRIMARY ? first : positionChi2(8, range, pos)),
++        SHUFFLE8_PRIMARY,
++        SHUFFLE8_RERUN,
++      );
++    }
++  });
++
++  it('AC-FE-03 b: 100,000 shuffles of the 195-role roster give a table Pearson sum <= 38,474.50', () => {
++    expect(ROSTER).toHaveLength(195);
++    expectWithinWithRerun(
++      'AC-FE-03 b 195x195 table',
++      ROLE_TABLE_195_LIMIT,
++      (range) => pearson(positionTable(195, range), range.count / 195),
++      SHUFFLE195_PRIMARY,
++      SHUFFLE195_RERUN,
++    );
++  });
++});
+diff --git a/src/engine/stop.test.ts b/src/engine/stop.test.ts
+new file mode 100644
+index 0000000..808fc83
+--- /dev/null
++++ b/src/engine/stop.test.ts
+@@ -0,0 +1,182 @@
++import { describe, expect, it } from 'vitest';
++import { createGame } from './index';
++import { makeNames, ROSTER, runToWinner, toReady, traceRace } from './test-support/harness';
++import { createTestGame, streamDrawCounts } from './testing';
++import type { Game, GameEvent, GameState, Setup } from './types';
++
++const SETUP: Setup = { names: makeNames(8), clockSeconds: 60, seed: 11 };
++
++function testGame(setup: Setup = SETUP): Game {
++  const game = createTestGame(ROSTER);
++  toReady(game, setup);
++  return game;
++}
++/** A game RACING with no winner: startRace at 0 and advance every 16 ms up to 9984 ms (TC-16). */
++function racing(): Game {
++  const game = testGame();
++  game.startRace(0);
++  for (let t = 16; t <= 9984; t += 16) game.advance(t);
++  expect(game.snapshot().state).toBe('RACING');
++  expect(game.snapshot().winner).toBeUndefined();
++  return game;
++}
++const types = (ev: GameEvent[]) => ev.map((e) => (e.type === 'state' ? `state:${e.state}` : e.type));
++
++describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
++  it('AC-FE-16 a: accepted only in START_COUNTDOWN and RACING (TC-16)', () => {
++    const inState: Record<string, () => Game> = {
++      SETUP: () => createTestGame(ROSTER),
++      CHARACTER_REVEAL: () => {
++        const g = createTestGame(ROSTER);
++        g.confirmSetup(SETUP);
++        return g;
++      },
++      READY: () => testGame(),
++      FINISHED: () => {
++        const g = testGame();
++        runToWinner(g, { gapMs: 16 });
++        return g;
++      },
++      WINNER_CELEBRATION: () => {
++        const g = testGame();
++        runToWinner(g, { gapMs: 16 });
++        g.celebrationStarted();
++        return g;
++      },
++    };
++    for (const [state, make] of Object.entries(inState)) {
++      const game = make();
++      expect(game.snapshot().state).toBe(state as GameState);
++      const before = game.snapshot();
++      const counts = streamDrawCounts(game);
++      expect(game.stopRace(1_000_000)).toEqual([]);
++      expect(game.snapshot()).toEqual(before);
++      expect(streamDrawCounts(game)).toEqual(counts);
++    }
++  });
++
++  it('AC-FE-16 b: a winner recorded by the catch-up discards the stop (TC-17)', () => {
++    const reference = testGame();
++    const crossMs = runToWinner(reference, { gapMs: 16 }).winners[0]!.atMs;
++    const game = testGame();
++    game.startRace(0);
++    const last = 3000 + Math.floor(crossMs) - 100; // race time 0.1 s before the crossing
++    for (let t = 16; t < last; t += 16) game.advance(t);
++    expect(game.advance(last)).toEqual([]);
++    const ev = game.stopRace(last + 200); // race time 0.1 s after it
++    expect(types(ev)).toEqual(['winner', 'state:FINISHED']);
++    expect(ev[0]).toEqual({ type: 'winner', ...reference.snapshot().winner, method: 'finish' });
++    expect(game.snapshot().state).toBe('FINISHED');
++    expect(game.snapshot().lastRaceStopped).toBe(false);
++    expect(types(game.celebrationStarted())).toEqual(['state:WINNER_CELEBRATION']);
++  });
++
++  it('AC-FE-16 c: otherwise stopped then SETUP, no winner, lastSetup kept, lastRaceStopped until the next accepted setup (TC-16)', () => {
++    const game = racing();
++    expect(game.stopRace(10_000)).toEqual([{ type: 'stopped' }, { type: 'state', state: 'SETUP' }]);
++    const s = game.snapshot();
++    expect(s.state).toBe('SETUP');
++    expect(s.winner).toBeUndefined();
++    expect(s.rankings).toBeUndefined();
++    expect(s.lastSetup).toEqual({ names: SETUP.names, clockSeconds: 60 });
++    expect(s.lastRaceStopped).toBe(true);
++    // a rejected setup keeps the notice; an accepted one clears it
++    game.confirmSetup({ ...SETUP, clockSeconds: 5 });
++    expect(game.snapshot().lastRaceStopped).toBe(true);
++    game.confirmSetup({ ...SETUP, seed: 12 });
++    expect(game.snapshot().lastRaceStopped).toBe(false);
++  });
++
++  it('AC-FE-16 c: a stop during START_COUNTDOWN gives stopped then SETUP (TC-17)', () => {
++    const game = testGame();
++    game.startRace(0);
++    expect(game.stopRace(1000)).toEqual([{ type: 'stopped' }, { type: 'state', state: 'SETUP' }]);
++    expect(game.snapshot().lastRaceStopped).toBe(true);
++  });
++
++  it('AC-FE-16 d: the stop adds no draw: counts equal a twin after advance(nowMs), and do not move for an equal nowMs (TC-16)', () => {
++    const game = racing();
++    const twin = racing();
++    twin.advance(10_000);
++    game.stopRace(10_000);
++    expect(streamDrawCounts(game)).toEqual(streamDrawCounts(twin));
++
++    const same = racing();
++    const before = streamDrawCounts(same);
++    same.stopRace(9984);
++    expect(streamDrawCounts(same)).toEqual(before);
++
++    // a stop after a long stall makes exactly the draws of the capped catch-up
++    const stalled = racing();
++    const stalledTwin = racing();
++    stalledTwin.advance(60_000);
++    stalled.stopRace(60_000);
++    expect(streamDrawCounts(stalled)).toEqual(streamDrawCounts(stalledTwin));
++  });
++
++  it('AC-FE-16 d (RV-02): with a backlog, stopRace(lastNowMs) draws exactly what advance(lastNowMs) would', () => {
++    const game = racing();
++    const twin = racing();
++    game.advance(60_000); // 300 steps simulated; most of the stall is still a backlog
++    twin.advance(60_000);
++    const before = streamDrawCounts(game);
++    expect(game.stopRace(60_000)).toEqual([{ type: 'stopped' }, { type: 'state', state: 'SETUP' }]);
++    twin.advance(60_000);
++    expect(streamDrawCounts(game)).toEqual(streamDrawCounts(twin));
++    // the catch-up moved the counts: "do not change at all" holds only with no backlog (AC wording sent to the strategist)
++    expect(streamDrawCounts(game).movement).toBeGreaterThan(before.movement);
++  });
++
++  it('a stop with a nowMs lower than the last call simulates nothing and still applies (FAQ Q-18)', () => {
++    const game = racing();
++    const before = streamDrawCounts(game);
++    expect(game.stopRace(5000)).toEqual([{ type: 'stopped' }, { type: 'state', state: 'SETUP' }]);
++    expect(streamDrawCounts(game)).toEqual(before);
++  });
++
++  it('AC-FE-06 d: a stop with a nowMs that is not finite or is negative changes nothing', () => {
++    const game = racing();
++    const snap = game.snapshot();
++    for (const bad of [NaN, -1, Infinity, -Infinity]) {
++      expect(game.stopRace(bad)).toEqual([]);
++      expect(game.snapshot()).toEqual(snap);
++    }
++  });
++
++  it('AC-FE-16 e: after a stop, advance returns [] (TC-16)', () => {
++    const game = racing();
++    game.stopRace(10_000);
++    expect(game.advance(10_016)).toEqual([]);
++    expect(game.advance(100_000)).toEqual([]);
++  });
++
++  it('AC-FE-16 f: a stopped game set up with seed S2 replays a new game with S2 (TC-16, BR-08)', () => {
++    const game = racing();
++    game.stopRace(10_000);
++    toReady(game, { ...SETUP, seed: 12 });
++    const after = traceRace(game);
++    const fresh = createGame(ROSTER);
++    toReady(fresh, { ...SETUP, seed: 12 });
++    const expected = traceRace(fresh);
++    expect(after.roleIds).toEqual(expected.roleIds);
++    expect(after.winner).toEqual(expected.winner);
++    expect(after.positions).toEqual(expected.positions);
++    expect(game.snapshot().lastRaceStopped).toBe(false);
++  });
++});
++
++describe('test hooks (FAQ Q-20)', () => {
++  it('createTestGame accepts only a finite baseCrossSeconds above 20, and defaults to 20', () => {
++    for (const bad of [20, 19, 0, -1, NaN, Infinity]) expect(() => createTestGame(ROSTER, { baseCrossSeconds: bad })).toThrow(RangeError);
++    const a = createTestGame(ROSTER);
++    const b = createGame(ROSTER);
++    toReady(a, SETUP);
++    toReady(b, SETUP);
++    expect(traceRace(a)).toEqual(traceRace(b));
++  });
++
++  it('streamDrawCounts works only on games createTestGame built', () => {
++    expect(() => streamDrawCounts(createGame(ROSTER))).toThrow();
++    expect(streamDrawCounts(createTestGame(ROSTER))).toEqual({ deal: 0, movement: 0, tieBreak: 0, timeout: 0 });
++  });
++});
+diff --git a/src/engine/test-support/harness.ts b/src/engine/test-support/harness.ts
+new file mode 100644
+index 0000000..5b89d77
+--- /dev/null
++++ b/src/engine/test-support/harness.ts
+@@ -0,0 +1,91 @@
++// Test-only helpers: drive a game through a race the way the arena would.
++import roster from '../__fixtures__/role-roster-195.json';
++import type { Game, GameEvent, Setup, Winner } from '../types';
++
++export const ROSTER: unknown[] = roster.roles;
++
++const FACTIONS = ['VILLAGE', 'WEREWOLF', 'INDEPENDENT', 'SPECIAL'];
++
++/** A valid registry of k roles, ids F001..; the 8-role fixture of A-59 is fixtureRegistry(8). */
++export function fixtureRegistry(k: number): Record<string, unknown>[] {
++  return Array.from({ length: k }, (_, i) => {
++    const id = `F${String(i + 1).padStart(3, '0')}`;
++    return { id, name_vi: `Vai ${id}`, name_en: `Role ${id}`, faction: FACTIONS[i % 4], color: '#D4AC67' };
++  });
++}
++
++export function makeNames(n: number, prefix = 'Người'): string[] {
++  return Array.from({ length: n }, (_, i) => `${prefix} ${i + 1}`);
++}
++
++/** confirmSetup then revealDone; throws if the setup is rejected. */
++export function toReady(game: Game, setup: Setup): void {
++  const ev = game.confirmSetup(setup);
++  if (ev.some((e) => e.type === 'setupRejected')) throw new Error(`setup rejected: ${JSON.stringify(ev)}`);
++  game.revealDone();
++}
++
++export interface RunOptions {
++  startMs?: number;
++  /** Wall ms between advance calls. */
++  gapMs: number;
++  /** One stall: the first call at or after race time `fromRaceMs` is followed by a gap of `ms`. */
++  stall?: { fromRaceMs: number; ms: number };
++  /** advance calls made after the winner, to prove none adds a second winner. */
++  extraCalls?: number;
++  onCall?: (nowMs: number, events: GameEvent[]) => void;
++}
++
++export interface RunResult {
++  events: GameEvent[];
++  winners: Winner[];
++  calls: number;
++  lastNowMs: number;
++}
++
++export interface Trace {
++  roleIds: string[];
++  /** Positions after every step, lanes concatenated. */
++  positions: number[];
++  winner: Winner | undefined;
++}
++
++/** Runs a READY game one simulated step per advance call and records the deal, every step's positions and the winner. */
++export function traceRace(game: Game): Trace {
++  const positions: number[] = [];
++  game.startRace(0);
++  for (let k = 1; !game.snapshot().winner && k < 60 * 1000; k++) {
++    game.advance(3000 + Math.ceil((k * 1000) / 60)); // exactly step k is due
++    positions.push(...game.snapshot().positions);
++  }
++  const s = game.snapshot();
++  return { roleIds: s.participants.map((p) => p.roleId), positions, winner: s.winner };
++}
++
++/** startRace, then advance at the given cadence until a winner is reported (plus extraCalls). */
++export function runToWinner(game: Game, opts: RunOptions): RunResult {
++  const start = opts.startMs ?? 0;
++  const events: GameEvent[] = [...game.startRace(start)];
++  const clockMs = (game.snapshot().clockSeconds ?? 0) * 1000;
++  const giveUp = start + 3000 + clockMs + 120_000;
++  let t = start;
++  let calls = 0;
++  let stalled = false;
++  let extra = -1;
++  while (t <= giveUp) {
++    let gap = opts.gapMs;
++    if (opts.stall && !stalled && t - start - 3000 >= opts.stall.fromRaceMs) {
++      gap = opts.stall.ms;
++      stalled = true;
++    }
++    t += gap;
++    const ev = game.advance(t);
++    calls++;
++    events.push(...ev);
++    opts.onCall?.(t, ev);
++    if (extra < 0 && ev.some((e) => e.type === 'winner')) extra = opts.extraCalls ?? 0;
++    if (extra >= 0 && extra-- === 0) break;
++  }
++  const winners = events.filter((e): e is Extract<GameEvent, { type: 'winner' }> => e.type === 'winner').map(({ lane, method, atMs }) => ({ lane, method, atMs }));
++  return { events, winners, calls, lastNowMs: t };
++}
+diff --git a/src/engine/test-support/lexer.ts b/src/engine/test-support/lexer.ts
+new file mode 100644
+index 0000000..36d9b94
+--- /dev/null
++++ b/src/engine/test-support/lexer.ts
+@@ -0,0 +1,171 @@
++// A one-pass lexer for the boundary test (AC-FE-12 b). Not the TypeScript API, not regex stripping.
++// States: code, `//` comment, `/* */` comment, quoted string, template literal (with a `${` stack).
++
++export interface ScanResult {
++  identifiers: string[];
++  /** Strings after `from` or a bare `import`, and the string argument of `import(…)` / `require(…)`. */
++  importSources: string[];
++  /** Backslashes in code state: identifier escapes such as `Date`, which this lexer does not decode (RV-03). */
++  codeEscapes: number;
++}
++
++const REGEX_AFTER_KEYWORDS = new Set([
++  'return', 'typeof', 'instanceof', 'case', 'do', 'else', 'in', 'of', 'new', 'delete', 'void', 'throw', 'yield', 'await',
++]);
++const REGEX_AFTER_PUNCT = new Set(['(', ',', '=', ':', '[', '!', '&', '|', '?', '{', '}', ';']);
++
++export const BANNED_IDENTIFIERS = new Set([
++  'Date', 'Temporal', 'performance', 'setTimeout', 'setInterval', 'setImmediate', 'requestAnimationFrame',
++  'requestIdleCallback', 'process', 'hrtime', 'crypto', 'getRandomValues', 'randomUUID', 'randomBytes', 'randomInt',
++  'randomFillSync', 'Intl', 'random',
++]);
++
++type Tok =
++  | { kind: 'start' }
++  | { kind: 'ident'; value: string }
++  | { kind: 'punct'; value: string }
++  | { kind: 'other' }; // number, string, template, regex, ++, --
++
++const isIdStart = (c: string) => /[\p{ID_Start}$_]/u.test(c);
++const isIdPart = (c: string) => /[\p{ID_Continue}$‌‍]/u.test(c);
++const isDigit = (c: string) => c >= '0' && c <= '9';
++
++export function scan(src: string): ScanResult {
++  const identifiers: string[] = [];
++  const importSources: string[] = [];
++  // Each frame is the brace depth of a `${…}` expression; code inside it returns to template text at depth 0.
++  const templateStack: number[] = [];
++  let codeEscapes = 0;
++  let prev = { kind: 'start' } as Tok;
++  let prev2 = { kind: 'start' } as Tok;
++  let i = 0;
++  const n = src.length;
++
++  const push = (t: Tok) => {
++    prev2 = prev;
++    prev = t;
++  };
++  const regexAllowed = (): boolean =>
++    prev.kind === 'start' ||
++    (prev.kind === 'ident' && REGEX_AFTER_KEYWORDS.has(prev.value)) ||
++    (prev.kind === 'punct' && REGEX_AFTER_PUNCT.has(prev.value));
++
++  /** Template text from i (just after ` or }) to the closing ` or a `${`. */
++  const templateText = (): void => {
++    while (i < n) {
++      const c = src[i] as string;
++      if (c === '\\') {
++        i += 2;
++      } else if (c === '`') {
++        i++;
++        push({ kind: 'other' });
++        return;
++      } else if (c === '$' && src[i + 1] === '{') {
++        i += 2;
++        templateStack.push(0);
++        push({ kind: 'punct', value: '{' });
++        return;
++      } else {
++        i++;
++      }
++    }
++  };
++
++  while (i < n) {
++    const c = src[i] as string;
++    if (c === ' ' || c === '\t' || c === '\n' || c === '\r') {
++      i++;
++    } else if (c === '/' && src[i + 1] === '/') {
++      while (i < n && src[i] !== '\n') i++;
++    } else if (c === '/' && src[i + 1] === '*') {
++      const end = src.indexOf('*/', i + 2);
++      i = end < 0 ? n : end + 2;
++    } else if (c === '/') {
++      if (regexAllowed()) {
++        i++;
++        let inClass = false;
++        while (i < n) {
++          const r = src[i] as string;
++          if (r === '\\') i += 2;
++          else if (r === '\n') break; // unterminated: stop at the line end
++          else {
++            i++;
++            if (r === '[') inClass = true;
++            else if (r === ']') inClass = false;
++            else if (r === '/' && !inClass) break;
++          }
++        }
++        while (i < n && isIdPart(src[i] as string)) i++; // flags
++        push({ kind: 'other' });
++      } else {
++        i++;
++        push({ kind: 'punct', value: '/' });
++      }
++    } else if (c === '"' || c === "'") {
++      const start = ++i;
++      while (i < n && src[i] !== c && src[i] !== '\n') i += src[i] === '\\' ? 2 : 1;
++      const value = src.slice(start, i);
++      i++;
++      const isSource =
++        (prev.kind === 'ident' && (prev.value === 'from' || prev.value === 'import')) ||
++        (prev.kind === 'punct' && prev.value === '(' && prev2.kind === 'ident' && (prev2.value === 'import' || prev2.value === 'require'));
++      if (isSource) importSources.push(value);
++      push({ kind: 'other' });
++    } else if (c === '`') {
++      i++;
++      templateText();
++    } else if (isIdStart(c)) {
++      const start = i;
++      i++;
++      while (i < n && isIdPart(src[i] as string)) i++;
++      const value = src.slice(start, i);
++      identifiers.push(value);
++      push({ kind: 'ident', value });
++    } else if (isDigit(c) || (c === '.' && isDigit(src[i + 1] ?? ''))) {
++      i++;
++      while (i < n && (isIdPart(src[i] as string) || src[i] === '.')) i++;
++      push({ kind: 'other' });
++    } else if ((c === '+' || c === '-') && src[i + 1] === c) {
++      i += 2;
++      push({ kind: 'other' });
++    } else if (c === '{') {
++      i++;
++      if (templateStack.length > 0) templateStack[templateStack.length - 1]! += 1;
++      push({ kind: 'punct', value: '{' });
++    } else if (c === '}') {
++      i++;
++      const depth = templateStack.at(-1);
++      if (depth === 0) {
++        templateStack.pop();
++        templateText();
++      } else {
++        if (depth !== undefined) templateStack[templateStack.length - 1] = depth - 1;
++        push({ kind: 'punct', value: '}' });
++      }
++    } else if (c === '\\') {
++      // An identifier escape (`Date`, `\u{72}andom`): not decoded, so the whole word counts as a hit.
++      codeEscapes++;
++      i++;
++      if (src[i] === 'u' && src[i + 1] === '{') {
++        const end = src.indexOf('}', i);
++        i = end < 0 ? n : end + 1;
++      }
++      while (i < n && (isIdPart(src[i] as string) || src[i] === '\\')) i++;
++      push({ kind: 'ident', value: '\\' });
++    } else {
++      i++;
++      push({ kind: 'punct', value: c });
++    }
++  }
++  return { identifiers, importSources, codeEscapes };
++}
++
++/** Banned time or entropy identifiers, identifier escapes ('\\'), and import sources that are not relative paths. */
++export function findHits(src: string): string[] {
++  const { identifiers, importSources, codeEscapes } = scan(src);
++  return [
++    ...identifiers.filter((id) => BANNED_IDENTIFIERS.has(id)),
++    ...Array.from({ length: codeEscapes }, () => '\\'),
++    ...importSources.filter((s) => !s.startsWith('./') && !s.startsWith('../')),
++  ];
++}
+diff --git a/src/engine/test-support/stat.ts b/src/engine/test-support/stat.ts
+new file mode 100644
+index 0000000..449d173
+--- /dev/null
++++ b/src/engine/test-support/stat.ts
+@@ -0,0 +1,25 @@
++// The rerun rule of A-81: a check that fails on its primary seed range is rerun once on a second
++// range, fixed in the test file before the first run, and counts only if it fails again.
++import { expect } from 'vitest';
++
++export interface SeedRange {
++  from: number;
++  count: number;
++}
++
++/** Runs `compute` on the primary range; on a failure, once more on the rerun range. Returns the statistics seen. */
++export function expectWithinWithRerun(
++  label: string,
++  limit: number,
++  compute: (range: SeedRange) => number,
++  primary: SeedRange,
++  rerun: SeedRange,
++): number[] {
++  const first = compute(primary);
++  console.info(`${label}: ${first.toFixed(3)} (limit ${limit}, seeds ${primary.from}+${primary.count})`);
++  if (first <= limit) return [first];
++  const second = compute(rerun);
++  console.info(`${label}: RERUN ${second.toFixed(3)} (limit ${limit}, seeds ${rerun.from}+${rerun.count})`);
++  expect(second, `${label} failed on both seed ranges`).toBeLessThanOrEqual(limit);
++  return [first, second];
++}
+diff --git a/src/engine/testing.ts b/src/engine/testing.ts
+new file mode 100644
+index 0000000..535cb66
+--- /dev/null
++++ b/src/engine/testing.ts
+@@ -0,0 +1,28 @@
++// Test-only hooks (FAQ Q-20). No shipped file imports this module (AC-FE-12 d6).
++import { newGameWithRules } from './game';
++import type { DrawCounts, Game } from './types';
++
++const probes = new WeakMap<Game, () => DrawCounts>();
++
++export interface TestGameOptions {
++  /** Base crossing time in seconds; must be finite and above 20, so the hook can only slow a race. */
++  baseCrossSeconds?: number;
++}
++
++/** A normal game built through game.ts, optionally slowed, whose stream draw counts can be read. */
++export function createTestGame(registry: unknown, options: TestGameOptions = {}): Game {
++  const { baseCrossSeconds } = options;
++  if (baseCrossSeconds !== undefined && !(Number.isFinite(baseCrossSeconds) && baseCrossSeconds > 20)) {
++    throw new RangeError(`baseCrossSeconds must be finite and above 20, got ${baseCrossSeconds}`);
++  }
++  const { game, drawCounts } = newGameWithRules(registry, { baseCrossSeconds: baseCrossSeconds ?? 20 });
++  probes.set(game, drawCounts);
++  return game;
++}
++
++/** The uint32 draws each stream of the current race has made. Only for games createTestGame built. */
++export function streamDrawCounts(game: Game): DrawCounts {
++  const probe = probes.get(game);
++  if (!probe) throw new Error('streamDrawCounts: not a game built by createTestGame');
++  return probe();
++}
+diff --git a/src/engine/timing.test.ts b/src/engine/timing.test.ts
+new file mode 100644
+index 0000000..4024995
+--- /dev/null
++++ b/src/engine/timing.test.ts
+@@ -0,0 +1,43 @@
++import { beforeAll, describe, expect, it } from 'vitest';
++import { createGame } from './index';
++import { makeNames, ROSTER, runToWinner, toReady } from './test-support/harness';
++
++// Seed ranges fixed before the first run.
++const ONE_RUNNER_SEEDS = { from: 80_000_000, count: 1000 };
++const FULL_FIELD_SEEDS = { from: 81_000_000, count: 100 };
++
++/** First-crossing times (race ms) of real createGame races at a 60 s clock. */
++function firstCrossings(runners: number, range: { from: number; count: number }): number[] {
++  const out: number[] = [];
++  for (let seed = range.from; seed < range.from + range.count; seed++) {
++    const game = createGame(ROSTER);
++    toReady(game, { names: makeNames(runners), clockSeconds: 60, seed });
++    const w = runToWinner(game, { gapMs: 5000 }).winners[0]!;
++    expect(w.method).toBe('finish');
++    out.push(w.atMs);
++  }
++  return out;
++}
++
++describe('the shipped engine keeps A-36 timing (AC-FE-19, TC-20)', () => {
++  // Run in beforeAll, not at collection, so a failure names the clause that broke (RV-04).
++  let one: number[] = [];
++  beforeAll(() => {
++    one = firstCrossings(1, ONE_RUNNER_SEEDS);
++  }, 60_000);
++
++  it('AC-FE-19 a: over 1,000 one-runner races no crossing is before 16 s', () => {
++    expect(Math.min(...one)).toBeGreaterThanOrEqual(16_000);
++  });
++
++  it('AC-FE-19 b: at least 99% of those races finish by 22 s', () => {
++    expect(one.filter((t) => t <= 22_000).length).toBeGreaterThanOrEqual(990);
++  });
++
++  it('AC-FE-19 c: over 100 two-hundred-runner races every first crossing is between 17.5 s and 20 s', () => {
++    const full = firstCrossings(200, FULL_FIELD_SEEDS);
++    console.info(`AC-FE-19: 1 runner ${Math.min(...one)}-${Math.max(...one)} ms; 200 runners ${Math.min(...full)}-${Math.max(...full)} ms`);
++    expect(Math.min(...full)).toBeGreaterThanOrEqual(17_500);
++    expect(Math.max(...full)).toBeLessThanOrEqual(20_000);
++  }, 60_000);
++});
+diff --git a/src/engine/types.ts b/src/engine/types.ts
+new file mode 100644
+index 0000000..dac967a
+--- /dev/null
++++ b/src/engine/types.ts
+@@ -0,0 +1,125 @@
++// Engine types. Type-only: this module has no runtime exports.
++
++export type Faction = 'VILLAGE' | 'WEREWOLF' | 'INDEPENDENT' | 'SPECIAL';
++
++/** One element of the registry's `roles` array. Extra fields are kept and never read (BR-01). */
++export interface Role {
++  id: string;
++  name_en: string;
++  name_vi: string;
++  faction: Faction;
++  color: string;
++}
++
++export type RegistryErrorCode =
++  | 'REGISTRY_NOT_A_LIST'
++  | 'REGISTRY_EMPTY'
++  | 'REGISTRY_MISSING_ID'
++  | 'REGISTRY_DUPLICATE_ID'
++  | 'REGISTRY_MISSING_NAME_VI'
++  | 'REGISTRY_MISSING_NAME_EN'
++  | 'REGISTRY_NAME_VI_TOO_LONG'
++  | 'REGISTRY_NAME_EN_TOO_LONG'
++  | 'REGISTRY_DUPLICATE_NAME_VI'
++  | 'REGISTRY_DUPLICATE_NAME_EN'
++  | 'REGISTRY_FACTION_INVALID'
++  | 'REGISTRY_COLOR_INVALID';
++
++export type SetupErrorCode = RegistryErrorCode | 'COUNT_OUT_OF_RANGE' | 'CLOCK_OUT_OF_RANGE' | 'SEED_INVALID';
++
++/** `ids` names the roles by id, or `#index` for an entry without a usable id (A-75). */
++export interface RegistryError {
++  code: RegistryErrorCode;
++  ids: string[];
++}
++
++export interface SetupError {
++  code: SetupErrorCode;
++  ids: string[];
++}
++
++export type GameState =
++  | 'SETUP'
++  | 'ROLE_SHUFFLING'
++  | 'CHARACTER_REVEAL'
++  | 'READY'
++  | 'START_COUNTDOWN'
++  | 'RACING'
++  | 'FINISHED'
++  | 'WINNER_CELEBRATION';
++
++export interface Setup {
++  names: string[];
++  clockSeconds: number;
++  /** uint32 drawn by the caller (A-35, A-42). */
++  seed: number;
++}
++
++export type WinMethod = 'finish' | 'timeout';
++
++export interface Winner {
++  lane: number;
++  method: WinMethod;
++  /** Race ms: the interpolated crossing time for a finish, T for a timeout pick (A-79). */
++  atMs: number;
++}
++
++export type GameEvent =
++  | { type: 'state'; state: GameState }
++  | { type: 'setupRejected'; errors: SetupError[] }
++  | ({ type: 'winner' } & Winner)
++  | { type: 'stopped' };
++
++export interface Participant {
++  lane: number;
++  name: string;
++  roleId: string;
++}
++
++export interface Ranking {
++  lane: number;
++  position: number;
++  /** Interpolated crossing time in race ms, or null for a runner that has not crossed. */
++  crossedAtMs: number | null;
++  /** Set on the winner only. */
++  method?: WinMethod;
++}
++
++export interface LastSetup {
++  names: string[];
++  clockSeconds: number;
++}
++
++export interface Snapshot {
++  state: GameState;
++  seed: number | null;
++  clockSeconds: number | null;
++  remainingMs: number;
++  participants: Participant[];
++  positions: number[];
++  top10: number[];
++  winner?: Winner;
++  rankings?: Ranking[];
++  lastSetup?: LastSetup;
++  lastRaceStopped: boolean;
++}
++
++/** Every command returns the events it caused; [] means ignored (A-49, BR-07). */
++export interface Game {
++  confirmSetup(setup: Setup): GameEvent[];
++  revealDone(): GameEvent[];
++  startRace(nowMs: number): GameEvent[];
++  advance(nowMs: number): GameEvent[];
++  stopRace(nowMs: number): GameEvent[];
++  celebrationStarted(): GameEvent[];
++  restart(seed: number): GameEvent[];
++  newRace(): GameEvent[];
++  snapshot(): Snapshot;
++}
++
++export interface DrawCounts {
++  deal: number;
++  movement: number;
++  tieBreak: number;
++  timeout: number;
++}
+diff --git a/src/engine/winner.test.ts b/src/engine/winner.test.ts
+new file mode 100644
+index 0000000..80cc0e3
+--- /dev/null
++++ b/src/engine/winner.test.ts
+@@ -0,0 +1,69 @@
++import { describe, expect, it } from 'vitest';
++import { createStream, STREAM_TIE_BREAK, STREAM_TIMEOUT } from './rng';
++import { decideWinner, type Crossing } from './winner';
++
++const T = 60;
++function decide(winnerRecorded: boolean, crossings: Crossing[], stepEnd: number, seed = 1) {
++  const tie = createStream(seed, STREAM_TIE_BREAK);
++  const timeout = createStream(seed, STREAM_TIMEOUT);
++  const d = decideWinner({ winnerRecorded, crossings, T, stepEnd, runners: 8 }, tie, timeout);
++  return { d, tieDraws: tie.draws, timeoutDraws: timeout.draws };
++}
++
++describe('decideWinner (AC-FE-07, D20-1)', () => {
++  it('AC-FE-07 a: row 1, a recorded winner means no action and no draw (TC-07)', () => {
++    const r = decide(true, [{ lane: 2, t: 30 }], 30.01);
++    expect(r.d).toEqual({ action: 'none' });
++    expect(r.tieDraws + r.timeoutDraws).toBe(0);
++    expect(decide(true, [], 61).d).toEqual({ action: 'none' });
++  });
++
++  it('AC-FE-07 a: row 2, the earliest crossing at or before T finishes', () => {
++    const r = decide(false, [{ lane: 5, t: 20.5 }, { lane: 1, t: 20.6 }], 20.6);
++    expect(r.d).toEqual({ action: 'finish', lane: 5, t: 20.5 });
++    expect(r.tieDraws + r.timeoutDraws).toBe(0);
++  });
++
++  it('AC-FE-07 a: row 3, crossings only after T give a timeout pick over all runners (TC-07)', () => {
++    const r = decide(false, [{ lane: 3, t: 60.01 }], 60.02);
++    expect(r.d.action).toBe('timeout');
++    expect(r.timeoutDraws).toBeGreaterThan(0);
++    expect(r.tieDraws).toBe(0);
++  });
++
++  it('AC-FE-07 a: row 4, a step ending at T with no crossing gives a timeout pick (TC-07)', () => {
++    const r = decide(false, [], 60);
++    expect(r.d.action).toBe('timeout');
++    if (r.d.action === 'timeout') {
++      expect(r.d.lane).toBeGreaterThanOrEqual(0);
++      expect(r.d.lane).toBeLessThan(8);
++    }
++  });
++
++  it('AC-FE-07 a: row 5, no crossing before T means no action and no draw', () => {
++    const r = decide(false, [], 59.99);
++    expect(r.d).toEqual({ action: 'none' });
++    expect(r.tieDraws + r.timeoutDraws).toBe(0);
++  });
++
++  it('AC-FE-07 b: a crossing at exactly T is a finish (TC-07)', () => {
++    expect(decide(false, [{ lane: 4, t: 60 }], 60).d).toEqual({ action: 'finish', lane: 4, t: 60 });
++  });
++
++  it('AC-FE-07 c: an exact tie is broken by the tie-break stream', () => {
++    const seen = new Set<number>();
++    for (let seed = 0; seed < 200; seed++) {
++      const r = decide(false, [{ lane: 6, t: 30.5 }, { lane: 2, t: 30.5 }, { lane: 7, t: 31 }], 31, seed);
++      expect(r.d.action).toBe('finish');
++      if (r.d.action === 'finish') seen.add(r.d.lane);
++      expect(r.tieDraws).toBeGreaterThan(0);
++      expect(r.timeoutDraws).toBe(0);
++    }
++    expect([...seen].sort()).toEqual([2, 6]);
++  });
++
++  it('AC-FE-07 d: crossings at 10.205 s and 10.210 s in one step pick 10.205 s (TC-06)', () => {
++    const r = decide(false, [{ lane: 3, t: 10.21 }, { lane: 7, t: 10.205 }], 10.2167);
++    expect(r.d).toEqual({ action: 'finish', lane: 7, t: 10.205 });
++  });
++});
+diff --git a/src/engine/winner.ts b/src/engine/winner.ts
+new file mode 100644
+index 0000000..b849d54
+--- /dev/null
++++ b/src/engine/winner.ts
+@@ -0,0 +1,43 @@
++// D20-1: decide the race winner for one simulated step. Imports no role code (BR-01).
++import { nextInt, type Stream } from './rng';
++
++/** A runner crossing in this step; `t` is in the same unit as `T` and `stepEnd`. */
++export interface Crossing {
++  lane: number;
++  t: number;
++}
++
++export interface WinnerInput {
++  winnerRecorded: boolean;
++  crossings: readonly Crossing[];
++  /** Clock expiry. */
++  T: number;
++  /** End of the step being resolved. */
++  stepEnd: number;
++  runners: number;
++}
++
++export type Decision =
++  | { action: 'none' }
++  | { action: 'finish'; lane: number; t: number }
++  | { action: 'timeout'; lane: number };
++
++const NONE: Decision = { action: 'none' };
++
++export function decideWinner(input: WinnerInput, tieBreak: Stream, timeout: Stream): Decision {
++  const { winnerRecorded, crossings, T, stepEnd, runners } = input;
++  if (winnerRecorded) return NONE; // row 1
++  if (crossings.length > 0) {
++    let earliest = Infinity;
++    for (const c of crossings) if (c.t < earliest) earliest = c.t;
++    if (earliest <= T) {
++      // row 2: earliest t; an exact tie is a seeded draw among the tied runners, in lane order
++      const tied = crossings.filter((c) => c.t === earliest).sort((a, b) => a.lane - b.lane);
++      const pick = tied.length === 1 ? tied[0] : tied[nextInt(tieBreak, tied.length)];
++      return { action: 'finish', lane: (pick as Crossing).lane, t: earliest };
++    }
++    return { action: 'timeout', lane: nextInt(timeout, runners) }; // row 3
++  }
++  if (stepEnd >= T) return { action: 'timeout', lane: nextInt(timeout, runners) }; // row 4
++  return NONE; // row 5
++}
+diff --git a/src/main.ts b/src/main.ts
+new file mode 100644
+index 0000000..67d42e8
+--- /dev/null
++++ b/src/main.ts
+@@ -0,0 +1,3 @@
++// Entry stub: the screens (WI-20261204-03) and the arena (WI-20261204-02) mount here.
++const app = document.querySelector('#app');
++if (app) app.textContent = 'MA SÓI RACE';
+diff --git a/vite.config.ts b/vite.config.ts
+new file mode 100644
+index 0000000..483c321
+--- /dev/null
++++ b/vite.config.ts
+@@ -0,0 +1,9 @@
++import { defineConfig } from 'vitest/config';
++
++export default defineConfig({
++  test: {
++    include: ['src/**/*.test.ts'],
++    // The statistical suite is slow; it runs only through `npm run test:stat`.
++    exclude: ['**/node_modules/**', '**/*.stat.test.ts'],
++  },
++});
+diff --git a/vitest.stat.config.ts b/vitest.stat.config.ts
+new file mode 100644
+index 0000000..e040d5b
+--- /dev/null
++++ b/vitest.stat.config.ts
+@@ -0,0 +1,9 @@
++import { defineConfig } from 'vitest/config';
++
++export default defineConfig({
++  test: {
++    include: ['src/**/*.stat.test.ts'],
++    testTimeout: 1_800_000, // A-81
++    silent: false, // the statistic of every check goes into the run log
++  },
++});

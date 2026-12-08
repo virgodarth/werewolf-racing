@@ -1,0 +1,2 @@
+ID,Area,Title,Test Steps,Expected Result,Actual Result,Status,Fail class,Severity,Priority,Layer,Defects,Evidence,ms,API calls,Notes
+TC-Q30,Q cases,README Toolchain section,1. run the mapped test,"1. shows typescript 7.0.2, vite 8.4.1, vitest 5.1.2, node range and phaser 4.2.1","`grep -A8 '^## Toolchain' README.md` on ba6b6ba shows typescript, vite and vitest only; the node and phaser rows sit past line 8 (found with -A12). doc_audit.py exit 0 (2 info).",Failed,product-bug,Low,,Unit (Vitest),DEF-001,,,,
