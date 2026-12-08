@@ -24,8 +24,6 @@ npm ci
 
 ## Toolchain
 
-Versions come from `package.json` and `docs/discovery/werewolf-chase/context-scan.md` (Task 1.a). There are no runtime dependencies.
-
 | Tool | Version |
 |---|---|
 | typescript | 7.0.2 |
@@ -33,6 +31,8 @@ Versions come from `package.json` and `docs/discovery/werewolf-chase/context-sca
 | vitest | 5.1.2 |
 | node (`engines`) | ^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0 |
 | phaser | 4.2.1 (chosen for WI-20261204-02 on 2026-12-07, per `handoff.md`; not installed in this work item) |
+
+Versions come from `package.json` and `docs/discovery/werewolf-chase/context-scan.md` (Task 1.a). There are no runtime dependencies.
 
 The design record is [ADR-001](docs/architecture/adr/ADR-001-framework-free-fixed-step-race-engine.md).
 
