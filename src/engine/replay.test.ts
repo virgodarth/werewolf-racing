@@ -17,5 +17,5 @@ describe('seed replay (AC-FE-11)', () => {
       expect(b!.positions.length).toBe(a!.positions.length);
       expect(b!.positions.every((p, i) => p === a!.positions[i])).toBe(true);
     }
-  });
+  }, 120_000); // a long deterministic sweep, not a statistical check
 });
