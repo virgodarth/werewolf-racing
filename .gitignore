@@ -6,6 +6,7 @@ graphify-out/
 node_modules/
 
 dist/
+test-results/
 
 # Agent worktrees and IDE settings
 .claude/
