@@ -23,10 +23,9 @@ test('a: setActive(false) hides the arena and stops drawing, but still reads the
   await expect.poll(async () => (await trace(page)).draws).toBeGreaterThan(b.draws);
 });
 
-// c, as run: heap after GC grows over the first 3 cycles (cycle 1 ends with 30 of the 48 resident strips), then stays
-// flat. AC-FE-14 c compares cycle 20 with cycle 1 and fails as written (ratio about 1.35, FE5-01). This test checks
-// for growth over the second half of the run instead (cycle 20 against cycle 10) and logs the literal ratio.
-test('b, c: 20 races, each stopped after 2 s, on one arena; heap after GC does not grow from cycle 10 to 20', async ({ page }) => {
+// c, as amended by Virgo on 2026-12-09 (FE5-01): heap after GC at cycle 20 is within 10% of heap after cycle 10.
+// The heap grows over the first cycles while the 48-strip cache fills, so cycle 1 is no baseline.
+test('b, c: 20 races, each stopped after 2 s, on one arena; heap after cycle 20 within 10% of cycle 10', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi&cycles=20');
   await expect.poll(() => page.evaluate(() => window.__arenaTest?.cycle ?? 0), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);

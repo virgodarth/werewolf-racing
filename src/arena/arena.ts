@@ -6,7 +6,7 @@ import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
-import { CAMERA_OPTIONS, MAX_DRAWN, planCamera, type CameraPlan, type CameraTuning } from './camera';
+import { DEFAULT_CAMERA, MAX_DRAWN, planCamera, type CameraPlan, type CameraTuning } from './camera';
 import { FrameLoop } from './loop';
 import { animFor, FinishDirector, frameAt } from './animation';
 import { FindCut } from './find';
@@ -59,8 +59,8 @@ let gateFilter: 'nearest' | 'linear' = 'nearest';
 export const setGateFilter = (mode: 'nearest' | 'linear'): void => {
   gateFilter = mode;
 };
-/** T-FE-14 only: the harness shows the camera options (FE1-02). The spec's option A stays the default. */
-let gateCamera: CameraTuning = CAMERA_OPTIONS.A;
+/** Harness only: show another camera option (FE1-02). The default is option B, Virgo's pick of 2026-12-09. */
+let gateCamera: CameraTuning = DEFAULT_CAMERA;
 export const setGateCamera = (tuning: CameraTuning): void => {
   gateCamera = tuning;
 };

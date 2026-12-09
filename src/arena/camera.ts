@@ -49,9 +49,9 @@ export interface CameraTuning {
 }
 
 /**
- * The options shown to Virgo at the Task 3.a gate (FE1-02). A is the spec and stays the default until he picks.
- * B keeps every AC-FE-04 number and adds a minimum gap; C narrows the span (changes AC-FE-04 a);
- * D narrows the span and shrinks the others (changes AC-FE-04 a and d).
+ * The options shown to Virgo at the Task 3.a gate (FE1-02). A is the spec; B keeps every AC-FE-04 number and adds a
+ * minimum gap; C narrows the span; D narrows the span and shrinks the others. Virgo picked B on 2026-12-09.
+ * The harness can still show any option (`arena.html?...&cam=`).
  */
 export const CAMERA_OPTIONS = {
   A: { span: SPAN, scaleOther: SCALE_OTHER, minGap: 0 },
@@ -59,11 +59,12 @@ export const CAMERA_OPTIONS = {
   C: { span: 0.05, scaleOther: SCALE_OTHER, minGap: 76 },
   D: { span: 0.04, scaleOther: 0.6, minGap: 64 },
 } as const satisfies Record<string, CameraTuning>;
+export const DEFAULT_CAMERA: CameraTuning = CAMERA_OPTIONS.B;
 
 export function planCamera(
   snapshot: { state: GameState; positions: readonly number[] },
   cut: { lane: number } | null,
-  tuning: CameraTuning = CAMERA_OPTIONS.A,
+  tuning: CameraTuning = DEFAULT_CAMERA,
 ): CameraPlan {
   const { positions } = snapshot;
   const ranked = rankLanes(positions);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASELINES, CAMERA_OPTIONS, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
+import { BASELINES, CAMERA_OPTIONS, DEFAULT_CAMERA, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
 
 const snap = (positions: number[], state: 'RACING' | 'START_COUNTDOWN' | 'READY' = 'RACING') => ({ state, positions });
 
@@ -73,9 +73,13 @@ describe('planCamera (AC-FE-04)', () => {
     expect(s).toEqual(frozen);
   });
 
-  it('T-FE-14: the default tuning is the spec numbers; proposals change only what they name', () => {
+  it('T-FE-14: the default is option B (Virgo, 2026-12-09): the spec numbers plus a 76 px minimum gap', () => {
     expect(CAMERA_OPTIONS.A).toEqual({ span: 0.15, scaleOther: 0.75, minGap: 0 });
-    expect(planCamera(snap(positions), null, CAMERA_OPTIONS.A)).toEqual(planCamera(snap(positions), null));
+    expect(CAMERA_OPTIONS.B).toEqual({ span: 0.15, scaleOther: 0.75, minGap: 76 });
+    expect(DEFAULT_CAMERA).toBe(CAMERA_OPTIONS.B);
+    expect(planCamera(snap(positions), null, CAMERA_OPTIONS.B)).toEqual(planCamera(snap(positions), null));
+    const xs = planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null).drawn.map((d) => d.x);
+    for (let i = 1; i < xs.length; i++) expect(xs[i - 1]! - xs[i]!).toBeGreaterThanOrEqual(76 - 1e-9); // the start is spread
     const c = planCamera(snap(positions), null, CAMERA_OPTIONS.C);
     expect(c.span.end - c.span.start).toBeCloseTo(CAMERA_OPTIONS.C.span, 10);
     const d = planCamera(snap(positions), null, CAMERA_OPTIONS.D);
@@ -90,7 +94,7 @@ describe('planCamera (AC-FE-04)', () => {
       expect(x).toBeGreaterThanOrEqual(X_MIN);
       expect(x).toBeLessThanOrEqual(X_MAX);
     }
-    expect(xs[0]).toBe(planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null).drawn[0]!.x); // the leader keeps its place
+    expect(xs[0]).toBe(planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null, CAMERA_OPTIONS.A).drawn[0]!.x); // the leader keeps its place
   });
 
   it('a one-runner race draws one character at 1.0x', () => {
