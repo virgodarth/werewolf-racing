@@ -56,3 +56,7 @@
 | 2026-12-07T10:17Z | P3 observer | PASS | design-spec.observer.md | observer: ship, 0 Critical |
 | 2026-12-07T10:32Z | P2 approval | PASS | - | approved by Virgo |
 | 2026-12-07T10:32Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-08T09:50Z | P2 | PASS | discovery-package.md | backlog items: Epic-1, Epic-1 / 1.1, Epic-1 / 1.2, Epic-1 / 1.3, Epic-1 / 1.6, Epic-2, Epic-2 / 2.1, Epic-2 / 2.2, Epic-2 / 2.3, Epic-2 / 2.4, Epic-2 / 2.5, Epic-3, Epic-3 / 3.1, Epic-4, Epic-4 / 4.1, Epic-4 / 4.2, Epic-5, Epic-5 / 5.1, Epic-5 / 5.2, Story 1.1, Story 1.2, Story 1.3, Story 1.4, Story |
+| 2026-12-08T09:53Z | P2 | PASS | discovery-package.md | backlog items: Epic-1, Epic-1 / 1.1, Epic-1 / 1.2, Epic-1 / 1.3, Epic-1 / 1.6, Epic-2, Epic-2 / 2.1, Epic-2 / 2.2, Epic-2 / 2.3, Epic-2 / 2.4, Epic-2 / 2.5, Epic-3, Epic-3 / 3.1, Epic-4, Epic-4 / 4.1, Epic-4 / 4.2, Epic-5, Epic-5 / 5.1, Epic-5 / 5.2, Story 1.1, Story 1.2, Story 1.3, Story 1.4, Story |
+| 2026-12-08T09:53Z | P2 observer | PASS | discovery-package.v4.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-08T14:52Z | P2 approval | PASS | - | approved by Virgo |

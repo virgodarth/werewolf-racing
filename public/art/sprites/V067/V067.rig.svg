@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#120c06">
+  <!-- V067 Falcon. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 8. Falcon-headed figure, brown and cream feathers, yellow hooked beak, feathered arms. -->
+  <style>.c-out{stroke:#120c06;stroke-width:1} .c-feather{fill:#8a6440} .c-feather-sh{fill:#62462a} .c-cream{fill:#f0e4c8} .c-cream-sh{fill:#c8b896} .c-spot{fill:#5a3e24} .c-beak{fill:#f0c030} .c-beak-sh{fill:#b88a18} .c-leg{fill:#e8b830} .c-eye{fill:#120c06} .c-ring{fill:#f8e070}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="tailf" data-pivot="27 36" data-z="4"><path class="c-feather-sh c-out" d="M28 35 L21 39 L22 40.5 L20.5 42 L28.5 38 Z"/></g>
+    <g id="thigh_b" data-pivot="31 37" data-z="10"><rect class="c-feather-sh c-out" x="29" y="35.5" width="4.5" height="11" rx="2"/><g id="shin_b" data-pivot="31 47"><rect class="c-leg c-out" x="30" y="46.25" width="2.5" height="12.75" rx="1.2"/><g id="foot_b" data-pivot="31 59" data-z="11"><path class="c-leg c-out" d="M29.5 58.5 L36 58 L37 60 L35 59.8 L34.8 61 L29.5 61 Z"/></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="arm_b" data-pivot="31.5 24" data-z="5"><path class="c-feather-sh c-out" d="M29.5 23 L33.5 23 L33.5 30 L29.5 31.5 Z"/><g id="fore_b" data-pivot="31.5 30"><path class="c-feather-sh c-out" d="M29.5 29.5 L33.5 29.5 L33.5 35 L31.5 37 L29.5 35.5 Z"/></g></g>
+      <path data-z="30" class="c-feather c-out" d="M27 25 C27 21.5 29.5 20.5 32.5 20.5 C36 20.5 38 22.5 37.8 26 L37 38 L27.5 38 Z"/><path data-z="31" class="c-cream" d="M32.5 22 L37.2 23.5 L36.6 36 L32.5 36 Z"/><rect data-z="32" class="c-spot" x="34" y="26" width="1" height="1"/><rect data-z="32" class="c-spot" x="35.5" y="29" width="1" height="1"/><rect data-z="32" class="c-spot" x="33.6" y="32" width="1" height="1"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-feather c-out" cx="34" cy="15" r="5.6"/><path data-z="41" class="c-cream" d="M33 16.5 C34 19.5 36 20.5 38.5 20 L39 17 L35 17 Z"/>
+        <path data-z="42" class="c-spot" d="M35.5 15.5 L36.5 15.5 L36 19 L35.2 18.5 Z"/>
+        <path data-z="43" class="c-beak c-out" d="M39 13.5 L42.5 14.5 C43.2 15.5 42.8 17 41.8 17.5 L41.6 16.2 L39 16.5 Z"/><path data-z="44" class="c-beak-sh" d="M39.2 15.5 L41.6 15.6 L41.6 16.2 L39.2 16.4 Z"/>
+        <circle data-z="44" class="c-ring" cx="37.4" cy="13.6" r="1.3"/><rect data-z="45" class="c-eye" x="37" y="13.1" width="1" height="1"/></g>
+      <g id="arm_f" data-pivot="34 24" data-z="60"><path class="c-feather c-out" d="M32 23 L36 23 L36 30 L32 31.5 Z"/><g id="fore_f" data-pivot="34 30"><path class="c-feather c-out" d="M32 29.5 L36 29.5 L36.5 35 L35 34 L34 36.5 L33 34.5 L32 35.5 Z"/><rect data-z="61" class="c-feather-sh" x="33.6" y="31" width="0.8" height="3"/></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 37" data-z="50"><rect class="c-feather c-out" x="30.75" y="35.5" width="4.5" height="11" rx="2"/><g id="shin_f" data-pivot="33 47"><rect class="c-leg c-out" x="31.75" y="46.25" width="2.5" height="12.75" rx="1.2"/><g id="foot_f" data-pivot="33 59" data-z="51"><path class="c-leg c-out" d="M31.25 58.5 L37.75 58 L38.75 60 L36.75 59.8 L36.55 61 L31.25 61 Z"/></g></g></g>
+  </g></g></svg>

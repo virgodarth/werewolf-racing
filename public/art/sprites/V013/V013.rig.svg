@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c140c">
+  <!-- V013 Cartographer. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Young cartographer, brass goggles on the forehead, pocketed leather jacket, rolled map, brass compass. -->
+  <style>.c-out{stroke:#1c140c;stroke-width:1} .c-skin{fill:#c68e62} .c-skin-sh{fill:#966644} .c-hair{fill:#2a1c12} .c-jacket{fill:#8a5a32} .c-jacket-sh{fill:#62401f} .c-shirt{fill:#e8dcc0} .c-brass{fill:#d0a040} .c-glass{fill:#9ad0e0} .c-map{fill:#ecd8a8} .c-pants{fill:#4a5a3a} .c-ink{fill:#1c140c}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-pants c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/>
+      <g id="shin_b" data-pivot="31 47"><rect class="c-pants c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-jacket-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="maproll" data-pivot="30 27" data-z="4"><rect class="c-map c-out" x="23" y="25.5" width="10" height="3" rx="1.4"/><rect data-z="5" class="c-jacket-sh" x="27" y="25.5" width="1" height="3"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="6"><rect class="c-jacket-sh c-out" x="29.75" y="22" width="3.5" height="7.5" rx="1.75"/>
+        <g id="fore_b" data-pivot="31.5 29"><rect class="c-jacket-sh c-out" x="29.75" y="28.25" width="3.5" height="6.5" rx="1.75"/></g></g>
+      <rect data-z="30" class="c-jacket c-out" x="28" y="21" width="9" height="15.5" rx="2.5"/><rect data-z="31" class="c-shirt" x="34" y="21.5" width="2.5" height="5"/>
+      <rect data-z="31" class="c-jacket-sh c-out" x="28.5" y="27" width="3" height="3"/><rect data-z="31" class="c-jacket-sh c-out" x="32.5" y="30" width="3" height="3"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6"/>
+        <path data-z="41" class="c-hair c-out" d="M28 16 C27.5 10 30.5 8 34.5 8.2 C38 8.4 40.3 10 40.3 12 L35 11.2 L31.5 12.8 L31 16.5 Z"/>
+        <rect data-z="42" class="c-brass c-out" x="30" y="9.8" width="10" height="1.5"/><circle data-z="43" class="c-glass c-out" cx="36" cy="10.3" r="1.6"/><circle data-z="43" class="c-glass c-out" cx="39" cy="10.6" r="1.4"/>
+        <rect data-z="43" class="c-ink" x="37" y="14.5" width="1.5" height="1.8"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-jacket c-out" x="32.25" y="22" width="3.5" height="7.5" rx="1.75"/>
+        <g id="fore_f" data-pivot="34 29"><rect class="c-skin c-out" x="32.4" y="28.25" width="3.25" height="6.5" rx="1.6"/>
+          <g id="compass" data-pivot="34 34" data-z="62"><circle class="c-brass c-out" cx="37" cy="34" r="2.6"/><circle data-z="63" class="c-shirt" cx="37" cy="34" r="1.6"/><rect data-z="64" class="c-ink" x="36.7" y="32.8" width="0.7" height="1.6"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/>
+      <g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-jacket c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#141a0c">
+  <!-- V025 Lifebinder. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Healer woman, green-and-gold robe, long red hair, glowing golden thread strung between her hands. -->
+  <style>.c-out{stroke:#141a0c;stroke-width:1} .c-skin{fill:#f0c8a6} .c-skin-sh{fill:#c09a7c} .c-hair{fill:#c4462a} .c-hair-sh{fill:#943218} .c-robe{fill:#3e8a4a} .c-robe-sh{fill:#2a6234} .c-gold{fill:#f0c840} .c-ink{fill:#141a0c}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-robe-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_b" data-pivot="31 47"><rect class="c-robe-sh c-out" x="29.25" y="46.25" width="3.75" height="12.75" rx="1.75"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-skin-sh c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="hair" data-pivot="29 13" data-z="20"><path class="c-hair-sh c-out" d="M30 11.5 C26 12 24.5 17 25 28 L27.5 27 L28 30 L30 22 L30.5 14 Z"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-robe-sh c-out" x="29.5" y="22" width="4" height="8" rx="2"/><g id="fore_b" data-pivot="31.5 29.5"><rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75"/></g></g>
+      <rect data-z="30" class="c-robe c-out" x="27.5" y="21" width="10" height="16" rx="3"/><rect data-z="31" class="c-gold" x="27.5" y="31" width="10" height="1.2"/><rect data-z="31" class="c-gold" x="34.5" y="21.5" width="1.2" height="9.5"/>
+      <g id="thread" data-pivot="33 35" data-z="64"><path class="c-gold" d="M31 35.5 C33 37 35 37 37.5 35.5 L37.5 36.4 C35 37.9 33 37.9 31 36.4 Z"/></g>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6"/>
+        <path data-z="41" class="c-hair c-out" d="M27.5 18 C27 10 30.5 7.8 34.5 8 C38 8.2 40.5 10 40.5 12.5 L35 11.5 L31.5 13 L31 19 Z"/><rect data-z="42" class="c-ink" x="37" y="14.5" width="1.5" height="1.6"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-robe c-out" x="32" y="22" width="4" height="8" rx="2"/><g id="fore_f" data-pivot="34 29.5"><rect class="c-skin c-out" x="32.25" y="28.75" width="3.5" height="6.5" rx="1.75"/><circle data-z="61" class="c-gold c-out" cx="34" cy="35.5" r="1"/></g></g>
+    </g>
+    <g id="robe" data-pivot="32 36" data-z="55"><path class="c-robe c-out" d="M27.5 34 L37.5 34 L39 51 L26 51 Z"/><rect data-z="56" class="c-gold" x="26.5" y="48.5" width="12" height="1.2"/></g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-robe c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_f" data-pivot="33 47"><rect class="c-robe c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.75"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-skin c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

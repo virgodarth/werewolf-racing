@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#141a12">
+  <!-- V022 Medic. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Field medic, white tunic with a green leaf badge, short brown hair, satchel at the hip, roll of bandage. No red cross. -->
+  <style>.c-out{stroke:#141a12;stroke-width:1} .c-skin{fill:#dca880} .c-skin-sh{fill:#ac7c60} .c-hair{fill:#6a4222} .c-white{fill:#f4f4f0} .c-white-sh{fill:#c8c8c0} .c-leaf{fill:#3a9a3a} .c-bag{fill:#8a6a3a} .c-bag-sh{fill:#624a26} .c-pants{fill:#4a5a4a} .c-ink{fill:#141a12}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-pants c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_b" data-pivot="31 47"><rect class="c-pants c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-bag-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="satchel" data-pivot="28 30" data-z="4"><rect class="c-bag c-out" x="24.5" y="31" width="6" height="5.5" rx="1"/><rect data-z="5" class="c-bag-sh" x="24.5" y="31" width="6" height="1.5"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-white-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6"/><g id="fore_b" data-pivot="31.5 28.5"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <rect data-z="30" class="c-white c-out" x="28" y="21" width="9" height="16" rx="2.5"/><path data-z="31" class="c-leaf c-out" d="M33.5 25 C35.5 24 36.5 25.5 36 27.5 C34 28.5 33 27 33.5 25 Z"/><path data-z="31" class="c-bag" d="M28 22 L30 21.5 L37 33 L35.5 34 Z"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6"/>
+        <path data-z="41" class="c-hair c-out" d="M28 15.5 C27.5 10 30.5 8.2 34.5 8.3 C38 8.4 40.3 10 40.3 12 L35 11.2 L31.5 12.8 L31 16 Z"/><rect data-z="42" class="c-ink" x="37" y="14.5" width="1.5" height="1.6"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-white c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6"/><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/>
+        <g id="bandage" data-pivot="34 34" data-z="62"><circle class="c-white c-out" cx="37" cy="34" r="2.6"/><circle data-z="63" class="c-white-sh" cx="37" cy="34" r="1"/><path class="c-white c-out" d="M37 36.5 L39 41 L37.5 41.2 L36 36.6 Z"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-bag c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

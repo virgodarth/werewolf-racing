@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#140a08">
+  <!-- V038 Rebel. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 6. Young rebel, red bandana, brown vest, torn red banner on a pole. -->
+  <style>.c-out{stroke:#140a08;stroke-width:1} .c-skin{fill:#ecbe98} .c-skin-sh{fill:#bc967a} .c-hair{fill:#2a1a12} .c-red{fill:#d02e2e} .c-red-sh{fill:#9a1e1e} .c-shirt{fill:#ece2cc} .c-shirt-sh{fill:#c4b8a0} .c-vest{fill:#7a4e2a} .c-pants{fill:#3e3a44} .c-wood{fill:#8a6440} .c-boot{fill:#3a2414} .c-ink{fill:#140a08}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-pants c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_b" data-pivot="31 47"><rect class="c-boot c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-boot c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-shirt-sh c-out" x="29.75" y="22" width="3.5" height="7" rx="1.6"/><g id="fore_b" data-pivot="31.5 28.5"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <rect data-z="30" class="c-shirt c-out" x="27.5" y="21" width="9.5" height="16" rx="2.5"/><path data-z="31" class="c-vest c-out" d="M27.5 22 L32 22 L33 33 L27.5 33 Z"/><path data-z="31" class="c-vest" d="M35.5 22 L37 22.5 L37 33 L35.5 33 Z"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="5.75"/>
+        <path data-z="41" class="c-hair c-out" d="M28 17 C27.5 13 28.5 11.5 30.5 11.5 L31 13 L30.4 17.5 Z"/><path data-z="42" class="c-red c-out" d="M28 12.5 C28 9 31 8.2 34 8.2 C37.5 8.2 40 9.5 40.2 11.8 L28.5 12.8 Z"/><path data-z="42" class="c-red-sh c-out" d="M28.3 11.8 L25 13.5 L25.8 14.8 L28.5 13 Z"/>
+        <rect data-z="43" class="c-ink" x="37" y="14.5" width="1.4" height="1.4"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-shirt c-out" x="32.25" y="22" width="3.5" height="7" rx="1.6"/><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/>
+        <g id="banner" data-pivot="34 34.5" data-z="58"><rect class="c-wood c-out" x="34.5" y="22" width="1.4" height="16" rx="0.6"/><path class="c-red c-out" d="M35.9 22 L42.5 22.6 L41.5 24.5 L42.8 26 L40.5 26.4 L41 28 L35.9 27.6 Z"/><rect data-z="59" class="c-red-sh" x="36.5" y="24.4" width="3" height="0.8"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_f" data-pivot="33 47"><rect class="c-boot c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-boot c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

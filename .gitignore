@@ -10,3 +10,9 @@ dist/
 # Agent worktrees and IDE settings
 .claude/
 .idea/
+
+# WI-04 art: venv, raw work and pilot sets are never committed (A-98)
+.venv-art/
+art/work/
+art/pilot/
+.forge/

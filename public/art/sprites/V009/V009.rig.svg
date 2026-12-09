@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c140c">
+  <!-- V009 Tracker. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Stocky bearded woodsman, striped fur cap, leather jerkin, rope coil, lit lantern. -->
+  <style>.c-out{stroke:#1c140c;stroke-width:1} .c-skin{fill:#dca27a} .c-skin-sh{fill:#ac7656} .c-beard{fill:#6a4022} .c-cap{fill:#7a6044} .c-stripe{fill:#3a2a1a} .c-jerkin{fill:#8a5a32} .c-jerkin-sh{fill:#623e20} .c-shirt{fill:#4a6a3a} .c-pants{fill:#5a4a36} .c-rope{fill:#c4a868} .c-iron{fill:#4a4a50} .c-flame{fill:#ffc040}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="thigh_b" data-pivot="30.5 37" data-z="10"><rect class="c-pants c-out" x="28.25" y="35.5" width="5" height="12.5" rx="2"/>
+      <g id="shin_b" data-pivot="30.5 47.5"><rect class="c-pants c-out" x="28.5" y="46.75" width="4.5" height="12.25" rx="1.75"/>
+        <g id="foot_b" data-pivot="30.5 59" data-z="11"><rect class="c-jerkin-sh c-out" x="28.25" y="57.5" width="7" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="rope" data-pivot="29 24" data-z="6"><circle class="c-rope c-out" cx="28" cy="27" r="3.5"/><circle data-z="7" class="c-jerkin-sh" cx="28" cy="27" r="1.6"/></g>
+      <g id="arm_b" data-pivot="31 24" data-z="5"><rect class="c-shirt c-out" x="28.75" y="23" width="4.5" height="7.5" rx="2.2"/>
+        <g id="fore_b" data-pivot="31 30"><rect class="c-skin-sh c-out" x="29" y="29.25" width="4" height="6" rx="2"/></g></g>
+      <rect data-z="30" class="c-jerkin c-out" x="26.5" y="22" width="12" height="16" rx="3"/><rect data-z="31" class="c-jerkin-sh" x="27" y="32" width="11" height="1.5"/>
+      <g id="head" data-pivot="33 22" data-z="40"><circle class="c-skin c-out" cx="34" cy="15.5" r="6.25"/>
+        <path data-z="41" class="c-beard c-out" d="M32 17 L40.5 17.5 C40.5 21 38.5 23.5 35 23.5 C32.5 23.5 31 21.5 31 19 Z"/>
+        <path data-z="42" class="c-cap c-out" d="M27.5 14 C27.5 9 30.5 7.5 34 7.5 C37.5 7.5 40.3 9.5 40.3 13 L27.5 14.5 Z"/><rect data-z="43" class="c-stripe" x="29" y="10" width="10" height="1.2"/><rect data-z="43" class="c-stripe" x="28.5" y="12.3" width="11" height="1"/>
+        <rect data-z="43" class="c-stripe" x="37" y="15" width="1.5" height="1.5"/></g>
+      <g id="arm_f" data-pivot="34 24" data-z="60"><rect class="c-shirt c-out" x="31.75" y="23" width="4.5" height="7.5" rx="2.2"/>
+        <g id="fore_f" data-pivot="34 30"><rect class="c-skin c-out" x="32" y="29.25" width="4" height="6" rx="2"/>
+          <g id="lantern" data-pivot="34 35" data-z="62"><rect class="c-iron" x="35.5" y="34.5" width="1" height="2"/><rect class="c-iron c-out" x="33.5" y="36.5" width="5" height="6" rx="1"/><rect data-z="63" class="c-flame" x="34.8" y="38" width="2.4" height="3"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="32.5 37" data-z="50"><rect class="c-pants c-out" x="30.25" y="35.5" width="5" height="12.5" rx="2"/>
+      <g id="shin_f" data-pivot="32.5 47.5"><rect class="c-pants c-out" x="30.5" y="46.75" width="4.5" height="12.25" rx="1.75"/>
+        <g id="foot_f" data-pivot="32.5 59" data-z="51"><rect class="c-jerkin c-out" x="30.25" y="57.5" width="7" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

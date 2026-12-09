@@ -1,0 +1,1955 @@
+{
+ "note": "WI-20261204-04 visual concepts (A-84), drafted by the FE lane from each role's roster entry. Facing right, side view. Approved by Virgo with each batch's contact sheet.",
+ "concepts": [
+  {
+   "id": "V001",
+   "concept_en": "Slender village seer woman, upright stride. Long saffron headscarf trailing behind, cream tunic over a deep teal skirt, beaded belt hung with small charms, bare feet with ankle bangles. Forward hand holds a small brass lantern with a pale blue eye-shaped flame. Warm gold and teal palette. No hat, no beard. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W076",
+   "concept_en": "Upright, broad-chested pack leader wolf running on two legs, not hunched. Rust-red fur with a cream chest and a scarred muzzle, long bushy tail, crown of bone fangs between the ears, one battered iron shoulder plate and a leather war belt. Bright amber eyes. Rust, cream and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I131",
+   "concept_en": "Elder vampire noble, tall and gaunt, long silver-white hair tied back, pale lavender skin, pointed ears. Violet and gold brocade frock coat with a high stiff collar, no cape. Gold-capped black cane with a red gem held forward. Violet, gold and silver palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N172",
+   "concept_en": "Small barefoot wild child, wiry and fast. Tangled dark hair full of leaves and twigs, a grey wolf-pelt hood with ears hanging down the back, patched moss-green and teal tunic, rope belt. Clutches a small carved wooden figure doll in the forward hand. Teal, moss and bark-brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V002",
+   "concept_en": "Young barefoot monk with a shaved head, white robe and a wide gold sash. A thin ring of golden light floats behind his shoulders. Holds a string of prayer beads forward. Gold, white and warm brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W077",
+   "concept_en": "Lean, long-legged white wolf running upright, lighter build than a pack leader, no crown. Snow-white fur, ice-blue eyes, tall pointed ears, a long torn red scarf trailing behind. Bushy white tail. White, red and pale blue palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I132",
+   "concept_en": "Young vampire woman with a sharp black bob haircut, pale skin and red eyes. Fitted dark violet dress to the knee, black boots. Holds a silver goblet forward. No cape. Violet, black and silver palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N171",
+   "concept_en": "Stocky farmer in a torn brown tunic and straw hat. His back arm is covered in grey wolf fur with a clawed hand, and a grey patch spreads on his cheek. Carries a wooden pitchfork. Brown, straw and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V003",
+   "concept_en": "Teenage boy in an oversized sky-blue hooded cloak, hood down, messy red hair. A leather satchel at the hip. Hugs a big book with a gold eye on its cover. Blue, tan and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W078",
+   "concept_en": "Huge, heavy-shouldered wolf on two legs, the bulkiest of the pack. Dark brown fur, small yellow eyes, a spiked iron collar with a broken chain hanging from it. Thick legs and big paws. Brown, iron and rust palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I133",
+   "concept_en": "Tall vampire queen in a wide crimson-violet ball gown with a silver lace collar, silver tiara on long dark hair, pale skin. Holds a folded black fan. Wide bell-shaped skirt silhouette. Crimson, violet and silver palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N173",
+   "concept_en": "Round-bellied man stumbling cheerfully, red nose and rosy cheeks, patched green vest over a cream shirt, floppy brown hat. Holds a big wooden tankard sloshing forward. Green, cream and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V004",
+   "concept_en": "Elderly woman oracle in a deep blue hooded robe with silver trim, a white blindfold over her eyes, long grey braid. Holds a tall staff topped with a silver crescent moon. Blue, silver and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W079",
+   "concept_en": "Black-furred wolf on two legs with blood-red war paint stripes on the face and arms, red eyes, a necklace of white fangs, spiked leather bracers. Black, red and bone palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I134",
+   "concept_en": "Armored knight in dark violet plate with a crimson tabard, a horned helm with a narrow visor slit. Holds a long straight sword forward. No shield, no cape. Violet, crimson and steel palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N174",
+   "concept_en": "Lean huntress in a grey wolf-fur cloak with the wolf's head and ears worn as a hood, amber eyes, leather leggings. Carries a short hunting spear. Grey, leather-brown and amber palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V005",
+   "concept_en": "Man in a long tan trench coat and a brown checked cap with flaps, sharp nose, small moustache. Holds a brass magnifying glass forward. Tan, brown and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W080",
+   "concept_en": "Old grey wolf walking upright but stooped, white muzzle, one torn ear, a long fur ruff like a beard. Tattered brown mantle over the shoulders. Leans on a gnarled wooden staff. Grey, white and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I135",
+   "concept_en": "Bald, hunched vampire with grey-white skin, huge pointed ears, sunken red eyes and long clawed fingers. Long buttoned black coat to the shins. No cane, no cape. Grey, black and dull red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N175",
+   "concept_en": "Strange creature: a hunched teal hooded body with no visible face, just two glowing yellow eyes, short legs, and long tendril arms ending in curled tips. Teal, dark green and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V006",
+   "concept_en": "Young woman investigator with round glasses and a high ponytail, green waistcoat over a white shirt, brown trousers. Holds a scroll and a quill. Green, white and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W081",
+   "concept_en": "Dark wolf wrapped in a hooded shadow cloak with ragged smoky edges, only glowing violet eyes and a pale snout visible. Black-purple fur, long thin tail. Black, purple and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I136",
+   "concept_en": "Bald violet-robed seer with a glowing red third eye on the forehead, gold hoop earrings, gold rope belt. Holds a blood-red crystal ball forward. Violet, gold and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N176",
+   "concept_en": "Silver-skinned figure with a smooth calm face and short silver hair, wearing armor made of mirror shards over a pale teal tunic. Holds a round hand mirror forward. Silver, teal and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V007",
+   "concept_en": "Old bald scholar with round spectacles and no beard, brown cardigan over a long cream shirt, ink-stained fingers. Carries a tall stack of scrolls in both arms. Brown, cream and parchment palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W082",
+   "concept_en": "Big blue-grey wolf on two legs wearing a horned bone war helm and a fur kilt with a leather strap across the chest. Carries a curved war horn. Battle-scarred shoulders. Blue-grey, bone and leather palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I137",
+   "concept_en": "Pale bride in a black lace wedding gown with a long black veil trailing behind, dark red lips, red eyes. Holds a small bouquet of dark red roses. Black, crimson and ivory palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N177",
+   "concept_en": "Small child in a cloak of mismatched coloured patches, a carnival half-mask pushed up on the forehead, one red shoe and one blue shoe. Holds a wooden spinning top. Teal, orange and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V008",
+   "concept_en": "Tall, thin lookout in a navy coat and black tricorn hat with a crow feather, high boots. Holds a brass spyglass raised forward. Navy, black and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W083",
+   "concept_en": "Wolf on two legs covered in riveted iron plate armour, with a full iron muzzle guard and rust streaks; only the eyes and ears show fur. Steel grey, rust and dark brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I138",
+   "concept_en": "Priest in a hooded crimson cassock with gold trim, a pale face in the hood shadow. Swings a gold censer on a chain. Crimson, gold and black palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N178",
+   "concept_en": "Young dethroned prince in a torn teal doublet, bandaged forehead, bare head. Holds a cracked gold crown in the forward hand. Teal, gold and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V009",
+   "concept_en": "Stocky woodsman with a bushy brown beard and a striped fur cap, brown leather jerkin, rope coil on the shoulder. Carries a lit lantern forward. Brown, green and amber palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W084",
+   "concept_en": "Tall silver wolf king with a silver crescent-moon crown and a short royal blue cape. Holds a silver sceptre topped with a crescent. Silver, royal blue and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I139",
+   "concept_en": "Vampire lady in a wide-brimmed straw sun hat, small round dark glasses and a long cream coat. Carries a closed black parasol. Cream, black and straw palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N179",
+   "concept_en": "Plain nervous village woman with huge wide eyes and messy brown bun, grey dress and white apron. Clutches a lit candle to her chest. Grey, white and warm brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V010",
+   "concept_en": "Woman medium in a purple turban and a fringed teal shawl, gold bangles. Holds a glass jar with a green ghost-light inside. Teal, purple, gold and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W085",
+   "concept_en": "Wolf in a long burgundy regent coat with gold epaulettes and a monocle. Holds a rolled decree scroll with a red seal. Burgundy, gold and tawny palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I140",
+   "concept_en": "Gaunt man in a leather apron with a bandolier of small red vials across the chest, rolled sleeves, slicked hair. Carries a large glass jar. Brown leather, red and pale green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N180",
+   "concept_en": "Pale teal-skinned woman with long white hair and a midnight-blue robe sprinkled with tiny stars. A glowing full-moon orb floats above her forward palm. Midnight blue, white and pale gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V011",
+   "concept_en": "Sleepy young man in a striped nightshirt and long nightcap with a pom-pom, bare feet. Holds a small feathered dreamcatcher. Pale blue, white and lilac palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W086",
+   "concept_en": "Plain sandy-tan wolf running upright, lean and scrappy, torn brown trousers held by a rope belt, no armour. Tan, brown and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I141",
+   "concept_en": "Smiling bald cult leader in white robes with gold trim and a large gold sunburst medallion. Holds an open book forward. White, gold and violet palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N181",
+   "concept_en": "Theatrical fake martyr in a white sheet robe splashed with fake red paint, a wobbly gold halo on a wire above the head, a comedy mask hanging at the hip. White, red and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V012",
+   "concept_en": "Dog-headed village guard with long floppy ears and a big nose, brown and tan fur, a blue guard's vest. Carries a lit lantern. Brown, tan and blue palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W087",
+   "concept_en": "Small fuzzy brown wolf cub on two legs with oversized paws and ears and a short tail, chewing a bone held in the forward paw. Brown, cream and bone palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I142",
+   "concept_en": "Tall priestess in violet and silver robes with a tall silver crescent headdress, dark hair. Holds a glowing violet book. Violet, silver and lilac palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N182",
+   "concept_en": "Shadowy humanoid with smoky dark grey edges and a blank white oval mask, teal glowing outline. Mimics a running pose. Charcoal, white and teal palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V013",
+   "concept_en": "Young cartographer with brass goggles on the forehead, a leather jacket full of pockets, a rolled map under the back arm. Holds a brass compass forward. Brown, brass and parchment palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W088",
+   "concept_en": "Big grey-brown wolf wearing a too-small frilly white nightcap and a flowery nightgown over his fur, big teeth grinning. Grey-brown, white and pink palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I143",
+   "concept_en": "Young acolyte in a plain white robe with the hood up and the face showing, a violet sash. Carries a lit candle on a small brass dish. White, violet and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N183",
+   "concept_en": "Faded grey figure in dusty, washed-out clothes, a bandage wrapped across half the face, pale eyes. Holds an empty picture frame. Grey, dusty beige and pale blue palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V014",
+   "concept_en": "Elderly woman judge with a silver bun, small spectacles and a black robe with a white collar. Holds brass balance scales forward. Black, white and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W089",
+   "concept_en": "Scrawny, mangy wolf with patchy green-grey fur, bent forward, wild red eyes, white foam at the jaws, ribs showing. Green-grey, sickly yellow and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I144",
+   "concept_en": "Plague doctor with a long curved beak mask, round glass eyes, a wide black hat and a long dark green coat. Leans on a black cane. Black, dark green and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N184",
+   "concept_en": "Calm young person in a simple grey-blue tunic with a glowing teal ribbon tied to the wrist and trailing behind them. Teal, grey-blue and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V015",
+   "concept_en": "Plump clerk in a green eyeshade cap, white shirt with sleeve garters and a brown waistcoat. Holds a wooden abacus. Green, white and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W090",
+   "concept_en": "Black-furred wolf wearing a dark red executioner's hood over the head with eye holes, bare chest, leather belt. Carries a big axe. Black, dark red and steel palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I145",
+   "concept_en": "Tall, slender green-skinned demon with curled black ram horns, yellow eyes, a black waistcoat over a white shirt and a thin pointed tail. One hand holds an orange flame. No wings. Green, black and orange palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N185",
+   "concept_en": "Town crier in a red-and-gold tabard and a feathered cap, white stockings. Rings a big brass hand bell forward. Red, gold and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V016",
+   "concept_en": "Burly bodyguard with a shaved head and short beard, brown leather armour, a thick bracer on the forward arm. Carries a short wooden club. No shield. Brown, tan and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W091",
+   "concept_en": "Green-brown wolf camouflaged with leaves and twigs tied over the back and a hood of leaves, running low. Mossy green, brown and amber palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I146",
+   "concept_en": "Wailing ghost woman with grey-white skin, long tattered black hair streaming back, open mouth, grey rags to the ankles. Not blue, no glow. Grey, black and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N186",
+   "concept_en": "Small child in a pale yellow nightshirt with a crescent-moon hair clip, barefoot. Carries a moon-shaped paper lantern on a stick. Pale yellow, cream and soft blue palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V017",
+   "concept_en": "Priest in a black cassock with a white collar, kind round face, short grey hair. Holds a gold sun pendant on a chain forward. Black, white and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W092",
+   "concept_en": "Hulking dark red-brown wolf, very broad, a scar over one eye, a spiked iron armband. Carries a huge bone club over the shoulder. Red-brown, bone and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I147",
+   "concept_en": "Pale blue-skinned undead sailor in a tattered sea-green coat with a red head-scarf, broken chains on both wrists and glowing white eyes. Not a skeleton. Pale blue, sea green, red and rust palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N187",
+   "concept_en": "Traveller in an orange poncho and wide-brimmed hat, carrying a huge backpack with a rolled blanket. Holds a long walking stick. Orange, brown and olive palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V018",
+   "concept_en": "Young witch with bright orange hair, a black pointed hat and a green dress. Holds two potion bottles, one red and one green. Black, green, orange and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W093",
+   "concept_en": "Slim blue-black wolf with a dark scarf over the muzzle, running crouched and sneaky, glowing yellow eyes. Blue-black, charcoal and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I148",
+   "concept_en": "Plump bald necromancer in olive-green robes with a bone necklace, no hood. Holds a small skull lantern with a green flame. Olive, bone and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N188",
+   "concept_en": "Shapeshifter in a harlequin suit of teal and yellow diamonds, pointed shoes. Holds a white mask on a stick in front of the face. Teal, yellow and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V019",
+   "concept_en": "Herbalist woman with a flower crown on brown curls, a green apron over a cream dress. Carries a wicker basket of herbs. Green, cream and flower-pink palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W094",
+   "concept_en": "Rust-brown wolf in a long leather hunting coat with a red bandana around the neck. Holds a curved hunting knife. Rust, leather-brown and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I149",
+   "concept_en": "Tall shadow king in a smoky dark purple robe with a black spiked crown and a gold face mask, no hood. Holds a black sceptre. Dark purple, black and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N189",
+   "concept_en": "Referee in a black-and-white striped tunic and black cap, a silver whistle on a cord. Holds a small yellow flag forward. Black, white and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V020",
+   "concept_en": "Guardian in sky-blue padded armour with a floating gold ring halo above the head, short curly dark hair. Holds a white spear. No wings. Sky blue, white and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W095",
+   "concept_en": "Heavy wolf in an iron skull-cap helmet and leather harness, carrying a short log battering ram with an iron cap on the shoulder. Brown, iron and leather palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I150",
+   "concept_en": "Tall thin soul collector in a long grey coat and grey top hat, pale face, carrying a lantern full of small floating blue wisps. Grey, black and ice-blue palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N190",
+   "concept_en": "Player in a black-and-white checkered cloak with a high collar, slicked black hair. Holds a big white chess pawn. Black, white and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V021",
+   "concept_en": "Stocky woman with a blond braid, leather armour, carrying a tall rectangular wooden tower shield painted blue and white. No cape. Blue, white and wood-brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W096",
+   "concept_en": "Wolf sorcerer in a dark teal robe stitched with pale bone runes, no hat, holding a glowing green orb. Grey fur. Teal, bone and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I151",
+   "concept_en": "Cheerful tanner in a stained leather apron and rolled sleeves, red cheeks, a stretched hide on a small wooden frame in hand. Brown, tan and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N191",
+   "concept_en": "Figure in a grey robe covered in red wax seals and paper strips, a big padlock on the chest, bound hands, calm eyes. Grey, red and paper-white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V022",
+   "concept_en": "Field medic in a white tunic with a green leaf badge, short brown hair, a satchel at the hip. Holds a roll of bandage. White, green and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W097",
+   "concept_en": "Scrawny human lackey in a wolf-skin cap with ears, ragged grey tunic, bare feet, grinning. Carries a burning torch. Grey, brown and orange palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I152",
+   "concept_en": "Street hoodlum in a flat cap, striped scarf and brown vest, brass knuckles on the forward fist, a cocky grin. Brown, grey and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N192",
+   "concept_en": "Woman time weaver in a bronze-and-teal dress, hair pinned with a clockwork gear, holding a small brass hourglass. Bronze, teal and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V023",
+   "concept_en": "Village healer in a brown leather coat, round goggles and a short cloth mask over the nose, no beak. Holds a stone mortar and pestle. Brown, cream and moss palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W098",
+   "concept_en": "Pure black wolf with a white star on the chest and a silver bell on a collar, ears pinned back. Black, white and silver palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I153",
+   "concept_en": "Astrologer in a red robe with a fur collar and a square scholar's cap, short brown beard. Holds a brass astrolabe. Red, brown fur and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N193",
+   "concept_en": "Young squire in a blue tabard over chainmail, holding up a rolled oath scroll with a red seal in the forward hand. No shield, no cape. Blue, steel and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V024",
+   "concept_en": "Watchman in a grey-blue gambeson and chainmail hood, holding a tall halberd upright. Grey-blue, steel and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W099",
+   "concept_en": "Brown wolf wearing a white porcelain half-mask with gold trim and a cream waistcoat. Brown, white and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I154",
+   "concept_en": "Desert assassin in sand-coloured wraps with a grey-green face scarf, only the eyes showing, two short curved daggers. Not hooded. Sand, grey-green and steel palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N194",
+   "concept_en": "Figure in a starless black bodysuit with a swirling purple void in the chest and white glowing eyes, no face features. Black, purple and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V025",
+   "concept_en": "Healer woman in a green-and-gold robe with a glowing golden thread strung between her hands. Long red hair. Green, gold and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W100",
+   "concept_en": "Wolf with patchwork fur in mismatched colours, grey, brown, teal and white, a different-coloured ear each side. Patchwork grey, brown and teal palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I155",
+   "concept_en": "Card sharp in a green waistcoat and bowler hat, thin moustache, holding a fan of playing cards. Green, black and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "N195",
+   "concept_en": "Stage magician in a teal tailcoat and tall black top hat, white gloves, holding a wand with a white tip. No cape. Teal, black and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V026",
+   "concept_en": "Alchemist in a brown leather apron over an ochre shirt, brass goggles pushed up on the forehead, holding a bubbling green flask. Brown, ochre and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W101",
+   "concept_en": "Slim dusky-violet wolf with tall ears and a dark purple scarf wound over the muzzle, a rolled paper note in one paw. Violet, purple and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I156",
+   "concept_en": "Jester in a split red-and-yellow costume with a three-pointed cap tipped with gold bells. Red, yellow and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V027",
+   "concept_en": "Purifier in a white robe with a pale blue sash, short silver hair, holding a silver sprinkler wand that drips water. White, blue and silver palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W102",
+   "concept_en": "Wolf in a deep purple hooded robe, carrying a crystal ball with a crack across it. Purple, grey and pale cyan palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I157",
+   "concept_en": "Ragged traveller in a patched olive jacket, bandage around the forehead, a large bedroll backpack. Olive, tan and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V028",
+   "concept_en": "Ward keeper in a stone-grey cloak with a tall staff topped by a glowing blue rune stone. Grey, slate and blue palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W103",
+   "concept_en": "Pale lilac-blue wolf with closed sleepy eyes and a floppy navy nightcap with a yellow star tip. Lilac, navy and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I158",
+   "concept_en": "Collector in a long brown coat with round spectacles and a satchel covered in pinned badges, holding a magnifying glass. Brown, mustard and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V029",
+   "concept_en": "Phoenix keeper in an orange-red tunic with a small flame-coloured bird perched on the shoulder. Red, orange and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W104",
+   "concept_en": "Charcoal wolf with a pale grey veil draped over the head. Charcoal, grey and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I159",
+   "concept_en": "Duellist in a black-and-red fencing jacket with a thin rapier held forward. Black, red and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V030",
+   "concept_en": "Elderly bald monk with a white beard in a sand-coloured robe, ringing a small golden hand bell. Sand, brown and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W105",
+   "concept_en": "Wolf in a tan trench coat with the collar turned up and a brown fedora. Tan, brown and dark grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I160",
+   "concept_en": "Wild-haired figure in tattered black-and-purple rags, holding a torch with a purple flame. Black, purple and magenta palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V031",
+   "concept_en": "Portly mayor with grey sideburns in a dark blue frock coat, red sash and a gold chain of office with a medallion. Blue, red and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W106",
+   "concept_en": "Black wolf with glowing green cracks across the fur and a broken shackle on one wrist. Black, green and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I161",
+   "concept_en": "Hunched reptilian creature with grey-green scaly skin, a row of red spines down the back and large black eyes. Grey-green and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V032",
+   "concept_en": "Young prince in a royal blue doublet, short white cape and a small gold circlet, fair hair. Blue, white and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W107",
+   "concept_en": "Shaggy brown wolf with leaves and twigs caught in its fur and a scar over one eye. Brown, moss green and tan palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I162",
+   "concept_en": "Large hairy ape-man with reddish-brown fur, a grey face and oversized feet. Red-brown and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V033",
+   "concept_en": "Pacifist in a light green tunic holding a small white flag, a white dove on the shoulder. Light green, white and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W108",
+   "concept_en": "Grey wolf in a dark cloak holding up a smiling white mask. Grey, dark slate and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I163",
+   "concept_en": "Small man with a big orange beard, green coat and a green hat with a gold buckle, holding a gold coin. Green, orange and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V034",
+   "concept_en": "Magistrate in a black robe with a white collar band and a white curled wig, holding a wooden gavel. Black, white and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W109",
+   "concept_en": "Silver-white wolf with a glowing pale yellow crescent mark on the forehead and a torn navy shirt. Silver, navy and pale yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I164",
+   "concept_en": "Tall lanky figure in a long brown coat and wide floppy hat, the face in shadow with two glowing yellow eyes, carrying an empty sack. Brown, black and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V035",
+   "concept_en": "Judge in a scarlet robe and a black square cap, holding small brass scales. Scarlet, black and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W110",
+   "concept_en": "Lean sandy-tan wolf with a bristling rust mane, bared teeth and a torn leather wristband. Tan, rust and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I165",
+   "concept_en": "Doppelgänger with hair split black and white, a teal coat, holding up a hand mirror. Teal, black, white and silver palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V036",
+   "concept_en": "Orator in a white robe with an olive border and a green laurel wreath on curly brown hair, holding a scroll. White, olive and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W111",
+   "concept_en": "Ice-blue and white wolf with icicle spikes on the shoulders. Pale blue, white and navy palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I166",
+   "concept_en": "Hunched peasant in a grubby mustard tunic with a cloth over the nose and mouth, carrying a small cage with a rat. Mustard, grey-brown and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V037",
+   "concept_en": "Silencer in a dark teal hooded shawl, holding a small gold padlock. Teal, grey and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W112",
+   "concept_en": "Smoky grey wolf with soot-black paws and tail tip, ember-orange eyes and a puff of smoke rising from the shoulders. Grey, black and orange palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I167",
+   "concept_en": "Phantom shrouded in a pale lavender sheet with a white mask, feet in grey wraps. Lavender, white and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V038",
+   "concept_en": "Young rebel with a red bandana, brown vest, holding a torn red banner on a pole. Red, brown and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W113",
+   "concept_en": "Dark green wolf with thorny brambles wound around the arms and red berries. Green, brown and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I168",
+   "concept_en": "Chaos weaver in a magenta and black dress holding a spindle trailing tangled multicolour threads. Magenta, black and multicolour palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V039",
+   "concept_en": "Stout bailiff in a navy uniform with brass buttons and a peaked cap, carrying a short wooden baton. Navy, brass and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W114",
+   "concept_en": "Gaunt bone-white wolf with dark empty eye sockets and grey rib stripes on the fur. Bone white, grey and black palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I169",
+   "concept_en": "Thin figure in a grey coat with a long cream scroll of names trailing behind and a quill pen. Grey, cream and black palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V040",
+   "concept_en": "Town crier in a red coat and black tricorn hat, ringing a large brass hand bell. Red, black and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W115",
+   "concept_en": "Midnight-blue wolf wearing a silver chain sash with a crescent moon pendant. Navy, silver and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "I170",
+   "concept_en": "Figure in a plain beige hooded robe with a smooth blank white face and no features. Beige, white and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V041",
+   "concept_en": "White-bearded senator in a burgundy robe with a white fur collar, holding a scroll with a red seal. Burgundy, white and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W116",
+   "concept_en": "Scruffy grey-brown wolf with a long rust traveller's scarf and a small bindle on the back. Grey-brown and rust palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V042",
+   "concept_en": "Advocate with dark hair in a bun, a grey robe with white collar tabs, holding a thick red law book. Grey, white and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W117",
+   "concept_en": "Big burly brown wolf with a crown of leaves, holding a red apple. Brown, green and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V043",
+   "concept_en": "Sheriff in a brown vest and wide-brimmed tan hat with a gold star badge and a coiled rope at the hip. Brown, tan and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W118",
+   "concept_en": "Tan wolf with a white bandage sash across the chest and a satchel of green herbs. Tan, white and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V044",
+   "concept_en": "Young woman in a mustard dress with a brown braid, holding a small wooden ballot box. Mustard, brown and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W119",
+   "concept_en": "Big grey wolf in a dented iron breastplate with a round wooden shield on the back. Grey, iron and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V045",
+   "concept_en": "Burly bald executioner in a brown leather apron with a red cloth mask over the eyes, an axe resting on the shoulder. Brown, red and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W120",
+   "concept_en": "Pale grey wolf with a glowing violet third-eye mark on the forehead and a beaded necklace. Pale grey, violet and turquoise palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V046",
+   "concept_en": "Bearded hunter in a fur cap and orange-brown leather jacket, carrying a short spear. Orange-brown, fur grey and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W121",
+   "concept_en": "Brown wolf in a blue military coat with gold epaulettes, holding a rolled map. Brown, blue and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V047",
+   "concept_en": "Muscular man in a sleeveless white vest with bandaged fists and short black hair. White, tan and black palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W122",
+   "concept_en": "Slim russet wolf with a leather messenger bag and a green cap with a feather. Russet, brown and green palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V048",
+   "concept_en": "Sleepy man in striped blue pyjamas with dark circles under the eyes, holding a lit candle. Blue, white and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W123",
+   "concept_en": "Dark brown wolf with a coil of rope and an iron trap hanging from the belt. Dark brown, rope tan and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V049",
+   "concept_en": "Stonemason in a grey work smock and leather apron, holding a trowel. Grey, brown and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W124",
+   "concept_en": "Black-and-grey wolf in a tattered green robe holding a bone wand with a green wisp. Black, green and bone palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V050",
+   "concept_en": "Little girl with two pigtails in a yellow dress, carrying a small wicker basket. Yellow, brown and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W125",
+   "concept_en": "Wolf in brass goggles and a stained brown apron holding a purple potion. Grey, brown and purple palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V051",
+   "concept_en": "Ghost of a villager, pale sea-green skin and clothes, dark hollow eyes, holding a broken pocket watch. Pale green, grey and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W126",
+   "concept_en": "Wolf in a red waistcoat holding a puppet crossbar with a small wooden puppet dangling below. Grey, red and wood palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V052",
+   "concept_en": "Martyr in a plain grey-white tunic with a golden sun pendant, holding a white lily. White, grey and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W127",
+   "concept_en": "Wolf in an indigo robe with yellow stars, holding a wand that throws sparkles. Indigo, yellow and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V053",
+   "concept_en": "Hunched old woman with grey hair, a crooked nose and a green-brown shawl, holding a wooden ladle. Green-brown, grey and wood palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W128",
+   "concept_en": "Huge red-brown wolf with white war-paint stripes, a horned iron helmet and torn trousers. Red-brown, white and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V054",
+   "concept_en": "Chubby child with curly blond hair in a pink tunic, holding a small bow and a heart-tipped arrow. No wings. Pink, blond and gold palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W129",
+   "concept_en": "Elderly grey wolf with long white chin fur, holding a scroll marked with stars. Grey, white and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V055",
+   "concept_en": "Fortune teller with a purple headscarf trimmed with gold coins and large hoop earrings, swinging a pendulum. Purple, gold and crimson palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "W130",
+   "concept_en": "Charcoal wolf with a red headband and a curved dagger. Charcoal, red and steel palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V056",
+   "concept_en": "Burly blacksmith with a dark beard and a leather apron over bare arms, holding an iron hammer. Brown, iron and soot palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V057",
+   "concept_en": "Slim locksmith in a green waistcoat holding a large ring of keys. Green, brass and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V058",
+   "concept_en": "Bell keeper in a brown tunic with a large bronze bell strapped to the back. Brown, bronze and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V059",
+   "concept_en": "Elderly timekeeper woman in a midnight-blue robe, holding an hourglass. Navy, gold and sand palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V060",
+   "concept_en": "Smooth alibi maker in a plum coat and round dark glasses, holding a letter with a red wax seal. Plum, black and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V061",
+   "concept_en": "Plump baker in a tall white hat and white apron, holding a loaf of bread. White, tan and brown palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V062",
+   "concept_en": "Innkeeper woman in a green dress and white apron, carrying a wooden tankard. Green, white and wood palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V063",
+   "concept_en": "Gaunt gravekeeper in a long grey coat with a shovel over the shoulder. Grey, brown and iron palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V064",
+   "concept_en": "Librarian with glasses and an auburn bun in a teal cardigan, carrying a stack of books. Teal, auburn and multicolour book palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V065",
+   "concept_en": "Young blacksmith apprentice with soot on the face and a short leather apron, carrying iron tongs. Tan, brown and soot palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V066",
+   "concept_en": "Falconer in a green jerkin with a thick leather glove and a small falcon perched on the fist. Green, brown and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V067",
+   "concept_en": "Falcon-headed figure with brown and cream feathers, a yellow hooked beak and feathered arms. Brown, cream and yellow palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V068",
+   "concept_en": "Astronomer in a dark blue robe with silver stars on the hem, holding a brass spyglass. Navy, silver and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V069",
+   "concept_en": "Gardener woman in a straw hat and green overalls, holding a watering can. Straw, green and tin palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V070",
+   "concept_en": "Old clockmaker with a loupe over one eye and a brown vest, holding a small brass clock. Brown, brass and white palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V071",
+   "concept_en": "Locksmith's daughter, a girl with a red braid and a green dress, a brass key on a cord around the neck. Green, red and brass palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V072",
+   "concept_en": "Pilgrim in a grey travelling coat and a wide brimmed hat with a scallop shell badge, a water gourd at the hip. Grey, brown and cream palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V073",
+   "concept_en": "Relic keeper in white and gold robes holding a small golden reliquary box. White, gold and red palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V074",
+   "concept_en": "Old storyteller with a long grey beard and a floppy patchwork hat, holding an open book. Patchwork red, blue, yellow and grey palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  },
+  {
+   "id": "V075",
+   "concept_en": "Last survivor in a torn blue tunic with a bandaged arm and a small round wooden buckler. Blue, white and wood palette. Facing right.",
+   "source": [
+    "name_en",
+    "name_vi",
+    "faction",
+    "ability_en"
+   ]
+  }
+ ]
+}

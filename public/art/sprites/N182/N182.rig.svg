@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#3ad8c8">
+  <!-- N182 Doppel Shade. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Shadowy humanoid, smoky charcoal edges, blank white oval mask, teal glowing outline. -->
+  <style>.c-out{stroke:#3ad8c8;stroke-width:1} .c-shade{fill:#2e3034} .c-shade-sh{fill:#1c1e22} .c-mask{fill:#f6f6f2} .c-ink{fill:#1c1e22}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-shade-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/>
+      <g id="shin_b" data-pivot="31 47"><rect class="c-shade-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-shade-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="smoke" data-pivot="28 22" data-z="3"><path class="c-shade-sh c-out" d="M29 20 L24 23 L25.5 25 L22.5 28 L25 29 L23.5 33 L28.5 30 Z"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-shade-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6"/>
+        <g id="fore_b" data-pivot="31.5 28.5"><rect class="c-shade-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <path data-z="30" class="c-shade c-out" d="M28 21 L37 21 L37 36.5 L35 35 L33 37.5 L30.5 35 L28 36.5 Z"/>
+      <g id="head" data-pivot="33 21" data-z="40"><path class="c-shade c-out" d="M28 15 C28 10 31 8 34 8 C37.5 8 40 10.5 40 14.5 C40 18.5 37.5 21 34 21 C30.5 21 28 19 28 15 Z"/>
+        <ellipse data-z="41" class="c-mask" cx="37" cy="14.5" rx="2.6" ry="4"/><rect data-z="42" class="c-ink" x="37.5" y="13" width="1" height="1.5"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-shade c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6"/>
+        <g id="fore_f" data-pivot="34 28.5"><rect class="c-shade c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-shade c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/>
+      <g id="shin_f" data-pivot="33 47"><rect class="c-shade c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-shade c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

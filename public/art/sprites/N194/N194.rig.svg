@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#6a4aa8">
+  <!-- N194 The Void Walker. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Starless black bodysuit, swirling purple void in the chest, white glowing eyes, no face features. Violet outline so the black reads on the road. -->
+  <style>.c-out{stroke:#6a4aa8;stroke-width:1} .c-black{fill:#0e0c14} .c-black-sh{fill:#08060c} .c-void{fill:#7a3ac8} .c-void-hi{fill:#c890ff} .c-eye{fill:#ffffff}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-black-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_b" data-pivot="31 47"><rect class="c-black-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-black-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-black-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6"/><g id="fore_b" data-pivot="31.5 28.5"><rect class="c-black-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <rect data-z="30" class="c-black c-out" x="28.5" y="21" width="8" height="16" rx="3"/>
+      <g id="void" data-pivot="33 28" data-z="32"><circle class="c-void" cx="33" cy="28" r="2.8"/><path data-z="33" class="c-void-hi" d="M31.5 27 C32.5 25.8 34.5 26 35 27.5 C34 26.8 33 26.8 31.5 27 Z M34.5 29 C33.5 30.2 31.5 30 31 28.5 C32 29.2 33 29.2 34.5 29 Z"/></g>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-black c-out" cx="34" cy="14.5" r="5.75"/><rect data-z="41" class="c-eye" x="36.8" y="13.4" width="2" height="1.4"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-black c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6"/><g id="fore_f" data-pivot="34 28.5"><rect class="c-black c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-black c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_f" data-pivot="33 47"><rect class="c-black c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-black c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

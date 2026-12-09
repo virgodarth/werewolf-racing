@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#120c06">
+  <!-- V058 Bell Keeper. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 8. Brown tunic, large bronze bell strapped to the back. -->
+  <style>.c-out{stroke:#120c06;stroke-width:1} .c-skin{fill:#dca880} .c-skin-sh{fill:#ac8064} .c-hair{fill:#9a6a3a} .c-tunic{fill:#8a5a32} .c-tunic-sh{fill:#62401e} .c-cream{fill:#ece0c4} .c-pants{fill:#4a4036} .c-boot{fill:#2a1c10} .c-bronze{fill:#c88a3a} .c-bronze-sh{fill:#966222} .c-strap{fill:#3a2414} .c-ink{fill:#120c06}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-pants c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_b" data-pivot="31 47"><rect class="c-pants c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-boot c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="bell" data-pivot="26 26" data-z="7"><rect class="c-strap c-out" x="23.5" y="19" width="2" height="2" rx="0.6"/><path class="c-bronze c-out" d="M19.5 33 C19.5 25 21.5 21 24.5 21 C27.5 21 29.5 25 29.5 33 L30.5 34.5 L18.5 34.5 Z"/><rect data-z="8" class="c-bronze-sh" x="20.5" y="24" width="1.4" height="9"/><rect data-z="8" class="c-bronze-sh" x="19" y="31" width="11" height="1"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-tunic-sh c-out" x="29.75" y="22" width="3.5" height="7" rx="1.6"/><g id="fore_b" data-pivot="31.5 28.5"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <rect data-z="30" class="c-tunic c-out" x="27.5" y="21" width="9.5" height="16.5" rx="2.5"/><rect data-z="31" class="c-cream" x="33.5" y="21.5" width="3" height="2.5"/><path data-z="32" class="c-strap" d="M28 21 L29.5 21 L31 33 L29.5 33 Z"/><rect data-z="32" class="c-strap" x="27.5" y="31" width="9.5" height="1.3"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="5.75"/>
+        <path data-z="41" class="c-hair c-out" d="M28 16.5 C27.5 10.5 30.5 8.5 34 8.5 C37.5 8.5 40 10 40.2 12 L34 11.5 L31 12.5 L30.4 17 Z"/>
+        <rect data-z="43" class="c-ink" x="37" y="14.5" width="1.4" height="1.4"/><rect data-z="43" class="c-skin-sh" x="37.4" y="17.6" width="2" height="0.7"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-tunic c-out" x="32.25" y="22" width="3.5" height="7" rx="1.6"/><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-boot c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

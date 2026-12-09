@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#22180e">
+  <!-- V007 Archivist. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Old bald scholar, round spectacles, no beard, brown cardigan, long cream shirt, stack of scrolls. -->
+  <style>.c-out{stroke:#22180e;stroke-width:1} .c-skin{fill:#e4b896} .c-skin-sh{fill:#b48868} .c-white{fill:#e2e0da} .c-cardi{fill:#7a5236} .c-cardi-sh{fill:#563a24} .c-shirt{fill:#efe6cf} .c-pants{fill:#4e4436} .c-shoe{fill:#2a1e14} .c-scroll{fill:#ecd9a8} .c-scroll-sh{fill:#c4ac72} .c-ribbon{fill:#a8322a} .c-ink{fill:#22180e}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="thigh_b" data-pivot="31 37" data-z="10"><rect class="c-pants c-out" x="29.25" y="35.5" width="4" height="12.5" rx="1.75"/>
+      <g id="shin_b" data-pivot="31 47.5"><rect class="c-pants c-out" x="29.5" y="46.75" width="3.5" height="12.25" rx="1.5"/>
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-shoe c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="arm_b" data-pivot="31.5 24" data-z="5"><rect class="c-cardi-sh c-out" x="29.5" y="23" width="4" height="7.5" rx="2"/>
+        <g id="fore_b" data-pivot="31.5 30"><rect class="c-cardi-sh c-out" x="29.5" y="29.25" width="4" height="6" rx="2"/></g></g>
+      <rect data-z="30" class="c-shirt c-out" x="28" y="22" width="9.5" height="17" rx="3"/>
+      <path data-z="31" class="c-cardi c-out" d="M27.5 23 L32.5 22.5 L33 39 L27.5 39 Z"/><rect data-z="32" class="c-cardi-sh" x="28" y="31" width="4.5" height="1"/>
+      <g id="head" data-pivot="33 22" data-z="40"><circle class="c-skin c-out" cx="34" cy="15.5" r="6.25"/>
+        <path data-z="41" class="c-white c-out" d="M27.5 15 C27.3 17.5 28 19.5 29.5 20 L30.5 15.5 Z"/>
+        <circle data-z="42" class="c-white c-out" cx="37.5" cy="15.5" r="1.6"/><rect data-z="43" class="c-ink" x="37.3" y="15.1" width="0.9" height="0.9"/>
+        <rect data-z="42" class="c-skin-sh" x="37" y="19" width="2.2" height="0.7"/></g>
+      <g id="arm_f" data-pivot="34 24" data-z="60"><rect class="c-cardi c-out" x="32" y="23" width="4" height="7.5" rx="2"/>
+        <g id="fore_f" data-pivot="34 30"><rect class="c-cardi c-out" x="32" y="29.25" width="4" height="6" rx="2"/>
+          <g id="scrolls" data-pivot="34 33" data-z="62"><rect class="c-scroll c-out" x="33" y="31.5" width="8" height="2.6" rx="1.2"/><rect class="c-scroll-sh c-out" x="33.5" y="28.6" width="7" height="2.6" rx="1.2"/>
+            <rect class="c-scroll c-out" x="33" y="25.7" width="7.5" height="2.6" rx="1.2"/><rect class="c-scroll-sh c-out" x="34" y="22.8" width="6" height="2.6" rx="1.2"/><rect data-z="63" class="c-ribbon" x="36.5" y="25.7" width="1" height="2.6"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 37" data-z="50"><rect class="c-pants c-out" x="31" y="35.5" width="4" height="12.5" rx="1.75"/>
+      <g id="shin_f" data-pivot="33 47.5"><rect class="c-pants c-out" x="31.25" y="46.75" width="3.5" height="12.25" rx="1.5"/>
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-shoe c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

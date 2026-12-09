@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140a">
+  <!-- W086 Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Plain sandy-tan wolf, lean and scrappy, torn brown trousers, rope belt, no armour. -->
+  <style>.c-out{stroke:#1e140a;stroke-width:1} .c-fur{fill:#d2a868} .c-fur-sh{fill:#a47c44} .c-cream{fill:#f0dcb0} .c-pants{fill:#6a4a2e} .c-pants-sh{fill:#4a321c} .c-rope{fill:#c4a462} .c-eye{fill:#3a2a10}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 36">
+    <g id="tail" data-pivot="26 34" data-z="4"><path class="c-fur c-out" d="M27 33 C21 33.5 17.5 31 16 26.5 C18.5 28 20.5 28 22 27 C23 30 25 31 27.5 31 Z"/></g>
+    <g id="thigh_b" data-pivot="30 36" data-z="10"><rect class="c-pants-sh c-out" x="28" y="34" width="4" height="12" rx="2"/>
+      <g id="shin_b" data-pivot="30 47"><rect class="c-fur-sh c-out" x="28.5" y="46.25" width="3" height="12.75" rx="1.5"/>
+        <g id="foot_b" data-pivot="30 59" data-z="11"><rect class="c-fur-sh c-out" x="28" y="57.5" width="7.5" height="3.5" rx="1.5"/></g></g></g>
+    <g id="torso" data-pivot="31 36">
+      <g id="arm_b" data-pivot="30 23" data-z="5"><rect class="c-fur-sh c-out" x="28.25" y="22" width="3.5" height="8.5" rx="1.75"/>
+        <g id="fore_b" data-pivot="30 30"><rect class="c-fur-sh c-out" x="28.25" y="29.25" width="3.5" height="7" rx="1.75"/></g></g>
+      <path data-z="30" class="c-fur c-out" d="M27 23 C27 20 29.5 19 32.5 19.5 C36 20 37.5 22 37 25.5 L36 36.5 L27.5 36.5 Z"/>
+      <path data-z="31" class="c-cream" d="M32.5 20.5 C35.5 21 36.5 22.5 36.2 25 L35.4 30 L32.5 30 Z"/><rect data-z="32" class="c-rope c-out" x="27.5" y="33" width="9" height="1.6"/>
+      <g id="head" data-pivot="33 19" data-z="40">
+        <path class="c-fur c-out" d="M28 14.5 C28 10 31 8.5 34 9 C37 9.5 38.5 11 39 12.5 L45.5 14 C46.5 14.5 46.5 16.3 45.5 16.8 L39 18 C37.5 19.5 35.5 20 33 19.8 C30 19.5 28 17.5 28 14.5 Z"/>
+        <path data-z="41" class="c-cream" d="M39 16.5 L45.3 16.1 L45 16.9 L39.3 18 Z"/>
+        <path data-z="39" class="c-fur-sh c-out" d="M29.5 9.5 L30 5.5 L33 8.5 Z"/><path data-z="42" class="c-fur c-out" d="M32.5 9 L34.2 5 L36 9 Z"/>
+        <rect data-z="44" class="c-eye" x="37" y="12" width="1.6" height="1.5"/><rect data-z="45" class="c-eye" x="45" y="14" width="1.5" height="1.5"/></g>
+      <g id="arm_f" data-pivot="33 23" data-z="60"><rect class="c-fur c-out" x="31.25" y="22" width="3.5" height="8.5" rx="1.75"/>
+        <g id="fore_f" data-pivot="33 30"><rect class="c-fur c-out" x="31.25" y="29.25" width="3.5" height="7" rx="1.75"/></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="32 36" data-z="50"><path class="c-pants c-out" d="M29.5 34 L34.5 34 L34.5 45 L33 44 L31.5 46 L29.5 45 Z"/>
+      <g id="shin_f" data-pivot="32 47"><rect class="c-fur c-out" x="30.5" y="45.5" width="3" height="13.5" rx="1.5"/>
+        <g id="foot_f" data-pivot="32 59" data-z="51"><rect class="c-fur c-out" x="30" y="57.5" width="7.5" height="3.5" rx="1.5"/></g></g></g>
+  </g></g></svg>

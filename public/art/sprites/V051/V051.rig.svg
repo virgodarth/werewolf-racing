@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#2a4a3e">
+  <!-- V051 Ghost. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 7. Ghost of a villager, pale sea-green skin and clothes, dark hollow eyes, broken pocket watch. -->
+  <style>.c-out{stroke:#2a4a3e;stroke-width:1} .c-skin{fill:#c8ecdc} .c-skin-sh{fill:#9ccab8} .c-hair{fill:#e4f6ee} .c-coat{fill:#8ec8b0} .c-coat-sh{fill:#6aa890} .c-shirt{fill:#dcf2e8} .c-pants{fill:#7ab49c} .c-hollow{fill:#1e3a30} .c-brass{fill:#c8b060} .c-face{fill:#f4f8f0}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-coat-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_b" data-pivot="31 47"><rect class="c-coat-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-coat-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-coat-sh c-out" x="29.75" y="22" width="3.5" height="7" rx="1.6"/><g id="fore_b" data-pivot="31.5 28.5"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <rect data-z="30" class="c-shirt c-out" x="27.5" y="21" width="9.5" height="16" rx="2.5"/><path data-z="31" class="c-coat c-out" d="M27.5 21.5 L32 21.5 L33 37 L27.5 37 Z"/><path data-z="31" class="c-coat" d="M35.5 22 L37 22.5 L37 37 L35.5 37 Z"/>
+      <path data-z="32" class="c-brass" d="M33.5 28 C35 28.5 35.8 29.5 36 31 L35.3 31 C35 29.8 34.4 29.2 33.3 28.8 Z"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="5.75"/>
+        <path data-z="41" class="c-hair c-out" d="M28 16.5 C27.5 10.5 30.5 8.5 34 8.5 C37.5 8.5 40 10 40.2 12 L34 11.5 L31 12.5 L30.4 17 Z"/>
+        <ellipse data-z="43" class="c-hollow" cx="37.6" cy="14.6" rx="1.1" ry="1.4"/><ellipse data-z="43" class="c-hollow" cx="38" cy="18" rx="0.9" ry="0.6"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-coat c-out" x="32.25" y="22" width="3.5" height="7" rx="1.6"/><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/>
+        <g id="watch" data-pivot="35 35" data-z="62"><circle class="c-brass c-out" cx="37" cy="35.5" r="2.4"/><circle data-z="63" class="c-face" cx="37" cy="35.5" r="1.5"/><path data-z="64" class="c-hollow" d="M36 34.2 L37.4 35.6 L36.6 36.2 L38 37.2 L37.7 37.5 L36.2 36.3 L36.9 35.7 L35.7 34.4 Z"/><rect data-z="63" class="c-brass c-out" x="36.4" y="32.2" width="1.2" height="1"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-coat c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

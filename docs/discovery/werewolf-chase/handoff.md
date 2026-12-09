@@ -127,8 +127,96 @@ Later the same day Virgo added: "plugin use active claude on this session". He p
 
 Virgo accepted SB-WI-20261204-04-v1 (G0), confirming A-83 to A-97. The build starts with the Task 4.a art pilot. It draws V001, W076, I131 and N172 two ways (code-drawn by the active Claude session, and the active session driving the plugin with the Codex CLI as image tool), shown beside the example sheet. Virgo picks the route at the pilot gate, before any batch. The last observer round was "fix then ship" (2 Major); the orchestrator verified the fixes by script and by reading the changed sections, with no further observer round, as Virgo chose.
 
+## Virgo's answer of 2026-12-08, at the WI-04 pilot gate (route)
+
+Virgo: "Decide on code only"
+
+Context: the Codex image route made no set. After Virgo signed in again, Codex ran, but his ChatGPT sign-in offers no native `image_gen` tool (TOOL_UNAVAILABLE on 12 master takes and on the plugin's route check). He was offered three ways forward: switch Codex accounts, add an image API key, or decide on the code-drawn route alone from the four pilot boards.
+
+Reading: the batch route is (b), code-drawn by the active Claude session with codeart2d, no image model (ADR-002 OPT-1). Every result is disclosed as "code-drawn, no image model". Per ADR-002 and Brief §12 question 1, C-02's style wording must change at P2 before batch 1, because code-drawn art does not reach the example sheet's detail.
+
+Still open at the pilot gate: which pilot roles Virgo approves (at least 3 of V001, W076, I131, N172; I131 fails clause (e)); whether the A-97 checker numbers stand (I131 run centroid 51.0 against 64 ± 12); whether the A-88 per-role figure of 640 KB is reset (code-drawn sets measure about 6 KB). The pilot gate entry in art/batches/batches.json waits for these answers.
+
+## Virgo's answer of 2026-12-08, at the WI-04 pilot gate (approved roles)
+
+Asked which pilot roles he approves for the code-drawn route, Virgo: "All four"
+
+Reading: V001, W076, I131 and N172, as drawn in `art/pilot/code/`, are approved and go into batch 1 (Brief Q-04). This passes DRV-01 (at least 3 of 4). I131 still fails checker clause (e) (run centroid 51.0 against 64 ± 12), so before batch 1 either the A-97 number changes or I131 is redrawn. The A-88 per-role figure is still open.
+
+## Virgo's answer of 2026-12-08, at the WI-04 pilot gate (checker centring)
+
+Asked whether to widen the centring rule or redraw I131, Virgo: "Widen to ±16 px"
+
+Effect: A-97 clause (e) becomes "alpha-weighted centroid x of every cell within 64 ± 16 px". The other A-97 numbers ((c), (f), (g), (k)) stand as provisional. The A-88 per-role figure is still open.
+
+## Virgo's answer of 2026-12-08, at the WI-04 pilot gate (per-role size warning)
+
+Asked whether to keep the 640 KB per-role size warning or lower it, Virgo: "Lower to 64 KB"
+
+Effect: A-88's per-role figure becomes 64 KB of lossless WebP (64,000 bytes), still a warning only. The hard limit stays the 195-role total of 124.8 MB (AC-FE-08). Code-drawn pilot sets measure 5.6 to 6.7 KB a role. With this answer every pilot-gate question is settled.
+
 ## Virgo's answer of 2026-12-08, at the WI-01 launch checklist (L8)
 
 Asked what to do with the engine run's follow-ups, Virgo: "Backlog all follow-ups, close L8"
 
 Effect: the follow-ups of `docs/delivery/WI-20261204-01/delivery-report.md` §7 are rows FU-01 to FU-04 of the backlog table above. The Node 22/24 coverage follow-up was already closed by the launch evidence of 2026-12-08 (L3 to L7). No S1 to S4 finding is open.
+
+## Requirements version 4 accepted, 2026-12-08
+
+Asked whether he accepts requirements version 4 at P2, Virgo: "Accept version 4"
+
+Version 4 (discovery-package.md; version 3 kept as discovery-package.v3.md) makes the characters code-drawn with no image model (C-02, R-10), requires 8 frames for every animation (FR-49, A-63), and records card art as portraits only (A-03). The observer round was "fix then ship" (2 Major, 7 Minor); the orchestrator fixed the Majors and six Minors and verified by script, with no second observer round. Next: the strategist updates ADR-002 (OPT-1) and issues the WI-04 Brief v2 for the code-drawn route; then batch 1.
+
+## WI-04 art Brief version 2 accepted, 2026-12-08
+
+Asked whether he accepts WI-04 Brief v2 at G0, with A-99 to A-103, Virgo: "Accept Brief v2"
+
+SB-WI-20261204-04-v2 (v1 kept as solution-brief-v1.md) makes the batches code-drawn (ADR-002 accepted, OPT-1), records the pilot as done with all four pilot roles approved, sets clause (e) to ±16 px and the per-role warning to 64 KB, and confirms A-99 (our checker is the gate; plugin craft checks are reported, not blocking), A-100 (one shared motion template and skeleton, each role its own drawn rig), A-101 (the lookalike check crops the example sheet by its 16 measured rows), A-102 (at most 10 minutes a role on average) and A-103 (the code-route helpers move into tools/art/ with self-tests). The observer round was "fix then ship" (3 Major); the strategist fixed them and the orchestrator verified by script, with no second observer round. Next: T-FE-11 and T-FE-12, then batch 1.
+
+## Virgo's answer of 2026-12-08, at the WI-04 batch 1 gate
+
+Asked whether he approves batch 1's contact sheet and concepts, Virgo: "Approve batch 1"
+
+Effect: the 25 roles of batch 1 (the four pilot roles plus V002 to V007, W077 to W081, I132 to I136, N171 and N173 to N176), as staged in art/work/staging/batch-1/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) were not addressed in this answer and stay provisional (A-97).
+
+## Virgo's answer of 2026-12-08, at the WI-04 batch 2 gate
+
+Asked whether he approves batch 2's contact sheet and concepts, Virgo: "Approve batch 2"
+
+Effect: the 25 roles of batch 2 (W082 to W088, V008 to V013, I137 to I142, N177 to N182), as staged in art/work/staging/batch-2/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-08, at the WI-04 batch 3 gate
+
+Asked whether he approves batch 3's contact sheet and concepts, Virgo: "Approve batch 3"
+
+Effect: the 25 roles of batch 3 (I143 to I149, N183 to N188, V014 to V019, W089 to W094), as staged in art/work/staging/batch-3/ and shown on the contact sheet with their concepts, including I147 Revenant's redesign, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-09, at the WI-04 batch 4 gate
+
+Asked whether he approves batch 4's contact sheet and concepts, Virgo: "Approve batch 4"
+
+Effect: the 25 roles of batch 4 (N189 to N195, V020 to V025, W095 to W100, I150 to I155), as staged in art/work/staging/batch-4/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-09, at the WI-04 batch 5 gate
+
+Asked whether he approves batch 5's contact sheet and concepts, Virgo: "Approve batch 5"
+
+Effect: the 25 roles of batch 5 (V026 to V034, W101 to W108, I156 to I163), as staged in art/work/staging/batch-5/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-09, at the WI-04 batch 6 gate
+
+Asked whether he approves batch 6's contact sheet and concepts, Virgo: "Approve batch 6"
+
+Effect: the 25 roles of batch 6 (W109 to W117, I164 to I170, V035 to V043), as staged in art/work/staging/batch-6/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-09, at the WI-04 batch 7 gate
+
+Asked whether he approves batch 7's contact sheet and concepts, Virgo: "Approve batch 7"
+
+Effect: the 25 roles of batch 7 (W118 to W130, V044 to V055), as staged in art/work/staging/batch-7/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-09, at the WI-04 batch 8 gate
+
+Asked whether he approves batch 8's contact sheet and concepts, Virgo: "Approve batch 8"
+
+Effect: the 20 roles of batch 8 (V056 to V075), as staged in art/work/staging/batch-8/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/, which completes the 195-role roster. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).

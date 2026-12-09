@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#140808">
+  <!-- V035 Judge. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 6. Scarlet robe, black square cap, small brass scales. -->
+  <style>.c-out{stroke:#140808;stroke-width:1} .c-skin{fill:#d8a882} .c-skin-sh{fill:#aa8066} .c-hair{fill:#5a4a3e} .c-robe{fill:#c42a2e} .c-robe-sh{fill:#8e1c20} .c-white{fill:#f4f0e8} .c-cap{fill:#1a1618} .c-brass{fill:#d8a838} .c-brass-sh{fill:#a87c20} .c-ink{fill:#140808}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-robe-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_b" data-pivot="31 47"><rect class="c-robe-sh c-out" x="29.25" y="46.25" width="3.75" height="12.75" rx="1.75"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-cap c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-robe-sh c-out" x="29.5" y="22" width="4" height="8" rx="2"/><g id="fore_b" data-pivot="31.5 29.5"><rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75"/></g></g>
+      <rect data-z="30" class="c-robe c-out" x="27.5" y="21" width="10" height="16" rx="3"/><rect data-z="31" class="c-white" x="33.5" y="21.5" width="3.5" height="2"/><rect data-z="31" class="c-robe-sh" x="27.5" y="30.5" width="10" height="1"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="5.75"/>
+        <path data-z="41" class="c-hair c-out" d="M28 17 C27.5 12.5 29 11.5 31 11.5 L31 13 L30.4 17.5 Z"/><path data-z="42" class="c-cap c-out" d="M28 12 L28.5 8.5 L39.5 8.5 L40 12 Z"/><rect data-z="43" class="c-skin-sh" x="28.5" y="11.2" width="11" height="0.8"/>
+        <rect data-z="43" class="c-ink" x="37" y="14.5" width="1.4" height="1.4"/><rect data-z="43" class="c-skin-sh" x="37" y="17.6" width="2.4" height="0.7"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-robe c-out" x="32" y="22" width="4" height="8" rx="2"/><g id="fore_f" data-pivot="34 29.5"><rect class="c-skin c-out" x="32.25" y="28.75" width="3.5" height="6.5" rx="1.75"/>
+        <g id="scales" data-pivot="34 35" data-z="62"><rect class="c-brass c-out" x="34.4" y="29" width="1.2" height="7" rx="0.4"/><rect class="c-brass c-out" x="31.5" y="29" width="7" height="1.1" rx="0.4"/><path class="c-brass-sh c-out" d="M30.6 32.5 L33.4 32.5 C33.2 34 30.8 34 30.6 32.5 Z"/><path class="c-brass-sh c-out" d="M36.6 32.5 L39.4 32.5 C39.2 34 36.8 34 36.6 32.5 Z"/><rect data-z="63" class="c-brass" x="31.8" y="30" width="0.5" height="2.5"/><rect data-z="63" class="c-brass" x="37.8" y="30" width="0.5" height="2.5"/></g></g></g>
+    </g>
+    <g id="robe" data-pivot="32 36" data-z="55"><path class="c-robe c-out" d="M27.5 34 L37.5 34 L39 52 L26 52 Z"/><rect data-z="56" class="c-white" x="26.4" y="50" width="12.2" height="1.1"/></g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-robe c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_f" data-pivot="33 47"><rect class="c-robe c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.75"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-cap c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#18120c">
+  <!-- W097 Minion. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Scrawny human lackey, wolf-skin cap with ears, ragged grey tunic, bare feet, grin, burning torch. -->
+  <style>.c-out{stroke:#18120c;stroke-width:1} .c-skin{fill:#d8a47c} .c-skin-sh{fill:#a87a58} .c-pelt{fill:#7a7a7c} .c-pelt-sh{fill:#565658} .c-tunic{fill:#9a9890} .c-tunic-sh{fill:#72706a} .c-wood{fill:#7a5232} .c-flame{fill:#ff9a2a} .c-flame-hi{fill:#ffe060} .c-white{fill:#ffffff} .c-ink{fill:#18120c}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="thigh_b" data-pivot="31 37" data-z="10"><rect class="c-skin-sh c-out" x="29.5" y="35.5" width="3.5" height="12.5" rx="1.5"/><g id="shin_b" data-pivot="31 47.5"><rect class="c-skin-sh c-out" x="29.5" y="46.75" width="3" height="12.25" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-skin-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="arm_b" data-pivot="31.5 25" data-z="5"><rect class="c-skin-sh c-out" x="29.75" y="24" width="3" height="7" rx="1.5"/><g id="fore_b" data-pivot="31.5 30.5"><rect class="c-skin-sh c-out" x="29.75" y="29.75" width="3" height="6.5" rx="1.5"/></g></g>
+      <path data-z="30" class="c-tunic c-out" d="M28.5 23 L36 23 L36.5 39 L34.5 37.5 L32.5 40 L30.5 37.5 L28 39 Z"/><rect data-z="31" class="c-tunic-sh" x="29" y="30" width="7" height="1"/>
+      <g id="head" data-pivot="33 23" data-z="40"><circle class="c-skin c-out" cx="34" cy="17" r="5.5"/>
+        <path data-z="41" class="c-pelt c-out" d="M28.5 16 C28.5 11.5 31 10 34.5 10.2 C38 10.4 40 12 39.8 14.5 L28.8 16.5 Z"/><path data-z="42" class="c-pelt-sh c-out" d="M30 11.5 L30.5 7.5 L33 10.5 Z"/><path data-z="42" class="c-pelt c-out" d="M33.5 10.3 L35.5 7 L36.8 10.8 Z"/>
+        <rect data-z="43" class="c-ink" x="37" y="16.5" width="1.4" height="1.4"/><path data-z="43" class="c-white c-out" d="M36.5 19.5 L39.5 19.3 L39 20.6 L37 20.7 Z"/></g>
+      <g id="arm_f" data-pivot="34 25" data-z="60"><rect class="c-skin c-out" x="32.5" y="24" width="3" height="7" rx="1.5"/><g id="fore_f" data-pivot="34 30.5"><rect class="c-skin c-out" x="32.5" y="29.75" width="3" height="6.5" rx="1.5"/>
+        <g id="torch" data-pivot="34 35" data-z="62"><rect class="c-wood c-out" x="35" y="28" width="1.4" height="10"/><path class="c-flame c-out" d="M35.7 21.5 C38 23.5 38.3 26 36.7 28.2 L34.7 28.2 C33.5 26 34 23.8 35.7 21.5 Z"/><path data-z="63" class="c-flame-hi" d="M35.7 24.5 C36.6 25.4 36.7 26.6 36.1 27.6 L35.3 27.6 C34.9 26.6 35 25.5 35.7 24.5 Z"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 37" data-z="50"><rect class="c-skin c-out" x="31.25" y="35.5" width="3.5" height="12.5" rx="1.5"/><g id="shin_f" data-pivot="33 47.5"><rect class="c-skin c-out" x="31.5" y="46.75" width="3" height="12.25" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-skin c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

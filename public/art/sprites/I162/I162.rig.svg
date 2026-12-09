@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#120806">
+  <!-- I162 Sasquatch. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 5. Large hairy ape-man, reddish-brown fur, grey face, oversized feet. -->
+  <style>.c-out{stroke:#120806;stroke-width:1} .c-fur{fill:#9a4a2a} .c-fur-sh{fill:#6e321a} .c-fur-hi{fill:#b8643a} .c-face{fill:#8a8580} .c-face-sh{fill:#666260} .c-ink{fill:#120806}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 35">
+    <g id="thigh_b" data-pivot="30 35" data-z="10"><rect class="c-fur-sh c-out" x="27.25" y="33.5" width="5.5" height="13.5" rx="2.6"/><g id="shin_b" data-pivot="30 47"><rect class="c-fur-sh c-out" x="27.75" y="46" width="4.5" height="13" rx="2.2"/><g id="foot_b" data-pivot="30 59" data-z="11"><rect class="c-face-sh c-out" x="27" y="57" width="10" height="4" rx="1.6"/></g></g></g>
+    <g id="torso" data-pivot="31 35">
+      <g id="arm_b" data-pivot="30 21" data-z="5"><rect class="c-fur-sh c-out" x="27.75" y="20" width="4.5" height="10" rx="2.2"/><g id="fore_b" data-pivot="30 29.5"><rect class="c-fur-sh c-out" x="27.75" y="28.75" width="4.5" height="9" rx="2.2"/></g></g>
+      <path data-z="30" class="c-fur c-out" d="M25 22 C25 18.5 28 17 32 17 C36.5 17 39 19 39 23 L37.5 36 L26 36 Z"/><path data-z="31" class="c-fur-hi" d="M33 20 L37.5 21.5 L36.5 30 L33 29 Z"/><path data-z="31" class="c-fur-sh" d="M26 26 L28 26.5 L27.5 33 L26 32.5 Z"/>
+      <g id="head" data-pivot="33 18" data-z="40">
+        <path class="c-fur c-out" d="M28.5 14 C28 9 31 7.5 34.5 7.8 C38 8 40 10.5 40 13.5 L40.5 18.5 C38.5 20 36 20.5 33 20 C30 19.5 28.5 17 28.5 14 Z"/>
+        <path data-z="41" class="c-face c-out" d="M34.5 11.5 L39.5 11.2 C41.5 12.5 41.8 15 41 17.5 C39.5 19 37 19 35 18 Z"/><rect data-z="42" class="c-face-sh" x="35" y="11.8" width="4.6" height="1.2"/><rect data-z="43" class="c-ink" x="38" y="13.2" width="1.4" height="1.3"/><rect data-z="43" class="c-face-sh" x="38.2" y="16.6" width="2.4" height="0.8"/></g>
+      <g id="arm_f" data-pivot="33 21" data-z="60"><rect class="c-fur c-out" x="30.75" y="20" width="4.5" height="10" rx="2.2"/><g id="fore_f" data-pivot="33 29.5"><rect class="c-fur c-out" x="30.75" y="28.75" width="4.5" height="9" rx="2.2"/><rect data-z="61" class="c-face c-out" x="31" y="36.5" width="4" height="2.6" rx="1.2"/></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="32 35" data-z="50"><rect class="c-fur c-out" x="29.25" y="33.5" width="5.5" height="13.5" rx="2.6"/><g id="shin_f" data-pivot="32 47"><rect class="c-fur c-out" x="29.75" y="46" width="4.5" height="13" rx="2.2"/><g id="foot_f" data-pivot="32 59" data-z="51"><rect class="c-face c-out" x="29" y="57" width="10" height="4" rx="1.6"/></g></g></g>
+  </g></g></svg>

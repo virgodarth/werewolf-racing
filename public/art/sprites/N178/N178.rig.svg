@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#14201e">
+  <!-- N178 Broken Crown. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Dethroned prince, torn teal doublet, bandaged forehead, cracked gold crown in hand. -->
+  <style>.c-out{stroke:#14201e;stroke-width:1} .c-skin{fill:#ecc29c} .c-skin-sh{fill:#bc9270} .c-hair{fill:#c89a3a} .c-doublet{fill:#2e8a84} .c-doublet-sh{fill:#1e5e5a} .c-cream{fill:#f0e6d0} .c-gold{fill:#e8b830} .c-crack{fill:#5a4010} .c-hose{fill:#3a3a4a} .c-boot{fill:#4a3020} .c-ink{fill:#14201e}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-hose c-out" x="29.5" y="34.5" width="3.5" height="13" rx="1.5"/>
+      <g id="shin_b" data-pivot="31 47"><rect class="c-boot c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-boot c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-doublet-sh c-out" x="29.75" y="22" width="3.5" height="7.5" rx="1.75"/>
+        <g id="fore_b" data-pivot="31.5 29"><rect class="c-cream c-out" x="29.75" y="28.25" width="3.5" height="6.5" rx="1.75"/></g></g>
+      <path data-z="30" class="c-doublet c-out" d="M28 21 L37 21 L37.5 36 L35 34.5 L33 37 L30.5 34.5 L28 36.5 Z"/>
+      <rect data-z="31" class="c-doublet-sh" x="32" y="22" width="1" height="11"/><rect data-z="31" class="c-cream" x="29" y="27" width="2.5" height="1.5"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6"/>
+        <path data-z="41" class="c-hair c-out" d="M28 16 C27.5 10 30.5 8 34.5 8.2 C38 8.4 40.3 10 40.3 12 L35 11.3 L31.5 12.8 L31 16.5 Z"/>
+        <rect data-z="42" class="c-cream c-out" x="30" y="11.5" width="10" height="2" rx="0.5"/><rect data-z="43" class="c-ink" x="37" y="14.5" width="1.5" height="1.8"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-doublet c-out" x="32.25" y="22" width="3.5" height="7.5" rx="1.75"/>
+        <g id="fore_f" data-pivot="34 29"><rect class="c-cream c-out" x="32.25" y="28.25" width="3.5" height="5.5" rx="1.75"/><rect class="c-skin c-out" x="32.5" y="33.5" width="3" height="2.5" rx="1"/>
+          <g id="crown" data-pivot="34 35" data-z="62"><path class="c-gold c-out" d="M34 35.5 L42 35.5 L42 39.5 L34 39.5 L34 35.5 L35 32.5 L36.5 35 L38 31.5 L39.5 35 L41 32.5 L42 35.5 Z"/><path data-z="63" class="c-crack" d="M38 35.5 L37.2 37.5 L38.3 39.5 L37.6 39.5 L36.6 37.5 L37.4 35.5 Z"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-hose c-out" x="31.25" y="34.5" width="3.5" height="13" rx="1.5"/>
+      <g id="shin_f" data-pivot="33 47"><rect class="c-boot c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-boot c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#16120c">
+  <!-- V023 Plague Doctor. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Village healer, brown leather coat, round goggles, short cloth mask over the nose, no beak, stone mortar and pestle. -->
+  <style>.c-out{stroke:#16120c;stroke-width:1} .c-skin{fill:#dcae88} .c-skin-sh{fill:#ac8068} .c-hair{fill:#5a3e26} .c-coat{fill:#7a5634} .c-coat-sh{fill:#563a20} .c-mask{fill:#ece2c8} .c-brass{fill:#c8963a} .c-glass{fill:#a8d8c8} .c-stone{fill:#9a9a96} .c-stone-sh{fill:#6e6e6a} .c-moss{fill:#6a8a3a} .c-pants{fill:#4a4036}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-pants c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_b" data-pivot="31 47"><rect class="c-pants c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-coat-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="coattail" data-pivot="29 33" data-z="8"><path class="c-coat-sh c-out" d="M27.5 32 L32 32 L31 46 L26 45 Z"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-coat-sh c-out" x="29.75" y="22" width="3.5" height="8" rx="1.75"/><g id="fore_b" data-pivot="31.5 29.5"><rect class="c-coat-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75"/></g></g>
+      <rect data-z="30" class="c-coat c-out" x="28" y="21" width="9" height="16" rx="2.5"/><rect data-z="31" class="c-moss" x="29" y="25" width="2" height="2"/><rect data-z="31" class="c-coat-sh" x="33.5" y="22" width="1" height="14"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6"/>
+        <path data-z="41" class="c-hair c-out" d="M28 16 C27.5 10 30.5 8 34.5 8.2 C38 8.4 40.3 10 40.3 12 L35 11.2 L31.5 12.8 L31 16.5 Z"/>
+        <path data-z="42" class="c-mask c-out" d="M34 16 L40.5 15.5 L40.5 19 C38.5 20 36 20 34 19.2 Z"/><rect data-z="42" class="c-brass c-out" x="33" y="12" width="7.5" height="1.2"/><circle data-z="43" class="c-glass c-out" cx="37.5" cy="13.5" r="1.6"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-coat c-out" x="32.25" y="22" width="3.5" height="8" rx="1.75"/><g id="fore_f" data-pivot="34 29.5"><rect class="c-skin c-out" x="32.4" y="28.75" width="3.25" height="6.5" rx="1.6"/>
+        <g id="mortar" data-pivot="34 34" data-z="62"><path class="c-stone c-out" d="M33.5 34 L40.5 34 C40.5 37 39 38.5 37 38.5 C35 38.5 33.5 37 33.5 34 Z"/><rect data-z="63" class="c-moss" x="34.5" y="34" width="5" height="1"/><path data-z="64" class="c-stone-sh c-out" d="M37 33.5 L40 29.5 L41 30.3 L38 34 Z"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/><g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-coat c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

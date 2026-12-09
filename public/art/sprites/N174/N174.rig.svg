@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c1814">
+  <!-- N174 Lycan. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Huntress in a grey wolf-pelt cloak worn as a hood, short hunting spear. -->
+  <style>.c-out{stroke:#1c1814;stroke-width:1} .c-skin{fill:#d8a982} .c-skin-sh{fill:#a77b58} .c-pelt{fill:#8c8f94} .c-pelt-sh{fill:#62656b} .c-leather{fill:#7a5236} .c-leather-sh{fill:#563824} .c-eye{fill:#f0a020} .c-wood{fill:#8b5e34} .c-iron{fill:#b8bec6}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-leather-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75"/>
+      <g id="shin_b" data-pivot="31 47"><rect class="c-leather-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-pelt-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="cloak" data-pivot="29 18" data-z="3"><path class="c-pelt-sh c-out" d="M30 17 L24.5 24 L22.5 36 L26 34.5 L27 37.5 L29.5 33 L31 22 Z"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-leather-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6"/>
+        <g id="fore_b" data-pivot="31.5 28.5"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6"/></g></g>
+      <rect data-z="30" class="c-leather c-out" x="28.5" y="21" width="8" height="15.5" rx="3"/>
+      <path data-z="31" class="c-pelt c-out" d="M27.5 20 L37 20 L36 25 L28.5 26 Z"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="15" r="5.75"/>
+        <path data-z="41" class="c-pelt c-out" d="M27 18.5 C26 11 29.5 7.5 34 7.8 C38.5 8 41.5 10.5 42.5 12.5 L37 12 L32.5 13 L31 19.5 Z"/>
+        <path data-z="42" class="c-pelt-sh c-out" d="M29 9.5 L29.5 5.5 L32 8.5 Z"/><path data-z="42" class="c-pelt c-out" d="M32.5 8 L34 5 L35.5 8.2 Z"/>
+        <rect data-z="43" class="c-eye" x="37" y="14" width="1.5" height="1.5"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-leather c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6"/>
+        <g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6"/>
+          <g id="spear" data-pivot="34 33" data-z="58"><rect class="c-wood" x="35.3" y="18" width="1.2" height="24"/><path class="c-iron c-out" d="M35.9 12 L37.5 17 L35.9 18.5 L34.3 17 Z"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-leather c-out" x="31" y="34.5" width="4" height="13" rx="1.75"/>
+      <g id="shin_f" data-pivot="33 47"><rect class="c-leather c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5"/>
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-pelt c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

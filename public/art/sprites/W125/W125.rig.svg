@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#120e0a">
+  <!-- W125 Wolf Alchemist. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 7. Wolf in brass goggles and a stained brown apron, holding a purple potion. -->
+  <style>.c-out{stroke:#120e0a;stroke-width:1} .c-fur{fill:#9a9690} .c-fur-sh{fill:#727068} .c-belly{fill:#d0ccc4} .c-apron{fill:#7a5232} .c-apron-sh{fill:#5a3a20} .c-stain{fill:#4a8a3a} .c-brass{fill:#d8b040} .c-lens{fill:#8ad0e0} .c-glass{fill:#e0d8f0} .c-potion{fill:#a040d0} .c-eye{fill:#ffcc30}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 36">
+    <g id="tail" data-pivot="26 34" data-z="4"><path class="c-fur-sh c-out" d="M27 33 C21 33.5 17.5 31 16.5 26.5 C18.5 28 20.5 28.2 22 27.3 C23 30 25 31 27.5 31 Z"/></g>
+    <g id="thigh_b" data-pivot="30 36" data-z="10"><rect class="c-fur-sh c-out" x="28" y="34" width="4" height="13.5" rx="2"/><g id="shin_b" data-pivot="30 47"><rect class="c-fur-sh c-out" x="28.5" y="46.25" width="3" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="30 59" data-z="11"><rect class="c-fur-sh c-out" x="28" y="57.5" width="7.5" height="3.5" rx="1.5"/></g></g></g>
+    <g id="torso" data-pivot="31 36">
+      <g id="arm_b" data-pivot="30 23" data-z="5"><rect class="c-fur-sh c-out" x="28.25" y="22" width="3.5" height="8.5" rx="1.75"/><g id="fore_b" data-pivot="30 30"><rect class="c-fur-sh c-out" x="28.25" y="29.25" width="3.5" height="7" rx="1.75"/></g></g>
+      <path data-z="30" class="c-fur c-out" d="M27 23 C27 20 29.5 19 32.5 19.5 C36 20 37.5 22 37 25.5 L36 36.5 L27.5 36.5 Z"/>
+      <path data-z="31" class="c-apron c-out" d="M30 23 L37 23.5 L37.5 38 L29.5 38 Z"/><circle data-z="32" class="c-stain" cx="33" cy="29" r="1"/><circle data-z="32" class="c-potion" cx="35" cy="33.5" r="0.9"/><rect data-z="32" class="c-apron-sh" x="30" y="31" width="7" height="0.9"/>
+      <g id="head" data-pivot="33 19" data-z="40">
+        <path class="c-fur c-out" d="M28 14.5 C28 10 31 8.5 34 9 C37 9.5 38.5 11 39 12.5 L45.5 14 C46.5 14.5 46.5 16.3 45.5 16.8 L39 18 C37.5 19.5 35.5 20 33 19.8 C30 19.5 28 17.5 28 14.5 Z"/><path data-z="41" class="c-belly" d="M39.5 15.6 L45.5 15.3 L45.3 16.5 L39.5 17.3 Z"/>
+        <path data-z="39" class="c-fur-sh c-out" d="M30 9.5 L30.5 5.5 L33.5 8.5 Z"/><path data-z="42" class="c-fur c-out" d="M32.5 9 L34.2 5.5 L36 9 Z"/>
+        <rect data-z="43" class="c-apron-sh" x="28.5" y="11.8" width="10" height="1.1"/><circle data-z="44" class="c-brass c-out" cx="37.6" cy="12.8" r="1.7"/><circle data-z="45" class="c-lens" cx="37.6" cy="12.8" r="0.9"/></g>
+      <g id="arm_f" data-pivot="33 23" data-z="60"><rect class="c-fur c-out" x="31.25" y="22" width="3.5" height="8.5" rx="1.75"/><g id="fore_f" data-pivot="33 30"><rect class="c-fur c-out" x="31.25" y="29.25" width="3.5" height="7" rx="1.75"/>
+        <g id="potion" data-pivot="35 35" data-z="62"><rect class="c-glass c-out" x="35.4" y="30.5" width="1.5" height="2.2"/><path class="c-glass c-out" d="M34.2 32.5 L38.1 32.5 L39 37.5 L33.3 37.5 Z"/><path data-z="63" class="c-potion" d="M34 34.5 L38.4 34.5 L38.8 37 L33.6 37 Z"/><rect data-z="63" class="c-apron" x="35.4" y="30" width="1.5" height="0.8"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="32 36" data-z="50"><rect class="c-fur c-out" x="30" y="34" width="4" height="13.5" rx="2"/><g id="shin_f" data-pivot="32 47"><rect class="c-fur c-out" x="30.5" y="46.25" width="3" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="32 59" data-z="51"><rect class="c-fur c-out" x="30" y="57.5" width="7.5" height="3.5" rx="1.5"/></g></g></g>
+  </g></g></svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#140e08">
+  <!-- V061 Baker. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 8. Plump baker, tall white hat, white apron, loaf of bread. -->
+  <style>.c-out{stroke:#140e08;stroke-width:1} .c-skin{fill:#f0c4a0} .c-skin-sh{fill:#c09c80} .c-white{fill:#f8f6f0} .c-white-sh{fill:#d0ccc2} .c-shirt{fill:#d8b48a} .c-pants{fill:#6a5a48} .c-boot{fill:#3a2a1a} .c-bread{fill:#d0904a} .c-bread-sh{fill:#a0662a} .c-mous{fill:#7a5030} .c-ink{fill:#140e08}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-pants c-out" x="29" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_b" data-pivot="31 47"><rect class="c-pants c-out" x="29.4" y="46.25" width="3.75" height="12.75" rx="1.6"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-boot c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-white-sh c-out" x="29.5" y="22" width="3.75" height="7" rx="1.75"/><g id="fore_b" data-pivot="31.5 28.5"><rect class="c-skin-sh c-out" x="29.5" y="27.75" width="3.5" height="7" rx="1.75"/></g></g>
+      <path data-z="30" class="c-white c-out" d="M27.5 23 C27.5 21 29.5 20.5 32.5 20.5 C36.5 20.5 39 23 39.3 28 C39.5 32 38.3 36 36.5 37.5 L27.5 37.5 Z"/><path data-z="31" class="c-white-sh" d="M30 25 L38.5 25 L38.6 26 L30 26 Z"/><rect data-z="31" class="c-white-sh" x="34" y="27" width="0.8" height="9"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6"/>
+        <path data-z="42" class="c-white c-out" d="M28.2 11.5 L39.8 11.5 L39.5 9 C40.5 7 39.5 5.5 37.5 6 C37 4.8 35 4.6 34 5.6 C33 4.6 31 4.8 30.5 6 C28.5 5.5 27.5 7 28.5 9 Z"/><rect data-z="43" class="c-white-sh" x="28.5" y="10" width="11" height="1"/>
+        <rect data-z="43" class="c-ink" x="37.2" y="14.2" width="1.4" height="1.4"/><rect data-z="43" class="c-mous" x="36.8" y="17.2" width="3.4" height="1"/><circle data-z="43" class="c-skin-sh" cx="39" cy="16" r="0.8"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-white c-out" x="32.25" y="22" width="3.75" height="7" rx="1.75"/><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.5" height="7" rx="1.75"/>
+        <g id="loaf" data-pivot="35 35" data-z="62"><ellipse class="c-bread c-out" cx="37.5" cy="35" rx="4" ry="2.3"/><path data-z="63" class="c-bread-sh" d="M35.5 33.6 L36.3 33.4 L36 35.4 L35.2 35.6 Z"/><path data-z="63" class="c-bread-sh" d="M37.8 33.4 L38.6 33.2 L38.3 35.2 L37.5 35.4 Z"/></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-pants c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.6"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-boot c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>

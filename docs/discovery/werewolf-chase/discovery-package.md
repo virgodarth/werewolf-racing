@@ -1,15 +1,25 @@
 # Discovery: MA SÓI RACE (werewolf-chase)
-2026-12-07 · ba-discovery (shape phase, discovery step) for Virgo · Version 3 (change of 2026-12-07: Virgo's ten decisions, validation findings) · Stage reached: 5 · Status: accepted by Virgo (P2, 2026-12-07)
+2026-12-08 · ba-discovery (shape phase, discovery step) for Virgo · Version 4 (change of 2026-12-08: code-drawn art, chosen at the WI-04 pilot gate) · Stage reached: 5 · Status: accepted by Virgo (P2, 2026-12-08; version 3, accepted 2026-12-07, kept as `discovery-package.v3.md`)
 
 ## 0. Executive summary
 
-Virgo wants a browser party game that picks one winner from up to 200 names: each name is dealt a role at random from his 195-role Ma Sói roster, runs as that character, and the first runner over the finish line wins; if the race clock runs out, one runner is picked uniformly at random. His written spec (`requirements-source.md`, sections 1 to 14) is the source of truth for the game and its format is not reopened here. **Recommendation: Option B, MVP first on a registry-agnostic engine** (Epics 1 to 3 now, with the real 195-role registry and placeholder runners in faction colours), then one original character per role in batches (Epic-4), then polish (Epic-5). Version 3 applies Virgo's ten decisions of 2026-12-07: the arena is Tốp đầu, a camera on the lead pack with every runner on a course strip; the host can stop a race with no winner; the interface runs in Vietnamese and English; every role gets its own character with an 8-frame run. Cost: three epics before finished character art appears, and an art job of 195 full characters (R-02). Biggest risk: 200 runners at a smooth frame rate with 195 distinct characters loaded (H-04, R-08); Task 3.a, a 2-day test scene, measures it first.
+Virgo wants a browser party game that picks one winner from up to 200 names: each name is dealt a role at random from his 195-role Ma Sói roster, runs as that character, and the first runner over the finish line wins; if the race clock runs out, one runner is picked uniformly at random. His written spec (`requirements-source.md`, sections 1 to 14) is the source of truth for the game and its format is not reopened here. **Recommendation: Option B, MVP first on a registry-agnostic engine** (Epics 1 to 3 now, with the real 195-role registry and placeholder runners in faction colours), then one original character per role in batches (Epic-4), then polish (Epic-5). Version 3 applies Virgo's ten decisions of 2026-12-07: the arena is Tốp đầu, a camera on the lead pack with every runner on a course strip; the host can stop a race with no winner; the interface runs in Vietnamese and English; every role gets its own character with an 8-frame run. Version 4 (2026-12-08) makes the characters code-drawn with no image model and gives every animation 8 frames. Cost: three epics before finished character art appears, and an art job of 195 full characters (R-02). Biggest risk: 200 runners at a smooth frame rate with 195 distinct characters loaded (H-04, R-08); Task 3.a, a 2-day test scene, measures it first.
 
 **Headline targets** (proposed, A-21 to A-33 and A-60 to A-74): exactly one winner in 100% of 10,000 simulated races that run to the end (G-02); 200 runners at ≥ 55 fps median on the reference desktop (NFR-01); lead-pack characters drawn at ≥ 0.6x of the art cell (NFR-15); paste-to-race in ≤ 4 host actions and under 60 s (G-01); no clipped string in either language (NFR-14).
 
-**Virgo decides**: acceptance of version 3, including the proposed assumptions A-60 to A-74, of which four change what the room sees: the Stop race dialog (A-60), Vietnamese as the default language (A-61), the Vietnamese button texts (A-62) and no Stop race in READY (A-71). All earlier questions (Q-01 to Q-06) are closed.
+**Virgo decides**: acceptance of version 4, a narrow change: characters are code-drawn with no image model, flat-shaded and plainer than the reference sheet (C-02, R-10); every animation has 8 frames (FR-49, A-63); and your card art is recorded as never an input to a sprite, only a portrait (A-03, as you accepted in the WI-04 Brief). Everything else stands as accepted in version 3.
 
 ### Changes in this version
+
+**Version 4 (2026-12-08).** Version 3 (accepted by Virgo on 2026-12-07, kept as `discovery-package.v3.md`) is the base. At the WI-04 pilot gate (handoff.md, 2026-12-08) the Codex image route had no image tool on Virgo's sign-in, and Virgo chose code-drawn art ("Decide on code only"). ADR-002 and the WI-04 Brief require C-02's style wording to change at P2 before batch 1. This version also folds in Virgo's 2026-12-08 answer of 8 frames for every animation, which the WI-04 Brief (§12 question 4) assigned here.
+
+- Changed: C-02 (code-drawn, disclosed, up to about 56 px scaled 2x; the reference sheet's painted detail is no longer a target); FR-49 (8 frames for every animation, not only the run); A-03 (card art is never an input to a sprite, as Virgo accepted in the WI-04 Brief, A-92); A-63 (frames 8/8/8/8); UC-09; D15 `sprite_set`; Epic-4 status, size, scope and batch order; Task 4.a (done); Story 4.2 AC 1 and AC 2; frame totals in R-02, R-08, D10 Options B and C and D16 row A; A-68 and the D18 roadmap row (Task 4.a done); the §0 decision line.
+- Added: R-10 (the code-drawn style is plainer than the reference sheet).
+- Also changed: NG-07's last sentence, aligned with C-02 on what the sheet governs; what it excludes (the 16 reference characters, a shared body) stands.
+- Unchanged: every other requirement, goal, rule and assumption.
+- Effect on other work: the WI-04 Brief and ADR-002 need a new version for the code-drawn route (the strategist's step after P2); WI-03's loader follows FR-49's 8 frames for every animation; the design spec's strip sizes (idle 512 px, victory and defeat 768 px) become 1024 x 128 px (ui-ux-designer-agent follow-up, WI-04 Brief §12 question 4).
+
+**Version 3 (2026-12-07).**
 
 Version 2 (accepted by Virgo on 2026-12-04, kept as `discovery-package.v2.md`) is the base. Version 3 applies Virgo's answers of 2026-12-07 (handoff.md, "Virgo's answers of 2026-12-07") and the 12 should-fix findings of `models/requirements-validation.md`, and takes the requirement-level consequences of `design/design-review.md` (C1, C2, E-03 to E-12). The recommendation (Option B) and the race rules stand. The Solution Brief for WI-20261204-01 must be re-checked against this version before it is offered (effects listed at the end of this log).
 
@@ -87,11 +97,11 @@ Version 2 (accepted by Virgo on 2026-12-04, kept as `discovery-package.v2.md`) i
 - NG-04: copying, tracing or recreating the publisher's card illustrations, logos or card artwork (spec §2, §14).
 - NG-05: betting, prizes or payment handling.
 - NG-06: race history or saved results across sessions (A-11).
-- NG-07: shipping the 16 characters of Virgo's reference sprite sheet, or a shared-body parts system. The sheet sets the style only; each role gets its own new character (Virgo's decisions 3 and 4).
+- NG-07: shipping the 16 characters of Virgo's reference sprite sheet, or a shared-body parts system. The sheet is a style reference only, for subject matter, side view and framing (C-02); each role gets its own new character (Virgo's decisions 3 and 4).
 
 **Constraints**:
 - C-01: stack: TypeScript, React, Vite, Phaser 4.2.1, Tailwind CSS. Spec §6 named Phaser 3; Virgo chose Phaser 4.2.1 on 2026-12-07 (decision 9) after the version check in `context-scan.md` (last 3.x release 3.90.0 of 2025-05-23).
-- C-02: original sprites only, made with the agent-sprite-forge workflow, one distinct character per role, in the style of Virgo's reference sheet `design/reference/run-cycle-reference.png` (detailed fantasy art, side view), which is style reference only (NG-07). Replaceable through a central asset manifest (spec §2, §14; Virgo's decisions 3 and 4).
+- C-02: original sprites only, one distinct character per role, code-drawn by the active Claude session with agent-sprite-forge's codeart2d workflow and no image model, and disclosed as "code-drawn, no image model" in each sprite set's provenance record and the art README (WI-04 AC-FE-02 (i), AC-DC-01), not on screen. Each character is flat-shaded pixel art drawn up to about 56 px tall on a 64 px canvas and scaled 2x with nearest sampling into the 128 px art cell (A-63), side view, facing right. Virgo's reference sheet `design/reference/run-cycle-reference.png` sets the subject matter, the side view and the framing; its painted detail is not a target, because code-drawn art cannot reach it (WI-04 pilot, 2026-12-08), and none of its characters ships (NG-07). Replaceable through a central asset manifest (spec §2, §14; Virgo's decisions 3 and 4; Virgo at the WI-04 pilot gate, 2026-12-08).
 - C-03: roles come only from Virgo's roster "Ma Sói: The Grand Grimoire" (`role-roster-195.json`, 195 roles, bilingual names). It is an original, unofficial expansion inspired by Ultimate Deluxe (role-roster-source.txt, section 2), so no screen or text, in either language, may present the roles as the official edition's (FR-38). History: spec §14 said roles come only from BẢN MỞ RỘNG MA SÓI ULTIMATE DELUXE EDITION with official Vietnamese names; Virgo's roster of 2026-12-04 supersedes that wording. A-55 reads the roster as also replacing the "Ultimate Deluxe role pool" wording in spec §1 and §3. Spec §14's art rule is unchanged (NG-04).
 - C-04: 1 to 200 participants; race clock default 60 s, minimum 22 s, maximum 900 s (spec §3, §4; minimum from Virgo's decision 8).
 - C-05: module split named in spec §6 (ParticipantManager, RoleDeckManager, RoleAssignmentService, RaceEngine, RaceSimulation, CountdownManager, LeaderboardManager, WinnerSelectionService, SpriteManager, AudioManager, GameStateManager).
@@ -238,7 +248,7 @@ Functional requirements (EARS). Source column cites the spec section, Virgo's de
 | FR-46 | THE SYSTEM SHALL take every interface string from one string table holding a Vietnamese and an English text per key, SHALL mark the page language and every role name with its language, and the build SHALL fail when a key lacks either text | FR | V-6, A-61, design review M3 | G-08 |
 | FR-47 | THE SYSTEM SHALL show a participant name of up to 40 code points in full on at most two lines on reveal cards, camera captions and the celebration screen; in single-line lists (leaderboard, final rankings) it SHALL first shrink the name down to the NFR-10 floor and only then wrap it to a second line, never shortening it, and SHALL show the full name in the find result | FR | FR-06, design review H5, E-10 | G-04, G-07 |
 | FR-48 | WHILE CHARACTER_REVEAL or READY, THE SYSTEM SHALL group participants by the four factions with a count per faction, sort them by name within each group, offer the find field of FR-26, and state the number of roles dealt twice only when a reshuffle happened | FR | spec §4B, design review H4, E-09, Story 1.1 | G-01, G-07 |
-| FR-49 | THE SYSTEM SHALL accept a role's sprite set from the asset manifest only if its idle, run, victory and defeat animations are in 128x128 px art cells with the feet on the baseline at y = 120 and a bottom-centre anchor, and the run animation has exactly 8 frames; IF a set breaks this, THE SYSTEM SHALL treat the role as having no sprite set (FR-31) and log the role id | FR | V-3, V-4, V-5, A-63, design review E-03 | G-06 |
+| FR-49 | THE SYSTEM SHALL accept a role's sprite set from the asset manifest only if its idle, run, victory and defeat animations are in 128x128 px art cells with the feet on the baseline at y = 120 and a bottom-centre anchor, and each of the four animations has exactly 8 frames; IF a set breaks this, THE SYSTEM SHALL treat the role as having no sprite set (FR-31) and log the role id | FR | V-3, V-4, V-5, A-63, design review E-03; 8 frames for every animation, Virgo 2026-12-08 | G-06 |
 | FR-50 | THE SYSTEM SHALL play each role's idle animation while runners wait at the start during START_COUNTDOWN, its run animation while RACING, and WHEN the winner is declared, the victory animation for the winner and the defeat animation for every other character in the camera view | FR | V-5, A-64 | G-04 |
 
 Business rules:
@@ -371,7 +381,7 @@ The game format is fixed by the spec. The options are delivery strategies. They 
 #### Option A - Spec-complete single release
 **Scope**: everything in spec §1-14, including the full role registry and one distinct character per role with four animations, before anything is playable.
 **Traces to impacts**: all.
-**Assumptions touched**: A-02, A-03. **Risks**: R-02 art for 195 distinct characters (780 animations, 4,680 frames) delays the first playable race by weeks; R-06 draft abilities may force art rework.
+**Assumptions touched**: A-02, A-03. **Risks**: R-02 art for 195 distinct characters (780 animations, 6,240 frames) delays the first playable race by weeks; R-06 draft abilities may force art rework.
 
 | Strengths | Weaknesses |
 |---|---|
@@ -393,7 +403,7 @@ The game format is fixed by the spec. The options are delivery strategies. They 
 #### Option C - Content first
 **Scope**: verify the registry and produce sprite sets first, then build the engine.
 **Traces to impacts**: "adds roles without code" only, until the engine exists.
-**Assumptions touched**: A-02, A-03. **Risks**: R-02 4,680 frames before any playable game; R-04 sprites made before Task 3.a measures the camera scale and memory may need rework (H-04).
+**Assumptions touched**: A-02, A-03. **Risks**: R-02 6,240 frames before any playable game; R-04 sprites made before Task 3.a measures the camera scale and memory may need rework (H-04).
 
 
 | Strengths | Weaknesses |
@@ -499,7 +509,7 @@ Toggles on every screen (FR-28, FR-29). Switching the language changes every str
 Maintainer edits the registry file and asset manifest; no engine change (FR-30); the registry is checked at app load (FR-43); a missing or malformed sprite set falls back to the placeholder (FR-31, FR-49).
 
 #### UC-09 Produce sprite set (Basic)
-Maintainer runs agent-sprite-forge from the role's visual concept, in the style of Virgo's reference sheet (style only, NG-07), to produce that role's own character: idle, run (8 frames), victory and defeat in 128x128 px art cells (FR-49, A-63); registers it in the asset manifest (C-02, spec §14). The role's portrait is Virgo's card image once supplied (A-03); his card art may also serve as the visual reference for that role. Roles arrive in batches (A-72).
+Maintainer has the active Claude session code-draw the role's own character from its visual concept with agent-sprite-forge's codeart2d workflow, no image model (C-02): idle, run, victory and defeat, 8 frames each, in 128x128 px art cells (FR-49, A-63); registers it in the asset manifest (C-02, spec §14). The role's portrait is Virgo's card image once supplied (A-03); his card art is never an input to drawing the sprite (A-03). Roles arrive in batches (A-72).
 
 #### UC-11 Stop race (Basic)
 **Primary actor**: Host · **Trigger**: a wrong list or clock noticed after Start the race (AG-10)
@@ -603,10 +613,10 @@ Enum faction {
 
 Table sprite_set {
   role_id varchar [pk, ref: - role.id]
-  idle varchar [note: 'strip of 128x128 art cells, 4 frames (A-63)']
+  idle varchar [note: 'strip of 128x128 art cells, exactly 8 frames (FR-49, A-63)']
   run varchar [note: 'strip of 128x128 art cells, exactly 8 frames (FR-49, Virgo 2026-12-07)']
-  victory varchar [note: '6 frames (A-63)']
-  defeat varchar [note: '6 frames (A-63)']
+  victory varchar [note: 'exactly 8 frames (FR-49, A-63)']
+  defeat varchar [note: 'exactly 8 frames (FR-49, A-63)']
   portrait varchar [note: 'Virgo own card image for this role once supplied (A-03); null means placeholder portrait (FR-36)']
   Note: 'Asset manifest entry. Cells 128x128 px, feet on baseline y = 120, bottom-centre anchor, facing right. No row or a malformed row means placeholder runner (FR-31, FR-49)'
 }
@@ -707,7 +717,7 @@ Boundaries: a crossing exactly at T counts as a finish (rule 2, ≤). Steps are 
 
 | Option | Value (D8 impacts reached by first playable release, of 5) | Risk (from SWOT) | Cost class | Time-to-learn | Core-domain fit (D7) |
 |---|---|---|---|---|---|
-| A Spec-complete release | 0 until the single release, then 5 of 5 | 195 full characters (4,680 frames) before first play; H-04 found late | $$$ | weeks | builds core and supporting together |
+| A Spec-complete release | 0 until the single release, then 5 of 5 | 195 full characters (6,240 frames) before first play; H-04 found late | $$$ | weeks | builds core and supporting together |
 | B MVP first, registry-agnostic | 5 of 5, placeholder art until Epic-4 | placeholder art early | $$ | after Epics 1 to 3 (not estimated); Task 3.a in 2 days | builds both core subdomains first ✓ |
 | C Content first | 1 of 5 (adds roles without code) | no playable game for weeks; sprite rework after H-04 | $$ | weeks | supporting before core ✗ |
 
@@ -744,7 +754,7 @@ Epic-4 was re-sized on 2026-12-04 from 13 to 21: art for 195 roles instead of 40
 
 | Now (MVP: validate A-05, A-02) | Next | Later |
 |---|---|---|
-| Epic-1 Race core engine | Epic-4 art: Task 4.a, then Stories 4.2, 4.3 in batches (A-72) | remaining art batches; further roles added through the registry |
+| Epic-1 Race core engine | Epic-4 art: Task 4.a (done 2026-12-08), then Stories 4.2, 4.3 in batches (A-72) | remaining art batches; further roles added through the registry |
 | Epic-3 Arena at 200 runners (Task 3.a first) | Epic-5 Polish | - |
 | Epic-2 Screens and host flow | - | - |
 | Story 4.1 Load the 195-role roster (unblocked) | - | - |
@@ -882,11 +892,11 @@ As a host, I want to jump to a named runner so that I can answer "where am I?".
 
 #### Epic-4: Roster roles and original sprites
 **Benefit hypothesis**: if every role in Virgo's 195-role roster has its own original character and Virgo's card portrait, hosts recognize the characters and no publisher art is used.
-**Status**: the role data is no longer blocked (Q-01 closed); Story 4.1 can run now. The art approach is decided (Virgo, 2026-12-07): one distinct character per role, in batches, in the style of his reference sheet; portraits from his card files, which cover all 195 roles and have not arrived (A-03).
-**Size**: per role four animations in 128x128 px art cells: idle 4, run 8, victory 6, defeat 6 frames (run from Virgo; the others A-63), so 24 frames per role, 780 animations and 4,680 frames for 195 roles, each checked against NG-04 and NG-07. Portraits are Virgo's 195 card images, mapped, not generated. The roster's own author warns its abilities are not rules-locked and recommends locking them before making 195 illustrations (role-roster-source.txt, section 12); the race does not use abilities (BR-01), but a visual concept drawn from an ability may change if the ability does (R-06).
-**Scope**: load the roster (Story 4.1); a visual concept per role (spec §14, added to the registry); one character per role by agent-sprite-forge, delivered in batches (A-72); card portraits mapped in the asset manifest (Story 4.3).
+**Status**: the role data is no longer blocked (Q-01 closed); Story 4.1 can run now. The art approach is decided: one distinct character per role, in batches (Virgo, 2026-12-07), code-drawn with no image model (Virgo at the WI-04 pilot gate, 2026-12-08, C-02); portraits from his card files, which cover all 195 roles and have not arrived (A-03).
+**Size**: per role four animations in 128x128 px art cells, 8 frames each (Virgo, 2026-12-08), so 32 frames per role, 780 animations and 6,240 frames for 195 roles, each checked against NG-04 and NG-07. Portraits are Virgo's 195 card images, mapped, not generated. The roster's own author warns its abilities are not rules-locked and recommends locking them before making 195 illustrations (role-roster-source.txt, section 12); the race does not use abilities (BR-01), but a visual concept drawn from an ability may change if the ability does (R-06).
+**Scope**: load the roster (Story 4.1); a visual concept per role (spec §14, added to the registry); one code-drawn character per role (C-02), delivered in batches (A-72); card portraits mapped in the asset manifest (Story 4.3).
 
-Batches: about 25 roles each, best-known roles first (for example V001 Seer, V018 Witch, V046 Hunter, ids and names from `role-roster-195.json`), until 195. Any role without a valid sprite set runs as the generic placeholder runner in its faction colour (FR-31, FR-49); any role without a card file shows the placeholder portrait (FR-36); the reveal shows the placeholder-art badge while either applies (FR-37).
+Batches: 25 roles each (the last holds 20): the four pilot roles first, then a round-robin by faction in id order, as fixed in `art/batches/batches.json` (WI-04 Brief A-86, accepted by Virgo 2026-12-08). Any role without a valid sprite set runs as the generic placeholder runner in its faction colour (FR-31, FR-49); any role without a card file shows the placeholder portrait (FR-36); the reveal shows the placeholder-art badge while either applies (FR-37).
 **Invariants**:
 1. INV-1: no publisher illustration copied, traced or referenced (C-02, NG-04); none of the 16 reference-sheet characters shipped (NG-07).
 2. INV-2: only roles from Virgo's roster ship, and none is presented as official (C-03, FR-38).
@@ -895,7 +905,7 @@ Batches: about 25 roles each, best-known roles first (for example V001 Seer, V01
 **Measured by**: roles with a valid sprite set / 195 = 100% at the end of Epic-4; roles with a card portrait / 195; per batch, roles delivered / roles planned.
 **Traces**: G-06, G-07, FR-30 to FR-32, FR-35 to FR-38, FR-49, FR-50, C-02, C-03.
 
-- Task 4.a: Art pilot: make one role's full set (idle, run, victory, defeat) in the reference style with agent-sprite-forge, check it against FR-49, measure hours per role and file size per role, and confirm the A-63 frame counts before batch 1. 2 days.
+- Task 4.a: Art pilot. Done 2026-12-08: four roles (V001, W076, I131, N172) code-drawn, and attempted on the Codex image route, which had no image tool on Virgo's sign-in; Virgo chose the code-drawn route and approved all four roles (WI-04 `pilot/pilot-report.md`, handoff.md).
 
 ##### Story 4.1: Load the 195-role roster
 As a content maintainer, I want Virgo's roster loaded with both names, faction and color so that hosts see the real roles.
@@ -905,8 +915,8 @@ As a content maintainer, I want Virgo's roster loaded with both names, faction a
 
 ##### Story 4.2: Original character per role
 As a content maintainer, I want each role's own character generated and registered so that runners look like their roles.
-- Given a role's visual concept, When agent-sprite-forge produces its character in the reference style, Then idle, run (8 frames), victory and defeat exist in 128x128 px art cells on the y = 120 baseline and are in the manifest (FR-49, spec §14)
-- Given a sprite set whose run has 7 frames or whose cells are not 128x128 px, When the app loads, Then the role runs as the placeholder and its id is logged (FR-49)
+- Given a role's visual concept, When the active Claude session code-draws its character with codeart2d, Then idle, run, victory and defeat, 8 frames each, exist in 128x128 px art cells on the y = 120 baseline, are disclosed as "code-drawn, no image model" and are in the manifest (FR-49, C-02, spec §14)
+- Given a sprite set with an animation of 7 frames or with cells that are not 128x128 px, When the app loads, Then the role runs as the placeholder and its id is logged (FR-49)
 - Given a role without art, When raced, Then a placeholder in its faction colour runs and its portrait shows its name (FR-31, FR-36)
 
 ##### Story 4.3: Use Virgo's own card art as portraits
@@ -955,7 +965,7 @@ As a spectator, I want sound and confetti so that the win feels like a show.
 |---|---|---|---|
 | A-01 | The lane race in requirements-source.md is the direction; Virgo's explicit approval at the direction gate is pending | from the brainstorm step | confirmed (P1 approved by Virgo 2026-12-04) |
 | A-02 | Replaced 2026-12-04. The MVP ships Virgo's 195-role registry from `role-roster-195.json` (roster "Ma Sói: The Grand Grimoire", ids V001 to N195). The race uses id, both names, faction and color only; the ability text is catalogue data and never affects the race (BR-01). The engine stays registry-agnostic (FR-30). The setup screen credits the roster as original and unofficial (FR-38). Version 1 text: an 8-role placeholder registry P01-P08, fragment not used. | Virgo's roster and change request of 2026-12-04 | adopted (Q-01 closed) |
-| A-03 | Sprites are original, made with agent-sprite-forge, one distinct character per role in the style of Virgo's reference sheet (style only). The publisher's card illustrations are never copied or traced. The card images in Virgo's role file are his own art (Q-03), and on 2026-12-07 he said they cover all 195 roles: they are the roles' portraits, mapped through the asset manifest (FR-32, Story 4.3), and may serve as the visual reference for each role's sprite. No file has arrived. Until a role's art exists, its runner and portrait are placeholders in the faction colour, the portrait labelled with the role name (FR-31, FR-36). | Virgo's answers of 2026-12-04 and 2026-12-07 (handoff.md) | adopted (Q-03, Q-06 closed) |
+| A-03 | Sprites are original, one distinct character per role, code-drawn with no image model (C-02); Virgo's reference sheet is a style reference only. The publisher's card illustrations are never copied or traced. The card images in Virgo's role file are his own art (Q-03), and on 2026-12-07 he said they cover all 195 roles: they are the roles' portraits, mapped through the asset manifest (FR-32, Story 4.3); they are never an input to drawing a sprite (WI-04 Brief A-92 and Q-07, `docs/delivery/WI-20261204-04/solution-brief.md`, accepted by Virgo at G0 on 2026-12-08; handoff.md 2026-12-08: card art "is not required for generation"). No file has arrived. Until a role's art exists, its runner and portrait are placeholders in the faction colour, the portrait labelled with the role name (FR-31, FR-36). | Virgo's answers of 2026-12-04, 2026-12-07 and 2026-12-08 (handoff.md) | adopted (Q-03, Q-06 closed) |
 | A-04 | Pace-to-clock is on by default: all runners' base speed scales by one factor so the expected first finish lands at 85% of the race clock. The spec's rule stands: first over the line wins, timeout means a uniform pick. The default applies once Epic-5 ships; until then the MVP uses a fixed base speed, so early finishes and timeout picks can occur. It is a build setting, on by default; the host has no control to switch it off in this initiative (MV-18 not adopted), so "WHERE pace-to-clock is on" in FR-34 and NFR-13 refers to that build setting. | Virgo's answer of 2026-12-04 (handoff.md) | confirmed (Q-02 closed) |
 | A-05 | Rewritten 2026-12-07 (Tốp đầu). Characters are drawn only in the camera view, which follows the lead pack; every runner appears on the course strip; a top-10 leaderboard stays on screen; find-a-name pins a runner and cuts the camera to it. Version 2 text: scrolling lanes of at least 24 px, rendering only visible lanes. | Virgo's decision 2 of 2026-12-07; design review C1 | to validate in Task 3.a |
 | A-06 | "Race clock" is the host-set race duration; "start countdown" is the 3 s 3-2-1 before RACING, state START_COUNTDOWN. | resolves issue 5 | adopted |
@@ -994,12 +1004,12 @@ As a spectator, I want sound and confetti so that the win feels like a show.
 | A-60 | Stop race guard: a confirmation dialog ("Stop the race? No winner will be declared.") with Cancel focused by default, Escape cancels; the start countdown and race keep running behind it, so the guard cannot pause or slow the race. | standard practice for a destructive action | accepted by Virgo at P2 (2026-12-07) |
 | A-61 | Default interface language is Vietnamese (role names and the audience are Vietnamese); the choice holds for the session in memory only (A-11). Role names show in the active language (`name_vi` or `name_en`); participant names are never translated. | standard practice | accepted by Virgo at P2 (2026-12-07) |
 | A-62 | Vietnamese button texts: "Chia vai" (Deal the roles), "Bắt đầu đua" (Start the race), "Đua lại" (Race again), "Cuộc đua mới" (New race), "Dừng cuộc đua" (Stop race). The design step may refine them in the string table. | design review M7; Stop added here | accepted by Virgo at P2 (2026-12-07) |
-| A-63 | Art cell 128x128 px, figure up to about 112 px tall, feet on the baseline at y = 120, bottom-centre anchor, facing right toward the finish. Frames: run 8 (Virgo), idle 4, victory 6, defeat 6. Task 4.a may change the idle, victory and defeat counts before batch 1. | design review E-03, E-05; run from Virgo | accepted by Virgo at P2 (2026-12-07) |
+| A-63 | Art cell 128x128 px, figure up to about 112 px tall, feet on the baseline at y = 120, bottom-centre anchor, facing right toward the finish. Frames: 8 for every animation (idle, run, victory, defeat; Virgo 2026-12-08, replacing idle 4, victory 6, defeat 6). Code-drawn figures are drawn up to about 56 px tall on a 64 px canvas (37 to 56 px in the pilot) and scaled 2x (C-02). | design review E-03, E-05; Virgo 2026-12-07 and 2026-12-08 | accepted by Virgo at P2 (2026-12-07); frame counts changed by Virgo 2026-12-08 |
 | A-64 | Idle plays while runners wait at the start during START_COUNTDOWN; defeat plays for every non-winner in the camera view when the winner is declared. This gives both kept animations a screen (Virgo's decision 5). | standard practice | accepted by Virgo at P2 (2026-12-07) |
 | A-65 | Camera display scale: characters at 0.6x to 1.0x of the 128 px art cell on a 1280x720 stage, scaled with the stage; leader at 1.0x. | design review E-03 and arena table | accepted by Virgo at P2 (2026-12-07) |
 | A-66 | Find matching: prefix match on the participant name after trim, NFC, case folding and removing Vietnamese diacritics (đ read as d); one match is pinned and cut to; several are listed, up to 10; none gives "not found". | design review H8, E-13; MV-20 | accepted by Virgo at P2 (2026-12-07) |
 | A-67 | The camera follows the leader by default; a cut to a found runner lasts 3 s, then the camera returns to the leader; a Follow leader button returns at once. | design review C1 fix for FR-27 | accepted by Virgo at P2 (2026-12-07) |
-| A-68 | Character art loads behind Setup from page load, so it does not count against NFR-11; the art of a 200-runner deal is ready within 10 s of Deal the roles (NFR-17). Sizes are estimates until Task 3.a and Task 4.a measure them. | design review E-08, M10 | accepted by Virgo at P2 (2026-12-07) |
+| A-68 | Character art loads behind Setup from page load, so it does not count against NFR-11; the art of a 200-runner deal is ready within 10 s of Deal the roles (NFR-17). Sizes are estimates until Task 3.a measures them; Task 4.a measured about 6 KB of WebP per code-drawn role (WI-04 pilot report). | design review E-08, M10 | accepted by Virgo at P2 (2026-12-07) |
 | A-69 | Debug seed rule: each Race again seed is a fixed 32-bit mix of the previous race seed, computed by the app (WI-03) and passed to the engine; without a debug seed the app draws each seed with `crypto.getRandomValues` (Brief A-42). | standard practice; MV-11 | accepted by Virgo at P2 (2026-12-07) |
 | A-70 | `name_en` is validated like `name_vi` (non-blank, at most 32 code points, unique) because English mode shows it; the roster's longest `name_en` is V065 "Blacksmith Apprentice", 21. This replaces Brief A-57's "`name_en` not validated". | follows from Virgo's decision 6 | accepted by Virgo at P2 (2026-12-07) |
 | A-71 | Stop race is not offered in READY (New race covers it) nor in FINISHED or WINNER_CELEBRATION, where a winner is already recorded. | standard practice | accepted by Virgo at P2 (2026-12-07) |
@@ -1035,11 +1045,12 @@ No new question was needed: every remaining gap is a reversible standard-practic
 | ID | Risk | Linked option |
 |---|---|---|
 | R-01 | Work blocked waiting for the verified registry (Q-01). Closed 2026-12-04: the roster arrived | A, C |
-| R-02 | Art for 195 distinct characters, 780 animations and 4,680 frames (A-63), delays full art (B) or the first playable race (A, C); no shared body to reuse (Virgo's decision 4). Mitigated by batches with placeholders (A-72) and the Task 4.a measurement | A, B, C |
+| R-02 | Art for 195 distinct characters, 780 animations and 6,240 frames (A-63), delays full art (B) or the first playable race (A, C); no shared body to reuse (Virgo's decision 4). Mitigated by batches with placeholders (A-72) and the Task 4.a measurement (code-drawn: about 2.5 minutes per pilot role) | A, B, C |
 | R-03 | Placeholder look disappoints at an early demo or is shown at a real event | B |
 | R-04 | Sprites made before Task 3.a fixes the camera scale and memory budget need rework | C |
 | R-05 | 200 runners miss NFR-01 on the reference desktop | all (RC-2) |
 | R-06 | The roster's abilities are drafts (role-roster-source.txt, section 12); a visual concept drawn from an ability may need redrawing if Virgo changes it. The race itself is unaffected (BR-01) | B |
 | R-07 | A host can stop a race whose leader he dislikes and deal again. Stop race cannot change any race's outcome (BR-08), and a reload already gave the same power; Virgo asked for the control. Mitigated by the confirmation (A-60) and the "stopped, no winner" notice shown to the room (FR-40) | all |
-| R-08 | With 195 distinct characters, atlas memory (the design review's estimate, E-08: run frames only at a 96 px tier fill 4 atlas pages of 2048x2048 px, and 4 × 2048 × 2048 × 4 bytes ≈ 64 MB uncompressed; all 24 frames per role at that tier would be about 172 MB) and download size may break NFR-02 on the phone or NFR-17. Task 3.a measures it; KTX2 or Basis textures are the fallback (design review E-22) | all |
+| R-08 | With 195 distinct characters, atlas memory (the design review's estimate, E-08: run frames only at a 96 px tier fill 4 atlas pages of 2048x2048 px, and 4 × 2048 × 2048 × 4 bytes ≈ 64 MB uncompressed; all 32 frames per role at that tier would be about 230 MB, WI-04 Brief §4) and download size may break NFR-02 on the phone or NFR-17. Task 3.a measures it; KTX2 or Basis textures are the fallback (design review E-22) | all |
 | R-09 | Vietnamese copy runs longer than English and stacked diacritics clip at tight line heights; layouts fail NFR-14 late. The design step checks both languages at real sizes (design review M11) | all |
+| R-10 | The code-drawn characters (C-02) are flat-shaded and clearly below the painted detail of Virgo's reference sheet; the room may find them plain. Telling characters apart rests on each role's own silhouette, costume, colours and props, drawn from its visual concept. Virgo chose this route at the WI-04 pilot gate after seeing the four pilot boards (handoff.md, 2026-12-08); each batch's contact sheet goes to him for approval | B |

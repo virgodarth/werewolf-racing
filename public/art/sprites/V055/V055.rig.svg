@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#14060e">
+  <!-- V055 Fortune Teller. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 7. Purple headscarf trimmed with gold coins, large hoop earrings, swinging a pendulum. -->
+  <style>.c-out{stroke:#14060e;stroke-width:1} .c-skin{fill:#c8906a} .c-skin-sh{fill:#9a6a4c} .c-hair{fill:#1a0e10} .c-scarf{fill:#6a2a8a} .c-scarf-sh{fill:#4a1a64} .c-gold{fill:#f0c430} .c-dress{fill:#a8203a} .c-dress-sh{fill:#7a1428} .c-chain{fill:#d8d0b0} .c-gem{fill:#40c0e0} .c-ink{fill:#14060e}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-dress-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_b" data-pivot="31 47"><rect class="c-skin-sh c-out" x="29.5" y="46.25" width="3.25" height="12.75" rx="1.5"/><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-scarf-sh c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="scarf_tail" data-pivot="29 14" data-z="20"><path class="c-scarf-sh c-out" d="M29.5 12 C26 13 25 17 25.5 23 L28 22 L29 17 Z"/><circle data-z="21" class="c-gold" cx="25.8" cy="22.4" r="0.7"/></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-dress-sh c-out" x="29.5" y="22" width="4" height="8" rx="2"/><g id="fore_b" data-pivot="31.5 29.5"><rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75"/></g></g>
+      <rect data-z="30" class="c-dress c-out" x="27.5" y="21" width="10" height="16" rx="3"/><rect data-z="31" class="c-gold" x="27.5" y="30.5" width="10" height="1.2"/><circle data-z="31" class="c-gold" cx="35" cy="23.5" r="0.7"/>
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="5.75"/>
+        <path data-z="41" class="c-hair c-out" d="M28 17.5 C27.5 13 29 12 31 12.5 L31 13.5 L30.4 18 Z"/>
+        <path data-z="42" class="c-scarf c-out" d="M28 13 C27.5 9 30.5 7.8 34 7.8 C37.5 7.8 40 9 40.3 11.8 L28.5 13.2 Z"/><circle data-z="43" class="c-gold c-out" cx="30" cy="12.6" r="0.7"/><circle data-z="43" class="c-gold c-out" cx="32.4" cy="12.4" r="0.7"/><circle data-z="43" class="c-gold c-out" cx="34.8" cy="12.2" r="0.7"/><circle data-z="43" class="c-gold c-out" cx="37.2" cy="12" r="0.7"/>
+        <circle data-z="44" class="c-gold c-out" cx="32" cy="18.5" r="1.4"/><circle data-z="45" class="c-skin" cx="32" cy="18.5" r="0.6"/>
+        <rect data-z="44" class="c-ink" x="37" y="14.5" width="1.4" height="1.4"/><rect data-z="44" class="c-dress" x="37.4" y="17.6" width="2" height="0.8"/></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-dress c-out" x="32" y="22" width="4" height="8" rx="2"/><g id="fore_f" data-pivot="34 29.5"><rect class="c-skin c-out" x="32.25" y="28.75" width="3.5" height="6.5" rx="1.75"/>
+        <g id="pendulum" data-pivot="34 35" data-z="62"><rect class="c-chain" x="34.4" y="35" width="0.6" height="5"/><path class="c-gem c-out" d="M34.7 39.6 L36.3 41.4 L34.7 43.8 L33.1 41.4 Z"/></g></g></g>
+    </g>
+    <g id="robe" data-pivot="32 36" data-z="55"><path class="c-dress c-out" d="M27.5 34 L37.5 34 L39.5 51 L25.5 51 Z"/><rect data-z="56" class="c-gold" x="26" y="48.6" width="13" height="1.1"/><rect data-z="56" class="c-dress-sh" x="31.6" y="35" width="1" height="13"/></g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-dress c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2"/><g id="shin_f" data-pivot="33 47"><rect class="c-skin c-out" x="31.4" y="46.25" width="3.25" height="12.75" rx="1.5"/><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-scarf c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25"/></g></g></g>
+  </g></g></svg>
