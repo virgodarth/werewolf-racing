@@ -1,0 +1,58 @@
+// AC-FE-13: handle.setStrings(strings, lang) swaps every overlay string within 200 ms, keeps focus, and changes
+// nothing in the game, the camera or the find state. Driven through the harness hook __arenaTest.setLang.
+import { expect, test } from '@playwright/test';
+
+const EVIDENCE = process.env.EVIDENCE_DIR;
+const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
+
+test('vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged', async ({ page }) => {
+  await page.goto(`arena.html?seed=1&clock=900&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  const input = page.getByTestId('find-input');
+  await input.fill('Đức');
+  await expect(page.getByTestId('follow-leader')).toHaveAttribute('aria-pressed', 'false');
+  await input.focus();
+
+  const state = () =>
+    page.evaluate(() => ({
+      focusIsInput: document.activeElement?.getAttribute('data-testid') === 'find-input',
+      value: (document.querySelector('[data-testid=find-input]') as HTMLInputElement).value,
+      pin: document.querySelector('[data-testid=strip-pin]')?.textContent,
+      focusPlate: document.querySelector('[data-testid=caption-plate].focus .ar-name')?.textContent,
+      pressed: document.querySelector('[data-testid=follow-leader]')?.getAttribute('aria-pressed'),
+      plates: [...document.querySelectorAll('[data-testid=caption-plate] .ar-name')].map((e) => e.textContent).sort(),
+    }));
+  const before = await state();
+
+  // Swap and wait, in the page, for the first frame that shows English everywhere.
+  const ms = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const t0 = performance.now();
+        window.__arenaTest!.setLang('en');
+        const check = () => {
+          const root = document.querySelector('[data-testid=arena-overlay]') as HTMLElement;
+          const done =
+            root.lang === 'en' &&
+            document.querySelector('[data-testid=arena-status]')!.textContent === 'Racing' &&
+            document.querySelector('[data-testid=follow-leader]')!.textContent === 'Follow leader' &&
+            document.querySelector('[data-testid=find-live]')!.textContent!.startsWith('Found Đức, rank');
+          if (done) resolve(performance.now() - t0);
+          else requestAnimationFrame(check);
+        };
+        check();
+      }),
+  );
+  expect(ms).toBeLessThan(200);
+
+  const text = await page.getByTestId('arena-overlay').innerText();
+  for (const vi of ['Còn lại', 'Tốp 10', 'Theo người dẫn đầu', 'Tìm tên', 'Đường đua', 'Máy quay', 'Xuất phát', 'Đích', 'Số người chạy']) {
+    expect(text).not.toContain(vi);
+  }
+  for (const en of ['Time left', 'Top 10', 'Follow leader', 'Find a name', 'Course, 5 runners', 'Camera', 'Start', 'Finish', 'Showing Đức']) {
+    expect(text).toContain(en);
+  }
+  const after = await state();
+  expect(after).toEqual(before);
+  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/language-success-en-during-cut.png` });
+});
