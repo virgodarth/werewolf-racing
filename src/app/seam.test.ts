@@ -34,6 +34,14 @@ describe('src/app seams', () => {
     expect(sites).toEqual(['/src/app/shell.ts']);
   });
 
+  it('AC-FE-09 g, FR-38: no string in either language calls a role official; only the negated form appears', () => {
+    for (const p of ['/src/app/strings.ts', '/src/arena/strings.ts']) {
+      const src = SOURCES[p] as string;
+      expect(src.replace(/unofficial/gi, '')).not.toMatch(/official/i);
+      expect(src.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
+    }
+  });
+
   it('the guards catch a planted violation', () => {
     expect(/innerHTML/.test('el.innerHTML = name')).toBe(true);
   });

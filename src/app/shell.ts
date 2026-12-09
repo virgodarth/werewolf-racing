@@ -50,12 +50,15 @@ export function createShell(opts: {
   arena: { setActive(on: boolean): void } | null;
   onEvent(e: GameEvent): void;
   initial?: ScreenName;
+  /** Told every snapshot sync() reads; the page marks its state for tests and styling. */
+  onSync?(snap: Snapshot): void;
 }): Shell {
   const { game, screens, arena, onEvent } = opts;
   let current: ScreenName | null = opts.initial ?? null;
   const sync = () => {
     const snap = game.snapshot();
     const want = screenFor(snap.state); // the snapshot alone picks the screen (AC-FE-10 a)
+    opts.onSync?.(snap);
     arena?.setActive(want === 'arena');
     if (want === current) {
       screens[want].update(snap);
@@ -190,13 +193,14 @@ export function startApp(root: HTMLElement): void {
         arenaScreen.attach(arena);
         game = g;
         ctx.roster.status = 'ok';
-        shell = createShell({ game: g, screens, arena, onEvent, initial: 'setup' });
+        shell = createShell({ game: g, screens, arena, onEvent, initial: 'setup', onSync: (snap) => (root.dataset.state = snap.state) });
         preload(r.roles);
       } catch (e) {
         if ((e as { code?: string }).code !== 'WEBGL_UNAVAILABLE') throw e;
         ctx.roster.status = 'webgl'; // A-130: blocking panel, Deal the roles stays off
       }
     }
+    root.dataset.roster = ctx.roster.status;
     if (shell) shell.sync();
     else screens.setup.update(BOOT);
   });
