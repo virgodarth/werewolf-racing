@@ -39,9 +39,6 @@ export function rankLanes(positions: readonly number[]): number[] {
   return positions.map((_, l) => l).sort((a, b) => (positions[b] as number) - (positions[a] as number) || a - b);
 }
 
-/** Camera option B, Virgo's pick of 2026-12-09 (FE1-02): at least 76 stage px between drawn characters. */
-export const MIN_GAP = 76;
-
 export function planCamera(
   snapshot: { state: GameState; positions: readonly number[] },
   cut: { lane: number } | null,
@@ -75,27 +72,6 @@ export function planCamera(
       x: Math.min(X_MAX, Math.max(X_MIN, x)),
     };
   });
-  spread(drawn);
   return { span: { start, end }, focus, drawn, ranked };
 }
 
-/**
- * At least MIN_GAP between characters, ties in rank order. Right to left, each one moves left of the one before;
- * if that pushes past X_MIN, left to right, each one moves right of the one before (RV-FE-07). Ten characters need
- * 9 x 76 = 684 px, which fits in 70 to 890, so both bounds hold.
- */
-function spread(drawn: DrawnLane[]): void {
-  const byX = [...drawn].sort((a, b) => b.x - a.x);
-  for (let i = 1; i < byX.length; i++) {
-    const d = byX[i] as DrawnLane;
-    d.x = Math.min(d.x, (byX[i - 1] as DrawnLane).x - MIN_GAP);
-  }
-  const last = byX[byX.length - 1];
-  if (last && last.x < X_MIN) {
-    last.x = X_MIN;
-    for (let i = byX.length - 2; i >= 0; i--) {
-      const d = byX[i] as DrawnLane;
-      d.x = Math.max(d.x, (byX[i + 1] as DrawnLane).x + MIN_GAP);
-    }
-  }
-}

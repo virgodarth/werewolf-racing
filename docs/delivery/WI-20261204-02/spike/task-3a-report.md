@@ -6,7 +6,8 @@
 - Go on OPT-1, textures made on demand.
 - Phone NOT PROVEN: no iPhone is available.
 - Nearest filtering.
-- Camera option B, a 76 px minimum gap between characters, now the default.
+- Camera A, the spec as written: characters may overlap ("Free overlap", Virgo, 2026-12-09, replacing his earlier pick of B).
+- Natural movement: legs follow each runner's speed, no lockstep, eased screen x in rank order, a small stride bob.
 - `arena.html` stays in the deployed build.
 
 **Why:** The gate checked the arena's frame rate, texture memory and download against the targets on the real art. The decisions above let find, finish and lifecycle (T-FE-10 to T-FE-14) be built; they are built.
@@ -72,7 +73,7 @@ The art bytes in the raw rows, 1,036,670, are the Brief's 1,032,510 plus 4,160. 
 
 ## What the gate looked at
 
-- **The lead pack overlapped.** With the spec's camera (A), the 10 drawn characters stood within about 60 stage px of each other, and all 10 stood on one spot at the start. Virgo picked option B below, which spreads them.
+- **The lead pack overlapped.** With the spec's camera (A), the 10 drawn characters stood within about 60 stage px of each other, and all 10 stood on one spot at the start. Virgo first picked option B below, then withdrew it for free overlap (camera A) with natural movement, so the pack reads as running rather than stacked.
 - **The race ends well before the clock.** The engine's movement model is frozen at a base crossing time of 20 s (A-36). Seed 1 finished with 0:42 left, after about 18 s of race time. "A 60 s race" therefore means `clock=60`, not 60 s of recorded frames.
 - **The filtering comparison is texture sampling only.**
   - The canvas renders at 1280x720, and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture, mostly at the 0.75x characters.
@@ -95,17 +96,17 @@ Quoted from `docs/discovery/werewolf-chase/handoff.md`: "Task 3.a gate: Virgo's 
 | 1 | Go or no-go on ADR-003 OPT-1 | "Go, phone unproven" | The build continued on OPT-1 from T-FE-10. DRV-02 and the phone bar stay NOT PROVEN, a launch risk. The 3 pop-in frames are re-checked once WI-03 gives the READY frame |
 | 2 | If no-go | Not applicable | - |
 | 3 | Filtering | "Nearest" | A-107 stands: `pixelArt: true` |
-| 4 | Camera | "FE proposes new numbers", then "B: minimum gap" | Option B is the default in `src/arena/camera.ts` (`DEFAULT_CAMERA`). No AC-FE-04 number changes |
+| 4 | Camera | "FE proposes new numbers", then "B: minimum gap", then "Free overlap (camera A)" | Camera A ships, the spec as written; options B, C and D are removed. No AC-FE-04 number changes. Natural movement added (handoff.md, "Overlap and natural movement") |
 | 5 | Harness in the deployed build | "Keep it deployed" | `arena.html` ships in `dist/` |
 
 ## Camera options for decision 4 (T-FE-14, FE1-02)
 
-Option B is the only camera from 2026-12-09. The screenshots below were taken at 4dbd8a4 with a harness switch (`cam=`) and a script (`camera.mjs`) that fix round 1 removed, with the filter switch (`filter=`), once the gate had decided: seed 1, 200 runners, 1920x1080, at the countdown and 5 s into the race. Fix round 1 also keeps B's 76 px gap near the left edge of the stage, where trailing characters used to pile up at x = 70 (RV-FE-07).
+Camera A, the spec as written, is the only camera from 2026-12-09 ("Free overlap (camera A)"). The screenshots below were taken at 4dbd8a4 with a harness switch (`cam=`) and a script (`camera.mjs`) that fix round 1 removed, with the filter switch (`filter=`), once the gate had decided: seed 1, 200 runners, 1920x1080, at the countdown and 5 s into the race. They show the options as they were offered; B is no longer built.
 
 | Option | Span | Others' scale | Least gap between characters | What it fixes | Changes an AC-FE-04 number? | Screenshots |
 |---|---|---|---|---|---|---|
-| A (spec) | 15%, ending 0.8% ahead of the leader | 0.75x | none | Nothing: at the start all 10 stand on one spot; while racing the pack overlaps within about 60 stage px | No | `shots/camera-A-start.png`, `shots/camera-A-race.png` |
-| B (picked, default) | 15% | 0.75x | 76 stage px | Spreads the start into a line and the pack across the stage. Positions inside the pack no longer map to x | No: AC-FE-04 a to g hold; the gap is a new rule the AC does not mention | `shots/camera-B-start.png`, `shots/camera-B-race.png` |
+| A (spec; ships) | 15%, ending 0.8% ahead of the leader | 0.75x | none | Nothing: at the start all 10 stand on one spot; while racing the pack overlaps within about 60 stage px | No | `shots/camera-A-start.png`, `shots/camera-A-race.png` |
+| B (picked, then withdrawn) | 15% | 0.75x | 76 stage px | Spreads the start into a line and the pack across the stage. Positions inside the pack no longer map to x | No: AC-FE-04 a to g hold; the gap is a new rule the AC does not mention | `shots/camera-B-start.png`, `shots/camera-B-race.png` |
 | C | 5% | 0.75x | 76 stage px | As B, and x follows position more closely, so real gaps in the pack show | Yes: a (15% becomes 5%) | `shots/camera-C-start.png`, `shots/camera-C-race.png` |
 | D | 4% | 0.6x | 64 stage px | As C, with smaller non-leaders, so the leader stands out | Yes: a (15% becomes 4%) and d (0.75x becomes 0.6x; 115 px at 1080p, at the edge of NFR-15's 115 to 192 px) | `shots/camera-D-start.png`, `shots/camera-D-race.png` |
 

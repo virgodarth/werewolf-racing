@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASELINES, MIN_GAP, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
+import { BASELINES, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
 
 const snap = (positions: number[], state: 'RACING' | 'START_COUNTDOWN' | 'READY' = 'RACING') => ({ state, positions });
 
@@ -75,30 +75,9 @@ describe('planCamera (AC-FE-04)', () => {
     expect(s).toEqual(frozen);
   });
 
-  const gaps = (xs: number[]) => [...xs].sort((a, b) => b - a).slice(1).map((x, i) => [...xs].sort((a, b) => b - a)[i]! - x);
-
-  it('option B (Virgo, 2026-12-09): at least 76 px between characters, the start included, x in 70 to 890', () => {
-    expect(MIN_GAP).toBe(76);
+  it('camera A (Virgo, 2026-12-09, "Free overlap"): x follows position alone, so equal positions share one x', () => {
     const xs = planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null).drawn.map((d) => d.x);
-    for (const g of gaps(xs)) expect(g).toBeGreaterThanOrEqual(MIN_GAP - 1e-9);
-    for (const x of xs) {
-      expect(x).toBeGreaterThanOrEqual(X_MIN);
-      expect(x).toBeLessThanOrEqual(X_MAX);
-    }
-  });
-
-  it('RV-FE-07: the gap holds near the left edge, for a breakaway leader and a pack at the back of the span', () => {
-    for (const ps of [
-      [0.6, 0.46, 0.459],
-      [0.6, ...Array.from({ length: 9 }, (_, i) => 0.46 - i * 0.0001)],
-    ]) {
-      const xs = planCamera(snap(ps), null).drawn.map((d) => d.x);
-      for (const g of gaps(xs)) expect(g).toBeGreaterThanOrEqual(MIN_GAP - 1e-9);
-      for (const x of xs) {
-        expect(x).toBeGreaterThanOrEqual(X_MIN);
-        expect(x).toBeLessThanOrEqual(X_MAX);
-      }
-    }
+    expect(new Set(xs).size).toBe(1);
   });
 
   it('a one-runner race draws one character at 1.0x', () => {

@@ -8,7 +8,7 @@ import type { Game, GameEvent, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
 import { FrameLoop } from './loop';
-import { animFor, FinishDirector, frameAt } from './animation';
+import { animFor, FinishDirector, frameAt, Motion } from './animation';
 import { FindCut } from './find';
 import { Overlay, STRIP_W, STRIP_X } from './overlay';
 import { spriteFor } from './placeholder';
@@ -176,6 +176,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let raf = 0;
   let lastNow = performance.now();
   const finish = new FinishDirector();
+  const motion = new Motion();
+  let prevTarget: number | null = null;
   let celebrateFrom: number | null = null;
   let prevState = '';
   let prevWinner = false;
@@ -185,7 +187,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     winnerAt: null as number | null,
     celebrateFrom: null as number | null,
     finishShownAt: [] as number[],
-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number }[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number }[],
     /** performance.now() of the last drawn frame. */
     at: 0,
     /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
@@ -225,10 +227,17 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   fit();
 
 
-  const draw = (snap: Snapshot, plan: CameraPlan, now: number, pinLane: number | null) => {
+  const draw = (snap: Snapshot, plan: CameraPlan, now: number, dt: number, cut: boolean, pinLane: number | null) => {
     const shown: { roleId: string; anim: Anim }[] = [];
     trace.shown = [];
     const celebrating = celebrateFrom !== null && snap.winner ? snap.winner.lane : null;
+    const reduced = reducedMotion.matches;
+    // Natural movement (Virgo, 2026-12-09): legs follow speed, no lockstep, eased x in rank order, a stride bob.
+    const moved = motion.step(dt, plan.drawn, snap.positions, {
+      anim: (lane) => animFor(snap.state, lane, celebrating),
+      cut,
+      reduced,
+    });
     scene.sprites.forEach((sp, i) => {
       const d = plan.drawn[i];
       const p = d && snap.participants[d.lane];
@@ -238,9 +247,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         return;
       }
       const anim = animFor(snap.state, d.lane, celebrating);
-      const frameNo = frameAt(anim, now, celebrating !== null ? (celebrateFrom as number) : 0, reducedMotion.matches);
+      const m = moved[i] as { x: number; frame: number; bob: number };
+      // Victory and defeat keep their fixed timing from the celebration start (AC-FE-12 b).
+      const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, celebrateFrom as number, reduced) : m.frame;
       shown.push({ roleId: role.id, anim });
-      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: d.x });
+      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob });
       const pick = spriteFor(role, anim, (k) => residency.isReady(k));
       if (!phaser.textures.exists(pick.key)) {
         sp.setVisible(false); // placeholder itself not loaded yet
@@ -249,7 +260,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       sp.setTexture(pick.key, frameNo);
       if (pick.tint === null) sp.clearTint();
       else sp.setTint(pick.tint);
-      sp.setPosition(d.x, d.baseline).setScale(d.scale).setDepth(d.row).setVisible(true);
+      sp.setPosition(m.x, d.baseline - m.bob).setScale(d.scale).setDepth(d.row).setVisible(true);
     });
     residency.shown(shown, failedRoles, finish.since === null ? null : now - finish.since);
 
@@ -298,6 +309,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (newRace) {
       overlay.resetFind();
       findCut.reset();
+      motion.reset();
     }
     prevState = snap.state;
     prevWinner = !!snap.winner;
@@ -327,6 +339,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
     const target = snap.winner ? fin.target : found;
     const plan = planCamera(snap, target === null ? null : { lane: target });
+    const cut = target !== prevTarget; // a camera cut stays a cut: no easing across it
+    prevTarget = target;
     const wanted = wantedStrips({
       state: snap.state,
       participants: snap.participants,
@@ -341,7 +355,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       trace.draws++;
       trace.at = now;
       const strip = findCut.pin !== null && findCut.pin < snap.participants.length ? findCut.pin : null;
-      draw(snap, plan, now, strip);
+      draw(snap, plan, now, dt, cut, strip);
       const pinPlan = strip === null ? null : planStrip(snap, strip, plan.span).pin;
       overlay.update(
         snap,

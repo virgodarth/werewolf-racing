@@ -36,7 +36,7 @@ export type Trace = {
   winnerAt: number | null;
   celebrateFrom: number | null;
   finishShownAt: number[];
-  shown: { lane: number; anim: string; frame: number; scale: number; x: number }[];
+  shown: { lane: number; anim: string; frame: number; scale: number; x: number; bob: number }[];
   at: number;
   ticks: number;
   draws: number;
