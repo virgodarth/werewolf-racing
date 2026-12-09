@@ -6,11 +6,15 @@ export default defineConfig({
   timeout: 120_000,
   fullyParallel: false,
   workers: 1,
-  reporter: [['list']],
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0, // locally a flake should show, not be retried away
+  reporter: [['list'], ['junit', { outputFile: 'test-results/junit.xml' }]],
   use: {
     baseURL: 'http://127.0.0.1:4173/',
     channel: 'chrome',
     viewport: { width: 1280, height: 720 },
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     // Headless Chrome needs SwiftShader for WebGL on some machines.
     launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },

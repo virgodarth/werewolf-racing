@@ -75,11 +75,11 @@ export class Residency {
   private readonly resident = new Map<string, number>();
   private readonly pending = new Set<string>();
   private readonly broken = new Set<string>();
+  private closed = false;
 
   constructor(
     private readonly host: TextureHost,
     private readonly blobFor: (roleId: string, anim: Anim) => Blob | undefined,
-    private readonly cap = CAP,
   ) {}
 
   /** The placeholder set stays resident outside the cap. */
@@ -98,6 +98,7 @@ export class Residency {
 
   /** Marks this frame's wanted strips and requests every one without a texture, evicting as needed. */
   update(wanted: readonly string[]): void {
+    if (this.closed) return;
     const now = ++this.frame;
     for (const k of wanted) if (this.resident.has(k)) this.resident.set(k, now);
     for (const k of wanted) {
@@ -105,16 +106,18 @@ export class Residency {
       const slash = k.lastIndexOf('/');
       const blob = this.blobFor(k.slice(0, slash), k.slice(slash + 1) as Anim);
       if (!blob) continue; // a failed role: drawn with the placeholder, never requested
-      if (this.resident.size + this.pending.size >= this.cap && !this.evictOne(now)) return;
+      if (this.resident.size + this.pending.size >= CAP && !this.evictOne(now)) return;
       this.pending.add(k);
       this.host.create(k, blob).then(
         () => {
           this.pending.delete(k);
+          if (this.closed) return; // destroyed while in flight (RV-FE-10)
           this.resident.set(k, now);
           this.createdSinceFrame = true;
         },
         (e: unknown) => {
           this.pending.delete(k);
+          if (this.closed) return;
           this.broken.add(k);
           console.warn(`arena: texture ${k} failed: ${e instanceof Error ? e.message : String(e)}`);
         },
@@ -155,6 +158,7 @@ export class Residency {
 
   /** Removes every strip this residency created (destroy). */
   clear(): void {
+    this.closed = true;
     for (const k of this.resident.keys()) this.host.remove(k);
     for (const a of ANIMS) this.host.remove(keyOf(PLACEHOLDER, a));
     this.resident.clear();

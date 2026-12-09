@@ -1,10 +1,11 @@
 // Task 3.a measurement on this Mac (A-110): headed Chrome, 1920x1080, n=200, clock=60, three seeds.
 // Needs the production build served first:  npm run build && npx vite preview --host 127.0.0.1 --port 4173
-// Usage: node docs/delivery/WI-20261204-02/spike/measure.mjs <out dir> [device label]
+// Usage: node docs/delivery/WI-20261204-02/spike/measure.mjs <out dir> [device label] [json file name]
 import { chromium } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 
 const out = process.argv[2] ?? '.';
+const json = process.argv[4] ?? 'task-3a-mac.json';
 const device = process.argv[3] ?? 'this Mac';
 const BASE = 'http://127.0.0.1:4173/arena.html';
 const browser = await chromium.launch({ channel: 'chrome', headless: false });
@@ -34,20 +35,13 @@ for (const seed of [1, 2, 3]) {
   const s = await sizes(page);
   await page.waitForFunction(() => window.__arenaPerf, null, { timeout: 120_000, polling: 1000 });
   const perf = await page.evaluate(() => window.__arenaPerf);
-  if (seed === 1) await page.screenshot({ path: `${out}/harness-success-perf.png`, fullPage: true });
+  if (seed === 1) await page.screenshot({ path: `${out}/harness-success-perf-${json.replace('.json', '')}.png`, fullPage: true });
   rows.push({ seed, browser: `Chrome ${browser.version()}`, viewport: '1920x1080', ...perf, ...s });
   await page.close();
 }
 
-// Filtering comparison (A-107): the same frame, nearest and linear; the leader is at 1.0x and the rest at 0.75x.
-for (const filter of ['nearest', 'linear']) {
-  const page = await open(`n=200&seed=1&clock=60&lang=vi&filter=${filter}`);
-  await page.waitForFunction(() => document.querySelector('[data-testid=arena-status]')?.textContent === 'Đang đua', null, { timeout: 60_000 });
-  await page.waitForTimeout(4000);
-  await page.screenshot({ path: `${out}/filter-${filter}.png`, clip: { x: 960, y: 300, width: 560, height: 420 } });
-  await page.close();
-}
+// The filtering comparison of the gate (A-107) used a harness switch removed after decision 3; its shots stay in shots/.
 
-writeFileSync(`${out}/task-3a-mac.json`, JSON.stringify(rows, null, 2));
+writeFileSync(`${out}/${json}`, JSON.stringify(rows, null, 2));
 console.log(JSON.stringify(rows, null, 2));
 await browser.close();

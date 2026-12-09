@@ -36,10 +36,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?
   return e;
 };
 
-/** Whole seconds left, rounded up, as m:ss. */
+/** Whole seconds left, rounded up, as mm:ss (design spec E-14: "Còn lại 00:42"). */
 export const clockText = (ms: number): string => {
   const s = Math.ceil(Math.max(0, ms) / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
 export class Overlay {
@@ -50,8 +50,9 @@ export class Overlay {
   private readonly clock = el('span', 'ar-clock-digits');
   private readonly status = el('span', 'ar-status', 'arena-status');
   private readonly boardTitle = el('h2');
-  private readonly board = el('ol');
+  private readonly board = el('ol', undefined, 'leaderboard-list');
   private readonly rail = el('section', 'ar-rail');
+  private boardBox: HTMLElement | null = null;
   private readonly course = el('div', 'ar-course');
   private readonly legend = el('div', 'ar-legend');
   private readonly ends = el('div', 'ar-ends');
@@ -60,7 +61,7 @@ export class Overlay {
   private readonly findList = el('ul', 'ar-find-list');
   private readonly findLive = el('div', 'ar-find-live', 'find-live');
   private readonly follow = el('button', 'ar-follow', 'follow-leader');
-  private readonly cutNotice = el('div', 'ar-cut');
+  private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
   private shown = { clock: '', status: '', board: '', rail: '', runners: -1, cut: '', pin: '', enabled: '', following: '' };
   private last: { snap: Snapshot; drawn: readonly number[]; ranked: readonly number[]; focus: number; find: FindView } | null = null;
@@ -81,18 +82,24 @@ export class Overlay {
     clockBox.append(this.clockLabel, this.clock);
     const top = el('header', 'ar-top');
     top.append(this.brand, clockBox, this.status, this.controlsSlot);
+    this.status.setAttribute('role', 'status'); // the chip's three changes are announced (RV-UX-09)
     const boardBox = el('aside', 'ar-board');
+    this.boardBox = boardBox;
     boardBox.append(this.boardTitle, this.board);
 
     this.findInput.type = 'search';
     this.findInput.id = 'ar-find-input';
     this.findInput.autocomplete = 'off';
+    this.findInput.maxLength = 40; // a valid name is at most 40 code points (RV-UX-10)
+    this.findInput.setAttribute('aria-autocomplete', 'list');
     this.findInput.setAttribute('role', 'combobox');
     this.findInput.setAttribute('aria-expanded', 'false');
     this.findInput.setAttribute('aria-controls', 'ar-find-list');
     this.findLabel.htmlFor = 'ar-find-input';
     this.findList.id = 'ar-find-list';
     this.findList.setAttribute('role', 'listbox');
+    this.findList.setAttribute('aria-labelledby', 'ar-find-label');
+    this.findLabel.id = 'ar-find-label';
     this.findList.hidden = true;
     this.findLive.setAttribute('aria-live', 'polite');
     this.follow.type = 'button';
@@ -110,6 +117,10 @@ export class Overlay {
     this.root.append(top, boardBox, this.cutNotice, this.rail, this.course, findBox, this.ends, this.pinLabel, this.findLive, this.legend);
     parent.append(this.root);
     this.applyStatic();
+    // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
+    void document.fonts?.ready.then(() => {
+      this.shown.board = '';
+    });
   }
 
   // ---------- find (FR-26, FR-27, A-66, A-67, BR-07) ----------
@@ -135,6 +146,7 @@ export class Overlay {
   }
 
   private onKey(e: KeyboardEvent): void {
+    if (!this.enabled) return; // AC-FE-11 e: no activation while disabled, Escape included (RV-FE-12)
     if (e.key === 'Escape') {
       this.findInput.value = '';
       this.showOptions([]);
@@ -142,7 +154,7 @@ export class Overlay {
       this.handlers.onClear();
       return;
     }
-    if (!this.enabled || this.options.length === 0) return;
+    if (this.options.length === 0) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const n = this.options.length;
@@ -172,6 +184,7 @@ export class Overlay {
         const li = el('li', 'ar-find-option', 'find-result');
         li.id = `ar-find-opt-${i}`;
         li.setAttribute('role', 'option');
+        li.dataset.rank = String((this.last?.ranked.indexOf(lane) ?? -1) + 1); // rank when listed (QA-05)
         li.lang = 'vi';
         li.textContent = snap?.participants[lane]?.name ?? '';
         li.addEventListener('mousedown', (e) => {
@@ -243,6 +256,8 @@ export class Overlay {
     this.brand.textContent = s.brand;
     this.clockLabel.textContent = s.time_left;
     this.boardTitle.textContent = s.top10;
+    this.boardBox?.setAttribute('aria-label', s.top10);
+    this.rail.setAttribute('aria-label', s.camera);
     this.legend.replaceChildren(
       ...([
         ['lg-camera', s.camera],
@@ -295,14 +310,15 @@ export class Overlay {
 
     // Leaderboard: the final ranking once a winner is recorded, else the engine's top 10.
     const top = snap.rankings ? snap.rankings.slice(0, 10).map((r) => r.lane) : snap.top10;
-    const boardKey = top.join(',');
+    // Names are part of the key: a new race can have the same lane order with other runners (RV-FE-02).
+    const boardKey = top.map((l) => `${l}:${snap.participants[l]?.name}`).join('\n');
     if (boardKey !== this.shown.board) {
       this.shown.board = boardKey;
       this.board.replaceChildren(
         ...top.map((lane, i) => {
           const li = el('li', 'ar-row', 'leaderboard-row');
-          const rank = Object.assign(el('span', 'ar-row-rank'), { textContent: String(i + 1) });
-          const name = Object.assign(el('span', 'ar-row-name'), { textContent: snap.participants[lane]?.name ?? '' });
+          const rank = Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) });
+          const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: snap.participants[lane]?.name ?? '' });
           name.lang = 'vi'; // participant names are never translated (DA-15)
           li.append(rank, name);
           return li;
@@ -313,7 +329,8 @@ export class Overlay {
     }
 
     const rankOf = new Map(ranked.map((l, i) => [l, i + 1]));
-    const railKey = drawn.map((l) => `${l}:${rankOf.get(l)}`).join(',') + `|${focus}`;
+    const railKey =
+      drawn.map((l) => `${l}:${rankOf.get(l)}:${snap.participants[l]?.roleId}:${snap.participants[l]?.name}`).join('\n') + `|${focus}`;
     if (railKey !== this.shown.rail) {
       this.shown.rail = railKey;
       this.rail.replaceChildren(
@@ -321,14 +338,17 @@ export class Overlay {
           const p = snap.participants[lane];
           const role = p ? this.roles.get(p.roleId) : undefined;
           const plate = el('div', lane === focus ? 'ar-plate focus' : 'ar-plate', 'caption-plate');
-          const rank = Object.assign(el('span', 'ar-rank'), { textContent: String(rankOf.get(lane) ?? '') });
+          if (lane === focus) plate.setAttribute('aria-current', 'true'); // the character the camera is on
+          const rank = Object.assign(el('span', 'ar-rank', 'caption-rank'), { textContent: String(rankOf.get(lane) ?? '') });
           const fac = el('span', 'ar-fac');
           if (role) {
             fac.dataset.faction = role.faction;
             fac.innerHTML = FACTION_SYMBOL[role.faction]; // our own constant SVG, no user text
-            fac.title = s[`f_${role.faction}`];
+            const factionName = el('span', 'ar-sr-only');
+            factionName.textContent = s[`f_${role.faction}`]; // text for screen readers (RV-FE-14, WCAG 1.1.1)
+            fac.append(factionName);
           }
-          const name = Object.assign(el('span', 'ar-name'), { textContent: p?.name ?? '' });
+          const name = Object.assign(el('span', 'ar-name', 'caption-name'), { textContent: p?.name ?? '' });
           name.lang = 'vi';
           plate.append(rank, fac, name);
           return plate;

@@ -1,40 +1,43 @@
 // AC-FE-14: lifecycle. setActive, reuse over 20 races, heap after forced GC, destroy.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { countGlDraws, glDraws, trace, waitFrames } from './helpers';
 
 test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] } });
 
-type Trace = { ticks: number; draws: number; wantedWhileInactive: number };
-const trace = (p: Page) => p.evaluate(() => window.__arenaTest!.trace() as Trace);
-const stats = (p: Page) => p.evaluate(() => window.__arenaTest!.stats() as { residentStrips: number });
+const stats = (p: import('@playwright/test').Page) => p.evaluate(() => window.__arenaTest!.stats() as { residentStrips: number });
 
 test('a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame', async ({ page }) => {
+  await countGlDraws(page);
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
   await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
   await page.evaluate(() => window.__arenaTest!.setActive(false));
-  await expect(page.locator('.ar-root')).toBeHidden();
+  await expect(page.getByTestId('arena-root')).toBeHidden();
+  await waitFrames(page, 2);
   const a = await trace(page);
-  await page.waitForTimeout(500);
+  const gl = await glDraws(page);
+  await waitFrames(page, 30); // QA-02: a window of frames, not a sleep
   const b = await trace(page);
-  expect(b.ticks - a.ticks).toBeGreaterThan(10); // snapshot() keeps running
-  expect(b.draws).toBe(a.draws); // nothing drawn
+  expect(b.ticks - a.ticks).toBeGreaterThanOrEqual(25); // snapshot() keeps running
+  expect(b.draws).toBe(a.draws); // the arena draws nothing
+  expect(await glDraws(page)).toBe(gl); // and nothing renders the canvas (RV-FE-01)
   expect(b.wantedWhileInactive).toBeGreaterThan(0); // wanted strips stay current
   await page.evaluate(() => window.__arenaTest!.setActive(true));
-  await expect(page.locator('.ar-root')).toBeVisible();
+  await expect(page.getByTestId('arena-root')).toBeVisible();
   await expect.poll(async () => (await trace(page)).draws).toBeGreaterThan(b.draws);
 });
 
 // c, as amended by Virgo on 2026-12-09 (FE5-01): heap after GC at cycle 20 is within 10% of heap after cycle 10.
-// The heap grows over the first cycles while the 48-strip cache fills, so cycle 1 is no baseline.
-test('b, c: 20 races, each stopped after 2 s, on one arena; heap after cycle 20 within 10% of cycle 10', async ({ page }) => {
-  test.setTimeout(240_000);
+// Each race is stopped 2 s after it reaches RACING (ruling on RV-FE-03), so every cycle really races.
+test('b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10', async ({ page }) => {
+  test.setTimeout(300_000);
   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi&cycles=20');
   await expect.poll(() => page.evaluate(() => window.__arenaTest?.cycle ?? 0), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
-  const residentAfterFirst = (await stats(page)).residentStrips;
-  expect(residentAfterFirst).toBeGreaterThan(0);
-  await expect(page.getByTestId('harness-status')).toHaveText('Cycles done: 20', { timeout: 200_000 });
+  await expect(page.getByTestId('harness-status')).toHaveText('Cycles done: 20', { timeout: 280_000 });
   const t = await page.evaluate(() => window.__arenaTest!);
+  expect(t.racedCycles).toBe(20); // RV-FE-03: every cycle reached RACING
   expect(t.created).toEqual({ arenas: 1 }); // reused, never re-created
-  expect(await page.locator('canvas').count()).toBe(1);
+  await expect(page.locator('canvas')).toHaveCount(1); // QA-03: retrying
+  expect((await trace(page)).spritesCreated).toBe(10); // QA-07: the pool of 10 sprites, made once
   expect((await stats(page)).residentStrips).toBeGreaterThan(0); // textures kept between races (Q-01)
   expect((await trace(page)).wantedWhileInactive).toBeGreaterThan(0); // READY strips requested while inactive
   const { afterFirst, afterLast } = t.heap;
@@ -46,15 +49,21 @@ test('b, c: 20 races, each stopped after 2 s, on one arena; heap after cycle 20 
   expect(afterLast!).toBeLessThanOrEqual(mid * 1.1);
 });
 
-test('d: destroy removes the canvas, the overlay and the textures, and stops the frame loop', async ({ page }) => {
+test('d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
   await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
   await page.evaluate(() => window.__arenaTest!.destroy());
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
-  await expect(page.locator('.ar-root')).toHaveCount(0);
+  await expect(page.getByTestId('arena-root')).toHaveCount(0);
   expect((await stats(page)).residentStrips).toBe(0);
   const a = await trace(page);
-  await page.waitForTimeout(300);
+  await waitFrames(page, 20); // QA-02
   expect((await trace(page)).ticks).toBe(a.ticks);
+  await page.evaluate(() => window.__arenaTest!.destroy()); // RV-FE-10: a second unmount
+  await waitFrames(page, 5);
+  expect(errors).toEqual([]);
+  expect(await page.evaluate(() => window.onblur === null && window.onfocus === null)).toBe(true); // RV-FE-17
 });

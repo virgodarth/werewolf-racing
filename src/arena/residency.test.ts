@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Anim } from './assets';
 import { cutReady, keyOf, Residency, STRIP_BYTES, wantedStrips, type TextureHost, type WantInput } from './residency';
 
@@ -93,6 +93,50 @@ describe('residency (AC-FE-07 b to f)', () => {
     await flush();
     expect(host.textures.size).toBeLessThanOrEqual(48);
     for (const k of host.removed.slice(before)) expect(keys(49, 100)).not.toContain(k);
+  });
+
+  it('b (RV-FE-04): wanting a resident strip refreshes its last-wanted time, so the first-inserted strip is kept', async () => {
+    const host = new FakeHost();
+    const r = new Residency(host, blobFor);
+    r.update(keys(48)); // frame 1: R0..R47, R0 inserted first
+    await flush();
+    r.update([keyOf('R0', 'run')]); // frame 2: R0 wanted again
+    r.update([keyOf('R99', 'run')]); // frame 3: one eviction
+    await flush();
+    expect(host.removed).toEqual([keyOf('R1', 'run')]); // without the refresh, insertion order would evict R0
+    expect(host.textures.has(keyOf('R0', 'run'))).toBe(true);
+  });
+
+  it('b (RV-FE-04): with every resident strip wanted this frame, none is removed and the new one waits', async () => {
+    const host = new FakeHost();
+    const r = new Residency(host, blobFor);
+    r.update(keys(48));
+    await flush();
+    r.update([...keys(48), keyOf('R99', 'run')]);
+    await flush();
+    expect(host.removed).toEqual([]);
+    expect(host.textures.has(keyOf('R99', 'run'))).toBe(false);
+    expect(host.textures.size).toBe(48);
+  });
+
+  it('RV-FE-10: after clear() (destroy) a create still in flight is dropped quietly and nothing new is requested', async () => {
+    const host = new FakeHost();
+    host.auto = false;
+    const r = new Residency(host, blobFor);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let failNext = true;
+    host.create = (key: string) =>
+      new Promise<void>((res, rej) => host.waiting.push(() => (failNext ? rej(new Error('game destroyed')) : (host.textures.set(key, STRIP_BYTES), res()))));
+    r.update(keys(2));
+    r.clear();
+    host.waiting.forEach((f) => f());
+    await flush();
+    expect(warn).not.toHaveBeenCalled();
+    expect(r.residentCount).toBe(0);
+    failNext = false;
+    r.update(keys(3, 10));
+    expect(host.waiting).toHaveLength(2); // no new request after clear()
+    warn.mockRestore();
   });
 
   it('b: the placeholder set is outside the cap', async () => {

@@ -1,13 +1,13 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&filter=linear]
-// [&cycles=1-50][&cam=A|B|C|D]: with cycles, each race is stopped 2 s after it starts and the next one runs on the same arena (AC-FE-14).
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1].
+// With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
+// With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // Builds a game from the roster, preloads art, mounts the arena, starts the race and records frames.
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
-import { createGame, type GameEvent, type GameState, type Role } from '../engine';
-import { arenaStats, arenaTrace, setGateCamera, setGateFilter, type ArenaHandle } from './arena';
-import { CAMERA_OPTIONS } from './camera';
+import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
+import { arenaStats, arenaTrace, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
-import { PerfRecorder, type ArenaPerf } from './perf';
+import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
 
 declare global {
@@ -20,8 +20,14 @@ declare global {
       setLang(lang: Lang): void;
       setActive(active: boolean): void;
       destroy(): void;
+      /** Stop the race, deal again with these names and start: the host fixing a wrong list (RV-FE-02). */
+      newRace(names: string[]): void;
+      /** From WINNER_CELEBRATION: restart and startRace in one task, with no READY frame (RV-FE-08). */
+      raceAgain(): void;
       created: { arenas: number };
       cycle: number;
+      /** Cycles in which the state reached RACING before the stop (RV-FE-03). */
+      racedCycles: number;
       heap: { afterFirst: number | null; afterLast: number | null; byCycle: (number | null)[]; resident: number[] };
     };
     gc?: () => void;
@@ -38,6 +44,7 @@ const LONG_NAMES: Record<number, string> = {
   9: 'Lương Thị Ngọc Diễm Trịnh Công Sơn Thịnh',
   150: 'Đoàn Nguyễn Hải Đăng Tôn Nữ Thục Quyên Ý',
 };
+const STOP_AFTER_RACING_MS = 2000; // AC-FE-14 c ruling (RV-FE-03): 2 s after the state reaches RACING
 
 const page = document.getElementById('harness') as HTMLElement;
 const host = document.getElementById('arena') as HTMLElement;
@@ -50,6 +57,14 @@ function intParam(q: URLSearchParams, key: string, min: number, max: number): nu
   if (v === null || !/^\d+$/.test(v)) return null;
   const n = Number(v);
   return n >= min && n <= max ? n : null;
+}
+
+function deepFreeze<T>(o: T): T {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o)) deepFreeze(v);
+  }
+  return o;
 }
 
 async function main(): Promise<void> {
@@ -66,12 +81,11 @@ async function main(): Promise<void> {
     return;
   }
   let lang: Lang = langParam;
-  if (q.get('filter') === 'linear') setGateFilter('linear'); // Task 3.a filtering comparison (A-107)
-  const cam = q.get('cam');
-  if (cam === 'A' || cam === 'B' || cam === 'C' || cam === 'D') setGateCamera(CAMERA_OPTIONS[cam]); // T-FE-14, FE1-02
   const roles = roster.roles as Role[];
   const runners = names ?? Array.from({ length: n }, (_, i) => LONG_NAMES[i] ?? `Người chạy ${String(i + 1).padStart(3, '0')}`);
-  const game = createGame(roles);
+  const real = createGame(roles);
+  const game: Game =
+    q.get('freeze') === '1' ? { ...real, snapshot: () => deepFreeze(real.snapshot()) } : real;
   game.confirmSetup({ names: runners, clockSeconds: clock, seed });
   game.revealDone();
 
@@ -88,8 +102,12 @@ async function main(): Promise<void> {
   };
   const describe = (e: GameEvent) => (e.type === 'state' ? `state ${e.state}` : e.type === 'winner' ? `winner lane ${e.lane} ${e.method}` : e.type);
 
-  // Followed through onEvents, so the recorder adds no snapshot() call of its own.
-  let state: GameState = 'START_COUNTDOWN';
+  // Followed through events, so the recorder adds no snapshot() call of its own.
+  let state: GameState = 'READY';
+  const follow = (events: GameEvent[]) => {
+    for (const e of events) if (e.type === 'state') state = e.state;
+  };
+  let raceSeed = seed;
   let handle: ArenaHandle;
   const created = { arenas: 0 };
   try {
@@ -100,57 +118,72 @@ async function main(): Promise<void> {
       strings: arenaStrings[lang],
       lang,
       onEvents: (events) => {
-        for (const e of events) if (e.type === 'state') state = e.state;
+        follow(events);
         note(`onEvents: ${events.map(describe).join(', ')}`);
       },
       onFinishShown: () => {
         note('onFinishShown');
-        game.celebrationStarted();
+        follow(game.celebrationStarted());
       },
     });
   } catch (e) {
     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
     return;
   }
-  window.__arenaTest = {
+  const test = (window.__arenaTest = {
     log,
     stats: () => arenaStats(handle),
     trace: () => arenaTrace(handle),
-    setLang(next) {
+    setLang(next: Lang) {
       lang = next;
       handle.setStrings(arenaStrings[next], next);
     },
-    setActive: (on) => handle.setActive(on),
+    setActive: (on: boolean) => handle.setActive(on),
     destroy: () => handle.destroy(),
+    newRace(list: string[]) {
+      follow(game.stopRace(performance.now()));
+      raceSeed = (raceSeed + 1) >>> 0;
+      follow(game.confirmSetup({ names: list, clockSeconds: clock, seed: raceSeed }));
+      follow(game.revealDone());
+      follow(game.startRace(performance.now()));
+    },
+    raceAgain() {
+      raceSeed = (raceSeed + 1) >>> 0;
+      follow(game.restart(raceSeed));
+      follow(game.startRace(performance.now()));
+    },
     created,
     cycle: 0,
-    heap: { afterFirst: null, afterLast: null, byCycle: [], resident: [] },
-  };
+    racedCycles: 0,
+    heap: { afterFirst: null as number | null, afterLast: null as number | null, byCycle: [] as (number | null)[], resident: [] as number[] },
+  });
   if (cycles > 0) {
     void runCycles(cycles, handle);
     return;
   }
-  /** Each race stopped 2 s after its start; READY spent inactive, as while WI-03 shows Reveal (AC-FE-14). */
+
+  /** Each race stopped 2 s after it reaches RACING; READY spent inactive, as while WI-03 shows Reveal (AC-FE-14). */
   async function runCycles(count: number, h: ArenaHandle): Promise<void> {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const test = window.__arenaTest!;
     for (let c = 1; c <= count; c++) {
       if (c > 1) {
-        game.confirmSetup({ names: runners, clockSeconds: clock as number, seed: ((seed as number) + c) >>> 0 });
-        game.revealDone();
+        follow(game.confirmSetup({ names: runners, clockSeconds: clock as number, seed: ((seed as number) + c) >>> 0 }));
+        follow(game.revealDone());
         h.setActive(false);
         await wait(300);
         h.setActive(true);
       }
-      game.startRace(performance.now());
-      await wait(2000);
-      game.stopRace(performance.now());
+      follow(game.startRace(performance.now()));
+      while (state !== 'RACING') await wait(16);
+      await wait(STOP_AFTER_RACING_MS);
+      if (state === 'RACING') test.racedCycles++;
+      follow(game.stopRace(performance.now()));
       await wait(100);
       test.cycle = c;
       status(`Cycle ${c} of ${count}`);
       const heap = await heapAfterGc();
       test.heap.byCycle.push(heap);
-      test.heap.resident.push((arenaStats(h)?.residentStrips ?? 0));
+      test.heap.resident.push(arenaStats(h)?.residentStrips ?? 0);
       if (c === 1) test.heap.afterFirst = heap;
     }
     test.heap.afterLast = await heapAfterGc();
@@ -161,44 +194,34 @@ async function main(): Promise<void> {
 
   const perf = new PerfRecorder();
   const panel = page.querySelector('[data-testid=perf-panel]') as HTMLElement;
-  let last = performance.now();
+  let last: number | null = null;
   let shownAt = 0;
-  const tick = () => {
-    const now = performance.now();
-    const st = state;
-    if (st === 'RACING') perf.frame(now - last);
-    last = now;
+  const tick = (t: number) => {
+    // A-110: the requestAnimationFrame interval, from the frame timestamp, not from when this callback runs (RV-FE-20).
+    if (state === 'RACING' && last !== null) perf.frame(t - last);
+    last = t;
     const stats = arenaStats(handle);
-    if ((st === 'FINISHED' || st === 'WINNER_CELEBRATION') && !window.__arenaPerf && stats) {
+    if ((state === 'FINISHED' || state === 'WINNER_CELEBRATION') && !window.__arenaPerf && stats) {
       const mem = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
       const artBytes = performance
         .getEntriesByType('resource')
         .filter((r) => r.name.includes('/art/'))
         .reduce((a, r) => a + (r as PerformanceResourceTiming).encodedBodySize, 0);
-      window.__arenaPerf = {
-        device: q.get('device') ?? navigator.userAgent,
-        ...perf.summary(),
-        uploadLongFrames: stats.uploadLongFrames,
-        peakTextureBytes: stats.peakTextureBytes,
-        artBytes,
-        popInFrames: stats.popInFrames,
-        finishPlaceholderFrames: stats.finishPlaceholderFrames,
-        heapBytes: mem ? mem.usedJSHeapSize : null,
-      };
+      window.__arenaPerf = perfResult(q.get('device') ?? navigator.userAgent, perf, stats, artBytes, mem ? mem.usedJSHeapSize : null);
       panel.textContent = Object.entries(window.__arenaPerf)
         .map(([k, v]) => `${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`)
         .join('\n');
       if (art.failed.length) panel.textContent += `\nart failures: ${art.failed.join(', ')}`;
       return; // recording ends at FINISHED
     }
-    if (stats && now - shownAt > 500) {
-      shownAt = now;
+    if (stats && t - shownAt > 500) {
+      shownAt = t;
       const s = perf.summary();
       panel.textContent = `frames ${perf.count} · median ${s.medianFps.toFixed(1)} fps · 1% low ${s.low1Fps.toFixed(1)} fps · long ${s.longFrames} · resident strips ${stats.residentStrips} · pop-in ${stats.popInFrames} · peak textures ${(stats.peakTextureBytes / 1e6).toFixed(1)} MB`;
     }
     requestAnimationFrame(tick);
   };
-  game.startRace(performance.now());
+  follow(game.startRace(performance.now()));
   requestAnimationFrame(tick);
 }
 

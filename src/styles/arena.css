@@ -208,7 +208,7 @@
 }
 .ar-legend {
   position: absolute;
-  top: 696px;
+  top: 594px;
   right: 40px;
   display: flex;
   gap: 18px;
@@ -236,9 +236,10 @@
 .ar-legend .lg-density::before {
   background: var(--color-density);
 }
+/* Start and finish labels on their own row, below the pin label's row, so the two never collide (RV-UX-06) */
 .ar-ends {
   position: absolute;
-  top: 676px;
+  top: 698px;
   left: 40px;
   width: 1200px;
   display: flex;
@@ -265,7 +266,7 @@
   font: 600 15px/var(--lh-list) var(--font-text);
 }
 .ar-find-input {
-  width: 300px;
+  width: 240px;
   height: var(--size-target);
   box-sizing: border-box;
   padding: 0 12px;
@@ -331,15 +332,21 @@
 }
 .ar-find-live {
   position: absolute;
-  top: 696px;
+  top: 698px;
   left: 330px;
   max-width: 560px;
   background: var(--color-plate);
   color: #fff;
   font: 600 13px/var(--lh-list) var(--font-text);
 }
-.ar-find-live:empty {
-  display: none;
+/* No rule hides .ar-find-live when empty: it must already be in the accessibility tree when text arrives (RV-UX-01). */
+.ar-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .ar-pin {
   position: absolute;

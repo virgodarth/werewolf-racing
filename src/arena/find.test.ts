@@ -76,6 +76,19 @@ describe('find cut and Follow leader (AC-FE-11 b, d; AC-FE-07 e)', () => {
     expect(f.frame(5001, ready)).toBeNull();
   });
 
+  it('RV-FE-09: a second find during a cut keeps the old target until the new cut starts, never the leader', () => {
+    const f = new FindCut();
+    f.find(7, 0);
+    expect(f.frame(0, ready)).toBe(7);
+    f.find(9, 1000);
+    expect(f.frame(1000, notReady)).toBe(7); // waiting for 9's texture: still on 7, not the leader
+    expect(f.following).toBe(false);
+    expect(f.frame(1249, notReady)).toBe(7);
+    expect(f.frame(1250, notReady)).toBe(9);
+    expect(f.frame(4250, notReady)).toBe(9);
+    expect(f.frame(4251, notReady)).toBeNull();
+  });
+
   it('Follow leader while released returns at once; clearPin removes the pin; reset drops everything', () => {
     const f = new FindCut();
     f.find(7, 0);

@@ -14,7 +14,7 @@ export class FindCut {
   /** One match: pin it and ask for a cut; a find during a cut restarts with the new target. */
   find(lane: number, now: number): void {
     this.pin = lane;
-    this.cut = null;
+    // A running cut holds until the new one starts, so the camera never falls back to the leader between them.
     this.request = { lane, at: now };
   }
 

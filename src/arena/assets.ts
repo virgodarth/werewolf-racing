@@ -68,7 +68,11 @@ export async function preloadArt(
           console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
         }
       }
-      onProgress?.(++done, ids.length);
+      try {
+        onProgress?.(++done, ids.length);
+      } catch {
+        // A caller's progress display failing must not stop the load (RV-FE-18): §7 says never rejects.
+      }
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, ids.length) }, worker));

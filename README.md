@@ -117,9 +117,8 @@ Start it as in "Run locally", with the query parameters below.
 | `clock` | 22 to 900 | required | Race clock in seconds |
 | `lang` | `vi`, `en` | `en` | Overlay language |
 | `names` | `a\|b\|c` | none | Runner names; replaces `n` |
-| `filter` | `linear` | nearest | Texture filter: `linear` instead of the default nearest, to compare how the pixel art looks |
-| `cycles` | 1 to 50 | none | Runs that many races on one arena; each stops 2 s after it starts |
-| `cam` | `A`, `B`, `C`, `D` | `B` | Camera option from `CAMERA_OPTIONS` in `src/arena/camera.ts`. A: the design spec's camera. B: A plus a 76 px minimum gap between characters (the default). C: 5% span. D: 4% span, other characters at 0.6x |
+| `cycles` | 1 to 50 | none | Runs that many races on one arena; each stops 2 s after it reaches RACING |
+| `freeze` | `1` | off | Hands the arena deep-frozen snapshots, so any write to one throws (a check that the arena never writes to engine data) |
 | `device` | text | none | Label stored in the perf result |
 
 With a missing or out-of-range `n`, `seed` or `clock`, or a bad `lang`, the page prints the allowed ranges and starts nothing. At the end of a race, `window.__arenaPerf` holds `device`, `medianFps`, `low1Fps`, `longFrames`, `uploadLongFrames`, `peakTextureBytes`, `artBytes`, `popInFrames`, `finishPlaceholderFrames` and `heapBytes`, and the page shows them in the perf panel.

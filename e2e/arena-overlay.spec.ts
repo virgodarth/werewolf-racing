@@ -7,7 +7,7 @@ const EVIDENCE = process.env.EVIDENCE_DIR;
 function audit(page: Page) {
   return page.evaluate(() => {
     const root = document.querySelector<HTMLElement>('[data-testid=arena-overlay]')!;
-    const scale = document.querySelector('.ar-stage')!.getBoundingClientRect().width / 1280;
+    const scale = document.querySelector('[data-testid=arena-stage]')!.getBoundingClientRect().width / 1280;
     const lum = (c: string) => {
       const [r, g, b] = c.match(/[\d.]+/g)!.map(Number).map((v) => {
         v /= 255;
@@ -29,6 +29,7 @@ function audit(page: Page) {
       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
       if (!own) continue;
       const cs = getComputedStyle(e);
+      if (cs.clipPath === 'inset(50%)') continue; // visually hidden text for screen readers (faction names), not drawn
       const id = `${e.className || e.tagName} "${e.textContent!.slice(0, 20)}"`;
       if (cs.display !== 'inline' && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) problems.push(`clipped ${id}`);
       if (cs.textOverflow === 'ellipsis') problems.push(`ellipsis ${id}`);
@@ -37,12 +38,12 @@ function audit(page: Page) {
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       if (ratio < 4.5) problems.push(`contrast ${ratio.toFixed(2)} ${id}`);
       const px = parseFloat(cs.fontSize) * scale;
-      if (e.classList.contains('ar-name')) {
+      if (e.dataset.testid === 'caption-name') {
         sizes.plate!.push(px);
         const lines = Math.round(e.getBoundingClientRect().height / (parseFloat(cs.lineHeight) * scale));
         if (lines > 2) problems.push(`${lines} lines ${id}`);
       }
-      if (e.classList.contains('ar-row-name')) sizes.row!.push(parseFloat(cs.fontSize));
+      if (e.dataset.testid === 'leaderboard-name') sizes.row!.push(parseFloat(cs.fontSize));
     }
     const timer = root.querySelector<HTMLElement>('[role=timer]')!;
     const ctx = document.createElement('canvas').getContext('2d')!;
@@ -66,7 +67,7 @@ for (const size of [
       const status = page.getByTestId('arena-status');
       await expect(status).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 30_000 });
       await expect(page.getByTestId('controls-slot')).toBeEmpty();
-      await expect(page.getByRole('timer')).toHaveText('1:00');
+      await expect(page.getByRole('timer')).toHaveText('01:00');
       // Countdown: lanes 0 to 9, which hold four 40-code-point names and V060's role name.
       const start = await audit(page);
       expect(start.lang).toBe(lang);
@@ -75,16 +76,17 @@ for (const size of [
       if (EVIDENCE && size.width === 1920) await page.screenshot({ path: `${EVIDENCE}/arena-stage-loading-${lang}.png` });
 
       await expect(status).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 10_000 });
-      await page.waitForTimeout(3000);
+      await expect(page.getByRole('timer')).toHaveText(/^00:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
       const racing = await audit(page);
       expect(racing.problems).toEqual([]);
       expect(racing.plates).toBeGreaterThanOrEqual(1);
       expect(racing.plates).toBeLessThanOrEqual(10);
       await expect(page.getByTestId('leaderboard-row')).toHaveCount(10);
-      await expect(page.locator('ol > [data-testid=leaderboard-row]')).toHaveCount(10);
-      await expect(page.locator('.ar-row-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+      await expect(page.getByTestId('leaderboard-list').getByTestId('leaderboard-row')).toHaveCount(10);
+      await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'OL');
+      await expect(page.getByTestId('leaderboard-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
       // Caption plates in rank order: their rank chips ascend.
-      const chips = (await page.locator('[data-testid=caption-plate] .ar-rank').allTextContents()).map(Number);
+      const chips = (await page.getByTestId('caption-rank').allTextContents()).map(Number);
       expect(chips).toEqual([...chips].sort((a, b) => a - b));
       for (const px of racing.sizes.row!) expect(px).toBeGreaterThanOrEqual(13); // 15 shrinking to 13, then wrap
       if (size.height === 1080) {
@@ -124,13 +126,14 @@ test('status chip reads "Đã về đích" at the finish', async ({ page }) => {
   await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
 });
 
-test('harness: out-of-range parameters list the allowed ranges and start nothing', async ({ page }) => {
+test('harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page', async ({ page }) => {
   for (const q of ['n=0&seed=1&clock=60', 'n=201&seed=1&clock=60', 'n=5&seed=1&clock=21', 'n=5&seed=1&clock=901', 'n=abc&seed=1&clock=60', 'n=5&clock=60']) {
     await page.goto(`arena.html?${q}`);
     await expect(page.getByTestId('harness-status')).toContainText('Not started. Allowed: n: 1 to 200');
     await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+    expect((await page.getByTestId('harness-status').boundingBox())!.y).toBeLessThan(100); // RV-FE-21
   }
-  if (EVIDENCE) await page.locator('#harness').screenshot({ path: `${EVIDENCE}/harness-empty-out-of-range.png` });
+  if (EVIDENCE) await page.getByTestId('harness').screenshot({ path: `${EVIDENCE}/harness-empty-out-of-range.png` });
 });
 
 test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text', async ({ page }) => {
@@ -143,5 +146,32 @@ test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness sh
   await page.goto('arena.html?n=5&seed=1&clock=60&lang=en');
   await expect(page.getByTestId('harness-status')).toHaveText('Arena error: WEBGL_UNAVAILABLE', { timeout: 30_000 });
   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
-  if (EVIDENCE) await page.locator('#harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
+  if (EVIDENCE) await page.getByTestId('harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
+});
+
+test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with the ten fields in order, and the page shows the same', async ({ page }) => {
+  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
+  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  expect(await page.evaluate(() => window.__arenaPerf)).toBeUndefined();
+  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 60_000 });
+  await expect.poll(() => page.evaluate(() => window.__arenaPerf)).toBeTruthy();
+  const perf = (await page.evaluate(() => window.__arenaPerf))!;
+  expect(Object.keys(perf)).toEqual([
+    'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
+  ]);
+  expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
+  for (const [k, v] of Object.entries(perf)) {
+    await expect(page.getByTestId('perf-panel')).toContainText(`${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`);
+  }
+});
+
+test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('arena.html?seed=1&clock=60&lang=en&freeze=1&names=' + encodeURIComponent('An|Bình|Chi|Dũng|Em'));
+  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await page.getByTestId('find-input').fill('Chi');
+  await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
+  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
+  expect(errors).toEqual([]);
 });

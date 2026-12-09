@@ -1,38 +1,69 @@
-// AC-FE-12: animations by state and the finish moment. Read through the harness's trace of what each drawn
-// lane shows (window.__arenaTest.trace()). The timeout pick (c) is proved in animation.test.ts: at clock ≥ 22 s the
+// AC-FE-12: animations by state and the finish moment, read through the harness's trace of what each drawn lane
+// shows (window.__arenaTest.trace()). The timeout pick (c) is proved in animation.test.ts: at clock ≥ 22 s the
 // engine's frozen movement model gives no timeout seed (40,000 races searched, slowest finish 21.9 s).
 import { expect, test, type Page } from '@playwright/test';
+import { trace, waitFrames } from './helpers';
 
 const EVIDENCE = process.env.EVIDENCE_DIR;
-type Shown = { lane: number; anim: string; frame: number; scale: number };
-type Trace = { winnerAt: number | null; celebrateFrom: number | null; finishShownAt: number[]; shown: Shown[] };
-const trace = (p: Page) => p.evaluate(() => window.__arenaTest?.trace() as Trace | undefined);
 const status = (p: Page) => p.getByTestId('arena-status');
 
-test('a, b, d: idle in the countdown, run while racing, then victory and defeat; onFinishShown once at +1,500 ms', async ({ page }) => {
+/** Samples lane 0's frame number and the draw time over `ms`, in the page, once per animation frame. */
+const sampleFrames = (p: Page, ms: number) =>
+  p.evaluate(
+    (span) =>
+      new Promise<{ at: number; frame: number; anim: string }[]>((resolve) => {
+        const out: { at: number; frame: number; anim: string }[] = [];
+        const t0 = performance.now();
+        const f = () => {
+          const t = window.__arenaTest!.trace() as { at: number; shown: { lane: number; frame: number; anim: string }[] };
+          const s = t.shown[0];
+          if (s) out.push({ at: t.at, frame: s.frame, anim: s.anim });
+          if (performance.now() - t0 < span) requestAnimationFrame(f);
+          else resolve(out);
+        };
+        requestAnimationFrame(f);
+      }),
+    ms,
+  );
+
+/** Frames per ms from samples: counts frame changes, with wrap-around after frame 7. */
+const msPerFrame = (s: { at: number; frame: number }[]) => {
+  let steps = 0;
+  for (let i = 1; i < s.length; i++) steps += (s[i]!.frame - s[i - 1]!.frame + 8) % 8;
+  return (s.at(-1)!.at - s[0]!.at) / steps;
+};
+
+test('a, b, d: idle at 150 ms and run at 80 ms a frame, then victory and defeat; onFinishShown once at +1,500 ms', async ({ page }) => {
   await page.goto('arena.html?n=30&seed=1&clock=60&lang=en');
   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
-  await expect.poll(async () => (await trace(page))?.shown.map((s) => s.anim) ?? []).toEqual(Array(10).fill('idle'));
+  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(10).fill('idle'));
+  // QA-06: timing, not only the animation name. 1.2 s of idle frames, then 1.2 s of run frames.
+  const idle = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'idle');
+  expect(msPerFrame(idle)).toBeGreaterThan(135);
+  expect(msPerFrame(idle)).toBeLessThan(165);
   await expect(status(page)).toHaveText('Racing', { timeout: 10_000 });
-  await expect.poll(async () => new Set((await trace(page))?.shown.map((s) => s.anim))).toEqual(new Set(['run']));
-  // Frames advance while racing.
-  const f1 = (await trace(page))!.shown[0]!.frame;
-  await expect.poll(async () => (await trace(page))!.shown[0]!.frame, { timeout: 2000 }).not.toBe(f1);
+  await expect.poll(async () => new Set((await trace(page)).shown.map((s) => s.anim))).toEqual(new Set(['run']));
+  const run = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'run');
+  expect(msPerFrame(run)).toBeGreaterThan(72);
+  expect(msPerFrame(run)).toBeLessThan(88);
 
   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);
-  await expect.poll(async () => (await trace(page))!.shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
-  const t = (await trace(page))!;
+  await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
+  const t = await trace(page);
   expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(1);
   for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('defeat');
   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/finish-success-victory-defeat.png` });
-  // Defeat plays once (8 x 120 ms) and holds its last frame.
-  await page.waitForTimeout(1100);
-  for (const s of (await trace(page))!.shown.filter((x) => x.lane !== winnerLane)) expect(s.frame).toBe(7);
+  // Defeat plays once (8 x 120 ms) and holds its last frame (QA-01: polled, not slept).
+  await expect
+    .poll(async () => (await trace(page)).shown.filter((x) => x.lane !== winnerLane).every((s) => s.frame === 7), { timeout: 3000 })
+    .toBe(true);
+  await waitFrames(page, 30);
+  for (const s of (await trace(page)).shown.filter((x) => x.lane !== winnerLane)) expect(s.frame).toBe(7);
   // d: exactly one onFinishShown, 1,500 ms after the winner event (one frame of slack).
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown');
-  await page.waitForTimeout(1000);
-  const done = (await trace(page))!;
+  await waitFrames(page, 60); // QA-02: a window of frames in which a second call would show
+  const done = await trace(page);
   expect(done.finishShownAt).toHaveLength(1);
   const after = done.finishShownAt[0]! - done.winnerAt!;
   expect(after).toBeGreaterThanOrEqual(1500);
@@ -40,17 +71,24 @@ test('a, b, d: idle in the countdown, run while racing, then victory and defeat;
   expect((await page.getByTestId('event-log').textContent())!.match(/onFinishShown/g)).toHaveLength(1);
 });
 
-test('e: under prefers-reduced-motion every character holds frame 0', async ({ page }) => {
+test('e: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('arena.html?n=30&seed=1&clock=60&lang=en');
+  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
   await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
-  for (let i = 0; i < 5; i++) {
-    const t = (await trace(page))!;
-    expect(t.shown.length).toBeGreaterThan(0);
-    for (const s of t.shown) expect(s.frame).toBe(0);
-    await page.waitForTimeout(150);
-  }
+  const samples = await sampleFrames(page, 600);
+  expect(samples.length).toBeGreaterThan(10);
+  for (const s of samples) expect(s.frame).toBe(0);
+  // QA-06: the camera cuts. The frame the target becomes the 1.0x character, it is already at its final x.
+  const before = await trace(page);
+  const target = before.shown.find((s) => s.scale !== 1)!.lane;
+  const name = ['An', 'Bình', 'Chi', 'Dũng', 'Em'][target]!;
+  await page.getByTestId('find-input').fill(name);
+  await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === target)?.scale, { timeout: 1000 }).toBe(1);
+  const a = (await trace(page)).shown.find((s) => s.lane === target)!.x;
+  await waitFrames(page, 2);
+  const b = (await trace(page)).shown.find((s) => s.lane === target)!.x;
+  expect(Math.abs(b - a)).toBeLessThan(20); // no pan: frame to frame it moves only with the race, not across the stage
   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
-  await page.waitForTimeout(500);
-  for (const s of (await trace(page))!.shown) expect(s.frame).toBe(0);
+  await waitFrames(page, 30);
+  for (const s of (await trace(page)).shown) expect(s.frame).toBe(0);
 });

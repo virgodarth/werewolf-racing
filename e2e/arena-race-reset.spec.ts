@@ -1,0 +1,42 @@
+// A new race shows only the new race (RV-FE-02, RV-FE-08), and the arena runs one frame loop (RV-FE-01, AC-FE-06 a).
+import { expect, test } from '@playwright/test';
+import { countGlDraws, glDraws, trace, waitFrames } from './helpers';
+
+const FIRST = ['An', 'Bình', 'Chi', 'Dũng', 'Em', 'Giang', 'Hà', 'Khoa', 'Lan', 'Minh'];
+const FIXED = ['Nga', 'Oanh', 'Phúc', 'Quân', 'Rạng', 'Sơn', 'Tâm', 'Uyên', 'Vy', 'Xuân'];
+const status = (p: import('@playwright/test').Page) => p.getByTestId('arena-status');
+
+test('RV-FE-02: stopped in the countdown and dealt again, the board and plates show the new names', async ({ page }) => {
+  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
+  await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
+  await expect(page.getByTestId('caption-name')).toHaveCount(10);
+  await page.evaluate((names) => window.__arenaTest!.newRace(names), FIXED);
+  await expect(status(page)).toHaveText('Get ready');
+  await expect(page.getByTestId('caption-name')).toHaveText(FIXED);
+  await expect(page.getByTestId('leaderboard-name')).toHaveText(FIXED);
+});
+
+test('RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement', async ({ page }) => {
+  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
+  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+  await page.getByTestId('find-input').fill('Khoa');
+  await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
+  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
+  await page.evaluate(() => window.__arenaTest!.raceAgain());
+  await expect(status(page)).toHaveText('Get ready');
+  await expect(page.getByTestId('strip-pin')).toBeHidden();
+  await expect(page.getByTestId('find-input')).toHaveValue('');
+  await expect(page.getByTestId('find-live')).toHaveText('');
+});
+
+test('RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing', async ({ page }) => {
+  await countGlDraws(page);
+  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
+  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+  expect((await trace(page)).phaserLoopRunning).toBe(false);
+  await page.evaluate(() => window.__arenaTest!.setActive(false));
+  await waitFrames(page, 5);
+  const before = await glDraws(page);
+  await waitFrames(page, 60);
+  expect(await glDraws(page)).toBe(before);
+});

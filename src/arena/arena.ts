@@ -6,7 +6,7 @@ import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
-import { DEFAULT_CAMERA, MAX_DRAWN, planCamera, type CameraPlan, type CameraTuning } from './camera';
+import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
 import { FrameLoop } from './loop';
 import { animFor, FinishDirector, frameAt } from './animation';
 import { FindCut } from './find';
@@ -54,16 +54,6 @@ const traceByHandle = new WeakMap<ArenaHandle, () => unknown>();
 /** Harness-only: the finish trace the e2e checks read. Not part of the index surface. */
 export const arenaTrace = (h: ArenaHandle): unknown => traceByHandle.get(h)?.();
 
-/** Task 3.a gate only (A-107): the harness compares nearest with linear filtering. Not part of the index surface. */
-let gateFilter: 'nearest' | 'linear' = 'nearest';
-export const setGateFilter = (mode: 'nearest' | 'linear'): void => {
-  gateFilter = mode;
-};
-/** Harness only: show another camera option (FE1-02). The default is option B, Virgo's pick of 2026-12-09. */
-let gateCamera: CameraTuning = DEFAULT_CAMERA;
-export const setGateCamera = (tuning: CameraTuning): void => {
-  gateCamera = tuning;
-};
 
 const W = 1280;
 const H = 720;
@@ -87,8 +77,7 @@ function phaserHost(game: Phaser.Game): TextureHost {
         img.src = url;
         await img.decode();
         if (game.textures.exists(key)) game.textures.remove(key);
-        const tex = game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
-        if (tex && gateFilter === 'linear') tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+        game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
       } finally {
         URL.revokeObjectURL(url);
       }
@@ -106,6 +95,8 @@ function phaserHost(game: Phaser.Game): TextureHost {
 
 class ArenaScene extends Phaser.Scene {
   sprites: Phaser.GameObjects.Sprite[] = [];
+  /** Sprites ever made: the pool is made once and reused race after race (AC-FE-14 b, QA-07). */
+  created = 0;
   strip!: Phaser.GameObjects.Graphics;
 
   create(): void {
@@ -115,7 +106,10 @@ class ArenaScene extends Phaser.Scene {
     g.fillStyle(COLOR.road).fillRect(0, 262, W, 130);
     g.fillStyle(COLOR.plate).fillRect(0, 468, W, H - 468);
     this.strip = this.add.graphics().setDepth(10);
-    for (let i = 0; i < MAX_DRAWN; i++) this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
+    for (let i = 0; i < MAX_DRAWN; i++) {
+      this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
+      this.created++;
+    }
   }
 }
 
@@ -124,12 +118,17 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const roles = new Map(options.roles.map((r) => [r.id, r]));
   const root = document.createElement('div');
   root.className = 'ar-root';
+  root.dataset.testid = 'arena-root';
   const stage = document.createElement('div');
   stage.className = 'ar-stage';
+  stage.dataset.testid = 'arena-stage';
   root.append(stage);
   parent.append(root);
 
   const scene = new ArenaScene('arena');
+  // Phaser's VisibilityHandler assigns window.onblur and onfocus; the host's own handlers come back on destroy (RV-FE-17).
+  const hostBlur = window.onblur;
+  const hostFocus = window.onfocus;
   let phaser: Phaser.Game;
   try {
     phaser = new Phaser.Game({
@@ -137,7 +136,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       parent: stage,
       width: W,
       height: H,
-      pixelArt: true, // A-107: nearest filtering until the gate
+      pixelArt: true, // A-107: nearest filtering, kept at the Task 3.a gate (decision 3)
       backgroundColor: '#241b5e',
       banner: false,
       audio: { noAudio: true },
@@ -179,12 +178,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const finish = new FinishDirector();
   let celebrateFrom: number | null = null;
   let prevState = '';
+  let prevWinner = false;
+  let prevSeed: number | null = null;
   /** Harness-only trace for the finish e2e checks (AC-FE-12): what each drawn lane shows, and when. */
   const trace = {
     winnerAt: null as number | null,
     celebrateFrom: null as number | null,
     finishShownAt: [] as number[],
-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number }[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number }[],
+    /** performance.now() of the last drawn frame. */
+    at: 0,
     /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
     ticks: 0,
     draws: 0,
@@ -192,13 +195,23 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   };
 
   let destroyed = false;
-  phaser.events.once(Phaser.Core.Events.READY, () => {
-    if (destroyed) return;
-    phaser.loop.stop(); // our own frame loop steps Phaser (AC-FE-06 a, AC-FE-14 a)
-    ready = true;
+  /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */
+  const loadPlaceholder = (delayMs: number): void => {
     residency
       .loadPlaceholder((a) => fetchStrip(placeholderUrl(a)))
-      .catch((e: unknown) => console.warn(`arena: placeholder set failed: ${e instanceof Error ? e.message : String(e)}`));
+      .catch((e: unknown) => {
+        if (destroyed) return;
+        console.warn(`arena: placeholder set failed, retrying in ${delayMs} ms: ${e instanceof Error ? e.message : String(e)}`);
+        setTimeout(() => !destroyed && loadPlaceholder(Math.min(delayMs * 2, 30_000)), delayMs);
+      });
+  };
+  phaser.events.once(Phaser.Core.Events.READY, () => {
+    if (destroyed) return;
+    ready = true;
+    // Phaser emits READY and then starts its own loop (Game.texturesReady); stop it once that call has returned,
+    // so our frame loop is the only one (AC-FE-06 a, AC-FE-14 a, RV-FE-01).
+    queueMicrotask(() => phaser.loop.stop());
+    loadPlaceholder(1000);
   });
 
   const fit = () => {
@@ -227,7 +240,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const anim = animFor(snap.state, d.lane, celebrating);
       const frameNo = frameAt(anim, now, celebrating !== null ? (celebrateFrom as number) : 0, reducedMotion.matches);
       shown.push({ roleId: role.id, anim });
-      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale });
+      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: d.x });
       const pick = spriteFor(role, anim, (k) => residency.isReady(k));
       if (!phaser.textures.exists(pick.key)) {
         sp.setVisible(false); // placeholder itself not loaded yet
@@ -266,19 +279,29 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   };
 
   const frame = () => {
+    if (destroyed) return;
     raf = requestAnimationFrame(frame);
     const now = performance.now();
     const dt = now - lastNow;
     lastNow = now;
     const snap = loop.tick();
+    if (destroyed) return; // the host destroyed the arena from onEvents (RV-FE-10)
     trace.ticks++;
     lastSnap = snap;
-    if (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) {
-      // A new race (Q-02): no cut, no pin and no find text carry over.
+    // A new race (Q-02): no cut, no pin and no find text carry over. A host may go from the celebration straight to
+    // the countdown with no READY frame (restart and startRace in one task), so a cleared winner or a new seed counts
+    // too (RV-FE-08).
+    const newRace =
+      (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) ||
+      (prevWinner && !snap.winner) ||
+      snap.seed !== prevSeed;
+    if (newRace) {
       overlay.resetFind();
       findCut.reset();
     }
     prevState = snap.state;
+    prevWinner = !!snap.winner;
+    prevSeed = snap.seed;
 
     const victoryReady = (lane: number) => {
       const p = snap.participants[lane];
@@ -291,6 +314,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (fin.finishShown) {
       trace.finishShownAt.push(now);
       options.onFinishShown();
+      if (destroyed) return; // the host destroyed the arena from onFinishShown (RV-FE-10)
     }
 
     const racing = snap.state === 'RACING';
@@ -302,7 +326,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
     const target = snap.winner ? fin.target : found;
-    const plan = planCamera(snap, target === null ? null : { lane: target }, gateCamera);
+    const plan = planCamera(snap, target === null ? null : { lane: target });
     const wanted = wantedStrips({
       state: snap.state,
       participants: snap.participants,
@@ -315,6 +339,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
     if (active && ready && snap.participants.length > 0) {
       trace.draws++;
+      trace.at = now;
       const strip = findCut.pin !== null && findCut.pin < snap.participants.length ? findCut.pin : null;
       draw(snap, plan, now, strip);
       const pinPlan = strip === null ? null : planStrip(snap, strip, plan.span).pin;
@@ -350,6 +375,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       root.hidden = !on;
     },
     destroy() {
+      if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
       destroyed = true;
       cancelAnimationFrame(raf);
       resize.disconnect();
@@ -358,9 +384,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       phaser.destroy(true);
       if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
       root.remove();
+      window.onblur = hostBlur;
+      window.onfocus = hostFocus;
     },
   };
-  traceByHandle.set(handle, () => trace);
+  traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
   statsByHandle.set(handle, () => ({
     popInFrames: residency.popInFrames,
     finishPlaceholderFrames: residency.finishPlaceholderFrames,
