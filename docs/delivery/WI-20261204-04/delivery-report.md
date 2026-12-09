@@ -190,7 +190,27 @@
 
 ## 7. Follow-ups
 
-- [New debt items as WI candidates of type `debt`, or "None".]
+Moved to the backlog by Virgo on 2026-12-09 ("L1 waits, L12 to backlog"). All are optional and none blocks; one debt WI candidate holds them.
+
+**WI candidate (type `debt`): art tools tidy-up**
+
+| ID | Severity | Item |
+|---|---|---|
+| RV1-07 | S4 | `check_sprites.py --batch` with several roots checks missing roles per root; a ruled role whose failing set is still in staging fails the batch |
+| RV1-08 | S4 | (reviewer's attempt-2 nit, filed as "RV2-01" in RV-cr-1b) a malformed `prompts` list returns before the strip sha256 loop, so strip mismatches go unreported; the role still fails (i) |
+| RV1-09 | S4 | (filed as "RV2-02" in RV-cr-1b) TC-13's self-test points the sheet at a different image instead of a one-pixel change; same checksum path |
+| RV2-04 | S4 | `code_anims.py` tag test also matches the `<svg>` root |
+| RV2-05 | S4 | `code_pack.py` hard-codes the plugin version in provenance |
+| RV2-06 | S4 | `plugin_qa` keeps only id, status, value and threshold of each failed check |
+| RV2-07 | S4 | self-tests do not cover the CLI exit codes of `pack_strips.py` and `code_pack.py`, or a frame wider than the cell |
+| RV2-08 | S4 | a missing clip in `code_pack.py` surfaces as a bare `KeyError` |
+| RV2-10 | S4 | `tools/art/requirements.txt` pins without hashes (acceptable for a local tool venv) |
+| RV2-11 | S4 | withdrawing a pilot role (deleting its public folder, FR-31) makes `code_anims.py --self-test` fail; drop its `ROLE_SWING` entry in the same change |
+| F-01 | S3 | the Brief's T-FE-01 command `git check-ignore -q .venv-art art/work art/pilot` exits 128 (git allows `-q` with one path); correct it to one call per path in the next Brief version (ruling recorded) |
+
+**Waiting, not backlog:** launch row L1 (the merged commit runs in the target environment) waits until WI-02 or WI-03 maps the sprites into a screen; then one role is checked there and L1 closes.
+
+**Carried decisions for Virgo:** the checker numbers (c), (f), (g) and (k) stay provisional (A-97); clause (k)'s 10-bit warning sits 1 bit below the closest unrelated art, so the eye review stays the real lookalike guard.
 
 ## 8. Read by a person before the merge
 

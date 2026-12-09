@@ -226,3 +226,9 @@ Effect: the 20 roles of batch 8 (V056 to V075), as staged in art/work/staging/ba
 Asked whether to merge feat/WI-20261204-04 into main after G3 and G4 passed, Virgo: "Merge to main"
 
 Effect: the branch (195 code-drawn role sets, tools/art with review fixes, art/README.md, QA evidence) is merged into main. Nothing is pushed. WI-04 stays "not launched" until the G5 launch rows are closed.
+
+## Virgo's answer of 2026-12-09, on WI-04 launch rows L1 and L12
+
+Asked how to handle the two open launch rows, Virgo: "L1 waits, L12 to backlog"
+
+Effect: launch rows L2 to L11 were closed earlier on "Close the met rows". L12 is closed: every open minor finding and the Brief's malformed `git check-ignore` command are listed as one `debt` WI candidate in docs/delivery/WI-20261204-04/delivery-report.md section 7. L1 stays open until WI-02 or WI-03 maps the sprites into a screen and one role is checked there. G5 stays pending, so WI-04 is merged but not launched.
