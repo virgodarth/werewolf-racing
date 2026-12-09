@@ -49,6 +49,12 @@ export interface ArenaStats {
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
 
+/** Task 3.a gate only (A-107): the harness compares nearest with linear filtering. Not part of the index surface. */
+let gateFilter: 'nearest' | 'linear' = 'nearest';
+export const setGateFilter = (mode: 'nearest' | 'linear'): void => {
+  gateFilter = mode;
+};
+
 const W = 1280;
 const H = 720;
 const CELL = 128;
@@ -75,7 +81,8 @@ function phaserHost(game: Phaser.Game): TextureHost {
         img.src = url;
         await img.decode();
         if (game.textures.exists(key)) game.textures.remove(key);
-        game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
+        const tex = game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
+        if (tex && gateFilter === 'linear') tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
       } finally {
         URL.revokeObjectURL(url);
       }

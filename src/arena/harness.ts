@@ -1,9 +1,9 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&filter=linear].
 // Builds a game from the roster, preloads art, mounts the arena, starts the race and records frames.
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type GameEvent, type GameState, type Role } from '../engine';
-import { arenaStats, type ArenaHandle } from './arena';
+import { arenaStats, setGateFilter, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
 import { PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -40,6 +40,7 @@ function intParam(q: URLSearchParams, key: string, min: number, max: number): nu
 }
 
 async function main(): Promise<void> {
+  performance.setResourceTimingBufferSize(4000); // 780 strips: the default buffer of 250 would undercount artBytes
   const q = new URLSearchParams(location.search);
   const names = q.get('names')?.split('|').map((s) => s.trim()).filter(Boolean);
   const n = names ? names.length : intParam(q, 'n', 1, 200);
@@ -51,6 +52,7 @@ async function main(): Promise<void> {
     return;
   }
   let lang: Lang = langParam;
+  if (q.get('filter') === 'linear') setGateFilter('linear'); // Task 3.a filtering comparison (A-107)
   const roles = roster.roles as Role[];
   const runners = names ?? Array.from({ length: n }, (_, i) => LONG_NAMES[i] ?? `Người chạy ${String(i + 1).padStart(3, '0')}`);
   const game = createGame(roles);

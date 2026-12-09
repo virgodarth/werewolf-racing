@@ -1,0 +1,52 @@
+# Task 3.a report: the arena at 200 runners
+
+**Status:** partial. This Mac is measured; both reference rows wait on Virgo naming the models. · **Work item:** WI-20261204-02 · **Brief:** SB-WI-20261204-02-v2 (AC-FE-10) · **Measured:** 2026-12-09
+
+**Why:** The gate decides whether the arena's frame rate, texture memory and download fit the targets before find, finish and lifecycle work start.
+**What:** Numbers from the harness on this Mac. The rows for the reference laptop and the reference iPhone are empty until Virgo names both models.
+**Not in scope:** the gate decision itself, which is Virgo's and is recorded in `docs/discovery/werewolf-chase/handoff.md` under "Task 3.a gate".
+
+## How it was measured
+
+- Build: `npm run build`, served with `npx vite preview --host 127.0.0.1 --port 4173`. The code is the minified production build (A-114).
+- Run: `node docs/delivery/WI-20261204-02/spike/measure.mjs docs/delivery/WI-20261204-02/spike/shots "Apple M4 Pro, not reference"`. It opens headed Chrome at 1920x1080 and loads `arena.html?n=200&seed=<1,2,3>&clock=60&lang=vi`. It reads `window.__arenaPerf` at FINISHED.
+- Frame rate: each `requestAnimationFrame` interval while the state is RACING. "1% low" is the 99th-percentile frame time by nearest rank (A-110).
+- Texture memory: the peak sum of width x height x 4 over Phaser's texture manager.
+- Art bytes: the encoded bytes of every `/art/` resource, from Resource Timing.
+- Initial download (DRV-04): the uncompressed bytes of `dist/` without `art/`.
+
+## Results
+
+| Device | Browser | Viewport | Seed | Median fps | 1% low fps | uploadLongFrames | Peak texture MB | Art MB | popInFrames | finishPlaceholderFrames | Initial download MB | Caption name px at 1080p | Leader cell px at 1080p | Non-leader cell px at 1080p |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| MacBook Pro Mac16,7, Apple M4 Pro, not reference (macOS 27.2.1, 120 Hz display) | Chrome 159.0.8154.58 | 1920x1080 | 1 | 120.5 | 95.2 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 2 | 120.5 | 92.6 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 3 | 120.5 | 93.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| Reference laptop | Chrome | 1920x1080 | 1 to 3 | PENDING: model not named | | | | | | | | | | |
+| Reference iPhone | Safari, by hand, landscape | 1280x720 stage | 1 to 3 | PENDING: model not named | | | | | | | | | | |
+
+The raw rows, with `longFrames` (0 on every run) and `heapBytes` (19.9 to 21.0 MB), are in `shots/task-3a-mac.json`.
+
+## Against the launch checks
+
+| Check | Target | This Mac | Note |
+|---|---|---|---|
+| DRV-01 desktop frame rate | median ≥ 55, 1% low ≥ 45 | 120.5 and at least 92.6 | Not reference: an M4 Pro on a 120 Hz display says nothing about integrated graphics |
+| DRV-02 phone frame rate | median ≥ 30 | not measured | iPhone model not named |
+| DRV-03 peak texture bytes | ≤ 64 MB | 27.3 MB | The cap is 48 strips of 0.52 MB, plus the placeholder set and Phaser's own textures. The figure depends on the cap, not on the device |
+| DRV-04 initial download and art | ≤ 15 MB each | 1.77 MB and 1.04 MB | `dist/art/` also holds the PNG fallbacks (about 9 MB), which the arena never requests |
+
+## What the gate should look at
+
+- **The lead pack overlaps.** With the spec's span (15% of the course, ending 0.8% ahead of the leader), the leaders sit within about 1% of each other for most of the race. So the 10 drawn characters stand within about 60 stage px of each other, and the four depth rows overlap heavily (`shots/filter-nearest.png`). T-FE-14 changes the span and scale constants in `src/arena/camera.ts` if Virgo names new numbers.
+- **The race ends well before the clock.** The engine's movement model is frozen at a base crossing time of 20 s (A-36). Seed 1 finished with 0:42 left, after about 18 s of race time. "A 60 s race" therefore means `clock=60`, not 60 s of recorded frames.
+- **The filtering comparison is texture sampling only.** The canvas renders at 1280x720 and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture: the 0.75x characters. Compare `shots/filter-nearest.png` with `shots/filter-linear.png`.
+- **Pop-in is small but not zero.** 3 frames per race show a placeholder for a role whose strip was still decoding. 1 frame per race does so in the 250 ms after the winner, while the victory and defeat strips decode.
+
+## Screenshots
+
+| File | What it shows |
+|---|---|
+| `shots/filter-nearest.png` | Nearest filtering (A-107, the current setting); leader at 1.0x, the rest at 0.75x |
+| `shots/filter-linear.png` | The same frame with linear filtering (`arena.html?...&filter=linear`) |
+| `shots/harness-success-perf.png` | The harness page at FINISHED, with the perf result and the event log |
