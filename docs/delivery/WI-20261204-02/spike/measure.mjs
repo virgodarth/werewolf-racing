@@ -20,8 +20,8 @@ async function open(query, viewport = { width: 1920, height: 1080 }) {
 /** Sizes at this viewport: caption name px, and leader and non-leader cell px (128 px cell x scale x 1.0 or 0.75). */
 const sizes = (page) =>
   page.evaluate(() => {
-    const scale = document.querySelector('.ar-stage').getBoundingClientRect().width / 1280;
-    const name = document.querySelector('.ar-name');
+    const scale = document.querySelector('[data-testid=arena-stage]').getBoundingClientRect().width / 1280;
+    const name = document.querySelector('[data-testid=caption-name]');
     return {
       captionPx: name ? parseFloat(getComputedStyle(name).fontSize) * scale : null,
       leaderCellPx: 128 * scale,
