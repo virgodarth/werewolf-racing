@@ -14,12 +14,21 @@
 - Texture memory: the peak sum of width x height x 4 over Phaser's texture manager.
 - Art bytes: the encoded bytes of every `/art/` resource, from Resource Timing.
 - Initial download (DRV-04): the uncompressed bytes of `dist/` without `art/`.
+- Device: the three Mac rows are one machine, a MacBook Pro Mac16,7 with an Apple M4 Pro, macOS 27.2.1 and a 120 Hz display.
+
+The texture counters, as `src/arena/residency.ts` counts them (AC-FE-07):
+
+| Counter | Counts |
+|---|---|
+| `popInFrames` | Frames in which a drawn character shows the placeholder because its own strip is not a texture yet. Countdown frames count. Roles whose art failed to load never count, and neither do the 250 ms after the winner is recorded |
+| `finishPlaceholderFrames` | The same, but only in the 250 ms after the winner is recorded, while the victory and defeat strips decode |
+| `uploadLongFrames` | Frames longer than 50 ms in which a strip texture was created |
 
 ## Results
 
 | Device | Browser | Viewport | Seed | Median fps | 1% low fps | uploadLongFrames | Peak texture MB | Art MB | popInFrames | finishPlaceholderFrames | Initial download MB | Caption name px at 1080p | Leader cell px at 1080p | Non-leader cell px at 1080p |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| MacBook Pro Mac16,7, Apple M4 Pro, not reference (macOS 27.2.1, 120 Hz display) | Chrome 159.0.8154.58 | 1920x1080 | 1 | 120.5 | 95.2 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 1 | 120.5 | 95.2 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 2 | 120.5 | 92.6 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 3 | 120.5 | 93.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | Reference laptop | Chrome | 1920x1080 | 1 to 3 | PENDING: model not named | | | | | | | | | | |
@@ -40,8 +49,8 @@ The raw rows, with `longFrames` (0 on every run) and `heapBytes` (19.9 to 21.0 M
 
 - **The lead pack overlaps.** With the spec's span (15% of the course, ending 0.8% ahead of the leader), the leaders sit within about 1% of each other for most of the race. So the 10 drawn characters stand within about 60 stage px of each other, and the four depth rows overlap heavily (`shots/filter-nearest.png`). T-FE-14 changes the span and scale constants in `src/arena/camera.ts` if Virgo names new numbers.
 - **The race ends well before the clock.** The engine's movement model is frozen at a base crossing time of 20 s (A-36). Seed 1 finished with 0:42 left, after about 18 s of race time. "A 60 s race" therefore means `clock=60`, not 60 s of recorded frames.
-- **The filtering comparison is texture sampling only.** The canvas renders at 1280x720 and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture, mostly at the 0.75x characters. The switch does take effect: the sprite area holds 66 distinct colours with nearest filtering and 720 with linear. The shots come from two separate page loads of seed 1, about 4 s into the race, so the characters stand in slightly different places.
-- **Pop-in is small but not zero.** 3 frames per race show a placeholder for a role whose strip was still decoding. 1 frame per race does so in the 250 ms after the winner, while the victory and defeat strips decode. The recorder does not say when the 3 frames fall. The likely moment is the first countdown frames: the harness starts the race in the same tick that mounts the arena, so the READY prefetch of AC-FE-07 a never gets a frame. WI-03 shows Reveal in READY, so it will have that frame.
+- **The filtering comparison is texture sampling only.** The canvas renders at 1280x720 and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture, mostly at the 0.75x characters. The switch does take effect: the sprite area holds 66 distinct colours with nearest filtering and 720 with linear. `.venv-art/bin/python -I docs/delivery/WI-20261204-02/spike/count_colours.py` repeats the count and writes it to `shots/filter-colours.txt`. The shots come from two separate page loads of seed 1, about 4 s into the race, so the characters stand in slightly different places.
+- **Pop-in is small but not zero.** The Brief's recommended bar for go (section 4, gate decision 1) is `popInFrames` = 0 and `uploadLongFrames` ≤ 2 per 60 s race, on the reference phone. Above either, the OPT-2 atlas is the recommended next step. This Mac has `popInFrames` = 3 and `uploadLongFrames` = 0 on every run, and `finishPlaceholderFrames` = 1, which the gate also reports. These are not the reference phone's numbers. A slower device decodes strips more slowly, so I expect pop-in to be no lower there; that is unmeasured. The recorder does not say when the 3 frames fall. The likely moment is the first countdown frames: the harness starts the race in the same tick that mounts the arena, so the READY prefetch of AC-FE-07 a never gets a frame. WI-03 shows Reveal in READY, so it will have that frame.
 
 ## Screenshots
 

@@ -1,0 +1,2 @@
+filter-nearest.png crop (0, 0, 440, 400): 66 distinct colours
+filter-linear.png crop (0, 0, 440, 400): 720 distinct colours
