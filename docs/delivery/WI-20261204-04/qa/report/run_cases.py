@@ -21,13 +21,13 @@ CMDS, CASES = [], []
 def sh(args, cwd=REPO, label=""):
     p = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
     out = (p.stdout + p.stderr)
-    CMDS.append({"cmd": " ".join(str(a) for a in args)[:400], "cwd": str(cwd) if cwd != REPO else "repo", "exit": p.returncode})
+    CMDS.append({"case": CASES[-1]["id"] if CASES else "", "cmd": " ".join(str(a) for a in args)[:400], "cwd": str(cwd) if cwd != REPO else "repo", "exit": p.returncode})
     return p.returncode, out
 
 
 def shell(cmd):
     p = subprocess.run(cmd, cwd=REPO, shell=True, capture_output=True, text=True, executable="/bin/bash")
-    CMDS.append({"cmd": cmd[:400], "cwd": "repo", "exit": p.returncode})
+    CMDS.append({"case": CASES[-1]["id"] if CASES else "", "cmd": cmd[:400], "cwd": "repo", "exit": p.returncode})
     return p.returncode, p.stdout + p.stderr
 
 
@@ -413,10 +413,9 @@ def q_env():
     fz = {l.lower().replace("_", "-") for l in out.split()}
     c.step("pip freeze contains each pinned line (names normalised)", "yes", all(l.lower() in fz for l in txt.split()), txt.split())
     c = Case("TC-Q04", "Ignore rules", "AC-FE-01 (b)")
-    rc, out = shell("git check-ignore -q .venv-art art/work art/pilot")
-    c.step("BRIEF COMMAND AS WRITTEN: git check-ignore -q with 3 paths", "exit 0", rc == 0, f"exit {rc} (git: -q is only valid with a single pathname)")
-    rc, out = shell("git check-ignore .venv-art art/work art/pilot | wc -l")
-    c.step("git check-ignore without -q lists all three", "3 lines", out.strip() == "3", out.strip())
+    for pth in (".venv-art", "art/work", "art/pilot"):
+        rc, out = shell(f"git check-ignore -q {pth}")
+        c.step(f"git check-ignore -q {pth} (one path per call, ledger ruling)", "exit 0", rc == 0, f"exit {rc}")
     rc, out = shell("git check-ignore -q art/concepts; r1=$?; git check-ignore -q art/batches; r2=$?; git check-ignore -q public/art; r3=$?; echo $r1$r2$r3")
     c.step("committed paths art/concepts art/batches public/art are NOT ignored", "111", out.strip() == "111", out.strip())
     c = Case("TC-Q05", "doctor.json", "AC-FE-01 (d)")
@@ -503,7 +502,7 @@ def q_clauses():
     for nm, a in (("no arguments", []), ("unknown flag", ["--nope"]), ("--batch abc", [str(fr / "r"), "--batch", "abc"]), ("--batch 9", [str(fr / "r"), "--batch", "9"]),
                   ("--report without a path", [str(fr / "r"), "--report"]), ("--concepts-only without ids", ["--concepts-only"])):
         rc, out = chk(fr, *a); c.step(nm, "exit 2, no traceback", rc == 2 and "Traceback" not in out, f"exit {rc}")
-    rc, out = chk(fr, fr / "nonexistent"); c.step("nonexistent root (gap G-05: 1 or 2 accepted)", "exit 1 or 2, no traceback", rc in (1, 2) and "Traceback" not in out, f"exit {rc}; {out.strip()[:60]}")
+    rc, out = chk(fr, fr / "nonexistent"); c.step("nonexistent root (fix F-02)", "exit 2, no traceback", rc == 2 and "Traceback" not in out, f"exit {rc}; {out.strip()[:60]}")
     rc, out = chk(fr, "--concepts-only", "--ids", "X999"); c.step("--ids with an id not in the roster", "exit 1 or 2", rc in (1, 2) and "Traceback" not in out, f"exit {rc}; {out.strip()[:60]}")
     c = Case("TC-Q22", "--report", "AC-FE-02")
     fr = mkrepo("q22"); mk(fr, "r", "V001"); fb = base(); fb["idle"] = fb["idle"][:6]; mk(fr, "r", "V002", fb)

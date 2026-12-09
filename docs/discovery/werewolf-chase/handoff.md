@@ -220,3 +220,9 @@ Effect: the 25 roles of batch 7 (W118 to W130, V044 to V055), as staged in art/w
 Asked whether he approves batch 8's contact sheet and concepts, Virgo: "Approve batch 8"
 
 Effect: the 20 roles of batch 8 (V056 to V075), as staged in art/work/staging/batch-8/ and shown on the contact sheet with their concepts, are approved, including his lookalike review, with no retake. They are copied to public/art/sprites/, which completes the 195-role roster. The provisional checker numbers (c), (f), (g) and (k) stay provisional (A-97).
+
+## Virgo's answer of 2026-12-09, at the WI-04 merge (G4)
+
+Asked whether to merge feat/WI-20261204-04 into main after G3 and G4 passed, Virgo: "Merge to main"
+
+Effect: the branch (195 code-drawn role sets, tools/art with review fixes, art/README.md, QA evidence) is merged into main. Nothing is pushed. WI-04 stays "not launched" until the G5 launch rows are closed.

@@ -4,7 +4,7 @@
 **Work item:** WI-20261204-04
 **Brief:** SB-WI-20261204-04-v1
 **Not applicable lanes:** DB,WF,BE,MO
-**Reviewers:** nextjs-reviewer-agent
+**Reviewers:** engineering:code-review (check_sprites), engineering:code-review (helpers)
 **Contract:** ICD-SSA-DO v1.6
 **Started:** 2026-12-08T07:23Z
 
@@ -54,3 +54,24 @@
 | 2026-12-09T02:54Z | RUN-WI-20261204-04-20261208T0723 | DC start | 1 | - | - | - | started model=sonnet effort=medium |
 | 2026-12-09T02:54Z | RUN-WI-20261204-04-20261208T0723 | RV-fe start | 1 | - | - | - | started model=opus effort=high |
 | 2026-12-09T02:55Z | RUN-WI-20261204-04-20261208T0723 | Ruling | - | - | - | - | RV-fe reviews with engineering:code-review, as the accepted Brief v2's lane table names, not the routed default nextjs-reviewer-agent; RV prompt edited to v2 and that skill / why: the diff is Python tooling under tools/art and .gitignore; no Next.js code exists in this WI; the accepted Brief is the contract / cost if wrong: a Python-blind spot if engineering:code-review misses something nextjs-reviewer would catch; low, since the latter targets React and Next.js |
+| 2026-12-09T03:11Z | RUN-WI-20261204-04-20261208T0723 | Ruling | - | - | - | - | Review split across two engineering:code-review reviewers (Virgo: "Two reviewers"): RV-cr attempt 1 reviews tools/art/check_sprites.py (792 lines), RV-cr attempt 2 reviews code_anims.py, code_pack.py, pack_strips.py, requirements.txt and .gitignore (513 lines); Reviewers header line edited to name both units / why: the scoped diff is 1,305 lines, over the 1,000-line leaf limit; the full branch diff (185,061 lines) is almost all sprite assets, which Virgo judges at the gates, not RV; init refuses an existing ledger, so the header is the only place the reviewer list lives / cost if wrong: a hand edit to the ledger header; if wrong, G3 waits on a reviewer name that never reports, which is visible at once |
+| 2026-12-09T03:14Z | RUN-WI-20261204-04-20261208T0723 | DC | 1 | PASS | 0 | DC-1.md | valid |
+| 2026-12-09T03:14Z | RUN-WI-20261204-04-20261208T0723 | RV | 1 | FAIL | 0 | RV-cr-2.md | INVALID: PASS with unmet AC: AC-FE-10 (CR-022) |
+| 2026-12-09T03:15Z | RUN-WI-20261204-04-20261208T0723 | OB | 1 | PASS | 0 | OB-DC-1-1.md | valid |
+| 2026-12-09T03:15Z | RUN-WI-20261204-04-20261208T0723 | RV | 1 | FAIL | 1 | RV-cr-1.md | valid |
+| 2026-12-09T03:15Z | RUN-WI-20261204-04-20261208T0723 | RV | 1 | PASS | 0 | RV-cr-2.md | valid |
+| 2026-12-09T03:18Z | RUN-WI-20261204-04-20261208T0723 | RV | 2 | FAIL | 0 | RV-cr-2b.md | INVALID: finding RV2-01: severity 'closed' not on the house scale; finding RV2-02: severity 'closed' not on the house scale; finding RV2-03: severity 'closed' not on the house scale; finding RV2-09: severity 'closed' not on the house scale |
+| 2026-12-09T03:18Z | RUN-WI-20261204-04-20261208T0723 | RV | 2 | FAIL | 1 | RV-cr-1b.md | INVALID: PASS with 1 open S1/S2 finding(s) (CR-022) |
+| 2026-12-09T03:18Z | RUN-WI-20261204-04-20261208T0723 | G3 | - | FAIL (loop 2 of 2) | - | - | RV[engineering:code-review (check_sprites)]: FAIL, loop 2 of 2, 1 open S1/S2; RV[engineering:code-review (helpers)]: FAIL, loop 1 of 2, 0 open S1/S2 |
+| 2026-12-09T03:18Z | RUN-WI-20261204-04-20261208T0723 | RV | 2 | PASS | 0 | RV-cr-2b.md | valid |
+| 2026-12-09T03:19Z | RUN-WI-20261204-04-20261208T0723 | RV | 2 | PASS | 0 | RV-cr-1b.md | valid |
+| 2026-12-09T03:19Z | RUN-WI-20261204-04-20261208T0723 | G3 | - | PASS | - | - | RV[engineering:code-review (check_sprites)]: PASS (attempt 2); RV[engineering:code-review (helpers)]: PASS (attempt 2) |
+| 2026-12-09T03:32Z | RUN-WI-20261204-04-20261208T0723 | Ruling | - | - | - | - | QA TC-12 (portraits) is n/a in this run; TC-11 runs against the real tree of 195 role folders / why: Virgo supplied no card file, so AC-FE-09 is n/a (FE-12); T-FE-10's command (check_sprites.py --portraits public/art/portraits) exits 0 on the empty set and its synthetic cases are in the checker self-test / cost if wrong: a portrait defect would surface only when the first card file arrives; T-FE-10 runs then |
+| 2026-12-09T03:36Z | RUN-WI-20261204-04-20261208T0723 | QA | 1 | FAIL | 0 | QA-1.md | INVALID: finding F-01: severity 'S3' not on the house scale; finding F-02: severity 'S4' not on the house scale; PASS with unmet AC: TC-Q04, TC-Q21 (CR-022); AC marked met without real evidence: TC-10 (CR-022) |
+| 2026-12-09T03:36Z | RUN-WI-20261204-04-20261208T0723 | G4 | - | FAIL (loop 1 of 2) | - | - | QA: FAIL, loop 1 of 2, 0 open S1/S2; DC: PASS (attempt 1); DC: ran on an older commit than head 3da9276: SendMessage it to re-run on the head |
+| 2026-12-09T03:36Z | RUN-WI-20261204-04-20261208T0723 | Ruling | - | - | - | - | QA F-01 / TC-Q04: T-FE-01's ignore check runs as one git check-ignore -q per path (.venv-art, art/work, art/pilot), each exit 0 / why: git check-ignore accepts -q with a single path only, so the Brief's one-line command exits 128 whatever the rules say; the AC (paths ignored) is unchanged, only its proving command is / cost if wrong: none to the product; the Brief's command text stays wrong until the next Brief version, noted as a follow-up |
+| 2026-12-09T03:37Z | RUN-WI-20261204-04-20261208T0723 | DC | 2 | PASS | 0 | DC-1.md | valid |
+| 2026-12-09T03:38Z | RUN-WI-20261204-04-20261208T0723 | OB | 1 | PASS | 0 | OB-DC-1-1.md | valid |
+| 2026-12-09T03:39Z | RUN-WI-20261204-04-20261208T0723 | QA | 2 | PASS | 0 | QA-1.md | valid |
+| 2026-12-09T03:39Z | RUN-WI-20261204-04-20261208T0723 | G4 | - | PASS (awaiting approval) | - | - | QA: PASS (attempt 2); DC: PASS (attempt 2) |
+| 2026-12-09T03:45Z | RUN-WI-20261204-04-20261208T0723 | G4 approval | - | PASS | - | - | approved by Virgo ("Merge to main") |

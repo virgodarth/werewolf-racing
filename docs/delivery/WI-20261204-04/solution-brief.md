@@ -482,3 +482,58 @@ Scenario: The code-route helpers write and pack a role
 | Q-11 | What goes into provenance for a code-drawn set? | Route `code`, model `none`, the disclosure "code-drawn, no image model", the tool and plugin version, canvas 64 px, scale 2, nearest sampling, the sha256 of the rig and the anim file, the strip hashes, and `plugin_qa` as reported (AC-FE-10, A-99) | answered |
 | Q-12 | What happens to a role Virgo ruled onto the placeholder? | It stays listed under `placeholder_by_ruling` and is never counted as a character. The FE lane re-attempts it in the next batch, outside that batch's 25, and once more after batch 8; a pass moves it into N. If M is above 0 at the end, Virgo decides whether WI-04 closes with the gap recorded in G-07 | answered |
 | Q-13 | `rig_animate` reports a plugin QA failure | Do not use `--strict-qc`. Store the result in provenance and quote it in the batch report (A-99). Fix a seam failure that visibly pops at 1.0x by adjusting the clip's last keyframe. `l_corners` failures are not fixed one by one | answered |
+
+## 13. As built
+
+Written by `run_ledger.py report` for RUN-WI-20261204-04-20261208T0723; don't edit by hand.
+
+**Rulings** (decided by the orchestrator during the build):
+
+- FE lane runs inline in the orchestrating session, not as a spawned worktree agent / why: Virgo asked that the plugin be driven by the active Claude session (handoff.md 2026-12-08); DRV-05 / cost if wrong: slower wall clock; reversible by spawning the rendered FE-1 prompt
+- Master stills attach the example sheet as the only image, labelled style-only with an explicit do-not-copy clause / why: Q-07 bars card art as identity, so no identity image exists; master_still.py then sends the style ref alone. Q-07's 'never first' rule is kept for action sheets, where the master is first / cost if wrong: a model may lean harder on the example; the clause (k) hash and Virgo's lookalike review catch it
+- Ignore .forge/ (the sprite plugin's call ledger and CLI run records) / why: plugin bookkeeping, not art; A-98 commits only gate-approved art / cost if wrong: none; remove the line to track it
+- QA G-01: TC-13 is in QA scope / why: Brief §9 defines TC-13 and traces it to AC-FE-02/07; the lane row's TC-01 to TC-12 is a slip / cost if wrong: one extra case
+- QA G-16: no Playwright; QA executes the cases as shell and Python commands with exit codes / why: Brief §5 QA row: no browser, no screen exists; adding @playwright/test would change package.json for no gain / cost if wrong: the art-tools.spec.ts draft is not run; its cases are run as commands
+- Codex masters use the plugin's HD finish, not its pixel finish / why: the example sheet is painted art at sprite size; the pixel finish quantises to one palette with binary alpha, which the example does not have / cost if wrong: if Virgo wants chunkier pixels, re-finish from the kept masters (A-93), no new masters
+- Brief v2 (accepted at G0 2026-12-08, intake G0 PASS) continues run RUN-WI-20261204-04-20261208T0723; init is not re-run / why: init refuses an existing ledger; deleting it would lose the v1 pilot history. FE attempt 1's NEEDS-DECISION is answered by Virgo's pilot-gate messages (handoff.md) / cost if wrong: the ledger header still names Brief v1; the report must say v2 governs from this row
+- Batch 1 report observer: round 2 findings OB-06 (k range) and OB-07 (envelope copy) fixed and verified by script; no third observer round / why: two-round cap per the orchestrator; both fixes are mechanical and checked (range computed from the table, copy synced) / cost if wrong: a missed wording slip in the batch report
+- Batch reports give batch-level minutes, not per-role minutes (AC-FE-07) / why: rigs are authored in groups of 6 or 7 in one pass; a per-role split would be invented; the batch average and the A-102 target are reported instead / cost if wrong: a slow role could hide inside the batch average; Virgo can ask for timed single-role takes
+- Batch 3 report observer findings OB-01 to OB-04 fixed and verified by grep; no second observer round / why: OB-01 was a copied gate number in the envelope (now gate 3, 0 'gate 2' left); OB-02 to OB-04 are wording, fixed in the generator / cost if wrong: a missed wording slip
+- Batch 4 report observer OB-01 (I150 missing from re-renders) and OB-02 (command not pasted) fixed and verified by grep; no second observer round / why: OB-01 was already fixed while the observer ran (generator now counts render folders, since failed packs are not logged); OB-02 is a paste / cost if wrong: a missed wording slip
+- Batch 5 report observer OB-01 to OB-03 fixed and verified by grep; no second observer round / why: OB-01 and OB-02 were review bullets duplicated by the notes argument (one Concepts and one Lookalikes bullet now); OB-03 adds a pointer to the Brief's assumptions in the generator. The observer's envelope header names Brief v1 by mistake; FE-6 and the report name v2 / cost if wrong: a missed wording slip
+- RV-fe reviews with engineering:code-review, as the accepted Brief v2's lane table names, not the routed default nextjs-reviewer-agent; RV prompt edited to v2 and that skill / why: the diff is Python tooling under tools/art and .gitignore; no Next.js code exists in this WI; the accepted Brief is the contract / cost if wrong: a Python-blind spot if engineering:code-review misses something nextjs-reviewer would catch; low, since the latter targets React and Next.js
+- Review split across two engineering:code-review reviewers (Virgo: "Two reviewers"): RV-cr attempt 1 reviews tools/art/check_sprites.py (792 lines), RV-cr attempt 2 reviews code_anims.py, code_pack.py, pack_strips.py, requirements.txt and .gitignore (513 lines); Reviewers header line edited to name both units / why: the scoped diff is 1,305 lines, over the 1,000-line leaf limit; the full branch diff (185,061 lines) is almost all sprite assets, which Virgo judges at the gates, not RV; init refuses an existing ledger, so the header is the only place the reviewer list lives / cost if wrong: a hand edit to the ledger header; if wrong, G3 waits on a reviewer name that never reports, which is visible at once
+- QA TC-12 (portraits) is n/a in this run; TC-11 runs against the real tree of 195 role folders / why: Virgo supplied no card file, so AC-FE-09 is n/a (FE-12); T-FE-10's command (check_sprites.py --portraits public/art/portraits) exits 0 on the empty set and its synthetic cases are in the checker self-test / cost if wrong: a portrait defect would surface only when the first card file arrives; T-FE-10 runs then
+- QA F-01 / TC-Q04: T-FE-01's ignore check runs as one git check-ignore -q per path (.venv-art, art/work, art/pilot), each exit 0 / why: git check-ignore accepts -q with a single path only, so the Brief's one-line command exits 128 whatever the rules say; the AC (paths ignored) is unchanged, only its proving command is / cost if wrong: none to the product; the Brief's command text stays wrong until the next Brief version, noted as a follow-up
+
+**Assumptions the lanes made:**
+
+- DC-1: Later commits after 3da9276 touched only tools/art/check_sprites.py and qa/report; the README is unaffected. Its clause descriptions follow the Brief's AC-FE-02, not the later checker edits.
+- FE-1: The lane ran inline in the orchestrating session (ruling recorded), so no worktree or branch; nothing committed, per CLAUDE.md.
+- FE-1: Master stills attach the example sheet as the only image, style-only (ruling recorded).
+- FE-1: Code-drawn rigs share one clip timing table; each role's rig (body, costume, props, secondary bones) is hand-written.
+- FE-1: Pilot helper scripts (code_anims.py, code_pack.py, make_board.py) live in git-ignored art/work/, since the Brief's task list names no board tool.
+- FE-10: Minutes were reported per batch, not per role (ruling recorded).
+- FE-11: Minutes were reported per batch, not per role (ruling recorded).
+- FE-12: Minutes were reported per batch, not per role (ruling recorded).
+- FE-2: Lane inline in the orchestrating session (ruling). Board and contact scripts stay in git-ignored art/work (A-103).
+- FE-2: Per-role minutes are the batch average; the rigs were drawn in groups.
+- FE-3: Same tools and template as batch 1; no rig needed a re-render.
+- FE-4: Same tools and template as batch 1; I147 re-rendered once to clear a clause (k) warning.
+- FE-5: Same tools and template as batches 1 to 3. Minutes are reported per batch (ruling recorded).
+- FE-6: Same tools and template as batches 1 to 4. Minutes are reported per batch (ruling recorded).
+- FE-7: Same tools and template as batches 1 to 5. Minutes are reported per batch (ruling recorded).
+- FE-8: Same tools and template as batches 1 to 6. Minutes are reported per batch (ruling recorded).
+- FE-9: Same tools and template as batches 1 to 7. Minutes are reported per batch (ruling recorded).
+- QA-1: Same as attempt 1: fixture strips use the checker repo's `synth_figure` and `write_set` helpers; the checker under test always ran as a CLI against a copy of tools/art; the example sheet is symlinked, never copied or saved, and TC-13 reads it in memory.
+- QA-1: (e) is 64 ± 16 and the (h) threshold is 64,000 bytes, per v2; superseded v1 items (Codex route, ±12 centroid, 128 px bands, 640 KB) are not run.
+- QA-1: Rows that say "Checks run, <TC> row" refer to that case's commands tagged in commands.json (each with its exit code); the per-case summary rows are in the table above.
+- RV-cr-1: The review prompt names branch feat/WI-20261204-04, but the checkout is `main` and tools/ is untracked. I reviewed the working tree, which matches cr1.diff byte for byte.
+- RV-cr-1: The skill's reference files (review-dimensions.md, security-review.md) do not exist in the engineering:code-review skill folder (only SKILL.md), so I used the review dimensions in SKILL.md. No dependency changes, so version-awareness.md was not needed.
+- RV-cr-1: No tier escalation: the diff stays inside tools/art/, which nothing in src/ imports (cr.impact.md). The tool only reads local files. Security: there is no network, no shell and no deserialization beyond `json`. Provenance `file` paths can point outside the folder, but they are only hashed and read, which is low risk for a tool run by hand.
+- RV-cr-1b: `main` is still checked out. I read the branch content through the working tree, which is identical to the branch file. I did not switch branches or commit.
+- RV-cr-2: The checkout is on `main`, not `feat/WI-20261204-04`. The files under review are untracked working-tree files, and they byte-match cr2.diff, so the review stands for that content.
+- RV-cr-2: The prompt names reference files (review-dimensions.md, security-review.md, version-awareness.md). The installed engineering:code-review skill ships only SKILL.md, so its four built-in dimensions were used. No `principles.md` or `conventions.md` steering is approved, so no rule IDs are cited.
+- RV-cr-2: The dependency pins were not checked against upstream advisories (no web lookups allowed).
+- RV-cr-2b: Verified fixed at 3da9276: RV2-01 (code_pack.py:45-46, the stage folder is created beside the set folder after `out.parent.mkdir`, so the rename stays on one volume; the name check runs before the mkdir), RV2-02 (code_pack.py:43-44, spec names must equal `{rid}.rig.svg` and `{rid}.anim.json`, with a new self-test case), RV2-03 (code_anims.py:152-156, the pilot check reads committed public/art/sprites files and fails instead of skipping), RV2-09 (unused numpy import removed; no `np.` use left).
+- RV-cr-2b: main stays checked out; the files under review were compared byte for byte with commit 3da9276.

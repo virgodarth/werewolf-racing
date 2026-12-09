@@ -1,805 +1,972 @@
 [
  {
+  "case": "TC-01",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python -c import numpy; from PIL import features; assert features.check('webp')",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01frames/idle --anim idle --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001",
+  "case": "TC-01",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01frames/idle --anim idle --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01frames/run --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001",
+  "case": "TC-01",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01frames/run --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01frames/victory --anim victory --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001",
+  "case": "TC-01",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01frames/victory --anim victory --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01frames/defeat --anim defeat --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001",
+  "case": "TC-01",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01frames/defeat --anim defeat --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01",
+  "case": "TC-01",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-01-6-frame idle/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-01-6-frame idle/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-01-6-frame idle",
+  "case": "TC-01",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-01-6-frame idle/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-01-6-frame idle/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-01-6-frame idle",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-02-7-cell run/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-02-7-cell run/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-02-7-cell run",
+  "case": "TC-02",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-02-7-cell run/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-02-7-cell run/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-02-7-cell run",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-opaque pixel row 121/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-opaque pixel row 121/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-opaque pixel row 121",
+  "case": "TC-03",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-opaque pixel row 121/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-opaque pixel row 121/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-opaque pixel row 121",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-opaque pixel row 5/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-opaque pixel row 5/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-opaque pixel row 5",
+  "case": "TC-03",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-opaque pixel row 5/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-opaque pixel row 5/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-opaque pixel row 5",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-idle lifted 5 rows/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-idle lifted 5 rows/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-03-idle lifted 5 rows",
+  "case": "TC-03",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-idle lifted 5 rows/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-idle lifted 5 rows/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-03-idle lifted 5 rows",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-04-alpha 2, alpha 251, colour under alpha 0/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-04-alpha 2, alpha 251, colour under alpha 0/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-04-alpha 2, alpha 251, colour under alpha 0",
+  "case": "TC-04",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-04-alpha 2, alpha 251, colour under alpha 0/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-04-alpha 2, alpha 251, colour under alpha 0/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-04-alpha 2, alpha 251, colour under alpha 0",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04frames/idle --anim idle --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/pk/V001",
+  "case": "TC-04",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04frames/idle --anim idle --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04frames/run --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/pk/V001",
+  "case": "TC-04",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04frames/run --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04frames/victory --anim victory --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/pk/V001",
+  "case": "TC-04",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04frames/victory --anim victory --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04frames/defeat --anim defeat --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/pk/V001",
+  "case": "TC-04",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04frames/defeat --anim defeat --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/pk/V001",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p/pk",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc04p",
+  "case": "TC-04",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p/pk",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc04p",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-two identical run cells/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-two identical run cells/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-two identical run cells",
+  "case": "TC-05",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-two identical run cells/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-two identical run cells/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-two identical run cells",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-run cell 5 repeats silhouette of cell 1/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-run cell 5 repeats silhouette of cell 1/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-run cell 5 repeats silhouette of cell 1",
+  "case": "TC-05",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-run cell 5 repeats silhouette of cell 1/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-run cell 5 repeats silhouette of cell 1/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-run cell 5 repeats silhouette of cell 1",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-idle cell 15% taller/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-idle cell 15% taller/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-idle cell 15% taller",
+  "case": "TC-05",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-idle cell 15% taller/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-idle cell 15% taller/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-idle cell 15% taller",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-cell centroid at x = 90/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-cell centroid at x = 90/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-cell centroid at x = 90",
+  "case": "TC-05",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-cell centroid at x = 90/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-cell centroid at x = 90/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-cell centroid at x = 90",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-cell centroid near 49 (boundary pass)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-cell centroid near 49 (boundary pass)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-05-cell centroid near 49 (boundary pass)",
+  "case": "TC-05",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-cell centroid near 49 (boundary pass)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-cell centroid near 49 (boundary pass)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-05-cell centroid near 49 (boundary pass)",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06n700/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06n700/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06n700",
+  "case": "TC-06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06n700/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06n700/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06n700",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06lo/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06lo/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06lo",
+  "case": "TC-06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06lo/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06lo/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06lo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06t/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06t/r --totals",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc06t",
+  "case": "TC-06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06t/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06t/r --totals",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc06t",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07a/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07a/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07a",
+  "case": "TC-07",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07a/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07a/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07a",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07b/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07b/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07b",
+  "case": "TC-07",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07b/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07b/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07b",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07c/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07c/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc07c",
+  "case": "TC-07",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07c/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07c/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc07c",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc08json/tools/art/check_sprites.py --concepts-only --ids V001,W076 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc08json/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc08json",
+  "case": "TC-08",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc08json/tools/art/check_sprites.py --concepts-only --ids V001,W076 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc08json/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc08json",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc08svg/tools/art/check_sprites.py --concepts-only --ids V001,W076 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc08svg/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc08svg",
+  "case": "TC-08",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc08svg/tools/art/check_sprites.py --concepts-only --ids V001,W076 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc08svg/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc08svg",
   "exit": 1
  },
  {
+  "case": "TC-09",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py art/pilot/code --ids V001,W076,I131,N172",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-09",
   "cmd": "test $(grep -c '^| \\(V001\\|W076\\|I131\\|N172\\) ' docs/delivery/WI-20261204-04/pilot/pilot-report.md) -eq 8",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-09",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python -c import json,sys; g=[e for e in json.load(open('art/batches/batches.json'))['gates'] if e['batch']=='pilot']; sys.exit(not (g and g[0]['route']=='code' and sorted(g[0]['approved_roles'])==['I131','N172','V001','W076']))",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-09",
   "cmd": "ls art/work/pilot/board-{V001,W076,I131,N172}.png && git check-ignore -q art/work/pilot/board-V001.png",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-09",
   "cmd": "test -z \"$(git ls-files 'art/work/*' '*board-*' '*contact*')\"",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/all gates recorded/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/all gates recorded/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/all gates recorded",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/all gates recorded/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/all gates recorded/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/all gates recorded",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/no gate entry for batch 2, W090 present/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/no gate entry for batch 2, W090 present/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/no gate entry for batch 2, W090 present",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/no gate entry for batch 2, W090 present/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/no gate entry for batch 2, W090 present/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/no gate entry for batch 2, W090 present",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/quote not in handoff.md/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/quote not in handoff.md/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/quote not in handoff.md",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/quote not in handoff.md/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/quote not in handoff.md/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/quote not in handoff.md",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/date not after previous gate/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/date not after previous gate/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/date not after previous gate",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/date not after previous gate/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/date not after previous gate/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/date not after previous gate",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/role in no batch/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/role in no batch/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/role in no batch",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/role in no batch/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/role in no batch/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/role in no batch",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pilot entry missing/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pilot entry missing/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pilot entry missing",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pilot entry missing/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pilot entry missing/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pilot entry missing",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks date/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks date/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks date",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks date/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks date/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks date",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks quote/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks quote/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks quote",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks quote/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks quote/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks quote",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks batch id/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks batch id/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/entry lacks batch id",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks batch id/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks batch id/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/entry lacks batch id",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/quote differs in case/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/quote differs in case/public/art/sprites --gates",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/quote differs in case",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/quote differs in case/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/quote differs in case/public/art/sprites --gates",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/quote differs in case",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held/art/work/staging/batch-2 --batch 2",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held/art/work/staging/batch-2 --batch 2",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held2/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held2/art/work/staging/batch-2 --batch 2",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held2",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held2/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held2/art/work/staging/batch-2 --batch 2",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held2",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held3/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held3/art/work/staging/batch-2 --batch 2",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held3",
+  "case": "TC-10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held3/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held3/art/work/staging/batch-2 --batch 2",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held3",
   "exit": 1
  },
  {
+  "case": "TC-10",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py public/art/sprites --gates --public-guard",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-11",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py public/art/sprites --totals",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/r194 --totals",
+  "case": "TC-11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/r194 --totals",
   "cwd": "repo",
   "exit": 1
  },
  {
+  "case": "TC-11",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python -c import sys; sys.path.insert(0,'tools/art'); import check_sprites as c; c.TOTAL_LIMIT_BYTES=1032509; sys.exit(c.main(['public/art/sprites','--totals']))",
   "cwd": "repo",
   "exit": 1
  },
  {
+  "case": "TC-11",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python -c import sys; sys.path.insert(0,'tools/art'); import check_sprites as c; c.TOTAL_LIMIT_BYTES=1032510; sys.exit(c.main(['public/art/sprites','--totals']))",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-12",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --portraits public/art/portraits",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-13",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /Users/devvirgo/Workspace/primetech/werewolf-racing/docs/delivery/WI-20261204-04/qa/report/tc13_inproc.py",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_anims.py V050 --rig /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/ok.rig.svg --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/V050.anim.json",
+  "case": "TC-14",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_anims.py V050 --rig /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/ok.rig.svg --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/V050.anim.json",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_anims.py V050 --rig /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/bad.rig.svg --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/bad.json",
+  "case": "TC-14",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_anims.py V050 --rig /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/bad.rig.svg --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/bad.json",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_pack.py V050 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/render --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/sets/V050",
+  "case": "TC-14",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_pack.py V050 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/render --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/sets/V050",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14c/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14c/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14c",
+  "case": "TC-14",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14c/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14c/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14c",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_pack.py V050 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/render --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/sets/V050",
+  "case": "TC-14",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/code_pack.py V050 /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/render --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/sets/V050",
   "cwd": "repo",
   "exit": 1
  },
  {
+  "case": "TC-Q01",
   "cmd": "grep -c '^## \\(Route\\|Disclosure\\|Make or re-make a role\\|Frame table\\|Byte budget\\|Checker rules\\|Rights rules\\)$' art/README.md",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "grep -c '^## \\(Route\\|Disclosure\\|Make or re-make a role\\|Frame table\\|Byte budget\\|Checker rules\\|Rights rules\\)$' /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/R.md",
+  "case": "TC-Q01",
+  "cmd": "grep -c '^## \\(Route\\|Disclosure\\|Make or re-make a role\\|Frame table\\|Byte budget\\|Checker rules\\|Rights rules\\)$' /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/R.md",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q02",
   "cmd": "grep -c '^numpy==\\|^Pillow==' tools/art/requirements.txt",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q03",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/pip freeze",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "git check-ignore -q .venv-art art/work art/pilot",
-  "cwd": "repo",
-  "exit": 128
- },
- {
-  "cmd": "git check-ignore .venv-art art/work art/pilot | wc -l",
+  "case": "TC-Q04",
+  "cmd": "git check-ignore -q .venv-art",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q04",
+  "cmd": "git check-ignore -q art/work",
+  "cwd": "repo",
+  "exit": 0
+ },
+ {
+  "case": "TC-Q04",
+  "cmd": "git check-ignore -q art/pilot",
+  "cwd": "repo",
+  "exit": 0
+ },
+ {
+  "case": "TC-Q04",
   "cmd": "git check-ignore -q art/concepts; r1=$?; git check-ignore -q art/batches; r2=$?; git check-ignore -q public/art; r3=$?; echo $r1$r2$r3",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q05",
   "cmd": "test -s docs/delivery/WI-20261204-04/evidence/doctor.json && python3 -c \"import json;json.load(open('docs/delivery/WI-20261204-04/evidence/doctor.json'))\"",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06idlepng/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06idlepng/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06idlepng",
+  "case": "TC-Q06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06idlepng/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06idlepng/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06idlepng",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06idlewebp/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06idlewebp/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06idlewebp",
+  "case": "TC-Q06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06idlewebp/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06idlewebp/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06idlewebp",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06all four absent/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06all four absent/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06all four absent",
+  "case": "TC-Q06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06all four absent/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06all four absent/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06all four absent",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06x/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06x/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q06x",
+  "case": "TC-Q06",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06x/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06x/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q06x",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q07/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q07/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q07",
+  "case": "TC-Q07",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q07/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q07/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q07",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q08/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q08/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q08",
+  "case": "TC-Q08",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q08/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q08/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q08",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024127/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024127/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024127",
+  "case": "TC-Q09",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024127/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024127/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024127",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024129/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024129/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024129",
+  "case": "TC-Q09",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024129/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024129/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024129",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091032128/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091032128/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091032128",
+  "case": "TC-Q09",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091032128/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091032128/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091032128",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024256/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024256/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091024256",
+  "case": "TC-Q09",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024256/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024256/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091024256",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091152128/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091152128/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q091152128",
+  "case": "TC-Q09",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091152128/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091152128/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q091152128",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 120 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 120 alpha 255/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 120 alpha 255",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 120 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 120 alpha 255/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 120 alpha 255",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 127 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 127 alpha 255/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 127 alpha 255",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 127 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 127 alpha 255/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 127 alpha 255",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 0 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 0 alpha 255/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 0 alpha 255",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 0 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 0 alpha 255/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 0 alpha 255",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 7 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 7 alpha 255/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 7 alpha 255",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 7 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 7 alpha 255/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 7 alpha 255",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 121 alpha 1/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 121 alpha 1/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 121 alpha 1",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 121 alpha 1/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 121 alpha 1/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 121 alpha 1",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 8 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 8 alpha 255/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-pixel row 8 alpha 255",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 8 alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 8 alpha 255/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-pixel row 8 alpha 255",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-row 119 alpha 127 only (all cells)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-row 119 alpha 127 only (all cells)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-row 119 alpha 127 only (all cells)",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-row 119 alpha 127 only (all cells)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-row 119 alpha 127 only (all cells)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-row 119 alpha 127 only (all cells)",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-row 119 alpha 128 (all cells)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-row 119 alpha 128 (all cells)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q10-row 119 alpha 128 (all cells)",
+  "case": "TC-Q10",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-row 119 alpha 128 (all cells)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-row 119 alpha 128 (all cells)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q10-row 119 alpha 128 (all cells)",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 1/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 1/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 1",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 1/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 1/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 1",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 3/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 3/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 3",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 3/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 3/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 3",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 4/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 4/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 4",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 4/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 4/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 4",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 248/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 248/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 248",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 248/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 248/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 248",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 249/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 249/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 249",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 249/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 249/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 249",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 254/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 254/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 254",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 254/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 254/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 254",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 255/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-stray pixel alpha 255",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 255/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 255/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-stray pixel alpha 255",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-alpha 0 with RGB (0,0,1)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-alpha 0 with RGB (0,0,1)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q11-alpha 0 with RGB (0,0,1)",
+  "case": "TC-Q11",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-alpha 0 with RGB (0,0,1)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-alpha 0 with RGB (0,0,1)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q11-alpha 0 with RGB (0,0,1)",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q12-centroid x ~79 (inside)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q12-centroid x ~79 (inside)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q12-centroid x ~79 (inside)",
+  "case": "TC-Q12",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q12-centroid x ~79 (inside)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q12-centroid x ~79 (inside)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q12-centroid x ~79 (inside)",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q12-centroid x ~38 (outside)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q12-centroid x ~38 (outside)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q12-centroid x ~38 (outside)",
+  "case": "TC-Q12",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q12-centroid x ~38 (outside)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q12-centroid x ~38 (outside)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q12-centroid x ~38 (outside)",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q12e/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q12e/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q12e",
+  "case": "TC-Q12",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q12e/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q12e/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q12e",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-idle cell height 99 vs median 90 (exactly +10%)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-idle cell height 99 vs median 90 (exactly +10%)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-idle cell height 99 vs median 90 (exactly +10%)",
+  "case": "TC-Q13",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-idle cell height 99 vs median 90 (exactly +10%)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-idle cell height 99 vs median 90 (exactly +10%)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-idle cell height 99 vs median 90 (exactly +10%)",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-idle cell height 100/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-idle cell height 100/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-idle cell height 100",
+  "case": "TC-Q13",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-idle cell height 100/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-idle cell height 100/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-idle cell height 100",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-run cell height 100/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-run cell height 100/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-run cell height 100",
+  "case": "TC-Q13",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-run cell height 100/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-run cell height 100/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-run cell height 100",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-victory cell height 104 is not checked by (f)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-victory cell height 104 is not checked by (f)/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q13-victory cell height 104 is not checked by (f)",
+  "case": "TC-Q13",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-victory cell height 104 is not checked by (f)/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-victory cell height 104 is not checked by (f)/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q13-victory cell height 104 is not checked by (f)",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q14-victory cells 1 and 6 identical/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q14-victory cells 1 and 6 identical/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/TC-Q14-victory cells 1 and 6 identical",
+  "case": "TC-Q14",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q14-victory cells 1 and 6 identical/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q14-victory cells 1 and 6 identical/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/TC-Q14-victory cells 1 and 6 identical",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16png hash wrong/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16png hash wrong/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16png hash wrong",
+  "case": "TC-Q16",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16png hash wrong/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16png hash wrong/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16png hash wrong",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16spec sha256 mismatch/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16spec sha256 mismatch/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16spec sha256 mismatch",
+  "case": "TC-Q16",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16spec sha256 mismatch/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16spec sha256 mismatch/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16spec sha256 mismatch",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16route code, disclosure altered/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16route code, disclosure altered/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16route code, disclosure altered",
+  "case": "TC-Q16",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16route code, disclosure altered/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16route code, disclosure altered/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16route code, disclosure altered",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16j/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16j/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16j",
+  "case": "TC-Q16",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16j/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16j/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16j",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16missing field 'model'/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16missing field 'model'/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16missing field 'model'",
+  "case": "TC-Q16",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16missing field 'model'/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16missing field 'model'/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16missing field 'model'",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16ok/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16ok/r",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q16ok",
+  "case": "TC-Q16",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16ok/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16ok/r",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q16ok",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17role missing from file/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17role missing from file",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17role missing from file/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17role missing from file",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17missing 'source'/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17missing 'source'",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17missing 'source'/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17missing 'source'",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q1760 words pass/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q1760 words pass",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q1760 words pass/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q1760 words pass",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q1761 words fail/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q1761 words fail",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q1761 words fail/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q1761 words fail",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17OFFICIAL uppercase/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17OFFICIAL uppercase",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17OFFICIAL uppercase/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17OFFICIAL uppercase",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17Ch\u00ednh Th\u1ee9c mixed case/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17Ch\u00ednh Th\u1ee9c mixed case",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17Ch\u00ednh Th\u1ee9c mixed case/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17Ch\u00ednh Th\u1ee9c mixed case",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17ultimate deluxe lowercase/tools/art/check_sprites.py --concepts-only --ids V001",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q17ultimate deluxe lowercase",
+  "case": "TC-Q17",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17ultimate deluxe lowercase/tools/art/check_sprites.py --concepts-only --ids V001",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q17ultimate deluxe lowercase",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py --nope",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py --nope",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/r --batch abc",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/r --batch abc",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/r --batch 9",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/r --batch 9",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/r --report",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/r --report",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py --concepts-only",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py --concepts-only",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/nonexistent",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/nonexistent",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
+  "exit": 2
+ },
+ {
+  "case": "TC-Q21",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21/tools/art/check_sprites.py --concepts-only --ids X999",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q21",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q22",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q22/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q22/r --report /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/rep.md",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q22",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21/tools/art/check_sprites.py --concepts-only --ids X999",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q21",
+  "case": "TC-Q24",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q24/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q24/a /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q24/b",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q24",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q22/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q22/r --report /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/rep.md",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q22",
+  "case": "TC-Q25",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q25/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q25/r --batch 1",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q25",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q30",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q30/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q30/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q30",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q24/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q24/a /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q24/b",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q24",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q25/tools/art/check_sprites.py /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q25/r --batch 1",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q25",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q30/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q30/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q30",
+  "case": "TC-Q30",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q30/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q30/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q30",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q30/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q30/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q30",
+  "case": "TC-Q31",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q31/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q31/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q31",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q31/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q31/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q31",
+  "case": "TC-Q32",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32255256/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32255256/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32255256",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q32",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32256257/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32256257/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32256257",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q32",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32pngfer/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32pngfer/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32pngfer",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q32",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32onlebp/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32onlebp/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32onlebp",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q32",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32onlpng/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32onlpng/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q32onlpng",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q33",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33X999.webp/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33X999.webp/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33X999.webp",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q33",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33v001.webp/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33v001.webp/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33v001.webp",
+  "exit": 1
+ },
+ {
+  "case": "TC-Q33",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33V001.jpg/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33V001.jpg/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33V001.jpg",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32255256/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32255256/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32255256",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32256257/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32256257/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32256257",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32pngfer/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32pngfer/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32pngfer",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32onlebp/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32onlebp/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32onlebp",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32onlpng/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32onlpng/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q32onlpng",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33X999.webp/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33X999.webp/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33X999.webp",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33v001.webp/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33v001.webp/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33v001.webp",
-  "exit": 1
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33V001.jpg/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33V001.jpg/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33V001.jpg",
+  "case": "TC-Q33",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33notes.txt/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33notes.txt/public/art/portraits",
+  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q33notes.txt",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33notes.txt/tools/art/check_sprites.py --portraits /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33notes.txt/public/art/portraits",
-  "cwd": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q33notes.txt",
-  "exit": 0
- },
- {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pk7 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pko7",
+  "case": "TC-Q35",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pk7 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pko7",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pk9 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pko9",
+  "case": "TC-Q35",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pk9 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pko9",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pk0 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pko0",
+  "case": "TC-Q35",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pk0 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pko0",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pk1 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pko1",
+  "case": "TC-Q35",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pk1 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pko1",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkord --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkordo",
+  "case": "TC-Q36",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkord --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkordo",
   "cwd": "repo",
   "exit": 0
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pk10 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pk10o",
+  "case": "TC-Q36",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pk10 --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pk10o",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkbig --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkbigo",
+  "case": "TC-Q37",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkbig --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkbigo",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pktr --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pktro",
+  "case": "TC-Q37",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pktr --anim run --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pktro",
   "cwd": "repo",
   "exit": 1
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkord --anim jump --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkjo",
+  "case": "TC-Q39",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkord --anim jump --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkjo",
   "cwd": "repo",
   "exit": 2
  },
  {
-  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkord --anim idle --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/pkord2",
+  "case": "TC-Q40",
+  "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/pack_strips.py --frames /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkord --anim idle --out /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/pkord2",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --ids V001,W076,I131,N172",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 1",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 2",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 3",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 4",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 5",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 6",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 7",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q41",
   "cmd": "/Users/devvirgo/Workspace/primetech/werewolf-racing/.venv-art/bin/python tools/art/check_sprites.py --concepts-only --batch 8",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q46",
   "cmd": "git ls-files 'art/work/*' '*board-*' '*contact*' | wc -l",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q50",
   "cmd": "grep -rilE 'ultimate deluxe|official|ch\u00ednh th\u1ee9c' art/concepts art/batches public/art | head",
   "cwd": "repo",
   "exit": 0
  },
  {
+  "case": "TC-Q51",
   "cmd": "find public/art -type f -size +220k | wc -l; find public art/concepts art/batches -iname '*run-cycle*' | wc -l",
   "cwd": "repo",
   "exit": 0

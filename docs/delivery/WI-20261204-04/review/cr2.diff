@@ -1,0 +1,545 @@
+diff --git a/.gitignore b/.gitignore
+index 8cdc5bf..e70bf92 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -10,3 +10,9 @@ dist/
+ # Agent worktrees and IDE settings
+ .claude/
+ .idea/
++
++# WI-04 art: venv, raw work and pilot sets are never committed (A-98)
++.venv-art/
++art/work/
++art/pilot/
++.forge/
+diff --git a/tools/art/code_anims.py b/tools/art/code_anims.py
+new file mode 100644
+index 0000000..fdbf8e2
+--- /dev/null
++++ b/tools/art/code_anims.py
+@@ -0,0 +1,185 @@
++#!/usr/bin/env python3
++"""Write a role's codeart2d rig_anim.v1 file from the shared motion template (WI-20261204-04 AC-FE-10, A-100).
++
++Usage:
++  code_anims.py <id> --rig <rig.svg> --out <anim.json>
++  code_anims.py --self-test
++
++Every role shares one timing table: four clips of 8 frames (idle, run, victory, defeat) over the 14 core
++biped bones. Each role keeps its own drawn rig: the leg pivots are read from the rig, and every other bone
++with a data-pivot is a secondary bone that swings (scarf, tail, coat tails, props). A role in ROLE_SWING
++uses its entry exactly (the pilot roles, so their sets re-render the same); any other role swings each
++secondary bone by DEFAULT_SWING degrees. Exit 1 names the role when the rig lacks a core bone.
++A role that is not a biped gets a hand-written anim file instead (A-100).
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++import xml.etree.ElementTree as ET  # rigs are our own hand-written files; stdlib expat fetches no external entities
++from pathlib import Path
++
++CORE = ("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b",
++        "thigh_f", "shin_f", "foot_f", "thigh_b", "shin_b", "foot_b")
++DEFAULT_SWING = 6
++ROLE_SWING = {  # pilot roles, approved by Virgo at the pilot gate 2026-12-08: degrees per secondary bone
++    "V001": {"scarf": 10, "skirt": 2},
++    "W076": {"tail": 14},
++    "I131": {"tails": 8, "ponytail": 10, "cane": 6},
++    "N172": {"hood": 8, "doll": 6},
++}
++
++
++def bones(rig: Path) -> dict[str, tuple[float, float]]:
++    out = {}
++    for el in ET.parse(rig).getroot().iter():
++        if el.tag.endswith("g") and el.get("id") and el.get("data-pivot"):
++            x, y = (float(v) for v in el.get("data-pivot").split())
++            out[el.get("id")] = (x, y)
++    return out
++
++
++def wave(amp, base=0.0):  # one period, peaks at 0.25 and 0.75, so frames t and 1-t differ
++    return [[k, round(base + v, 3)] for k, v in zip([0, 0.25, 0.5, 0.75, 1], [0, amp, 0, -amp, 0])]
++
++
++def wave2(amp, base=0.0):  # asymmetric: rises over 3/8, falls over 4/8; no two of 8 samples repeat with wave()
++    return [[0, base], [0.375, round(base + amp, 3)], [0.875, round(base - amp, 3)], [1, base]]
++
++
++def legs(fx, bx, kind):
++    chain = lambda b: {"bones": [f"thigh_{b}", f"shin_{b}"], "end": f"foot_{b}", "pole": [1, 0]}
++    if kind == "gait":
++        return {"leg_f": {**chain("f"), "gait": {"phase": 0.0625, "stance": 0.5, "lift": 4, "roll": 15, "x": fx + 0.5}},
++                "leg_b": {**chain("b"), "gait": {"phase": 0.5625, "stance": 0.5, "lift": 4, "roll": 15, "x": bx + 0.5}}}
++    return {"leg_f": {**chain("f"), "target": [[0, [fx + 2, 62]]]},
++            "leg_b": {**chain("b"), "target": [[0, [bx - 2, 62]]]}}
++
++
++def anim(rid: str, rig: Path) -> dict:
++    b = bones(rig)
++    missing = [n for n in CORE if n not in b]
++    if missing:
++        raise ValueError(f"{rid} rig lacks core bones {missing}")
++    fx, bx = b["thigh_f"][0], b["thigh_b"][0]
++    fx, bx = (int(v) if float(v).is_integer() else v for v in (fx, bx))
++    sec = ROLE_SWING.get(rid) or {n: DEFAULT_SWING for n in b if n not in CORE}
++    sway = {n: {"rotate": wave(a)} for n, a in sec.items()}
++    run_sec = {n: {"rotate": wave(a * 1.5, base=a)} for n, a in sec.items()}
++    return {
++        "schema": "codeart2d.rig_anim.v1", "rig": rig.name,
++        "states": {"idle": "idle", "moving": "run"}, "entry_reference": "idle",
++        "clips": {
++            "idle": {"frames": 8, "loop": True, "duration_ms": 150, "ease": "linear",
++                     "tracks": {"hips": {"translate": [[0, [0, 1.5]], [0.5, [0, 2.5]], [1, [0, 1.5]]]},
++                                "head": {"rotate": wave(3)},
++                                "arm_f": {"rotate": wave2(6, base=-4)}, "arm_b": {"rotate": wave2(-6, base=4)},
++                                **sway},
++                     "ik": legs(fx, bx, "target")},
++            "run": {"frames": 8, "loop": True, "duration_ms": 80, "ease": "linear", "stride_world_units": 24,
++                    "events": [{"t": 0, "name": "step_r"}, {"t": 0.5, "name": "step_l"}],
++                    "tracks": {"hips": {"translate": [[0, [0, 3]], [0.125, [0, 2]], [0.25, [0, 1.5]], [0.375, [0, 2]],
++                                                      [0.5, [0, 3]], [0.625, [0, 2]], [0.75, [0, 1.5]], [0.875, [0, 2]], [1, [0, 3]]]},
++                               "torso": {"rotate": [[0, 7], [1, 7]]},
++                               "head": {"rotate": [[0, -6], [0.25, -4], [0.5, -6], [0.75, -4], [1, -6]]},
++                               "arm_f": {"rotate": [[0, 38], [0.5, -38], [1, 38]], "ease": "sine"},
++                               "fore_f": {"rotate": [[0, -20], [0.5, -55], [1, -20]], "ease": "sine"},
++                               "arm_b": {"rotate": [[0, -38], [0.5, 38], [1, -38]], "ease": "sine"},
++                               "fore_b": {"rotate": [[0, -55], [0.5, -20], [1, -55]], "ease": "sine"},
++                               **run_sec},
++                    "ik": legs(fx, bx, "gait")},
++            "victory": {"frames": 8, "loop": True, "duration_ms": 120, "ease": "linear",
++                        "tracks": {"hips": {"translate": [[0, [0, 1.5]], [0.25, [0, 3]], [0.5, [0, 1.5]], [0.75, [0, 2.5]], [1, [0, 1.5]]]},
++                                   "head": {"rotate": wave(4, base=-8)},
++                                   "arm_f": {"rotate": wave2(15, base=-112)}, "fore_f": {"rotate": wave(-15, base=-10)},
++                                   "arm_b": {"rotate": wave2(-15, base=-105)}, "fore_b": {"rotate": wave(15, base=-10)},
++                                   **sway, **({"cane": {"rotate": wave(5, base=75)}} if "cane" in sec else {})},
++                        "ik": legs(fx, bx, "target")},
++            "defeat": {"frames": 8, "loop": False, "duration_ms": 120, "ease": "out",
++                       "tracks": {"hips": {"translate": [[0, [0, 1.5]], [1, [0, 8]]]},
++                                  "torso": {"rotate": [[0, 0], [1, 30]]},
++                                  "head": {"rotate": [[0, 0], [1, 22]]},
++                                  "arm_f": {"rotate": [[0, 0], [1, 25]]}, "fore_f": {"rotate": [[0, 0], [1, 10]]},
++                                  "arm_b": {"rotate": [[0, 0], [1, 18]]},
++                                  **{n: {"rotate": [[0, 0], [1, a]]} for n, a in sec.items()}},
++                       "ik": legs(fx, bx, "target")},
++        },
++    }
++
++
++def self_test() -> int:
++    import tempfile
++    ok = True
++
++    def expect(name, cond):
++        nonlocal ok
++        print(f"{'ok  ' if cond else 'FAIL'} {name}")
++        ok &= bool(cond)
++
++    def rig_text(extra_bones=("tail",), drop=None):
++        g = lambda n, x, y, inner="": "" if n == drop else f'<g id="{n}" data-pivot="{x} {y}"><rect x="{x}" y="{y}" width="2" height="2"/>{inner}</g>'
++        legs_ = lambda s, x: g(f"thigh_{s}", x, 36, g(f"shin_{s}", x, 47, g(f"foot_{s}", x, 59)))
++        arms = lambda s, x: g(f"arm_{s}", x, 23, g(f"fore_{s}", x, 29))
++        extras = "".join(g(n, 26, 30) for n in extra_bones)
++        torso = g("torso", 32, 36, arms("b", 31) + g("head", 33, 21) + arms("f", 34) + extras)
++        return ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">'
++                + g("root", 32, 61, g("hips", 32, 36, legs_("b", 31) + torso + legs_("f", 33))) + "</svg>")
++
++    with tempfile.TemporaryDirectory() as td:
++        t = Path(td)
++        (t / "X.rig.svg").write_text(rig_text())
++        a = anim("V099", t / "X.rig.svg")
++        expect("four clips of 8 frames", sorted(a["clips"]) == ["defeat", "idle", "run", "victory"]
++               and all(c["frames"] == 8 for c in a["clips"].values()))
++        expect("leg pivots read from the rig", a["clips"]["run"]["ik"]["leg_f"]["gait"]["x"] == 33.5
++               and a["clips"]["idle"]["ik"]["leg_b"]["target"][0][1][0] == 29)
++        expect("secondary bone swings by the default", a["clips"]["idle"]["tracks"]["tail"]["rotate"][1][1] == DEFAULT_SWING)
++        expect("core bones never get a sway track", "thigh_f" not in a["clips"]["idle"]["tracks"])
++        a1 = anim("W076", t / "X.rig.svg")
++        expect("pilot role uses its own table", a1["clips"]["idle"]["tracks"]["tail"]["rotate"][1][1] == 14)
++        (t / "Y.rig.svg").write_text(rig_text(drop="shin_b"))
++        try:
++            anim("V098", t / "Y.rig.svg")
++            expect("missing core bone fails naming the role", False)
++        except ValueError as e:
++            expect("missing core bone fails naming the role", "V098" in str(e) and "shin_b" in str(e))
++        out = t / "o" / "V099.anim.json"
++        expect("main writes the file", main(["V099", "--rig", str(t / "X.rig.svg"), "--out", str(out)]) == 0
++               and json.loads(out.read_text())["schema"] == "codeart2d.rig_anim.v1")
++        expect("main exits 1 on a missing bone", main(["V098", "--rig", str(t / "Y.rig.svg"), "--out", str(out)]) == 1)
++        repo = Path(__file__).resolve().parents[2]
++        for rid in ROLE_SWING:  # the pilot anim files, when present locally, come out byte-identical
++            rig, kept = repo / f"art/pilot/code/{rid}/{rid}.rig.svg", repo / f"art/pilot/code/{rid}/{rid}.anim.json"
++            if rig.is_file() and kept.is_file():
++                expect(f"{rid} matches its approved pilot anim file",
++                       json.loads(kept.read_text()) == json.loads(json.dumps(anim(rid, rig))))
++    print("self-test", "PASS" if ok else "FAIL")
++    return 0 if ok else 1
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("id", nargs="?")
++    ap.add_argument("--rig", type=Path)
++    ap.add_argument("--out", type=Path)
++    ap.add_argument("--self-test", action="store_true")
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    if not (a.id and a.rig and a.out):
++        ap.print_usage(sys.stderr)
++        return 2
++    try:
++        data = anim(a.id, a.rig)
++    except (ValueError, ET.ParseError, OSError) as e:
++        print(f"error: {e}", file=sys.stderr)
++        return 1
++    a.out.parent.mkdir(parents=True, exist_ok=True)
++    a.out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
++    print(a.out)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/art/code_pack.py b/tools/art/code_pack.py
+new file mode 100644
+index 0000000..7e8ee03
+--- /dev/null
++++ b/tools/art/code_pack.py
+@@ -0,0 +1,150 @@
++#!/usr/bin/env python3
++"""Pack a codeart2d rig render into one role's set folder (WI-20261204-04 AC-FE-10).
++
++Usage:
++  code_pack.py <id> <render dir> --out <set dir>
++  code_pack.py --self-test
++
++Reads the render's clips.json and rig-report.json (from rig_animate.py --route pixel), packs each of the
++four clips with pack_strips.py --scale 2, copies the rig and anim file beside the strips, and writes
++provenance.json: route code, model none, the disclosure, the tool, native canvas 64, scale 2, nearest
++sampling, spec and strip sha256 values, and plugin_qa as rig_animate reported it (A-99). Refuses an
++existing set folder.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import shutil
++import sys
++import tempfile
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).parent))
++import pack_strips  # noqa: E402
++
++ANIMS = ("idle", "run", "victory", "defeat")
++DISCLOSURE = "code-drawn, no image model"
++TOOL = "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2"
++
++
++def sha(p: Path) -> str:
++    return hashlib.sha256(p.read_bytes()).hexdigest()
++
++
++def pack_role(rid: str, render: Path, out: Path) -> dict:
++    if out.exists():
++        raise ValueError(f"{out} exists")
++    clips = json.loads((render / "clips.json").read_text(encoding="utf-8"))
++    report = json.loads((render / "rig-report.json").read_text(encoding="utf-8"))
++    files = {f["name"]: f["file"] for f in clips.get("frames", [])}
++    specs = [render / i["path"] for i in report["qa"].get("inputs", [])]
++    if len(specs) != 2 or not all(p.is_file() for p in specs):
++        raise ValueError(f"{rid}: rig-report.json does not name the rig and anim files")
++    stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent if out.parent.exists() else None))
++    try:
++        for anim in ANIMS:
++            names = clips["clips"][anim]["frames"]
++            with tempfile.TemporaryDirectory() as td:
++                for i, n in enumerate(names):
++                    shutil.copy(render / files.get(n, f"frames/{n}.png"), Path(td) / f"{i:02d}.png")
++                pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2)), stage, anim)
++        for p in specs:
++            shutil.copy(p, stage / p.name)
++        prov = {
++            "role_id": rid, "route": "code", "model": "none", "disclosure": DISCLOSURE, "tool": TOOL,
++            "native_canvas_px": 64, "scale": 2, "sampling": "nearest",
++            "plugin_qa": {"status": report["qa"]["status"],
++                          "not_passed": [{k: c.get(k) for k in ("id", "status", "value", "threshold")}
++                                         for c in report["qa"]["checks"] if c["status"] not in ("pass", "skipped")]},
++            "prompts": [{"file": p.name, "sha256": sha(stage / p.name)} for p in specs],
++            "strips": {f"{a}.{e}": sha(stage / f"{a}.{e}") for a in ANIMS for e in ("webp", "png")},
++        }
++        (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
++        out.parent.mkdir(parents=True, exist_ok=True)
++        stage.rename(out)
++    except BaseException:
++        shutil.rmtree(stage, ignore_errors=True)
++        raise
++    return prov
++
++
++def self_test() -> int:
++    import numpy as np
++    from PIL import Image
++    import check_sprites as cs
++
++    ok = True
++
++    def expect(name, cond):
++        nonlocal ok
++        print(f"{'ok  ' if cond else 'FAIL'} {name}")
++        ok &= bool(cond)
++
++    with tempfile.TemporaryDirectory() as td:
++        t = Path(td)
++        render = t / "render"
++        (render / "frames").mkdir(parents=True)
++        (t / "V099.rig.svg").write_text("<svg/>")
++        (t / "V099.anim.json").write_text("{}")
++        frames, clips = [], {}
++        for anim in ANIMS:
++            names = []
++            for i in range(8):
++                n = f"{anim}-{i:02d}"
++                big = cs.synth_figure(7, i)  # 128 px figure on the baseline; halve it like a 64 px render
++                Image.fromarray(big).resize((64, 64), Image.Resampling.NEAREST).save(render / f"frames/{n}.png")
++                frames.append({"name": n, "file": f"frames/{n}.png"})
++                names.append(n)
++            clips[anim] = {"frames": names}
++        (render / "clips.json").write_text(json.dumps({"frames": frames, "clips": clips}))
++        checks = [{"id": "l_corners", "status": "fail", "value": 13, "threshold": 10},
++                  {"id": "margins", "status": "pass", "value": 0, "threshold": 1}]
++        (render / "rig-report.json").write_text(json.dumps({"qa": {"status": "fail", "checks": checks, "inputs": [
++            {"path": "../V099.rig.svg"}, {"path": "../V099.anim.json"}]}}))
++        out = t / "sets" / "V099"
++        prov = pack_role("V099", render, out)
++        expect("four strips written", all((out / f"{a}.{e}").is_file() for a in ANIMS for e in ("webp", "png")))
++        expect("rig and anim copied beside the strips", (out / "V099.rig.svg").is_file() and (out / "V099.anim.json").is_file())
++        expect("provenance: route code, model none, disclosure",
++               prov["route"] == "code" and prov["model"] == "none" and prov["disclosure"] == DISCLOSURE)
++        expect("plugin_qa keeps only the failed check", [c["id"] for c in prov["plugin_qa"]["not_passed"]] == ["l_corners"])
++        res = cs.Result("V099")
++        cs.check_provenance(res, out)
++        for a in ANIMS:
++            cs.check_strip(res, a, cs.load_rgba(out / f"{a}.png"))
++        expect("checker clauses (b) to (g) and (i) pass: " + str(res.fails), not res.fails)
++        try:
++            pack_role("V099", render, out)
++            expect("refuses an existing set folder", False)
++        except ValueError:
++            expect("refuses an existing set folder", True)
++        expect("no stage folder left behind", sorted(p.name for p in (t / "sets").iterdir()) == ["V099"])
++    print("self-test", "PASS" if ok else "FAIL")
++    return 0 if ok else 1
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("id", nargs="?")
++    ap.add_argument("render", nargs="?", type=Path)
++    ap.add_argument("--out", type=Path)
++    ap.add_argument("--self-test", action="store_true")
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    if not (a.id and a.render and a.out):
++        ap.print_usage(sys.stderr)
++        return 2
++    try:
++        prov = pack_role(a.id, a.render, a.out)
++    except (ValueError, OSError, KeyError) as e:
++        print(f"error: {e}", file=sys.stderr)
++        return 1
++    print(json.dumps({"set": str(a.out), "plugin_qa": prov["plugin_qa"]}))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/art/pack_strips.py b/tools/art/pack_strips.py
+new file mode 100644
+index 0000000..7d5b1ca
+--- /dev/null
++++ b/tools/art/pack_strips.py
+@@ -0,0 +1,169 @@
++#!/usr/bin/env python3
++"""Pack 8 frames into one 1024 x 128 strip (SB-WI-20261204-04-v1 AC-FE-03).
++
++Usage:
++  pack_strips.py --frames <dir> --anim <idle|run|victory|defeat> --out <role dir> [--scale N]
++  pack_strips.py --self-test
++
++The frames (numbered RGBA PNGs, sorted by name) keep their motion relative to
++each other: one shared offset puts the union of their alpha boxes on the
++baseline (lowest pixel on row 119) and centres it on x = 64. --scale N first
++enlarges every frame N times with nearest sampling (code-drawn art). Alpha is
++then cleaned (1-3 -> 0, 249-254 -> 255, RGB 0 under alpha 0) and the strip is
++written as lossless WebP and PNG with identical pixels. Exactly 8 frames, or
++exit 1; a frame that does not fit rows 8-119 of the cell also exits 1.
++"""
++from __future__ import annotations
++
++import argparse
++import sys
++from pathlib import Path
++
++import numpy as np
++from PIL import Image
++
++CELL, FRAMES, BASE, TOP = 128, 8, 119, 8
++ANIMS = ("idle", "run", "victory", "defeat")
++
++
++def clean_alpha(a: np.ndarray) -> np.ndarray:
++    a = a.copy()
++    al = a[..., 3]
++    al[(al >= 1) & (al <= 3)] = 0
++    al[(al >= 249) & (al <= 254)] = 255
++    a[..., :3][al == 0] = 0
++    return a
++
++
++def pack(frames: list[np.ndarray]) -> np.ndarray:
++    if len(frames) != FRAMES:
++        raise ValueError(f"need exactly {FRAMES} frames, got {len(frames)}")
++    frames = [clean_alpha(f) for f in frames]
++    h = max(f.shape[0] for f in frames)
++    w = max(f.shape[1] for f in frames)
++    canvas = [np.zeros((h, w, 4), np.uint8) for _ in frames]
++    for c, f in zip(canvas, frames):
++        c[:f.shape[0], :f.shape[1]] = f
++    union = np.zeros((h, w), bool)
++    for c in canvas:
++        union |= c[..., 3] > 0
++    ys, xs = np.nonzero(union)
++    if ys.size == 0:
++        raise ValueError("every frame is empty")
++    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
++    if y1 - y0 + 1 > BASE - TOP + 1 or x1 - x0 + 1 > CELL:
++        raise ValueError(f"frames span {x1 - x0 + 1}x{y1 - y0 + 1} px, cell allows {CELL}x{BASE - TOP + 1}")
++    dy = BASE - y1
++    dx = int(round(64 - (x0 + x1 + 1) / 2))
++    strip = np.zeros((CELL, CELL * FRAMES, 4), np.uint8)
++    for i, c in enumerate(canvas):
++        sub = c[y0:y1 + 1, x0:x1 + 1]
++        ty, tx = y0 + dy, x0 + dx
++        strip[ty:ty + sub.shape[0], i * CELL + tx:i * CELL + tx + sub.shape[1]] = sub
++    return clean_alpha(strip)
++
++
++def write(strip: np.ndarray, out: Path, anim: str) -> tuple[Path, Path]:
++    out.mkdir(parents=True, exist_ok=True)
++    im = Image.fromarray(strip, "RGBA")
++    png, webp = out / f"{anim}.png", out / f"{anim}.webp"
++    im.save(png, optimize=True)
++    im.save(webp, lossless=True, quality=100, method=6, exact=True)
++    with Image.open(webp) as w:
++        if not np.array_equal(np.array(w.convert("RGBA")), strip):
++            raise ValueError("lossless WebP round trip changed pixels")
++    return webp, png
++
++
++def load_frames(d: Path, scale: int) -> list[np.ndarray]:
++    out = []
++    for p in sorted(d.glob("*.png")):
++        with Image.open(p) as im:
++            im = im.convert("RGBA")
++            if scale > 1:
++                im = im.resize((im.width * scale, im.height * scale), Image.Resampling.NEAREST)
++            out.append(np.array(im))
++    return out
++
++
++def self_test() -> int:
++    import tempfile
++    sys.path.insert(0, str(Path(__file__).parent))
++    import check_sprites as cs
++
++    ok = True
++
++    def expect(name, cond):
++        nonlocal ok
++        print(f"{'ok  ' if cond else 'FAIL'} {name}")
++        ok &= bool(cond)
++
++    with tempfile.TemporaryDirectory() as td:
++        t = Path(td)
++        # frames on a larger canvas, off-centre, with stray alpha and colour under alpha 0
++        frames = []
++        for i in range(FRAMES):
++            f = np.zeros((200, 160, 4), np.uint8)
++            f[50:162, 20:148] = cs.synth_figure(7, i)[8:120]   # 112 rows, off-centre
++            f[10, 10] = (50, 60, 70, 2)          # stray alpha 2
++            f[60, 70, 3] = 251                   # near-opaque
++            f[0, 0] = (200, 0, 0, 0)             # colour under alpha 0
++            frames.append(f)
++        try:
++            pack(frames[:7])
++            expect("refuses 7 frames", False)
++        except ValueError:
++            expect("refuses 7 frames", True)
++        strip = pack(frames)
++        expect("strip is 1024 x 128", strip.shape == (128, 1024, 4))
++        out = t / "V001"
++        webp, png = write(strip, out, "run")
++        res = cs.Result("V001")
++        cs.check_strip(res, "run", cs.load_rgba(png))
++        expect("output passes (b) to (e): " + str(res.fails), all(res.clause_ok(c) for c in "bcde"))
++        expect("webp and png pixels identical (a)", np.array_equal(cs.load_rgba(webp), cs.load_rgba(png)))
++        # nearest 2x of a 56 px figure
++        tiny = [np.array(Image.fromarray(cs.synth_figure(7, i)).resize((64, 64), Image.Resampling.NEAREST))
++                for i in range(FRAMES)]
++        d = t / "tiny"
++        d.mkdir()
++        for i, f in enumerate(tiny):
++            Image.fromarray(f).save(d / f"f{i:02d}.png")
++        s2 = pack(load_frames(d, 2))
++        r2 = cs.Result("V001")
++        cs.check_strip(r2, "run", s2)
++        expect("2x nearest frames pass (b) to (e): " + str(r2.fails), all(r2.clause_ok(c) for c in "bcde"))
++        big = [np.full((130, 40, 4), 255, np.uint8) for _ in range(FRAMES)]
++        try:
++            pack(big)
++            expect("refuses a frame taller than the cell", False)
++        except ValueError:
++            expect("refuses a frame taller than the cell", True)
++    print("self-test", "PASS" if ok else "FAIL")
++    return 0 if ok else 1
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--frames", type=Path)
++    ap.add_argument("--anim", choices=ANIMS)
++    ap.add_argument("--out", type=Path)
++    ap.add_argument("--scale", type=int, default=1)
++    ap.add_argument("--self-test", action="store_true")
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    if not (a.frames and a.anim and a.out) or a.scale < 1:
++        ap.print_usage(sys.stderr)
++        return 2
++    try:
++        webp, png = write(pack(load_frames(a.frames, a.scale)), a.out, a.anim)
++    except ValueError as e:
++        print(f"error: {e}", file=sys.stderr)
++        return 1
++    print(f"{webp} {webp.stat().st_size} B, {png} {png.stat().st_size} B")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tools/art/requirements.txt b/tools/art/requirements.txt
+new file mode 100644
+index 0000000..3ab1ec8
+--- /dev/null
++++ b/tools/art/requirements.txt
+@@ -0,0 +1,3 @@
++numpy==2.5.5
++Pillow==13.0.0
++resvg-py==0.5.0

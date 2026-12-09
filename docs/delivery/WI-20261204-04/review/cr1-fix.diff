@@ -1,0 +1,222 @@
+diff --git a/tools/art/check_sprites.py b/tools/art/check_sprites.py
+index c783eec..33b42a7 100644
+--- a/tools/art/check_sprites.py
++++ b/tools/art/check_sprites.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Check WI-20261204-04 sprite sets against SB-WI-20261204-04-v1 AC-FE-02.
++"""Check WI-20261204-04 sprite sets against SB-WI-20261204-04-v2 AC-FE-02.
+ 
+ Usage:
+   check_sprites.py <root>... [--batch k | --ids A,B] [--report FILE] [--totals]
+@@ -18,7 +18,6 @@ import argparse
+ import hashlib
+ import io
+ import json
+-import re
+ import sys
+ from pathlib import Path
+ 
+@@ -43,8 +42,7 @@ CENTROID_TOL = 16                   # (e) Virgo 2026-12-08 at the pilot gate (A-
+ HEIGHT_TOL = 0.10                   # (f) provisional, A-97
+ IOU_MAX = 0.95                      # (g) provisional, A-97
+ WARN_DIST, PUBLIC_FAIL_DIST = 10, 4  # (k) provisional, A-97
+-PROMPT_SUFFIXES = (".txt", ".json", ".md")
+-ID_RE = re.compile(r"^[VWIN]\d{3}$")
++PROMPT_SUFFIXES = (".txt", ".json", ".md", ".svg")  # .svg: the rig is a spec file (clause j)
+ 
+ 
+ # ---------- shared helpers ----------
+@@ -57,6 +55,19 @@ def sha256(p: Path) -> str:
+     return hashlib.sha256(p.read_bytes()).hexdigest()
+ 
+ 
++def webp_lossless(p: Path) -> bool:
++    """True when every image chunk of the RIFF WebP is VP8L (Pillow does not report lossy vs lossless)."""
++    data = p.read_bytes()
++    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
++        return False
++    kinds, i = set(), 12
++    while i + 8 <= len(data):
++        kind, size = data[i:i + 4], int.from_bytes(data[i + 4:i + 8], "little")
++        kinds.add(kind)
++        i += 8 + size + (size & 1)
++    return b"VP8L" in kinds and b"VP8 " not in kinds
++
++
+ def load_rgba(p: Path) -> np.ndarray:
+     with Image.open(p) as im:
+         return np.array(im.convert("RGBA"))
+@@ -227,9 +238,8 @@ def check_role(folder: Path, concepts: dict, warn_bytes: int = ROLE_WARN_BYTES)
+         w, p = load_rgba(wp), load_rgba(pp)
+         if w.shape != p.shape or not np.array_equal(w, p):
+             res.fail("a", f"{anim}.webp and {anim}.png pixels differ")
+-        with Image.open(wp) as im:
+-            if im.format != "WEBP" or "lossless" not in str(im.info.get("compression", "lossless")):
+-                res.fail("a", f"{anim}.webp is not lossless WebP")
++        if not webp_lossless(wp):
++            res.fail("a", f"{anim}.webp is not lossless WebP")
+         res.webp_bytes += wp.stat().st_size
+         if anim == "run":
+             res.run_bytes = wp.stat().st_size
+@@ -269,10 +279,19 @@ def check_provenance(res: Result, folder: Path):
+             res.fail("i", f"provenance lacks '{k}'")
+     if prov.get("route") == "code" and prov.get("disclosure") != CODE_DISCLOSURE:
+         res.fail("i", f"route code needs disclosure '{CODE_DISCLOSURE}'")
+-    if not prov.get("prompts"):
++    items = prov.get("prompts") or []
++    if not items:
+         res.fail("i", "provenance lists no prompt or spec file")
+-    for item in prov.get("prompts") or []:
+-        f = folder / item.get("file", "")
++    if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
++        res.fail("i", "provenance 'prompts' is not a list of {file, sha256} entries")
++        return
++    if prov.get("route") == "code":
++        listed = {x.get("file") for x in items}
++        for need in (f"{res.rid}.rig.svg", f"{res.rid}.anim.json"):
++            if need not in listed:
++                res.fail("i", f"route code provenance does not list {need}")
++    for item in items:
++        f = folder / str(item.get("file", ""))
+         if not f.is_file() or sha256(f) != item.get("sha256"):
+             res.fail("i", f"prompt {item.get('file')} missing or sha256 differs")
+     strips = prov.get("strips") or {}
+@@ -471,6 +490,7 @@ def main(argv=None) -> int:
+     known = set(roster_ids())
+     rule = ruled(batches, text)
+     errs: list[str] = []
++    role_fails: set[str] = set()  # --report still exits 0 on these: the report records them
+     results: list[tuple[str, Result]] = []
+     for root in a.roots:
+         folders = role_folders(root)
+@@ -483,7 +503,9 @@ def main(argv=None) -> int:
+                 continue
+             r = check_role(f, concepts)
+             results.append((str(root), r))
+-            errs += [f"{r.rid} {c} {d}" for c, d in r.fails]
++            fails = [f"{r.rid} {c} {d}" for c, d in r.fails]
++            errs += fails
++            role_fails.update(fails)
+             for c, d in r.warns:
+                 print(f"WARN {r.rid} {c} {d}")
+         if ids is not None and a.batch is not None:
+@@ -515,7 +537,7 @@ def main(argv=None) -> int:
+         print(f"report: {a.report} ({len(results)} rows)")
+         for e in errs:
+             print(e)
+-        return 0
++        return 1 if any(e not in role_fails for e in errs) else 0
+     for e in errs:
+         print(e)
+     return 1 if errs else 0
+@@ -553,14 +575,19 @@ def write_set(folder: Path, frames: dict[str, list[np.ndarray]] | None = None, r
+         Image.fromarray(s, "RGBA").save(folder / f"{anim}.webp", lossless=True, exact=True)
+         for ext in ("webp", "png"):
+             strips[f"{anim}.{ext}"] = sha256(folder / f"{anim}.{ext}")
++    specs = ["prompt.txt"]
++    if route == "code":
++        for name, body in ((f"{folder.name}.rig.svg", "<svg/>"), (f"{folder.name}.anim.json", "{}")):
++            (folder / name).write_text(body, encoding="utf-8")
++            specs.append(name)
+     prov = {"role_id": folder.name, "route": route, "model": model, "disclosure": disclosure,
+-            "prompts": [{"file": "prompt.txt", "sha256": sha256(folder / "prompt.txt")}], "strips": strips}
++            "prompts": [{"file": f, "sha256": sha256(folder / f)} for f in specs], "strips": strips}
+     (folder / "provenance.json").write_text(json.dumps(prov), encoding="utf-8")
+ 
+ 
+ def self_test() -> int:
+     import tempfile
+-    global CONCEPTS, BATCHES, HANDOFF
++    global CONCEPTS, BATCHES, HANDOFF, EXAMPLE
+     ok = True
+ 
+     def expect(name: str, cond: bool):
+@@ -576,7 +603,7 @@ def self_test() -> int:
+             for i in ("V001", "V002", "W076", "I131", "N172")]}), encoding="utf-8")
+         concepts = load_concepts()
+ 
+-        def run(folder, **kw) -> Result:
++        def run(folder) -> Result:
+             return check_role(folder, concepts)
+ 
+         good = t / "good" / "V001"
+@@ -633,6 +660,10 @@ def self_test() -> int:
+             fr["run"][2] = synth_figure(7, 2, cx=90)
+         expect("TC-05 centroid x=90 fails (e)", not broken("e1", offc).clause_ok("e"))
+ 
++        def edge(fr):
++            fr["run"][2] = synth_figure(7, 2, cx=49)
++        expect("TC-05 centroid x=49 (inside 64 +/- 16) passes (e)", broken("e2", edge).clause_ok("e"))
++
+         heavy = t / "heavy" / "V001"
+         rng = np.random.default_rng(1)
+         noisy = {}
+@@ -666,6 +697,32 @@ def self_test() -> int:
+         prov["strips"]["run.webp"] = "0" * 64
+         (p3 / "provenance.json").write_text(json.dumps(prov))
+         expect("TC-07 wrong run sha256 fails (i)", not run(p3).clause_ok("i"))
++        p4 = t / "i4" / "V001"
++        write_set(p4, route="code", model="none", disclosure=CODE_DISCLOSURE)
++        prov = json.loads((p4 / "provenance.json").read_text())
++        prov["prompts"] = [x for x in prov["prompts"] if not x["file"].endswith(".anim.json")]
++        (p4 / "provenance.json").write_text(json.dumps(prov))
++        expect("TC-07 route code without the anim file in provenance fails (i)", not run(p4).clause_ok("i"))
++        prov["prompts"] = ["V001.rig.svg"]
++        (p4 / "provenance.json").write_text(json.dumps(prov))
++        expect("TC-07 malformed prompts entry fails (i) without a crash", not run(p4).clause_ok("i"))
++        rg = t / "j2" / "V001"
++        write_set(rg, route="code", model="none", disclosure=CODE_DISCLOSURE)
++        (rg / "V001.rig.svg").write_text("<svg><!-- official --></svg>", encoding="utf-8")
++        prov = json.loads((rg / "provenance.json").read_text())
++        for x in prov["prompts"]:
++            x["sha256"] = sha256(rg / x["file"])
++        (rg / "provenance.json").write_text(json.dumps(prov))
++        expect("TC-08 banned word in the rig fails (j)", not run(rg).clause_ok("j"))
++        lz = t / "a2" / "V001"
++        write_set(lz)
++        Image.open(lz / "idle.png").save(lz / "idle.webp", quality=80)
++        Image.open(lz / "idle.webp").convert("RGBA").save(lz / "idle.png")
++        prov = json.loads((lz / "provenance.json").read_text())
++        for ext in ("webp", "png"):
++            prov["strips"][f"idle.{ext}"] = sha256(lz / f"idle.{ext}")
++        (lz / "provenance.json").write_text(json.dumps(prov))
++        expect("clause (a): lossy webp fails", any(d.endswith("is not lossless WebP") for c, d in run(lz).fails))
+ 
+         CONCEPTS.write_text(json.dumps({"concepts": [
+             {"id": "V001", "concept_en": "as in the official Ultimate Deluxe card", "source": ["name_en"]},
+@@ -711,6 +768,15 @@ def self_test() -> int:
+         # (k) lookalike
+         frames = example_frames()
+         expect("TC-13 112 example frames found", len(frames) == 112)
++        real, EXAMPLE = EXAMPLE, good / "idle.png"  # any other image: its sha256 differs from the pin
++        try:
++            example_frames()
++            code = 0
++        except SystemExit as ex:
++            code = ex.code
++        finally:
++            EXAMPLE = real
++        expect("TC-13 a sheet whose sha256 differs exits 2", code == 2)
+         wname, wf = next((n, f) for n, f in frames if n.startswith("left-y299"))
+ 
+         def in_cell(frame: np.ndarray, scale=1.0, dx=0) -> np.ndarray:
+@@ -782,6 +848,18 @@ def self_test() -> int:
+             write_set(broot / rid)
+         expect("--batch 1 with every role made or ruled exits 0", main([str(broot), "--batch", "1"]) == 0)
+         expect("--totals with 25 of 195 exits 1 (TC-06)", main([str(broot), "--totals"]) == 1)
++        (broot / ids[2] / "provenance.json").unlink()
++        import contextlib
++        out = io.StringIO()
++        with contextlib.redirect_stdout(out):
++            main([str(broot), "--totals"])
++        expect("TC-06 --totals leaves a failing role out of N", "N=23 " in out.getvalue())
++        rep_file = t / "report.md"
++        with contextlib.redirect_stdout(io.StringIO()):
++            expect("--report exits 0 when a role fails but every folder has a row",
++                   main([str(broot), "--report", str(rep_file)]) == 0)
++            expect("--report keeps a --totals failure (exit 1)",
++                   main([str(broot), "--report", str(rep_file), "--totals"]) == 1)
+         expect("no root exits 2 (usage)", main([]) == 2)
+ 
+     print("self-test", "PASS" if ok else "FAIL")

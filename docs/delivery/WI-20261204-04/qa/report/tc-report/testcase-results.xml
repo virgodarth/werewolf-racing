@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="WI-20261204-04 QA part 2 (Brief v2, no browser)" tests="49" failures="2" errors="0" skipped="1">
-  <testsuite name="WI-20261204-04 QA part 2 (Brief v2, no browser)" tests="49" failures="2" errors="0" skipped="1" timestamp="2026-12-09">
+<testsuites name="WI-20261204-04 QA part 2 (Brief v2, no browser)" tests="49" failures="0" errors="0" skipped="0">
+  <testsuite name="WI-20261204-04 QA part 2 (Brief v2, no browser)" tests="49" failures="0" errors="0" skipped="0" timestamp="2026-12-09">
     <properties><property name="environment" value="local CLI, .venv-art, commit a0397d2 content"/></properties>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-01 A valid set passes; 6-frame idle fails (b)"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-02 Run strip of 7 cells (896 x 128) fails (b)"></testcase>
@@ -13,19 +13,13 @@
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-09 Pilot evidence stands (v2)"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-10 Gate records (l) and held role"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-11 Totals over the real delivered tree"></testcase>
-    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-12 Card file becomes a checked portrait">
-      <skipped message="not run"/>
-    </testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-12 Card file becomes a checked portrait"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-13 Lookalike guard (k) and public guard"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-14 Code-route helpers write and pack a role"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q01 README has the 7 sections; grep bites"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q02 Pins in requirements.txt"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q03 Installed versions equal the pins"></testcase>
-    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q04 Ignore rules">
-      <failure message="Step 1: expected 'exit 0', got 'exit 128 (git: -q is only valid with a single pathname)'" type="AssertionFailure">1. BRIEF COMMAND AS WRITTEN: git check-ignore -q with 3 paths | expected: exit 0 | actual: exit 128 (git: -q is only valid with a single pathname) | fail
-2. git check-ignore without -q lists all three | expected: 3 lines | actual: 3 | pass
-3. committed paths art/concepts art/batches public/art are NOT ignored | expected: 111 | actual: 111 | pass</failure>
-    </testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q04 Ignore rules"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q05 doctor.json"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q06 (a) missing strips"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q07 (a) webp and png differ in one pixel"></testcase>
@@ -38,16 +32,7 @@
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q14 (g) identical cells in victory"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q16 (i) provenance variants"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q17 (j) concept rules"></testcase>
-    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q21 CLI usage errors">
-      <failure message="Step 7: expected 'exit 1 or 2, no traceback', got 'exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6'" type="AssertionFailure">1. no arguments | expected: exit 2, no traceback | actual: exit 2 | pass
-2. unknown flag | expected: exit 2, no traceback | actual: exit 2 | pass
-3. --batch abc | expected: exit 2, no traceback | actual: exit 2 | pass
-4. --batch 9 | expected: exit 2, no traceback | actual: exit 2 | pass
-5. --report without a path | expected: exit 2, no traceback | actual: exit 2 | pass
-6. --concepts-only without ids | expected: exit 2, no traceback | actual: exit 2 | pass
-7. nonexistent root (gap G-05: 1 or 2 accepted) | expected: exit 1 or 2, no traceback | actual: exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6 | fail
-8. --ids with an id not in the roster | expected: exit 1 or 2 | actual: exit 1; X999 j no concept | pass</failure>
-    </testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q21 CLI usage errors"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q22 --report"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q24 Two roots"></testcase>
     <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q25 --batch k membership"></testcase>

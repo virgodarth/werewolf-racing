@@ -1,0 +1,67 @@
+diff --git a/tools/art/code_anims.py b/tools/art/code_anims.py
+index fdbf8e2..6c4a3b9 100644
+--- a/tools/art/code_anims.py
++++ b/tools/art/code_anims.py
+@@ -149,11 +149,11 @@ def self_test() -> int:
+                and json.loads(out.read_text())["schema"] == "codeart2d.rig_anim.v1")
+         expect("main exits 1 on a missing bone", main(["V098", "--rig", str(t / "Y.rig.svg"), "--out", str(out)]) == 1)
+         repo = Path(__file__).resolve().parents[2]
+-        for rid in ROLE_SWING:  # the pilot anim files, when present locally, come out byte-identical
+-            rig, kept = repo / f"art/pilot/code/{rid}/{rid}.rig.svg", repo / f"art/pilot/code/{rid}/{rid}.anim.json"
+-            if rig.is_file() and kept.is_file():
+-                expect(f"{rid} matches its approved pilot anim file",
+-                       json.loads(kept.read_text()) == json.loads(json.dumps(anim(rid, rig))))
++        for rid in ROLE_SWING:  # the approved pilot anim files, committed under public/, come out identical
++            base = repo / f"public/art/sprites/{rid}"
++            rig, kept = base / f"{rid}.rig.svg", base / f"{rid}.anim.json"
++            expect(f"{rid} matches its approved pilot anim file",
++                   rig.is_file() and kept.is_file() and json.loads(kept.read_text()) == json.loads(json.dumps(anim(rid, rig))))
+     print("self-test", "PASS" if ok else "FAIL")
+     return 0 if ok else 1
+ 
+diff --git a/tools/art/code_pack.py b/tools/art/code_pack.py
+index 7e8ee03..cec3c80 100644
+--- a/tools/art/code_pack.py
++++ b/tools/art/code_pack.py
+@@ -40,9 +40,10 @@ def pack_role(rid: str, render: Path, out: Path) -> dict:
+     report = json.loads((render / "rig-report.json").read_text(encoding="utf-8"))
+     files = {f["name"]: f["file"] for f in clips.get("frames", [])}
+     specs = [render / i["path"] for i in report["qa"].get("inputs", [])]
+-    if len(specs) != 2 or not all(p.is_file() for p in specs):
+-        raise ValueError(f"{rid}: rig-report.json does not name the rig and anim files")
+-    stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent if out.parent.exists() else None))
++    if sorted(p.name for p in specs) != sorted([f"{rid}.anim.json", f"{rid}.rig.svg"]) or not all(p.is_file() for p in specs):
++        raise ValueError(f"{rid}: rig-report.json does not name {rid}.rig.svg and {rid}.anim.json")
++    out.parent.mkdir(parents=True, exist_ok=True)
++    stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))  # same volume, so the rename below cannot cross filesystems
+     try:
+         for anim in ANIMS:
+             names = clips["clips"][anim]["frames"]
+@@ -62,7 +63,6 @@ def pack_role(rid: str, render: Path, out: Path) -> dict:
+             "strips": {f"{a}.{e}": sha(stage / f"{a}.{e}") for a in ANIMS for e in ("webp", "png")},
+         }
+         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
+-        out.parent.mkdir(parents=True, exist_ok=True)
+         stage.rename(out)
+     except BaseException:
+         shutil.rmtree(stage, ignore_errors=True)
+@@ -71,7 +71,6 @@ def pack_role(rid: str, render: Path, out: Path) -> dict:
+ 
+ 
+ def self_test() -> int:
+-    import numpy as np
+     from PIL import Image
+     import check_sprites as cs
+ 
+@@ -121,6 +120,11 @@ def self_test() -> int:
+         except ValueError:
+             expect("refuses an existing set folder", True)
+         expect("no stage folder left behind", sorted(p.name for p in (t / "sets").iterdir()) == ["V099"])
++        try:
++            pack_role("V098", render, t / "sets" / "V098")
++            expect("refuses another role's render folder", False)
++        except ValueError as e:
++            expect("refuses another role's render folder", "V098.rig.svg" in str(e))
+     print("self-test", "PASS" if ok else "FAIL")
+     return 0 if ok else 1
+ 

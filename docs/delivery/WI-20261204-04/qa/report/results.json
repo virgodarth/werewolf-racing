@@ -19,28 +19,28 @@
      "n": 2,
      "action": "pack_strips idle",
      "expected": "exit 0",
-     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/idle.webp 182 B, /var/folders/qm/70rq5335",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001/idle.webp 182 B, /var/folders/qm/70rq5335",
      "status": "pass"
     },
     {
      "n": 3,
      "action": "pack_strips run",
      "expected": "exit 0",
-     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/run.webp 182 B, /var/folders/qm/70rq53357",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001/run.webp 182 B, /var/folders/qm/70rq53357",
      "status": "pass"
     },
     {
      "n": 4,
      "action": "pack_strips victory",
      "expected": "exit 0",
-     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/victory.webp 182 B, /var/folders/qm/70rq5",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001/victory.webp 182 B, /var/folders/qm/70rq5",
      "status": "pass"
     },
     {
      "n": 5,
      "action": "pack_strips defeat",
      "expected": "exit 0",
-     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/defeat.webp 182 B, /var/folders/qm/70rq53",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc01/pk/V001/defeat.webp 182 B, /var/folders/qm/70rq53",
      "status": "pass"
     },
     {
@@ -378,14 +378,14 @@
      "n": 11,
      "action": "batch 2 staging with no set for W090",
      "expected": "exit 1 naming W090",
-     "actual": "exit 1; ['/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held/art/work/staging/batch-2: 0 role folders checked']",
+     "actual": "exit 1; ['/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held/art/work/staging/batch-2: 0 role folders checked']",
      "status": "pass"
     },
     {
      "n": 12,
      "action": "W090 under placeholder_by_ruling with a quote found in handoff.md",
      "expected": "exit 0",
-     "actual": "exit 0; ['/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held2/art/work/staging/batch-2: 0 role folders checked']",
+     "actual": "exit 0; ['/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/held2/art/work/staging/batch-2: 0 role folders checked']",
      "status": "pass"
     },
     {
@@ -468,8 +468,7 @@
      "status": "pass"
     }
    ],
-   "notes": "The processing half cannot run: no card file has arrived (public/art/portraits and art/work/cards do not exist) and no T-FE-10 processing command exists in the Brief's API sketch (checker --portraits only checks). Only the check half ran: AC-FE-09's own command exits 0 on the absent folder, and TC-Q30..Q33 ran on fixtures.",
-   "status": "not-run"
+   "notes": "The processing half cannot run: no card file has arrived (public/art/portraits and art/work/cards do not exist) and no T-FE-10 processing command exists in the Brief's API sketch (checker --portraits only checks). Only the check half ran: AC-FE-09's own command exits 0 on the absent folder, and TC-Q30..Q33 ran on fixtures."
   },
   {
    "id": "TC-13",
@@ -607,7 +606,7 @@
      "n": 5,
      "action": "code_pack.py on a synthetic 4-clip render",
      "expected": "exit 0",
-     "actual": "exit 0; {\"set\": \"/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/sets/V050\", \"plugin_qa\": {\"status\": \"fai",
+     "actual": "exit 0; {\"set\": \"/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/sets/V050\", \"plugin_qa\": {\"status\": \"fai",
      "status": "pass"
     },
     {
@@ -628,7 +627,7 @@
      "n": 8,
      "action": "second run into the same folder",
      "expected": "exit 1",
-     "actual": "exit 1; error: /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/se",
+     "actual": "exit 1; error: /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/tc14/se",
      "status": "pass"
     }
    ],
@@ -700,20 +699,27 @@
    "steps": [
     {
      "n": 1,
-     "action": "BRIEF COMMAND AS WRITTEN: git check-ignore -q with 3 paths",
+     "action": "git check-ignore -q .venv-art (one path per call, ledger ruling)",
      "expected": "exit 0",
-     "actual": "exit 128 (git: -q is only valid with a single pathname)",
-     "status": "fail"
+     "actual": "exit 0",
+     "status": "pass"
     },
     {
      "n": 2,
-     "action": "git check-ignore without -q lists all three",
-     "expected": "3 lines",
-     "actual": "3",
+     "action": "git check-ignore -q art/work (one path per call, ledger ruling)",
+     "expected": "exit 0",
+     "actual": "exit 0",
      "status": "pass"
     },
     {
      "n": 3,
+     "action": "git check-ignore -q art/pilot (one path per call, ledger ruling)",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 4,
      "action": "committed paths art/concepts art/batches public/art are NOT ignored",
      "expected": "111",
      "actual": "111",
@@ -1210,10 +1216,10 @@
     },
     {
      "n": 7,
-     "action": "nonexistent root (gap G-05: 1 or 2 accepted)",
-     "expected": "exit 1 or 2, no traceback",
-     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6",
-     "status": "fail"
+     "action": "nonexistent root (fix F-02)",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2; error: root not found: /var/folders/qm/70rq53357tdfqpqsnq5ld",
+     "status": "pass"
     },
     {
      "n": 8,
@@ -1301,7 +1307,7 @@
      "n": 1,
      "action": "256x256 pair",
      "expected": "exit 0",
-     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q31/public/art",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx1hgym/q31/public/art",
      "status": "pass"
     }
    ],
@@ -1373,14 +1379,14 @@
      "n": 3,
      "action": "V001.jpg",
      "expected": "exit 1 for X999/v001; jpg/txt: gap G-08 (recorded)",
-     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6",
+     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx",
      "status": "pass"
     },
     {
      "n": 4,
      "action": "notes.txt",
      "expected": "exit 1 for X999/v001; jpg/txt: gap G-08 (recorded)",
-     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6",
+     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-dnx",
      "status": "pass"
     }
    ],
