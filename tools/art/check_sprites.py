@@ -26,6 +26,7 @@ from PIL import Image
 
 REPO = Path(__file__).resolve().parents[2]
 ROSTER = REPO / "docs/discovery/werewolf-chase/role-roster-195.json"
+FALLBACK_ID = "PLACEHOLDER"  # FR-31 set, outside public/art/sprites (A-109)
 EXAMPLE = REPO / "docs/discovery/werewolf-chase/design/reference/run-cycle-reference.png"
 HANDOFF = REPO / "docs/discovery/werewolf-chase/handoff.md"
 CONCEPTS = REPO / "art/concepts/visual-concepts.json"
@@ -227,7 +228,7 @@ def check_strip(res: Result, anim: str, strip: np.ndarray):
             res.warn("k", f"{anim} cell {i} is {d} bits from example {band}")
 
 
-def check_role(folder: Path, concepts: dict, warn_bytes: int = ROLE_WARN_BYTES) -> Result:
+def check_role(folder: Path, concepts: dict, warn_bytes: int = ROLE_WARN_BYTES, clause_j: bool = True) -> Result:
     res = Result(folder.name)
     strips = {}
     for anim in ANIMS:
@@ -249,6 +250,8 @@ def check_role(folder: Path, concepts: dict, warn_bytes: int = ROLE_WARN_BYTES) 
     if res.webp_bytes > warn_bytes:
         res.warn("h", f"webp total {res.webp_bytes} bytes > {warn_bytes}")
     check_provenance(res, folder)
+    if not clause_j:  # --fallback: the placeholder is no roster role and has no concept
+        return res
     if res.rid not in concepts:
         res.fail("j", "no concept in art/concepts/visual-concepts.json")
     elif (w := has_banned(json.dumps(concepts[res.rid], ensure_ascii=False))):
@@ -455,6 +458,8 @@ def main(argv=None) -> int:
     ap.add_argument("--public-guard", action="store_true")
     ap.add_argument("--concepts-only", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--fallback", action="store_true",
+                    help="check only <root>/PLACEHOLDER (FR-31): no roster-id check, no clause (j)")
     a = ap.parse_args(argv)
 
     if a.self_test:
@@ -489,6 +494,8 @@ def main(argv=None) -> int:
         print(f"error: root not found: {', '.join(missing)}", file=sys.stderr)
         return 2
 
+    if a.fallback:
+        return check_fallback(a.roots)
     concepts = load_concepts()
     known = set(roster_ids())
     rule = ruled(batches, text)
@@ -541,6 +548,24 @@ def main(argv=None) -> int:
         for e in errs:
             print(e)
         return 1 if any(e not in role_fails for e in errs) else 0
+    for e in errs:
+        print(e)
+    return 1 if errs else 0
+
+
+def check_fallback(roots: list[Path]) -> int:
+    """WI-20261204-02 AC-FE-03 b: the placeholder set, every clause but the roster id and (j)."""
+    errs = []
+    for root in roots:
+        folder = root / FALLBACK_ID
+        if not folder.is_dir():
+            errs.append(f"{FALLBACK_ID} folder missing under {root}")
+            continue
+        r = check_role(folder, {}, clause_j=False)
+        errs += [f"{r.rid} {c} {d}" for c, d in r.fails]
+        for c, d in r.warns:
+            print(f"WARN {r.rid} {c} {d}")
+        print(f"{root}: {FALLBACK_ID} checked")
     for e in errs:
         print(e)
     return 1 if errs else 0
@@ -863,6 +888,17 @@ def self_test() -> int:
                    main([str(broot), "--report", str(rep_file)]) == 0)
             expect("--report keeps a --totals failure (exit 1)",
                    main([str(broot), "--report", str(rep_file), "--totals"]) == 1)
+        # --fallback (WI-20261204-02 AC-FE-03 b): PLACEHOLDER is no roster id and has no concept
+        fb = t / "fallback"
+        write_set(fb / "PLACEHOLDER", route="code", model="none", disclosure=CODE_DISCLOSURE)
+        with contextlib.redirect_stdout(io.StringIO()):
+            codes = [main([str(fb), "--fallback"]), main([str(fb)])]
+            (fb / "PLACEHOLDER" / "provenance.json").unlink()
+            codes += [main([str(fb), "--fallback"]), main([str(t / "batchroot"), "--fallback"])]
+        expect("--fallback with a valid placeholder exits 0", codes[0] == 0)
+        expect("a placeholder without --fallback fails the roster-id check", codes[1] == 1)
+        expect("--fallback with a placeholder lacking provenance exits 1", codes[2] == 1)
+        expect("--fallback with no PLACEHOLDER folder exits 1", codes[3] == 1)
         expect("no root exits 2 (usage)", main([]) == 2)
         expect("a root that does not exist exits 2 (usage)", main([str(t / "no-such-root")]) == 2)
 
