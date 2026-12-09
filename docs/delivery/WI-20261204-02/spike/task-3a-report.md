@@ -1,9 +1,9 @@
 # Task 3.a report: the arena at 200 runners
 
-**Status:** partial. This Mac is measured; both reference rows wait on Virgo naming the models. · **Work item:** WI-20261204-02 · **Brief:** SB-WI-20261204-02-v2 (AC-FE-10) · **Measured:** 2026-12-09
+**Status:** partial. The reference laptop is measured; the reference iPhone waits on Virgo naming the model. · **Work item:** WI-20261204-02 · **Brief:** SB-WI-20261204-02-v2 (AC-FE-10) · **Measured:** 2026-12-09
 
 **Why:** The gate decides whether the arena's frame rate, texture memory and download fit the targets before find, finish and lifecycle work start.
-**What:** Numbers from the harness on this Mac. The rows for the reference laptop and the reference iPhone are empty until Virgo names both models.
+**What:** Numbers from the harness on the reference laptop, which Virgo named on 2026-12-09 as this Mac. The reference iPhone row is empty until he names the model.
 **Not in scope:** the gate decision itself, which is Virgo's and is recorded in `docs/discovery/werewolf-chase/handoff.md` under "Task 3.a gate".
 
 ## How it was measured
@@ -14,7 +14,7 @@
 - Texture memory: the peak sum of width x height x 4 over Phaser's texture manager.
 - Art bytes: the encoded bytes of every `/art/` resource, from Resource Timing.
 - Initial download (DRV-04): the uncompressed bytes of `dist/` without `art/`.
-- Device: the three Mac rows are one machine, a MacBook Pro Mac16,7 with an Apple M4 Pro, macOS 27.2.1 and a 120 Hz display.
+- Device: the three laptop rows are one machine, a MacBook Pro Mac16,7 with an Apple M4 Pro (`sysctl -n machdep.cpu.brand_string`), macOS 27.2.1 and a 120 Hz display. Virgo named it the reference laptop on 2026-12-09, which changes A-120 for this run. The runs took place earlier that day, before his ruling, under the label "Apple M4 Pro, not reference". That label is still the `device` field in `shots/task-3a-mac.json`. Neither the harness nor Chrome (159.0.8154.58) has changed since, so the runs were not repeated.
 
 The texture counters, as `src/arena/residency.ts` counts them (AC-FE-07):
 
@@ -28,19 +28,18 @@ The texture counters, as `src/arena/residency.ts` counts them (AC-FE-07):
 
 | Device | Browser | Viewport | Seed | Median fps | 1% low fps | uploadLongFrames | Peak texture MB | Art MB | popInFrames | finishPlaceholderFrames | Initial download MB | Caption name px at 1080p | Leader cell px at 1080p | Non-leader cell px at 1080p |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 1 | 120.5 | 95.2 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
-| MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 2 | 120.5 | 92.6 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
-| MacBook Pro Mac16,7, Apple M4 Pro, not reference | Chrome 159.0.8154.58 | 1920x1080 | 3 | 120.5 | 93.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
-| Reference laptop | Chrome | 1920x1080 | 1 to 3 | PENDING: model not named | | | | | | | | | | |
+| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 1 | 120.5 | 95.2 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 2 | 120.5 | 92.6 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 3 | 120.5 | 93.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | Reference iPhone | Safari, by hand, landscape | 1280x720 stage | 1 to 3 | PENDING: model not named | | | | | | | | | | |
 
 The raw rows, with `longFrames` (0 on every run) and `heapBytes` (19.9 to 21.0 MB), are in `shots/task-3a-mac.json`.
 
 ## Against the launch checks
 
-| Check | Target | This Mac | Note |
+| Check | Target | Reference laptop | Note |
 |---|---|---|---|
-| DRV-01 desktop frame rate | median ≥ 55, 1% low ≥ 45 | 120.5 and at least 92.6 | Not reference: an M4 Pro on a 120 Hz display says nothing about integrated graphics |
+| DRV-01 desktop frame rate | median ≥ 55, 1% low ≥ 45 | 120.5 and at least 92.6 | Pass. A pass on this machine proves less than a pass on a mid-range laptop with integrated graphics would. It is an M4 Pro on a 120 Hz display, and A-10 described the reference as mid-range with integrated graphics |
 | DRV-02 phone frame rate | median ≥ 30 | not measured | iPhone model not named |
 | DRV-03 peak texture bytes | ≤ 64 MB | 27.3 MB | The cap is 48 strips of 0.52 MB, plus the placeholder set and Phaser's own textures. The figure depends on the cap, not on the device |
 | DRV-04 initial download and art | ≤ 15 MB each | 1.77 MB and 1.04 MB | `dist/art/` also holds the PNG fallbacks (about 9 MB), which the arena never requests |
@@ -50,7 +49,7 @@ The raw rows, with `longFrames` (0 on every run) and `heapBytes` (19.9 to 21.0 M
 - **The lead pack overlaps.** With the spec's span (15% of the course, ending 0.8% ahead of the leader), the leaders sit within about 1% of each other for most of the race. So the 10 drawn characters stand within about 60 stage px of each other, and the four depth rows overlap heavily (`shots/filter-nearest.png`). T-FE-14 changes the span and scale constants in `src/arena/camera.ts` if Virgo names new numbers.
 - **The race ends well before the clock.** The engine's movement model is frozen at a base crossing time of 20 s (A-36). Seed 1 finished with 0:42 left, after about 18 s of race time. "A 60 s race" therefore means `clock=60`, not 60 s of recorded frames.
 - **The filtering comparison is texture sampling only.** The canvas renders at 1280x720 and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture, mostly at the 0.75x characters. The switch does take effect: the sprite area holds 66 distinct colours with nearest filtering and 720 with linear. `.venv-art/bin/python -I docs/delivery/WI-20261204-02/spike/count_colours.py` repeats the count and writes it to `shots/filter-colours.txt`. The shots come from two separate page loads of seed 1, about 4 s into the race, so the characters stand in slightly different places.
-- **Pop-in is small but not zero.** The Brief's recommended bar for go (section 4, gate decision 1) is `popInFrames` = 0 and `uploadLongFrames` ≤ 2 per 60 s race, on the reference phone. Above either, the OPT-2 atlas is the recommended next step. This Mac has `popInFrames` = 3 and `uploadLongFrames` = 0 on every run, and `finishPlaceholderFrames` = 1, which the gate also reports. These are not the reference phone's numbers. A slower device decodes strips more slowly, so I expect pop-in to be no lower there; that is unmeasured. The recorder does not say when the 3 frames fall. The likely moment is the first countdown frames: the harness starts the race in the same tick that mounts the arena, so the READY prefetch of AC-FE-07 a never gets a frame. WI-03 shows Reveal in READY, so it will have that frame.
+- **Pop-in is small but not zero.** The Brief's recommended bar for go (section 4, gate decision 1) is `popInFrames` = 0 and `uploadLongFrames` ≤ 2 per 60 s race, on the reference phone. Above either, the OPT-2 atlas is the recommended next step. The reference laptop has `popInFrames` = 3 and `uploadLongFrames` = 0 on every run, and `finishPlaceholderFrames` = 1, which the gate also reports. These are not the reference phone's numbers. A slower device decodes strips more slowly, so I expect pop-in to be no lower there; that is unmeasured. The recorder does not say when the 3 frames fall. The likely moment is the first countdown frames: the harness starts the race in the same tick that mounts the arena, so the READY prefetch of AC-FE-07 a never gets a frame. WI-03 shows Reveal in READY, so it will have that frame.
 
 ## Screenshots
 
