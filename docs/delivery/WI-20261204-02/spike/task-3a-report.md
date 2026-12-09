@@ -85,7 +85,7 @@ The art bytes in the raw rows, 1,036,670, are the Brief's 1,032,510 plus 4,160. 
 
 ## Heap over 20 races (AC-FE-14 c), re-measured
 
-The first heap ratios (0.974, 1.001, 1.003, cycle 20 against cycle 10), on which Virgo ruled for FE5-01, were measured on cycles that never raced: each race was stopped 2 s after `startRace`, inside the 3 s countdown (RV-FE-03). Fix round 1 stops each race 2 s after it reaches RACING; all 20 cycles race (`racedCycles` = 20). Three runs of `npx playwright test e2e/arena-cycles.spec.ts -g "20 races" --repeat-each=3` gave cycle 20 against cycle 10: **0.965, 0.978 and 0.963**, all within 10%.
+The first heap ratios (0.974, 1.001, 1.003, cycle 20 against cycle 10), on which Virgo ruled for FE5-01, were measured on cycles that never raced: each race was stopped 2 s after `startRace`, inside the 3 s countdown (RV-FE-03). Fix round 1 stops each race 2 s after it reaches RACING; all 20 cycles race (`racedCycles` = 20). Three runs of `npx playwright test e2e/arena-cycles.spec.ts -g "20 races" --repeat-each=3` gave cycle 20 against cycle 10: 0.965, 0.978 and 0.963 with camera B; then, on what ships (camera A and the natural movement), **0.992, 0.992 and 0.978**, all within 10%.
 
 ## Gate decisions (Virgo, 2026-12-09)
 
