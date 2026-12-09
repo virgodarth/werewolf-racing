@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIMS, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, failedRoles, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
 
 type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
 
@@ -70,6 +70,24 @@ describe('assets (AC-FE-02)', () => {
     // c: no sprite set at all, so all four animations use the placeholder, even the good strips.
     for (const a of ANIMS) expect(stripBlob('W076', a)).toBeUndefined();
     expect(stripBlob('V010', 'idle')).toBeInstanceOf(Blob);
+  });
+
+  it('RV-FE-19: a failed role lands in failedRoles, and a later success takes it out', async () => {
+    install({ N172: { idle: '404' } });
+    await preloadArt(['N172']);
+    expect(failedRoles.has('N172')).toBe(true);
+    install({});
+    await preloadArt(['N172']);
+    expect(failedRoles.has('N172')).toBe(false);
+  });
+
+  it('RV-FE-18: a throwing onProgress does not reject preloadArt or stop the other roles', async () => {
+    install({});
+    const r = await preloadArt(['I140', 'I141', 'I142'], () => {
+      throw new Error('progress node gone');
+    });
+    expect(r).toEqual({ loaded: 3, failed: [] });
+    for (const id of ['I140', 'I141', 'I142']) expect(stripBlob(id, 'run')).toBeInstanceOf(Blob);
   });
 
   it('b: a decode error and a network error list the role and never reject', async () => {

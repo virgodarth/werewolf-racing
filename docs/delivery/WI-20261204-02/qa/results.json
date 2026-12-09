@@ -1,0 +1,782 @@
+{
+ "suite": "WI-20261204-02 QA",
+ "environment": "vite preview localhost:4173, headed Chrome, Apple M4 Pro",
+ "executed_by": "Claude (playwright)",
+ "date": "2026-12-09",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "TC-01",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "npm ci, typecheck, npm test (199 passed), npm run build, pin script, pnpm-lock untracked all exit 0",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-02",
+   "title": "TC-02",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness TC-02/Q12 spec + assets.test.ts in npm test; V001/V002 listed failed, warned once",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-03",
+   "title": "TC-03",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "check_sprites --self-test, --fallback, --totals exit 0; N=195",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-04",
+   "title": "TC-04",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "camera.test.ts in npm test (unit); QA TC-Q14 browser plate count <=10",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-05",
+   "title": "TC-05",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "camera.test.ts; qa-harness Q14/Q13 DOM plates",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-06",
+   "title": "TC-06",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "strip.test.ts in npm test",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-07",
+   "title": "TC-07",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "vitest loop+boundary 17 passed, grep exit 0, but git diff vs main on src/engine exits 1: src/engine/qa/gap.test.ts changed (FE1-01)",
+     "status": "fail",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-08",
+   "title": "TC-08",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "residency.test.ts in npm test; FE arena-cycles spec",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-09",
+   "title": "TC-09",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-overlay.spec: 4 size/lang variants pass",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-10",
+   "title": "TC-10",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness seeds 1-3 at 1920x1080: all ten fields present; medians 59.9 fps; row text 'Apple M4 Pro, not reference' in task-3a-report.md",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-11",
+   "title": "TC-11",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find specs pass",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-12",
+   "title": "TC-12",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find specs pass (countdown, finish, follow leader)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-13",
+   "title": "TC-13",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "winner path e2e passes (FE arena-finish). Timeout-pick cut unit-proven only (unreachable at clock>=22, FE5-02, Virgo)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-14",
+   "title": "TC-14",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-language spec passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-15",
+   "title": "TC-15",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-finish reduced-motion spec passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-16",
+   "title": "TC-16",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-cycles: cycle 20 vs 10 within 10% (per orchestrator ruling; Brief text says first cycle)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-17",
+   "title": "TC-17",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "'Task 3.a gate' headings exist only in the uncommitted handoff.md of the main checkout; grep on feat branch exits 1; commit-order check impossible",
+     "status": "fail",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-18",
+   "title": "TC-18",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "README.md has no '## Arena' (grep exit 1); design-spec.md has 0 'Erratum (2026-12' (expected 2)",
+     "status": "fail",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q01",
+   "title": "TC-Q01",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE harness out-of-range e2e passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q02",
+   "title": "TC-Q02",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness boundaries start",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q03",
+   "title": "TC-Q03",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "dist/arena.html and .nojekyll exist; no absolute src/href; assets are ./assets/*",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q04",
+   "title": "TC-Q04",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE clock and status-chip specs pass",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q05",
+   "title": "TC-Q05",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE overlay spec (leaderboard, plates) passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q06",
+   "title": "TC-Q06",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q07",
+   "title": "TC-Q07",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find twelve-matches-list-ten passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q08",
+   "title": "TC-Q08",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find arrows+Enter, live region passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q09",
+   "title": "TC-Q09",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find restart passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q10",
+   "title": "TC-Q10",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-find disabled at finish passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q11",
+   "title": "TC-Q11",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness all strips aborted: 195 warnings, unique, popInFrames 0, race finishes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q12",
+   "title": "TC-Q12",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness HTML/404 per role listed once",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q13",
+   "title": "TC-Q13",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness n=1 passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q14",
+   "title": "TC-Q14",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness plates <=10 for 20 s of 200-runner race",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q15",
+   "title": "TC-Q15",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "animation.test.ts unit (idle 150/run 80 ms) in npm test",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q16",
+   "title": "TC-Q16",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-finish onFinishShown once at +1500 ms passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q17",
+   "title": "TC-Q17",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-cycles setActive spec passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q18",
+   "title": "TC-Q18",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "FE arena-cycles destroy spec passes",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q19",
+   "title": "TC-Q19",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness: perf absent before FINISHED; heapBytes number; peak texture 27.3 MB <= 64 MB",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q20",
+   "title": "TC-Q20",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "dist without art 1,784,361 B; dist/art 6,388,246 B; both <= 15 MB",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q21",
+   "title": "TC-Q21",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "@axe-core/playwright is not a dependency; not added (finding F-03). Contrast covered by FE overlay spec",
+     "status": "blocked",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q22",
+   "title": "TC-Q22",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "manual visual check not performed",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q23",
+   "title": "TC-Q23",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "manual Firefox/Safari/iPhone not performed (no iPhone, Virgo 2026-12-09)",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q24",
+   "title": "TC-Q24",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "manual hidden-tab check not performed",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q25",
+   "title": "TC-Q25",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "see test-cases.md",
+     "expected": "per test-cases.md",
+     "actual": "qa-harness: index.html has no canvas",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  }
+ ]
+}

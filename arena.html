@@ -7,13 +7,14 @@
     <style>
       body { margin: 0; background: #241b5e; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
       #arena { width: 100vw; height: 100vh; }
+      #arena:empty { height: 0; } /* the loading line and range message show at the top until the arena mounts (RV-FE-21) */
       #harness { padding: 12px 16px; }
       #harness pre { margin: 6px 0; white-space: pre-wrap; }
     </style>
   </head>
   <body>
     <div id="arena"></div>
-    <div id="harness">
+    <div id="harness" data-testid="harness">
       <div data-testid="harness-status" role="status">Loading…</div>
       <pre data-testid="perf-panel"></pre>
       <pre data-testid="event-log"></pre>

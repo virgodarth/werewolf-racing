@@ -111,6 +111,8 @@ Drawn on `Characters.dc.html`.
 | Reveal portrait, 13 to 60 runners | 64 px card; placeholder block card-wide | same |
 | Reveal portrait, 61 to 200 runners | 44 px card; placeholder block card-wide | same |
 
+> **Erratum (2026-12-09):** Every animation has 8 frames in a 1024 x 128 strip (FR-49, requirements version 4), so idle, victory and defeat are no longer 4, 6 and 6 frames. The bullets above are kept as drawn.
+
 ### Asset and manifest rules
 
 These carry review item E-08 as requirements the art (WI-20261204-04) and the asset manifest and loader (WI-20261204-02, WI-20261204-03) must meet. Task 3.a measures the memory and download figures before they are fixed.
@@ -121,6 +123,8 @@ These carry review item E-08 as requirements the art (WI-20261204-04) and the as
 - **Re-slice:** every frame is re-sliced into its fixed cell with the figure's feet on y = 120 and its centre on x = 64; no frame touches a cell edge (at least 2 px clear on each side), so linear filtering never samples a neighbour.
 - **Arena atlas pages:** built at load, 2048 x 2048 px, grouped by faction, run frames at a 96 px tier (21 x 21 = 441 frames, 55 roles a page, 4 pages for 195 roles). The leader and the cut target draw from the 128 px strip. If Task 3.a measures the pages over the phone budget (about 64 MB uncompressed, an estimate), compressed GPU textures are the fallback (E-22).
 - **Portraits:** Virgo's card files, one per role id in the manifest, shown at the Reveal and Winner sizes; until a file arrives the labelled placeholder portrait is used (FR-36).
+
+> **Erratum (2026-12-09):** Strips are 1024 x 128 for every animation (FR-49, version 4), not 512 or 768 wide. Role strips loaded as textures on demand, at most 48 resident, replace the "Arena atlas pages" bullet (SB-WI-20261204-02-v1, ADR-003). The bullets above are kept as drawn.
 
 ### Name and text rules
 

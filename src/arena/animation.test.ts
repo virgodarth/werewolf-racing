@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANIM_MS, animFor, FINISH_SHOWN_MS, FinishDirector, frameAt } from './animation';
+import { ANIM_MS, animFor, BASE_SPEED, BOB_PX, FINISH_SHOWN_MS, FinishDirector, frameAt, laneOffset, Motion, RUN_MS_MAX, RUN_MS_MIN, runFrameMs } from './animation';
 
 describe('animations by state (AC-FE-12 a, b, e)', () => {
   it('a: idle at 150 ms a frame in START_COUNTDOWN, run at 80 ms in RACING', () => {
@@ -21,6 +21,92 @@ describe('animations by state (AC-FE-12 a, b, e)', () => {
 
   it('e: under reduced motion every character holds frame 0', () => {
     for (const a of ['idle', 'run', 'victory', 'defeat'] as const) expect(frameAt(a, 5000, 1000, true)).toBe(0);
+  });
+});
+
+describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
+  const run = () => 'run' as const;
+  /** Steps a Motion for `frames` frames of `dt` ms; each lane moves at its own speed in track per second. */
+  function simulate(speeds: number[], frames: number, dt = 16, opts: { reduced?: boolean; anim?: () => 'run' | 'idle' } = {}) {
+    const m = new Motion();
+    const pos = speeds.map(() => 0.3);
+    let out: ReturnType<Motion['step']> = [];
+    for (let f = 0; f < frames; f++) {
+      speeds.forEach((v, l) => (pos[l]! += (v * dt) / 1000));
+      const drawn = speeds.map((_, lane) => ({ lane, x: 500 + pos[lane]! * 1000, scale: 1 }));
+      drawn.sort((a, b) => b.x - a.x);
+      out = m.step(dt, drawn, pos, { anim: opts.anim ?? run, cut: false, reduced: !!opts.reduced });
+    }
+    return { m, out };
+  }
+
+  it('a: the run frame time scales with speed around 80 ms, clamped to 60 to 120 ms; idle stays at 150 ms', () => {
+    expect(runFrameMs(BASE_SPEED)).toBeCloseTo(80, 6);
+    expect(runFrameMs(BASE_SPEED * 1.25)).toBeCloseTo(64, 6);
+    expect(runFrameMs(BASE_SPEED * 2)).toBe(RUN_MS_MIN);
+    expect(runFrameMs(BASE_SPEED * 0.5)).toBe(RUN_MS_MAX);
+    expect(runFrameMs(0)).toBe(RUN_MS_MAX);
+    expect([RUN_MS_MIN, RUN_MS_MAX]).toEqual([60, 120]);
+    // Over the same 2 s, a fast runner's legs make more steps than a slow runner's.
+    const m = new Motion();
+    const steps = [0, 0];
+    const pos = [0.3, 0.3];
+    let prev = [-1, -1];
+    for (let f = 0; f < 125; f++) {
+      pos[0]! += (BASE_SPEED * 1.25 * 16) / 1000;
+      pos[1]! += (BASE_SPEED * 0.8 * 16) / 1000;
+      const drawn = [0, 1].map((lane) => ({ lane, x: 100 + lane, scale: 1 }));
+      const out = m.step(16, drawn, pos, { anim: run, cut: false, reduced: false });
+      out.forEach((o) => {
+        if (prev[o.lane] !== -1 && o.frame !== prev[o.lane]) steps[o.lane]!++;
+        prev[o.lane] = o.frame;
+      });
+    }
+    expect(steps[0]!).toBeGreaterThan(steps[1]! * 1.3);
+  });
+
+  it('b: no lockstep: each lane starts at its own frame, from lane index alone, the same on every run', () => {
+    const a = simulate([BASE_SPEED, BASE_SPEED, BASE_SPEED, BASE_SPEED], 1).out;
+    const b = simulate([BASE_SPEED, BASE_SPEED, BASE_SPEED, BASE_SPEED], 1).out;
+    expect(a).toEqual(b);
+    const byLane = new Map(a.map((o) => [o.lane, o.frame]));
+    expect(new Set([0, 1, 2, 3].map((l) => byLane.get(l))).size).toBe(4);
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(laneOffset)).toEqual([0, 3, 6, 1, 4, 7, 2, 5]);
+  });
+
+  it('c: screen x eases toward its target instead of jumping; a cut and reduced motion snap', () => {
+    const m = new Motion();
+    const pos = [0.3];
+    const at = (x: number, cut = false, reduced = false) =>
+      m.step(16, [{ lane: 0, x, scale: 1 }], pos, { anim: run, cut, reduced })[0]!.x;
+    expect(at(100)).toBe(100); // first sight: placed, not eased
+    const eased = at(200);
+    expect(eased).toBeGreaterThan(100);
+    expect(eased).toBeLessThan(200);
+    let x = eased;
+    for (let i = 0; i < 40; i++) x = at(200);
+    expect(x).toBeCloseTo(200, 0);
+    expect(at(400, true)).toBe(400);
+    expect(at(600, false, true)).toBe(600);
+  });
+
+  it('c: a smoothed x never puts a runner ahead of one ranked above it', () => {
+    const m = new Motion();
+    const pos = [0.3, 0.3];
+    m.step(16, [{ lane: 0, x: 100, scale: 1 }, { lane: 1, x: 90, scale: 0.75 }], pos, { anim: run, cut: false, reduced: false });
+    // Lane 0 jumps far ahead and lane 1 to just behind it: eased, lane 1 alone would pass lane 0's eased x.
+    const out = m.step(16, [{ lane: 0, x: 400, scale: 1 }, { lane: 1, x: 399, scale: 0.75 }], pos, { anim: run, cut: false, reduced: false });
+    expect(out[0]!.x).toBeGreaterThanOrEqual(out[1]!.x);
+  });
+
+  it('d: a small bob in step with the stride while running; none when idle or under reduced motion; frame 0 then holds', () => {
+    const { out } = simulate([BASE_SPEED, BASE_SPEED * 1.2], 30);
+    expect(out.some((o) => o.bob > 0)).toBe(true);
+    for (const o of out) expect(o.bob).toBeLessThanOrEqual(BOB_PX);
+    const idle = simulate([BASE_SPEED], 30, 16, { anim: () => 'idle' }).out;
+    expect(idle[0]!.bob).toBe(0);
+    const reduced = simulate([BASE_SPEED, BASE_SPEED], 30, 16, { reduced: true }).out;
+    for (const o of reduced) expect([o.bob, o.frame]).toEqual([0, 0]);
   });
 });
 

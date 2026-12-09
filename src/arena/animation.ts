@@ -9,6 +9,82 @@ export const FRAMES = 8;
 /** A-115: the finish moment lasts 1,500 ms before onFinishShown. */
 export const FINISH_SHOWN_MS = 1500;
 
+/** The engine's base speed: the track (length 1.0) in 20 s (A-36), in track per second. */
+export const BASE_SPEED = 1 / 20;
+/** Virgo, 2026-12-09 (natural movement a): the run frame time follows speed around 80 ms, within these bounds. */
+export const RUN_MS_MIN = 60;
+export const RUN_MS_MAX = 120;
+/** Natural movement d: the stride bob at 1.0x, in stage px. */
+export const BOB_PX = 3;
+const SPEED_SMOOTHING = 0.2; // per frame: positions arrive in 1/60 s engine steps, so one frame's speed is noisy
+const EASE_MS = 90; // natural movement c: screen x closes about 63% of the gap to its target every 90 ms
+
+/** Run frame time for a speed in track per second: 80 ms at the base speed, faster legs for a faster runner. */
+export const runFrameMs = (speed: number): number =>
+  speed <= 0 ? RUN_MS_MAX : Math.min(RUN_MS_MAX, Math.max(RUN_MS_MIN, (ANIM_MS.run * BASE_SPEED) / speed));
+
+/** Natural movement b: each lane's cycle starts at its own frame, from the lane index alone (no randomness). */
+export const laneOffset = (lane: number): number => (lane * 3) % FRAMES;
+
+export interface MotionOut {
+  lane: number;
+  x: number;
+  frame: number;
+  /** Lift above the baseline, in stage px. */
+  bob: number;
+}
+
+/**
+ * Idle and run frames, screen x and bob of the drawn characters (Virgo's natural-movement decisions of 2026-12-09).
+ * Uses only the engine's positions and wall-clock frame times: no randomness and no speed of its own, so what is
+ * shown never misrepresents the race.
+ */
+export class Motion {
+  private readonly lanes = new Map<number, { phase: number; x: number; speed: number; pos: number }>();
+
+  /** `drawn` in rank order, with each lane's target x from the camera. */
+  step(
+    dtMs: number,
+    drawn: readonly { lane: number; x: number; scale: number }[],
+    positions: readonly number[],
+    opts: { anim: (lane: number) => Anim; cut: boolean; reduced: boolean },
+  ): MotionOut[] {
+    const out: MotionOut[] = [];
+    const ease = 1 - Math.exp(-dtMs / EASE_MS);
+    for (const d of drawn) {
+      const pos = positions[d.lane] ?? 0;
+      let m = this.lanes.get(d.lane);
+      const firstSight = !m;
+      if (!m) {
+        m = { phase: laneOffset(d.lane), x: d.x, speed: BASE_SPEED, pos };
+        this.lanes.set(d.lane, m);
+      } else if (dtMs > 0) {
+        const v = ((pos - m.pos) * 1000) / dtMs;
+        m.speed += (v - m.speed) * SPEED_SMOOTHING;
+      }
+      m.pos = pos;
+      const anim = opts.anim(d.lane);
+      if (anim === 'run' || anim === 'idle') m.phase += dtMs / (anim === 'run' ? runFrameMs(m.speed) : ANIM_MS.idle);
+      m.x = firstSight || opts.cut || opts.reduced ? d.x : m.x + (d.x - m.x) * ease;
+      const prev = out[out.length - 1];
+      if (prev && m.x > prev.x) m.x = prev.x; // never visually ahead of the runner ranked above
+      const running = anim === 'run' && !opts.reduced;
+      out.push({
+        lane: d.lane,
+        x: m.x,
+        frame: opts.reduced ? 0 : Math.floor(m.phase) % FRAMES,
+        bob: running ? (BOB_PX * d.scale * (1 - Math.cos((2 * Math.PI * m.phase) / 4))) / 2 : 0,
+      });
+    }
+    return out;
+  }
+
+  /** A new race: every lane is placed afresh. */
+  reset(): void {
+    this.lanes.clear();
+  }
+}
+
 /** `celebrating` is the winner lane once the celebration has started, else null. */
 export function animFor(state: GameState, lane: number, celebrating: number | null): Anim {
   if (celebrating !== null) return lane === celebrating ? 'victory' : 'defeat';

@@ -18,9 +18,9 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
       focusIsInput: document.activeElement?.getAttribute('data-testid') === 'find-input',
       value: (document.querySelector('[data-testid=find-input]') as HTMLInputElement).value,
       pin: document.querySelector('[data-testid=strip-pin]')?.textContent,
-      focusPlate: document.querySelector('[data-testid=caption-plate].focus .ar-name')?.textContent,
+      focusPlate: document.querySelector('[data-testid=caption-plate][aria-current=true] [data-testid=caption-name]')?.textContent,
       pressed: document.querySelector('[data-testid=follow-leader]')?.getAttribute('aria-pressed'),
-      plates: [...document.querySelectorAll('[data-testid=caption-plate] .ar-name')].map((e) => e.textContent).sort(),
+      plates: [...document.querySelectorAll('[data-testid=caption-name]')].map((e) => e.textContent).sort(),
     }));
   const before = await state();
 

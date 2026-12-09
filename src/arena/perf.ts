@@ -28,6 +28,29 @@ export interface ArenaPerf {
   heapBytes: number | null;
 }
 
+/** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
+export function perfResult(
+  device: string,
+  recorder: PerfRecorder,
+  stats: { uploadLongFrames: number; peakTextureBytes: number; popInFrames: number; finishPlaceholderFrames: number },
+  artBytes: number,
+  heapBytes: number | null,
+): ArenaPerf {
+  const s = recorder.summary();
+  return {
+    device,
+    medianFps: s.medianFps,
+    low1Fps: s.low1Fps,
+    longFrames: s.longFrames,
+    uploadLongFrames: stats.uploadLongFrames,
+    peakTextureBytes: stats.peakTextureBytes,
+    artBytes,
+    popInFrames: stats.popInFrames,
+    finishPlaceholderFrames: stats.finishPlaceholderFrames,
+    heapBytes,
+  };
+}
+
 const rank = (sorted: number[], p: number) => sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] as number;
 
 export class PerfRecorder {
