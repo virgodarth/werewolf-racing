@@ -117,3 +117,4 @@
 | 2026-12-09T13:29Z | RUN-WI-20261204-02-20261209T0502 | G4 | - | PASS (awaiting approval) | - | - | QA: PASS (attempt 3); DC: PASS (attempt 6) |
 | 2026-12-09T14:39Z | RUN-WI-20261204-02-20261209T0502 | Trunk read | - | - | - | review/human-read.md | Virgo |
 | 2026-12-09T14:39Z | RUN-WI-20261204-02-20261209T0502 | G4 approval | - | PASS | - | - | approved by Virgo |
+| 2026-12-09T14:45Z | RUN-WI-20261204-02-20261209T0502 | Ruling | - | - | - | - | Launch row L6 (art bytes) is judged by the harness's resource timing (bytes the browser actually fetches: 1.04 MB), not the size of dist/art on disk / why: DRV-04 is about what a guest downloads; dist/art also holds PNG fallbacks the arena never requests / cost if wrong: if a browser falls back to PNG, real download is higher |

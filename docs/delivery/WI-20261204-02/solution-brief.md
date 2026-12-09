@@ -558,3 +558,216 @@ Assumptions awaiting confirmation (accepting the Brief accepts A-104 to A-118; A
 | Q-12 | What if every strip fails to load (offline)? | Every role uses the tinted placeholder; the race runs normally; `preloadArt` lists all as failed | answered |
 | Q-13 | Where do the depth rows, span and scale constants live, and how does the gate change them? | In `src/arena/camera.ts` as named constants with the spec reference in a comment; T-FE-14 changes the numbers Virgo names at the gate | answered |
 | Q-14 | What about `pnpm-lock.yaml`? | It is stray and untracked. The lane never stages it and does not delete it (it is not this WI's file); npm is the package manager | answered |
+
+## 13. As built
+
+Written by `run_ledger.py report` for RUN-WI-20261204-02-20261209T0502; don't edit by hand.
+
+**Rulings** (decided by the orchestrator during the build):
+
+- FU-03 waived for this build: lane skill pins run as <VERSION — verify> / why: Virgo chose 'Run marked' on 2026-12-09 (handoff.md) / cost if wrong: a lane may cite a stale version floor; AC-FE-01 reads versions live
+- QA G-01: FE adopts the provisional selector contract in qa/test-cases.md, or replaces it and says so in its envelope / why: the Brief names no test IDs; one contract lets QA's specs run / cost if wrong: renaming selectors in specs
+- QA G-03/G-04/G-05/G-07: the harness page (arena.html) accepts names= and lang= query parameters (default lang en), shows an on-page event log of onFinishShown and onEvents, exposes resident texture count and frame stats on the page, and shows WEBGL_UNAVAILABLE as text / why: test hooks on the harness page only; no change to the src/arena API sketch / cost if wrong: a few lines of harness code
+- QA G-08: TC-10 passes when the perf fields are reported; whether the fps targets are met is Virgo's call at the Task 3.a gate / why: the gate, not QA, judges DRV-01 and DRV-02 / cost if wrong: none at gate time
+- QA G-11: AC-FE-12 c is tested as order only (cut starts before the victory animation), no time bound / why: the AC states order and no bound / cost if wrong: a slow cut passes QA
+- FE1-01: exception to AC-FE-06 f, TC-Q01 in src/engine/qa/gap.test.ts allows exactly phaser and the two @fontsource packages as runtime dependencies / why: Virgo's decision 'Widen the engine test', 2026-12-09 (handoff.md) / cost if wrong: engine test edit; revert one line
+- Reference laptop is this MacBook Pro M4 Pro; A-120 changed for this run / why: Virgo's choice 'This MacBook Pro M4 Pro', 2026-12-09, after being told of A-120 (handoff.md) / cost if wrong: DRV-01 proven on a faster machine than the Brief's mid-range laptop
+- No reference iPhone: DRV-02 and the phone bar of gate decision 1 recorded NOT PROVEN / why: Virgo's answer 'No iPhone available', 2026-12-09 (handoff.md) / cost if wrong: phone frame rate and pop-in unknown until a phone is measured
+- Task 3.a gate decided by Virgo: go on OPT-1 (phone NOT PROVEN), nearest filtering, FE proposes camera numbers in T-FE-14, arena.html stays deployed / why: Virgo's answers, 2026-12-09 (handoff.md, 'Task 3.a gate: Virgo's decisions') / cost if wrong: phone performance unproven at launch
+- FE may add test-results/ to .gitignore (one line outside its file list) / why: Playwright output was showing as untracked files / cost if wrong: revert one line
+- Camera option B (76 px minimum gap) ships as default / why: Virgo's pick, 2026-12-09 (handoff.md) / cost if wrong: revert to A
+- AC-FE-14 c reworded: cycle 20 vs cycle 10 within 10% / why: Virgo's pick, 2026-12-09; cycle-1 baseline flaky as the cache fills / cost if wrong: a slow leak between cycles 1 and 10 goes unseen
+- API sketch: findRunners gains optional third argument ranked / why: Virgo accepted, 2026-12-09 / cost if wrong: WI-03 depends on the extra argument
+- T-FE-06 proving command carries the FE1-01 exception: its git diff excludes src/engine/qa/gap.test.ts / why: direct consequence of Virgo's FE1-01 decision 'Widen the engine test'; diff with the exclusion exits 0 at 3da12d7 (orchestrator re-ran it) / cost if wrong: none beyond FE1-01
+- Reviewers added: engineering:code-review (RV-cr) and playwright-qa-agent (RV-qa); Reviewers line of the ledger edited (no script command exists) / why: Virgo chose 'Add both', 2026-12-09 / cost if wrong: two more review lanes
+- Trunk review over 500 lines runs as slices: slice reviewers feed one RV-fe and one RV-ux envelope / why: Virgo chose 'Split into slices', 2026-12-09; splitting the built work item is impractical / cost if wrong: more tokens
+- AC-DC-02's doc_audit proof reads 'no new warnings against the unedited spec': the unedited design-spec.md already exits 1 on 4 warnings, and the AC forbids touching those lines / why: the AC's two clauses cannot both hold; the 'no other line changes' clause is the substantive one / cost if wrong: 4 pre-existing doc warnings stay in design-spec.md
+- README gains a 'Run locally' section (Virgo's request 'how to run on local, add into readme', relayed by the MaSoi Racing session); the dev server is documented as 'npx vite', no dev script added / why: package.json is a trunk file Virgo reads; documenting the command needs no code change / cost if wrong: one extra word to type; a dev script can be added later
+- AC-FE-14 c 'stopped 2 s after it starts' means 2 s after the state reaches RACING / why: a race that never leaves the countdown proves nothing about racing reuse (RV-FE-03) / cost if wrong: cycles take 3 s longer
+- Remove the gate-only switches from the shipped harness: camera options A, C, D, setGateCamera, setGateFilter, cam= and filter= / why: Virgo picked B and nearest; leftover switches are unrequested work under R-009 (RV-fe S3) / cost if wrong: the comparison can't be re-shown without git history
+- e2e/** findings from RV-qa go to the FE lane, which owns e2e/** in the Brief; FE merges QA's branch first / why: one owner per file / cost if wrong: none
+- RV-UX-02 rank chip over heads (DA-05) is not built in WI-02 / why: Virgo chose 'Keep rail only' on 2026-12-09 / cost if wrong: chip waits for a later item
+- TC-07 / QA F-02: AC-FE-06 f check carries the FE1-01 exception, as T-FE-06 / why: same ruling as T-FE-06 / cost if wrong: none
+- QA F-04: @axe-core/playwright not added; no AC requires an axe scan, contrast is covered by FE's overlay spec / why: build only what was asked / cost if wrong: no automated axe scan
+- Brief text drift (AC-FE-14 c, findRunners ranked, AC-FE-06 f exception, 76 px gap) is carried into section 13 As built by the report, not a new Brief version / why: all are Virgo's recorded decisions; report writes As built / cost if wrong: none
+- 3-2-1 countdown overlay (RV-UX-03) assigned to WI-03 / why: Virgo's answer 'WI-03', 2026-12-09 / cost if wrong: none for WI-02
+- Camera A (spec as written) replaces B; the gate-switch removal now keeps A only / why: Virgo chose 'Free overlap (camera A)', 2026-12-09 / cost if wrong: characters overlap; start shows all 10 on one spot
+- AC-FE-12 a amended: run frame time scales with runner speed around the 80 ms base (clamped, e.g. 60 to 120 ms); idle stays 150 ms / why: Virgo chose 'Legs don't match speed', 2026-12-09 / cost if wrong: a timing test to rewrite
+- Run-cycle phase offset per drawn character, derived from lane index (no randomness drawn); smoothed screen x that never reorders ranks; small stride bob; no speed variation / why: Virgo's 'natural movement' choices, 2026-12-09; positions must stay truthful to the engine (fairness) / cost if wrong: more frame-loop code
+- RV-UX-04 remainder: the find listbox opens above the field, over caption plate 2 / why: below the field there are 94 px and ten options need about 300 px; moving the field is a layout change no AC asks for / cost if wrong: plate 2 is covered while the list is open
+- From fix round 1 on, README.md edits go to the FE lane (its branch holds the merged docs); DC re-checks / why: one writer per file per stage; FE already maintains the harness table / cost if wrong: none
+- No further design-spec errata in WI-02 (listbox above the field, rank chip and 3-2-1 overlay out of WI-02); they go to the report's follow-ups for the WI-03 design pass / why: AC-DC-02 forbids other spec changes; WI-03 reworks these screens / cost if wrong: the spec stays out of date on three points until WI-03
+- TC-17 commit-order clause is met by the ledger: the gate-decision ruling row is 2026-12-09T08:42Z (15:42 +07:00), before the first T-FE-10 commit 4fbcb3c at 16:06 +07:00; handoff.md was committed later by Virgo's leave / why: the clause checks the decision preceded the build; the ledger timestamp proves it / cost if wrong: none
+
+**Assumptions the lanes made:**
+
+- DC-1: Docs live in the feat checkout, since README and the spec are repository files; nothing was committed.
+- DC-1: The harness defaults (`lang` en, `cam` B) are read from `harness.ts` and `camera.ts`. The 15 MB, 64 MB and fps targets come from the Brief's launch checks.
+- DC-1: Phone steps use `vite preview --host 0.0.0.0` and `ipconfig getifaddr en0`; I did not run them on a phone (none available per the Task 3.a report).
+- DC-1: The README Brief link line now says it meets AC-DC-01 of both WIs. Steering R-002: the README keeps "original and unofficial".
+- DC-2: Run locally: the dev server was not run; ports are Vite's defaults and no `dev` script was added (ruling). The harness shows only the allowed ranges without `n`, `seed` and `clock`, so the section gives them.
+- DC-2: Docs live in the feat checkout, since README and the spec are repository files; nothing was committed.
+- DC-2: The harness defaults (`lang` en, `cam` B) are read from `harness.ts` and `camera.ts`. The 15 MB, 64 MB and fps targets come from the Brief's launch checks.
+- DC-2: Phone steps use `vite preview --host 0.0.0.0` and `ipconfig getifaddr en0`; I did not run them on a phone (none available per the Task 3.a report).
+- DC-2: The README Brief link line now says it meets AC-DC-01 of both WIs. Steering R-002: the README keeps "original and unofficial".
+- DC-3: Run locally: the dev server was not run; ports are Vite's defaults and no `dev` script was added (ruling). The harness shows only the allowed ranges without `n`, `seed` and `clock`, so the section gives them.
+- DC-3: Docs live in the feat checkout, since README and the spec are repository files; nothing was committed.
+- DC-3: The harness defaults (`lang` en, `cam` B) are read from `harness.ts` and `camera.ts`. The 15 MB, 64 MB and fps targets come from the Brief's launch checks.
+- DC-3: Phone steps use `vite preview --host 0.0.0.0` and `ipconfig getifaddr en0`; I did not run them on a phone (none available per the Task 3.a report).
+- DC-3: The README Brief link line now says it meets AC-DC-01 of both WIs. Steering R-002: the README keeps "original and unofficial".
+- DC-4: The spec is unchanged between 3da12d7 and 7520dc1 apart from my two errata.
+- FE-1: **Base branch.** `feat/WI-20261204-02` did not exist, so `feat/WI-20261204-02-fe` was cut from `main` (1781fe7), which holds WI-01 and WI-04. The WI-02 Brief, design and QA files are not on `main`; they were read from the shared checkout.
+- FE-1: **Mock.** There is no HTTP API or Server Action. The "typed mock" is a fake `Game` in `loop.test.ts`, with fake `fetch`, decoder and texture manager in the other tests. Nothing calls a backend.
+- FE-1: **Server Actions.** The auth, IDOR and Zod rules do not apply: no Server Action, Route Handler or Next.js exists here. The project is Vite with TypeScript and Phaser. The nextjs-principal-agent Next and React floors do not apply; `audit_project.py` reports clean.
+- FE-1: **Textures (Q-08).** `preloadArt` keeps each strip's bytes and closes the decoded bitmap after the size check. Keeping 780 decoded strips would need about 400 MB. Textures are made on demand: object URL, then `img.decode()`, then `textures.addSpriteSheet`. That decode is the real "not ready" window the residency counts.
+- FE-1: **Frame loop.** The arena runs its own `requestAnimationFrame`. It calls `phaser.loop.stop()` after READY and `game.step(now, dt)` while active, so `snapshot()` still runs once a frame while inactive (AC-FE-14 a). The loop advances from the previous frame's state, so a race started between frames advances from the next frame.
+- FE-1: **Harness hooks beyond the API sketch.** `arena.ts` exports `arenaStats` and `setGateFilter`, and `assets.ts` exports `failedRoles`. `index.ts` does not export them; only `harness.ts` uses them. The `ArenaHandle` type is unchanged. `ArenaError` is exported from `index.ts` as a type only, because AC-FE-06 e lists the runtime exports.
+- FE-1: **Orchestrator rulings applied.**
+- FE-1: The harness accepts `names=` ('|'-separated, in lane order) and `lang=` (default `en`).
+- FE-1: The page shows the event log (`data-testid=event-log`), the resident strip count and frame stats (`perf-panel`), and `WEBGL_UNAVAILABLE` as text.
+- FE-1: `window.__arenaTest` holds only `log`, `stats()` and `setLang()`.
+- FE-1: **Selectors.** The QA provisional contract is adopted where it applies. These test IDs exist now: `arena-overlay`, `arena-status`, `controls-slot`, `caption-plate`, `leaderboard-row`, `perf-panel`, `event-log`, `harness-status`. These wait on T-FE-10: `find-input`, `find-result`, `find-live`, `follow-leader`, `strip-pin`.
+- FE-1: **Clock.** The clock shows whole seconds left, rounded up, as m:ss. The shown value changes within one frame of the engine's second boundary.
+- FE-1: **Line heights.** The clock and rank numerals use line height 1.2 (the spec allows 1.0 to 1.2), so the glyphs do not overflow their box.
+- FE-1: **Caption plates.** No role line (A-53). Plate rank chips stand in for the rank chips above each head (DA-05), which are not built; no AC names them.
+- FE-1: **Harness names.** Lanes 1, 4, 6, 9 and 150 hold 40-code-point Vietnamese names; lane 2 holds V060's role name. The other lanes are `Người chạy NNN` (Q-11).
+- FE-1: **Commit order.** `overlay.ts`, `strings.ts` and the styles landed in T-FE-06 because `arena.ts` imports them; T-FE-07 added their tests. The T-FE-07 e2e run used the harness files from the working tree, which were committed in T-FE-08 right after.
+- FE-1: **References read.** No reference beyond those named. The design spec was read at `docs/delivery/WI-20261204-02/design/design-spec.md`, sections Arena layout, Camera rules, Art cell, String table, Tokens and Accessibility.
+- FE-1: **Local files.** `.venv-art` is an untracked symlink to the shared checkout's venv. `test-results/` (Playwright output) is untracked. Neither is staged.
+- FE-2: **Base branch.** `feat/WI-20261204-02` did not exist, so `feat/WI-20261204-02-fe` was cut from `main` (1781fe7), which holds WI-01 and WI-04. The WI-02 Brief, design and QA files are not on `main`; they were read from the shared checkout.
+- FE-2: **Mock.** There is no HTTP API or Server Action. The "typed mock" is a fake `Game` in `loop.test.ts`, with fake `fetch`, decoder and texture manager in the other tests. Nothing calls a backend.
+- FE-2: **Server Actions.** The auth, IDOR and Zod rules do not apply: no Server Action, Route Handler or Next.js exists here. The project is Vite with TypeScript and Phaser. The nextjs-principal-agent Next and React floors do not apply; `audit_project.py` reports clean.
+- FE-2: **Textures (Q-08).** `preloadArt` keeps each strip's bytes and closes the decoded bitmap after the size check. Keeping 780 decoded strips would need about 400 MB. Textures are made on demand: object URL, then `img.decode()`, then `textures.addSpriteSheet`. That decode is the real "not ready" window the residency counts.
+- FE-2: **Frame loop.** The arena runs its own `requestAnimationFrame`. It calls `phaser.loop.stop()` after READY and `game.step(now, dt)` while active, so `snapshot()` still runs once a frame while inactive (AC-FE-14 a). The loop advances from the previous frame's state, so a race started between frames advances from the next frame.
+- FE-2: **Harness hooks beyond the API sketch.** `arena.ts` exports `arenaStats` and `setGateFilter`, and `assets.ts` exports `failedRoles`. `index.ts` does not export them; only `harness.ts` uses them. The `ArenaHandle` type is unchanged. `ArenaError` is exported from `index.ts` as a type only, because AC-FE-06 e lists the runtime exports.
+- FE-2: **Orchestrator rulings applied.**
+- FE-2: The harness accepts `names=` ('|'-separated, in lane order) and `lang=` (default `en`).
+- FE-2: The page shows the event log (`data-testid=event-log`), the resident strip count and frame stats (`perf-panel`), and `WEBGL_UNAVAILABLE` as text.
+- FE-2: `window.__arenaTest` holds only `log`, `stats()` and `setLang()`.
+- FE-2: **Selectors.** The QA provisional contract is adopted where it applies. These test IDs exist now: `arena-overlay`, `arena-status`, `controls-slot`, `caption-plate`, `leaderboard-row`, `perf-panel`, `event-log`, `harness-status`. These wait on T-FE-10: `find-input`, `find-result`, `find-live`, `follow-leader`, `strip-pin`.
+- FE-2: **Clock.** The clock shows whole seconds left, rounded up, as m:ss. The shown value changes within one frame of the engine's second boundary.
+- FE-2: **Line heights.** The clock and rank numerals use line height 1.2 (the spec allows 1.0 to 1.2), so the glyphs do not overflow their box.
+- FE-2: **Caption plates.** No role line (A-53). Plate rank chips stand in for the rank chips above each head (DA-05), which are not built; no AC names them.
+- FE-2: **Harness names.** Lanes 1, 4, 6, 9 and 150 hold 40-code-point Vietnamese names; lane 2 holds V060's role name. The other lanes are `Người chạy NNN` (Q-11).
+- FE-2: **Commit order.** `overlay.ts`, `strings.ts` and the styles landed in T-FE-06 because `arena.ts` imports them; T-FE-07 added their tests. The T-FE-07 e2e run used the harness files from the working tree, which were committed in T-FE-08 right after.
+- FE-2: **References read.** No reference beyond those named. The design spec was read at `docs/delivery/WI-20261204-02/design/design-spec.md`, sections Arena layout, Camera rules, Art cell, String table, Tokens and Accessibility.
+- FE-2: **Local files.** `.venv-art` is an untracked symlink to the shared checkout's venv. `test-results/` (Playwright output) is untracked. Neither is staged.
+- FE-3: **Base branch.** `feat/WI-20261204-02` did not exist, so `feat/WI-20261204-02-fe` was cut from `main` (1781fe7), which holds WI-01 and WI-04. The WI-02 Brief, design and QA files are not on `main`; they were read from the shared checkout.
+- FE-3: **Mock.** There is no HTTP API or Server Action. The "typed mock" is a fake `Game` in `loop.test.ts`, with fake `fetch`, decoder and texture manager in the other tests. Nothing calls a backend.
+- FE-3: **Server Actions.** The auth, IDOR and Zod rules do not apply: no Server Action, Route Handler or Next.js exists here. The project is Vite with TypeScript and Phaser. The nextjs-principal-agent Next and React floors do not apply; `audit_project.py` reports clean.
+- FE-3: **Textures (Q-08).** `preloadArt` keeps each strip's bytes and closes the decoded bitmap after the size check. Keeping 780 decoded strips would need about 400 MB. Textures are made on demand: object URL, then `img.decode()`, then `textures.addSpriteSheet`. That decode is the real "not ready" window the residency counts.
+- FE-3: **Frame loop.** The arena runs its own `requestAnimationFrame`. It calls `phaser.loop.stop()` after READY and `game.step(now, dt)` while active, so `snapshot()` still runs once a frame while inactive (AC-FE-14 a). The loop advances from the previous frame's state, so a race started between frames advances from the next frame.
+- FE-3: **Harness hooks beyond the API sketch.** `arena.ts` exports `arenaStats` and `setGateFilter`, and `assets.ts` exports `failedRoles`. `index.ts` does not export them; only `harness.ts` uses them. The `ArenaHandle` type is unchanged. `ArenaError` is exported from `index.ts` as a type only, because AC-FE-06 e lists the runtime exports.
+- FE-3: **Orchestrator rulings applied.**
+- FE-3: The harness accepts `names=` ('|'-separated, in lane order) and `lang=` (default `en`).
+- FE-3: The page shows the event log (`data-testid=event-log`), the resident strip count and frame stats (`perf-panel`), and `WEBGL_UNAVAILABLE` as text.
+- FE-3: `window.__arenaTest` holds only `log`, `stats()` and `setLang()`.
+- FE-3: **Selectors.** The QA provisional contract is adopted where it applies. These test IDs exist now: `arena-overlay`, `arena-status`, `controls-slot`, `caption-plate`, `leaderboard-row`, `perf-panel`, `event-log`, `harness-status`. These wait on T-FE-10: `find-input`, `find-result`, `find-live`, `follow-leader`, `strip-pin`.
+- FE-3: **Clock.** The clock shows whole seconds left, rounded up, as m:ss. The shown value changes within one frame of the engine's second boundary.
+- FE-3: **Line heights.** The clock and rank numerals use line height 1.2 (the spec allows 1.0 to 1.2), so the glyphs do not overflow their box.
+- FE-3: **Caption plates.** No role line (A-53). Plate rank chips stand in for the rank chips above each head (DA-05), which are not built; no AC names them.
+- FE-3: **Harness names.** Lanes 1, 4, 6, 9 and 150 hold 40-code-point Vietnamese names; lane 2 holds V060's role name. The other lanes are `Người chạy NNN` (Q-11).
+- FE-3: **Commit order.** `overlay.ts`, `strings.ts` and the styles landed in T-FE-06 because `arena.ts` imports them; T-FE-07 added their tests. The T-FE-07 e2e run used the harness files from the working tree, which were committed in T-FE-08 right after.
+- FE-3: **References read.** No reference beyond those named. The design spec was read at `docs/delivery/WI-20261204-02/design/design-spec.md`, sections Arena layout, Camera rules, Art cell, String table, Tokens and Accessibility.
+- FE-3: **Local files.** `.venv-art` is an untracked symlink to the shared checkout's venv. `test-results/` (Playwright output) is untracked. Neither is staged.
+- FE-4: **Base branch.** `feat/WI-20261204-02` did not exist, so `feat/WI-20261204-02-fe` was cut from `main` (1781fe7), which holds WI-01 and WI-04. The WI-02 Brief, design and QA files are not on `main`; they were read from the shared checkout.
+- FE-4: **Mock.** There is no HTTP API or Server Action. The "typed mock" is a fake `Game` in `loop.test.ts`, with fake `fetch`, decoder and texture manager in the other tests. Nothing calls a backend.
+- FE-4: **Server Actions.** The auth, IDOR and Zod rules do not apply: no Server Action, Route Handler or Next.js exists here. The project is Vite with TypeScript and Phaser. The nextjs-principal-agent Next and React floors do not apply; `audit_project.py` reports clean.
+- FE-4: **Textures (Q-08).** `preloadArt` keeps each strip's bytes and closes the decoded bitmap after the size check. Keeping 780 decoded strips would need about 400 MB. Textures are made on demand: object URL, then `img.decode()`, then `textures.addSpriteSheet`. That decode is the real "not ready" window the residency counts.
+- FE-4: **Frame loop.** The arena runs its own `requestAnimationFrame`. It calls `phaser.loop.stop()` after READY and `game.step(now, dt)` while active, so `snapshot()` still runs once a frame while inactive (AC-FE-14 a). The loop advances from the previous frame's state, so a race started between frames advances from the next frame.
+- FE-4: **Harness hooks beyond the API sketch.** `arena.ts` exports `arenaStats` and `setGateFilter`, and `assets.ts` exports `failedRoles`. `index.ts` does not export them; only `harness.ts` uses them. The `ArenaHandle` type is unchanged. `ArenaError` is exported from `index.ts` as a type only, because AC-FE-06 e lists the runtime exports.
+- FE-4: **Orchestrator rulings applied.**
+- FE-4: The harness accepts `names=` ('|'-separated, in lane order) and `lang=` (default `en`).
+- FE-4: The page shows the event log (`data-testid=event-log`), the resident strip count and frame stats (`perf-panel`), and `WEBGL_UNAVAILABLE` as text.
+- FE-4: `window.__arenaTest` holds only `log`, `stats()` and `setLang()`.
+- FE-4: **Selectors.** The QA provisional contract is adopted where it applies. These test IDs exist now: `arena-overlay`, `arena-status`, `controls-slot`, `caption-plate`, `leaderboard-row`, `perf-panel`, `event-log`, `harness-status`. These wait on T-FE-10: `find-input`, `find-result`, `find-live`, `follow-leader`, `strip-pin`.
+- FE-4: **Clock.** The clock shows whole seconds left, rounded up, as m:ss. The shown value changes within one frame of the engine's second boundary.
+- FE-4: **Line heights.** The clock and rank numerals use line height 1.2 (the spec allows 1.0 to 1.2), so the glyphs do not overflow their box.
+- FE-4: **Caption plates.** No role line (A-53). Plate rank chips stand in for the rank chips above each head (DA-05), which are not built; no AC names them.
+- FE-4: **Harness names.** Lanes 1, 4, 6, 9 and 150 hold 40-code-point Vietnamese names; lane 2 holds V060's role name. The other lanes are `Người chạy NNN` (Q-11).
+- FE-4: **Commit order.** `overlay.ts`, `strings.ts` and the styles landed in T-FE-06 because `arena.ts` imports them; T-FE-07 added their tests. The T-FE-07 e2e run used the harness files from the working tree, which were committed in T-FE-08 right after.
+- FE-4: **References read.** No reference beyond those named. The design spec was read at `docs/delivery/WI-20261204-02/design/design-spec.md`, sections Arena layout, Camera rules, Art cell, String table, Tokens and Accessibility.
+- FE-4: **Local files.** `.venv-art` is an untracked symlink to the shared checkout's venv. `test-results/` (Playwright output) is untracked. Neither is staged.
+- FE-5: `findRunners(query, participants, ranked?)`: rank order needs positions, which `participants` does not carry, so I added an optional third argument. A two-argument call returns matches in lane order.
+- FE-5: A single match while typing cuts once. Typing on to the same single runner does not restart the cut; a different runner does.
+- FE-5: The camera does not pan; every move is a cut. Under reduced motion, moves are therefore already cuts. The 400 ms ease-out pan in the design's motion token is not built, and no AC names it.
+- FE-5: For a timeout pick, characters keep the run animation until the cut starts (at most 250 ms), then victory and defeat play.
+- FE-5: The new harness hooks are harness-only, not exported from `index.ts`: `arenaTrace`, `setGateCamera`, `cycles=` and `cam=`.
+- FE-5: In cycles, each READY is spent inactive for 300 ms, standing in for WI-03's Reveal screen.
+- FE-5: Selectors: the QA contract is now complete. These IDs exist: `arena-overlay`, `arena-status`, `controls-slot`, `caption-plate`, `leaderboard-row`, `find-input`, `find-result`, `find-live`, `follow-leader`, `strip-pin`, `perf-panel`, `event-log`, `harness-status`.
+- FE-6: `findRunners(query, participants, ranked?)`: rank order needs positions, which `participants` does not carry, so I added an optional third argument. A two-argument call returns matches in lane order. Virgo accepted this change to the API sketch on 2026-12-09.
+- FE-6: A single match while typing cuts once. Typing on to the same single runner does not restart the cut; a different runner does.
+- FE-6: The camera does not pan; every move is a cut. Under reduced motion, moves are therefore already cuts. The 400 ms ease-out pan in the design's motion token is not built, and no AC names it.
+- FE-6: For a timeout pick, characters keep the run animation until the cut starts (at most 250 ms), then victory and defeat play.
+- FE-6: The new harness hooks are harness-only, not exported from `index.ts`: `arenaTrace`, `setGateCamera`, `cycles=` and `cam=`.
+- FE-6: In cycles, each READY is spent inactive for 300 ms, standing in for WI-03's Reveal screen.
+- FE-6: Selectors: the QA contract is now complete. These IDs exist: `arena-overlay`, `arena-status`, `controls-slot`, `caption-plate`, `leaderboard-row`, `find-input`, `find-result`, `find-live`, `follow-leader`, `strip-pin`, `perf-panel`, `event-log`, `harness-status`.
+- FE-7: **The new-race reset** fires on any of three signals: a change into SETUP or READY, a cleared winner, or a new seed. That covers restart and startRace in one task (RV-FE-08), which needs no READY frame.
+- FE-7: **Phaser's loop** is stopped in a microtask after READY, because Phaser starts the loop right after emitting READY (`Game.texturesReady`).
+- FE-7: **The placeholder set** is retried with a delay that doubles from 1 s, up to 30 s. A fully offline load (Q-12) still cannot be met.
+- FE-7: **The faction name** is visually hidden text inside the symbol chip, for screen readers. The `title` attribute is dropped.
+- FE-7: **Speed** is taken per lane from frame-to-frame position deltas, smoothed (factor 0.2 a frame), because the snapshot carries positions and no speeds. 80 ms corresponds to the engine's base speed of one track length per 20 s (A-36).
+- FE-7: **API sketch change** (accepted by Virgo on 2026-12-09): `findRunners(query, participants, ranked?)`.
+- FE-8: **The new-race reset** fires on any of three signals: a change into SETUP or READY, a cleared winner, or a new seed. That covers restart and startRace in one task (RV-FE-08), which needs no READY frame.
+- FE-8: **Phaser's loop** is stopped in a microtask after READY, because Phaser starts the loop right after emitting READY (`Game.texturesReady`).
+- FE-8: **The placeholder set** is retried with a delay that doubles from 1 s, up to 30 s. A fully offline load (Q-12) still cannot be met.
+- FE-8: **The faction name** is visually hidden text inside the symbol chip, for screen readers. The `title` attribute is dropped.
+- FE-8: **Speed** is taken per lane from frame-to-frame position deltas, smoothed (factor 0.2 a frame), because the snapshot carries positions and no speeds. 80 ms corresponds to the engine's base speed of one track length per 20 s (A-36).
+- FE-8: **API sketch change** (accepted by Virgo on 2026-12-09): `findRunners(query, participants, ranked?)`.
+- FE-9: **The new-race reset** fires on any of three signals: a change into SETUP or READY, a cleared winner, or a new seed. That covers restart and startRace in one task (RV-FE-08), which needs no READY frame.
+- FE-9: **Phaser's loop** is stopped in a microtask after READY, because Phaser starts the loop right after emitting READY (`Game.texturesReady`).
+- FE-9: **The placeholder set** is retried with a delay that doubles from 1 s, up to 30 s. A fully offline load (Q-12) still cannot be met.
+- FE-9: **The faction name** is visually hidden text inside the symbol chip, for screen readers. The `title` attribute is dropped.
+- FE-9: **Speed** is taken per lane from frame-to-frame position deltas, smoothed (factor 0.2 a frame), because the snapshot carries positions and no speeds. 80 ms corresponds to the engine's base speed of one track length per 20 s (A-36).
+- FE-9: **API sketch change** (accepted by Virgo on 2026-12-09): `findRunners(query, participants, ranked?)`.
+- QA-1: Ran the suite from the repo root (run_suite.py needs the project dir, not `e2e`) with --skip-preflight, because the Playwright config starts its own preview server on 4173.
+- QA-1: "Met via FE spec" rows rest on FE's specs having passed in the full run, mapped by test name; I did not re-read each FE assertion.
+- QA-1: My drafted Part 1 specs were replaced by the non-clashing e2e/qa-harness.spec.ts, adapted to FE's harness (default lang en, harness-status).
+- QA-1: Reference docs opened: none beyond the prompt's.
+- QA-2: Ran the whole suite once, as asked, in addition to the failed cases; this covers every case touching camera, animation, find and cycles. "Met via spec" rows rest on specs passing in that run, mapped by name.
+- QA-2: The new `arena-race-reset.spec.ts` ran as part of the suite; no test case maps to it.
+- QA-2: TC-17 order is taken from the coordinator's ledger ruling (timestamp 08:42Z), which I did not open; git history alone shows the handoff commit after T-FE-10.
+- QA-2: Perf and manual rows as before: phone not measured, TC-Q21 to Q24 not executed.
+- QA-3: The first full run at 9a09e9a (qa-run3) was voided: 20 tests failed with net::ERR_CONNECTION_REFUSED on 127.0.0.1:4173, the preview server went away mid-run (environment). I re-ran the whole suite once more from a clean state (qa-run3b): 35 passed, 0 failed, 0 flaky. The verdict rests on qa-run3b.
+- QA-3: TC-03 was not re-run at this head: tools/ and public/art are unchanged since e1507c1, where it exited 0.
+- QA-3: "Met via spec" rows rest on specs passing in the full run, mapped by name.
+- QA-3: TC-17 order comes from the coordinator's ledger ruling, which I did not open.
+- RV-cr-1: The 21 Playwright and 199 unit tests passed as the FE-6 envelope says; I did not re-run them.
+- RV-fe-1: I took handoff.md's "Task 3.a gate: Virgo's decisions of 2026-12-09" and "Virgo's decisions of 2026-12-09 on FE attempt 5" as the record of his rulings: camera B, the `findRunners` third argument, the FE5-01 rewording and FE1-01. I did not see his messages.
+- RV-fe-1: Break-it hypotheses, written before re-reading slice 1. H1 to H3 came from the slice reports (slice 1's first finding and first question, slice 4's first finding); I re-traced each. I added H4, H5 and the held rows myself:
+- RV-fe-1: H1: Phaser's loop is not really stopped. It broke: RV-FE-01, confirmed by a run.
+- RV-fe-1: H2: a stop-and-fix in the countdown leaves stale overlay text. It broke: RV-FE-02, by trace.
+- RV-fe-1: H3: WI-03 skips the READY frame. It broke: RV-FE-08, by trace.
+- RV-fe-1: H4: the lockfile brings unread or vulnerable packages. It held.
+- RV-fe-1: H5: host text reaches the DOM as markup. It held.
+- RV-fe-1: The review worktree has no `node_modules`. Phaser source and the probe build come from `wi02-qa-wt`, whose `src/`, `vite.config.ts`, `arena.html` and `package.json` are identical to 3da12d7.
+- RV-fe-1: The prompt limited my context. To mark overlaps, I listed the finding IDs and locations in the RV-ux envelope, outside that context; the same command also printed the RV-cr and RV-qa verdicts and some of their AC rows. RV-FE-13 and RV-FE-14 are RV-UX-04 and RV-UX-05. No finding rests on those envelopes.
+- RV-fe-1: Five sub-reviewers, one per slice, read the code first. I re-checked every finding kept here against the code. Dropped:
+- RV-fe-1: The `atStart` branch, because it has no consequence.
+- RV-fe-1: Run strips unwanted during a timeout-pick wait, because the path is unreachable at clock ≥ 22 s (FE5-02).
+- RV-fe-1: Pending last-wanted drift, because it is bounded by decode time.
+- RV-fe-1: Overlay DOM churn, because the measured frame rate has headroom.
+- RV-fe-1: The unused `leader` key, because AC-FE-08 c does not name it.
+- RV-fe-1: The vacuous e2e `created.arenas`, because it is e2e scope (RV-qa).
+- RV-fe-1: Minor harness message gaps.
+- RV-fe-2: I took Virgo's decisions as the coordinator relayed them and as handoff.md records under "Overlap and natural movement: Virgo's decisions of 2026-12-09": camera A ships, AC-FE-12 a is amended, and there is no lockstep, an eased x and a bob. I took the ledger rulings as relayed: the switches removed, and AC-FE-14 c counted from RACING. I did not see his messages.
+- RV-fe-2: The simulation models the arena's loop, not the browser. The "offset" 120 Hz clock starts 3.1 or 5.7 ms after `startRace`, so frames do not fall exactly on engine step boundaries. It uses the real engine, `planCamera` and `Motion` at 7520dc1, and mirrors `arena.ts`:
+- RV-fe-2: `dt` is the time since the last rAF;
+- RV-fe-2: `cut` is a change of camera target;
+- RV-fe-2: frames while inactive skip `Motion`;
+- RV-fe-2: frame clocks are synthetic: 60 Hz or 120 Hz, steady or with every 7th frame at 1.9×.
+- RV-fe-2: This round I ran no e2e and no browser. The fixes proven only by e2e rest on the spec code in the diff and on the lane's recorded red/green runs: RV-FE-01, -02, -08, -10, -15 and -21.
+- RV-fe-2: No sub-reviewers this round: the code delta is about 1,360 lines of `src/` and I read all of it.
+- RV-fe-3: The simulation models the arena's loop, not the browser:
+- RV-fe-3: It uses the real engine, `planCamera` and `Motion` at 9a09e9a.
+- RV-fe-3: It mirrors `arena.ts`: `dt` is the time since the last rAF, `cut` is a change of camera target, frames while inactive skip `Motion`, and `motion.reset()` runs on the first active frame after a pause, as `setActive(true)` does.
+- RV-fe-3: Its frame clocks are synthetic.
+- RV-fe-3: I ran no e2e and no browser this round. The per-lane e2e and the lane's runs are recorded in FE-9.
+- RV-qa-1: The amended AC-FE-14 c (cycle 20 vs cycle 10) is accepted by Virgo per handoff.md and the FE envelope; I did not re-read handoff.md.
+- RV-qa-1: Vitest files (find.test.ts, animation.test.ts) cover the unit halves of AC-FE-11 and AC-FE-12 as the Brief says; not reviewed here.
+- RV-qa-1: CodeGraph impact was unavailable (qa.impact.md lists only the changed files).
+- RV-qa-2: The suite passes as the FE lane reports; I did not run it. Head 7520dc1 is a merge of 4984e77, which FE-7 describes.
+- RV-ux-1: A live region that is `display:none` while empty is not reliably announced when it is filled (RV-UX-01); I did not test it with VoiceOver or NVDA.
+- RV-ux-1: The lane's screenshots show the committed build at 3da12d7; I did not diff them against the code.
+- RV-ux-2: `document.fonts.ready` resolves before first layout when no face is loading (RV-UX-07); I did not trace it in a browser.
+- RV-ux-2: The retaken screenshots show the committed build at 7520dc1; I did not diff them against the code.
