@@ -21,6 +21,15 @@ test('TC-17: no WebGL blocks the game with a panel on Setup', async ({ page }) =
   await evidence(page, 'setup-error-webgl-vi');
   await setLang(page, 'en');
   await expect(page.getByRole('alert')).toHaveText('This browser cannot draw the race because WebGL is unavailable. Dealing is off.');
+  // NFR-14 for the panel TC-15 never reaches: no clipping or ellipsis in either language.
+  for (const lang of ['en', 'vi'] as const) {
+    await setLang(page, lang);
+    const fit = await page.getByRole('alert').locator('p').evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, sh: e.scrollHeight, ch: e.clientHeight, to: getComputedStyle(e).textOverflow }));
+    expect(fit.sw).toBeLessThanOrEqual(fit.cw);
+    expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1);
+    expect(fit.to).not.toBe('ellipsis');
+  }
+  await setLang(page, 'en');
   await evidence(page, 'setup-error-webgl-en');
 });
 

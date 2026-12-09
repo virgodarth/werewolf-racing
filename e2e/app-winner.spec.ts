@@ -45,6 +45,24 @@ test('TC-12: the winner screen after a finish, in English then Vietnamese', asyn
   await evidence(page, 'winner-success-finish-vi');
 });
 
+for (const size of [
+  { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`AC-FE-07 a: a 40-code-point winner name fits 2 lines at ${size.width}x${size.height}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(size);
+    await openApp(page, '?seed=1');
+    await toReady(page, [LONG_NAME], 22); // one runner: this name wins
+    await raceToWinner(page);
+    await expect(page.locator('.winner-name')).toHaveText(LONG_NAME);
+    const fit = await page.locator('.winner-name').evaluate((e) => ({ h: e.scrollHeight, px: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth }));
+    expect(fit.px).toBeGreaterThanOrEqual(64);
+    expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * 1.15 * 2) + 1);
+    expect(fit.sw).toBeLessThanOrEqual(fit.cw);
+  });
+}
+
 async function session(page: Page): Promise<{ roles: string[]; winners: string[] }> {
   await openApp(page, '?seed=12345');
   await toReady(page, names(20), 22);

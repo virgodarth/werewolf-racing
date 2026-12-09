@@ -13,6 +13,8 @@ const SIZE = 256; // 2.0x (design spec E-03)
 const CONFETTI = 36;
 const NAME_MAX_PX = 136;
 const NAME_MIN_PX = 64;
+/** Below the spec's 64 px only for a name wider than any real one (40 wide capitals), so it still keeps to 2 lines. */
+const NAME_FLOOR_PX = 40;
 
 const loadImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -103,13 +105,12 @@ export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen
     );
   }
 
-  /** Fit-text from 136 px down to 64 px, at most 2 lines at line height 1.15 (design spec, Name and text rules). */
+  /** Fit-text from 136 px down to 64 px (NAME_FLOOR_PX past that), at most 2 lines at 1.15 (design spec, Name and text rules). */
   function fitName(): void {
-    for (let px = NAME_MAX_PX; px >= NAME_MIN_PX; px -= 4) {
+    for (let px = NAME_MAX_PX; px >= NAME_FLOOR_PX; px -= px > NAME_MIN_PX ? 4 : 2) {
       name.style.fontSize = `${px}px`;
       if (name.scrollHeight <= Math.ceil(px * 1.15 * 2) + 1 && name.scrollWidth <= name.clientWidth) return;
     }
-    name.style.fontSize = `${NAME_MIN_PX}px`;
   }
 
   /** The victory strip at 256 px, 8 frames; the tinted placeholder until (or instead of) the role's own strip. */

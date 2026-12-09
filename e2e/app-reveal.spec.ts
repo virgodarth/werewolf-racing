@@ -78,6 +78,11 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     await page.waitForTimeout(2_500);
     await expect(card).toHaveClass(/found/);
     await expect(card).not.toHaveClass(/found/, { timeout: 1_500 });
+    await setLang(page, 'en');
+    await expect(page.locator('.find-live')).toHaveText('Found Thu Hà');
+    await page.getByRole('searchbox', { name: 'Find a name' }).fill('thu');
+    await expect(card).toHaveClass(/found/);
+    await evidence(page, 'reveal-success-find-one-en');
   });
 
   test('"Linh" lists three names to choose from', async ({ page }) => {
@@ -131,4 +136,6 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
   });
   expect(coloured).toBeGreaterThan(100);
   await evidence(page, 'winner-loading-placeholder-en');
+  await setLang(page, 'vi');
+  await evidence(page, 'winner-loading-placeholder-vi');
 });
