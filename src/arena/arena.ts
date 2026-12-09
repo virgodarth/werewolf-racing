@@ -8,6 +8,7 @@ import type { Game, GameEvent, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
 import { FrameLoop } from './loop';
+import { animFor, FinishDirector, frameAt } from './animation';
 import { FindCut } from './find';
 import { Overlay, STRIP_W, STRIP_X } from './overlay';
 import { spriteFor } from './placeholder';
@@ -49,6 +50,9 @@ export interface ArenaStats {
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
+const traceByHandle = new WeakMap<ArenaHandle, () => unknown>();
+/** Harness-only: the finish trace the e2e checks read. Not part of the index surface. */
+export const arenaTrace = (h: ArenaHandle): unknown => traceByHandle.get(h)?.();
 
 /** Task 3.a gate only (A-107): the harness compares nearest with linear filtering. Not part of the index surface. */
 let gateFilter: 'nearest' | 'linear' = 'nearest';
@@ -60,10 +64,6 @@ const W = 1280;
 const H = 720;
 const CELL = 128;
 const FEET_Y = 120; // FR-49: feet on y 120 of the 128 px cell
-const FINISH_SHOWN_MS = 1500; // A-115
-/** A-115: ms per frame from the shared motion template. */
-const FRAME_MS: Record<Anim, number> = { idle: 150, run: 80, victory: 120, defeat: 120 };
-const FRAMES = 8;
 const STRIP = { x: STRIP_X, y: 640, w: STRIP_W, h: 32 };
 const COLOR = { plate: 0x241b5e, sky: 0xffd9b0, field: 0x6dbe8b, road: 0xc98b5a, density: 0x8f86d6, signal: 0xffd23f, white: 0xffffff };
 
@@ -171,8 +171,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let active = true;
   let raf = 0;
   let lastNow = performance.now();
-  let winnerAt: number | null = null;
-  let finishShown = false;
+  const finish = new FinishDirector();
+  let celebrateFrom: number | null = null;
+  let prevState = '';
+  /** Harness-only trace for the finish e2e checks (AC-FE-12): what each drawn lane shows, and when. */
+  const trace = {
+    winnerAt: null as number | null,
+    celebrateFrom: null as number | null,
+    finishShownAt: [] as number[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number }[],
+  };
 
   phaser.events.once(Phaser.Core.Events.READY, () => {
     phaser.loop.stop(); // our own frame loop steps Phaser (AC-FE-06 a, AC-FE-14 a)
@@ -192,18 +200,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   resize.observe(root);
   fit();
 
-  const animFor = (snap: Snapshot, lane: number): Anim => {
-    if (snap.winner) return lane === snap.winner.lane ? 'victory' : 'defeat';
-    return snap.state === 'RACING' ? 'run' : 'idle';
-  };
-  const frameOf = (anim: Anim, now: number): number => {
-    if (reducedMotion.matches) return 0;
-    if (anim === 'defeat') return Math.min(FRAMES - 1, Math.floor((now - (winnerAt ?? now)) / FRAME_MS.defeat)); // once, hold
-    return Math.floor(now / FRAME_MS[anim]) % FRAMES;
-  };
 
   const draw = (snap: Snapshot, plan: CameraPlan, now: number, pinLane: number | null) => {
     const shown: { roleId: string; anim: Anim }[] = [];
+    trace.shown = [];
+    const celebrating = celebrateFrom !== null && snap.winner ? snap.winner.lane : null;
     scene.sprites.forEach((sp, i) => {
       const d = plan.drawn[i];
       const p = d && snap.participants[d.lane];
@@ -212,19 +213,21 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         sp.setVisible(false);
         return;
       }
-      const anim = animFor(snap, d.lane);
+      const anim = animFor(snap.state, d.lane, celebrating);
+      const frameNo = frameAt(anim, now, celebrating !== null ? (celebrateFrom as number) : 0, reducedMotion.matches);
       shown.push({ roleId: role.id, anim });
+      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale });
       const pick = spriteFor(role, anim, (k) => residency.isReady(k));
       if (!phaser.textures.exists(pick.key)) {
         sp.setVisible(false); // placeholder itself not loaded yet
         return;
       }
-      sp.setTexture(pick.key, frameOf(anim, now));
+      sp.setTexture(pick.key, frameNo);
       if (pick.tint === null) sp.clearTint();
       else sp.setTint(pick.tint);
       sp.setPosition(d.x, d.baseline).setScale(d.scale).setDepth(d.row).setVisible(true);
     });
-    residency.shown(shown, failedRoles, winnerAt === null ? null : now - winnerAt);
+    residency.shown(shown, failedRoles, finish.since === null ? null : now - finish.since);
 
     const s = planStrip(snap, pinLane, plan.span);
     const g = scene.strip.clear();
@@ -258,19 +261,23 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     lastNow = now;
     const snap = loop.tick();
     lastSnap = snap;
-    if (snap.state === 'SETUP' || snap.state === 'READY') {
+    if (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) {
       // A new race (Q-02): no cut, no pin and no find text carry over.
-      if (findCut.pin !== null || !findCut.following) overlay.resetFind();
+      overlay.resetFind();
       findCut.reset();
     }
+    prevState = snap.state;
 
-    if (snap.winner && winnerAt === null) winnerAt = now;
-    if (!snap.winner) {
-      winnerAt = null;
-      finishShown = false;
-    }
-    if (winnerAt !== null && !finishShown && now - winnerAt >= FINISH_SHOWN_MS) {
-      finishShown = true;
+    const victoryReady = (lane: number) => {
+      const p = snap.participants[lane];
+      return !!p && residency.isReady(keyOf(p.roleId, 'victory'));
+    };
+    const fin = finish.frame(snap.winner, now, victoryReady);
+    celebrateFrom = fin.celebrateFrom;
+    trace.winnerAt = finish.since;
+    trace.celebrateFrom = fin.celebrateFrom;
+    if (fin.finishShown) {
+      trace.finishShownAt.push(now);
       options.onFinishShown();
     }
 
@@ -281,8 +288,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       cutLane = found;
       cutStartedAt = now;
     }
-    // The timeout pick and the finish both put the winner at 1.0x (AC-FE-12 c, done fully in T-FE-11).
-    const target = snap.winner ? snap.winner.lane : found;
+    // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
+    const target = snap.winner ? fin.target : found;
     const plan = planCamera(snap, target === null ? null : { lane: target });
     residency.update(
       wantedStrips({
@@ -339,6 +346,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       root.remove();
     },
   };
+  traceByHandle.set(handle, () => trace);
   statsByHandle.set(handle, () => ({
     popInFrames: residency.popInFrames,
     finishPlaceholderFrames: residency.finishPlaceholderFrames,

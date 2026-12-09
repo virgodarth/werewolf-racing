@@ -3,7 +3,7 @@
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type GameEvent, type GameState, type Role } from '../engine';
-import { arenaStats, setGateFilter, type ArenaHandle } from './arena';
+import { arenaStats, arenaTrace, setGateFilter, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
 import { PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -11,7 +11,7 @@ import { fill } from './strings';
 declare global {
   interface Window {
     __arenaPerf?: ArenaPerf;
-    __arenaTest?: { log: string[]; stats(): unknown; setLang(lang: Lang): void };
+    __arenaTest?: { log: string[]; stats(): unknown; trace(): unknown; setLang(lang: Lang): void };
   }
 }
 
@@ -97,6 +97,7 @@ async function main(): Promise<void> {
   window.__arenaTest = {
     log,
     stats: () => arenaStats(handle),
+    trace: () => arenaTrace(handle),
     setLang(next) {
       lang = next;
       handle.setStrings(arenaStrings[next], next);
