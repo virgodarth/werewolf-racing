@@ -1,0 +1,85 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Game, GameEvent, GameState, Snapshot } from '../engine';
+import { FrameLoop } from './loop';
+import indexSource from './index.ts?raw';
+
+/** Fake Game: records every call; its state follows a script, one entry per snapshot() call. */
+function fakeGame(states: GameState[], eventsAt: Record<number, GameEvent[]> = {}) {
+  const calls: string[] = [];
+  const nows: number[] = [];
+  let snaps = 0;
+  let advances = 0;
+  const fail = (name: string) => () => {
+    calls.push(name);
+    return [];
+  };
+  const game: Game = {
+    confirmSetup: fail('confirmSetup'),
+    revealDone: fail('revealDone'),
+    startRace: fail('startRace'),
+    stopRace: fail('stopRace'),
+    celebrationStarted: fail('celebrationStarted'),
+    restart: fail('restart'),
+    newRace: fail('newRace'),
+    advance: (now: number) => {
+      calls.push('advance');
+      nows.push(now);
+      return eventsAt[advances++] ?? [];
+    },
+    snapshot: () => {
+      calls.push('snapshot');
+      const state = states[Math.min(snaps++, states.length - 1)] as GameState;
+      return Object.freeze({ state }) as unknown as Snapshot;
+    },
+  };
+  return { game, calls, nows };
+}
+
+describe('frame loop (AC-FE-06 a, b, d)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('a: in START_COUNTDOWN and RACING, advance(performance.now()) then snapshot() once per frame', () => {
+    let t = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => (t += 16));
+    const { game, calls, nows } = fakeGame(['START_COUNTDOWN', 'RACING', 'RACING', 'RACING', 'RACING', 'FINISHED']);
+    const loop = new FrameLoop(game, () => {});
+    loop.tick(); // first frame: no previous snapshot, so only snapshot()
+    calls.length = 0;
+    for (let i = 0; i < 5; i++) loop.tick();
+    expect(calls).toEqual(Array(5).fill(['advance', 'snapshot']).flat());
+    expect(nows).toEqual([1016, 1032, 1048, 1064, 1080]);
+  });
+
+  it('a: forwards every non-empty event list to onEvents, and only those', () => {
+    const won: GameEvent[] = [{ type: 'winner', lane: 3, method: 'finish', atMs: 20000 }, { type: 'state', state: 'FINISHED' }];
+    const { game } = fakeGame(['RACING', 'RACING', 'RACING', 'FINISHED'], { 1: won });
+    const onEvents = vi.fn();
+    const loop = new FrameLoop(game, onEvents);
+    for (let i = 0; i < 4; i++) loop.tick();
+    expect(onEvents.mock.calls).toEqual([[won]]);
+  });
+
+  it('b: in any other state only snapshot()', () => {
+    for (const st of ['SETUP', 'ROLE_SHUFFLING', 'CHARACTER_REVEAL', 'READY', 'FINISHED', 'WINNER_CELEBRATION'] as const) {
+      const { game, calls } = fakeGame([st]);
+      const loop = new FrameLoop(game, () => {});
+      for (let i = 0; i < 3; i++) loop.tick();
+      expect(calls).toEqual(['snapshot', 'snapshot', 'snapshot']);
+    }
+  });
+
+  it('d: returns the frozen snapshot untouched', () => {
+    const { game } = fakeGame(['RACING']);
+    const s = new FrameLoop(game, () => {}).tick();
+    expect(Object.isFrozen(s)).toBe(true);
+  });
+});
+
+describe('index surface (AC-FE-06 e)', () => {
+  it('exports at runtime only createArena, preloadArt, spriteUrl, arenaStrings and findRunners', () => {
+    // Read as text: importing index.ts would load Phaser, which needs a browser.
+    const runtime = [...indexSource.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
+    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners'].includes(n))).toBe(true);
+    expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
+  });
+});

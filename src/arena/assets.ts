@@ -18,6 +18,9 @@ export function placeholderUrl(anim: Anim): string {
 
 // Role id -> its four strips. A role is present only when all four passed (FR-49).
 const store = new Map<string, Record<Anim, Blob>>();
+const failedSet = new Set<string>();
+/** Roles whose last preload failed: drawn with the placeholder, never counted as pop-in (AC-FE-07 c). */
+export const failedRoles: ReadonlySet<string> = failedSet;
 
 export function stripBlob(roleId: string, anim: Anim): Blob | undefined {
   return store.get(roleId)?.[anim];
@@ -40,6 +43,7 @@ export async function fetchStrip(url: string): Promise<Blob> {
 
 async function loadRole(roleId: string): Promise<void> {
   const blobs = await Promise.all(ANIMS.map((a) => fetchStrip(spriteUrl(roleId, a))));
+  failedSet.delete(roleId);
   store.set(roleId, { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob>);
 }
 
@@ -60,6 +64,7 @@ export async function preloadArt(
           await loadRole(id);
         } catch (e) {
           failed.push(id);
+          failedSet.add(id);
           console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
         }
       }

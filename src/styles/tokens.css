@@ -1,0 +1,51 @@
+/* Design spec v2 token table, written once by WI-02 (A-118); WI-03 imports it. Values at the 1280x720 stage. */
+:root {
+  --color-plate: #241b5e;
+  --color-plate-2: #3a2f7a;
+  --color-signal: #ffd23f;
+  --color-sky: #ffd9b0;
+  --color-field: #6dbe8b;
+  --color-road: #c98b5a;
+  --color-surface: #ffffff;
+  --color-ink: #2a2233;
+  --color-accent-text: #4a3f8f;
+  --color-muted-on-plate: #c9c3ee;
+  --color-error: #9e1b12;
+  --color-error-bg: #fff1ee;
+  --color-disabled-bg: #e6e3ef;
+  --color-disabled-text: #3d3754;
+  --color-density: #8f86d6;
+  --color-focus-light: #c8401c;
+  --color-focus-dark: #ffd23f;
+
+  --faction-village: #d4ac67;
+  --faction-village-ink: #1a1a1a;
+  --faction-werewolf: #a94a48;
+  --faction-werewolf-ink: #ffffff;
+  --faction-independent: #8062a8;
+  --faction-independent-ink: #ffffff;
+  --faction-special: #57969b;
+  --faction-special-ink: #1a1a1a;
+
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Be Vietnam Pro', system-ui, sans-serif;
+
+  --size-clock: 56px;
+  --size-name-min: 13px;
+  --size-target: 44px;
+
+  --radius-control: 12px;
+  --radius-card: 14px;
+  --radius-plate: 7px;
+
+  --art-cell: 128px;
+  --motion-cut-hold: 3s;
+  --motion-cut-pan: 400ms;
+  --motion-reveal-max: 3s;
+
+  --lh-display: 1.15;
+  --lh-caps: 1.2;
+  --lh-list: 1.2;
+  --lh-body: 1.4;
+  --lh-numeral: 1;
+}

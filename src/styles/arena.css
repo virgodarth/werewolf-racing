@@ -1,0 +1,256 @@
+/* Arena overlay (A-108): every text and control is HTML over the canvas, laid out on the 1280x720 stage
+   (design spec v2, "Arena layout at 1280x720"); the stage is scaled to fit, letterboxed in color.plate (DA-01). */
+.ar-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-plate);
+}
+.ar-root[hidden] {
+  display: none;
+}
+.ar-stage {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+}
+.ar-stage canvas {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+}
+.arena-overlay {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-text);
+  color: #fff;
+  pointer-events: none;
+}
+.arena-overlay button,
+.arena-overlay input,
+.ar-controls {
+  pointer-events: auto;
+}
+
+/* Top bar, y 0 to 64 */
+.ar-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+  background: var(--color-plate);
+}
+.ar-brand {
+  background: var(--color-signal);
+  color: var(--color-plate);
+  font: 800 24px/var(--lh-caps) var(--font-display);
+  padding: 4px 10px;
+  border-radius: var(--radius-plate);
+}
+.ar-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.ar-clock-label {
+  color: var(--color-muted-on-plate);
+  font: 600 15px/var(--lh-list) var(--font-text);
+}
+.ar-clock-digits {
+  font: 800 var(--size-clock) / var(--lh-numeral) var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  min-width: 3.2ch;
+}
+.ar-status {
+  background: var(--color-plate-2);
+  color: #fff;
+  font: 600 15px/var(--lh-list) var(--font-text);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ar-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Leaderboard panel, 304 px at the right of the stage */
+.ar-board {
+  position: absolute;
+  top: 76px;
+  right: 16px;
+  width: 304px;
+  padding: 10px 12px;
+  background: var(--color-plate);
+  border-radius: var(--radius-card);
+}
+.ar-board h2 {
+  margin: 0 0 6px;
+  color: var(--color-signal);
+  font: 700 20px/var(--lh-display) var(--font-display);
+}
+.ar-board ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ar-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.ar-row-rank {
+  color: var(--color-signal);
+  font: 800 17px/var(--lh-numeral) var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ar-row-name {
+  font: 600 15px/var(--lh-list) var(--font-text);
+  white-space: nowrap;
+  min-width: 0;
+}
+.ar-row-name.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Caption rail, y 474 to 576: 5 columns by 2 rows, rank order */
+.ar-rail {
+  position: absolute;
+  top: 470px;
+  left: 0;
+  width: 1280px;
+  height: 110px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: 48px 48px;
+  gap: 6px;
+  background: var(--color-plate);
+}
+.ar-plate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  min-width: 0;
+  background: var(--color-plate-2);
+  border-radius: var(--radius-plate);
+}
+.ar-plate.focus {
+  box-shadow: inset 0 0 0 2px var(--color-signal);
+}
+.ar-rank {
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  background: var(--color-signal);
+  color: var(--color-plate);
+  font: 800 17px/26px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--color-plate);
+}
+.ar-fac {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+.ar-fac[data-faction='VILLAGE'] {
+  background: var(--faction-village);
+  color: var(--faction-village-ink);
+}
+.ar-fac[data-faction='WEREWOLF'] {
+  background: var(--faction-werewolf);
+  color: var(--faction-werewolf-ink);
+}
+.ar-fac[data-faction='INDEPENDENT'] {
+  background: var(--faction-independent);
+  color: var(--faction-independent-ink);
+}
+.ar-fac[data-faction='SPECIAL'] {
+  background: var(--faction-special);
+  color: var(--faction-special-ink);
+}
+.ar-name {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+  font: 600 17px/var(--lh-display) var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+/* Course band, y 580 to 720: the strip itself is drawn by Phaser at y 624 to 660 */
+.ar-course {
+  position: absolute;
+  top: 590px;
+  left: 40px;
+  background: var(--color-plate);
+  font: 700 20px/var(--lh-display) var(--font-display);
+}
+.ar-legend {
+  position: absolute;
+  top: 594px;
+  right: 40px;
+  display: flex;
+  gap: 18px;
+  background: var(--color-plate);
+  color: var(--color-muted-on-plate);
+  font: 400 13px/var(--lh-list) var(--font-text);
+}
+.ar-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.ar-legend .lg-camera::before {
+  border: 2px solid var(--color-signal);
+  box-sizing: border-box;
+}
+.ar-legend .lg-found::before {
+  background: var(--color-signal);
+  border-radius: 50%;
+  width: 10px;
+}
+.ar-legend .lg-density::before {
+  background: var(--color-density);
+}
+.ar-ends {
+  position: absolute;
+  top: 668px;
+  left: 40px;
+  width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-muted-on-plate);
+  font: 400 13px/var(--lh-list) var(--font-text);
+}
+.ar-ends span {
+  background: var(--color-plate);
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-overlay * {
+    transition: none !important;
+  }
+}

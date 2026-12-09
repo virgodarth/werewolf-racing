@@ -88,6 +88,10 @@ export class Residency {
     this.createdSinceFrame = true;
   }
 
+  get residentCount(): number {
+    return this.resident.size;
+  }
+
   isReady(key: string): boolean {
     return this.resident.has(key);
   }

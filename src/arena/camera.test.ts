@@ -67,7 +67,8 @@ describe('planCamera (AC-FE-04)', () => {
     const s = { ...snap(positions), participants: [{ lane: 0, name: 'A', roleId: 'V001' }] };
     const frozen = structuredClone(s);
     const a = planCamera(s, null);
-    const b = planCamera({ ...s, participants: [{ lane: 0, name: 'Z', roleId: 'W076' }] }, null);
+    const other = { ...s, participants: [{ lane: 0, name: 'Z', roleId: 'W076' }] };
+    const b = planCamera(other, null);
     expect(a).toEqual(b);
     expect(s).toEqual(frozen);
   });
