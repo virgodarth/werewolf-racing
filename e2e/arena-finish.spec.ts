@@ -53,6 +53,24 @@ test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stri
   const now = await trace(page);
   expect(new Set(now.shown.map((s) => s.frame)).size).toBeGreaterThan(1);
   await expect.poll(async () => (await trace(page)).shown.some((s) => s.bob > 0)).toBe(true);
+  // RV-FE-23: per lane, not on average. Engine speeds are 0.75x to 1.25x base, so legs run at 64 to 107 ms; no
+  // drawn lane, re-entering ones included, may sit at the 60 ms clamp. 3 s of frames, about 9 re-entries.
+  const fastest = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let min = Infinity;
+        const t0 = performance.now();
+        const f = () => {
+          for (const s of (window.__arenaTest!.trace() as { shown: { anim: string; runMs: number }[] }).shown) {
+            if (s.anim === 'run') min = Math.min(min, s.runMs);
+          }
+          if (performance.now() - t0 < 3000) requestAnimationFrame(f);
+          else resolve(min);
+        };
+        requestAnimationFrame(f);
+      }),
+  );
+  expect(fastest).toBeGreaterThan(60);
 
   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);

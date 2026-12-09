@@ -16,7 +16,9 @@ export const RUN_MS_MIN = 60;
 export const RUN_MS_MAX = 120;
 /** Natural movement d: the stride bob at 1.0x, in stage px. */
 export const BOB_PX = 3;
-const SPEED_SMOOTHING = 0.2; // per frame: positions arrive in 1/60 s engine steps, so one frame's speed is noisy
+// Speed smoothing time constant: positions arrive in 1/60 s engine steps, so one frame's speed is noisy. Per unit of
+// time, not per frame, so 60 Hz and 120 Hz displays read the same speed (RV-FE-23).
+const SPEED_TAU_MS = 200;
 const EASE_MS = 90; // natural movement c: screen x closes about 63% of the gap to its target every 90 ms
 
 /** Run frame time for a speed in track per second: 80 ms at the base speed, faster legs for a faster runner. */
@@ -40,7 +42,8 @@ export interface MotionOut {
  * shown never misrepresents the race.
  */
 export class Motion {
-  private readonly lanes = new Map<number, { phase: number; x: number; speed: number; pos: number }>();
+  private readonly lanes = new Map<number, { phase: number; x: number; speed: number; pos: number; seen: number }>();
+  private steps = 0;
 
   /** `drawn` in rank order, with each lane's target x from the camera. */
   step(
@@ -50,19 +53,25 @@ export class Motion {
     opts: { anim: (lane: number) => Anim; cut: boolean; reduced: boolean },
   ): MotionOut[] {
     const out: MotionOut[] = [];
+    const now = ++this.steps;
     const ease = 1 - Math.exp(-dtMs / EASE_MS);
     for (const d of drawn) {
       const pos = positions[d.lane] ?? 0;
       let m = this.lanes.get(d.lane);
-      const firstSight = !m;
+      // A lane not drawn in the previous step comes back with fresh state: its old position and x are stale, and a
+      // speed taken from them shows sprinting legs or a slide (RV-FE-23). Its phase is kept.
+      const firstSight = !m || m.seen !== now - 1;
       if (!m) {
-        m = { phase: laneOffset(d.lane), x: d.x, speed: BASE_SPEED, pos };
+        m = { phase: laneOffset(d.lane), x: d.x, speed: BASE_SPEED, pos, seen: now };
         this.lanes.set(d.lane, m);
+      } else if (firstSight) {
+        m.speed = BASE_SPEED;
       } else if (dtMs > 0) {
         const v = ((pos - m.pos) * 1000) / dtMs;
-        m.speed += (v - m.speed) * SPEED_SMOOTHING;
+        m.speed += (v - m.speed) * (1 - Math.exp(-dtMs / SPEED_TAU_MS));
       }
       m.pos = pos;
+      m.seen = now;
       const anim = opts.anim(d.lane);
       if (anim === 'run' || anim === 'idle') m.phase += dtMs / (anim === 'run' ? runFrameMs(m.speed) : ANIM_MS.idle);
       m.x = firstSight || opts.cut || opts.reduced ? d.x : m.x + (d.x - m.x) * ease;
@@ -77,6 +86,12 @@ export class Motion {
       });
     }
     return out;
+  }
+
+  /** The run frame time a lane's legs use now (tests and the trace). */
+  runFrameMsOf(lane: number): number {
+    const m = this.lanes.get(lane);
+    return m ? runFrameMs(m.speed) : runFrameMs(BASE_SPEED);
   }
 
   /** A new race: every lane is placed afresh. */

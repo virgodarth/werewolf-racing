@@ -187,7 +187,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     winnerAt: null as number | null,
     celebrateFrom: null as number | null,
     finishShownAt: [] as number[],
-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number }[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number; runMs: number }[],
     /** performance.now() of the last drawn frame. */
     at: 0,
     /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
@@ -251,7 +251,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // Victory and defeat keep their fixed timing from the celebration start (AC-FE-12 b).
       const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, celebrateFrom as number, reduced) : m.frame;
       shown.push({ roleId: role.id, anim });
-      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob });
+      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
       const pick = spriteFor(role, anim, (k) => residency.isReady(k));
       if (!phaser.textures.exists(pick.key)) {
         sp.setVisible(false); // placeholder itself not loaded yet
@@ -385,6 +385,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       overlay.setStrings(strings, lang);
     },
     setActive(on) {
+      // Back from inactive: Motion was not stepped while hidden, so every lane starts afresh (RV-FE-23).
+      if (on && !active) motion.reset();
       active = on;
       root.hidden = !on;
     },

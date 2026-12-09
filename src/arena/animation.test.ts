@@ -110,6 +110,71 @@ describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
   });
 });
 
+describe('RV-FE-23: run frame time on re-entry, resume and 120 Hz', () => {
+  const run = () => 'run' as const;
+  /** Engine-like positions: whole 1/60 s steps at `speed`, starting `offsetMs` after the frame clock. */
+  const enginePos = (speed: number, tMs: number, offsetMs: number) => (speed * Math.floor(((tMs + offsetMs) * 60) / 1000)) / 60;
+
+  for (const hz of [60, 120]) {
+    const dt = 1000 / hz;
+
+    it(`${hz} Hz: a lane that leaves the drawn set and comes back starts at base speed and at its true x; legs never hit 60 ms`, () => {
+      const m = new Motion();
+      const msOf: number[] = [];
+      let t = 0;
+      const step = (lanes: number[]) => {
+        t += dt;
+        const pos = [0, 1].map(() => enginePos(BASE_SPEED, t, 3.1));
+        const drawn = lanes.map((lane) => ({ lane, x: 300 + pos[lane]! * 1000 - lane, scale: 1 }));
+        const out = m.step(dt, drawn, pos, { anim: run, cut: false, reduced: false });
+        for (let i = 1; i < out.length; i++) expect(out[i]!.x).toBeLessThanOrEqual(out[i - 1]!.x); // rank order holds
+        return { out, drawn };
+      };
+      for (let f = 0; f < hz / 2; f++) step([0, 1]);
+      for (let f = 0; f < hz; f++) step([0]); // lane 1 out of view for 1 s while it keeps running
+      for (let f = 0; f < hz; f++) {
+        const { out, drawn } = step([0, 1]);
+        if (f === 0) expect(out[1]!.x).toBe(Math.min(drawn[1]!.x, out[0]!.x)); // placed, not slid in from an old x
+        msOf.push(m.runFrameMsOf(1));
+      }
+      expect(Math.min(...msOf)).toBeGreaterThan(RUN_MS_MIN);
+      expect(msOf.at(-1)!).toBeGreaterThan(70);
+      expect(msOf.at(-1)!).toBeLessThan(90);
+    });
+
+    it(`${hz} Hz: after a pause (setActive false, then true) the arena's reset gives base speed, not a jump`, () => {
+      const m = new Motion();
+      let t = 0;
+      const step = () => {
+        t += dt;
+        const pos = [enginePos(BASE_SPEED, t, 5.7)];
+        return m.step(dt, [{ lane: 0, x: 300 + pos[0]! * 1000, scale: 1 }], pos, { anim: run, cut: false, reduced: false });
+      };
+      for (let f = 0; f < hz; f++) step();
+      t += 3000; // 3 s inactive: the arena reads the engine but does not step Motion
+      m.reset(); // what the arena does on setActive(true) after false
+      const ms: number[] = [];
+      for (let f = 0; f < hz / 2; f++) {
+        step();
+        ms.push(m.runFrameMsOf(0));
+      }
+      expect(Math.min(...ms)).toBeGreaterThan(RUN_MS_MIN);
+    });
+  }
+
+  it('120 Hz at base speed: the smoothing is per unit of time, so the 0/1-step ripple stays near 80 ms', () => {
+    const m = new Motion();
+    const ms: number[] = [];
+    for (let f = 1; f <= 600; f++) {
+      const pos = [enginePos(BASE_SPEED, f * (1000 / 120), 3.1)];
+      m.step(1000 / 120, [{ lane: 0, x: pos[0]! * 1000, scale: 1 }], pos, { anim: run, cut: false, reduced: false });
+      if (f > 120) ms.push(m.runFrameMsOf(0));
+    }
+    expect(Math.min(...ms)).toBeGreaterThan(70);
+    expect(Math.max(...ms)).toBeLessThan(90);
+  });
+});
+
 describe('finish moment (AC-FE-12 b, c, d)', () => {
   const ready = () => true;
   const notReady = () => false;
