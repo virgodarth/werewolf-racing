@@ -83,8 +83,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const credit = texts.bind(el('footer', 'credit'), 'credit');
   stage.append(top, form, preview, credit);
   parent.append(root);
-  const ro = fitStage(root, stage);
-  void ro;
+  fitStage(root, stage);
 
   let parsed: ParsedNames = parseNames('');
   let clockOk: number | null = CLOCK_DEFAULT;

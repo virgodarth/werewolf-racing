@@ -36,14 +36,6 @@ export class Texts {
 
   constructor(private s: AppStrings, private lang: Lang) {}
 
-  get strings(): AppStrings {
-    return this.s;
-  }
-
-  get language(): Lang {
-    return this.lang;
-  }
-
   /** Sets the text (or the attribute) now and on every language switch. */
   bind<E extends HTMLElement>(e: E, key: keyof AppStrings, vars?: () => Record<string, string | number>, attr?: string): E {
     this.bound.push({ e, key, vars, attr });

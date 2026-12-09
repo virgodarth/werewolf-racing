@@ -24,7 +24,7 @@ export interface AppContext {
   /** performance.now() passed to startRace (A-128). */
   startedAt: number | null;
   reducedMotion(): boolean;
-  /** Moves the one toggles element into `host`, after `after` when given (Q-15). */
+  /** Moves the one toggles element to the end of `host` (Q-15). */
   placeToggles(host: HTMLElement): void;
   act: {
     deal(names: string[], clockSeconds: number): void;
