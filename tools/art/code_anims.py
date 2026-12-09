@@ -149,11 +149,11 @@ def self_test() -> int:
                and json.loads(out.read_text())["schema"] == "codeart2d.rig_anim.v1")
         expect("main exits 1 on a missing bone", main(["V098", "--rig", str(t / "Y.rig.svg"), "--out", str(out)]) == 1)
         repo = Path(__file__).resolve().parents[2]
-        for rid in ROLE_SWING:  # the pilot anim files, when present locally, come out byte-identical
-            rig, kept = repo / f"art/pilot/code/{rid}/{rid}.rig.svg", repo / f"art/pilot/code/{rid}/{rid}.anim.json"
-            if rig.is_file() and kept.is_file():
-                expect(f"{rid} matches its approved pilot anim file",
-                       json.loads(kept.read_text()) == json.loads(json.dumps(anim(rid, rig))))
+        for rid in ROLE_SWING:  # the approved pilot anim files, committed under public/, come out identical
+            base = repo / f"public/art/sprites/{rid}"
+            rig, kept = base / f"{rid}.rig.svg", base / f"{rid}.anim.json"
+            expect(f"{rid} matches its approved pilot anim file",
+                   rig.is_file() and kept.is_file() and json.loads(kept.read_text()) == json.loads(json.dumps(anim(rid, rig))))
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
