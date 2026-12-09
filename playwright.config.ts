@@ -1,0 +1,23 @@
+import { defineConfig } from '@playwright/test';
+
+// A-113: the Chrome installed on this Mac; no browser is downloaded. Tests run on the production build (A-114).
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 120_000,
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://127.0.0.1:4173/',
+    channel: 'chrome',
+    viewport: { width: 1280, height: 720 },
+    // Headless Chrome needs SwiftShader for WebGL on some machines.
+    launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+  },
+  webServer: {
+    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+    url: 'http://127.0.0.1:4173/arena.html',
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+});
