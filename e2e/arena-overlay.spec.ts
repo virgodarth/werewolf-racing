@@ -82,6 +82,10 @@ for (const size of [
       expect(racing.plates).toBeLessThanOrEqual(10);
       await expect(page.getByTestId('leaderboard-row')).toHaveCount(10);
       await expect(page.locator('ol > [data-testid=leaderboard-row]')).toHaveCount(10);
+      await expect(page.locator('.ar-row-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+      // Caption plates in rank order: their rank chips ascend.
+      const chips = (await page.locator('[data-testid=caption-plate] .ar-rank').allTextContents()).map(Number);
+      expect(chips).toEqual([...chips].sort((a, b) => a - b));
       for (const px of racing.sizes.row!) expect(px).toBeGreaterThanOrEqual(13); // 15 shrinking to 13, then wrap
       if (size.height === 1080) {
         expect(racing.digitPx).toBeGreaterThanOrEqual(48); // NFR-09
@@ -113,4 +117,31 @@ test('clock: shows the engine time left and changes once a second while racing (
   const changes = samples.filter((s, i) => i > 0 && s.text !== samples[i - 1]!.text);
   expect(changes.length).toBeGreaterThanOrEqual(2);
   for (let i = 1; i < changes.length; i++) expect(changes[i]!.t - changes[i - 1]!.t).toBeGreaterThan(900);
+});
+
+test('status chip reads "Đã về đích" at the finish', async ({ page }) => {
+  await page.goto('arena.html?n=20&seed=1&clock=60&lang=vi');
+  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
+});
+
+test('harness: out-of-range parameters list the allowed ranges and start nothing', async ({ page }) => {
+  for (const q of ['n=0&seed=1&clock=60', 'n=201&seed=1&clock=60', 'n=5&seed=1&clock=21', 'n=5&seed=1&clock=901', 'n=abc&seed=1&clock=60', 'n=5&clock=60']) {
+    await page.goto(`arena.html?${q}`);
+    await expect(page.getByTestId('harness-status')).toContainText('Not started. Allowed: n: 1 to 200');
+    await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+  }
+  if (EVIDENCE) await page.locator('#harness').screenshot({ path: `${EVIDENCE}/harness-empty-out-of-range.png` });
+});
+
+test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id: string, ...rest: unknown[]) {
+      return id === 'webgl' || id === 'webgl2' ? null : (get as (...a: unknown[]) => unknown).call(this, id, ...rest);
+    } as typeof get;
+  });
+  await page.goto('arena.html?n=5&seed=1&clock=60&lang=en');
+  await expect(page.getByTestId('harness-status')).toHaveText('Arena error: WEBGL_UNAVAILABLE', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+  if (EVIDENCE) await page.locator('#harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
 });

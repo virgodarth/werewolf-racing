@@ -40,13 +40,13 @@ The raw rows, with `longFrames` (0 on every run) and `heapBytes` (19.9 to 21.0 M
 
 - **The lead pack overlaps.** With the spec's span (15% of the course, ending 0.8% ahead of the leader), the leaders sit within about 1% of each other for most of the race. So the 10 drawn characters stand within about 60 stage px of each other, and the four depth rows overlap heavily (`shots/filter-nearest.png`). T-FE-14 changes the span and scale constants in `src/arena/camera.ts` if Virgo names new numbers.
 - **The race ends well before the clock.** The engine's movement model is frozen at a base crossing time of 20 s (A-36). Seed 1 finished with 0:42 left, after about 18 s of race time. "A 60 s race" therefore means `clock=60`, not 60 s of recorded frames.
-- **The filtering comparison is texture sampling only.** The canvas renders at 1280x720 and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture: the 0.75x characters. Compare `shots/filter-nearest.png` with `shots/filter-linear.png`.
-- **Pop-in is small but not zero.** 3 frames per race show a placeholder for a role whose strip was still decoding. 1 frame per race does so in the 250 ms after the winner, while the victory and defeat strips decode.
+- **The filtering comparison is texture sampling only.** The canvas renders at 1280x720 and the page scales it to 1920x1080 with `image-rendering: pixelated`. The two shots therefore differ only where Phaser samples a texture, mostly at the 0.75x characters. The switch does take effect: the sprite area holds 66 distinct colours with nearest filtering and 720 with linear. The shots come from two separate page loads of seed 1, about 4 s into the race, so the characters stand in slightly different places.
+- **Pop-in is small but not zero.** 3 frames per race show a placeholder for a role whose strip was still decoding. 1 frame per race does so in the 250 ms after the winner, while the victory and defeat strips decode. The recorder does not say when the 3 frames fall. The likely moment is the first countdown frames: the harness starts the race in the same tick that mounts the arena, so the READY prefetch of AC-FE-07 a never gets a frame. WI-03 shows Reveal in READY, so it will have that frame.
 
 ## Screenshots
 
 | File | What it shows |
 |---|---|
 | `shots/filter-nearest.png` | Nearest filtering (A-107, the current setting); leader at 1.0x, the rest at 0.75x |
-| `shots/filter-linear.png` | The same frame with linear filtering (`arena.html?...&filter=linear`) |
+| `shots/filter-linear.png` | Linear filtering (`arena.html?...&filter=linear`), same seed and moment, separate page load |
 | `shots/harness-success-perf.png` | The harness page at FINISHED, with the perf result and the event log |
