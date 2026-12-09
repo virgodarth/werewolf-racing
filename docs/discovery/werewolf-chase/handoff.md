@@ -320,3 +320,12 @@ Asked whether to put names (or rank chips) over the drawn characters, which Brie
 | The design spec's 3-2-1 countdown overlay (RV-UX-03), left out of the WI-02 Brief | "WI-03" | Goes into WI-20261204-03's Brief when it is shaped; not built in WI-02 |
 | Commit handoff.md onto the WI-02 branch (QA TC-17) | "Yes, commit on the branch" | handoff.md with the 2026-12-09 decisions is committed on feat/WI-20261204-02 and reaches main with the merge |
 | WI-02 merge | Relayed from another session: "merged when done" | The G4 approval is still asked in the build session, with the evidence pack and the trunk-read question |
+
+## Overlap and natural movement: Virgo's decisions of 2026-12-09
+
+Virgo asked, in the MaSoi Racing session: "allow overlap chars, and the move action should nautural". Asked in the build session, he chose:
+
+| Item | Virgo's answer | Effect |
+|---|---|---|
+| Overlap | "Free overlap (camera A)" | Camera B (76 px minimum gap) is withdrawn; camera A, the spec as written, ships. AC-FE-04 unchanged |
+| Movement: what looks wrong | "Legs don't match speed", "Everyone in lockstep", "Jerky position / jumps", "Too mechanical overall" | (1) the run cycle's frame rate follows each runner's speed, around the 80 ms base, which amends AC-FE-12 a; (2) each drawn character starts its cycle on its own frame, offset by lane, with no randomness drawn; (3) screen positions are smoothed over a few frames, never changing who is ahead; (4) a small stride bob. Speed variation is not added, because positions come from the engine and the arena must show them truthfully |
