@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 
 const out = process.argv[2] ?? '.';
 const json = process.argv[4] ?? 'task-3a-mac.json';
-const device = process.argv[3] ?? 'this Mac';
+const device = process.argv[3] ?? 'Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro';
 const BASE = 'http://127.0.0.1:4173/arena.html';
 const browser = await chromium.launch({ channel: 'chrome', headless: false });
 const rows = [];

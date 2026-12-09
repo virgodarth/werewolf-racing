@@ -161,11 +161,11 @@ WI-03 calls `preloadArt` at page load and `createArena` once.
 3. Read the perf panel when the race ends. Safari on iOS has no `performance.memory`, so `heapBytes` is empty there.
 4. Compare with the launch checks: median at least 30 fps on the phone (55 fps and 1% low 45 fps on the reference desktop), peak texture bytes at most 64 MB, art at most 15 MB.
 
-> **Note:** Label numbers from this Mac "Apple M4 Pro, not reference". As of the report of 2026-12-09 the reference phone is not measured; see `docs/delivery/WI-20261204-02/spike/task-3a-report.md`.
+> **Note:** Virgo named this Mac the reference laptop on 2026-12-09, so label its runs "Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro". No iPhone was available, so the phone is not measured. See the Device paragraph of `docs/delivery/WI-20261204-02/spike/task-3a-report.md`.
 
 ## Further reading
 
 - [ADR-001: framework-free fixed-step race engine](docs/architecture/adr/ADR-001-framework-free-fixed-step-race-engine.md)
 - [ADR-003: arena renderer, strips on demand](docs/architecture/adr/ADR-003-arena-renderer-strips-on-demand.md)
 - [context-scan.md](docs/discovery/werewolf-chase/context-scan.md): verified tool versions
-- [Solution Brief](docs/delivery/WI-20261204-01/solution-brief.md): acceptance criteria and assumptions. This README meets AC-DC-01 of WI-20261204-01 and AC-DC-01 of WI-20261204-02.
+- [Solution Brief](docs/delivery/WI-20261204-01/solution-brief.md): acceptance criteria and assumptions.
