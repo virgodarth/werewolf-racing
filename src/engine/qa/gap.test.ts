@@ -15,7 +15,8 @@ describe('QA gap cases', () => {
   it('TC-Q01 package.json pins, no runtime deps, engines, four scripts (AC-FE-01)', () => {
     const p = JSON.parse(PKG['/package.json']!);
     expect(p.devDependencies).toMatchObject({ typescript: '7.0.2', vite: '8.4.1', vitest: '5.1.2' });
-    expect(p.dependencies ?? {}).toEqual({});
+    // FE1-01, Virgo 2026-12-09: WI-02's arena adds exactly these runtime dependencies (AC-FE-01 a).
+    expect(p.dependencies ?? {}).toEqual({ phaser: '4.2.1', '@fontsource/barlow-condensed': '5.3.1', '@fontsource/be-vietnam-pro': '5.3.1' });
     expect(p.engines.node).toBe('^22.12.0 || ^24.0.0 || >=26.0.0');
     for (const s of ['typecheck', 'test', 'test:stat', 'build']) expect(p.scripts[s]).toBeTruthy();
   });
