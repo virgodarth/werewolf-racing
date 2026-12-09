@@ -785,7 +785,7 @@ button {
 }
 .confetti {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0 400px auto 0; /* clear of the toggles and the rankings card (design spec, 4 Winner) */
   height: 120px;
   overflow: hidden;
   pointer-events: none;
