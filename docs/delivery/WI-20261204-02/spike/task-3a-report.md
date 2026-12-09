@@ -45,19 +45,19 @@ The texture counters, as `src/arena/residency.ts` counts them (AC-FE-07):
 
 ## Results
 
-**Re-measured on 2026-12-09 after G3 fix round 1.** The first rows were measured while Phaser's own frame loop still ran beside the arena's, so every frame rendered the canvas twice (RV-FE-01). The fix-round rows are the arena's real cost; the old rows stay for comparison.
+**Re-measured on 2026-12-09 after G3 fix round 1.** The first rows were measured while Phaser's own frame loop still ran beside the arena's, so every frame rendered the canvas twice (RV-FE-01). The fix-round rows are what ships: one frame loop, camera A and the natural movement Virgo chose. The old rows stay for comparison.
 
 | Device | Browser | Viewport | Seed | Median fps | 1% low fps | uploadLongFrames | Peak texture MB | Art MB | popInFrames | finishPlaceholderFrames | Initial download MB | Caption name px at 1080p | Leader cell px at 1080p | Non-leader cell px at 1080p |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 1 (first run, two loops) | 120.5 | 95.2 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 2 (first run, two loops) | 120.5 | 92.6 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 3 (first run, two loops) | 120.5 | 93.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
-| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 1 (fix round 1, one loop) | 120.5 | 107.5 | 0 | 27.3 | 1.04 | 2 | 1 | 1.77 | 25.5 | 192 | 144 |
-| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 2 (fix round 1, one loop) | 120.5 | 107.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
-| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 3 (fix round 1, one loop) | 120.5 | 106.4 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 1 (fix round 1, one loop, camera A, natural movement) | 120.5 | 106.4 | 0 | 27.3 | 1.04 | 2 | 1 | 1.77 | 25.5 | 192 | 144 |
+| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 2 (fix round 1, one loop, camera A, natural movement) | 120.5 | 107.5 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
+| Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro | Chrome 159.0.8154.58 | 1920x1080 | 3 (fix round 1, one loop, camera A, natural movement) | 120.5 | 106.4 | 0 | 27.3 | 1.04 | 3 | 1 | 1.77 | 25.5 | 192 | 144 |
 | Reference iPhone | Safari | 1280x720 stage | - | NOT MEASURED: no iPhone available (Virgo, 2026-12-09) | | | | | | | | | | |
 
-The raw rows, with `longFrames` (0 on every run) and `heapBytes`, are in `shots/task-3a-mac.json` (first run, 19.9 to 21.0 MB) and `shots/task-3a-mac-round1.json` (fix round 1, 18.1 to 20.7 MB). The median stays at 120.5 fps, the display's refresh rate, in both runs; the 1% low rises from 92.6 to 95.2 to 106.4 to 107.5 fps once the canvas renders once a frame. The fix-round runs used `node docs/delivery/WI-20261204-02/spike/measure.mjs docs/delivery/WI-20261204-02/spike/shots "Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro" task-3a-mac-round1.json`.
+The raw rows, with `longFrames` (0 on every run) and `heapBytes`, are in `shots/task-3a-mac.json` (first run, 19.9 to 21.0 MB) and `shots/task-3a-mac-round1.json` (fix round 1, 17.8 to 19.3 MB). The median stays at 120.5 fps, the display's refresh rate, in both runs; the 1% low rises from 92.6 to 95.2 to 106.4 to 107.5 fps once the canvas renders once a frame, with the natural movement included. The fix-round runs used `node docs/delivery/WI-20261204-02/spike/measure.mjs docs/delivery/WI-20261204-02/spike/shots "Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro" task-3a-mac-round1.json`.
 
 The art bytes in the raw rows, 1,036,670, are the Brief's 1,032,510 plus 4,160. The Brief's DRV-04 counts the WebP strips of the 195 roles in `public/art/sprites/`. The harness also fetches the placeholder set's four WebP strips from `public/art/fallback/PLACEHOLDER/`, which together weigh 4,160 bytes.
 
