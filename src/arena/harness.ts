@@ -1,10 +1,11 @@
 // Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&filter=linear]
-// [&cycles=1-50]: with cycles, each race is stopped 2 s after it starts and the next one runs on the same arena (AC-FE-14).
+// [&cycles=1-50][&cam=A|B|C|D]: with cycles, each race is stopped 2 s after it starts and the next one runs on the same arena (AC-FE-14).
 // Builds a game from the roster, preloads art, mounts the arena, starts the race and records frames.
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type GameEvent, type GameState, type Role } from '../engine';
-import { arenaStats, arenaTrace, setGateFilter, type ArenaHandle } from './arena';
+import { arenaStats, arenaTrace, setGateCamera, setGateFilter, type ArenaHandle } from './arena';
+import { CAMERA_OPTIONS } from './camera';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
 import { PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -66,6 +67,8 @@ async function main(): Promise<void> {
   }
   let lang: Lang = langParam;
   if (q.get('filter') === 'linear') setGateFilter('linear'); // Task 3.a filtering comparison (A-107)
+  const cam = q.get('cam');
+  if (cam === 'A' || cam === 'B' || cam === 'C' || cam === 'D') setGateCamera(CAMERA_OPTIONS[cam]); // T-FE-14, FE1-02
   const roles = roster.roles as Role[];
   const runners = names ?? Array.from({ length: n }, (_, i) => LONG_NAMES[i] ?? `Người chạy ${String(i + 1).padStart(3, '0')}`);
   const game = createGame(roles);

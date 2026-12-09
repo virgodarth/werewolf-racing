@@ -6,7 +6,7 @@ import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
-import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
+import { CAMERA_OPTIONS, MAX_DRAWN, planCamera, type CameraPlan, type CameraTuning } from './camera';
 import { FrameLoop } from './loop';
 import { animFor, FinishDirector, frameAt } from './animation';
 import { FindCut } from './find';
@@ -58,6 +58,11 @@ export const arenaTrace = (h: ArenaHandle): unknown => traceByHandle.get(h)?.();
 let gateFilter: 'nearest' | 'linear' = 'nearest';
 export const setGateFilter = (mode: 'nearest' | 'linear'): void => {
   gateFilter = mode;
+};
+/** T-FE-14 only: the harness shows the camera options (FE1-02). The spec's option A stays the default. */
+let gateCamera: CameraTuning = CAMERA_OPTIONS.A;
+export const setGateCamera = (tuning: CameraTuning): void => {
+  gateCamera = tuning;
 };
 
 const W = 1280;
@@ -297,7 +302,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
     const target = snap.winner ? fin.target : found;
-    const plan = planCamera(snap, target === null ? null : { lane: target });
+    const plan = planCamera(snap, target === null ? null : { lane: target }, gateCamera);
     const wanted = wantedStrips({
       state: snap.state,
       participants: snap.participants,

@@ -63,6 +63,19 @@ Quoted from `docs/discovery/werewolf-chase/handoff.md`, "Task 3.a gate: Virgo's 
 | 4 | Camera | "FE proposes new numbers" | T-FE-14 tries other span and scale sets, with screenshots in `shots/`; Virgo picks before the merge (FE1-02) |
 | 5 | Harness in the deployed build | "Keep it deployed" | `arena.html` ships in `dist/` |
 
+## Camera options for decision 4 (T-FE-14, FE1-02)
+
+Virgo asked FE to propose new camera numbers. Option A, the spec, stays the default in `src/arena/camera.ts` until he picks. The harness shows any option with `arena.html?...&cam=A|B|C|D`. `node docs/delivery/WI-20261204-02/spike/camera.mjs docs/delivery/WI-20261204-02/spike/shots` takes the screenshots: seed 1, 200 runners, 1920x1080, at the countdown and 5 s into the race.
+
+| Option | Span | Others' scale | Least gap between characters | What it fixes | Changes an AC-FE-04 number? | Screenshots |
+|---|---|---|---|---|---|---|
+| A (spec, default) | 15%, ending 0.8% ahead of the leader | 0.75x | none | Nothing: at the start all 10 stand on one spot; while racing the pack overlaps within about 60 stage px | No | `shots/camera-A-start.png`, `shots/camera-A-race.png` |
+| B | 15% | 0.75x | 76 stage px | Spreads the start into a line and the pack across the stage. Positions inside the pack no longer map to x | No: AC-FE-04 a to g hold; the gap is a new rule the AC does not mention | `shots/camera-B-start.png`, `shots/camera-B-race.png` |
+| C | 5% | 0.75x | 76 stage px | As B, and x follows position more closely, so real gaps in the pack show | Yes: a (15% becomes 5%) | `shots/camera-C-start.png`, `shots/camera-C-race.png` |
+| D | 4% | 0.6x | 64 stage px | As C, with smaller non-leaders, so the leader stands out | Yes: a (15% becomes 4%) and d (0.75x becomes 0.6x; 115 px at 1080p, at the edge of NFR-15's 115 to 192 px) | `shots/camera-D-start.png`, `shots/camera-D-race.png` |
+
+The pick is Virgo's. An option that changes an AC-FE-04 number also needs a note in the Brief.
+
 ## Screenshots
 
 | File | What it shows |

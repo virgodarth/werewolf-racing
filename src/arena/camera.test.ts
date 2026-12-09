@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASELINES, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
+import { BASELINES, CAMERA_OPTIONS, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
 
 const snap = (positions: number[], state: 'RACING' | 'START_COUNTDOWN' | 'READY' = 'RACING') => ({ state, positions });
 
@@ -71,6 +71,26 @@ describe('planCamera (AC-FE-04)', () => {
     const b = planCamera(other, null);
     expect(a).toEqual(b);
     expect(s).toEqual(frozen);
+  });
+
+  it('T-FE-14: the default tuning is the spec numbers; proposals change only what they name', () => {
+    expect(CAMERA_OPTIONS.A).toEqual({ span: 0.15, scaleOther: 0.75, minGap: 0 });
+    expect(planCamera(snap(positions), null, CAMERA_OPTIONS.A)).toEqual(planCamera(snap(positions), null));
+    const c = planCamera(snap(positions), null, CAMERA_OPTIONS.C);
+    expect(c.span.end - c.span.start).toBeCloseTo(CAMERA_OPTIONS.C.span, 10);
+    const d = planCamera(snap(positions), null, CAMERA_OPTIONS.D);
+    expect(d.drawn.slice(1).every((x) => x.scale === CAMERA_OPTIONS.D.scaleOther)).toBe(true);
+  });
+
+  it('T-FE-14: a minimum gap spreads equal positions, the start included, and keeps x in 70 to 890', () => {
+    const start = planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null, CAMERA_OPTIONS.B);
+    const xs = start.drawn.map((d) => d.x);
+    for (let i = 1; i < xs.length; i++) expect(xs[i - 1]! - xs[i]!).toBeGreaterThanOrEqual(CAMERA_OPTIONS.B.minGap - 1e-9);
+    for (const x of xs) {
+      expect(x).toBeGreaterThanOrEqual(X_MIN);
+      expect(x).toBeLessThanOrEqual(X_MAX);
+    }
+    expect(xs[0]).toBe(planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null).drawn[0]!.x); // the leader keeps its place
   });
 
   it('a one-runner race draws one character at 1.0x', () => {
