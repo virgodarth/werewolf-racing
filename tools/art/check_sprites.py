@@ -485,6 +485,9 @@ def main(argv=None) -> int:
     if not a.roots:
         ap.print_usage(sys.stderr)
         return 2
+    if missing := [str(r) for r in a.roots if not r.is_dir()]:
+        print(f"error: root not found: {', '.join(missing)}", file=sys.stderr)
+        return 2
 
     concepts = load_concepts()
     known = set(roster_ids())
@@ -861,6 +864,7 @@ def self_test() -> int:
             expect("--report keeps a --totals failure (exit 1)",
                    main([str(broot), "--report", str(rep_file), "--totals"]) == 1)
         expect("no root exits 2 (usage)", main([]) == 2)
+        expect("a root that does not exist exits 2 (usage)", main([str(t / "no-such-root")]) == 2)
 
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1

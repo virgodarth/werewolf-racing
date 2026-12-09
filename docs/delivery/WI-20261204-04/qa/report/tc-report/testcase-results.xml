@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261204-04 QA part 2 (Brief v2, no browser)" tests="49" failures="2" errors="0" skipped="1">
+  <testsuite name="WI-20261204-04 QA part 2 (Brief v2, no browser)" tests="49" failures="2" errors="0" skipped="1" timestamp="2026-12-09">
+    <properties><property name="environment" value="local CLI, .venv-art, commit a0397d2 content"/></properties>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-01 A valid set passes; 6-frame idle fails (b)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-02 Run strip of 7 cells (896 x 128) fails (b)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-03 Baseline (c): row 121, row 5, idle never reaches row 119"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-04 Stray alpha: checker rejects (d), packer cleans"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-05 Inconsistent frames: (g), (g), (f), (e); centroid 49 passes (e)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-06 Heavy set warns (h) above 64,000 bytes; --totals with one failing role exits 1"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-07 Missing or false provenance fails (i)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-08 Forbidden words in a concept or a spec file fail (j)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-09 Pilot evidence stands (v2)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-10 Gate records (l) and held role"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-11 Totals over the real delivered tree"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-12 Card file becomes a checked portrait">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-13 Lookalike guard (k) and public guard"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-14 Code-route helpers write and pack a role"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q01 README has the 7 sections; grep bites"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q02 Pins in requirements.txt"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q03 Installed versions equal the pins"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q04 Ignore rules">
+      <failure message="Step 1: expected 'exit 0', got 'exit 128 (git: -q is only valid with a single pathname)'" type="AssertionFailure">1. BRIEF COMMAND AS WRITTEN: git check-ignore -q with 3 paths | expected: exit 0 | actual: exit 128 (git: -q is only valid with a single pathname) | fail
+2. git check-ignore without -q lists all three | expected: 3 lines | actual: 3 | pass
+3. committed paths art/concepts art/batches public/art are NOT ignored | expected: 111 | actual: 111 | pass</failure>
+    </testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q05 doctor.json"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q06 (a) missing strips"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q07 (a) webp and png differ in one pixel"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q08 (a) lossy webp"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q09 (b) sizes"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q10 (c) boundaries"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q11 (d) boundaries"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q12 (e) centroid, empty cell"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q13 (f) height 10%"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q14 (g) identical cells in victory"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q16 (i) provenance variants"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q17 (j) concept rules"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q21 CLI usage errors">
+      <failure message="Step 7: expected 'exit 1 or 2, no traceback', got 'exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6'" type="AssertionFailure">1. no arguments | expected: exit 2, no traceback | actual: exit 2 | pass
+2. unknown flag | expected: exit 2, no traceback | actual: exit 2 | pass
+3. --batch abc | expected: exit 2, no traceback | actual: exit 2 | pass
+4. --batch 9 | expected: exit 2, no traceback | actual: exit 2 | pass
+5. --report without a path | expected: exit 2, no traceback | actual: exit 2 | pass
+6. --concepts-only without ids | expected: exit 2, no traceback | actual: exit 2 | pass
+7. nonexistent root (gap G-05: 1 or 2 accepted) | expected: exit 1 or 2, no traceback | actual: exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6 | fail
+8. --ids with an id not in the roster | expected: exit 1 or 2 | actual: exit 1; X999 j no concept | pass</failure>
+    </testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q22 --report"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q24 Two roots"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q25 --batch k membership"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q30 Portraits: absent / empty folder"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q31 Valid pair"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q32 Invalid portraits"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q33 Portrait file names (gap G-08)"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q35 Packer frame counts"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q36 Packer order of numbered frames"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q37 Packer oversize / tiny / transparent"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q38 Packer geometry"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q39 Packer unknown anim"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q40 Packer leaves sources untouched"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q41 Concepts real file"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q46 Nothing unapproved is tracked"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q48 batches.json membership per A-86"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q50 No banned words in committed art text"></testcase>
+    <testcase classname="WI-20261204-04 QA part 2 (Brief v2, no browser)" name="TC-Q51 No reference-sheet copy; file sizes"></testcase>
+  </testsuite>
+</testsuites>

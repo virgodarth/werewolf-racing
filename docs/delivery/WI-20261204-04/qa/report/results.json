@@ -1,0 +1,1674 @@
+{
+ "suite": "WI-20261204-04 QA part 2 (Brief v2, no browser)",
+ "environment": "local CLI, .venv-art, commit a0397d2 content",
+ "executed_by": "Claude QA lane",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "A valid set passes; 6-frame idle fails (b)",
+   "preconditions": "AC-FE-01/02/03",
+   "steps": [
+    {
+     "n": 1,
+     "action": "venv: numpy imports and Pillow reports WebP",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "pack_strips idle",
+     "expected": "exit 0",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/idle.webp 182 B, /var/folders/qm/70rq5335",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "pack_strips run",
+     "expected": "exit 0",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/run.webp 182 B, /var/folders/qm/70rq53357",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "pack_strips victory",
+     "expected": "exit 0",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/victory.webp 182 B, /var/folders/qm/70rq5",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "pack_strips defeat",
+     "expected": "exit 0",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc01/pk/V001/defeat.webp 182 B, /var/folders/qm/70rq53",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "CHK the packed set",
+     "expected": "exit 0",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "CHK with 6-frame idle",
+     "expected": "exit 1, line 'V001 b ...'",
+     "actual": "exit 1; ['V001 b idle is 768x128, want 1024x128']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-02",
+   "title": "Run strip of 7 cells (896 x 128) fails (b)",
+   "preconditions": "AC-FE-02",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with 7-cell run",
+     "expected": "exit 1, line 'V001 b ...'",
+     "actual": "exit 1; ['V001 b run is 896x128, want 1024x128']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-03",
+   "title": "Baseline (c): row 121, row 5, idle never reaches row 119",
+   "preconditions": "AC-FE-02",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with opaque pixel row 121",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c idle has pixels on rows 0-7 or 120-127']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK with opaque pixel row 5",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c idle has pixels on rows 0-7 or 120-127', 'V001 f idle cell 0 height 115, median 90 (±10%)']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "CHK with idle lifted 5 rows",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c idle has no cell with alpha>=128 on row 119']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-04",
+   "title": "Stray alpha: checker rejects (d), packer cleans",
+   "preconditions": "AC-FE-02/03",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with alpha 2, alpha 251, colour under alpha 0",
+     "expected": "exit 1, line 'V001 d ...'",
+     "actual": "exit 1; ['V001 d idle has alpha in 1-3 or 249-254', 'V001 d idle has colour under alpha 0']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK the packed output",
+     "expected": "clause (d) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "packed pixels: no alpha 1-3 / 249-254, RGB 0 under alpha 0",
+     "expected": "none",
+     "actual": "",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-05",
+   "title": "Inconsistent frames: (g), (g), (f), (e); centroid 49 passes (e)",
+   "preconditions": "AC-FE-02 v2 (e) tolerance 16",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with two identical run cells",
+     "expected": "exit 1, line 'V001 g ...'",
+     "actual": "exit 1; ['V001 g run cells 1 and 5 are identical', 'V001 g run cells 1 and 5 alpha IoU 1.000 >= 0.95']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK with run cell 5 repeats silhouette of cell 1",
+     "expected": "exit 1, line 'V001 g ...'",
+     "actual": "exit 1; ['V001 g run cells 1 and 5 alpha IoU 1.000 >= 0.95']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "CHK with idle cell 15% taller",
+     "expected": "exit 1, line 'V001 f ...'",
+     "actual": "exit 1; ['V001 f idle cell 3 height 104, median 90 (±10%)']",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "CHK with cell centroid at x = 90",
+     "expected": "exit 1, line 'V001 e ...'",
+     "actual": "exit 1; ['V001 e run cell 2 centroid x=89.1, want 64±16']",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "CHK with cell centroid near 49 (boundary pass)",
+     "expected": "clause (e) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-06",
+   "title": "Heavy set warns (h) above 64,000 bytes; --totals with one failing role exits 1",
+   "preconditions": "AC-FE-02/08 v2 numbers",
+   "steps": [
+    {
+     "n": 1,
+     "action": "role total 67124 bytes (>64,000)",
+     "expected": "exit 0 with WARN V001 h",
+     "actual": "exit 0; ['WARN V001 h webp total 67124 bytes > 64000']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "role total 61206 bytes (just under 64,000)",
+     "expected": "exit 0, no (h) warning",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "--totals over a root with one failing role",
+     "expected": "exit 1, N+M below 195",
+     "actual": "exit 1; ['N=1 distinct characters passing every clause', 'N+M=1 of 195']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-07",
+   "title": "Missing or false provenance fails (i)",
+   "preconditions": "AC-FE-02/10",
+   "steps": [
+    {
+     "n": 1,
+     "action": "no provenance.json",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "route code, empty disclosure",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "run sha256 differs from the file",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-08",
+   "title": "Forbidden words in a concept or a spec file fail (j)",
+   "preconditions": "AC-FE-02/04",
+   "steps": [
+    {
+     "n": 1,
+     "action": "concept banned (V001) and rig/spec file .json with 'chính thức' (W076)",
+     "expected": "exit 1, (j) for both V001 and W076",
+     "actual": "exit 1; [\"V001 j concept contains banned word 'ultimate deluxe'\", \"W076 j W076.rig.json contains banned word 'chính thức'\"]",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "concept banned (V001) and rig/spec file .svg with 'chính thức' (W076)",
+     "expected": "exit 1, (j) for both V001 and W076",
+     "actual": "exit 1; [\"V001 j concept contains banned word 'ultimate deluxe'\", \"W076 j W076.rig.svg contains banned word 'chính thức'\"]",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-09",
+   "title": "Pilot evidence stands (v2)",
+   "preconditions": "AC-FE-05",
+   "steps": [
+    {
+     "n": 1,
+     "action": "checker over art/pilot/code, 4 pilot ids",
+     "expected": "exit 0",
+     "actual": "exit 0; ['art/pilot/code: 4 role folders checked']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "pilot report has 8 rows",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "pilot gate entry: route code, 4 approved roles",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "boards exist and are git-ignored",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "git ls-files lists no board or contact sheet",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-10",
+   "title": "Gate records (l) and held role",
+   "preconditions": "AC-FE-02/06/07",
+   "steps": [
+    {
+     "n": 1,
+     "action": "all gates recorded",
+     "expected": "exit 0",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "no gate entry for batch 2, W090 present",
+     "expected": "exit 1 naming (l) W090",
+     "actual": "exit 1; ['W090 l batch 2 lacks gate entries [2]']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "quote not in handoff.md",
+     "expected": "exit 1 naming (l) quote",
+     "actual": "exit 1; ['gate 2 l quote not found verbatim in handoff.md']",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "date not after previous gate",
+     "expected": "exit 1 naming (l) date",
+     "actual": "exit 1; ['gate 2 l date 2026-12-08T10:00Z is not after 2026-12-08T10:00Z']",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "role in no batch",
+     "expected": "exit 1 naming (l) V002",
+     "actual": "exit 1; ['V002 l in no batch of batches.json']",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "pilot entry missing",
+     "expected": "exit 1 naming (l) W090",
+     "actual": "exit 1; [\"V001 l batch 1 lacks gate entries ['pilot']\", \"W090 l batch 2 lacks gate entries ['pilot']\"]",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "entry lacks date",
+     "expected": "exit 1 naming (l) lacks",
+     "actual": "exit 1; ['gate 2 l entry lacks batch id, date or quote', 'gate 2 l date None is not after 2026-12-08T10:00Z']",
+     "status": "pass"
+    },
+    {
+     "n": 8,
+     "action": "entry lacks quote",
+     "expected": "exit 1 naming (l) lacks",
+     "actual": "exit 1; ['gate 2 l entry lacks batch id, date or quote', 'gate 2 l quote not found verbatim in handoff.md']",
+     "status": "pass"
+    },
+    {
+     "n": 9,
+     "action": "entry lacks batch id",
+     "expected": "exit 1 naming (l) lacks",
+     "actual": "exit 1; ['gate ? l entry lacks batch id, date or quote', 'W090 l batch 2 lacks gate entries [2]']",
+     "status": "pass"
+    },
+    {
+     "n": 10,
+     "action": "quote differs in case",
+     "expected": "exit 1 naming (l) quote",
+     "actual": "exit 1; ['gate 2 l quote not found verbatim in handoff.md']",
+     "status": "pass"
+    },
+    {
+     "n": 11,
+     "action": "batch 2 staging with no set for W090",
+     "expected": "exit 1 naming W090",
+     "actual": "exit 1; ['/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held/art/work/staging/batch-2: 0 role folders checked']",
+     "status": "pass"
+    },
+    {
+     "n": 12,
+     "action": "W090 under placeholder_by_ruling with a quote found in handoff.md",
+     "expected": "exit 0",
+     "actual": "exit 0; ['/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/held2/art/work/staging/batch-2: 0 role folders checked']",
+     "status": "pass"
+    },
+    {
+     "n": 13,
+     "action": "ruling whose quote is not in handoff.md",
+     "expected": "exit 1",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 14,
+     "action": "REAL tree: public/art/sprites --gates --public-guard",
+     "expected": "exit 0",
+     "actual": "exit 0; ['public/art/sprites: 195 role folders checked']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-11",
+   "title": "Totals over the real delivered tree",
+   "preconditions": "AC-FE-08",
+   "steps": [
+    {
+     "n": 1,
+     "action": "REAL --totals",
+     "expected": "exit 0, N+M=195, total <= 124.8 MB",
+     "actual": "exit 0; ['N=195 distinct characters passing every clause', 'M=0 placeholder roles by ruling: -', 'N+M=195 of 195', 'webp total 1032510 bytes, run strips 292092 bytes, 0.2 s at 6.25 MB/s']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "total within 124,800,000 bytes",
+     "expected": "<= limit",
+     "actual": "1032510",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "ruled roles never counted as characters",
+     "expected": "M=0 here; M ids listed",
+     "actual": "['M=0 placeholder roles by ruling: -']",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "194 role folders (symlinks to the real ones)",
+     "expected": "exit 1, N+M=194",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "limit patched to total-1 (in-process)",
+     "expected": "exit 1 'over'",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "limit patched to exactly the total (at most)",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-12",
+   "title": "Card file becomes a checked portrait",
+   "preconditions": "AC-FE-09",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-09 check command on the absent real folder",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    }
+   ],
+   "notes": "The processing half cannot run: no card file has arrived (public/art/portraits and art/work/cards do not exist) and no T-FE-10 processing command exists in the Brief's API sketch (checker --portraits only checks). Only the check half ran: AC-FE-09's own command exits 0 on the absent folder, and TC-Q30..Q33 ran on fixtures.",
+   "status": "not-run"
+  },
+  {
+   "id": "TC-13",
+   "title": "Lookalike guard (k) and public guard",
+   "preconditions": "AC-FE-02/07, A-101",
+   "steps": [
+    {
+     "n": 1,
+     "action": "112 example frames from 16 rows [112]",
+     "expected": "ok",
+     "actual": "ok   112 example frames from 16 rows [112]",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "boxes named as sliced: ['left-y154 (sliced: 1 runs)', '",
+     "expected": "ok",
+     "actual": "INFO boxes named as sliced: ['left-y154 (sliced: 1 runs)', 'left-y299 (sliced: 1 runs)', 'left-y437 (sliced: 5 runs)', 'left-y577 (sliced: 3 runs)', 'left-y716 (sliced: 3 runs)', 'left-y825 (sliced: 3 runs)', 'left-y9 (sliced: 4 runs)', 'right-y10 (sliced: 5 runs)', 'right-y154 (sliced: 1 runs)', 'r",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "shifted 2 px warns (k) within 10 bits, names the source",
+     "expected": "ok",
+     "actual": "ok   shifted 2 px warns (k) within 10 bits, names the source box [1 bits, nearest left-y299 (sliced: 1 runs)]",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "scaled to 80% warns (k) within 10 bits, names the sourc",
+     "expected": "ok",
+     "actual": "ok   scaled to 80% warns (k) within 10 bits, names the source box [1 bits, nearest left-y299 (sliced: 1 runs)]",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "hue rotated 90 warns (k) within 10 bits, names the sour",
+     "expected": "ok",
+     "actual": "ok   hue rotated 90 warns (k) within 10 bits, names the source box [1 bits, nearest left-y299 (sliced: 1 runs)]",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "mirrored copy: 18 bits from left-y154 (sliced: 1 runs) ",
+     "expected": "ok",
+     "actual": "INFO mirrored copy: 18 bits from left-y154 (sliced: 1 runs) (stated limit: not caught; result only recorded)",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "distinct synthetic character has no warning [21 bits]",
+     "expected": "ok",
+     "actual": "ok   distinct synthetic character has no warning [21 bits]",
+     "status": "pass"
+    },
+    {
+     "n": 8,
+     "action": "check_strip over a strip holding the shifted frame give",
+     "expected": "ok",
+     "actual": "ok   check_strip over a strip holding the shifted frame gives a (k) warning [[('k', 'idle cell 0 is 1 bits from example left-y299 (sliced: 1 runs)')]]",
+     "status": "pass"
+    },
+    {
+     "n": 9,
+     "action": "distinct strip gives no (k) warning",
+     "expected": "ok",
+     "actual": "ok   distinct strip gives no (k) warning",
+     "status": "pass"
+    },
+    {
+     "n": 10,
+     "action": "--public-guard fails when the shifted frame is one cell",
+     "expected": "ok",
+     "actual": "ok   --public-guard fails when the shifted frame is one cell under public/ [['V001 idle cell 0 k public-guard: 1 bits from example left-y299 (sliced: 1 runs)']]",
+     "status": "pass"
+    },
+    {
+     "n": 11,
+     "action": "--public-guard passes a clean root",
+     "expected": "ok",
+     "actual": "ok   --public-guard passes a clean root",
+     "status": "pass"
+    },
+    {
+     "n": 12,
+     "action": "a sheet with one changed byte makes the checker exit 2 ",
+     "expected": "ok",
+     "actual": "ok   a sheet with one changed byte makes the checker exit 2 [2]",
+     "status": "pass"
+    },
+    {
+     "n": 13,
+     "action": "tc13_inproc.py exit",
+     "expected": "0",
+     "actual": "exit 0",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-14",
+   "title": "Code-route helpers write and pack a role",
+   "preconditions": "AC-FE-10",
+   "steps": [
+    {
+     "n": 1,
+     "action": "code_anims.py on a full rig + 'tail'",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "every clip has 8 frames, 4 clips",
+     "expected": "8 each",
+     "actual": "codeart2d.rig_anim.v1",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "secondary bone 'tail' has a track",
+     "expected": "present",
+     "actual": "['hips', 'head', 'arm_f', 'arm_b', 'tail']",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "rig without arm_f",
+     "expected": "exit 1 naming V050",
+     "actual": "exit 1; error: V050 rig lacks core bones ['arm_f', 'fore_f']",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "code_pack.py on a synthetic 4-clip render",
+     "expected": "exit 0",
+     "actual": "exit 0; {\"set\": \"/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/sets/V050\", \"plugin_qa\": {\"status\": \"fai",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "provenance: route code, model none, scale 2, disclosure, plugin_qa as given",
+     "expected": "as stated",
+     "actual": "{'status': 'fail', 'not_passed': [{'id': 'l_corners', 'status': 'fail', 'value': 13, 'threshold': 10}]}",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "checker clauses (a), (b), (d), (i) on the packed set",
+     "expected": "none of them fail",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 8,
+     "action": "second run into the same folder",
+     "expected": "exit 1",
+     "actual": "exit 1; error: /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/tc14/se",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q01",
+   "title": "README has the 7 sections; grep bites",
+   "preconditions": "AC-DC-01",
+   "steps": [
+    {
+     "n": 1,
+     "action": "grep -c on art/README.md",
+     "expected": "prints 7",
+     "actual": "7",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "same grep on a copy with one heading altered",
+     "expected": "prints 6",
+     "actual": "6",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q02",
+   "title": "Pins in requirements.txt",
+   "preconditions": "AC-FE-01 (a)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "grep -c",
+     "expected": "2",
+     "actual": "2",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "every line is name==x.y.z; resvg-py within >=0.5,<0.6",
+     "expected": "yes",
+     "actual": "['numpy==2.5.5', 'Pillow==13.0.0', 'resvg-py==0.5.0']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q03",
+   "title": "Installed versions equal the pins",
+   "preconditions": "AC-FE-01 (a)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "pip freeze contains each pinned line (names normalised)",
+     "expected": "yes",
+     "actual": "['numpy==2.5.5', 'Pillow==13.0.0', 'resvg-py==0.5.0']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q04",
+   "title": "Ignore rules",
+   "preconditions": "AC-FE-01 (b)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "BRIEF COMMAND AS WRITTEN: git check-ignore -q with 3 paths",
+     "expected": "exit 0",
+     "actual": "exit 128 (git: -q is only valid with a single pathname)",
+     "status": "fail"
+    },
+    {
+     "n": 2,
+     "action": "git check-ignore without -q lists all three",
+     "expected": "3 lines",
+     "actual": "3",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "committed paths art/concepts art/batches public/art are NOT ignored",
+     "expected": "111",
+     "actual": "111",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q05",
+   "title": "doctor.json",
+   "preconditions": "AC-FE-01 (d)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "non-empty and valid JSON",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q06",
+   "title": "(a) missing strips",
+   "preconditions": "AC-FE-02 (a)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "missing: idle.png",
+     "expected": "exit 1 (a)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "missing: idle.webp",
+     "expected": "exit 1 (a)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "missing: all four absent",
+     "expected": "exit 1 (a)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "fifth unknown strip 'jump.png' present (gap G-04)",
+     "expected": "no failure (assumption)",
+     "actual": "exit 0",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q07",
+   "title": "(a) webp and png differ in one pixel",
+   "preconditions": "AC-FE-02 (a)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "one pixel differs",
+     "expected": "exit 1 (a)",
+     "actual": "exit 1",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q08",
+   "title": "(a) lossy webp",
+   "preconditions": "AC-FE-02 (a)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run.webp saved lossy",
+     "expected": "exit 1 (a)",
+     "actual": "exit 1; ['V001 a run.webp and run.png pixels differ']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q09",
+   "title": "(b) sizes",
+   "preconditions": "AC-FE-02 (b)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run strip 1024x127",
+     "expected": "exit 1 (b)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "run strip 1024x129",
+     "expected": "exit 1 (b)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "run strip 1032x128",
+     "expected": "exit 1 (b)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "run strip 1024x256",
+     "expected": "exit 1 (b)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "run strip 1152x128",
+     "expected": "exit 1 (b)",
+     "actual": "exit 1",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q10",
+   "title": "(c) boundaries",
+   "preconditions": "AC-FE-02 (c)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with pixel row 120 alpha 255",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c victory has pixels on rows 0-7 or 120-127']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK with pixel row 127 alpha 255",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c victory has pixels on rows 0-7 or 120-127']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "CHK with pixel row 0 alpha 255",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c victory has pixels on rows 0-7 or 120-127']",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "CHK with pixel row 7 alpha 255",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c victory has pixels on rows 0-7 or 120-127']",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "CHK with pixel row 121 alpha 1",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c victory has pixels on rows 0-7 or 120-127', 'V001 d victory has alpha in 1-3 or 249-254']",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "CHK with pixel row 8 alpha 255",
+     "expected": "clause (c) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "CHK with row 119 alpha 127 only (all cells)",
+     "expected": "exit 1, line 'V001 c ...'",
+     "actual": "exit 1; ['V001 c idle has no cell with alpha>=128 on row 119']",
+     "status": "pass"
+    },
+    {
+     "n": 8,
+     "action": "CHK with row 119 alpha 128 (all cells)",
+     "expected": "clause (c) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q11",
+   "title": "(d) boundaries",
+   "preconditions": "AC-FE-02 (d)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with stray pixel alpha 1",
+     "expected": "exit 1, line 'V001 d ...'",
+     "actual": "exit 1; ['V001 d victory has alpha in 1-3 or 249-254']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK with stray pixel alpha 3",
+     "expected": "exit 1, line 'V001 d ...'",
+     "actual": "exit 1; ['V001 d victory has alpha in 1-3 or 249-254']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "CHK with stray pixel alpha 4",
+     "expected": "clause (d) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "CHK with stray pixel alpha 248",
+     "expected": "clause (d) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "CHK with stray pixel alpha 249",
+     "expected": "exit 1, line 'V001 d ...'",
+     "actual": "exit 1; ['V001 d victory has alpha in 1-3 or 249-254']",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "CHK with stray pixel alpha 254",
+     "expected": "exit 1, line 'V001 d ...'",
+     "actual": "exit 1; ['V001 d victory has alpha in 1-3 or 249-254']",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "CHK with stray pixel alpha 255",
+     "expected": "clause (d) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 8,
+     "action": "CHK with alpha 0 with RGB (0,0,1)",
+     "expected": "exit 1, line 'V001 d ...'",
+     "actual": "exit 1; ['V001 d victory has colour under alpha 0']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q12",
+   "title": "(e) centroid, empty cell",
+   "preconditions": "AC-FE-02 (e), v2 tolerance 16",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with centroid x ~79 (inside)",
+     "expected": "clause (e) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK with centroid x ~38 (outside)",
+     "expected": "exit 1, line 'V001 e ...'",
+     "actual": "exit 1; ['V001 e victory cell 2 centroid x=37.1, want 64±16']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "empty idle cell",
+     "expected": "exit 1, no traceback",
+     "actual": "exit 1; ['V001 e idle cell 3 is empty', 'V001 f idle cell 3 height 0, median 90 (±10%)']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q13",
+   "title": "(f) height 10%",
+   "preconditions": "AC-FE-02 (f)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with idle cell height 99 vs median 90 (exactly +10%)",
+     "expected": "clause (f) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "CHK with idle cell height 100",
+     "expected": "exit 1, line 'V001 f ...'",
+     "actual": "exit 1; ['V001 f idle cell 3 height 100, median 90 (±10%)']",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "CHK with run cell height 100",
+     "expected": "exit 1, line 'V001 f ...'",
+     "actual": "exit 1; ['V001 f run cell 3 height 100, median 90 (±10%)']",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "CHK with victory cell height 104 is not checked by (f)",
+     "expected": "clause (f) not reported",
+     "actual": "exit 0; []",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q14",
+   "title": "(g) identical cells in victory",
+   "preconditions": "AC-FE-02 (g)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CHK with victory cells 1 and 6 identical",
+     "expected": "exit 1, line 'V001 g ...'",
+     "actual": "exit 1; ['V001 g victory cells 1 and 6 are identical']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q16",
+   "title": "(i) provenance variants",
+   "preconditions": "AC-FE-02 (i); Codex route superseded by v2",
+   "steps": [
+    {
+     "n": 1,
+     "action": "png hash wrong",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "spec sha256 mismatch",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "route code, disclosure altered",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "invalid JSON",
+     "expected": "exit 1 (i), no traceback",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "missing field 'model'",
+     "expected": "exit 1 (i)",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "valid route code",
+     "expected": "exit 0",
+     "actual": "exit 0; []",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q17",
+   "title": "(j) concept rules",
+   "preconditions": "AC-FE-02/04 (j)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "role missing from file",
+     "expected": "exit 1 (j)",
+     "actual": "exit 1; V001 j no concept",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "missing 'source'",
+     "expected": "exit 1 (j)",
+     "actual": "exit 1; V001 j concept lacks 'source'",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "60 words pass",
+     "expected": "exit 0",
+     "actual": "exit 0; concepts ok for 1 roles",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "61 words fail",
+     "expected": "exit 1 (j)",
+     "actual": "exit 1; V001 j concept_en over 60 words",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "OFFICIAL uppercase",
+     "expected": "exit 1 (j)",
+     "actual": "exit 1; V001 j concept contains banned word 'official'",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "Chính Thức mixed case",
+     "expected": "exit 1 (j)",
+     "actual": "exit 1; V001 j concept contains banned word 'chính thức'",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "ultimate deluxe lowercase",
+     "expected": "exit 1 (j)",
+     "actual": "exit 1; V001 j concept contains banned word 'ultimate deluxe'",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q21",
+   "title": "CLI usage errors",
+   "preconditions": "API sketch errors",
+   "steps": [
+    {
+     "n": 1,
+     "action": "no arguments",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "unknown flag",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "--batch abc",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "--batch 9",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "--report without a path",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "--concepts-only without ids",
+     "expected": "exit 2, no traceback",
+     "actual": "exit 2",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "nonexistent root (gap G-05: 1 or 2 accepted)",
+     "expected": "exit 1 or 2, no traceback",
+     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6",
+     "status": "fail"
+    },
+    {
+     "n": 8,
+     "action": "--ids with an id not in the roster",
+     "expected": "exit 1 or 2",
+     "actual": "exit 1; X999 j no concept",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q22",
+   "title": "--report",
+   "preconditions": "AC-FE-02",
+   "steps": [
+    {
+     "n": 1,
+     "action": "one passing, one failing role",
+     "expected": "exit 0; 2 rows; failing row shows FAIL",
+     "actual": "exit 0; rows 2",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q24",
+   "title": "Two roots",
+   "preconditions": "API sketch",
+   "steps": [
+    {
+     "n": 1,
+     "action": "one failing role in the second root",
+     "expected": "exit 1; one summary line per root; '<id> <clause> <detail>'",
+     "actual": "exit 1",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q25",
+   "title": "--batch k membership",
+   "preconditions": "AC-FE-02, gap G-06",
+   "steps": [
+    {
+     "n": 1,
+     "action": "root holds V001 + V050 (outside batch), V002 has no folder",
+     "expected": "exit 1: V002 named missing; V050 flagged or ignored",
+     "actual": "exit 1; [] ['V050 batch not a member of the selected batch or ids']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q30",
+   "title": "Portraits: absent / empty folder",
+   "preconditions": "AC-FE-09",
+   "steps": [
+    {
+     "n": 1,
+     "action": "absent",
+     "expected": "exit 0",
+     "actual": "",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "empty",
+     "expected": "exit 0",
+     "actual": "",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q31",
+   "title": "Valid pair",
+   "preconditions": "AC-FE-09",
+   "steps": [
+    {
+     "n": 1,
+     "action": "256x256 pair",
+     "expected": "exit 0",
+     "actual": "/var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6jv548/q31/public/art",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q32",
+   "title": "Invalid portraits",
+   "preconditions": "AC-FE-09",
+   "steps": [
+    {
+     "n": 1,
+     "action": "255x256",
+     "expected": "exit 1 naming V001",
+     "actual": "exit 1; V001 portrait is 255x256, want 256x256",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "256x257",
+     "expected": "exit 1 naming V001",
+     "actual": "exit 1; V001 portrait is 256x257, want 256x256",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "png/webp differ",
+     "expected": "exit 1 naming V001",
+     "actual": "exit 1; V001 portrait webp and png pixels differ",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "only .webp",
+     "expected": "exit 1 naming V001",
+     "actual": "exit 1; V001 portrait needs both .webp and .png",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "only .png",
+     "expected": "exit 1 naming V001",
+     "actual": "exit 1; V001 portrait needs both .webp and .png",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q33",
+   "title": "Portrait file names (gap G-08)",
+   "preconditions": "AC-FE-09",
+   "steps": [
+    {
+     "n": 1,
+     "action": "X999.webp",
+     "expected": "exit 1 for X999/v001; jpg/txt: gap G-08 (recorded)",
+     "actual": "exit 1; X999 portrait file name is not a roster id",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "v001.webp",
+     "expected": "exit 1 for X999/v001; jpg/txt: gap G-08 (recorded)",
+     "actual": "exit 1; v001 portrait file name is not a roster id",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "V001.jpg",
+     "expected": "exit 1 for X999/v001; jpg/txt: gap G-08 (recorded)",
+     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "notes.txt",
+     "expected": "exit 1 for X999/v001; jpg/txt: gap G-08 (recorded)",
+     "actual": "exit 0; /var/folders/qm/70rq53357tdfqpqsnq5ldfhm0000gp/T/qa-wi04-gy6",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q35",
+   "title": "Packer frame counts",
+   "preconditions": "AC-FE-03",
+   "steps": [
+    {
+     "n": 1,
+     "action": "7 frames",
+     "expected": "exit 1, no output written",
+     "actual": "exit 1; error: need exactly 8 frames, got 7",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "9 frames",
+     "expected": "exit 1, no output written",
+     "actual": "exit 1; error: need exactly 8 frames, got 9",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "0 frames",
+     "expected": "exit 1, no output written",
+     "actual": "exit 1; error: need exactly 8 frames, got 0",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "1 frames",
+     "expected": "exit 1, no output written",
+     "actual": "exit 1; error: need exactly 8 frames, got 1",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q36",
+   "title": "Packer order of numbered frames",
+   "preconditions": "AC-FE-03",
+   "steps": [
+    {
+     "n": 1,
+     "action": "frames named 1..8",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "10 frames named 1..10",
+     "expected": "exit 1",
+     "actual": "",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q37",
+   "title": "Packer oversize / tiny / transparent",
+   "preconditions": "AC-FE-03 (gap G-09)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "200x200 opaque frames",
+     "expected": "exit 1",
+     "actual": "exit 1",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "fully transparent frames",
+     "expected": "no traceback",
+     "actual": "exit 1; error: every frame is empty",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q38",
+   "title": "Packer geometry",
+   "preconditions": "AC-FE-03",
+   "steps": [
+    {
+     "n": 1,
+     "action": "1024x128, png == webp",
+     "expected": "yes",
+     "actual": "",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "lowest pixel on row 119",
+     "expected": "119",
+     "actual": "119",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "every cell centroid within 64 +- 16",
+     "expected": "yes",
+     "actual": "[62, 62, 63, 64, 66, 65, 64, 63]",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q39",
+   "title": "Packer unknown anim",
+   "preconditions": "AC-FE-03 (gap G-10)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "--anim jump",
+     "expected": "exit 1 or 2",
+     "actual": "exit 2; usage: pack_strips.py [-h] [--frames FRAMES]\n               ",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q40",
+   "title": "Packer leaves sources untouched",
+   "preconditions": "AC-FE-03",
+   "steps": [
+    {
+     "n": 1,
+     "action": "sha256 before == after",
+     "expected": "equal",
+     "actual": "",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q41",
+   "title": "Concepts real file",
+   "preconditions": "AC-FE-04",
+   "steps": [
+    {
+     "n": 1,
+     "action": "pilot ids",
+     "expected": "exit 0",
+     "actual": "concepts ok for 4 roles",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "--batch 1",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "--batch 2",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 4,
+     "action": "--batch 3",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 5,
+     "action": "--batch 4",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 6,
+     "action": "--batch 5",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 7,
+     "action": "--batch 6",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 8,
+     "action": "--batch 7",
+     "expected": "exit 0",
+     "actual": "concepts ok for 25 roles",
+     "status": "pass"
+    },
+    {
+     "n": 9,
+     "action": "--batch 8",
+     "expected": "exit 0",
+     "actual": "concepts ok for 20 roles",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q46",
+   "title": "Nothing unapproved is tracked",
+   "preconditions": "AC-FE-06/07",
+   "steps": [
+    {
+     "n": 1,
+     "action": "git ls-files boards/contact/work",
+     "expected": "0",
+     "actual": "0",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q48",
+   "title": "batches.json membership per A-86",
+   "preconditions": "AC-FE-06",
+   "steps": [
+    {
+     "n": 1,
+     "action": "factions found",
+     "expected": "VILLAGE, WEREWOLF, INDEPENDENT, SPECIAL",
+     "actual": "['VILLAGE', 'WEREWOLF', 'INDEPENDENT', 'SPECIAL']",
+     "status": "pass"
+    },
+    {
+     "n": 2,
+     "action": "8 batches of 25 x7 + 20, no duplicates, all roster ids",
+     "expected": "yes",
+     "actual": "",
+     "status": "pass"
+    },
+    {
+     "n": 3,
+     "action": "membership equals the independent A-86 computation",
+     "expected": "equal",
+     "actual": "[]",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q50",
+   "title": "No banned words in committed art text",
+   "preconditions": "A-92 / NG-04",
+   "steps": [
+    {
+     "n": 1,
+     "action": "grep concepts, batches, public/art",
+     "expected": "no files",
+     "actual": "",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q51",
+   "title": "No reference-sheet copy; file sizes",
+   "preconditions": "A-98",
+   "steps": [
+    {
+     "n": 1,
+     "action": "no file over 220 KB; no run-cycle copy",
+     "expected": "0 and 0",
+     "actual": "['0', '0']",
+     "status": "pass"
+    }
+   ],
+   "notes": ""
+  }
+ ]
+}
