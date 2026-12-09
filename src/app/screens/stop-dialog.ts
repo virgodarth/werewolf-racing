@@ -33,10 +33,13 @@ export function createStopDialog(texts: Texts, trigger: HTMLElement, onConfirm: 
   function close(returnFocus = true): void {
     if (root.hidden) return;
     root.hidden = true;
+    document.removeEventListener('keydown', onKey);
     if (returnFocus && trigger.isConnected && !trigger.hidden) trigger.focus();
   }
 
-  box.addEventListener('keydown', (e) => {
+  // On the document while open: the top bar's language toggles stay usable above the scrim (TC-15), and Escape and
+  // Tab still belong to the dialog wherever focus is.
+  const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       close();
@@ -44,12 +47,13 @@ export function createStopDialog(texts: Texts, trigger: HTMLElement, onConfirm: 
       e.preventDefault(); // two buttons: Tab and Shift+Tab move between them
       (document.activeElement === cancel ? confirm : cancel).focus();
     }
-  });
+  };
 
   return {
     root,
     open() {
       root.hidden = false;
+      document.addEventListener('keydown', onKey);
       cancel.focus();
     },
     close: () => close(false),
