@@ -4,10 +4,10 @@ Source: `discovery-package.md`, Option B (MVP first on a registry-agnostic engin
 
 | Backlog item | WI | Type | WSJF | Phase | Status |
 |---|---|---|---|---|---|
-| Epic-1 Race core engine (Stories 1.1 to 1.5, Tasks 1.a, 1.b) | WI-20261204-01 | feature | 6.8 | shape | strategist running |
-| Epic-3 Arena at 200 runners (Task 3.a first, Stories 3.1, 3.2) | WI-20261204-02 | feature | 5.2 | shape | waiting on design step and WI-01 |
-| Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | shape | waiting on design step and WI-01 |
-| Epic-4 Roster roles and original sprites (Task 4.a art pilot, Stories 4.2, 4.3). Story 4.1, loading the 195-role registry file, is carried by WI-20261204-03 | WI-20261204-04 | feature | 0.8 | shape | role data supplied 2026-12-04; art approach (Q-06) open |
+| Epic-1 Race core engine (Stories 1.1 to 1.5, Tasks 1.a, 1.b) | WI-20261204-01 | feature | 6.8 | launch | merged to main (b241460); not launched, L1 waits for a deployment |
+| Epic-3 Arena at 200 runners (Task 3.a first, Stories 3.1, 3.2) | WI-20261204-02 | feature | 5.2 | build | Brief v2 accepted at G0 2026-12-09; build not started |
+| Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | shape | unblocked; Brief after WI-02's (shares the app shell) |
+| Epic-4 Roster roles and original sprites (Task 4.a art pilot, Stories 4.2, 4.3). Story 4.1, loading the 195-role registry file, is carried by WI-20261204-03 | WI-20261204-04 | feature | 0.8 | launch | merged to main (d336f20, 195 code-drawn sets); not launched, L1 waits for a deployment |
 | Epic-5 Polish: audio, effects, pacing, mobile (Stories 5.1, 5.2) | WI-20261204-05 | feature | 1.6 | shape | waiting |
 | FU-01 Engine Brief wording: AC-FE-16 d (a stop at the same `nowMs` adds the draws of a step backlog) and AC-FE-12 e (the `node:crypto` import line gives two hits), both accepted as built; and what "the step that holds `nowMs`" means in AC-FE-16 b | WI-20261204-01 follow-up | debt (docs) | — | backlog | next engine Brief version (strategist) |
 | FU-02 Review `package-lock.json`, left unreviewed by Virgo's ruling of 2026-12-08 | WI-20261204-01 follow-up | debt | — | backlog | before the first deployment (WI-02 or WI-03) |
@@ -232,3 +232,91 @@ Effect: the branch (195 code-drawn role sets, tools/art with review fixes, art/R
 Asked how to handle the two open launch rows, Virgo: "L1 waits, L12 to backlog"
 
 Effect: launch rows L2 to L11 were closed earlier on "Close the met rows". L12 is closed: every open minor finding and the Brief's malformed `git check-ignore` command are listed as one `debt` WI candidate in docs/delivery/WI-20261204-04/delivery-report.md section 7. L1 stays open until WI-02 or WI-03 maps the sprites into a screen and one role is checked there. G5 stays pending, so WI-04 is merged but not launched.
+
+## WI-02 Brief: Virgo's answers on 2026-12-09
+
+Answers to SB-WI-20261204-02-v1 §12 items 1 to 13, given in this conversation.
+
+| Item | Question | Answer |
+|---|---|---|
+| 1 to 10 | Performance targets A-22 to A-26, A-28, A-29, A-32, A-33 and phone texture memory | Accepted as recommended: desktop median ≥ 55 fps, 1% low ≥ 45 fps; phone median ≥ 30 fps; phone texture memory ≤ 64 MB; clock within 100 ms; heap within 10% after 20 cycles; interactive ≤ 5 s at 50 Mbps and initial download ≤ 15 MB; contrast ≥ 4.5:1, clock digits ≥ 48 px, names ≥ 12 px at 1080p; find cut 3 s; latest 2 stable Chrome, Edge, Firefox, Safari |
+| 11 | Reference devices | A mid-range laptop with integrated graphics and an iPhone. The phone is measured in Safari, and A-18 changes to say so. The exact models are not yet named |
+| 12 | Art byte budget | 15 MB for the whole roster, as the arena's launch check and as WI-04's checker hard limit in place of 124.8 MB (a WI-04 backlog item) |
+| 13 | Deploy target | GitHub Pages, static `dist/` over HTTPS, from a GitHub repository Virgo creates and owns |
+
+## WI-02 Brief accepted on 2026-12-09
+
+Virgo accepted SB-WI-20261204-02-v2 at G0 in this conversation ("Accept"), with assumptions A-104 to A-118. Risk tier trunk (he reads package.json, package-lock.json, vite.config.ts, src/arena/index.ts and src/arena/arena.ts before the merge); no flag, kill switch is revert, rebuild and push to gh-pages. A-18 changes to an iPhone in Safari by his answer of the same day.
+
+## Virgo's answers of 2026-12-09, at the start of the WI-20261204-02 build
+
+Given in the Claude Code build session of 2026-12-09, by picking options.
+
+| Question | Answer | Effect |
+|---|---|---|
+| FU-03: refresh the lane skill pins, or run with them marked | "Run marked" | WI-02 runs with the pins of delivery-orchestrator (EXPIRED), nextjs-principal-agent, nextjs-reviewer-agent and qa-automation-agent (DUE) treated as `<VERSION — verify>`. Lanes read live versions (AC-FE-01 a). FU-03 stays in the backlog, waived for this build by Virgo |
+| Reference laptop for T-FE-09 (Chrome) | First "Same as this Mac"; told that this conflicts with A-120, he chose "Name a mid-range laptop" | A-120 stands: this Mac's numbers are labelled "Apple M4 Pro, not reference". The laptop model is not named yet; asked again before T-FE-09 |
+| Reference iPhone for T-FE-09 (Safari) | "Tell you later" | Not named yet. Asked again before T-FE-09 |
+| Steering notes | "Yes, bootstrap" | project-governance-agent runs once in Bootstrap mode; its drafts apply only once Virgo approves them |
+
+## Task 3.a gate, open items: Virgo's decision of 2026-12-09 on FE1-01
+
+Virgo chose "Widen the engine test" in the WI-02 build session.
+
+| Item | Answer | Effect |
+|---|---|---|
+| FE1-01: WI-01's `src/engine/qa/gap.test.ts` TC-Q01 requires no runtime dependencies; AC-FE-01 a adds `phaser`, `@fontsource/barlow-condensed` and `@fontsource/be-vietnam-pro` | Widen the engine test | One exception to AC-FE-06 f: the FE lane changes TC-Q01 to allow exactly those three runtime dependencies. No engine source changes. To be carried into the next Brief version's AC-FE-06 f |
+
+Still open at the gate: the reference laptop and iPhone models, and gate decisions 1 to 5 (Brief section 4).
+
+## Task 3.a gate: Virgo names the reference laptop, 2026-12-09
+
+Asked which MacBook, after being told this Mac is "not reference" under A-120, Virgo chose "This MacBook Pro M4 Pro".
+
+| Item | Answer | Effect |
+|---|---|---|
+| Reference laptop for T-FE-09 (Chrome) | This MacBook Pro (Mac16,7, Apple M4 Pro) | A-120 changes for this run: this Mac's Chrome numbers fill the reference-laptop row. The gate report states that an M4 Pro on a 120 Hz display proves less about DRV-01 than the mid-range integrated-graphics laptop the Brief describes. To be carried into the next Brief version |
+
+Still open: the iPhone model, and gate decisions 1 to 5.
+
+## Task 3.a gate: no reference iPhone, 2026-12-09
+
+Asked which iPhone model is the Safari reference, Virgo answered "No iPhone available".
+
+| Item | Answer | Effect |
+|---|---|---|
+| Reference iPhone for T-FE-09 (Safari) | No iPhone available | DRV-02 (iPhone median ≥ 30 fps) and the phone bar of gate decision 1 (popInFrames = 0, uploadLongFrames ≤ 2) are NOT PROVEN. The report's iPhone row says so. The go or no-go is decided on the laptop numbers, with the phone risk open |
+
+## Task 3.a gate: Virgo's decisions of 2026-12-09
+
+Given in the WI-02 build session by picking options, after reading the reference-laptop numbers (report on `feat/WI-20261204-02-fe` at 9b1fbe2, observer PASS). His answers, quoted:
+
+| # | Decision | Virgo's answer | Effect |
+|---|---|---|---|
+| 1 | Go or no-go on ADR-003 OPT-1 | "Go, phone unproven" | The build continues on OPT-1 from T-FE-10. DRV-02 and the phone bar stay NOT PROVEN, a launch risk. The 3 pop-in frames per race are re-checked once WI-03 gives the READY frame |
+| 2 | If no-go | Not applicable | — |
+| 3 | Filtering | "Nearest" | A-107 stands |
+| 4 | Camera | "FE proposes new numbers" | In T-FE-14 the FE lane tries other span and scale numbers and shows screenshots; Virgo picks before the merge (FE1-02) |
+| 5 | Harness in the deployed build | "Keep it deployed" | `arena.html` ships, so the first deployment can close L1 of WI-01, WI-04 and WI-02 |
+
+## Virgo's decisions of 2026-12-09 on FE attempt 5
+
+Given in the WI-02 build session by picking options, after seeing the camera screenshots A to D.
+
+| Item | Virgo's answer | Effect |
+|---|---|---|
+| FE1-02 camera | "B: minimum gap" | A 76 px minimum gap between drawn characters; every AC-FE-04 number unchanged. B becomes the default |
+| FE5-01 AC-FE-14 c heap check | "Compare cycle 20 vs 10" | Clause c reads: heap after cycle 20 within 10% of heap after cycle 10 (the texture cache fills by about cycle 3). Carried into the next Brief version |
+| `findRunners` third argument `ranked` | "Accept the extra argument" | The API sketch (section 7) gains an optional `ranked` argument; WI-03 calls it with the snapshot's rank order |
+
+## Names over the characters: Virgo's decision of 2026-12-09
+
+Asked whether to put names (or rank chips) over the drawn characters, which Brief v2 does not cover, Virgo answered "Keep rail only, review now". Names stay in the caption rail only (AC-FE-08 b); no Brief v3. The design spec's rank chip (DA-05) stays unbuilt and is a candidate for a later item.
+
+## Wave 3 review, Virgo's decisions of 2026-12-09
+
+| Item | Virgo's answer | Effect |
+|---|---|---|
+| The design spec's 3-2-1 countdown overlay (RV-UX-03), left out of the WI-02 Brief | "WI-03" | Goes into WI-20261204-03's Brief when it is shaped; not built in WI-02 |
+| Commit handoff.md onto the WI-02 branch (QA TC-17) | "Yes, commit on the branch" | handoff.md with the 2026-12-09 decisions is committed on feat/WI-20261204-02 and reaches main with the merge |
+| WI-02 merge | Relayed from another session: "merged when done" | The G4 approval is still asked in the build session, with the evidence pack and the trunk-read question |
