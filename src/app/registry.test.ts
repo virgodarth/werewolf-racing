@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadRoster } from './registry';
 
-const ROSTER_TEXT = readFileSync(new URL('../../docs/discovery/werewolf-chase/role-roster-195.json', import.meta.url), 'utf8');
+const ROSTER_PATH = '/docs/discovery/werewolf-chase/role-roster-195.json';
+const ROSTER_TEXT = import.meta.glob<string>('/docs/discovery/werewolf-chase/role-roster-195.json', { query: '?raw', import: 'default', eager: true })[ROSTER_PATH] as string;
 
 const serve = (body: string, init: { status?: number; type?: string } = {}) =>
   vi.stubGlobal(
