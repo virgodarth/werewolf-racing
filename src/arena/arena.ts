@@ -180,9 +180,15 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     celebrateFrom: null as number | null,
     finishShownAt: [] as number[],
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number }[],
+    /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
+    ticks: 0,
+    draws: 0,
+    wantedWhileInactive: 0,
   };
 
+  let destroyed = false;
   phaser.events.once(Phaser.Core.Events.READY, () => {
+    if (destroyed) return;
     phaser.loop.stop(); // our own frame loop steps Phaser (AC-FE-06 a, AC-FE-14 a)
     ready = true;
     residency
@@ -260,6 +266,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const dt = now - lastNow;
     lastNow = now;
     const snap = loop.tick();
+    trace.ticks++;
     lastSnap = snap;
     if (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) {
       // A new race (Q-02): no cut, no pin and no find text carry over.
@@ -291,17 +298,18 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
     const target = snap.winner ? fin.target : found;
     const plan = planCamera(snap, target === null ? null : { lane: target });
-    residency.update(
-      wantedStrips({
-        state: snap.state,
-        participants: snap.participants,
-        ranked: plan.ranked,
-        drawn: plan.drawn.map((d) => d.lane),
-        target: findCut.wantedLane,
-        winnerLane: snap.winner?.lane ?? null,
-      }),
-    );
+    const wanted = wantedStrips({
+      state: snap.state,
+      participants: snap.participants,
+      ranked: plan.ranked,
+      drawn: plan.drawn.map((d) => d.lane),
+      target: findCut.wantedLane,
+      winnerLane: snap.winner?.lane ?? null,
+    });
+    residency.update(wanted); // also while inactive: READY happens while WI-03 shows Reveal (AC-FE-14 a)
+    if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
     if (active && ready && snap.participants.length > 0) {
+      trace.draws++;
       const strip = findCut.pin !== null && findCut.pin < snap.participants.length ? findCut.pin : null;
       draw(snap, plan, now, strip);
       const pinPlan = strip === null ? null : planStrip(snap, strip, plan.span).pin;
@@ -337,12 +345,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       root.hidden = !on;
     },
     destroy() {
+      destroyed = true;
       cancelAnimationFrame(raf);
       resize.disconnect();
       residency.clear();
       overlay.destroy();
       phaser.destroy(true);
-      phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
+      if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
       root.remove();
     },
   };

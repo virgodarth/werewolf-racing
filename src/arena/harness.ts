@@ -1,4 +1,5 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&filter=linear].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&filter=linear]
+// [&cycles=1-50]: with cycles, each race is stopped 2 s after it starts and the next one runs on the same arena (AC-FE-14).
 // Builds a game from the roster, preloads art, mounts the arena, starts the race and records frames.
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
@@ -11,7 +12,18 @@ import { fill } from './strings';
 declare global {
   interface Window {
     __arenaPerf?: ArenaPerf;
-    __arenaTest?: { log: string[]; stats(): unknown; trace(): unknown; setLang(lang: Lang): void };
+    __arenaTest?: {
+      log: string[];
+      stats(): unknown;
+      trace(): unknown;
+      setLang(lang: Lang): void;
+      setActive(active: boolean): void;
+      destroy(): void;
+      created: { arenas: number };
+      cycle: number;
+      heap: { afterFirst: number | null; afterLast: number | null; byCycle: (number | null)[]; resident: number[] };
+    };
+    gc?: () => void;
   }
 }
 
@@ -46,8 +58,9 @@ async function main(): Promise<void> {
   const n = names ? names.length : intParam(q, 'n', 1, 200);
   const seed = intParam(q, 'seed', 0, 4294967295);
   const clock = intParam(q, 'clock', 22, 900);
+  const cycles = q.has('cycles') ? intParam(q, 'cycles', 1, 50) : 0;
   const langParam = q.get('lang') ?? 'en';
-  if (n === null || n < 1 || n > 200 || seed === null || clock === null || (langParam !== 'vi' && langParam !== 'en')) {
+  if (n === null || n < 1 || n > 200 || seed === null || clock === null || cycles === null || (langParam !== 'vi' && langParam !== 'en')) {
     status(`Not started. Allowed: ${RANGES}`);
     return;
   }
@@ -75,7 +88,9 @@ async function main(): Promise<void> {
   // Followed through onEvents, so the recorder adds no snapshot() call of its own.
   let state: GameState = 'START_COUNTDOWN';
   let handle: ArenaHandle;
+  const created = { arenas: 0 };
   try {
+    created.arenas++;
     handle = createArena(host, {
       game,
       roles,
@@ -102,7 +117,43 @@ async function main(): Promise<void> {
       lang = next;
       handle.setStrings(arenaStrings[next], next);
     },
+    setActive: (on) => handle.setActive(on),
+    destroy: () => handle.destroy(),
+    created,
+    cycle: 0,
+    heap: { afterFirst: null, afterLast: null, byCycle: [], resident: [] },
   };
+  if (cycles > 0) {
+    void runCycles(cycles, handle);
+    return;
+  }
+  /** Each race stopped 2 s after its start; READY spent inactive, as while WI-03 shows Reveal (AC-FE-14). */
+  async function runCycles(count: number, h: ArenaHandle): Promise<void> {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const test = window.__arenaTest!;
+    for (let c = 1; c <= count; c++) {
+      if (c > 1) {
+        game.confirmSetup({ names: runners, clockSeconds: clock as number, seed: ((seed as number) + c) >>> 0 });
+        game.revealDone();
+        h.setActive(false);
+        await wait(300);
+        h.setActive(true);
+      }
+      game.startRace(performance.now());
+      await wait(2000);
+      game.stopRace(performance.now());
+      await wait(100);
+      test.cycle = c;
+      status(`Cycle ${c} of ${count}`);
+      const heap = await heapAfterGc();
+      test.heap.byCycle.push(heap);
+      test.heap.resident.push((arenaStats(h)?.residentStrips ?? 0));
+      if (c === 1) test.heap.afterFirst = heap;
+    }
+    test.heap.afterLast = await heapAfterGc();
+    status(`Cycles done: ${count}`);
+  }
+
   status(`Racing · ${art.loaded} roles with art · placeholder: ${art.failed.join(', ') || 'none'}`);
 
   const perf = new PerfRecorder();
@@ -149,3 +200,11 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+/** AC-FE-14 c: heap after a forced garbage collection, where Chrome exposes gc() (--js-flags=--expose-gc). */
+async function heapAfterGc(): Promise<number | null> {
+  window.gc?.();
+  await new Promise((r) => setTimeout(r, 50));
+  const mem = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
+  return mem ? mem.usedJSHeapSize : null;
+}
