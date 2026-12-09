@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MA SÓI RACE · arena harness</title>
+    <style>
+      body { margin: 0; background: #241b5e; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
+      #arena { width: 100vw; height: 100vh; }
+      #harness { padding: 12px 16px; }
+      #harness pre { margin: 6px 0; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="arena"></div>
+    <div id="harness">
+      <div data-testid="harness-status" role="status">Loading…</div>
+      <pre data-testid="perf-panel"></pre>
+      <pre data-testid="event-log"></pre>
+    </div>
+    <script type="module" src="./src/arena/harness.ts"></script>
+  </body>
+</html>
