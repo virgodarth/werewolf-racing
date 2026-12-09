@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261204-02 QA" tests="43" failures="3" errors="1" skipped="3">
+  <testsuite name="WI-20261204-02 QA" tests="43" failures="3" errors="1" skipped="3" timestamp="2026-12-09">
+    <properties><property name="environment" value="vite preview localhost:4173, headed Chrome, Apple M4 Pro"/></properties>
+    <testcase classname="WI-20261204-02 QA" name="TC-01 TC-01"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-02 TC-02"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-03 TC-03"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-04 TC-04"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-05 TC-05"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-06 TC-06"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-07 TC-07">
+      <failure message="Step 1: expected 'per test-cases.md', got 'vitest loop+boundary 17 passed, grep exit 0, but git diff vs main on src/engine exits 1: src/engine/qa/gap.test.ts changed (FE1-01)'" type="AssertionFailure">1. see test-cases.md | expected: per test-cases.md | actual: vitest loop+boundary 17 passed, grep exit 0, but git diff vs main on src/engine exits 1: src/engine/qa/gap.test.ts changed (FE1-01) | fail</failure>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-08 TC-08"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-09 TC-09"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-10 TC-10"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-11 TC-11"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-12 TC-12"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-13 TC-13"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-14 TC-14"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-15 TC-15"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-16 TC-16"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-17 TC-17">
+      <failure message="Step 1: expected 'per test-cases.md', got &quot;'Task 3.a gate' headings exist only in the uncommitted handoff.md of the main checkout; grep on feat branch exits 1; commit-order check impossible&quot;" type="AssertionFailure">1. see test-cases.md | expected: per test-cases.md | actual: 'Task 3.a gate' headings exist only in the uncommitted handoff.md of the main checkout; grep on feat branch exits 1; commit-order check impossible | fail</failure>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-18 TC-18">
+      <failure message="Step 1: expected 'per test-cases.md', got &quot;README.md has no '## Arena' (grep exit 1); design-spec.md has 0 'Erratum (2026-12' (expected 2)&quot;" type="AssertionFailure">1. see test-cases.md | expected: per test-cases.md | actual: README.md has no '## Arena' (grep exit 1); design-spec.md has 0 'Erratum (2026-12' (expected 2) | fail</failure>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q01 TC-Q01"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q02 TC-Q02"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q03 TC-Q03"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q04 TC-Q04"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q05 TC-Q05"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q06 TC-Q06"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q07 TC-Q07"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q08 TC-Q08"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q09 TC-Q09"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q10 TC-Q10"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q11 TC-Q11"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q12 TC-Q12"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q13 TC-Q13"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q14 TC-Q14"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q15 TC-Q15"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q16 TC-Q16"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q17 TC-Q17"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q18 TC-Q18"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q19 TC-Q19"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q20 TC-Q20"></testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q21 TC-Q21">
+      <error message="blocked" type="Blocked">1. see test-cases.md | expected: per test-cases.md | actual: @axe-core/playwright is not a dependency; not added (finding F-03). Contrast covered by FE overlay spec | blocked</error>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q22 TC-Q22">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q23 TC-Q23">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q24 TC-Q24">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261204-02 QA" name="TC-Q25 TC-Q25"></testcase>
+  </testsuite>
+</testsuites>
