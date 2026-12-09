@@ -8,9 +8,10 @@ import type { Game, GameEvent, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
 import { FrameLoop } from './loop';
-import { Overlay } from './overlay';
+import { FindCut } from './find';
+import { Overlay, STRIP_W, STRIP_X } from './overlay';
 import { spriteFor } from './placeholder';
-import { Residency, wantedStrips, type TextureHost } from './residency';
+import { keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { BINS, planStrip } from './strip';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -63,7 +64,7 @@ const FINISH_SHOWN_MS = 1500; // A-115
 /** A-115: ms per frame from the shared motion template. */
 const FRAME_MS: Record<Anim, number> = { idle: 150, run: 80, victory: 120, defeat: 120 };
 const FRAMES = 8;
-const STRIP = { x: 40, y: 624, w: 1200, h: 36 };
+const STRIP = { x: STRIP_X, y: 640, w: STRIP_W, h: 32 };
 const COLOR = { plate: 0x241b5e, sky: 0xffd9b0, field: 0x6dbe8b, road: 0xc98b5a, density: 0x8f86d6, signal: 0xffd23f, white: 0xffffff };
 
 function webglAvailable(): boolean {
@@ -142,8 +143,27 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     root.remove();
     throw new ArenaError('WEBGL_UNAVAILABLE');
   }
-  const overlay = new Overlay(stage, roles, options.strings, options.lang);
+  const findCut = new FindCut();
+  let lastSnap: Snapshot | null = null;
+  const overlay = new Overlay(stage, roles, options.strings, options.lang, {
+    onPick(lane) {
+      // Typing on after a single match finds the same runner again: that is not a new find.
+      if (lane !== findCut.pin || findCut.following) findCut.find(lane, performance.now());
+    },
+    onClear() {
+      findCut.clearPin();
+    },
+    onFollow() {
+      findCut.followLeader();
+    },
+  });
   const residency = new Residency(phaserHost(phaser), stripBlob);
+  const runReady = (lane: number) => {
+    const p = lastSnap?.participants[lane];
+    return !!p && residency.isReady(keyOf(p.roleId, 'run'));
+  };
+  let cutStartedAt = 0;
+  let cutLane: number | null = null;
   const loop = new FrameLoop(options.game, options.onEvents);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -182,7 +202,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     return Math.floor(now / FRAME_MS[anim]) % FRAMES;
   };
 
-  const draw = (snap: Snapshot, plan: CameraPlan, now: number) => {
+  const draw = (snap: Snapshot, plan: CameraPlan, now: number, pinLane: number | null) => {
     const shown: { roleId: string; anim: Anim }[] = [];
     scene.sprites.forEach((sp, i) => {
       const d = plan.drawn[i];
@@ -206,7 +226,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     });
     residency.shown(shown, failedRoles, winnerAt === null ? null : now - winnerAt);
 
-    const s = planStrip(snap, null, plan.span);
+    const s = planStrip(snap, pinLane, plan.span);
     const g = scene.strip.clear();
     const max = Math.max(1, ...s.bins);
     const bw = STRIP.w / BINS;
@@ -237,6 +257,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const dt = now - lastNow;
     lastNow = now;
     const snap = loop.tick();
+    lastSnap = snap;
+    if (snap.state === 'SETUP' || snap.state === 'READY') {
+      // A new race (Q-02): no cut, no pin and no find text carry over.
+      if (findCut.pin !== null || !findCut.following) overlay.resetFind();
+      findCut.reset();
+    }
 
     if (snap.winner && winnerAt === null) winnerAt = now;
     if (!snap.winner) {
@@ -248,25 +274,42 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       options.onFinishShown();
     }
 
+    const racing = snap.state === 'RACING';
+    if (!racing) findCut.followLeader(); // BR-07: no find cut outside the race
+    const found = findCut.frame(now, runReady);
+    if (found !== cutLane) {
+      cutLane = found;
+      cutStartedAt = now;
+    }
     // The timeout pick and the finish both put the winner at 1.0x (AC-FE-12 c, done fully in T-FE-11).
-    const plan = planCamera(snap, snap.winner ? { lane: snap.winner.lane } : null);
+    const target = snap.winner ? snap.winner.lane : found;
+    const plan = planCamera(snap, target === null ? null : { lane: target });
     residency.update(
       wantedStrips({
         state: snap.state,
         participants: snap.participants,
         ranked: plan.ranked,
         drawn: plan.drawn.map((d) => d.lane),
-        target: null,
+        target: findCut.wantedLane,
         winnerLane: snap.winner?.lane ?? null,
       }),
     );
     if (active && ready && snap.participants.length > 0) {
-      draw(snap, plan, now);
+      const strip = findCut.pin !== null && findCut.pin < snap.participants.length ? findCut.pin : null;
+      draw(snap, plan, now, strip);
+      const pinPlan = strip === null ? null : planStrip(snap, strip, plan.span).pin;
       overlay.update(
         snap,
         plan.drawn.map((d) => d.lane),
         plan.ranked,
         plan.focus,
+        {
+          enabled: racing,
+          following: findCut.following,
+          pin: pinPlan,
+          cut: cutLane === null ? null : { lane: cutLane, startedAt: cutStartedAt },
+          now,
+        },
       );
       phaser.step(now, dt);
     } else if (active && ready) {
