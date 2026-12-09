@@ -109,7 +109,7 @@ export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen
   function fitName(): void {
     for (let px = NAME_MAX_PX; px >= NAME_FLOOR_PX; px -= px > NAME_MIN_PX ? 4 : 2) {
       name.style.fontSize = `${px}px`;
-      if (name.scrollHeight <= Math.ceil(px * 1.15 * 2) + 1 && name.scrollWidth <= name.clientWidth) return;
+      if (name.scrollHeight <= Math.ceil(px * (1.15 * 2 + 0.1)) + 1 && name.scrollWidth <= name.clientWidth) return; // 2 lines plus the padding
     }
   }
 

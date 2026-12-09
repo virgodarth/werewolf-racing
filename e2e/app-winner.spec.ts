@@ -18,7 +18,7 @@ test('TC-12: the winner screen after a finish, in English then Vietnamese', asyn
   await expect(page.locator('.winner-method')).toHaveText(/^First over the line after \d+\.\d s$/);
   // At most two lines of the fitted heading
   const fit = await page.locator('.winner-name').evaluate((e) => ({ h: e.scrollHeight, px: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth }));
-  expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * 1.15 * 2) + 1);
+  expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * (1.15 * 2 + 0.1)) + 1); // 2 lines plus 0.05em padding each side
   expect(fit.sw).toBeLessThanOrEqual(fit.cw);
   // Victory at 256 px, animating over 8 frames
   const canvas = page.locator('canvas.victory');
@@ -58,7 +58,7 @@ for (const size of [
     await expect(page.locator('.winner-name')).toHaveText(LONG_NAME);
     const fit = await page.locator('.winner-name').evaluate((e) => ({ h: e.scrollHeight, px: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth }));
     expect(fit.px).toBeGreaterThanOrEqual(64);
-    expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * 1.15 * 2) + 1);
+    expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * (1.15 * 2 + 0.1)) + 1); // 2 lines plus 0.05em padding each side
     expect(fit.sw).toBeLessThanOrEqual(fit.cw);
   });
 }

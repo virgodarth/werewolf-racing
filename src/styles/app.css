@@ -843,6 +843,7 @@ button {
 }
 .winner-name {
   margin: 0;
+  padding-block: 0.05em; /* stacked Vietnamese marks (Ờ, Ấ) stay inside the box at line height 1.15 */
   font: 800 136px/1.15 var(--font-display);
   color: var(--color-signal);
   overflow-wrap: anywhere;
