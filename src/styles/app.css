@@ -722,7 +722,7 @@ button {
   justify-content: center;
 }
 .countdown-digit {
-  font: 800 160px/1 var(--font-display);
+  font: 800 160px/1.2 var(--font-display); /* 1.0 clips the stroke and the descent */
   color: var(--color-signal);
   text-shadow:
     0 0 0 var(--color-plate),
@@ -904,7 +904,7 @@ button {
 }
 .rank-pos {
   min-width: 2.4em;
-  font: 800 20px/1 var(--font-display);
+  font: 800 20px/1.2 var(--font-display);
   color: var(--color-plate);
   font-variant-numeric: tabular-nums;
 }
