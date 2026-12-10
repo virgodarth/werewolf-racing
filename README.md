@@ -1,27 +1,27 @@
 # MA SÓI RACE
 
-**Why:** The race needs one fair winner from up to 200 names, and a rule-checked engine plus an arena that draws the race can supply it before the app screens exist.
-**What:** This repository holds the race engine (WI-20261204-01): pure TypeScript with a fixed 60 Hz step, seeded randomness and a role registry check. It also holds the arena (WI-20261204-02), reachable only through the harness page `arena.html`. The Setup, Reveal and Winner screens do not exist yet.
-**Target:** `npm ci`, `npm run typecheck`, `npm test`, `npm run test:stat`, `npm run build` and `npm run e2e` exit 0 on a clean clone. The arena's frame-rate, texture-memory and download targets are listed under "Measure on a phone"; the phone is not yet measured.
-**Not in scope:** The screens and registry loader (WI-20261204-03), roster art (WI-20261204-04) and polish (WI-20261204-05).
+**Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
+**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app: four screens (Setup, Reveal, Arena, Winner) in Vietnamese and English that drive the engine (WI-20261204-03). `arena.html` stays as the arena's measuring harness.
+**Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
+**Not in scope:** Roster art (WI-20261204-04) and polish: sound, effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
 
 ## Setup
 
-Requires Node `^22.12.0 || ^24.0.0 || >=26.0.0` and npm.
+Requires Node `^22.12.0 || ^24.0.0 || >=26.0.0` and pnpm 12.6.0 (the `packageManager` field of `package.json`). `pnpm-lock.yaml` is the only lockfile.
 
 ```bash
-npm ci
+pnpm install --frozen-lockfile
 ```
 
 | Script | What it does |
 |---|---|
-| `npm run typecheck` | Runs `tsc --noEmit` in strict mode |
-| `npm test` | Runs the unit tests with Vitest |
-| `npm run test:stat` | Runs the statistical fairness checks (`vitest.stat.config.ts`) |
-| `npm run build` | Type-checks, then runs `vite build` (inputs: `index.html` and `arena.html`, relative `base`) |
-| `npm run e2e` | Builds, serves `dist/` on 127.0.0.1:4173 and runs the Playwright tests in the installed Chrome |
+| `pnpm typecheck` | Runs `tsc --noEmit` in strict mode |
+| `pnpm test` | Runs the unit tests with Vitest |
+| `pnpm test:stat` | Runs the statistical fairness checks (`vitest.stat.config.ts`) |
+| `pnpm build` | Type-checks, then runs `vite build` (inputs: `index.html` and `arena.html`, relative `base`, output in `dist/`) |
+| `pnpm e2e` | Builds, serves `dist/` on 127.0.0.1:4173 and runs the Playwright tests in the installed Chrome. A full run took about 27 minutes on the reference laptop (WI-20261204-03 FE run), 12 of them in the 20-cycle specs |
 
 ## Toolchain
 
@@ -86,19 +86,86 @@ game.stopRace(now + 5000); // returns a `stopped` event
 console.log(game.snapshot().state, game.snapshot().lastRaceStopped); // SETUP true
 ```
 
-The example runs as written in a Vitest test (checked 2026-12-08). The fixture is a test-only copy of the roster; the app's loader belongs to WI-20261204-03. `src/engine/testing.ts` is for tests only.
+The example runs as written in a Vitest test (checked 2026-12-08). The fixture is a test-only copy of the roster; the app loads the roster itself through `src/app/registry.ts`. `src/engine/testing.ts` is for tests only.
 
 ## Run locally
 
-Requires the Setup prerequisites above. `npm run e2e` also needs Google Chrome installed, because `playwright.config.ts` sets `channel: 'chrome'` and downloads no browser.
+Requires the Setup prerequisites above. `pnpm e2e` also needs Google Chrome installed, because `playwright.config.ts` sets `channel: 'chrome'` and downloads no browser.
 
-1. Install: `npm ci`.
-2. Test: `npm test` for the unit tests, `npm run e2e` for the Playwright tests (it builds and serves `dist/` itself on port 4173).
-3. Develop: there is no `dev` script. Run `npx vite`, then open `http://localhost:5173/arena.html?n=200&seed=1&clock=60`.
-4. Run the production build: `npm run build`, then `npx vite preview --host`, and open `http://localhost:4173/arena.html?n=200&seed=1&clock=60`.
+1. Install: `pnpm install --frozen-lockfile`.
+2. Test: `pnpm test` for the unit tests, `pnpm e2e` for the Playwright tests (it builds and serves `dist/` itself on port 4173).
+3. Develop: there is no `dev` script. Run `pnpm exec vite`, then open `http://localhost:5173/` for the app, or `http://localhost:5173/arena.html?n=200&seed=1&clock=60` for the arena harness.
+4. Run the production build: `pnpm build`, then `pnpm exec vite preview --host`, and open `http://localhost:4173/` or `http://localhost:4173/arena.html?n=200&seed=1&clock=60`.
 5. Open it on a phone: the `--host` flag in step 4 also serves the local network. Put the phone on the same Wi-Fi and open the Network address that `vite preview` prints, followed by `/arena.html?n=200&seed=1&clock=60`.
 
 Without the query parameters, `arena.html` lists the allowed ranges and starts no race. Parameters are in the Harness table below.
+
+## App
+
+`index.html` and `src/main.ts` boot the app shell (`src/app/shell.ts`). The shell is plain TypeScript DOM and CSS tokens, with no framework ([ADR-004](docs/architecture/adr/ADR-004-host-screens-plain-dom-shell.md)). It fetches the roster `docs/discovery/werewolf-chase/role-roster-195.json`, checks it with `validateRegistry`, creates the game and the arena once, and shows Setup. After that the screen follows the engine state alone, and only the host's buttons send commands to the engine. The interface starts in Vietnamese; the VI and EN buttons switch it in place. Nothing is stored: a reload returns to an empty Setup.
+
+| Screen | Engine states | What the host does |
+|---|---|---|
+| Setup | `SETUP` | Pastes 1 to 200 names, one per line, and sets the clock (22 to 900 seconds, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines. **Deal the roles** sends `confirmSetup` |
+| Reveal | `ROLE_SHUFFLING`, `CHARACTER_REVEAL`, `READY` | Watches the cards flip, finds a name, then presses **Start the race**. **New race** goes back to Setup with the names and clock kept |
+| Arena | `START_COUNTDOWN`, `RACING`, `FINISHED` | Watches the 3-2-1 overlay and the race. **Stop race** asks for confirmation and, on **Stop, no winner**, returns to Setup with a notice |
+| Winner | `WINNER_CELEBRATION` | Sees who won and how. **Race again** keeps the runners and roles with a new seed and opens the Reveal face-up. **New race** goes back to Setup |
+
+Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button keeps its pressed state in memory and plays nothing until WI-20261204-05.
+
+### Debug seed
+
+Add `?seed=` and a whole number from 0 to 4294967295 to the page address, for example `http://localhost:4173/?seed=12345`. The number seeds the first deal. Every later deal (Race again, or a new deal after New race or Stop race) uses `nextSeed` of the last seed. With the same names, clock and seed, the roles and the winner repeat. Without `?seed=`, each seed comes from `crypto.getRandomValues`. A value that is not digits, or is out of range, is ignored with one `console.warn`.
+
+## Deploy to GitHub Pages
+
+The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
+
+Preconditions:
+
+- The GitHub repository `werewolf-racing` exists and `origin` points to it (`git remote -v`).
+- Virgo has read `pnpm-lock.yaml` (follow-up FU-02 of the WI-20261204-03 Brief) before the first deployment.
+- The working tree is the commit you mean to ship, and Node and pnpm 12.6.0 are installed.
+
+First deployment:
+
+```bash
+pnpm install --frozen-lockfile && pnpm build
+git worktree add --orphan -b gh-pages ../werewolf-racing-pages
+rsync -a --delete --exclude .git dist/ ../werewolf-racing-pages/
+cd ../werewolf-racing-pages
+git add -A && git commit -m "Deploy build"
+git push -u origin gh-pages
+cd ../werewolf-racing && git worktree remove ../werewolf-racing-pages
+```
+
+Then, in the repository on GitHub, open Settings, Pages, set the source to "Deploy from a branch" and choose `gh-pages` with the `/ (root)` folder. The site is served at `https://<owner>.github.io/werewolf-racing/`, where `<owner>` is the account that owns the repository. `dist/.nojekyll` comes from `public/.nojekyll`, so Pages serves every file as built.
+
+Later deployments reuse the branch:
+
+```bash
+pnpm install --frozen-lockfile && pnpm build
+git worktree add ../werewolf-racing-pages gh-pages
+rsync -a --delete --exclude .git dist/ ../werewolf-racing-pages/
+cd ../werewolf-racing-pages
+git add -A && git commit -m "Deploy build"
+git push origin gh-pages
+cd ../werewolf-racing && git worktree remove ../werewolf-racing-pages
+```
+
+If `git push` is rejected, run `git pull --rebase origin gh-pages` in the worktree and push again. Do not force the push.
+
+Roll back by pushing the previous build as a new commit:
+
+```bash
+git worktree add ../werewolf-racing-pages gh-pages
+cd ../werewolf-racing-pages
+git revert --no-edit HEAD
+git push origin gh-pages
+cd ../werewolf-racing && git worktree remove ../werewolf-racing-pages
+```
+
+Pages takes a few minutes (an estimate) to serve the new commit. Before the first event, run one rehearsal race with real names on the event screen. The launch checks (host actions from paste to racing, Race again and Stop race timing, download size, `popInFrames`) are in "Risk and rollout" of the [WI-20261204-03 Brief](docs/delivery/WI-20261204-03/solution-brief.md).
 
 ## Arena
 
@@ -106,7 +173,7 @@ The arena draws a race for up to 200 runners: the leading pack as characters, ev
 
 ### Harness
 
-`arena.html` stands in for the app shell until WI-20261204-03 mounts the arena. It builds a game from `docs/discovery/werewolf-chase/role-roster-195.json`, preloads the art, starts the race and records frame times. It reads its own query parameters, takes no data entry and sends nothing anywhere.
+`arena.html` is the Task 3.a measuring harness. It stays deployed next to the app (Virgo, 2026-12-09), and the app shell does not use it. It builds a game from `docs/discovery/werewolf-chase/role-roster-195.json`, preloads the art, starts the race and records frame times. It reads its own query parameters, takes no data entry and sends nothing anywhere.
 
 Start it as in "Run locally", with the query parameters below.
 

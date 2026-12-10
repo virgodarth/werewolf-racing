@@ -152,6 +152,15 @@ Every screen has a loading, empty, error and success state below. The language, 
 | 3 Arena | Start countdown: runners in idle at the start, a 3-2-1 overlay in 160 px digits, status "Chuẩn bị", Stop race offered. Start the race waits only for the art of the first 10 characters in camera | Not reachable: a race has at least 1 runner. Find with an empty field shows nothing. In the start countdown and at FINISHED, Find and Follow leader are shown disabled (`aria-disabled`, activation ignored), since BR-07 accepts Find only in CHARACTER_REVEAL, READY and RACING and Follow leader only in RACING | Find not found or several matches, as on Reveal. Stop race guard: an `alertdialog` with "Tiếp tục đua" focused, while the race keeps running behind a 45% scrim. Drawn: `LeadPackStop.dc.html` | Racing and following the leader (`LeadPackEN.dc.html`); a found name with a 3 s cut, a strip pin and "Đã tìm thấy Thu Hà, hạng 48" (`LeadPack.dc.html`); at the finish, victory for the winner and defeat for the others in camera. On a timeout pick the camera cuts to the picked runner (drawn at 1.0x, as in a find cut), which plays victory while the other characters in view play defeat |
 | 4 Winner | Victory art: if the winner's art is not loaded, the placeholder victory pose is shown at once | Not reachable: a celebration always has a winner (BR-02) | No error path. A stop request that loses to a finish is discarded silently, and this screen is the answer (FR-41) | Finish: "Về đích đầu tiên sau 47,2 giây" (`Winner.dc.html`, `WinnerEN.dc.html`). Timeout: "Hết giờ. Chọn ngẫu nhiên 1 trong 200 người chạy.", with the winner first in the rankings and tagged "Chọn ngẫu nhiên" (`WinnerTimeout.dc.html`). Đua lại is focused |
 
+> **Erratum (2026-12-10, WI-20261204-03):**
+>
+> - The 3-2-1 overlay of screen 3 is built as drawn: 160 px digits over the arena, timed from the `performance.now()` value passed to `startRace`.
+> - Portraits are the FR-36 placeholder for every role until Virgo's card files arrive (A-125), so the "Hình tạm" badge shows on every Reveal.
+> - The find list opens above the field, over caption plate 2, because below it there are 94 px and ten options need about 300 px (WI-20261204-02, RV-UX-04). The "Find" bullet of screen 3 says "under the field" and is kept as drawn.
+> - The Stop race scrim starts below the 64 px top bar, so the clock stays in view and the language toggles stay usable while the dialog is open. The "45% scrim" in the Arena error cell is kept as drawn.
+> - The Winner rankings show the time ("{t} s") for runners that crossed the line and nothing for the others. The `to_go` string ("{m} m to go") is not used, because the engine defines no course length in metres.
+> - 360 px layouts of Setup, Reveal and Winner move to WI-20261204-05, with the arena's (A-131). The "360 px" bullets below are kept as drawn.
+
 ### 1 Setup
 
 - **Clock** (FR-01, FR-02): a digits-only input (`inputmode="numeric"`), default 60. The help line states the range: "Từ 22 đến 900…". Anything else gives "Nhập số giây từ 22 đến 900, chỉ gồm chữ số." and disables Deal the roles.
@@ -265,6 +274,8 @@ One table holds every interface string, VI and EN per key (FR-46). Participant n
 | `to_go` | còn {m} m | {m} m to go | VI boards, slot test |
 | `race_again` | Đua lại | Race again | VI and EN boards, slot test |
 | `again_help` | Đua lại giữ người chạy và vai. Cuộc đua mới quay về thiết lập. | Race again keeps the runners and roles. New race goes back to setup. | VI and EN boards, slot test |
+| `webgl_unavailable` | Trình duyệt này không vẽ được cuộc đua vì không có WebGL. Chia vai bị tắt. | This browser cannot draw the race because WebGL is unavailable. Dealing is off. | Added by WI-20261204-03. Fit check: the blocking panel at 1280x720 (TC-17) |
+| `fullscreen_unavailable` | Trình duyệt này không hỗ trợ toàn màn hình. | Fullscreen is not available in this browser. | Added by WI-20261204-03. Accessible reason of the disabled fullscreen toggle |
 
 ## Tokens
 
@@ -374,6 +385,8 @@ Target: **WCAG 2.2 AA** on every screen and state, in both languages.
 - DA-18: Deal the roles uses `aria-disabled` rather than `disabled`, so the host can focus it and hear the reason.
 - DA-19: Start the race waits only for the art of the first 10 characters in camera. The rest stream in, using the placeholder until they load.
 - DA-20: the Setup preview shows 2 columns of chips, so a 40-character name fits on 2 lines.
+
+> **Erratum (2026-12-10, WI-20261204-03):** DA-19 is superseded by A-135: Start the race does not wait for any art. The arena draws the faction placeholder until a role's strip is ready. DA-05's rank chip is not built (Virgo, "Keep rail only", 2026-12-09): the caption rail and the leaderboard stay, and no chip is drawn over the characters' heads.
 
 ### Open questions
 
