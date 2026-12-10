@@ -17,6 +17,7 @@ describe('names never change a race (AC-FE-17 a, Story 1.5)', () => {
       for (const other of [b!, c!]) {
         expect(other.roleIds).toEqual(a!.roleIds);
         expect(other.winner?.lane).toBe(a!.winner?.lane);
+        expect(other.places).toEqual(a!.places); // WI-20261210-01: places never read a name (BR-09)
         expect(other.positions.length).toBe(a!.positions.length);
         expect(other.positions.every((p, i) => p === a!.positions[i])).toBe(true);
       }
