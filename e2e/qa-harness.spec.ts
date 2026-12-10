@@ -52,9 +52,13 @@ test('TC-Q14 never more than 10 plates over a 200-runner race', async ({ page })
   expect(max.min).toBeGreaterThanOrEqual(1);
 });
 
-test('TC-Q25 app shell does not mount the arena', async ({ page }) => {
+// WI-03 A-127 and A-130 supersede WI-02's stub shell: the app now mounts exactly one arena at load, kept hidden on Setup.
+test('TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127)', async ({ page }) => {
   await page.goto('index.html');
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('#app')).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-root')).toHaveCount(1);
+  await expect(page.locator('[data-testid=arena-root] canvas')).toHaveCount(1);
+  await expect(page.getByTestId('arena-root')).toBeHidden();
 });
 
 test('TC-Q11 every strip fails: race runs on the placeholder, one warning per role', async ({ page }) => {

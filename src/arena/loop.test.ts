@@ -76,10 +76,11 @@ describe('frame loop (AC-FE-06 a, b, d)', () => {
 });
 
 describe('index surface (AC-FE-06 e)', () => {
-  it('exports at runtime only createArena, preloadArt, spriteUrl, arenaStrings and findRunners', () => {
+  it('exports at runtime only createArena, preloadArt, spriteUrl, arenaStrings, findRunners, and placeholderUrl and foldName (WI-03 A-133)', () => {
     // Read as text: importing index.ts would load Phaser, which needs a browser.
-    const runtime = [...indexSource.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners'].includes(n))).toBe(true);
+    const runtime = [...indexSource.matchAll(/\bexport \{([^}]*)\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
+    expect(runtime).toContain('foldName'); // a second export on one line is read too (RV-FE-S1-01)
+    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName'].includes(n))).toBe(true);
     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
   });
 });

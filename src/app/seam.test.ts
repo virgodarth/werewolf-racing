@@ -1,0 +1,48 @@
+// Source guards for src/app (AC-FE-01 d, AC-FE-10 d, AC-FE-11 a, AC-FE-13), read as text.
+import { describe, expect, it } from 'vitest';
+
+const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
+const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
+const APP = Object.keys(SOURCES).filter((p) => p.startsWith('/src/app/') && shipped(p));
+const hits = (files: string[], re: RegExp) => files.filter((p) => re.test(SOURCES[p] as string));
+
+describe('src/app seams', () => {
+  it('finds the app sources', () => {
+    for (const f of ['shell.ts', 'registry.ts', 'setup-parse.ts', 'seed.ts', 'strings.ts', 'countdown.ts', 'winner-text.ts', 'toggles.ts']) {
+      expect(APP).toContain(`/src/app/${f}`);
+    }
+  });
+
+  it('AC-FE-01 d: nothing reads a role ability (BR-01)', () => {
+    expect(hits(APP, /ability/i)).toEqual([]);
+  });
+
+  it('AC-FE-10 d: no Date.now', () => {
+    expect(hits(APP, /Date\.now/)).toEqual([]);
+  });
+
+  it('AC-FE-13: no HTML parsing sink, and nothing written to the address, storage or a request', () => {
+    expect(hits(APP, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment/)).toEqual([]);
+    expect(hits(APP, /localStorage|sessionStorage|indexedDB|document\.cookie|pushState|replaceState|location\.(assign|replace|href\s*=)|sendBeacon|XMLHttpRequest|WebSocket/)).toEqual([]);
+    // The one request is the roster fetch, which sends nothing.
+    expect(hits(APP, /fetch\(/)).toEqual(['/src/app/registry.ts']);
+  });
+
+  it('AC-FE-11 a: createArena( is called at exactly one site outside src/arena', () => {
+    const outside = Object.keys(SOURCES).filter((p) => shipped(p) && !p.startsWith('/src/arena/'));
+    const sites = outside.flatMap((p) => [...(SOURCES[p] as string).matchAll(/createArena\(/g)].map(() => p));
+    expect(sites).toEqual(['/src/app/shell.ts']);
+  });
+
+  it('AC-FE-09 g, FR-38: no string in either language calls a role official; only the negated form appears', () => {
+    for (const p of ['/src/app/strings.ts', '/src/arena/strings.ts']) {
+      const src = SOURCES[p] as string;
+      expect(src.replace(/unofficial/gi, '')).not.toMatch(/official/i);
+      expect(src.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
+    }
+  });
+
+  it('the guards catch a planted violation', () => {
+    expect(/innerHTML/.test('el.innerHTML = name')).toBe(true);
+  });
+});

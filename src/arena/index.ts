@@ -7,3 +7,4 @@ export { findRunners } from './find';
 export type { FindResult } from './find';
 export { arenaStrings } from './strings';
 export type { ArenaStrings, Lang } from './strings';
+export { placeholderUrl } from './assets'; export { foldName } from './find'; // A-133: WI-03's Winner and Reveal
