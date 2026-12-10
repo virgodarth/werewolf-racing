@@ -1,0 +1,35 @@
+# Rule changelog
+
+| Date | Rule | Change | By | Note |
+|---|---|---|---|---|
+| 2026-12-09 | R-001 | ready for approval | governance agent | CLAUDE.md; ADR-001; SB-WI-20261204-01-v3 AC-FE-12 c |
+| 2026-12-09 | R-002 | ready for approval | governance agent | CLAUDE.md; FR-38; art/README.md |
+| 2026-12-09 | R-003 | ready for approval | governance agent | ADR-001; SB-WI-20261204-01-v3 AC-FE-12 b; src/engine/boundary.test.ts |
+| 2026-12-09 | R-004 | ready for approval | governance agent | SB-WI-20261204-01-v3 AC-FE-12 d4; SB-WI-20261204-02-v2 AC-FE-06 |
+| 2026-12-09 | R-005 | ready for approval | governance agent | CLAUDE.md; ADR-002; art/README.md |
+| 2026-12-09 | R-006 | ready for approval | governance agent | CLAUDE.md; SB-WI-20261204-02-v2 section 10 |
+| 2026-12-09 | R-007 | ready for approval | governance agent | CLAUDE.md |
+| 2026-12-09 | R-008 | ready for approval | governance agent | CLAUDE.md |
+| 2026-12-09 | R-009 | ready for approval | governance agent | CLAUDE.md; docs/delivery/WI-20261204-02/run-ledger.md |
+| 2026-12-09 | R-010 | ready for approval | governance agent | ADR-003; SB-WI-20261204-02-v2 AC-FE-08 |
+| 2026-12-09 | R-011 | ready for approval | governance agent | handoff.md 2026-12-09 answers 1 to 12; ADR-003 |
+| 2026-12-09 | R-012 | proposed | governance agent | vite.config.ts:6-8; package.json:11 |
+| 2026-12-09 | R-013 | ready for approval | governance agent | art/README.md; ADR-002 |
+| 2026-12-09 | R-014 | proposed | governance agent | README.md; package.json:6-12 |
+| 2026-12-09 | R-001 | approved, active | Virgo |  |
+| 2026-12-09 | R-002 | approved, active | Virgo |  |
+| 2026-12-09 | R-003 | approved, active | Virgo |  |
+| 2026-12-09 | R-004 | approved, active | Virgo |  |
+| 2026-12-09 | R-005 | approved, active | Virgo |  |
+| 2026-12-09 | R-006 | approved, active | Virgo |  |
+| 2026-12-09 | R-007 | approved, active | Virgo |  |
+| 2026-12-09 | R-008 | approved, active | Virgo |  |
+| 2026-12-09 | R-009 | approved, active | Virgo |  |
+| 2026-12-09 | R-010 | approved, active | Virgo |  |
+| 2026-12-09 | R-011 | approved, active | Virgo |  |
+| 2026-12-09 | R-013 | approved, active | Virgo |  |
+| 2026-12-10 | R-015 | ready for approval | governance agent | SB-WI-20261204-03 AC-FE-14; handoff.md 2026-12-09 answers; package.json:27; README.md:12 |
+| 2026-12-10 | R-016 | ready for approval | governance agent | SB-WI-20261204-03 AC-FE-13; src/app/seam.test.ts; RUN-WI-20261204-03-20261209T1613 |
+| 2026-12-10 | R-015 | approved, active | Virgo |  |
+| 2026-12-10 | R-016 | approved, active | Virgo |  |
+| 2026-12-10 | R-014 | deprecated | Virgo | superseded by R-015 (pnpm), approved 2026-12-10 |

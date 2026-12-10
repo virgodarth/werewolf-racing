@@ -76,3 +76,4 @@
 | 2026-12-10T03:23Z | RUN-WI-20261204-03-20261209T1613 | Trunk read | - | - | - | review/human-read.md | Virgo |
 | 2026-12-10T03:23Z | RUN-WI-20261204-03-20261209T1613 | G4 approval | - | PASS | - | - | approved by Virgo |
 | 2026-12-10T03:28Z | RUN-WI-20261204-03-20261209T1613 | Ruling | - | - | - | - | DC added three errata beyond AC-DC-02's list (scrim below the top bar, no 'm to go' in rankings, decided_finish wording); accepted, as they record what WI-03 settled / why: added lines only; each records a built fact or Virgo's decision / cost if wrong: three extra lines in the spec's erratum block |
+| 2026-12-10T08:21Z | RUN-WI-20261204-03-20261209T1613 | Launch | - | - | - | launch.md | L7 done by Virgo |

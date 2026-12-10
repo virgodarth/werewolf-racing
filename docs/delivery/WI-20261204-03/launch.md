@@ -14,7 +14,7 @@ Merge-ready is not launched. Each row is closed by a person, with evidence: `don
 | L4 | Race again and Stop race reach their screen within 1 s; heap after cycle 20 within 10% of cycle 10 (DRV-02) | open | | |
 | L5 | Setup interactive ≤ 5 s on 50 Mbps with an initial download ≤ 15 MB; a 200-runner deal's art ready within 10 s of Deal the roles (DRV-05) | open | | |
 | L6 | `popInFrames` = 0 per race on the deployed app, READY through the finish, with frames within 250 ms after the winner is recorded excluded (counted as `finishPlaceholderFrames` and reported), as WI-02's gate bar; a race above 0 fails the check and Virgo decides (WI-02 gate decision 1) | open | | |
-| L7 | `pnpm-lock.yaml` read by Virgo before the first deployment (FU-02) | open | | |
+| L7 | `pnpm-lock.yaml` read by Virgo before the first deployment (FU-02) | done | pnpm-lock.yaml was on review/human-read.md; Virgo read it before the G4 merge (ledger Trunk read row 2026-12-10T03:23Z) and confirmed on 2026-12-10 | Virgo |
 | L8 | one race with one role checked on the deployed app, which closes launch row L1 of WI-01, WI-02 and WI-04 (WI-02 L8) | open | | |
 | L9 | Exposure step `production build on this Mac (`vite preview`)`: errors and alerts watched before the next step | open | | |
 | L10 | Exposure step `the deployed GitHub Pages site, opened by Virgo`: errors and alerts watched before the next step | open | | |
