@@ -159,6 +159,7 @@ Every screen has a loading, empty, error and success state below. The language, 
 > - The find list opens above the field, over caption plate 2, because below it there are 94 px and ten options need about 300 px (WI-20261204-02, RV-UX-04). The "Find" bullet of screen 3 says "under the field" and is kept as drawn.
 > - The Stop race scrim starts below the 64 px top bar, so the clock stays in view and the language toggles stay usable while the dialog is open. The "45% scrim" in the Arena error cell is kept as drawn.
 > - The Winner rankings show the time ("{t} s") for runners that crossed the line and nothing for the others. The `to_go` string ("{m} m to go") is not used, because the engine defines no course length in metres.
+> - The Winner screen's finish line uses the string table key `decided_finish` ("Về đích đầu tiên sau {t} giây" / "First over the line after {t} s"), by Virgo's choice of 2026-12-09. The Brief's "finished first in" is a paraphrase of it.
 > - 360 px layouts of Setup, Reveal and Winner move to WI-20261204-05, with the arena's (A-131). The "360 px" bullets below are kept as drawn.
 
 ### 1 Setup
