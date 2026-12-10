@@ -1,0 +1,69 @@
+// Scenery (FR-62, A-155, A-182): the race area's backdrop, code-drawn into the arena's one canvas with Phaser
+// graphics, so it adds no texture and no image file. Reads only the camera view, never the engine.
+import { screenX, type View } from './camera';
+
+/** One scenery pixel is 4 screen px at 1080p: 8/3 stage px on the 1280x720 stage. */
+export const SCENERY_PX = (4 * 720) / 1080;
+export const PARALLAX_FAR = 0.15;
+export const PARALLAX_NEAR = 0.5;
+/** Under reduced motion the track scrolls in steps of this many stage px. */
+export const REDUCED_STEP = 64;
+/** Graphics draw straight to the canvas: no scenery texture is made (AC-FE-13 c, ≤ 16 MB). */
+export const SCENERY_TEXTURE_BYTES = 0;
+
+export interface Area {
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+}
+
+export interface SceneryPlan {
+  /** Track scroll in stage px (world x of the area's left edge); stepped under reduced motion. */
+  scroll: number;
+  /** Layer offsets in stage px, 0 under reduced motion. */
+  far: number;
+  near: number;
+  /** Markers every 10% between start and finish, with their screen x, when inside the area. */
+  markers: { pct: number; x: number }[];
+  startX: number | null;
+  finishX: number | null;
+}
+
+const inside = (x: number, a: Area) => x >= a.x0 - 8 && x <= a.x0 + a.w + 8;
+
+export function planScenery(view: View, area: Area, reduced: boolean): SceneryPlan {
+  const pxPerTrack = area.w / view.span;
+  let scroll = (view.center - view.span * 0.4) * pxPerTrack;
+  if (reduced) scroll = Math.floor(scroll / REDUCED_STEP) * REDUCED_STEP;
+  const shift = (pos: number) => screenX(pos, view, area.x0, area.w);
+  const markers: { pct: number; x: number }[] = [];
+  for (let k = 1; k <= 9; k++) {
+    const x = shift(k / 10);
+    if (inside(x, area)) markers.push({ pct: k * 10, x });
+  }
+  const s = shift(0);
+  const f = shift(1);
+  return {
+    scroll,
+    far: reduced ? 0 : -scroll * PARALLAX_FAR,
+    near: reduced ? 0 : -scroll * PARALLAX_NEAR,
+    markers,
+    startX: inside(s, area) ? s : null,
+    finishX: inside(f, area) ? f : null,
+  };
+}
+
+/** World-fixed dither specks on the track: a hash of the world column, no randomness. */
+export function ditherSpecks(scroll: number, area: Area, rows: number): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  const step = SCENERY_PX * 6;
+  const first = Math.floor(scroll / step);
+  for (let c = first; c * step - scroll < area.w; c++) {
+    const h = ((c * 2654435761) >>> 0) % 997;
+    const x = area.x0 + c * step - scroll + (h % 5) * SCENERY_PX;
+    const y = area.y0 + (area.h * (h % rows)) / rows + ((h >> 3) % 4) * SCENERY_PX * 3;
+    out.push({ x, y });
+  }
+  return out;
+}
