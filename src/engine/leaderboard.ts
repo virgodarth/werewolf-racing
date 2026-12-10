@@ -1,30 +1,29 @@
-// Display rankings (A-14, A-43). Never feeds the winner decision.
+// Display rankings (A-14, A-163, A-196). Never feeds the winner or the places.
 import { stepsToMs } from './clock';
-import type { Ranking, WinMethod } from './types';
+import type { Place, Ranking } from './types';
 
-const byPosition = (positions: Float64Array) => (a: number, b: number) =>
-  (positions[b] as number) - (positions[a] as number) || a - b;
+const crossedFirst = (positions: Float64Array, crossedAt: Float64Array) => (a: number, b: number) => {
+  const ta = crossedAt[a] as number;
+  const tb = crossedAt[b] as number;
+  const ca = !Number.isNaN(ta);
+  const cb = !Number.isNaN(tb);
+  if (ca && cb) return ta - tb || a - b;
+  if (ca !== cb) return ca ? -1 : 1;
+  return (positions[b] as number) - (positions[a] as number) || a - b;
+};
 
-/** The 10 leading lanes by position, equal positions by lane ascending. */
-export function top10(positions: Float64Array): number[] {
-  const lanes = Array.from(positions.keys());
-  return lanes.sort(byPosition(positions)).slice(0, 10);
+/** The 10 leading lanes: crossed runners by crossing time, then running runners by position, ties by lane ascending. */
+export function top10(positions: Float64Array, crossedAt: Float64Array): number[] {
+  return Array.from(positions.keys()).sort(crossedFirst(positions, crossedAt)).slice(0, 10);
 }
 
-/** Winner first; then crossed runners by crossing time; then the rest by position, equal positions by lane. */
-export function rank(
-  positions: Float64Array,
-  crossedAt: Float64Array,
-  winner: { lane: number; method: WinMethod },
-): Ranking[] {
-  const crossed = (l: number) => !Number.isNaN(crossedAt[l] as number);
-  const rest = Array.from(positions.keys()).filter((l) => l !== winner.lane);
-  const finishers = rest.filter(crossed).sort((a, b) => (crossedAt[a] as number) - (crossedAt[b] as number) || a - b);
-  const others = rest.filter((l) => !crossed(l)).sort(byPosition(positions));
-  const entry = (l: number): Ranking => ({
-    lane: l,
-    position: positions[l] as number,
-    crossedAtMs: crossed(l) ? stepsToMs(crossedAt[l] as number) : null,
-  });
-  return [{ ...entry(winner.lane), method: winner.method }, ...finishers.map(entry), ...others.map(entry)];
+/** Places 1 to P; then the other crossers by time; then DNF runners by position, ties by lane. */
+export function rank(positions: Float64Array, crossedAt: Float64Array, places: readonly Place[]): Ranking[] {
+  const placed = new Set(places.map((p) => p.lane));
+  const entry = (l: number): Ranking => {
+    const t = crossedAt[l] as number;
+    return { lane: l, position: positions[l] as number, crossedAtMs: Number.isNaN(t) ? null : stepsToMs(t), dnf: Number.isNaN(t) };
+  };
+  const rest = Array.from(positions.keys()).filter((l) => !placed.has(l)).sort(crossedFirst(positions, crossedAt));
+  return [...places.map((p) => ({ ...entry(p.lane), place: p.place, method: p.method })), ...rest.map(entry)];
 }

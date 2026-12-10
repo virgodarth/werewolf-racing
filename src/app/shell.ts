@@ -102,7 +102,7 @@ export function seedSequence(debug: number | null, draw: () => number): () => nu
 }
 
 /** The SETUP snapshot shown while the roster loads, before the Game exists. */
-const BOOT: Snapshot = { state: 'SETUP', seed: null, clockSeconds: null, remainingMs: 0, participants: [], positions: [], top10: [], lastRaceStopped: false };
+const BOOT: Snapshot = { state: 'SETUP', seed: null, clockSeconds: null, remainingMs: 0, participants: [], positions: [], top10: [], finishedCount: 0, lastRaceStopped: false };
 
 let started = false;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, validateRegistry } from './game';
 import { createTestGame } from './testing';
-import { fixtureRegistry, makeNames, ROSTER, runToWinner, toReady } from './test-support/harness';
+import { fixtureRegistry, makeNames, ROSTER, runToFinish, runToWinner, toReady } from './test-support/harness';
 import type { Game, GameEvent, GameState, Setup } from './types';
 
 const SETUP8: Setup = { names: makeNames(8), clockSeconds: 60, seed: 11 };
@@ -106,7 +106,7 @@ function gameIn(state: GameState): Game {
   if (state === 'START_COUNTDOWN') return game;
   game.advance(4000);
   if (state === 'RACING') return game;
-  runToWinner(game, { startMs: 0, gapMs: 16 });
+  runToFinish(game, { startMs: 0, gapMs: 16 });
   if (state === 'FINISHED') return game;
   game.celebrationStarted();
   return game;
@@ -133,9 +133,9 @@ describe('state machine (AC-FE-06, D19)', () => {
     expect(states(game.startRace(0))).toEqual(['START_COUNTDOWN']);
     expect(game.advance(2999)).toEqual([]);
     expect(states(game.advance(3000))).toEqual(['RACING']);
-    const run = runToWinner(game, { startMs: 0, gapMs: 16 });
+    const run = runToFinish(game, { startMs: 0, gapMs: 16 });
     expect(run.winners).toHaveLength(1);
-    expect(game.snapshot().state).toBe('FINISHED');
+    expect(game.snapshot().state).toBe('FINISHED'); // run-on: after the last crossing (AC-FE-01)
     expect(states(game.celebrationStarted())).toEqual(['WINNER_CELEBRATION']);
     expect(states(game.restart(5))).toEqual(['READY']);
     expect(states(game.newRace())).toEqual(['SETUP']);
@@ -273,7 +273,9 @@ describe('race clock (AC-FE-08)', () => {
     const fg = gameIn('READY');
     const finished = runToWinner(fg, { gapMs: 16, extraCalls: 3 });
     expect(finished.winners[0]!.method).toBe('finish');
-    expect(fg.snapshot().remainingMs).toBe(60_000 - finished.winners[0]!.atMs);
+    // run-on (AC-FE-01 f): still RACING after the winner, the clock keeps following the wall clock
+    expect(fg.snapshot().state).toBe('RACING');
+    expect(fg.snapshot().remainingMs).toBe(60_000 - (finished.lastNowMs - 3000));
 
     const timedOut = slowGame();
     toReady(timedOut, { names: makeNames(8), clockSeconds: 22, seed: 4 });
@@ -340,7 +342,7 @@ describe('restart and new race (AC-FE-14)', () => {
     expect(s.participants.map((p) => p.name)).toEqual(SETUP8.names);
     expect(new Set(s.participants.map((p) => p.roleId)).size).toBe(8);
     expect(s.top10).toHaveLength(8);
-    expect(s.rankings?.[0]).toMatchObject({ lane: s.winner?.lane, method: 'finish' });
+    expect(s.rankings?.[0]).toMatchObject({ lane: s.winner?.lane, method: 'finish', place: 1, dnf: false });
     expect(s.rankings).toHaveLength(8);
   });
 

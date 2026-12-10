@@ -94,8 +94,12 @@ export interface Ranking {
   position: number;
   /** Interpolated crossing time in race ms, or null for a runner that has not crossed. */
   crossedAtMs: number | null;
-  /** Set on the winner only. */
+  /** Places 1 to P only (A-196). */
+  place?: number;
+  /** Places 1 to P only. */
   method?: WinMethod;
+  /** At FINISHED: not crossed when the race ended. */
+  dnf: boolean;
 }
 
 export interface LastSetup {
@@ -110,8 +114,16 @@ export interface Snapshot {
   remainingMs: number;
   participants: Participant[];
   positions: number[];
+  /** RACING: crossed runners by crossing time, then running runners by position, ties by lane (A-196). */
   top10: number[];
+  /** Runners who have crossed (FR-69). */
+  finishedCount: number;
   winner?: Winner;
+  /** Every position after the deciding step, from the winner until the next race (FR-69, A-212). */
+  decidingPositions?: number[];
+  /** At FINISHED and after: places 1 to P (D20-3). */
+  places?: Place[];
+  /** At FINISHED and after (A-196). */
   rankings?: Ranking[];
   lastSetup?: LastSetup;
   lastRaceStopped: boolean;
