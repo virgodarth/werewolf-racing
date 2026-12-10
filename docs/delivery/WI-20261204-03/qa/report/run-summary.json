@@ -1,0 +1,1831 @@
+{
+  "meta": {
+    "project": "wi03-int-wt",
+    "date": "2026-12-10 01:42Z",
+    "command": "npx playwright test --add-reporter=json ",
+    "duration_s": 1716.6175079345703,
+    "base_url": "http://127.0.0.1:4173/",
+    "playwright": "1.65.2"
+  },
+  "preflight": [
+    {
+      "check": "Node.js \u2265 20 (24 LTS recommended)",
+      "passed": true,
+      "detail": "v26.14.0",
+      "blocking": true
+    },
+    {
+      "check": "@playwright/test declared",
+      "passed": true,
+      "detail": "1.65.2",
+      "blocking": true
+    },
+    {
+      "check": "dependencies installed",
+      "passed": true,
+      "detail": "@playwright/test 1.65.2",
+      "blocking": true
+    },
+    {
+      "check": "playwright config found",
+      "passed": true,
+      "detail": "playwright.config.ts",
+      "blocking": false
+    },
+    {
+      "check": "Chromium launches",
+      "passed": true,
+      "detail": "159.0.8154.6",
+      "blocking": false
+    },
+    {
+      "check": "base URL reachable",
+      "passed": false,
+      "detail": "http://127.0.0.1:4173/ \u2192 <urlopen error [Errno 61] Connection refused> (config has webServer \u2014 it may start the app)",
+      "blocking": false
+    }
+  ],
+  "tests": [
+    {
+      "title": "TC-13: twenty Race again rounds, then New race from the celebration and from READY",
+      "file": "app-cycles.spec.ts",
+      "line": 7,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 505350
+        }
+      ],
+      "duration_ms": 505350,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-20: twenty stops in a row",
+      "file": "app-cycles.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 128417
+        }
+      ],
+      "duration_ms": 128417,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-15: switch the language on every screen at 1280x720",
+      "file": "app-language.spec.ts",
+      "line": 74,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 29559
+        }
+      ],
+      "duration_ms": 29559,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-15: switch the language on every screen at 1920x1080",
+      "file": "app-language.spec.ts",
+      "line": 74,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 29442
+        }
+      ],
+      "duration_ms": 29442,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and \u00c2n differ",
+      "file": "app-qa.spec.ts",
+      "line": 8,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 313
+        }
+      ],
+      "duration_ms": 313,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names",
+      "file": "app-qa.spec.ts",
+      "line": 22,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 445
+        }
+      ],
+      "duration_ms": 445,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q02b: clock bounds, leading zeros count as digits (G-08)",
+      "file": "app-qa.spec.ts",
+      "line": 35,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 318
+        }
+      ],
+      "duration_ms": 318,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q08: Reveal sorts by the fold (\u0111 read as d) and band counts sum to the runners",
+      "file": "app-qa.spec.ts",
+      "line": 44,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3141
+        }
+      ],
+      "duration_ms": 3141,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q09: 30 matches list at most 10",
+      "file": "app-qa.spec.ts",
+      "line": 56,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3193
+        }
+      ],
+      "duration_ms": 3193,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q10: the keyboard alone goes from paste to RACING",
+      "file": "app-qa.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6477
+        }
+      ],
+      "duration_ms": 6477,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q16: a bad ?seed= is ignored with one warning, 0 and 4294967295 are used",
+      "file": "app-qa.spec.ts",
+      "line": 77,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 519
+        }
+      ],
+      "duration_ms": 519,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q17: a 500 and a network failure both show role data unavailable",
+      "file": "app-qa.spec.ts",
+      "line": 87,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 352
+        }
+      ],
+      "duration_ms": 352,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q18: a reload returns to Vietnamese (G-05)",
+      "file": "app-qa.spec.ts",
+      "line": 97,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 355
+        }
+      ],
+      "duration_ms": 355,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars",
+      "file": "app-qa.spec.ts",
+      "line": 106,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 395
+        }
+      ],
+      "duration_ms": 395,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on every screen, Stop race before them",
+      "file": "app-qa.spec.ts",
+      "line": 119,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6574
+        }
+      ],
+      "duration_ms": 6574,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view",
+      "file": "app-qa.spec.ts",
+      "line": 148,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 27004
+        }
+      ],
+      "duration_ms": 27004,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q30: V065 reads \"Blacksmith Apprentice\" in English, role names carry their language",
+      "file": "app-qa.spec.ts",
+      "line": 159,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3515
+        }
+      ],
+      "duration_ms": 3515,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request",
+      "file": "app-qa.spec.ts",
+      "line": 169,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 27738
+        }
+      ],
+      "duration_ms": 27738,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-07 a: the Reveal of 200 runners at 1920x1080",
+      "file": "app-reveal.spec.ts",
+      "line": 7,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3608
+        }
+      ],
+      "duration_ms": 3608,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-07 b: the reshuffle line shows only when the runners outnumber the roles",
+      "file": "app-reveal.spec.ts",
+      "line": 58,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3388
+        }
+      ],
+      "duration_ms": 3388,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-21: character art is slow, then missing",
+      "file": "app-reveal.spec.ts",
+      "line": 125,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 28241
+        }
+      ],
+      "duration_ms": 28241,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a \"thu ha\" scrolls to and highlights the card of \"Thu H\u00e0\" for 3 s",
+      "file": "app-reveal.spec.ts",
+      "line": 70,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6569
+        }
+      ],
+      "duration_ms": 6569,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a \"Linh\" lists three names to choose from",
+      "file": "app-reveal.spec.ts",
+      "line": 91,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3253
+        }
+      ],
+      "duration_ms": 3253,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01)",
+      "file": "app-reveal.spec.ts",
+      "line": 105,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8015
+        }
+      ],
+      "duration_ms": 8015,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a \"Quang\" is not found, in the active language",
+      "file": "app-reveal.spec.ts",
+      "line": 115,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3191
+        }
+      ],
+      "duration_ms": 3191,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-01: the roster loads at start and Setup is usable",
+      "file": "app-setup.spec.ts",
+      "line": 8,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 311
+        }
+      ],
+      "duration_ms": 311,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "Setup loading: usable at once while the roster check runs",
+      "file": "app-setup.spec.ts",
+      "line": 26,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 350
+        }
+      ],
+      "duration_ms": 350,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled",
+      "file": "app-setup.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 297
+        }
+      ],
+      "duration_ms": 297,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled",
+      "file": "app-setup.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 256
+        }
+      ],
+      "duration_ms": 256,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled",
+      "file": "app-setup.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 251
+        }
+      ],
+      "duration_ms": 251,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: a role with faction \"village\" stops the game with REGISTRY_FACTION_INVALID and its id",
+      "file": "app-setup.spec.ts",
+      "line": 69,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 292
+        }
+      ],
+      "duration_ms": 292,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04: the credit names the roster as original and unofficial; no visible string calls a role official",
+      "file": "app-setup.spec.ts",
+      "line": 146,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 308
+        }
+      ],
+      "duration_ms": 308,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-05: a reload forgets the session",
+      "file": "app-setup.spec.ts",
+      "line": 159,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6658
+        }
+      ],
+      "duration_ms": 6658,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-19: a name that looks like markup stays text, and no name leaves the page",
+      "file": "app-setup.spec.ts",
+      "line": 171,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 28194
+        }
+      ],
+      "duration_ms": 28194,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-23: no fullscreen in this browser; the sound toggle only flips its state",
+      "file": "app-setup.spec.ts",
+      "line": 201,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 385
+        }
+      ],
+      "duration_ms": 385,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a 201 names show \"201 / 200\"",
+      "file": "app-setup.spec.ts",
+      "line": 91,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 424
+        }
+      ],
+      "duration_ms": 424,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a \"An\" on line 2 and \" an \" on line 9 are both marked as duplicates",
+      "file": "app-setup.spec.ts",
+      "line": 99,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 300
+        }
+      ],
+      "duration_ms": 300,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a a 41-code-point name on line 4 is marked too long; more than 5 issues collapse",
+      "file": "app-setup.spec.ts",
+      "line": 112,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 339
+        }
+      ],
+      "duration_ms": 339,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a clock \"21\" shows the range 22 to 900",
+      "file": "app-setup.spec.ts",
+      "line": 127,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 258
+        }
+      ],
+      "duration_ms": 258,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a clock \"901\" shows the range 22 to 900",
+      "file": "app-setup.spec.ts",
+      "line": 127,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 257
+        }
+      ],
+      "duration_ms": 257,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a clock \"60.0\" shows the range 22 to 900",
+      "file": "app-setup.spec.ts",
+      "line": 127,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 300
+        }
+      ],
+      "duration_ms": 300,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a clock \"+60\" shows the range 22 to 900",
+      "file": "app-setup.spec.ts",
+      "line": 127,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 303
+        }
+      ],
+      "duration_ms": 303,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a an empty list says so; activating the disabled button announces the reason and does nothing",
+      "file": "app-setup.spec.ts",
+      "line": 136,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 290
+        }
+      ],
+      "duration_ms": 290,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-06: paste to race in three host actions",
+      "file": "app-start.spec.ts",
+      "line": 24,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6537
+        }
+      ],
+      "duration_ms": 6537,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown",
+      "file": "app-start.spec.ts",
+      "line": 53,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6544
+        }
+      ],
+      "duration_ms": 6544,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-22: reduced motion",
+      "file": "app-start.spec.ts",
+      "line": 85,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 25699
+        }
+      ],
+      "duration_ms": 25699,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: stop a race with no winner",
+      "file": "app-stop.spec.ts",
+      "line": 7,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7651
+        }
+      ],
+      "duration_ms": 7651,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-11: a finish beats an open stop dialog",
+      "file": "app-stop.spec.ts",
+      "line": 56,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 28045
+        }
+      ],
+      "duration_ms": 28045,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-17: no WebGL blocks the game with a panel on Setup",
+      "file": "app-subpath.spec.ts",
+      "line": 6,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 402
+        }
+      ],
+      "duration_ms": 402,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-18: the build works from a project path",
+      "file": "app-subpath.spec.ts",
+      "line": 36,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 27677
+        }
+      ],
+      "duration_ms": 27677,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-12: the winner screen after a finish, in English then Vietnamese",
+      "file": "app-winner.spec.ts",
+      "line": 5,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 27446
+        }
+      ],
+      "duration_ms": 27446,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-07 a: a 40-code-point winner name fits 2 lines at 1280x720",
+      "file": "app-winner.spec.ts",
+      "line": 54,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 28716
+        }
+      ],
+      "duration_ms": 28716,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-07 a: a 40-code-point winner name fits 2 lines at 1920x1080",
+      "file": "app-winner.spec.ts",
+      "line": 54,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 28809
+        }
+      ],
+      "duration_ms": 28809,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-14: a debug seed replays the session across page loads",
+      "file": "app-winner.spec.ts",
+      "line": 86,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 149172
+        }
+      ],
+      "duration_ms": 149172,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame",
+      "file": "arena-cycles.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4163
+        }
+      ],
+      "duration_ms": 4163,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10",
+      "file": "arena-cycles.spec.ts",
+      "line": 31,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 109980
+        }
+      ],
+      "duration_ms": 109980,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless",
+      "file": "arena-cycles.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4002
+        }
+      ],
+      "duration_ms": 4002,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there",
+      "file": "arena-find.spec.ts",
+      "line": 16,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 23792
+        }
+      ],
+      "duration_ms": 23792,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader",
+      "file": "arena-find.spec.ts",
+      "line": 39,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6613
+        }
+      ],
+      "duration_ms": 6613,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named",
+      "file": "arena-find.spec.ts",
+      "line": 74,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4122
+        }
+      ],
+      "duration_ms": 4122,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, c: none says not found in the active language; an empty field shows nothing",
+      "file": "arena-find.spec.ts",
+      "line": 96,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3591
+        }
+      ],
+      "duration_ms": 3591,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "d: Follow leader while released returns at once; pressing it while pressed does nothing",
+      "file": "arena-find.spec.ts",
+      "line": 109,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4215
+        }
+      ],
+      "duration_ms": 4215,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "b: a new find during a cut restarts the 3 s with the new target",
+      "file": "arena-find.spec.ts",
+      "line": 122,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8736
+        }
+      ],
+      "duration_ms": 8736,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a: twelve matches list exactly ten",
+      "file": "arena-find.spec.ts",
+      "line": 139,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3592
+        }
+      ],
+      "duration_ms": 3592,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; then victory and defeat; onFinishShown once at +1,500 ms",
+      "file": "arena-finish.spec.ts",
+      "line": 38,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 25515
+        }
+      ],
+      "duration_ms": 25515,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "e: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut",
+      "file": "arena-finish.spec.ts",
+      "line": 99,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 24468
+        }
+      ],
+      "duration_ms": 24468,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged",
+      "file": "arena-language.spec.ts",
+      "line": 8,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4097
+        }
+      ],
+      "duration_ms": 4097,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1280x720 vi: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7170
+        }
+      ],
+      "duration_ms": 7170,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1280x720 en: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6716
+        }
+      ],
+      "duration_ms": 6716,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1920x1080 vi: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6736
+        }
+      ],
+      "duration_ms": 6736,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1920x1080 en: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6739
+        }
+      ],
+      "duration_ms": 6739,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "clock: shows the engine time left and changes once a second while racing (NFR-03)",
+      "file": "arena-overlay.spec.ts",
+      "line": 101,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6580
+        }
+      ],
+      "duration_ms": 6580,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "status chip reads \"\u0110\u00e3 v\u1ec1 \u0111\u00edch\" at the finish",
+      "file": "arena-overlay.spec.ts",
+      "line": 124,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 23170
+        }
+      ],
+      "duration_ms": 23170,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page",
+      "file": "arena-overlay.spec.ts",
+      "line": 129,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 425
+        }
+      ],
+      "duration_ms": 425,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text",
+      "file": "arena-overlay.spec.ts",
+      "line": 139,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1016
+        }
+      ],
+      "duration_ms": 1016,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with the ten fields in order, and the page shows the same",
+      "file": "arena-overlay.spec.ts",
+      "line": 152,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 23505
+        }
+      ],
+      "duration_ms": 23505,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error",
+      "file": "arena-overlay.spec.ts",
+      "line": 168,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 24970
+        }
+      ],
+      "duration_ms": 24970,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-02: stopped in the countdown and dealt again, the board and plates show the new names",
+      "file": "arena-race-reset.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1066
+        }
+      ],
+      "duration_ms": 1066,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement",
+      "file": "arena-race-reset.spec.ts",
+      "line": 19,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 24963
+        }
+      ],
+      "duration_ms": 24963,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing",
+      "file": "arena-race-reset.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4639
+        }
+      ],
+      "duration_ms": 4639,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080",
+      "file": "qa-harness.spec.ts",
+      "line": 10,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 22562
+        }
+      ],
+      "duration_ms": 22562,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080",
+      "file": "qa-harness.spec.ts",
+      "line": 10,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 22641
+        }
+      ],
+      "duration_ms": 22641,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080",
+      "file": "qa-harness.spec.ts",
+      "line": 10,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 23080
+        }
+      ],
+      "duration_ms": 23080,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q02 boundaries start: n=1 clock=22, n=200 clock=900",
+      "file": "qa-harness.spec.ts",
+      "line": 26,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 921
+        }
+      ],
+      "duration_ms": 921,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q13 one runner: one plate, one row, wins",
+      "file": "qa-harness.spec.ts",
+      "line": 34,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 24469
+        }
+      ],
+      "duration_ms": 24469,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q14 never more than 10 plates over a 200-runner race",
+      "file": "qa-harness.spec.ts",
+      "line": 42,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 20603
+        }
+      ],
+      "duration_ms": 20603,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127)",
+      "file": "qa-harness.spec.ts",
+      "line": 56,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 323
+        }
+      ],
+      "duration_ms": 323,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q11 every strip fails: race runs on the placeholder, one warning per role",
+      "file": "qa-harness.spec.ts",
+      "line": 64,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 23258
+        }
+      ],
+      "duration_ms": 23258,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once",
+      "file": "qa-harness.spec.ts",
+      "line": 77,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 600
+        }
+      ],
+      "duration_ms": 600,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    }
+  ],
+  "rerun": {}
+}

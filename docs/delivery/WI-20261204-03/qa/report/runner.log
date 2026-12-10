@@ -1,0 +1,113 @@
+
+Running 89 tests using 1 worker
+
+TC-13 Race again to READY ms: 62 50 47 46 45 49 56 46 49 48 47 50 45 49 46 46 54 51 46 47
+TC-13 heap by cycle: 17956271 18001476 18104355 18026632 18206374 18116691 18129963 18226854 18248254 17594085 17719306 17717345 17555509 17740549 17736430 17764793 17751221 17651920 17778448 17631873; cycle 20 / cycle 10 = 1.002
+  ✓   1 e2e/app-cycles.spec.ts:7:1 › TC-13: twenty Race again rounds, then New race from the celebration and from READY (8.4m)
+TC-20 stop to Setup ms: 14 13 13 16 14 12 14 16 12 15 16 11 11 13 15 14 12 12 15 14
+TC-20 heap by cycle: 16650825 16830121 17076050 17294565 17343029 17388881 17233893 17218817 17494437 17319373 17804155 17359210 17598577 17390809 17632545 17656273 17657305 17437326 17681745 17450986; cycle 20 / cycle 10 = 1.008
+  ✓   2 e2e/app-cycles.spec.ts:52:1 › TC-20: twenty stops in a row (2.1m)
+  ✓   3 e2e/app-language.spec.ts:74:3 › TC-15: switch the language on every screen at 1280x720 (29.6s)
+  ✓   4 e2e/app-language.spec.ts:74:3 › TC-15: switch the language on every screen at 1920x1080 (29.4s)
+  ✓   5 e2e/app-qa.spec.ts:8:1 › WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ (313ms)
+  ✓   6 e2e/app-qa.spec.ts:22:1 › WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names (445ms)
+  ✓   7 e2e/app-qa.spec.ts:35:1 › WI-03 TC-Q02b: clock bounds, leading zeros count as digits (G-08) (318ms)
+  ✓   8 e2e/app-qa.spec.ts:44:1 › WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners (3.1s)
+  ✓   9 e2e/app-qa.spec.ts:56:1 › WI-03 TC-Q09: 30 matches list at most 10 (3.2s)
+  ✓  10 e2e/app-qa.spec.ts:66:1 › WI-03 TC-Q10: the keyboard alone goes from paste to RACING (6.5s)
+  ✓  11 e2e/app-qa.spec.ts:77:1 › WI-03 TC-Q16: a bad ?seed= is ignored with one warning, 0 and 4294967295 are used (519ms)
+  ✓  12 e2e/app-qa.spec.ts:87:1 › WI-03 TC-Q17: a 500 and a network failure both show role data unavailable (352ms)
+  ✓  13 e2e/app-qa.spec.ts:97:1 › WI-03 TC-Q18: a reload returns to Vietnamese (G-05) (355ms)
+  ✓  14 e2e/app-qa.spec.ts:106:1 › WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars (395ms)
+  ✓  15 e2e/app-qa.spec.ts:119:1 › WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on every screen, Stop race before them (6.6s)
+  ✓  16 e2e/app-qa.spec.ts:148:1 › WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view (27.0s)
+  ✓  17 e2e/app-qa.spec.ts:159:1 › WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language (3.5s)
+  ✓  18 e2e/app-qa.spec.ts:169:1 › WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request (27.7s)
+  ✓  19 e2e/app-reveal.spec.ts:7:1 › TC-07 a: the Reveal of 200 runners at 1920x1080 (3.6s)
+  ✓  20 e2e/app-reveal.spec.ts:58:1 › TC-07 b: the reshuffle line shows only when the runners outnumber the roles (3.4s)
+  ✓  21 e2e/app-reveal.spec.ts:70:3 › TC-08: Find a name on the Reveal › "thu ha" scrolls to and highlights the card of "Thu Hà" for 3 s (6.6s)
+  ✓  22 e2e/app-reveal.spec.ts:91:3 › TC-08: Find a name on the Reveal › "Linh" lists three names to choose from (3.3s)
+  ✓  23 e2e/app-reveal.spec.ts:105:3 › TC-08: Find a name on the Reveal › typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01) (8.0s)
+  ✓  24 e2e/app-reveal.spec.ts:115:3 › TC-08: Find a name on the Reveal › "Quang" is not found, in the active language (3.2s)
+  ✓  25 e2e/app-reveal.spec.ts:125:1 › TC-21: character art is slow, then missing (28.2s)
+  ✓  26 e2e/app-setup.spec.ts:8:1 › TC-01: the roster loads at start and Setup is usable (311ms)
+  ✓  27 e2e/app-setup.spec.ts:26:1 › Setup loading: usable at once while the roster check runs (350ms)
+  ✓  28 e2e/app-setup.spec.ts:52:3 › TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled (297ms)
+  ✓  29 e2e/app-setup.spec.ts:52:3 › TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled (256ms)
+  ✓  30 e2e/app-setup.spec.ts:52:3 › TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled (251ms)
+  ✓  31 e2e/app-setup.spec.ts:69:1 › TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_INVALID and its id (292ms)
+  ✓  32 e2e/app-setup.spec.ts:91:3 › TC-03: Setup blocks an invalid list or clock › 201 names show "201 / 200" (424ms)
+  ✓  33 e2e/app-setup.spec.ts:99:3 › TC-03: Setup blocks an invalid list or clock › "An" on line 2 and " an " on line 9 are both marked as duplicates (300ms)
+  ✓  34 e2e/app-setup.spec.ts:112:3 › TC-03: Setup blocks an invalid list or clock › a 41-code-point name on line 4 is marked too long; more than 5 issues collapse (339ms)
+  ✓  35 e2e/app-setup.spec.ts:127:5 › TC-03: Setup blocks an invalid list or clock › clock "21" shows the range 22 to 900 (258ms)
+  ✓  36 e2e/app-setup.spec.ts:127:5 › TC-03: Setup blocks an invalid list or clock › clock "901" shows the range 22 to 900 (257ms)
+  ✓  37 e2e/app-setup.spec.ts:127:5 › TC-03: Setup blocks an invalid list or clock › clock "60.0" shows the range 22 to 900 (300ms)
+  ✓  38 e2e/app-setup.spec.ts:127:5 › TC-03: Setup blocks an invalid list or clock › clock "+60" shows the range 22 to 900 (303ms)
+  ✓  39 e2e/app-setup.spec.ts:136:3 › TC-03: Setup blocks an invalid list or clock › an empty list says so; activating the disabled button announces the reason and does nothing (290ms)
+  ✓  40 e2e/app-setup.spec.ts:146:1 › TC-04: the credit names the roster as original and unofficial; no visible string calls a role official (308ms)
+  ✓  41 e2e/app-setup.spec.ts:159:1 › TC-05: a reload forgets the session (6.7s)
+  ✓  42 e2e/app-setup.spec.ts:171:1 › TC-19: a name that looks like markup stays text, and no name leaves the page (28.2s)
+  ✓  43 e2e/app-setup.spec.ts:201:1 › TC-23: no fullscreen in this browser; the sound toggle only flips its state (385ms)
+  ✓  44 e2e/app-start.spec.ts:24:1 › TC-06: paste to race in three host actions (6.5s)
+  ✓  45 e2e/app-start.spec.ts:53:1 › TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown (6.5s)
+  ✓  46 e2e/app-start.spec.ts:85:1 › TC-22: reduced motion (25.7s)
+  ✓  47 e2e/app-stop.spec.ts:7:1 › TC-10: stop a race with no winner (7.7s)
+  ✓  48 e2e/app-stop.spec.ts:56:1 › TC-11: a finish beats an open stop dialog (28.0s)
+  ✓  49 e2e/app-subpath.spec.ts:6:1 › TC-17: no WebGL blocks the game with a panel on Setup (402ms)
+TC-18 initial download without character art: 554806 B
+  ✓  50 e2e/app-subpath.spec.ts:36:1 › TC-18: the build works from a project path (27.7s)
+  ✓  51 e2e/app-winner.spec.ts:5:1 › TC-12: the winner screen after a finish, in English then Vietnamese (27.4s)
+  ✓  52 e2e/app-winner.spec.ts:54:3 › AC-FE-07 a: a 40-code-point winner name fits 2 lines at 1280x720 (28.7s)
+  ✓  53 e2e/app-winner.spec.ts:54:3 › AC-FE-07 a: a 40-code-point winner name fits 2 lines at 1920x1080 (28.8s)
+  ✓  54 e2e/app-winner.spec.ts:86:1 › TC-14: a debug seed replays the session across page loads (2.5m)
+  ✓  55 e2e/arena-find.spec.ts:16:1 › e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there (23.8s)
+  ✓  56 e2e/arena-find.spec.ts:39:1 › a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader (6.6s)
+  ✓  57 e2e/arena-find.spec.ts:74:1 › a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named (4.1s)
+  ✓  58 e2e/arena-find.spec.ts:96:1 › a, c: none says not found in the active language; an empty field shows nothing (3.6s)
+  ✓  59 e2e/arena-find.spec.ts:109:1 › d: Follow leader while released returns at once; pressing it while pressed does nothing (4.2s)
+  ✓  60 e2e/arena-find.spec.ts:122:1 › b: a new find during a cut restarts the 3 s with the new target (8.7s)
+  ✓  61 e2e/arena-find.spec.ts:139:1 › a: twelve matches list exactly ten (3.6s)
+  ✓  62 e2e/arena-finish.spec.ts:38:1 › a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; then victory and defeat; onFinishShown once at +1,500 ms (25.5s)
+  ✓  63 e2e/arena-finish.spec.ts:99:1 › e: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut (24.5s)
+  ✓  64 e2e/arena-language.spec.ts:8:1 › vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged (4.1s)
+  ✓  65 e2e/arena-overlay.spec.ts:63:5 › overlay 1280x720 vi: legible, never cut, contrast, lang (7.2s)
+  ✓  66 e2e/arena-overlay.spec.ts:63:5 › overlay 1280x720 en: legible, never cut, contrast, lang (6.7s)
+  ✓  67 e2e/arena-overlay.spec.ts:63:5 › overlay 1920x1080 vi: legible, never cut, contrast, lang (6.7s)
+  ✓  68 e2e/arena-overlay.spec.ts:63:5 › overlay 1920x1080 en: legible, never cut, contrast, lang (6.7s)
+  ✓  69 e2e/arena-overlay.spec.ts:101:1 › clock: shows the engine time left and changes once a second while racing (NFR-03) (6.6s)
+  ✓  70 e2e/arena-overlay.spec.ts:124:1 › status chip reads "Đã về đích" at the finish (23.2s)
+  ✓  71 e2e/arena-overlay.spec.ts:129:1 › harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page (425ms)
+  ✓  72 e2e/arena-overlay.spec.ts:139:1 › WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text (1.0s)
+  ✓  73 e2e/arena-overlay.spec.ts:152:1 › AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with the ten fields in order, and the page shows the same (23.5s)
+  ✓  74 e2e/arena-overlay.spec.ts:168:1 › AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error (25.0s)
+  ✓  75 e2e/arena-race-reset.spec.ts:9:1 › RV-FE-02: stopped in the countdown and dealt again, the board and plates show the new names (1.1s)
+  ✓  76 e2e/arena-race-reset.spec.ts:19:1 › RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement (25.0s)
+  ✓  77 e2e/arena-race-reset.spec.ts:32:1 › RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing (4.6s)
+PERF seed 1: {"medianFps":59.880239520962,"low1Fps":59.52380952380888,"longFrames":0,"uploadLongFrames":0,"peakTextureBytes":27271236,"artBytes":1036670,"popInFrames":2,"finishPlaceholderFrames":1,"heapBytes":17438418}
+  ✓  78 e2e/qa-harness.spec.ts:10:3 › TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080 (22.6s)
+PERF seed 2: {"medianFps":59.880239520962,"low1Fps":59.52380952380888,"longFrames":0,"uploadLongFrames":0,"peakTextureBytes":27271236,"artBytes":1036670,"popInFrames":1,"finishPlaceholderFrames":1,"heapBytes":18925422}
+  ✓  79 e2e/qa-harness.spec.ts:10:3 › TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080 (22.6s)
+PERF seed 3: {"medianFps":59.880239520962,"low1Fps":59.52380952380566,"longFrames":0,"uploadLongFrames":0,"peakTextureBytes":27271236,"artBytes":1036670,"popInFrames":2,"finishPlaceholderFrames":1,"heapBytes":16342899}
+  ✓  80 e2e/qa-harness.spec.ts:10:3 › TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080 (23.1s)
+  ✓  81 e2e/qa-harness.spec.ts:26:1 › TC-Q02 boundaries start: n=1 clock=22, n=200 clock=900 (921ms)
+  ✓  82 e2e/qa-harness.spec.ts:34:1 › TC-Q13 one runner: one plate, one row, wins (24.5s)
+  ✓  83 e2e/qa-harness.spec.ts:42:1 › TC-Q14 never more than 10 plates over a 200-runner race (20.6s)
+  ✓  84 e2e/qa-harness.spec.ts:56:1 › TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127) (323ms)
+  ✓  85 e2e/qa-harness.spec.ts:64:1 › TC-Q11 every strip fails: race runs on the placeholder, one warning per role (23.3s)
+  ✓  86 e2e/qa-harness.spec.ts:77:1 › TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once (600ms)
+  ✓  87 e2e/arena-cycles.spec.ts:9:1 › a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame (4.2s)
+heap by cycle: 15760952 16956766 16993836 17044944 17064110 17638189 17090618 17100914 17172752 17646190 17190790 17201702 17211198 17208382 17211048 17254724 17217934 17214020 17221074 17222162; resident strips: 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48
+heap after cycle 1: 15760952 B; after cycle 20: 17047942 B; ratio 1.082
+heap after cycle 10: 17646190 B; ratio of cycle 20 to cycle 10 0.966
+  ✓  88 e2e/arena-cycles.spec.ts:31:1 › b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10 (1.8m)
+  ✓  89 e2e/arena-cycles.spec.ts:52:1 › d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless (4.0s)
+
+  Slow test file: e2e/app-cycles.spec.ts (10.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  89 passed (28.6m)
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
