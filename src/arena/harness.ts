@@ -5,7 +5,7 @@
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
-import { arenaStats, arenaTrace, type ArenaHandle } from './arena';
+import { arenaHoldFollow, arenaStats, arenaTrace, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -34,7 +34,8 @@ declare global {
   }
 }
 
-const RANGES = 'n: 1 to 200 · seed: 0 to 4294967295 · clock: 22 to 900 · lang: vi or en';
+const PRESETS = [30, 60, 90, 120, 180, 300];
+const RANGES = 'n: 1 to 200 · seed: 0 to 4294967295 · clock: 30, 60, 90, 120, 180 or 300 · find: 1 to 200 (optional) · lang: vi or en';
 /** Q-11: five 40-code-point Vietnamese names for the clipping checks (NFR-14), and V060's role name. */
 const LONG_NAMES: Record<number, string> = {
   1: 'Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý', // 40 code points each
@@ -73,10 +74,13 @@ async function main(): Promise<void> {
   const names = q.get('names')?.split('|').map((s) => s.trim()).filter(Boolean);
   const n = names ? names.length : intParam(q, 'n', 1, 200);
   const seed = intParam(q, 'seed', 0, 4294967295);
-  const clock = intParam(q, 'clock', 22, 900);
+  const clockRaw = intParam(q, 'clock', 30, 300);
+  const clock = clockRaw !== null && PRESETS.includes(clockRaw) ? clockRaw : null; // AC-FE-14 a: presets only
+  // AC-FE-14 a, A-200: find=<rank> follows the runner holding that rank 2 s after GO for the whole race (test mode).
+  const findRank = q.has('find') ? intParam(q, 'find', 1, 200) : 0;
   const cycles = q.has('cycles') ? intParam(q, 'cycles', 1, 50) : 0;
   const langParam = q.get('lang') ?? 'en';
-  if (n === null || n < 1 || n > 200 || seed === null || clock === null || cycles === null || (langParam !== 'vi' && langParam !== 'en')) {
+  if (n === null || n < 1 || n > 200 || seed === null || clock === null || cycles === null || findRank === null || (langParam !== 'vi' && langParam !== 'en')) {
     status(`Not started. Allowed: ${RANGES}`);
     return;
   }
@@ -196,7 +200,14 @@ async function main(): Promise<void> {
   const panel = page.querySelector('[data-testid=perf-panel]') as HTMLElement;
   let last: number | null = null;
   let shownAt = 0;
+  let goAt: number | null = null;
   const tick = (t: number) => {
+    if (state === 'RACING' && goAt === null) goAt = t;
+    if (findRank && goAt !== null && t - goAt >= 2000 && t - goAt < 1e9) {
+      const lane = game.snapshot().top10[findRank - 1] ?? null;
+      if (lane !== null) arenaHoldFollow(handle, lane);
+      goAt = -1e12; // held once, for the rest of the race
+    }
     // A-110: the requestAnimationFrame interval, from the frame timestamp, not from when this callback runs (RV-FE-20).
     if (state === 'RACING' && last !== null) perf.frame(t - last);
     last = t;

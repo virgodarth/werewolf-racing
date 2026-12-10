@@ -1,19 +1,24 @@
-// The arena (A-104 to A-108): one Phaser game drawing the stage, up to 10 pooled characters and the course strip,
-// under an HTML overlay. One requestAnimationFrame loop drives the engine (loop.ts) and, while active, Phaser.
+// The arena (A-104 to A-108; version 5: design v3 direction B). One Phaser game draws the scenery, up to 10 figures in
+// their track rows and the progress bar; an HTML overlay holds every text. One requestAnimationFrame loop drives the
+// engine (loop.ts) and, while active, Phaser. The arena calls only advance and snapshot (R-004).
 import Phaser from 'phaser';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/arena.css';
-import type { Game, GameEvent, Role, Snapshot } from '../engine';
+import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
-import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
+import { boardRows } from './board';
+import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
+import { baselineY, candidates, figureBox, MAX_DRAWN, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
-import { animFor, FinishDirector, frameAt, Motion } from './animation';
+import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FindCut } from './find';
-import { Overlay, STRIP_W, STRIP_X } from './overlay';
+import { BAR_W, BAR_X, BAR_Y, Overlay, TAG_H } from './overlay';
 import { spriteFor } from './placeholder';
+import { planProgress } from './progress';
 import { keyOf, Residency, wantedStrips, type TextureHost } from './residency';
-import { BINS, planStrip } from './strip';
+import { ditherSpecks, planScenery, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
 export interface ArenaOptions {
@@ -25,9 +30,25 @@ export interface ArenaOptions {
   onFinishShown(): void;
 }
 
+/** The shell's flow state (D19, R-017); the arena reads it for the camera and chrome only. */
+export type ArenaFlow =
+  | 'Ready'
+  | 'Countdown'
+  | 'Racing'
+  | 'FinalStretch'
+  | 'Finishing'
+  | 'Verification'
+  | 'Podium'
+  | 'Results'
+  | 'Cancelled';
+
 export interface ArenaHandle {
   setStrings(strings: ArenaStrings, lang: Lang): void;
   setActive(active: boolean): void;
+  /** A-213: the flow state the shell shows; FinalStretch tightens the camera (FR-57). */
+  setFlow(flow: ArenaFlow): void;
+  /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
+  showStill(positions: readonly number[] | null): void;
   readonly controlsSlot: HTMLElement;
   destroy(): void;
 }
@@ -39,7 +60,7 @@ export class ArenaError extends Error {
   }
 }
 
-/** Counters the harness reads (AC-FE-07, AC-FE-09); not part of the index surface. */
+/** Counters the harness reads (Task 3.a and Task 6.a); not part of the index surface. */
 export interface ArenaStats {
   popInFrames: number;
   finishPlaceholderFrames: number;
@@ -47,20 +68,63 @@ export interface ArenaStats {
   uploadLongFrames: number;
   residentStrips: number;
   failedRoles: ReadonlySet<string>;
+  /** Task 6.a (AC-FE-14 b): RACING frames measured, and what they showed. */
+  racingFrames: number;
+  drawnSum: number;
+  drawnMin: number;
+  visibleTagsSum: number;
+  tagCollisionFrames: number;
+  /** Frames where the leader's or the followed runner's tag was not shown. */
+  keyTagMissingFrames: number;
+  /** A-200 (i): frames with a pair other than leader–followed above 20%; (ii) above 50%; (iii, iv) leader–followed above 50%. */
+  over20Frames: number;
+  over50OtherFrames: number;
+  leaderFollowed50Frames: number;
+  /** Frames with the leader followed / another runner followed. */
+  leaderFollowedFrames: number;
+  otherFollowedFrames: number;
+  /** AC-FE-26 d: frames from 2 s after GO until the followed runner is within 10% of the finish, and those at 35% to 45%. */
+  xShareFrames: number;
+  xShareInside: number;
+  longestPanMs: number;
+  sceneryTextureBytes: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
 const traceByHandle = new WeakMap<ArenaHandle, () => unknown>();
 /** Harness-only: the finish trace the e2e checks read. Not part of the index surface. */
 export const arenaTrace = (h: ArenaHandle): unknown => traceByHandle.get(h)?.();
-
+const holdByHandle = new WeakMap<ArenaHandle, (lane: number | null) => void>();
+/** Harness-only (A-200, `find=`): follow `lane` for the rest of the race, as design v3 measured; null releases. */
+export const arenaHoldFollow = (h: ArenaHandle, lane: number | null): void => holdByHandle.get(h)?.(lane);
 
 const W = 1280;
 const H = 720;
 const CELL = 128;
 const FEET_Y = 120; // FR-49: feet on y 120 of the 128 px cell
-const STRIP = { x: STRIP_X, y: 640, w: STRIP_W, h: 32 };
-const COLOR = { plate: 0x241b5e, sky: 0xffd9b0, field: 0x6dbe8b, road: 0xc98b5a, density: 0x8f86d6, signal: 0xffd23f, white: 0xffffff };
+/** Race area (A-176): y 48 to 656 on the 1280x720 stage (72 to 984 at 1080p); the band below is 64 px (8.9%). */
+const AREA = { x0: 0, y0: 48, w: W, h: 608 };
+const AREA_BOX: Box = { x0: AREA.x0, y0: AREA.y0, x1: AREA.x0 + AREA.w, y1: AREA.y0 + AREA.h };
+const BAND_Y = AREA.y0 + AREA.h;
+const SKY_END = 92;
+const TRACK_TOP = baselineY(0, H) - 52;
+const COLOR = {
+  plate: 0x241b5e,
+  plate2: 0x3a2f7a,
+  sky: 0xffd9b0,
+  cloud: 0xfff1e0,
+  hill: 0xe7a46b,
+  tree: 0x4f9a68,
+  fence: 0x8a5a3a,
+  field: 0x6dbe8b,
+  road: 0xc98b5a,
+  roadDark: 0xb87c4d,
+  speck: 0x9c6a42,
+  laneLine: 0xe8c39a,
+  density: 0x8f86d6,
+  signal: 0xffd23f,
+  white: 0xffffff,
+};
 
 function webglAvailable(): boolean {
   const c = document.createElement('canvas');
@@ -97,21 +161,72 @@ class ArenaScene extends Phaser.Scene {
   sprites: Phaser.GameObjects.Sprite[] = [];
   /** Sprites ever made: the pool is made once and reused race after race (AC-FE-14 b, QA-07). */
   created = 0;
-  strip!: Phaser.GameObjects.Graphics;
+  scenery!: Phaser.GameObjects.Graphics;
+  under!: Phaser.GameObjects.Graphics;
+  bar!: Phaser.GameObjects.Graphics;
 
   create(): void {
-    const g = this.add.graphics();
-    g.fillStyle(COLOR.sky).fillRect(0, 64, W, 170);
-    g.fillStyle(COLOR.field).fillRect(0, 234, W, 234);
-    g.fillStyle(COLOR.road).fillRect(0, 262, W, 130);
-    g.fillStyle(COLOR.plate).fillRect(0, 468, W, H - 468);
-    this.strip = this.add.graphics().setDepth(10);
+    this.scenery = this.add.graphics().setDepth(0);
+    this.under = this.add.graphics().setDepth(1);
+    this.bar = this.add.graphics().setDepth(100);
     for (let i = 0; i < MAX_DRAWN; i++) {
       this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
       this.created++;
     }
   }
 }
+
+/** FR-62, A-182: sky, far hills (0.15), near trees and fence (0.5), the track with world-fixed dither, rows, markers, lines. */
+function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean): { markers: { pct: number; x: number }[] } {
+  const p = planScenery(view, AREA, reduced);
+  const px = SCENERY_PX;
+  g.clear();
+  g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
+  g.fillStyle(COLOR.sky).fillRect(0, AREA.y0, W, SKY_END - AREA.y0);
+  // clouds: flat pixel blocks, still (they sit beyond the far hills)
+  g.fillStyle(COLOR.cloud);
+  for (const [cx, cy] of [[140, 58], [520, 64], [930, 56]] as const) g.fillRect(cx, cy, px * 10, px * 2).fillRect(cx + px * 2, cy - px, px * 6, px);
+  // far hills at parallax 0.15: a repeating stepped silhouette
+  g.fillStyle(COLOR.hill);
+  const farShift = ((p.far % 240) + 240) % 240;
+  for (let x = -240 + farShift; x < W; x += px * 3) {
+    const k = Math.floor((x - farShift) / (px * 3));
+    const h = 6 + ((k * 7) % 11);
+    g.fillRect(x, SKY_END - h * px * 0.5, px * 3, h * px * 0.5);
+  }
+  // near layer at parallax 0.5: field strip, round trees and a fence
+  g.fillStyle(COLOR.field).fillRect(0, SKY_END, W, TRACK_TOP - SKY_END);
+  const nearShift = ((p.near % 160) + 160) % 160;
+  g.fillStyle(COLOR.tree);
+  for (let x = -160 + nearShift; x < W + 40; x += 160) g.fillCircle(x, SKY_END + 4, px * 4).fillCircle(x + 70, SKY_END + 8, px * 3);
+  g.fillStyle(COLOR.fence);
+  g.fillRect(0, TRACK_TOP - px * 3, W, px);
+  for (let x = -40 + (nearShift % 40); x < W; x += 40) g.fillRect(x, TRACK_TOP - px * 5, px, px * 5);
+  // the track, with darker bands on alternate rows and a 1 px light lane line at each row's foot
+  g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, BAND_Y - TRACK_TOP);
+  for (let r = 0; r < ROWS; r++) {
+    const y = baselineY(r, H);
+    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - (82 * H) / 1080 + 6, W, (82 * H) / 1080);
+    g.fillStyle(COLOR.laneLine).fillRect(0, y + 4, W, 1);
+  }
+  g.fillStyle(COLOR.speck);
+  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: BAND_Y - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
+  for (const m of p.markers) {
+    g.fillStyle(COLOR.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, BAND_Y - TRACK_TOP);
+    g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
+  }
+  if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, BAND_Y - TRACK_TOP);
+  if (p.finishX !== null) {
+    for (let y = TRACK_TOP, i = 0; y < BAND_Y; y += px, i++) {
+      g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);
+      g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
+    }
+  }
+  return { markers: p.markers };
+}
+
+const cap1 = (p: number) => (p > 1 ? 1 : p < 0 ? 0 : p);
 
 export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHandle {
   if (!webglAvailable()) throw new ArenaError('WEBGL_UNAVAILABLE');
@@ -177,20 +292,41 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let lastNow = performance.now();
   const finish = new FinishDirector();
   const motion = new Motion();
-  let prevTarget: number | null = null;
-  let celebrateFrom: number | null = null;
+  const animClock = new AnimClock();
+  const camera = new CameraView();
+  let skipped = new Set<number>();
+  let flow: ArenaFlow = 'Ready';
+  let still: number[] | null = null;
+  let hold: number | null = null;
   let prevState = '';
-  let prevWinner = false;
   let prevSeed: number | null = null;
-  /** Harness-only trace for the finish e2e checks (AC-FE-12): what each drawn lane shows, and when. */
+  let racingSince: number | null = null;
+  let panStart: { followed: number; at: number } | null = null;
+  const stats = {
+    racingFrames: 0,
+    drawnSum: 0,
+    drawnMin: Infinity,
+    visibleTagsSum: 0,
+    tagCollisionFrames: 0,
+    keyTagMissingFrames: 0,
+    over20Frames: 0,
+    over50OtherFrames: 0,
+    leaderFollowed50Frames: 0,
+    leaderFollowedFrames: 0,
+    otherFollowedFrames: 0,
+    xShareFrames: 0,
+    xShareInside: 0,
+    longestPanMs: 0,
+  };
+  /** Harness-only trace for the finish e2e checks: what each drawn lane shows, and when. */
   const trace = {
-    winnerAt: null as number | null,
-    celebrateFrom: null as number | null,
+    finishedAt: null as number | null,
     finishShownAt: [] as number[],
-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number; runMs: number }[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[],
+    followed: null as number | null,
+    view: { center: 0, span: 0 } as View,
     /** performance.now() of the last drawn frame. */
     at: 0,
-    /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
     ticks: 0,
     draws: 0,
     wantedWhileInactive: 0,
@@ -226,69 +362,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   resize.observe(root);
   fit();
 
-
-  const draw = (snap: Snapshot, plan: CameraPlan, now: number, dt: number, cut: boolean, pinLane: number | null) => {
-    const shown: { roleId: string; anim: Anim }[] = [];
-    trace.shown = [];
-    const celebrating = celebrateFrom !== null && snap.winner ? snap.winner.lane : null;
-    const reduced = reducedMotion.matches;
-    // Natural movement (Virgo, 2026-12-09): legs follow speed, no lockstep, eased x in rank order, a stride bob.
-    const moved = motion.step(dt, plan.drawn, snap.positions, {
-      anim: (lane) => animFor(snap.state, lane, celebrating),
-      cut,
-      reduced,
-    });
-    scene.sprites.forEach((sp, i) => {
-      const d = plan.drawn[i];
-      const p = d && snap.participants[d.lane];
-      const role = p && roles.get(p.roleId);
-      if (!d || !role) {
-        sp.setVisible(false);
-        return;
-      }
-      const anim = animFor(snap.state, d.lane, celebrating);
-      const m = moved[i] as { x: number; frame: number; bob: number };
-      // Victory and defeat keep their fixed timing from the celebration start (AC-FE-12 b).
-      const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, celebrateFrom as number, reduced) : m.frame;
-      shown.push({ roleId: role.id, anim });
-      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
-      const pick = spriteFor(role, anim, (k) => residency.isReady(k));
-      if (!phaser.textures.exists(pick.key)) {
-        sp.setVisible(false); // placeholder itself not loaded yet
-        return;
-      }
-      sp.setTexture(pick.key, frameNo);
-      if (pick.tint === null) sp.clearTint();
-      else sp.setTint(pick.tint);
-      sp.setPosition(m.x, d.baseline - m.bob).setScale(d.scale).setDepth(d.row).setVisible(true);
-    });
-    residency.shown(shown, failedRoles, finish.since === null ? null : now - finish.since);
-
-    const s = planStrip(snap, pinLane, plan.span);
-    const g = scene.strip.clear();
-    const max = Math.max(1, ...s.bins);
-    const bw = STRIP.w / BINS;
-    g.fillStyle(COLOR.density);
-    s.bins.forEach((c, i) => {
-      if (c === 0) return;
-      const h = Math.max(3, (c / max) * STRIP.h);
-      g.fillRect(STRIP.x + i * bw + 1, STRIP.y + STRIP.h - h, bw - 2, h);
-    });
-    const xOf = (at: number) => STRIP.x + Math.min(1, Math.max(0, at)) * STRIP.w;
-    const bx0 = xOf(s.bracket.start);
-    const bx1 = xOf(s.bracket.end);
-    g.lineStyle(6, COLOR.plate).strokeRect(bx0, STRIP.y - 4, Math.max(4, bx1 - bx0), STRIP.h + 8);
-    g.lineStyle(2, COLOR.signal).strokeRect(bx0, STRIP.y - 4, Math.max(4, bx1 - bx0), STRIP.h + 8);
-    for (const d of s.dots) {
-      g.fillStyle(COLOR.plate).fillCircle(xOf(d.at), STRIP.y + STRIP.h / 2, 6);
-      g.fillStyle(COLOR.white).fillCircle(xOf(d.at), STRIP.y + STRIP.h / 2, 4);
-    }
-    if (s.pin) {
-      g.fillStyle(COLOR.plate).fillCircle(xOf(s.pin.at), STRIP.y - 8, 7);
-      g.fillStyle(COLOR.signal).fillCircle(xOf(s.pin.at), STRIP.y - 8, 5);
-    }
-  };
-
   const frame = () => {
     if (destroyed) return;
     raf = requestAnimationFrame(frame);
@@ -299,77 +372,180 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (destroyed) return; // the host destroyed the arena from onEvents (RV-FE-10)
     trace.ticks++;
     lastSnap = snap;
-    // A new race (Q-02): no cut, no pin and no find text carry over. A host may go from the celebration straight to
-    // the countdown with no READY frame (restart and startRace in one task), so a cleared winner or a new seed counts
-    // too (RV-FE-08).
-    const newRace =
-      (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) ||
-      (prevWinner && !snap.winner) ||
-      snap.seed !== prevSeed;
+    const state: GameState = snap.state;
+    // A new race (Q-02): no find, pin, hold or animation state carries over.
+    const newRace = (state !== prevState && (state === 'SETUP' || state === 'READY')) || snap.seed !== prevSeed;
     if (newRace) {
       overlay.resetFind();
       findCut.reset();
       motion.reset();
+      animClock.reset();
+      camera.reset();
+      skipped = new Set();
+      hold = null;
+      racingSince = null;
+      panStart = null;
     }
-    prevState = snap.state;
-    prevWinner = !!snap.winner;
+    if (state === 'RACING' && racingSince === null) racingSince = now;
+    prevState = state;
     prevSeed = snap.seed;
 
-    const victoryReady = (lane: number) => {
-      const p = snap.participants[lane];
-      return !!p && residency.isReady(keyOf(p.roleId, 'victory'));
-    };
-    const fin = finish.frame(snap.winner, now, victoryReady);
-    celebrateFrom = fin.celebrateFrom;
-    trace.winnerAt = finish.since;
-    trace.celebrateFrom = fin.celebrateFrom;
+    const fin = finish.frame(state, now);
+    trace.finishedAt = fin.finishedAt;
     if (fin.finishShown) {
       trace.finishShownAt.push(now);
       options.onFinishShown();
       if (destroyed) return; // the host destroyed the arena from onFinishShown (RV-FE-10)
     }
 
-    const racing = snap.state === 'RACING';
-    if (!racing) findCut.followLeader(); // BR-07: no find cut outside the race
-    const found = findCut.frame(now, runReady);
+    const positions = still ?? snap.positions;
+    const n = snap.participants.length;
+    // A-195, A-189: finishers run on past the stopped camera and slow to a stop at 70% of the width, so the victory,
+    // idle and defeat beats stay in view; the still (A-212) and the progress bar cap at the finish.
+    const runOut = 1 + 0.3 * camera.view.span;
+    const pos = (l: number) => {
+      const p = positions[l] ?? 0;
+      return p < 0 ? 0 : p > runOut ? runOut : p;
+    };
+    const leader = snap.top10[0] ?? 0;
+    // A-201: find on the start line and while racing; not in the countdown or after FINISHED.
+    const findAllowed = state === 'READY' || state === 'RACING';
+    if (!findAllowed) findCut.followLeader();
+    const found = hold ?? findCut.frame(now, runReady);
     if (found !== cutLane) {
       cutLane = found;
       cutStartedAt = now;
     }
-    // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
-    const target = snap.winner ? fin.target : found;
-    const plan = planCamera(snap, target === null ? null : { lane: target });
-    const cut = target !== prevTarget; // a camera cut stays a cut: no easing across it
-    prevTarget = target;
-    const wanted = wantedStrips({
-      state: snap.state,
-      participants: snap.participants,
-      ranked: plan.ranked,
-      drawn: plan.drawn.map((d) => d.lane),
-      target: findCut.wantedLane,
-      winnerLane: snap.winner?.lane ?? null,
+    const followed = found !== null && found < n ? found : leader;
+    const inTop = new Set(snap.top10);
+    const ranked = [...snap.top10];
+    for (let l = 0; l < n; l++) if (!inTop.has(l)) ranked.push(l);
+    const atStart = state === 'READY' || state === 'START_COUNTDOWN';
+    const cands = candidates(state, atStart ? Array.from({ length: n }, (_, l) => l) : ranked, found);
+    const reduced = reducedMotion.matches;
+    const target = still
+      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }).span }
+      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: flow === 'FinalStretch' });
+    const view = camera.step(target, followed, dt, reduced);
+    trace.view = view;
+    trace.followed = followed;
+    // FR-27 pan timing for the report: from a change of followed runner until the view centre reaches its target.
+    if (panStart === null || panStart.followed !== followed) panStart = { followed, at: now };
+    else if (Math.abs(view.center - target.center) < 1e-9 && panStart.at >= 0) {
+      stats.longestPanMs = Math.max(stats.longestPanMs, now - panStart.at - dt);
+      panStart.at = -1;
+    }
+    const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
+    const box = (l: number, scale: number) => figureBox(xOf(l), baselineY(rowOf(l), H), scale);
+    // Rule 4: a figure outside the race area is not drawn (the leader and the followed runner still are).
+    const onScreen = cands.filter((l) => {
+      const x = xOf(l);
+      return x > -40 && x < W + 40;
     });
-    residency.update(wanted); // also while inactive: READY happens while WI-03 shows Reveal (AC-FE-14 a)
+    const pick = pickDrawn({ candidates: onScreen, leader, followed, box, skipped });
+    skipped = pick.skipped;
+    const drawnRank = cands.filter((l) => pick.drawn.some((d) => d.lane === l));
+    for (const l of [followed, leader]) if (!drawnRank.includes(l) && pick.drawn.some((d) => d.lane === l)) drawnRank.unshift(l);
+
+    const crossed = (l: number) => (snap.positions[l] ?? 0) >= 1;
+    const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
+    const ctx: AnimContext = { crossed, finishWinner: snap.winner?.method === 'finish' ? snap.winner.lane : null, picked };
+    const animOf = (l: number) => animFor(state, l, ctx);
+    const drawnAnims = pick.drawn.map((d) => ({ lane: d.lane, anim: animOf(d.lane) }));
+
+    const wanted = wantedStrips({
+      state,
+      participants: snap.participants,
+      ranked,
+      drawn: pick.drawn.map((d) => d.lane),
+      target: findCut.wantedLane ?? hold,
+      drawnAnims,
+    });
+    residency.update(wanted); // also while inactive: READY happens while the shell shows Reveal (AC-FE-14 a)
     if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
-    if (active && ready && snap.participants.length > 0) {
+
+    if (active && ready && n > 0) {
       trace.draws++;
       trace.at = now;
-      const strip = findCut.pin !== null && findCut.pin < snap.participants.length ? findCut.pin : null;
-      draw(snap, plan, now, dt, cut, strip);
-      const pinPlan = strip === null ? null : planStrip(snap, strip, plan.span).pin;
-      overlay.update(
-        snap,
-        plan.drawn.map((d) => d.lane),
-        plan.ranked,
-        plan.focus,
-        {
-          enabled: racing,
-          following: findCut.following,
-          pin: pinPlan,
-          cut: cutLane === null ? null : { lane: cutLane, startedAt: cutStartedAt },
+      const { markers } = drawScenery(scene.scenery, view, reduced);
+      // Motion in rank order; sprites by row, back rows first.
+      const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
+      const moved = motion.step(
+        dt,
+        drawnRank.map((l) => ({ lane: l, x: xOf(l), scale: (byLane.get(l) as { scale: number }).scale })),
+        positions,
+        { anim: animOf, cut: true, reduced }, // x straight from the camera: the camera eases, and the draw rule saw these boxes
+      );
+      const movedBy = new Map(moved.map((m) => [m.lane, m]));
+      const under = scene.under.clear();
+      const shownStrips: { roleId: string; anim: Anim; msSinceFinishChange: number | null }[] = [];
+      trace.shown = [];
+      scene.sprites.forEach((sp, i) => {
+        const d = pick.drawn[i];
+        const p = d && snap.participants[d.lane];
+        const role = p && roles.get(p.roleId);
+        if (!d || !role) {
+          sp.setVisible(false);
+          return;
+        }
+        const anim = animOf(d.lane);
+        const since = animClock.since(d.lane, anim, now);
+        const m = movedBy.get(d.lane) as { x: number; frame: number; bob: number };
+        const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, since, reduced) : m.frame;
+        const finishChange = anim === 'victory' || anim === 'defeat' || (anim === 'idle' && !atStart);
+        shownStrips.push({ roleId: role.id, anim, msSinceFinishChange: finishChange ? now - since : null });
+        const baseline = baselineY(d.row, H);
+        trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
+        // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
+        under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
+        if (d.lane === followed) {
+          under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64, 16);
+          under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60, 13);
+          under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50, 8);
+        }
+        const pickTex = spriteFor(role, anim, (k) => residency.isReady(k));
+        if (!phaser.textures.exists(pickTex.key)) {
+          sp.setVisible(false); // placeholder itself not loaded yet
+          return;
+        }
+        sp.setTexture(pickTex.key, frameNo);
+        if (pickTex.tint === null) sp.clearTint();
+        else sp.setTint(pickTex.tint);
+        sp.setPosition(m.x, baseline - m.bob).setScale(d.scale).setDepth(10 + d.row + (d.lane === followed ? 0.5 : 0)).setVisible(true);
+      });
+      residency.shown(shownStrips, failedRoles);
+
+      // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
+      const figures = pick.drawn.map((d) => {
+        const m = movedBy.get(d.lane) as { x: number; bob: number };
+        return { lane: d.lane, box: figureBox(m.x, baselineY(d.row, H), d.scale) };
+      });
+      const tags = layoutTags({
+        figures,
+        order: drawnRank,
+        leader,
+        followed: followed === leader ? null : followed,
+        size: (l) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), l === leader ? 'leader' : l === followed ? 'followed' : 'plain'),
+        area: AREA_BOX,
+      });
+
+      const progress = planProgress(snap, followed === leader ? null : followed, view, findCut.pin !== null && findCut.pin < n ? findCut.pin : found);
+      drawBar(scene.bar, progress);
+      overlay.update(snap, {
+        board: boardRows(snap),
+        tags,
+        markers,
+        progress,
+        ranked,
+        find: {
+          enabled: findAllowed,
+          following: hold === null && findCut.following,
+          cut: cutLane === null || hold !== null ? null : { lane: cutLane, startedAt: cutStartedAt },
           now,
         },
-      );
+      });
+
+      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figures.find((f) => f.lane === d.lane)!.box })), tags, leader, followed, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -377,6 +553,80 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     residency.endFrame(dt);
   };
+
+  /** Task 6.a counters over RACING frames (AC-FE-14 b, AC-FE-26 b to d, A-200). */
+  const measure = (
+    figs: { lane: number; box: Box }[],
+    tags: readonly { lane: number; x: number; y: number; hidden: boolean }[],
+    leader: number,
+    followed: number,
+    xOf: (l: number) => number,
+    pos: (l: number) => number,
+    now: number,
+  ) => {
+    stats.racingFrames++;
+    stats.drawnSum += figs.length;
+    stats.drawnMin = Math.min(stats.drawnMin, figs.length);
+    const shown = tags.filter((t) => !t.hidden);
+    stats.visibleTagsSum += shown.length;
+    const tagBox = (t: { lane: number; x: number; y: number }) => ({ x0: t.x, y0: t.y, x1: t.x + overlay.tagSize(tagText(lastSnap?.participants[t.lane]?.name ?? ''), t.lane === leader ? 'leader' : t.lane === followed ? 'followed' : 'plain').w, y1: t.y + TAG_H });
+    let collide = false;
+    for (let i = 0; i < shown.length && !collide; i++)
+      for (let j = i + 1; j < shown.length; j++) if (overlapShare(tagBox(shown[i]!), tagBox(shown[j]!)) > 0) collide = true;
+    if (collide) stats.tagCollisionFrames++;
+    if (!shown.some((t) => t.lane === leader) || !shown.some((t) => t.lane === followed)) stats.keyTagMissingFrames++;
+    let over20 = false;
+    let over50Other = false;
+    let lf50 = false;
+    for (let i = 0; i < figs.length; i++)
+      for (let j = i + 1; j < figs.length; j++) {
+        const a = figs[i]!;
+        const b = figs[j]!;
+        const share = overlapShare(a.box, b.box);
+        const lfPair = (a.lane === leader && b.lane === followed) || (a.lane === followed && b.lane === leader);
+        if (lfPair) {
+          if (share > 0.5) lf50 = true;
+        } else {
+          if (share > 0.2) over20 = true;
+          if (share > 0.5) over50Other = true;
+        }
+      }
+    if (over20) stats.over20Frames++;
+    if (over50Other) stats.over50OtherFrames++;
+    if (followed === leader) stats.leaderFollowedFrames++;
+    else {
+      stats.otherFollowedFrames++;
+      if (lf50) stats.leaderFollowed50Frames++;
+    }
+    if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 0.9) {
+      stats.xShareFrames++;
+      const share = xOf(followed) / W;
+      if (share >= FOLLOW_AT - 0.05 && share <= FOLLOW_AT + 0.05) stats.xShareInside++;
+    }
+  };
+
+  /** FR-25: the progress bar in the bottom band. */
+  function drawBar(g: Phaser.GameObjects.Graphics, p: ReturnType<typeof planProgress>): void {
+    g.clear();
+    g.fillStyle(COLOR.plate).fillRect(0, BAND_Y, W, H - BAND_Y);
+    const xOf = (at: number) => BAR_X + at * BAR_W;
+    g.fillStyle(COLOR.density).fillRect(BAR_X, BAR_Y - 1, BAR_W, 3);
+    g.fillStyle(COLOR.white, 0.18).fillRect(xOf(p.window.start), BAR_Y - 12, Math.max(2, (p.window.end - p.window.start) * BAR_W), 24);
+    g.lineStyle(1.5, COLOR.white).strokeRect(xOf(p.window.start), BAR_Y - 12, Math.max(2, (p.window.end - p.window.start) * BAR_W), 24);
+    g.fillStyle(COLOR.white, 0.55);
+    for (const t of p.ticks) g.fillRect(xOf(t) - 1, BAR_Y - 5, 2, 11);
+    if (p.followed) g.fillStyle(COLOR.white).fillTriangle(xOf(p.followed.at), BAR_Y + 7, xOf(p.followed.at) - 5, BAR_Y + 15, xOf(p.followed.at) + 5, BAR_Y + 15);
+    if (p.leader) {
+      const x = xOf(p.leader.at);
+      g.fillStyle(COLOR.plate).fillTriangle(x, BAR_Y - 8, x - 8, BAR_Y, x + 8, BAR_Y).fillTriangle(x, BAR_Y + 8, x - 8, BAR_Y, x + 8, BAR_Y);
+      g.fillStyle(COLOR.signal).fillTriangle(x, BAR_Y - 6, x - 6, BAR_Y, x + 6, BAR_Y).fillTriangle(x, BAR_Y + 6, x - 6, BAR_Y, x + 6, BAR_Y);
+    }
+    if (p.pin) {
+      g.fillStyle(COLOR.plate).fillCircle(xOf(p.pin.at), BAR_Y + 14, 5);
+      g.fillStyle(COLOR.signal).fillCircle(xOf(p.pin.at), BAR_Y + 14, 3.5);
+    }
+  }
+
   raf = requestAnimationFrame(frame);
 
   const handle: ArenaHandle = {
@@ -389,6 +639,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (on && !active) motion.reset();
       active = on;
       root.hidden = !on;
+    },
+    setFlow(f) {
+      flow = f;
+    },
+    showStill(p) {
+      still = p ? p.map(cap1) : null;
     },
     destroy() {
       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
@@ -405,6 +661,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
   };
   traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
+  holdByHandle.set(handle, (lane) => {
+    hold = lane;
+  });
   statsByHandle.set(handle, () => ({
     popInFrames: residency.popInFrames,
     finishPlaceholderFrames: residency.finishPlaceholderFrames,
@@ -412,6 +671,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     uploadLongFrames: residency.uploadLongFrames,
     residentStrips: residency.residentCount,
     failedRoles,
+    ...stats,
+    drawnMin: stats.drawnMin === Infinity ? 0 : stats.drawnMin,
+    sceneryTextureBytes: SCENERY_TEXTURE_BYTES,
   }));
   return handle;
 }

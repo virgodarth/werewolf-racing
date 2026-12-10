@@ -21,7 +21,12 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
   it('RV-FE-05: perfResult, which the harness publishes, carries exactly PERF_FIELDS in order, with heapBytes null when absent', () => {
     const r = new PerfRecorder();
     for (let i = 0; i < 100; i++) r.frame(1000 / 60);
-    const stats = { uploadLongFrames: 2, peakTextureBytes: 27e6, popInFrames: 3, finishPlaceholderFrames: 1 };
+    const stats = {
+      uploadLongFrames: 2, peakTextureBytes: 27e6, popInFrames: 3, finishPlaceholderFrames: 1,
+      racingFrames: 200, drawnSum: 1900, drawnMin: 8, visibleTagsSum: 1500, tagCollisionFrames: 0, keyTagMissingFrames: 0,
+      over20Frames: 6, over50OtherFrames: 0, leaderFollowed50Frames: 2, otherFollowedFrames: 100,
+      xShareFrames: 150, xShareInside: 148, longestPanMs: 390, sceneryTextureBytes: 0,
+    };
     const withHeap = perfResult('Mac', r, stats, 1036670, 20e6);
     expect(Object.keys(withHeap)).toEqual([...PERF_FIELDS]);
     expect(withHeap).toMatchObject({ device: 'Mac', uploadLongFrames: 2, peakTextureBytes: 27e6, artBytes: 1036670, popInFrames: 3, finishPlaceholderFrames: 1, heapBytes: 20e6, longFrames: 0 });
@@ -29,7 +34,22 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
     expect(perfResult('Safari', r, stats, 0, null).heapBytes).toBeNull();
   });
 
-  it('the result carries exactly the ten fields the gate reads', () => {
+  it('AC-FE-14 b: the Task 6.a fields: drawn mean and minimum, tags, collisions, A-200 shares, x share, pan, scenery bytes', () => {
+    const r = new PerfRecorder();
+    r.frame(16);
+    const stats = {
+      uploadLongFrames: 0, peakTextureBytes: 0, popInFrames: 0, finishPlaceholderFrames: 0,
+      racingFrames: 200, drawnSum: 1900, drawnMin: 8, visibleTagsSum: 1500, tagCollisionFrames: 1, keyTagMissingFrames: 0,
+      over20Frames: 6, over50OtherFrames: 0, leaderFollowed50Frames: 2, otherFollowedFrames: 100,
+      xShareFrames: 150, xShareInside: 147, longestPanMs: 390, sceneryTextureBytes: 0,
+    };
+    expect(perfResult('Mac', r, stats, 0, null)).toMatchObject({
+      drawnMean: 9.5, drawnMin: 8, visibleTagsMean: 7.5, tagCollisionFrames: 1, over20Share: 0.03, over50OtherFrames: 0,
+      leaderFollowed50Share: 0.02, followedXShare: 0.98, longestPanMs: 390, sceneryTextureBytes: 0, racingFrames: 200,
+    });
+  });
+
+  it('the result carries the ten Task 3.a fields first, then the Task 6.a fields', () => {
     expect(PERF_FIELDS).toEqual([
       'device',
       'medianFps',
@@ -41,6 +61,18 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
       'popInFrames',
       'finishPlaceholderFrames',
       'heapBytes',
+      'drawnMean',
+      'drawnMin',
+      'visibleTagsMean',
+      'tagCollisionFrames',
+      'keyTagMissingFrames',
+      'over20Share',
+      'over50OtherFrames',
+      'leaderFollowed50Share',
+      'followedXShare',
+      'longestPanMs',
+      'sceneryTextureBytes',
+      'racingFrames',
     ]);
   });
 });

@@ -33,10 +33,12 @@ export const countGlDraws = (page: Page) =>
 export const glDraws = (page: Page) => page.evaluate(() => (window as unknown as { __glDraws: number }).__glDraws);
 
 export type Trace = {
-  winnerAt: number | null;
-  celebrateFrom: number | null;
+  /** performance.now() of the first frame whose snapshot state is FINISHED (A-204). */
+  finishedAt: number | null;
   finishShownAt: number[];
-  shown: { lane: number; anim: string; frame: number; scale: number; x: number; bob: number; runMs: number }[];
+  shown: { lane: number; anim: string; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[];
+  followed: number | null;
+  view: { center: number; span: number };
   at: number;
   ticks: number;
   draws: number;

@@ -10,7 +10,7 @@ const input = (over: Partial<WantInput>): WantInput => ({
   ranked: lanes(60),
   drawn: lanes(10),
   target: null,
-  winnerLane: null,
+  drawnAnims: [],
   ...over,
 });
 
@@ -42,25 +42,25 @@ const blob = new Blob(['x']);
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('wanted strips per state (AC-FE-07 a)', () => {
-  it('READY: idle for lanes 0 to 9 and run for the start top 20', () => {
+  it('READY: idle for lanes 0 to 9 and run for the start top 30', () => {
     const w = wantedStrips(input({ state: 'READY', drawn: [] }));
     expect(w.filter((k) => k.endsWith('/idle'))).toEqual(lanes(10).map((l) => keyOf(`R${String(l).padStart(3, '0')}`, 'idle')));
-    expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(20);
+    expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(30);
   });
 
-  it('START_COUNTDOWN: idle for the drawn, run for drawn and top 20', () => {
+  it('START_COUNTDOWN: idle for the drawn, run for drawn and top 30', () => {
     const w = wantedStrips(input({ state: 'START_COUNTDOWN' }));
     expect(w.filter((k) => k.endsWith('/idle'))).toHaveLength(10);
-    expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(20);
+    expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(30);
   });
 
-  it('RACING: run for drawn, top 20 and the target; nothing else', () => {
+  it('RACING: run for drawn, top 30 and the target; nothing else', () => {
     const w = wantedStrips(input({ drawn: [40, 41], target: 55 }));
-    expect(new Set(w)).toEqual(new Set([...lanes(20), 40, 41, 55].map((l) => keyOf(participants[l]!.roleId, 'run'))));
+    expect(new Set(w)).toEqual(new Set([...lanes(30), 40, 41, 55].map((l) => keyOf(participants[l]!.roleId, 'run'))));
   });
 
-  it('after the winner: victory for the winner, defeat for every other drawn role', () => {
-    const w = wantedStrips(input({ state: 'FINISHED', drawn: [3, 4, 5], winnerLane: 4 }));
+  it('RACING and after: each drawn lane own animation (victory, idle after crossing, defeat at FINISHED) (AC-FE-15 a)', () => {
+    const w = wantedStrips(input({ state: 'FINISHED', drawn: [3, 4, 5], drawnAnims: [{ lane: 4, anim: 'victory' }, { lane: 3, anim: 'defeat' }, { lane: 5, anim: 'defeat' }] }));
     expect(w.sort()).toEqual([keyOf('R003', 'defeat'), keyOf('R004', 'victory'), keyOf('R005', 'defeat')]);
   });
 
@@ -155,27 +155,30 @@ describe('residency (AC-FE-07 b to f)', () => {
     const r = new Residency(host, blobFor);
     const failed = new Set(['BAD']);
     r.update([keyOf('R1', 'run')]);
-    r.shown([{ roleId: 'BAD', anim: 'run' }], failed, null);
+    r.shown([{ roleId: 'BAD', anim: 'run', msSinceFinishChange: null }], failed);
     expect(r.popInFrames).toBe(0);
-    r.shown([{ roleId: 'R1', anim: 'run' }, { roleId: 'BAD', anim: 'run' }], failed, null);
+    r.shown([{ roleId: 'R1', anim: 'run', msSinceFinishChange: null }, { roleId: 'BAD', anim: 'run', msSinceFinishChange: null }], failed);
     expect(r.popInFrames).toBe(1);
     host.waiting.forEach((f) => f());
     await flush();
     expect(r.isReady(keyOf('R1', 'run'))).toBe(true);
-    r.shown([{ roleId: 'R1', anim: 'run' }], failed, null);
+    r.shown([{ roleId: 'R1', anim: 'run', msSinceFinishChange: null }], failed);
     expect(r.popInFrames).toBe(1);
   });
 
-  it('c: within 250 ms after the winner a placeholder counts as finishPlaceholderFrames, not pop-in', () => {
+  it('AC-FE-15 e: within 250 ms after a runner animation change at its crossing or at FINISHED a placeholder counts apart', () => {
     const host = new FakeHost();
     host.auto = false;
     const r = new Residency(host, blobFor);
-    const shown = [{ roleId: 'R1', anim: 'victory' as const }];
-    r.shown(shown, new Set(), 100);
-    r.shown(shown, new Set(), 249);
+    const at = (ms: number | null) => [{ roleId: 'R1', anim: 'victory' as const, msSinceFinishChange: ms }];
+    r.shown(at(100), new Set());
+    r.shown(at(249), new Set());
     expect([r.popInFrames, r.finishPlaceholderFrames]).toEqual([0, 2]);
-    r.shown(shown, new Set(), 250);
+    r.shown(at(250), new Set());
     expect([r.popInFrames, r.finishPlaceholderFrames]).toEqual([1, 2]);
+    // one runner in its grace and another plain pop-in: the frame is a pop-in
+    r.shown([...at(10), { roleId: 'R2', anim: 'run', msSinceFinishChange: null }], new Set());
+    expect([r.popInFrames, r.finishPlaceholderFrames]).toEqual([2, 2]);
   });
 
   it('d: peakTextureBytes is the running maximum of the texture byte sum', async () => {

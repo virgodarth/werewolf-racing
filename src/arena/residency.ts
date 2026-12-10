@@ -7,7 +7,7 @@ export const CAP = 48;
 export const STRIP_BYTES = 1024 * 128 * 4;
 export const CUT_WAIT_MS = 250;
 export const PLACEHOLDER = 'PLACEHOLDER';
-const TOP_N = 20;
+const TOP_N = 30; // the paced pack reshuffles ranks often: 30 run strips ahead of the drawn top 10 (A-191, Task 6.a)
 const START_DRAWN = 10;
 
 export const keyOf = (roleId: string, anim: Anim): string => `${roleId}/${anim}`;
@@ -19,9 +19,10 @@ export interface WantInput {
   ranked: readonly number[];
   /** Lanes drawn this frame. */
   drawn: readonly number[];
-  /** A find or timeout-pick target. */
+  /** A find target. */
   target: number | null;
-  winnerLane: number | null;
+  /** Each drawn lane's animation this frame (RACING and after), so victory, idle and defeat load as they start. */
+  drawnAnims: readonly { lane: number; anim: Anim }[];
 }
 
 /** AC-FE-07 a: the strips wanted this frame, without duplicates. */
@@ -34,10 +35,9 @@ export function wantedStrips(i: WantInput): string[] {
     }
   };
   const top = i.ranked.slice(0, TOP_N);
-  if (i.winnerLane !== null) {
-    add([i.winnerLane], 'victory');
-    add(i.drawn.filter((l) => l !== i.winnerLane), 'defeat');
-  } else if (i.state === 'READY') {
+  const after = i.state === 'RACING' || i.state === 'FINISHED' || i.state === 'WINNER_CELEBRATION';
+  for (const d of after ? i.drawnAnims : []) add([d.lane], d.anim);
+  if (i.state === 'READY') {
     add(i.participants.slice(0, START_DRAWN).map((p) => p.lane), 'idle');
     add(top, 'run');
   } else if (i.state === 'START_COUNTDOWN') {
@@ -142,10 +142,14 @@ export class Residency {
   }
 
   /** AC-FE-07 c: counts a frame in which a drawn, non-failed role shows the placeholder. */
-  shown(entries: readonly { roleId: string; anim: Anim }[], failed: ReadonlySet<string>, msSinceWinner: number | null): void {
-    const popped = entries.some((e) => !failed.has(e.roleId) && !this.resident.has(keyOf(e.roleId, e.anim)));
-    if (!popped) return;
-    if (msSinceWinner !== null && msSinceWinner < CUT_WAIT_MS) this.finishPlaceholderFrames++;
+  /**
+   * AC-FE-15 e: a frame with a drawn role on the placeholder counts as pop-in, except within 250 ms after that
+   * runner's animation change at its crossing or at FINISHED (`msSinceFinishChange`), which counts apart.
+   */
+  shown(entries: readonly { roleId: string; anim: Anim; msSinceFinishChange: number | null }[], failed: ReadonlySet<string>): void {
+    const popped = entries.filter((e) => !failed.has(e.roleId) && !this.resident.has(keyOf(e.roleId, e.anim)));
+    if (popped.length === 0) return;
+    if (popped.every((e) => e.msSinceFinishChange !== null && e.msSinceFinishChange < CUT_WAIT_MS)) this.finishPlaceholderFrames++;
     else this.popInFrames++;
   }
 

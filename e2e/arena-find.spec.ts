@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const EVIDENCE = process.env.EVIDENCE_DIR;
 const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
 const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES) =>
-  page.goto(`arena.html?seed=1&clock=900&lang=${lang}&names=${encodeURIComponent(names.join('|'))}`);
+  page.goto(`arena.html?seed=1&clock=300&lang=${lang}&names=${encodeURIComponent(names.join('|'))}`);
 const input = (p: Page) => p.getByTestId('find-input');
 const follow = (p: Page) => p.getByTestId('follow-leader');
 const live = (p: Page) => p.getByTestId('find-live');

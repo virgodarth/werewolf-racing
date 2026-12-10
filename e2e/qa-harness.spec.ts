@@ -23,29 +23,34 @@ for (const seed of [1, 2, 3]) {
   });
 }
 
-test('TC-Q02 boundaries start: n=1 clock=22, n=200 clock=900', async ({ page }) => {
-  for (const q of ['n=1&seed=1&clock=22', 'n=200&seed=1&clock=900']) {
+// WI-20261210-01 AC-FE-14 a: the harness takes the six presets only; 22 and 900 are refused.
+test('TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused', async ({ page }) => {
+  for (const q of ['n=1&seed=1&clock=22', 'n=1&seed=1&clock=900', 'n=1&seed=1&clock=45']) {
+    await page.goto(`arena.html?${q}&lang=en`);
+    await expect(page.getByTestId('harness-status')).toContainText('Not started', { timeout: 30_000 });
+  }
+  for (const q of ['n=1&seed=1&clock=30', 'n=200&seed=1&clock=300']) {
     await page.goto(`arena.html?${q}&lang=en`);
     await expect(status(page)).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('harness-status')).not.toContainText('Not started');
   }
 });
 
-test('TC-Q13 one runner: one plate, one row, wins', async ({ page }) => {
+test('TC-Q13 one runner: one name tag, one row, wins', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('arena.html?n=1&seed=1&clock=22&lang=en');
-  await expect(page.getByTestId('caption-plate')).toHaveCount(1, { timeout: 30_000 });
+  await page.goto('arena.html?n=1&seed=1&clock=30&lang=en');
+  await expect(page.locator('[data-testid=name-tag]:visible')).toHaveCount(1, { timeout: 30_000 });
   await expect(page.getByTestId('leaderboard-row')).toHaveCount(1);
   await expect(status(page)).toHaveText(/Finished|Đã về đích/, { timeout: 60_000 });
 });
 
-test('TC-Q14 never more than 10 plates over a 200-runner race', async ({ page }) => {
+test('TC-Q14 never more than 10 name tags over a 200-runner race', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('arena.html?n=200&seed=2&clock=60&lang=en');
-  await expect(page.getByTestId('caption-plate')).not.toHaveCount(0, { timeout: 60_000 });
+  await expect(page.locator('[data-testid=name-tag]:visible')).not.toHaveCount(0, { timeout: 60_000 });
   const max = await page.evaluate(async () => {
     let m = 0, min = 99; const end = Date.now() + 20_000;
-    while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=caption-plate]').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
+    while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=name-tag]:not([hidden])').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
     return { m, min };
   });
   expect(max.m).toBeLessThanOrEqual(10);
@@ -81,7 +86,7 @@ test('TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, on
   await page.route('**/art/sprites/V001/run.webp', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' }));
   await page.route('**/art/sprites/V002/idle.webp', (r) => r.fulfill({ status: 404 }));
   await page.route('**/art/sprites/V003/**', real);
-  await page.goto('arena.html?n=20&seed=1&clock=22&lang=en');
+  await page.goto('arena.html?n=20&seed=1&clock=30&lang=en');
   await expect(page.getByTestId('harness-status')).toContainText('placeholder:', { timeout: 60_000 });
   await expect(page.getByTestId('harness-status')).toContainText('V001');
   await expect(page.getByTestId('harness-status')).toContainText('V002');

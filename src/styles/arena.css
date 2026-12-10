@@ -375,3 +375,180 @@
     transition: none !important;
   }
 }
+
+/* ---------- Version 5 race screen (design v3, direction B), in stage px: 1 stage px = 1.5 px at 1080p ---------- */
+/* Top bar y 0 to 48; race area y 48 to 656 (A-176); bottom band y 656 to 720 (8.9%, R-018). */
+.ar-top {
+  height: 48px;
+  gap: 14px;
+  padding: 0 11px;
+}
+.ar-brand {
+  font-size: 16px;
+  padding: 3px 7px;
+}
+.ar-clock-label {
+  font-size: 11px;
+}
+.ar-clock-digits {
+  font-size: 40px;
+  line-height: 1;
+}
+.ar-status {
+  font-size: 11px;
+  padding: 4px 10px;
+}
+/* The one ranked list, floating over the top right of the race area (x 1053 to 1269, from y 56) */
+.ar-board {
+  top: 56px;
+  right: 11px;
+  width: 216px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  background: rgba(36, 27, 94, 0.92);
+}
+.ar-board h2 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.ar-board ol,
+.ar-board ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ar-row {
+  grid-template-columns: 18px 1fr;
+  gap: 6px;
+  min-height: 20px;
+}
+.ar-board ul .ar-row {
+  grid-template-columns: 1fr;
+}
+.ar-row-rank {
+  color: var(--color-muted-on-plate);
+  font-size: 12px;
+}
+.ar-board ol .ar-row:first-child .ar-row-rank {
+  color: var(--color-signal);
+}
+.ar-row-name {
+  font-size: 10px;
+}
+/* Floating name tags (A-173): 15 px at 1080p, plate at 92%, 6 px radius, 4 x 7 px padding */
+.ar-tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ar-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 2.67px 4.67px;
+  border-radius: 4px;
+  background: rgba(36, 27, 94, 0.92);
+  color: #fff;
+  font: 600 10px/12.67px var(--font-text);
+  white-space: nowrap;
+}
+.ar-tag.leader {
+  background: var(--color-signal);
+  color: var(--color-plate);
+}
+.ar-tag.followed {
+  box-shadow: 0 0 0 1.33px #fff;
+}
+.ar-tag.followed::before {
+  content: '';
+  display: inline-block;
+  margin-right: 3px;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  border-bottom: 6px solid currentColor;
+  vertical-align: 0;
+}
+/* Distance marker labels (A-182) */
+.ar-markers {
+  position: absolute;
+  top: 84px;
+  left: 0;
+  width: 1280px;
+}
+.ar-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--color-plate);
+  color: #fff;
+  font: 600 9px/12px var(--font-text);
+}
+/* Bottom band: find and Follow the leader at the left, the progress bar across the rest (FR-25) */
+.ar-progress {
+  position: absolute;
+  top: 656px;
+  left: 0;
+  width: 1280px;
+  height: 64px;
+}
+.ar-progress .ar-ends {
+  top: 22px;
+  left: 412px;
+  width: 864px;
+  font-size: 9px;
+}
+.ar-leader-pct {
+  position: absolute;
+  top: 3px;
+  color: var(--color-signal);
+  font: 700 11px/1.2 var(--font-display);
+  white-space: nowrap;
+}
+.ar-progress .ar-course {
+  top: 47px;
+  left: 470px;
+  color: var(--color-muted-on-plate);
+  font: 400 9px/1.2 var(--font-text);
+}
+.ar-window {
+  position: absolute;
+  top: 16px;
+  height: 24px;
+}
+.ar-find {
+  top: 668px;
+  left: 11px;
+  gap: 6px;
+}
+.ar-find-label {
+  font-size: 10px;
+}
+.ar-find-input {
+  width: 160px;
+  height: 30px;
+  font-size: 11px;
+  padding: 0 8px;
+}
+.ar-follow {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.ar-pin {
+  top: 704px;
+  font-size: 9px;
+}
+.ar-find-live {
+  top: 52px;
+  left: 11px;
+  font-size: 10px;
+}
+.ar-cut {
+  top: 52px;
+  left: 11px;
+  font-size: 12px;
+}

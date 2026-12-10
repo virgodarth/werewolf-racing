@@ -6,7 +6,7 @@ const EVIDENCE = process.env.EVIDENCE_DIR;
 const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
 
 test('vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged', async ({ page }) => {
-  await page.goto(`arena.html?seed=1&clock=900&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
+  await page.goto(`arena.html?seed=1&clock=300&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
   await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
   const input = page.getByTestId('find-input');
   await input.fill('Đức');
