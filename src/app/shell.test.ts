@@ -22,6 +22,7 @@ function fakeGame(start: GameState) {
     startRace: (t) => (calls.push(`startRace ${t}`), to('START_COUNTDOWN')),
     advance: () => [],
     stopRace: (t) => (calls.push(`stopRace ${t}`), to('SETUP', { type: 'stopped' })),
+    skipToResults: () => [],
     celebrationStarted: () => (calls.push('celebrationStarted'), to('WINNER_CELEBRATION')),
     restart: (s) => (calls.push(`restart ${s}`), to('READY')),
     newRace: () => (calls.push('newRace'), to('SETUP')),

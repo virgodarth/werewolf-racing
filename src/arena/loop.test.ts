@@ -18,6 +18,7 @@ function fakeGame(states: GameState[], eventsAt: Record<number, GameEvent[]> = {
     revealDone: fail('revealDone'),
     startRace: fail('startRace'),
     stopRace: fail('stopRace'),
+    skipToResults: fail('skipToResults'),
     celebrationStarted: fail('celebrationStarted'),
     restart: fail('restart'),
     newRace: fail('newRace'),

@@ -136,6 +136,8 @@ export interface Game {
   startRace(nowMs: number): GameEvent[];
   advance(nowMs: number): GameEvent[];
   stopRace(nowMs: number): GameEvent[];
+  /** Ends a race whose places are all decided by crossings, the rest DNF (FR-70, A-206). */
+  skipToResults(nowMs: number): GameEvent[];
   celebrationStarted(): GameEvent[];
   restart(seed: number): GameEvent[];
   newRace(): GameEvent[];

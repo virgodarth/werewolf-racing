@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from './index';
-import { makeNames, ROSTER, runToWinner, toReady, traceRace } from './test-support/harness';
+import { makeNames, ROSTER, runToFinish, runToWinner, toReady, traceRace } from './test-support/harness';
 import { createTestGame, streamDrawCounts } from './testing';
 import type { Game, GameEvent, GameState, Setup } from './types';
 
@@ -22,8 +22,8 @@ function racing(): Game {
 }
 const types = (ev: GameEvent[]) => ev.map((e) => (e.type === 'state' ? `state:${e.state}` : e.type));
 
-describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
-  it('AC-FE-16 a: accepted only in START_COUNTDOWN and RACING (TC-16)', () => {
+describe('stopRace (AC-FE-16, FR-39 to FR-41; WI-20261210-01 AC-FE-05)', () => {
+  it('AC-FE-16 a, AC-FE-05 a: accepted only in START_COUNTDOWN and RACING before a winner (TC-06)', () => {
     const inState: Record<string, () => Game> = {
       SETUP: () => createTestGame(ROSTER),
       CHARACTER_REVEAL: () => {
@@ -32,14 +32,19 @@ describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
         return g;
       },
       READY: () => testGame(),
+      RACING: () => {
+        const g = testGame(); // RACING with the winner recorded (A-198)
+        runToWinner(g, { gapMs: 16 });
+        return g;
+      },
       FINISHED: () => {
         const g = testGame();
-        runToWinner(g, { gapMs: 16 });
+        runToFinish(g, { gapMs: 16 });
         return g;
       },
       WINNER_CELEBRATION: () => {
         const g = testGame();
-        runToWinner(g, { gapMs: 16 });
+        runToFinish(g, { gapMs: 16 });
         g.celebrationStarted();
         return g;
       },
@@ -55,7 +60,7 @@ describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
     }
   });
 
-  it('AC-FE-16 b: a winner recorded by the catch-up discards the stop (TC-17)', () => {
+  it('AC-FE-16 b, AC-FE-05 b: a winner recorded by the catch-up discards the stop and the race runs on (TC-06)', () => {
     const reference = testGame();
     const crossMs = runToWinner(reference, { gapMs: 16 }).winners[0]!.atMs;
     const game = testGame();
@@ -64,11 +69,12 @@ describe('stopRace (AC-FE-16, FR-39 to FR-41)', () => {
     for (let t = 16; t < last; t += 16) game.advance(t);
     expect(game.advance(last)).toEqual([]);
     const ev = game.stopRace(last + 200); // race time 0.1 s after it
-    expect(types(ev)).toEqual(['winner', 'state:FINISHED']);
+    expect(types(ev)).toEqual(['winner']);
     expect(ev[0]).toEqual({ type: 'winner', ...reference.snapshot().winner, method: 'finish' });
-    expect(game.snapshot().state).toBe('FINISHED');
+    expect(game.snapshot().state).toBe('RACING');
     expect(game.snapshot().lastRaceStopped).toBe(false);
-    expect(types(game.celebrationStarted())).toEqual(['state:WINNER_CELEBRATION']);
+    expect(game.stopRace(last + 400)).toEqual([]); // and every later stop is refused
+    expect(game.snapshot().state).toBe('RACING');
   });
 
   it('AC-FE-16 c: otherwise stopped then SETUP, no winner, lastSetup kept, lastRaceStopped until the next accepted setup (TC-16)', () => {

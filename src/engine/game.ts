@@ -174,12 +174,26 @@ class RaceGame implements Game {
    */
   stopRace(nowMs: number): GameEvent[] {
     if (this.current !== 'START_COUNTDOWN' && this.current !== 'RACING') return [];
-    if (!validNow(nowMs)) return [];
+    if (!validNow(nowMs) || this.winner) return []; // a recorded winner refuses the stop (A-198)
     const events = this.advance(nowMs); // [] for a nowMs below the last call: nothing simulated (FAQ Q-18)
-    if (this.winner) return events;
+    if (this.winner) return events; // recorded in the catch-up: the stop is discarded and the race runs on
     this.toSetup();
     this.lastRaceStopped = true;
     events.push({ type: 'stopped' }, state('SETUP'));
+    return events;
+  }
+
+  /**
+   * FR-70, A-206: accepted in RACING once P runners and not every runner have crossed. Catches up as
+   * advance(nowMs) would; if the race ends there, returns those events only. Otherwise ends at the last
+   * simulated step, every runner still running DNF. Draws nothing beyond the catch-up's movement draws.
+   */
+  skipToResults(nowMs: number): GameEvent[] {
+    if (this.current !== 'RACING' || !validNow(nowMs)) return [];
+    const runners = (this.race as Race).positions.length;
+    if (this.finishedCount < placesFor(runners) || this.finishedCount >= runners) return [];
+    const events = this.advance(nowMs);
+    if ((this.current as GameState) !== 'FINISHED') this.finish(events); // advance may have finished the race
     return events;
   }
 
@@ -267,6 +281,7 @@ function facade(g: RaceGame): Game {
     startRace: (nowMs: number) => g.startRace(nowMs),
     advance: (nowMs: number) => g.advance(nowMs),
     stopRace: (nowMs: number) => g.stopRace(nowMs),
+    skipToResults: (nowMs: number) => g.skipToResults(nowMs),
     celebrationStarted: () => g.celebrationStarted(),
     restart: (seed: number) => g.restart(seed),
     newRace: () => g.newRace(),

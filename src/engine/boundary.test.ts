@@ -93,7 +93,7 @@ describe('engine boundaries (AC-FE-12, TC-11)', () => {
 
   it('AC-FE-12 d (RV-01): a real game exposes no path to other rules or to draw counts', () => {
     const game = indexModule.createGame([]);
-    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'snapshot', 'startRace', 'stopRace'];
+    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'skipToResults', 'snapshot', 'startRace', 'stopRace'];
     expect(Object.getPrototypeOf(game)).toBe(Object.prototype);
     expect(game.constructor).toBe(Object);
     expect(Reflect.ownKeys(game).map(String).sort()).toEqual(METHODS);
