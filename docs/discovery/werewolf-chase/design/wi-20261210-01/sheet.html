@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Contact sheet</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+body { background: #1b1446; padding: 28px; width: 2048px; }
+h1 { font: 800 44px var(--f-display); margin: 0 0 4px; color: #fff; }
+p.sub { font: 400 18px var(--f-ui); color: var(--muted-on-plate); margin: 0 0 20px; max-width: 1900px; }
+.grid { display: grid; grid-template-columns: repeat(4, 480px); gap: 20px 24px; }
+figure { margin: 0; }
+figure img { width: 480px; height: 270px; object-fit: contain; background: #000; display: block; border-radius: 6px; }
+figure.phone img { object-fit: contain; }
+figcaption { font: 600 15px var(--f-ui); color: #fff; margin-top: 6px; }
+figcaption span { color: var(--muted-on-plate); font-weight: 400; }
+</style></head><body>
+<script>
+const d = new URLSearchParams(location.search).get('dir');
+const NAME = { a: 'A · Tầng tên (callout tiers)', b: 'B · Làn bơi (10 shared rows, the name rides in the lane)', c: 'C · Bàn cờ (numbered squares, every runner a token)' };
+const SUB = {
+  a: 'Five depth rows, figures 0.6x to 0.8x, the followed runner 1.0x. Tags live in a sky tier per row and hang on a stem to the head. Camera span 7% of the track at least, wider until the top 10 fit. Sample data.',
+  b: 'Ten flat rows shared by lane mod 10, figures at the 0.5x floor, the followed runner 1.0x. Each tag rides in its runner\'s row, behind the figure; tags carry no rank. Camera span 5% at least, wider until the top 10 fit. All 13 flow states drawn. Sample data.',
+  c: 'Six flat rows at 0.6x on numbered squares (1 square = 1% of the track). Tags sit on the heads. The progress bar is a board path with every runner as a token. Camera span 6% at least, wider until the top 10 fit. Sample data.',
+};
+const T = (f, cap, sub) => ({ f, cap, sub });
+const race = (x) => [T(`direction-${x}-race-19-1920.png`, 'Racing, 19 runners', '1920x1080'), T(`direction-${x}-race-200-1920.png`, 'Racing, 200 runners', 'lead change announced')];
+const st = (x, s, cap, sub = '') => T(`states/${x}-${s}.png`, cap, sub);
+const L = {
+  a: [...race('a'), st('a', 'ready', 'Ready: start line', 'Start the race focused'), st('a', 'countdown', 'Countdown', 'Restart countdown, Stop race'), st('a', 'finalstretch', 'FinalStretch', 'clock enlarged, camera tighter'), st('a', 'finishing', 'Finishing', 'winner card, finished 1 / 200'), st('a', 'skip', 'Finishing, 3 places decided', 'Skip to results'), st('a', 'verification', 'Verification 2.5 s', 'referee voice, recorded still'), st('a', 'cancelled', 'Cancelled 2 s', 'then standings at stop'), T('direction-a-race-200-360.png', '360 px phone, 200 runners', 'Epic-5 evidence only'), st('b', 'podium', 'Podium', 'same in every direction'), st('b', 'results', 'Final results', 'same in every direction')],
+  c: [...race('c'), st('c', 'ready', 'Ready: start line', 'Start the race focused'), st('c', 'countdown', 'Countdown', 'Restart countdown, Stop race'), st('c', 'finalstretch', 'FinalStretch', 'clock enlarged, camera tighter'), st('c', 'finishing', 'Finishing', 'winner card, finished 1 / 200'), st('c', 'skip', 'Finishing, 3 places decided', 'Skip to results'), st('c', 'verification', 'Verification 2.5 s', 'referee voice, recorded still'), st('c', 'cancelled', 'Cancelled 2 s', 'then standings at stop'), T('direction-c-race-200-360.png', '360 px phone, 200 runners', 'Epic-5 evidence only'), st('b', 'podium', 'Podium', 'same in every direction'), st('b', 'results', 'Final results', 'same in every direction')],
+  b: [st('b', 'rules', '1 Rules card', 'Continue'), st('b', 'setup', '2 Setup', 'presets, finish window'), st('b', 'reveal', '3 Reveal (Assembly)', 'To the start line'), st('b', 'ready', '4 Ready: start line', 'Start the race focused'),
+      st('b', 'countdown', '5 Countdown', 'Restart countdown, Stop race'), T('direction-b-race-200-1920.png', '6 Racing, 200 runners', 'lead change announced'), st('b', 'stopdialog', '6a Stop race dialog (kept)', 'Keep racing focused'), st('b', 'find', '6b Found runner, rank 60', 'followed 3 s, leader still drawn'), st('b', 'finalstretch', '7 FinalStretch', 'clock enlarged, camera tighter'),
+      st('b', 'finishing', '8 Finishing', 'winner card, finished 1 / 200'), st('b', 'skip', '9 Skip to results', 'after 3rd place'), st('b', 'verification', '10 Verification 2.5 s', 'finish, times to 0.01 s'), st('b', 'verification-timeout', '10b Verification, time ran out', 'random picks named'),
+      st('b', 'podium', '11 Podium', 'top 3, confetti'), st('b', 'results', '12 Final results', 'DNF last, Chưa về đích'), st('b', 'cancelled', '13 Cancelled 2 s', 'race stopped, no winner'), st('b', 'standings', '13a Positions at stop', 'not a result, New race only')],
+};
+document.write(`<h1>Direction ${NAME[d]}</h1><p class="sub">${SUB[d]}</p><div class="grid">` + L[d].map((x) => `<figure${x.f.includes('-360') ? ' class="phone"' : ''}><img src="${x.f}"><figcaption>${x.cap} <span>${x.sub}</span></figcaption></figure>`).join('') + '</div>');
+</script></body></html>

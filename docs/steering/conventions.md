@@ -46,6 +46,9 @@ The house way. An agent departs from one only with a stated reason. Maintained w
 |---|---|---|---|---|---|---|
 | R-010 | Draw all text in HTML over the canvas, in Vietnamese and English, with no clipped string at the accepted sizes. | src/arena and screens | active | 2026-12-09 | ADR-003; SB-WI-20261204-02-v2 AC-FE-08 | Virgo, 2026-12-09 |
 | R-011 | Keep initial download at most 15 MB and phone texture memory at most 64 MB; load role art on demand, never all frames at once. | src/arena, public/art | active | 2026-12-09 | handoff.md 2026-12-09 answers 1 to 12; ADR-003 | Virgo, 2026-12-09 |
+| R-018 | Lay out race screens spectator-first: on desktop the race area covers at least 75% of the viewport, exactly one ranked list of names is on screen, and secondary controls sit in a band of at most 10% of the viewport height. | src/app, src/arena | active | 2026-12-10 | discovery-package.md v5 SR-2; handoff.md 2026-12-10 rows 7 and 25; ui-review-2026-12-10.md | Virgo, 2026-12-10 |
+| R-019 | Use two type styles, Barlow Condensed for display (logo, race clock, countdown, announcements, winner) and Be Vietnam Pro for the UI; use the yellow accent #FFD23F only for active states, the selected or followed runner and key information. | src/app, src/arena, src/styles | active | 2026-12-10 | discovery-package.md v5 SR-3; handoff.md 2026-12-10 rows 7 and 25; P3 errata | Virgo, 2026-12-10 |
+| R-020 | Amends R-010: floating name tags may be drawn on the canvas instead of HTML only if the WI-20261210-01 Task 6.a measurement shows HTML tags miss NFR-01 or NFR-02; canvas tags still follow the language toggle, never clip, and stay inside R-011's 64 MB phone texture budget, and all other text stays HTML over the canvas. | src/arena | active | 2026-12-10 | discovery-package.md v5 SR-4; handoff.md 2026-12-10 rows 7 and 25; ADR-003; amends R-010 | Virgo, 2026-12-10 |
 
 ## Jira and Agile workflow
 

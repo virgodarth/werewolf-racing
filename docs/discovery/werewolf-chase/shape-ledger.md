@@ -60,3 +60,14 @@
 | 2026-12-08T09:53Z | P2 | PASS | discovery-package.md | backlog items: Epic-1, Epic-1 / 1.1, Epic-1 / 1.2, Epic-1 / 1.3, Epic-1 / 1.6, Epic-2, Epic-2 / 2.1, Epic-2 / 2.2, Epic-2 / 2.3, Epic-2 / 2.4, Epic-2 / 2.5, Epic-3, Epic-3 / 3.1, Epic-4, Epic-4 / 4.1, Epic-4 / 4.2, Epic-5, Epic-5 / 5.1, Epic-5 / 5.2, Story 1.1, Story 1.2, Story 1.3, Story 1.4, Story |
 | 2026-12-08T09:53Z | P2 observer | PASS | discovery-package.v4.observer.md | observer: fix then ship, 0 Critical |
 | 2026-12-08T14:52Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-10T12:34Z | P2 | FAIL | discovery-package.md | open blocking question: | Q-25 | FinalStretch: your row 3 gave two triggers, the last 10 s of the clock and about 85% of the track. With pacing ; open blocking question: | Q-24 | After the winner crosses, the others run on until all finish or zero (up to about 45 s at the 300 s preset). Sh |
+| 2026-12-10T12:55Z | P2 | PASS | discovery-package.md | backlog items: Epic-1, Epic-1 / 1.1, Epic-1 / 1.2, Epic-1 / 1.3, Epic-1 / 1.6, Epic-2, Epic-2 / 2.1, Epic-2 / 2.2, Epic-2 / 2.3, Epic-2 / 2.4, Epic-2 / 2.5, Epic-3, Epic-3 / 3.1, Epic-4, Epic-4 / 4.1, Epic-4 / 4.2, Epic-5, Epic-5 / 5.2, Epic-6, Epic-6 / 6.1, Epic-6 / 6.10, Epic-6 / 6.11, Epic-6 / 6. |
+| 2026-12-10T13:00Z | P2 observer | FAIL | discovery-package.v5.observer.md | observer: fix then ship, 1 Critical: apply the findings and re-run the observer |
+| 2026-12-10T13:23Z | P2 | PASS | discovery-package.md | backlog items: Epic-1, Epic-1 / 1.1, Epic-1 / 1.2, Epic-1 / 1.3, Epic-1 / 1.6, Epic-2, Epic-2 / 2.1, Epic-2 / 2.2, Epic-2 / 2.3, Epic-2 / 2.4, Epic-2 / 2.5, Epic-3, Epic-3 / 3.1, Epic-4, Epic-4 / 4.1, Epic-4 / 4.2, Epic-5, Epic-5 / 5.2, Epic-6, Epic-6 / 6.1, Epic-6 / 6.10, Epic-6 / 6.11, Epic-6 / 6. |
+| 2026-12-10T13:24Z | P2 observer | PASS | discovery-package.v5.observer.md | observer: ship, 0 Critical |
+| 2026-12-10T13:43Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-10T14:17Z | P3 | PASS | design-spec.md | directions considered: 31 |
+| 2026-12-10T14:21Z | P3 observer | PASS | design-spec.v3.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-10T14:33Z | P3 | PASS | design-spec.md | directions considered: 38 |
+| 2026-12-10T14:34Z | P3 observer | PASS | design-spec.v3.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-10T15:13Z | P3 approval | PASS | - | approved by Virgo |

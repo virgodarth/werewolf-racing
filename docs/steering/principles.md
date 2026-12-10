@@ -19,6 +19,7 @@ Rules that bind every agent and person on this project. Maintained with `governa
 |---|---|---|---|---|---|---|
 | R-001 | Winner selection and a role never affect speed or odds: no code path may read role, name or lane to pick a winner. | src/engine, src/arena | active | 2026-12-09 | CLAUDE.md; ADR-001; SB-WI-20261204-01-v3 AC-FE-12 c | Virgo, 2026-12-09 |
 | R-002 | No text, code comment or asset may call a role official or present the roster as a published edition's; credit it as Virgo's own unofficial expansion. | whole project | active | 2026-12-09 | CLAUDE.md; FR-38; art/README.md | Virgo, 2026-12-09 |
+| R-017 | Run every race through the flow Rules, Assembly, Ready, Countdown, Racing, FinalStretch, Finishing, Verification, Podium, Results, with Cancelled after a confirmed stop; flow states are presentation over the engine's states and never draw randomness, read time inside the engine, or change the seed, deal, movement or places. | src/app, src/arena | active | 2026-12-10 | discovery-package.md v5 SR-1; handoff.md 2026-12-10 rows 7 and 25 | Virgo, 2026-12-10 |
 
 ## Code style and naming
 

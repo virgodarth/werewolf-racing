@@ -33,3 +33,11 @@
 | 2026-12-10 | R-015 | approved, active | Virgo |  |
 | 2026-12-10 | R-016 | approved, active | Virgo |  |
 | 2026-12-10 | R-014 | deprecated | Virgo | superseded by R-015 (pnpm), approved 2026-12-10 |
+| 2026-12-10 | R-017 | ready for approval | governance agent | discovery-package.md v5 SR-1; handoff.md 2026-12-10 rows 7 and 25 |
+| 2026-12-10 | R-018 | ready for approval | governance agent | discovery-package.md v5 SR-2; handoff.md 2026-12-10 rows 7 and 25; ui-review-2026-12-10.md |
+| 2026-12-10 | R-019 | ready for approval | governance agent | discovery-package.md v5 SR-3; handoff.md 2026-12-10 rows 7 and 25; P3 errata |
+| 2026-12-10 | R-020 | ready for approval | governance agent | discovery-package.md v5 SR-4; handoff.md 2026-12-10 rows 7 and 25; ADR-003; amends R-010 |
+| 2026-12-10 | R-017 | approved, active | Virgo |  |
+| 2026-12-10 | R-018 | approved, active | Virgo |  |
+| 2026-12-10 | R-019 | approved, active | Virgo |  |
+| 2026-12-10 | R-020 | approved, active | Virgo |  |

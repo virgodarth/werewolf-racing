@@ -5,10 +5,11 @@ Source: `discovery-package.md`, Option B (MVP first on a registry-agnostic engin
 | Backlog item | WI | Type | WSJF | Phase | Status |
 |---|---|---|---|---|---|
 | Epic-1 Race core engine (Stories 1.1 to 1.5, Tasks 1.a, 1.b) | WI-20261204-01 | feature | 6.8 | launch | merged to main (b241460); not launched, L1 waits for a deployment |
-| Epic-3 Arena at 200 runners (Task 3.a first, Stories 3.1, 3.2) | WI-20261204-02 | feature | 5.2 | build | Brief v2 accepted at G0 2026-12-09; build not started |
-| Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | shape | unblocked; Brief after WI-02's (shares the app shell) |
+| Epic-3 Arena at 200 runners (Task 3.a first, Stories 3.1, 3.2) | WI-20261204-02 | feature | 5.2 | launch | merged to main (71b0400); not launched |
+| Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | launch | merged to main (85284da); not launched |
 | Epic-4 Roster roles and original sprites (Task 4.a art pilot, Stories 4.2, 4.3). Story 4.1, loading the 195-role registry file, is carried by WI-20261204-03 | WI-20261204-04 | feature | 0.8 | launch | merged to main (d336f20, 195 code-drawn sets); not launched, L1 waits for a deployment |
-| Epic-5 Polish: audio, effects, pacing, mobile (Stories 5.1, 5.2) | WI-20261204-05 | feature | 1.6 | shape | waiting |
+| Epic-6 Race-screen redesign and race flow: the 9 items of `ui-review-2026-12-10.md` (one leaderboard, separate lanes with a floating name tag per runner, camera at 35 to 45% of the width, minimap and progress, smaller bottom panel, pixel-art scenery, typography and icons, animated ranking and race events, finish and winner celebrations), the race flow of 2026-12-10 (Rules to Results, false start, cancelled), the nine microcopy changes and four steering rule proposals | WI-20261210-01 | feature | — | build | Brief v1 accepted at G0 2026-12-10; build not started |
+| Epic-5 Polish: audio and mobile (Story 5.2). Effects, celebrations and pace-to-clock (Story 5.1) moved to WI-20261210-01 on 2026-12-10 | WI-20261204-05 | feature | 1.6 | shape | waiting; after WI-20261210-01 |
 | FU-01 Engine Brief wording: AC-FE-16 d (a stop at the same `nowMs` adds the draws of a step backlog) and AC-FE-12 e (the `node:crypto` import line gives two hits), both accepted as built; and what "the step that holds `nowMs`" means in AC-FE-16 b | WI-20261204-01 follow-up | debt (docs) | — | backlog | next engine Brief version (strategist) |
 | FU-02 Review `package-lock.json`, left unreviewed by Virgo's ruling of 2026-12-08 | WI-20261204-01 follow-up | debt | — | backlog | before the first deployment (WI-02 or WI-03) |
 | FU-03 Refresh the expired lane skill pins: nextjs-principal-agent, nextjs-reviewer-agent, qa-automation-agent, delivery-orchestrator | WI-20261204-01 follow-up | debt | — | backlog | before WI-02 build starts |
@@ -329,3 +330,115 @@ Virgo asked, in the MaSoi Racing session: "allow overlap chars, and the move act
 |---|---|---|
 | Overlap | "Free overlap (camera A)" | Camera B (76 px minimum gap) is withdrawn; camera A, the spec as written, ships. AC-FE-04 unchanged |
 | Movement: what looks wrong | "Legs don't match speed", "Everyone in lockstep", "Jerky position / jumps", "Too mechanical overall" | (1) the run cycle's frame rate follows each runner's speed, around the 80 ms base, which amends AC-FE-12 a; (2) each drawn character starts its cycle on its own frame, offset by lane, with no randomness drawn; (3) screen positions are smoothed over a few frames, never changing who is ahead; (4) a small stride bob. Speed variation is not added, because positions come from the engine and the arena must show them truthfully |
+
+## WI-03 Brief: Virgo's answers on 2026-12-09
+
+Given in the Claude Code session, on SB-WI-20261204-03-v1 §12.
+
+| # | Question | Answer | Effect |
+|---|---|---|---|
+| 1 | C-01 stack constraint (blocking) | Plain DOM | C-01 is amended to plain TypeScript DOM and the existing CSS tokens, with no React or Tailwind (A-123, ADR-004 OPT-1) |
+| 2–4, 6–12 | Scope, placeholder badge, roster file, harness, fullscreen and mute, debug seed, 360 px layouts, confetti, start without art, heap baseline | Accept all as recommended | A-124 to A-136 accepted |
+| 5 | Repository name | werewolf-racing | The site path is `/werewolf-racing/`, replacing the stand-in `/masoi-race/` |
+| 5 | Lockfile: npm or pnpm | Use pnpm | pnpm is the package manager. `pnpm-lock.yaml` becomes the one lockfile, and `package-lock.json` goes. Commands in the README and the Brief move to pnpm |
+
+The Brief itself is not yet accepted (G0).
+
+## WI-03 Brief accepted on 2026-12-09
+
+Virgo accepted SB-WI-20261204-03-v1 at G0 ("Accept"), with A-123 to A-136 and the design-spec errata of 2026-12-09 that the Brief carries. Tier: trunk. Before the merge, Virgo reads `index.html`, `src/main.ts`, `src/app/shell.ts`, `src/app/seed.ts`, `src/app/registry.ts`, `src/arena/index.ts`, `package.json` and `pnpm-lock.yaml`. No flag; the kill switch is revert, rebuild and push to gh-pages. The T-FE-00 package download (`pnpm install`) is approved with the Brief.
+
+## Race-screen redesign and race flow: Virgo's answers of 2026-12-10
+
+Given in the shaping session for WI-20261210-01, after the external UI/UX review (`ui-review-2026-12-10.md`) and his race-flow state diagram. Earlier in the day he decided: every runner gets a floating name tag, runners run in separate lanes (reversing "Keep rail only" and "Free overlap (camera A)" of 2026-12-09), all 9 review checklist items go into one new work item, and "rules" means both game rules and project steering rules.
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 1 | Rules, Assembly, Ready | "Map onto today" | Rules = a short how-it-works card before Setup (roles are looks only, first over the line wins, else a fair random pick). Assembly = Setup and the role reveal. Ready = runners lined up in their lanes on the start line; the host presses Start |
+| 2 | False start | "Host restarts countdown" | A restart control during the 3-2-1 takes everyone back to the start line (Countdown → Assembly). No runner is blamed and nothing random is drawn |
+| 3 | FinalStretch and Verification | "Both, as drama beats" | FinalStretch starts at the last 10 s of the clock or when the leader passes about 85% of the track: dramatic countdown, camera tightens on the lead pack (music cue is WI-05). Verification is a 2 to 3 s photo-finish beat showing the recorded crossing, or the random pick on timeout, before the Podium. Nothing is re-decided |
+| 4 | Podium, Results, Cancelled | "Podium top 3, full Results" | Podium: winner, 2nd and 3rd with confetti. Results: the full final ranking, with "New race" back to Rules. Cancelled (after the stop confirmation): "race stopped, no winner", then Results with positions at the moment of stopping, marked as not a result |
+| 5 | Vietnamese microcopy | "Accept all 9" | The review's nine replacements ship; English strings follow |
+| 6 | Stop-race confirmation | "Keep the dialog" | The existing confirmation stays; it now leads to Cancelled → Results |
+| 7 | Steering rules to propose | Race flow rule; spectator-first layout; visual system rule; loosen R-010 for name tags | Four rule proposals, each approved again by Virgo once written |
+
+## Race components: Virgo's diagram and answers of 2026-12-10
+
+Virgo then pasted a component flowchart with no comment: Ma Sói Race → Role Engine (195 original roles, automatic assignment, faction distribution), Rules Engine (dynamic rules, host configuration, referee), Race Engine (starting line, race simulation, finish detection, official results). Asked what it adds:
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 8 | Dynamic rules | "Host-set rule options" | A few fixed options the host picks before the race (for example clock length, show the Rules card, number of podium places, pace-to-clock on or off). They never change during a race and never affect odds |
+| 9 | Referee | "The Verification step" | The referee is the voice of the Verification beat: it shows the recorded crossing, or the fair random pick on timeout, and confirms the result before the Podium. No new logic |
+| 10 | Host configuration and faction distribution | "Nothing new" | Host configuration is today's Setup plus the rule options of row 8. Faction distribution is the existing shuffled deal, shown in Assembly (for example a count per faction) |
+| 11 | "Official results" wording | "Say 'Final results'" | The UI says "Final results" / "Kết quả chung cuộc"; the word "official" is not used (R-002) |
+
+## Race clock: Virgo's note of 2026-12-10
+
+Virgo: "the clock time is coundown". Read as: the race clock the host enters is shown counting down to zero ("Thời gian còn lại mm:ss"), never as elapsed time, through Racing and FinalStretch; at zero with no crossing, the fair random pick applies. This matches the built overlay (time left, rounded up). If he meant something else, this row changes.
+
+## Race timing model: Virgo's input and answers of 2026-12-10
+
+Virgo pasted a timing proposal (written with ChatGPT, not yet applied anywhere) and a flowchart: Dynamic rules → Auto assign roles → Starting formation → Referee 3-2-1 GO → Main countdown starts → Race simulation → on each crossing record finish time and rank → when everyone has finished, results; when time runs out, unfinished runners are marked DNF → results → podium ceremony. In short: the countdown is the maximum race duration; the first finisher lands at about 90% of it (±5 percentage points, e.g. 180 s → 162 s, window 153 to 171 s); START and FINISH gates are fixed; the race does not stop at the winner but runs on until everyone finishes or time is up, with an on-screen "finished n / N" count and a winner card while the others keep running; speeds and acceleration are randomised independently of role; the winner is never preselected; each runner's real crossing time is recorded; the event ends early if all finish.
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 12 | Timing model in this WI? | "Yes, into this WI" | Pace-to-clock moves from WI-20261204-05 into WI-20261210-01 and targets 90% (replacing FR-34's 85%, NFR-13's band to be restated). The engine changes: the race runs on after the first crossing, every runner gets a recorded finish time or DNF, and the finish order gives Podium places 2 and 3. Randomness still comes only from the seed the caller passes (R-001, R-003). Tier: trunk |
+| 13 | Clock length | "Presets 30/60/90/120/180/300 s" | The host picks a preset (a rule option); 30 s replaces the 22 s minimum, free entry goes |
+| 14 | Nobody crossed when time runs out | "Fair random pick" | The original rule stands: one runner picked uniformly from everyone; all others DNF; Verification says it was a random pick |
+| 15 | Target and variation | "Fixed 90% ±5%" | Built-in. Setup shows the expected finish window for the chosen preset; the host cannot change it |
+
+WI-20261204-05 now keeps audio and mobile only.
+
+## Prizes: Virgo's answers of 2026-12-10
+
+Virgo: "we will have first, second, and third prizes".
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 16 | Fewer than three crossings when time runs out | "Fair random picks" | Each missing place, in order, goes to a runner picked uniformly at random from those not yet placed, from the race seed (the original timeout rule, extended). Verification names which places were random picks. Engine change: the timeout draw yields up to three picks |
+| 17 | Number of prizes | "Always 3" | 1st, 2nd and 3rd every race; with fewer than three runners, as many places as runners. Not a host option (replaces "number of podium places" in row 8) |
+
+## Requirements version 5 open questions: Virgo's answers of 2026-12-10
+
+| Q | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| Q-21 | False start: where does the restart go? | "Start line, same seed" | Back to Ready with the same names, roles and seed; the app replays, no engine change (A-140 confirmed) |
+| Q-22 | Name tags: on-screen characters or all 200 drawn | "Every character on screen" | Each drawn character (about 10) has a tag; all 200 are on the progress bar and in Final results (A-144 confirmed) |
+| Q-23 | Keep Race again beside New race | "Keep both" | Race again: same names, to the start line. New race: back to Rules (A-149 confirmed) |
+| Q-24 | Skip to results while the others finish | "Yes, after 3rd place" | A "Skip to results" control appears once three places are decided; unfinished runners are marked DNF |
+| Q-25 | One FinalStretch trigger | "One trigger" | FinalStretch starts when remaining time ≤ 10% of the clock + 10 s (A-147 confirmed) |
+
+## P2 observer round 1: Virgo's answers of 2026-12-10
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 18 | When may the host stop a race | "Until the winner crosses" | Stop race (with confirmation, no winner) in Countdown, Racing and FinalStretch; withdrawn once 1st place is recorded (A-150) |
+| 19 | Name tags that would overlap | "Lower rank hides" | The lower-ranked tag hides; the leader's and the followed runner's tags never hide (A-146) |
+| 20 | Character size and overlap in separate rows | "Accept 0.5x, ≤20%" | Art-cell floor 0.5x; overlap up to 20% in ≥ 95% of frames, never over 50% (A-154) |
+| 21 | Pacing target for small fields | "Target from 8 runners" | NFR-13: first finish in 85 to 95% of the clock in ≥ 90% of races for 8 or more runners; 80 to 100% for 1 to 7 runners |
+
+## Requirements version 5 accepted, 2026-12-10
+
+Virgo accepted discovery-package.md version 5 at P2 ("Accept version 5"), with its proposals as listed in its §0 "Virgo decides" (A-139, A-145, NFR-13 median band, FR-62, FR-63, A-153, A-155, A-156, A-160, A-64, A-166, SR-1 to SR-4) and the A-137 to A-166 rows. Observer: round 2 "ship", 0 Critical, 0 Major. Next: the design step (P3, three directions) for WI-20261210-01.
+
+## Design direction picked at P3: Virgo's answers of 2026-12-10
+
+Design spec version 3 (`design/design-spec.md`); observer round 2 "fix then ship", 0 Critical, its one Major fixed and checked.
+
+| # | Decision | Virgo's answer | Effect |
+|---|---|---|---|
+| 22 | Direction | "B · Làn bơi" | Ten shared rows at the 0.5x floor, followed runner at 1.0x, each tag in its runner's row behind the figure, camera fitted to the top 10 |
+| 23 | Draw rule (A-169) | "Accept draw rule" | A top-10 figure that would cover a drawn one by more than 20% is not drawn that frame (returns below 15%); the leader and the followed runner are always drawn. NFR-19 gains an exception: those two may overlap above 50% in up to about 1% of frames when the host follows someone other than the leader. FR-17's "draws the lead pack" reads with this rule; a found runner outside the top 10 replaces the 10th drawn figure (A-186) |
+| 24 | Ranks on the start line (A-174) | "Names only before start" | Ready and Countdown list the first 10 names without rank numbers; ranks appear at GO. NFR-18 is amended for READY and START_COUNTDOWN |
+| 25 | Accent colour and new labels (A-168, A-178) | "Keep built yellow, accept labels" | The built #FFD23F (and the built purples) stay; SR-3 and A-156 use the built values. The new Vietnamese labels ("Đếm lại", "Nước rút", "Trọng tài kiểm tra" and the rest of A-178) are accepted; the writer may tune wording in build |
+
+## WI-20261210-01 Brief accepted at G0, 2026-12-10
+
+Virgo accepted SB-WI-20261210-01-v1 ("Accept the Brief"): one work item, Task 6.b before Task 6.a, assumptions A-191 to A-216 including A-200 (i) (the leader–followed pair is also excepted from the 20% overlap share). Observer: round 2 "ship", 0 Critical, 0 Major (`docs/delivery/WI-20261210-01/observer-sb.md`). Tier: trunk; before the merge Virgo reads `src/engine/game.ts`, `src/engine/places.ts`, `src/engine/pacing.ts`, `src/engine/types.ts`, `src/engine/leaderboard.ts`, `src/app/shell.ts`, `src/app/flow.ts`, `src/arena/index.ts`, `src/arena/arena.ts`, `src/arena/draw.ts`. No flag; the kill switch is revert, rebuild and push to gh-pages.
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 26 | Deploy `dd987aa` (WI-01 to WI-04) before this merge | "Yes, deploy first" | Virgo runs the first GitHub Pages deployment before WI-20261210-01 merges, so a revert has a deployed target |
+| 27 | iPhone for Task 6.a | "No iPhone, NOT PROVEN" | Task 6.a measures the MacBook Pro M4 Pro only; NFR-02 stays NOT PROVEN |
+| 28 | Steering rules | Approved R-017, R-018, R-019, R-020 | Active from 2026-12-10 (SR-1 to SR-4). R-020 is a narrow exception to R-010; canvas tags still need a Task 6.a result and a new Brief version (A-215) |
