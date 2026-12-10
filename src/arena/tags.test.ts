@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { layoutTags, TAG_MAX, tagText, type TagFigure } from './tags';
+import tagsSource from './tags.ts?raw';
+
+const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
+const size = { w: 80, h: 20 };
+const fig = (lane: number, x: number, baseline: number, h = 52): TagFigure => ({ lane, box: { x0: x - 12, y0: baseline - h, x1: x + 12, y1: baseline } });
+
+describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
+  it('AC-FE-10 b: at most 18 code points of the NFC name, trailing spaces trimmed, then "…"', () => {
+    expect(TAG_MAX).toBe(18);
+    expect(tagText('Lan')).toBe('Lan');
+    expect(tagText('A'.repeat(18))).toBe('A'.repeat(18));
+    expect(tagText('A'.repeat(19))).toBe(`${'A'.repeat(18)}…`);
+    expect(tagText('Nguyễn Thị Minh   Khai Dài')).toBe('Nguyễn Thị Minh…');
+    const nfd = 'Ồ'.normalize('NFD').repeat(20);
+    expect(tagText(nfd)).toBe(`${'Ồ'.repeat(18)}…`);
+    expect(Array.from(tagText('🐺'.repeat(30)))).toHaveLength(19);
+  });
+
+  it('AC-FE-10 c: behind the figure at 55% of its height; above the head when there is no room; never ahead', () => {
+    const [t] = layoutTags({ figures: [fig(3, 400, 300)], order: [3], leader: 3, followed: null, size: () => size, area: AREA });
+    expect(t!.x + size.w).toBeLessThanOrEqual(400 - 12);
+    expect(t!.y + size.h / 2).toBeCloseTo(300 - 52 * 0.55, 6);
+    // at the left edge there is no room behind: the tag goes above the head, still not ahead of the figure's front
+    const [edge] = layoutTags({ figures: [fig(3, 30, 300)], order: [3], leader: 3, followed: null, size: () => size, area: AREA });
+    expect(edge!.y + size.h).toBeLessThanOrEqual(300 - 52);
+    expect(edge!.x).toBeGreaterThanOrEqual(AREA.x0);
+    expect(edge!.x + size.w / 2).toBeLessThanOrEqual(30 + 12);
+  });
+
+  it('AC-FE-10 c: tags stay inside the race area', () => {
+    const [t] = layoutTags({ figures: [fig(0, 30, 70)], order: [0], leader: 0, followed: null, size: () => size, area: AREA });
+    expect(t!.y).toBeGreaterThanOrEqual(AREA.y0);
+    expect(t!.x).toBeGreaterThanOrEqual(AREA.x0);
+  });
+
+  it('AC-FE-10 d: walked followed, leader, then by rank; an overlapping tag hides; the leader and followed never hide and stack', () => {
+    // three figures side by side in one row: their tags would overlap
+    const figures = [fig(1, 500, 300), fig(2, 510, 300), fig(3, 520, 300)];
+    const tags = layoutTags({ figures, order: [3, 2, 1], leader: 3, followed: 1, size: () => size, area: AREA });
+    const by = (l: number) => tags.find((t) => t.lane === l)!;
+    expect(by(1).hidden).toBe(false);
+    expect(by(3).hidden).toBe(false);
+    expect(by(2).hidden).toBe(true);
+    // the leader's tag stacks directly above the followed runner's
+    expect(by(3).y + size.h).toBeLessThanOrEqual(by(1).y);
+    expect(by(3).x).toBe(by(1).x);
+  });
+
+  it('AC-FE-10 d: tags that do not overlap all show', () => {
+    const figures = [fig(1, 200, 300), fig(2, 600, 300), fig(3, 1000, 300)];
+    expect(layoutTags({ figures, order: [3, 2, 1], leader: 3, followed: null, size: () => size, area: AREA }).every((t) => !t.hidden)).toBe(true);
+  });
+
+  it('AC-FE-10 e, f: kinds mark the leader and the followed runner; no rank number reaches a tag', () => {
+    const tags = layoutTags({ figures: [fig(1, 200, 300), fig(2, 600, 300)], order: [2, 1], leader: 2, followed: 1, size: () => size, area: AREA });
+    expect(tags.find((t) => t.lane === 2)!.kind).toBe('leader');
+    expect(tags.find((t) => t.lane === 1)!.kind).toBe('followed');
+    expect(tagsSource).not.toMatch(/rank\s*\+\s*1|`#\$\{/);
+  });
+});
