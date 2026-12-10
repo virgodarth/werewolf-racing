@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../index';
-import { fixtureRegistry, makeNames, runToWinner, toReady } from '../test-support/harness';
+import { fixtureRegistry, makeNames, toReady } from '../test-support/harness';
 import { expectWithinWithRerun, type SeedRange } from '../test-support/stat';
 import { CHI2_DF7_P01, pearson } from './chi-square';
 
@@ -8,36 +8,52 @@ const N = 100_000;
 const REGISTRY = fixtureRegistry(8); // A-59: each runner holds a distinct role
 const ROLE_INDEX = new Map(REGISTRY.map((r, i) => [r['id'] as string, i]));
 
-// Seed ranges fixed before the first run (A-40, A-81).
-const LANE_PRIMARY: SeedRange = { from: 50_000_000, count: N };
-const LANE_RERUN: SeedRange = { from: 51_000_000, count: N };
-const ROLE_PRIMARY: SeedRange = { from: 52_000_000, count: N };
-const ROLE_RERUN: SeedRange = { from: 53_000_000, count: N };
+// Seed ranges fixed before the first run (A-40, A-81). WI-20261210-01 moves NFR-05 to the 30 s preset with
+// pacing and adds places 2 and 3 (AC-FE-08 b); lanes and roles are counted on the same races.
+const PRIMARY: SeedRange = { from: 50_000_000, count: N };
+const RERUN: SeedRange = { from: 51_000_000, count: N };
 
-/** Wins per lane and per role over `range`, 8 runners at a 60 s clock, advance every 5 s. */
-function wins(range: SeedRange): { lanes: Float64Array; roles: Float64Array } {
-  const lanes = new Float64Array(8);
-  const roles = new Float64Array(8);
+interface Tally {
+  lanes: Float64Array[];
+  roles: Float64Array[];
+}
+
+/** Places 1, 2 and 3 per lane and per role over `range`: 8 runners, the 30 s preset with pacing, advance every 5 s. */
+function tally(range: SeedRange): Tally {
+  const lanes = [0, 1, 2].map(() => new Float64Array(8));
+  const roles = [0, 1, 2].map(() => new Float64Array(8));
   for (let seed = range.from; seed < range.from + range.count; seed++) {
     const game = createGame(REGISTRY);
-    toReady(game, { names: makeNames(8), clockSeconds: 60, seed });
-    const { winners } = runToWinner(game, { gapMs: 5000 });
-    const w = winners[0];
-    expect(winners).toHaveLength(1);
-    expect(w?.method).toBe('finish');
-    const lane = w!.lane;
-    lanes[lane]! += 1;
-    roles[ROLE_INDEX.get(game.snapshot().participants[lane]!.roleId) as number]! += 1;
+    toReady(game, { names: makeNames(8), clockSeconds: 30, seed });
+    game.startRace(0);
+    for (let t = 5000; game.snapshot().state !== 'FINISHED'; t += 5000) game.advance(t);
+    const s = game.snapshot();
+    expect(s.places).toHaveLength(3);
+    s.places!.forEach((p, i) => {
+      lanes[i]![p.lane]! += 1;
+      roles[i]![ROLE_INDEX.get(s.participants[p.lane]!.roleId) as number]! += 1;
+    });
   }
   return { lanes, roles };
 }
 
-describe('8-runner fairness (AC-FE-10, NFR-05)', () => {
-  it('AC-FE-10 a: wins per lane over 100,000 races give chi-square <= 18.475', () => {
-    expectWithinWithRerun('AC-FE-10 a lane', CHI2_DF7_P01, (r) => pearson(wins(r).lanes, r.count / 8), LANE_PRIMARY, LANE_RERUN);
-  });
+const memo = new Map<number, Tally>();
+const cached = (r: SeedRange) => {
+  if (!memo.has(r.from)) {
+    const t0 = performance.now();
+    memo.set(r.from, tally(r));
+    console.info(`NFR-05 ${r.count} races from seed ${r.from}: ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  return memo.get(r.from) as Tally;
+};
 
-  it('AC-FE-10 b: wins per role over 100,000 races give chi-square <= 18.475', () => {
-    expectWithinWithRerun('AC-FE-10 b role', CHI2_DF7_P01, (r) => pearson(wins(r).roles, r.count / 8), ROLE_PRIMARY, ROLE_RERUN);
-  });
+describe('8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05)', () => {
+  for (const place of [1, 2, 3]) {
+    it(`place ${place} per lane over 100,000 races gives chi-square <= 18.475`, () => {
+      expectWithinWithRerun(`NFR-05 place ${place} lane`, CHI2_DF7_P01, (r) => pearson(cached(r).lanes[place - 1]!, r.count / 8), PRIMARY, RERUN);
+    });
+    it(`place ${place} per role over 100,000 races gives chi-square <= 18.475`, () => {
+      expectWithinWithRerun(`NFR-05 place ${place} role`, CHI2_DF7_P01, (r) => pearson(cached(r).roles[place - 1]!, r.count / 8), PRIMARY, RERUN);
+    });
+  }
 });
