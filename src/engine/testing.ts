@@ -5,17 +5,17 @@ import type { DrawCounts, Game } from './types';
 const probes = new WeakMap<Game, () => DrawCounts>();
 
 export interface TestGameOptions {
-  /** Base crossing time in seconds; must be finite and above 20, so the hook can only slow a race. */
+  /** A fixed base crossing time in seconds replacing pacing (A-199); finite and above 20. Omitted: pacing, as createGame. */
   baseCrossSeconds?: number;
 }
 
-/** A normal game built through game.ts, optionally slowed, whose stream draw counts can be read. */
+/** A normal game built through game.ts, paced or on a fixed base, whose stream draw counts can be read. */
 export function createTestGame(registry: unknown, options: TestGameOptions = {}): Game {
   const { baseCrossSeconds } = options;
   if (baseCrossSeconds !== undefined && !(Number.isFinite(baseCrossSeconds) && baseCrossSeconds > 20)) {
     throw new RangeError(`baseCrossSeconds must be finite and above 20, got ${baseCrossSeconds}`);
   }
-  const { game, drawCounts } = newGameWithRules(registry, { baseCrossSeconds: baseCrossSeconds ?? 20 });
+  const { game, drawCounts } = newGameWithRules(registry, baseCrossSeconds === undefined ? null : { baseCrossSeconds });
   probes.set(game, drawCounts);
   return game;
 }

@@ -172,7 +172,7 @@ describe('stopRace (AC-FE-16, FR-39 to FR-41; WI-20261210-01 AC-FE-05)', () => {
 });
 
 describe('test hooks (FAQ Q-20)', () => {
-  it('createTestGame accepts only a finite baseCrossSeconds above 20, and defaults to 20', () => {
+  it('createTestGame accepts only a finite baseCrossSeconds above 20, and defaults to pacing as createGame (A-199)', () => {
     for (const bad of [20, 19, 0, -1, NaN, Infinity]) expect(() => createTestGame(ROSTER, { baseCrossSeconds: bad })).toThrow(RangeError);
     const a = createTestGame(ROSTER);
     const b = createGame(ROSTER);

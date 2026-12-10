@@ -74,12 +74,20 @@ export function runToFinish(game: Game, opts: Omit<RunOptions, 'extraCalls'>): R
   const giveUp = start + 3000 + (game.snapshot().clockSeconds ?? 0) * 1000 + 120_000;
   let t = start;
   let calls = 0;
-  while (t <= giveUp && game.snapshot().state !== 'FINISHED') {
-    t += opts.gapMs;
+  let stalled = false;
+  let finished = false;
+  while (t <= giveUp && !finished) {
+    let gap = opts.gapMs;
+    if (opts.stall && !stalled && t - start - 3000 >= opts.stall.fromRaceMs) {
+      gap = opts.stall.ms;
+      stalled = true;
+    }
+    t += gap;
     const ev = game.advance(t);
     calls++;
     events.push(...ev);
     opts.onCall?.(t, ev);
+    finished = ev.some((e) => e.type === 'state' && e.state === 'FINISHED'); // events, not snapshots: cheap at 200 runners
   }
   const winners = events.filter((e): e is Extract<GameEvent, { type: 'winner' }> => e.type === 'winner').map(({ lane, method, atMs }) => ({ lane, method, atMs }));
   return { events, winners, calls, lastNowMs: t };

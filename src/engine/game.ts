@@ -2,6 +2,7 @@
 // Time enters only as nowMs and randomness only as the caller's seed (INV-4).
 import { expiryStep, MAX_STEPS_PER_CALL, raceStartMs, remainingMs, stepsDue, stepsToMs } from './clock';
 import { rank, top10 } from './leaderboard';
+import { baseCrossSeconds } from './pacing';
 import { fillPlaces, orderCrossings, placesFor } from './places';
 import { createRace, stepRace, type Race, type RaceRules } from './race';
 import { createStream, STREAM_DEAL, STREAM_MOVEMENT, STREAM_TIE_BREAK, STREAM_TIMEOUT, type Stream } from './rng';
@@ -11,7 +12,6 @@ import { decideWinner, type Crossing } from './winner';
 
 export { validateRegistry };
 
-const FROZEN_RULES: RaceRules = Object.freeze({ baseCrossSeconds: 20 }); // A-36
 const MAX_PARTICIPANTS = 200;
 const CLOCK_MIN = 22;
 const CLOCK_MAX = 900;
@@ -57,9 +57,12 @@ class RaceGame implements Game {
   private lastSetup: LastSetup | null = null;
   private lastRaceStopped = false;
 
+  /** This race's rules: pacing for its clock and count (FR-34), unless a test fixed the base. */
+  private rules: RaceRules = { baseCrossSeconds: 0 };
+
   constructor(
     private readonly registry: unknown,
-    private readonly rules: RaceRules,
+    private readonly fixedRules: RaceRules | null,
   ) {}
 
   confirmSetup(setup: Setup): GameEvent[] {
@@ -111,6 +114,8 @@ class RaceGame implements Game {
   }
 
   private newRaceState(runners: number): void {
+    const clock = this.setup ? this.setup.clockSeconds : 0;
+    this.rules = this.fixedRules ?? { baseCrossSeconds: baseCrossSeconds(clock, runners) }; // one base for every runner
     this.race = createRace(runners);
     this.winner = null;
     this.order = [];
@@ -289,13 +294,13 @@ function facade(g: RaceGame): Game {
   });
 }
 
-/** Internal: a game with the given rules and its draw-count probe. Only game.ts, testing.ts and tests name it. */
-export function newGameWithRules(registry: unknown, rules: RaceRules): { game: Game; drawCounts: () => DrawCounts } {
-  const g = new RaceGame(registry, { baseCrossSeconds: rules.baseCrossSeconds });
+/** Internal: a game with pacing, or with a fixed base when rules are given, and its draw-count probe. Only game.ts, testing.ts and tests name it. */
+export function newGameWithRules(registry: unknown, rules: RaceRules | null): { game: Game; drawCounts: () => DrawCounts } {
+  const g = new RaceGame(registry, rules ? { baseCrossSeconds: rules.baseCrossSeconds } : null);
   return { game: facade(g), drawCounts: () => RaceGame.drawCounts(g) };
 }
 
 /** A game in SETUP over the parsed `roles` array; the registry is checked at confirmSetup (A-56). */
 export function createGame(registry: unknown): Game {
-  return newGameWithRules(registry, FROZEN_RULES).game;
+  return newGameWithRules(registry, null).game;
 }

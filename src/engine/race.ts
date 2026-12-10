@@ -3,7 +3,7 @@
 import { STEPS_PER_SECOND } from './clock';
 import { nextFloat, type Stream } from './rng';
 
-/** Base crossing time in seconds; createGame freezes it at 20 (A-36), only tests slow it (FAQ Q-20). */
+/** Base crossing time in seconds: pacing.ts gives it per clock and count (FR-34); only testing.ts fixes it (A-199). */
 export interface RaceRules {
   readonly baseCrossSeconds: number;
 }

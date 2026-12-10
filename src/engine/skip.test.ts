@@ -16,7 +16,10 @@ function ready(setup: Setup = SETUP20, baseCrossSeconds?: number): Game {
 function raceUntil(game: Game, until: (g: Game) => boolean): number {
   game.startRace(0);
   let t = 0;
-  while (!until(game)) game.advance((t += 16));
+  while (!until(game)) {
+    if (game.snapshot().state === 'FINISHED' || t > 2_000_000) throw new Error('raceUntil: the race ended first');
+    game.advance((t += 16));
+  }
   return t;
 }
 
@@ -24,7 +27,8 @@ describe('skipToResults (AC-FE-04, FR-70, A-206)', () => {
   it('AC-FE-04 a: refused before P crossings, outside RACING and when every runner crossed (TC-05)', () => {
     const game = ready();
     expect(game.skipToResults(0)).toEqual([]); // READY
-    const t = raceUntil(game, (g) => g.snapshot().finishedCount === 2);
+    const t = raceUntil(game, (g) => g.snapshot().finishedCount >= 2);
+    expect(game.snapshot().finishedCount).toBe(2);
     const before = game.snapshot();
     const counts = streamDrawCounts(game);
     expect(game.skipToResults(t)).toEqual([]);
@@ -68,8 +72,8 @@ describe('skipToResults (AC-FE-04, FR-70, A-206)', () => {
   it('AC-FE-04 b: it catches up exactly as advance would, then ends at the last simulated step', () => {
     const game = ready();
     const twin = ready();
-    const t = raceUntil(game, (g) => g.snapshot().finishedCount === 3);
-    raceUntil(twin, (g) => g.snapshot().finishedCount === 3);
+    const t = raceUntil(game, (g) => g.snapshot().finishedCount >= 3);
+    raceUntil(twin, (g) => g.snapshot().finishedCount >= 3);
     const evTwin = twin.advance(t + 200); // 12 steps, the pack still running
     expect(twin.snapshot().state).toBe('RACING');
     const ev = game.skipToResults(t + 200);
@@ -81,8 +85,8 @@ describe('skipToResults (AC-FE-04, FR-70, A-206)', () => {
   it('AC-FE-04 b: a race that ends on its own in the catch-up returns those events and nothing more (FAQ Q-03)', () => {
     const game = ready({ names: makeNames(4), clockSeconds: 60, seed: 3 });
     const twin = ready({ names: makeNames(4), clockSeconds: 60, seed: 3 });
-    const t = raceUntil(game, (g) => g.snapshot().finishedCount === 3);
-    raceUntil(twin, (g) => g.snapshot().finishedCount === 3);
+    const t = raceUntil(game, (g) => g.snapshot().finishedCount >= 3);
+    raceUntil(twin, (g) => g.snapshot().finishedCount >= 3);
     // far enough for the 4th runner to cross inside the catch-up
     const evTwin = twin.advance(t + 4000);
     expect(twin.snapshot().state).toBe('FINISHED');
