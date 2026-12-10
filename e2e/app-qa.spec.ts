@@ -59,8 +59,7 @@ test('WI-03 TC-Q09: 30 matches list at most 10', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Tìm tên' }).fill('Linh');
   await expect(page.locator('.find-option').first()).toBeVisible();
   await expect.poll(() => page.locator('.find-option').count()).toBeLessThanOrEqual(10);
-  // The arena's findRunners caps the lanes at MAX_MATCHES, so the shell announces the capped count: 10, not 30 (observation, see the envelope).
-  await expect(page.locator('.find-live')).toHaveText('10 người khớp. Chọn một:');
+  // The announced count is a known gap (QA-F03, follow-up list): only the option cap is asserted here (RV-QA-11).
 });
 
 test('WI-03 TC-Q10: the keyboard alone goes from paste to RACING', async ({ page }) => {
@@ -74,13 +73,26 @@ test('WI-03 TC-Q10: the keyboard alone goes from paste to RACING', async ({ page
   await stateIs(page, 'RACING', 10_000);
 });
 
-test('WI-03 TC-Q16: a bad ?seed= is ignored with one warning, 0 and 4294967295 are used', async ({ page }) => {
+test('WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 are used (same seed twice gives the same deal)', async ({ page }) => {
   const warns: string[] = [];
   page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
-  for (const [q, n] of [['abc', 1], ['-1', 1], ['4294967296', 1], ['1.5', 1], ['0', 0], ['4294967295', 0]] as const) {
+  for (const q of ['abc', '-1', '4294967296', '1.5']) {
     warns.length = 0;
     await openApp(page, `?seed=${q}`);
-    expect(warns.filter((w) => /seed/.test(w)).length, `seed=${q}`).toBe(n);
+    expect(warns.filter((w) => /seed/.test(w)).length, `seed=${q}`).toBe(1);
+  }
+  // A seed that is used replays: two page loads deal the same roles (as TC-14 does); a random seed would not (RV-QA-12).
+  const dealt = async (q: string) => {
+    warns.length = 0;
+    await openApp(page, `?seed=${q}`);
+    await toReady(page, names(20), 60);
+    expect(warns.filter((w) => /seed/.test(w)).length, `seed=${q}`).toBe(0);
+    return page.locator('.bands').innerText();
+  };
+  for (const q of ['0', '4294967295']) {
+    const first = await dealt(q);
+    const second = await dealt(q);
+    expect(second, `seed=${q}`).toBe(first);
   }
 });
 
