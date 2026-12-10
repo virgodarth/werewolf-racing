@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createStream, STREAM_TIE_BREAK, STREAM_TIMEOUT } from './rng';
+import { orderCrossings } from './places';
 import { decideWinner, type Crossing } from './winner';
 
 const T = 60;
@@ -65,5 +66,14 @@ describe('decideWinner (AC-FE-07, D20-1)', () => {
   it('AC-FE-07 d: crossings at 10.205 s and 10.210 s in one step pick 10.205 s (TC-06)', () => {
     const r = decide(false, [{ lane: 3, t: 10.21 }, { lane: 7, t: 10.205 }], 10.2167);
     expect(r.d).toEqual({ action: 'finish', lane: 7, t: 10.205 });
+  });
+
+  it('AC-FE-02 b: the winner of a tied step is place 1 of orderCrossings for the same seed (D20-3)', () => {
+    const crossings = [{ lane: 6, t: 30.5 }, { lane: 2, t: 30.5 }, { lane: 7, t: 31 }];
+    for (let seed = 0; seed < 200; seed++) {
+      const d = decide(false, crossings, 31, seed).d;
+      const order = orderCrossings(crossings, 3, createStream(seed, STREAM_TIE_BREAK));
+      expect(d.action === 'finish' && d.lane).toBe(order[0]!.lane);
+    }
   });
 });
