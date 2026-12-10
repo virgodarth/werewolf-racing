@@ -14,9 +14,10 @@ test('TC-13: twenty Race again rounds, then New race from the celebration and fr
   const heap: (number | null)[] = [];
   const readyMs: number[] = [];
   for (let c = 1; c <= 20; c++) {
-    const t0 = await page.evaluate(() => {
-      const t = performance.now();
-      ([...document.querySelectorAll('button')].find((b) => b.textContent === 'Đua lại') as HTMLButtonElement).click();
+    const again = await page.getByRole('button', { name: 'Đua lại', exact: true }).elementHandle();
+    const t0 = await again!.evaluate((b: HTMLButtonElement) => {
+      const t = performance.now(); // time from the press, not from locator resolution
+      b.click();
       return t;
     });
     await stateIs(page, 'READY', 2_000);
@@ -30,7 +31,8 @@ test('TC-13: twenty Race again rounds, then New race from the celebration and fr
   console.log(`TC-13 Race again to READY ms: ${readyMs.map((x) => x.toFixed(0)).join(' ')}`);
   console.log(`TC-13 heap by cycle: ${heap.join(' ')}; cycle 20 / cycle 10 = ${(heap[19]! / heap[9]!).toFixed(3)}`);
   expect(Math.max(...readyMs)).toBeLessThanOrEqual(1_000);
-  expect(heap[9]).not.toBeNull();
+  expect(heap[9], 'heap at cycle 10 was not measured (is gc exposed?)').not.toBeNull();
+  expect(heap[19], 'heap at cycle 20 was not measured (is gc exposed?)').not.toBeNull();
   expect(heap[19]!).toBeLessThanOrEqual(heap[9]! * 1.1);
 
   // New race from WINNER_CELEBRATION
@@ -62,9 +64,10 @@ test('TC-20: twenty stops in a row', async ({ page }) => {
     await startButton(page).click();
     await stateIs(page, 'RACING', 10_000);
     await page.getByRole('button', { name: 'Dừng cuộc đua' }).click();
-    const t0 = await page.evaluate(() => {
+    const confirm = await page.getByRole('button', { name: 'Dừng, không có người thắng', exact: true }).elementHandle();
+    const t0 = await confirm!.evaluate((b: HTMLButtonElement) => {
       const t = performance.now();
-      ([...document.querySelectorAll('button')].find((b) => b.textContent === 'Dừng, không có người thắng') as HTMLButtonElement).click();
+      b.click();
       return t;
     });
     await expect(screen(page, 'setup')).toBeVisible({ timeout: 1_000 });
@@ -75,6 +78,8 @@ test('TC-20: twenty stops in a row', async ({ page }) => {
   }
   console.log(`TC-20 stop to Setup ms: ${stopMs.map((x) => x.toFixed(0)).join(' ')}`);
   console.log(`TC-20 heap by cycle: ${heap.join(' ')}; cycle 20 / cycle 10 = ${(heap[19]! / heap[9]!).toFixed(3)}`);
+  expect(heap[9], 'heap at cycle 10 was not measured (is gc exposed?)').not.toBeNull();
+  expect(heap[19], 'heap at cycle 20 was not measured (is gc exposed?)').not.toBeNull();
   expect(Math.max(...stopMs)).toBeLessThanOrEqual(1_000);
   expect(heap[19]!).toBeLessThanOrEqual(heap[9]! * 1.1);
 });

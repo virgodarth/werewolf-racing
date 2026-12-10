@@ -2,9 +2,9 @@
 import { expect, test } from '@playwright/test';
 import { dealButton, evidence, fillSetup, LONG_NAME, names, openApp, raceToWinner, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
 
-const fold = (s: string) => s.trim().normalize('NFC').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/\p{M}/gu, '');
+import { foldName as fold } from '../src/arena/find'; // the A-66 fold itself, not a copy (RV-QA-09)
 
-test('TC-07: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
+test('TC-07 a: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await openApp(page, '?seed=3');
   const list = names(199);
@@ -55,7 +55,7 @@ test('TC-07: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
   await evidence(page, 'reveal-success-en');
 });
 
-test('TC-07: the reshuffle line shows only when the runners outnumber the roles', async ({ page }) => {
+test('TC-07 b: the reshuffle line shows only when the runners outnumber the roles', async ({ page }) => {
   await openApp(page, '?seed=3');
   await toReady(page, names(195), 60);
   await expect(page.locator('.reveal-summary')).toHaveText('195 người chạy, 195 vai');
@@ -75,9 +75,12 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     await expect(page.locator('.find-live')).toHaveText('Đã tìm thấy Thu Hà');
     await expect(page.locator('.find-live')).toHaveAttribute('aria-live', 'polite');
     await evidence(page, 'reveal-success-find-one-vi');
-    await page.waitForTimeout(2_500);
-    await expect(card).toHaveClass(/found/);
-    await expect(card).not.toHaveClass(/found/, { timeout: 1_500 });
+    // The highlight lasts 3 s from when it appeared: measured in the page clock, no fixed sleep (RV-QA-01).
+    const shownAt = await page.evaluate(() => performance.now());
+    await expect(card).not.toHaveClass(/found/, { timeout: 4_500 });
+    const heldMs = (await page.evaluate(() => performance.now())) - shownAt;
+    expect(heldMs).toBeGreaterThan(2_000);
+    expect(heldMs).toBeLessThan(4_000);
     await setLang(page, 'en');
     await expect(page.locator('.find-live')).toHaveText('Found Thu Hà');
     await page.getByRole('searchbox', { name: 'Find a name' }).fill('thu');
@@ -93,7 +96,7 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     await setLang(page, 'en');
     await expect(page.locator('.find-live')).toHaveText('3 runners match. Pick one:');
     await evidence(page, 'reveal-error-find-many-en');
-    await page.locator('.find-option', { hasText: 'Linh Bảo' }).click();
+    await page.getByRole('button', { name: 'Linh Bảo' }).click();
     await expect(page.locator('.card', { has: page.locator('.card-name', { hasText: 'Linh Bảo' }) })).toHaveClass(/found/);
     await expect(page.locator('.find-live')).toHaveText('Found Linh Bảo');
   });

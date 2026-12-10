@@ -57,14 +57,14 @@ async function switchAndCheck(page: Page, label: string): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     // c: role names carry the active language, participant names carry vi
     for (const r of await page.locator('[data-screen]:not([hidden]) .role-name').all()) await expect(r).toHaveAttribute('lang', lang);
-    expect(await page.locator('[data-screen]:not([hidden]) .card-name:not([lang=vi]), [data-screen]:not([hidden]) .rank-name:not([lang=vi])').count()).toBe(0);
+    await expect(page.locator('[data-screen]:not([hidden]) .card-name:not([lang=vi]), [data-screen]:not([hidden]) .rank-name:not([lang=vi])')).toHaveCount(0);
     // e: nothing clipped
     expect(await clipped(page), `${label} ${lang}`).toEqual([]);
   }
   // b: state and the names typed unchanged (the race keeps running underneath, as it should)
   const after = await app(page).getAttribute('data-state');
   if (stateBefore !== 'RACING' && stateBefore !== 'START_COUNTDOWN') expect(after, label).toBe(stateBefore);
-  expect(await page.locator('#setup-names').inputValue()).toBe(namesBefore);
+  await expect(page.locator('#setup-names')).toHaveValue(namesBefore);
 }
 
 for (const size of [

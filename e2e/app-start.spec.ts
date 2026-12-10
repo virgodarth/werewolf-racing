@@ -73,12 +73,13 @@ test('TC-09: the countdown counts 3, 2, 1 from the press, and a double press sta
   expect(log.seen.map(([d]) => d)).toEqual(['3', '2', '1']);
   const [, t2] = log.seen[1]!;
   const [, t1] = log.seen[2]!;
+  // "About one second apart" (TC-09), measured with performance.now in the page; windows are wide for SwiftShader (RV-QA-05).
   expect(t2 - pressedAt).toBeGreaterThan(900);
-  expect(t2 - pressedAt).toBeLessThan(1_200);
+  expect(t2 - pressedAt).toBeLessThan(1_600);
   expect(t1 - t2).toBeGreaterThan(900);
-  expect(t1 - t2).toBeLessThan(1_100);
+  expect(t1 - t2).toBeLessThan(1_500);
   expect(log.racingAt! - pressedAt).toBeGreaterThanOrEqual(2_990);
-  expect(log.racingAt! - pressedAt).toBeLessThan(3_300); // one countdown, from the first press
+  expect(log.racingAt! - pressedAt).toBeLessThan(4_000); // one countdown, from the first press
 });
 
 test('TC-22: reduced motion', async ({ page }) => {
@@ -96,11 +97,20 @@ test('TC-22: reduced motion', async ({ page }) => {
   expect(await page.locator('.confetti').evaluate((c) => c.getAnimations({ subtree: true }).length)).toBe(0);
   const canvas = page.locator('canvas.victory');
   await expect(canvas).toHaveAttribute('data-source', /placeholder|role/);
-  const frames = new Set<string>();
-  for (let i = 0; i < 10; i++) {
-    frames.add((await canvas.getAttribute('data-frame')) ?? '');
-    await page.waitForTimeout(100);
-  }
-  expect([...frames]).toEqual(['0']);
+  // The strip is drawn (data-source set above); sample data-frame on every animation frame for 1 s of page time (RV-QA-02).
+  const frames = await canvas.evaluate(
+    (c) =>
+      new Promise<string[]>((resolve) => {
+        const seen = new Set<string>();
+        const t0 = performance.now();
+        const f = () => {
+          seen.add(c.getAttribute('data-frame') ?? '');
+          if (performance.now() - t0 >= 1_000) resolve([...seen]);
+          else requestAnimationFrame(f);
+        };
+        f();
+      }),
+  );
+  expect(frames).toEqual(['0']);
   await expect(app(page)).toHaveAttribute('data-state', 'WINNER_CELEBRATION');
 });

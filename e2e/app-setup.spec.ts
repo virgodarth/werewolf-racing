@@ -183,12 +183,19 @@ test('TC-19: a name that looks like markup stays text, and no name leaves the pa
   await expect(page.locator('.card-name', { hasText: evil })).toHaveText(evil);
   await raceToWinner(page);
   await expect(page.locator('.rank-name', { hasText: evil })).toHaveText(evil);
-  expect(await page.locator('img[src=x]').count()).toBe(0);
+  await expect(page.locator('img[src=x]')).toHaveCount(0);
   expect(dialogs).toEqual([]);
   expect(page.url()).toBe(start);
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).toBe('{}{}');
-  expect(requests.filter((r) => r.includes('onerror') || r.includes('An '))).toEqual([]);
+  // Match the raw, percent-decoded and plus-decoded forms of each request, case-insensitively (RV-QA-04).
+  const forms = (r: string) => {
+    let d = r;
+    try { d = decodeURIComponent(r.replace(/\+/g, ' ')); } catch { /* keep raw */ }
+    return `${r}\n${d}`.toLowerCase();
+  };
+  expect(requests.filter((r) => /onerror|<img/.test(forms(r)))).toEqual([]);
+  expect(requests.filter((r) => /\?/.test(r.split(' ')[0]!) && !/\?seed=7$/.test(r.split(' ')[0]!))).toEqual([]); // no query on any request but the debug seed
 });
 
 test('TC-23: no fullscreen in this browser; the sound toggle only flips its state', async ({ page }) => {
@@ -199,7 +206,7 @@ test('TC-23: no fullscreen in this browser; the sound toggle only flips its stat
   await expect(fs).toHaveAccessibleDescription('Trình duyệt này không hỗ trợ toàn màn hình.');
   await fs.focus();
   await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
   await fillSetup(page, ['An']);
   const sound = page.getByRole('button', { name: 'Âm thanh' });
   const before = await page.locator('.screen-setup .app-stage').innerText();
@@ -207,7 +214,7 @@ test('TC-23: no fullscreen in this browser; the sound toggle only flips its stat
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await expect(sound).toBeFocused();
-  expect(await page.locator('.screen-setup .app-stage').innerText()).toBe(before);
+  await expect.poll(() => page.locator('.screen-setup .app-stage').innerText()).toBe(before);
   await expect(page.locator('#setup-names')).toHaveValue('An');
   await evidence(page, 'toggles-error-fullscreen-vi');
   await setLang(page, 'en');
