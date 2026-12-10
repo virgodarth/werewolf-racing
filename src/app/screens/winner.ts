@@ -71,6 +71,11 @@ export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen
   actions.append(again, newRace);
   const help = texts.bind(el('p', 'winner-help'), 'again_help');
   centre.append(label, name, roleLine, method, actions, help);
+  // Focus lands on Race again: a screen reader hears who won and how (RV-UX-Sb-02).
+  name.id = 'winner-name';
+  roleLine.id = 'winner-role';
+  method.id = 'winner-method';
+  again.setAttribute('aria-describedby', 'winner-name winner-role winner-method');
 
   const card = el('section', 'rankings');
   const finalTitle = texts.bind(el('h2'), 'final');

@@ -43,7 +43,7 @@ export async function raceToWinner(page: Page, timeout = 60_000): Promise<void> 
 }
 
 export const setLang = (page: Page, lang: 'vi' | 'en') =>
-  page.getByRole('button', { name: lang === 'vi' ? 'Tiếng Việt' : 'English', exact: true }).click();
+  page.getByRole('button', { name: lang === 'vi' ? 'VI' : 'EN', exact: true }).click();
 
 /** One screenshot per built state, named `<screen>-<state>-<lang>.png` (the run's evidence, outside the repo). */
 export async function evidence(page: Page, file: string): Promise<void> {

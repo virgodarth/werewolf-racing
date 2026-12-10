@@ -1,14 +1,11 @@
 // Stop race guard (Story 2.4, FR-39 to FR-41, A-60, design spec "3 Arena"): an alertdialog over the stage while
 // the race keeps running; "Keep racing" takes focus, Escape cancels, focus is trapped and returns to Stop race.
 import { button, el, Texts } from '../dom';
-import type { AppStrings, Lang } from '../strings';
 
 export interface StopDialog {
   readonly root: HTMLElement;
   open(): void;
   close(): void;
-  readonly isOpen: boolean;
-  setLang(s: AppStrings, lang: Lang): void;
 }
 
 export function createStopDialog(texts: Texts, trigger: HTMLElement, onConfirm: () => void): StopDialog {
@@ -57,11 +54,5 @@ export function createStopDialog(texts: Texts, trigger: HTMLElement, onConfirm: 
       cancel.focus();
     },
     close: () => close(false),
-    get isOpen() {
-      return !root.hidden;
-    },
-    setLang(s, lang) {
-      texts.setLang(s, lang);
-    },
   };
 }

@@ -68,6 +68,15 @@ button {
   outline: 3px solid var(--color-focus-dark);
   outline-offset: 2px;
 }
+/* The toggles sit on the dark bar of every screen; the rankings card is white on the dark Winner (RV-UX-Sa, Sb-01). */
+.toggles :focus-visible {
+  outline: 3px solid var(--color-focus-dark);
+  outline-offset: 2px;
+}
+.rankings :focus-visible {
+  outline: 3px solid var(--color-focus-light);
+  outline-offset: 2px;
+}
 .btn-signal:focus-visible,
 .toggles [aria-pressed='true']:focus-visible {
   outline: 3px solid var(--color-focus-dark);
@@ -114,7 +123,6 @@ button {
 }
 .seg {
   display: flex;
-  height: 44px;
   border: 2px solid currentColor;
   border-radius: 10px;
   overflow: hidden;
@@ -123,6 +131,7 @@ button {
   border: 0;
   background: transparent;
   min-width: 44px;
+  min-height: 44px;
   padding: 0 10px;
   font-weight: 700;
   font-size: 15px;

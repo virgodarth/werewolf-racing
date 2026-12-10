@@ -120,7 +120,7 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
   test.setTimeout(60_000);
   await openApp(page);
   const sound = page.getByRole('button', { name: /^(Âm thanh|Sound)$/ });
-  const vi = page.getByRole('button', { name: 'Tiếng Việt', exact: true });
+  const vi = page.getByRole('button', { name: 'VI', exact: true });
   const topRight = async () => {
     const vp = page.viewportSize()!;
     for (const t of [vi, sound]) {

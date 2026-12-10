@@ -81,7 +81,7 @@ test('TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
   await evidence(page, 'setup-error-invalid-vi');
   await setLang(page, 'en');
-  await expect(alert).toContainText('Cannot start: the role data has 1 errors');
+  await expect(alert).toContainText('Cannot start: the role data has 1 error.');
   await evidence(page, 'setup-error-invalid-en');
 });
 

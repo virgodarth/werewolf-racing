@@ -99,6 +99,17 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     await page.getByRole('button', { name: 'Linh Bảo' }).click();
     await expect(page.locator('.card', { has: page.locator('.card-name', { hasText: 'Linh Bảo' }) })).toHaveClass(/found/);
     await expect(page.locator('.find-live')).toHaveText('Found Linh Bảo');
+    await expect(page.getByRole('searchbox', { name: 'Find a name' })).toBeFocused(); // RV-FE-S3-02
+  });
+
+  test('typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01)', async ({ page }) => {
+    const card = page.locator('.card', { has: page.locator('.card-name', { hasText: 'Thu Hà' }) });
+    await page.getByRole('searchbox', { name: 'Tìm tên' }).pressSequentially('thu h', { delay: 400 }); // 5 single-match finds
+    await expect(card).toHaveClass(/found/);
+    const lastAt = await page.evaluate(() => performance.now());
+    await expect(card).not.toHaveClass(/found/, { timeout: 4_500 });
+    const heldMs = (await page.evaluate(() => performance.now())) - lastAt;
+    expect(heldMs).toBeGreaterThan(2_500); // the first keystroke's timer would have ended it about 1.6 s early
   });
 
   test('"Quang" is not found, in the active language', async ({ page }) => {

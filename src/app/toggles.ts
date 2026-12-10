@@ -17,8 +17,7 @@ export function createToggles(lang: Lang, onLang: (lang: Lang) => void): Toggles
   const langBtn = (l: Lang) => {
     const b = button('', () => onLang(l));
     b.textContent = l.toUpperCase();
-    b.lang = l;
-    texts.bind(b, l === 'vi' ? 'lang_vi' : 'lang_en', undefined, 'aria-label');
+    b.lang = l; // its name is the visible VI or EN (WCAG 2.5.3); the group names the pair
     return b;
   };
   const vi = langBtn('vi');

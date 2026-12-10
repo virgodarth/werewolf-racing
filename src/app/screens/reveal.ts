@@ -64,9 +64,11 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
   let timers: number[] = [];
   let flipping = false;
   const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+  let highlightTimer = 0; // one at a time: a new find restarts the 3 s
   const clearTimers = () => {
     timers.forEach(clearTimeout);
     timers = [];
+    clearTimeout(highlightTimer);
   };
 
   const dealtRoles = () => new Set((snap?.participants ?? []).map((p) => p.roleId));
@@ -171,7 +173,8 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
     for (const other of bands.querySelectorAll('.card.found')) other.classList.remove('found');
     c.classList.add('found');
     c.scrollIntoView({ block: 'center' });
-    later(() => c.classList.remove('found'), HIGHLIGHT_MS);
+    clearTimeout(highlightTimer);
+    highlightTimer = window.setTimeout(() => c.classList.remove('found'), HIGHLIGHT_MS);
   };
   const say = (key: 'find_one_reveal' | 'find_many' | 'find_none', vars: Record<string, string | number>) => {
     findLive.textContent = fill(ctx.strings[key], vars);
@@ -182,6 +185,7 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
     findList.hidden = true;
     say('find_one_reveal', { name: p.name });
     highlight(lane);
+    findInput.focus(); // the picked option is gone with the list
   };
   let lastFind: (() => void) | null = null;
   function runFind(): void {

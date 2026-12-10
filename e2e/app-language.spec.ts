@@ -29,8 +29,8 @@ const clipped = (page: Page) =>
 async function switchAndCheck(page: Page, label: string): Promise<void> {
   const viewport = page.viewportSize()!;
   // a: the controls, top right, as aria-pressed buttons
-  const vi = page.getByRole('button', { name: 'Tiếng Việt', exact: true });
-  const en = page.getByRole('button', { name: 'English', exact: true });
+  const vi = page.getByRole('button', { name: 'VI', exact: true });
+  const en = page.getByRole('button', { name: 'EN', exact: true });
   for (const b of [vi, en, page.getByRole('button', { name: /^(Âm thanh|Sound)$/ }), page.getByRole('button', { name: /^(Toàn màn hình|Fullscreen)$/ })]) {
     await expect(b).toBeVisible();
     await expect(b).toHaveAttribute('aria-pressed', /true|false/);

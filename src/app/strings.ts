@@ -8,8 +8,6 @@ export type { Lang };
 const vi = {
   ...arenaStrings.vi,
   lang_group: 'Ngôn ngữ',
-  lang_vi: 'Tiếng Việt',
-  lang_en: 'English',
   sound: 'Âm thanh',
   fullscreen: 'Toàn màn hình',
   setup_title: 'Thiết lập cuộc đua',
@@ -71,8 +69,6 @@ export type AppStrings = Record<keyof typeof vi, string>;
 const en: AppStrings = {
   ...arenaStrings.en,
   lang_group: 'Language',
-  lang_vi: 'Tiếng Việt',
-  lang_en: 'English',
   sound: 'Sound',
   fullscreen: 'Fullscreen',
   setup_title: 'Race setup',
@@ -84,13 +80,13 @@ const en: AppStrings = {
   names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',
   issues_title: 'Fix these before dealing the roles',
   issue_dup: 'Lines {list} have the same name: {name}',
-  issue_more: 'And {k} more issues. Fix the ones above to see them.',
+  issue_more: 'And {k} more {k|issue|issues}. Fix the ones above to see them.',
   issue_long: 'Line {a} is {n} characters long, 40 at most',
   issue_over: '{n} names, 200 at most. Remove {k}.',
   issue_none: 'No names yet. Paste the list above.',
   list_and: ' and ',
   deal: 'Deal the roles',
-  deal_reason: 'Fix the {k} issues above to deal the roles.',
+  deal_reason: 'Fix the {k} {k|issue|issues} above to deal the roles.',
   credit: 'Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.',
   stopped: 'The last race was stopped with no winner. Names and clock are kept.',
   dismiss: 'Dismiss',
@@ -98,17 +94,17 @@ const en: AppStrings = {
   preview_hint: 'The number is the start position. Roles are dealt on the next screen.',
   dup_tag: 'Duplicate',
   long_tag: 'Too long',
-  registry_error: 'Cannot start: the role data has {k} errors. Dealing is off.',
+  registry_error: 'Cannot start: the role data has {k} {k|error|errors}. Dealing is off.',
   registry_unavailable: 'Role data could not be loaded. Reload the page to try again.',
   roster_loading: 'Loading the role data…',
   webgl_unavailable: 'This browser cannot draw the race because WebGL is unavailable. Dealing is off.',
   fullscreen_unavailable: 'Fullscreen is not available in this browser.',
   reveal_title: 'The roles are dealt',
-  reveal_summary: '{n} runners, {r} roles',
-  reshuffle: '{k} roles dealt twice',
+  reveal_summary: '{n} {n|runner|runners}, {r} {r|role|roles}',
+  reshuffle: '{k} {k|role|roles} dealt twice',
   dealing: 'Dealing the roles…',
   badge: 'Placeholder art',
-  band_count: '{n} runners',
+  band_count: '{n} {n|runner|runners}',
   find_one_reveal: 'Found {name}',
   fairness: 'A role decides the look only. Every runner has the same chance.',
   start: 'Start the race',
@@ -120,10 +116,10 @@ const en: AppStrings = {
   stop_confirm: 'Stop, no winner',
   winner: 'Winner',
   decided_finish: 'First over the line after {t} s',
-  decided_timeout: 'Time ran out. Picked at random from all {n} runners.',
+  decided_timeout: 'Time ran out. Picked at random from all {n} {n|runner|runners}.',
   picked: 'Picked at random',
   final: 'Final rankings',
-  final_note: '{n} runners. The list scrolls.',
+  final_note: '{n} {n|runner|runners}. The list scrolls.',
   secs: '{t} s',
   race_again: 'Race again',
   again_help: 'Race again keeps the runners and roles. New race goes back to setup.',
@@ -131,9 +127,11 @@ const en: AppStrings = {
 
 export const strings: { vi: AppStrings; en: AppStrings } = { vi, en };
 
-/** Fills `{key}` placeholders (same rule as the arena's). */
+/** Fills `{key}` placeholders (the arena's rule) and `{key|one|other}` plurals, which only the EN table uses. */
 export const fill = (s: string, vars: Record<string, string | number>): string =>
-  s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  s
+    .replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k: string, one: string, other: string) => (k in vars ? (vars[k] === 1 ? one : other) : m))
+    .replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 
 /** "1, 2 và 3" / "1, 2 and 3" (design spec, 1 Setup). */
 export const joinLines = (lines: readonly number[], s: AppStrings): string =>

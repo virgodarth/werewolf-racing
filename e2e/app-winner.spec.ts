@@ -37,6 +37,8 @@ test('TC-12: the winner screen after a finish, in English then Vietnamese', asyn
   expect(inView).toBeGreaterThanOrEqual(10);
   expect(await page.locator('ol.rank-list').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
   await expect(page.getByRole('button', { name: 'Race again' })).toBeFocused();
+  // RV-FE-S4-01: focus on Race again tells a screen reader who won and how.
+  await expect(page.getByRole('button', { name: 'Race again' })).toHaveAccessibleDescription(new RegExp(`^${winnerName} .+ First over the line after \\d+\\.\\d s$`));
   await expect(page.locator('.confetti .piece').first()).toBeAttached();
   await evidence(page, 'winner-success-finish-en');
   await setLang(page, 'vi');
