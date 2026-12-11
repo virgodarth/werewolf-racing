@@ -467,3 +467,7 @@ Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, Ma
 | 37 | Re-measure of rows 33 to 36; half-size strips; start-line pop-in | "Go"; "Accept"; "Hold start line" | Rows 33 to 36 layout accepted as measured (overlap reported, not gated); 0.5x runners use 512x64 strips, found runner full strips; Ready waits until drawn runners' art is loaded before showing them, so popInFrames = 0 including pre-GO |
 
 T-FE-15 onward may start (released by rows 29 to 32; rows 33 to 36 accepted by Virgo's go in row 37).
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 38 | Three AC parts unreachable in the real app (FE6-01): race ending at T with nobody across, all-random Verification, non-preset clock | "Unit tests count" | AC-FE-18 d, AC-FE-21 d and AC-FE-22's all-random case are proven by finishing.test.ts, results-text.test.ts and setup-parse.test.ts; no test path in the shipped shell |
