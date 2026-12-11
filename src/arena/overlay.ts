@@ -277,7 +277,9 @@ export class Overlay {
       this.follow.setAttribute('aria-disabled', String(!f.enabled || snap.state !== 'RACING')); // racing only (RV-UX-SA-07)
       if (!f.enabled) {
         this.showOptions([]);
-        this.say(null); // RV-UX-SA-01: the find line does not outlive find (countdown, Finishing, FINISHED)
+        // RV-UX-SA-01: a visible find line does not outlive find; a single match's line is for screen readers only
+        // and is kept (RV-FE-12).
+        if (this.message?.key !== 'find_one') this.say(null);
       }
     }
     const following = String(f.following);

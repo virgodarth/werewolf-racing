@@ -2,7 +2,7 @@
 // deciding step, the referee panel lists places 1 to P with times, or the random-pick words. It sends no engine command.
 import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
-import { el, focusLost, nameEl, Texts } from '../dom';
+import { el, nameEl, Texts } from '../dom';
 import { placeRows, verificationVariant } from '../results-text';
 import type { AppStrings, Lang } from '../strings';
 
@@ -52,7 +52,7 @@ export function createVerificationScreen(arena: { host: HTMLElement; layer: HTML
       arena.host.hidden = false;
       arena.host.dataset.flow = 'Verification';
       root.hidden = false;
-      if (focusLost()) panel.focus();
+      panel.focus(); // the race actions that held focus are hidden by data-flow, or focus had already moved on to a toggle
       bar.classList.remove('run');
       void bar.offsetWidth;
       bar.classList.add('run');

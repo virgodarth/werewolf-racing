@@ -108,10 +108,11 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     snap = s;
     const flow = ctx.flow;
     host.dataset.flow = flow ?? '';
+    // Read before any control is withdrawn: hiding the focused one moves focus to the body at once.
+    const owned = actions.contains(document.activeElement) || dialog.root.contains(document.activeElement);
     const ready = s.state === 'READY';
     start.hidden = !ready;
     newRace.hidden = !ready;
-    const owned = actions.contains(document.activeElement) || dialog.root.contains(document.activeElement);
     restart.hidden = s.state !== 'START_COUNTDOWN';
     stop.hidden = !stoppable(s);
     if (stop.hidden) dialog.close();

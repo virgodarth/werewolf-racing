@@ -37,7 +37,7 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
             root.lang === 'en' &&
             document.querySelector('[data-testid=arena-status]')!.textContent === 'In progress' &&
             document.querySelector('[data-testid=follow-leader]')!.textContent === 'Follow the leader' &&
-            document.querySelector('[data-testid=find-live]')!.textContent!.startsWith('Found Đức, rank');
+            document.querySelector('[data-testid=find-live]')!.textContent === 'Found Đức'; // no rank (RV-UX-SA-01)
           if (done) resolve(performance.now() - t0);
           else requestAnimationFrame(check);
         };
