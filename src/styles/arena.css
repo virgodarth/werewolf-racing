@@ -340,6 +340,14 @@
   font: 600 13px/var(--lh-list) var(--font-text);
 }
 /* No rule hides .ar-find-live when empty: it must already be in the accessibility tree when text arrives (RV-UX-01). */
+/* A single match is shown by the cut notice; the line stays for screen readers only (RV-UX-SA-01). */
+.ar-find-live.quiet {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .ar-sr-only {
   position: absolute;
   width: 1px;
@@ -565,7 +573,7 @@
   font-size: 9px;
 }
 .ar-find-live {
-  top: 52px;
+  top: 88px; /* below the cut notice, never over it (RV-UX-SA-01) */
   left: 11px;
   font-size: 10px;
 }

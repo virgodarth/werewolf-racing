@@ -223,8 +223,8 @@ export class Overlay {
 
   private pick(lane: number): void {
     if (!this.last) return;
-    const rank = this.last.frame.ranked.indexOf(lane) + 1;
-    this.say({ key: 'find_one', vars: { name: this.last.snap.participants[lane]?.name ?? '', r: rank } });
+    // RV-UX-SA-01: no rank outside the leaderboard (A-187); the cut notice shows the name, so this line is for screen readers.
+    this.say({ key: 'find_one', vars: { name: this.last.snap.participants[lane]?.name ?? '' } });
     this.handlers.onPick(lane);
   }
 
@@ -262,6 +262,7 @@ export class Overlay {
   private say(m: Message): void {
     this.message = m;
     this.findLive.textContent = m ? fill(this.strings[m.key], m.vars) : '';
+    this.findLive.classList.toggle('quiet', m?.key === 'find_one');
   }
 
   private renderFind(snap: Snapshot, f: FindView): void {
@@ -273,7 +274,10 @@ export class Overlay {
       this.findInput.setAttribute('aria-disabled', String(!f.enabled));
       this.findInput.readOnly = !f.enabled;
       this.follow.setAttribute('aria-disabled', String(!f.enabled));
-      if (!f.enabled) this.showOptions([]);
+      if (!f.enabled) {
+        this.showOptions([]);
+        this.say(null); // RV-UX-SA-01: the find line does not outlive find (countdown, Finishing, FINISHED)
+      }
     }
     const following = String(f.following);
     if (following !== this.shown.following) this.follow.setAttribute('aria-pressed', (this.shown.following = following));
