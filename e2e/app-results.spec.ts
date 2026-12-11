@@ -88,17 +88,27 @@ test('(a, b, c) a place filled at random: Verification names the pick and its po
   await expect(page.getByTestId('results-row').nth(2).locator('.results-detail')).toHaveText('Chọn ngẫu nhiên');
 });
 
-test('(c) at 200 runners the list scrolls with the top 3 pinned', async ({ page }) => {
+test('(c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05)', async ({ page }) => {
   await openApp(page, '?seed=71');
-  await toReady(page, names(200), 30);
+  // 37 code points each, unique: the longest names the design allows to wrap
+  const long = names(200).map((n) => `${n} Nguyễn Thị Phương Thảo Hoàng`.slice(0, 37));
+  await toReady(page, long, 30);
   await startButton(page).click();
   await skipWhenOffered(page);
   await flowIs(page, 'Podium', 15_000);
   await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
-  await expect(page.locator('.results-top .results-row')).toHaveCount(3);
-  const rest = page.locator('.results-rest');
+  const top = page.getByTestId('results-top');
+  const rest = page.getByTestId('results-rest');
+  await expect(top.getByTestId('results-row')).toHaveCount(3);
+  const [topBox, restBox] = [await top.boundingBox(), await rest.boundingBox()];
+  expect(topBox!.y + topBox!.height).toBeLessThanOrEqual(restBox!.y + 0.5); // no overlap
+  // read down each column: the left column holds ranks 4 onward in order, the right column the second half
+  const cells = await rest.getByTestId('results-row').evaluateAll((li) => li.map((e) => ({ rank: Number((e as HTMLElement).dataset.rank), x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y })));
+  const left = cells.filter((c) => c.x === cells[0]!.x);
+  expect(left.map((c) => c.rank)).toEqual(left.map((_, i) => 4 + i));
+  for (let i = 1; i < left.length; i++) expect(left[i]!.y).toBeGreaterThan(left[i - 1]!.y);
   expect(await rest.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
   await rest.evaluate((e) => (e.scrollTop = e.scrollHeight));
-  await expect(page.locator('.results-top .results-row').first()).toBeInViewport();
+  await expect(top.getByTestId('results-row').first()).toBeInViewport();
   await evidence(page, 'results-200-scrolled-vi');
 });

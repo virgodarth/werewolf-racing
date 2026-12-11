@@ -1153,23 +1153,55 @@ button {
   gap: 12px;
 }
 
-/* Final results: top 3 pinned on plate-2, the rest scrolls; two columns */
-.results-top,
-.results-rest {
+/* Final results: top 3 pinned on plate-2, the rest scrolls below them in two columns, read down each column. The two
+   lists share one flex column, so a tall top-3 card pushes the list down instead of covering it (RV-FE-S5-01). */
+.results-body {
   position: absolute;
+  top: 70px;
+  bottom: 100px;
   left: 32px;
   right: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.results-top,
+.results-rest {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .results-top {
-  top: 70px;
+  flex: none;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 .results-top .results-row {
+  flex-wrap: wrap;
+  background: var(--color-plate-2);
+  border-radius: var(--radius-plate);
+  padding: 6px 10px;
+}
+.results-top .results-name {
+  flex: 1 1 auto; /* keeps its width; the role wraps to its own line */
+}
+.results-top .results-role {
+  flex-basis: 100%;
+  order: 9;
+}
+.results-rest {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* column-major: 4, 5, 6 … down the left column, then the right (RV-UX-SB-05) */
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows, 1), min-content);
+  column-gap: 24px;
+}
+.results-row {
   background: var(--color-plate-2);
   border-radius: var(--radius-plate);
   padding: 6px 10px;

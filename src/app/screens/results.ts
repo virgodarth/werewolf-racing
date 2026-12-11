@@ -17,8 +17,10 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
   const title = texts.bind(el('h1', 'results-title'), 'final');
   title.id = 'results-title';
   const top = el('ol', 'results-top');
+  top.dataset.testid = 'results-top';
   top.setAttribute('aria-labelledby', title.id);
   const rest = el('ol', 'results-rest');
+  rest.dataset.testid = 'results-rest';
   rest.setAttribute('aria-labelledby', title.id);
   rest.start = 4;
   rest.tabIndex = 0; // the host scrolls it by keyboard too
@@ -26,7 +28,9 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
   const newRace = texts.bind(button('btn-outline', () => ctx.act.newRace()), 'new_race');
   const actions = el('div', 'podium-actions');
   actions.append(again, newRace);
-  stage.append(controls, title, top, rest, actions);
+  const body = el('div', 'results-body');
+  body.append(top, rest);
+  stage.append(controls, title, body, actions);
   parent.append(root);
   fitStage(root, stage);
   let snap: Snapshot | null = null;
@@ -35,6 +39,7 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
     const li = el('li', `results-row ${r.kind}`);
     li.dataset.testid = 'results-row';
     li.dataset.lane = String(r.lane);
+    li.dataset.rank = String(r.rank);
     const role = ctx.roles.get(r.roleId);
     const roleName = el('span', 'results-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
     roleName.lang = ctx.lang;
@@ -47,6 +52,7 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
     const rows = resultRows(snap, ctx.lang);
     top.replaceChildren(...rows.slice(0, 3).map(row));
     rest.replaceChildren(...rows.slice(3).map(row));
+    rest.style.setProperty('--rows', String(Math.ceil((rows.length - 3) / 2)));
     rest.hidden = rows.length <= 3;
   }
 
