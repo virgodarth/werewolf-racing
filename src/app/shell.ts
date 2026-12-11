@@ -1,14 +1,20 @@
-// The app shell (A-126, A-127, A-129, A-130): boots, loads the roster, owns the one Game and the one arena, and
-// shows the screen that snapshot().state names. Every command's events and the arena's onEvents go through one path.
+// The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
+// shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
-import { createArena, preloadArt, type ArenaHandle } from '../arena';
+import { createArena, preloadArt, type ArenaFlow, type ArenaHandle } from '../arena';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { AppContext, Screen } from './context';
+import { finalStretchDue, flowFor, type Beats, type Flow } from './flow';
 import { loadRoster } from './registry';
 import { createArenaScreen } from './screens/arena';
 import { createRevealScreen } from './screens/reveal';
+import { createCancelledScreen } from './screens/cancelled';
+import { createPodiumScreen } from './screens/podium';
+import { createResultsScreen } from './screens/results';
+import { createRulesScreen } from './screens/rules';
 import { createSetupScreen } from './screens/setup';
-import { createWinnerScreen } from './screens/winner';
+import { createVerificationScreen } from './screens/verification';
+import { createOptions } from './options';
 import { debugSeed, drawSeed, nextSeed } from './seed';
 import { strings, type Lang } from './strings';
 import { createToggles } from './toggles';
@@ -16,58 +22,103 @@ import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/app.css';
 
-export type ScreenName = 'setup' | 'reveal' | 'arena' | 'winner';
+export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
 
-export function screenFor(state: GameState): ScreenName {
-  switch (state) {
-    case 'SETUP':
-      return 'setup';
-    case 'ROLE_SHUFFLING':
-    case 'CHARACTER_REVEAL':
-    case 'READY':
-      return 'reveal';
-    case 'START_COUNTDOWN':
-    case 'RACING':
-    case 'FINISHED':
+/** AC-FE-17 a: the screen for a flow state; Assembly is Setup in SETUP and the Reveal after the deal. */
+export function screenFor(flow: Flow, state: GameState): ScreenName {
+  switch (flow) {
+    case 'Rules':
+      return 'rules';
+    case 'Assembly':
+      return state === 'SETUP' ? 'setup' : 'reveal';
+    case 'Ready':
+    case 'Countdown':
+    case 'Racing':
+    case 'FinalStretch':
+    case 'Finishing':
       return 'arena';
-    case 'WINNER_CELEBRATION':
-      return 'winner';
+    case 'Verification':
+      return 'verification';
+    case 'Podium':
+      return 'podium';
+    case 'Results':
+      return 'results';
+    case 'Cancelled':
+      return 'cancelled';
   }
+}
+
+/** Screens the shell refreshes every frame (the clock, the count, the timed beats); the others on a change only. */
+const LIVE: ReadonlySet<ScreenName> = new Set(['arena', 'verification', 'cancelled']);
+
+export interface ShellArena {
+  setActive(on: boolean): void;
+  setFlow?(flow: ArenaFlow): void;
+  showStill?(positions: readonly number[] | null): void;
 }
 
 export interface Shell {
   sync(): void;
+  /** Once per frame: fires FinalStretch (D20-2) and the timed beats, refreshing the live screens. */
+  tick(): void;
   /** Runs the handler over the events, then sync(); logs and never re-throws (A-126). */
   apply(events: GameEvent[]): void;
   /** A command: its returned events take the same path as onEvents (AC-FE-10 c). */
   command(run: (game: Game) => GameEvent[]): void;
+  /** What the host's actions set; the shell reads them on every sync (R-017). */
+  readonly beats: Omit<Beats, 'now'>;
   readonly current: ScreenName | null;
+  readonly flow: Flow | null;
 }
+
+export const freshBeats = (rules: boolean): Omit<Beats, 'now'> => ({
+  rules,
+  atStartLine: false,
+  finalStretch: false,
+  verificationAt: null,
+  resultsShown: false,
+  cancelledAt: null,
+});
 
 export function createShell(opts: {
   game: Game;
   screens: Record<ScreenName, Screen>;
-  arena: { setActive(on: boolean): void } | null;
+  arena: ShellArena | null;
   onEvent(e: GameEvent): void;
+  /** performance.now() in the app; injected so the beats are testable. */
+  now(): number;
   initial?: ScreenName;
-  /** Told every snapshot sync() reads; the page marks its state for tests and styling. */
-  onSync?(snap: Snapshot): void;
+  /** Told every snapshot and flow sync() reads; the page marks them for tests and styling. */
+  onSync?(snap: Snapshot, flow: Flow): void;
 }): Shell {
   const { game, screens, arena, onEvent } = opts;
   let current: ScreenName | null = opts.initial ?? null;
-  const sync = () => {
-    const snap = game.snapshot();
-    const want = screenFor(snap.state); // the snapshot alone picks the screen (AC-FE-10 a)
-    opts.onSync?.(snap);
-    arena?.setActive(want === 'arena');
+  let flow: Flow | null = null;
+  const beats = freshBeats(false);
+  const sync = (snap = game.snapshot()) => {
+    flow = flowFor(snap, { ...beats, now: opts.now() });
+    const want = screenFor(flow, snap.state);
+    opts.onSync?.(snap, flow);
+    arena?.setActive(want === 'arena' || want === 'verification');
+    arena?.setFlow?.(flow === 'Rules' || flow === 'Assembly' ? 'Ready' : flow);
     if (want === current) {
       screens[want].update(snap);
       return;
     }
+    if (current === 'verification') arena?.showStill?.(null);
     if (current) screens[current].hide();
     current = null; // if show throws, the next sync shows it again
+    // A-212: Verification draws the deciding step, capped at the finish by the arena.
+    if (want === 'verification') arena?.showStill?.(snap.decidingPositions ?? snap.positions);
     screens[want].show(snap);
     current = want;
+  };
+  const safeSync = (snap?: Snapshot) => {
+    try {
+      sync(snap);
+    } catch (e) {
+      console.error('shell: screen update failed', e);
+    }
   };
   const apply = (events: GameEvent[]) => {
     try {
@@ -75,20 +126,48 @@ export function createShell(opts: {
     } catch (e) {
       console.error('shell: event handler failed', e);
     }
-    try {
-      sync();
-    } catch (e) {
-      console.error('shell: screen update failed', e);
-    }
+    safeSync();
   };
   return {
-    sync,
+    sync: () => sync(),
+    tick() {
+      const snap = game.snapshot();
+      if (snap.state === 'RACING' && !snap.winner && !beats.finalStretch && snap.clockSeconds !== null && finalStretchDue(snap.remainingMs, snap.clockSeconds))
+        beats.finalStretch = true; // once per race, never after a winner (AC-FE-17 b)
+      const next = flowFor(snap, { ...beats, now: opts.now() });
+      if (next !== flow || (current !== null && LIVE.has(current))) safeSync(snap);
+    },
     apply,
     command: (run) => apply(run(game)),
+    beats,
     get current() {
       return current;
     },
+    get flow() {
+      return flow;
+    },
   };
+}
+
+/** AC-FE-23 a: a confirmed stop catches up, keeps that snapshot for the standings, then stops at the same t. */
+export function stopStep(game: Game, t: number): { events: GameEvent[]; kept: Snapshot; cancelled: boolean } {
+  const caught = game.advance(t);
+  const kept = game.snapshot();
+  const stopped = game.stopRace(t);
+  return { events: [...caught, ...stopped], kept, cancelled: stopped.some((e) => e.type === 'stopped') };
+}
+
+/**
+ * A-211, AC-FE-19 c, d: Đếm lại. Catch up first; only still in the countdown, stop and deal again with the same
+ * names, clock and seed, then back to READY. The `stopped` event is dropped: no notice, no Cancelled.
+ */
+export function restartStep(game: Game, t: number): GameEvent[] {
+  const caught = game.advance(t);
+  const snap = game.snapshot();
+  if (snap.state !== 'START_COUNTDOWN' || snap.seed === null || snap.clockSeconds === null) return caught;
+  const setup = { names: snap.participants.map((p) => p.name), clockSeconds: snap.clockSeconds, seed: snap.seed };
+  const events = [...caught, ...game.stopRace(t), ...game.confirmSetup(setup), ...game.revealDone()];
+  return events.filter((e) => e.type !== 'stopped');
 }
 
 /** A-129: a debug seed seeds the first deal and nextSeed follows it; otherwise every seed is drawn. */
@@ -115,8 +194,14 @@ export function startApp(root: HTMLElement): void {
   let shell: Shell | null = null;
   let game: Game | null = null;
   const nextRaceSeed = seedSequence(debugSeed(location.search), drawSeed);
+  const options = createOptions();
+  /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
+  let bootRules = options.get().showRules;
 
   const run = (cmd: (g: Game) => GameEvent[]) => game && shell?.command(cmd);
+  /** Resets the beats for a new deal or race; `rules` from the option (FR-53). */
+  const resetBeats = (patch: Partial<Shell['beats']> = {}) => shell && Object.assign(shell.beats, freshBeats(false), patch);
+  const toSetupBeats = () => resetBeats({ rules: options.get().showRules });
   const ctx: AppContext = {
     roles: new Map(),
     rosterSize: 0,
@@ -124,23 +209,75 @@ export function startApp(root: HTMLElement): void {
     strings: strings[lang],
     roster: { status: 'loading', errors: [] },
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
-    noticeDismissed: false,
+    options,
+    standings: null,
+    flow: null,
     startedAt: null,
     reducedMotion: () => reduced.matches,
     placeToggles: (host) => host.append(toggles.root),
     act: {
-      deal: (names, clockSeconds) => run((g) => g.confirmSetup({ names, clockSeconds, seed: nextRaceSeed() })),
+      continue: () => {
+        bootRules = false;
+        if (shell) {
+          shell.beats.rules = false;
+          shell.sync();
+        } else showBoot();
+      },
+      deal: (names, clockSeconds) => {
+        resetBeats();
+        run((g) => g.confirmSetup({ names, clockSeconds, seed: nextRaceSeed() }));
+      },
       revealDone: () => run((g) => g.revealDone()),
+      toLine: () => {
+        if (!shell) return;
+        shell.beats.atStartLine = true;
+        shell.sync();
+      },
       start: () =>
         run((g) => {
           const t = performance.now();
           const events = g.startRace(t);
-          if (events.length > 0) ctx.startedAt = t; // a second press returns [] and changes nothing (FR-14)
+          if (events.length > 0) {
+            ctx.startedAt = t; // a second press returns [] and changes nothing (FR-14)
+            options.lock(); // A-152: locked from Start the race until the result or the standings
+          }
           return events;
         }),
-      stop: () => run((g) => g.stopRace(performance.now())),
-      raceAgain: () => run((g) => g.restart(nextRaceSeed())),
-      newRace: () => run((g) => g.newRace()),
+      restartCountdown: () =>
+        run((g) => {
+          const events = restartStep(g, performance.now());
+          if (g.snapshot().state === 'READY') {
+            ctx.startedAt = null;
+            options.unlock();
+          }
+          return events;
+        }),
+      stop: () =>
+        run((g) => {
+          const r = stopStep(g, performance.now());
+          if (r.cancelled && shell) {
+            ctx.standings = r.kept;
+            shell.beats.cancelledAt = performance.now();
+            options.unlock();
+          }
+          return r.events;
+        }),
+      skip: () => run((g) => g.skipToResults(performance.now())),
+      showResults: () => {
+        if (!shell) return;
+        shell.beats.resultsShown = true;
+        shell.sync();
+      },
+      raceAgain: () => {
+        resetBeats({ atStartLine: true });
+        run((g) => g.restart(nextRaceSeed()));
+      },
+      newRace: () => {
+        ctx.standings = null;
+        toSetupBeats();
+        // From the standings the engine is already in SETUP; newRace() then returns [] and the sync shows Rules or Setup.
+        run((g) => g.newRace());
+      },
     },
   };
 
@@ -156,17 +293,29 @@ export function startApp(root: HTMLElement): void {
   const toggles = createToggles(lang, setLang);
   const arenaScreen = createArenaScreen(root, ctx);
   const screens: Record<ScreenName, Screen> = {
+    rules: createRulesScreen(root, ctx),
     setup: createSetupScreen(root, ctx),
     reveal: createRevealScreen(root, ctx),
     arena: arenaScreen,
-    winner: createWinnerScreen(root, ctx),
+    verification: createVerificationScreen(arenaScreen.layer, ctx),
+    podium: createPodiumScreen(root, ctx),
+    results: createResultsScreen(root, ctx),
+    cancelled: createCancelledScreen(root, ctx),
   };
   let arena: ArenaHandle | null = null;
-  screens.setup.show(BOOT);
+  let bootShown: ScreenName | null = null;
+  const showBoot = () => {
+    const want: ScreenName = bootRules ? 'rules' : 'setup';
+    if (want === bootShown) return screens[want].update(BOOT);
+    if (bootShown) screens[bootShown].hide();
+    screens[want].show(BOOT);
+    bootShown = want;
+    root.dataset.flow = ctx.flow = bootRules ? 'Rules' : 'Assembly';
+  };
+  showBoot();
 
   const onEvent = (e: GameEvent) => {
     if (e.type === 'winner') arenaScreen.closeDialog(); // a finish beat the stop (FR-41)
-    if (e.type === 'stopped') ctx.noticeDismissed = false;
     if (e.type === 'setupRejected') console.error('shell: setup rejected', e.errors);
   };
 
@@ -188,13 +337,36 @@ export function startApp(root: HTMLElement): void {
           strings: ctx.strings,
           lang: ctx.lang,
           onEvents: (events) => shell?.apply(events),
-          onFinishShown: () => shell?.command((x) => x.celebrationStarted()),
+          onFinishShown: () => {
+            if (!shell) return;
+            shell.beats.verificationAt = performance.now(); // A-204: the finish beat ended; Verification for 2.5 s
+            options.unlock();
+            shell.command((x) => x.celebrationStarted());
+          },
         });
         arenaScreen.attach(arena);
         game = g;
         ctx.roster.status = 'ok';
-        shell = createShell({ game: g, screens, arena, onEvent, initial: 'setup', onSync: (snap) => (root.dataset.state = snap.state) });
+        shell = createShell({
+          game: g,
+          screens,
+          arena,
+          onEvent,
+          now: () => performance.now(),
+          initial: bootShown ?? undefined,
+          onSync: (snap, flow) => {
+            ctx.flow = flow;
+            root.dataset.state = snap.state;
+            root.dataset.flow = flow;
+          },
+        });
+        shell.beats.rules = bootRules;
         preload(r.roles);
+        const frame = () => {
+          shell?.tick();
+          requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
       } catch (e) {
         if ((e as { code?: string }).code !== 'WEBGL_UNAVAILABLE') throw e;
         ctx.roster.status = 'webgl'; // A-130: blocking panel, Deal the roles stays off
@@ -202,7 +374,7 @@ export function startApp(root: HTMLElement): void {
     }
     root.dataset.roster = ctx.roster.status;
     if (shell) shell.sync();
-    else screens.setup.update(BOOT);
+    else showBoot();
   });
 
   /** Art loads behind Setup from page load (A-68, A-135); progress shows on Reveal while it runs. */

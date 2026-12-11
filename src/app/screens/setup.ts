@@ -23,18 +23,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   top.append(brand, title, controls);
 
   const form = el('div', 'setup-form');
-  const notice = el('div', 'notice');
-  notice.setAttribute('role', 'status');
-  const noticeText = texts.bind(el('p'), 'stopped');
-  const dismiss = texts.bind(
-    button('btn-secondary small', () => {
-      ctx.noticeDismissed = true;
-      render();
-      clock.focus();
-    }),
-    'dismiss',
-  );
-  notice.append(noticeText, dismiss);
   const panel = el('div', 'panel-error');
   panel.setAttribute('role', 'alert');
 
@@ -72,7 +60,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   dealRow.append(deal, reason);
   const live = el('div', 'sr-only');
   live.setAttribute('aria-live', 'polite');
-  form.append(notice, panel, clockLabel, clockRow, namesHead, names, namesHelp, issues, dealRow, live);
+  form.append(panel, clockLabel, clockRow, namesHead, names, namesHelp, issues, dealRow, live);
 
   const preview = el('aside', 'preview');
   const previewTitle = texts.bind(el('h2'), 'preview_title');
@@ -87,7 +75,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
 
   let parsed: ParsedNames = parseNames('');
   let clockOk: number | null = CLOCK_DEFAULT;
-  let lastSnap: Snapshot | null = null;
 
   /** The reason Deal the roles is off, or null when it is on. */
   const blocked = (s: AppStrings): string | null => {
@@ -111,7 +98,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   function render(): void {
     const s = ctx.strings;
     dyn = new Texts(s, ctx.lang);
-    notice.hidden = !(lastSnap?.lastRaceStopped && !ctx.noticeDismissed) || ctx.roster.status !== 'ok';
 
     // Blocking panel: FR-43, FR-44, WEBGL_UNAVAILABLE (A-130)
     const st = ctx.roster.status;
@@ -215,7 +201,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
 
   return {
     show(snap) {
-      lastSnap = snap;
       // Prefill after a stop or New race (FR-24, FR-40); a fresh page starts empty with 60 s (FR-42).
       if (snap.lastSetup) {
         names.value = snap.lastSetup.names.join('\n');
@@ -228,7 +213,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       else names.focus();
     },
     update(snap) {
-      lastSnap = snap;
       render();
     },
     hide() {

@@ -1,10 +1,10 @@
 // Public surface of the arena (A-104). WI-03 imports only this file.
 export { createArena } from './arena';
-export type { ArenaError, ArenaHandle, ArenaOptions } from './arena';
+export type { ArenaError, ArenaFlow, ArenaHandle, ArenaOptions } from './arena';
 export { preloadArt, spriteUrl } from './assets';
 export type { Anim } from './assets';
 export { findRunners } from './find';
 export type { FindResult } from './find';
 export { arenaStrings } from './strings';
 export type { ArenaStrings, Lang } from './strings';
-export { placeholderUrl } from './assets'; export { foldName } from './find'; // A-133: WI-03's Winner and Reveal
+export { placeholderUrl } from './assets'; export { foldName } from './find'; // A-133: the Podium and the Reveal

@@ -1,20 +1,17 @@
-// 4 Winner (Story 2.3, FR-22, FR-31, FR-35, A-14, A-133, Q-16, design spec "4 Winner").
+// Podium (FR-59, A-180, design v3 "Podium"): places 2, 1 and 3 with names, role names, the time or "Chọn ngẫu nhiên";
+// the winner's victory pose at 2.0x on a signal block and confetti (static under reduced motion). Kết quả chung cuộc focused.
 import { placeholderUrl, spriteUrl } from '../../arena';
 import type { Role, Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
-import { button, el, factionChip, fitStage, nameEl, Texts } from '../dom';
-import { fill, type AppStrings, type Lang } from '../strings';
-import { winnerText } from '../winner-text';
+import { button, el, fitStage, nameEl, Texts } from '../dom';
+import { placeRows } from '../results-text';
+import type { AppStrings, Lang } from '../strings';
 
 const CELL = 128;
 const FRAMES = 8;
 const FRAME_MS = 120; // the arena's victory timing
-const SIZE = 256; // 2.0x (design spec E-03)
+const SIZE = 256; // 2.0x of the stage cell
 const CONFETTI = 36;
-const NAME_MAX_PX = 136;
-const NAME_MIN_PX = 64;
-/** Below the spec's 64 px only for a name wider than any real one (40 wide capitals), so it still keeps to 2 lines. */
-const NAME_FLOOR_PX = 40;
 
 const loadImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -39,54 +36,28 @@ function tinted(strip: HTMLImageElement, color: string): HTMLCanvasElement {
   return c;
 }
 
-export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen {
+export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen {
   const texts = new Texts(ctx.strings, ctx.lang);
-  let dyn = new Texts(ctx.strings, ctx.lang);
-  const root = el('section', 'app-screen screen-winner');
+  const root = el('section', 'app-screen screen-podium');
   root.hidden = true;
-  root.dataset.screen = 'winner';
+  root.dataset.screen = 'podium';
   const stage = el('div', 'app-stage on-dark');
   root.append(stage);
-
   const confetti = el('div', 'confetti');
   confetti.setAttribute('aria-hidden', 'true');
   const controls = el('div', 'app-controls winner-controls');
-
-  const disc = el('div', 'victory-disc');
+  const title = texts.bind(el('h1', 'podium-title'), 'podium');
+  const steps = el('ol', 'podium-steps');
   const canvas = el('canvas', 'victory');
   canvas.width = SIZE;
   canvas.height = SIZE;
   canvas.setAttribute('aria-hidden', 'true');
-  disc.append(canvas);
-
-  const centre = el('div', 'winner-centre');
-  const label = texts.bind(el('p', 'winner-label'), 'winner');
-  const name = el('h1', 'winner-name');
-  name.lang = 'vi';
-  const roleLine = el('p', 'winner-role');
-  const method = el('p', 'winner-method');
-  const again = texts.bind(button('btn-signal', () => ctx.act.raceAgain()), 'race_again');
+  const results = texts.bind(button('btn-signal', () => ctx.act.showResults()), 'final');
+  const again = texts.bind(button('btn-outline', () => ctx.act.raceAgain()), 'race_again');
   const newRace = texts.bind(button('btn-outline', () => ctx.act.newRace()), 'new_race');
-  const actions = el('div', 'winner-actions');
-  actions.append(again, newRace);
-  const help = texts.bind(el('p', 'winner-help'), 'again_help');
-  centre.append(label, name, roleLine, method, actions, help);
-  // Focus lands on Race again: a screen reader hears who won and how (RV-UX-Sb-02).
-  name.id = 'winner-name';
-  roleLine.id = 'winner-role';
-  method.id = 'winner-method';
-  again.setAttribute('aria-describedby', 'winner-name winner-role winner-method');
-
-  const card = el('section', 'rankings');
-  const finalTitle = texts.bind(el('h2'), 'final');
-  finalTitle.id = 'final-title';
-  const list = el('ol', 'rank-list');
-  list.setAttribute('aria-labelledby', finalTitle.id);
-  list.tabIndex = 0; // the host scrolls it by keyboard too
-  const note = el('p', 'rank-note');
-  card.append(finalTitle, list, note);
-
-  stage.append(confetti, controls, disc, centre, card);
+  const actions = el('div', 'podium-actions');
+  actions.append(results, again, newRace);
+  stage.append(confetti, controls, title, steps, actions);
   parent.append(root);
   fitStage(root, stage);
 
@@ -94,28 +65,26 @@ export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen
   let raf = 0;
   let token = 0;
 
-  function renderText(): void {
+  /** Places 2, 1, 3 from left to right (fewer runners: as many places, FR-59). */
+  function render(): void {
     if (!snap) return;
-    const t = winnerText(snap, ctx.lang);
-    method.textContent = t.method;
-    note.textContent = fill(ctx.strings.final_note, { n: snap.participants.length });
-    list.replaceChildren(
-      ...t.rows.map((r) => {
-        const li = el('li', r.picked ? 'row picked' : 'row');
-        li.append(el('span', 'rank-pos', String(r.rank)), nameEl('span', 'rank-name', r.name));
-        if (r.picked) li.append(el('span', 'rank-tag', ctx.strings.picked));
-        else if (r.time) li.append(el('span', 'rank-time', r.time));
+    const rows = placeRows(snap, ctx.lang, false);
+    const order = [rows[1], rows[0], rows[2]].filter((r) => r !== undefined);
+    steps.replaceChildren(
+      ...order.map((r) => {
+        const li = el('li', `podium-step p${r.place}`);
+        li.dataset.testid = 'podium-place';
+        li.dataset.place = String(r.place);
+        const role = ctx.roles.get(r.roleId);
+        const block = el('div', 'podium-block');
+        if (r.place === 1) block.append(canvas);
+        block.append(el('span', 'podium-no', String(r.place)));
+        const roleName = el('p', 'podium-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
+        roleName.lang = ctx.lang;
+        li.append(block, nameEl('p', 'podium-name', r.name), roleName, el('p', r.random ? 'podium-detail random' : 'podium-detail', r.detail));
         return li;
       }),
     );
-  }
-
-  /** Fit-text from 136 px down to 64 px (NAME_FLOOR_PX past that), at most 2 lines at 1.15 (design spec, Name and text rules). */
-  function fitName(): void {
-    for (let px = NAME_MAX_PX; px >= NAME_FLOOR_PX; px -= px > NAME_MIN_PX ? 4 : 2) {
-      name.style.fontSize = `${px}px`;
-      if (name.scrollHeight <= Math.ceil(px * (1.15 * 2 + 0.1)) + 1 && name.scrollWidth <= name.clientWidth) return; // 2 lines plus the padding
-    }
   }
 
   /** The victory strip at 256 px, 8 frames; the tinted placeholder until (or instead of) the role's own strip. */
@@ -173,21 +142,14 @@ export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen
   return {
     show(next) {
       snap = next;
-      dyn = new Texts(ctx.strings, ctx.lang);
-      const w = next.winner;
-      const p = w ? next.participants[w.lane] : undefined;
-      const role = p ? ctx.roles.get(p.roleId) : undefined;
-      name.textContent = p?.name ?? '';
-      roleLine.replaceChildren();
-      if (role) roleLine.append(factionChip(dyn, role.faction), dyn.role(el('span', 'role-name'), role));
-      renderText();
+      render();
       ctx.placeToggles(controls);
       root.hidden = false;
-      fitName();
+      const first = next.places?.[0];
+      const role = first ? ctx.roles.get(next.participants[first.lane]?.roleId ?? '') : undefined;
       if (role) animate(role);
       burst();
-      again.focus();
-      list.scrollTop = 0;
+      results.focus();
     },
     update(next) {
       snap = next;
@@ -200,8 +162,7 @@ export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
-      dyn.setLang(s, lang);
-      renderText();
+      render();
     },
   };
 }

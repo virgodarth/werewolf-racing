@@ -8,7 +8,7 @@ const hits = (files: string[], re: RegExp) => files.filter((p) => re.test(SOURCE
 
 describe('src/app seams', () => {
   it('finds the app sources', () => {
-    for (const f of ['shell.ts', 'registry.ts', 'setup-parse.ts', 'seed.ts', 'strings.ts', 'countdown.ts', 'winner-text.ts', 'toggles.ts']) {
+    for (const f of ['shell.ts', 'registry.ts', 'setup-parse.ts', 'seed.ts', 'strings.ts', 'countdown.ts', 'flow.ts', 'options.ts', 'results-text.ts', 'toggles.ts']) {
       expect(APP).toContain(`/src/app/${f}`);
     }
   });
@@ -40,6 +40,15 @@ describe('src/app seams', () => {
       expect(src.replace(/unofficial/gi, '')).not.toMatch(/official/i);
       expect(src.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
     }
+  });
+
+  it('AC-FE-27 d, A-208: the version 4 Winner screen is gone and nothing imports it', () => {
+    expect(Object.keys(SOURCES).filter((p) => /^\/src\/app\/(screens\/winner|winner-text)(\.test)?\.ts$/.test(p))).toEqual([]);
+    expect(hits(Object.keys(SOURCES).filter((p) => !p.startsWith('/src/engine/')), /from '\.{1,2}\/(screens\/)?winner(-text)?'/)).toEqual([]);
+  });
+
+  it('AC-FE-27 a: one screen module per flow screen', () => {
+    for (const f of ['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled']) expect(APP).toContain(`/src/app/screens/${f}.ts`);
   });
 
   it('the guards catch a planted violation', () => {

@@ -52,8 +52,8 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
   const newRace = texts.bind(button('btn-secondary', () => ctx.act.newRace()), 'new_race');
   const fairness = texts.bind(el('p', 'fairness'), 'fairness');
   const start = texts.bind(button('btn-primary', () => {
-    if (start.getAttribute('aria-disabled') !== 'true') ctx.act.start();
-  }), 'start');
+    if (start.getAttribute('aria-disabled') !== 'true') ctx.act.toLine();
+  }), 'to_line');
   foot.append(newRace, fairness, start);
   stage.append(top, find, bands, foot);
   parent.append(root);

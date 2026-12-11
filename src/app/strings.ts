@@ -27,8 +27,6 @@ const vi = {
   deal: 'Chia vai',
   deal_reason: 'Sửa {k} lỗi ở trên để chia vai.',
   credit: 'Bộ vai: Ma Sói: The Grand Grimoire, bộ vai gốc không chính thức, lấy cảm hứng từ Ultimate Deluxe.',
-  stopped: 'Cuộc đua trước đã dừng, không có người thắng. Tên và đồng hồ được giữ nguyên.',
-  dismiss: 'Đóng',
   preview_title: 'Vạch xuất phát',
   preview_hint: 'Số là vị trí xuất phát. Vai được chia ở màn sau.',
   dup_tag: 'Trùng',
@@ -54,14 +52,10 @@ const vi = {
   stop_cancel: 'Tiếp tục đua',
   stop_confirm: 'Dừng, không có người thắng',
   winner: 'Người thắng',
-  decided_finish: 'Về đích đầu tiên sau {t} giây',
-  decided_timeout: 'Hết giờ. Chọn ngẫu nhiên 1 trong {n} người chạy.',
   picked: 'Chọn ngẫu nhiên',
   final: 'Kết quả chung cuộc',
-  final_note: '{n} người chạy. Danh sách cuộn được.',
   secs: '{t} giây',
   race_again: 'Đua lại',
-  again_help: 'Đua lại giữ người chạy và vai. Cuộc đua mới quay về thiết lập.',
   rules_title: 'Cách cuộc đua diễn ra',
   rule_looks: 'Vai chỉ đổi hình dáng nhân vật, không đổi tốc độ hay cơ hội thắng.',
   rule_first: 'Người đầu tiên chạm vạch đích là người thắng. Hạng 2 và 3 là hai người về đích tiếp theo.',
@@ -111,8 +105,6 @@ const en: AppStrings = {
   deal: 'Deal the roles',
   deal_reason: 'Fix the {k} {k|issue|issues} above to deal the roles.',
   credit: 'Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.',
-  stopped: 'The last race was stopped with no winner. Names and clock are kept.',
-  dismiss: 'Dismiss',
   preview_title: 'On the start line',
   preview_hint: 'The number is the start position. Roles are dealt on the next screen.',
   dup_tag: 'Duplicate',
@@ -138,14 +130,10 @@ const en: AppStrings = {
   stop_cancel: 'Keep racing',
   stop_confirm: 'Stop, no winner',
   winner: 'Winner',
-  decided_finish: 'First over the line after {t} s',
-  decided_timeout: 'Time ran out. Picked at random from all {n} {n|runner|runners}.',
   picked: 'Picked at random',
   final: 'Final results',
-  final_note: '{n} {n|runner|runners}. The list scrolls.',
   secs: '{t} s',
   race_again: 'Race again',
-  again_help: 'Race again keeps the runners and roles. New race goes back to setup.',
   rules_title: 'How the race works',
   rule_looks: 'A role changes how a character looks, never its speed or its chance to win.',
   rule_first: 'The first runner over the finish line wins. 2nd and 3rd are the next two over the line.',
@@ -182,9 +170,3 @@ export const fill = (s: string, vars: Record<string, string | number>): string =
 /** "1, 2 và 3" / "1, 2 and 3" (design spec, 1 Setup). */
 export const joinLines = (lines: readonly number[], s: AppStrings): string =>
   lines.length < 2 ? lines.join('') : `${lines.slice(0, -1).join(', ')}${s.list_and}${lines[lines.length - 1]}`;
-
-/** One decimal, comma in VI and point in EN (DA-11). */
-export const secondsText = (ms: number, lang: Lang): string => {
-  const t = (ms / 1000).toFixed(1);
-  return lang === 'vi' ? t.replace('.', ',') : t;
-};

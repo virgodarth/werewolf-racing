@@ -1,22 +1,33 @@
-// 3 Arena, the shell's part (A-128, Q-14, Q-15): the arena's container, the 3-2-1 overlay, Stop race and its dialog.
-// The arena itself (WI-02) draws everything else.
+// The race screen, the shell's part (A-128, A-139, Q-14, Q-15, design v3 "State notes (B)"): the arena's container
+// and, over it, the start-line actions, the 3-2-1 with Đếm lại, Dừng đua and its dialog, the FinalStretch panel,
+// and the Finishing chrome (winner card, finished count, Xem kết quả). The arena itself draws everything else.
 import type { ArenaHandle } from '../../arena';
 import type { Snapshot } from '../../engine';
+import { clockText } from '../clock-text';
 import type { AppContext, Screen } from '../context';
 import { Countdown } from '../countdown';
 import { button, el, fitStage, Texts } from '../dom';
+import { timeText } from '../results-text';
+import { fill, type AppStrings, type Lang } from '../strings';
 import { createStopDialog, type StopDialog } from './stop-dialog';
-import type { AppStrings, Lang } from '../strings';
 
 export interface ArenaScreen extends Screen {
   /** The element the arena mounts in. */
   readonly host: HTMLElement;
+  /** The stage over the arena; Verification puts its panel here. */
+  readonly layer: HTMLElement;
   attach(handle: ArenaHandle): void;
   /** Closes the dialog: a winner beat the stop (FR-41). */
   closeDialog(): void;
 }
 
-const stoppable = (s: Snapshot) => s.state === 'START_COUNTDOWN' || s.state === 'RACING';
+/** Dừng đua: in the countdown and while RACING until a winner is recorded (A-60, A-71, A-198). */
+const stoppable = (s: Snapshot) => s.state === 'START_COUNTDOWN' || (s.state === 'RACING' && !s.winner);
+/** FR-70, A-206: offered once P places are decided by crossings and some runner is still running. */
+export const skippable = (s: Pick<Snapshot, 'state' | 'finishedCount' | 'participants'>): boolean => {
+  const n = s.participants.length;
+  return s.state === 'RACING' && s.finishedCount >= Math.min(3, n) && s.finishedCount < n;
+};
 
 export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaScreen {
   const texts = new Texts(ctx.strings, ctx.lang);
@@ -25,38 +36,117 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   host.dataset.screen = 'arena';
   const layer = el('div', 'app-stage arena-layer');
   const countdown = new Countdown();
+  const start = texts.bind(button('btn-signal bar-btn', () => ctx.act.start()), 'start');
+  const newRace = texts.bind(button('btn-outline bar-btn', () => ctx.act.newRace()), 'new_race');
+  const restart = texts.bind(button('btn-outline bar-btn', () => onRestart()), 'restart');
   const stop = texts.bind(button('btn-outline stop-btn', () => dialog.open()), 'stop');
+  const skip = texts.bind(button('btn-signal bar-btn', () => ctx.act.skip()), 'skip');
+  const count = el('div', 'finished-chip');
+  count.setAttribute('role', 'status'); // polite: rises with each crossing (AC-FE-21 a)
+  count.dataset.testid = 'finished-count';
+  const actions = el('div', 'race-actions');
+  actions.append(start, newRace, restart, stop, skip, count);
   const dialog: StopDialog = createStopDialog(texts, stop, () => ctx.act.stop());
-  layer.append(countdown.root, dialog.root);
+
+  // FinalStretch (FR-57): the top-bar clock hides and this panel holds "Nước rút" and the clock at 120 px (1080p).
+  const stretch = el('div', 'stretch-panel');
+  stretch.dataset.testid = 'final-stretch';
+  const stretchLabel = texts.bind(el('div', 'stretch-label'), 'st_final');
+  const stretchClock = el('div', 'stretch-clock');
+  stretchClock.setAttribute('role', 'timer');
+  stretch.append(stretchLabel, stretchClock);
+
+  // Finishing (FR-65, A-188): the winner only, under the leaderboard.
+  const card = el('section', 'winner-card');
+  card.dataset.testid = 'winner-card';
+  const cardHead = el('p', 'winner-card-head');
+  const cardName = el('p', 'winner-card-name');
+  cardName.lang = 'vi';
+  const cardRole = el('p', 'winner-card-role');
+  card.append(cardHead, cardName, cardRole);
+
+  layer.append(stretch, card, countdown.root, dialog.root);
   parent.append(host);
   let handle: ArenaHandle | null = null;
+  let snap: Snapshot | null = null;
 
-  const place = (snap: Snapshot) => {
-    stop.hidden = !stoppable(snap);
-    if (!stoppable(snap)) dialog.close();
-    if (snap.state !== 'START_COUNTDOWN') countdown.stop();
+  function onRestart(): void {
+    ctx.act.restartCountdown();
+    // AC-FE-19 d: pressed at or after race time 0 it is ignored and withdrawn; focus moves to the next top-bar control.
+    if (restart.hidden && !stop.hidden) stop.focus();
+  }
+
+  function renderCard(s: Snapshot): void {
+    const w = s.winner;
+    card.hidden = !w;
+    if (!w) return;
+    const p = s.participants[w.lane];
+    const role = p ? ctx.roles.get(p.roleId) : undefined;
+    const head = `${ctx.strings.winner} · ${fill(ctx.strings.crossed, { t: timeText(w.atMs, ctx.lang) })}`;
+    if (cardHead.textContent !== head) cardHead.textContent = head;
+    if (cardName.textContent !== (p?.name ?? '')) cardName.textContent = p?.name ?? '';
+    const roleName = role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '';
+    if (cardRole.textContent !== roleName) {
+      cardRole.textContent = roleName;
+      cardRole.lang = ctx.lang;
+    }
+  }
+
+  const place = (s: Snapshot) => {
+    snap = s;
+    const flow = ctx.flow;
+    host.dataset.flow = flow ?? '';
+    const ready = s.state === 'READY';
+    start.hidden = !ready;
+    newRace.hidden = !ready;
+    restart.hidden = s.state !== 'START_COUNTDOWN';
+    stop.hidden = !stoppable(s);
+    if (stop.hidden) dialog.close();
+    const canSkip = skippable(s);
+    if (canSkip && skip.hidden) {
+      skip.hidden = false;
+      skip.focus(); // the focused primary once P places are decided (AC-FE-21 c)
+    } else if (!canSkip) skip.hidden = true;
+    count.hidden = !s.winner; // nobody crossed at T: no count (A-203)
+    const n = fill(ctx.strings.finished, { n: s.finishedCount, N: s.participants.length });
+    if (count.textContent !== n) count.textContent = n;
+    stretch.hidden = flow !== 'FinalStretch';
+    if (!stretch.hidden) {
+      const c = clockText(s.remainingMs);
+      if (stretchClock.textContent !== c) stretchClock.textContent = c;
+    }
+    renderCard(s);
+    if (s.state !== 'START_COUNTDOWN') countdown.stop();
   };
 
   return {
     host,
+    layer,
     attach(h) {
       handle = h;
       host.append(layer); // over the arena's own root
       fitStage(host, layer);
     },
     closeDialog: () => dialog.close(),
-    show(snap) {
+    show(s) {
       host.hidden = false;
-      // Stop race sits before the toggles in the arena's controls slot (Q-15).
+      // The race actions sit before the toggles in the arena's controls slot (Q-15).
       if (handle) {
-        handle.controlsSlot.append(stop);
+        handle.controlsSlot.append(actions);
         ctx.placeToggles(handle.controlsSlot);
       }
-      place(snap);
-      if (snap.state === 'START_COUNTDOWN' && ctx.startedAt !== null) countdown.start(ctx.startedAt);
+      place(s);
+      if (s.state === 'START_COUNTDOWN' && ctx.startedAt !== null) countdown.start(ctx.startedAt);
+      if (s.state === 'READY') start.focus(); // AC-FE-19 a
     },
-    update(snap) {
-      place(snap);
+    update(s) {
+      const was = snap?.state;
+      place(s);
+      if (s.state === 'START_COUNTDOWN' && was !== 'START_COUNTDOWN' && ctx.startedAt !== null) {
+        countdown.start(ctx.startedAt);
+        restart.focus();
+      }
+      if (s.state === 'READY' && was !== 'READY') start.focus(); // back from Đếm lại
     },
     hide() {
       countdown.stop();
@@ -65,6 +155,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      if (snap) place(snap);
     },
   };
 }

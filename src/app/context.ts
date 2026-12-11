@@ -1,5 +1,7 @@
 // What the shell hands each screen. Type-only: the shell owns the values.
 import type { RegistryError, Role, Snapshot } from '../engine';
+import type { Flow } from './flow';
+import type { createOptions } from './options';
 import type { AppStrings, Lang } from './strings';
 
 export type RosterStatus = 'loading' | 'ok' | 'unavailable' | 'invalid' | 'webgl';
@@ -19,18 +21,32 @@ export interface AppContext {
   roster: { status: RosterStatus; errors: RegistryError[] };
   /** preloadArt's progress; `failed` lists roles drawn with the placeholder. */
   art: { loaded: number; total: number; running: boolean; failed: ReadonlySet<string> };
-  /** The stopped notice was dismissed since the last stop. */
-  noticeDismissed: boolean;
+  /** The session's rule options (A-207): clock preset and the Rules card. */
+  options: ReturnType<typeof createOptions>;
+  /** The snapshot kept at a confirmed stop, for the standings (AC-FE-23 c); null otherwise. */
+  standings: Snapshot | null;
+  /** The flow state of the last sync, set before the screens are shown or updated. */
+  flow: Flow | null;
   /** performance.now() passed to startRace (A-128). */
   startedAt: number | null;
   reducedMotion(): boolean;
   /** Moves the one toggles element to the end of `host` (Q-15). */
   placeToggles(host: HTMLElement): void;
   act: {
+    /** Tiếp tục on the Rules card. */
+    continue(): void;
     deal(names: string[], clockSeconds: number): void;
     revealDone(): void;
+    /** Ra vạch xuất phát. */
+    toLine(): void;
     start(): void;
+    /** Đếm lại (A-211). */
+    restartCountdown(): void;
     stop(): void;
+    /** Xem kết quả (FR-70). */
+    skip(): void;
+    /** Kết quả chung cuộc on the Podium. */
+    showResults(): void;
     raceAgain(): void;
     newRace(): void;
   };
