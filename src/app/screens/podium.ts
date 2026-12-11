@@ -124,8 +124,8 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
   }
 
   function burst(): void {
-    // One burst of fixed pieces (no randomness needed); static under reduced motion (app.css).
-    const colours = ['var(--color-signal)', 'var(--faction-village)', 'var(--faction-werewolf)', 'var(--faction-independent)', 'var(--faction-special)', '#fff'];
+    // One burst of fixed pieces (no randomness needed); static under reduced motion (app.css). No signal: it is reserved (FR-63).
+    const colours = ['var(--faction-village)', 'var(--faction-werewolf)', 'var(--faction-independent)', 'var(--faction-special)', '#fff'];
     confetti.replaceChildren(
       ...Array.from({ length: CONFETTI }, (_, i) => {
         const p = el('span', 'piece');

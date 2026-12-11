@@ -871,7 +871,7 @@ button {
 }
 .winner-card-head {
   font: 700 14px/var(--lh-caps) var(--font-display);
-  color: var(--color-signal);
+  color: var(--color-muted-on-plate);
 }
 .winner-card-name {
   font: 800 22.67px/var(--lh-display) var(--font-display); /* 34 px at 1080p */
@@ -944,7 +944,7 @@ button {
 }
 .verify-bar {
   height: 4px;
-  background: var(--color-signal);
+  background: var(--color-plate);
   transform-origin: 0 0;
 }
 .verify-bar.run {
@@ -1090,7 +1090,7 @@ button {
   top: 16px;
   margin: 0;
   font: 800 36px/var(--lh-display) var(--font-display);
-  color: var(--color-signal);
+  color: #fff;
 }
 .podium-steps {
   position: absolute;
@@ -1144,7 +1144,6 @@ button {
 }
 .podium-detail.random {
   font-weight: 700;
-  color: var(--color-signal);
 }
 .podium-actions {
   position: absolute;
@@ -1193,7 +1192,7 @@ button {
   border-bottom: 1px solid rgb(255 255 255 / 15%);
 }
 .results-row .rank-pos {
-  color: var(--color-signal);
+  color: #fff;
 }
 .results-name {
   flex: 1;

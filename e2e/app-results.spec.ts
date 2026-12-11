@@ -63,6 +63,25 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   await evidence(page, 'results-success-en');
 });
 
+test('(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên"', async ({ page }) => {
+  // Seed 9531 with 3 runners at 30 s: two cross before T and place 3 is a timeout pick over the one runner left.
+  await openApp(page, '?seed=9531');
+  await toReady(page, names(3), 30);
+  await startButton(page).click();
+  await flowIs(page, 'Verification', 45_000);
+  await expect(screen(page, 'verification')).toHaveAttribute('data-variant', 'finish');
+  const rows = page.getByTestId('verify-row');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(2)).toContainText('Chọn ngẫu nhiên, cơ hội như nhau trong 1 người chưa có hạng');
+  await expect(rows.nth(2)).not.toContainText('giây');
+  await evidence(page, 'verification-random-place-vi');
+  await flowIs(page, 'Podium', 5_000);
+  await expect(page.locator('[data-testid=podium-place][data-place="3"] .podium-detail')).toHaveText('Chọn ngẫu nhiên');
+  await evidence(page, 'podium-random-place-vi');
+  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+  await expect(page.getByTestId('results-row').nth(2).locator('.results-detail')).toHaveText('Chọn ngẫu nhiên');
+});
+
 test('(c) at 200 runners the list scrolls with the top 3 pinned', async ({ page }) => {
   await openApp(page, '?seed=71');
   await toReady(page, names(200), 30);

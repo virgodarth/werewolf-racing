@@ -1,0 +1,28 @@
+// AC-FE-25 c, FR-63: color.signal (#FFD23F) only on the clock, the leader, the winner, the primary on dark grounds,
+// focus on dark grounds and pressed controls. Every app.css rule that uses it is listed here with its role.
+import { describe, expect, it } from 'vitest';
+import css from '../styles/app.css?raw';
+
+const ALLOWED: Record<string, string> = {
+  '.on-dark :focus-visible, .arena-host :focus-visible': 'focus on dark',
+  '.toggles :focus-visible': 'focus on dark',
+  ".btn-signal:focus-visible, .toggles [aria-pressed='true']:focus-visible": 'focus on dark',
+  '.brand': 'brand plate (WI-03, accepted)',
+  ".seg button[aria-pressed='true'], .ibtn[aria-pressed='true']": 'pressed control',
+  ".ibtn[aria-pressed='true']": 'pressed control',
+  '.btn-signal': 'primary on dark',
+  '.card.found': 'found card ring (WI-03, accepted)',
+  '.countdown-digit': 'the clock (3-2-1)',
+  '.stretch-clock': 'the clock',
+  '.winner-card': 'the winner (card border)',
+  '.podium-step.p1 .podium-block': 'the winner (podium place 1)',
+};
+
+describe('accent use in app.css', () => {
+  it('only the listed rules use the signal or dark-focus colour', () => {
+    const used = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter((m) => /--color-(signal|focus-dark)/.test(m[2]!))
+      .map((m) => m[1]!.split(/\s+/).join(' ').trim());
+    expect(used.filter((s) => !(s in ALLOWED))).toEqual([]);
+  });
+});

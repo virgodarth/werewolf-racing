@@ -35,6 +35,10 @@ export function placeRows(snap: Snapshot, lang: Lang, long = true): PlaceRow[] {
   });
 }
 
+/** AC-FE-22 a, A-179: the random-pick variant when no place came from a crossing (no finish line, no times). */
+export const verificationVariant = (rows: readonly Pick<PlaceRow, 'random'>[]): 'finish' | 'timeout' =>
+  rows.length > 0 && rows.every((r) => r.random) ? 'timeout' : 'finish';
+
 export interface ResultRow {
   /** 1-based rank in the engine's order: places, then finishers by time, then DNF by distance (A-163). */
   rank: number;

@@ -16,6 +16,8 @@ const clipped = (page: Page) =>
         const own = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
         if (!own) continue;
         const cs = getComputedStyle(e);
+        // AC-FE-25 b: every text in Barlow Condensed or Be Vietnam Pro
+        if (!/^["']?(Barlow Condensed|Be Vietnam Pro)/.test(cs.fontFamily)) bad.push(`font: ${e.className} "${e.textContent?.slice(0, 30)}" ${cs.fontFamily}`);
         if (cs.textOverflow === 'ellipsis') bad.push(`ellipsis: ${e.className} "${e.textContent}"`);
         if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX) || e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement) continue;
         if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)

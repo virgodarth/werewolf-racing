@@ -168,6 +168,25 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
+  test('FR-14: a double click or Enter twice on Bắt đầu đua starts one countdown and nothing else', async ({ page }) => {
+    await openApp(page, '?seed=4');
+    await toReady(page, names(6), 30);
+    await startButton(page).dblclick();
+    await expect(restartButton(page)).toBeVisible();
+    await page.waitForTimeout(600);
+    await stateIs(page, 'START_COUNTDOWN');
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    await restartButton(page).click(); // back to the start line, then the keyboard
+    await flowIs(page, 'Ready');
+    await expect(startButton(page)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(600);
+    await stateIs(page, 'START_COUNTDOWN');
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    await stateIs(page, 'RACING', 5_000);
+  });
+
   test('(d) at race time 0 Đếm lại is withdrawn', async ({ page }) => {
     await openApp(page, '?seed=3');
     await toReady(page, names(6), 30);

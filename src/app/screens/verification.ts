@@ -3,7 +3,7 @@
 import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
 import { el, nameEl, Texts } from '../dom';
-import { placeRows } from '../results-text';
+import { placeRows, verificationVariant } from '../results-text';
 import type { AppStrings, Lang } from '../strings';
 
 export function createVerificationScreen(arena: { host: HTMLElement; layer: HTMLElement }, ctx: AppContext): Screen {
@@ -27,8 +27,9 @@ export function createVerificationScreen(arena: { host: HTMLElement; layer: HTML
   function render(): void {
     if (!snap) return;
     const rows = placeRows(snap, ctx.lang);
-    const allRandom = rows.length > 0 && rows.every((r) => r.random);
-    root.dataset.variant = allRandom ? 'timeout' : 'finish'; // no finish line or times when nobody crossed
+    const variant = verificationVariant(rows);
+    const allRandom = variant === 'timeout';
+    root.dataset.variant = variant; // no finish line or times when nobody crossed
     title.textContent = allRandom ? ctx.strings.picked : ctx.strings.ref_title;
     list.replaceChildren(
       ...rows.map((r) => {

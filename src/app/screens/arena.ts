@@ -23,6 +23,9 @@ export interface ArenaScreen extends Screen {
 
 /** Dừng đua: in the countdown and while RACING until a winner is recorded (A-60, A-71, A-198). */
 const stoppable = (s: Snapshot) => s.state === 'START_COUNTDOWN' || (s.state === 'RACING' && !s.winner);
+/** AC-FE-21 a, d, A-203: the winner card and the finished count show only once a winner is recorded. */
+export const finishingChrome = (s: Pick<Snapshot, 'winner'>): { card: boolean; count: boolean } => ({ card: !!s.winner, count: !!s.winner });
+
 /** FR-70, A-206: offered once P places are decided by crossings and some runner is still running. */
 export const skippable = (s: Pick<Snapshot, 'state' | 'finishedCount' | 'participants'>): boolean => {
   const n = s.participants.length;
@@ -38,8 +41,10 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   const countdown = new Countdown();
   const start = texts.bind(button('btn-signal bar-btn', () => ctx.act.start()), 'start');
   const newRace = texts.bind(button('btn-outline bar-btn', () => ctx.act.newRace()), 'new_race');
-  const restart = texts.bind(button('btn-outline bar-btn', () => ctx.act.restartCountdown()), 'restart');
-  const stop = texts.bind(button('btn-outline stop-btn', () => dialog.open()), 'stop');
+  // FR-14: the second click of a double click on Bắt đầu đua lands where Đếm lại or Dừng đua now sit; a click that is
+  // part of a multi-click is ignored there. Focus is not moved onto them at GO either, so a second Enter does nothing.
+  const restart = texts.bind(button('btn-outline bar-btn', (e) => e.detail < 2 && ctx.act.restartCountdown()), 'restart');
+  const stop = texts.bind(button('btn-outline stop-btn', (e) => e.detail < 2 && dialog.open()), 'stop');
   const skip = texts.bind(button('btn-signal bar-btn', () => ctx.act.skip()), 'skip');
   const count = el('div', 'finished-chip');
   count.setAttribute('role', 'status'); // polite: rises with each crossing (AC-FE-21 a)
@@ -72,7 +77,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
 
   function renderCard(s: Snapshot): void {
     const w = s.winner;
-    card.hidden = !w;
+    card.hidden = !finishingChrome(s).card;
     if (!w) return;
     const p = s.participants[w.lane];
     const role = p ? ctx.roles.get(p.roleId) : undefined;
@@ -104,7 +109,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
       skip.hidden = false;
       skip.focus(); // the focused primary once P places are decided (AC-FE-21 c)
     } else if (!canSkip) skip.hidden = true;
-    count.hidden = !s.winner; // nobody crossed at T: no count (A-203)
+    count.hidden = !finishingChrome(s).count; // nobody crossed at T: no count (A-203)
     const n = fill(ctx.strings.finished, { n: s.finishedCount, N: s.participants.length });
     if (count.textContent !== n) count.textContent = n;
     stretch.hidden = flow !== 'FinalStretch';
@@ -141,7 +146,6 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
       place(s);
       if (s.state === 'START_COUNTDOWN' && was !== 'START_COUNTDOWN' && ctx.startedAt !== null) {
         countdown.start(ctx.startedAt);
-        restart.focus();
       }
       if (s.state === 'READY' && was !== 'READY') start.focus(); // back from Đếm lại
     },
