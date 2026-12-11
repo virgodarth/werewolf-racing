@@ -73,9 +73,9 @@ export class CameraView {
       center = this.pan.from + (target.center - this.pan.from) * k;
       if (k >= 1) this.pan = null;
     }
-    if (target.span !== this.view.span && (!this.spanTween || this.spanTween.to !== target.span)) {
-      this.spanTween = { from: this.view.span, to: target.span, elapsed: 0 };
-    }
+    // A moving target is retargeted in place, not restarted, so each ease completes in 600 ms (RV-FE-S2-02).
+    if (this.spanTween) this.spanTween.to = target.span;
+    else if (target.span !== this.view.span) this.spanTween = { from: this.view.span, to: target.span, elapsed: 0 };
     let span = this.view.span;
     if (this.spanTween) {
       this.spanTween.elapsed += dt;

@@ -17,7 +17,7 @@ import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
-import { ditherSpecks, planScenery, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { ditherSpecks, planScenery, TrackScroll, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -205,8 +205,8 @@ class ArenaScene extends Phaser.Scene {
 }
 
 /** FR-62, A-182: sky, far hills (0.15), near trees and fence (0.5), the track with world-fixed dither, rows, markers, lines. */
-function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean): { markers: { pct: number; x: number }[] } {
-  const p = planScenery(view, AREA, reduced);
+function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean, travel: number): { markers: { pct: number; x: number }[] } {
+  const p = planScenery(view, AREA, reduced, travel);
   const px = SCENERY_PX;
   g.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
@@ -345,6 +345,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const motion = new Motion();
   const animClock = new AnimClock();
   const camera = new CameraView();
+  const trackScroll = new TrackScroll();
   const lead = new LeadAnnouncer();
   let flow: ArenaFlow = 'Ready';
   let still: number[] | null = null;
@@ -437,6 +438,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       motion.reset();
       animClock.reset();
       camera.reset();
+      trackScroll.reset();
       lead.reset();
       hold = null;
       racingSince = null;
@@ -527,7 +529,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (active && ready && n > 0) {
       trace.draws++;
       trace.at = now;
-      const { markers } = drawScenery(scene.scenery, view, reduced);
+      const { markers } = drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w));
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(

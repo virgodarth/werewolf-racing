@@ -33,6 +33,21 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     expect([...xs].sort((a, b) => a - b)).toEqual(xs);
   });
 
+  it('RV-FE-S2-02: a span target that drifts every frame is still reached, at 60 Hz and 120 Hz', () => {
+    for (const dt of [1000 / 60, 1000 / 120]) {
+      const cam = new CameraView();
+      cam.step({ center: 0.5, span: 0.05 }, 1, dt, false);
+      let to = 0.1;
+      for (let t = 0; t < 3000; t += dt) {
+        to += 0.00001 * dt; // the pack spreads slowly: 0.1 to about 0.13 over 3 s
+        cam.step({ center: 0.5, span: to }, 1, dt, false);
+      }
+      expect(Math.abs(cam.view.span - to)).toBeLessThan(0.01); // within one 600 ms ease of drift (0.006)
+      for (let t = 0; t < 600 + dt; t += dt) cam.step({ center: 0.5, span: to }, 1, dt, false);
+      expect(cam.view.span).toBeCloseTo(to, 9); // a held target is reached in 600 ms
+    }
+  });
+
   it('AC-FE-11 c: a change of followed runner pans in 400 ms; under reduced motion it cuts', () => {
     const cam = new CameraView();
     cam.step({ center: 0.5, span: 0.05 }, 1, 16, false);

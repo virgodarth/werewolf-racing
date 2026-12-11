@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ditherSpecks, PARALLAX_FAR, PARALLAX_FORE, PARALLAX_MID, PARALLAX_NEAR, planScenery, REDUCED_STEP, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { ditherSpecks, TrackScroll, PARALLAX_FAR, PARALLAX_FORE, PARALLAX_MID, PARALLAX_NEAR, planScenery, REDUCED_STEP, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import scenerySource from './scenery.ts?raw';
 
 const AREA = { x0: 0, y0: 48, w: 1280, h: 608 };
@@ -58,5 +58,23 @@ describe('scenery (AC-FE-13, A-155, A-182)', () => {
 
   it('AC-FE-13 e: scenery reads only the camera view', () => {
     expect(scenerySource.replace(/\/\/[^\n]*/g, '')).not.toMatch(/snapshot|positions|engine/);
+  });
+
+  it('RV-FE-S2-04: a span change moves no layer or speck; the ground moves with the runners while the camera travels', () => {
+    const t = new TrackScroll();
+    const a = planScenery({ center: 0.5, span: 0.05 }, AREA, false, t.at({ center: 0.5, span: 0.05 }, AREA.w));
+    const b = planScenery({ center: 0.5, span: 0.15 }, AREA, false, t.at({ center: 0.5, span: 0.15 }, AREA.w));
+    expect(b.scroll).toBe(a.scroll);
+    expect([b.far, b.mid, b.near, b.fore]).toEqual([a.far, a.mid, a.near, a.fore]);
+    expect(ditherSpecks(b.scroll, AREA, 10)).toEqual(ditherSpecks(a.scroll, AREA, 10));
+    // the ground moves d × W / span, as a runner at a fixed track position does on screen
+    const c = t.at({ center: 0.51, span: 0.15 }, AREA.w);
+    expect(c - b.scroll).toBeCloseTo((0.01 * AREA.w) / 0.15, 6);
+    // a jump wider than the view (a new race, the Verification still) starts afresh at the world x of the left edge
+    expect(t.at({ center: 1, span: 0.1 }, AREA.w)).toBeCloseTo(((1 - 0.04) * AREA.w) / 0.1, 6);
+    t.reset();
+    expect(t.at({ center: 0.2, span: 0.05 }, AREA.w)).toBeCloseTo(((0.2 - 0.02) * AREA.w) / 0.05, 6);
+    // reduced motion still steps whatever scroll it is given
+    expect(planScenery({ center: 0.5, span: 0.1 }, AREA, true, 1000).scroll % REDUCED_STEP).toBe(0);
   });
 });
