@@ -167,7 +167,11 @@ export class Residency {
 
   /** Row 37: true when every drawn, non-failed role has the strip of its wanted animation resident (start-line hold). */
   allReady(entries: readonly { roleId: string; anim: Anim }[], failed: ReadonlySet<string>): boolean {
-    return entries.every((e) => failed.has(e.roleId) || this.resident.has(keyOf(e.roleId, e.anim)));
+    // A strip whose texture creation failed is excused like a failed role, or the hold never releases (RV-FE-S2-05).
+    return entries.every((e) => {
+      const k = keyOf(e.roleId, e.anim);
+      return failed.has(e.roleId) || this.resident.has(k) || this.broken.has(k);
+    });
   }
 
   /** AC-FE-07 c: counts a frame in which a drawn, non-failed role shows the placeholder. */
