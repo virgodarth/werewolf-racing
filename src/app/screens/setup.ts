@@ -180,7 +180,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     }
     const more = parsed.issues.length - SHOWN_ISSUES;
     if (more > 0) items.push(el('li', 'more', fill(s.issue_more, { k: more })));
-    if (parsed.count === 0) items.push(el('li', 'none', s.issue_none));
+    // An empty list: the reason shows once, beside the disabled Chia vai (RV-UX-SB-11).
     issues.hidden = items.length === 0;
     if (items.length) {
       const h = el('h2', undefined, parsed.count === 0 ? '' : s.issues_title);

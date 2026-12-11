@@ -147,7 +147,7 @@ export class Overlay {
     this.findInput.addEventListener('input', () => this.onInput());
     this.findInput.addEventListener('keydown', (e) => this.onKey(e));
     this.follow.addEventListener('click', () => {
-      if (this.enabled && this.follow.getAttribute('aria-pressed') === 'false') this.handlers.onFollow();
+      if (this.enabled && this.follow.getAttribute('aria-disabled') !== 'true' && this.follow.getAttribute('aria-pressed') === 'false') this.handlers.onFollow();
     });
 
     for (let i = 0; i < MAX_TAGS; i++) {
@@ -268,13 +268,13 @@ export class Overlay {
 
   private renderFind(snap: Snapshot, f: FindView): void {
     const s = this.strings;
-    const enabled = String(f.enabled);
+    const enabled = `${f.enabled}|${snap.state === 'RACING'}`;
     if (enabled !== this.shown.enabled) {
       this.shown.enabled = enabled;
       this.enabled = f.enabled;
       this.findInput.setAttribute('aria-disabled', String(!f.enabled));
       this.findInput.readOnly = !f.enabled;
-      this.follow.setAttribute('aria-disabled', String(!f.enabled));
+      this.follow.setAttribute('aria-disabled', String(!f.enabled || snap.state !== 'RACING')); // racing only (RV-UX-SA-07)
       if (!f.enabled) {
         this.showOptions([]);
         this.say(null); // RV-UX-SA-01: the find line does not outlive find (countdown, Finishing, FINISHED)

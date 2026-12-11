@@ -303,7 +303,7 @@
 .ar-find-input:focus-visible,
 .ar-follow:focus-visible {
   outline: 3px solid var(--color-focus-dark);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .ar-find-list {
   position: absolute;

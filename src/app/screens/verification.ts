@@ -20,7 +20,9 @@ export function createVerificationScreen(arena: { host: HTMLElement; layer: HTML
   const list = el('ol', 'verify-list');
   const note = texts.bind(el('p', 'verify-note'), 'ref_note');
   const bar = el('div', 'verify-bar');
-  panel.append(kicker, title, list, note, bar);
+  // Under reduced motion the bar does not fill: its length shows as text instead (RV-UX-SB-12).
+  const barTime = texts.bind(el('span', 'verify-bar-time'), 'secs', () => ({ t: ctx.lang === 'vi' ? '2,5' : '2.5' }));
+  panel.append(kicker, title, list, note, bar, barTime);
   root.append(scrim, panel);
   arena.layer.append(root);
   let snap: Snapshot | null = null;
