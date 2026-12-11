@@ -5,14 +5,21 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const app = (page: Page) => page.locator('#app');
-export const screen = (page: Page, name: 'setup' | 'reveal' | 'arena' | 'winner') => page.locator(`[data-screen=${name}]`);
+export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
+export const screen = (page: Page, name: ScreenName) => page.locator(`[data-screen=${name}]`);
 export const stateIs = (page: Page, state: string, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-state', state, { timeout });
+/** The flow state (R-017): WINNER_CELEBRATION and SETUP each cover several, so specs wait on this. */
+export const flowIs = (page: Page, flow: string, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-flow', flow, { timeout });
 
-/** Opens the app and waits for the roster check to finish. */
-export async function openApp(page: Page, query = '', roster = 'ok'): Promise<void> {
+/** Opens the app, waits for the roster check and, unless `rules` is kept, presses Tiếp tục on the Rules card. */
+export async function openApp(page: Page, query = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
   await page.goto(`./${query}`);
   await expect(app(page)).toHaveAttribute('data-roster', roster, { timeout: 30_000 });
+  if (rules === 'continue') await continueRules(page);
 }
+
+export const continueRules = (page: Page) => page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+export const presetRadio = (page: Page, seconds: number) => page.getByRole('radio', { name: new RegExp(`^✓? ?${seconds} s$`) });
 
 export const names = (n: number, prefix = 'Người chạy') => Array.from({ length: n }, (_, i) => `${prefix} ${String(i + 1).padStart(3, '0')}`);
 
@@ -20,26 +27,42 @@ export const names = (n: number, prefix = 'Người chạy') => Array.from({ len
 export const LONG_NAME = 'Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý';
 
 export async function fillSetup(page: Page, list: string[], clock?: number): Promise<void> {
-  if (clock !== undefined) await page.getByLabel(/Đồng hồ cuộc đua|Race clock/).fill(String(clock));
+  if (clock !== undefined) await presetRadio(page, clock).click();
   await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(list.join('\n'));
 }
 
 export const dealButton = (page: Page) => page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ });
 export const startButton = (page: Page) => page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ });
+export const toLineButton = (page: Page) => page.getByRole('button', { name: /^(Ra vạch xuất phát|To the start line)$/ });
+export const skipButton = (page: Page) => page.getByRole('button', { name: /^(Xem kết quả|Skip to results)$/ });
 
-/** Setup to READY: paste, Deal the roles, wait for the flip to end. */
-export async function toReady(page: Page, list: string[], clock?: number): Promise<void> {
+/** Setup to the Reveal in READY: paste, Deal the roles, wait for the flip to end. */
+export async function toReveal(page: Page, list: string[], clock?: number): Promise<void> {
   await fillSetup(page, list, clock);
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
   await dealButton(page).click();
   await stateIs(page, 'READY', 10_000);
 }
 
-/** READY to the Winner screen. */
-export async function raceToWinner(page: Page, timeout = 60_000): Promise<void> {
+/** Setup to the start line (flow Ready): the Reveal, then Ra vạch xuất phát. */
+export async function toReady(page: Page, list: string[], clock?: number): Promise<void> {
+  await toReveal(page, list, clock);
+  await toLineButton(page).click();
+  await flowIs(page, 'Ready', 10_000);
+}
+
+/** The start line to the Podium; Xem kết quả as soon as it shows (A-209). */
+export async function raceToPodium(page: Page, timeout = 60_000): Promise<void> {
   await startButton(page).click();
-  await stateIs(page, 'WINNER_CELEBRATION', timeout);
-  await expect(screen(page, 'winner')).toBeVisible();
+  await skipWhenOffered(page, timeout);
+  await flowIs(page, 'Podium', timeout);
+  await expect(screen(page, 'podium')).toBeVisible();
+}
+
+/** Presses Xem kết quả if it shows before the race ends on its own. */
+export async function skipWhenOffered(page: Page, timeout = 60_000): Promise<void> {
+  const skip = skipButton(page);
+  await Promise.race([skip.waitFor({ state: 'visible', timeout }).then(() => skip.click()).catch(() => {}), expect(app(page)).toHaveAttribute('data-flow', /Verification|Podium/, { timeout })]);
 }
 
 export const setLang = (page: Page, lang: 'vi' | 'en') =>

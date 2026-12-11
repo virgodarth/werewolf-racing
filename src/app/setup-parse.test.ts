@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkClock, MAX_NAME, parseNames } from './setup-parse';
+import { checkPreset, MAX_NAME, parseNames, presetWindow } from './setup-parse';
 
 describe('parseNames (AC-FE-02 b, c)', () => {
   it('one trimmed name per non-blank line; blank and whitespace-only lines skipped', () => {
@@ -40,15 +40,18 @@ describe('parseNames (AC-FE-02 b, c)', () => {
   });
 });
 
-describe('checkClock (AC-FE-02 a)', () => {
-  it.each([
-    ['60', 60],
-    ['22', 22],
-    ['900', 900],
-    ['060', 60],
-  ])('%s is %d', (text, want) => expect(checkClock(text)).toBe(want));
+describe('checkPreset (AC-FE-18 b, d; FR-02)', () => {
+  it.each([30, 60, 90, 120, 180, 300])('%d is a preset', (v) => expect(checkPreset(v)).toBe(v));
+  it.each([22, 45, 59, 61, 900, NaN])('%d is not', (v) => expect(checkPreset(v)).toBeNull());
+});
 
-  it.each(['21', '901', '60.0', '+60', '-60', ' 60', '', '6e1', '٦٠'])('%j is rejected', (text) => {
-    expect(checkClock(text)).toBeNull();
-  });
+describe('presetWindow (AC-FE-18 c, Q-10)', () => {
+  it.each([
+    [30, 26, 28],
+    [60, 51, 57],
+    [90, 77, 85],
+    [120, 102, 114],
+    [180, 153, 171],
+    [300, 255, 285],
+  ])('%d s reads %d to %d', (c, from, to) => expect(presetWindow(c)).toEqual({ from, to }));
 });

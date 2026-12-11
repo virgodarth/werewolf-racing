@@ -271,21 +271,9 @@ button {
 }
 .clock-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-}
-.clock-input {
-  width: 110px;
-  height: var(--size-target);
-  border: 2px solid var(--color-plate);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  padding: 0 12px;
-  font: 700 24px/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-.clock-input[aria-invalid='true'] {
-  border-color: var(--color-error);
+  column-gap: 12px;
 }
 .help {
   margin: 0;
@@ -1235,4 +1223,46 @@ button {
   .card-back {
     transition: none;
   }
+}
+
+/* Setup v3: clock presets, the window, the Rules-card option */
+.presets {
+  display: flex;
+  gap: 8px;
+}
+.preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--size-target);
+  min-width: 64px;
+  padding: 0 12px;
+  border: 2px solid var(--color-plate);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-plate);
+  font: 700 18px/var(--lh-display) var(--font-display);
+}
+.preset[aria-checked='true'] {
+  background: var(--color-plate);
+  color: #fff;
+}
+.preset-tick {
+  display: none;
+}
+.preset[aria-checked='true'] .preset-tick {
+  display: inline;
+}
+.clock-row .window {
+  margin: 6px 0 0;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--size-target);
+}
+.show-rules {
+  width: 22px;
+  height: 22px;
 }
