@@ -30,6 +30,14 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   expect(held).toBeGreaterThan(2_000);
   expect(held).toBeLessThan(3_500);
 
+  // RV-UX-SB-03: confetti covers the stage behind the heading, not a clipped band over it
+  const layers = await page.evaluate(() => {
+    const c = document.querySelector('.screen-podium .confetti') as HTMLElement;
+    const t = document.querySelector('.screen-podium .podium-title') as HTMLElement;
+    return { cz: Number(getComputedStyle(c).zIndex), tz: Number(getComputedStyle(t).zIndex), h: c.offsetHeight };
+  });
+  expect(layers.tz).toBeGreaterThan(layers.cz);
+  expect(layers.h).toBeGreaterThanOrEqual(700);
   // Podium: places 2, 1, 3 from left to right; the winner's pose; Kết quả chung cuộc focused
   const steps = page.getByTestId('podium-place');
   await expect(steps).toHaveCount(3);
