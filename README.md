@@ -1,7 +1,7 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app: four screens (Setup, Reveal, Arena, Winner) in Vietnamese and English that drive the engine (WI-20261204-03). `arena.html` stays as the arena's measuring harness.
+**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01): Rules, Setup, Reveal, start line, countdown, Racing, Nước rút, Finishing, Verification, Podium and Final results, with Cancelled after a stop. `arena.html` stays as the arena's measuring harness.
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
 **Not in scope:** Roster art (WI-20261204-04) and polish: sound, effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
 
@@ -106,10 +106,16 @@ Without the query parameters, `arena.html` lists the allowed ranges and starts n
 
 | Screen | Engine states | What the host does |
 |---|---|---|
-| Setup | `SETUP` | Pastes 1 to 200 names, one per line, and sets the clock (22 to 900 seconds, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines. **Deal the roles** sends `confirmSetup` |
-| Reveal | `ROLE_SHUFFLING`, `CHARACTER_REVEAL`, `READY` | Watches the cards flip, finds a name, then presses **Start the race**. **New race** goes back to Setup with the names and clock kept |
-| Arena | `START_COUNTDOWN`, `RACING`, `FINISHED` | Watches the 3-2-1 overlay and the race. **Stop race** asks for confirmation and, on **Stop, no winner**, returns to Setup with a notice |
-| Winner | `WINNER_CELEBRATION` | Sees who won and how. **Race again** keeps the runners and roles with a new seed and opens the Reveal face-up. **New race** goes back to Setup |
+| Rules | `SETUP` | Reads the three statements and presses **Tiếp tục** / **Continue**. A load always shows it |
+| Setup | `SETUP` | Pastes 1 to 200 names, one per line, and picks a clock preset (30, 60, 90, 120, 180 or 300 s, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines. **Chia vai** / **Deal the roles** sends `confirmSetup` |
+| Reveal | `ROLE_SHUFFLING`, `CHARACTER_REVEAL`, `READY` | Watches the cards flip, finds a name, then presses **Ra vạch xuất phát** / **To the start line** |
+| Start line | `READY` | Sees ten names without ranks. **Bắt đầu đua** / **Start the race** begins the countdown. **Cuộc đua mới** / **New race** returns to the Rules card or Setup with names and clock kept |
+| Countdown | `START_COUNTDOWN` | Watches 3-2-1. **Đếm lại** returns to the start line, **Dừng đua** asks for confirmation |
+| Racing, Nước rút | `RACING` | Watches the race. **Dừng đua** is offered until a winner is recorded; on a confirmed stop the app shows Cancelled, then the standings. Nước rút is the final stretch |
+| Finishing | `RACING`, `FINISHED` | Sees the winner card, or the clock reach zero with nobody across. **Xem kết quả** / **Skip to results** ends the race early when the places are decided |
+| Verification | `WINNER_CELEBRATION` | Watches the referee's beat for 2.5 s |
+| Podium | `WINNER_CELEBRATION` | Sees places 1 to 3. **Đua lại** / **Race again** keeps the runners and roles with a new seed and returns to the start line. **Cuộc đua mới** returns to the Rules card or Setup |
+| Final results | `WINNER_CELEBRATION` | Sees the full ranking (**Kết quả chung cuộc**). The same two actions apply |
 
 Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button keeps its pressed state in memory and plays nothing until WI-20261204-05.
 
