@@ -10,6 +10,7 @@ import type { AppStrings, Lang } from '../strings';
 const CELL = 128;
 const FRAMES = 8;
 const FRAME_MS = 120; // the arena's victory timing
+const IDLE_FRAME_MS = 150; // the arena's idle timing
 const SIZE = 256; // 2.0x of the stage cell
 const CONFETTI = 36;
 
@@ -52,6 +53,14 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
   canvas.width = SIZE;
   canvas.height = SIZE;
   canvas.setAttribute('aria-hidden', 'true');
+  // Places 2 and 3: the idle strip at 1.0x of the stage cell (design v3 "Podium").
+  const idle = [2, 3].map(() => {
+    const c = el('canvas', 'idle');
+    c.width = CELL;
+    c.height = CELL;
+    c.setAttribute('aria-hidden', 'true');
+    return c;
+  });
   const results = texts.bind(button('btn-signal', () => ctx.act.showResults()), 'final');
   const again = texts.bind(button('btn-outline', () => ctx.act.raceAgain()), 'race_again');
   const newRace = texts.bind(button('btn-outline', () => ctx.act.newRace()), 'new_race');
@@ -62,7 +71,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
   fitStage(root, stage);
 
   let snap: Snapshot | null = null;
-  let raf = 0;
+  const rafs = new Set<number>();
   let token = 0;
 
   /** Places 2, 1, 3 from left to right (fewer runners: as many places, FR-59). */
@@ -78,6 +87,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         const role = ctx.roles.get(r.roleId);
         const block = el('div', 'podium-block');
         if (r.place === 1) block.append(canvas);
+        else block.append(idle[r.place - 2] as HTMLCanvasElement);
         block.append(el('span', 'podium-no', String(r.place)));
         const roleName = el('p', 'podium-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
         roleName.lang = ctx.lang;
@@ -87,39 +97,46 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     );
   }
 
-  /** The victory strip at 256 px, 8 frames; the tinted placeholder until (or instead of) the role's own strip. */
-  function animate(role: Role): void {
-    const mine = ++token;
-    const g = canvas.getContext('2d') as CanvasRenderingContext2D;
+  /** A strip of 8 frames drawn at `size`; the tinted placeholder until (or instead of) the role's own strip. */
+  function animate(c: HTMLCanvasElement, role: Role, anim: 'victory' | 'idle', size: number, frameMs: number): void {
+    const mine = token;
+    const g = c.getContext('2d') as CanvasRenderingContext2D;
     g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, size, size);
     let source: CanvasImageSource | null = null;
     const started = performance.now();
     const reduced = ctx.reducedMotion();
-    canvas.dataset.source = 'none';
-    canvas.dataset.frame = '0';
+    c.dataset.source = 'none';
+    c.dataset.frame = '0';
+    let raf = 0;
+    const next = () => {
+      rafs.delete(raf);
+      raf = requestAnimationFrame(frame);
+      rafs.add(raf);
+    };
     const frame = () => {
       if (mine !== token) return;
-      const f = reduced ? 0 : Math.floor((performance.now() - started) / FRAME_MS) % FRAMES;
+      const f = reduced ? 0 : Math.floor((performance.now() - started) / frameMs) % FRAMES;
       if (source) {
-        g.clearRect(0, 0, SIZE, SIZE);
-        g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, SIZE, SIZE);
-        canvas.dataset.frame = String(f);
+        g.clearRect(0, 0, size, size);
+        g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
+        c.dataset.frame = String(f);
       }
-      if (!reduced || !source) raf = requestAnimationFrame(frame);
+      if (!reduced || !source) next();
     };
-    raf = requestAnimationFrame(frame);
-    void loadImage(placeholderUrl('victory')).then((img) => {
-      if (mine === token && canvas.dataset.source === 'none') {
+    next();
+    void loadImage(placeholderUrl(anim)).then((img) => {
+      if (mine === token && c.dataset.source === 'none') {
         source = tinted(img, role.color);
-        canvas.dataset.source = 'placeholder';
+        c.dataset.source = 'placeholder';
       }
     }, () => {});
     if (!ctx.art.failed.has(role.id))
-      void loadImage(spriteUrl(role.id, 'victory')).then((img) => {
+      void loadImage(spriteUrl(role.id, anim)).then((img) => {
         if (mine !== token) return;
         source = img;
-        canvas.dataset.source = 'role';
-        if (reduced) raf = requestAnimationFrame(frame);
+        c.dataset.source = 'role';
+        if (reduced) next();
       }, () => {});
   }
 
@@ -145,9 +162,13 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
       render();
       ctx.placeToggles(controls);
       root.hidden = false;
-      const first = next.places?.[0];
-      const role = first ? ctx.roles.get(next.participants[first.lane]?.roleId ?? '') : undefined;
-      if (role) animate(role);
+      token++;
+      for (const p of next.places ?? []) {
+        const role = ctx.roles.get(next.participants[p.lane]?.roleId ?? '');
+        if (!role || p.place > 3) continue;
+        if (p.place === 1) animate(canvas, role, 'victory', SIZE, FRAME_MS);
+        else animate(idle[p.place - 2] as HTMLCanvasElement, role, 'idle', CELL, IDLE_FRAME_MS);
+      }
       burst();
       results.focus();
     },
@@ -156,7 +177,8 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     },
     hide() {
       token++;
-      cancelAnimationFrame(raf);
+      for (const r of rafs) cancelAnimationFrame(r);
+      rafs.clear();
       confetti.replaceChildren();
       root.hidden = true;
     },

@@ -33,6 +33,12 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   const xs = await steps.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x));
   expect(xs[0]! < xs[1]! && xs[1]! < xs[2]!).toBe(true);
   await expect(page.locator('canvas.victory')).toHaveAttribute('data-source', /placeholder|role/);
+  // Design v3 Podium: places 2 and 3 show their idle sprites at 1.0x of the stage cell (FE6-02).
+  for (const place of ['2', '3']) {
+    const idle = page.locator(`[data-testid=podium-place][data-place="${place}"] canvas.idle`);
+    await expect(idle).toHaveAttribute('data-source', /placeholder|role/);
+    await expect(idle).toHaveAttribute('width', '128');
+  }
   await expect(page.locator('.confetti .piece').first()).toBeAttached();
   await expect(page.getByRole('button', { name: 'Kết quả chung cuộc' })).toBeFocused();
   await expect(steps.nth(1).locator('.podium-detail')).toHaveText(/^\d+,\d\d giây$/);

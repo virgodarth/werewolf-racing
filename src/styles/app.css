@@ -1269,3 +1269,8 @@ button {
 .arena-host[data-flow='Verification'] .race-actions {
   display: none;
 }
+.podium-block .idle {
+  width: 128px; /* 1.0x of the stage cell (design v3 "Podium") */
+  height: 128px;
+  image-rendering: pixelated;
+}
