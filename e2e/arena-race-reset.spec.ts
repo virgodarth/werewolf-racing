@@ -24,7 +24,7 @@ test('RV-FE-02: stopped in the countdown and dealt again, the board and name tag
 
 test('RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement', async ({ page }) => {
   await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
   await page.getByTestId('find-input').fill('Khoa');
   await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
@@ -38,7 +38,7 @@ test('RV-FE-08: Race again with no READY frame drops the old pin, find text and 
 test('RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing', async ({ page }) => {
   await countGlDraws(page);
   await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
   expect((await trace(page)).phaserLoopRunning).toBe(false);
   await page.evaluate(() => window.__arenaTest!.setActive(false));
   await waitFrames(page, 5);

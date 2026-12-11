@@ -9,7 +9,7 @@ const stats = (p: import('@playwright/test').Page) => p.evaluate(() => window.__
 test('a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame', async ({ page }) => {
   await countGlDraws(page);
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await page.evaluate(() => window.__arenaTest!.setActive(false));
   await expect(page.getByTestId('arena-root')).toBeHidden();
   await waitFrames(page, 2);
@@ -53,7 +53,7 @@ test('d: destroy removes the canvas, the overlay and the textures, stops the loo
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await page.evaluate(() => window.__arenaTest!.destroy());
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);

@@ -74,7 +74,7 @@ for (const size of [
       expect(start.problems).toEqual([]);
       if (EVIDENCE && size.width === 1920) await page.screenshot({ path: `${EVIDENCE}/arena-stage-loading-${lang}.png` });
 
-      await expect(status).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 10_000 });
+      await expect(status).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 10_000 });
       await expect(page.getByRole('timer')).toHaveText(/^00:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
       const racing = await audit(page);
       expect(racing.problems).toEqual([]);
@@ -98,7 +98,7 @@ for (const size of [
 
 test('clock: shows the engine time left and changes once a second while racing (NFR-03)', async ({ page }) => {
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=vi');
-  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
   // Sample the timer every animation frame for 2.5 s.
   const samples = await page.evaluate(
     () =>
@@ -150,7 +150,7 @@ test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness sh
 
 test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same', async ({ page }) => {
   await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   expect(await page.evaluate(() => window.__arenaPerf)).toBeUndefined();
   await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 100_000 });
   await expect.poll(() => page.evaluate(() => window.__arenaPerf)).toBeTruthy();
@@ -171,7 +171,7 @@ test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots ra
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('arena.html?seed=1&clock=60&lang=en&freeze=1&names=' + encodeURIComponent('An|Bình|Chi|Dũng|Em'));
-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await page.getByTestId('find-input').fill('Chi');
   await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
@@ -187,7 +187,7 @@ test('AC-FE-12 d: a lead change shows the banner and the same text in the polite
       new Promise<number>((resolve) => {
         let go: number | null = null;
         const f = (t: number) => {
-          if (go === null && document.querySelector('[data-testid=arena-status]')!.textContent === 'Đang đua') go = t;
+          if (go === null && document.querySelector('[data-testid=arena-status]')!.textContent === 'Đang diễn ra') go = t;
           if (go !== null && !(document.querySelector('[data-testid=lead-banner]') as HTMLElement).hidden) resolve(t - go);
           else requestAnimationFrame(f);
         };
@@ -221,10 +221,10 @@ const rowAnimates = (page: Page, ms: number) =>
 
 test('AC-FE-12 c: Top 10 rows slide to their new places; under reduced motion they move without animation', async ({ page }) => {
   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
-  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
   expect(await rowAnimates(page, 15_000)).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
-  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
   expect(await rowAnimates(page, 15_000)).toBe(false);
 });

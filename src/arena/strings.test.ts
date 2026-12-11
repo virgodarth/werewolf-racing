@@ -10,7 +10,8 @@ describe('arena strings (AC-FE-08 d)', () => {
   });
 
   it('the status chip texts are the design spec ones', () => {
-    expect([arenaStrings.vi.st_countdown, arenaStrings.vi.st_racing, arenaStrings.vi.st_finished]).toEqual(['Chuẩn bị', 'Đang đua', 'Đã về đích']);
+    expect([arenaStrings.vi.st_countdown, arenaStrings.vi.st_racing, arenaStrings.vi.st_finished]).toEqual(['Chuẩn bị', 'Đang diễn ra', 'Đã về đích']);
+    expect([arenaStrings.vi.st_ready, arenaStrings.vi.st_final, arenaStrings.vi.st_finishing]).toEqual(['Sẵn sàng', 'Nước rút', 'Đang về đích']);
   });
 
   it('AC-FE-12 d: the lead-change text (design v3 string table)', () => {
@@ -18,12 +19,20 @@ describe('arena strings (AC-FE-08 d)', () => {
     expect(fill(arenaStrings.en.lead_change, { name: 'An' })).toBe('An takes the lead');
   });
 
+  it('AC-FE-25 a: the arena keys of the nine A-158 strings, and the v3 removals', () => {
+    const vi = arenaStrings.vi;
+    expect([vi.time_left, vi.st_racing, vi.top10, fill(vi.participants, { n: 5 }), vi.find_label, vi.follow, vi.legend_found, vi.camera]).toEqual([
+      'Thời gian còn lại', 'Đang diễn ra', 'Top 10', '5 người tham gia', 'Tìm người chơi', 'Theo dõi dẫn đầu', 'Người chơi đã chọn', 'Vùng quan sát',
+    ]);
+    for (const gone of ['course', 'legend_density', 'cut']) expect(gone in vi).toBe(false);
+  });
+
   it('no string calls a role official (FR-38)', () => {
     for (const lang of ['vi', 'en'] as const) for (const v of Object.values(arenaStrings[lang])) expect(v).not.toMatch(/official|chính thức/i);
   });
 
   it('fill replaces known placeholders and keeps unknown ones', () => {
-    expect(fill(arenaStrings.en.course, { n: 200 })).toBe('Course, 200 runners');
+    expect(fill(arenaStrings.en.participants, { n: 200 })).toBe('200 participants');
     expect(fill('{a}/{b}', { a: 1 })).toBe('1/{b}');
   });
 

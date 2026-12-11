@@ -45,7 +45,7 @@ test('a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride 
   const idle = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'idle');
   expect(msPerFrame(idle)).toBeGreaterThan(135);
   expect(msPerFrame(idle)).toBeLessThan(165);
-  await expect(status(page)).toHaveText('Racing', { timeout: 10_000 });
+  await expect(status(page)).toHaveText('In progress', { timeout: 10_000 });
   await expect.poll(async () => new Set((await trace(page)).shown.map((s) => s.anim))).toEqual(new Set(['run']));
   const run = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'run');
   // Natural movement a (Virgo, 2026-12-09): the run frame time follows the runner's speed, within 60 to 120 ms.
@@ -100,7 +100,7 @@ test('d: under prefers-reduced-motion every character holds frame 0, and a find 
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`arena.html?seed=1&clock=30&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
   const samples = await sampleFrames(page, 600);
   expect(samples.length).toBeGreaterThan(10);
   for (const s of samples) expect(s.frame).toBe(0);

@@ -277,16 +277,19 @@ export class Overlay {
     const following = String(f.following);
     if (following !== this.shown.following) this.follow.setAttribute('aria-pressed', (this.shown.following = following));
 
+    // Design v3: "Người chơi đã chọn: {name}" replaces the v2 countdown text; the seconds left stay in `data-left` (test hook).
     let cut = '';
+    let left = '';
     if (f.cut) {
-      const left = Math.max(0, Math.ceil((CUT_MS - (f.now - f.cut.startedAt)) / 1000));
-      cut = fill(s.cut, { name: snap.participants[f.cut.lane]?.name ?? '', s: left });
+      left = String(Math.max(0, Math.ceil((CUT_MS - (f.now - f.cut.startedAt)) / 1000)));
+      cut = fill(s.find_selected, { name: snap.participants[f.cut.lane]?.name ?? '' });
     }
     if (cut !== this.shown.cut) {
       this.shown.cut = cut;
       this.cutNotice.textContent = cut;
       this.cutNotice.hidden = cut === '';
     }
+    if (this.cutNotice.dataset.left !== left) this.cutNotice.dataset.left = left;
   }
 
   /** The found runner's pin label under the progress bar (FR-26). */

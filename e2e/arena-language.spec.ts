@@ -8,7 +8,7 @@ const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
 
 test('vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged', async ({ page }) => {
   await page.goto(`arena.html?seed=1&clock=300&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
-  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
   const input = page.getByTestId('find-input');
   await input.fill('Đức');
   await expect(page.getByTestId('follow-leader')).toHaveAttribute('aria-pressed', 'false');
@@ -35,8 +35,8 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
           const root = document.querySelector('[data-testid=arena-overlay]') as HTMLElement;
           const done =
             root.lang === 'en' &&
-            document.querySelector('[data-testid=arena-status]')!.textContent === 'Racing' &&
-            document.querySelector('[data-testid=follow-leader]')!.textContent === 'Follow leader' &&
+            document.querySelector('[data-testid=arena-status]')!.textContent === 'In progress' &&
+            document.querySelector('[data-testid=follow-leader]')!.textContent === 'Follow the leader' &&
             document.querySelector('[data-testid=find-live]')!.textContent!.startsWith('Found Đức, rank');
           if (done) resolve(performance.now() - t0);
           else requestAnimationFrame(check);

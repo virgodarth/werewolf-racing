@@ -26,7 +26,7 @@ const expectLeaderFollowed = (p: Page) =>
     )
     .toBe(true);
 const racing = (p: Page, lang: 'vi' | 'en' = 'vi') =>
-  expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 30_000 });
+  expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
 
 test('e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there', async ({ page }) => {
   await page.goto(`arena.html?seed=1&clock=60&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
@@ -104,7 +104,7 @@ test('a, c: several matches list up to 10 in rank order; arrows and Enter pick o
   await input(page).fill('Linh');
   await expect(page.getByTestId('find-result')).toHaveCount(3);
   await expect(live(page)).toHaveText('3 người khớp. Chọn một:');
-  await expect(page.getByRole('listbox', { name: 'Tìm tên' })).toBeVisible(); // RV-FE-13
+  await expect(page.getByRole('listbox', { name: 'Tìm người chơi' })).toBeVisible(); // RV-FE-13
   await expect(input(page)).toHaveAttribute('aria-autocomplete', 'list');
   // QA-05: listed in rank order, as ranked when the list was made.
   const ranks = (await page.getByTestId('find-result').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank))));
@@ -152,13 +152,15 @@ test('b: a new find during a cut restarts the 3 s with the new target', async ({
   const notice = page.getByTestId('cut-notice');
   await input(page).fill('Thu');
   await expectFollowed(page, 'Thu Hà');
-  // QA-01: wait on the cut's own countdown, not a sleep: "1 giây" left means at least 2 s into the cut.
-  await expect(notice).toContainText('Thu Hà. Quay về người dẫn đầu sau 1 giây');
+  // QA-01: wait on the cut's own countdown (`data-left`), not a sleep: 1 s left means at least 2 s into the cut.
+  await expect(notice).toHaveText('Người chơi đã chọn: Thu Hà'); // design v3 find_selected
+  await expect(notice).toHaveAttribute('data-left', '1');
   await input(page).fill('Đức');
   await expectFollowed(page, 'Đức');
-  await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 3 giây');
+  await expect(notice).toHaveText('Người chơi đã chọn: Đức');
+  await expect(notice).toHaveAttribute('data-left', '3');
   // At least 2 s into the new cut, so more than 3 s after the first find: the restarted cut still holds.
-  await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 1 giây', { timeout: 4000 });
+  await expect(notice).toHaveAttribute('data-left', '1', { timeout: 4000 });
   await expectFollowed(page, 'Đức');
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
 });
