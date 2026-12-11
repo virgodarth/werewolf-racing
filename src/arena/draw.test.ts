@@ -16,8 +16,20 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
   it('AC-FE-09 b: cells at 0.5x, the followed runner at 1.0x', () => {
     expect(SCALE_CELL).toBe(0.5);
     expect(SCALE_FOLLOWED).toBe(1);
-    expect(scaleOf(4, 4)).toBe(1);
+    expect(scaleOf(4, 4)).toBe(1); // a found runner
     expect(scaleOf(5, 4)).toBe(0.5);
+    expect(scaleOf(5, null)).toBe(0.5);
+  });
+
+  it('AC-FE-09 b (amended 2026-12-11, handoff row 33): the leader-followed runner stays 0.5x; only a found runner is 1.0x', () => {
+    const box = (lane: number, scale: number) => figureBox(100 * lane, baselineY(rowOf(lane), H), scale);
+    const lead = pickDrawn({ candidates: [3, 1, 2], leader: 3, followed: 3, zoomed: null, box, skipped: new Set() });
+    expect(lead.drawn.every((d) => d.scale === 0.5)).toBe(true);
+    const found = pickDrawn({ candidates: [3, 1, 2], leader: 3, followed: 3, zoomed: 3, box, skipped: new Set() });
+    expect(found.drawn.find((d) => d.lane === 3)!.scale).toBe(1); // a found runner that becomes the leader stays 1.0x
+    const other = pickDrawn({ candidates: [3, 1, 2], leader: 3, followed: 1, zoomed: 1, box, skipped: new Set() });
+    expect(other.drawn.find((d) => d.lane === 1)!.scale).toBe(1);
+    expect(other.drawn.find((d) => d.lane === 3)!.scale).toBe(0.5);
   });
 
   it('AC-FE-09 c: candidates are the top 10; a followed runner outside them replaces the 10th', () => {
@@ -77,7 +89,7 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
   it('AC-FE-09 c: never more than 10, and back rows are drawn first', () => {
     const lanes = Array.from({ length: 14 }, (_, i) => i);
     const box = (lane: number, scale: number) => figureBox(60 * lane, baselineY(rowOf(lane), H), scale);
-    const r = pickDrawn({ candidates: lanes, leader: 13, followed: 13, box, skipped: new Set() });
+    const r = pickDrawn({ candidates: lanes, leader: 13, followed: 13, zoomed: 13, box, skipped: new Set() });
     expect(r.drawn.length).toBeLessThanOrEqual(MAX_DRAWN);
     const rows = r.drawn.map((d) => d.row);
     expect([...rows].sort((a, b) => a - b)).toEqual(rows);

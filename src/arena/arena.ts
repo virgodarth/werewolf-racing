@@ -449,7 +449,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const x = xOf(l);
       return x > -40 && x < W + 40 && (l === leader || l === followed || anyResident(l));
     });
-    const pick = pickDrawn({ candidates: onScreen, leader, followed, box, skipped });
+    const pick = pickDrawn({ candidates: onScreen, leader, followed, zoomed: found !== null && found < n ? found : null, box, skipped });
     skipped = pick.skipped;
     const drawnRank = cands.filter((l) => pick.drawn.some((d) => d.lane === l));
     for (const l of [followed, leader]) if (!drawnRank.includes(l) && pick.drawn.some((d) => d.lane === l)) drawnRank.unshift(l);
@@ -516,9 +516,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
         if (d.lane === followed) {
-          under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64, 16);
-          under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60, 13);
-          under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50, 8);
+          const k = d.scale;
+          under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64 * k + 4, 16 * k + 3);
+          under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
+          under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50 * k, 8 * k);
         }
         const pickTex = spriteFor(role, shownAnim, (k) => residency.isReady(k));
         if (!phaser.textures.exists(pickTex.key)) {

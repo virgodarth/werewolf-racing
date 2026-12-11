@@ -9,7 +9,12 @@ const out = process.argv[2] ?? '.';
 const port = process.argv[3] ?? '4180';
 const clocks = (process.argv[4] ?? '60,300').split(',').map(Number);
 const BASE = `http://127.0.0.1:${port}/arena.html`;
-const browser = await chromium.launch({ channel: 'chrome', headless: false });
+// An occluded headed window stops requestAnimationFrame; these flags keep it running (attempt 3 stalled without them).
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: false,
+  args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'],
+});
 const rows = [];
 
 for (const clock of clocks) {

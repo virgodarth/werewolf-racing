@@ -79,9 +79,10 @@ test('a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride 
   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);
   await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
-  // Every runner of this race crossed: the winner keeps victory at 1.0x (followed as the leader), later finishers idle.
+  // Every runner of this race crossed: the winner keeps victory, followed as the leader at 0.5x (AC-FE-09 b, amended
+  // 2026-12-11: the leader is not zoomed); later finishers idle.
   const t = await trace(page);
-  expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(1);
+  expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(0.5);
   for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('idle');
   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-finish-victory-idle.png` });
   // c: exactly one onFinishShown, 1,500 ms after the first FINISHED frame (one frame of slack).

@@ -4,7 +4,7 @@ import type { GameState } from '../engine';
 
 export const ROWS = 10;
 export const MAX_DRAWN = 10;
-/** A-63, A-65: cells at 0.5x, the followed runner at 1.0x. */
+/** A-63, A-65: cells at 0.5x; a found runner at 1.0x. The leader followed by default stays 0.5x (AC-FE-09 b, amended 2026-12-11). */
 export const SCALE_CELL = 0.5;
 export const SCALE_FOLLOWED = 1;
 /** The art cell in stage px at 1.0x on the 1280x720 stage, and the figure inside it (about 37 x 78 of a 96 px cell). */
@@ -27,7 +27,7 @@ export const rowOf = (lane: number): number => lane % ROWS;
 /** Baseline of a row: 232 + 82 r px at 1080p, scaled with the stage height. */
 export const baselineY = (row: number, stageH: number): number => ((232 + 82 * row) * stageH) / 1080;
 
-export const scaleOf = (lane: number, followed: number | null): number => (lane === followed ? SCALE_FOLLOWED : SCALE_CELL);
+export const scaleOf = (lane: number, zoomed: number | null): number => (lane === zoomed ? SCALE_FOLLOWED : SCALE_CELL);
 
 /** The figure's box, feet on the baseline, centred on x. */
 export function figureBox(x: number, baseline: number, scale: number): Box {
@@ -67,6 +67,8 @@ export interface PickInput {
   candidates: readonly number[];
   leader: number;
   followed: number | null;
+  /** A found runner (find, or the harness's find=<rank>), drawn at 1.0x; null when the leader is followed. */
+  zoomed?: number | null;
   box(lane: number, scale: number): Box;
   /** Lanes skipped last frame. */
   skipped: ReadonlySet<number>;
@@ -84,7 +86,7 @@ export function pickDrawn(input: PickInput): { drawn: DrawnFigure[]; skipped: Se
   const skipped = new Set<number>();
   for (const lane of order) {
     if (drawn.length === MAX_DRAWN) break;
-    const scale = scaleOf(lane, input.followed);
+    const scale = scaleOf(lane, input.zoomed ?? null);
     const box = input.box(lane, scale);
     const always = lane === input.followed || lane === input.leader;
     const limit = input.skipped.has(lane) ? RETURN_UNDER : SKIP_OVER;

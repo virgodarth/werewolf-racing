@@ -460,5 +460,6 @@ Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, Ma
 | 30 | Go on HTML tags and the full scenery, keeping the 1.1% leader–followed limit (A-200)? | "Go (Recommended)" | HTML tags and full scenery as built; A-200 stays at ≤ 1.1% (measured 0.19% to 1.02%) |
 | 31 | Drawn figures at 300 s (mean 7.9 to 9.1 of 10, minimum 1, against the design's 9.0 to 9.3 unpaced): keep the geometry? | "Keep geometry (Recommended)" | Draw rule unchanged; the measured figures go into design-spec.md as an erratum (AC-DC-02) |
 | 32 | Pop-in (38 to 53 placeholder frames per race with the leader followed; WI-02's launch check wants 0): fix in this build? | "Fix in this build (Recommended)" | FE loads run strips for more ranks or by distance (AC-FE-15 strip residency) and re-measures the Task 6.a runs before G2 |
+| 33 | "Don't zoom the first" | "Leader same size" | Amends AC-FE-09 (b): the leader-followed runner is drawn at 0.5x; only a found runner is drawn at 1.0x. Task 6.a overlap and drawn figures re-measured on this rule |
 
 T-FE-15 onward may start.
