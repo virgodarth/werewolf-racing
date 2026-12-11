@@ -1,6 +1,9 @@
 // QA lane, WI-20261204-02. TC-10, TC-Q02, TC-Q11, TC-Q12, TC-Q13, TC-Q14, TC-Q19, TC-Q25.
 import { expect, test, type Page } from '@playwright/test';
 
+// RVQ-02: the shown tags are the pool's elements without `hidden`, the same set the in-page counts read.
+const shownTags = (page: Page) => page.getByTestId('name-tag').and(page.locator(':not([hidden])'));
+
 const perf = (p: Page) => p.evaluate(() => (window as any).__arenaPerf);
 const status = (p: Page) => p.getByTestId('arena-status');
 const finished = (p: Page, ms = 100_000) => expect.poll(() => perf(p), { timeout: ms }).toBeTruthy();
@@ -39,7 +42,7 @@ test('TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is no
 test('TC-Q13 one runner: one name tag, one row, wins', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('arena.html?n=1&seed=1&clock=30&lang=en');
-  await expect(page.locator('[data-testid=name-tag]:visible')).toHaveCount(1, { timeout: 30_000 });
+  await expect(shownTags(page)).toHaveCount(1, { timeout: 30_000 });
   await expect(page.getByTestId('leaderboard-row')).toHaveCount(1);
   await expect(status(page)).toHaveText(/Finished|Đã về đích/, { timeout: 60_000 });
 });
@@ -47,7 +50,7 @@ test('TC-Q13 one runner: one name tag, one row, wins', async ({ page }) => {
 test('TC-Q14 never more than 50 name tags (row 36) over a 200-runner race', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('arena.html?n=200&seed=2&clock=60&lang=en');
-  await expect(page.locator('[data-testid=name-tag]:visible')).not.toHaveCount(0, { timeout: 60_000 });
+  await expect(shownTags(page)).not.toHaveCount(0, { timeout: 60_000 });
   const max = await page.evaluate(async () => {
     let m = 0, min = 99; const end = Date.now() + 20_000;
     while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=name-tag]:not([hidden])').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
