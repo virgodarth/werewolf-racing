@@ -9,7 +9,7 @@ export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification'
 export const screen = (page: Page, name: ScreenName) => page.locator(`[data-screen=${name}]`);
 export const stateIs = (page: Page, state: string, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-state', state, { timeout });
 /** The flow state (R-017): WINNER_CELEBRATION and SETUP each cover several, so specs wait on this. */
-export const flowIs = (page: Page, flow: string, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-flow', flow, { timeout });
+export const flowIs = (page: Page, flow: string | RegExp, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-flow', flow, { timeout });
 
 /** Opens the app, waits for the roster check and, unless `rules` is kept, presses Tiếp tục on the Rules card. */
 export async function openApp(page: Page, query = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
