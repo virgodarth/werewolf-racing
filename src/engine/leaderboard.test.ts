@@ -24,7 +24,7 @@ describe('leaderboard (AC-FE-06, A-196)', () => {
     const places: Place[] = [
       { place: 1, lane: 1, method: 'finish', atMs: ms(1200.5) },
       { place: 2, lane: 3, method: 'finish', atMs: ms(1200.9) },
-      { place: 3, lane: 0, method: 'timeout', atMs: 30_000, pool: 4 },
+      { place: 3, lane: 0, method: 'timeout', atMs: null, pool: 4 },
     ];
     const r = rank(positions, crossedAt, places);
     expect(r.map((e) => e.lane)).toEqual([1, 3, 0, 5, 2, 4]);
@@ -43,9 +43,9 @@ describe('leaderboard (AC-FE-06, A-196)', () => {
   it('AC-FE-06 c: a runner placed by a random pick appears once, in its place', () => {
     const positions = Float64Array.from([0.8, 0.6, 0.8, 0.9]);
     const places: Place[] = [
-      { place: 1, lane: 1, method: 'timeout', atMs: 30_000, pool: 4 },
-      { place: 2, lane: 2, method: 'timeout', atMs: 30_000, pool: 3 },
-      { place: 3, lane: 3, method: 'timeout', atMs: 30_000, pool: 2 },
+      { place: 1, lane: 1, method: 'timeout', atMs: null, pool: 4 },
+      { place: 2, lane: 2, method: 'timeout', atMs: null, pool: 3 },
+      { place: 3, lane: 3, method: 'timeout', atMs: null, pool: 2 },
     ];
     const r = rank(positions, new Float64Array(4).fill(NaN), places);
     expect(r.map((e) => e.lane)).toEqual([1, 2, 3, 0]);

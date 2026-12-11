@@ -52,8 +52,8 @@ describe('places (AC-FE-02, D20-3)', () => {
       const lane3 = pool3[nextInt(ref, 6)]!;
       expect(places).toEqual([
         fin(1, 3, 20_000),
-        { place: 2, lane: lane2, method: 'timeout', atMs: 30_000, pool: 7 },
-        { place: 3, lane: lane3, method: 'timeout', atMs: 30_000, pool: 6 },
+        { place: 2, lane: lane2, method: 'timeout', atMs: null, pool: 7 },
+        { place: 3, lane: lane3, method: 'timeout', atMs: null, pool: 6 },
       ]);
     }
   });
@@ -61,7 +61,7 @@ describe('places (AC-FE-02, D20-3)', () => {
   it("AC-FE-02 d: with no crossing, place 1 is version 4's timeout pick for the same seed", () => {
     for (let seed = 0; seed < 100; seed++) {
       const places = fillPlaces([], 8, 30_000, timeout(seed));
-      expect(places[0]).toEqual({ place: 1, lane: nextInt(timeout(seed), 8), method: 'timeout', atMs: 30_000, pool: 8 });
+      expect(places[0]).toEqual({ place: 1, lane: nextInt(timeout(seed), 8), method: 'timeout', atMs: null, pool: 8 });
       expect(places).toHaveLength(3);
     }
   });
@@ -76,12 +76,26 @@ describe('places (AC-FE-02, D20-3)', () => {
   it('AC-FE-02 e: 2 runners give 2 places, 1 runner 1 place', () => {
     expect([1, 2, 3, 200].map(placesFor)).toEqual([1, 2, 3, 3]);
     expect(fillPlaces([], 2, 30_000, timeout())).toHaveLength(2);
-    expect(fillPlaces([], 1, 30_000, timeout())).toEqual([{ place: 1, lane: 0, method: 'timeout', atMs: 30_000, pool: 1 }]);
+    expect(fillPlaces([], 1, 30_000, timeout())).toEqual([{ place: 1, lane: 0, method: 'timeout', atMs: null, pool: 1 }]);
   });
 
   it('AC-FE-02 f: places.ts imports no role code and has no identifier `name`', () => {
     const s = scan(placesSource);
     expect(s.identifiers).not.toContain('name');
     expect(s.importSources.some((i) => i.includes('roles'))).toBe(false);
+  });
+});
+
+describe('RV-FE-S1-01 (Virgo, 2026-12-11): Place.atMs is null for a timeout pick', () => {
+  it('fillPlaces and the facade give null for random places; the winner keeps T', async () => {
+    for (const p of fillPlaces([], 4, 30_000, timeout(3))) expect(p.atMs).toBeNull();
+    const { createTestGame } = await import('./testing');
+    const { makeNames, ROSTER, runToFinish, toReady } = await import('./test-support/harness');
+    const game = createTestGame(ROSTER, { baseCrossSeconds: 10_000 });
+    toReady(game, { names: makeNames(4), clockSeconds: 30, seed: 5 });
+    runToFinish(game, { gapMs: 1000 });
+    const s = game.snapshot();
+    expect(s.places?.map((p) => p.atMs)).toEqual([null, null, null]);
+    expect(s.winner).toMatchObject({ method: 'timeout', atMs: 30_000 });
   });
 });

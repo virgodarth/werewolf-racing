@@ -146,7 +146,7 @@ class RaceGame implements Game {
         if (d.action !== 'none') {
           const atMs = d.action === 'finish' ? stepsToMs(d.t) : clockSeconds * 1000;
           this.winner = { lane: d.lane, method: d.action, atMs };
-          this.order.push(d.action === 'finish' ? { place: 1, lane: d.lane, method: 'finish', atMs } : { place: 1, lane: d.lane, method: 'timeout', atMs, pool: runners });
+          this.order.push(d.action === 'finish' ? { place: 1, lane: d.lane, method: 'finish', atMs } : { place: 1, lane: d.lane, method: 'timeout', atMs: null, pool: runners });
           this.decidingPositions = Array.from(race.positions);
           events.push({ type: 'winner', ...this.winner });
           rest = rest.filter((c) => c.lane !== d.lane);
