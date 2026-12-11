@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
-import { baselineY, candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
+import { baselineY, candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, ROWS, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FindCut } from './find';
@@ -473,9 +473,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       cutStartedAt = now;
     }
     const followed = found !== null && found < n ? found : leader;
-    const inTop = new Set(snap.top10);
-    const ranked = [...snap.top10];
-    for (let l = 0; l < n; l++) if (!inTop.has(l)) ranked.push(l);
+    const ranked = rankOrder(snap.top10, snap.positions);
     const atStart = state === 'READY' || state === 'START_COUNTDOWN';
     const cands = candidates(state, atStart ? Array.from({ length: n }, (_, l) => l) : ranked, found);
     const reduced = reducedMotion.matches;
@@ -502,8 +500,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const pick = { drawn: drawnList };
     // Rank order of the drawn lanes (motion, strip priority); tags only for the camera candidates (A-173, row 34 (4)).
     const drawnSet = new Set(drawnList.map((d) => d.lane));
-    const rankOrder = atStart ? all : ranked;
-    const drawnRank = [followed, leader, ...rankOrder].filter((l, i, arr) => drawnSet.has(l) && arr.indexOf(l) === i);
+    const laneRank = atStart ? all : ranked;
+    // Strip priority: the followed runner and the leader first. Motion gets true rank order, so its "never ahead of
+    // the runner ranked above" clamp cannot pull anyone back onto a followed runner's x (RV-FE-S2-01).
+    const drawnRank = [followed, leader, ...laneRank].filter((l, i, arr) => drawnSet.has(l) && arr.indexOf(l) === i);
+    const drawnByRank = laneRank.filter((l) => drawnSet.has(l));
 
     const crossed = (l: number) => (snap.positions[l] ?? 0) >= 1;
     const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
@@ -531,7 +532,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(
         dt,
-        drawnRank.map((l) => ({ lane: l, x: xOf(l), scale: (byLane.get(l) as { scale: number }).scale })),
+        drawnByRank.map((l) => ({ lane: l, x: xOf(l), scale: (byLane.get(l) as { scale: number }).scale })),
         positions,
         { anim: animOf, cut: true, reduced }, // x straight from the camera: the camera eases, and the draw rule saw these boxes
       );

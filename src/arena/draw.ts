@@ -54,6 +54,15 @@ export function overlapShare(a: Box, b: Box): number {
   return (w * h) / small;
 }
 
+/** Every lane by rank: the engine's top 10, then the others by position, ties by lane (RV-FE-S2-01). */
+export function rankOrder(top10: readonly number[], positions: ArrayLike<number>): number[] {
+  const inTop = new Set(top10);
+  const rest: number[] = [];
+  for (let l = 0; l < positions.length; l++) if (!inTop.has(l)) rest.push(l);
+  rest.sort((a, b) => (positions[b] ?? 0) - (positions[a] ?? 0) || a - b);
+  return [...top10, ...rest];
+}
+
 /** The top 10 by rank (lanes 0 to 9 on the start line); a followed runner outside them replaces the 10th (A-186, A-201). */
 export function candidates(state: GameState, ranked: readonly number[], followed: number | null): number[] {
   const atStart = state === 'READY' || state === 'START_COUNTDOWN';

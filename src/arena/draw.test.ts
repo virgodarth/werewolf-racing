@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { baselineY, candidates, coverSpread, figureBox, footY, inView, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
+import { baselineY, candidates, rankOrder, coverSpread, figureBox, footY, inView, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
 import drawSource from './draw.ts?raw';
 
 const H = 720; // the arena's stage height; 1080p values scale by 720 / 1080
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
 
 describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', () => {
+  it('RV-FE-S2-01: every lane by rank: the top 10, then the rest by position, ties by lane', () => {
+    const positions = new Array(25).fill(0.1);
+    for (let l = 0; l < 10; l++) positions[l] = 0.9 - l * 0.01;
+    positions[20] = 0.3;
+    positions[21] = 0.45;
+    positions[22] = 0.4;
+    positions[23] = 0.4;
+    const top10 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const r = rankOrder(top10, positions);
+    expect(r.slice(0, 13)).toEqual([...top10, 21, 22, 23]);
+    expect(r[13]).toBe(20);
+    expect(r).toHaveLength(25);
+    expect(new Set(r).size).toBe(25);
+  });
+
+
   it('AC-FE-09 a (amended 2026-12-11, handoff row 34): row = lane mod 5, row 0 on top, baselines 380 + 125 r px at 1080p scaled with the stage', () => {
     expect(ROWS).toBe(5);
     expect([0, 1, 4, 5, 9, 199].map(rowOf)).toEqual([0, 1, 4, 0, 4, 4]);

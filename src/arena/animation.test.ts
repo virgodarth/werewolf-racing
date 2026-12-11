@@ -117,6 +117,14 @@ describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
     expect(out[0]!.x).toBeGreaterThanOrEqual(out[1]!.x);
   });
 
+  it('RV-FE-S2-01: drawn lanes fed in rank order keep their camera x, whoever is followed', () => {
+    const m = new Motion();
+    // leader 900, then 800, 700, 600, and a found runner ranked 5th at 512 (the reviewer's probe, now in rank order)
+    const xs = [900, 800, 700, 600, 512];
+    const out = m.step(16, xs.map((x, lane) => ({ lane, x, scale: 0.5 })), [0.9, 0.8, 0.7, 0.6, 0.5], { anim: run, cut: true, reduced: false });
+    expect(out.map((o) => o.x)).toEqual(xs);
+  });
+
   it('d: a small bob in step with the stride while running; none when idle or under reduced motion; frame 0 then holds', () => {
     const { out } = simulate([BASE_SPEED, BASE_SPEED * 1.2], 30);
     expect(out.some((o) => o.bob > 0)).toBe(true);
