@@ -59,10 +59,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?
   return e;
 };
 
-/** Whole seconds left, rounded up, as mm:ss (design spec E-14: "Còn lại 00:42"). */
+/** Whole seconds left, rounded up, as m:ss (FR-51, A-177: "1:00"). src/app/clock-text.ts writes the same for the FinalStretch panel. */
 export const clockText = (ms: number): string => {
   const s = Math.ceil(Math.max(0, ms) / 1000);
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
 export class Overlay {

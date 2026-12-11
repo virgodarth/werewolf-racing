@@ -38,7 +38,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   const countdown = new Countdown();
   const start = texts.bind(button('btn-signal bar-btn', () => ctx.act.start()), 'start');
   const newRace = texts.bind(button('btn-outline bar-btn', () => ctx.act.newRace()), 'new_race');
-  const restart = texts.bind(button('btn-outline bar-btn', () => onRestart()), 'restart');
+  const restart = texts.bind(button('btn-outline bar-btn', () => ctx.act.restartCountdown()), 'restart');
   const stop = texts.bind(button('btn-outline stop-btn', () => dialog.open()), 'stop');
   const skip = texts.bind(button('btn-signal bar-btn', () => ctx.act.skip()), 'skip');
   const count = el('div', 'finished-chip');
@@ -70,12 +70,6 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   let handle: ArenaHandle | null = null;
   let snap: Snapshot | null = null;
 
-  function onRestart(): void {
-    ctx.act.restartCountdown();
-    // AC-FE-19 d: pressed at or after race time 0 it is ignored and withdrawn; focus moves to the next top-bar control.
-    if (restart.hidden && !stop.hidden) stop.focus();
-  }
-
   function renderCard(s: Snapshot): void {
     const w = s.winner;
     card.hidden = !w;
@@ -99,8 +93,11 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     const ready = s.state === 'READY';
     start.hidden = !ready;
     newRace.hidden = !ready;
+    const restartFocused = document.activeElement === restart;
     restart.hidden = s.state !== 'START_COUNTDOWN';
     stop.hidden = !stoppable(s);
+    // AC-FE-19 d: withdrawn at race time 0; focus moves to the next top-bar control.
+    if (restartFocused && restart.hidden && !stop.hidden) stop.focus();
     if (stop.hidden) dialog.close();
     const canSkip = skippable(s);
     if (canSkip && skip.hidden) {

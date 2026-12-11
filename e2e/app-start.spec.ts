@@ -1,6 +1,9 @@
-// Start and countdown (AC-FE-03, AC-FE-05, AC-FE-07 d): TC-06, TC-09, TC-22.
+// Start line, countdown and Đếm lại (WI-20261210-01 AC-FE-19, AC-FE-27 a; WI-03 TC-06, TC-09, TC-22).
 import { expect, test, type Page } from '@playwright/test';
-import { app, dealButton, evidence, names, openApp, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
+import { app, dealButton, evidence, flowIs, names, openApp, screen, skipWhenOffered, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+
+const restartButton = (page: Page) => page.getByRole('button', { name: /^(Đếm lại|Restart countdown)$/ });
+const arenaRoot = (page: Page) => page.getByTestId('arena-root');
 
 /** Records each countdown digit shown, with performance.now(), and the time RACING was reached. */
 const recordCountdown = (page: Page) =>
@@ -21,7 +24,7 @@ const recordCountdown = (page: Page) =>
   });
 const countdownLog = (page: Page) => page.evaluate(() => (window as unknown as { __cd: { seen: [string, number][]; racingAt: number | null } }).__cd);
 
-test('TC-06: paste to race in three host actions', async ({ page }) => {
+test('AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting', async ({ page }) => {
   await openApp(page);
   const list = names(200);
   list.splice(50, 0, '');
@@ -43,8 +46,9 @@ test('TC-06: paste to race in three host actions', async ({ page }) => {
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
   const t0 = Date.now();
   await dealButton(page).click();
-  // Action 3: Start the race, when it is enabled
-  await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 5_000 });
+  // Action 3: Ra vạch xuất phát, when it is enabled; action 4: Bắt đầu đua (Tiếp tục on the Rules card is before the paste, A-138)
+  await expect(toLineButton(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 5_000 });
+  await toLineButton(page).click();
   await startButton(page).click();
   await stateIs(page, 'RACING', 10_000);
   expect(Date.now() - t0).toBeLessThanOrEqual(10_000);
@@ -85,14 +89,15 @@ test('TC-09: the countdown counts 3, 2, 1 from the press, and a double press sta
 test('TC-22: reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openApp(page, '?seed=2');
-  await toReady(page, names(5), 22);
+  await toReady(page, names(5), 30);
   await startButton(page).click();
   await expect(page.locator('.countdown-digit')).toHaveText('3');
   const running = () => page.locator('.countdown-digit').evaluate((e) => e.getAnimations().filter((a) => a.playState === 'running').length);
   expect(await running()).toBe(0);
   await expect(page.locator('.countdown-digit')).toHaveText('2');
   expect(await running()).toBe(0);
-  await stateIs(page, 'WINNER_CELEBRATION', 60_000);
+  await skipWhenOffered(page, 60_000);
+  await flowIs(page, 'Podium', 60_000);
   await expect(page.locator('.confetti .piece').first()).toBeAttached();
   expect(await page.locator('.confetti').evaluate((c) => c.getAnimations({ subtree: true }).length)).toBe(0);
   const canvas = page.locator('canvas.victory');
@@ -113,4 +118,65 @@ test('TC-22: reduced motion', async ({ page }) => {
   );
   expect(frames).toEqual(['0']);
   await expect(app(page)).toHaveAttribute('data-state', 'WINNER_CELEBRATION');
+});
+
+test.describe('AC-FE-19: the start line and Đếm lại', () => {
+  test('(a) after the flips Ra vạch xuất phát is focused; the start line shows runners, ticks at 0, the preset clock and Bắt đầu đua focused', async ({ page }) => {
+    await openApp(page, '?seed=5');
+    await toReveal(page, names(12), 90);
+    await expect(toLineButton(page)).toBeFocused();
+    await evidence(page, 'reveal-success-vi');
+    await toLineButton(page).click();
+    await flowIs(page, 'Ready');
+    await expect(screen(page, 'arena')).toBeVisible();
+    await expect(startButton(page)).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Cuộc đua mới' })).toBeVisible();
+    await expect(page.locator('#ar-find-input')).toBeVisible();
+    await expect(page.getByRole('timer').first()).toHaveText('1:30');
+    await expect(page.locator('.ar-board h2')).toHaveText('Vạch xuất phát');
+    await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'UL');
+    await expect(page.getByTestId('leader-pct')).toBeHidden();
+    // FE5-03: the start line holds the figures until their strips are resident, and lets go while the host waits.
+    await expect(arenaRoot(page)).toHaveAttribute('data-held', 'false', { timeout: 15_000 });
+    await evidence(page, 'start-line-success-vi');
+    await setLang(page, 'en');
+    await expect(page.locator('.ar-board h2')).toHaveText('On the start line');
+    await evidence(page, 'start-line-success-en');
+  });
+
+  test('(b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice', async ({ page }) => {
+    await openApp(page, '?seed=9');
+    await toReady(page, names(15), 30);
+    const before = await page.getByTestId('leaderboard-row').allTextContents();
+    await page.evaluate(() => {
+      const w = window as unknown as { __seen: Set<string> };
+      w.__seen = new Set();
+      new MutationObserver(() => w.__seen.add(`${document.getElementById('app')!.dataset.state}/${document.getElementById('app')!.dataset.flow}`)).observe(document.getElementById('app')!, { attributes: true });
+    });
+    await startButton(page).click();
+    await expect(restartButton(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeVisible();
+    await evidence(page, 'countdown-restart-vi');
+    await restartButton(page).click();
+    await flowIs(page, 'Ready');
+    await expect(startButton(page)).toBeFocused();
+    expect(await page.getByTestId('leaderboard-row').allTextContents()).toEqual(before);
+    const seen = await page.evaluate(() => [...(window as unknown as { __seen: Set<string> }).__seen]);
+    expect(seen.filter((x) => /SETUP|Cancelled|Assembly/.test(x))).toEqual([]);
+    await expect(screen(page, 'cancelled')).toBeHidden();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  test('(d) at race time 0 Đếm lại is withdrawn', async ({ page }) => {
+    await openApp(page, '?seed=3');
+    await toReady(page, names(6), 30);
+    await startButton(page).click();
+    await restartButton(page).focus();
+    await stateIs(page, 'RACING', 10_000);
+    await expect(restartButton(page)).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeFocused();
+    // FE5-03 on the app: the strips were resident on the start line, so nothing pops in at GO.
+    await page.waitForTimeout(3_000);
+    await expect(arenaRoot(page)).toHaveAttribute('data-pop-in', '0');
+  });
 });

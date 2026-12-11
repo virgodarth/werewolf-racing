@@ -551,6 +551,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           failedRoles,
         );
       trace.startLineHeld = held;
+      // QA hooks on the app (no participant data): the start-line hold and the pop-in count (row 37, FE5-03).
+      if (root.dataset.held !== String(held)) root.dataset.held = String(held);
+      if (root.dataset.popIn !== String(residency.popInFrames)) root.dataset.popIn = String(residency.popInFrames);
       scene.sprites.forEach((sp, i) => {
         const d = pick.drawn[i];
         const p = d && snap.participants[d.lane];

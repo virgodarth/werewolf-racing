@@ -37,10 +37,10 @@ describe('arena strings (AC-FE-08 d)', () => {
   });
 
   it('the clock shows whole seconds left, rounded up, as mm:ss (AC-FE-08 a, E-14)', () => {
-    expect(clockText(60_000)).toBe('01:00');
-    expect(clockText(59_001)).toBe('01:00');
-    expect(clockText(59_000)).toBe('00:59');
-    expect(clockText(0)).toBe('00:00');
+    expect(clockText(60_000)).toBe('1:00');
+    expect(clockText(59_001)).toBe('1:00');
+    expect(clockText(59_000)).toBe('0:59');
+    expect(clockText(0)).toBe('0:00');
     expect(clockText(900_000)).toBe('15:00');
   });
 });

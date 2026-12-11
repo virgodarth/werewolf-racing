@@ -63,7 +63,7 @@ for (const size of [
       const status = page.getByTestId('arena-status');
       await expect(status).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 30_000 });
       await expect(page.getByTestId('controls-slot')).toBeEmpty();
-      await expect(page.getByRole('timer')).toHaveText('01:00');
+      await expect(page.getByRole('timer')).toHaveText('1:00');
       // Countdown: the start line lists lanes 0 to 9 by name, without ranks (A-190); tags for up to 50 (row 36).
       const start = await audit(page);
       expect(start.lang).toBe(lang);
