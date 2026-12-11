@@ -6,7 +6,7 @@ import { el, nameEl, Texts } from '../dom';
 import { placeRows } from '../results-text';
 import type { AppStrings, Lang } from '../strings';
 
-export function createVerificationScreen(layer: HTMLElement, ctx: AppContext): Screen {
+export function createVerificationScreen(arena: { host: HTMLElement; layer: HTMLElement }, ctx: AppContext): Screen {
   const texts = new Texts(ctx.strings, ctx.lang);
   const root = el('div', 'verify');
   root.hidden = true;
@@ -21,7 +21,7 @@ export function createVerificationScreen(layer: HTMLElement, ctx: AppContext): S
   const bar = el('div', 'verify-bar');
   panel.append(kicker, title, list, note, bar);
   root.append(scrim, panel);
-  layer.append(root);
+  arena.layer.append(root);
   let snap: Snapshot | null = null;
 
   function render(): void {
@@ -44,6 +44,9 @@ export function createVerificationScreen(layer: HTMLElement, ctx: AppContext): S
     show(s) {
       snap = s;
       render();
+      // Over the arena's still: the race screen's chrome (winner card, top-bar actions) is hidden by data-flow.
+      arena.host.hidden = false;
+      arena.host.dataset.flow = 'Verification';
       root.hidden = false;
       bar.classList.remove('run');
       void bar.offsetWidth;
@@ -54,6 +57,7 @@ export function createVerificationScreen(layer: HTMLElement, ctx: AppContext): S
     },
     hide() {
       root.hidden = true;
+      arena.host.hidden = true;
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);

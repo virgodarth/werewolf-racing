@@ -297,7 +297,7 @@ export function startApp(root: HTMLElement): void {
     setup: createSetupScreen(root, ctx),
     reveal: createRevealScreen(root, ctx),
     arena: arenaScreen,
-    verification: createVerificationScreen(arenaScreen.layer, ctx),
+    verification: createVerificationScreen(arenaScreen, ctx),
     podium: createPodiumScreen(root, ctx),
     results: createResultsScreen(root, ctx),
     cancelled: createCancelledScreen(root, ctx),

@@ -1,0 +1,79 @@
+// Verification, the Podium and Final results (WI-20261210-01 AC-FE-22), 30 s preset with Xem kết quả (A-209).
+import { expect, test } from '@playwright/test';
+import { evidence, flowIs, names, openApp, screen, setLang, skipWhenOffered, startButton, toReady } from './app-helpers';
+
+test.setTimeout(120_000);
+test.use({ viewport: { width: 1920, height: 1080 } });
+
+test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last', async ({ page }) => {
+  await openApp(page, '?seed=61');
+  await toReady(page, names(12), 30);
+  await startButton(page).click();
+  await skipWhenOffered(page);
+  await flowIs(page, 'Verification', 10_000);
+  const t0 = await page.evaluate(() => performance.now());
+  const panel = screen(page, 'verification').getByRole('status');
+  await expect(panel).toContainText('Trọng tài kiểm tra');
+  await expect(panel).toContainText('Xác nhận về đích');
+  await expect(panel).toContainText('Hình chụp từ vị trí đã ghi tại bước quyết định. Không quyết định lại.');
+  const rows = page.getByTestId('verify-row');
+  await expect(rows).toHaveCount(3);
+  for (let i = 0; i < 3; i++) await expect(rows.nth(i)).toContainText(new RegExp(`^${i + 1}Người chạy \\d{3}\\d+,\\d\\d giây$`));
+  await expect(screen(page, 'verification')).toHaveAttribute('data-variant', 'finish');
+  await evidence(page, 'verification-success-vi');
+  await flowIs(page, 'Podium', 5_000);
+  const held = (await page.evaluate(() => performance.now())) - t0;
+  expect(held).toBeGreaterThan(2_000);
+  expect(held).toBeLessThan(3_500);
+
+  // Podium: places 2, 1, 3 from left to right; the winner's pose; Kết quả chung cuộc focused
+  const steps = page.getByTestId('podium-place');
+  await expect(steps).toHaveCount(3);
+  expect(await steps.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.place))).toEqual(['2', '1', '3']);
+  const xs = await steps.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x));
+  expect(xs[0]! < xs[1]! && xs[1]! < xs[2]!).toBe(true);
+  await expect(page.locator('canvas.victory')).toHaveAttribute('data-source', /placeholder|role/);
+  await expect(page.locator('.confetti .piece').first()).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Kết quả chung cuộc' })).toBeFocused();
+  await expect(steps.nth(1).locator('.podium-detail')).toHaveText(/^\d+,\d\d giây$/);
+  await evidence(page, 'podium-success-vi');
+  await setLang(page, 'en');
+  await expect(page.getByRole('button', { name: 'Final results' })).toBeVisible();
+  await evidence(page, 'podium-success-en');
+  await setLang(page, 'vi');
+
+  // Final results
+  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+  await flowIs(page, 'Results');
+  await expect(page.getByRole('heading', { name: 'Kết quả chung cuộc' })).toBeVisible();
+  const res = page.getByTestId('results-row');
+  await expect(res).toHaveCount(12);
+  await expect(page.getByRole('button', { name: 'Đua lại' })).toBeFocused();
+  const details = await res.locator('.results-detail').allTextContents();
+  const firstDnf = details.indexOf('Chưa về đích');
+  expect(firstDnf).toBeGreaterThanOrEqual(3);
+  expect(details.slice(0, firstDnf).every((d) => /^\d+,\d\d giây$/.test(d))).toBe(true);
+  expect(details.slice(firstDnf).every((d) => d === 'Chưa về đích')).toBe(true);
+  // (d) no text calls anything official
+  const text = await page.evaluate(() => document.body.innerText);
+  expect(text.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
+  await evidence(page, 'results-success-vi');
+  await setLang(page, 'en');
+  await expect(res.locator('.results-detail').filter({ hasText: 'DNF' }).first()).toBeVisible();
+  await evidence(page, 'results-success-en');
+});
+
+test('(c) at 200 runners the list scrolls with the top 3 pinned', async ({ page }) => {
+  await openApp(page, '?seed=71');
+  await toReady(page, names(200), 30);
+  await startButton(page).click();
+  await skipWhenOffered(page);
+  await flowIs(page, 'Podium', 15_000);
+  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+  await expect(page.locator('.results-top .results-row')).toHaveCount(3);
+  const rest = page.locator('.results-rest');
+  expect(await rest.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  await rest.evaluate((e) => (e.scrollTop = e.scrollHeight));
+  await expect(page.locator('.results-top .results-row').first()).toBeInViewport();
+  await evidence(page, 'results-200-scrolled-vi');
+});

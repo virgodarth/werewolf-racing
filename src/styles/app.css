@@ -1266,3 +1266,7 @@ button {
   width: 22px;
   height: 22px;
 }
+.arena-host[data-flow='Verification'] .winner-card,
+.arena-host[data-flow='Verification'] .race-actions {
+  display: none;
+}
