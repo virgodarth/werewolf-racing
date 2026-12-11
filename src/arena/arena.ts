@@ -28,6 +28,8 @@ export interface ArenaOptions {
   lang: Lang;
   onEvents(events: GameEvent[]): void;
   onFinishShown(): void;
+  /** Task 6.a counters (overlap pairs, tag collisions, x share): the harness only; off in the app (RV-FE-S2-06). */
+  measure?: boolean;
 }
 
 /** The shell's flow state (D19, R-017); the arena reads it for the camera and chrome only. */
@@ -637,7 +639,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         now,
       });
 
-      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
+      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);

@@ -1,7 +1,7 @@
 // Progress bar (FR-25, A-190, A-202): every runner as a tick, the leader diamond, the followed triangle, the camera
 // window and a found runner's pin. Replaces version 4's course strip. Reads positions and ranks only.
 import type { GameState } from '../engine';
-import type { View } from './camera';
+import { FOLLOW_AT, type View } from './camera';
 
 const cap = (p: number) => (p < 0 ? 0 : p > 1 ? 1 : p);
 
@@ -33,7 +33,7 @@ export function planProgress(
     leader,
     leaderPct: leader ? Math.floor(leader.at * 100) : null,
     followed: followed !== null && followed < snap.positions.length && followed !== lead ? { lane: followed, at: at(followed) } : null,
-    window: { start: cap(view.center - view.span * 0.4), end: cap(view.center + view.span * 0.6) },
+    window: { start: cap(view.center - view.span * FOLLOW_AT), end: cap(view.center + view.span * (1 - FOLLOW_AT)) }, // RV-FE-S3-03
     pin: pinLane !== null && pinLane < snap.positions.length ? { lane: pinLane, at: at(pinLane) } : null,
     count: snap.positions.length,
   };

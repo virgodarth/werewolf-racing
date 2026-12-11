@@ -82,3 +82,15 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
     ]);
   });
 });
+
+describe('Task 6.a counters stay in the harness (RV-FE-S2-06, RV-FE-S2-07)', () => {
+  const sources = import.meta.glob<string>(['/src/arena/arena.ts', '/src/arena/harness.ts', '/src/app/shell.ts'], { query: '?raw', import: 'default', eager: true });
+  it('the O(n²) measure runs only when the harness asks; the app never does', () => {
+    expect(sources['/src/arena/arena.ts']).toMatch(/if \(options\.measure && state === 'RACING' && !still\) measure\(/);
+    expect(sources['/src/arena/harness.ts']).toMatch(/measure: true/);
+    expect(sources['/src/app/shell.ts']).not.toMatch(/measure:/);
+  });
+  it('find=<rank> follows any rank 1 to 200, not only the top 10', () => {
+    expect(sources['/src/arena/harness.ts']).toMatch(/rankOrder\(snap\.top10, snap\.positions\)\[findRank - 1\]/);
+  });
+});

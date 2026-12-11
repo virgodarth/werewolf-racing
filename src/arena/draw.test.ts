@@ -98,7 +98,7 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
     const rowLanes = Array.from({ length: 40 }, (_, k) => 2 + 5 * k); // row 2 at 200 runners
     const offs = rowLanes.map(laneOffset);
     expect(new Set(offs).size).toBe(8); // spread over 8 depths
-    for (const l of rowLanes) expect(laneOffset(l)).toBe(laneOffset(l)); // deterministic
+    expect(rowLanes.map(laneOffset)).toEqual(offs); // a pure function of the lane: a second pass gives the same offsets (RV-FE-S2-08)
     expect(Math.max(...offs.map(Math.abs))).toBeLessThanOrEqual(40); // 1080p px, inside the 125 px row pitch
     for (let i = 1; i < 8; i++) expect(offs[i]).not.toBe(offs[i - 1]); // neighbours in a row never share a baseline
     // rows keep their order: the lowest foot of a row is above the highest foot of the next
