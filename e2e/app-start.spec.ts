@@ -147,6 +147,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
   test('(b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice', async ({ page }) => {
     await openApp(page, '?seed=9');
     await toReady(page, names(15), 30);
+    await expect(page.getByTestId('leaderboard-row')).toHaveCount(10); // the start list renders on the first arena frame
     const before = await page.getByTestId('leaderboard-row').allTextContents();
     await page.evaluate(() => {
       const w = window as unknown as { __seen: Set<string> };
@@ -160,7 +161,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await restartButton(page).click();
     await flowIs(page, 'Ready');
     await expect(startButton(page)).toBeFocused();
-    expect(await page.getByTestId('leaderboard-row').allTextContents()).toEqual(before);
+    await expect.poll(() => page.getByTestId('leaderboard-row').allTextContents()).toEqual(before);
     const seen = await page.evaluate(() => [...(window as unknown as { __seen: Set<string> }).__seen]);
     expect(seen.filter((x) => /SETUP|Cancelled|Assembly/.test(x))).toEqual([]);
     await expect(screen(page, 'cancelled')).toBeHidden();
