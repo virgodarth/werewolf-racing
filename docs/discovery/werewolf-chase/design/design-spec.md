@@ -535,3 +535,7 @@ Virgo answered the P3 decisions on 2026-12-10 (rows 22 to 25, first screen). Sti
 - 2026-12-11, track tags (row 36): tags for up to 50 runners in view, at least 12 px, 0 collisions in the re-measure (mean 17.8 to 25.4 shown, up to 42).
 - 2026-12-11, strips and start line (row 37): 0.5x runners use 512x64 strips and a found runner the full strips; the start line waits for the drawn runners' art, so `popInFrames` is 0 in the 60 s and 300 s races re-run (1 to 2 before the hold).
 - 2026-12-11, unreachable parts (row 38): a race ending at the clock with nobody across, an all-random Verification and a non-preset clock are proven by unit tests (`finishing.test.ts`, `results-text.test.ts`, `setup-parse.test.ts`), not in the shipped app.
+- 2026-12-11, start-line buttons (design review RV-UX-SA-04): **Bắt đầu đua** and **Cuộc đua mới** sit in the top bar, not in the bottom band. Accepted by the design review as built.
+- 2026-12-11, final stretch chip (RV-UX-SA-05): the status chip keeps its racing label while the panel says "Nước rút". Accepted as built.
+- 2026-12-11, winner card (RV-UX-SA-06): the winner card sits at the bottom right, not under the leaderboard. Accepted as built.
+- 2026-12-11, follow to the line (row 39, Virgo): the camera follows the followed runner until it reaches the finish line, then holds with the line at 40% of the width. This supersedes the stop once the followed runner is within 10% of the finish.
