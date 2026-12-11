@@ -66,9 +66,19 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     expect(viewTarget({ followedPos: 0.5, candidatePositions: [0.5], finalStretch: true }).span).toBe(0.035);
   });
 
-  it('AC-FE-11 e: within 10% of the finish the camera stops with the finish line at 40%', () => {
+  it('AC-FE-11 e (amended 2026-12-11, handoff row 39, "Follow to the line"): the camera follows the followed runner to the line, then holds with the line at 40%, with no jump', () => {
     const v = viewTarget({ followedPos: 0.92, candidatePositions: [0.92, 0.93], finalStretch: false });
-    expect(at(1, v)).toBeCloseTo(0.4 * 1280, 9);
-    expect(viewTarget({ followedPos: 1.3, candidatePositions: [1.3], finalStretch: false }).center).toBe(1);
+    expect(at(0.92, v)).toBeCloseTo(0.4 * 1280, 9); // still followed inside the last 10%
+    expect(viewTarget({ followedPos: 0.999, candidatePositions: [0.999], finalStretch: false }).center).toBe(0.999);
+    const held = viewTarget({ followedPos: 1.3, candidatePositions: [1.3], finalStretch: false });
+    expect(held.center).toBe(1);
+    expect(at(1, held)).toBeCloseTo(0.4 * 1280, 9);
+    // no jump: from 0.85 past the line, the centre never moves more in a frame than the runner does
+    let prev = viewTarget({ followedPos: 0.85, candidatePositions: [0.85], finalStretch: false }).center;
+    for (let p = 0.85; p <= 1.05; p += 0.001) {
+      const c = viewTarget({ followedPos: p, candidatePositions: [p], finalStretch: false }).center;
+      expect(Math.abs(c - prev)).toBeLessThanOrEqual(0.001 + 1e-12);
+      prev = c;
+    }
   });
 });

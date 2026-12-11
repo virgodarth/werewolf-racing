@@ -83,7 +83,7 @@ export interface ArenaStats {
   /** Frames with the leader followed / another runner followed. */
   leaderFollowedFrames: number;
   otherFollowedFrames: number;
-  /** AC-FE-26 d: frames from 2 s after GO until the followed runner is within 10% of the finish, and those at 35% to 45%. */
+  /** AC-FE-26 d (row 39): frames from 2 s after GO until the followed runner reaches the line, and those at 35% to 45%. */
   xShareFrames: number;
   xShareInside: number;
   longestPanMs: number;
@@ -688,7 +688,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       stats.otherFollowedFrames++;
       if (lf50) stats.leaderFollowed50Frames++;
     }
-    if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 0.9) {
+    if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 1) {
       stats.xShareFrames++;
       const share = xOf(followed) / W;
       if (share >= FOLLOW_AT - 0.05 && share <= FOLLOW_AT + 0.05) stats.xShareInside++;

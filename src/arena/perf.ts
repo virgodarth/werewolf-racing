@@ -56,7 +56,7 @@ export interface ArenaPerf {
   over50OtherFrames: number;
   /** A-200 (iii, iv): share of frames with another runner followed in which leader and followed overlap over 50%. */
   leaderFollowed50Share: number;
-  /** AC-FE-26 d: share of frames, from 2 s after GO until within 10% of the finish, with the followed runner at 35% to 45%. */
+  /** AC-FE-26 d: share of frames, from 2 s after GO until it reaches the line (row 39), with the followed runner at 35% to 45%. */
   followedXShare: number;
   longestPanMs: number;
   sceneryTextureBytes: number;

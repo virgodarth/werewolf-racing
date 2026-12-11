@@ -471,3 +471,4 @@ T-FE-15 onward may start (released by rows 29 to 32; rows 33 to 36 accepted by V
 | # | Question | Virgo's answer | Effect |
 |---|---|---|---|
 | 38 | Three AC parts unreachable in the real app (FE6-01): race ending at T with nobody across, all-random Verification, non-preset clock | "Unit tests count" | AC-FE-18 d, AC-FE-21 d and AC-FE-22's all-random case are proven by finishing.test.ts, results-text.test.ts and setup-parse.test.ts; no test path in the shipped shell |
+| 39 | Camera at the finish (RV-FE-S2-03) | "Follow to the line" | Amends AC-FE-11 e: the camera follows the followed runner until it reaches the line, then holds with the line at 40%; no jump |
