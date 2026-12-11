@@ -464,5 +464,6 @@ Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, Ma
 | 34 | Runners vanish ("make them run as natural") | "Everyone in view", "5 lanes is ok", "add more surrounding landscape", "Amend in this build" | Amends AC-FE-09 (a) rows lane mod 5 and (c) no hide rule: every runner in the camera window is drawn; AC-FE-13 more scenery within budget; AC-FE-26 (b) and A-200 overlap reported, not gated; residency cap raised. Task 6.a re-measured for Virgo's go |
 | 35 | "The overlap should balance between chars" | "Stagger depth" | Amends AC-FE-09 (a): each runner has a lane-derived offset within its row, and draw order is by on-screen y across rows; overlap spread reported in the Task 6.a re-measure |
 | 36 | "Should display up to 50 chars name, not only top 10" | "Track tags, up to 50" | Amends AC-FE-10: name tags for up to 50 runners in view (priority by rank, leader and followed always), ≥ 12 px, 0 collisions; ranked list stays Top 10; tag count and fps in the Task 6.a re-measure |
+| 37 | Re-measure of rows 33 to 36; half-size strips; start-line pop-in | "Go"; "Accept"; "Hold start line" | Rows 33 to 36 layout accepted as measured (overlap reported, not gated); 0.5x runners use 512x64 strips, found runner full strips; Ready waits until drawn runners' art is loaded before showing them, so popInFrames = 0 including pre-GO |
 
-T-FE-15 onward may start.
+T-FE-15 onward may start (released by rows 29 to 32; rows 33 to 36 accepted by Virgo's go in row 37).
