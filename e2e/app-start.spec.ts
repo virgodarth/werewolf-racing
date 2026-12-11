@@ -186,7 +186,10 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(page.locator('.countdown-digit')).toHaveText('2', { timeout: 3_000 });
     await stateIs(page, 'START_COUNTDOWN');
     await expect(page.getByRole('alertdialog')).toBeHidden();
+    // RV-UX-SA-03: the withdrawn Bắt đầu đua hands focus to the race controls group, never the body; at GO to Dừng đua
+    await expect(page.getByRole('group', { name: 'Chuẩn bị' })).toBeFocused();
     await stateIs(page, 'RACING', 5_000);
+    await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeFocused();
   });
 
   test('(d) at race time 0 Đếm lại is withdrawn', async ({ page }) => {

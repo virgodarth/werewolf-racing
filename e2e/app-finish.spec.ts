@@ -32,3 +32,33 @@ test('(a, b, c) the winner card and the finished count rise with each crossing; 
   await skipButton(page).click();
   await flowIs(page, 'Verification', 5_000);
 });
+
+test('RV-FE-S4-02: a host typing in the find box keeps focus when Xem kết quả appears; a space typed there does not skip', async ({ page }) => {
+  await openApp(page, '?seed=51');
+  await toReady(page, names(12), 30);
+  await startButton(page).click();
+  const find = page.getByTestId('find-input');
+  await expect(page.getByTestId('winner-card')).toBeVisible({ timeout: 40_000 });
+  await find.click();
+  await find.pressSequentially('Thu');
+  await expect(skipButton(page)).toBeVisible({ timeout: 20_000 });
+  await expect(find).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(find).toHaveValue('Thu ');
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'RACING');
+});
+
+test('RV-FE-S4-04, RV-UX-SB-02: when the winner withdraws a focused Dừng đua, focus moves on; in Verification it rests on the referee panel', async ({ page }) => {
+  await openApp(page, '?seed=51');
+  await toReady(page, names(12), 30);
+  await startButton(page).click();
+  const stop = page.getByRole('button', { name: 'Dừng đua' });
+  await expect(page.locator('#app')).toHaveAttribute('data-state', 'RACING', { timeout: 10_000 });
+  await stop.focus();
+  await expect(page.getByTestId('winner-card')).toBeVisible({ timeout: 40_000 });
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
+  await expect(skipButton(page)).toBeFocused({ timeout: 20_000 });
+  await page.keyboard.press('Enter');
+  await flowIs(page, 'Verification', 5_000);
+  await expect(page.getByRole('status').filter({ hasText: 'Trọng tài kiểm tra' })).toBeFocused();
+});

@@ -17,6 +17,7 @@ export function createCancelledScreen(parent: HTMLElement, ctx: AppContext): Scr
   const notice = el('div', 'cancel-notice');
   notice.setAttribute('role', 'alert');
   notice.dataset.testid = 'cancel-notice';
+  notice.tabIndex = -1; // holds focus for the 2 s notice, so it never falls to the body (RV-UX-SB-02, RV-FE-S5-04)
   notice.append(texts.bind(el('p', 'cancel-title'), 'cancelled'));
   const board = el('section', 'standings');
   board.dataset.testid = 'standings';
@@ -59,6 +60,7 @@ export function createCancelledScreen(parent: HTMLElement, ctx: AppContext): Scr
       setPhase('notice');
       ctx.placeToggles(controls);
       root.hidden = false;
+      notice.focus(); // the stop dialog that held focus is gone with the race screen
     },
     update() {
       if (performance.now() - shownAt >= CANCELLED_MS) setPhase('standings');
