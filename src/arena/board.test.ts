@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardRows, LeadAnnouncer, rowMoves } from './board';
+import overlaySource from './overlay.ts?raw';
 
 const participants = Array.from({ length: 30 }, (_, l) => ({ lane: l }));
 
@@ -18,8 +19,15 @@ describe('the one ranked list (AC-FE-12 b, e)', () => {
     expect(boardRows({ state: 'FINISHED', top10, participants, rankings }).lanes).toEqual(rankings.slice(0, 10).map((r) => r.lane));
   });
 
-  it('AC-FE-12 e: exactly one list: one mode per frame', () => {
-    expect(['start', 'top10']).toContain(boardRows({ state: 'RACING', top10: [], participants }).mode);
+  it('AC-FE-12 e (RV-FE-S3-02): exactly one list: the overlay keeps one list element and swaps it, never adds a second', () => {
+    // a new list replaces the old one in place; the field starts as the one list
+    expect(overlaySource.match(/'leaderboard-list'/g)).toHaveLength(2);
+    expect(overlaySource).toMatch(/this\.board\.replaceWith\(list\);\s*this\.board = list;/);
+    expect(overlaySource.match(/append\([^)]*this\.board\b/g) ?? []).toHaveLength(1);
+    // and the mode follows the state: the unranked start list only before GO
+    expect(boardRows({ state: 'READY', top10: [], participants }).mode).toBe('start');
+    expect(boardRows({ state: 'RACING', top10: [], participants }).mode).toBe('top10');
+    expect(boardRows({ state: 'FINISHED', top10: [], participants }).mode).toBe('top10');
   });
 
   it('AC-FE-12 c: a row that changes place moves from its old slot to its new one; rows that stay do not move', () => {
