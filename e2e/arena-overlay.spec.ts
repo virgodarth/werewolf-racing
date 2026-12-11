@@ -75,7 +75,7 @@ for (const size of [
       if (EVIDENCE && size.width === 1920) await page.screenshot({ path: `${EVIDENCE}/arena-stage-loading-${lang}.png` });
 
       await expect(status).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 10_000 });
-      await expect(page.getByRole('timer')).toHaveText(/^00:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
+      await expect(page.getByRole('timer')).toHaveText(/^0:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
       const racing = await audit(page);
       expect(racing.problems).toEqual([]);
       expect(racing.tags).toBeGreaterThanOrEqual(1);

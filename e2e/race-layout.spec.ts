@@ -41,7 +41,8 @@ for (const size of [
     const seen: Record<string, { race: number; band: number; lists: number }> = {};
     const take = async (flow: string) => {
       await flowIs(page, flow, 40_000);
-      seen[flow] = await layout(page);
+      // The stage is fitted on the next resize callback after a screen shows: read once the race area has settled.
+      await expect.poll(async () => (seen[flow] = await layout(page)).race, { timeout: 2_000 }).toBeGreaterThanOrEqual(0.75);
     };
     await take('Ready');
     await startButton(page).click();

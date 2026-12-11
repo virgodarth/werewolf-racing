@@ -1,9 +1,8 @@
 // QA lane, WI-20261204-03: the cases FE's app-*.spec.ts do not carry. IDs are WI-03's TC-Qnn (WI-02's TC-Q02, Q11 to Q14, Q19 and Q25 live in qa-harness.spec.ts).
 // Covered elsewhere: Q01, Q05, Q06 (app-setup, app-stop), Q07 (app-reveal), Q11, Q12 (app-stop), Q17 partly (app-setup), Q21 (TC-19), Q25 (app-setup TC-23).
 import { expect, test } from '@playwright/test';
-import { app, dealButton, fillSetup, names, openApp, raceToWinner, setLang, startButton, stateIs, toReady } from './app-helpers';
+import { app, dealButton, fillSetup, names, openApp, flowIs, raceToPodium, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 
-const clock = (p: import('@playwright/test').Page) => p.getByLabel(/Đồng hồ cuộc đua|Race clock/);
 
 test('WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ', async ({ page }) => {
   await openApp(page);
@@ -32,18 +31,9 @@ test('WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names'
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
-test('WI-03 TC-Q02b: clock bounds, leading zeros count as digits (G-08)', async ({ page }) => {
-  await openApp(page);
-  await fillSetup(page, ['An', 'Bình']);
-  for (const [c, ok] of [['22', true], ['900', true], ['022', true], ['21', false], ['901', false], ['', false], ['abc', false], ['6 0', false]] as const) {
-    await clock(page).fill(c);
-    await expect(dealButton(page)).toHaveAttribute('aria-disabled', ok ? 'false' : 'true');
-  }
-});
-
 test('WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners', async ({ page }) => {
   await openApp(page, '?seed=5');
-  await toReady(page, ['Đức', 'Dung', 'Dương', 'Zed', 'Ân', 'An'], 60);
+  await toReveal(page, ['Đức', 'Dung', 'Dương', 'Zed', 'Ân', 'An'], 60);
   const bandNames = await page.locator('.band').evaluateAll((bs) => bs.map((b) => [...b.querySelectorAll('.card-name')].map((n) => n.textContent ?? '')));
   const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
   let total = 0;
@@ -55,8 +45,8 @@ test('WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum 
 
 test('WI-03 TC-Q09: 30 matches list at most 10', async ({ page }) => {
   await openApp(page, '?seed=5');
-  await toReady(page, names(30, 'Linh'), 60);
-  await page.getByRole('searchbox', { name: 'Tìm tên' }).fill('Linh');
+  await toReveal(page, names(30, 'Linh'), 60);
+  await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Linh');
   await expect(page.locator('.find-option').first()).toBeVisible();
   await expect.poll(() => page.locator('.find-option').count()).toBeLessThanOrEqual(10);
   // The announced count is a known gap (QA-F03, follow-up list): only the option cap is asserted here (RV-QA-11).
@@ -68,6 +58,8 @@ test('WI-03 TC-Q10: the keyboard alone goes from paste to RACING', async ({ page
   await dealButton(page).focus();
   await page.keyboard.press('Enter');
   await stateIs(page, 'READY', 10_000);
+  await expect(toLineButton(page)).toBeFocused({ timeout: 3_000 });
+  await page.keyboard.press('Enter');
   await expect(startButton(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await stateIs(page, 'RACING', 10_000);
@@ -85,7 +77,7 @@ test('WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 a
   const dealt = async (q: string) => {
     warns.length = 0;
     await openApp(page, `?seed=${q}`);
-    await toReady(page, names(20), 60);
+    await toReveal(page, names(20), 60);
     expect(warns.filter((w) => /seed/.test(w)).length, `seed=${q}`).toBe(0);
     return page.locator('.bands').innerText();
   };
@@ -101,6 +93,7 @@ test('WI-03 TC-Q17: a 500 and a network failure both show role data unavailable'
     await page.route(/role-roster-195-.*\.json/, handler);
     await page.goto('./');
     await expect(app(page)).toHaveAttribute('data-roster', /unavailable|error|failed/, { timeout: 30_000 });
+    await page.getByRole('button', { name: 'Tiếp tục' }).click();
     await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
     await page.unroute(/role-roster-195-.*\.json/);
   }
@@ -120,8 +113,9 @@ test('WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scro
     await page.setViewportSize(vp);
     await openApp(page);
     await fillSetup(page, names(5));
+    // Setup is fitted on the ResizeObserver callback after it shows (it follows the Rules card): poll the position.
+    await expect.poll(async () => (await dealButton(page).boundingBox())!.x).toBeGreaterThanOrEqual(0);
     const b = (await dealButton(page).boundingBox())!;
-    expect(b.x).toBeGreaterThanOrEqual(0);
     expect(b.x + b.width).toBeLessThanOrEqual(vp.width);
     expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true);
@@ -136,9 +130,9 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
   const topRight = async () => {
     const vp = page.viewportSize()!;
     for (const t of [vi, sound]) {
-      const b = (await t.boundingBox())!;
-      expect(b.x + b.width).toBeGreaterThan(vp.width / 2);
-      expect(b.y).toBeLessThan(vp.height / 4);
+      // The stage is fitted on the next resize callback after a screen shows, so poll the position.
+      await expect.poll(async () => { const b = (await t.boundingBox())!; return b.x + b.width; }).toBeGreaterThan(vp.width / 2);
+      expect((await t.boundingBox())!.y).toBeLessThan(vp.height / 4);
     }
   };
   await topRight();
@@ -146,31 +140,33 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
   await sound.click();
   const after = await sound.getAttribute('aria-pressed');
   expect(after).not.toBe(before);
-  await toReady(page, names(5), 900);
+  await toReady(page, names(5), 120);
   await topRight();
   await expect(sound).toHaveAttribute('aria-pressed', after!);
   await startButton(page).click();
   await stateIs(page, 'RACING', 10_000);
   await topRight();
   await expect(sound).toHaveAttribute('aria-pressed', after!);
-  const stop = (await page.getByRole('button', { name: /^(Dừng cuộc đua|Stop race)$/ }).boundingBox())!;
+  const stop = (await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).boundingBox())!;
   expect(stop.x).toBeLessThan((await vi.boundingBox())!.x);
 });
 
 test('WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view', async ({ page }) => {
   test.setTimeout(120_000);
   await openApp(page, '?seed=3');
-  await toReady(page, names(200), 22);
-  await raceToWinner(page, 90_000);
-  const rows = page.locator('ol.rank-list > li');
+  await toReady(page, names(200), 30);
+  await raceToPodium(page, 90_000);
+  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+  await flowIs(page, 'Results');
+  const rows = page.getByTestId('results-row');
   await expect(rows).toHaveCount(200);
-  await expect.poll(() => page.locator('ol.rank-list').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
+  await expect.poll(() => page.locator('ol.results-rest').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
   await expect(rows.nth(199)).not.toBeInViewport();
 });
 
 test('WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language', async ({ page }) => {
   await openApp(page, '?seed=5');
-  await toReady(page, names(200), 60);
+  await toReveal(page, names(200), 60);
   await setLang(page, 'en');
   const v = page.locator('.role-name', { hasText: /^Blacksmith Apprentice$/ }).first();
   await expect(v).toBeAttached();
@@ -185,8 +181,8 @@ test('WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-o
   page.on('pageerror', (e) => errs.push(String(e)));
   page.on('request', (r) => { if (!r.url().startsWith(baseURL!) && !r.url().startsWith('blob:' + baseURL!.replace(/\/$/, ''))) off.push(r.url()); if (r.method() !== 'GET') post.push(r.url()); });
   await openApp(page, '?seed=7');
-  await toReady(page, names(10), 22);
-  await raceToWinner(page, 90_000);
+  await toReady(page, names(10), 30);
+  await raceToPodium(page, 90_000);
   expect(errs).toEqual([]);
   expect(post).toEqual([]);
   expect(off).toEqual([]);

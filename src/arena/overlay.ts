@@ -348,7 +348,15 @@ export class Overlay {
     if (clock !== this.shown.clock) this.clock.textContent = this.shown.clock = clock;
 
     const status =
-      snap.state === 'RACING' ? s.st_racing : snap.state === 'FINISHED' || snap.state === 'WINNER_CELEBRATION' ? s.st_finished : s.st_countdown;
+      snap.state === 'READY'
+        ? s.st_ready
+        : snap.state === 'RACING'
+          ? snap.winner
+            ? s.st_finishing
+            : s.st_racing
+          : snap.state === 'FINISHED' || snap.state === 'WINNER_CELEBRATION'
+            ? s.st_finished
+            : s.st_countdown;
     if (status !== this.shown.status) this.status.textContent = this.shown.status = status;
 
     const n = snap.participants.length;
