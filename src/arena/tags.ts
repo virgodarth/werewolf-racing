@@ -44,6 +44,8 @@ export interface TagInput {
   /** The tag's size at full size, or at the small size. */
   size(lane: number, small: boolean): { w: number; h: number };
   area: Box;
+  /** Opaque HTML over the race area (the ranked list): no shown tag may sit under it (RV-FE-S3-01). */
+  avoid?: readonly Box[];
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -61,6 +63,8 @@ function place(f: TagFigure, w: number, h: number, area: Box): { x: number; y: n
 
 export function layoutTags(input: TagInput): PlacedTag[] {
   const { leader, followed, area } = input;
+  const avoid = input.avoid ?? [];
+  const covered = (b: Box) => avoid.find((a) => hit(a, b));
   const byLane = new Map(input.figures.map((f) => [f.lane, f]));
   const walk: number[] = [];
   for (const l of [followed, leader, ...input.order]) if (l !== null && byLane.has(l) && !walk.includes(l)) walk.push(l);
@@ -81,14 +85,20 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       y = followedTag.y - h;
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
-    if (!always && shown.some((s) => hit(s, box))) {
+    const under = covered(box);
+    if (always && under) {
+      // the leader's and the followed runner's tags never hide: move behind (left of) the list, at the same height
+      x = clamp(under.x0 - GAP - w, area.x0, area.x1 - w);
+      box = { x0: x, y0: y, x1: x + w, y1: y + h };
+    }
+    if (!always && (shown.some((s) => hit(s, box)) || covered(box))) {
       // row 36: where crowded, try the small size before hiding
       ({ w, h } = input.size(lane, true));
       ({ x, y } = place(f, w, h, area));
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
       small = true;
     }
-    const hidden = !always && shown.some((s) => hit(s, box));
+    const hidden = !always && (shown.some((s) => hit(s, box)) || !!covered(box));
     if (!hidden) shown.push(box);
     if (kind === 'followed') followedTag = { x, y };
     out.push({ lane, x, y, kind, hidden, small, w, h });

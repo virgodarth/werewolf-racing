@@ -75,6 +75,7 @@ export class Overlay {
   private readonly boardTitle = el('h2');
   private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
+  private boardRectCache: { x0: number; y0: number; x1: number; y1: number } | null = null;
   private readonly tagLayer = el('div', 'ar-tags');
   private readonly banner = el('div', 'ar-banner', 'lead-banner');
   private readonly leadLive = el('div', 'ar-sr-only', 'lead-live');
@@ -392,6 +393,7 @@ export class Overlay {
     const key = `${rows.mode}|${rows.lanes.map((l) => `${l}:${snap.participants[l]?.name}`).join('\n')}|${s.top10}`;
     if (key === this.shown.board) return;
     this.shown.board = key;
+    this.boardRectCache = null; // re-measured on the next read
     const title = rows.mode === 'start' ? s.start_title : s.top10;
     this.boardTitle.textContent = title;
     this.boardBox?.setAttribute('aria-label', title);
@@ -424,6 +426,14 @@ export class Overlay {
     }
     // Not laid out yet (hidden arena): measure again on the next frame.
     for (const name of list.querySelectorAll<HTMLElement>('.ar-row-name')) if (!fitListName(name)) this.shown.board = '';
+  }
+
+  /** The ranked list's box in stage px, read from layout only after the list changes (RV-FE-S3-01). */
+  boardRect(): { x0: number; y0: number; x1: number; y1: number } | null {
+    const b = this.boardBox;
+    if (!b || b.offsetWidth === 0) return null;
+    this.boardRectCache ??= { x0: b.offsetLeft, y0: b.offsetTop, x1: b.offsetLeft + b.offsetWidth, y1: b.offsetTop + b.offsetHeight };
+    return this.boardRectCache;
   }
 
   /** The measured width of a tag text, in stage px (cached: layout is read once per new text). */

@@ -604,6 +604,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const m = movedBy.get(d.lane) as { x: number; bob: number };
         return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
       });
+      const board = overlay.boardRect();
       const tags = layoutTags({
         figures,
         order: drawnRank, // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it)
@@ -611,6 +612,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         followed: followed === leader ? null : followed,
         size: (l, small) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), `${l === leader ? 'leader' : l === followed ? 'followed' : 'plain'}${small ? ' small' : ''}`),
         area: AREA_BOX,
+        avoid: board ? [board] : [],
       });
 
       const progress = planProgress(snap, followed === leader ? null : followed, view, findCut.pin !== null && findCut.pin < n ? findCut.pin : found);
