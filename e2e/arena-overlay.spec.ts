@@ -159,7 +159,7 @@ test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fiel
     'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
     'drawnMean', 'drawnMin', 'visibleTagsMean', 'tagCollisionFrames', 'keyTagMissingFrames', 'over20Share', 'over50OtherFrames', 'leaderFollowed50Share',
     'followedXShare', 'longestPanMs', 'sceneryTextureBytes', 'racingFrames', 'drawnMax', 'stripCap', 'mostCoveredMaxShare', 'mostCoveredMeanShare',
-    'mostCoveredRunners', 'visibleTagsMax',
+    'mostCoveredRunners', 'visibleTagsMax', 'leadChanges', 'leadBanners', 'packSpreadMean', 'packSpreadAt90',
   ]);
   expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
   for (const [k, v] of Object.entries(perf)) {
@@ -202,16 +202,30 @@ test('AC-FE-12 d: a lead change shows the banner and the same text in the polite
   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-lead-banner-vi.png` });
 });
 
-/** Samples, every frame for `ms`, whether any Top 10 row runs an animation. */
-const rowAnimates = (page: Page, ms: number) =>
+/**
+ * Samples every frame for `ms`: whether a name crossfaded, whether any row moved or animated a transform, and whether
+ * two rank cells ever overlapped (V-01, row 41).
+ */
+const rowWatch = (page: Page, ms: number) =>
   page.evaluate(
     (span) =>
-      new Promise<boolean>((resolve) => {
+      new Promise<{ faded: boolean; moved: boolean; overlap: boolean }>((resolve) => {
         const t0 = performance.now();
+        const out = { faded: false, moved: false, overlap: false };
+        const tops = new Map<number, number>();
         const f = () => {
-          const any = [...document.querySelectorAll('[data-testid=leaderboard-row]')].some((r) => r.getAnimations().length > 0);
-          if (any) resolve(true);
-          else if (performance.now() - t0 > span) resolve(false);
+          const rows = [...document.querySelectorAll<HTMLElement>('[data-testid=leaderboard-row]')];
+          rows.forEach((r, i) => {
+            const top = r.getBoundingClientRect().top;
+            if (tops.has(i) && Math.abs(tops.get(i)! - top) > 0.5) out.moved = true;
+            tops.set(i, top);
+            if (r.getAnimations().length > 0) out.moved = true; // no row-level animation at all
+            const name = r.querySelector('[data-testid=leaderboard-name]') as HTMLElement;
+            if (name.getAnimations().length > 0) out.faded = true;
+          });
+          const ranks = [...document.querySelectorAll('[data-testid=leaderboard-rank]')].map((e) => e.getBoundingClientRect());
+          for (let k = 1; k < ranks.length; k++) if (ranks[k]!.top < ranks[k - 1]!.bottom - 0.5) out.overlap = true;
+          if (performance.now() - t0 > span) resolve(out);
           else requestAnimationFrame(f);
         };
         f();
@@ -219,12 +233,12 @@ const rowAnimates = (page: Page, ms: number) =>
     ms,
   );
 
-test('AC-FE-12 c: Top 10 rows slide to their new places; under reduced motion they move without animation', async ({ page }) => {
+test('AC-FE-12 c (amended, row 41 "Fixed rows, crossfade", V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion', async ({ page }) => {
   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
   await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
-  expect(await rowAnimates(page, 15_000)).toBe(true);
+  expect(await rowWatch(page, 15_000)).toEqual({ faded: true, moved: false, overlap: false });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
   await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
-  expect(await rowAnimates(page, 15_000)).toBe(false);
+  expect(await rowWatch(page, 15_000)).toEqual({ faded: false, moved: false, overlap: false });
 });
