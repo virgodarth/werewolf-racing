@@ -7,9 +7,9 @@ import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
-import { boardRows } from './board';
+import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
-import { baselineY, candidates, figureBox, inView, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
+import { baselineY, candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FindCut } from './find';
@@ -91,6 +91,9 @@ export interface ArenaStats {
   /** Row 34: the most figures drawn in one RACING frame, and the strip residency cap. */
   drawnMax: number;
   stripCap: number;
+  mostCoveredMaxShare: number;
+  mostCoveredMeanShare: number;
+  mostCoveredRunners: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
@@ -114,7 +117,7 @@ const BAND_Y = AREA.y0 + AREA.h;
 const SKY_END = 112;
 /** Row 34: the track spans the 5 rows; landscape above it and a foreground strip below it. */
 const TRACK_TOP = baselineY(0, H) - 56;
-const TRACK_END = baselineY(ROWS - 1, H) + 14;
+const TRACK_END = baselineY(ROWS - 1, H) + 32; // row 35: the lowest stagger depth is 26 stage px below the baseline
 const ROW_PITCH = (125 * H) / 1080;
 const COLOR = {
   plate: 0x241b5e,
@@ -239,12 +242,13 @@ function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolea
   g.fillStyle(COLOR.fence);
   g.fillRect(0, TRACK_TOP - px * 3, W, px);
   for (let x = -40 + (nearShift % 40); x < W; x += 40) g.fillRect(x, TRACK_TOP - px * 5, px, px * 5);
-  // the track, with darker bands on alternate rows and a 1 px light lane line at each row's foot
+  // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
+  // inside each row's band, centred on its baseline)
   g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
   for (let r = 0; r < ROWS; r++) {
     const y = baselineY(r, H);
-    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - ROW_PITCH + 10, W, ROW_PITCH);
-    g.fillStyle(COLOR.laneLine).fillRect(0, y + 4, W, 1);
+    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
+    if (r < ROWS - 1) g.fillStyle(COLOR.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
   }
   g.fillStyle(COLOR.speck);
   for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: TRACK_END - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
@@ -340,6 +344,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const motion = new Motion();
   const animClock = new AnimClock();
   const camera = new CameraView();
+  const lead = new LeadAnnouncer();
   let flow: ArenaFlow = 'Ready';
   let still: number[] | null = null;
   let hold: number | null = null;
@@ -364,6 +369,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     longestPanMs: 0,
     drawnMax: 0,
   };
+  /** Row 35 report: RACING frames in which each lane was the most covered figure. */
+  const mostCoveredCounts = new Map<number, number>();
   /** Harness-only trace for the finish e2e checks: what each drawn lane shows, and when. */
   const trace = {
     finishedAt: null as number | null,
@@ -427,6 +434,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       motion.reset();
       animClock.reset();
       camera.reset();
+      lead.reset();
       hold = null;
       racingSince = null;
       panStart = null;
@@ -481,7 +489,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       panStart.at = -1;
     }
     const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
-    const box = (l: number, scale: number) => figureBox(xOf(l), baselineY(rowOf(l), H), scale);
+    const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H), scale);
     // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
     // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
     const zoomed = found !== null && found < n ? found : null;
@@ -546,7 +554,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         // so a change of animation never shows the placeholder; the placeholder only for a role with nothing resident.
         const shownAnim = residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
         shownStrips.push({ roleId: role.id, anim: shownAnim, msSinceFinishChange: finishChange ? now - since : null });
-        const baseline = baselineY(d.row, H);
+        const baseline = footY(d.lane, H);
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
@@ -574,7 +582,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
       const figures = pick.drawn.filter((d) => tagged.has(d.lane)).map((d) => {
         const m = movedBy.get(d.lane) as { x: number; bob: number };
-        return { lane: d.lane, box: figureBox(m.x, baselineY(d.row, H), d.scale) };
+        return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
       });
       const tags = layoutTags({
         figures,
@@ -599,9 +607,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           cut: cutLane === null || hold !== null ? null : { lane: cutLane, startedAt: cutStartedAt },
           now,
         },
+        lead: lead.frame({ state, leader, now, winnerRecorded: !!snap.winner }),
+        now,
       });
 
-      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, baselineY(d.row, H), d.scale) })), tags, leader, followed, xOf, pos, now);
+      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -624,6 +634,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     stats.drawnSum += figs.length;
     stats.drawnMin = Math.min(stats.drawnMin, figs.length);
     stats.drawnMax = Math.max(stats.drawnMax, figs.length);
+    const buried = mostCovered(figs); // figs are in paint order
+    if (buried !== null) mostCoveredCounts.set(buried, (mostCoveredCounts.get(buried) ?? 0) + 1);
     const shown = tags.filter((t) => !t.hidden);
     stats.visibleTagsSum += shown.length;
     const tagBox = (t: { lane: number; x: number; y: number }) => ({ x0: t.x, y0: t.y, x1: t.x + overlay.tagSize(tagText(lastSnap?.participants[t.lane]?.name ?? ''), t.lane === leader ? 'leader' : t.lane === followed ? 'followed' : 'plain').w, y1: t.y + TAG_H });
@@ -732,6 +744,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     drawnMin: stats.drawnMin === Infinity ? 0 : stats.drawnMin,
     sceneryTextureBytes: SCENERY_TEXTURE_BYTES,
     stripCap: CAP,
+    ...(({ maxShare, meanShare, runners }) => ({ mostCoveredMaxShare: maxShare, mostCoveredMeanShare: meanShare, mostCoveredRunners: runners }))(coverSpread(mostCoveredCounts)),
   }));
   return handle;
 }

@@ -358,6 +358,22 @@
   white-space: nowrap;
   border-radius: 4px;
 }
+.ar-banner {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 620px;
+  padding: 6px 16px;
+  background: var(--color-plate);
+  color: #fff;
+  border: 2px solid var(--color-signal);
+  font: 800 20px/var(--lh-display) var(--font-display); /* 30 px at 1080p */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--radius-plate);
+}
 .ar-cut {
   position: absolute;
   top: 76px;

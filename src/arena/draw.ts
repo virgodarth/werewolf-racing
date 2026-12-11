@@ -26,6 +26,16 @@ export const rowOf = (lane: number): number => lane % ROWS;
 /** Baseline of a row: 380 + 125 r px at 1080p (row 34), scaled with the stage height. */
 export const baselineY = (row: number, stageH: number): number => ((380 + 125 * row) * stageH) / 1080;
 
+/**
+ * Row 35 (Virgo, 2026-12-11, "Stagger depth"): each lane stands at its own depth inside its row, 8 depths 11 px apart
+ * at 1080p (±38.5 px, inside the 125 px pitch), stepped by 3 so neighbours in a row never share one. A pure function
+ * of the lane, never of who runs in it, with no randomness; it changes only where a figure is drawn.
+ */
+export const laneOffset = (lane: number): number => ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * 11;
+
+/** The foot of a lane's figure on the stage: its row's baseline plus its own depth. */
+export const footY = (lane: number, stageH: number): number => baselineY(rowOf(lane), stageH) + (laneOffset(lane) * stageH) / 1080;
+
 export const scaleOf = (lane: number, zoomed: number | null): number => (lane === zoomed ? SCALE_FOLLOWED : SCALE_CELL);
 
 /** The figure's box, feet on the baseline, centred on x. */
@@ -80,18 +90,45 @@ export interface PickInput {
 }
 
 /**
- * The draw rule, amended by row 34 (Virgo, 2026-12-11: "Everyone in view"): every lane in the camera window is drawn,
- * and the leader and the followed runner always are; nothing is skipped for overlap. Back rows first; within a row by
- * lane, with the leader and then the followed runner painted last, so a rank swap never flips the paint order.
+ * The draw rule, amended by rows 34 and 35 (Virgo, 2026-12-11: "Everyone in view", "Stagger depth"): every lane in
+ * the camera window is drawn, and the leader and the followed runner always are; nothing is skipped for overlap.
+ * Painted by the foot's on-screen y across all rows, lower in front, ties by lane, so a rank swap never flips it.
  */
 export function pickDrawn(input: PickInput): DrawnFigure[] {
   const lanes = new Set(input.lanes);
   for (const l of [input.leader, input.followed]) if (l !== null) lanes.add(l);
-  const key = (l: number) => (l === input.followed ? 2 : l === input.leader ? 1 : 0);
   return [...lanes]
     .map((lane) => {
       const scale = scaleOf(lane, input.zoomed ?? null);
       return { lane, row: rowOf(lane), scale, box: input.box(lane, scale) };
     })
-    .sort((a, b) => a.row - b.row || key(a.lane) - key(b.lane) || a.lane - b.lane);
+    .sort((a, b) => a.box.y1 - b.box.y1 || a.lane - b.lane);
+}
+
+/** Row 35 report: the figure whose box the figures painted after it cover most (summed, over its own area); null if none. */
+export function mostCovered(painted: readonly { lane: number; box: Box }[]): number | null {
+  let best: number | null = null;
+  let most = 0;
+  painted.forEach((f, i) => {
+    const area = (f.box.x1 - f.box.x0) * (f.box.y1 - f.box.y0);
+    let covered = 0;
+    for (let j = i + 1; j < painted.length; j++) {
+      const g = painted[j]!.box;
+      const w = Math.min(f.box.x1, g.x1) - Math.max(f.box.x0, g.x0);
+      const h = Math.min(f.box.y1, g.y1) - Math.max(f.box.y0, g.y0);
+      if (w > 0 && h > 0) covered += (w * h) / area;
+    }
+    if (covered > most) {
+      most = covered;
+      best = f.lane;
+    }
+  });
+  return best;
+}
+
+/** Row 35 report: per runner ever most covered, its share of those frames; the largest share and the mean. */
+export function coverSpread(counts: ReadonlyMap<number, number>): { maxShare: number; meanShare: number; runners: number } {
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  if (total === 0) return { maxShare: 0, meanShare: 0, runners: 0 };
+  return { maxShare: Math.max(...counts.values()) / total, meanShare: 1 / counts.size, runners: counts.size };
 }

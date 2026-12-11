@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baselineY, candidates, figureBox, inView, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
+import { baselineY, candidates, coverSpread, figureBox, footY, inView, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
 import drawSource from './draw.ts?raw';
 
 const H = 720; // the arena's stage height; 1080p values scale by 720 / 1080
@@ -78,20 +78,35 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
     expect(r.map((d) => d.lane).sort((p, q) => p - q)).toEqual([0, 1, 2, 5]); // 5 sits on top of 0 and is still drawn
   });
 
-  it('AC-FE-09 c (amended, row 34): 200 runners in view are all drawn, back rows first; the leader and the followed runner last in their row', () => {
+  it('AC-FE-09 a (amended, row 35 "Stagger depth"): each lane has its own offset inside its row, a pure function of the lane', () => {
+    const rowLanes = Array.from({ length: 40 }, (_, k) => 2 + 5 * k); // row 2 at 200 runners
+    const offs = rowLanes.map(laneOffset);
+    expect(new Set(offs).size).toBe(8); // spread over 8 depths
+    for (const l of rowLanes) expect(laneOffset(l)).toBe(laneOffset(l)); // deterministic
+    expect(Math.max(...offs.map(Math.abs))).toBeLessThanOrEqual(40); // 1080p px, inside the 125 px row pitch
+    for (let i = 1; i < 8; i++) expect(offs[i]).not.toBe(offs[i - 1]); // neighbours in a row never share a baseline
+    // rows keep their order: the lowest foot of a row is above the highest foot of the next
+    for (let r = 0; r < ROWS - 1; r++) expect(baselineY(r, 1080) + 40).toBeLessThan(baselineY(r + 1, 1080) - 40);
+    expect(footY(7, 1080)).toBe(baselineY(rowOf(7), 1080) + laneOffset(7));
+    expect(footY(7, H)).toBeCloseTo((footY(7, 1080) * H) / 1080, 9);
+    // inside the race area (72 to 984 at 1080p), a 1.0x figure (156 px) included
+    for (let l = 0; l < 200; l++) {
+      expect(footY(l, 1080) - 156).toBeGreaterThan(72);
+      expect(footY(l, 1080)).toBeLessThan(984);
+    }
+  });
+
+  it('AC-FE-09 c (amended, rows 34 and 35): 200 runners in view are all drawn, in on-screen y order across rows (lower in front)', () => {
     const lanes = Array.from({ length: 200 }, (_, i) => i);
-    const box = (lane: number, scale: number) => figureBox(500 + (lane % 7), baselineY(rowOf(lane), H), scale);
+    const box = (lane: number, scale: number) => figureBox(500 + (lane % 7), footY(lane, H), scale);
     const r = pickDrawn({ lanes, leader: 13, followed: 40, zoomed: 40, box });
     expect(r).toHaveLength(200);
-    const rows = r.map((d) => d.row);
-    expect([...rows].sort((p, q) => p - q)).toEqual(rows);
+    const ys = r.map((d) => d.box.y1);
+    expect([...ys].sort((p, q) => p - q)).toEqual(ys);
     expect(r.find((d) => d.lane === 40)?.scale).toBe(1);
-    const row3 = r.filter((d) => d.row === 3);
-    expect(row3[row3.length - 1]!.lane).toBe(13); // the leader paints over its row
-    const row0 = r.filter((d) => d.row === 0);
-    expect(row0[row0.length - 1]!.lane).toBe(40);
-    // stable within a row: by lane, so a rank swap never flips who paints over whom
-    expect(row0.slice(0, -1).map((d) => d.lane)).toEqual(row0.slice(0, -1).map((d) => d.lane).sort((p, q) => p - q));
+    // the order reads nothing but the lane's own foot: the leader is not forced in front
+    const again = pickDrawn({ lanes, leader: 99, followed: 99, zoomed: null, box });
+    expect(again.filter((d) => d.lane !== 40).map((d) => d.lane)).toEqual(r.filter((d) => d.lane !== 40).map((d) => d.lane));
   });
 
   it('AC-FE-09 c: the leader and the followed runner are drawn even when their box leaves the window', () => {
@@ -99,6 +114,21 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
     const lanes = inView([1, 7], (l) => box(l, 0.5), AREA);
     expect(lanes).toEqual([1]);
     expect(pickDrawn({ lanes, leader: 7, followed: 7, zoomed: null, box }).map((d) => d.lane).sort()).toEqual([1, 7]);
+  });
+
+  it('row 35 report: the most-covered figure is the one whose box the figures painted after it cover most', () => {
+    const b = (x0: number) => ({ x0, y0: 0, x1: x0 + 10, y1: 10 });
+    // paint order 1, 2, 3: 1 is covered by 2 (50%); 2 by 3 (30%); 3 by nobody
+    expect(mostCovered([{ lane: 1, box: b(0) }, { lane: 2, box: b(5) }, { lane: 3, box: b(12) }])).toBe(1);
+    // painted 3, 1, 2: 3 (x 12 to 22) is covered by 2 (30%), 1 by 2 (50%)
+    expect(mostCovered([{ lane: 3, box: b(12) }, { lane: 1, box: b(0) }, { lane: 2, box: b(5) }])).toBe(1);
+    expect(mostCovered([{ lane: 3, box: b(8) }, { lane: 1, box: b(0) }, { lane: 2, box: b(5) }])).toBe(3); // 3 covered 20% by 1 and 70% by 2
+    expect(mostCovered([{ lane: 1, box: b(0) }, { lane: 2, box: b(20) }])).toBeNull();
+  });
+
+  it('row 35 report: the spread is the largest and the mean share of frames per runner that was ever most covered', () => {
+    expect(coverSpread(new Map([[1, 6], [2, 3], [3, 1]]))).toEqual({ maxShare: 0.6, meanShare: 1 / 3, runners: 3 });
+    expect(coverSpread(new Map())).toEqual({ maxShare: 0, meanShare: 0, runners: 0 });
   });
 
   it('AC-FE-09 e: draw.ts reads no role or name and writes nothing to the engine', () => {

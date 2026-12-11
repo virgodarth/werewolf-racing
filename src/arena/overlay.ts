@@ -1,7 +1,7 @@
 // HTML overlay (A-108): top bar, name tags, the one ranked list, marker labels and the progress bar's text. DOM writes happen only
 // when a shown value changes.
 import type { Role, Snapshot } from '../engine';
-import type { BoardRows } from './board';
+import { rowMoves, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import type { ProgressPlan } from './progress';
 import { tagText, type PlacedTag } from './tags';
@@ -45,6 +45,9 @@ export interface OverlayFrame {
   /** Every lane by rank (find ordering). */
   ranked: readonly number[];
   find: FindView;
+  /** AC-FE-12 d: a lane that just took the lead (LeadAnnouncer), or null. */
+  lead: number | null;
+  now: number;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?: string): HTMLElementTagNameMap[K] => {
@@ -71,6 +74,11 @@ export class Overlay {
   private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
   private readonly tagLayer = el('div', 'ar-tags');
+  private readonly banner = el('div', 'ar-banner', 'lead-banner');
+  private readonly leadLive = el('div', 'ar-sr-only', 'lead-live');
+  private bannerUntil = 0;
+  private boardMode = '';
+  private boardLanes: readonly number[] = [];
   private readonly tagEls: HTMLElement[] = [];
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
@@ -153,7 +161,9 @@ export class Overlay {
     this.markerLayer.append(...this.markerEls);
     this.cameraWindow.setAttribute('role', 'img');
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
-    this.root.append(this.markerLayer, this.tagLayer, top, boardBox, this.cutNotice, this.progress, findBox, this.pinLabel, this.findLive);
+    this.banner.hidden = true;
+    this.leadLive.setAttribute('aria-live', 'polite');
+    this.root.append(this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.cutNotice, this.progress, findBox, this.pinLabel, this.findLive);
     parent.append(this.root);
     this.applyStatic();
     // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
@@ -342,9 +352,24 @@ export class Overlay {
       this.course.textContent = fill(s.participants, { n });
     }
     this.renderBoard(snap, frame.board);
+    this.renderLead(snap, frame);
     this.renderTags(snap, frame.tags);
     this.renderMarkers(frame.markers);
     this.renderProgress(frame.progress);
+  }
+
+  /** FR-61, A-157: the banner holds 3 s; the same text goes to a polite live region. No slide, so nothing to reduce. */
+  private renderLead(snap: Snapshot, frame: OverlayFrame): void {
+    if (frame.lead !== null) {
+      const text = fill(this.strings.lead_change, { name: snap.participants[frame.lead]?.name ?? '' });
+      this.banner.textContent = text;
+      this.banner.lang = this.lang;
+      this.leadLive.textContent = text;
+      this.banner.hidden = false;
+      this.bannerUntil = frame.now + 3000;
+    } else if (!this.banner.hidden && (frame.now >= this.bannerUntil || snap.state !== 'RACING' || snap.winner)) {
+      this.banner.hidden = true;
+    }
   }
 
   /** FR-17, A-190: one list; before GO the start line's names without ranks, from GO the ranked top 10. */
@@ -361,6 +386,7 @@ export class Overlay {
     list.append(
       ...rows.lanes.map((lane, i) => {
         const li = el('li', 'ar-row', 'leaderboard-row');
+        li.dataset.lane = String(lane);
         if (rows.mode === 'top10') li.append(Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) }));
         const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: snap.participants[lane]?.name ?? '' });
         name.lang = 'vi'; // participant names are never translated (DA-15)
@@ -370,6 +396,19 @@ export class Overlay {
     );
     this.board.replaceWith(list);
     this.board = list;
+    // AC-FE-12 c: a row that changes place slides from its old slot to its new one in 250 ms; none under reduced motion.
+    const prev = this.boardMode === rows.mode ? this.boardLanes : [];
+    this.boardMode = rows.mode;
+    this.boardLanes = rows.lanes;
+    if (rows.mode === 'top10' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const h = (list.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
+      for (const m of rowMoves(prev, rows.lanes)) {
+        (list.children[rows.lanes.indexOf(m.lane)] as HTMLElement).animate([{ transform: `translateY(${m.by * h}px)` }, { transform: 'none' }], {
+          duration: 250,
+          easing: 'ease-out',
+        });
+      }
+    }
     // Not laid out yet (hidden arena): measure again on the next frame.
     for (const name of list.querySelectorAll<HTMLElement>('.ar-row-name')) if (!fitListName(name)) this.shown.board = '';
   }

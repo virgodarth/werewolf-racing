@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardRows } from './board';
+import { boardRows, LeadAnnouncer, rowMoves } from './board';
 
 const participants = Array.from({ length: 30 }, (_, l) => ({ lane: l }));
 
@@ -20,5 +20,40 @@ describe('the one ranked list (AC-FE-12 b, e)', () => {
 
   it('AC-FE-12 e: exactly one list: one mode per frame', () => {
     expect(['start', 'top10']).toContain(boardRows({ state: 'RACING', top10: [], participants }).mode);
+  });
+
+  it('AC-FE-12 c: a row that changes place moves from its old slot to its new one; rows that stay do not move', () => {
+    expect(rowMoves([1, 2, 3], [2, 1, 3])).toEqual([{ lane: 2, by: 1 }, { lane: 1, by: -1 }]);
+    expect(rowMoves([1, 2, 3], [1, 2, 3])).toEqual([]);
+    expect(rowMoves([1, 2, 3], [4, 1, 2])).toEqual([{ lane: 1, by: -1 }, { lane: 2, by: -1 }]); // a newcomer slides in from below
+  });
+});
+
+describe('lead changes (AC-FE-12 d, A-157, A-202)', () => {
+  const frames = (a: LeadAnnouncer, leaders: [number, number][], winner = false) =>
+    leaders.map(([at, lane]) => a.frame({ state: 'RACING', leader: lane, now: at, winnerRecorded: winner }));
+
+  it('announces a new leader, at most once every 3 s, never in the first 2 s of RACING', () => {
+    const a = new LeadAnnouncer();
+    // RACING starts at 1000; the lead changes at 2500 (inside the first 2 s), 3200, 4000 and 6300
+    expect(frames(a, [[1000, 5], [2500, 6], [3200, 7], [4000, 8], [6300, 9]])).toEqual([null, null, 7, null, 9]);
+  });
+
+  it('the leader at the end of a quiet spell is announced once the 3 s have passed', () => {
+    const a = new LeadAnnouncer();
+    expect(frames(a, [[0, 1], [2100, 2], [2500, 3], [5100, 3], [5200, 3]])).toEqual([null, 2, null, 3, null]);
+  });
+
+  it('never after the winner is recorded, and never outside RACING', () => {
+    const a = new LeadAnnouncer();
+    expect(frames(a, [[0, 1], [3000, 2]], true)).toEqual([null, null]);
+    expect(new LeadAnnouncer().frame({ state: 'READY', leader: 1, now: 0, winnerRecorded: false })).toBeNull();
+  });
+
+  it('a new race starts afresh', () => {
+    const a = new LeadAnnouncer();
+    frames(a, [[0, 1], [3000, 2]]);
+    a.reset();
+    expect(frames(a, [[10_000, 4], [11_000, 5]])).toEqual([null, null]);
   });
 });

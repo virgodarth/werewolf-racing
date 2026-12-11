@@ -27,6 +27,9 @@ export const PERF_FIELDS = [
   'racingFrames',
   'drawnMax',
   'stripCap',
+  'mostCoveredMaxShare',
+  'mostCoveredMeanShare',
+  'mostCoveredRunners',
 ] as const;
 
 export interface ArenaPerf {
@@ -60,6 +63,10 @@ export interface ArenaPerf {
   /** Row 34: the most figures drawn in one RACING frame, and the strip residency cap. */
   drawnMax: number;
   stripCap: number;
+  /** Row 35: of the RACING frames with any figure covered, the largest share one runner was the most covered, the mean share, and how many runners ever were. */
+  mostCoveredMaxShare: number;
+  mostCoveredMeanShare: number;
+  mostCoveredRunners: number;
 }
 
 /** The arena counters perfResult reads. */
@@ -84,6 +91,10 @@ export interface ArenaCounters {
   sceneryTextureBytes: number;
   drawnMax: number;
   stripCap: number;
+  /** Row 35: of the RACING frames with any figure covered, the largest share one runner was the most covered, the mean share, and how many runners ever were. */
+  mostCoveredMaxShare: number;
+  mostCoveredMeanShare: number;
+  mostCoveredRunners: number;
 }
 
 /** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
@@ -120,6 +131,9 @@ export function perfResult(
     racingFrames: stats.racingFrames,
     drawnMax: stats.drawnMax,
     stripCap: stats.stripCap,
+    mostCoveredMaxShare: stats.mostCoveredMaxShare,
+    mostCoveredMeanShare: stats.mostCoveredMeanShare,
+    mostCoveredRunners: stats.mostCoveredRunners,
   };
 }
 

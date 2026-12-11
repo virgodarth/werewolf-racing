@@ -13,6 +13,11 @@ describe('arena strings (AC-FE-08 d)', () => {
     expect([arenaStrings.vi.st_countdown, arenaStrings.vi.st_racing, arenaStrings.vi.st_finished]).toEqual(['Chuẩn bị', 'Đang đua', 'Đã về đích']);
   });
 
+  it('AC-FE-12 d: the lead-change text (design v3 string table)', () => {
+    expect(fill(arenaStrings.vi.lead_change, { name: 'An' })).toBe('An vươn lên dẫn đầu');
+    expect(fill(arenaStrings.en.lead_change, { name: 'An' })).toBe('An takes the lead');
+  });
+
   it('no string calls a role official (FR-38)', () => {
     for (const lang of ['vi', 'en'] as const) for (const v of Object.values(arenaStrings[lang])) expect(v).not.toMatch(/official|chính thức/i);
   });

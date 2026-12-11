@@ -14,3 +14,46 @@ export function boardRows(snap: { state: GameState; top10: readonly number[]; pa
   const lanes = snap.rankings ? snap.rankings.slice(0, 10).map((r) => r.lane) : [...snap.top10];
   return { mode: 'top10', lanes };
 }
+
+/** AC-FE-12 c: the rows that change place, and by how many slots (positive: moved up); a newcomer has no old slot. */
+export function rowMoves(prev: readonly number[], next: readonly number[]): { lane: number; by: number }[] {
+  const out: { lane: number; by: number }[] = [];
+  next.forEach((lane, i) => {
+    const was = prev.indexOf(lane);
+    if (was !== -1 && was !== i) out.push({ lane, by: was - i });
+  });
+  return out;
+}
+
+export const LEAD_GAP_MS = 3000;
+export const LEAD_QUIET_MS = 2000;
+
+/**
+ * FR-61, A-157, A-202: a lead change is announced at most once every 3 s, never in the first 2 s of RACING and never
+ * once a winner is recorded. A change inside a quiet spell is announced when the spell ends, if that runner still leads.
+ */
+export class LeadAnnouncer {
+  private racingSince: number | null = null;
+  private announced: number | null = null;
+  private lastAt = -Infinity;
+
+  reset(): void {
+    this.racingSince = null;
+    this.announced = null;
+    this.lastAt = -Infinity;
+  }
+
+  frame(f: { state: string; leader: number; now: number; winnerRecorded: boolean }): number | null {
+    if (f.state !== 'RACING' || f.winnerRecorded) return null;
+    if (this.racingSince === null) {
+      this.racingSince = f.now;
+      this.announced = f.leader;
+      return null;
+    }
+    if (f.leader === this.announced) return null;
+    if (f.now - this.racingSince < LEAD_QUIET_MS || f.now - this.lastAt < LEAD_GAP_MS) return null;
+    this.announced = f.leader;
+    this.lastAt = f.now;
+    return f.leader;
+  }
+}
