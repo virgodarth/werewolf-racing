@@ -81,3 +81,71 @@ In the run's evidence folder (`evidence/fe/task6a/`), outside the repository: on
 
 - The phone layout and NFR-02 (Epic-5; NOT PROVEN above).
 - The lead-change banner, row motion in the list and the FinalStretch chrome: T-FE-15 and later, which wait for both gates. The camera's FinalStretch span (3.5%) is built and unit-tested, but the harness does not set the flow, so these runs used the 5% minimum throughout.
+
+
+## Re-measure after rows 33 to 36
+
+FE lane attempt 4, 2026-12-11. Arena at `a61a600`: rows 33 (leader same size), 34 (everyone in view, 5 rows, more landscape), 35 (stagger depth) and 36 (up to 50 track tags), all from handoff.md.
+
+**Result:**
+- NFR-01 holds in all 12 races: median 120.5 fps (the display's 120 Hz), 1% low 96.2 to 106.4 fps.
+- Tags (rows 34 (4) and 36): 0 collisions, and the leader's and the followed runner's tags are never missing.
+- Texture: peak 53.4 to 54.4 MB, ≤ 64 MB. Scenery adds 0 MB.
+- Pop-in: `popInFrames` is 1 or 2 per race, not 0. The launch check wants 0. See the note below.
+- Overlap: A-200 is reported, not gated (row 34 (6)). It is far above the old thresholds, because every runner in view is now drawn.
+
+### How it ran
+
+| Item | Value |
+|---|---|
+| Machine and browser | MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080; the window was visible all through (`visibilityState` "visible" in every 10 s log line) |
+| Build | `pnpm build` at `a61a600`, served by `vite preview` on 127.0.0.1:4180 |
+| Command | `caffeinate -dimsu node docs/delivery/WI-20261210-01/spike/measure-6a.mjs <out> 4180 60,300 0` |
+| Races | 200 runners; 60 s and 300 s presets; seeds 1 to 3; once with the leader followed, once with `find=5` |
+| Raw data | `task-6a-mac-rows34-36.json` |
+| Strip cap | 456 cell strips (512x64, 128 KiB each) = 57 MiB, plus the 4 full placeholder strips and a found runner's full strip |
+
+**FE3-01, the headed stall:**
+- It did not recur: 12 of 12 races completed, the longest in 6 min 20 s.
+- The script now opens one browser per race, times a race out at clock + 120 s and logs frame counters every 10 s. It runs under `caffeinate`.
+- The cause was not isolated: it was either the one long-lived browser or display power.
+
+### Results
+
+| Clock | Follow | Seed | Median fps | 1% low fps | Drawn mean | Drawn max | Drawn min | Over 20% share | Over 50% frames (other pairs) | Leader–followed > 50% share | Tags visible mean / max | Tag collisions | Key tag missing | x share | Longest pan ms | popInFrames | finishPlaceholderFrames | Peak texture MB | Scenery MB | Strip cap | Most-covered max share | Most-covered mean share (runners) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 60 s | leader | 1 | 120.5 | 106.4 | 79.0 | 200 | 1 | 93.6% | 6356 | 0.00% | 18.5 / 30 | 0 | 0 | 99.4% | 392 | 1 | 0 | 53.4 | 0 | 456 cell strips | 10.2% | 1.2% (81) |
+| 60 s | leader | 2 | 120.5 | 106.4 | 93.5 | 200 | 1 | 93.3% | 6320 | 0.00% | 17.8 / 34 | 0 | 0 | 98.1% | 392 | 2 | 0 | 53.4 | 0 | 456 cell strips | 8.1% | 1.4% (74) |
+| 60 s | leader | 3 | 120.5 | 106.4 | 86.3 | 200 | 1 | 94.5% | 6422 | 0.00% | 19.0 / 34 | 0 | 0 | 97.0% | 392 | 2 | 0 | 53.4 | 0 | 456 cell strips | 10.9% | 1.4% (72) |
+| 60 s | find=5 | 1 | 120.5 | 106.4 | 174.3 | 200 | 2 | 98.3% | 6818 | 27.63% | 22.8 / 35 | 0 | 0 | 100.0% | 383 | 1 | 0 | 54.4 | 0 | 456 cell strips | 12.8% | 1.7% (58) |
+| 60 s | find=5 | 2 | 120.5 | 99.0 | 193.7 | 200 | 2 | 99.2% | 6909 | 51.58% | 22.2 / 34 | 0 | 0 | 100.0% | 391 | 2 | 0 | 54.4 | 0 | 456 cell strips | 27.3% | 3.0% (33) |
+| 60 s | find=5 | 3 | 120.5 | 97.1 | 167.7 | 200 | 2 | 98.1% | 6816 | 25.70% | 21.9 / 42 | 0 | 0 | 100.0% | 390 | 2 | 0 | 54.4 | 0 | 456 cell strips | 20.0% | 2.0% (49) |
+| 300 s | leader | 1 | 120.5 | 96.2 | 170.6 | 200 | 1 | 95.6% | 32002 | 0.00% | 21.9 / 31 | 0 | 0 | 100.0% | 392 | 2 | 0 | 53.4 | 0 | 456 cell strips | 16.4% | 1.8% (56) |
+| 300 s | leader | 2 | 120.5 | 96.2 | 180.1 | 200 | 1 | 96.1% | 32162 | 0.00% | 20.7 / 31 | 0 | 0 | 100.0% | 392 | 2 | 0 | 53.4 | 0 | 456 cell strips | 13.7% | 1.9% (53) |
+| 300 s | leader | 3 | 120.5 | 96.2 | 176.0 | 200 | 1 | 95.9% | 32054 | 0.00% | 20.9 / 31 | 0 | 0 | 100.0% | 393 | 2 | 0 | 53.4 | 0 | 456 cell strips | 14.5% | 1.9% (53) |
+| 300 s | find=5 | 1 | 120.5 | 96.2 | 192.8 | 200 | 2 | 98.1% | 32896 | 82.67% | 25.4 / 36 | 0 | 0 | 100.0% | 391 | 1 | 0 | 54.4 | 0 | 456 cell strips | 21.2% | 2.3% (43) |
+| 300 s | find=5 | 2 | 120.5 | 96.2 | 191.9 | 200 | 2 | 97.4% | 32602 | 16.90% | 21.5 / 36 | 0 | 0 | 100.0% | 392 | 2 | 0 | 54.4 | 0 | 456 cell strips | 26.0% | 2.3% (44) |
+| 300 s | find=5 | 3 | 120.5 | 106.4 | 193.4 | 200 | 2 | 98.0% | 32930 | 5.16% | 20.4 / 27 | 0 | 0 | 100.0% | 391 | 2 | 0 | 54.4 | 0 | 456 cell strips | 19.3% | 2.6% (39) |
+
+Column notes:
+- **Drawn:** figures on screen per RACING frame. Every runner in view is drawn (row 34), so the maximum is 200 while the pack is together.
+- **Most-covered:**
+  - In each RACING frame, the drawn figure whose box is most covered by the figures painted after it.
+  - *Max share* is the largest share of those frames that one runner held.
+  - *Mean share* is 1 / the number of runners who were ever the most covered; that count is in brackets.
+  - With row 35's stagger, no runner is the most covered in more than 27.3% of frames, and 33 to 81 runners share that role.
+- **Tags:** visible tags per RACING frame. The cap is 50; a crowded tag shrinks to 12 px at 1080p before it hides (row 36).
+
+### Pop-in (1 to 2 frames per race)
+
+`popInFrames` counts frames in which a drawn runner showed the faction placeholder. Before the cell-size strips, the headless 60 s run counted 1,306. With them, every run counts 1 or 2. The frames fall at the start, while about 390 idle and run strips decode. Two ways to reach 0 are open:
+- keep the start line on READY until the drawn runners' strips are resident;
+- or count those first frames apart, as `finishPlaceholderFrames` does at the finish.
+
+Either way it is a decision for Virgo, not taken here.
+
+### Not covered here
+
+- The iPhone (NFR-02): NOT PROVEN, as before.
+- A pixel diff of the 512x64 cell strips against full-size strips drawn at 0.5x: not made. The screenshots were checked by eye.
+- Row-34-only and row-35-only runs were started and then stopped when the next amendment arrived. They are not reported.
