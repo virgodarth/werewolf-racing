@@ -106,7 +106,7 @@ FE lane attempt 4, 2026-12-11. Arena at `a61a600`: rows 33 (leader same size), 3
 | Strip cap | 456 cell strips (512x64, 128 KiB each) = 57 MiB, plus the 4 full placeholder strips and a found runner's full strip |
 
 **FE3-01, the headed stall:**
-- It did not recur: 12 of 12 races completed, the longest in 6 min 20 s.
+- It did not recur: 12 of 12 races completed, the longest in 4 min 44 s of wall time.
 - The script now opens one browser per race, times a race out at clock + 120 s and logs frame counters every 10 s. It runs under `caffeinate`.
 - The cause was not isolated: it was either the one long-lived browser or display power.
 
