@@ -230,6 +230,63 @@ WI-03 calls `preloadArt` at page load and `createArena` once.
 
 > **Note:** Virgo named this Mac the reference laptop on 2026-12-09, so label its runs "Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro". No iPhone was available, so the phone is not measured. See the Device paragraph of `docs/delivery/WI-20261204-02/spike/task-3a-report.md`.
 
+## Race rules and timing
+
+The race keeps running after the first runner crosses the finish line. The clock is a countdown to T, the clock you chose, and pacing aims the first crossing at 90% of it.
+
+- **Run-on.** The first crossing is the winner, and the race stays in `RACING`. Crossed runners keep moving, every later crossing is timed, and the engine enters `FINISHED` when every runner has crossed or the clock reaches zero, whichever comes first. A runner who has not crossed then is DNF ("Chưa về đích").
+- **Three places.** Places 1 to 3 go to the first three crossings in time order. An exact tie on time breaks by a seeded draw. With one or two runners there are as many places as runners.
+- **Random fill only at zero.** A place is picked at random only when the clock reaches zero before it was won by a crossing. With no crossing, place 1 is a uniform pick from all runners. Each place still open is a uniform pick from the runners not yet placed. The seed makes the picks repeatable. Role, name and lane never change anyone's chance.
+- **Pacing to 90%.** One base speed, derived only from the clock and the runner count, scales every runner. The median first crossing lands at 90% of the clock. Setup shows the window as 85% to 95% of the clock in whole seconds: 51 to 57 s at the 60 s preset. The host has no control over pacing. A clock outside the six presets (30, 60, 90, 120, 180 and 300 s) is accepted by the engine from 22 to 900 s, but Setup offers the presets only.
+- **Skip to results.** Once the three places are decided by crossings and at least one runner is still running, the host can press **Xem kết quả** / **Skip to results**. The engine simulates to the press time, ends the race, marks the runners who have not crossed as DNF and changes no place or time. It draws no randomness.
+- **Restart countdown.** During the 3-2-1 countdown, **Đếm lại** / **Restart countdown** returns to the start line with the same names, roles and seed. After GO it is withdrawn.
+- **Stop race.** **Dừng đua** is offered until a winner is recorded. After that the race cannot be stopped, and a stop confirmed in the frame of the first crossing is discarded.
+
+The roster is original and unofficial. A role decides appearance only. The results are this app's record of one race.
+
+## Race flow
+
+Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command.
+
+1. **Rules**: the card with three statements. **Tiếp tục** / **Continue** moves on. A load always shows it.
+2. **Setup**: paste 1 to 200 names and pick a clock preset (60 s is the default). **Chia vai** / **Deal the roles** is disabled while a name or the clock is invalid.
+3. **Reveal**: the role cards flip, and the host can find a name.
+4. **Start line**: **Ra vạch xuất phát** / **To the start line** shows ten names without ranks. **Bắt đầu đua** / **Start the race** begins the countdown. Find works here.
+5. **Countdown**: 3-2-1, with **Đếm lại** and **Dừng đua** available.
+6. **Racing**: the camera follows the leader, or a runner the host finds for 3 s. Tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded.
+7. **Final stretch** ("Nước rút"): starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s. It changes no movement.
+8. **Finishing**: the first crossing shows the winner card and "finished n / N". When nobody crosses before zero there is no winner card or count.
+9. **Verification** ("Trọng tài kiểm tra"): 2.5 s. For a finish, a still of the positions at the deciding step with the crossing time to 0.01 s. For a random pick, the statement that the place was picked at random with an equal chance.
+10. **Podium**, then **Final results** ("Kết quả chung cuộc"): places 1 to 3, then other crossers by time, then DNF runners by distance. **Đua lại** / **Race again** returns to the start line with a new seed, and **Cuộc đua mới** / **New race** returns to the Rules card or Setup with names and clock kept.
+
+**Cancelled**: a confirmed stop with no winner shows "Đã dừng đua, không có người thắng" for 2 s, then the standings at the stop, marked "Không phải kết quả" (not a result). Its one action is **Cuộc đua mới**.
+
+## Fairness and pacing runs
+
+`pnpm test:stat` runs the statistical suites (`vitest.stat.config.ts`): one winner and the places per race, 8-runner fairness for places 1 to 3, the first-finish window per preset and the random-fill fairness. On the Task 6.b run it took 307.6 s on a laptop with Apple silicon, files in parallel (WI-20261210-01 FE lane, `docs/delivery/WI-20261210-01/spike/task-6b-report.md`); expect several minutes. The calibration suite is skipped unless you ask for it.
+
+Recalibrate the pacing table after any change to a movement constant in `src/engine/race.ts`, and never by hand:
+
+```bash
+CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts
+```
+
+The run printed the table in 401 s on the lane's laptop. Paste the printed `RATIOS` into `src/engine/pacing.ts` with its header (seeds, races per cell, date), then run `pnpm test:stat` again. Calibration seeds are 2,000,000,000 + i, and test seeds stay below 2,000,000,000.
+
+## Measure the race screen
+
+`arena.html` is the harness for the race screen. Start it as in "Run locally". Besides the parameters of the Harness table, the race screen measurements use these:
+
+| Parameter | Values | Effect |
+|---|---|---|
+| `n` | 1 to 200 | Number of runners |
+| `seed` | 0 to 4294967295 | Engine seed |
+| `clock` | 30, 60, 90, 120, 180 or 300 | Race clock in seconds (presets only) |
+| `find` | 1 to 200 | Test mode: follows the runner ranked at that number 2 s after GO for the whole race |
+| `lang` | `vi`, `en` | Overlay language |
+
+Example: `arena.html?n=200&seed=1&clock=60&find=5&lang=vi`. At the end of the race `window.__arenaPerf` holds the frame, texture, tag, overlap and pop-in counters. The Task 6.a run drove 12 races of this kind with `docs/delivery/WI-20261210-01/spike/measure-6a.mjs` and recorded them in `docs/delivery/WI-20261210-01/spike/task-6a-report.md`.
+
 ## Further reading
 
 - [ADR-001: framework-free fixed-step race engine](docs/architecture/adr/ADR-001-framework-free-fixed-step-race-engine.md)
