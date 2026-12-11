@@ -97,6 +97,11 @@ export interface ArenaStats {
   mostCoveredMeanShare: number;
   mostCoveredRunners: number;
   visibleTagsMax: number;
+  leadChanges: number;
+  leadBanners: number;
+  packSpreadSum: number;
+  packSpreadFrames: number;
+  packSpreadAt90: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
@@ -374,7 +379,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     longestPanMs: 0,
     drawnMax: 0,
     visibleTagsMax: 0,
+    leadChanges: 0,
+    leadBanners: 0,
+    packSpreadSum: 0,
+    packSpreadFrames: 0,
+    packSpreadAt90: -1,
   };
+  let measuredLeader: number | null = null;
   /** Row 35 report: RACING frames in which each lane was the most covered figure. */
   const mostCoveredCounts = new Map<number, number>();
   /** Harness-only trace for the finish e2e checks: what each drawn lane shows, and when. */
@@ -443,6 +454,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       camera.reset();
       trackScroll.reset();
       lead.reset();
+      measuredLeader = null;
       hold = null;
       racingSince = null;
       panStart = null;
@@ -623,6 +635,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
 
       const progress = planProgress(snap, followed === leader ? null : followed, view, findCut.pin !== null && findCut.pin < n ? findCut.pin : found);
       drawBar(scene.bar, progress);
+      const leadShown = lead.frame({ state, leader, now, winnerRecorded: !!snap.winner });
       overlay.update(snap, {
         board: boardRows(snap),
         tags,
@@ -635,9 +648,21 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           cut: cutLane === null || hold !== null ? null : { lane: cutLane, startedAt: cutStartedAt },
           now,
         },
-        lead: lead.frame({ state, leader, now, winnerRecorded: !!snap.winner }),
+        lead: leadShown,
         now,
       });
+      // Option D (row 40), harness only: lead changes and banners before the winner, and how spread the top 10 is.
+      if (options.measure && state === 'RACING' && !still && !snap.winner) {
+        if (measuredLeader !== null && leader !== measuredLeader) stats.leadChanges++;
+        measuredLeader = leader;
+        if (leadShown !== null) stats.leadBanners++;
+        const tenth = snap.top10[snap.top10.length - 1] ?? leader;
+        const at = (l: number) => Math.min(1, snap.positions[l] ?? 0);
+        const gap = at(leader) - at(tenth);
+        stats.packSpreadSum += gap;
+        stats.packSpreadFrames++;
+        if (stats.packSpreadAt90 < 0 && at(leader) >= 0.9) stats.packSpreadAt90 = gap;
+      }
 
       if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
       phaser.step(now, dt);

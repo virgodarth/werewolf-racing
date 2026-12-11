@@ -31,6 +31,10 @@ export const PERF_FIELDS = [
   'mostCoveredMeanShare',
   'mostCoveredRunners',
   'visibleTagsMax',
+  'leadChanges',
+  'leadBanners',
+  'packSpreadMean',
+  'packSpreadAt90',
 ] as const;
 
 export interface ArenaPerf {
@@ -70,6 +74,10 @@ export interface ArenaPerf {
   mostCoveredRunners: number;
   /** Row 36: the most tags visible in one RACING frame. */
   visibleTagsMax: number;
+  leadChanges: number;
+  leadBanners: number;
+  packSpreadMean: number;
+  packSpreadAt90: number;
 }
 
 /** The arena counters perfResult reads. */
@@ -99,6 +107,13 @@ export interface ArenaCounters {
   mostCoveredMeanShare: number;
   mostCoveredRunners: number;
   visibleTagsMax: number;
+  /** Option D (row 40): changes of leader and lead banners shown before the winner; the 1st-to-10th gap (track share). */
+  leadChanges: number;
+  leadBanners: number;
+  packSpreadSum: number;
+  packSpreadFrames: number;
+  /** The gap when the leader first reaches 90% of the track; -1 if it never did before the winner. */
+  packSpreadAt90: number;
 }
 
 /** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
@@ -139,6 +154,10 @@ export function perfResult(
     mostCoveredMeanShare: stats.mostCoveredMeanShare,
     mostCoveredRunners: stats.mostCoveredRunners,
     visibleTagsMax: stats.visibleTagsMax,
+    leadChanges: stats.leadChanges,
+    leadBanners: stats.leadBanners,
+    packSpreadMean: ratio(stats.packSpreadSum, stats.packSpreadFrames),
+    packSpreadAt90: stats.packSpreadAt90,
   };
 }
 

@@ -26,6 +26,7 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
       racingFrames: 200, drawnSum: 1900, drawnMin: 8, visibleTagsSum: 1500, tagCollisionFrames: 0, keyTagMissingFrames: 0,
       over20Frames: 6, over50OtherFrames: 0, leaderFollowed50Frames: 2, otherFollowedFrames: 100,
       xShareFrames: 150, xShareInside: 148, longestPanMs: 390, sceneryTextureBytes: 0, drawnMax: 40, stripCap: 456, mostCoveredMaxShare: 0.1, mostCoveredMeanShare: 0.02, mostCoveredRunners: 50, visibleTagsMax: 30,
+      leadChanges: 12, leadBanners: 5, packSpreadSum: 3, packSpreadFrames: 150, packSpreadAt90: 0.011,
     };
     const withHeap = perfResult('Mac', r, stats, 1036670, 20e6);
     expect(Object.keys(withHeap)).toEqual([...PERF_FIELDS]);
@@ -42,10 +43,13 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
       racingFrames: 200, drawnSum: 1900, drawnMin: 8, visibleTagsSum: 1500, tagCollisionFrames: 1, keyTagMissingFrames: 0,
       over20Frames: 6, over50OtherFrames: 0, leaderFollowed50Frames: 2, otherFollowedFrames: 100,
       xShareFrames: 150, xShareInside: 147, longestPanMs: 390, sceneryTextureBytes: 0, drawnMax: 160, stripCap: 456, mostCoveredMaxShare: 0.1, mostCoveredMeanShare: 0.02, mostCoveredRunners: 50, visibleTagsMax: 30,
+      leadChanges: 12, leadBanners: 5, packSpreadSum: 3, packSpreadFrames: 150, packSpreadAt90: 0.011,
     };
     expect(perfResult('Mac', r, stats, 0, null)).toMatchObject({
       drawnMean: 9.5, drawnMin: 8, visibleTagsMean: 7.5, tagCollisionFrames: 1, over20Share: 0.03, over50OtherFrames: 0,
       leaderFollowed50Share: 0.02, followedXShare: 0.98, longestPanMs: 390, sceneryTextureBytes: 0, racingFrames: 200, drawnMax: 160, stripCap: 456, mostCoveredMaxShare: 0.1, mostCoveredMeanShare: 0.02, mostCoveredRunners: 50, visibleTagsMax: 30,
+      // option D (handoff row 40): lead changes, banners shown, 1st-to-10th gap before the winner and at the leader's 90%
+      leadChanges: 12, leadBanners: 5, packSpreadMean: 0.02, packSpreadAt90: 0.011,
     });
   });
 
@@ -79,6 +83,10 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
       'mostCoveredMeanShare',
       'mostCoveredRunners',
       'visibleTagsMax',
+      'leadChanges',
+      'leadBanners',
+      'packSpreadMean',
+      'packSpreadAt90',
     ]);
   });
 });
