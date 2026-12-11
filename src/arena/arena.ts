@@ -738,6 +738,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
     setFlow(f) {
       flow = f;
+      root.dataset.flow = f ?? ''; // CSS: the lead banner moves below the FinalStretch panel (RV-UX-SA-02)
     },
     showStill(p) {
       still = p ? p.map(cap1) : null;

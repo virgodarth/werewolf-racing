@@ -588,3 +588,9 @@
 .ar-root[data-still] .ar-board {
   visibility: hidden;
 }
+
+/* FinalStretch: the "Nước rút" panel (52 to about 181 stage px) sits where the lead banner does; the banner moves below
+   it so sighted viewers still see a lead change (RV-UX-SA-02). */
+.ar-root[data-flow='FinalStretch'] .ar-banner {
+  top: 188px;
+}

@@ -48,6 +48,13 @@ test('(c) FinalStretch hides the top-bar clock and shows "Nước rút" with the
   await expect(page.locator('.ar-clock')).toBeHidden();
   await expect(panel.getByRole('timer')).toHaveText(/^0:1[0-3]$/);
   expect(await fontPx(page, '.stretch-clock')).toBeGreaterThanOrEqual(119);
+  // RV-UX-SA-02: the lead banner sits below the panel in FinalStretch, so a lead change stays visible (both in stage px)
+  const { bannerTop, panelBottom } = await page.evaluate(() => {
+    const banner = document.querySelector('[data-testid=lead-banner]') as HTMLElement;
+    const p = document.querySelector('[data-testid=final-stretch]') as HTMLElement;
+    return { bannerTop: parseFloat(getComputedStyle(banner).top), panelBottom: p.offsetTop + p.offsetHeight };
+  });
+  expect(bannerTop).toBeGreaterThanOrEqual(panelBottom);
   await evidence(page, 'race-finalstretch-vi');
   await setLang(page, 'en');
   await expect(panel).toContainText('Final stretch');
