@@ -5,13 +5,25 @@ import type { Snapshot } from '../engine';
 vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { finishingChrome, skippable } = await import('./screens/arena');
 const { verificationVariant } = await import('./results-text');
+const { createTestGame } = await import('../engine/testing');
+const { makeNames, ROSTER, runToFinish, toReady } = await import('../engine/test-support/harness');
 
 const runners = (n: number) => Array.from({ length: n }, (_, lane) => ({ lane, name: `R${lane}`, roleId: 'V001' }));
 const snap = (n: number, finishedCount: number, state: Snapshot['state'] = 'RACING') => ({ state, finishedCount, participants: runners(n) });
 
 describe('finishingChrome (AC-FE-21 a, d)', () => {
-  it('no winner recorded (nobody crossed, including a race ended at T): no card and no count', () => {
+  it('no winner recorded: no card and no count', () => {
     expect(finishingChrome({ winner: undefined })).toEqual({ card: false, count: false });
+  });
+  it('RV-FE-S4-01: a real race that ends at T with nobody across (the engine records a timeout winner) shows no card and no count', () => {
+    const game = createTestGame(ROSTER, { baseCrossSeconds: 10_000 });
+    toReady(game, { names: makeNames(4), clockSeconds: 30, seed: 5 });
+    runToFinish(game, { gapMs: 1000 });
+    const s = game.snapshot();
+    expect(s.state).toBe('FINISHED');
+    expect(s.finishedCount).toBe(0);
+    expect(s.winner?.method).toBe('timeout'); // the input the old test never fed
+    expect(finishingChrome(s)).toEqual({ card: false, count: false });
   });
   it('a winner: card and count', () => {
     expect(finishingChrome({ winner: { lane: 0, method: 'finish', atMs: 1 } })).toEqual({ card: true, count: true });

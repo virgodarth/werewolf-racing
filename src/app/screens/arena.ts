@@ -23,8 +23,14 @@ export interface ArenaScreen extends Screen {
 
 /** Dừng đua: in the countdown and while RACING until a winner is recorded (A-60, A-71, A-198). */
 const stoppable = (s: Snapshot) => s.state === 'START_COUNTDOWN' || (s.state === 'RACING' && !s.winner);
-/** AC-FE-21 a, d, A-203: the winner card and the finished count show only once a winner is recorded. */
-export const finishingChrome = (s: Pick<Snapshot, 'winner'>): { card: boolean; count: boolean } => ({ card: !!s.winner, count: !!s.winner });
+/**
+ * AC-FE-21 a, d, A-203: the winner card and the finished count show only once a runner has crossed. At T with nobody
+ * across the engine still records a timeout winner, so the key is a finish, not any winner (RV-FE-S4-01).
+ */
+export const finishingChrome = (s: Pick<Snapshot, 'winner'>): { card: boolean; count: boolean } => {
+  const crossed = s.winner?.method === 'finish';
+  return { card: crossed, count: crossed };
+};
 
 /** FR-70, A-206: offered once P places are decided by crossings and some runner is still running. */
 export const skippable = (s: Pick<Snapshot, 'state' | 'finishedCount' | 'participants'>): boolean => {
@@ -78,7 +84,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   function renderCard(s: Snapshot): void {
     const w = s.winner;
     card.hidden = !finishingChrome(s).card;
-    if (!w) return;
+    if (!w || card.hidden) return;
     const p = s.participants[w.lane];
     const role = p ? ctx.roles.get(p.roleId) : undefined;
     const head = `${ctx.strings.winner} · ${fill(ctx.strings.crossed, { t: timeText(w.atMs, ctx.lang) })}`;
