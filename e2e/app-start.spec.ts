@@ -173,7 +173,9 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await toReady(page, names(6), 30);
     await startButton(page).dblclick();
     await expect(restartButton(page)).toBeVisible();
-    await page.waitForTimeout(600);
+    // Both presses are handled before the countdown's next digit: a second countdown, a restart or a stop dialog
+    // would already show when "2" does (RVQ-01: a condition, not a fixed sleep).
+    await expect(page.locator('.countdown-digit')).toHaveText('2', { timeout: 3_000 });
     await stateIs(page, 'START_COUNTDOWN');
     await expect(page.getByRole('alertdialog')).toBeHidden();
     await restartButton(page).click(); // back to the start line, then the keyboard
@@ -181,7 +183,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(startButton(page)).toBeFocused();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(600);
+    await expect(page.locator('.countdown-digit')).toHaveText('2', { timeout: 3_000 });
     await stateIs(page, 'START_COUNTDOWN');
     await expect(page.getByRole('alertdialog')).toBeHidden();
     await stateIs(page, 'RACING', 5_000);
@@ -196,7 +198,8 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(restartButton(page)).toBeHidden();
     await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeFocused();
     // FE5-03 on the app: the strips were resident on the start line, so nothing pops in at GO.
-    await page.waitForTimeout(3_000);
+    // Three seconds of racing, read from the race clock (30 s preset), not a fixed sleep (RVQ-01).
+    await expect(page.getByRole('timer').first()).toHaveText('0:27', { timeout: 10_000 });
     await expect(arenaRoot(page)).toHaveAttribute('data-pop-in', '0');
   });
 });
