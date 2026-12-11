@@ -43,7 +43,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
   await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
   await flowIs(page, 'Rules', 1_000);
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
-  await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
+  await expect(page.getByTestId('setup-names')).toHaveValue(list.join('\n'));
   await expect(presetRadio(page, 30)).toHaveAttribute('aria-checked', 'true');
   // New race from the start line, after a new deal
   await dealButton(page).click();
@@ -82,7 +82,7 @@ test('TC-20, AC-FE-24 c: twenty stops in a row', async ({ page }) => {
     await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
     await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
     await expect(screen(page, 'setup')).toBeVisible();
-    await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
+    await expect(page.getByTestId('setup-names')).toHaveValue(list.join('\n'));
     heap.push(await heapAfterGc(page));
   }
   console.log(`TC-20 stop to Cancelled ms: ${stopMs.map((x) => x.toFixed(0)).join(' ')}`);

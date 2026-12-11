@@ -43,7 +43,9 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
     const role = ctx.roles.get(r.roleId);
     const roleName = el('span', 'results-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
     roleName.lang = ctx.lang;
-    li.append(el('span', 'rank-pos', String(r.rank)), nameEl('span', 'results-name', r.name), roleName, el('span', 'results-detail', r.detail));
+    const detail = el('span', 'results-detail', r.detail);
+    detail.dataset.testid = 'results-detail';
+    li.append(el('span', 'rank-pos', String(r.rank)), nameEl('span', 'results-name', r.name), roleName, detail);
     return li;
   };
 

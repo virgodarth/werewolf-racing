@@ -69,10 +69,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const namesHead = el('div', 'names-head');
   const namesLabel = texts.bind(el('label', 'field-label'), 'names_label');
   const count = el('span', 'count');
+  count.dataset.testid = 'names-count';
   count.setAttribute('aria-live', 'polite');
   namesHead.append(namesLabel, count);
   const names = el('textarea', 'names-input');
   names.id = 'setup-names';
+  names.dataset.testid = 'setup-names';
   namesLabel.htmlFor = names.id;
   names.spellcheck = false;
   names.autocomplete = 'off';
@@ -204,10 +206,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     chips.replaceChildren(
       ...parsed.names.slice(0, MAX_NAMES).map((n, i) => {
         const li = el('li', 'chip');
+        li.dataset.testid = 'name-chip';
         li.append(el('span', 'chip-no', String(i + 1)), nameEl('span', 'chip-name', n));
         const tag = tagByName.get(i);
         if (tag) {
           li.classList.add('marked');
+          li.dataset.marked = tag;
           li.append(el('span', 'chip-tag', `⚠ ${s[tag]}`));
         }
         return li;

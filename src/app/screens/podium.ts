@@ -50,6 +50,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
   const title = texts.bind(el('h1', 'podium-title'), 'podium');
   const steps = el('ol', 'podium-steps');
   const canvas = el('canvas', 'victory');
+  canvas.dataset.testid = 'victory-pose';
   canvas.width = SIZE;
   canvas.height = SIZE;
   canvas.setAttribute('aria-hidden', 'true');
@@ -91,7 +92,9 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         block.append(el('span', 'podium-no', String(r.place)));
         const roleName = el('p', 'podium-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
         roleName.lang = ctx.lang;
-        li.append(block, nameEl('p', 'podium-name', r.name), roleName, el('p', r.random ? 'podium-detail random' : 'podium-detail', r.detail));
+        const detail = el('p', r.random ? 'podium-detail random' : 'podium-detail', r.detail);
+        detail.dataset.testid = 'podium-detail';
+        li.append(block, nameEl('p', 'podium-name', r.name), roleName, detail);
         return li;
       }),
     );
@@ -146,6 +149,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     confetti.replaceChildren(
       ...Array.from({ length: CONFETTI }, (_, i) => {
         const p = el('span', 'piece');
+        p.dataset.testid = 'confetti-piece';
         p.style.left = `${((i * 37) % 100) + 0.5}%`;
         p.style.top = `${(i * 53) % 90}px`;
         p.style.background = colours[i % colours.length] as string;

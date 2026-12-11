@@ -30,7 +30,7 @@ test('AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of 
   list.splice(50, 0, '');
   list.splice(120, 0, '   ');
   list.splice(170, 0, '');
-  const textarea = page.locator('#setup-names');
+  const textarea = page.getByTestId('setup-names');
   // Action 1: paste
   const ms = await textarea.evaluate(async (t: HTMLTextAreaElement, text) => {
     const t0 = performance.now();
@@ -98,9 +98,9 @@ test('TC-22: reduced motion', async ({ page }) => {
   expect(await running()).toBe(0);
   await skipWhenOffered(page, 60_000);
   await flowIs(page, 'Podium', 60_000);
-  await expect(page.locator('.confetti .piece').first()).toBeAttached();
+  await expect(page.getByTestId('confetti-piece').first()).toBeAttached();
   expect(await page.locator('.confetti').evaluate((c) => c.getAnimations({ subtree: true }).length)).toBe(0);
-  const canvas = page.locator('canvas.victory');
+  const canvas = page.getByTestId('victory-pose');
   await expect(canvas).toHaveAttribute('data-source', /placeholder|role/);
   // The strip is drawn (data-source set above); sample data-frame on every animation frame for 1 s of page time (RV-QA-02).
   const frames = await canvas.evaluate(
@@ -131,7 +131,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(screen(page, 'arena')).toBeVisible();
     await expect(startButton(page)).toBeFocused();
     await expect(page.getByRole('button', { name: 'Cuộc đua mới' })).toBeVisible();
-    await expect(page.locator('#ar-find-input')).toBeVisible();
+    await expect(page.getByTestId('find-input')).toBeVisible();
     await expect(page.getByRole('timer').first()).toHaveText('1:30');
     await expect(page.locator('.ar-board h2')).toHaveText('Vạch xuất phát');
     await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'UL');

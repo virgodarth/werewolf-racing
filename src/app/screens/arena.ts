@@ -77,8 +77,10 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   card.dataset.testid = 'winner-card';
   const cardHead = el('p', 'winner-card-head');
   const cardName = el('p', 'winner-card-name');
+  cardName.dataset.testid = 'winner-name';
   cardName.lang = 'vi';
   const cardRole = el('p', 'winner-card-role');
+  cardRole.dataset.testid = 'winner-role';
   card.append(cardHead, cardName, cardRole);
 
   layer.append(stretch, card, countdown.root, dialog.root);

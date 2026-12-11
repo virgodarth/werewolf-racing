@@ -13,7 +13,7 @@ test.use({ viewport: { width: 1920, height: 1080 } });
 test('(a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING', async ({ page }) => {
   await openApp(page, '?seed=21');
   await toReady(page, names(20), 60);
-  await expect(page.locator('.ar-clock-label')).toHaveText('Thời gian còn lại');
+  await expect(page.getByTestId('race-clock-label')).toHaveText('Thời gian còn lại');
   const timer = page.getByRole('timer');
   await expect(timer).toHaveText('1:00');
   expect(await fontPx(page, '.ar-clock-digits')).toBeGreaterThanOrEqual(75);
@@ -33,7 +33,7 @@ test('(a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v
   await expect(stop).toBeFocused();
   await evidence(page, 'race-success-vi');
   await setLang(page, 'en');
-  await expect(page.locator('.ar-clock-label')).toHaveText('Time left');
+  await expect(page.getByTestId('race-clock-label')).toHaveText('Time left');
   await evidence(page, 'race-success-en');
 });
 
@@ -45,7 +45,7 @@ test('(c) FinalStretch hides the top-bar clock and shows "Nước rút" with the
   const panel = page.getByTestId('final-stretch');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('Nước rút');
-  await expect(page.locator('.ar-clock')).toBeHidden();
+  await expect(page.getByTestId('race-clock')).toBeHidden();
   await expect(panel.getByRole('timer')).toHaveText(/^0:1[0-3]$/);
   expect(await fontPx(page, '.stretch-clock')).toBeGreaterThanOrEqual(119);
   // RV-UX-SA-02: the lead banner sits below the panel in FinalStretch, so a lead change stays visible (both in stage px)
@@ -69,7 +69,7 @@ test('(d) find works in RACING; Follow the leader is aria-pressed and returns at
   await stateIs(page, 'RACING', 10_000);
   const follow = page.getByRole('button', { name: 'Theo dõi dẫn đầu' });
   await expect(follow).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#ar-find-input').fill(list[17]!);
+  await page.getByTestId('find-input').fill(list[17]!);
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('cut-notice')).toContainText(list[17]!);
   await expect(follow).toHaveAttribute('aria-pressed', 'false');

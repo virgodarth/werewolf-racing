@@ -7,39 +7,39 @@ import { app, dealButton, fillSetup, names, openApp, flowIs, raceToPodium, setLa
 test('WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ', async ({ page }) => {
   await openApp(page);
   await fillSetup(page, ['  A  ', '', '   ', 'B']);
-  await expect(page.getByText('2 / 200', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('names-count').getByText('2 / 200', { exact: true })).toBeVisible();
   for (const pair of [['é', 'é'], ['AN', 'an']]) {
     await fillSetup(page, pair);
-    await expect(page.locator('.chip.marked')).toHaveCount(2);
+    await expect(page.getByTestId('name-chip').and(page.locator('[data-marked]'))).toHaveCount(2);
     await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
   }
   await fillSetup(page, ['An', 'Ân']);
-  await expect(page.locator('.chip.marked')).toHaveCount(0);
+  await expect(page.getByTestId('name-chip').and(page.locator('[data-marked]'))).toHaveCount(0);
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
 test('WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names', async ({ page }) => {
   await openApp(page);
   await fillSetup(page, ['x'.repeat(40)]);
-  await expect(page.locator('.chip.marked')).toHaveCount(0);
+  await expect(page.getByTestId('name-chip').and(page.locator('[data-marked]'))).toHaveCount(0);
   await fillSetup(page, ['😀'.repeat(40)]);
-  await expect(page.locator('.chip.marked')).toHaveCount(0);
+  await expect(page.getByTestId('name-chip').and(page.locator('[data-marked]'))).toHaveCount(0);
   await fillSetup(page, ['😀'.repeat(41)]);
-  await expect(page.locator('.chip.marked')).toHaveCount(1);
+  await expect(page.getByTestId('name-chip').and(page.locator('[data-marked]'))).toHaveCount(1);
   await fillSetup(page, names(200));
-  await expect(page.getByText('200 / 200', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('names-count').getByText('200 / 200', { exact: true })).toBeVisible();
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
 });
 
 test('WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners', async ({ page }) => {
   await openApp(page, '?seed=5');
   await toReveal(page, ['Đức', 'Dung', 'Dương', 'Zed', 'Ân', 'An'], 60);
-  const bandNames = await page.locator('.band').evaluateAll((bs) => bs.map((b) => [...b.querySelectorAll('.card-name')].map((n) => n.textContent ?? '')));
+  const bandNames = await page.getByTestId('band').evaluateAll((bs) => bs.map((b) => [...b.querySelectorAll('[data-testid=card-name]')].map((n) => n.textContent ?? '')));
   const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
   let total = 0;
   for (const b of bandNames) { total += b.length; expect(b).toEqual([...b].sort((x, y) => (fold(x) < fold(y) ? -1 : fold(x) > fold(y) ? 1 : 0))); }
   expect(total).toBe(6);
-  const counts = await page.locator('.band-count').allInnerTexts();
+  const counts = await page.getByTestId('band-count').allInnerTexts();
   expect(counts.map((c) => parseInt(c)).reduce((a, b) => a + b, 0)).toBe(6);
 });
 
@@ -47,8 +47,8 @@ test('WI-03 TC-Q09: 30 matches list at most 10', async ({ page }) => {
   await openApp(page, '?seed=5');
   await toReveal(page, names(30, 'Linh'), 60);
   await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Linh');
-  await expect(page.locator('.find-option').first()).toBeVisible();
-  await expect.poll(() => page.locator('.find-option').count()).toBeLessThanOrEqual(10);
+  await expect(page.getByTestId('find-option').first()).toBeVisible();
+  await expect.poll(() => page.getByTestId('find-option').count()).toBeLessThanOrEqual(10);
   // The announced count is a known gap (QA-F03, follow-up list): only the option cap is asserted here (RV-QA-11).
 });
 
@@ -79,7 +79,7 @@ test('WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 a
     await openApp(page, `?seed=${q}`);
     await toReveal(page, names(20), 60);
     expect(warns.filter((w) => /seed/.test(w)).length, `seed=${q}`).toBe(0);
-    return page.locator('.bands').innerText();
+    return page.getByTestId('bands').innerText();
   };
   for (const q of ['0', '4294967295']) {
     const first = await dealt(q);
@@ -160,7 +160,7 @@ test('WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view', 
   await flowIs(page, 'Results');
   const rows = page.getByTestId('results-row');
   await expect(rows).toHaveCount(200);
-  await expect.poll(() => page.locator('ol.results-rest').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
+  await expect.poll(() => page.getByTestId('results-rest').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
   await expect(rows.nth(199)).not.toBeInViewport();
 });
 
@@ -168,10 +168,10 @@ test('WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names ca
   await openApp(page, '?seed=5');
   await toReveal(page, names(200), 60);
   await setLang(page, 'en');
-  const v = page.locator('.role-name', { hasText: /^Blacksmith Apprentice$/ }).first();
+  const v = page.getByText(/^Blacksmith Apprentice$/).first();
   await expect(v).toBeAttached();
   await expect(v).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.card-name').first()).toHaveAttribute('lang', 'vi');
+  await expect(page.getByTestId('card-name').first()).toHaveAttribute('lang', 'vi');
 });
 
 test('WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request', async ({ page, baseURL }) => {

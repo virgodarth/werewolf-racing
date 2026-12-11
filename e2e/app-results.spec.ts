@@ -44,16 +44,16 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   expect(await steps.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.place))).toEqual(['2', '1', '3']);
   const xs = await steps.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x));
   expect(xs[0]! < xs[1]! && xs[1]! < xs[2]!).toBe(true);
-  await expect(page.locator('canvas.victory')).toHaveAttribute('data-source', /placeholder|role/);
+  await expect(page.getByTestId('victory-pose')).toHaveAttribute('data-source', /placeholder|role/);
   // Design v3 Podium: places 2 and 3 show their idle sprites at 1.0x of the stage cell (FE6-02).
   for (const place of ['2', '3']) {
     const idle = page.locator(`[data-testid=podium-place][data-place="${place}"] canvas.idle`);
     await expect(idle).toHaveAttribute('data-source', /placeholder|role/);
     await expect(idle).toHaveAttribute('width', '128');
   }
-  await expect(page.locator('.confetti .piece').first()).toBeAttached();
+  await expect(page.getByTestId('confetti-piece').first()).toBeAttached();
   await expect(page.getByRole('button', { name: 'Kết quả chung cuộc' })).toBeFocused();
-  await expect(steps.nth(1).locator('.podium-detail')).toHaveText(/^\d+,\d\d giây$/);
+  await expect(steps.nth(1).getByTestId('podium-detail')).toHaveText(/^\d+,\d\d giây$/);
   await evidence(page, 'podium-success-vi');
   await setLang(page, 'en');
   await expect(page.getByRole('button', { name: 'Final results' })).toBeVisible();
@@ -67,7 +67,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   const res = page.getByTestId('results-row');
   await expect(res).toHaveCount(12);
   await expect(page.getByRole('button', { name: 'Đua lại' })).toBeFocused();
-  const details = await res.locator('.results-detail').allTextContents();
+  const details = await res.getByTestId('results-detail').allTextContents();
   const firstDnf = details.indexOf('Chưa về đích');
   expect(firstDnf).toBeGreaterThanOrEqual(3);
   expect(details.slice(0, firstDnf).every((d) => /^\d+,\d\d giây$/.test(d))).toBe(true);
@@ -77,7 +77,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   expect(text.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
   await evidence(page, 'results-success-vi');
   await setLang(page, 'en');
-  await expect(res.locator('.results-detail').filter({ hasText: 'DNF' }).first()).toBeVisible();
+  await expect(res.getByTestId('results-detail').filter({ hasText: 'DNF' }).first()).toBeVisible();
   await evidence(page, 'results-success-en');
 });
 
@@ -97,7 +97,7 @@ test('(a, b, c) a place filled at random: Verification names the pick and its po
   await expect(page.locator('[data-testid=podium-place][data-place="3"] .podium-detail')).toHaveText('Chọn ngẫu nhiên');
   await evidence(page, 'podium-random-place-vi');
   await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
-  await expect(page.getByTestId('results-row').nth(2).locator('.results-detail')).toHaveText('Chọn ngẫu nhiên');
+  await expect(page.getByTestId('results-row').nth(2).getByTestId('results-detail')).toHaveText('Chọn ngẫu nhiên');
 });
 
 test('(c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05)', async ({ page }) => {

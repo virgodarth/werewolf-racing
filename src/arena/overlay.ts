@@ -113,7 +113,8 @@ export class Overlay {
     private readonly handlers: FindHandlers,
   ) {
     this.clock.setAttribute('role', 'timer');
-    const clockBox = el('div', 'ar-clock');
+    const clockBox = el('div', 'ar-clock', 'race-clock');
+    this.clockLabel.dataset.testid = 'race-clock-label';
     clockBox.append(this.clockLabel, this.clock);
     const top = el('header', 'ar-top');
     top.append(this.brand, clockBox, this.status, this.controlsSlot);
