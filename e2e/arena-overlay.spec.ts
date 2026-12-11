@@ -1,4 +1,4 @@
-// AC-FE-08: the HTML overlay at 1280x720 and 1920x1080, in both languages.
+// AC-FE-08, AC-FE-10, AC-FE-12: the HTML overlay at 1280x720 and 1920x1080, in both languages (version 5 hooks).
 import { expect, test, type Page } from '@playwright/test';
 
 const EVIDENCE = process.env.EVIDENCE_DIR;
@@ -24,10 +24,10 @@ function audit(page: Page) {
       return 'rgb(255, 255, 255)';
     };
     const problems: string[] = [];
-    const sizes: Record<string, number[]> = { plate: [], row: [] };
+    const sizes: Record<string, number[]> = { tag: [], row: [] };
     for (const e of root.querySelectorAll<HTMLElement>('*')) {
       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
-      if (!own) continue;
+      if (!own || e.closest('[hidden]')) continue;
       const cs = getComputedStyle(e);
       if (cs.clipPath === 'inset(50%)') continue; // visually hidden text for screen readers (faction names), not drawn
       const id = `${e.className || e.tagName} "${e.textContent!.slice(0, 20)}"`;
@@ -38,12 +38,8 @@ function audit(page: Page) {
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       if (ratio < 4.5) problems.push(`contrast ${ratio.toFixed(2)} ${id}`);
       const px = parseFloat(cs.fontSize) * scale;
-      if (e.dataset.testid === 'caption-name') {
-        sizes.plate!.push(px);
-        const lines = Math.round(e.getBoundingClientRect().height / (parseFloat(cs.lineHeight) * scale));
-        if (lines > 2) problems.push(`${lines} lines ${id}`);
-      }
-      if (e.dataset.testid === 'leaderboard-name') sizes.row!.push(parseFloat(cs.fontSize));
+      if (e.dataset.testid === 'name-tag') sizes.tag!.push(px);
+      if (e.dataset.testid === 'leaderboard-name') sizes.row!.push(px); // screen px (stage px x scale)
     }
     const timer = root.querySelector<HTMLElement>('[role=timer]')!;
     const ctx = document.createElement('canvas').getContext('2d')!;
@@ -51,7 +47,7 @@ function audit(page: Page) {
     ctx.font = `${tcs.fontWeight} ${tcs.fontSize} ${tcs.fontFamily}`;
     const m = ctx.measureText('0123456789');
     const digitPx = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * scale;
-    return { problems, sizes, digitPx, scale, lang: root.lang, plates: root.querySelectorAll('[data-testid=caption-plate]').length };
+    return { problems, sizes, digitPx, scale, lang: root.lang, tags: root.querySelectorAll('[data-testid=name-tag]:not([hidden])').length };
   });
 }
 
@@ -68,10 +64,13 @@ for (const size of [
       await expect(status).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 30_000 });
       await expect(page.getByTestId('controls-slot')).toBeEmpty();
       await expect(page.getByRole('timer')).toHaveText('01:00');
-      // Countdown: lanes 0 to 9, which hold four 40-code-point names and V060's role name.
+      // Countdown: the start line lists lanes 0 to 9 by name, without ranks (A-190); tags for up to 50 (row 36).
       const start = await audit(page);
       expect(start.lang).toBe(lang);
-      expect(start.plates).toBe(10);
+      expect(start.tags).toBeGreaterThanOrEqual(1);
+      expect(start.tags).toBeLessThanOrEqual(50);
+      await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'UL');
+      await expect(page.getByTestId('leaderboard-rank')).toHaveCount(0);
       expect(start.problems).toEqual([]);
       if (EVIDENCE && size.width === 1920) await page.screenshot({ path: `${EVIDENCE}/arena-stage-loading-${lang}.png` });
 
@@ -79,19 +78,18 @@ for (const size of [
       await expect(page.getByRole('timer')).toHaveText(/^00:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
       const racing = await audit(page);
       expect(racing.problems).toEqual([]);
-      expect(racing.plates).toBeGreaterThanOrEqual(1);
-      expect(racing.plates).toBeLessThanOrEqual(10);
+      expect(racing.tags).toBeGreaterThanOrEqual(1);
+      expect(racing.tags).toBeLessThanOrEqual(50);
       await expect(page.getByTestId('leaderboard-row')).toHaveCount(10);
       await expect(page.getByTestId('leaderboard-list').getByTestId('leaderboard-row')).toHaveCount(10);
       await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'OL');
       await expect(page.getByTestId('leaderboard-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
-      // Caption plates in rank order: their rank chips ascend.
-      const chips = (await page.getByTestId('caption-rank').allTextContents()).map(Number);
-      expect(chips).toEqual([...chips].sort((a, b) => a - b));
-      for (const px of racing.sizes.row!) expect(px).toBeGreaterThanOrEqual(13); // 15 shrinking to 13, then wrap
+      // AC-FE-10 f: no rank number in a tag.
+      for (const t of await page.locator('[data-testid=name-tag]:not([hidden])').allTextContents()) expect(t).not.toMatch(/^\d+$/);
       if (size.height === 1080) {
         expect(racing.digitPx).toBeGreaterThanOrEqual(48); // NFR-09
-        for (const px of [...start.sizes.plate!, ...racing.sizes.plate!]) expect(px).toBeGreaterThanOrEqual(12); // NFR-10
+        for (const px of [...start.sizes.tag!, ...racing.sizes.tag!]) expect(px).toBeGreaterThanOrEqual(12); // NFR-10, row 36
+        for (const px of [...start.sizes.row!, ...racing.sizes.row!]) expect(px).toBeGreaterThanOrEqual(12); // AC-FE-26 e: list names at 1080p
         if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-stage-success-${lang}.png` });
       }
     });
@@ -123,7 +121,8 @@ test('clock: shows the engine time left and changes once a second while racing (
 
 test('status chip reads "Đã về đích" at the finish', async ({ page }) => {
   await page.goto('arena.html?n=20&seed=1&clock=60&lang=vi');
-  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
+  // Run-on (AC-FE-01): FINISHED comes when the last runner crosses or at T, so allow the whole 60 s clock plus loading.
+  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 100_000 });
 });
 
 test('harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page', async ({ page }) => {
@@ -149,15 +148,18 @@ test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness sh
   if (EVIDENCE) await page.getByTestId('harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
 });
 
-test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with the ten fields in order, and the page shows the same', async ({ page }) => {
+test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same', async ({ page }) => {
   await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
   await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
   expect(await page.evaluate(() => window.__arenaPerf)).toBeUndefined();
-  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 60_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 100_000 });
   await expect.poll(() => page.evaluate(() => window.__arenaPerf)).toBeTruthy();
   const perf = (await page.evaluate(() => window.__arenaPerf))!;
   expect(Object.keys(perf)).toEqual([
     'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
+    'drawnMean', 'drawnMin', 'visibleTagsMean', 'tagCollisionFrames', 'keyTagMissingFrames', 'over20Share', 'over50OtherFrames', 'leaderFollowed50Share',
+    'followedXShare', 'longestPanMs', 'sceneryTextureBytes', 'racingFrames', 'drawnMax', 'stripCap', 'mostCoveredMaxShare', 'mostCoveredMeanShare',
+    'mostCoveredRunners', 'visibleTagsMax',
   ]);
   expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
   for (const [k, v] of Object.entries(perf)) {
@@ -172,6 +174,57 @@ test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots ra
   await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
   await page.getByTestId('find-input').fill('Chi');
   await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
-  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
+  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
   expect(errors).toEqual([]);
+});
+
+test('AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s', async ({ page }) => {
+  await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
+  await expect(page.getByTestId('arena-status')).toHaveText('Chuẩn bị', { timeout: 30_000 });
+  // In the page, frame by frame: the first frame showing RACING, then the first frame showing the banner.
+  const gap = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let go: number | null = null;
+        const f = (t: number) => {
+          if (go === null && document.querySelector('[data-testid=arena-status]')!.textContent === 'Đang đua') go = t;
+          if (go !== null && !(document.querySelector('[data-testid=lead-banner]') as HTMLElement).hidden) resolve(t - go);
+          else requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+      }),
+  );
+  expect(gap).toBeGreaterThanOrEqual(2000 - 17); // never in the first 2 s of RACING, within a frame
+  const banner = page.getByTestId('lead-banner');
+  await expect(banner).toHaveText(/ vươn lên dẫn đầu$/);
+  await expect(page.getByTestId('lead-live')).toHaveAttribute('aria-live', 'polite');
+  await expect(page.getByTestId('lead-live')).toHaveText((await banner.textContent())!);
+  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-lead-banner-vi.png` });
+});
+
+/** Samples, every frame for `ms`, whether any Top 10 row runs an animation. */
+const rowAnimates = (page: Page, ms: number) =>
+  page.evaluate(
+    (span) =>
+      new Promise<boolean>((resolve) => {
+        const t0 = performance.now();
+        const f = () => {
+          const any = [...document.querySelectorAll('[data-testid=leaderboard-row]')].some((r) => r.getAnimations().length > 0);
+          if (any) resolve(true);
+          else if (performance.now() - t0 > span) resolve(false);
+          else requestAnimationFrame(f);
+        };
+        f();
+      }),
+    ms,
+  );
+
+test('AC-FE-12 c: Top 10 rows slide to their new places; under reduced motion they move without animation', async ({ page }) => {
+  await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  expect(await rowAnimates(page, 15_000)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
+  expect(await rowAnimates(page, 15_000)).toBe(false);
 });

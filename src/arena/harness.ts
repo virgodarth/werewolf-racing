@@ -24,6 +24,8 @@ declare global {
       newRace(names: string[]): void;
       /** From WINNER_CELEBRATION: restart and startRace in one task, with no READY frame (RV-FE-08). */
       raceAgain(): void;
+      /** hold=1 only: leaves the start line (startRace). */
+      start?: () => void;
       created: { arenas: number };
       cycle: number;
       /** Cycles in which the state reached RACING before the stop (RV-FE-03). */
@@ -156,6 +158,8 @@ async function main(): Promise<void> {
       follow(game.restart(raceSeed));
       follow(game.startRace(performance.now()));
     },
+    /** Set only with hold=1. */
+    start: undefined as (() => void) | undefined,
     created,
     cycle: 0,
     racedCycles: 0,
@@ -232,7 +236,9 @@ async function main(): Promise<void> {
     }
     requestAnimationFrame(tick);
   };
-  follow(game.startRace(performance.now()));
+  // hold=1 (test mode): stay on the start line (READY) until the test calls __arenaTest.start() (A-201 start-line find).
+  if (q.get('hold') === '1') test.start = () => follow(game.startRace(performance.now()));
+  else follow(game.startRace(performance.now()));
   requestAnimationFrame(tick);
 }
 

@@ -369,9 +369,9 @@
   color: #fff;
   border: 2px solid var(--color-signal);
   font: 800 20px/var(--lh-display) var(--font-display); /* 30 px at 1080p */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  width: max-content;
+  text-align: center;
+  overflow-wrap: anywhere; /* a 40-code-point name wraps to a second line, never cut with "…" (AC-FE-25 d) */
   border-radius: var(--radius-plate);
 }
 .ar-cut {
@@ -407,8 +407,8 @@
   font-size: 11px;
 }
 .ar-clock-digits {
-  font-size: 40px;
-  line-height: 1;
+  font-size: 50.67px; /* 76 px at 1080p, digits about 53 px (design v3 size.clock, NFR-09 >= 48 px) */
+  line-height: 1.2; /* Barlow Condensed's content box is 1.2 em: a shorter line overflows it (AC-FE-25 d); the digits' ink stays inside the 48 px bar */
 }
 .ar-status {
   font-size: 11px;

@@ -6,14 +6,20 @@ const FIRST = ['An', 'Bình', 'Chi', 'Dũng', 'Em', 'Giang', 'Hà', 'Khoa', 'Lan
 const FIXED = ['Nga', 'Oanh', 'Phúc', 'Quân', 'Rạng', 'Sơn', 'Tâm', 'Uyên', 'Vy', 'Xuân'];
 const status = (p: import('@playwright/test').Page) => p.getByTestId('arena-status');
 
-test('RV-FE-02: stopped in the countdown and dealt again, the board and plates show the new names', async ({ page }) => {
+test('RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names', async ({ page }) => {
   await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
-  await expect(page.getByTestId('caption-name')).toHaveCount(10);
+  await expect(page.getByTestId('leaderboard-name')).toHaveText(FIRST);
   await page.evaluate((names) => window.__arenaTest!.newRace(names), FIXED);
   await expect(status(page)).toHaveText('Get ready');
-  await expect(page.getByTestId('caption-name')).toHaveText(FIXED);
   await expect(page.getByTestId('leaderboard-name')).toHaveText(FIXED);
+  // Version 5 hooks: visible name tags (a pool of 50, hidden ones carry `hidden`) show only the new race's names.
+  await expect
+    .poll(async () => {
+      const tags = await page.locator('[data-testid=name-tag]:not([hidden])').allTextContents();
+      return tags.length > 0 && tags.every((t) => FIXED.includes(t));
+    })
+    .toBe(true);
 });
 
 test('RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement', async ({ page }) => {
@@ -21,7 +27,7 @@ test('RV-FE-08: Race again with no READY frame drops the old pin, find text and 
   await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
   await page.getByTestId('find-input').fill('Khoa');
   await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
-  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
+  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
   await page.evaluate(() => window.__arenaTest!.raceAgain());
   await expect(status(page)).toHaveText('Get ready');
   await expect(page.getByTestId('strip-pin')).toBeHidden();

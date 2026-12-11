@@ -8,8 +8,23 @@ const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES) =>
 const input = (p: Page) => p.getByTestId('find-input');
 const follow = (p: Page) => p.getByTestId('follow-leader');
 const live = (p: Page) => p.getByTestId('find-live');
-const focusPlate = (p: Page) => p.getByTestId('caption-plate').and(p.locator('[aria-current="true"]'));
-const focusName = (p: Page) => focusPlate(p).getByTestId('caption-name');
+/** Version 5 hooks: the followed runner's name tag (`data-lane` equals the camera's followed lane). */
+const followedName = (p: Page) =>
+  p.evaluate(() => {
+    const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
+    return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.textContent ?? null;
+  });
+const expectFollowed = (p: Page, name: string, timeout?: number) => expect.poll(() => followedName(p), { timeout }).toBe(name);
+/** The camera follows the leader: the followed lane is ranked 1st and its tag is the leader's. */
+const expectLeaderFollowed = (p: Page) =>
+  expect
+    .poll(() =>
+      p.evaluate(() => {
+        const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
+        return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.classList.contains('leader') ?? false;
+      }),
+    )
+    .toBe(true);
 const racing = (p: Page, lang: 'vi' | 'en' = 'vi') =>
   expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 30_000 });
 
@@ -26,7 +41,7 @@ test('e: find and Follow leader are disabled in the countdown and at the finish;
   await racing(page);
   await input(page).fill('Đức');
   await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
-  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 100_000 });
   await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
   // RV-FE-12: Escape at FINISHED keeps the field, the announcement and the pin.
@@ -34,6 +49,18 @@ test('e: find and Follow leader are disabled in the countdown and at the finish;
   await expect(input(page)).toHaveValue('Đức');
   await expect(live(page)).toContainText('Đức');
   await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+});
+
+test('A-201: on the start line (READY) a single find pins the runner and the camera follows it', async ({ page }) => {
+  await page.goto(`arena.html?seed=1&clock=60&lang=vi&hold=1&names=${encodeURIComponent(NAMES.join('|'))}`);
+  await expect(page.getByTestId('leaderboard-name')).toHaveText(NAMES, { timeout: 30_000 }); // lanes 0 to 4, no ranks
+  await expect(page.getByTestId('leaderboard-rank')).toHaveCount(0);
+  await expect(input(page)).toHaveAttribute('aria-disabled', 'false');
+  await input(page).fill('Đức');
+  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+  await expect(live(page)).toContainText('Đức');
+  await expectFollowed(page, 'Đức');
+  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-start-line.png` });
 });
 
 test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader', async ({ page }) => {
@@ -61,13 +88,13 @@ test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns 
   await input(page).fill('thu ha');
   await expect(live(page)).toContainText('Đã tìm thấy Thu Hà, hạng');
   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà');
-  await expect(focusName(page)).toHaveText('Thu Hà');
+  await expectFollowed(page, 'Thu Hà');
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-cut.png` });
   const ms = await held;
   expect(ms).toBeGreaterThanOrEqual(2980); // the 3,000 ms cut, within a frame
   expect(ms).toBeLessThan(3300); // plus at most the 250 ms texture wait
-  await expect(focusPlate(page).getByTestId('caption-rank')).toHaveText('1');
+  await expectLeaderFollowed(page);
   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà'); // the pin stays until the field is cleared
 });
 
@@ -90,7 +117,7 @@ test('a, c: several matches list up to 10 in rank order; arrows and Enter pick o
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('find-result')).toHaveCount(0);
   await expect(page.getByTestId('strip-pin')).toHaveText(listed[1]!);
-  await expect(focusName(page)).toHaveText(listed[1]!);
+  await expectFollowed(page, listed[1]!);
 });
 
 test('a, c: none says not found in the active language; an empty field shows nothing', async ({ page }) => {
@@ -113,10 +140,10 @@ test('d: Follow leader while released returns at once; pressing it while pressed
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
   await input(page).fill('Đức');
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
-  await expect(focusName(page)).toHaveText('Đức');
+  await expectFollowed(page, 'Đức');
   await follow(page).click();
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
-  await expect(focusPlate(page).getByTestId('caption-rank')).toHaveText('1');
+  await expectLeaderFollowed(page);
 });
 
 test('b: a new find during a cut restarts the 3 s with the new target', async ({ page }) => {
@@ -124,15 +151,15 @@ test('b: a new find during a cut restarts the 3 s with the new target', async ({
   await racing(page);
   const notice = page.getByTestId('cut-notice');
   await input(page).fill('Thu');
-  await expect(focusName(page)).toHaveText('Thu Hà');
+  await expectFollowed(page, 'Thu Hà');
   // QA-01: wait on the cut's own countdown, not a sleep: "1 giây" left means at least 2 s into the cut.
   await expect(notice).toContainText('Thu Hà. Quay về người dẫn đầu sau 1 giây');
   await input(page).fill('Đức');
-  await expect(focusName(page)).toHaveText('Đức');
+  await expectFollowed(page, 'Đức');
   await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 3 giây');
   // At least 2 s into the new cut, so more than 3 s after the first find: the restarted cut still holds.
   await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 1 giây', { timeout: 4000 });
-  await expect(focusName(page)).toHaveText('Đức');
+  await expectFollowed(page, 'Đức');
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
 });
 

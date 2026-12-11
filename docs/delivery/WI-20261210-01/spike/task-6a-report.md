@@ -2,7 +2,7 @@
 
 WI-20261210-01. The current result is the re-measure after rows 33 to 36 (FE lane attempt 4, arena at `a61a600`) and the start-line hold of row 37 (FE lane attempt 5). The attempt-2 measurement below it is superseded.
 
-**Result (current):** on the reference Mac (MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080), all 12 re-measured 200-runner races meet NFR-01 (median 120.5 fps, 1% low 96.2 to 106.4 fps), with 0 tag collisions, the leader's and the followed runner's tags always shown, and peak texture 53.4 to 54.4 MB of 64 MB. Overlap is reported, not gated (AC-FE-26 b as amended by row 34). Start-line pop-in: see "Start-line hold (row 37)" at the end. The iPhone row is NOT PROVEN (row 27).
+**Result (current):** on the reference Mac (MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080), all 12 re-measured 200-runner races meet NFR-01 (median 120.5 fps, 1% low 96.2 to 106.4 fps), with 0 tag collisions, the leader's and the followed runner's tags always shown, and peak texture 53.4 to 54.4 MB of 64 MB. Overlap is reported, not gated (AC-FE-26 b as amended by row 34). Start-line pop-in: 0 frames in the 60 s and 300 s races after the start-line hold ("Start-line hold (row 37)" at the end). The iPhone row is NOT PROVEN (row 27).
 
 **Gate:** closed. Virgo's Task 6.a answers are rows 30 to 32 and, for the rows 33 to 36 re-measure, his go of 2026-12-11 in row 37 of `handoff.md`.
 
