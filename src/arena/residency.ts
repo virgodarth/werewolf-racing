@@ -165,6 +165,11 @@ export class Residency {
     return true;
   }
 
+  /** Row 37: true when every drawn, non-failed role has the strip of its wanted animation resident (start-line hold). */
+  allReady(entries: readonly { roleId: string; anim: Anim }[], failed: ReadonlySet<string>): boolean {
+    return entries.every((e) => failed.has(e.roleId) || this.resident.has(keyOf(e.roleId, e.anim)));
+  }
+
   /** AC-FE-07 c: counts a frame in which a drawn, non-failed role shows the placeholder. */
   /**
    * AC-FE-15 e: a frame with a drawn role on the placeholder counts as pop-in, except within 250 ms after that

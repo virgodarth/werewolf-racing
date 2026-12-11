@@ -1,7 +1,7 @@
 // Task 6.a measurement (AC-FE-14, A-200, A-205): headed Chrome at 1920x1080, 200 runners, the 60 s and 300 s presets,
 // three seeds each, with the leader followed and with `find=5` (the runner ranked 5th at 2 s after GO, held all race).
 // Needs the production build served first:  pnpm build && pnpm exec vite preview --host 127.0.0.1 --port 4180
-// Usage: node docs/delivery/WI-20261210-01/spike/measure-6a.mjs <out dir> [port] [clocks, e.g. 60,300] [headless 0|1]
+// Usage: node docs/delivery/WI-20261210-01/spike/measure-6a.mjs <out dir> [port] [clocks, e.g. 60,300] [headless 0|1] [modes, e.g. leader,find5] [seeds, e.g. 1,2,3]
 // FE3-01: one browser per race, a per-race timeout of clock + 120 s, and a log line every 10 s with the arena's frame
 // counters and document.visibilityState, so a stopped rAF can be told from a stuck race. Run it under caffeinate -dimsu.
 import { chromium } from '@playwright/test';
@@ -11,6 +11,8 @@ const out = process.argv[2] ?? '.';
 const port = process.argv[3] ?? '4180';
 const clocks = (process.argv[4] ?? '60,300').split(',').map(Number);
 const headless = process.argv[5] === '1';
+const modes = (process.argv[6] ?? 'leader,find5').split(',');
+const seeds = (process.argv[7] ?? '1,2,3').split(',').map(Number);
 const BASE = `http://127.0.0.1:${port}/arena.html`;
 const launch = () =>
   chromium.launch({
@@ -21,8 +23,8 @@ const launch = () =>
 const rows = [];
 
 for (const clock of clocks) {
-  for (const mode of ['leader', 'find5']) {
-    for (const seed of [1, 2, 3]) {
+  for (const mode of modes) {
+    for (const seed of seeds) {
       const browser = await launch();
       const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
       const query = `n=200&seed=${seed}&clock=${clock}&lang=vi${mode === 'find5' ? '&find=5' : ''}`;

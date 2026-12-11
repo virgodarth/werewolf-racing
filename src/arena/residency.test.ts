@@ -184,6 +184,21 @@ describe('residency (AC-FE-07 b to f)', () => {
     expect(r.popInFrames).toBe(1);
   });
 
+  it('row 37: the start line holds until every drawn, non-failed role has its wanted strip resident', async () => {
+    const host = new FakeHost();
+    host.auto = false;
+    const r = new Residency(host, blobFor);
+    const failed = new Set(['BAD']);
+    const drawn = [{ roleId: 'R1', anim: 'idle' as const }, { roleId: 'BAD', anim: 'idle' as const }];
+    expect(r.allReady([], failed)).toBe(true);
+    r.update([keyOf('R1', 'idle')]);
+    expect(r.allReady(drawn, failed)).toBe(false);
+    host.waiting.forEach((f) => f());
+    await flush();
+    expect(r.allReady(drawn, failed)).toBe(true);
+    expect(r.allReady([{ roleId: 'R1', anim: 'run' }], failed)).toBe(false);
+  });
+
   it('AC-FE-15 e: within 250 ms after a runner animation change at its crossing or at FINISHED a placeholder counts apart', () => {
     const host = new FakeHost();
     host.auto = false;

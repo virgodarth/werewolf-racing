@@ -156,3 +156,18 @@ Either way it is a decision for Virgo, not taken here.
 - The iPhone (NFR-02): NOT PROVEN, as before.
 - A pixel diff of the 512x64 cell strips against full-size strips drawn at 0.5x: not made. The screenshots were checked by eye.
 - Row-34-only and row-35-only runs were started and then stopped when the next amendment arrived. They are not reported.
+
+## Start-line hold (row 37)
+
+FE lane attempt 5, 2026-12-11. Virgo's answer "Hold start line" (handoff.md row 37): on the start line and in the countdown no runner is drawn until every drawn runner's strip for its current animation is resident (`Residency.allReady`, a role whose art failed excepted, as `popInFrames` already excepts it). Arena at `b9fbf87` plus the hold; the hold is in the commit that adds this section.
+
+**Result:** `popInFrames` = 0 in both races, before GO and after; `finishPlaceholderFrames` = 0.
+
+| Clock | Follow | Seed | popInFrames | finishPlaceholderFrames | Median fps | 1% low fps | Peak texture MB | Tags visible mean | Tag collisions |
+|---|---|---|---|---|---|---|---|---|---|
+| 60 s | leader | 1 | 0 | 0 | 120.5 | 107.5 | 53.4 | 18.5 | 0 |
+| 300 s | leader | 1 | 0 | 0 | 120.5 | 107.5 | 53.4 | 21.9 | 0 |
+
+How it ran: MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080, one browser per race, `pnpm build` served by `vite preview` on 127.0.0.1:4180; `caffeinate -dimsu node docs/delivery/WI-20261210-01/spike/measure-6a.mjs <out> 4180 60,300 0 leader 1` (the script now takes the follow modes and seeds as optional arguments). Raw data: `task-6a-mac-row37.json`.
+
+Limit: the harness presses Start at once, so the hold ran inside the 3 s countdown and the strips were resident well before GO. If a host pressed Start and the art took longer than the countdown, the runners would show with the placeholder from GO; that case was not measured.

@@ -385,6 +385,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     ticks: 0,
     draws: 0,
     wantedWhileInactive: 0,
+    startLineHeld: false,
   };
 
   let destroyed = false;
@@ -538,11 +539,23 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const under = scene.under.clear();
       const shownStrips: { roleId: string; anim: Anim; msSinceFinishChange: number | null }[] = [];
       trace.shown = [];
+      // Row 37 (Virgo, 2026-12-11, "Hold start line"): on the start line and in the countdown no runner shows until
+      // every drawn runner's strip is resident, so no placeholder is ever seen there (popInFrames 0 before GO).
+      const held =
+        atStart &&
+        !residency.allReady(
+          pick.drawn.flatMap((d) => {
+            const p = snap.participants[d.lane];
+            return p ? [{ roleId: p.roleId, anim: animOf(d.lane) }] : [];
+          }),
+          failedRoles,
+        );
+      trace.startLineHeld = held;
       scene.sprites.forEach((sp, i) => {
         const d = pick.drawn[i];
         const p = d && snap.participants[d.lane];
         const role = p && roles.get(p.roleId);
-        if (!d || !role) {
+        if (!d || !role || held) {
           sp.setVisible(false);
           return;
         }
