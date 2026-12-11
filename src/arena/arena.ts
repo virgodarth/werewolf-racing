@@ -6,7 +6,7 @@ import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
-import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
 import { baselineY, candidates, figureBox, MAX_DRAWN, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
@@ -88,6 +88,8 @@ export interface ArenaStats {
   xShareInside: number;
   longestPanMs: number;
   sceneryTextureBytes: number;
+  /** FE2-01: frames in which the leader's or followed runner's figure waited for its first strip (no placeholder shown). */
+  keyArtWaitFrames: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
@@ -317,6 +319,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     xShareFrames: 0,
     xShareInside: 0,
     longestPanMs: 0,
+    keyArtWaitFrames: 0,
   };
   /** Harness-only trace for the finish e2e checks: what each drawn lane shows, and when. */
   const trace = {
@@ -438,9 +441,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
     const box = (l: number, scale: number) => figureBox(xOf(l), baselineY(rowOf(l), H), scale);
     // Rule 4: a figure outside the race area is not drawn (the leader and the followed runner still are).
+    // FE2-01: a figure whose role has no strip resident yet waits off the draw list (as an overlap skip does), so it
+    // never shows the placeholder; the leader and the followed runner are always drawn.
+    const roleOf = (l: number) => snap.participants[l]?.roleId ?? '';
+    const anyResident = (l: number) => ANIMS.some((a) => residency.isReady(keyOf(roleOf(l), a))) || failedRoles.has(roleOf(l));
     const onScreen = cands.filter((l) => {
       const x = xOf(l);
-      return x > -40 && x < W + 40;
+      return x > -40 && x < W + 40 && (l === leader || l === followed || anyResident(l));
     });
     const pick = pickDrawn({ candidates: onScreen, leader, followed, box, skipped });
     skipped = pick.skipped;
@@ -490,10 +497,20 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         }
         const anim = animOf(d.lane);
         const since = animClock.since(d.lane, anim, now);
+        if (!anyResident(d.lane)) {
+          // FE2-01: the leader or the followed runner just after GO, before any strip of its role has decoded (a frame or
+          // two): its ring and tag show, the figure waits, and no placeholder is shown. Counted apart for the report.
+          sp.setVisible(false);
+          stats.keyArtWaitFrames++;
+          return;
+        }
         const m = movedBy.get(d.lane) as { x: number; frame: number; bob: number };
         const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, since, reduced) : m.frame;
         const finishChange = anim === 'victory' || anim === 'defeat' || (anim === 'idle' && !atStart);
-        shownStrips.push({ roleId: role.id, anim, msSinceFinishChange: finishChange ? now - since : null });
+        // FE2-01: until this animation's strip is resident, the role's own resident strip stands in (frame 0 of it),
+        // so a change of animation never shows the placeholder; the placeholder only for a role with nothing resident.
+        const shownAnim = residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
+        shownStrips.push({ roleId: role.id, anim: shownAnim, msSinceFinishChange: finishChange ? now - since : null });
         const baseline = baselineY(d.row, H);
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
@@ -503,12 +520,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60, 13);
           under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50, 8);
         }
-        const pickTex = spriteFor(role, anim, (k) => residency.isReady(k));
+        const pickTex = spriteFor(role, shownAnim, (k) => residency.isReady(k));
         if (!phaser.textures.exists(pickTex.key)) {
           sp.setVisible(false); // placeholder itself not loaded yet
           return;
         }
-        sp.setTexture(pickTex.key, frameNo);
+        sp.setTexture(pickTex.key, shownAnim === anim ? frameNo : 0);
         if (pickTex.tint === null) sp.clearTint();
         else sp.setTint(pickTex.tint);
         sp.setPosition(m.x, baseline - m.bob).setScale(d.scale).setDepth(10 + d.row + (d.lane === followed ? 0.5 : 0)).setVisible(true);

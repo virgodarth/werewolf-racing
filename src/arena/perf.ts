@@ -25,6 +25,7 @@ export const PERF_FIELDS = [
   'longestPanMs',
   'sceneryTextureBytes',
   'racingFrames',
+  'keyArtWaitFrames',
 ] as const;
 
 export interface ArenaPerf {
@@ -55,6 +56,7 @@ export interface ArenaPerf {
   longestPanMs: number;
   sceneryTextureBytes: number;
   racingFrames: number;
+  keyArtWaitFrames: number;
 }
 
 /** The arena counters perfResult reads. */
@@ -77,6 +79,7 @@ export interface ArenaCounters {
   xShareInside: number;
   longestPanMs: number;
   sceneryTextureBytes: number;
+  keyArtWaitFrames: number;
 }
 
 /** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
@@ -111,6 +114,7 @@ export function perfResult(
     longestPanMs: stats.longestPanMs,
     sceneryTextureBytes: stats.sceneryTextureBytes,
     racingFrames: stats.racingFrames,
+    keyArtWaitFrames: stats.keyArtWaitFrames,
   };
 }
 
