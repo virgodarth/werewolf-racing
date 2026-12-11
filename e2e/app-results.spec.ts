@@ -20,6 +20,10 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   await expect(rows).toHaveCount(3);
   for (let i = 0; i < 3; i++) await expect(rows.nth(i)).toContainText(new RegExp(`^${i + 1}Người chạy \\d{3}\\d+,\\d\\d giây$`));
   await expect(screen(page, 'verification')).toHaveAttribute('data-variant', 'finish');
+  // RV-UX-SB-04: the referee panel over the still only: no name tags, no ranked list; RV-UX-SB-02: focus on the panel
+  await expect(page.getByTestId('leaderboard-list')).toBeHidden();
+  await expect(page.getByTestId('name-tag').first()).toBeHidden();
+  await expect(panel).toBeFocused();
   await evidence(page, 'verification-success-vi');
   await flowIs(page, 'Podium', 5_000);
   const held = (await page.evaluate(() => performance.now())) - t0;

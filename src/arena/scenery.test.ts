@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ditherSpecks, TrackScroll, PARALLAX_FAR, PARALLAX_FORE, PARALLAX_MID, PARALLAX_NEAR, planScenery, REDUCED_STEP, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { ditherSpecks, finishLook, TrackScroll, PARALLAX_FAR, PARALLAX_FORE, PARALLAX_MID, PARALLAX_NEAR, planScenery, REDUCED_STEP, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import scenerySource from './scenery.ts?raw';
 
 const AREA = { x0: 0, y0: 48, w: 1280, h: 608 };
@@ -76,5 +76,11 @@ describe('scenery (AC-FE-13, A-155, A-182)', () => {
     expect(t.at({ center: 0.2, span: 0.05 }, AREA.w)).toBeCloseTo(((0.2 - 0.02) * AREA.w) / 0.05, 6);
     // reduced motion still steps whatever scroll it is given
     expect(planScenery({ center: 0.5, span: 0.1 }, AREA, true, 1000).scroll % REDUCED_STEP).toBe(0);
+  });
+
+  it('RV-FE-S5-02, RV-UX-SB-04: the race draws the checkered line; Verification a signal line, or none when every place is random', () => {
+    expect(finishLook(false, undefined)).toBe('checker');
+    expect(finishLook(true, [{ method: 'finish' }, { method: 'timeout' }])).toBe('signal');
+    expect(finishLook(true, [{ method: 'timeout' }, { method: 'timeout' }, { method: 'timeout' }])).toBe('none');
   });
 });

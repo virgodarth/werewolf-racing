@@ -98,3 +98,12 @@ export function ditherSpecks(scroll: number, area: Area, rows: number): { x: num
   }
   return out;
 }
+
+/** The finish line: checkered in the race; in Verification a 4 px signal line, or none when every place is random (A-179). */
+export type FinishLook = 'checker' | 'signal' | 'none';
+
+/** RV-FE-S5-02 (Virgo, 2026-12-11): the all-random Verification neither draws nor centres on the finish line. */
+export function finishLook(still: boolean, places: readonly { method: string }[] | undefined): FinishLook {
+  if (!still) return 'checker';
+  return places && places.length > 0 && places.every((p) => p.method === 'timeout') ? 'none' : 'signal';
+}

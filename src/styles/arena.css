@@ -574,3 +574,9 @@
   left: 11px;
   font-size: 12px;
 }
+
+/* Verification's still (A-179, RV-UX-SB-04): the referee panel over the still, no name tags and no ranked list. */
+.ar-root[data-still] .ar-tags,
+.ar-root[data-still] .ar-board {
+  visibility: hidden;
+}

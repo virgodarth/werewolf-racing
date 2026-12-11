@@ -17,7 +17,7 @@ import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
-import { ditherSpecks, planScenery, TrackScroll, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { ditherSpecks, finishLook, type FinishLook, planScenery, TrackScroll, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -205,7 +205,7 @@ class ArenaScene extends Phaser.Scene {
 }
 
 /** FR-62, A-182: sky, far hills (0.15), near trees and fence (0.5), the track with world-fixed dither, rows, markers, lines. */
-function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean, travel: number): { markers: { pct: number; x: number }[] } {
+function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean, travel: number, finishLook: FinishLook = 'checker'): { markers: { pct: number; x: number }[] } {
   const p = planScenery(view, AREA, reduced, travel);
   const px = SCENERY_PX;
   g.clear();
@@ -268,7 +268,8 @@ function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolea
     g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
   }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
-  if (p.finishX !== null) {
+  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.flower).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
+  else if (p.finishX !== null && finishLook === 'checker') {
     for (let y = TRACK_TOP, i = 0; y < TRACK_END; y += px, i++) {
       g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);
       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
@@ -479,7 +480,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const atStart = state === 'READY' || state === 'START_COUNTDOWN';
     const cands = candidates(state, atStart ? Array.from({ length: n }, (_, l) => l) : ranked, found);
     const reduced = reducedMotion.matches;
-    const target = still
+    // RV-FE-S5-02 (Virgo, 2026-12-11): when every place is a random pick the still neither centres on nor draws the
+    // finish line; the camera frames the pack as in the race.
+    const look = finishLook(still !== null, snap.places);
+    const target = look === 'signal'
       ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }).span }
       : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: flow === 'FinalStretch' });
     const view = camera.step(target, followed, dt, reduced);
@@ -529,7 +533,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (active && ready && n > 0) {
       trace.draws++;
       trace.at = now;
-      const { markers } = drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w));
+      const { markers } = drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look);
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(
@@ -737,6 +741,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
     showStill(p) {
       still = p ? p.map(cap1) : null;
+      // RV-UX-SB-04: Verification shows the still and the referee panel only: no name tags, no ranked list (A-179).
+      if (still) root.dataset.still = '';
+      else delete root.dataset.still;
     },
     destroy() {
       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
