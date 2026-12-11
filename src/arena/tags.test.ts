@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutTags, TAG_MAX, tagText, type TagFigure } from './tags';
+import { layoutTags, TAG_CAP, TAG_MAX, tagText, type TagFigure } from './tags';
 import tagsSource from './tags.ts?raw';
 
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
@@ -58,5 +58,38 @@ describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
     expect(tags.find((t) => t.lane === 2)!.kind).toBe('leader');
     expect(tags.find((t) => t.lane === 1)!.kind).toBe('followed');
     expect(tagsSource).not.toMatch(/rank\s*\+\s*1|`#\$\{/);
+  });
+
+  it('AC-FE-10 (amended, row 36): up to 50 tags, by rank after the followed runner and the leader; nothing past the 50th', () => {
+    expect(TAG_CAP).toBe(50);
+    const figures = Array.from({ length: 80 }, (_, l) => fig(l, 200 + (l % 10) * 100, 100 + Math.floor(l / 10) * 70));
+    const order = figures.map((f) => f.lane);
+    const tags = layoutTags({ figures, order, leader: 70, followed: 75, size: () => ({ w: 40, h: 14 }), area: AREA });
+    expect(tags).toHaveLength(50);
+    expect(tags[0]!.lane).toBe(75);
+    expect(tags[1]!.lane).toBe(70);
+    expect(tags.slice(2).map((t) => t.lane)).toEqual(order.filter((l) => l !== 70 && l !== 75).slice(0, 48));
+  });
+
+  it('AC-FE-10 (amended, row 36): a crowded plain tag first shrinks to the small size (12 px at 1080p), then hides; never a collision', () => {
+    const big = { w: 80, h: 20 };
+    const small = { w: 50, h: 15 };
+    const sizeOf = (_l: number, sm: boolean) => (sm ? small : big);
+    // two figures one above the other: the second's full tag would hit the first's; the small one fits under it
+    const figures = [fig(1, 400, 300), fig(2, 400, 318)];
+    const tags = layoutTags({ figures, order: [1, 2], leader: 1, followed: null, size: sizeOf, area: AREA });
+    expect(tags[0]).toMatchObject({ lane: 1, small: false, hidden: false });
+    expect(tags[1]).toMatchObject({ lane: 2, small: true, hidden: false });
+    expect(tags[1]!.h).toBe(15);
+    // a third right on top of the second: neither size fits, so it hides
+    const three = layoutTags({ figures: [...figures, fig(3, 400, 319)], order: [1, 2, 3], leader: 1, followed: null, size: sizeOf, area: AREA });
+    expect(three[2]).toMatchObject({ lane: 3, hidden: true });
+    const shown = three.filter((t) => !t.hidden);
+    for (let i = 0; i < shown.length; i++)
+      for (let j = i + 1; j < shown.length; j++) {
+        const a = shown[i]!;
+        const b = shown[j]!;
+        expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).toBe(false);
+      }
   });
 });

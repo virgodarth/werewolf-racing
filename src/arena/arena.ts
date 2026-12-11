@@ -13,7 +13,7 @@ import { baselineY, candidates, coverSpread, figureBox, footY, inView, mostCover
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FindCut } from './find';
-import { BAR_W, BAR_X, BAR_Y, Overlay, TAG_H } from './overlay';
+import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
@@ -94,6 +94,7 @@ export interface ArenaStats {
   mostCoveredMaxShare: number;
   mostCoveredMeanShare: number;
   mostCoveredRunners: number;
+  visibleTagsMax: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
@@ -368,6 +369,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     xShareInside: 0,
     longestPanMs: 0,
     drawnMax: 0,
+    visibleTagsMax: 0,
   };
   /** Row 35 report: RACING frames in which each lane was the most covered figure. */
   const mostCoveredCounts = new Map<number, number>();
@@ -501,7 +503,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const drawnSet = new Set(drawnList.map((d) => d.lane));
     const rankOrder = atStart ? all : ranked;
     const drawnRank = [followed, leader, ...rankOrder].filter((l, i, arr) => drawnSet.has(l) && arr.indexOf(l) === i);
-    const tagged = new Set([followed, leader, ...cands]);
 
     const crossed = (l: number) => (snap.positions[l] ?? 0) >= 1;
     const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
@@ -580,16 +581,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       residency.shown(shownStrips, failedRoles);
 
       // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
-      const figures = pick.drawn.filter((d) => tagged.has(d.lane)).map((d) => {
+      const figures = pick.drawn.map((d) => {
         const m = movedBy.get(d.lane) as { x: number; bob: number };
         return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
       });
       const tags = layoutTags({
         figures,
-        order: drawnRank.filter((l) => tagged.has(l)),
+        order: drawnRank, // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it)
         leader,
         followed: followed === leader ? null : followed,
-        size: (l) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), l === leader ? 'leader' : l === followed ? 'followed' : 'plain'),
+        size: (l, small) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), `${l === leader ? 'leader' : l === followed ? 'followed' : 'plain'}${small ? ' small' : ''}`),
         area: AREA_BOX,
       });
 
@@ -623,7 +624,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   /** Task 6.a counters over RACING frames (AC-FE-14 b, AC-FE-26 b to d, A-200). */
   const measure = (
     figs: { lane: number; box: Box }[],
-    tags: readonly { lane: number; x: number; y: number; hidden: boolean }[],
+    tags: readonly { lane: number; x: number; y: number; w: number; h: number; hidden: boolean }[],
     leader: number,
     followed: number,
     xOf: (l: number) => number,
@@ -638,7 +639,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (buried !== null) mostCoveredCounts.set(buried, (mostCoveredCounts.get(buried) ?? 0) + 1);
     const shown = tags.filter((t) => !t.hidden);
     stats.visibleTagsSum += shown.length;
-    const tagBox = (t: { lane: number; x: number; y: number }) => ({ x0: t.x, y0: t.y, x1: t.x + overlay.tagSize(tagText(lastSnap?.participants[t.lane]?.name ?? ''), t.lane === leader ? 'leader' : t.lane === followed ? 'followed' : 'plain').w, y1: t.y + TAG_H });
+    stats.visibleTagsMax = Math.max(stats.visibleTagsMax, shown.length);
+    const tagBox = (t: { x: number; y: number; w: number; h: number }) => ({ x0: t.x, y0: t.y, x1: t.x + t.w, y1: t.y + t.h });
     let collide = false;
     for (let i = 0; i < shown.length && !collide; i++)
       for (let j = i + 1; j < shown.length; j++) if (overlapShare(tagBox(shown[i]!), tagBox(shown[j]!)) > 0) collide = true;

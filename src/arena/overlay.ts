@@ -4,7 +4,7 @@ import type { Role, Snapshot } from '../engine';
 import { rowMoves, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import type { ProgressPlan } from './progress';
-import { tagText, type PlacedTag } from './tags';
+import { TAG_CAP, tagText, type PlacedTag } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
 /** What the find controls show this frame; arena.ts owns the FindCut state. */
@@ -31,10 +31,12 @@ const NAME_MIN_PX = 9;
 export const BAR_X = 470;
 export const BAR_W = 770;
 export const BAR_Y = 684;
-const MAX_TAGS = 10;
+const MAX_TAGS = TAG_CAP; // row 36: the pool of 50 tag elements, made once
 const MAX_MARKERS = 12;
 /** Tag height in stage px: 15 px text at 1080p with 4 px padding (10 px and 2.67 px on the stage). */
 export const TAG_H = 18;
+/** Row 36: the small tag, 12 px text at 1080p (NFR-15's floor). */
+export const TAG_H_SMALL = 14.67;
 
 /** What the overlay shows this frame besides the snapshot; arena.ts plans it. */
 export interface OverlayFrame {
@@ -427,7 +429,7 @@ export class Overlay {
       Object.assign(probe, { textContent: was.text, hidden: was.hidden, className: was.cls });
       if (w > 0) this.tagWidth.set(key, w);
     }
-    return { w: w || text.length * 6 + 10, h: TAG_H };
+    return { w: w || text.length * 6 + 10, h: kind.includes('small') ? TAG_H_SMALL : TAG_H };
   }
 
   /** FR-52, R-016: HTML tags over the canvas, names through textContent only, no rank (A-187). */
@@ -440,7 +442,7 @@ export class Overlay {
       }
       const text = tagText(snap.participants[tag.lane]?.name ?? '');
       if (t.textContent !== text) t.textContent = text;
-      const cls = `ar-tag ${tag.kind}`;
+      const cls = `ar-tag ${tag.kind}${tag.small ? ' small' : ''}`;
       if (t.className !== cls) t.className = cls;
       t.style.transform = `translate(${Math.round(tag.x)}px, ${Math.round(tag.y)}px)`;
       t.dataset.lane = String(tag.lane);

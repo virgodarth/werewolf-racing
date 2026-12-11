@@ -44,7 +44,7 @@ test('TC-Q13 one runner: one name tag, one row, wins', async ({ page }) => {
   await expect(status(page)).toHaveText(/Finished|Đã về đích/, { timeout: 60_000 });
 });
 
-test('TC-Q14 never more than 10 name tags over a 200-runner race', async ({ page }) => {
+test('TC-Q14 never more than 50 name tags (row 36) over a 200-runner race', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('arena.html?n=200&seed=2&clock=60&lang=en');
   await expect(page.locator('[data-testid=name-tag]:visible')).not.toHaveCount(0, { timeout: 60_000 });
@@ -53,7 +53,7 @@ test('TC-Q14 never more than 10 name tags over a 200-runner race', async ({ page
     while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=name-tag]:not([hidden])').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
     return { m, min };
   });
-  expect(max.m).toBeLessThanOrEqual(10);
+  expect(max.m).toBeLessThanOrEqual(50); // row 36: up to 50 tags
   expect(max.min).toBeGreaterThanOrEqual(1);
 });
 

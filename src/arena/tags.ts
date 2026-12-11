@@ -3,6 +3,8 @@
 import type { Box } from './draw';
 
 export const TAG_MAX = 18;
+/** Row 36 (Virgo, 2026-12-11, "Track tags, up to 50"): at most 50 tags, by rank after the followed runner and the leader. */
+export const TAG_CAP = 50;
 /** The tag's centre sits at 55% of the figure's height, measured up from the feet. */
 const AT_HEIGHT = 0.55;
 const GAP = 4;
@@ -27,6 +29,10 @@ export interface PlacedTag {
   y: number;
   kind: TagKind;
   hidden: boolean;
+  /** Row 36: shrunk to the small size (12 px at 1080p, NFR-15's floor) because the full one did not fit. */
+  small: boolean;
+  w: number;
+  h: number;
 }
 
 export interface TagInput {
@@ -35,7 +41,8 @@ export interface TagInput {
   order: readonly number[];
   leader: number;
   followed: number | null;
-  size(lane: number): { w: number; h: number };
+  /** The tag's size at full size, or at the small size. */
+  size(lane: number, small: boolean): { w: number; h: number };
   area: Box;
 }
 
@@ -60,11 +67,13 @@ export function layoutTags(input: TagInput): PlacedTag[] {
   const shown: Box[] = [];
   const out: PlacedTag[] = [];
   let followedTag: { x: number; y: number } | null = null;
-  for (const lane of walk) {
+  for (const lane of walk.slice(0, TAG_CAP)) {
     const f = byLane.get(lane) as TagFigure;
-    const { w, h } = input.size(lane);
-    let { x, y } = place(f, w, h, area);
     const kind: TagKind = lane === leader ? 'leader' : lane === followed ? 'followed' : 'plain';
+    const always = kind !== 'plain';
+    let small = false;
+    let { w, h } = input.size(lane, false);
+    let { x, y } = place(f, w, h, area);
     let box = { x0: x, y0: y, x1: x + w, y1: y + h };
     if (kind === 'leader' && followedTag && hit(box, shown[0] as Box)) {
       // the leader's tag stacks directly above the followed runner's
@@ -72,11 +81,17 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       y = followedTag.y - h;
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
-    const always = kind !== 'plain';
+    if (!always && shown.some((s) => hit(s, box))) {
+      // row 36: where crowded, try the small size before hiding
+      ({ w, h } = input.size(lane, true));
+      ({ x, y } = place(f, w, h, area));
+      box = { x0: x, y0: y, x1: x + w, y1: y + h };
+      small = true;
+    }
     const hidden = !always && shown.some((s) => hit(s, box));
     if (!hidden) shown.push(box);
     if (kind === 'followed') followedTag = { x, y };
-    out.push({ lane, x, y, kind, hidden });
+    out.push({ lane, x, y, kind, hidden, small, w, h });
   }
   return out;
 }

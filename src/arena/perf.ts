@@ -30,6 +30,7 @@ export const PERF_FIELDS = [
   'mostCoveredMaxShare',
   'mostCoveredMeanShare',
   'mostCoveredRunners',
+  'visibleTagsMax',
 ] as const;
 
 export interface ArenaPerf {
@@ -67,6 +68,8 @@ export interface ArenaPerf {
   mostCoveredMaxShare: number;
   mostCoveredMeanShare: number;
   mostCoveredRunners: number;
+  /** Row 36: the most tags visible in one RACING frame. */
+  visibleTagsMax: number;
 }
 
 /** The arena counters perfResult reads. */
@@ -95,6 +98,7 @@ export interface ArenaCounters {
   mostCoveredMaxShare: number;
   mostCoveredMeanShare: number;
   mostCoveredRunners: number;
+  visibleTagsMax: number;
 }
 
 /** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
@@ -134,6 +138,7 @@ export function perfResult(
     mostCoveredMaxShare: stats.mostCoveredMaxShare,
     mostCoveredMeanShare: stats.mostCoveredMeanShare,
     mostCoveredRunners: stats.mostCoveredRunners,
+    visibleTagsMax: stats.visibleTagsMax,
   };
 }
 

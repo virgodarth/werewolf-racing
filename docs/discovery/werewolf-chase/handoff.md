@@ -463,5 +463,6 @@ Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, Ma
 | 33 | "Don't zoom the first" | "Leader same size" | Amends AC-FE-09 (b): the leader-followed runner is drawn at 0.5x; only a found runner is drawn at 1.0x. Task 6.a overlap and drawn figures re-measured on this rule |
 | 34 | Runners vanish ("make them run as natural") | "Everyone in view", "5 lanes is ok", "add more surrounding landscape", "Amend in this build" | Amends AC-FE-09 (a) rows lane mod 5 and (c) no hide rule: every runner in the camera window is drawn; AC-FE-13 more scenery within budget; AC-FE-26 (b) and A-200 overlap reported, not gated; residency cap raised. Task 6.a re-measured for Virgo's go |
 | 35 | "The overlap should balance between chars" | "Stagger depth" | Amends AC-FE-09 (a): each runner has a lane-derived offset within its row, and draw order is by on-screen y across rows; overlap spread reported in the Task 6.a re-measure |
+| 36 | "Should display up to 50 chars name, not only top 10" | "Track tags, up to 50" | Amends AC-FE-10: name tags for up to 50 runners in view (priority by rank, leader and followed always), ≥ 12 px, 0 collisions; ranked list stays Top 10; tag count and fps in the Task 6.a re-measure |
 
 T-FE-15 onward may start.

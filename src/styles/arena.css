@@ -470,6 +470,12 @@
   font: 600 10px/12.67px var(--font-text);
   white-space: nowrap;
 }
+.ar-tag.small {
+  height: 14.67px;
+  padding: 2px 4px;
+  font-size: 8px; /* 12 px at 1080p, NFR-15's floor (row 36) */
+  line-height: 10.67px;
+}
 .ar-tag.leader {
   background: var(--color-signal);
   color: var(--color-plate);
