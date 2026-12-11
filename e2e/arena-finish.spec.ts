@@ -40,7 +40,7 @@ test('a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride 
   test.setTimeout(120_000);
   await page.goto('arena.html?n=30&seed=1&clock=30&lang=en');
   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
-  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(10).fill('idle'));
+  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(30).fill('idle')); // row 34: all 30 in view are drawn
   // QA-06: timing, not only the animation name. 1.2 s of idle frames, then 1.2 s of run frames.
   const idle = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'idle');
   expect(msPerFrame(idle)).toBeGreaterThan(135);

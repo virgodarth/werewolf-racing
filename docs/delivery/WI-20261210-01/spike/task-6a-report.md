@@ -138,7 +138,9 @@ Column notes:
 
 ### Pop-in (1 to 2 frames per race)
 
-`popInFrames` counts frames in which a drawn runner showed the faction placeholder. Before the cell-size strips, the headless 60 s run counted 1,306. With them, every run counts 1 or 2. The frames fall at the start, while about 390 idle and run strips decode. Two ways to reach 0 are open:
+`popInFrames` counts frames in which a drawn runner showed the faction placeholder. Before the cell-size strips, the headless 60 s run counted 1,306. With them, every run counts 1 or 2.
+
+Where the frames fall was measured in one headless 30 s race that logged each change of the counter: all of them came before GO, 0.79 to 0.95 s after the page loaded, with the status reading "Chuẩn bị" and 0 RACING frames counted. That is while about 390 idle and run strips decode on the start line. No 4xx response was seen in that run. Two ways to reach 0 are open:
 - keep the start line on READY until the drawn runners' strips are resident;
 - or count those first frames apart, as `finishPlaceholderFrames` does at the finish.
 
