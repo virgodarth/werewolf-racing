@@ -1,9 +1,9 @@
 // HTML overlay (A-108): top bar, name tags, the one ranked list, marker labels and the progress bar's text. DOM writes happen only
 // when a shown value changes.
 import type { Role, Snapshot } from '../engine';
-import { rowMoves, type BoardRows } from './board';
+import { changedSlots, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
-import type { ProgressPlan } from './progress';
+import { barLabelLefts, type ProgressPlan } from './progress';
 import { TAG_CAP, tagText, type PlacedTag } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
@@ -98,7 +98,7 @@ export class Overlay {
   private readonly follow = el('button', 'ar-follow', 'follow-leader');
   private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
-  private shown = { clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '' };
+  private shown = { clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '', labels: '' };
   private last: { snap: Snapshot; frame: OverlayFrame } | null = null;
   private message: Message = null;
   private options: number[] = [];
@@ -309,11 +309,20 @@ export class Overlay {
     if (pin) {
       this.pinLabel.textContent = snap.participants[pin.lane]?.name ?? '';
       this.pinLabel.lang = 'vi';
-      const x = BAR_X + pin.at * BAR_W;
-      const left = pin.at < 0.85;
-      this.pinLabel.style.left = left ? `${x}px` : '';
-      this.pinLabel.style.right = left ? '' : `${1280 - x}px`;
     }
+    this.shown.labels = ''; // re-place both bar labels (V-03)
+  }
+
+  /** V-03: the leader's and the pin's labels beside their own markers; apart when they would read as one. */
+  private placeBarLabels(p: ProgressPlan): void {
+    const key = `${this.shown.pct}|${this.shown.pin}`;
+    if (key === this.shown.labels) return;
+    this.shown.labels = key;
+    const lead = p.leader && p.leaderPct !== null && !this.leaderPct.hidden ? BAR_X + p.leader.at * BAR_W : null;
+    const pin = p.pin && !this.pinLabel.hidden ? BAR_X + p.pin.at * BAR_W : null;
+    const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.leaderPct.offsetWidth, pinX: pin, pinW: pin === null ? 0 : this.pinLabel.offsetWidth });
+    if (at.leader !== null) this.leaderPct.style.left = `${at.leader}px`;
+    if (at.pin !== null) this.pinLabel.style.left = `${at.pin}px`;
   }
 
   private applyStatic(): void {
@@ -334,7 +343,7 @@ export class Overlay {
   setStrings(strings: ArenaStrings, lang: Lang): void {
     this.strings = strings;
     this.lang = lang;
-    this.shown = { ...this.shown, clock: '', status: '', board: '', runners: -1, cut: '', pct: '' };
+    this.shown = { ...this.shown, clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
     this.applyStatic();
     this.say(this.message);
     if (this.last) this.update(this.last.snap, this.last.frame);
@@ -404,33 +413,45 @@ export class Overlay {
     const title = rows.mode === 'start' ? s.start_title : s.top10;
     this.boardTitle.textContent = title;
     this.boardBox?.setAttribute('aria-label', title);
-    const list = el(rows.mode === 'start' ? 'ul' : 'ol', rows.mode === 'start' ? 'start' : undefined, 'leaderboard-list');
-    list.append(
-      ...rows.lanes.map((lane, i) => {
-        const li = el('li', 'ar-row', 'leaderboard-row');
-        li.dataset.lane = String(lane);
-        if (rows.mode === 'top10') li.append(Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) }));
-        const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: snap.participants[lane]?.name ?? '' });
-        name.lang = 'vi'; // participant names are never translated (DA-15)
-        li.append(name);
-        return li;
-      }),
-    );
-    this.board.replaceWith(list);
-    this.board = list;
-    // AC-FE-12 c: a row that changes place slides from its old slot to its new one in 250 ms; none under reduced motion.
     const prev = this.boardMode === rows.mode ? this.boardLanes : [];
+    const sameRows = this.boardMode === rows.mode && this.board.children.length === rows.lanes.length;
     this.boardMode = rows.mode;
     this.boardLanes = rows.lanes;
-    if (rows.mode === 'top10' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const h = (list.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
-      for (const m of rowMoves(prev, rows.lanes)) {
-        (list.children[rows.lanes.indexOf(m.lane)] as HTMLElement).animate([{ transform: `translateY(${m.by * h}px)` }, { transform: 'none' }], {
-          duration: 250,
-          easing: 'ease-out',
-        });
-      }
+    const nameOf = (lane: number) => snap.participants[lane]?.name ?? '';
+    if (!sameRows) {
+      // A new mode or row count: one list, built afresh and swapped in place.
+      const list = el(rows.mode === 'start' ? 'ul' : 'ol', rows.mode === 'start' ? 'start' : undefined, 'leaderboard-list');
+      list.append(
+        ...rows.lanes.map((lane, i) => {
+          const li = el('li', 'ar-row', 'leaderboard-row');
+          li.dataset.lane = String(lane);
+          if (rows.mode === 'top10') li.append(Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) }));
+          const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: nameOf(lane) });
+          name.lang = 'vi'; // participant names are never translated (DA-15)
+          li.append(name);
+          return li;
+        }),
+      );
+      this.board.replaceWith(list);
+      this.board = list;
+    } else {
+      // Row 41 (V-01): fixed rows, the rank column never moves; a changed name crossfades in its row, at once under
+      // reduced motion.
+      const fade = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const moved = new Set(changedSlots(prev, rows.lanes));
+      rows.lanes.forEach((lane, i) => {
+        const li = this.board.children[i] as HTMLElement;
+        const name = li.querySelector('.ar-row-name') as HTMLElement;
+        // the same lane can carry another name in a new race (RV-FE-02)
+        if (!moved.has(i) && name.textContent === nameOf(lane)) return;
+        li.dataset.lane = String(lane);
+        name.textContent = nameOf(lane);
+        name.classList.remove('wrap');
+        name.style.fontSize = '';
+        if (fade) name.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      });
     }
+    const list = this.board;
     // Not laid out yet (hidden arena): measure again on the next frame.
     for (const name of list.querySelectorAll<HTMLElement>('.ar-row-name')) if (!fitListName(name)) this.shown.board = '';
   }
@@ -498,11 +519,9 @@ export class Overlay {
       this.leaderPct.hidden = pct === '';
       if (p.leader && p.leaderPct !== null) {
         this.leaderPct.textContent = fill(this.strings.leader_pct, { p: p.leaderPct });
-        const x = BAR_X + p.leader.at * BAR_W;
-        // clear of the end labels: kept between 8% and 88% of the bar
-        this.leaderPct.style.left = `${Math.min(BAR_X + BAR_W * 0.88, Math.max(BAR_X + BAR_W * 0.08, x)) - 30}px`;
       }
     }
+    this.placeBarLabels(p);
     const win = `${p.window.start.toFixed(4)}:${p.window.end.toFixed(4)}`;
     if (win !== this.shown.win) {
       this.shown.win = win;

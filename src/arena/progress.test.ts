@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planProgress } from './progress';
+import { barLabelLefts, planProgress } from './progress';
 
 const view = { center: 0.5, span: 0.1 };
 
@@ -30,5 +30,31 @@ describe('progress bar (AC-FE-12 a, b)', () => {
       expect(p.leaderPct).toBeNull();
       expect(p.window.start).toBe(0);
     }
+  });
+});
+
+describe('V-03 (AC-FE-12 a): the leader and followed labels never stack into one reading', () => {
+  const bar = { x0: 470, x1: 1240 };
+  const span = (left: number, w: number) => [left, left + w] as const;
+  it('equal positions: the two labels sit on opposite sides of the shared marker, each touching it, never over each other', () => {
+    for (const x of [480, 700, 1000, 1235]) {
+      const l = barLabelLefts({ ...bar, leaderX: x, leaderW: 70, pinX: x, pinW: 110 });
+      const [l0, l1] = span(l.leader!, 70);
+      const [p0, p1] = span(l.pin!, 110);
+      expect(l1 <= p0 || p1 <= l0).toBe(true); // no horizontal overlap
+      for (const [a, b] of [[l0, l1], [p0, p1]] as const) {
+        expect(a).toBeGreaterThanOrEqual(bar.x0 - 1e-9);
+        expect(b).toBeLessThanOrEqual(bar.x1 + 1e-9);
+      }
+      // each next to its own marker: the edge facing the marker is within 8 px of it (at either end of the bar, where one
+      // side has no room, the leader's touches it and the pin's sits beside the leader's)
+      expect(Math.min(Math.abs(l1 - x), Math.abs(l0 - x))).toBeLessThanOrEqual(8);
+      if (x >= 700 && x <= 1000) expect(Math.min(Math.abs(p1 - x), Math.abs(p0 - x))).toBeLessThanOrEqual(8);
+    }
+  });
+  it('apart: the leader label centres on its marker and the pin starts at its own', () => {
+    const l = barLabelLefts({ ...bar, leaderX: 1000, leaderW: 70, pinX: 600, pinW: 110 });
+    expect(l.leader).toBe(965);
+    expect(l.pin).toBe(600);
   });
 });

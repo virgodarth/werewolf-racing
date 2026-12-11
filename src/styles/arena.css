@@ -444,7 +444,8 @@
 .ar-row {
   grid-template-columns: 18px 1fr;
   gap: 6px;
-  min-height: 20px;
+  /* fixed rows (row 41, V-01): two lines of the 9 px minimum name, so a wrapped name never moves the rows below */
+  height: 22px;
 }
 .ar-board ul .ar-row {
   grid-template-columns: 1fr;
