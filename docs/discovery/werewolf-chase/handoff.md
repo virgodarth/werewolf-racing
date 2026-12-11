@@ -442,3 +442,23 @@ Virgo accepted SB-WI-20261210-01-v1 ("Accept the Brief"): one work item, Task 6.
 | 26 | Deploy `dd987aa` (WI-01 to WI-04) before this merge | "Yes, deploy first" | Virgo runs the first GitHub Pages deployment before WI-20261210-01 merges, so a revert has a deployed target |
 | 27 | iPhone for Task 6.a | "No iPhone, NOT PROVEN" | Task 6.a measures the MacBook Pro M4 Pro only; NFR-02 stays NOT PROVEN |
 | 28 | Steering rules | Approved R-017, R-018, R-019, R-020 | Active from 2026-12-10 (SR-1 to SR-4). R-020 is a narrow exception to R-010; canvas tags still need a Task 6.a result and a new Brief version (A-215) |
+
+## Task 6.b gate: Virgo's answer of 2026-12-11
+
+Report: `docs/delivery/WI-20261210-01/spike/task-6b-report.md` (FE attempt 1; observer PASS). Every NFR-04, NFR-05, NFR-13 and NFR-24 check passed on its primary seed range, no rerun.
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 29 | Task 6.b gate: accept the numbers and the pacing table? | "Go (Recommended)" | Pacing table in `src/engine/pacing.ts` accepted as calibrated; no small-field window change |
+
+## Task 6.a gate: Virgo's answers of 2026-12-11
+
+Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, MacBook Pro M4 Pro, Chrome 159, 1920x1080; observer PASS). iPhone NOT PROVEN (row 27).
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 30 | Go on HTML tags and the full scenery, keeping the 1.1% leader–followed limit (A-200)? | "Go (Recommended)" | HTML tags and full scenery as built; A-200 stays at ≤ 1.1% (measured 0.19% to 1.02%) |
+| 31 | Drawn figures at 300 s (mean 7.9 to 9.1 of 10, minimum 1, against the design's 9.0 to 9.3 unpaced): keep the geometry? | "Keep geometry (Recommended)" | Draw rule unchanged; the measured figures go into design-spec.md as an erratum (AC-DC-02) |
+| 32 | Pop-in (38 to 53 placeholder frames per race with the leader followed; WI-02's launch check wants 0): fix in this build? | "Fix in this build (Recommended)" | FE loads run strips for more ranks or by distance (AC-FE-15 strip residency) and re-measures the Task 6.a runs before G2 |
+
+T-FE-15 onward may start.
