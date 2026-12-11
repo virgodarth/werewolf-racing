@@ -11,7 +11,7 @@ describe('fill and EN plurals (RV-UX-Sa)', () => {
   });
 
   it('no EN count string of the app says "1 runners", "1 roles", "1 errors" or "1 issues"', () => {
-    const arenaOwned = new Set(['course', 'find_many']); // WI-02's strings, filled by the arena's own fill
+    const arenaOwned = new Set(['find_many']); // the arena's string, filled by the arena's own fill
     for (const [key, s] of Object.entries(strings.en)) {
       if (arenaOwned.has(key)) continue;
       expect(fill(s, { n: 1, k: 1, r: 1 }), key).not.toMatch(/\b1 (runners|roles|errors|issues)\b/);

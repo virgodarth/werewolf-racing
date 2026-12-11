@@ -112,34 +112,40 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     c.dataset.source = 'none';
     c.dataset.frame = '0';
     let raf = 0;
+    let running = false;
     const next = () => {
       rafs.delete(raf);
       raf = requestAnimationFrame(frame);
       rafs.add(raf);
     };
     const frame = () => {
-      if (mine !== token) return;
+      if (mine !== token || !source) return;
       const f = reduced ? 0 : Math.floor((performance.now() - started) / frameMs) % FRAMES;
-      if (source) {
-        g.clearRect(0, 0, size, size);
-        g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
-        c.dataset.frame = String(f);
-      }
-      if (!reduced || !source) next();
+      g.clearRect(0, 0, size, size);
+      g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
+      c.dataset.frame = String(f);
+      if (!reduced) next();
     };
-    next();
+    // No frame loop until a strip arrives, and none under reduced motion: one draw per strip (RV-FE-S5-03).
+    const use = (img: CanvasImageSource) => {
+      source = img;
+      if (reduced) frame();
+      else if (!running) {
+        running = true;
+        next();
+      }
+    };
     void loadImage(placeholderUrl(anim)).then((img) => {
       if (mine === token && c.dataset.source === 'none') {
-        source = tinted(img, role.color);
         c.dataset.source = 'placeholder';
+        use(tinted(img, role.color));
       }
     }, () => {});
     if (!ctx.art.failed.has(role.id))
       void loadImage(spriteUrl(role.id, anim)).then((img) => {
         if (mine !== token) return;
-        source = img;
         c.dataset.source = 'role';
-        if (reduced) next();
+        use(img);
       }, () => {});
   }
 

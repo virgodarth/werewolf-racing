@@ -1,5 +1,6 @@
-// AC-FE-25 c, FR-63: color.signal (#FFD23F) only on the clock, the leader, the winner, the primary on dark grounds,
-// focus on dark grounds and pressed controls. Every app.css rule that uses it is listed here with its role.
+// AC-FE-25 c, FR-63, R-019: color.signal (#FFD23F) only on the clock, the leader, the winner, the primary on dark
+// grounds, focus on dark grounds and pressed controls, plus the uses WI-03 shipped and R-019 keeps (the brand plate,
+// the found card's ring, pressed .seg and .ibtn; RV-FE-S5-06). Every app.css rule that uses it is listed with its role.
 import { describe, expect, it } from 'vitest';
 import css from '../styles/app.css?raw';
 

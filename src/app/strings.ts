@@ -1,5 +1,5 @@
 // Every interface string, VI and EN (FR-46): the design spec v3 string table (AC-FE-25), spreading the arena's own table.
-// `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-09 d).
+// `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-25 a).
 // Placeholders in braces are filled with `fill` from the arena's strings module, re-exported here.
 import { arenaStrings, type Lang } from '../arena';
 
