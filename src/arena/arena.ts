@@ -9,14 +9,14 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
-import { baselineY, candidates, figureBox, MAX_DRAWN, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
+import { baselineY, candidates, figureBox, inView, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FindCut } from './find';
 import { BAR_W, BAR_X, BAR_Y, Overlay, TAG_H } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
-import { keyOf, Residency, wantedStrips, type TextureHost } from './residency';
+import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { ditherSpecks, planScenery, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
@@ -88,8 +88,9 @@ export interface ArenaStats {
   xShareInside: number;
   longestPanMs: number;
   sceneryTextureBytes: number;
-  /** FE2-01: frames in which the leader's or followed runner's figure waited for its first strip (no placeholder shown). */
-  keyArtWaitFrames: number;
+  /** Row 34: the most figures drawn in one RACING frame, and the strip residency cap. */
+  drawnMax: number;
+  stripCap: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
@@ -103,19 +104,29 @@ export const arenaHoldFollow = (h: ArenaHandle, lane: number | null): void => ho
 const W = 1280;
 const H = 720;
 const CELL = 128;
+/** Row 34: every runner in view is drawn, so the sprite pool holds the largest field (FR-03: 200). */
+const POOL = 200;
 const FEET_Y = 120; // FR-49: feet on y 120 of the 128 px cell
 /** Race area (A-176): y 48 to 656 on the 1280x720 stage (72 to 984 at 1080p); the band below is 64 px (8.9%). */
 const AREA = { x0: 0, y0: 48, w: W, h: 608 };
 const AREA_BOX: Box = { x0: AREA.x0, y0: AREA.y0, x1: AREA.x0 + AREA.w, y1: AREA.y0 + AREA.h };
 const BAND_Y = AREA.y0 + AREA.h;
-const SKY_END = 92;
-const TRACK_TOP = baselineY(0, H) - 52;
+const SKY_END = 112;
+/** Row 34: the track spans the 5 rows; landscape above it and a foreground strip below it. */
+const TRACK_TOP = baselineY(0, H) - 56;
+const TRACK_END = baselineY(ROWS - 1, H) + 14;
+const ROW_PITCH = (125 * H) / 1080;
 const COLOR = {
   plate: 0x241b5e,
   plate2: 0x3a2f7a,
   sky: 0xffd9b0,
   cloud: 0xfff1e0,
   hill: 0xe7a46b,
+  hillFar: 0xd99a74,
+  roof: 0xa8524a,
+  wall: 0xf3d9b8,
+  treeDark: 0x3f7f56,
+  flower: 0xffd23f,
   tree: 0x4f9a68,
   fence: 0x8a5a3a,
   field: 0x6dbe8b,
@@ -143,7 +154,18 @@ function phaserHost(game: Phaser.Game): TextureHost {
         img.src = url;
         await img.decode();
         if (game.textures.exists(key)) game.textures.remove(key);
-        game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
+        if (isFull(key)) {
+          game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
+          return;
+        }
+        // Row 34: a cell strip at the 0.5x size the canvas draws, nearest-neighbour like the GPU's pixelArt sampling.
+        const c = document.createElement('canvas');
+        c.width = img.width / 2;
+        c.height = img.height / 2;
+        const g2 = c.getContext('2d') as CanvasRenderingContext2D;
+        g2.imageSmoothingEnabled = false;
+        g2.drawImage(img, 0, 0, c.width, c.height);
+        game.textures.addSpriteSheet(key, c as unknown as HTMLImageElement, { frameWidth: CELL / 2, frameHeight: CELL / 2 });
       } finally {
         URL.revokeObjectURL(url);
       }
@@ -171,7 +193,7 @@ class ArenaScene extends Phaser.Scene {
     this.scenery = this.add.graphics().setDepth(0);
     this.under = this.add.graphics().setDepth(1);
     this.bar = this.add.graphics().setDepth(100);
-    for (let i = 0; i < MAX_DRAWN; i++) {
+    for (let i = 0; i < POOL; i++) {
       this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
       this.created++;
     }
@@ -188,39 +210,61 @@ function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolea
   // clouds: flat pixel blocks, still (they sit beyond the far hills)
   g.fillStyle(COLOR.cloud);
   for (const [cx, cy] of [[140, 58], [520, 64], [930, 56]] as const) g.fillRect(cx, cy, px * 10, px * 2).fillRect(cx + px * 2, cy - px, px * 6, px);
-  // far hills at parallax 0.15: a repeating stepped silhouette
-  g.fillStyle(COLOR.hill);
+  // far hills at parallax 0.15: two stepped silhouettes, the paler one behind
   const farShift = ((p.far % 240) + 240) % 240;
-  for (let x = -240 + farShift; x < W; x += px * 3) {
-    const k = Math.floor((x - farShift) / (px * 3));
-    const h = 6 + ((k * 7) % 11);
-    g.fillRect(x, SKY_END - h * px * 0.5, px * 3, h * px * 0.5);
+  for (const [color, lift, step] of [[COLOR.hillFar, 14, 5], [COLOR.hill, 0, 3]] as const) {
+    g.fillStyle(color);
+    for (let x = -240 + farShift; x < W; x += px * step) {
+      const k = Math.floor((x - farShift) / (px * step));
+      const h = 6 + ((k * 7) % 11) + lift / px;
+      g.fillRect(x, SKY_END - h * px * 0.6, px * step, h * px * 0.6);
+    }
   }
-  // near layer at parallax 0.5: field strip, round trees and a fence
+  // mid layer at parallax 0.3 (row 34): a meadow with a distant tree line and small houses
   g.fillStyle(COLOR.field).fillRect(0, SKY_END, W, TRACK_TOP - SKY_END);
+  const midShift = ((p.mid % 320) + 320) % 320;
+  g.fillStyle(COLOR.treeDark);
+  for (let x = -320 + midShift; x < W + 40; x += px * 4) {
+    const k = Math.floor((x - midShift) / (px * 4));
+    g.fillRect(x, SKY_END - px * (1 + (k % 3)), px * 4, px * (3 + (k % 3)));
+  }
+  for (let x = -320 + midShift + 90; x < W + 40; x += 320) {
+    g.fillStyle(COLOR.wall).fillRect(x, SKY_END + px * 2, px * 6, px * 4);
+    g.fillStyle(COLOR.roof).fillTriangle(x - px, SKY_END + px * 2, x + px * 3, SKY_END - px, x + px * 7, SKY_END + px * 2);
+  }
+  // near layer at parallax 0.5: round trees and a fence along the top of the track
   const nearShift = ((p.near % 160) + 160) % 160;
   g.fillStyle(COLOR.tree);
-  for (let x = -160 + nearShift; x < W + 40; x += 160) g.fillCircle(x, SKY_END + 4, px * 4).fillCircle(x + 70, SKY_END + 8, px * 3);
+  for (let x = -160 + nearShift; x < W + 40; x += 160) g.fillCircle(x, TRACK_TOP - px * 9, px * 5).fillCircle(x + 70, TRACK_TOP - px * 7, px * 4);
   g.fillStyle(COLOR.fence);
   g.fillRect(0, TRACK_TOP - px * 3, W, px);
   for (let x = -40 + (nearShift % 40); x < W; x += 40) g.fillRect(x, TRACK_TOP - px * 5, px, px * 5);
   // the track, with darker bands on alternate rows and a 1 px light lane line at each row's foot
-  g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, BAND_Y - TRACK_TOP);
+  g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
   for (let r = 0; r < ROWS; r++) {
     const y = baselineY(r, H);
-    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - (82 * H) / 1080 + 6, W, (82 * H) / 1080);
+    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - ROW_PITCH + 10, W, ROW_PITCH);
     g.fillStyle(COLOR.laneLine).fillRect(0, y + 4, W, 1);
   }
   g.fillStyle(COLOR.speck);
-  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: BAND_Y - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: TRACK_END - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers
+  g.fillStyle(COLOR.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
+  g.fillStyle(COLOR.fence).fillRect(0, TRACK_END + px, W, px);
+  const foreShift = ((p.fore % 200) + 200) % 200;
+  for (let x = -200 + foreShift; x < W + 40; x += 200) {
+    g.fillStyle(COLOR.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
+    g.fillStyle(COLOR.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
+    g.fillStyle(COLOR.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
+  }
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
-    g.fillStyle(COLOR.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, BAND_Y - TRACK_TOP);
+    g.fillStyle(COLOR.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
     g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
   }
-  if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, BAND_Y - TRACK_TOP);
+  if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
   if (p.finishX !== null) {
-    for (let y = TRACK_TOP, i = 0; y < BAND_Y; y += px, i++) {
+    for (let y = TRACK_TOP, i = 0; y < TRACK_END; y += px, i++) {
       g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);
       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
     }
@@ -296,7 +340,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const motion = new Motion();
   const animClock = new AnimClock();
   const camera = new CameraView();
-  let skipped = new Set<number>();
   let flow: ArenaFlow = 'Ready';
   let still: number[] | null = null;
   let hold: number | null = null;
@@ -319,7 +362,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     xShareFrames: 0,
     xShareInside: 0,
     longestPanMs: 0,
-    keyArtWaitFrames: 0,
+    drawnMax: 0,
   };
   /** Harness-only trace for the finish e2e checks: what each drawn lane shows, and when. */
   const trace = {
@@ -384,7 +427,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       motion.reset();
       animClock.reset();
       camera.reset();
-      skipped = new Set();
       hold = null;
       racingSince = null;
       panStart = null;
@@ -440,19 +482,18 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
     const box = (l: number, scale: number) => figureBox(xOf(l), baselineY(rowOf(l), H), scale);
-    // Rule 4: a figure outside the race area is not drawn (the leader and the followed runner still are).
-    // FE2-01: a figure whose role has no strip resident yet waits off the draw list (as an overlap skip does), so it
-    // never shows the placeholder; the leader and the followed runner are always drawn.
-    const roleOf = (l: number) => snap.participants[l]?.roleId ?? '';
-    const anyResident = (l: number) => ANIMS.some((a) => residency.isReady(keyOf(roleOf(l), a))) || failedRoles.has(roleOf(l));
-    const onScreen = cands.filter((l) => {
-      const x = xOf(l);
-      return x > -40 && x < W + 40 && (l === leader || l === followed || anyResident(l));
-    });
-    const pick = pickDrawn({ candidates: onScreen, leader, followed, zoomed: found !== null && found < n ? found : null, box, skipped });
-    skipped = pick.skipped;
-    const drawnRank = cands.filter((l) => pick.drawn.some((d) => d.lane === l));
-    for (const l of [followed, leader]) if (!drawnRank.includes(l) && pick.drawn.some((d) => d.lane === l)) drawnRank.unshift(l);
+    // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
+    // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
+    const zoomed = found !== null && found < n ? found : null;
+    const all = Array.from({ length: n }, (_, l) => l);
+    const lanesInView = inView(all, (l) => box(l, l === zoomed ? 1 : 0.5), AREA_BOX);
+    const drawnList = pickDrawn({ lanes: lanesInView, leader, followed, zoomed, box });
+    const pick = { drawn: drawnList };
+    // Rank order of the drawn lanes (motion, strip priority); tags only for the camera candidates (A-173, row 34 (4)).
+    const drawnSet = new Set(drawnList.map((d) => d.lane));
+    const rankOrder = atStart ? all : ranked;
+    const drawnRank = [followed, leader, ...rankOrder].filter((l, i, arr) => drawnSet.has(l) && arr.indexOf(l) === i);
+    const tagged = new Set([followed, leader, ...cands]);
 
     const crossed = (l: number) => (snap.positions[l] ?? 0) >= 1;
     const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
@@ -464,7 +505,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       state,
       participants: snap.participants,
       ranked,
-      drawn: pick.drawn.map((d) => d.lane),
+      drawn: drawnRank,
+      zoomed,
       target: findCut.wantedLane ?? hold,
       drawnAnims,
     });
@@ -497,13 +539,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         }
         const anim = animOf(d.lane);
         const since = animClock.since(d.lane, anim, now);
-        if (!anyResident(d.lane)) {
-          // FE2-01: the leader or the followed runner just after GO, before any strip of its role has decoded (a frame or
-          // two): its ring and tag show, the figure waits, and no placeholder is shown. Counted apart for the report.
-          sp.setVisible(false);
-          stats.keyArtWaitFrames++;
-          return;
-        }
         const m = movedBy.get(d.lane) as { x: number; frame: number; bob: number };
         const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, since, reduced) : m.frame;
         const finishChange = anim === 'victory' || anim === 'defeat' || (anim === 'idle' && !atStart);
@@ -521,26 +556,29 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
           under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50 * k, 8 * k);
         }
-        const pickTex = spriteFor(role, shownAnim, (k) => residency.isReady(k));
+        // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
+        const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
+        const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
         if (!phaser.textures.exists(pickTex.key)) {
           sp.setVisible(false); // placeholder itself not loaded yet
           return;
         }
+        const texScale = isFull(pickTex.key) ? d.scale : d.scale * 2;
         sp.setTexture(pickTex.key, shownAnim === anim ? frameNo : 0);
         if (pickTex.tint === null) sp.clearTint();
         else sp.setTint(pickTex.tint);
-        sp.setPosition(m.x, baseline - m.bob).setScale(d.scale).setDepth(10 + d.row + (d.lane === followed ? 0.5 : 0)).setVisible(true);
+        sp.setPosition(m.x, baseline - m.bob).setScale(texScale).setDepth(10 + i / POOL).setVisible(true); // pick order: back rows first
       });
       residency.shown(shownStrips, failedRoles);
 
       // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
-      const figures = pick.drawn.map((d) => {
+      const figures = pick.drawn.filter((d) => tagged.has(d.lane)).map((d) => {
         const m = movedBy.get(d.lane) as { x: number; bob: number };
         return { lane: d.lane, box: figureBox(m.x, baselineY(d.row, H), d.scale) };
       });
       const tags = layoutTags({
         figures,
-        order: drawnRank,
+        order: drawnRank.filter((l) => tagged.has(l)),
         leader,
         followed: followed === leader ? null : followed,
         size: (l) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), l === leader ? 'leader' : l === followed ? 'followed' : 'plain'),
@@ -563,7 +601,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         },
       });
 
-      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figures.find((f) => f.lane === d.lane)!.box })), tags, leader, followed, xOf, pos, now);
+      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, baselineY(d.row, H), d.scale) })), tags, leader, followed, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -585,6 +623,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     stats.racingFrames++;
     stats.drawnSum += figs.length;
     stats.drawnMin = Math.min(stats.drawnMin, figs.length);
+    stats.drawnMax = Math.max(stats.drawnMax, figs.length);
     const shown = tags.filter((t) => !t.hidden);
     stats.visibleTagsSum += shown.length;
     const tagBox = (t: { lane: number; x: number; y: number }) => ({ x0: t.x, y0: t.y, x1: t.x + overlay.tagSize(tagText(lastSnap?.participants[t.lane]?.name ?? ''), t.lane === leader ? 'leader' : t.lane === followed ? 'followed' : 'plain').w, y1: t.y + TAG_H });
@@ -692,6 +731,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     ...stats,
     drawnMin: stats.drawnMin === Infinity ? 0 : stats.drawnMin,
     sceneryTextureBytes: SCENERY_TEXTURE_BYTES,
+    stripCap: CAP,
   }));
   return handle;
 }

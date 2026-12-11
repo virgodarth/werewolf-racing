@@ -37,7 +37,7 @@ test('b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite 
   expect(t.racedCycles).toBe(20); // RV-FE-03: every cycle reached RACING
   expect(t.created).toEqual({ arenas: 1 }); // reused, never re-created
   await expect(page.locator('canvas')).toHaveCount(1); // QA-03: retrying
-  expect((await trace(page)).spritesCreated).toBe(10); // QA-07: the pool of 10 sprites, made once
+  expect((await trace(page)).spritesCreated).toBe(200); // QA-07: the pool of 200 sprites (row 34), made once
   expect((await stats(page)).residentStrips).toBeGreaterThan(0); // textures kept between races (Q-01)
   expect((await trace(page)).wantedWhileInactive).toBeGreaterThan(0); // READY strips requested while inactive
   const { afterFirst, afterLast } = t.heap;

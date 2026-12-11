@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Anim } from './assets';
-import { cutReady, keyOf, Residency, STRIP_BYTES, wantedStrips, type TextureHost, type WantInput } from './residency';
+import { bytesOf, CAP, CAP_BYTES, CELL_STRIP_BYTES, cutReady, fullKeyOf, keyOf, Residency, STRIP_BYTES, wantedStrips, type TextureHost, type WantInput } from './residency';
 
 const participants = Array.from({ length: 60 }, (_, lane) => ({ lane, roleId: `R${String(lane).padStart(3, '0')}` }));
 const lanes = (n: number, from = 0) => Array.from({ length: n }, (_, i) => from + i);
@@ -23,7 +23,7 @@ class FakeHost implements TextureHost {
   create(key: string): Promise<void> {
     return new Promise((res) => {
       const done = () => {
-        this.textures.set(key, STRIP_BYTES);
+        this.textures.set(key, bytesOf(key));
         res();
       };
       if (this.auto) done();
@@ -42,14 +42,30 @@ const blob = new Blob(['x']);
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('wanted strips per state (AC-FE-07 a)', () => {
-  it('READY: idle for lanes 0 to 9 and run for the start top 30', () => {
-    const w = wantedStrips(input({ state: 'READY', drawn: [] }));
-    expect(w.filter((k) => k.endsWith('/idle'))).toEqual(lanes(10).map((l) => keyOf(`R${String(l).padStart(3, '0')}`, 'idle')));
-    expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(30);
+  it('row 34: cell strips are kept at the 0.5x size the canvas draws (512x64), a found runner\'s at full size; with the 4 placeholder strips the peak stays within 64 MB', () => {
+    expect(CELL_STRIP_BYTES).toBe(512 * 64 * 4);
+    expect(bytesOf(keyOf('R1', 'run'))).toBe(CELL_STRIP_BYTES);
+    expect(bytesOf(fullKeyOf('R1', 'run'))).toBe(STRIP_BYTES);
+    expect(CAP).toBe(CAP_BYTES / CELL_STRIP_BYTES);
+    expect(CAP).toBeGreaterThanOrEqual(400); // run and idle for 200 runners in view
+    expect(CAP_BYTES + 4 * STRIP_BYTES).toBeLessThanOrEqual(64e6);
+  });
+
+  it('row 34: a found runner (1.0x) also wants its full-size strip', () => {
+    const w = wantedStrips(input({ drawn: [40, 41], zoomed: 41, drawnAnims: [{ lane: 41, anim: 'run' }] }));
+    expect(w[0]).toBe(fullKeyOf(participants[41]!.roleId, 'run'));
+    expect(w).toContain(keyOf(participants[41]!.roleId, 'run'));
+  });
+
+  it('READY (row 34): idle for every drawn lane first, in priority order, then run for the drawn and the top 30', () => {
+    const drawn = [7, 3, ...lanes(40, 10)];
+    const w = wantedStrips(input({ state: 'READY', drawn, drawnAnims: drawn.map((lane) => ({ lane, anim: 'idle' as const })) }));
+    expect(w.slice(0, drawn.length)).toEqual(drawn.map((l) => keyOf(participants[l]!.roleId, 'idle')));
+    expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(50); // lanes 0 to 49: drawn 3, 7, 10 to 49 and the top 30
   });
 
   it('START_COUNTDOWN: idle for the drawn, run for drawn and top 30', () => {
-    const w = wantedStrips(input({ state: 'START_COUNTDOWN' }));
+    const w = wantedStrips(input({ state: 'START_COUNTDOWN', drawnAnims: lanes(10).map((lane) => ({ lane, anim: 'idle' as const })) }));
     expect(w.filter((k) => k.endsWith('/idle'))).toHaveLength(10);
     expect(w.filter((k) => k.endsWith('/run'))).toHaveLength(30);
   });
@@ -73,35 +89,35 @@ describe('residency (AC-FE-07 b to f)', () => {
   const blobFor = (roleId: string) => (roleId === 'BAD' ? undefined : blob);
   const keys = (n: number, from = 0) => lanes(n, from).map((i) => keyOf(`R${i}`, 'run'));
 
-  it('b: never more than 48 resident; evicts the oldest last-wanted; never a strip wanted this frame', async () => {
+  it('b (row 34): never more than CAP (112, within 64 MB with the placeholders) resident; evicts the oldest last-wanted; never a strip wanted this frame', async () => {
     const host = new FakeHost();
     const r = new Residency(host, blobFor);
-    r.update(keys(40));
+    r.update(keys(CAP - 8));
     await flush();
-    r.update(keys(10, 40)); // 50 wanted over two frames; frame 1's first 40 are older
+    r.update(keys(10, CAP - 8)); // CAP + 2 wanted over two frames; frame 1's are older
     await flush();
-    expect(host.textures.size).toBe(48);
+    expect(host.textures.size).toBe(CAP);
     expect(host.removed).toEqual([keyOf('R0', 'run'), keyOf('R1', 'run')]);
     // Refresh R5 so it is not the oldest, then add one more: R2 goes, not R5.
     r.update([keyOf('R5', 'run')]);
-    r.update([keyOf('R99', 'run')]);
+    r.update([keyOf('R999', 'run')]);
     await flush();
     expect(host.removed.at(-1)).toBe(keyOf('R2', 'run'));
-    // 49 wanted in one frame: nothing wanted this frame is removed, so one waits.
+    // CAP + 1 wanted in one frame: nothing wanted this frame is removed, so one waits.
     const before = host.removed.length;
-    r.update(keys(49, 100));
+    r.update(keys(CAP + 1, 200));
     await flush();
-    expect(host.textures.size).toBeLessThanOrEqual(48);
-    for (const k of host.removed.slice(before)) expect(keys(49, 100)).not.toContain(k);
+    expect(host.textures.size).toBeLessThanOrEqual(CAP);
+    for (const k of host.removed.slice(before)) expect(keys(CAP + 1, 200)).not.toContain(k);
   });
 
   it('b (RV-FE-04): wanting a resident strip refreshes its last-wanted time, so the first-inserted strip is kept', async () => {
     const host = new FakeHost();
     const r = new Residency(host, blobFor);
-    r.update(keys(48)); // frame 1: R0..R47, R0 inserted first
+    r.update(keys(CAP)); // frame 1: R0 inserted first
     await flush();
     r.update([keyOf('R0', 'run')]); // frame 2: R0 wanted again
-    r.update([keyOf('R99', 'run')]); // frame 3: one eviction
+    r.update([keyOf('R999', 'run')]); // frame 3: one eviction
     await flush();
     expect(host.removed).toEqual([keyOf('R1', 'run')]); // without the refresh, insertion order would evict R0
     expect(host.textures.has(keyOf('R0', 'run'))).toBe(true);
@@ -110,13 +126,15 @@ describe('residency (AC-FE-07 b to f)', () => {
   it('b (RV-FE-04): with every resident strip wanted this frame, none is removed and the new one waits', async () => {
     const host = new FakeHost();
     const r = new Residency(host, blobFor);
-    r.update(keys(48));
+    r.update(keys(CAP));
     await flush();
-    r.update([...keys(48), keyOf('R99', 'run')]);
+    r.update([...keys(CAP), keyOf('R999', 'run')]);
+    r.update([...keys(CAP), fullKeyOf('R998', 'run')]); // a full strip needs 4 cell slots: it waits too
     await flush();
     expect(host.removed).toEqual([]);
-    expect(host.textures.has(keyOf('R99', 'run'))).toBe(false);
-    expect(host.textures.size).toBe(48);
+    expect(host.textures.has(keyOf('R999', 'run'))).toBe(false);
+    expect(host.textures.has(fullKeyOf('R998', 'run'))).toBe(false);
+    expect(host.textures.size).toBe(CAP);
   });
 
   it('RV-FE-10: after clear() (destroy) a create still in flight is dropped quietly and nothing new is requested', async () => {
@@ -143,9 +161,9 @@ describe('residency (AC-FE-07 b to f)', () => {
     const host = new FakeHost();
     const r = new Residency(host, blobFor);
     await r.loadPlaceholder((a: Anim) => blob);
-    r.update(keys(48));
+    r.update(keys(CAP));
     await flush();
-    expect(host.textures.size).toBe(52);
+    expect(host.textures.size).toBe(CAP + 4);
     expect(host.removed).toEqual([]);
   });
 
@@ -187,10 +205,10 @@ describe('residency (AC-FE-07 b to f)', () => {
     r.update(keys(3));
     await flush();
     r.endFrame(16);
-    expect(r.peakTextureBytes).toBe(3 * 1024 * 128 * 4);
+    expect(r.peakTextureBytes).toBe(3 * CELL_STRIP_BYTES);
     host.textures.clear();
     r.endFrame(16);
-    expect(r.peakTextureBytes).toBe(3 * 1024 * 128 * 4);
+    expect(r.peakTextureBytes).toBe(3 * CELL_STRIP_BYTES);
   });
 
   it('e: a cut starts when the texture is ready or 250 ms after the request', () => {

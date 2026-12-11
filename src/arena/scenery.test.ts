@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ditherSpecks, PARALLAX_FAR, PARALLAX_NEAR, planScenery, REDUCED_STEP, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { ditherSpecks, PARALLAX_FAR, PARALLAX_FORE, PARALLAX_MID, PARALLAX_NEAR, planScenery, REDUCED_STEP, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import scenerySource from './scenery.ts?raw';
 
 const AREA = { x0: 0, y0: 48, w: 1280, h: 608 };
@@ -11,6 +11,13 @@ describe('scenery (AC-FE-13, A-155, A-182)', () => {
     expect(p.far).toBeCloseTo(-p.scroll * PARALLAX_FAR, 9);
     expect(p.near).toBeCloseTo(-p.scroll * PARALLAX_NEAR, 9);
     expect([PARALLAX_FAR, PARALLAX_NEAR]).toEqual([0.15, 0.5]);
+  });
+
+  it('AC-FE-13 a (amended, row 34): more landscape: a mid layer at 0.3 and a foreground below the rows at 1.0', () => {
+    const p = planScenery({ center: 0.5, span: 0.1 }, AREA, false);
+    expect([PARALLAX_MID, PARALLAX_FORE]).toEqual([0.3, 1]);
+    expect(p.mid).toBeCloseTo(-p.scroll * PARALLAX_MID, 9);
+    expect(p.fore).toBeCloseTo(-p.scroll, 9);
   });
 
   it('AC-FE-13 a: a marker every 10% of the track at its screen x, the start and the finish lines when in view', () => {
@@ -36,6 +43,8 @@ describe('scenery (AC-FE-13, A-155, A-182)', () => {
     const b = planScenery({ center: 0.5001, span: 0.1 }, AREA, true);
     expect(a.far).toBe(0);
     expect(a.near).toBe(0);
+    expect(a.mid).toBe(0);
+    expect(a.fore).toBe(0);
     expect(a.scroll % REDUCED_STEP).toBe(0);
     expect(b.scroll).toBe(a.scroll);
   });

@@ -461,5 +461,6 @@ Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, Ma
 | 31 | Drawn figures at 300 s (mean 7.9 to 9.1 of 10, minimum 1, against the design's 9.0 to 9.3 unpaced): keep the geometry? | "Keep geometry (Recommended)" | Draw rule unchanged; the measured figures go into design-spec.md as an erratum (AC-DC-02) |
 | 32 | Pop-in (38 to 53 placeholder frames per race with the leader followed; WI-02's launch check wants 0): fix in this build? | "Fix in this build (Recommended)" | FE loads run strips for more ranks or by distance (AC-FE-15 strip residency) and re-measures the Task 6.a runs before G2 |
 | 33 | "Don't zoom the first" | "Leader same size" | Amends AC-FE-09 (b): the leader-followed runner is drawn at 0.5x; only a found runner is drawn at 1.0x. Task 6.a overlap and drawn figures re-measured on this rule |
+| 34 | Runners vanish ("make them run as natural") | "Everyone in view", "5 lanes is ok", "add more surrounding landscape", "Amend in this build" | Amends AC-FE-09 (a) rows lane mod 5 and (c) no hide rule: every runner in the camera window is drawn; AC-FE-13 more scenery within budget; AC-FE-26 (b) and A-200 overlap reported, not gated; residency cap raised. Task 6.a re-measured for Virgo's go |
 
 T-FE-15 onward may start.

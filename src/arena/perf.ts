@@ -25,7 +25,8 @@ export const PERF_FIELDS = [
   'longestPanMs',
   'sceneryTextureBytes',
   'racingFrames',
-  'keyArtWaitFrames',
+  'drawnMax',
+  'stripCap',
 ] as const;
 
 export interface ArenaPerf {
@@ -56,7 +57,9 @@ export interface ArenaPerf {
   longestPanMs: number;
   sceneryTextureBytes: number;
   racingFrames: number;
-  keyArtWaitFrames: number;
+  /** Row 34: the most figures drawn in one RACING frame, and the strip residency cap. */
+  drawnMax: number;
+  stripCap: number;
 }
 
 /** The arena counters perfResult reads. */
@@ -79,7 +82,8 @@ export interface ArenaCounters {
   xShareInside: number;
   longestPanMs: number;
   sceneryTextureBytes: number;
-  keyArtWaitFrames: number;
+  drawnMax: number;
+  stripCap: number;
 }
 
 /** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
@@ -114,7 +118,8 @@ export function perfResult(
     longestPanMs: stats.longestPanMs,
     sceneryTextureBytes: stats.sceneryTextureBytes,
     racingFrames: stats.racingFrames,
-    keyArtWaitFrames: stats.keyArtWaitFrames,
+    drawnMax: stats.drawnMax,
+    stripCap: stats.stripCap,
   };
 }
 

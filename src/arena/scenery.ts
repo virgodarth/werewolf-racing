@@ -6,6 +6,9 @@ import { screenX, type View } from './camera';
 export const SCENERY_PX = (4 * 720) / 1080;
 export const PARALLAX_FAR = 0.15;
 export const PARALLAX_NEAR = 0.5;
+/** Row 34 ("add more surrounding landscape"): a mid layer of distant trees and roofs, and a foreground below the rows. */
+export const PARALLAX_MID = 0.3;
+export const PARALLAX_FORE = 1;
 /** Under reduced motion the track scrolls in steps of this many stage px. */
 export const REDUCED_STEP = 64;
 /** Graphics draw straight to the canvas: no scenery texture is made (AC-FE-13 c, ≤ 16 MB). */
@@ -23,7 +26,9 @@ export interface SceneryPlan {
   scroll: number;
   /** Layer offsets in stage px, 0 under reduced motion. */
   far: number;
+  mid: number;
   near: number;
+  fore: number;
   /** Markers every 10% between start and finish, with their screen x, when inside the area. */
   markers: { pct: number; x: number }[];
   startX: number | null;
@@ -47,7 +52,9 @@ export function planScenery(view: View, area: Area, reduced: boolean): SceneryPl
   return {
     scroll,
     far: reduced ? 0 : -scroll * PARALLAX_FAR,
+    mid: reduced ? 0 : -scroll * PARALLAX_MID,
     near: reduced ? 0 : -scroll * PARALLAX_NEAR,
+    fore: reduced ? 0 : -scroll * PARALLAX_FORE,
     markers,
     startX: inside(s, area) ? s : null,
     finishX: inside(f, area) ? f : null,

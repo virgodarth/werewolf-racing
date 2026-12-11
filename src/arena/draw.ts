@@ -2,7 +2,9 @@
 // never a role or a participant's text, and writes nothing to the engine.
 import type { GameState } from '../engine';
 
-export const ROWS = 10;
+/** Row 34 (Virgo, 2026-12-11): 5 track rows, more landscape around them. */
+export const ROWS = 5;
+/** Camera candidates (the span and the tags): the top 10. Drawing is not capped (row 34). */
 export const MAX_DRAWN = 10;
 /** A-63, A-65: cells at 0.5x; a found runner at 1.0x. The leader followed by default stays 0.5x (AC-FE-09 b, amended 2026-12-11). */
 export const SCALE_CELL = 0.5;
@@ -11,9 +13,6 @@ export const SCALE_FOLLOWED = 1;
 export const CELL_PX = 128;
 const FIGURE_W = 37 / 96;
 const FIGURE_H = 78 / 96;
-/** Skip above 20% of the smaller box; a skipped figure returns only below 15%. */
-const SKIP_OVER = 0.2;
-const RETURN_UNDER = 0.15;
 
 export interface Box {
   x0: number;
@@ -24,8 +23,8 @@ export interface Box {
 
 export const rowOf = (lane: number): number => lane % ROWS;
 
-/** Baseline of a row: 232 + 82 r px at 1080p, scaled with the stage height. */
-export const baselineY = (row: number, stageH: number): number => ((232 + 82 * row) * stageH) / 1080;
+/** Baseline of a row: 380 + 125 r px at 1080p (row 34), scaled with the stage height. */
+export const baselineY = (row: number, stageH: number): number => ((380 + 125 * row) * stageH) / 1080;
 
 export const scaleOf = (lane: number, zoomed: number | null): number => (lane === zoomed ? SCALE_FOLLOWED : SCALE_CELL);
 
@@ -62,40 +61,37 @@ export interface DrawnFigure {
   box: Box;
 }
 
+/** Row 34: the lanes whose figure box meets the camera window. */
+export function inView(lanes: readonly number[], box: (lane: number) => Box, area: Box): number[] {
+  return lanes.filter((l) => {
+    const b = box(l);
+    return b.x1 > area.x0 && b.x0 < area.x1 && b.y1 > area.y0 && b.y0 < area.y1;
+  });
+}
+
 export interface PickInput {
-  /** In rank order. */
-  candidates: readonly number[];
+  /** Lanes in the camera window. */
+  lanes: readonly number[];
   leader: number;
   followed: number | null;
   /** A found runner (find, or the harness's find=<rank>), drawn at 1.0x; null when the leader is followed. */
   zoomed?: number | null;
   box(lane: number, scale: number): Box;
-  /** Lanes skipped last frame. */
-  skipped: ReadonlySet<number>;
 }
 
 /**
- * The draw rule (A-169): walk the followed runner, the leader, then the rest by rank. The first two always draw;
- * another figure covering a drawn box by more than 20% of the smaller box is skipped this frame, and once skipped
- * returns only below 15%. Returns the drawn figures back rows first, and this frame's skipped lanes.
+ * The draw rule, amended by row 34 (Virgo, 2026-12-11: "Everyone in view"): every lane in the camera window is drawn,
+ * and the leader and the followed runner always are; nothing is skipped for overlap. Back rows first; within a row by
+ * lane, with the leader and then the followed runner painted last, so a rank swap never flips the paint order.
  */
-export function pickDrawn(input: PickInput): { drawn: DrawnFigure[]; skipped: Set<number> } {
-  const order: number[] = [];
-  for (const l of [input.followed, input.leader, ...input.candidates]) if (l !== null && !order.includes(l)) order.push(l);
-  const drawn: DrawnFigure[] = [];
-  const skipped = new Set<number>();
-  for (const lane of order) {
-    if (drawn.length === MAX_DRAWN) break;
-    const scale = scaleOf(lane, input.zoomed ?? null);
-    const box = input.box(lane, scale);
-    const always = lane === input.followed || lane === input.leader;
-    const limit = input.skipped.has(lane) ? RETURN_UNDER : SKIP_OVER;
-    if (!always && drawn.some((d) => overlapShare(d.box, box) > limit)) {
-      skipped.add(lane);
-      continue;
-    }
-    drawn.push({ lane, row: rowOf(lane), scale, box });
-  }
-  drawn.sort((a, b) => a.row - b.row);
-  return { drawn, skipped };
+export function pickDrawn(input: PickInput): DrawnFigure[] {
+  const lanes = new Set(input.lanes);
+  for (const l of [input.leader, input.followed]) if (l !== null) lanes.add(l);
+  const key = (l: number) => (l === input.followed ? 2 : l === input.leader ? 1 : 0);
+  return [...lanes]
+    .map((lane) => {
+      const scale = scaleOf(lane, input.zoomed ?? null);
+      return { lane, row: rowOf(lane), scale, box: input.box(lane, scale) };
+    })
+    .sort((a, b) => a.row - b.row || key(a.lane) - key(b.lane) || a.lane - b.lane);
 }
