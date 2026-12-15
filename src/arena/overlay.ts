@@ -538,6 +538,7 @@ export class Overlay {
 /** FR-47: shrink 15 to 13 px on one line, then wrap; never cut, never an ellipsis. */
 function fitListName(e: HTMLElement): boolean {
   if (e.clientWidth === 0) return false;
+  e.classList.remove('wrap'); // measure on one line: a wrap left from an earlier pass would let the larger size "fit"
   for (let px = NAME_MAX_PX; px >= NAME_MIN_PX; px--) {
     e.style.fontSize = `${px}px`;
     if (e.scrollWidth <= e.clientWidth) return true;

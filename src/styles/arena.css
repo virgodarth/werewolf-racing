@@ -444,13 +444,13 @@
 .ar-row {
   grid-template-columns: 18px 1fr;
   gap: 6px;
-  /* fixed rows (row 41, V-01): the old 20 px row, so the race area is unchanged; a wrapped name fits two 10 px lines
-     inside it and never moves the rows below */
-  min-height: 20px; /* overrides the 30 px of the base rule */
-  height: 20px;
+  /* fixed rows (row 41, V-01): room for a name wrapped to two 11 px lines, Vietnamese marks included, so a wrapped
+     name is never cut and never moves the rows below */
+  min-height: 22px; /* overrides the 30 px of the base rule */
+  height: 22px;
 }
 .ar-row-name.wrap {
-  line-height: 10px;
+  line-height: 11px;
 }
 .ar-board ul .ar-row {
   grid-template-columns: 1fr;
