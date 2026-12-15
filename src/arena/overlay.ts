@@ -76,6 +76,7 @@ export class Overlay {
   private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
   private readonly slotFades = new SlotFades();
+  private readonly labelWidths = new Map<string, number>();
   private boardRectCache: { x0: number; y0: number; x1: number; y1: number } | null = null;
   private readonly tagLayer = el('div', 'ar-tags');
   private readonly banner = el('div', 'ar-banner', 'lead-banner');
@@ -314,6 +315,17 @@ export class Overlay {
     this.shown.labels = ''; // re-place both bar labels (V-03)
   }
 
+  /** A bar label's width, read from layout once per text and language, not every frame (RV-FE2-05). */
+  private labelWidth(e: HTMLElement): number {
+    const key = `${e.className}|${this.lang}|${e.textContent ?? ''}`;
+    let w = this.labelWidths.get(key);
+    if (w === undefined) {
+      w = e.offsetWidth;
+      if (w > 0) this.labelWidths.set(key, w);
+    }
+    return w;
+  }
+
   /** V-03: the leader's and the pin's labels beside their own markers; apart when they would read as one. */
   private placeBarLabels(p: ProgressPlan): void {
     const key = `${this.shown.pct}|${this.shown.pin}`;
@@ -321,7 +333,7 @@ export class Overlay {
     this.shown.labels = key;
     const lead = p.leader && p.leaderPct !== null && !this.leaderPct.hidden ? BAR_X + p.leader.at * BAR_W : null;
     const pin = p.pin && !this.pinLabel.hidden ? BAR_X + p.pin.at * BAR_W : null;
-    const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.leaderPct.offsetWidth, pinX: pin, pinW: pin === null ? 0 : this.pinLabel.offsetWidth });
+    const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.labelWidth(this.leaderPct), pinX: pin, pinW: pin === null ? 0 : this.labelWidth(this.pinLabel) });
     if (at.leader !== null) this.leaderPct.style.left = `${at.leader}px`;
     if (at.pin !== null) this.pinLabel.style.left = `${at.pin}px`;
   }

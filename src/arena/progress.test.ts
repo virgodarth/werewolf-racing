@@ -58,3 +58,12 @@ describe('V-03 (AC-FE-12 a): the leader and followed labels never stack into one
     expect(l.pin).toBe(600);
   });
 });
+
+describe('RV-FE2-05: bar labels cost no layout read per frame', () => {
+  it('placeBarLabels reads widths through the per-text cache only', async () => {
+    const src = (await import('./overlay.ts?raw')).default as string;
+    const body = src.slice(src.indexOf('private placeBarLabels'), src.indexOf('\n  }\n', src.indexOf('private placeBarLabels')));
+    expect(body).not.toMatch(/offsetWidth/);
+    expect(body).toMatch(/this\.labelWidth\(this\.leaderPct\)/);
+  });
+});
