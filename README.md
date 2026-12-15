@@ -1,9 +1,9 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. `arena.html` stays as the arena's measuring harness.
+**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays synthesised race sound with a mute button (see "Sound", WI-20261204-05). `arena.html` stays as the arena's measuring harness.
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
-**Not in scope:** Roster art (WI-20261204-04) and polish: sound, effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
+**Not in scope:** Roster art (WI-20261204-04) and polish: effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
 
@@ -151,11 +151,11 @@ A hidden tab suspends the sound. When you show the tab again, the music and crow
 
 ### Mute
 
-The speaker button in the top toggles mutes and unmutes within 100 ms. It shows a speaker with waves when sound is on and a speaker with a cross when it is off, and sets `aria-pressed`. The state lives in memory only: a reload starts with sound on. There is no volume control.
+The speaker button in the top bar toggles between muted and unmuted, and the sound changes within 100 ms. It shows a speaker with waves when sound is on and a speaker with a cross when it is off, and sets `aria-pressed`. The state lives in memory only: a reload starts with sound on. There is no volume control.
 
 ### Synthesised, original cues
 
-Every cue is generated in the browser with the Web Audio API. The build holds no audio files, no recorded music and no stock sounds, and the audio code is about 3.5 KB gzipped (budget 30 KB). The cue recipes are original to this project, as is the roster, which is unofficial.
+Every cue is generated in the browser with the Web Audio API. The build holds no audio files, no recorded music and no stock sounds, and the audio code is about 3.5 KB gzipped (budget 30 KB). The cue recipes are original to this project.
 
 ### Render the levels with `audio.html`
 
@@ -169,7 +169,7 @@ Every cue is generated in the browser with the Web Audio API. The build holds no
 
 `window.__audioLog` lists every cue the app started, stopped, cut or dropped, with cue ID and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
 
-## Deploy the production build to GitHub Pages
+## Deploy to GitHub Pages
 
 The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
 
