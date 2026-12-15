@@ -548,6 +548,7 @@
   /* V-02: on the top row, ending 4 px before the bar's start, so the pin row below never covers it and nothing nears
      the bottom edge */
   top: 3px;
+  left: auto; /* the base rule's left: 40px would win over right */
   right: 814px;
   white-space: nowrap;
   color: var(--color-muted-on-plate);
