@@ -1,12 +1,10 @@
-# Task 6.b report: fairness and pacing on the version 5 engine
+# Task 6.b report: fairness and pacing on the final engine (option D)
 
-WI-20261210-01, FE lane attempt 1, 2026-12-10. Engine at commit `43ba0f0` (T-FE-05) with the stat suites of T-FE-07, branch `feat/WI-20261210-01-fe`.
+WI-20261210-01, AC-FE-08. Current engine: option D at commit `95b970d` (FE lane attempt 8, 2026-12-11), branch `feat/WI-20261210-01-fe`. The first run, on the version 5 engine before D (FE lane attempt 1, 2026-12-10, commit `43ba0f0`), follows it under "Version 5 engine, before option D".
 
-**Current result (option D, attempt 8):** see "Re-run on option D" below: every check passes on the D engine at the first run. The rest of this report is the version 5 engine before D.
+**Result:** every check of NFR-04, NFR-05, NFR-13 and NFR-24 passes on the option D engine at the first run, as do WI-01's stat suites. No check needed the A-166 rerun.
 
-**Result (version 5, before D):** every check of NFR-04, NFR-05, NFR-13 and NFR-24 passed on its primary seed range. No check needed the A-166 rerun. WI-01's stat suites also still pass on the changed engine.
-
-**Gate:** Virgo decides the Task 6.b gate. Until his message is quoted in `handoff.md`, no task from T-FE-15 on starts (A-191).
+**Gate:** row 29 of `handoff.md` quotes Virgo's Task 6.b answer for the version 5 run. Row 40 records that he chose option D after seeing the suspense study. The option D re-run passed every fairness statistic, so it needs no new gate decision. Virgo sees the replaced numbers at G4.
 
 ## Re-run on option D
 
@@ -125,7 +123,11 @@ These figures are from `suspense-report.md` (the measured study Virgo chose from
 | Winning margin, median, 8 runners | 0.33 s | 0.32 s |
 | Gap from 1st to 10th at 90%, 200 runners | 1.29% of track | 1.07% |
 
-## How it ran
+## Version 5 engine, before option D
+
+FE lane attempt 1, 2026-12-10, engine at commit `43ba0f0`. Superseded by "Re-run on option D" above; kept for the record. Its result: every check passed on its primary seed range, with no A-166 rerun.
+
+### How it ran
 
 | Item | Value |
 |---|---|
@@ -135,13 +137,13 @@ These figures are from `suspense-report.md` (the measured study Virgo chose from
 | Seeds | fixed in each file before its first run, all below 2,000,000,000 (FAQ Q-12) |
 | Limit | chi-square ≤ 18.475 (df 7, p 0.01) unless stated |
 
-## NFR-04: one winner and P places (AC-FE-08 a)
+### NFR-04: one winner and P places (AC-FE-08 a)
 
 10,000 races over 1 to 200 runners (`1 + (i × 37) mod 200`), the six presets in turn, three call cadences (16 ms, 500 ms, a stall of 8 s at race time 5 s). One race in four ran on a fixed base of 4 × clock, so it had to end at T with timeout picks. Seeds 60,000,000 + i.
 
 Every race emitted exactly one `winner` and one `places` event, reached FINISHED with min(3, runners) distinct places, place 1 equal to the winner, and ignored any `advance` afterwards. All 2,500 slowed races ended in a timeout pick. Run time: 38.5 s.
 
-## NFR-05: 8-runner fairness for places 1 to 3 (AC-FE-08 b)
+### NFR-05: 8-runner fairness for places 1 to 3 (AC-FE-08 b)
 
 100,000 races, 8 runners, the 30 s preset with pacing, the 8-role fixture (each runner a distinct role), advance every 5 s, run to FINISHED. Seeds 50,000,000 + i. Run time: 23.5 s.
 
@@ -151,7 +153,7 @@ Every race emitted exactly one `winner` and one `places` event, reached FINISHED
 | 2 | 9.205 | 5.728 |
 | 3 | 12.158 | 7.151 |
 
-## NFR-13: pacing at every preset (AC-FE-08 c)
+### NFR-13: pacing at every preset (AC-FE-08 c)
 
 10,000 races per cell, driven to the first crossing with `baseCrossSeconds(clock, N)`, the function `createGame` uses (A-199). Seeds 110,000,000 + 10,000 × cell index. Window: 85% to 95% of the clock for 8, 37 and 200 runners; 80% to 100% for 1 and 7 runners. Median band: 88% to 92%. "Inside" is the share of races whose first finish lies in the window (pass ≥ 90%).
 
@@ -185,7 +187,7 @@ Every race emitted exactly one `winner` and one `places` event, reached FINISHED
 
 The spread is narrow: even one runner lands between 87% and 93% at the 30 s preset in 90% of races. The windows have room to spare; the 37-runner cell, which is not an anchor, behaves like its neighbours, so the interpolation holds there.
 
-## NFR-24: places filled at T (AC-FE-08 d)
+### NFR-24: places filled at T (AC-FE-08 d)
 
 Both populations: 8 runners, the 30 s preset, the 8-role fixture, driven through the facade (A-199).
 
@@ -202,7 +204,7 @@ Both populations: 8 runners, the 30 s preset, the 8-role fixture, driven through
 | One crossing | 2 | 10.779 | 12.833 |
 | One crossing | 3 | 3.329 | 6.144 |
 
-## WI-01 suites on the changed engine (AC-FE-08 e)
+### WI-01 suites on the changed engine (AC-FE-08 e)
 
 | Check | Statistic | Limit | Seeds |
 |---|---|---|---|
@@ -214,7 +216,7 @@ Both populations: 8 runners, the 30 s preset, the 8-role fixture, driven through
 
 WI-01's AC-FE-09 (one winner) and AC-FE-10 (8-runner wins at 60 s) were rewritten in place as NFR-04 and NFR-05 above (the Brief's §11 supersedes them), so they report there.
 
-## Pacing table
+### Pacing table
 
 `src/engine/pacing.ts`, `RATIOS[preset][anchor]` = base / clock. Calibrated by `CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts` (exit 0, 401 s): 2,000 races per cell on seeds 2,000,000,000 + i, each cell iterated as base × (0.9 / median share) until the median first finish was within 0.05 points of 90% (the accept limit is 0.2 points).
 
@@ -227,7 +229,7 @@ WI-01's AC-FE-09 (one winner) and AC-FE-10 (8-runner wins at 60 s) were rewritte
 | 180 s | 0.900000 | 0.904064 | 0.906324 | 0.907450 | 0.908319 | 0.908937 | 0.909597 | 0.910376 | 0.910991 | 0.911713 | 0.912491 | 0.913437 | 0.914734 | 0.916121 | 0.917290 | 0.918062 | 0.919132 | 0.919850 |
 | 300 s | 0.900000 | 0.903210 | 0.904606 | 0.905752 | 0.906582 | 0.907029 | 0.907734 | 0.907980 | 0.908561 | 0.909034 | 0.909610 | 0.910312 | 0.911309 | 0.912527 | 0.913433 | 0.914014 | 0.914685 | 0.915339 |
 
-## Run times
+### Run times
 
 | Suite | Time |
 |---|---|
@@ -238,7 +240,9 @@ WI-01's AC-FE-09 (one winner) and AC-FE-10 (8-runner wins at 60 s) were rewritte
 | NFR-24 | 25.4 s and 53.3 s |
 | Whole `pnpm test:stat` | 307.6 s (parallel files) |
 
-## What Virgo should know before the gate
+### What Virgo was told at the version 5 gate (before option D)
+
+This advice describes the engine before D. D widened the speed draws and added catch-up; see "Re-run on option D" for the current spread.
 
 - **The pack is tight.** With base speeds drawn per 30 steps from 0.75 to 1.25 × base, runners average out: at 200 runners the first finish lands between 89.6% and 90.3% of a 300 s clock in 90% of races. That makes pacing very accurate, but it also means the drawn pack on the race screen will be close together. Task 6.a measures what that does to overlap (A-200) and tags (NFR-20).
 - **The gap between places is not measured here.** This report gives first-finish times only; how close places 2 and 3 come behind the winner is for Task 6.a to observe on the race screen.
