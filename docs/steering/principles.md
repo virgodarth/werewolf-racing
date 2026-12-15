@@ -63,7 +63,7 @@ Rules that bind every agent and person on this project. Maintained with `governa
 | ID | Rule | Scope | Status | Since | Evidence | Approved by |
 |---|---|---|---|---|---|---|
 | R-006 | Commit or push only when Virgo asks; never force-push or delete branches. | whole project | active | 2026-12-09 | CLAUDE.md; SB-WI-20261204-02-v2 section 10 | Virgo, 2026-12-09 |
-| R-021 | Amends R-006: a lane agent may commit locally on its own lane branch when the run prompt says so; push, merge, force-push and branch deletion happen only when Virgo asks. | lane branches feat/* | proposed | 2026-12-15 | WI-20261210-01 envelopes/FE-1.md:100, FE-6.md:137, FE-7.md:172, FE-8.md:174, FE-9.md:189, FE-10.md:200; WI-20261204-03 observation 2026-12-10 | |
+| R-021 | Amends R-006: a lane agent may commit locally on its own lane branch when the run prompt says so; push, merge, force-push and branch deletion happen only when Virgo asks. | lane branches feat/* | active | 2026-12-15 | WI-20261210-01 envelopes/FE-1.md:100, FE-6.md:137, FE-7.md:172, FE-8.md:174, FE-9.md:189, FE-10.md:200; WI-20261204-03 observation 2026-12-10 | Virgo, 2026-12-15 |
 
 ## Security and permissions
 
