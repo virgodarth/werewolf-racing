@@ -1,0 +1,176 @@
+[
+ {
+  "case": "TC-01",
+  "cmd": "pnpm exec vitest run src/engine/race-on.test.ts src/engine/clock.test.ts src/engine/game.test.ts",
+  "exit": 0,
+  "tests": "Tests  39 passed (39)"
+ },
+ {
+  "case": "TC-02",
+  "cmd": "pnpm exec vitest run src/engine/places.test.ts src/engine/winner.test.ts src/engine/leaderboard.test.ts",
+  "exit": 0,
+  "tests": "Tests  24 passed (24)"
+ },
+ {
+  "case": "TC-04",
+  "cmd": "pnpm exec vitest run src/engine/pacing.test.ts src/engine/boundary.test.ts",
+  "exit": 0,
+  "tests": "Tests  22 passed (22)"
+ },
+ {
+  "case": "TC-05",
+  "cmd": "pnpm exec vitest run src/engine/skip.test.ts",
+  "exit": 0,
+  "tests": "Tests  6 passed (6)"
+ },
+ {
+  "case": "TC-06",
+  "cmd": "pnpm exec vitest run src/engine/stop.test.ts",
+  "exit": 0,
+  "tests": "Tests  12 passed (12)"
+ },
+ {
+  "case": "TC-07",
+  "cmd": "pnpm exec vitest run src/engine/restart-replay.test.ts src/app/countdown.test.ts",
+  "exit": 0,
+  "tests": "Tests  11 passed (11)"
+ },
+ {
+  "case": "TC-08",
+  "cmd": "pnpm exec vitest run src/engine/leaderboard.test.ts src/arena/board.test.ts",
+  "exit": 0,
+  "tests": "Tests  14 passed (14)"
+ },
+ {
+  "case": "TC-09",
+  "cmd": "pnpm exec vitest run src/engine",
+  "exit": 0,
+  "tests": "Tests  168 passed (168)"
+ },
+ {
+  "case": "TC-12",
+  "cmd": "pnpm exec vitest run src/arena/draw.test.ts",
+  "exit": 0,
+  "tests": "Tests  15 passed (15)"
+ },
+ {
+  "case": "TC-13",
+  "cmd": "pnpm exec vitest run src/arena/tags.test.ts",
+  "exit": 0,
+  "tests": "Tests  10 passed (10)"
+ },
+ {
+  "case": "TC-14",
+  "cmd": "pnpm exec vitest run src/arena/camera.test.ts src/arena/find.test.ts",
+  "exit": 0,
+  "tests": "Tests  19 passed (19)"
+ },
+ {
+  "case": "TC-15",
+  "cmd": "pnpm exec vitest run src/arena/progress.test.ts src/arena/board.test.ts",
+  "exit": 0,
+  "tests": "Tests  15 passed (15)"
+ },
+ {
+  "case": "TC-16",
+  "cmd": "pnpm exec vitest run src/arena/scenery.test.ts",
+  "exit": 0,
+  "tests": "Tests  9 passed (9)"
+ },
+ {
+  "case": "TC-17",
+  "cmd": "pnpm exec vitest run src/arena/animation.test.ts src/arena/residency.test.ts src/arena/loop.test.ts",
+  "exit": 0,
+  "tests": "Tests  41 passed (41)"
+ },
+ {
+  "case": "TC-18",
+  "cmd": "pnpm exec vitest run src/app/setup-parse.test.ts src/app/options.test.ts",
+  "exit": 0,
+  "tests": "Tests  27 passed (27)"
+ },
+ {
+  "case": "TC-21",
+  "cmd": "pnpm exec vitest run src/app/flow.test.ts",
+  "exit": 0,
+  "tests": "Tests  6 passed (6)"
+ },
+ {
+  "case": "TC-23",
+  "cmd": "pnpm exec vitest run src/app/results-text.test.ts",
+  "exit": 0,
+  "tests": "Tests  4 passed (4)"
+ },
+ {
+  "case": "TC-27",
+  "cmd": "pnpm exec vitest run src/app/strings.test.ts src/arena/strings.test.ts",
+  "exit": 0,
+  "tests": "Tests  13 passed (13)"
+ },
+ {
+  "case": "TC-29",
+  "cmd": "pnpm exec vitest run src/app/seam.test.ts src/engine/qa/gap.test.ts",
+  "exit": 0,
+  "tests": "Tests  37 passed (37)"
+ },
+ {
+  "case": "TC-Q09",
+  "cmd": "pnpm exec vitest run src/app/finishing.test.ts",
+  "exit": 0,
+  "tests": "Tests  6 passed (6)"
+ },
+ {
+  "case": "TC-Q12",
+  "cmd": "pnpm exec vitest run src/app/clock-text.test.ts",
+  "exit": 0,
+  "tests": "Tests  7 passed (7)"
+ },
+ {
+  "case": "code-diff",
+  "cmd": "git diff --quiet f781b3b 41b3722 -- src e2e package.json pnpm-lock.yaml public",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "diff",
+  "cmd": "git diff --exit-code main -- package.json pnpm-lock.yaml public",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "datenow",
+  "cmd": "! grep -rnE 'Date\\.now|innerHTML' src/app src/arena --include='*.ts' --exclude='*.test.ts'",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "winner",
+  "cmd": "! test -e src/app/screens/winner.ts && ! test -e src/app/winner-text.ts",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "readme",
+  "cmd": "test $(grep -c '^## Race rules and timing$' README.md) -eq 1 && test $(grep -c '^## Race flow$' README.md) -eq 1 && test $(grep -c '^## Fairness and pacing runs$' README.md) -eq 1 && test $(grep -c '^## Measure the race screen$' README.md) -eq 1",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "gate",
+  "cmd": "grep -q 'Task 6.a gate' docs/discovery/werewolf-chase/handoff.md && grep -q 'Task 6.b gate' docs/discovery/werewolf-chase/handoff.md",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "reports",
+  "cmd": "test -s docs/delivery/WI-20261210-01/spike/task-6b-report.md && test -s docs/delivery/WI-20261210-01/spike/task-6a-report.md",
+  "exit": 0,
+  "tests": ""
+ },
+ {
+  "case": "errata",
+  "cmd": "test $(git diff main -- docs/discovery/werewolf-chase/design/design-spec.md | grep -cE '^-[^-]') -eq 0 && test $(git diff main -- docs/discovery/werewolf-chase/design/design-spec.md | grep -cE '^\\+[^+]') -gt 0",
+  "exit": 0,
+  "tests": ""
+ }
+]

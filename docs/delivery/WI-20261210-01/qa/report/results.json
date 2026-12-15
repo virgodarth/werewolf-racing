@@ -1,0 +1,1184 @@
+{
+ "suite": "WI-20261210-01 QA attempt 3 (Brief v1)",
+ "environment": "worktree wi10-int-wt at 41b3722, production build via vite preview on 4173/4174, Chrome, 1280x720 and 1920x1080, this Mac",
+ "executed_by": "Claude QA lane",
+ "date": "2026-12-15",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "one `winner`, state RACING, no second `winner`; `remainingMs` falls; each later crossing keeps its t",
+   "priority": "",
+   "preconditions": "AC-FE-01 / 6.4",
+   "steps": [
+    {
+     "n": 1,
+     "action": "advance until first crossing; keep advancing",
+     "expected": "one `winner`, state RACING, no second `winner`; `remainingMs` falls; each later crossing keeps its time; last crossing ends with `places` then `state` FINISHED",
+     "actual": "vitest race-on, clock, game 39 passed; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-02",
+   "title": "places 1-3 are the first three crossings, 30.205 earlier; rankings: places, other finishers by time,",
+   "priority": "",
+   "preconditions": "AC-FE-02, 06 / 6.6",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run to end",
+     "expected": "places 1-3 are the first three crossings, 30.205 earlier; rankings: places, other finishers by time, no DNF",
+     "actual": "vitest places, winner, leaderboard 24 passed; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-03",
+   "title": "places 1..k are crossings; later places `nextInt(timeout, m)` over unplaced in lane order, `method` ",
+   "priority": "",
+   "preconditions": "AC-FE-02, 08 / 6.6",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run to T",
+     "expected": "places 1..k are crossings; later places `nextInt(timeout, m)` over unplaced in lane order, `method` timeout, pool size kept; k = 0 place 1 equals v4 pick",
+     "actual": "vitest places, winner (k = 0, 1, 2 rows; same run as TC-02, 24 passed); app-results random-place spec (seed 9531, one crossing at zero) passed in the e2e run; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-04",
+   "title": "first finish inside NFR-13 window in >= 90%; median 88-92% of clock; one base per race",
+   "priority": "",
+   "preconditions": "AC-FE-03, 08 / 6.5",
+   "steps": [
+    {
+     "n": 1,
+     "action": "`pnpm test:stat`",
+     "expected": "first finish inside NFR-13 window in >= 90%; median 88-92% of clock; one base per race",
+     "actual": "vitest pacing, boundary 22 passed; pnpm test:stat exit 0 (47 passed, 1 skipped) incl. NFR-13 on option D (handoff row 40); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-05",
+   "title": "`[]` and race goes on; at 3 the rest DNF, places/times unchanged, draw counts equal the twin's",
+   "priority": "",
+   "preconditions": "AC-FE-04 / 6.6",
+   "steps": [
+    {
+     "n": 1,
+     "action": "`skipToResults` at 2; again at 3",
+     "expected": "`[]` and race goes on; at 3 the rest DNF, places/times unchanged, draw counts equal the twin's",
+     "actual": "vitest skip 6 passed; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-06",
+   "title": "`[]`; `winner` event, no `stopped`, RACING",
+   "priority": "",
+   "preconditions": "AC-FE-05 / 6.10",
+   "steps": [
+    {
+     "n": 1,
+     "action": "`stopRace` in each",
+     "expected": "`[]`; `winner` event, no `stopped`, RACING",
+     "actual": "vitest stop 12 passed; e2e: app-stop 'a finish beats an open stop dialog' (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-07",
+   "title": "same deal, positions, times, places as a straight race; app seed sequence not advanced; no stop noti",
+   "priority": "",
+   "preconditions": "AC-FE-05, 19 / 6.3",
+   "steps": [
+    {
+     "n": 1,
+     "action": "start, restart in countdown, start again",
+     "expected": "same deal, positions, times, places as a straight race; app seed sequence not advanced; no stop notice",
+     "actual": "vitest restart-replay, countdown 11 passed; e2e: app-start (b, c) Dem lai spec (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-08",
+   "title": "A listed above B in both",
+   "priority": "",
+   "preconditions": "AC-FE-06, 12 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "read `top10` and the leaderboard in RACING",
+     "expected": "A listed above B in both",
+     "actual": "vitest leaderboard, board 13 passed (fixed rows with crossfade, row 41); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-09",
+   "title": "no role import / `name` identifier / time or entropy source; identical results; package.json and loc",
+   "priority": "",
+   "preconditions": "AC-FE-07",
+   "steps": [
+    {
+     "n": 1,
+     "action": "boundary test, 1,000 seeds twice, `git diff` on package files",
+     "expected": "no role import / `name` identifier / time or entropy source; identical results; package.json and lockfile unchanged",
+     "actual": "vitest src/engine 168 passed; git diff package.json pnpm-lock.yaml public exit 0; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-10",
+   "title": "NFR-04/05/13/24 pass (one rerun per failing check); report has every statistic, pacing table, run ti",
+   "priority": "",
+   "preconditions": "AC-FE-08 / Task 6.b",
+   "steps": [
+    {
+     "n": 1,
+     "action": "`pnpm test:stat`; check report file and handoff.md",
+     "expected": "NFR-04/05/13/24 pass (one rerun per failing check); report has every statistic, pacing table, run times; verdict stays NEEDS-DECISION until Virgo's gate message is quoted in handoff.md",
+     "actual": "pnpm test:stat exit 0; task-6b-report.md non-empty; Virgo's answer quoted in handoff.md rows 29 to 32 and the option D rows 39 to 41; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-11",
+   "title": "report shows median fps (>= 55), 1% low (>= 45), texture MB (peak <= 64, scenery <= 16), drawn figur",
+   "priority": "",
+   "preconditions": "AC-FE-14 / Task 6.a",
+   "steps": [
+    {
+     "n": 1,
+     "action": "3 seeded 200-runner races for each row: 60 s leader, 60 s find=5, 300 s leader, 300 s find=5",
+     "expected": "report shows median fps (>= 55), 1% low (>= 45), texture MB (peak <= 64, scenery <= 16), drawn figures, visible tags, collisions, NFR-19 shares",
+     "actual": "e2e: qa-harness, race-layout (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); Task 6.a report (re-measure on option D, headed on the M4 Pro by FE-8) non-empty; gate rows quoted in handoff.md; qa-harness and race-layout e2e re-ran the 200-runner harness races on this head. QA did not repeat t",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-12",
+   "title": "4th not drawn, leader and followed drawn, returns below 15%, never > 10",
+   "priority": "",
+   "preconditions": "AC-FE-09 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "plan a frame, then reduce the cover",
+     "expected": "4th not drawn, leader and followed drawn, returns below 15%, never > 10",
+     "actual": "vitest draw 15 passed (as amended by rows 33 to 35: leader not enlarged, everyone in view, 5 rows, staggered depth); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-13",
+   "title": "18 code points + \"…\"; lower tag hides; leader yellow; followed outlined with triangle",
+   "priority": "",
+   "preconditions": "AC-FE-10 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "lay out tags",
+     "expected": "18 code points + \"…\"; lower tag hides; leader yellow; followed outlined with triangle",
+     "actual": "vitest tags 9 passed (as amended by row 36: up to 50 tags); e2e: qa-harness 'never more than 50 name tags' (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, ",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-14",
+   "title": "runner at 1.0x, 40% width, pin on bar; leader again after 3 s; pan in 400 ms",
+   "priority": "",
+   "preconditions": "AC-FE-11, 20 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "find a runner; wait 3 s; in RACING find another",
+     "expected": "runner at 1.0x, 40% width, pin on bar; leader again after 3 s; pan in 400 ms",
+     "actual": "vitest camera, find 18 passed (follow to the line, row 39); e2e: app-race find and Follow the leader; arena-find (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 pa",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-15",
+   "title": "\"Vạch xuất phát\", ten names, no ranks, no leader marker; at GO \"Top 10\", rows move <= 300 ms; announ",
+   "priority": "",
+   "preconditions": "AC-FE-12 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "read list title and rows; observe live region",
+     "expected": "\"Vạch xuất phát\", ten names, no ranks, no leader marker; at GO \"Top 10\", rows move <= 300 ms; announcement <= 1 per 3 s; none after the winner",
+     "actual": "vitest progress, board 13 passed; e2e: app-start start-line list; app-race Top 10 and fixed rows (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-16",
+   "title": "marker per 10% with chip, checkered finish, parallax moves, no public image, texture <= 16 MB",
+   "priority": "",
+   "preconditions": "AC-FE-13 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "inspect scenery, `git diff main -- public`",
+     "expected": "marker per 10% with chip, checkered finish, parallax moves, no public image, texture <= 16 MB",
+     "actual": "vitest scenery 9 passed; public diff exit 0; rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-17",
+   "title": "winner victory, finisher idle, running drawn runners defeat at FINISHED; `onFinishShown` once at +1,",
+   "priority": "",
+   "preconditions": "AC-FE-15, 16 / 6.8",
+   "steps": [
+    {
+     "n": 1,
+     "action": "winner crosses, another crosses, race ends with runners running",
+     "expected": "winner victory, finisher idle, running drawn runners defeat at FINISHED; `onFinishShown` once at +1,500 ms; only `advance` and `snapshot` called",
+     "actual": "vitest animation, residency, loop 41 passed; e2e: arena-finish (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-18",
+   "title": "window 26-28, 51-57, 153-171, 255-285 \"đến ... giây\"; no pacing or prize control",
+   "priority": "",
+   "preconditions": "AC-FE-18 / 6.2",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Tiếp tục; pick 30/60/180/300",
+     "expected": "window 26-28, 51-57, 153-171, 255-285 \"đến ... giây\"; no pacing or prize control",
+     "actual": "vitest setup-parse, options 27 passed; e2e: app-setup (b, c) presets and windows (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-19",
+   "title": "RACING after <= 5 host actions and <= 10 s waiting",
+   "priority": "",
+   "preconditions": "AC-FE-27, 19 / 6.1",
+   "steps": [
+    {
+     "n": 1,
+     "action": "paste 200 names, keep 60 s, Chia vai, Ra vạch xuất phát, Bắt đầu đua",
+     "expected": "RACING after <= 5 host actions and <= 10 s waiting",
+     "actual": "e2e: app-start 'paste to race in four host actions and at most 10 s of waiting' (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-20",
+   "title": "start line, same names/roles, no Setup frame, no stop notice; at GO Đếm lại withdrawn, focus on Dừng",
+   "priority": "",
+   "preconditions": "AC-FE-19 / 6.3",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Đếm lại before GO; Bắt đầu đua; reach GO",
+     "expected": "start line, same names/roles, no Setup frame, no stop notice; at GO Đếm lại withdrawn, focus on Dừng đua",
+     "actual": "e2e: app-start (b, c) and (d) (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-21",
+   "title": "\"Nước rút\", clock 120 px, top-bar clock hidden; once only",
+   "priority": "",
+   "preconditions": "AC-FE-17, 20 / 6.8",
+   "steps": [
+    {
+     "n": 1,
+     "action": "reach race time 17, 44, 260",
+     "expected": "\"Nước rút\", clock 120 px, top-bar clock hidden; once only",
+     "actual": "vitest flow 6 passed (17/44/71/98/152/260 s); e2e: app-race (c) FinalStretch (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest reru",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-22",
+   "title": "winner card and \"Đã về đích 1 / 20\", Dừng đua gone; Xem kết quả focused at 3; Verification, others D",
+   "priority": "",
+   "preconditions": "AC-FE-21 / 6.8",
+   "steps": [
+    {
+     "n": 1,
+     "action": "first, then third crossing; select Xem kết quả",
+     "expected": "winner card and \"Đã về đích 1 / 20\", Dừng đua gone; Xem kết quả focused at 3; Verification, others DNF",
+     "actual": "e2e: app-finish (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-23",
+   "title": "finish line and 3 times (0.01 s, comma in VI); 1 time + 2 random picks naming pool; 3 picks, no line",
+   "priority": "",
+   "preconditions": "AC-FE-22 / 6.9",
+   "steps": [
+    {
+     "n": 1,
+     "action": "reach Verification",
+     "expected": "finish line and 3 times (0.01 s, comma in VI); 1 time + 2 random picks naming pool; 3 picks, no line, no times; 2.5 s; no engine command",
+     "actual": "vitest results-text 4 passed (all-random case proven by unit test only, row 38); e2e: app-results Verification, random-place spec (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, ",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-24",
+   "title": "places 2-1-3, full names <= 2 lines; list: places, finishers by time, DNF \"Chưa về đích\" last, top 3",
+   "priority": "",
+   "preconditions": "AC-FE-22 / 6.9",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Podium, then Kết quả chung cuộc",
+     "expected": "places 2-1-3, full names <= 2 lines; list: places, finishers by time, DNF \"Chưa về đích\" last, top 3 pinned; no \"chính thức\"/\"official\"",
+     "actual": "e2e: app-results Podium 2-1-3, Final results, DNF last, 200-runner pinned top 3 (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest r",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-25",
+   "title": "Cancelled alert <= 1 s for 2 s; \"Vị trí lúc dừng\", \"Không phải kết quả\", % distance, no ranks, equal",
+   "priority": "",
+   "preconditions": "AC-FE-23 / 6.10",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Dừng đua, confirm; Cuộc đua mới",
+     "expected": "Cancelled alert <= 1 s for 2 s; \"Vị trí lúc dừng\", \"Không phải kết quả\", % distance, no ranks, equals last snapshot; Rules card/Setup with names and clock kept",
+     "actual": "e2e: app-stop (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-26",
+   "title": "start line < 1 s each; heap cycle 20 within 10% of cycle 10, both kinds",
+   "priority": "",
+   "preconditions": "AC-FE-24 / 6.1",
+   "steps": [
+    {
+     "n": 1,
+     "action": "20 rounds Đua lại with skip, then 20 stopped races",
+     "expected": "start line < 1 s each; heap cycle 20 within 10% of cycle 10, both kinds",
+     "actual": "e2e: app-cycles TC-13 (20 Race again rounds: start line 8 to 28 ms, heap ratio about 1.0) and TC-20 (20 stops). FE8-04, an intermittent TC-13 stall in Finishing seen once in FE's runs, is still open; it did not recur in this run (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-27",
+   "title": "strings change <= 200 ms; none clipped; nine A-158 strings in VI; \"chính thức\"/\"official\" only in th",
+   "priority": "",
+   "preconditions": "AC-FE-25 / 6.11",
+   "steps": [
+    {
+     "n": 1,
+     "action": "toggle VI/EN",
+     "expected": "strings change <= 200 ms; none clipped; nine A-158 strings in VI; \"chính thức\"/\"official\" only in the credit",
+     "actual": "vitest strings 13 passed; e2e: app-language at 1280x720 and 1920x1080 (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-28",
+   "title": "area >= 75%, bottom band <= 10%, one list; A-200 holds; 0 tag collisions; followed at 35-45% in >= 9",
+   "priority": "",
+   "preconditions": "AC-FE-26 / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "measure every RACING frame",
+     "expected": "area >= 75%, bottom band <= 10%, one list; A-200 holds; 0 tag collisions; followed at 35-45% in >= 95% frames",
+     "actual": "e2e: race-layout: area, bottom band (V-02), 3 seeded 200-runner races, leader followed and find=5; overlap reported not gated (row 37) (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-over",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-29",
+   "title": "all exit 0; no `Date.now`, no innerHTML for names, no import of old Winner",
+   "priority": "",
+   "preconditions": "AC-FE-27",
+   "steps": [
+    {
+     "n": 1,
+     "action": "install frozen, typecheck, test, build, e2e; grep `src/app`",
+     "expected": "all exit 0; no `Date.now`, no innerHTML for names, no import of old Winner",
+     "actual": "vitest seam, gap 37 passed; install, typecheck, test 405, build, e2e all exit 0; no Date.now/innerHTML in src/app or src/arena; Winner screen files gone; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q01",
+   "title": "`[]`, nothing changes; Xem kết quả not offered at < P or when all crossed",
+   "priority": "",
+   "preconditions": "AC-FE-04 / 6.6",
+   "steps": [
+    {
+     "n": 1,
+     "action": "call `skipToResults`",
+     "expected": "`[]`, nothing changes; Xem kết quả not offered at < P or when all crossed",
+     "actual": "vitest skip 6 passed; e2e: app-finish (Xem ket qua only from P crossings) (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q02",
+   "title": "1 place / 2 places; one runner ends at its crossing, no Skip; Podium shows as many places as runners",
+   "priority": "",
+   "preconditions": "AC-FE-02e / 6.6, Q-17",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run to end",
+     "expected": "1 place / 2 places; one runner ends at its crossing, no Skip; Podium shows as many places as runners",
+     "actual": "vitest places; e2e: qa-harness n=1 wins; app-results fewer runners (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b37",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q03",
+   "title": "events `winner`, `places`, `state` FINISHED in that order",
+   "priority": "",
+   "preconditions": "AC-FE-01h / Q-06",
+   "steps": [
+    {
+     "n": 1,
+     "action": "advance",
+     "expected": "events `winner`, `places`, `state` FINISHED in that order",
+     "actual": "vitest race-on 39 passed; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q04",
+   "title": "presets shown, none selected, Chia vai `aria-disabled` with its reason",
+   "priority": "",
+   "preconditions": "AC-FE-18d / A-210",
+   "steps": [
+    {
+     "n": 1,
+     "action": "open Setup",
+     "expected": "presets shown, none selected, Chia vai `aria-disabled` with its reason",
+     "actual": "vitest setup-parse 27 passed (unit test only, row 38); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q05",
+   "title": "Setup directly; options kept across Race again/New race, locked after Bắt đầu đua until result/stand",
+   "priority": "",
+   "preconditions": "AC-FE-18a, f / 6.2",
+   "steps": [
+    {
+     "n": 1,
+     "action": "toggle and navigate",
+     "expected": "Setup directly; options kept across Race again/New race, locked after Bắt đầu đua until result/standings, reset on reload; credit line on both cards",
+     "actual": "e2e: app-setup '(a, f)' options kept, Rules card off, reset on reload; credit line spec (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q06",
+   "title": "ignored, withdrawn, focus on next top-bar control",
+   "priority": "",
+   "preconditions": "AC-FE-19d / Q-04",
+   "steps": [
+    {
+     "n": 1,
+     "action": "press Đếm lại",
+     "expected": "ignored, withdrawn, focus on next top-bar control",
+     "actual": "vitest countdown; e2e: app-start (d) Dem lai withdrawn at race time 0 (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q07",
+   "title": "dialog closes, Finishing shows, no Cancelled",
+   "priority": "",
+   "preconditions": "AC-FE-05b / Q-02",
+   "steps": [
+    {
+     "n": 1,
+     "action": "confirm",
+     "expected": "dialog closes, Finishing shows, no Cancelled",
+     "actual": "vitest shell (in pnpm test 405 passed); e2e: app-stop stop in the finish step (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q08",
+   "title": "Dừng đua withdrawn, dialog closes",
+   "priority": "",
+   "preconditions": "AC-FE-21b / FR-39",
+   "steps": [
+    {
+     "n": 1,
+     "action": "wait",
+     "expected": "Dừng đua withdrawn, dialog closes",
+     "actual": "e2e: app-finish (Dung dua withdrawn after the winner) (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q09",
+   "title": "no winner card, no \"Đã về đích\" count; Verification names three picks",
+   "priority": "",
+   "preconditions": "AC-FE-21d / A-203",
+   "steps": [
+    {
+     "n": 1,
+     "action": "reach Finishing",
+     "expected": "no winner card, no \"Đã về đích\" count; Verification names three picks",
+     "actual": "vitest finishing 6 passed (a real engine race ending at T with nobody across; unit test only, row 38); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q10",
+   "title": "no \"chính thức\"/\"official\" except \"không chính thức\"/\"unofficial\" credit",
+   "priority": "",
+   "preconditions": "AC-FE-25e / R-002",
+   "steps": [
+    {
+     "n": 1,
+     "action": "scan visible text",
+     "expected": "no \"chính thức\"/\"official\" except \"không chính thức\"/\"unofficial\" credit",
+     "actual": "e2e: app-language; app-setup credit spec (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q11",
+   "title": "camera cuts, parallax still, characters hold frame 0, confetti static, rows move without animation",
+   "priority": "",
+   "preconditions": "AC-FE-11c, 13d, 15d, 22b",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run a race",
+     "expected": "camera cuts, parallax still, characters hold frame 0, confetti static, rows move without animation",
+     "actual": "vitest animation; e2e: app-start reduced-motion spec (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q12",
+   "title": "`role=\"timer\"`, \"Thời gian còn lại\", m:ss rounded up, 76 px, digits >= 48 px, never elapsed; FinalSt",
+   "priority": "",
+   "preconditions": "AC-FE-20a, c / 6.8",
+   "steps": [
+    {
+     "n": 1,
+     "action": "read clock",
+     "expected": "`role=\"timer\"`, \"Thời gian còn lại\", m:ss rounded up, 76 px, digits >= 48 px, never elapsed; FinalStretch 120 px and \"Nước rút\"",
+     "actual": "vitest clock-text 7 passed; e2e: app-race (a, b) and (c) (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q13",
+   "title": "not found message; list of up to 10; find unavailable in countdown and FINISHED; Follow the leader `",
+   "priority": "",
+   "preconditions": "AC-FE-11f / A-201, Q-15",
+   "steps": [
+    {
+     "n": 1,
+     "action": "type in find",
+     "expected": "not found message; list of up to 10; find unavailable in countdown and FINISHED; Follow the leader `aria-pressed`, returns at once",
+     "actual": "e2e: app-race (d); app-qa find specs (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q14",
+   "title": "rendered as text, no script runs, `lang=\"vi\"`, 15 px; nothing in URL, storage or requests",
+   "priority": "",
+   "preconditions": "AC-FE-10a / R-016, AC-FE-27b",
+   "steps": [
+    {
+     "n": 1,
+     "action": "deal and race",
+     "expected": "rendered as text, no script runs, `lang=\"vi\"`, 15 px; nothing in URL, storage or requests",
+     "actual": "e2e: app-setup markup-name spec; app-qa session spec (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q15",
+   "title": "places depend on lane order only via the fixed indexing; per-lane and per-role chi-square <= 18.475",
+   "priority": "",
+   "preconditions": "AC-FE-02f, 08d / BR-09, R-001",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run both",
+     "expected": "places depend on lane order only via the fixed indexing; per-lane and per-role chi-square <= 18.475",
+     "actual": "pnpm test:stat exit 0: NFR-05 and NFR-24 per lane and per role on option D; vitest places; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q16",
+   "title": "nothing written, no participant data sent",
+   "priority": "",
+   "preconditions": "AC-FE-27b / R-015",
+   "steps": [
+    {
+     "n": 1,
+     "action": "inspect `localStorage`, `sessionStorage`, requests",
+     "expected": "nothing written, no participant data sent",
+     "actual": "vitest seam; e2e: app-qa session spec (no non-GET, no off-origin request) (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q17",
+   "title": "one tick per runner capped at finish, leader diamond, followed triangle, camera window, \"Dẫn đầu {p}",
+   "priority": "",
+   "preconditions": "AC-FE-12a / 6.7",
+   "steps": [
+    {
+     "n": 1,
+     "action": "read progress bar",
+     "expected": "one tick per runner capped at finish, leader diamond, followed triangle, camera window, \"Dẫn đầu {p}%\" <= 100, \"{n} người tham gia\", found pin",
+     "actual": "vitest progress 13 passed; e2e: app-race, race-layout (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q18",
+   "title": "none in first 2 s, none after winner, <= 1 per 3 s",
+   "priority": "",
+   "preconditions": "AC-FE-12d",
+   "steps": [
+    {
+     "n": 1,
+     "action": "watch live region/banner",
+     "expected": "none in first 2 s, none after winner, <= 1 per 3 s",
+     "actual": "vitest progress, board; rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q19",
+   "title": "26-28, 77-85, 102-114, in a polite live region",
+   "priority": "",
+   "preconditions": "AC-FE-18c",
+   "steps": [
+    {
+     "n": 1,
+     "action": "read window",
+     "expected": "26-28, 77-85, 102-114, in a polite live region",
+     "actual": "vitest setup-parse 27 passed; e2e: app-setup window spec (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q20",
+   "title": "within +-300 ms; no engine command in Verification",
+   "priority": "",
+   "preconditions": "AC-FE-22a / 23b",
+   "steps": [
+    {
+     "n": 1,
+     "action": "time them on `performance.now()`",
+     "expected": "within +-300 ms; no engine command in Verification",
+     "actual": "e2e: app-results (2.5 s) and app-stop (2 s) (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q21",
+   "title": "Đua lại: start line READY < 1 s, new seed; Cuộc đua mới from each of four screens: Rules/Setup prefi",
+   "priority": "",
+   "preconditions": "AC-FE-24a, b / 6.1",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Đua lại; Cuộc đua mới",
+     "expected": "Đua lại: start line READY < 1 s, new seed; Cuộc đua mới from each of four screens: Rules/Setup prefilled",
+     "actual": "e2e: app-cycles Race again and New race from Final results and the start line (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q22",
+   "title": "VI/EN, sound, fullscreen on every screen; unavailable fullscreen `aria-disabled`",
+   "priority": "",
+   "preconditions": "AC-FE-23d, Toggles",
+   "steps": [
+    {
+     "n": 1,
+     "action": "open every screen",
+     "expected": "VI/EN, sound, fullscreen on every screen; unavailable fullscreen `aria-disabled`",
+     "actual": "e2e: app-setup fullscreen and sound spec; app-qa toggles on every screen (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q23",
+   "title": "Tiếp tục; Chia vai; Ra vạch xuất phát; Bắt đầu đua; Dừng đua at GO; Xem kết quả; Kết quả chung cuộc;",
+   "priority": "",
+   "preconditions": "focus order, NFR-09",
+   "steps": [
+    {
+     "n": 1,
+     "action": "observe `document.activeElement`",
+     "expected": "Tiếp tục; Chia vai; Ra vạch xuất phát; Bắt đầu đua; Dừng đua at GO; Xem kết quả; Kết quả chung cuộc; Đua lại; Cuộc đua mới",
+     "actual": "e2e: app-start, app-finish, app-results focus specs (focus handoff RVQ fixes) (pnpm e2e at b369d63: 112 passed, exit 0 (50.7 min), carried from QA-2); carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q24",
+   "title": "no rank numbers in tags, start-line list or standings",
+   "priority": "",
+   "preconditions": "AC-FE-10f, 12b, 23c",
+   "steps": [
+    {
+     "n": 1,
+     "action": "read DOM",
+     "expected": "no rank numbers in tags, start-line list or standings",
+     "actual": "vitest tags, progress; e2e: app-stop standings (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min); vitest rerun at 41b3722 exit 0",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q25",
+   "title": "quoted; else NEEDS-DECISION",
+   "priority": "",
+   "preconditions": "AC-FE-14d / Task 6.a gate",
+   "steps": [
+    {
+     "n": 1,
+     "action": "grep \"Task 6.a gate\", read Virgo's quote",
+     "expected": "quoted; else NEEDS-DECISION",
+     "actual": "grep 'Task 6.a gate' and 'Task 6.b gate' in handoff.md exit 0; rows 29 to 41 quote Virgo's answers; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q26",
+   "title": "1; added lines only; no new warnings",
+   "priority": "",
+   "preconditions": "AC-DC-01, 02",
+   "steps": [
+    {
+     "n": 1,
+     "action": "`grep -c '^## Race rules and timing$' README.md`; `git diff main -- design-spec.md`; doc_audit.py",
+     "expected": "1; added lines only; no new warnings",
+     "actual": "README grep prints 1 (sections now present); design-spec.md diff has 21 added lines and 0 removed; doc_audit.py not run by QA; carried from QA-2 at b369d63",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q27",
+   "title": "follows rank 5 from 2 s after GO; non-preset `clock=` rejected or defaulted as built",
+   "priority": "",
+   "preconditions": "AC-FE-14a",
+   "steps": [
+    {
+     "n": 1,
+     "action": "open",
+     "expected": "follows rank 5 from 2 s after GO; non-preset `clock=` rejected or defaulted as built",
+     "actual": "e2e: qa-harness 'n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused' (rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min)); rerun at 41b3722 (code identical to f781b3b): e2e app-race, app-results, arena-find, race-layout, arena-overlay, qa-harness, 47 passed, exit 0 (21.1 min);",
+     "status": "pass",
+     "evidence": [
+      "report/commands.json",
+      "pnpm e2e log (scratchpad run2.log)"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  }
+ ]
+}

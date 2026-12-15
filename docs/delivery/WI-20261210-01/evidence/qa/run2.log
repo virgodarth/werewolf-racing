@@ -1,0 +1,394 @@
+### pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 5d ago)
+Lockfile is up to date, resolution step is skipped
+Packages: +45
++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 45, reused 45, downloaded 0, added 45, done
+
+dependencies:
++ @fontsource/barlow-condensed 5.3.1
++ @fontsource/be-vietnam-pro 5.3.1
++ phaser 4.2.1
+
+devDependencies:
++ @playwright/test 1.65.2
++ typescript 7.0.2
++ vite 8.4.1
++ vitest 5.1.2
+
+Done in 152ms using pnpm v12.6.0
+EXIT[pnpm install --frozen-lockfile]=0
+### pnpm typecheck
+$ tsc --noEmit
+EXIT[pnpm typecheck]=0
+### pnpm test
+$ vitest run
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/074288126863/scratchpad/wi10-int-wt
+
+
+ Test Files  46 passed (46)
+      Tests  405 passed (405)
+   Start at  12:46:54
+   Duration  15.36s (tests 91%, transform 8%, import 1%)
+
+EXIT[pnpm test]=0
+### pnpm test:stat
+$ vitest run --config vitest.stat.config.ts
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/074288126863/scratchpad/wi10-int-wt
+
+stdout | src/engine/stat/shuffle.stat.test.ts > shuffle uniformity (AC-FE-03, NFR-06) > AC-FE-03 a: 100,000 shuffles of 8 give a per-position chi-square <= 18.475 at every position
+AC-FE-03 a position 0: 0.623 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 1: 17.335 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 2: 4.084 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 3: 8.460 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 4: 4.741 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 5: 16.060 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 6: 13.950 (limit 18.475, seeds 10000000+100000)
+AC-FE-03 a position 7: 10.262 (limit 18.475, seeds 10000000+100000)
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 30 s preset, 1 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=30 runners=1 base=27.0000 inside=99.79% median=90.07% p5=84.92% p95=95.64% time=0.4s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 30 s preset, 7 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=30 runners=7 base=27.6675 inside=100.00% median=90.04% p5=87.72% p95=92.38% time=0.7s
+
+stdout | src/engine/stat/shuffle.stat.test.ts > shuffle uniformity (AC-FE-03, NFR-06) > AC-FE-03 b: 100,000 shuffles of the 195-role roster give a table Pearson sum <= 38,474.50
+AC-FE-03 b 195x195 table: 37977.736 (limit 38474.5, seeds 30000000+100000)
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 30 s preset, 8 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=30 runners=8 base=27.7034 inside=99.97% median=90.07% p5=87.89% p95=92.25% time=0.7s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 30 s preset, 200 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=30 runners=200 base=28.2682 inside=100.00% median=89.99% p5=88.97% p95=90.80% time=12.2s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 60 s preset, 1 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=60 runners=1 base=54.0331 inside=100.00% median=90.04% p5=86.48% p95=93.89% time=0.6s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 60 s preset, 7 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=60 runners=7 base=54.9387 inside=100.00% median=90.00% p5=88.36% p95=91.65% time=1.3s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 60 s preset, 8 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=60 runners=8 base=55.0069 inside=100.00% median=90.02% p5=88.41% p95=91.60% time=1.5s
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05) > place 1 per lane over 100,000 races gives chi-square <= 18.475
+NFR-05 100000 races from seed 50000000: 18.0 s
+NFR-05 place 1 lane: 6.064 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05) > place 1 per role over 100,000 races gives chi-square <= 18.475
+NFR-05 place 1 role: 4.964 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05) > place 2 per lane over 100,000 races gives chi-square <= 18.475
+NFR-05 place 2 lane: 3.776 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05) > place 2 per role over 100,000 races gives chi-square <= 18.475
+NFR-05 place 2 role: 10.977 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05) > place 3 per lane over 100,000 races gives chi-square <= 18.475
+NFR-05 place 3 lane: 2.871 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fair8.stat.test.ts > 8-runner fairness for places 1 to 3 (AC-FE-08 b, NFR-05) > place 3 per role over 100,000 races gives chi-square <= 18.475
+NFR-05 place 3 role: 5.231 (limit 18.475, seeds 50000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > no crossing: place 1 per lane, chi-square <= 18.475
+NFR-24 population crossings=0 base=60.0000 seeds 130000000+: kept 100000 of 100000 races (acceptance 100.00%), 19.9 s
+NFR-24 none place 1 lanes: 6.624 (limit 18.475, seeds 130000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > no crossing: place 1 per role, chi-square <= 18.475
+NFR-24 none place 1 roles: 8.245 (limit 18.475, seeds 130000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > no crossing: place 2 per lane, chi-square <= 18.475
+NFR-24 none place 2 lanes: 4.317 (limit 18.475, seeds 130000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > no crossing: place 2 per role, chi-square <= 18.475
+NFR-24 none place 2 roles: 10.695 (limit 18.475, seeds 130000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > no crossing: place 3 per lane, chi-square <= 18.475
+NFR-24 none place 3 lanes: 5.983 (limit 18.475, seeds 130000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > no crossing: place 3 per role, chi-square <= 18.475
+NFR-24 none place 3 roles: 4.410 (limit 18.475, seeds 130000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-17 b: 10,000 200-runner races at a 60 s clock give a wins-per-lane chi-square <= 248.33 (TC-18)
+AC-FE-17 b 200 lanes: 223.600 (limit 248.33, seeds 70000000+10000)
+
+stdout | src/engine/stat/one-winner.stat.test.ts > one winner and P places (AC-FE-08 a, NFR-04) > 10,000 seeded races over 1 to 200 runners and the six presets emit one winner and P places (TC-10)
+NFR-04 10000 races: 36.0 s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 60 s preset, 200 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=60 runners=200 base=55.8479 inside=100.00% median=90.01% p5=89.20% p95=90.62% time=24.3s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 90 s preset, 1 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=90 runners=1 base=81.0941 inside=100.00% median=90.13% p5=87.11% p95=93.25% time=0.9s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 90 s preset, 7 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=90 runners=7 base=82.1530 inside=100.00% median=90.00% p5=88.58% p95=91.34% time=1.9s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 90 s preset, 8 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=90 runners=8 base=82.2511 inside=100.00% median=90.04% p5=88.75% p95=91.34% time=2.2s
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-18 a: 100,000 slowed 8-runner races at 22 s all end in a timeout pick, uniform over lanes (TC-19)
+AC-FE-18 a timeout pick: 7.824 (limit 18.475, seeds 72000000+100000)
+
+stdout | src/engine/stat/fairness.stat.test.ts > lane fairness at full size and the uniform draws (AC-FE-17 b, AC-FE-18) > AC-FE-18 b: over 100,000 tie-break seeds an 8-way exact tie picks each runner uniformly (TC-19)
+AC-FE-18 b tie draw: 8.804 (limit 18.475, seeds 74000000+100000)
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 90 s preset, 200 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=90 runners=200 base=83.3193 inside=100.00% median=90.05% p5=89.36% p95=90.56% time=36.2s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 120 s preset, 1 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=120 runners=1 base=108.0842 inside=100.00% median=90.08% p5=87.44% p95=92.82% time=1.2s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 120 s preset, 7 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=120 runners=7 base=109.3444 inside=100.00% median=90.01% p5=88.81% p95=91.17% time=2.6s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 120 s preset, 8 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=120 runners=8 base=109.4135 inside=100.00% median=90.02% p5=88.87% p95=91.14% time=2.9s
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > one crossing: place 2 per lane, chi-square <= 18.475
+NFR-24 population crossings=1 base=30.7815 seeds 132000000+: kept 100000 of 394991 races (acceptance 25.32%), 72.0 s
+NFR-24 one place 2 lanes: 5.168 (limit 18.475, seeds 132000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > one crossing: place 2 per role, chi-square <= 18.475
+NFR-24 one place 2 roles: 12.070 (limit 18.475, seeds 132000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > one crossing: place 3 per lane, chi-square <= 18.475
+NFR-24 one place 3 lanes: 3.853 (limit 18.475, seeds 132000000+100000)
+
+stdout | src/engine/stat/fill.stat.test.ts > places filled at T are fair (AC-FE-08 d, NFR-24, TC-03) > one crossing: place 3 per role, chi-square <= 18.475
+NFR-24 one place 3 roles: 2.408 (limit 18.475, seeds 132000000+100000)
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 120 s preset, 200 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=120 runners=200 base=110.6700 inside=100.00% median=90.02% p5=89.43% p95=90.46% time=47.7s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 180 s preset, 1 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=180 runners=1 base=162.1222 inside=100.00% median=90.09% p5=87.98% p95=92.26% time=1.8s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 180 s preset, 7 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=180 runners=7 base=163.6591 inside=100.00% median=90.01% p5=89.02% p95=90.99% time=3.9s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 180 s preset, 8 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=180 runners=8 base=163.7341 inside=100.00% median=90.02% p5=89.05% p95=90.92% time=4.3s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 180 s preset, 200 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=180 runners=200 base=165.2940 inside=100.00% median=90.02% p5=89.53% p95=90.39% time=71.2s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 300 s preset, 1 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=300 runners=1 base=270.0000 inside=100.00% median=90.00% p5=88.35% p95=91.69% time=3.0s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 300 s preset, 7 runners: >= 90% inside 80.00% to 100.00%, median 88% to 92%
+NFR-13 primary clock=300 runners=7 base=272.1489 inside=100.00% median=90.02% p5=89.23% p95=90.77% time=6.4s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 300 s preset, 8 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=300 runners=8 base=272.2302 inside=100.00% median=90.01% p5=89.26% p95=90.72% time=7.0s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 300 s preset, 200 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=300 runners=200 base=274.2492 inside=100.00% median=90.01% p5=89.62% p95=90.30% time=116.4s
+
+stdout | src/engine/stat/pacing.stat.test.ts > pacing lands the first finish near 90% of the clock (AC-FE-08 c, NFR-13, TC-04) > 90 s preset, 37 runners: >= 90% inside 85.00% to 95.00%, median 88% to 92%
+NFR-13 primary clock=90 runners=37 base=82.8135 inside=100.00% median=90.04% p5=89.15% p95=90.79% time=7.0s
+
+
+ Test Files  6 passed | 1 skipped (7)
+      Tests  47 passed | 1 skipped (48)
+   Start at  12:47:10
+   Duration  358.14s (tests 100%)
+
+EXIT[pnpm test:stat]=0
+### pnpm build
+$ tsc --noEmit && vite build
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 63 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                        0.55 kB │ gzip:   0.31 kB
+dist/arena.html                                                        0.93 kB │ gzip:   0.53 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-CNlPk46_.woff       6.07 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DhIzd8Tb.woff       6.09 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-BZxKbt5V.woff       6.18 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff         6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff         6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff         6.89 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DYeBwlKR.woff2      7.63 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-A5AYRdjN.woff2      7.69 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-CpjukuLw.woff2      7.80 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2       11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2       12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2       12.46 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff             16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff             16.90 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff             17.01 kB
+dist/assets/barlow-condensed-latin-800-normal-e9GbPXiK.woff           18.72 kB
+dist/assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff           18.82 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff           18.89 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2            21.16 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2            22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2            22.15 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2          22.30 kB
+dist/assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2          22.44 kB
+dist/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2          22.46 kB
+dist/assets/role-roster-195-DrD0SzOE.json                             40.89 kB │ gzip:   8.17 kB
+dist/assets/engine-ArzagRew.css                                       13.37 kB │ gzip:   3.16 kB
+dist/assets/index-DNzlMaSJ.css                                        20.12 kB │ gzip:   4.46 kB
+dist/assets/arena-dLZjRzrt.js                                         37.85 kB │ gzip:  11.10 kB
+dist/assets/index-CZSJNdZZ.js                                         43.88 kB │ gzip:  16.11 kB
+dist/assets/engine-BP2BkhiE.js                                     1,422.11 kB │ gzip: 377.82 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 663ms
+EXIT[pnpm build]=0
+### pnpm e2e
+$ playwright test
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 112 tests using 1 worker
+
+TC-13 Race again to the start line ms: 13 23 17 10 28 15 10 17 9 14 25 9 8 13 20 14 18 16 9 8
+TC-13 heap by cycle: 22084484 22072779 22139877 22210133 21825238 21203078 21596500 21266389 21915195 21711465 21392555 21994634 21709737 21358181 21663421 21661320 21689319 21308428 21310969 21323333; cycle 20 / cycle 10 = 0.982
+  ✓    1 e2e/app-cycles.spec.ts:8:1 › TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Final results and from the start line (12.4m)
+TC-20 stop to Cancelled ms: 9 9 9 8 9 9 9 9 9 8 9 9 8 9 9 8 9 9 8 9
+TC-20 heap by cycle: 19982493 20238895 20620619 20675561 20717061 20775752 20805693 20848559 20740184 20865923 20911387 20940822 20958082 20970205 21004942 20995741 21016465 20994131 21041574 21028912; cycle 20 / cycle 10 = 1.008
+  ✓    2 e2e/app-cycles.spec.ts:57:1 › TC-20, AC-FE-24 c: twenty stops in a row (2.9m)
+  ✓    3 e2e/app-finish.spec.ts:8:1 › (a, b, c) the winner card and the finished count rise with each crossing; Dừng đua goes; Xem kết quả is the focused primary (35.3s)
+  ✓    4 e2e/app-finish.spec.ts:36:1 › RV-FE-S4-02: a host typing in the find box keeps focus when Xem kết quả appears; a space typed there does not skip (33.4s)
+  ✓    5 e2e/app-finish.spec.ts:51:1 › RV-FE-S4-04, RV-UX-SB-02: when the winner withdraws a focused Dừng đua, focus moves on; in Verification it rests on the referee panel (35.4s)
+  ✓    6 e2e/app-language.spec.ts:76:3 › TC-15: switch the language on every screen at 1280x720 (46.4s)
+  ✓    7 e2e/app-language.spec.ts:76:3 › TC-15: switch the language on every screen at 1920x1080 (46.6s)
+  ✓    8 e2e/app-qa.spec.ts:7:1 › WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ (393ms)
+  ✓    9 e2e/app-qa.spec.ts:21:1 › WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names (559ms)
+  ✓   10 e2e/app-qa.spec.ts:34:1 › WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners (3.2s)
+  ✓   11 e2e/app-qa.spec.ts:46:1 › WI-03 TC-Q09: 30 matches list at most 10 (3.2s)
+  ✓   12 e2e/app-qa.spec.ts:55:1 › WI-03 TC-Q10: the keyboard alone goes from paste to RACING (6.5s)
+  ✓   13 e2e/app-qa.spec.ts:68:1 › WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 are used (same seed twice gives the same deal) (12.7s)
+  ✓   14 e2e/app-qa.spec.ts:91:1 › WI-03 TC-Q17: a 500 and a network failure both show role data unavailable (467ms)
+  ✓   15 e2e/app-qa.spec.ts:102:1 › WI-03 TC-Q18: a reload returns to Vietnamese (G-05) (430ms)
+  ✓   16 e2e/app-qa.spec.ts:111:1 › WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars (540ms)
+  ✓   17 e2e/app-qa.spec.ts:125:1 › WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on every screen, Stop race before them (6.8s)
+  ✓   18 e2e/app-qa.spec.ts:154:1 › WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view (38.5s)
+  ✓   19 e2e/app-qa.spec.ts:167:1 › WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language (3.6s)
+  ✓   20 e2e/app-qa.spec.ts:177:1 › WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request (38.6s)
+  ✓   21 e2e/app-race.spec.ts:13:1 › (a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING (7.5s)
+  ✓   22 e2e/app-race.spec.ts:40:1 › (c) FinalStretch hides the top-bar clock and shows "Nước rút" with the clock at 120 px (23.8s)
+  ✓   23 e2e/app-race.spec.ts:64:1 › (d) find works in RACING; Follow the leader is aria-pressed and returns at once (6.8s)
+  ✓   24 e2e/app-results.spec.ts:8:1 › (a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last (38.6s)
+  ✓   25 e2e/app-results.spec.ts:84:1 › (a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên" (40.7s)
+  ✓   26 e2e/app-results.spec.ts:103:1 › (c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05) (38.6s)
+  ✓   27 e2e/app-reveal.spec.ts:7:1 › TC-07 a: the Reveal of 200 runners at 1920x1080 (3.7s)
+  ✓   28 e2e/app-reveal.spec.ts:58:1 › TC-07 b: the reshuffle line shows only when the runners outnumber the roles (3.5s)
+  ✓   29 e2e/app-reveal.spec.ts:70:3 › TC-08: Find a name on the Reveal › "thu ha" scrolls to and highlights the card of "Thu Hà" for 3 s (6.6s)
+  ✓   30 e2e/app-reveal.spec.ts:91:3 › TC-08: Find a name on the Reveal › "Linh" lists three names to choose from (3.3s)
+  ✓   31 e2e/app-reveal.spec.ts:105:3 › TC-08: Find a name on the Reveal › typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01) (8.0s)
+  ✓   32 e2e/app-reveal.spec.ts:115:3 › TC-08: Find a name on the Reveal › "Quang" is not found, in the active language (3.2s)
+  ✓   33 e2e/app-reveal.spec.ts:125:1 › TC-21: character art is slow, then missing (38.6s)
+  ✓   34 e2e/app-setup.spec.ts:8:1 › TC-01: the roster loads at start and Setup is usable (376ms)
+  ✓   35 e2e/app-setup.spec.ts:27:1 › Setup loading: usable at once while the roster check runs (420ms)
+  ✓   36 e2e/app-setup.spec.ts:55:3 › TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled (402ms)
+  ✓   37 e2e/app-setup.spec.ts:55:3 › TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled (322ms)
+  ✓   38 e2e/app-setup.spec.ts:55:3 › TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled (329ms)
+  ✓   39 e2e/app-setup.spec.ts:72:1 › TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_INVALID and its id (376ms)
+  ✓   40 e2e/app-setup.spec.ts:94:3 › TC-03: Setup blocks an invalid list or clock › 201 names show "201 / 200" (536ms)
+  ✓   41 e2e/app-setup.spec.ts:102:3 › TC-03: Setup blocks an invalid list or clock › "An" on line 2 and " an " on line 9 are both marked as duplicates (394ms)
+  ✓   42 e2e/app-setup.spec.ts:115:3 › TC-03: Setup blocks an invalid list or clock › a 41-code-point name on line 4 is marked too long; more than 5 issues collapse (412ms)
+  ✓   43 e2e/app-setup.spec.ts:129:3 › TC-03: Setup blocks an invalid list or clock › an empty list says so; activating the disabled button announces the reason and does nothing (349ms)
+  ✓   44 e2e/app-setup.spec.ts:139:1 › TC-04: the credit names the roster as original and unofficial; no visible string calls a role official (359ms)
+  ✓   45 e2e/app-setup.spec.ts:152:1 › TC-05: a reload forgets the session (6.8s)
+  ✓   46 e2e/app-setup.spec.ts:166:1 › TC-19: a name that looks like markup stays text, and no name leaves the page (38.6s)
+  ✓   47 e2e/app-setup.spec.ts:197:1 › TC-23: no fullscreen in this browser; the sound toggle only flips its state (433ms)
+  ✓   48 e2e/app-setup.spec.ts:222:3 › AC-FE-18: Rules card and clock presets › (a) a load shows the Rules card: three statements, Tiếp tục focused, the credit line (376ms)
+  ✓   49 e2e/app-setup.spec.ts:239:3 › AC-FE-18: Rules card and clock presets › (b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s (374ms)
+  ✓   50 e2e/app-setup.spec.ts:256:3 › AC-FE-18: Rules card and clock presets › (e) no control for pacing or prize places; the fixed-rules line says so (348ms)
+  ✓   51 e2e/app-setup.spec.ts:263:3 › AC-FE-18: Rules card and clock presets › (a, f) options kept across New race, Rules card off shows Setup directly; reset on reload (3.5s)
+  ✓   52 e2e/app-start.spec.ts:27:1 › AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting (6.7s)
+  ✓   53 e2e/app-start.spec.ts:57:1 › TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown (6.7s)
+  ✓   54 e2e/app-start.spec.ts:89:1 › TC-22: reduced motion (36.1s)
+  ✓   55 e2e/app-start.spec.ts:124:3 › AC-FE-19: the start line and Đếm lại › (a) after the flips Ra vạch xuất phát is focused; the start line shows runners, ticks at 0, the preset clock and Bắt đầu đua focused (3.3s)
+  ✓   56 e2e/app-start.spec.ts:147:3 › AC-FE-19: the start line and Đếm lại › (b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice (3.4s)
+  ✓   57 e2e/app-start.spec.ts:171:3 › AC-FE-19: the start line and Đếm lại › FR-14: a double click or Enter twice on Bắt đầu đua starts one countdown and nothing else (7.7s)
+  ✓   58 e2e/app-start.spec.ts:195:3 › AC-FE-19: the start line and Đếm lại › (d) at race time 0 Đếm lại is withdrawn (9.4s)
+  ✓   59 e2e/app-stop.spec.ts:7:1 › TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the standings, then New race with names and clock kept (10.2s)
+  ✓   60 e2e/app-stop.spec.ts:80:1 › TC-11: a finish beats an open stop dialog (37.1s)
+  ✓   61 e2e/app-subpath.spec.ts:9:1 › TC-17: no WebGL blocks the game with a panel on Setup (457ms)
+TC-18 initial download without character art: 534473 B
+  ✓   62 e2e/app-subpath.spec.ts:39:1 › TC-18: the build works from a project path (38.6s)
+  ✓   63 e2e/arena-find.spec.ts:31:1 › e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there (58.9s)
+  ✓   64 e2e/arena-find.spec.ts:54:1 › A-201: on the start line (READY) a single find pins the runner and the camera follows it (566ms)
+  ✓   65 e2e/arena-find.spec.ts:66:1 › a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader (6.6s)
+  ✓   66 e2e/arena-find.spec.ts:101:1 › a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named (3.6s)
+  ✓   67 e2e/arena-find.spec.ts:123:1 › a, c: none says not found in the active language; an empty field shows nothing (3.5s)
+  ✓   68 e2e/arena-find.spec.ts:136:1 › d: Follow leader while released returns at once; pressing it while pressed does nothing (3.6s)
+  ✓   69 e2e/arena-find.spec.ts:149:1 › b: a new find during a cut restarts the 3 s with the new target (8.4s)
+  ✓   70 e2e/arena-find.spec.ts:168:1 › a: twelve matches list exactly ten (3.6s)
+  ✓   71 e2e/arena-finish.spec.ts:39:1 › a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED (35.2s)
+  ✓   72 e2e/arena-finish.spec.ts:99:1 › d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut (32.2s)
+  ✓   73 e2e/arena-language.spec.ts:9:1 › vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged (3.6s)
+  ✓   74 e2e/arena-overlay.spec.ts:59:5 › overlay 1280x720 vi: legible, never cut, contrast, lang (6.9s)
+  ✓   75 e2e/arena-overlay.spec.ts:59:5 › overlay 1280x720 en: legible, never cut, contrast, lang (6.9s)
+  ✓   76 e2e/arena-overlay.spec.ts:59:5 › overlay 1920x1080 vi: legible, never cut, contrast, lang (6.9s)
+  ✓   77 e2e/arena-overlay.spec.ts:59:5 › overlay 1920x1080 en: legible, never cut, contrast, lang (6.9s)
+  ✓   78 e2e/arena-overlay.spec.ts:99:1 › clock: shows the engine time left and changes once a second while racing (NFR-03) (6.1s)
+  ✓   79 e2e/arena-overlay.spec.ts:122:1 › status chip reads "Đã về đích" at the finish (59.8s)
+  ✓   80 e2e/arena-overlay.spec.ts:128:1 › harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page (430ms)
+  ✓   81 e2e/arena-overlay.spec.ts:138:1 › WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text (501ms)
+  ✓   82 e2e/arena-overlay.spec.ts:151:1 › AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same (1.0m)
+  ✓   83 e2e/arena-overlay.spec.ts:170:1 › AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error (1.0m)
+  ✓   84 e2e/arena-overlay.spec.ts:181:1 › AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s (5.5s)
+  ✓   85 e2e/arena-overlay.spec.ts:236:1 › AC-FE-12 c (amended, row 41 "Fixed rows, crossfade", V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion (37.1s)
+  ✓   86 e2e/arena-race-reset.spec.ts:9:1 › RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names (563ms)
+  ✓   87 e2e/arena-race-reset.spec.ts:25:1 › RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement (1.0m)
+  ✓   88 e2e/arena-race-reset.spec.ts:38:1 › RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing (4.6s)
+PERF seed 1: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":22807702,"drawnMean":82.09716599190283,"drawnMin":13,"visibleTagsMean":21.785135916714864,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9913244650086755,"over50OtherFrames":3290,"leaderFollowed50Share":0,"followedXShare":0.982653389013813,"longestPanMs":384.19999998807907,"sceneryTextureBytes":0,"racingFrames":3458,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.03589001447178003,"mostCoveredMeanShare":0.007246376811594203,"mostCoveredRunners":138,"visibleTagsMax":34,"leadChanges":37,"leadBanners":12,"packSpreadMean":0.009229337487914269,"packSpreadAt90":0.015728795901287174}
+  ✓   89 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080 (1.0m)
+PERF seed 2: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":47055107,"drawnMean":89.55709342560553,"drawnMin":17,"visibleTagsMean":21.606978085351788,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":1,"over50OtherFrames":3457,"leaderFollowed50Share":0,"followedXShare":0.9773235388054935,"longestPanMs":383.8999999910593,"sceneryTextureBytes":0,"racingFrames":3468,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.04267589388696655,"mostCoveredMeanShare":0.006666666666666667,"mostCoveredRunners":150,"visibleTagsMax":30,"leadChanges":33,"leadBanners":15,"packSpreadMean":0.009254265788196665,"packSpreadAt90":0.01361801645709304}
+  ✓   90 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080 (1.0m)
+PERF seed 3: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":38332819,"drawnMean":79.6077861708309,"drawnMin":11,"visibleTagsMean":20.881173736199884,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9933178384660082,"over50OtherFrames":3301,"leaderFollowed50Share":0,"followedXShare":0.9587096774193549,"longestPanMs":384.19999998807907,"sceneryTextureBytes":0,"racingFrames":3442,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.0477021524141943,"mostCoveredMeanShare":0.006896551724137931,"mostCoveredRunners":145,"visibleTagsMax":31,"leadChanges":46,"leadBanners":15,"packSpreadMean":0.010450096124639045,"packSpreadAt90":0.017966594552508486}
+  ✓   91 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080 (1.0m)
+  ✓   92 e2e/qa-harness.spec.ts:30:1 › TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused (1.0s)
+  ✓   93 e2e/qa-harness.spec.ts:42:1 › TC-Q13 one runner: one name tag, one row, wins (31.4s)
+  ✓   94 e2e/qa-harness.spec.ts:50:1 › TC-Q14 never more than 50 name tags (row 36) over a 200-runner race (20.7s)
+  ✓   95 e2e/qa-harness.spec.ts:64:1 › TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127) (282ms)
+  ✓   96 e2e/qa-harness.spec.ts:72:1 › TC-Q11 every strip fails: race runs on the placeholder, one warning per role (1.0m)
+  ✓   97 e2e/qa-harness.spec.ts:85:1 › TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once (560ms)
+AC-FE-26 a 1280x720: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+  ✓   98 e2e/race-layout.spec.ts:36:3 › (a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1280x720, one ranked list (33.4s)
+AC-FE-26 a 1920x1080: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+  ✓   99 e2e/race-layout.spec.ts:36:3 › (a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1920x1080, one ranked list (33.5s)
+AC-FE-26 seed 101: over20Share 1 over50OtherFrames 3344 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9759923175416133 longestPanMs 383.90000000596046 drawnMean 92.707225433526 racingFrames 3460
+  ✓  100 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101 (leader followed) (1.0m)
+AC-FE-26 seed 202: over20Share 0.9885353969618802 over50OtherFrames 3219 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9826086956521739 longestPanMs 384.19999998807907 drawnMean 79.31556319862425 racingFrames 3489
+  ✓  101 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202 (leader followed) (1.0m)
+AC-FE-26 seed 303: over20Share 1 over50OtherFrames 3473 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.971033150949469 longestPanMs 383.70000000298023 drawnMean 96.28037920137892 racingFrames 3481
+  ✓  102 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303 (leader followed) (1.0m)
+AC-FE-26 seed 101&find=5: over20Share 1 over50OtherFrames 3460 leaderFollowed50Share 0.013177598083258461 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.8999999910593 drawnMean 189.05838150289017 racingFrames 3460
+  ✓  103 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101&find=5 (1.0m)
+AC-FE-26 seed 202&find=5: over20Share 1 over50OtherFrames 3489 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9972170686456401 longestPanMs 384.09999999403954 drawnMean 198.8555460017197 racingFrames 3489
+  ✓  104 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202&find=5 (1.0m)
+AC-FE-26 seed 303&find=5: over20Share 1 over50OtherFrames 3481 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.3999999910593 drawnMean 190.5288710140764 racingFrames 3481
+  ✓  105 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303&find=5 (1.0m)
+  ✓  106 e2e/race-layout.spec.ts:116:3 › V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1920x1080 (3.6s)
+  ✓  107 e2e/race-layout.spec.ts:116:3 › V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1280x720 (3.7s)
+  ✓  108 e2e/race-layout.spec.ts:138:3 › V-02 on the app: the bottom band's texts sit inside the band at 1920x1080 (6.8s)
+  ✓  109 e2e/race-layout.spec.ts:138:3 › V-02 on the app: the bottom band's texts sit inside the band at 1280x720 (7.0s)
+  ✓  110 e2e/arena-cycles.spec.ts:9:1 › a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame (4.3s)
+heap by cycle: 26275879 29390814 27139997 27023104 27044022 27084872 27212256 27261052 27198846 27279450 27482294 27234370 27448696 27524448 27395958 27350786 27506914 27381316 27505042 27251066; resident strips: 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390
+heap after cycle 1: 26275879 B; after cycle 20: 29590238 B; ratio 1.126
+heap after cycle 10: 27279450 B; ratio of cycle 20 to cycle 10 1.085
+  ✓  111 e2e/arena-cycles.spec.ts:31:1 › b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10 (1.8m)
+  ✓  112 e2e/arena-cycles.spec.ts:52:1 › d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless (4.0s)
+
+  Slow test file: e2e/app-cycles.spec.ts (15.4m)
+  Slow test file: e2e/race-layout.spec.ts (7.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  112 passed (50.7m)
+EXIT[pnpm e2e]=0
+ALLDONE

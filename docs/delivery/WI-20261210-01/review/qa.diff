@@ -1,0 +1,2036 @@
+diff --git a/e2e/app-cycles.spec.ts b/e2e/app-cycles.spec.ts
+index e0e548c..171e9b6 100644
+--- a/e2e/app-cycles.spec.ts
++++ b/e2e/app-cycles.spec.ts
+@@ -1,16 +1,18 @@
+-// Rounds in a row (AC-FE-06 e, AC-FE-08 a b c): TC-13, TC-20. Heap after a forced GC, cycle 20 against cycle 10 (A-136).
++// Rounds in a row (WI-20261210-01 AC-FE-24; WI-03 TC-13, TC-20): 30 s preset with Xem kết quả (A-209).
++// Heap after a forced GC, cycle 20 against cycle 10 (A-25).
+ import { expect, test } from '@playwright/test';
+-import { dealButton, heapAfterGc, names, openApp, screen, startButton, stateIs, toReady } from './app-helpers';
++import { dealButton, flowIs, heapAfterGc, names, openApp, presetRadio, screen, skipWhenOffered, startButton, stateIs, toLineButton, toReady } from './app-helpers';
+ 
+ test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] } });
+ 
+-test('TC-13: twenty Race again rounds, then New race from the celebration and from READY', async ({ page }) => {
+-  test.setTimeout(15 * 60_000);
++test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Final results and from the start line', async ({ page }) => {
++  test.setTimeout(20 * 60_000);
+   await openApp(page, '?seed=99');
+   const list = names(200);
+-  await toReady(page, list, 22);
++  await toReady(page, list, 30);
+   await startButton(page).click();
+-  await stateIs(page, 'WINNER_CELEBRATION', 60_000);
++  await skipWhenOffered(page);
++  await flowIs(page, 'Podium', 15_000);
+   const heap: (number | null)[] = [];
+   const readyMs: number[] = [];
+   for (let c = 1; c <= 20; c++) {
+@@ -20,63 +22,70 @@ test('TC-13: twenty Race again rounds, then New race from the celebration and fr
+       b.click();
+       return t;
+     });
+-    await stateIs(page, 'READY', 2_000);
++    await flowIs(page, 'Ready', 2_000);
+     await expect(startButton(page)).toBeFocused({ timeout: 1_000 });
+     readyMs.push((await page.evaluate(() => performance.now())) - t0);
+-    await expect(page.locator('.card.down')).toHaveCount(0); // face-up, no flip (Q-13)
+     await startButton(page).click();
+-    await stateIs(page, 'WINNER_CELEBRATION', 60_000);
++    await skipWhenOffered(page);
++    await flowIs(page, 'Podium', 15_000);
+     heap.push(await heapAfterGc(page));
+   }
+-  console.log(`TC-13 Race again to READY ms: ${readyMs.map((x) => x.toFixed(0)).join(' ')}`);
++  console.log(`TC-13 Race again to the start line ms: ${readyMs.map((x) => x.toFixed(0)).join(' ')}`);
+   console.log(`TC-13 heap by cycle: ${heap.join(' ')}; cycle 20 / cycle 10 = ${(heap[19]! / heap[9]!).toFixed(3)}`);
+   expect(Math.max(...readyMs)).toBeLessThanOrEqual(1_000);
+   expect(heap[9], 'heap at cycle 10 was not measured (is gc exposed?)').not.toBeNull();
+   expect(heap[19], 'heap at cycle 20 was not measured (is gc exposed?)').not.toBeNull();
+   expect(heap[19]!).toBeLessThanOrEqual(heap[9]! * 1.1);
+ 
+-  // New race from WINNER_CELEBRATION
++  // New race from Final results: the Rules card (option on), then Setup prefilled
++  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++  await flowIs(page, 'Results');
+   await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+-  await stateIs(page, 'SETUP', 1_000);
++  await flowIs(page, 'Rules', 1_000);
++  await page.getByRole('button', { name: 'Tiếp tục' }).click();
+   await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
+-  await expect(page.locator('#setup-clock')).toHaveValue('22');
+-  // New race from READY, after a new deal
++  await expect(presetRadio(page, 30)).toHaveAttribute('aria-checked', 'true');
++  // New race from the start line, after a new deal
+   await dealButton(page).click();
+   await stateIs(page, 'READY', 10_000);
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready');
+   await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+-  await stateIs(page, 'SETUP', 1_000);
+-  await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
+-  await expect(page.locator('#setup-clock')).toHaveValue('22');
++  await flowIs(page, 'Rules', 1_000);
+ });
+ 
+-test('TC-20: twenty stops in a row', async ({ page }) => {
+-  test.setTimeout(5 * 60_000);
++test('TC-20, AC-FE-24 c: twenty stops in a row', async ({ page }) => {
++  test.setTimeout(8 * 60_000);
+   await openApp(page, '?seed=7');
++  await page.getByLabel('Hiện thẻ luật chơi khi bắt đầu').uncheck(); // New race lands on Setup
+   const list = names(200);
+   const heap: (number | null)[] = [];
+   const stopMs: number[] = [];
+-  await toReady(page, list, 900);
++  await toReady(page, list, 120);
+   for (let c = 1; c <= 20; c++) {
+     if (c > 1) {
+       await dealButton(page).click();
+       await stateIs(page, 'READY', 10_000);
++      await toLineButton(page).click();
+     }
+     await startButton(page).click();
+     await stateIs(page, 'RACING', 10_000);
+-    await page.getByRole('button', { name: 'Dừng cuộc đua' }).click();
++    await page.getByRole('button', { name: 'Dừng đua' }).click();
+     const confirm = await page.getByRole('button', { name: 'Dừng, không có người thắng', exact: true }).elementHandle();
+     const t0 = await confirm!.evaluate((b: HTMLButtonElement) => {
+       const t = performance.now();
+       b.click();
+       return t;
+     });
+-    await expect(screen(page, 'setup')).toBeVisible({ timeout: 1_000 });
++    await expect(page.getByTestId('cancel-notice')).toBeVisible({ timeout: 1_000 });
+     stopMs.push((await page.evaluate(() => performance.now())) - t0);
+-    await stateIs(page, 'SETUP', 1_000);
++    await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
++    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await expect(screen(page, 'setup')).toBeVisible();
+     await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
+     heap.push(await heapAfterGc(page));
+   }
+-  console.log(`TC-20 stop to Setup ms: ${stopMs.map((x) => x.toFixed(0)).join(' ')}`);
++  console.log(`TC-20 stop to Cancelled ms: ${stopMs.map((x) => x.toFixed(0)).join(' ')}`);
+   console.log(`TC-20 heap by cycle: ${heap.join(' ')}; cycle 20 / cycle 10 = ${(heap[19]! / heap[9]!).toFixed(3)}`);
+   expect(heap[9], 'heap at cycle 10 was not measured (is gc exposed?)').not.toBeNull();
+   expect(heap[19], 'heap at cycle 20 was not measured (is gc exposed?)').not.toBeNull();
+diff --git a/e2e/app-finish.spec.ts b/e2e/app-finish.spec.ts
+new file mode 100644
+index 0000000..e5d5bca
+--- /dev/null
++++ b/e2e/app-finish.spec.ts
+@@ -0,0 +1,34 @@
++// Finishing and Xem kết quả (WI-20261210-01 AC-FE-21), 30 s preset (A-209).
++import { expect, test } from '@playwright/test';
++import { evidence, flowIs, names, openApp, setLang, skipButton, startButton, toReady } from './app-helpers';
++
++test.setTimeout(90_000);
++test.use({ viewport: { width: 1920, height: 1080 } });
++
++test('(a, b, c) the winner card and the finished count rise with each crossing; Dừng đua goes; Xem kết quả is the focused primary', async ({ page }) => {
++  await openApp(page, '?seed=51');
++  await toReady(page, names(12), 30);
++  await startButton(page).click();
++  const card = page.getByTestId('winner-card');
++  await expect(card).toBeVisible({ timeout: 40_000 });
++  await expect(card).toContainText(/Người thắng · Về đích sau \d+,\d\d giây/);
++  await expect(card.locator('.winner-card-name')).toHaveText(/^Người chạy \d{3}$/);
++  await expect(card.locator('.winner-card-role')).not.toHaveText('');
++  const count = page.getByTestId('finished-count');
++  await expect(count).toHaveAttribute('role', 'status');
++  await expect(count).toHaveText(/^Đã về đích \d+ \/ 12$/);
++  await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeHidden();
++  await evidence(page, 'finishing-success-vi');
++  const skip = skipButton(page);
++  await expect(skip).toBeVisible({ timeout: 20_000 });
++  await expect(skip).toBeFocused();
++  const n = Number((await count.textContent())!.match(/(\d+) \//)![1]);
++  expect(n).toBeGreaterThanOrEqual(3);
++  await evidence(page, 'finishing-skip-vi');
++  await setLang(page, 'en');
++  await expect(card).toContainText(/Winner · Crossed after \d+\.\d\d s/);
++  await expect(skipButton(page)).toBeVisible();
++  await evidence(page, 'finishing-skip-en');
++  await skipButton(page).click();
++  await flowIs(page, 'Verification', 5_000);
++});
+diff --git a/e2e/app-helpers.ts b/e2e/app-helpers.ts
+index 6bcef6b..7b23970 100644
+--- a/e2e/app-helpers.ts
++++ b/e2e/app-helpers.ts
+@@ -5,41 +5,64 @@ import { mkdirSync } from 'node:fs';
+ import { join } from 'node:path';
+ 
+ export const app = (page: Page) => page.locator('#app');
+-export const screen = (page: Page, name: 'setup' | 'reveal' | 'arena' | 'winner') => page.locator(`[data-screen=${name}]`);
++export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
++export const screen = (page: Page, name: ScreenName) => page.locator(`[data-screen=${name}]`);
+ export const stateIs = (page: Page, state: string, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-state', state, { timeout });
++/** The flow state (R-017): WINNER_CELEBRATION and SETUP each cover several, so specs wait on this. */
++export const flowIs = (page: Page, flow: string | RegExp, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-flow', flow, { timeout });
+ 
+-/** Opens the app and waits for the roster check to finish. */
+-export async function openApp(page: Page, query = '', roster = 'ok'): Promise<void> {
++/** Opens the app, waits for the roster check and, unless `rules` is kept, presses Tiếp tục on the Rules card. */
++export async function openApp(page: Page, query = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
+   await page.goto(`./${query}`);
+   await expect(app(page)).toHaveAttribute('data-roster', roster, { timeout: 30_000 });
++  if (rules === 'continue') await continueRules(page);
+ }
+ 
++export const continueRules = (page: Page) => page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
++export const presetRadio = (page: Page, seconds: number) => page.getByRole('radio', { name: new RegExp(`^✓? ?${seconds} s$`) });
++
+ export const names = (n: number, prefix = 'Người chạy') => Array.from({ length: n }, (_, i) => `${prefix} ${String(i + 1).padStart(3, '0')}`);
+ 
+ /** Q-11: a 40-code-point Vietnamese name for the fit checks (NFR-14). */
+ export const LONG_NAME = 'Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý';
+ 
+ export async function fillSetup(page: Page, list: string[], clock?: number): Promise<void> {
+-  if (clock !== undefined) await page.getByLabel(/Đồng hồ cuộc đua|Race clock/).fill(String(clock));
++  if (clock !== undefined) await presetRadio(page, clock).click();
+   await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(list.join('\n'));
+ }
+ 
+ export const dealButton = (page: Page) => page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ });
+ export const startButton = (page: Page) => page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ });
++export const toLineButton = (page: Page) => page.getByRole('button', { name: /^(Ra vạch xuất phát|To the start line)$/ });
++export const skipButton = (page: Page) => page.getByRole('button', { name: /^(Xem kết quả|Skip to results)$/ });
+ 
+-/** Setup to READY: paste, Deal the roles, wait for the flip to end. */
+-export async function toReady(page: Page, list: string[], clock?: number): Promise<void> {
++/** Setup to the Reveal in READY: paste, Deal the roles, wait for the flip to end. */
++export async function toReveal(page: Page, list: string[], clock?: number): Promise<void> {
+   await fillSetup(page, list, clock);
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+   await dealButton(page).click();
+   await stateIs(page, 'READY', 10_000);
+ }
+ 
+-/** READY to the Winner screen. */
+-export async function raceToWinner(page: Page, timeout = 60_000): Promise<void> {
++/** Setup to the start line (flow Ready): the Reveal, then Ra vạch xuất phát. */
++export async function toReady(page: Page, list: string[], clock?: number): Promise<void> {
++  await toReveal(page, list, clock);
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready', 10_000);
++}
++
++/** The start line to the Podium; Xem kết quả as soon as it shows (A-209). */
++export async function raceToPodium(page: Page, timeout = 60_000): Promise<void> {
+   await startButton(page).click();
+-  await stateIs(page, 'WINNER_CELEBRATION', timeout);
+-  await expect(screen(page, 'winner')).toBeVisible();
++  await skipWhenOffered(page, timeout);
++  await flowIs(page, 'Podium', timeout);
++  await expect(screen(page, 'podium')).toBeVisible();
++}
++
++/** Presses Xem kết quả if it shows before the race ends on its own. */
++export async function skipWhenOffered(page: Page, timeout = 60_000): Promise<void> {
++  const skip = skipButton(page);
++  await Promise.race([skip.waitFor({ state: 'visible', timeout }).then(() => skip.click()).catch(() => {}), expect(app(page)).toHaveAttribute('data-flow', /Verification|Podium/, { timeout })]);
+ }
+ 
+ export const setLang = (page: Page, lang: 'vi' | 'en') =>
+diff --git a/e2e/app-language.spec.ts b/e2e/app-language.spec.ts
+index 38b036b..68cecdd 100644
+--- a/e2e/app-language.spec.ts
++++ b/e2e/app-language.spec.ts
+@@ -1,9 +1,9 @@
+ // Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15.
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, dealButton, fillSetup, LONG_NAME, names, openApp, startButton, stateIs } from './app-helpers';
++import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
+ 
+ /** The visible part of the page this check owns: the shown screen, plus the shell's layer and controls on the arena. */
+-const OWNED = '[data-screen]:not([hidden]) .app-stage, [data-screen=arena]:not([hidden]) .arena-layer, .toggles, .stop-btn';
++const OWNED = '[data-screen]:not([hidden]) .app-stage, [data-screen=arena]:not([hidden]) .arena-layer, .toggles, .race-actions';
+ 
+ /** Elements whose text is clipped, overflows its box or ends in an ellipsis (NFR-14). */
+ const clipped = (page: Page) =>
+@@ -16,6 +16,8 @@ const clipped = (page: Page) =>
+         const own = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
+         if (!own) continue;
+         const cs = getComputedStyle(e);
++        // AC-FE-25 b: every text in Barlow Condensed or Be Vietnam Pro
++        if (!/^["']?(Barlow Condensed|Be Vietnam Pro)/.test(cs.fontFamily)) bad.push(`font: ${e.className} "${e.textContent?.slice(0, 30)}" ${cs.fontFamily}`);
+         if (cs.textOverflow === 'ellipsis') bad.push(`ellipsis: ${e.className} "${e.textContent}"`);
+         if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX) || e instanceof HTMLInputElement || e instanceof HTMLTextAreaElement) continue;
+         if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)
+@@ -57,13 +59,13 @@ async function switchAndCheck(page: Page, label: string): Promise<void> {
+     await expect(page.locator('html')).toHaveAttribute('lang', lang);
+     // c: role names carry the active language, participant names carry vi
+     for (const r of await page.locator('[data-screen]:not([hidden]) .role-name').all()) await expect(r).toHaveAttribute('lang', lang);
+-    await expect(page.locator('[data-screen]:not([hidden]) .card-name:not([lang=vi]), [data-screen]:not([hidden]) .rank-name:not([lang=vi])')).toHaveCount(0);
++    await expect(page.locator('[data-screen]:not([hidden]) .card-name:not([lang=vi]), [data-screen]:not([hidden]) .podium-name:not([lang=vi]), [data-screen]:not([hidden]) .results-name:not([lang=vi]), [data-screen]:not([hidden]) .standings-name:not([lang=vi])')).toHaveCount(0);
+     // e: nothing clipped
+     expect(await clipped(page), `${label} ${lang}`).toEqual([]);
+   }
+   // b: state and the names typed unchanged (the race keeps running underneath, as it should)
+   const after = await app(page).getAttribute('data-state');
+-  if (stateBefore !== 'RACING' && stateBefore !== 'START_COUNTDOWN') expect(after, label).toBe(stateBefore);
++  if (!['RACING', 'START_COUNTDOWN', 'FINISHED'].includes(stateBefore ?? '')) expect(after, label).toBe(stateBefore);
+   await expect(page.locator('#setup-names')).toHaveValue(namesBefore);
+ }
+ 
+@@ -74,23 +76,44 @@ for (const size of [
+   test(`TC-15: switch the language on every screen at ${size.width}x${size.height}`, async ({ page }) => {
+     test.setTimeout(180_000);
+     await page.setViewportSize(size);
+-    await openApp(page, '?seed=8');
++    await openApp(page, '?seed=8', 'ok', 'keep');
++    await switchAndCheck(page, 'Rules');
++    await continueRules(page);
+     const list = names(199);
+     list.splice(0, 0, LONG_NAME); // lane 0: drawn in camera at the start
+-    await fillSetup(page, list, 60);
++    await fillSetup(page, list, 30);
+     await switchAndCheck(page, 'Setup');
+     await dealButton(page).click();
+     await stateIs(page, 'READY', 10_000);
+     await switchAndCheck(page, 'Reveal');
++    await toLineButton(page).click();
++    await flowIs(page, 'Ready');
++    await switchAndCheck(page, 'start line');
+     await startButton(page).click();
+     await stateIs(page, 'START_COUNTDOWN', 1_000);
+     await switchAndCheck(page, 'countdown');
+     await stateIs(page, 'RACING', 5_000);
+-    await page.getByRole('button', { name: 'Dừng cuộc đua' }).click();
++    await page.getByRole('button', { name: 'Dừng đua' }).click();
+     await expect(page.getByRole('alertdialog')).toBeVisible();
+     await switchAndCheck(page, 'racing with the Stop dialog');
+     await page.keyboard.press('Escape');
+-    await stateIs(page, 'WINNER_CELEBRATION', 60_000);
+-    await switchAndCheck(page, 'Winner');
++    await flowIs(page, 'FinalStretch', 30_000);
++    await switchAndCheck(page, 'FinalStretch');
++    await flowIs(page, 'Finishing', 30_000);
++    await switchAndCheck(page, 'Finishing');
++    await skipWhenOffered(page);
++    await flowIs(page, 'Podium', 15_000);
++    await switchAndCheck(page, 'Podium');
++    await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++    await switchAndCheck(page, 'Final results');
++    // The stop path: Cancelled, then the standings
++    await page.getByRole('button', { name: 'Đua lại' }).click();
++    await flowIs(page, 'Ready');
++    await startButton(page).click();
++    await stateIs(page, 'RACING', 5_000);
++    await page.getByRole('button', { name: 'Dừng đua' }).click();
++    await page.getByRole('button', { name: 'Dừng, không có người thắng' }).click();
++    await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
++    await switchAndCheck(page, 'standings at stop');
+   });
+ }
+diff --git a/e2e/app-qa.spec.ts b/e2e/app-qa.spec.ts
+index c1f8eb1..7cc6b27 100644
+--- a/e2e/app-qa.spec.ts
++++ b/e2e/app-qa.spec.ts
+@@ -1,9 +1,8 @@
+ // QA lane, WI-20261204-03: the cases FE's app-*.spec.ts do not carry. IDs are WI-03's TC-Qnn (WI-02's TC-Q02, Q11 to Q14, Q19 and Q25 live in qa-harness.spec.ts).
+ // Covered elsewhere: Q01, Q05, Q06 (app-setup, app-stop), Q07 (app-reveal), Q11, Q12 (app-stop), Q17 partly (app-setup), Q21 (TC-19), Q25 (app-setup TC-23).
+ import { expect, test } from '@playwright/test';
+-import { app, dealButton, fillSetup, names, openApp, raceToWinner, setLang, startButton, stateIs, toReady } from './app-helpers';
++import { app, dealButton, fillSetup, names, openApp, flowIs, raceToPodium, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ 
+-const clock = (p: import('@playwright/test').Page) => p.getByLabel(/Đồng hồ cuộc đua|Race clock/);
+ 
+ test('WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ', async ({ page }) => {
+   await openApp(page);
+@@ -32,18 +31,9 @@ test('WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names'
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+ });
+ 
+-test('WI-03 TC-Q02b: clock bounds, leading zeros count as digits (G-08)', async ({ page }) => {
+-  await openApp(page);
+-  await fillSetup(page, ['An', 'Bình']);
+-  for (const [c, ok] of [['22', true], ['900', true], ['022', true], ['21', false], ['901', false], ['', false], ['abc', false], ['6 0', false]] as const) {
+-    await clock(page).fill(c);
+-    await expect(dealButton(page)).toHaveAttribute('aria-disabled', ok ? 'false' : 'true');
+-  }
+-});
+-
+ test('WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners', async ({ page }) => {
+   await openApp(page, '?seed=5');
+-  await toReady(page, ['Đức', 'Dung', 'Dương', 'Zed', 'Ân', 'An'], 60);
++  await toReveal(page, ['Đức', 'Dung', 'Dương', 'Zed', 'Ân', 'An'], 60);
+   const bandNames = await page.locator('.band').evaluateAll((bs) => bs.map((b) => [...b.querySelectorAll('.card-name')].map((n) => n.textContent ?? '')));
+   const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
+   let total = 0;
+@@ -55,8 +45,8 @@ test('WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum
+ 
+ test('WI-03 TC-Q09: 30 matches list at most 10', async ({ page }) => {
+   await openApp(page, '?seed=5');
+-  await toReady(page, names(30, 'Linh'), 60);
+-  await page.getByRole('searchbox', { name: 'Tìm tên' }).fill('Linh');
++  await toReveal(page, names(30, 'Linh'), 60);
++  await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Linh');
+   await expect(page.locator('.find-option').first()).toBeVisible();
+   await expect.poll(() => page.locator('.find-option').count()).toBeLessThanOrEqual(10);
+   // The announced count is a known gap (QA-F03, follow-up list): only the option cap is asserted here (RV-QA-11).
+@@ -68,6 +58,8 @@ test('WI-03 TC-Q10: the keyboard alone goes from paste to RACING', async ({ page
+   await dealButton(page).focus();
+   await page.keyboard.press('Enter');
+   await stateIs(page, 'READY', 10_000);
++  await expect(toLineButton(page)).toBeFocused({ timeout: 3_000 });
++  await page.keyboard.press('Enter');
+   await expect(startButton(page)).toBeFocused();
+   await page.keyboard.press('Enter');
+   await stateIs(page, 'RACING', 10_000);
+@@ -85,7 +77,7 @@ test('WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 a
+   const dealt = async (q: string) => {
+     warns.length = 0;
+     await openApp(page, `?seed=${q}`);
+-    await toReady(page, names(20), 60);
++    await toReveal(page, names(20), 60);
+     expect(warns.filter((w) => /seed/.test(w)).length, `seed=${q}`).toBe(0);
+     return page.locator('.bands').innerText();
+   };
+@@ -101,6 +93,7 @@ test('WI-03 TC-Q17: a 500 and a network failure both show role data unavailable'
+     await page.route(/role-roster-195-.*\.json/, handler);
+     await page.goto('./');
+     await expect(app(page)).toHaveAttribute('data-roster', /unavailable|error|failed/, { timeout: 30_000 });
++    await page.getByRole('button', { name: 'Tiếp tục' }).click();
+     await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
+     await page.unroute(/role-roster-195-.*\.json/);
+   }
+@@ -120,8 +113,9 @@ test('WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scro
+     await page.setViewportSize(vp);
+     await openApp(page);
+     await fillSetup(page, names(5));
++    // Setup is fitted on the ResizeObserver callback after it shows (it follows the Rules card): poll the position.
++    await expect.poll(async () => (await dealButton(page).boundingBox())!.x).toBeGreaterThanOrEqual(0);
+     const b = (await dealButton(page).boundingBox())!;
+-    expect(b.x).toBeGreaterThanOrEqual(0);
+     expect(b.x + b.width).toBeLessThanOrEqual(vp.width);
+     expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
+     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+@@ -136,9 +130,9 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
+   const topRight = async () => {
+     const vp = page.viewportSize()!;
+     for (const t of [vi, sound]) {
+-      const b = (await t.boundingBox())!;
+-      expect(b.x + b.width).toBeGreaterThan(vp.width / 2);
+-      expect(b.y).toBeLessThan(vp.height / 4);
++      // The stage is fitted on the next resize callback after a screen shows, so poll the position.
++      await expect.poll(async () => { const b = (await t.boundingBox())!; return b.x + b.width; }).toBeGreaterThan(vp.width / 2);
++      expect((await t.boundingBox())!.y).toBeLessThan(vp.height / 4);
+     }
+   };
+   await topRight();
+@@ -146,31 +140,33 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
+   await sound.click();
+   const after = await sound.getAttribute('aria-pressed');
+   expect(after).not.toBe(before);
+-  await toReady(page, names(5), 900);
++  await toReady(page, names(5), 120);
+   await topRight();
+   await expect(sound).toHaveAttribute('aria-pressed', after!);
+   await startButton(page).click();
+   await stateIs(page, 'RACING', 10_000);
+   await topRight();
+   await expect(sound).toHaveAttribute('aria-pressed', after!);
+-  const stop = (await page.getByRole('button', { name: /^(Dừng cuộc đua|Stop race)$/ }).boundingBox())!;
++  const stop = (await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).boundingBox())!;
+   expect(stop.x).toBeLessThan((await vi.boundingBox())!.x);
+ });
+ 
+ test('WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view', async ({ page }) => {
+   test.setTimeout(120_000);
+   await openApp(page, '?seed=3');
+-  await toReady(page, names(200), 22);
+-  await raceToWinner(page, 90_000);
+-  const rows = page.locator('ol.rank-list > li');
++  await toReady(page, names(200), 30);
++  await raceToPodium(page, 90_000);
++  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++  await flowIs(page, 'Results');
++  const rows = page.getByTestId('results-row');
+   await expect(rows).toHaveCount(200);
+-  await expect.poll(() => page.locator('ol.rank-list').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
++  await expect.poll(() => page.locator('ol.results-rest').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
+   await expect(rows.nth(199)).not.toBeInViewport();
+ });
+ 
+ test('WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language', async ({ page }) => {
+   await openApp(page, '?seed=5');
+-  await toReady(page, names(200), 60);
++  await toReveal(page, names(200), 60);
+   await setLang(page, 'en');
+   const v = page.locator('.role-name', { hasText: /^Blacksmith Apprentice$/ }).first();
+   await expect(v).toBeAttached();
+@@ -185,8 +181,8 @@ test('WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-o
+   page.on('pageerror', (e) => errs.push(String(e)));
+   page.on('request', (r) => { if (!r.url().startsWith(baseURL!) && !r.url().startsWith('blob:' + baseURL!.replace(/\/$/, ''))) off.push(r.url()); if (r.method() !== 'GET') post.push(r.url()); });
+   await openApp(page, '?seed=7');
+-  await toReady(page, names(10), 22);
+-  await raceToWinner(page, 90_000);
++  await toReady(page, names(10), 30);
++  await raceToPodium(page, 90_000);
+   expect(errs).toEqual([]);
+   expect(post).toEqual([]);
+   expect(off).toEqual([]);
+diff --git a/e2e/app-race.spec.ts b/e2e/app-race.spec.ts
+new file mode 100644
+index 0000000..1d513dc
+--- /dev/null
++++ b/e2e/app-race.spec.ts
+@@ -0,0 +1,71 @@
++// Race chrome (WI-20261210-01 AC-FE-20): the clock, Dừng đua and its v3 dialog, FinalStretch, find and Follow the leader.
++import { expect, test, type Page } from '@playwright/test';
++import { evidence, flowIs, names, openApp, setLang, startButton, stateIs, toReady } from './app-helpers';
++
++test.setTimeout(90_000);
++
++/** Rendered px of an element's font at a 1920x1080 viewport (the stage scales 1.5x). */
++const fontPx = (page: Page, sel: string) =>
++  page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize) * (e.getBoundingClientRect().height / (e as HTMLElement).offsetHeight || 1));
++
++test.use({ viewport: { width: 1920, height: 1080 } });
++
++test('(a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING', async ({ page }) => {
++  await openApp(page, '?seed=21');
++  await toReady(page, names(20), 60);
++  await expect(page.locator('.ar-clock-label')).toHaveText('Thời gian còn lại');
++  const timer = page.getByRole('timer');
++  await expect(timer).toHaveText('1:00');
++  expect(await fontPx(page, '.ar-clock-digits')).toBeGreaterThanOrEqual(75);
++  await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeHidden(); // not in READY (A-71)
++  await startButton(page).click();
++  const stop = page.getByRole('button', { name: 'Dừng đua' });
++  await expect(stop).toBeVisible();
++  await stateIs(page, 'RACING', 10_000);
++  await expect(timer).toHaveText(/^0:5\d$/);
++  await stop.click();
++  const dialog = page.getByRole('alertdialog', { name: 'Dừng đua?' });
++  await expect(dialog).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Tiếp tục đua' })).toBeFocused();
++  await evidence(page, 'race-stop-dialog-vi');
++  await page.keyboard.press('Escape');
++  await expect(dialog).toBeHidden();
++  await expect(stop).toBeFocused();
++  await evidence(page, 'race-success-vi');
++  await setLang(page, 'en');
++  await expect(page.locator('.ar-clock-label')).toHaveText('Time left');
++  await evidence(page, 'race-success-en');
++});
++
++test('(c) FinalStretch hides the top-bar clock and shows "Nước rút" with the clock at 120 px', async ({ page }) => {
++  await openApp(page, '?seed=31');
++  await toReady(page, names(30), 30);
++  await startButton(page).click();
++  await flowIs(page, 'FinalStretch', 30_000); // 30 s preset: due at race time 17 s (AC-FE-17 b)
++  const panel = page.getByTestId('final-stretch');
++  await expect(panel).toBeVisible();
++  await expect(panel).toContainText('Nước rút');
++  await expect(page.locator('.ar-clock')).toBeHidden();
++  await expect(panel.getByRole('timer')).toHaveText(/^0:1[0-3]$/);
++  expect(await fontPx(page, '.stretch-clock')).toBeGreaterThanOrEqual(119);
++  await evidence(page, 'race-finalstretch-vi');
++  await setLang(page, 'en');
++  await expect(panel).toContainText('Final stretch');
++  await evidence(page, 'race-finalstretch-en');
++});
++
++test('(d) find works in RACING; Follow the leader is aria-pressed and returns at once', async ({ page }) => {
++  await openApp(page, '?seed=41');
++  const list = names(40);
++  await toReady(page, list, 60);
++  await startButton(page).click();
++  await stateIs(page, 'RACING', 10_000);
++  const follow = page.getByRole('button', { name: 'Theo dõi dẫn đầu' });
++  await expect(follow).toHaveAttribute('aria-pressed', 'true');
++  await page.locator('#ar-find-input').fill(list[17]!);
++  await page.keyboard.press('Enter');
++  await expect(page.getByTestId('cut-notice')).toContainText(list[17]!);
++  await expect(follow).toHaveAttribute('aria-pressed', 'false');
++  await follow.click();
++  await expect(follow).toHaveAttribute('aria-pressed', 'true');
++});
+diff --git a/e2e/app-results.spec.ts b/e2e/app-results.spec.ts
+new file mode 100644
+index 0000000..8ffb9fb
+--- /dev/null
++++ b/e2e/app-results.spec.ts
+@@ -0,0 +1,104 @@
++// Verification, the Podium and Final results (WI-20261210-01 AC-FE-22), 30 s preset with Xem kết quả (A-209).
++import { expect, test } from '@playwright/test';
++import { evidence, flowIs, names, openApp, screen, setLang, skipWhenOffered, startButton, toReady } from './app-helpers';
++
++test.setTimeout(120_000);
++test.use({ viewport: { width: 1920, height: 1080 } });
++
++test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last', async ({ page }) => {
++  await openApp(page, '?seed=61');
++  await toReady(page, names(12), 30);
++  await startButton(page).click();
++  await skipWhenOffered(page);
++  await flowIs(page, 'Verification', 10_000);
++  const t0 = await page.evaluate(() => performance.now());
++  const panel = screen(page, 'verification').getByRole('status');
++  await expect(panel).toContainText('Trọng tài kiểm tra');
++  await expect(panel).toContainText('Xác nhận về đích');
++  await expect(panel).toContainText('Hình chụp từ vị trí đã ghi tại bước quyết định. Không quyết định lại.');
++  const rows = page.getByTestId('verify-row');
++  await expect(rows).toHaveCount(3);
++  for (let i = 0; i < 3; i++) await expect(rows.nth(i)).toContainText(new RegExp(`^${i + 1}Người chạy \\d{3}\\d+,\\d\\d giây$`));
++  await expect(screen(page, 'verification')).toHaveAttribute('data-variant', 'finish');
++  await evidence(page, 'verification-success-vi');
++  await flowIs(page, 'Podium', 5_000);
++  const held = (await page.evaluate(() => performance.now())) - t0;
++  expect(held).toBeGreaterThan(2_000);
++  expect(held).toBeLessThan(3_500);
++
++  // Podium: places 2, 1, 3 from left to right; the winner's pose; Kết quả chung cuộc focused
++  const steps = page.getByTestId('podium-place');
++  await expect(steps).toHaveCount(3);
++  expect(await steps.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.place))).toEqual(['2', '1', '3']);
++  const xs = await steps.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x));
++  expect(xs[0]! < xs[1]! && xs[1]! < xs[2]!).toBe(true);
++  await expect(page.locator('canvas.victory')).toHaveAttribute('data-source', /placeholder|role/);
++  // Design v3 Podium: places 2 and 3 show their idle sprites at 1.0x of the stage cell (FE6-02).
++  for (const place of ['2', '3']) {
++    const idle = page.locator(`[data-testid=podium-place][data-place="${place}"] canvas.idle`);
++    await expect(idle).toHaveAttribute('data-source', /placeholder|role/);
++    await expect(idle).toHaveAttribute('width', '128');
++  }
++  await expect(page.locator('.confetti .piece').first()).toBeAttached();
++  await expect(page.getByRole('button', { name: 'Kết quả chung cuộc' })).toBeFocused();
++  await expect(steps.nth(1).locator('.podium-detail')).toHaveText(/^\d+,\d\d giây$/);
++  await evidence(page, 'podium-success-vi');
++  await setLang(page, 'en');
++  await expect(page.getByRole('button', { name: 'Final results' })).toBeVisible();
++  await evidence(page, 'podium-success-en');
++  await setLang(page, 'vi');
++
++  // Final results
++  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++  await flowIs(page, 'Results');
++  await expect(page.getByRole('heading', { name: 'Kết quả chung cuộc' })).toBeVisible();
++  const res = page.getByTestId('results-row');
++  await expect(res).toHaveCount(12);
++  await expect(page.getByRole('button', { name: 'Đua lại' })).toBeFocused();
++  const details = await res.locator('.results-detail').allTextContents();
++  const firstDnf = details.indexOf('Chưa về đích');
++  expect(firstDnf).toBeGreaterThanOrEqual(3);
++  expect(details.slice(0, firstDnf).every((d) => /^\d+,\d\d giây$/.test(d))).toBe(true);
++  expect(details.slice(firstDnf).every((d) => d === 'Chưa về đích')).toBe(true);
++  // (d) no text calls anything official
++  const text = await page.evaluate(() => document.body.innerText);
++  expect(text.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
++  await evidence(page, 'results-success-vi');
++  await setLang(page, 'en');
++  await expect(res.locator('.results-detail').filter({ hasText: 'DNF' }).first()).toBeVisible();
++  await evidence(page, 'results-success-en');
++});
++
++test('(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên"', async ({ page }) => {
++  // Seed 9531 with 3 runners at 30 s: two cross before T and place 3 is a timeout pick over the one runner left.
++  await openApp(page, '?seed=9531');
++  await toReady(page, names(3), 30);
++  await startButton(page).click();
++  await flowIs(page, 'Verification', 45_000);
++  await expect(screen(page, 'verification')).toHaveAttribute('data-variant', 'finish');
++  const rows = page.getByTestId('verify-row');
++  await expect(rows).toHaveCount(3);
++  await expect(rows.nth(2)).toContainText('Chọn ngẫu nhiên, cơ hội như nhau trong 1 người chưa có hạng');
++  await expect(rows.nth(2)).not.toContainText('giây');
++  await evidence(page, 'verification-random-place-vi');
++  await flowIs(page, 'Podium', 5_000);
++  await expect(page.locator('[data-testid=podium-place][data-place="3"] .podium-detail')).toHaveText('Chọn ngẫu nhiên');
++  await evidence(page, 'podium-random-place-vi');
++  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++  await expect(page.getByTestId('results-row').nth(2).locator('.results-detail')).toHaveText('Chọn ngẫu nhiên');
++});
++
++test('(c) at 200 runners the list scrolls with the top 3 pinned', async ({ page }) => {
++  await openApp(page, '?seed=71');
++  await toReady(page, names(200), 30);
++  await startButton(page).click();
++  await skipWhenOffered(page);
++  await flowIs(page, 'Podium', 15_000);
++  await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++  await expect(page.locator('.results-top .results-row')).toHaveCount(3);
++  const rest = page.locator('.results-rest');
++  expect(await rest.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
++  await rest.evaluate((e) => (e.scrollTop = e.scrollHeight));
++  await expect(page.locator('.results-top .results-row').first()).toBeInViewport();
++  await evidence(page, 'results-200-scrolled-vi');
++});
+diff --git a/e2e/app-reveal.spec.ts b/e2e/app-reveal.spec.ts
+index f16664a..7de9acd 100644
+--- a/e2e/app-reveal.spec.ts
++++ b/e2e/app-reveal.spec.ts
+@@ -1,6 +1,6 @@
+ // Reveal (AC-FE-03, AC-FE-04, AC-FE-07 b): TC-07, TC-08, TC-21.
+ import { expect, test } from '@playwright/test';
+-import { dealButton, evidence, fillSetup, LONG_NAME, names, openApp, raceToWinner, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
++import { dealButton, evidence, fillSetup, LONG_NAME, names, openApp, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ 
+ import { foldName as fold } from '../src/arena/find'; // the A-66 fold itself, not a copy (RV-QA-09)
+ 
+@@ -15,7 +15,7 @@ test('TC-07 a: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
+   await expect(screen(page, 'reveal')).toBeVisible();
+   await expect(page.locator('.card.down').first()).toBeVisible(); // face-down first
+   await evidence(page, 'reveal-loading-dealing-vi');
+-  await expect(startButton(page)).toBeFocused({ timeout: 3_000 });
++  await expect(toLineButton(page)).toBeFocused({ timeout: 3_000 });
+   expect(Date.now() - opened).toBeLessThanOrEqual(3_500); // 3 s plus the test's own round trips
+   await stateIs(page, 'READY');
+   await expect(page.locator('.card.down')).toHaveCount(0);
+@@ -57,18 +57,18 @@ test('TC-07 a: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
+ 
+ test('TC-07 b: the reshuffle line shows only when the runners outnumber the roles', async ({ page }) => {
+   await openApp(page, '?seed=3');
+-  await toReady(page, names(195), 60);
++  await toReveal(page, names(195), 60);
+   await expect(page.locator('.reveal-summary')).toHaveText('195 người chạy, 195 vai');
+ });
+ 
+ test.describe('TC-08: Find a name on the Reveal', () => {
+   test.beforeEach(async ({ page }) => {
+     await openApp(page, '?seed=5');
+-    await toReady(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
++    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
+   });
+ 
+   test('"thu ha" scrolls to and highlights the card of "Thu Hà" for 3 s', async ({ page }) => {
+-    await page.getByRole('searchbox', { name: 'Tìm tên' }).fill('thu ha');
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('thu ha');
+     const card = page.locator('.card', { has: page.locator('.card-name', { hasText: 'Thu Hà' }) });
+     await expect(card).toHaveClass(/found/);
+     await expect(card).toBeInViewport();
+@@ -83,13 +83,13 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+     expect(heldMs).toBeLessThan(4_000);
+     await setLang(page, 'en');
+     await expect(page.locator('.find-live')).toHaveText('Found Thu Hà');
+-    await page.getByRole('searchbox', { name: 'Find a name' }).fill('thu');
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('thu');
+     await expect(card).toHaveClass(/found/);
+     await evidence(page, 'reveal-success-find-one-en');
+   });
+ 
+   test('"Linh" lists three names to choose from', async ({ page }) => {
+-    await page.getByRole('searchbox', { name: 'Tìm tên' }).fill('Linh');
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Linh');
+     await expect(page.locator('.find-option')).toHaveText(['Linh An', 'Linh Bảo', 'Linh Chi']);
+     await expect(page.locator('.find-live')).toHaveText('3 người khớp. Chọn một:');
+     await evidence(page, 'reveal-error-find-many-vi');
+@@ -99,12 +99,12 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+     await page.getByRole('button', { name: 'Linh Bảo' }).click();
+     await expect(page.locator('.card', { has: page.locator('.card-name', { hasText: 'Linh Bảo' }) })).toHaveClass(/found/);
+     await expect(page.locator('.find-live')).toHaveText('Found Linh Bảo');
+-    await expect(page.getByRole('searchbox', { name: 'Find a name' })).toBeFocused(); // RV-FE-S3-02
++    await expect(page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' })).toBeFocused(); // RV-FE-S3-02
+   });
+ 
+   test('typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01)', async ({ page }) => {
+     const card = page.locator('.card', { has: page.locator('.card-name', { hasText: 'Thu Hà' }) });
+-    await page.getByRole('searchbox', { name: 'Tìm tên' }).pressSequentially('thu h', { delay: 400 }); // 5 single-match finds
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).pressSequentially('thu h', { delay: 400 }); // 5 single-match finds
+     await expect(card).toHaveClass(/found/);
+     const lastAt = await page.evaluate(() => performance.now());
+     await expect(card).not.toHaveClass(/found/, { timeout: 4_500 });
+@@ -113,7 +113,7 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+   });
+ 
+   test('"Quang" is not found, in the active language', async ({ page }) => {
+-    await page.getByRole('searchbox', { name: 'Tìm tên' }).fill('Quang');
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Quang');
+     await expect(page.locator('.find-live')).toHaveText('Không tìm thấy “Quang”');
+     await evidence(page, 'reveal-error-find-none-vi');
+     await setLang(page, 'en');
+@@ -129,7 +129,7 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
+     await route.fulfill({ status: 404, body: 'missing' });
+   });
+   await openApp(page, '?seed=11');
+-  await fillSetup(page, ['Thu Hà'], 22);
++  await fillSetup(page, ['Thu Hà'], 30);
+   await dealButton(page).click();
+   await expect(page.locator('.art-progress')).toHaveText(/^Đang tải nhân vật \d+\/195$/);
+   await expect(page.locator('.badge')).toBeVisible();
+@@ -138,7 +138,8 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
+   await expect(page.locator('.art-progress')).toHaveText(/^Loading characters \d+\/195$/);
+   await evidence(page, 'reveal-loading-art-en');
+   await stateIs(page, 'READY');
+-  await raceToWinner(page);
++  await toLineButton(page).click();
++  await raceToPodium(page);
+   const canvas = page.locator('canvas.victory');
+   await expect(canvas).toHaveAttribute('data-source', 'placeholder');
+   // Tinted: the drawn pixels carry colour, not the placeholder's greys.
+@@ -149,7 +150,7 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
+     return n;
+   });
+   expect(coloured).toBeGreaterThan(100);
+-  await evidence(page, 'winner-loading-placeholder-en');
++  await evidence(page, 'podium-loading-placeholder-en');
+   await setLang(page, 'vi');
+-  await evidence(page, 'winner-loading-placeholder-vi');
++  await evidence(page, 'podium-loading-placeholder-vi');
+ });
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index 6917d47..b9990c9 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -1,6 +1,6 @@
+-// Setup (AC-FE-01, AC-FE-02, AC-FE-09 f g, AC-FE-13): TC-01 to TC-05, TC-19, TC-23.
++// Rules card and Setup (WI-20261210-01 AC-FE-18; WI-03 TC-01 to TC-05, TC-19, TC-23).
+ import { expect, test } from '@playwright/test';
+-import { app, dealButton, evidence, fillSetup, LONG_NAME, names, openApp, raceToWinner, screen, setLang, stateIs, toReady } from './app-helpers';
++import { app, continueRules, dealButton, evidence, fillSetup, flowIs, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ 
+ const ROSTER = '**/role-roster-195-*.json';
+ const dealReason = (page: import('@playwright/test').Page) => page.locator('#setup-deal-reason');
+@@ -12,6 +12,7 @@ test('TC-01: the roster loads at start and Setup is usable', async ({ page }) =>
+   expect(res.status()).toBe(200);
+   expect(res.headers()['content-type']).toContain('json');
+   await expect(app(page)).toHaveAttribute('data-roster', 'ok');
++  await continueRules(page);
+   await expect(page.getByRole('alert')).toHaveCount(0);
+   await evidence(page, 'setup-empty-vi');
+   await fillSetup(page, ['An', 'Bình', 'Chi']);
+@@ -31,6 +32,8 @@ test('Setup loading: usable at once while the roster check runs', async ({ page
+     await route.continue();
+   });
+   await page.goto('./');
++  await expect(screen(page, 'rules')).toBeVisible(); // AC-FE-18 a: static, usable before the roster loads
++  await continueRules(page);
+   await expect(screen(page, 'setup')).toBeVisible();
+   await fillSetup(page, ['An']);
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
+@@ -123,16 +126,6 @@ test.describe('TC-03: Setup blocks an invalid list or clock', () => {
+     await evidence(page, 'setup-error-issues-en');
+   });
+ 
+-  for (const clock of ['21', '901', '60.0', '+60']) {
+-    test(`clock "${clock}" shows the range 22 to 900`, async ({ page }) => {
+-      await fillSetup(page, ['An', 'Bình']);
+-      await page.getByLabel('Đồng hồ cuộc đua, tính bằng giây').fill(clock);
+-      await expect(page.getByText('Nhập số giây từ 22 đến 900, chỉ gồm chữ số.')).toBeVisible();
+-      await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
+-      await expect(dealReason(page)).toHaveText('Sửa 1 lỗi ở trên để chia vai.');
+-    });
+-  }
+-
+   test('an empty list says so; activating the disabled button announces the reason and does nothing', async ({ page }) => {
+     await expect(page.getByText('0 / 200', { exact: true })).toBeVisible();
+     await expect(dealReason(page)).toHaveText('Chưa có tên nào. Dán danh sách vào ô trên.');
+@@ -145,11 +138,11 @@ test.describe('TC-03: Setup blocks an invalid list or clock', () => {
+ 
+ test('TC-04: the credit names the roster as original and unofficial; no visible string calls a role official', async ({ page }) => {
+   await openApp(page);
+-  await expect(page.locator('.credit')).toHaveText(
++  await expect(page.locator('.screen-setup .credit')).toHaveText(
+     'Bộ vai: Ma Sói: The Grand Grimoire, bộ vai gốc không chính thức, lấy cảm hứng từ Ultimate Deluxe.',
+   );
+   await setLang(page, 'en');
+-  await expect(page.locator('.credit')).toHaveText('Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.');
++  await expect(page.locator('.screen-setup .credit')).toHaveText('Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.');
+   // What the page shows; the string tables themselves are checked in src/app/seam.test.ts.
+   const texts = await page.evaluate(() => document.body.innerText);
+   expect(texts.replace(/unofficial/gi, '')).not.toMatch(/official/i);
+@@ -164,7 +157,9 @@ test('TC-05: a reload forgets the session', async ({ page }) => {
+   await page.reload();
+   await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+   await expect(page.locator('#setup-names')).toHaveValue('');
+-  await expect(page.locator('#setup-clock')).toHaveValue('60');
++  await expect(screen(page, 'rules')).toBeVisible(); // FR-42: a load shows the Rules card, options at their defaults
++  await continueRules(page);
++  await expect(presetRadio(page, 60)).toHaveAttribute('aria-checked', 'true');
+   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+ });
+ 
+@@ -179,10 +174,11 @@ test('TC-19: a name that looks like markup stays text, and no name leaves the pa
+   page.on('request', (r) => requests.push(`${r.url()} ${r.postData() ?? ''}`));
+   await openApp(page, '?seed=7');
+   const start = page.url();
+-  await toReady(page, [evil, 'An'], 22);
++  await toReveal(page, [evil, 'An'], 30);
+   await expect(page.locator('.card-name', { hasText: evil })).toHaveText(evil);
+-  await raceToWinner(page);
+-  await expect(page.locator('.rank-name', { hasText: evil })).toHaveText(evil);
++  await toLineButton(page).click();
++  await raceToPodium(page);
++  await expect(page.locator('.podium-name', { hasText: evil })).toHaveText(evil);
+   await expect(page.locator('img[src=x]')).toHaveCount(0);
+   expect(dialogs).toEqual([]);
+   expect(page.url()).toBe(start);
+@@ -221,3 +217,63 @@ test('TC-23: no fullscreen in this browser; the sound toggle only flips its stat
+   await expect(page.getByRole('button', { name: 'Fullscreen' })).toHaveAccessibleDescription('Fullscreen is not available in this browser.');
+   await evidence(page, 'toggles-error-fullscreen-en');
+ });
++
++test.describe('AC-FE-18: Rules card and clock presets', () => {
++  test('(a) a load shows the Rules card: three statements, Tiếp tục focused, the credit line', async ({ page }) => {
++    await openApp(page, '', 'ok', 'keep');
++    const card = screen(page, 'rules');
++    await expect(card).toBeVisible();
++    await flowIs(page, 'Rules');
++    await expect(card.locator('.rules-list li')).toHaveCount(3);
++    await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeFocused();
++    await expect(card.getByText(/bộ vai gốc không chính thức/)).toBeVisible();
++    await evidence(page, 'rules-success-vi');
++    await setLang(page, 'en');
++    await expect(card.getByText('How the race works')).toBeVisible();
++    await evidence(page, 'rules-success-en');
++    await continueRules(page);
++    await expect(screen(page, 'setup')).toBeVisible();
++    await expect(screen(page, 'setup').getByText(/original unofficial roster/)).toBeVisible();
++  });
++
++  test('(b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s', async ({ page }) => {
++    await openApp(page);
++    const group = page.getByRole('radiogroup', { name: 'Đồng hồ cuộc đua' });
++    await expect(group.getByRole('radio')).toHaveCount(6);
++    await expect(presetRadio(page, 60)).toHaveAttribute('aria-checked', 'true');
++    await expect(presetRadio(page, 60).locator('.preset-tick')).toBeVisible();
++    const win = page.getByTestId('preset-window');
++    await expect(win).toHaveAttribute('aria-live', 'polite');
++    await expect(win).toHaveText('Người về đích đầu tiên dự kiến sau 51 đến 57 giây');
++    await evidence(page, 'setup-empty-presets-vi');
++    await presetRadio(page, 180).click();
++    await expect(win).toHaveText('Người về đích đầu tiên dự kiến sau 153 đến 171 giây');
++    await page.keyboard.press('ArrowRight');
++    await expect(presetRadio(page, 300)).toHaveAttribute('aria-checked', 'true');
++    await expect(presetRadio(page, 300)).toBeFocused();
++  });
++
++  test('(e) no control for pacing or prize places; the fixed-rules line says so', async ({ page }) => {
++    await openApp(page);
++    await expect(page.getByText('Ba giải: nhất, nhì, ba. Tốc độ được canh theo đồng hồ, như nhau cho mọi người.')).toBeVisible();
++    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select')).toHaveCount(0);
++    await expect(screen(page, 'setup').getByRole('checkbox')).toHaveCount(1);
++  });
++
++  test('(a, f) options kept across New race, Rules card off shows Setup directly; reset on reload', async ({ page }) => {
++    await openApp(page);
++    await page.getByLabel('Hiện thẻ luật chơi khi bắt đầu').uncheck();
++    await toReady(page, names(3), 90);
++    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await flowIs(page, 'Assembly');
++    await expect(screen(page, 'setup')).toBeVisible();
++    await expect(presetRadio(page, 90)).toHaveAttribute('aria-checked', 'true');
++    await expect(page.getByLabel('Hiện thẻ luật chơi khi bắt đầu')).not.toBeChecked();
++    await expect(page.locator('#setup-names')).toHaveValue(names(3).join('\n'));
++    await page.reload();
++    await expect(screen(page, 'rules')).toBeVisible();
++    await continueRules(page);
++    await expect(presetRadio(page, 60)).toHaveAttribute('aria-checked', 'true');
++    await expect(page.getByLabel('Hiện thẻ luật chơi khi bắt đầu')).toBeChecked();
++  });
++});
+diff --git a/e2e/app-start.spec.ts b/e2e/app-start.spec.ts
+index 9f5da57..e180ab9 100644
+--- a/e2e/app-start.spec.ts
++++ b/e2e/app-start.spec.ts
+@@ -1,6 +1,9 @@
+-// Start and countdown (AC-FE-03, AC-FE-05, AC-FE-07 d): TC-06, TC-09, TC-22.
++// Start line, countdown and Đếm lại (WI-20261210-01 AC-FE-19, AC-FE-27 a; WI-03 TC-06, TC-09, TC-22).
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, dealButton, evidence, names, openApp, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
++import { app, dealButton, evidence, flowIs, names, openApp, screen, skipWhenOffered, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
++
++const restartButton = (page: Page) => page.getByRole('button', { name: /^(Đếm lại|Restart countdown)$/ });
++const arenaRoot = (page: Page) => page.getByTestId('arena-root');
+ 
+ /** Records each countdown digit shown, with performance.now(), and the time RACING was reached. */
+ const recordCountdown = (page: Page) =>
+@@ -21,7 +24,7 @@ const recordCountdown = (page: Page) =>
+   });
+ const countdownLog = (page: Page) => page.evaluate(() => (window as unknown as { __cd: { seen: [string, number][]; racingAt: number | null } }).__cd);
+ 
+-test('TC-06: paste to race in three host actions', async ({ page }) => {
++test('AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting', async ({ page }) => {
+   await openApp(page);
+   const list = names(200);
+   list.splice(50, 0, '');
+@@ -43,8 +46,9 @@ test('TC-06: paste to race in three host actions', async ({ page }) => {
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+   const t0 = Date.now();
+   await dealButton(page).click();
+-  // Action 3: Start the race, when it is enabled
+-  await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 5_000 });
++  // Action 3: Ra vạch xuất phát, when it is enabled; action 4: Bắt đầu đua (Tiếp tục on the Rules card is before the paste, A-138)
++  await expect(toLineButton(page)).toHaveAttribute('aria-disabled', 'false', { timeout: 5_000 });
++  await toLineButton(page).click();
+   await startButton(page).click();
+   await stateIs(page, 'RACING', 10_000);
+   expect(Date.now() - t0).toBeLessThanOrEqual(10_000);
+@@ -85,14 +89,15 @@ test('TC-09: the countdown counts 3, 2, 1 from the press, and a double press sta
+ test('TC-22: reduced motion', async ({ page }) => {
+   await page.emulateMedia({ reducedMotion: 'reduce' });
+   await openApp(page, '?seed=2');
+-  await toReady(page, names(5), 22);
++  await toReady(page, names(5), 30);
+   await startButton(page).click();
+   await expect(page.locator('.countdown-digit')).toHaveText('3');
+   const running = () => page.locator('.countdown-digit').evaluate((e) => e.getAnimations().filter((a) => a.playState === 'running').length);
+   expect(await running()).toBe(0);
+   await expect(page.locator('.countdown-digit')).toHaveText('2');
+   expect(await running()).toBe(0);
+-  await stateIs(page, 'WINNER_CELEBRATION', 60_000);
++  await skipWhenOffered(page, 60_000);
++  await flowIs(page, 'Podium', 60_000);
+   await expect(page.locator('.confetti .piece').first()).toBeAttached();
+   expect(await page.locator('.confetti').evaluate((c) => c.getAnimations({ subtree: true }).length)).toBe(0);
+   const canvas = page.locator('canvas.victory');
+@@ -114,3 +119,84 @@ test('TC-22: reduced motion', async ({ page }) => {
+   expect(frames).toEqual(['0']);
+   await expect(app(page)).toHaveAttribute('data-state', 'WINNER_CELEBRATION');
+ });
++
++test.describe('AC-FE-19: the start line and Đếm lại', () => {
++  test('(a) after the flips Ra vạch xuất phát is focused; the start line shows runners, ticks at 0, the preset clock and Bắt đầu đua focused', async ({ page }) => {
++    await openApp(page, '?seed=5');
++    await toReveal(page, names(12), 90);
++    await expect(toLineButton(page)).toBeFocused();
++    await evidence(page, 'reveal-success-vi');
++    await toLineButton(page).click();
++    await flowIs(page, 'Ready');
++    await expect(screen(page, 'arena')).toBeVisible();
++    await expect(startButton(page)).toBeFocused();
++    await expect(page.getByRole('button', { name: 'Cuộc đua mới' })).toBeVisible();
++    await expect(page.locator('#ar-find-input')).toBeVisible();
++    await expect(page.getByRole('timer').first()).toHaveText('1:30');
++    await expect(page.locator('.ar-board h2')).toHaveText('Vạch xuất phát');
++    await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'UL');
++    await expect(page.getByTestId('leader-pct')).toBeHidden();
++    // FE5-03: the start line holds the figures until their strips are resident, and lets go while the host waits.
++    await expect(arenaRoot(page)).toHaveAttribute('data-held', 'false', { timeout: 15_000 });
++    await evidence(page, 'start-line-success-vi');
++    await setLang(page, 'en');
++    await expect(page.locator('.ar-board h2')).toHaveText('On the start line');
++    await evidence(page, 'start-line-success-en');
++  });
++
++  test('(b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice', async ({ page }) => {
++    await openApp(page, '?seed=9');
++    await toReady(page, names(15), 30);
++    await expect(page.getByTestId('leaderboard-row')).toHaveCount(10); // the start list renders on the first arena frame
++    const before = await page.getByTestId('leaderboard-row').allTextContents();
++    await page.evaluate(() => {
++      const w = window as unknown as { __seen: Set<string> };
++      w.__seen = new Set();
++      new MutationObserver(() => w.__seen.add(`${document.getElementById('app')!.dataset.state}/${document.getElementById('app')!.dataset.flow}`)).observe(document.getElementById('app')!, { attributes: true });
++    });
++    await startButton(page).click();
++    await expect(restartButton(page)).toBeVisible();
++    await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeVisible();
++    await evidence(page, 'countdown-restart-vi');
++    await restartButton(page).click();
++    await flowIs(page, 'Ready');
++    await expect(startButton(page)).toBeFocused();
++    await expect.poll(() => page.getByTestId('leaderboard-row').allTextContents()).toEqual(before);
++    const seen = await page.evaluate(() => [...(window as unknown as { __seen: Set<string> }).__seen]);
++    expect(seen.filter((x) => /SETUP|Cancelled|Assembly/.test(x))).toEqual([]);
++    await expect(screen(page, 'cancelled')).toBeHidden();
++    await expect(page.getByRole('alert')).toHaveCount(0);
++  });
++
++  test('FR-14: a double click or Enter twice on Bắt đầu đua starts one countdown and nothing else', async ({ page }) => {
++    await openApp(page, '?seed=4');
++    await toReady(page, names(6), 30);
++    await startButton(page).dblclick();
++    await expect(restartButton(page)).toBeVisible();
++    await page.waitForTimeout(600);
++    await stateIs(page, 'START_COUNTDOWN');
++    await expect(page.getByRole('alertdialog')).toBeHidden();
++    await restartButton(page).click(); // back to the start line, then the keyboard
++    await flowIs(page, 'Ready');
++    await expect(startButton(page)).toBeFocused();
++    await page.keyboard.press('Enter');
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(600);
++    await stateIs(page, 'START_COUNTDOWN');
++    await expect(page.getByRole('alertdialog')).toBeHidden();
++    await stateIs(page, 'RACING', 5_000);
++  });
++
++  test('(d) at race time 0 Đếm lại is withdrawn', async ({ page }) => {
++    await openApp(page, '?seed=3');
++    await toReady(page, names(6), 30);
++    await startButton(page).click();
++    await restartButton(page).focus();
++    await stateIs(page, 'RACING', 10_000);
++    await expect(restartButton(page)).toBeHidden();
++    await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeFocused();
++    // FE5-03 on the app: the strips were resident on the start line, so nothing pops in at GO.
++    await page.waitForTimeout(3_000);
++    await expect(arenaRoot(page)).toHaveAttribute('data-pop-in', '0');
++  });
++});
+diff --git a/e2e/app-stop.spec.ts b/e2e/app-stop.spec.ts
+index 26b1b0e..dd2d076 100644
+--- a/e2e/app-stop.spec.ts
++++ b/e2e/app-stop.spec.ts
+@@ -1,18 +1,18 @@
+-// Stop race (AC-FE-06, AC-FE-10): TC-10, TC-11.
++// Stop race, Cancelled and the standings at stop (WI-20261210-01 AC-FE-23; WI-03 TC-10, TC-11).
+ import { expect, test } from '@playwright/test';
+-import { evidence, names, openApp, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
++import { continueRules, evidence, flowIs, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
+ 
+-const stopButton = (page: import('@playwright/test').Page) => page.getByRole('button', { name: /^(Dừng cuộc đua|Stop race)$/ });
++const stopButton = (page: import('@playwright/test').Page) => page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ });
+ 
+-test('TC-10: stop a race with no winner', async ({ page }) => {
++test('TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the standings, then New race with names and clock kept', async ({ page }) => {
+   await openApp(page, '?seed=4');
+   const list = names(50);
+-  await toReady(page, list, 900);
++  await toReady(page, list, 120);
+   await expect(stopButton(page)).toHaveCount(0); // not on the Reveal
+   await startButton(page).click();
+   await stateIs(page, 'RACING', 10_000);
+   await stopButton(page).click();
+-  const dialog = page.getByRole('alertdialog', { name: 'Dừng cuộc đua?' });
++  const dialog = page.getByRole('alertdialog', { name: 'Dừng đua?' });
+   await expect(dialog).toBeVisible();
+   await expect(page.getByRole('button', { name: 'Tiếp tục đua' })).toBeFocused();
+   await expect(dialog).toHaveAttribute('aria-modal', 'true');
+@@ -39,32 +39,56 @@ test('TC-10: stop a race with no winner', async ({ page }) => {
+   await stopButton(page).click();
+   await page.getByRole('button', { name: 'Dừng, không có người thắng' }).click();
+   const t0 = Date.now();
+-  await stateIs(page, 'SETUP', 1_000);
+-  await expect(screen(page, 'setup')).toBeVisible({ timeout: 1_000 });
++  // (b) within 1 s, as an alert, for 2 s
++  const notice = page.getByTestId('cancel-notice');
++  await expect(notice).toBeVisible({ timeout: 1_000 });
+   expect(Date.now() - t0).toBeLessThanOrEqual(1_000);
+-  await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
+-  await expect(page.locator('#setup-clock')).toHaveValue('900');
+-  await expect(page.getByText('Cuộc đua trước đã dừng, không có người thắng. Tên và đồng hồ được giữ nguyên.')).toBeVisible();
+-  await evidence(page, 'setup-success-stopped-vi');
++  await expect(notice).toHaveAttribute('role', 'alert');
++  await expect(notice).toHaveText('Đã dừng đua, không có người thắng');
++  await flowIs(page, 'Cancelled');
++  await stateIs(page, 'SETUP');
++  await evidence(page, 'cancelled-success-vi');
++  // (c) then the standings: no ranks, distance as a percentage, not a result
++  const standings = page.getByTestId('standings');
++  await expect(standings).toBeVisible({ timeout: 3_000 });
++  expect(Date.now() - t0).toBeGreaterThanOrEqual(1_900);
++  await expect(notice).toBeHidden();
++  await expect(standings).toContainText('Vị trí lúc dừng');
++  await expect(standings).toContainText('Không phải kết quả');
++  const rows = standings.locator('.standings-row');
++  await expect(rows).toHaveCount(50);
++  const pcts = (await rows.locator('.standings-pct').allTextContents()).map((t) => Number(t.replace('%', '')));
++  expect(pcts.every((p, i) => /^\d+$/.test(String(p)) && (i === 0 || pcts[i - 1]! >= p))).toBe(true);
++  expect(pcts[0]).toBeGreaterThan(0);
++  await expect(standings.locator('.rank-pos')).toHaveCount(0);
++  const again = page.getByRole('button', { name: 'Cuộc đua mới' });
++  await expect(again).toBeFocused();
++  await evidence(page, 'standings-success-vi');
+   await setLang(page, 'en');
+-  await expect(page.getByText('The last race was stopped with no winner. Names and clock are kept.')).toBeVisible();
+-  await evidence(page, 'setup-success-stopped-en');
+-  await page.getByRole('button', { name: 'Dismiss' }).click();
+-  await expect(page.getByText('The last race was stopped with no winner.')).toBeHidden();
++  await expect(standings).toContainText('Positions at stop');
++  await evidence(page, 'standings-success-en');
++  await setLang(page, 'vi');
++  // (d) its one action shows the Rules card, then Setup with names and clock kept
++  await again.click();
++  await flowIs(page, 'Rules');
++  await continueRules(page);
++  await expect(screen(page, 'setup')).toBeVisible();
++  await expect(page.locator('#setup-names')).toHaveValue(list.join('\n'));
++  await expect(presetRadio(page, 120)).toHaveAttribute('aria-checked', 'true');
+ });
+ 
+ test('TC-11: a finish beats an open stop dialog', async ({ page }) => {
+   test.setTimeout(90_000);
+   await openApp(page, '?seed=12345');
+-  await toReady(page, ['Thu Hà'], 22);
++  await toReady(page, ['Thu Hà'], 30);
+   await startButton(page).click();
+   await stateIs(page, 'START_COUNTDOWN', 2_000);
+   await stopButton(page).click();
+   const dialog = page.getByRole('alertdialog');
+   await expect(dialog).toBeVisible();
+-  await stateIs(page, 'FINISHED', 60_000);
++  await expect(page.getByTestId('winner-card')).toBeVisible({ timeout: 60_000 });
+   await expect(dialog).toBeHidden();
+-  await stateIs(page, 'WINNER_CELEBRATION', 10_000);
+-  await expect(page.locator('.winner-method')).toHaveText(/^Về đích đầu tiên sau \d+,\d giây$/);
+-  await expect(stopButton(page)).toHaveCount(0); // and none on Winner
++  await expect(stopButton(page)).toBeHidden(); // withdrawn once a winner is recorded (A-198)
++  await flowIs(page, 'Podium', 10_000);
++  await expect(page.getByTestId('podium-place').locator('.podium-detail')).toHaveText(/^\d+,\d\d giây$/);
+ });
+diff --git a/e2e/app-subpath.spec.ts b/e2e/app-subpath.spec.ts
+index 12b6261..f474ad9 100644
+--- a/e2e/app-subpath.spec.ts
++++ b/e2e/app-subpath.spec.ts
+@@ -1,7 +1,7 @@
+ // No WebGL, and the build under a GitHub Pages project path (AC-FE-11 b, AC-FE-12): TC-17, TC-18.
+ import { existsSync, readdirSync } from 'node:fs';
+ import { expect, test } from '@playwright/test';
+-import { app, dealButton, evidence, fillSetup, names, openApp, raceToWinner, setLang, toReady } from './app-helpers';
++import { app, dealButton, evidence, fillSetup, names, openApp, raceToPodium, setLang, toReady } from './app-helpers';
+ 
+ test('TC-17: no WebGL blocks the game with a panel on Setup', async ({ page }) => {
+   await page.addInitScript(() => {
+@@ -43,6 +43,7 @@ test('TC-18: the build works from a project path', async ({ page }) => {
+   page.on('response', (r) => statuses.push({ url: r.url(), status: r.status() }));
+   await page.goto('http://127.0.0.1:4174/werewolf-racing/');
+   await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
++  await page.getByRole('button', { name: 'Tiếp tục' }).click();
+   const initial = await page.evaluate(() =>
+     performance
+       .getEntriesByType('resource')
+@@ -53,8 +54,8 @@ test('TC-18: the build works from a project path', async ({ page }) => {
+   console.log(`TC-18 initial download without character art: ${initial} B`);
+   expect(initial).toBeLessThanOrEqual(15 * 1024 * 1024);
+ 
+-  await toReady(page, names(5), 22);
+-  await raceToWinner(page);
++  await toReady(page, names(5), 30);
++  await raceToPodium(page);
+   const roster = statuses.filter((s) => /\/werewolf-racing\/assets\/role-roster-195-.*\.json$/.test(s.url));
+   expect(roster.map((s) => s.status)).toEqual([200]);
+   const strips = statuses.filter((s) => s.url.includes('/werewolf-racing/art/'));
+diff --git a/e2e/app-winner.spec.ts b/e2e/app-winner.spec.ts
+deleted file mode 100644
+index 78ba144..0000000
+--- a/e2e/app-winner.spec.ts
++++ /dev/null
+@@ -1,92 +0,0 @@
+-// Winner (AC-FE-07, AC-FE-08 d): TC-12, TC-14.
+-import { expect, test, type Page } from '@playwright/test';
+-import { evidence, LONG_NAME, names, openApp, raceToWinner, setLang, toReady } from './app-helpers';
+-
+-test('TC-12: the winner screen after a finish, in English then Vietnamese', async ({ page }) => {
+-  test.setTimeout(90_000);
+-  await openApp(page, '?seed=21');
+-  await setLang(page, 'en');
+-  const list = names(19);
+-  list.splice(3, 0, LONG_NAME);
+-  await toReady(page, list, 60);
+-  await raceToWinner(page);
+-  const winnerName = (await page.locator('.winner-name').textContent()) ?? '';
+-  expect(list).toContain(winnerName);
+-  await expect(page.locator('.winner-name')).toHaveAttribute('lang', 'vi');
+-  await expect(page.locator('.winner-role .fchip')).toHaveText(/^(Village|Werewolf|Independent|Special)$/);
+-  await expect(page.locator('.winner-role .role-name')).toHaveAttribute('lang', 'en');
+-  await expect(page.locator('.winner-method')).toHaveText(/^First over the line after \d+\.\d s$/);
+-  // At most two lines of the fitted heading
+-  const fit = await page.locator('.winner-name').evaluate((e) => ({ h: e.scrollHeight, px: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth }));
+-  expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * (1.15 * 2 + 0.1)) + 1); // 2 lines plus 0.05em padding each side
+-  expect(fit.sw).toBeLessThanOrEqual(fit.cw);
+-  // Victory at 256 px, animating over 8 frames
+-  const canvas = page.locator('canvas.victory');
+-  expect(await canvas.evaluate((c: HTMLCanvasElement) => [c.width, c.height, c.offsetWidth, c.offsetHeight])).toEqual([256, 256, 256, 256]);
+-  await expect(canvas).toHaveAttribute('data-source', /role|placeholder/);
+-  await expect.poll(async () => canvas.getAttribute('data-frame'), { timeout: 3_000 }).not.toBe('0');
+-  // Rankings: an ordered list, winner first, the top 10 in view, the rest scrolls
+-  const rows = page.locator('ol.rank-list > li');
+-  await expect(rows).toHaveCount(20);
+-  await expect(rows.first().locator('.rank-name')).toHaveText(winnerName);
+-  await expect(rows.first().locator('.rank-pos')).toHaveText('1');
+-  const inView = await page.locator('ol.rank-list').evaluate((ol) => {
+-    const box = ol.getBoundingClientRect();
+-    return [...ol.children].filter((li) => li.getBoundingClientRect().bottom <= box.bottom + 0.5).length;
+-  });
+-  expect(inView).toBeGreaterThanOrEqual(10);
+-  expect(await page.locator('ol.rank-list').evaluate((ol) => ol.scrollHeight > ol.clientHeight)).toBe(true);
+-  await expect(page.getByRole('button', { name: 'Race again' })).toBeFocused();
+-  // RV-FE-S4-01: focus on Race again tells a screen reader who won and how.
+-  await expect(page.getByRole('button', { name: 'Race again' })).toHaveAccessibleDescription(new RegExp(`^${winnerName} .+ First over the line after \\d+\\.\\d s$`));
+-  await expect(page.locator('.confetti .piece').first()).toBeAttached();
+-  await evidence(page, 'winner-success-finish-en');
+-  await setLang(page, 'vi');
+-  await expect(page.locator('.winner-method')).toHaveText(/^Về đích đầu tiên sau \d+,\d giây$/);
+-  await expect(rows.first().locator('.rank-time')).toHaveText(/^\d+,\d giây$/);
+-  await evidence(page, 'winner-success-finish-vi');
+-});
+-
+-for (const size of [
+-  { width: 1280, height: 720 },
+-  { width: 1920, height: 1080 },
+-]) {
+-  test(`AC-FE-07 a: a 40-code-point winner name fits 2 lines at ${size.width}x${size.height}`, async ({ page }) => {
+-    test.setTimeout(90_000);
+-    await page.setViewportSize(size);
+-    await openApp(page, '?seed=1');
+-    await toReady(page, [LONG_NAME], 22); // one runner: this name wins
+-    await raceToWinner(page);
+-    await expect(page.locator('.winner-name')).toHaveText(LONG_NAME);
+-    const fit = await page.locator('.winner-name').evaluate((e) => ({ h: e.scrollHeight, px: parseFloat(getComputedStyle(e).fontSize), sw: e.scrollWidth, cw: e.clientWidth }));
+-    expect(fit.px).toBeGreaterThanOrEqual(64);
+-    expect(fit.h).toBeLessThanOrEqual(Math.ceil(fit.px * (1.15 * 2 + 0.1)) + 1); // 2 lines plus 0.05em padding each side
+-    expect(fit.sw).toBeLessThanOrEqual(fit.cw);
+-  });
+-}
+-
+-async function session(page: Page): Promise<{ roles: string[]; winners: string[] }> {
+-  await openApp(page, '?seed=12345');
+-  await toReady(page, names(20), 22);
+-  const roles = await page.locator('.card').evaluateAll((cards) =>
+-    cards.map((c) => `${c.querySelector('.card-name')!.textContent}=${c.querySelector('.role-name')!.textContent}`).sort(),
+-  );
+-  const winners: string[] = [];
+-  for (let i = 0; i < 3; i++) {
+-    await raceToWinner(page);
+-    winners.push((await page.locator('.winner-name').textContent()) ?? '');
+-    if (i < 2) {
+-      await page.getByRole('button', { name: 'Đua lại' }).click();
+-      await expect(page.locator('[data-screen=reveal]')).toBeVisible();
+-    }
+-  }
+-  return { roles, winners };
+-}
+-
+-test('TC-14: a debug seed replays the session across page loads', async ({ page }) => {
+-  test.setTimeout(300_000);
+-  const a = await session(page);
+-  const b = await session(page);
+-  expect(a.roles).toHaveLength(20);
+-  expect(b).toEqual(a);
+-});
+diff --git a/e2e/arena-cycles.spec.ts b/e2e/arena-cycles.spec.ts
+index ec2ecc3..4a3e444 100644
+--- a/e2e/arena-cycles.spec.ts
++++ b/e2e/arena-cycles.spec.ts
+@@ -9,7 +9,7 @@ const stats = (p: import('@playwright/test').Page) => p.evaluate(() => window.__
+ test('a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame', async ({ page }) => {
+   await countGlDraws(page);
+   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+   await page.evaluate(() => window.__arenaTest!.setActive(false));
+   await expect(page.getByTestId('arena-root')).toBeHidden();
+   await waitFrames(page, 2);
+@@ -37,7 +37,7 @@ test('b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite
+   expect(t.racedCycles).toBe(20); // RV-FE-03: every cycle reached RACING
+   expect(t.created).toEqual({ arenas: 1 }); // reused, never re-created
+   await expect(page.locator('canvas')).toHaveCount(1); // QA-03: retrying
+-  expect((await trace(page)).spritesCreated).toBe(10); // QA-07: the pool of 10 sprites, made once
++  expect((await trace(page)).spritesCreated).toBe(200); // QA-07: the pool of 200 sprites (row 34), made once
+   expect((await stats(page)).residentStrips).toBeGreaterThan(0); // textures kept between races (Q-01)
+   expect((await trace(page)).wantedWhileInactive).toBeGreaterThan(0); // READY strips requested while inactive
+   const { afterFirst, afterLast } = t.heap;
+@@ -53,7 +53,7 @@ test('d: destroy removes the canvas, the overlay and the textures, stops the loo
+   const errors: string[] = [];
+   page.on('pageerror', (e) => errors.push(e.message));
+   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+   await page.evaluate(() => window.__arenaTest!.destroy());
+   await expect(page.locator('canvas')).toHaveCount(0);
+   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+diff --git a/e2e/arena-find.spec.ts b/e2e/arena-find.spec.ts
+index d8c6f98..1a385d1 100644
+--- a/e2e/arena-find.spec.ts
++++ b/e2e/arena-find.spec.ts
+@@ -4,14 +4,29 @@ import { expect, test, type Page } from '@playwright/test';
+ const EVIDENCE = process.env.EVIDENCE_DIR;
+ const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
+ const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES) =>
+-  page.goto(`arena.html?seed=1&clock=900&lang=${lang}&names=${encodeURIComponent(names.join('|'))}`);
++  page.goto(`arena.html?seed=1&clock=300&lang=${lang}&names=${encodeURIComponent(names.join('|'))}`);
+ const input = (p: Page) => p.getByTestId('find-input');
+ const follow = (p: Page) => p.getByTestId('follow-leader');
+ const live = (p: Page) => p.getByTestId('find-live');
+-const focusPlate = (p: Page) => p.getByTestId('caption-plate').and(p.locator('[aria-current="true"]'));
+-const focusName = (p: Page) => focusPlate(p).getByTestId('caption-name');
++/** Version 5 hooks: the followed runner's name tag (`data-lane` equals the camera's followed lane). */
++const followedName = (p: Page) =>
++  p.evaluate(() => {
++    const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
++    return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.textContent ?? null;
++  });
++const expectFollowed = (p: Page, name: string, timeout?: number) => expect.poll(() => followedName(p), { timeout }).toBe(name);
++/** The camera follows the leader: the followed lane is ranked 1st and its tag is the leader's. */
++const expectLeaderFollowed = (p: Page) =>
++  expect
++    .poll(() =>
++      p.evaluate(() => {
++        const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
++        return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.classList.contains('leader') ?? false;
++      }),
++    )
++    .toBe(true);
+ const racing = (p: Page, lang: 'vi' | 'en' = 'vi') =>
+-  expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 30_000 });
++  expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
+ 
+ test('e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there', async ({ page }) => {
+   await page.goto(`arena.html?seed=1&clock=60&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
+@@ -26,7 +41,7 @@ test('e: find and Follow leader are disabled in the countdown and at the finish;
+   await racing(page);
+   await input(page).fill('Đức');
+   await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 100_000 });
+   await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
+   await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
+   // RV-FE-12: Escape at FINISHED keeps the field, the announcement and the pin.
+@@ -36,6 +51,18 @@ test('e: find and Follow leader are disabled in the countdown and at the finish;
+   await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+ });
+ 
++test('A-201: on the start line (READY) a single find pins the runner and the camera follows it', async ({ page }) => {
++  await page.goto(`arena.html?seed=1&clock=60&lang=vi&hold=1&names=${encodeURIComponent(NAMES.join('|'))}`);
++  await expect(page.getByTestId('leaderboard-name')).toHaveText(NAMES, { timeout: 30_000 }); // lanes 0 to 4, no ranks
++  await expect(page.getByTestId('leaderboard-rank')).toHaveCount(0);
++  await expect(input(page)).toHaveAttribute('aria-disabled', 'false');
++  await input(page).fill('Đức');
++  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
++  await expect(live(page)).toContainText('Đức');
++  await expectFollowed(page, 'Đức');
++  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-start-line.png` });
++});
++
+ test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader', async ({ page }) => {
+   await open(page);
+   await racing(page);
+@@ -61,13 +88,13 @@ test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns
+   await input(page).fill('thu ha');
+   await expect(live(page)).toContainText('Đã tìm thấy Thu Hà, hạng');
+   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà');
+-  await expect(focusName(page)).toHaveText('Thu Hà');
++  await expectFollowed(page, 'Thu Hà');
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-cut.png` });
+   const ms = await held;
+   expect(ms).toBeGreaterThanOrEqual(2980); // the 3,000 ms cut, within a frame
+   expect(ms).toBeLessThan(3300); // plus at most the 250 ms texture wait
+-  await expect(focusPlate(page).getByTestId('caption-rank')).toHaveText('1');
++  await expectLeaderFollowed(page);
+   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà'); // the pin stays until the field is cleared
+ });
+ 
+@@ -77,7 +104,7 @@ test('a, c: several matches list up to 10 in rank order; arrows and Enter pick o
+   await input(page).fill('Linh');
+   await expect(page.getByTestId('find-result')).toHaveCount(3);
+   await expect(live(page)).toHaveText('3 người khớp. Chọn một:');
+-  await expect(page.getByRole('listbox', { name: 'Tìm tên' })).toBeVisible(); // RV-FE-13
++  await expect(page.getByRole('listbox', { name: 'Tìm người chơi' })).toBeVisible(); // RV-FE-13
+   await expect(input(page)).toHaveAttribute('aria-autocomplete', 'list');
+   // QA-05: listed in rank order, as ranked when the list was made.
+   const ranks = (await page.getByTestId('find-result').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank))));
+@@ -90,7 +117,7 @@ test('a, c: several matches list up to 10 in rank order; arrows and Enter pick o
+   await page.keyboard.press('Enter');
+   await expect(page.getByTestId('find-result')).toHaveCount(0);
+   await expect(page.getByTestId('strip-pin')).toHaveText(listed[1]!);
+-  await expect(focusName(page)).toHaveText(listed[1]!);
++  await expectFollowed(page, listed[1]!);
+ });
+ 
+ test('a, c: none says not found in the active language; an empty field shows nothing', async ({ page }) => {
+@@ -113,10 +140,10 @@ test('d: Follow leader while released returns at once; pressing it while pressed
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
+   await input(page).fill('Đức');
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+-  await expect(focusName(page)).toHaveText('Đức');
++  await expectFollowed(page, 'Đức');
+   await follow(page).click();
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+-  await expect(focusPlate(page).getByTestId('caption-rank')).toHaveText('1');
++  await expectLeaderFollowed(page);
+ });
+ 
+ test('b: a new find during a cut restarts the 3 s with the new target', async ({ page }) => {
+@@ -124,15 +151,17 @@ test('b: a new find during a cut restarts the 3 s with the new target', async ({
+   await racing(page);
+   const notice = page.getByTestId('cut-notice');
+   await input(page).fill('Thu');
+-  await expect(focusName(page)).toHaveText('Thu Hà');
+-  // QA-01: wait on the cut's own countdown, not a sleep: "1 giây" left means at least 2 s into the cut.
+-  await expect(notice).toContainText('Thu Hà. Quay về người dẫn đầu sau 1 giây');
++  await expectFollowed(page, 'Thu Hà');
++  // QA-01: wait on the cut's own countdown (`data-left`), not a sleep: 1 s left means at least 2 s into the cut.
++  await expect(notice).toHaveText('Người chơi đã chọn: Thu Hà'); // design v3 find_selected
++  await expect(notice).toHaveAttribute('data-left', '1');
+   await input(page).fill('Đức');
+-  await expect(focusName(page)).toHaveText('Đức');
+-  await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 3 giây');
++  await expectFollowed(page, 'Đức');
++  await expect(notice).toHaveText('Người chơi đã chọn: Đức');
++  await expect(notice).toHaveAttribute('data-left', '3');
+   // At least 2 s into the new cut, so more than 3 s after the first find: the restarted cut still holds.
+-  await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 1 giây', { timeout: 4000 });
+-  await expect(focusName(page)).toHaveText('Đức');
++  await expect(notice).toHaveAttribute('data-left', '1', { timeout: 4000 });
++  await expectFollowed(page, 'Đức');
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+ });
+ 
+diff --git a/e2e/arena-finish.spec.ts b/e2e/arena-finish.spec.ts
+index a832b51..31156c4 100644
+--- a/e2e/arena-finish.spec.ts
++++ b/e2e/arena-finish.spec.ts
+@@ -1,6 +1,7 @@
+-// AC-FE-12: animations by state and the finish moment, read through the harness's trace of what each drawn lane
+-// shows (window.__arenaTest.trace()). The timeout pick (c) is proved in animation.test.ts: at clock ≥ 22 s the
+-// engine's frozen movement model gives no timeout seed (40,000 races searched, slowest finish 21.9 s).
++// WI-20261210-01 AC-FE-15 (was WI-02 AC-FE-12): animations by state and the finish beat, read through the harness's
++// trace of what each drawn lane shows (window.__arenaTest.trace()). The 30 s preset (A-209). A race where nobody
++// crosses (picked runners idle, the rest defeat) cannot be made through the harness, whose engine is paced; it is
++// proved in animation.test.ts.
+ import { expect, test, type Page } from '@playwright/test';
+ import { trace, waitFrames } from './helpers';
+ 
+@@ -35,15 +36,16 @@ const msPerFrame = (s: { at: number; frame: number }[]) => {
+   return (s.at(-1)!.at - s[0]!.at) / steps;
+ };
+ 
+-test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; then victory and defeat; onFinishShown once at +1,500 ms', async ({ page }) => {
+-  await page.goto('arena.html?n=30&seed=1&clock=60&lang=en');
++test('a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED', async ({ page }) => {
++  test.setTimeout(120_000);
++  await page.goto('arena.html?n=30&seed=1&clock=30&lang=en');
+   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
+-  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(10).fill('idle'));
++  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(30).fill('idle')); // row 34: all 30 in view are drawn
+   // QA-06: timing, not only the animation name. 1.2 s of idle frames, then 1.2 s of run frames.
+   const idle = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'idle');
+   expect(msPerFrame(idle)).toBeGreaterThan(135);
+   expect(msPerFrame(idle)).toBeLessThan(165);
+-  await expect(status(page)).toHaveText('Racing', { timeout: 10_000 });
++  await expect(status(page)).toHaveText('In progress', { timeout: 10_000 });
+   await expect.poll(async () => new Set((await trace(page)).shown.map((s) => s.anim))).toEqual(new Set(['run']));
+   const run = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'run');
+   // Natural movement a (Virgo, 2026-12-09): the run frame time follows the runner's speed, within 60 to 120 ms.
+@@ -72,34 +74,33 @@ test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stri
+   );
+   expect(fastest).toBeGreaterThan(60);
+ 
+-  await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
++  // AC-FE-15 a: from its crossing the winner plays victory while the race runs on (state RACING after the winner).
++  await expect(page.getByTestId('event-log')).toContainText('winner lane', { timeout: 60_000 });
+   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);
+   await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
++  await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
++  // Every runner of this race crossed: the winner keeps victory, followed as the leader at 0.5x (AC-FE-09 b, amended
++  // 2026-12-11: the leader is not zoomed); later finishers idle.
+   const t = await trace(page);
+-  expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(1);
+-  for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('defeat');
+-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/finish-success-victory-defeat.png` });
+-  // Defeat plays once (8 x 120 ms) and holds its last frame (QA-01: polled, not slept).
+-  await expect
+-    .poll(async () => (await trace(page)).shown.filter((x) => x.lane !== winnerLane).every((s) => s.frame === 7), { timeout: 3000 })
+-    .toBe(true);
+-  await waitFrames(page, 30);
+-  for (const s of (await trace(page)).shown.filter((x) => x.lane !== winnerLane)) expect(s.frame).toBe(7);
+-  // d: exactly one onFinishShown, 1,500 ms after the winner event (one frame of slack).
++  expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(0.5);
++  for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('idle');
++  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-finish-victory-idle.png` });
++  // c: exactly one onFinishShown, 1,500 ms after the first FINISHED frame (one frame of slack).
+   await expect(page.getByTestId('event-log')).toContainText('onFinishShown');
+   await waitFrames(page, 60); // QA-02: a window of frames in which a second call would show
+   const done = await trace(page);
+   expect(done.finishShownAt).toHaveLength(1);
+-  const after = done.finishShownAt[0]! - done.winnerAt!;
++  const after = done.finishShownAt[0]! - done.finishedAt!;
+   expect(after).toBeGreaterThanOrEqual(1500);
+   expect(after).toBeLessThan(1550);
+   expect((await page.getByTestId('event-log').textContent())!.match(/onFinishShown/g)).toHaveLength(1);
+ });
+ 
+-test('e: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut', async ({ page }) => {
++test('d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut', async ({ page }) => {
++  test.setTimeout(120_000);
+   await page.emulateMedia({ reducedMotion: 'reduce' });
+-  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
+-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
++  await page.goto(`arena.html?seed=1&clock=30&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
++  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
+   const samples = await sampleFrames(page, 600);
+   expect(samples.length).toBeGreaterThan(10);
+   for (const s of samples) expect(s.frame).toBe(0);
+diff --git a/e2e/arena-language.spec.ts b/e2e/arena-language.spec.ts
+index cb69c4c..b97b62d 100644
+--- a/e2e/arena-language.spec.ts
++++ b/e2e/arena-language.spec.ts
+@@ -1,13 +1,14 @@
+ // AC-FE-13: handle.setStrings(strings, lang) swaps every overlay string within 200 ms, keeps focus, and changes
+ // nothing in the game, the camera or the find state. Driven through the harness hook __arenaTest.setLang.
+ import { expect, test } from '@playwright/test';
++import { arenaStrings, fill } from '../src/arena/strings';
+ 
+ const EVIDENCE = process.env.EVIDENCE_DIR;
+ const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
+ 
+ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged', async ({ page }) => {
+-  await page.goto(`arena.html?seed=1&clock=900&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
+-  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
++  await page.goto(`arena.html?seed=1&clock=300&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+   const input = page.getByTestId('find-input');
+   await input.fill('Đức');
+   await expect(page.getByTestId('follow-leader')).toHaveAttribute('aria-pressed', 'false');
+@@ -18,9 +19,9 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
+       focusIsInput: document.activeElement?.getAttribute('data-testid') === 'find-input',
+       value: (document.querySelector('[data-testid=find-input]') as HTMLInputElement).value,
+       pin: document.querySelector('[data-testid=strip-pin]')?.textContent,
+-      focusPlate: document.querySelector('[data-testid=caption-plate][aria-current=true] [data-testid=caption-name]')?.textContent,
++      followedTag: document.querySelector('[data-testid=name-tag].followed:not([hidden])')?.textContent,
+       pressed: document.querySelector('[data-testid=follow-leader]')?.getAttribute('aria-pressed'),
+-      plates: [...document.querySelectorAll('[data-testid=caption-name]')].map((e) => e.textContent).sort(),
++      board: [...document.querySelectorAll('[data-testid=leaderboard-name]')].map((e) => e.textContent).sort(),
+     }));
+   const before = await state();
+ 
+@@ -34,8 +35,8 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
+           const root = document.querySelector('[data-testid=arena-overlay]') as HTMLElement;
+           const done =
+             root.lang === 'en' &&
+-            document.querySelector('[data-testid=arena-status]')!.textContent === 'Racing' &&
+-            document.querySelector('[data-testid=follow-leader]')!.textContent === 'Follow leader' &&
++            document.querySelector('[data-testid=arena-status]')!.textContent === 'In progress' &&
++            document.querySelector('[data-testid=follow-leader]')!.textContent === 'Follow the leader' &&
+             document.querySelector('[data-testid=find-live]')!.textContent!.startsWith('Found Đức, rank');
+           if (done) resolve(performance.now() - t0);
+           else requestAnimationFrame(check);
+@@ -46,12 +47,11 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
+   expect(ms).toBeLessThan(200);
+ 
+   const text = await page.getByTestId('arena-overlay').innerText();
+-  for (const vi of ['Còn lại', 'Tốp 10', 'Theo người dẫn đầu', 'Tìm tên', 'Đường đua', 'Máy quay', 'Xuất phát', 'Đích', 'Số người chạy']) {
+-    expect(text).not.toContain(vi);
+-  }
+-  for (const en of ['Time left', 'Top 10', 'Follow leader', 'Find a name', 'Course, 5 runners', 'Camera', 'Start', 'Finish', 'Showing Đức']) {
+-    expect(text).toContain(en);
+-  }
++  // The overlay's own strings, from the table itself, so the check follows the string table version (v3, AC-FE-25).
++  const keys = ['time_left', 'follow', 'find_label', 'start_line', 'finish_line'] as const;
++  for (const k of keys) expect(text, k).not.toContain(arenaStrings.vi[k]);
++  for (const k of [...keys, 'top10'] as const) expect(text, k).toContain(arenaStrings.en[k]);
++  expect(text).toContain(fill(arenaStrings.en.participants, { n: 5 }));
+   const after = await state();
+   expect(after).toEqual(before);
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/language-success-en-during-cut.png` });
+diff --git a/e2e/arena-overlay.spec.ts b/e2e/arena-overlay.spec.ts
+index c78b663..1ffb49b 100644
+--- a/e2e/arena-overlay.spec.ts
++++ b/e2e/arena-overlay.spec.ts
+@@ -1,4 +1,4 @@
+-// AC-FE-08: the HTML overlay at 1280x720 and 1920x1080, in both languages.
++// AC-FE-08, AC-FE-10, AC-FE-12: the HTML overlay at 1280x720 and 1920x1080, in both languages (version 5 hooks).
+ import { expect, test, type Page } from '@playwright/test';
+ 
+ const EVIDENCE = process.env.EVIDENCE_DIR;
+@@ -24,10 +24,10 @@ function audit(page: Page) {
+       return 'rgb(255, 255, 255)';
+     };
+     const problems: string[] = [];
+-    const sizes: Record<string, number[]> = { plate: [], row: [] };
++    const sizes: Record<string, number[]> = { tag: [], row: [] };
+     for (const e of root.querySelectorAll<HTMLElement>('*')) {
+       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+-      if (!own) continue;
++      if (!own || e.closest('[hidden]')) continue;
+       const cs = getComputedStyle(e);
+       if (cs.clipPath === 'inset(50%)') continue; // visually hidden text for screen readers (faction names), not drawn
+       const id = `${e.className || e.tagName} "${e.textContent!.slice(0, 20)}"`;
+@@ -38,12 +38,8 @@ function audit(page: Page) {
+       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+       if (ratio < 4.5) problems.push(`contrast ${ratio.toFixed(2)} ${id}`);
+       const px = parseFloat(cs.fontSize) * scale;
+-      if (e.dataset.testid === 'caption-name') {
+-        sizes.plate!.push(px);
+-        const lines = Math.round(e.getBoundingClientRect().height / (parseFloat(cs.lineHeight) * scale));
+-        if (lines > 2) problems.push(`${lines} lines ${id}`);
+-      }
+-      if (e.dataset.testid === 'leaderboard-name') sizes.row!.push(parseFloat(cs.fontSize));
++      if (e.dataset.testid === 'name-tag') sizes.tag!.push(px);
++      if (e.dataset.testid === 'leaderboard-name') sizes.row!.push(px); // screen px (stage px x scale)
+     }
+     const timer = root.querySelector<HTMLElement>('[role=timer]')!;
+     const ctx = document.createElement('canvas').getContext('2d')!;
+@@ -51,7 +47,7 @@ function audit(page: Page) {
+     ctx.font = `${tcs.fontWeight} ${tcs.fontSize} ${tcs.fontFamily}`;
+     const m = ctx.measureText('0123456789');
+     const digitPx = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * scale;
+-    return { problems, sizes, digitPx, scale, lang: root.lang, plates: root.querySelectorAll('[data-testid=caption-plate]').length };
++    return { problems, sizes, digitPx, scale, lang: root.lang, tags: root.querySelectorAll('[data-testid=name-tag]:not([hidden])').length };
+   });
+ }
+ 
+@@ -67,31 +63,33 @@ for (const size of [
+       const status = page.getByTestId('arena-status');
+       await expect(status).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 30_000 });
+       await expect(page.getByTestId('controls-slot')).toBeEmpty();
+-      await expect(page.getByRole('timer')).toHaveText('01:00');
+-      // Countdown: lanes 0 to 9, which hold four 40-code-point names and V060's role name.
++      await expect(page.getByRole('timer')).toHaveText('1:00');
++      // Countdown: the start line lists lanes 0 to 9 by name, without ranks (A-190); tags for up to 50 (row 36).
+       const start = await audit(page);
+       expect(start.lang).toBe(lang);
+-      expect(start.plates).toBe(10);
++      expect(start.tags).toBeGreaterThanOrEqual(1);
++      expect(start.tags).toBeLessThanOrEqual(50);
++      await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'UL');
++      await expect(page.getByTestId('leaderboard-rank')).toHaveCount(0);
+       expect(start.problems).toEqual([]);
+       if (EVIDENCE && size.width === 1920) await page.screenshot({ path: `${EVIDENCE}/arena-stage-loading-${lang}.png` });
+ 
+-      await expect(status).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 10_000 });
+-      await expect(page.getByRole('timer')).toHaveText(/^00:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
++      await expect(status).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 10_000 });
++      await expect(page.getByRole('timer')).toHaveText(/^0:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
+       const racing = await audit(page);
+       expect(racing.problems).toEqual([]);
+-      expect(racing.plates).toBeGreaterThanOrEqual(1);
+-      expect(racing.plates).toBeLessThanOrEqual(10);
++      expect(racing.tags).toBeGreaterThanOrEqual(1);
++      expect(racing.tags).toBeLessThanOrEqual(50);
+       await expect(page.getByTestId('leaderboard-row')).toHaveCount(10);
+       await expect(page.getByTestId('leaderboard-list').getByTestId('leaderboard-row')).toHaveCount(10);
+       await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'OL');
+       await expect(page.getByTestId('leaderboard-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+-      // Caption plates in rank order: their rank chips ascend.
+-      const chips = (await page.getByTestId('caption-rank').allTextContents()).map(Number);
+-      expect(chips).toEqual([...chips].sort((a, b) => a - b));
+-      for (const px of racing.sizes.row!) expect(px).toBeGreaterThanOrEqual(13); // 15 shrinking to 13, then wrap
++      // AC-FE-10 f: no rank number in a tag.
++      for (const t of await page.locator('[data-testid=name-tag]:not([hidden])').allTextContents()) expect(t).not.toMatch(/^\d+$/);
+       if (size.height === 1080) {
+         expect(racing.digitPx).toBeGreaterThanOrEqual(48); // NFR-09
+-        for (const px of [...start.sizes.plate!, ...racing.sizes.plate!]) expect(px).toBeGreaterThanOrEqual(12); // NFR-10
++        for (const px of [...start.sizes.tag!, ...racing.sizes.tag!]) expect(px).toBeGreaterThanOrEqual(12); // NFR-10, row 36
++        for (const px of [...start.sizes.row!, ...racing.sizes.row!]) expect(px).toBeGreaterThanOrEqual(12); // AC-FE-26 e: list names at 1080p
+         if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-stage-success-${lang}.png` });
+       }
+     });
+@@ -100,7 +98,7 @@ for (const size of [
+ 
+ test('clock: shows the engine time left and changes once a second while racing (NFR-03)', async ({ page }) => {
+   await page.goto('arena.html?n=50&seed=1&clock=60&lang=vi');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Đang đua', { timeout: 30_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+   // Sample the timer every animation frame for 2.5 s.
+   const samples = await page.evaluate(
+     () =>
+@@ -123,7 +121,8 @@ test('clock: shows the engine time left and changes once a second while racing (
+ 
+ test('status chip reads "Đã về đích" at the finish', async ({ page }) => {
+   await page.goto('arena.html?n=20&seed=1&clock=60&lang=vi');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
++  // Run-on (AC-FE-01): FINISHED comes when the last runner crosses or at T, so allow the whole 60 s clock plus loading.
++  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 100_000 });
+ });
+ 
+ test('harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page', async ({ page }) => {
+@@ -149,15 +148,18 @@ test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness sh
+   if (EVIDENCE) await page.getByTestId('harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
+ });
+ 
+-test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with the ten fields in order, and the page shows the same', async ({ page }) => {
++test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same', async ({ page }) => {
+   await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+   expect(await page.evaluate(() => window.__arenaPerf)).toBeUndefined();
+-  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 60_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 100_000 });
+   await expect.poll(() => page.evaluate(() => window.__arenaPerf)).toBeTruthy();
+   const perf = (await page.evaluate(() => window.__arenaPerf))!;
+   expect(Object.keys(perf)).toEqual([
+     'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
++    'drawnMean', 'drawnMin', 'visibleTagsMean', 'tagCollisionFrames', 'keyTagMissingFrames', 'over20Share', 'over50OtherFrames', 'leaderFollowed50Share',
++    'followedXShare', 'longestPanMs', 'sceneryTextureBytes', 'racingFrames', 'drawnMax', 'stripCap', 'mostCoveredMaxShare', 'mostCoveredMeanShare',
++    'mostCoveredRunners', 'visibleTagsMax',
+   ]);
+   expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
+   for (const [k, v] of Object.entries(perf)) {
+@@ -169,9 +171,60 @@ test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots ra
+   const errors: string[] = [];
+   page.on('pageerror', (e) => errors.push(e.message));
+   await page.goto('arena.html?seed=1&clock=60&lang=en&freeze=1&names=' + encodeURIComponent('An|Bình|Chi|Dũng|Em'));
+-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+   await page.getByTestId('find-input').fill('Chi');
+   await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
+-  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
++  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
+   expect(errors).toEqual([]);
+ });
++
++test('AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s', async ({ page }) => {
++  await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
++  await expect(page.getByTestId('arena-status')).toHaveText('Chuẩn bị', { timeout: 30_000 });
++  // In the page, frame by frame: the first frame showing RACING, then the first frame showing the banner.
++  const gap = await page.evaluate(
++    () =>
++      new Promise<number>((resolve) => {
++        let go: number | null = null;
++        const f = (t: number) => {
++          if (go === null && document.querySelector('[data-testid=arena-status]')!.textContent === 'Đang diễn ra') go = t;
++          if (go !== null && !(document.querySelector('[data-testid=lead-banner]') as HTMLElement).hidden) resolve(t - go);
++          else requestAnimationFrame(f);
++        };
++        requestAnimationFrame(f);
++      }),
++  );
++  expect(gap).toBeGreaterThanOrEqual(2000 - 17); // never in the first 2 s of RACING, within a frame
++  const banner = page.getByTestId('lead-banner');
++  await expect(banner).toHaveText(/ vươn lên dẫn đầu$/);
++  await expect(page.getByTestId('lead-live')).toHaveAttribute('aria-live', 'polite');
++  await expect(page.getByTestId('lead-live')).toHaveText((await banner.textContent())!);
++  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-lead-banner-vi.png` });
++});
++
++/** Samples, every frame for `ms`, whether any Top 10 row runs an animation. */
++const rowAnimates = (page: Page, ms: number) =>
++  page.evaluate(
++    (span) =>
++      new Promise<boolean>((resolve) => {
++        const t0 = performance.now();
++        const f = () => {
++          const any = [...document.querySelectorAll('[data-testid=leaderboard-row]')].some((r) => r.getAnimations().length > 0);
++          if (any) resolve(true);
++          else if (performance.now() - t0 > span) resolve(false);
++          else requestAnimationFrame(f);
++        };
++        f();
++      }),
++    ms,
++  );
++
++test('AC-FE-12 c: Top 10 rows slide to their new places; under reduced motion they move without animation', async ({ page }) => {
++  await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++  expect(await rowAnimates(page, 15_000)).toBe(true);
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi');
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++  expect(await rowAnimates(page, 15_000)).toBe(false);
++});
+diff --git a/e2e/arena-race-reset.spec.ts b/e2e/arena-race-reset.spec.ts
+index 0278a26..d3f8e8b 100644
+--- a/e2e/arena-race-reset.spec.ts
++++ b/e2e/arena-race-reset.spec.ts
+@@ -6,22 +6,28 @@ const FIRST = ['An', 'Bình', 'Chi', 'Dũng', 'Em', 'Giang', 'Hà', 'Khoa', 'Lan
+ const FIXED = ['Nga', 'Oanh', 'Phúc', 'Quân', 'Rạng', 'Sơn', 'Tâm', 'Uyên', 'Vy', 'Xuân'];
+ const status = (p: import('@playwright/test').Page) => p.getByTestId('arena-status');
+ 
+-test('RV-FE-02: stopped in the countdown and dealt again, the board and plates show the new names', async ({ page }) => {
++test('RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names', async ({ page }) => {
+   await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
+   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
+-  await expect(page.getByTestId('caption-name')).toHaveCount(10);
++  await expect(page.getByTestId('leaderboard-name')).toHaveText(FIRST);
+   await page.evaluate((names) => window.__arenaTest!.newRace(names), FIXED);
+   await expect(status(page)).toHaveText('Get ready');
+-  await expect(page.getByTestId('caption-name')).toHaveText(FIXED);
+   await expect(page.getByTestId('leaderboard-name')).toHaveText(FIXED);
++  // Version 5 hooks: visible name tags (a pool of 50, hidden ones carry `hidden`) show only the new race's names.
++  await expect
++    .poll(async () => {
++      const tags = await page.locator('[data-testid=name-tag]:not([hidden])').allTextContents();
++      return tags.length > 0 && tags.every((t) => FIXED.includes(t));
++    })
++    .toBe(true);
+ });
+ 
+ test('RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement', async ({ page }) => {
+   await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
+-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
++  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
+   await page.getByTestId('find-input').fill('Khoa');
+   await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
+-  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
++  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
+   await page.evaluate(() => window.__arenaTest!.raceAgain());
+   await expect(status(page)).toHaveText('Get ready');
+   await expect(page.getByTestId('strip-pin')).toBeHidden();
+@@ -32,7 +38,7 @@ test('RV-FE-08: Race again with no READY frame drops the old pin, find text and
+ test('RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing', async ({ page }) => {
+   await countGlDraws(page);
+   await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
+-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
++  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
+   expect((await trace(page)).phaserLoopRunning).toBe(false);
+   await page.evaluate(() => window.__arenaTest!.setActive(false));
+   await waitFrames(page, 5);
+diff --git a/e2e/helpers.ts b/e2e/helpers.ts
+index 751d539..480b415 100644
+--- a/e2e/helpers.ts
++++ b/e2e/helpers.ts
+@@ -33,10 +33,12 @@ export const countGlDraws = (page: Page) =>
+ export const glDraws = (page: Page) => page.evaluate(() => (window as unknown as { __glDraws: number }).__glDraws);
+ 
+ export type Trace = {
+-  winnerAt: number | null;
+-  celebrateFrom: number | null;
++  /** performance.now() of the first frame whose snapshot state is FINISHED (A-204). */
++  finishedAt: number | null;
+   finishShownAt: number[];
+-  shown: { lane: number; anim: string; frame: number; scale: number; x: number; bob: number; runMs: number }[];
++  shown: { lane: number; anim: string; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[];
++  followed: number | null;
++  view: { center: number; span: number };
+   at: number;
+   ticks: number;
+   draws: number;
+diff --git a/e2e/qa-harness.spec.ts b/e2e/qa-harness.spec.ts
+index 1294b18..ee2f67c 100644
+--- a/e2e/qa-harness.spec.ts
++++ b/e2e/qa-harness.spec.ts
+@@ -23,32 +23,37 @@ for (const seed of [1, 2, 3]) {
+   });
+ }
+ 
+-test('TC-Q02 boundaries start: n=1 clock=22, n=200 clock=900', async ({ page }) => {
+-  for (const q of ['n=1&seed=1&clock=22', 'n=200&seed=1&clock=900']) {
++// WI-20261210-01 AC-FE-14 a: the harness takes the six presets only; 22 and 900 are refused.
++test('TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused', async ({ page }) => {
++  for (const q of ['n=1&seed=1&clock=22', 'n=1&seed=1&clock=900', 'n=1&seed=1&clock=45']) {
++    await page.goto(`arena.html?${q}&lang=en`);
++    await expect(page.getByTestId('harness-status')).toContainText('Not started', { timeout: 30_000 });
++  }
++  for (const q of ['n=1&seed=1&clock=30', 'n=200&seed=1&clock=300']) {
+     await page.goto(`arena.html?${q}&lang=en`);
+     await expect(status(page)).toBeVisible({ timeout: 60_000 });
+     await expect(page.getByTestId('harness-status')).not.toContainText('Not started');
+   }
+ });
+ 
+-test('TC-Q13 one runner: one plate, one row, wins', async ({ page }) => {
++test('TC-Q13 one runner: one name tag, one row, wins', async ({ page }) => {
+   test.setTimeout(90_000);
+-  await page.goto('arena.html?n=1&seed=1&clock=22&lang=en');
+-  await expect(page.getByTestId('caption-plate')).toHaveCount(1, { timeout: 30_000 });
++  await page.goto('arena.html?n=1&seed=1&clock=30&lang=en');
++  await expect(page.locator('[data-testid=name-tag]:visible')).toHaveCount(1, { timeout: 30_000 });
+   await expect(page.getByTestId('leaderboard-row')).toHaveCount(1);
+   await expect(status(page)).toHaveText(/Finished|Đã về đích/, { timeout: 60_000 });
+ });
+ 
+-test('TC-Q14 never more than 10 plates over a 200-runner race', async ({ page }) => {
++test('TC-Q14 never more than 50 name tags (row 36) over a 200-runner race', async ({ page }) => {
+   test.setTimeout(120_000);
+   await page.goto('arena.html?n=200&seed=2&clock=60&lang=en');
+-  await expect(page.getByTestId('caption-plate')).not.toHaveCount(0, { timeout: 60_000 });
++  await expect(page.locator('[data-testid=name-tag]:visible')).not.toHaveCount(0, { timeout: 60_000 });
+   const max = await page.evaluate(async () => {
+     let m = 0, min = 99; const end = Date.now() + 20_000;
+-    while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=caption-plate]').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
++    while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=name-tag]:not([hidden])').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
+     return { m, min };
+   });
+-  expect(max.m).toBeLessThanOrEqual(10);
++  expect(max.m).toBeLessThanOrEqual(50); // row 36: up to 50 tags
+   expect(max.min).toBeGreaterThanOrEqual(1);
+ });
+ 
+@@ -81,7 +86,7 @@ test('TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, on
+   await page.route('**/art/sprites/V001/run.webp', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' }));
+   await page.route('**/art/sprites/V002/idle.webp', (r) => r.fulfill({ status: 404 }));
+   await page.route('**/art/sprites/V003/**', real);
+-  await page.goto('arena.html?n=20&seed=1&clock=22&lang=en');
++  await page.goto('arena.html?n=20&seed=1&clock=30&lang=en');
+   await expect(page.getByTestId('harness-status')).toContainText('placeholder:', { timeout: 60_000 });
+   await expect(page.getByTestId('harness-status')).toContainText('V001');
+   await expect(page.getByTestId('harness-status')).toContainText('V002');
+diff --git a/e2e/race-layout.spec.ts b/e2e/race-layout.spec.ts
+new file mode 100644
+index 0000000..17cbe4a
+--- /dev/null
++++ b/e2e/race-layout.spec.ts
+@@ -0,0 +1,93 @@
++// Layout measurements (WI-20261210-01 AC-FE-26; NFR-10, NFR-15, NFR-18 to NFR-21, A-176, A-200).
++// (a) on the app; (b) to (e) on the Task 6.a harness at the 60 s preset, 200 runners, 1920x1080.
++import { expect, test, type Page } from '@playwright/test';
++import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
++
++/** A-176: the camera view (between the top bar and the bottom band) minus the opaque panels over it, as a share of the viewport. */
++const layout = (page: Page) =>
++  page.evaluate(() => {
++    const vis = (e: Element | null) => !!e && (e as HTMLElement).offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
++    const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
++    const vw = innerWidth;
++    const vh = innerHeight;
++    const top = r('.ar-top').bottom;
++    const band = r('.ar-progress');
++    const view = { x: 0, y: top, w: vw, h: band.top - top };
++    let covered = 0;
++    for (const sel of ['.ar-board', '.ar-banner', '.stretch-panel', '.winner-card']) {
++      const e = document.querySelector(sel);
++      if (!vis(e)) continue;
++      const b = e!.getBoundingClientRect();
++      const w = Math.max(0, Math.min(b.right, view.x + view.w) - Math.max(b.left, view.x));
++      const h = Math.max(0, Math.min(b.bottom, view.y + view.h) - Math.max(b.top, view.y));
++      covered += w * h;
++    }
++    return {
++      race: (view.w * view.h - covered) / (vw * vh),
++      band: band.height / vh,
++      lists: [...document.querySelectorAll('[data-testid=leaderboard-list]')].filter(vis).length,
++    };
++  });
++
++for (const size of [
++  { width: 1280, height: 720 },
++  { width: 1920, height: 1080 },
++]) {
++  test(`(a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at ${size.width}x${size.height}, one ranked list`, async ({ page }) => {
++    test.setTimeout(90_000);
++    await page.setViewportSize(size);
++    await openApp(page, '?seed=61');
++    await toReady(page, names(12), 30);
++    const seen: Record<string, { race: number; band: number; lists: number }> = {};
++    const take = async (flow: string) => {
++      await flowIs(page, flow, 40_000);
++      // The stage is fitted on the next resize callback after a screen shows: read once the race area has settled.
++      await expect.poll(async () => (seen[flow] = await layout(page)).race, { timeout: 2_000 }).toBeGreaterThanOrEqual(0.75);
++    };
++    await take('Ready');
++    await startButton(page).click();
++    await take('Countdown');
++    await take('Racing');
++    await take('FinalStretch');
++    await take('Finishing');
++    console.log(`AC-FE-26 a ${size.width}x${size.height}: ${JSON.stringify(seen)}`);
++    for (const [flow, m] of Object.entries(seen)) {
++      expect(m.race, flow).toBeGreaterThanOrEqual(0.75);
++      expect(m.band, flow).toBeLessThanOrEqual(0.1);
++      expect(m.lists, flow).toBe(1);
++    }
++  });
++}
++
++test.describe('(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5', () => {
++  test.use({ viewport: { width: 1920, height: 1080 } });
++  for (const mode of ['', '&find=5']) {
++    for (const seed of [101, 202, 303]) {
++      test(`seed ${seed}${mode || ' (leader followed)'}`, async ({ page }) => {
++        test.setTimeout(150_000);
++        await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi${mode}`);
++        await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++        // (e) names at 1080p
++        const px = await page.evaluate(() =>
++          [...document.querySelectorAll('[data-testid=name-tag]:not([hidden]), [data-testid=leaderboard-row]')].map((e) => {
++            const scale = e.getBoundingClientRect().height / (e as HTMLElement).offsetHeight || 1;
++            return parseFloat(getComputedStyle(e).fontSize) * scale;
++          }),
++        );
++        expect(px.length).toBeGreaterThan(0);
++        expect(Math.min(...px)).toBeGreaterThanOrEqual(12);
++        await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 120_000 }).toBeTruthy();
++        const p = (await page.evaluate(() => (window as unknown as { __arenaPerf: Record<string, number> }).__arenaPerf))!;
++        console.log(`AC-FE-26 seed ${seed}${mode}: over20Share ${p.over20Share} over50OtherFrames ${p.over50OtherFrames} leaderFollowed50Share ${p.leaderFollowed50Share} tagCollisionFrames ${p.tagCollisionFrames} keyTagMissingFrames ${p.keyTagMissingFrames} followedXShare ${p.followedXShare} longestPanMs ${p.longestPanMs} drawnMean ${p.drawnMean} racingFrames ${p.racingFrames}`);
++        expect(p.racingFrames).toBeGreaterThan(0);
++        // (b) A-200 overlap is reported, not gated (AC-FE-26 b as amended by row 34): the console line above records it.
++        // (c) no overlapping visible tags; the leader's and the followed runner's tags in every RACING frame
++        expect(p.tagCollisionFrames).toBe(0);
++        expect(p.keyTagMissingFrames).toBe(0);
++        // (d) the followed runner at 35% to 45% of the width in >= 95% of frames; a pan within 400 ms
++        expect(p.followedXShare).toBeGreaterThanOrEqual(0.95);
++        expect(p.longestPanMs).toBeLessThanOrEqual(400);
++      });
++    }
++  }
++});

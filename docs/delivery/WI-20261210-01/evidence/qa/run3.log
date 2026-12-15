@@ -1,0 +1,141 @@
+### pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 5d ago)
+Lockfile is up to date, resolution step is skipped
+Done in 27ms using pnpm v12.6.0
+EXIT[pnpm install --frozen-lockfile]=0
+### pnpm typecheck
+$ tsc --noEmit
+EXIT[pnpm typecheck]=0
+### pnpm test
+$ vitest run
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/074288126863/scratchpad/wi10-int-wt
+
+
+ Test Files  46 passed (46)
+      Tests  409 passed (409)
+   Start at  14:02:40
+   Duration  15.32s (tests 94%, transform 4%, import 2%)
+
+EXIT[pnpm test]=0
+### pnpm build
+$ tsc --noEmit && vite build
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 63 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                        0.55 kB │ gzip:   0.31 kB
+dist/arena.html                                                        0.93 kB │ gzip:   0.53 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-CNlPk46_.woff       6.07 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DhIzd8Tb.woff       6.09 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-BZxKbt5V.woff       6.18 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff         6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff         6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff         6.89 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DYeBwlKR.woff2      7.63 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-A5AYRdjN.woff2      7.69 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-CpjukuLw.woff2      7.80 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2       11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2       12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2       12.46 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff             16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff             16.90 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff             17.01 kB
+dist/assets/barlow-condensed-latin-800-normal-e9GbPXiK.woff           18.72 kB
+dist/assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff           18.82 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff           18.89 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2            21.16 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2            22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2            22.15 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2          22.30 kB
+dist/assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2          22.44 kB
+dist/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2          22.46 kB
+dist/assets/role-roster-195-DrD0SzOE.json                             40.89 kB │ gzip:   8.17 kB
+dist/assets/engine-ArzagRew.css                                       13.37 kB │ gzip:   3.16 kB
+dist/assets/index-JhCfF7eB.css                                        19.89 kB │ gzip:   4.43 kB
+dist/assets/arena-DMfyQjb4.js                                         37.85 kB │ gzip:  11.10 kB
+dist/assets/index-BXnjeDc2.js                                         43.88 kB │ gzip:  16.11 kB
+dist/assets/engine-BipCWWjw.js                                     1,422.29 kB │ gzip: 377.91 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 646ms
+EXIT[pnpm build]=0
+### pnpm exec playwright test e2e/app-race.spec.ts e2e/app-results.spec.ts e2e/arena-find.spec.ts e2e/race-layout.spec.ts e2e/arena-overlay.spec.ts e2e/qa-harness.spec.ts
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 47 tests using 1 worker
+
+  ✓   1 e2e/app-race.spec.ts:13:1 › (a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING (7.6s)
+  ✓   2 e2e/app-race.spec.ts:40:1 › (c) FinalStretch hides the top-bar clock and shows "Nước rút" with the clock at 120 px (23.9s)
+  ✓   3 e2e/app-race.spec.ts:64:1 › (d) find works in RACING; Follow the leader is aria-pressed and returns at once (6.8s)
+  ✓   4 e2e/app-results.spec.ts:8:1 › (a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last (38.6s)
+  ✓   5 e2e/app-results.spec.ts:84:1 › (a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên" (40.7s)
+  ✓   6 e2e/app-results.spec.ts:103:1 › (c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05) (38.6s)
+  ✓   7 e2e/arena-find.spec.ts:31:1 › e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there (58.9s)
+  ✓   8 e2e/arena-find.spec.ts:54:1 › A-201: on the start line (READY) a single find pins the runner and the camera follows it (588ms)
+  ✓   9 e2e/arena-find.spec.ts:66:1 › a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader (6.6s)
+  ✓  10 e2e/arena-find.spec.ts:101:1 › a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named (3.6s)
+  ✓  11 e2e/arena-find.spec.ts:123:1 › a, c: none says not found in the active language; an empty field shows nothing (3.6s)
+  ✓  12 e2e/arena-find.spec.ts:136:1 › d: Follow leader while released returns at once; pressing it while pressed does nothing (3.7s)
+  ✓  13 e2e/arena-find.spec.ts:149:1 › b: a new find during a cut restarts the 3 s with the new target (8.3s)
+  ✓  14 e2e/arena-find.spec.ts:168:1 › a: twelve matches list exactly ten (3.6s)
+  ✓  15 e2e/arena-overlay.spec.ts:59:5 › overlay 1280x720 vi: legible, never cut, contrast, lang (6.8s)
+  ✓  16 e2e/arena-overlay.spec.ts:59:5 › overlay 1280x720 en: legible, never cut, contrast, lang (6.9s)
+  ✓  17 e2e/arena-overlay.spec.ts:59:5 › overlay 1920x1080 vi: legible, never cut, contrast, lang (6.9s)
+  ✓  18 e2e/arena-overlay.spec.ts:59:5 › overlay 1920x1080 en: legible, never cut, contrast, lang (6.9s)
+  ✓  19 e2e/arena-overlay.spec.ts:99:1 › clock: shows the engine time left and changes once a second while racing (NFR-03) (6.1s)
+  ✓  20 e2e/arena-overlay.spec.ts:122:1 › status chip reads "Đã về đích" at the finish (59.8s)
+  ✓  21 e2e/arena-overlay.spec.ts:128:1 › harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page (434ms)
+  ✓  22 e2e/arena-overlay.spec.ts:138:1 › WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text (494ms)
+  ✓  23 e2e/arena-overlay.spec.ts:151:1 › AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same (1.0m)
+  ✓  24 e2e/arena-overlay.spec.ts:170:1 › AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error (1.0m)
+  ✓  25 e2e/arena-overlay.spec.ts:181:1 › AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s (5.5s)
+  ✓  26 e2e/arena-overlay.spec.ts:236:1 › AC-FE-12 c (amended, row 41 "Fixed rows, crossfade", V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion (37.1s)
+PERF seed 1: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":26968838,"drawnMean":82.1043956043956,"drawnMin":13,"visibleTagsMean":21.792654713707346,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9916136495083864,"over50OtherFrames":3291,"leaderFollowed50Share":0,"followedXShare":0.982653389013813,"longestPanMs":383.29999999701977,"sceneryTextureBytes":0,"racingFrames":3458,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.03589001447178003,"mostCoveredMeanShare":0.0072992700729927005,"mostCoveredRunners":137,"visibleTagsMax":34,"leadChanges":37,"leadBanners":12,"packSpreadMean":0.009229337487914269,"packSpreadAt90":0.015728795901287174}
+  ✓  27 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080 (1.0m)
+PERF seed 2: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":30915938,"drawnMean":89.59527241279908,"drawnMin":17,"visibleTagsMean":21.606514845776882,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":1,"over50OtherFrames":3458,"leaderFollowed50Share":0,"followedXShare":0.9770041520281061,"longestPanMs":383.40000000596046,"sceneryTextureBytes":0,"racingFrames":3469,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.04266359181320265,"mostCoveredMeanShare":0.006666666666666667,"mostCoveredRunners":150,"visibleTagsMax":30,"leadChanges":33,"leadBanners":15,"packSpreadMean":0.0092523424018954,"packSpreadAt90":0.01361801645709304}
+  ✓  28 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080 (1.0m)
+PERF seed 3: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":30373714,"drawnMean":79.63102847181871,"drawnMin":11,"visibleTagsMean":20.90005810575247,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9956420685647879,"over50OtherFrames":3304,"leaderFollowed50Share":0,"followedXShare":0.9613028055465979,"longestPanMs":384,"sceneryTextureBytes":0,"racingFrames":3442,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.04712041884816754,"mostCoveredMeanShare":0.006896551724137931,"mostCoveredRunners":145,"visibleTagsMax":31,"leadChanges":46,"leadBanners":15,"packSpreadMean":0.010448627453833691,"packSpreadAt90":0.017966594552508486}
+  ✓  29 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080 (1.0m)
+  ✓  30 e2e/qa-harness.spec.ts:30:1 › TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused (1.0s)
+  ✓  31 e2e/qa-harness.spec.ts:42:1 › TC-Q13 one runner: one name tag, one row, wins (31.4s)
+  ✓  32 e2e/qa-harness.spec.ts:50:1 › TC-Q14 never more than 50 name tags (row 36) over a 200-runner race (20.7s)
+  ✓  33 e2e/qa-harness.spec.ts:64:1 › TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127) (296ms)
+  ✓  34 e2e/qa-harness.spec.ts:72:1 › TC-Q11 every strip fails: race runs on the placeholder, one warning per role (1.0m)
+  ✓  35 e2e/qa-harness.spec.ts:85:1 › TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once (549ms)
+AC-FE-26 a 1280x720: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+  ✓  36 e2e/race-layout.spec.ts:36:3 › (a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1280x720, one ranked list (33.4s)
+AC-FE-26 a 1920x1080: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+  ✓  37 e2e/race-layout.spec.ts:36:3 › (a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1920x1080, one ranked list (33.5s)
+AC-FE-26 seed 101: over20Share 1 over50OtherFrames 3344 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9759846301633045 longestPanMs 384 drawnMean 92.73381502890173 racingFrames 3460
+  ✓  38 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101 (leader followed) (1.0m)
+AC-FE-26 seed 202: over20Share 0.9882487818859272 over50OtherFrames 3219 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9822923374114617 longestPanMs 383.8999999910593 drawnMean 79.3255947262826 racingFrames 3489
+  ✓  39 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202 (leader followed) (1.0m)
+AC-FE-26 seed 303: over20Share 1 over50OtherFrames 3474 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9716768587061474 longestPanMs 383.5 drawnMean 96.280091927607 racingFrames 3481
+  ✓  40 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303 (leader followed) (1.0m)
+AC-FE-26 seed 101&find=5: over20Share 1 over50OtherFrames 3460 leaderFollowed50Share 0.013181545835829839 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.29999999701977 drawnMean 189.0543352601156 racingFrames 3460
+  ✓  41 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101&find=5 (1.0m)
+AC-FE-26 seed 202&find=5: over20Share 1 over50OtherFrames 3489 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.99721620785648 longestPanMs 383.29999999701977 drawnMean 198.8750358268845 racingFrames 3489
+  ✓  42 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202&find=5 (1.0m)
+AC-FE-26 seed 303&find=5: over20Share 1 over50OtherFrames 3481 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 382.79999999701977 drawnMean 190.53634013214594 racingFrames 3481
+  ✓  43 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303&find=5 (1.0m)
+  ✓  44 e2e/race-layout.spec.ts:116:3 › V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1920x1080 (3.6s)
+  ✓  45 e2e/race-layout.spec.ts:116:3 › V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1280x720 (3.7s)
+  ✓  46 e2e/race-layout.spec.ts:138:3 › V-02 on the app: the bottom band's texts sit inside the band at 1920x1080 (7.0s)
+  ✓  47 e2e/race-layout.spec.ts:138:3 › V-02 on the app: the bottom band's texts sit inside the band at 1280x720 (7.0s)
+
+  Slow test file: e2e/race-layout.spec.ts (7.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  47 passed (21.1m)
+EXIT[pnpm exec playwright test e2e/app-race.spec.ts e2e/app-results.spec.ts e2e/arena-find.spec.ts e2e/race-layout.spec.ts e2e/arena-overlay.spec.ts e2e/qa-harness.spec.ts]=0
+ALLDONE
