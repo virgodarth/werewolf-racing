@@ -1219,20 +1219,6 @@ button {
   column-gap: 24px;
 }
 .results-row {
-  background: var(--color-plate-2);
-  border-radius: var(--radius-plate);
-  padding: 6px 10px;
-}
-.results-rest {
-  top: 150px;
-  bottom: 100px;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: min-content;
-  column-gap: 24px;
-}
-.results-row {
   display: flex;
   align-items: baseline;
   gap: 10px;
