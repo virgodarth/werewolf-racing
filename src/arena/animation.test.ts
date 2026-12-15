@@ -1,19 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { ANIM_MS, animFor, BASE_SPEED, BOB_PX, FINISH_SHOWN_MS, FinishDirector, frameAt, laneOffset, Motion, RUN_MS_MAX, RUN_MS_MIN, runFrameMs } from './animation';
+import { ANIM_MS, AnimClock, animFor, BASE_SPEED, BOB_PX, FINISH_SHOWN_MS, FinishDirector, frameAt, laneOffset, Motion, RUN_MS_MAX, RUN_MS_MIN, runFrameMs, type AnimContext } from './animation';
+
+const ctx = (crossed: number[], finishWinner: number | null, picked: number[] = []): AnimContext => ({
+  crossed: (l) => crossed.includes(l),
+  finishWinner,
+  picked: new Set(picked),
+});
 
 describe('animations by state (AC-FE-12 a, b, e)', () => {
   it('a: idle at 150 ms a frame in START_COUNTDOWN, run at 80 ms in RACING', () => {
     expect(ANIM_MS).toEqual({ idle: 150, run: 80, victory: 120, defeat: 120 });
-    expect(animFor('START_COUNTDOWN', 3, null)).toBe('idle');
-    expect(animFor('RACING', 3, null)).toBe('run');
+    expect(animFor('READY', 3, ctx([], null))).toBe('idle');
+    expect(animFor('START_COUNTDOWN', 3, ctx([], null))).toBe('idle');
+    expect(animFor('RACING', 3, ctx([], null))).toBe('run');
     expect([0, 149, 150, 1199, 1200].map((t) => frameAt('idle', t, 0, false))).toEqual([0, 0, 1, 7, 0]);
     expect([0, 79, 80, 639, 640].map((t) => frameAt('run', t, 0, false))).toEqual([0, 0, 1, 7, 0]);
   });
 
-  it('b: once celebrating, victory loops for the winner and defeat plays once, holding its last frame', () => {
-    expect(animFor('FINISHED', 4, 4)).toBe('victory');
-    expect(animFor('FINISHED', 5, 4)).toBe('defeat');
-    expect(animFor('WINNER_CELEBRATION', 5, 4)).toBe('defeat');
+  it('AC-FE-15 a: victory for the winner from its crossing, idle for later finishers; at FINISHED idle for picks, defeat for the rest', () => {
+    expect(animFor('RACING', 4, ctx([4], 4))).toBe('victory');
+    expect(animFor('RACING', 6, ctx([4, 6], 4))).toBe('idle');
+    expect(animFor('RACING', 5, ctx([4], 4))).toBe('run');
+    expect(animFor('FINISHED', 4, ctx([4], 4))).toBe('victory');
+    expect(animFor('FINISHED', 5, ctx([4], 4, [5]))).toBe('idle');
+    expect(animFor('FINISHED', 7, ctx([4], 4, [5]))).toBe('defeat');
+    expect(animFor('WINNER_CELEBRATION', 7, ctx([4], 4))).toBe('defeat');
+    // nobody crossed: the picked runners idle, everybody else defeat (A-203)
+    expect(animFor('FINISHED', 2, ctx([], null, [2, 3, 4]))).toBe('idle');
+    expect(animFor('FINISHED', 9, ctx([], null, [2, 3, 4]))).toBe('defeat');
+    const clock = new AnimClock();
+    expect(clock.since(4, 'run', 100)).toBe(100);
+    expect(clock.since(4, 'run', 200)).toBe(100);
+    expect(clock.since(4, 'victory', 300)).toBe(300);
     // From the celebration start at t = 1000.
     expect([1000, 1119, 1120, 1959, 1960].map((t) => frameAt('victory', t, 1000, false))).toEqual([0, 0, 1, 7, 0]);
     expect([1000, 1120, 1959, 1960, 9000].map((t) => frameAt('defeat', t, 1000, false))).toEqual([0, 1, 7, 7, 7]);
@@ -99,6 +117,14 @@ describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
     expect(out[0]!.x).toBeGreaterThanOrEqual(out[1]!.x);
   });
 
+  it('RV-FE-S2-01: drawn lanes fed in rank order keep their camera x, whoever is followed', () => {
+    const m = new Motion();
+    // leader 900, then 800, 700, 600, and a found runner ranked 5th at 512 (the reviewer's probe, now in rank order)
+    const xs = [900, 800, 700, 600, 512];
+    const out = m.step(16, xs.map((x, lane) => ({ lane, x, scale: 0.5 })), [0.9, 0.8, 0.7, 0.6, 0.5], { anim: run, cut: true, reduced: false });
+    expect(out.map((o) => o.x)).toEqual(xs);
+  });
+
   it('d: a small bob in step with the stride while running; none when idle or under reduced motion; frame 0 then holds', () => {
     const { out } = simulate([BASE_SPEED, BASE_SPEED * 1.2], 30);
     expect(out.some((o) => o.bob > 0)).toBe(true);
@@ -177,37 +203,18 @@ describe('RV-FE-23: run frame time on re-entry, resume and 120 Hz', () => {
 
 describe('finish moment (AC-FE-12 b, c, d)', () => {
   const ready = () => true;
-  const notReady = () => false;
-  const finish = { lane: 2, method: 'finish' as const, atMs: 19000 };
-  const timeout = { lane: 7, method: 'timeout' as const, atMs: 22000 };
-
-  it('a finish: camera on the winner and the celebration from the winner frame', () => {
-    const f = new FinishDirector();
-    expect(f.frame(undefined, 900, ready)).toEqual({ target: null, celebrateFrom: null, finishShown: false });
-    expect(f.frame(finish, 1000, ready)).toEqual({ target: 2, celebrateFrom: 1000, finishShown: false });
-  });
-
-  it('c: a timeout pick cuts to the picked runner first; the celebration starts with the cut, not before', () => {
-    const f = new FinishDirector();
-    const first = f.frame(timeout, 1000, notReady);
-    expect(first).toEqual({ target: null, celebrateFrom: null, finishShown: false }); // waiting for the texture
-    const cut = f.frame(timeout, 1250, notReady); // 250 ms later the cut starts anyway (AC-FE-07 e)
-    expect(cut).toEqual({ target: 7, celebrateFrom: 1250, finishShown: false });
-    const g = new FinishDirector();
-    expect(g.frame(timeout, 1000, ready)).toEqual({ target: 7, celebrateFrom: 1000, finishShown: false });
-  });
-
-  it('d: onFinishShown exactly once per race, 1,500 ms after the winner event', () => {
+  it('AC-FE-15 c: onFinishShown exactly once per race, 1,500 ms after the first FINISHED frame, however FINISHED came', () => {
     expect(FINISH_SHOWN_MS).toBe(1500);
     const f = new FinishDirector();
-    f.frame(finish, 1000, ready);
-    expect(f.frame(finish, 2499, ready).finishShown).toBe(false);
-    expect(f.frame(finish, 2500, ready).finishShown).toBe(true);
-    expect(f.frame(finish, 2516, ready).finishShown).toBe(false);
-    expect(f.frame(finish, 9000, ready).finishShown).toBe(false);
-    // The next race: no winner resets it.
-    f.frame(undefined, 10000, ready);
-    f.frame(finish, 20000, ready);
-    expect(f.frame(finish, 21500, ready).finishShown).toBe(true);
+    expect(f.frame('RACING', 900)).toEqual({ finishedAt: null, finishShown: false }); // the winner alone starts nothing
+    expect(f.frame('FINISHED', 1000)).toEqual({ finishedAt: 1000, finishShown: false });
+    expect(f.frame('FINISHED', 2499).finishShown).toBe(false);
+    expect(f.frame('FINISHED', 2500).finishShown).toBe(true);
+    expect(f.frame('WINNER_CELEBRATION', 2516).finishShown).toBe(false);
+    expect(f.frame('WINNER_CELEBRATION', 9000).finishShown).toBe(false);
+    // the next race resets it
+    f.frame('READY', 10000);
+    f.frame('FINISHED', 20000);
+    expect(f.frame('FINISHED', 21500).finishShown).toBe(true);
   });
 });

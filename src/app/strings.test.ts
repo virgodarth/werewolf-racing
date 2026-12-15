@@ -11,7 +11,7 @@ describe('fill and EN plurals (RV-UX-Sa)', () => {
   });
 
   it('no EN count string of the app says "1 runners", "1 roles", "1 errors" or "1 issues"', () => {
-    const arenaOwned = new Set(['course', 'find_many']); // WI-02's strings, filled by the arena's own fill
+    const arenaOwned = new Set(['find_many']); // the arena's string, filled by the arena's own fill
     for (const [key, s] of Object.entries(strings.en)) {
       if (arenaOwned.has(key)) continue;
       expect(fill(s, { n: 1, k: 1, r: 1 }), key).not.toMatch(/\b1 (runners|roles|errors|issues)\b/);
@@ -22,5 +22,30 @@ describe('fill and EN plurals (RV-UX-Sa)', () => {
 
   it('VI strings carry no plural forms', () => {
     for (const s of Object.values(strings.vi)) expect(s).not.toMatch(/\{\w+\|/);
+  });
+});
+
+describe('string table v3 (AC-FE-25 a, e)', () => {
+  it('the nine A-158 strings are in place', () => {
+    const vi = strings.vi;
+    expect([vi.time_left, vi.st_racing, vi.stop, vi.top10, fill(vi.participants, { n: 7 }), vi.find_label, vi.follow, vi.legend_found, vi.camera]).toEqual([
+      'Thời gian còn lại', 'Đang diễn ra', 'Dừng đua', 'Top 10', '7 người tham gia', 'Tìm người chơi', 'Theo dõi dẫn đầu', 'Người chơi đã chọn', 'Vùng quan sát',
+    ]);
+  });
+
+  it('the v3 keys exist in both languages; removed arena keys are gone', () => {
+    for (const k of ['rules_title', 'rule_looks', 'rule_first', 'rule_random', 'continue', 'window', 'fixed_rules', 'show_rules', 'to_line', 'restart', 'finished', 'crossed', 'skip', 'ref', 'ref_title', 'ref_random', 'ref_note', 'podium', 'final', 'dnf', 'cancelled', 'standings', 'not_result', 'st_ready', 'st_final', 'st_finishing', 'find_selected', 'start_title', 'lead_change', 'leader_pct'] as const)
+      for (const lang of ['vi', 'en'] as const) expect(strings[lang][k].trim(), `${lang}.${k}`).not.toBe('');
+    for (const gone of ['course', 'legend_density', 'cut', 'to_go']) expect(gone in strings.vi).toBe(false);
+    expect(fill(strings.vi.window, { a: 51, b: 57 })).toBe('Người về đích đầu tiên dự kiến sau 51 đến 57 giây');
+    expect(fill(strings.en.ref_random, { m: 1 })).toBe('Random pick, equal chance among the 1 runner not yet placed');
+  });
+
+  it('copy check: no "chính thức" or "official" except the credit\'s negated form', () => {
+    for (const lang of ['vi', 'en'] as const)
+      for (const [k, v] of Object.entries(strings[lang])) {
+        const rest = v.replace(/không chính thức|unofficial/gi, '');
+        expect(rest, `${lang}.${k}`).not.toMatch(/chính thức|official/i);
+      }
   });
 });

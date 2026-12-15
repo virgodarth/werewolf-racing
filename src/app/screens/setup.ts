@@ -1,8 +1,9 @@
-// 1 Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-40, FR-42 to FR-44, design spec "1 Setup").
+// Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
 import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
-import { checkClock, CLOCK_DEFAULT, MAX_NAMES, parseNames, type ParsedNames } from '../setup-parse';
+import { DEFAULT_CLOCK, PRESETS } from '../options';
+import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
 import { fill, joinLines, type AppStrings, type Lang } from '../strings';
 
 const SHOWN_ISSUES = 5;
@@ -23,42 +24,57 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   top.append(brand, title, controls);
 
   const form = el('div', 'setup-form');
-  const notice = el('div', 'notice');
-  notice.setAttribute('role', 'status');
-  const noticeText = texts.bind(el('p'), 'stopped');
-  const dismiss = texts.bind(
-    button('btn-secondary small', () => {
-      ctx.noticeDismissed = true;
-      render();
-      clock.focus();
-    }),
-    'dismiss',
-  );
-  notice.append(noticeText, dismiss);
   const panel = el('div', 'panel-error');
   panel.setAttribute('role', 'alert');
 
-  const clockLabel = texts.bind(el('label', 'field-label'), 'clock_label');
-  const clock = el('input', 'clock-input');
+  // FR-01, FR-54: the clock is a radiogroup of the six presets; the selected one has a check icon, not colour alone.
+  const clockLabel = texts.bind(el('p', 'field-label'), 'clock_label');
+  clockLabel.id = 'setup-clock-label';
+  const clock = el('div', 'presets');
   clock.id = 'setup-clock';
-  clockLabel.htmlFor = clock.id;
-  clock.type = 'text';
-  clock.inputMode = 'numeric';
-  clock.autocomplete = 'off';
-  clock.value = String(CLOCK_DEFAULT);
-  const clockHelp = el('p', 'help');
-  clockHelp.id = 'setup-clock-help';
-  clock.setAttribute('aria-describedby', clockHelp.id);
+  clock.setAttribute('role', 'radiogroup');
+  clock.setAttribute('aria-labelledby', clockLabel.id);
+  const presets = PRESETS.map((v) => {
+    const b = button('preset', () => choose(v, true));
+    b.setAttribute('role', 'radio');
+    b.dataset.value = String(v);
+    const tick = el('span', 'preset-tick', '✓');
+    tick.setAttribute('aria-hidden', 'true');
+    b.append(tick, texts.bind(el('span'), 'preset', () => ({ t: v })));
+    return b;
+  });
+  clock.append(...presets);
+  clock.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const i = PRESETS.indexOf((clockOk ?? DEFAULT_CLOCK) as (typeof PRESETS)[number]);
+    choose(PRESETS[(i + step + PRESETS.length) % PRESETS.length] as number, true);
+  });
+  const windowText = el('p', 'help window');
+  windowText.setAttribute('aria-live', 'polite'); // AC-FE-18 c
+  windowText.dataset.testid = 'preset-window';
+  const fixedRules = texts.bind(el('p', 'help'), 'fixed_rules');
+  const showRules = el('input', 'show-rules');
+  showRules.type = 'checkbox';
+  showRules.id = 'setup-show-rules';
+  showRules.addEventListener('change', () => ctx.options.set({ showRules: showRules.checked }));
+  const showRulesLabel = texts.bind(el('label', 'check-label'), 'show_rules');
+  showRulesLabel.htmlFor = showRules.id;
+  const showRulesRow = el('div', 'check-row');
+  showRulesRow.append(showRules, showRulesLabel);
   const clockRow = el('div', 'clock-row');
-  clockRow.append(clock, clockHelp);
+  clockRow.append(clock, windowText);
 
   const namesHead = el('div', 'names-head');
   const namesLabel = texts.bind(el('label', 'field-label'), 'names_label');
   const count = el('span', 'count');
+  count.dataset.testid = 'names-count';
   count.setAttribute('aria-live', 'polite');
   namesHead.append(namesLabel, count);
   const names = el('textarea', 'names-input');
   names.id = 'setup-names';
+  names.dataset.testid = 'setup-names';
   namesLabel.htmlFor = names.id;
   names.spellcheck = false;
   names.autocomplete = 'off';
@@ -72,7 +88,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   dealRow.append(deal, reason);
   const live = el('div', 'sr-only');
   live.setAttribute('aria-live', 'polite');
-  form.append(notice, panel, clockLabel, clockRow, namesHead, names, namesHelp, issues, dealRow, live);
+  form.append(panel, clockLabel, clockRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
 
   const preview = el('aside', 'preview');
   const previewTitle = texts.bind(el('h2'), 'preview_title');
@@ -86,8 +102,20 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   fitStage(root, stage);
 
   let parsed: ParsedNames = parseNames('');
-  let clockOk: number | null = CLOCK_DEFAULT;
-  let lastSnap: Snapshot | null = null;
+  let clockOk: number | null = DEFAULT_CLOCK;
+
+  /** A preset chosen by the host (kept in the session options, A-207) or set on show; null shows none selected (A-210). */
+  function choose(v: number | null, byHost = false): void {
+    clockOk = v === null ? null : checkPreset(v);
+    if (byHost && clockOk !== null) ctx.options.set({ clockSeconds: clockOk });
+    for (const b of presets) {
+      const on = Number(b.dataset.value) === clockOk;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on || (clockOk === null && b === presets[0]) ? 0 : -1;
+      if (on && byHost) b.focus();
+    }
+    render();
+  }
 
   /** The reason Deal the roles is off, or null when it is on. */
   const blocked = (s: AppStrings): string | null => {
@@ -111,7 +139,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   function render(): void {
     const s = ctx.strings;
     dyn = new Texts(s, ctx.lang);
-    notice.hidden = !(lastSnap?.lastRaceStopped && !ctx.noticeDismissed) || ctx.roster.status !== 'ok';
 
     // Blocking panel: FR-43, FR-44, WEBGL_UNAVAILABLE (A-130)
     const st = ctx.roster.status;
@@ -126,8 +153,9 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       panel.append(list);
     }
 
-    clockHelp.textContent = clockOk === null ? s.clock_error : s.clock_help;
-    clockHelp.classList.toggle('error', clockOk === null);
+    const w = clockOk === null ? null : presetWindow(clockOk);
+    const wt = w ? fill(s.window, { a: w.from, b: w.to }) : '';
+    if (windowText.textContent !== wt) windowText.textContent = wt;
     clock.setAttribute('aria-invalid', String(clockOk === null));
     count.textContent = fill(s.count, { n: parsed.count });
     count.classList.toggle('error', parsed.count > MAX_NAMES);
@@ -152,7 +180,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     }
     const more = parsed.issues.length - SHOWN_ISSUES;
     if (more > 0) items.push(el('li', 'more', fill(s.issue_more, { k: more })));
-    if (parsed.count === 0) items.push(el('li', 'none', s.issue_none));
+    // An empty list: the reason shows once, beside the disabled Chia vai (RV-UX-SB-11).
     issues.hidden = items.length === 0;
     if (items.length) {
       const h = el('h2', undefined, parsed.count === 0 ? '' : s.issues_title);
@@ -178,10 +206,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     chips.replaceChildren(
       ...parsed.names.slice(0, MAX_NAMES).map((n, i) => {
         const li = el('li', 'chip');
+        li.dataset.testid = 'name-chip';
         li.append(el('span', 'chip-no', String(i + 1)), nameEl('span', 'chip-name', n));
         const tag = tagByName.get(i);
         if (tag) {
           li.classList.add('marked');
+          li.dataset.marked = tag;
           li.append(el('span', 'chip-tag', `⚠ ${s[tag]}`));
         }
         return li;
@@ -197,11 +227,9 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
 
   const onInput = () => {
     parsed = parseNames(names.value);
-    clockOk = checkClock(clock.value);
     render();
   };
   names.addEventListener('input', onInput);
-  clock.addEventListener('input', onInput);
 
   function onDeal(): void {
     const why = blocked(ctx.strings);
@@ -215,12 +243,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
 
   return {
     show(snap) {
-      lastSnap = snap;
       // Prefill after a stop or New race (FR-24, FR-40); a fresh page starts empty with 60 s (FR-42).
-      if (snap.lastSetup) {
-        names.value = snap.lastSetup.names.join('\n');
-        clock.value = String(snap.lastSetup.clockSeconds);
-      }
+      if (snap.lastSetup) names.value = snap.lastSetup.names.join('\n');
+      // Options are kept across New race (AC-FE-18 f); a non-preset clock after a stop shows none selected (A-210).
+      const kept = snap.lastSetup?.clockSeconds;
+      showRules.checked = ctx.options.get().showRules;
+      choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
       ctx.placeToggles(controls);
       root.hidden = false;
       onInput();
@@ -228,7 +256,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       else names.focus();
     },
     update(snap) {
-      lastSnap = snap;
       render();
     },
     hide() {

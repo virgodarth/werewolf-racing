@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Game, GameEvent, GameState, Snapshot } from '../engine';
 import { FrameLoop } from './loop';
 import indexSource from './index.ts?raw';
+import arenaSource from './arena.ts?raw';
 
 /** Fake Game: records every call; its state follows a script, one entry per snapshot() call. */
 function fakeGame(states: GameState[], eventsAt: Record<number, GameEvent[]> = {}) {
@@ -18,6 +19,7 @@ function fakeGame(states: GameState[], eventsAt: Record<number, GameEvent[]> = {
     revealDone: fail('revealDone'),
     startRace: fail('startRace'),
     stopRace: fail('stopRace'),
+    skipToResults: fail('skipToResults'),
     celebrationStarted: fail('celebrationStarted'),
     restart: fail('restart'),
     newRace: fail('newRace'),
@@ -82,5 +84,19 @@ describe('index surface (AC-FE-06 e)', () => {
     expect(runtime).toContain('foldName'); // a second export on one line is read too (RV-FE-S1-01)
     expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName'].includes(n))).toBe(true);
     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
+  });
+});
+
+describe('arena seam (AC-FE-16, R-004, A-213)', () => {
+  it('b: ArenaHandle gains setFlow and showStill as handle methods, not index exports', () => {
+    const handleType = arenaSource.slice(arenaSource.indexOf('export interface ArenaHandle'), arenaSource.indexOf('export class ArenaError'));
+    expect(handleType).toMatch(/setFlow\(flow: ArenaFlow\): void;/);
+    expect(handleType).toMatch(/showStill\(positions: readonly number\[\] \| null\): void;/);
+    expect(indexSource).not.toMatch(/setFlow|showStill/);
+  });
+
+  it('a, c: arena code sends no engine command but advance (through loop.ts) and reads snapshot only', () => {
+    const code = arenaSource.replace(/\/\/[^\n]*/g, '');
+    expect(code).not.toMatch(/\.(confirmSetup|revealDone|startRace|stopRace|skipToResults|celebrationStarted|restart|newRace|advance)\(/);
   });
 });

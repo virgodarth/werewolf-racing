@@ -1,8 +1,10 @@
-// HTML overlay (A-108): top bar, caption rail, leaderboard and the course band's text. DOM writes happen only
+// HTML overlay (A-108): top bar, name tags, the one ranked list, marker labels and the progress bar's text. DOM writes happen only
 // when a shown value changes.
 import type { Role, Snapshot } from '../engine';
+import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
-import { FACTION_SYMBOL } from './placeholder';
+import { barLabelLefts, type ProgressPlan } from './progress';
+import { TAG_CAP, tagText, type PlacedTag } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
 /** What the find controls show this frame; arena.ts owns the FindCut state. */
@@ -10,7 +12,6 @@ export interface FindView {
   /** Find and Follow leader take input only while racing (BR-07). */
   enabled: boolean;
   following: boolean;
-  pin: { lane: number; at: number; labelSide: 'left' | 'right' } | null;
   cut: { lane: number; startedAt: number } | null;
   now: number;
 }
@@ -23,11 +24,33 @@ export interface FindHandlers {
 
 type Message = { key: 'find_one' | 'find_many' | 'find_none'; vars: Record<string, string | number> } | null;
 
-const NAME_MAX_PX = 15; // FR-47, DA-16: list names shrink from 15 to 13 px, then wrap
-const NAME_MIN_PX = 13;
-/** The course strip's box in stage px; arena.ts draws the strip in the same box. */
-export const STRIP_X = 40;
-export const STRIP_W = 1200;
+// FR-47: list names shrink from 15 to 13 px at 1080p (10 to 8.67 stage px), then wrap.
+const NAME_MAX_PX = 10;
+const NAME_MIN_PX = 9;
+/** The progress bar's line in stage px (bottom band, y 656 to 720); arena.ts draws it in the same box. */
+export const BAR_X = 470;
+export const BAR_W = 770;
+export const BAR_Y = 684;
+const MAX_TAGS = TAG_CAP; // row 36: the pool of 50 tag elements, made once
+const MAX_MARKERS = 12;
+/** Tag height in stage px: 15 px text at 1080p with 4 px padding (10 px and 2.67 px on the stage). */
+export const TAG_H = 18;
+/** Row 36: the small tag, 12 px text at 1080p (NFR-15's floor). */
+export const TAG_H_SMALL = 14.67;
+
+/** What the overlay shows this frame besides the snapshot; arena.ts plans it. */
+export interface OverlayFrame {
+  board: BoardRows;
+  tags: readonly PlacedTag[];
+  markers: readonly { pct: number; x: number }[];
+  progress: ProgressPlan;
+  /** Every lane by rank (find ordering). */
+  ranked: readonly number[];
+  find: FindView;
+  /** AC-FE-12 d: a lane that just took the lead (LeadAnnouncer), or null. */
+  lead: number | null;
+  now: number;
+}
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -36,10 +59,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?
   return e;
 };
 
-/** Whole seconds left, rounded up, as mm:ss (design spec E-14: "Còn lại 00:42"). */
+/** Whole seconds left, rounded up, as m:ss (FR-51, A-177: "1:00"). src/app/clock-text.ts writes the same for the FinalStretch panel. */
 export const clockText = (ms: number): string => {
   const s = Math.ceil(Math.max(0, ms) / 1000);
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
 export class Overlay {
@@ -50,11 +73,25 @@ export class Overlay {
   private readonly clock = el('span', 'ar-clock-digits');
   private readonly status = el('span', 'ar-status', 'arena-status');
   private readonly boardTitle = el('h2');
-  private readonly board = el('ol', undefined, 'leaderboard-list');
-  private readonly rail = el('section', 'ar-rail');
+  private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
+  private readonly slotFades = new SlotFades();
+  private readonly labelWidths = new Map<string, number>();
+  private boardRectCache: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  private readonly tagLayer = el('div', 'ar-tags');
+  private readonly banner = el('div', 'ar-banner', 'lead-banner');
+  private readonly leadLive = el('div', 'ar-sr-only', 'lead-live');
+  private bannerUntil = 0;
+  private boardMode = '';
+  private boardLanes: readonly number[] = [];
+  private readonly tagEls: HTMLElement[] = [];
+  private readonly tagWidth = new Map<string, number>();
+  private readonly markerLayer = el('div', 'ar-markers');
+  private readonly markerEls: HTMLElement[] = [];
+  private readonly progress = el('div', 'ar-progress', 'progress-bar');
   private readonly course = el('div', 'ar-course');
-  private readonly legend = el('div', 'ar-legend');
+  private readonly leaderPct = el('div', 'ar-leader-pct', 'leader-pct');
+  private readonly cameraWindow = el('div', 'ar-window');
   private readonly ends = el('div', 'ar-ends');
   private readonly findLabel = el('label', 'ar-find-label');
   private readonly findInput = el('input', 'ar-find-input', 'find-input');
@@ -63,8 +100,8 @@ export class Overlay {
   private readonly follow = el('button', 'ar-follow', 'follow-leader');
   private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
-  private shown = { clock: '', status: '', board: '', rail: '', runners: -1, cut: '', pin: '', enabled: '', following: '' };
-  private last: { snap: Snapshot; drawn: readonly number[]; ranked: readonly number[]; focus: number; find: FindView } | null = null;
+  private shown = { clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '', labels: '' };
+  private last: { snap: Snapshot; frame: OverlayFrame } | null = null;
   private message: Message = null;
   private options: number[] = [];
   private active = 0;
@@ -78,7 +115,8 @@ export class Overlay {
     private readonly handlers: FindHandlers,
   ) {
     this.clock.setAttribute('role', 'timer');
-    const clockBox = el('div', 'ar-clock');
+    const clockBox = el('div', 'ar-clock', 'race-clock');
+    this.clockLabel.dataset.testid = 'race-clock-label';
     clockBox.append(this.clockLabel, this.clock);
     const top = el('header', 'ar-top');
     top.append(this.brand, clockBox, this.status, this.controlsSlot);
@@ -111,10 +149,27 @@ export class Overlay {
     this.findInput.addEventListener('input', () => this.onInput());
     this.findInput.addEventListener('keydown', (e) => this.onKey(e));
     this.follow.addEventListener('click', () => {
-      if (this.enabled && this.follow.getAttribute('aria-pressed') === 'false') this.handlers.onFollow();
+      if (this.enabled && this.follow.getAttribute('aria-disabled') !== 'true' && this.follow.getAttribute('aria-pressed') === 'false') this.handlers.onFollow();
     });
 
-    this.root.append(top, boardBox, this.cutNotice, this.rail, this.course, findBox, this.ends, this.pinLabel, this.findLive, this.legend);
+    for (let i = 0; i < MAX_TAGS; i++) {
+      const t = el('div', 'ar-tag', 'name-tag');
+      t.lang = 'vi'; // participant names are never translated
+      t.hidden = true;
+      this.tagEls.push(t);
+    }
+    this.tagLayer.append(...this.tagEls);
+    for (let i = 0; i < MAX_MARKERS; i++) {
+      const m = el('div', 'ar-marker');
+      m.hidden = true;
+      this.markerEls.push(m);
+    }
+    this.markerLayer.append(...this.markerEls);
+    this.cameraWindow.setAttribute('role', 'img');
+    this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
+    this.banner.hidden = true;
+    this.leadLive.setAttribute('aria-live', 'polite');
+    this.root.append(this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.cutNotice, this.progress, findBox, this.pinLabel, this.findLive);
     parent.append(this.root);
     this.applyStatic();
     // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
@@ -128,7 +183,8 @@ export class Overlay {
   private onInput(): void {
     if (!this.enabled || !this.last) return;
     const q = this.findInput.value;
-    const { snap, ranked } = this.last;
+    const { snap } = this.last;
+    const { ranked } = this.last.frame;
     const r = findRunners(q, snap.participants, ranked);
     this.showOptions([]);
     if (q.trim() === '') {
@@ -170,8 +226,8 @@ export class Overlay {
 
   private pick(lane: number): void {
     if (!this.last) return;
-    const rank = this.last.ranked.indexOf(lane) + 1;
-    this.say({ key: 'find_one', vars: { name: this.last.snap.participants[lane]?.name ?? '', r: rank } });
+    // RV-UX-SA-01: no rank outside the leaderboard (A-187); the cut notice shows the name, so this line is for screen readers.
+    this.say({ key: 'find_one', vars: { name: this.last.snap.participants[lane]?.name ?? '' } });
     this.handlers.onPick(lane);
   }
 
@@ -184,7 +240,7 @@ export class Overlay {
         const li = el('li', 'ar-find-option', 'find-result');
         li.id = `ar-find-opt-${i}`;
         li.setAttribute('role', 'option');
-        li.dataset.rank = String((this.last?.ranked.indexOf(lane) ?? -1) + 1); // rank when listed (QA-05)
+        li.dataset.rank = String((this.last?.frame.ranked.indexOf(lane) ?? -1) + 1); // rank when listed (QA-05)
         li.lang = 'vi';
         li.textContent = snap?.participants[lane]?.name ?? '';
         li.addEventListener('mousedown', (e) => {
@@ -209,45 +265,77 @@ export class Overlay {
   private say(m: Message): void {
     this.message = m;
     this.findLive.textContent = m ? fill(this.strings[m.key], m.vars) : '';
+    this.findLive.classList.toggle('quiet', m?.key === 'find_one');
   }
 
   private renderFind(snap: Snapshot, f: FindView): void {
     const s = this.strings;
-    const enabled = String(f.enabled);
+    const enabled = `${f.enabled}|${snap.state === 'RACING'}`;
     if (enabled !== this.shown.enabled) {
       this.shown.enabled = enabled;
       this.enabled = f.enabled;
       this.findInput.setAttribute('aria-disabled', String(!f.enabled));
       this.findInput.readOnly = !f.enabled;
-      this.follow.setAttribute('aria-disabled', String(!f.enabled));
-      if (!f.enabled) this.showOptions([]);
+      this.follow.setAttribute('aria-disabled', String(!f.enabled || snap.state !== 'RACING')); // racing only (RV-UX-SA-07)
+      if (!f.enabled) {
+        this.showOptions([]);
+        // RV-UX-SA-01: a visible find line does not outlive find; a single match's line is for screen readers only
+        // and is kept (RV-FE-12).
+        if (this.message?.key !== 'find_one') this.say(null);
+      }
     }
     const following = String(f.following);
     if (following !== this.shown.following) this.follow.setAttribute('aria-pressed', (this.shown.following = following));
 
+    // Design v3: "Người chơi đã chọn: {name}" replaces the v2 countdown text; the seconds left stay in `data-left` (test hook).
     let cut = '';
+    let left = '';
     if (f.cut) {
-      const left = Math.max(0, Math.ceil((CUT_MS - (f.now - f.cut.startedAt)) / 1000));
-      cut = fill(s.cut, { name: snap.participants[f.cut.lane]?.name ?? '', s: left });
+      left = String(Math.max(0, Math.ceil((CUT_MS - (f.now - f.cut.startedAt)) / 1000)));
+      cut = fill(s.find_selected, { name: snap.participants[f.cut.lane]?.name ?? '' });
     }
     if (cut !== this.shown.cut) {
       this.shown.cut = cut;
       this.cutNotice.textContent = cut;
       this.cutNotice.hidden = cut === '';
     }
+    if (this.cutNotice.dataset.left !== left) this.cutNotice.dataset.left = left;
+  }
 
-    const pinKey = f.pin ? `${f.pin.lane}:${f.pin.at.toFixed(3)}:${f.pin.labelSide}` : '';
-    if (pinKey !== this.shown.pin) {
-      this.shown.pin = pinKey;
-      this.pinLabel.hidden = !f.pin;
-      if (f.pin) {
-        this.pinLabel.textContent = snap.participants[f.pin.lane]?.name ?? '';
-        this.pinLabel.lang = 'vi';
-        const x = STRIP_X + f.pin.at * STRIP_W;
-        this.pinLabel.style.left = f.pin.labelSide === 'right' ? `${x}px` : '';
-        this.pinLabel.style.right = f.pin.labelSide === 'left' ? `${1280 - x}px` : '';
-      }
+  /** The found runner's pin label under the progress bar (FR-26). */
+  private renderPin(snap: Snapshot, pin: ProgressPlan['pin']): void {
+    const pinKey = pin ? `${pin.lane}:${pin.at.toFixed(3)}` : '';
+    if (pinKey === this.shown.pin) return;
+    this.shown.pin = pinKey;
+    this.pinLabel.hidden = !pin;
+    if (pin) {
+      this.pinLabel.textContent = snap.participants[pin.lane]?.name ?? '';
+      this.pinLabel.lang = 'vi';
     }
+    this.shown.labels = ''; // re-place both bar labels (V-03)
+  }
+
+  /** A bar label's width, read from layout once per text and language, not every frame (RV-FE2-05). */
+  private labelWidth(e: HTMLElement): number {
+    const key = `${e.className}|${this.lang}|${e.textContent ?? ''}`;
+    let w = this.labelWidths.get(key);
+    if (w === undefined) {
+      w = e.offsetWidth;
+      if (w > 0) this.labelWidths.set(key, w);
+    }
+    return w;
+  }
+
+  /** V-03: the leader's and the pin's labels beside their own markers; apart when they would read as one. */
+  private placeBarLabels(p: ProgressPlan): void {
+    const key = `${this.shown.pct}|${this.shown.pin}`;
+    if (key === this.shown.labels) return;
+    this.shown.labels = key;
+    const lead = p.leader && p.leaderPct !== null && !this.leaderPct.hidden ? BAR_X + p.leader.at * BAR_W : null;
+    const pin = p.pin && !this.pinLabel.hidden ? BAR_X + p.pin.at * BAR_W : null;
+    const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.labelWidth(this.leaderPct), pinX: pin, pinW: pin === null ? 0 : this.labelWidth(this.pinLabel) });
+    if (at.leader !== null) this.leaderPct.style.left = `${at.leader}px`;
+    if (at.pin !== null) this.pinLabel.style.left = `${at.pin}px`;
   }
 
   private applyStatic(): void {
@@ -255,16 +343,7 @@ export class Overlay {
     this.root.lang = this.lang;
     this.brand.textContent = s.brand;
     this.clockLabel.textContent = s.time_left;
-    this.boardTitle.textContent = s.top10;
-    this.boardBox?.setAttribute('aria-label', s.top10);
-    this.rail.setAttribute('aria-label', s.camera);
-    this.legend.replaceChildren(
-      ...([
-        ['lg-camera', s.camera],
-        ['lg-found', s.legend_found],
-        ['lg-density', s.legend_density],
-      ] as const).map(([c, t]) => Object.assign(el('span', c), { textContent: t })),
-    );
+    this.cameraWindow.setAttribute('aria-label', s.camera_window);
     this.ends.replaceChildren(
       Object.assign(el('span'), { textContent: s.start_line }),
       Object.assign(el('span'), { textContent: s.finish_line }),
@@ -277,10 +356,10 @@ export class Overlay {
   setStrings(strings: ArenaStrings, lang: Lang): void {
     this.strings = strings;
     this.lang = lang;
-    this.shown = { ...this.shown, clock: '', status: '', board: '', rail: '', runners: -1, cut: '' };
+    this.shown = { ...this.shown, clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
     this.applyStatic();
     this.say(this.message);
-    if (this.last) this.update(this.last.snap, this.last.drawn, this.last.ranked, this.last.focus, this.last.find);
+    if (this.last) this.update(this.last.snap, this.last.frame);
   }
 
   /** Clears the find field and its result (a new race). */
@@ -290,70 +369,179 @@ export class Overlay {
     this.say(null);
   }
 
-  /** `drawn` in rank order; `ranked` is every lane by rank. */
-  update(snap: Snapshot, drawn: readonly number[], ranked: readonly number[], focus: number, find: FindView): void {
-    this.last = { snap, drawn, ranked, focus, find };
-    this.renderFind(snap, find);
+  update(snap: Snapshot, frame: OverlayFrame): void {
+    this.last = { snap, frame };
+    this.renderFind(snap, frame.find);
+    this.renderPin(snap, frame.progress.pin);
     const s = this.strings;
     const clock = clockText(snap.remainingMs);
     if (clock !== this.shown.clock) this.clock.textContent = this.shown.clock = clock;
 
     const status =
-      snap.state === 'RACING' ? s.st_racing : snap.state === 'FINISHED' || snap.state === 'WINNER_CELEBRATION' ? s.st_finished : s.st_countdown;
+      snap.state === 'READY'
+        ? s.st_ready
+        : snap.state === 'RACING'
+          ? snap.winner
+            ? s.st_finishing
+            : s.st_racing
+          : snap.state === 'FINISHED' || snap.state === 'WINNER_CELEBRATION'
+            ? s.st_finished
+            : s.st_countdown;
     if (status !== this.shown.status) this.status.textContent = this.shown.status = status;
 
     const n = snap.participants.length;
     if (n !== this.shown.runners) {
       this.shown.runners = n;
-      this.course.textContent = fill(s.course, { n });
+      this.course.textContent = fill(s.participants, { n });
     }
+    this.renderBoard(snap, frame.board);
+    this.renderLead(snap, frame);
+    this.renderTags(snap, frame.tags);
+    this.renderMarkers(frame.markers);
+    this.renderProgress(frame.progress);
+  }
 
-    // Leaderboard: the final ranking once a winner is recorded, else the engine's top 10.
-    const top = snap.rankings ? snap.rankings.slice(0, 10).map((r) => r.lane) : snap.top10;
+  /** FR-61, A-157: the banner holds 3 s; the same text goes to a polite live region. No slide, so nothing to reduce. */
+  private renderLead(snap: Snapshot, frame: OverlayFrame): void {
+    if (frame.lead !== null) {
+      const text = fill(this.strings.lead_change, { name: snap.participants[frame.lead]?.name ?? '' });
+      this.banner.textContent = text;
+      this.banner.lang = this.lang;
+      this.leadLive.textContent = text;
+      this.banner.hidden = false;
+      this.bannerUntil = frame.now + 3000;
+    } else if (!this.banner.hidden && (frame.now >= this.bannerUntil || snap.state !== 'RACING' || snap.winner)) {
+      this.banner.hidden = true;
+    }
+  }
+
+  /** FR-17, A-190: one list; before GO the start line's names without ranks, from GO the ranked top 10. */
+  private renderBoard(snap: Snapshot, rows: BoardRows): void {
+    const s = this.strings;
     // Names are part of the key: a new race can have the same lane order with other runners (RV-FE-02).
-    const boardKey = top.map((l) => `${l}:${snap.participants[l]?.name}`).join('\n');
-    if (boardKey !== this.shown.board) {
-      this.shown.board = boardKey;
-      this.board.replaceChildren(
-        ...top.map((lane, i) => {
+    const key = `${rows.mode}|${rows.lanes.map((l) => `${l}:${snap.participants[l]?.name}`).join('\n')}|${s.top10}`;
+    if (key === this.shown.board) return;
+    this.shown.board = key;
+    this.boardRectCache = null; // re-measured on the next read
+    const title = rows.mode === 'start' ? s.start_title : s.top10;
+    this.boardTitle.textContent = title;
+    this.boardBox?.setAttribute('aria-label', title);
+    const prev = this.boardMode === rows.mode ? this.boardLanes : [];
+    const sameRows = this.boardMode === rows.mode && this.board.children.length === rows.lanes.length;
+    this.boardMode = rows.mode;
+    this.boardLanes = rows.lanes;
+    const nameOf = (lane: number) => snap.participants[lane]?.name ?? '';
+    if (!sameRows) {
+      this.slotFades.reset();
+      // A new mode or row count: one list, built afresh and swapped in place.
+      const list = el(rows.mode === 'start' ? 'ul' : 'ol', rows.mode === 'start' ? 'start' : undefined, 'leaderboard-list');
+      list.append(
+        ...rows.lanes.map((lane, i) => {
           const li = el('li', 'ar-row', 'leaderboard-row');
-          const rank = Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) });
-          const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: snap.participants[lane]?.name ?? '' });
+          li.dataset.lane = String(lane);
+          if (rows.mode === 'top10') li.append(Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) }));
+          const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: nameOf(lane) });
           name.lang = 'vi'; // participant names are never translated (DA-15)
-          li.append(rank, name);
+          li.append(name);
           return li;
         }),
       );
-      // Not laid out yet (hidden arena): measure again on the next frame.
-      for (const name of this.board.querySelectorAll<HTMLElement>('.ar-row-name')) if (!fitListName(name)) this.shown.board = '';
+      this.board.replaceWith(list);
+      this.board = list;
+    } else {
+      // Row 41 (V-01): fixed rows, the rank column never moves; a changed name crossfades in its row from half opacity,
+      // at once under reduced motion or when the slot changed within the last 500 ms (RV-FE2-03).
+      const fade = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const now = performance.now();
+      const moved = new Set(changedSlots(prev, rows.lanes));
+      rows.lanes.forEach((lane, i) => {
+        const li = this.board.children[i] as HTMLElement;
+        const name = li.querySelector('.ar-row-name') as HTMLElement;
+        // the same lane can carry another name in a new race (RV-FE-02)
+        if (!moved.has(i) && name.textContent === nameOf(lane)) return;
+        li.dataset.lane = String(lane);
+        name.textContent = nameOf(lane);
+        name.classList.remove('wrap');
+        name.style.fontSize = '';
+        if (this.slotFades.change(i, now) && fade) name.animate([{ opacity: FADE_FROM }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      });
     }
+    const list = this.board;
+    // Not laid out yet (hidden arena): measure again on the next frame.
+    for (const name of list.querySelectorAll<HTMLElement>('.ar-row-name')) if (!fitListName(name)) this.shown.board = '';
+  }
 
-    const rankOf = new Map(ranked.map((l, i) => [l, i + 1]));
-    const railKey =
-      drawn.map((l) => `${l}:${rankOf.get(l)}:${snap.participants[l]?.roleId}:${snap.participants[l]?.name}`).join('\n') + `|${focus}`;
-    if (railKey !== this.shown.rail) {
-      this.shown.rail = railKey;
-      this.rail.replaceChildren(
-        ...drawn.map((lane) => {
-          const p = snap.participants[lane];
-          const role = p ? this.roles.get(p.roleId) : undefined;
-          const plate = el('div', lane === focus ? 'ar-plate focus' : 'ar-plate', 'caption-plate');
-          if (lane === focus) plate.setAttribute('aria-current', 'true'); // the character the camera is on
-          const rank = Object.assign(el('span', 'ar-rank', 'caption-rank'), { textContent: String(rankOf.get(lane) ?? '') });
-          const fac = el('span', 'ar-fac');
-          if (role) {
-            fac.dataset.faction = role.faction;
-            fac.innerHTML = FACTION_SYMBOL[role.faction]; // our own constant SVG, no user text
-            const factionName = el('span', 'ar-sr-only');
-            factionName.textContent = s[`f_${role.faction}`]; // text for screen readers (RV-FE-14, WCAG 1.1.1)
-            fac.append(factionName);
-          }
-          const name = Object.assign(el('span', 'ar-name', 'caption-name'), { textContent: p?.name ?? '' });
-          name.lang = 'vi';
-          plate.append(rank, fac, name);
-          return plate;
-        }),
-      );
+  /** The ranked list's box in stage px, read from layout only after the list changes (RV-FE-S3-01). */
+  boardRect(): { x0: number; y0: number; x1: number; y1: number } | null {
+    const b = this.boardBox;
+    if (!b || b.offsetWidth === 0) return null;
+    this.boardRectCache ??= { x0: b.offsetLeft, y0: b.offsetTop, x1: b.offsetLeft + b.offsetWidth, y1: b.offsetTop + b.offsetHeight };
+    return this.boardRectCache;
+  }
+
+  /** The measured width of a tag text, in stage px (cached: layout is read once per new text). */
+  tagSize(text: string, kind: string): { w: number; h: number } {
+    const key = `${kind}|${text}`;
+    let w = this.tagWidth.get(key);
+    if (w === undefined) {
+      const probe = this.tagEls[MAX_TAGS - 1] as HTMLElement;
+      const was = { text: probe.textContent, hidden: probe.hidden, cls: probe.className };
+      probe.className = `ar-tag ${kind}`;
+      probe.textContent = text;
+      probe.hidden = false;
+      w = probe.offsetWidth;
+      Object.assign(probe, { textContent: was.text, hidden: was.hidden, className: was.cls });
+      if (w > 0) this.tagWidth.set(key, w);
+    }
+    return { w: w || text.length * 6 + 10, h: kind.includes('small') ? TAG_H_SMALL : TAG_H };
+  }
+
+  /** FR-52, R-016: HTML tags over the canvas, names through textContent only, no rank (A-187). */
+  private renderTags(snap: Snapshot, tags: readonly PlacedTag[]): void {
+    this.tagEls.forEach((t, i) => {
+      const tag = tags[i];
+      if (!tag || tag.hidden) {
+        if (!t.hidden) t.hidden = true;
+        return;
+      }
+      const text = tagText(snap.participants[tag.lane]?.name ?? '');
+      if (t.textContent !== text) t.textContent = text;
+      const cls = `ar-tag ${tag.kind}${tag.small ? ' small' : ''}`;
+      if (t.className !== cls) t.className = cls;
+      t.style.transform = `translate(${Math.round(tag.x)}px, ${Math.round(tag.y)}px)`;
+      t.dataset.lane = String(tag.lane);
+      t.hidden = false;
+    });
+  }
+
+  /** Distance labels for the markers every 10% (A-182). */
+  private renderMarkers(markers: readonly { pct: number; x: number }[]): void {
+    this.markerEls.forEach((m, i) => {
+      const k = markers[i];
+      m.hidden = !k;
+      if (!k) return;
+      const text = `${k.pct}%`;
+      if (m.textContent !== text) m.textContent = text;
+      m.style.transform = `translate(${Math.round(k.x + 4)}px, 0)`;
+    });
+  }
+
+  /** FR-25: the bar's text: leader percentage, count and the camera window's name (drawn by arena.ts). */
+  private renderProgress(p: ProgressPlan): void {
+    const pct = p.leaderPct === null || !p.leader ? '' : `${p.leaderPct}|${p.leader.at.toFixed(3)}`;
+    if (pct !== this.shown.pct) {
+      this.shown.pct = pct;
+      this.leaderPct.hidden = pct === '';
+      if (p.leader && p.leaderPct !== null) {
+        this.leaderPct.textContent = fill(this.strings.leader_pct, { p: p.leaderPct });
+      }
+    }
+    this.placeBarLabels(p);
+    const win = `${p.window.start.toFixed(4)}:${p.window.end.toFixed(4)}`;
+    if (win !== this.shown.win) {
+      this.shown.win = win;
+      this.cameraWindow.style.left = `${BAR_X + p.window.start * BAR_W}px`;
+      this.cameraWindow.style.width = `${Math.max(2, (p.window.end - p.window.start) * BAR_W)}px`;
     }
   }
 
@@ -365,6 +553,7 @@ export class Overlay {
 /** FR-47: shrink 15 to 13 px on one line, then wrap; never cut, never an ellipsis. */
 function fitListName(e: HTMLElement): boolean {
   if (e.clientWidth === 0) return false;
+  e.classList.remove('wrap'); // measure on one line: a wrap left from an earlier pass would let the larger size "fit"
   for (let px = NAME_MAX_PX; px >= NAME_MIN_PX; px--) {
     e.style.fontSize = `${px}px`;
     if (e.scrollWidth <= e.clientWidth) return true;

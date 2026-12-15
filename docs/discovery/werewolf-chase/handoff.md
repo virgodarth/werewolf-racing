@@ -442,3 +442,35 @@ Virgo accepted SB-WI-20261210-01-v1 ("Accept the Brief"): one work item, Task 6.
 | 26 | Deploy `dd987aa` (WI-01 to WI-04) before this merge | "Yes, deploy first" | Virgo runs the first GitHub Pages deployment before WI-20261210-01 merges, so a revert has a deployed target |
 | 27 | iPhone for Task 6.a | "No iPhone, NOT PROVEN" | Task 6.a measures the MacBook Pro M4 Pro only; NFR-02 stays NOT PROVEN |
 | 28 | Steering rules | Approved R-017, R-018, R-019, R-020 | Active from 2026-12-10 (SR-1 to SR-4). R-020 is a narrow exception to R-010; canvas tags still need a Task 6.a result and a new Brief version (A-215) |
+
+## Task 6.b gate: Virgo's answer of 2026-12-11
+
+Report: `docs/delivery/WI-20261210-01/spike/task-6b-report.md` (FE attempt 1; observer PASS). Every NFR-04, NFR-05, NFR-13 and NFR-24 check passed on its primary seed range, no rerun.
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 29 | Task 6.b gate: accept the numbers and the pacing table? | "Go (Recommended)" | Pacing table in `src/engine/pacing.ts` accepted as calibrated; no small-field window change |
+
+## Task 6.a gate: Virgo's answers of 2026-12-11
+
+Report: `docs/delivery/WI-20261210-01/spike/task-6a-report.md` (FE attempt 2, MacBook Pro M4 Pro, Chrome 159, 1920x1080; observer PASS). iPhone NOT PROVEN (row 27).
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 30 | Go on HTML tags and the full scenery, keeping the 1.1% leader–followed limit (A-200)? | "Go (Recommended)" | HTML tags and full scenery as built; A-200 stays at ≤ 1.1% (measured 0.19% to 1.02%) |
+| 31 | Drawn figures at 300 s (mean 7.9 to 9.1 of 10, minimum 1, against the design's 9.0 to 9.3 unpaced): keep the geometry? | "Keep geometry (Recommended)" | Draw rule unchanged; the measured figures go into design-spec.md as an erratum (AC-DC-02) |
+| 32 | Pop-in (38 to 53 placeholder frames per race with the leader followed; WI-02's launch check wants 0): fix in this build? | "Fix in this build (Recommended)" | FE loads run strips for more ranks or by distance (AC-FE-15 strip residency) and re-measures the Task 6.a runs before G2 |
+| 33 | "Don't zoom the first" | "Leader same size" | Amends AC-FE-09 (b): the leader-followed runner is drawn at 0.5x; only a found runner is drawn at 1.0x. Task 6.a overlap and drawn figures re-measured on this rule |
+| 34 | Runners vanish ("make them run as natural") | "Everyone in view", "5 lanes is ok", "add more surrounding landscape", "Amend in this build" | Amends AC-FE-09 (a) rows lane mod 5 and (c) no hide rule: every runner in the camera window is drawn; AC-FE-13 more scenery within budget; AC-FE-26 (b) and A-200 overlap reported, not gated; residency cap raised. Task 6.a re-measured for Virgo's go |
+| 35 | "The overlap should balance between chars" | "Stagger depth" | Amends AC-FE-09 (a): each runner has a lane-derived offset within its row, and draw order is by on-screen y across rows; overlap spread reported in the Task 6.a re-measure |
+| 36 | "Should display up to 50 chars name, not only top 10" | "Track tags, up to 50" | Amends AC-FE-10: name tags for up to 50 runners in view (priority by rank, leader and followed always), ≥ 12 px, 0 collisions; ranked list stays Top 10; tag count and fps in the Task 6.a re-measure |
+| 37 | Re-measure of rows 33 to 36; half-size strips; start-line pop-in | "Go"; "Accept"; "Hold start line" | Rows 33 to 36 layout accepted as measured (overlap reported, not gated); 0.5x runners use 512x64 strips, found runner full strips; Ready waits until drawn runners' art is loaded before showing them, so popInFrames = 0 including pre-GO |
+
+T-FE-15 onward may start (released by rows 29 to 32; rows 33 to 36 accepted by Virgo's go in row 37).
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| 38 | Three AC parts unreachable in the real app (FE6-01): race ending at T with nobody across, all-random Verification, non-preset clock | "Unit tests count" | AC-FE-18 d, AC-FE-21 d and AC-FE-22's all-random case are proven by finishing.test.ts, results-text.test.ts and setup-parse.test.ts; no test path in the shipped shell |
+| 39 | Camera at the finish (RV-FE-S2-03) | "Follow to the line" | Amends AC-FE-11 e: the camera follows the followed runner until it reaches the line, then holds with the line at 40%; no jump |
+| 40 | "The winner should not be predictable until it finishes" | "Measure, then choose"; then "D: balanced" | Engine speed model: mild catch-up, wider speed draws and wider final stretch (symmetric; no role, name or lane input; caller's seed only); pacing table recalibrated; 8 runners at 60 s: leader at 80% wins 28% (was 65%), late lead change in 91% of races (was 52%); fairness suite re-run |
+| 41 | Leaderboard ranks collide (screenshots) | "Fixed rows, crossfade" | Amends AC-FE-12 c: each rank is a fixed row with an aligned rank column; a changed name crossfades within its row (instant under reduced motion); no row slides |

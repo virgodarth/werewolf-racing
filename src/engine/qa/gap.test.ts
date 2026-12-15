@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createGame, validateRegistry } from '../index';
 import { createTestGame } from '../testing';
 import { createStream, nextInt } from '../rng';
-import { ROSTER, fixtureRegistry, makeNames, toReady, runToWinner } from '../test-support/harness';
+import { ROSTER, fixtureRegistry, makeNames, toReady, runToFinish, runToWinner } from '../test-support/harness';
 import type { GameEvent, Game } from '../types';
 
 const PKG = import.meta.glob<string>('/package.json', { query: '?raw', import: 'default', eager: true });
@@ -50,7 +50,7 @@ describe('QA gap cases', () => {
     const r = ready(); expect(r.advance(100)).toEqual([]);
   });
   it('TC-Q14 restart with an invalid seed gives SEED_INVALID and stays in WINNER_CELEBRATION', () => {
-    const g = ready(); runToWinner(g, { gapMs: 16 }); g.celebrationStarted();
+    const g = ready(); runToFinish(g, { gapMs: 16 }); g.celebrationStarted();
     for (const s of [-1, 1.5, 2 ** 32, NaN, undefined]) expect(codes(g.restart(s as number))).toEqual(['SEED_INVALID']);
     expect(g.snapshot().state).toBe('WINNER_CELEBRATION');
   });
@@ -61,9 +61,11 @@ describe('QA gap cases', () => {
   it('TC-Q17 a timeout winner has atMs exactly clock x 1000 for clocks 22, 23, 37', () => {
     for (const c of [22, 23, 37]) { const g = createTestGame(ROSTER, { baseCrossSeconds: 60 }); toReady(g, setup(8, c)); expect(runToWinner(g, { gapMs: 16 }).winners).toEqual([expect.objectContaining({ method: 'timeout', atMs: c * 1000 })]); }
   });
-  it('TC-Q20 after a finish remainingMs = clock x 1000 - atMs; after a timeout 0', () => {
+  // WI-20261210-01 AC-FE-01 f: at FINISHED remainingMs is the clock minus the end step's time, within one step of a 1-runner atMs.
+  it('TC-Q20 after a finish remainingMs = clock x 1000 - end time; after a timeout 0', () => {
     const g = ready(ROSTER, 1, 60, 2); const w = runToWinner(g, { gapMs: 16 }).winners[0]!;
-    expect(g.snapshot().remainingMs).toBeCloseTo(60000 - w.atMs, 6);
+    expect(g.snapshot().remainingMs).toBeLessThanOrEqual(60000 - w.atMs);
+    expect(g.snapshot().remainingMs).toBeGreaterThan(60000 - w.atMs - 1000 / 60);
     const t = createTestGame(ROSTER, { baseCrossSeconds: 60 }); toReady(t, setup(8, 22)); runToWinner(t, { gapMs: 16 }); expect(t.snapshot().remainingMs).toBe(0);
   });
   it('TC-Q22 lastRaceStopped survives a rejected confirmSetup and clears on an accepted one', () => {
@@ -81,7 +83,7 @@ describe('QA gap cases', () => {
   });
   it('TC-Q26 top10 holds all runners below 10; TC-Q27 a finish winner has no timeout method', () => {
     const g = ready(ROSTER, 3); g.startRace(0); g.advance(8000); expect(g.snapshot().top10).toHaveLength(3);
-    const f = ready(ROSTER, 8, 60, 6); runToWinner(f, { gapMs: 16 }); f.celebrationStarted();
+    const f = ready(ROSTER, 8, 60, 6); runToFinish(f, { gapMs: 16 }); f.celebrationStarted();
     expect(f.snapshot().rankings![0]!.method).toBe('finish');
   });
 });

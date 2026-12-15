@@ -12,7 +12,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, 
   return e;
 }
 
-export function button(cls: string, onClick: () => void): HTMLButtonElement {
+export function button(cls: string, onClick: (e: MouseEvent) => void): HTMLButtonElement {
   const b = el('button', cls);
   b.type = 'button';
   b.addEventListener('click', onClick);
@@ -132,3 +132,19 @@ export function placeholderPortrait(texts: Texts, role: Role, symbolSize: number
 
 /** Visually hidden text for screen readers. */
 export const srOnly = (text = ''): HTMLElement => el('span', 'sr-only', text);
+
+/** A text field holds focus: typing there must never be redirected (RV-FE-S4-02). */
+export const typing = (): boolean => {
+  const a = document.activeElement;
+  return a instanceof HTMLTextAreaElement || (a instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'submit'].includes(a.type));
+};
+
+/**
+ * Focus is lost: on the body, or on an element that was withdrawn (hidden, removed or not rendered). A withdrawn control
+ * hands focus on with this check, so it never falls to the body (WCAG 2.4.3; RV-UX-SA-03, RV-UX-SB-02, RV-FE-S4-04).
+ */
+export const focusLost = (): boolean => {
+  const a = document.activeElement as HTMLElement | null;
+  if (!a || a === document.body || !a.isConnected || a.closest('[hidden]')) return true;
+  return typeof a.checkVisibility === 'function' && !a.checkVisibility();
+};

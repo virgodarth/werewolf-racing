@@ -7,6 +7,7 @@ export type {
   GameState,
   LastSetup,
   Participant,
+  Place,
   Ranking,
   RegistryError,
   RegistryErrorCode,

@@ -13,6 +13,28 @@ export const PERF_FIELDS = [
   'popInFrames',
   'finishPlaceholderFrames',
   'heapBytes',
+  'drawnMean',
+  'drawnMin',
+  'visibleTagsMean',
+  'tagCollisionFrames',
+  'keyTagMissingFrames',
+  'over20Share',
+  'over50OtherFrames',
+  'leaderFollowed50Share',
+  'followedXShare',
+  'longestPanMs',
+  'sceneryTextureBytes',
+  'racingFrames',
+  'drawnMax',
+  'stripCap',
+  'mostCoveredMaxShare',
+  'mostCoveredMeanShare',
+  'mostCoveredRunners',
+  'visibleTagsMax',
+  'leadChanges',
+  'leadBanners',
+  'packSpreadMean',
+  'packSpreadAt90',
 ] as const;
 
 export interface ArenaPerf {
@@ -26,13 +48,79 @@ export interface ArenaPerf {
   popInFrames: number;
   finishPlaceholderFrames: number;
   heapBytes: number | null;
+  /** Task 6.a (AC-FE-14 b), over RACING frames: drawn figures, visible tags, collisions and the A-200 shares. */
+  drawnMean: number;
+  drawnMin: number;
+  visibleTagsMean: number;
+  tagCollisionFrames: number;
+  keyTagMissingFrames: number;
+  /** A-200 (i): share of frames with a pair other than leader–followed over 20%. */
+  over20Share: number;
+  /** A-200 (ii): frames with a pair other than leader–followed over 50%. */
+  over50OtherFrames: number;
+  /** A-200 (iii, iv): share of frames with another runner followed in which leader and followed overlap over 50%. */
+  leaderFollowed50Share: number;
+  /** AC-FE-26 d: share of frames, from 2 s after GO until it reaches the line (row 39), with the followed runner at 35% to 45%. */
+  followedXShare: number;
+  longestPanMs: number;
+  sceneryTextureBytes: number;
+  racingFrames: number;
+  /** Row 34: the most figures drawn in one RACING frame, and the strip residency cap. */
+  drawnMax: number;
+  stripCap: number;
+  /** Row 35: of the RACING frames with any figure covered, the largest share one runner was the most covered, the mean share, and how many runners ever were. */
+  mostCoveredMaxShare: number;
+  mostCoveredMeanShare: number;
+  mostCoveredRunners: number;
+  /** Row 36: the most tags visible in one RACING frame. */
+  visibleTagsMax: number;
+  leadChanges: number;
+  leadBanners: number;
+  packSpreadMean: number;
+  packSpreadAt90: number;
+}
+
+/** The arena counters perfResult reads. */
+export interface ArenaCounters {
+  uploadLongFrames: number;
+  peakTextureBytes: number;
+  popInFrames: number;
+  finishPlaceholderFrames: number;
+  racingFrames: number;
+  drawnSum: number;
+  drawnMin: number;
+  visibleTagsSum: number;
+  tagCollisionFrames: number;
+  keyTagMissingFrames: number;
+  over20Frames: number;
+  over50OtherFrames: number;
+  leaderFollowed50Frames: number;
+  otherFollowedFrames: number;
+  xShareFrames: number;
+  xShareInside: number;
+  longestPanMs: number;
+  sceneryTextureBytes: number;
+  drawnMax: number;
+  stripCap: number;
+  /** Row 35: of the RACING frames with any figure covered, the largest share one runner was the most covered, the mean share, and how many runners ever were. */
+  mostCoveredMaxShare: number;
+  mostCoveredMeanShare: number;
+  mostCoveredRunners: number;
+  visibleTagsMax: number;
+  /** Option D (row 40): changes of leader and lead banners shown before the winner; the 1st-to-10th gap (track share). */
+  leadChanges: number;
+  leadBanners: number;
+  packSpreadSum: number;
+  packSpreadFrames: number;
+  /** The gap when the leader first reaches 90% of the track; -1 if it never did before the winner. */
+  packSpreadAt90: number;
 }
 
 /** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
 export function perfResult(
   device: string,
   recorder: PerfRecorder,
-  stats: { uploadLongFrames: number; peakTextureBytes: number; popInFrames: number; finishPlaceholderFrames: number },
+  stats: ArenaCounters,
   artBytes: number,
   heapBytes: number | null,
 ): ArenaPerf {
@@ -48,8 +136,32 @@ export function perfResult(
     popInFrames: stats.popInFrames,
     finishPlaceholderFrames: stats.finishPlaceholderFrames,
     heapBytes,
+    drawnMean: ratio(stats.drawnSum, stats.racingFrames),
+    drawnMin: stats.drawnMin,
+    visibleTagsMean: ratio(stats.visibleTagsSum, stats.racingFrames),
+    tagCollisionFrames: stats.tagCollisionFrames,
+    keyTagMissingFrames: stats.keyTagMissingFrames,
+    over20Share: ratio(stats.over20Frames, stats.racingFrames),
+    over50OtherFrames: stats.over50OtherFrames,
+    leaderFollowed50Share: ratio(stats.leaderFollowed50Frames, stats.otherFollowedFrames),
+    followedXShare: ratio(stats.xShareInside, stats.xShareFrames),
+    longestPanMs: stats.longestPanMs,
+    sceneryTextureBytes: stats.sceneryTextureBytes,
+    racingFrames: stats.racingFrames,
+    drawnMax: stats.drawnMax,
+    stripCap: stats.stripCap,
+    mostCoveredMaxShare: stats.mostCoveredMaxShare,
+    mostCoveredMeanShare: stats.mostCoveredMeanShare,
+    mostCoveredRunners: stats.mostCoveredRunners,
+    visibleTagsMax: stats.visibleTagsMax,
+    leadChanges: stats.leadChanges,
+    leadBanners: stats.leadBanners,
+    packSpreadMean: ratio(stats.packSpreadSum, stats.packSpreadFrames),
+    packSpreadAt90: stats.packSpreadAt90,
   };
 }
+
+const ratio = (a: number, b: number) => (b > 0 ? a / b : 0);
 
 const rank = (sorted: number[], p: number) => sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] as number;
 

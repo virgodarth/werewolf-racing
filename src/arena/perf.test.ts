@@ -21,7 +21,13 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
   it('RV-FE-05: perfResult, which the harness publishes, carries exactly PERF_FIELDS in order, with heapBytes null when absent', () => {
     const r = new PerfRecorder();
     for (let i = 0; i < 100; i++) r.frame(1000 / 60);
-    const stats = { uploadLongFrames: 2, peakTextureBytes: 27e6, popInFrames: 3, finishPlaceholderFrames: 1 };
+    const stats = {
+      uploadLongFrames: 2, peakTextureBytes: 27e6, popInFrames: 3, finishPlaceholderFrames: 1,
+      racingFrames: 200, drawnSum: 1900, drawnMin: 8, visibleTagsSum: 1500, tagCollisionFrames: 0, keyTagMissingFrames: 0,
+      over20Frames: 6, over50OtherFrames: 0, leaderFollowed50Frames: 2, otherFollowedFrames: 100,
+      xShareFrames: 150, xShareInside: 148, longestPanMs: 390, sceneryTextureBytes: 0, drawnMax: 40, stripCap: 456, mostCoveredMaxShare: 0.1, mostCoveredMeanShare: 0.02, mostCoveredRunners: 50, visibleTagsMax: 30,
+      leadChanges: 12, leadBanners: 5, packSpreadSum: 3, packSpreadFrames: 150, packSpreadAt90: 0.011,
+    };
     const withHeap = perfResult('Mac', r, stats, 1036670, 20e6);
     expect(Object.keys(withHeap)).toEqual([...PERF_FIELDS]);
     expect(withHeap).toMatchObject({ device: 'Mac', uploadLongFrames: 2, peakTextureBytes: 27e6, artBytes: 1036670, popInFrames: 3, finishPlaceholderFrames: 1, heapBytes: 20e6, longFrames: 0 });
@@ -29,7 +35,25 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
     expect(perfResult('Safari', r, stats, 0, null).heapBytes).toBeNull();
   });
 
-  it('the result carries exactly the ten fields the gate reads', () => {
+  it('AC-FE-14 b: the Task 6.a fields: drawn mean and minimum, tags, collisions, A-200 shares, x share, pan, scenery bytes', () => {
+    const r = new PerfRecorder();
+    r.frame(16);
+    const stats = {
+      uploadLongFrames: 0, peakTextureBytes: 0, popInFrames: 0, finishPlaceholderFrames: 0,
+      racingFrames: 200, drawnSum: 1900, drawnMin: 8, visibleTagsSum: 1500, tagCollisionFrames: 1, keyTagMissingFrames: 0,
+      over20Frames: 6, over50OtherFrames: 0, leaderFollowed50Frames: 2, otherFollowedFrames: 100,
+      xShareFrames: 150, xShareInside: 147, longestPanMs: 390, sceneryTextureBytes: 0, drawnMax: 160, stripCap: 456, mostCoveredMaxShare: 0.1, mostCoveredMeanShare: 0.02, mostCoveredRunners: 50, visibleTagsMax: 30,
+      leadChanges: 12, leadBanners: 5, packSpreadSum: 3, packSpreadFrames: 150, packSpreadAt90: 0.011,
+    };
+    expect(perfResult('Mac', r, stats, 0, null)).toMatchObject({
+      drawnMean: 9.5, drawnMin: 8, visibleTagsMean: 7.5, tagCollisionFrames: 1, over20Share: 0.03, over50OtherFrames: 0,
+      leaderFollowed50Share: 0.02, followedXShare: 0.98, longestPanMs: 390, sceneryTextureBytes: 0, racingFrames: 200, drawnMax: 160, stripCap: 456, mostCoveredMaxShare: 0.1, mostCoveredMeanShare: 0.02, mostCoveredRunners: 50, visibleTagsMax: 30,
+      // option D (handoff row 40): lead changes, banners shown, 1st-to-10th gap before the winner and at the leader's 90%
+      leadChanges: 12, leadBanners: 5, packSpreadMean: 0.02, packSpreadAt90: 0.011,
+    });
+  });
+
+  it('the result carries the ten Task 3.a fields first, then the Task 6.a fields', () => {
     expect(PERF_FIELDS).toEqual([
       'device',
       'medianFps',
@@ -41,6 +65,40 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
       'popInFrames',
       'finishPlaceholderFrames',
       'heapBytes',
+      'drawnMean',
+      'drawnMin',
+      'visibleTagsMean',
+      'tagCollisionFrames',
+      'keyTagMissingFrames',
+      'over20Share',
+      'over50OtherFrames',
+      'leaderFollowed50Share',
+      'followedXShare',
+      'longestPanMs',
+      'sceneryTextureBytes',
+      'racingFrames',
+      'drawnMax',
+      'stripCap',
+      'mostCoveredMaxShare',
+      'mostCoveredMeanShare',
+      'mostCoveredRunners',
+      'visibleTagsMax',
+      'leadChanges',
+      'leadBanners',
+      'packSpreadMean',
+      'packSpreadAt90',
     ]);
+  });
+});
+
+describe('Task 6.a counters stay in the harness (RV-FE-S2-06, RV-FE-S2-07)', () => {
+  const sources = import.meta.glob<string>(['/src/arena/arena.ts', '/src/arena/harness.ts', '/src/app/shell.ts'], { query: '?raw', import: 'default', eager: true });
+  it('the O(n²) measure runs only when the harness asks; the app never does', () => {
+    expect(sources['/src/arena/arena.ts']).toMatch(/if \(options\.measure && state === 'RACING' && !still\) measure\(/);
+    expect(sources['/src/arena/harness.ts']).toMatch(/measure: true/);
+    expect(sources['/src/app/shell.ts']).not.toMatch(/measure:/);
+  });
+  it('find=<rank> follows any rank 1 to 200, not only the top 10', () => {
+    expect(sources['/src/arena/harness.ts']).toMatch(/rankOrder\(snap\.top10, snap\.positions\)\[findRank - 1\]/);
   });
 });

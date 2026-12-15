@@ -1,9 +1,7 @@
-// Setup's input rules (FR-01 to FR-07, Q-11): pure functions, no DOM.
+// Setup's input rules (FR-01 to FR-07, FR-02, FR-66, Q-10, Q-11): pure functions, no DOM.
+import { PRESETS } from './options';
 export const MAX_NAMES = 200;
 export const MAX_NAME = 40;
-export const CLOCK_MIN = 22;
-export const CLOCK_MAX = 900;
-export const CLOCK_DEFAULT = 60;
 
 export interface NameIssue {
   /** 1-based textarea lines, ascending. */
@@ -42,9 +40,11 @@ export function parseNames(text: string): ParsedNames {
   return { names, issues, count: names.length };
 }
 
-/** The clock in whole seconds, or null when it is not ASCII digits or outside 22 to 900. */
-export function checkClock(text: string): number | null {
-  if (!/^[0-9]+$/.test(text)) return null;
-  const n = Number(text);
-  return n >= CLOCK_MIN && n <= CLOCK_MAX ? n : null;
-}
+/** FR-02, A-210: the clock if it is one of the six presets, else null. */
+export const checkPreset = (value: number): number | null => ((PRESETS as readonly number[]).includes(value) ? value : null);
+
+/** FR-66, Q-10: the first finish window, ceil(0.85 × C) to floor(0.95 × C) whole seconds (integer maths, no float drift). */
+export const presetWindow = (clockSeconds: number): { from: number; to: number } => ({
+  from: Math.ceil((85 * clockSeconds) / 100),
+  to: Math.floor((95 * clockSeconds) / 100),
+});

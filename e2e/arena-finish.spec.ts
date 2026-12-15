@@ -1,6 +1,7 @@
-// AC-FE-12: animations by state and the finish moment, read through the harness's trace of what each drawn lane
-// shows (window.__arenaTest.trace()). The timeout pick (c) is proved in animation.test.ts: at clock ≥ 22 s the
-// engine's frozen movement model gives no timeout seed (40,000 races searched, slowest finish 21.9 s).
+// WI-20261210-01 AC-FE-15 (was WI-02 AC-FE-12): animations by state and the finish beat, read through the harness's
+// trace of what each drawn lane shows (window.__arenaTest.trace()). The 30 s preset (A-209). A race where nobody
+// crosses (picked runners idle, the rest defeat) cannot be made through the harness, whose engine is paced; it is
+// proved in animation.test.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { trace, waitFrames } from './helpers';
 
@@ -35,15 +36,16 @@ const msPerFrame = (s: { at: number; frame: number }[]) => {
   return (s.at(-1)!.at - s[0]!.at) / steps;
 };
 
-test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; then victory and defeat; onFinishShown once at +1,500 ms', async ({ page }) => {
-  await page.goto('arena.html?n=30&seed=1&clock=60&lang=en');
+test('a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('arena.html?n=30&seed=1&clock=30&lang=en');
   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
-  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(10).fill('idle'));
+  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(30).fill('idle')); // row 34: all 30 in view are drawn
   // QA-06: timing, not only the animation name. 1.2 s of idle frames, then 1.2 s of run frames.
   const idle = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'idle');
   expect(msPerFrame(idle)).toBeGreaterThan(135);
   expect(msPerFrame(idle)).toBeLessThan(165);
-  await expect(status(page)).toHaveText('Racing', { timeout: 10_000 });
+  await expect(status(page)).toHaveText('In progress', { timeout: 10_000 });
   await expect.poll(async () => new Set((await trace(page)).shown.map((s) => s.anim))).toEqual(new Set(['run']));
   const run = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'run');
   // Natural movement a (Virgo, 2026-12-09): the run frame time follows the runner's speed, within 60 to 120 ms.
@@ -72,34 +74,33 @@ test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stri
   );
   expect(fastest).toBeGreaterThan(60);
 
-  await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
+  // AC-FE-15 a: from its crossing the winner plays victory while the race runs on (state RACING after the winner).
+  await expect(page.getByTestId('event-log')).toContainText('winner lane', { timeout: 60_000 });
   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);
   await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
+  await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
+  // Every runner of this race crossed: the winner keeps victory, followed as the leader at 0.5x (AC-FE-09 b, amended
+  // 2026-12-11: the leader is not zoomed); later finishers idle.
   const t = await trace(page);
-  expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(1);
-  for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('defeat');
-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/finish-success-victory-defeat.png` });
-  // Defeat plays once (8 x 120 ms) and holds its last frame (QA-01: polled, not slept).
-  await expect
-    .poll(async () => (await trace(page)).shown.filter((x) => x.lane !== winnerLane).every((s) => s.frame === 7), { timeout: 3000 })
-    .toBe(true);
-  await waitFrames(page, 30);
-  for (const s of (await trace(page)).shown.filter((x) => x.lane !== winnerLane)) expect(s.frame).toBe(7);
-  // d: exactly one onFinishShown, 1,500 ms after the winner event (one frame of slack).
+  expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(0.5);
+  for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('idle');
+  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/arena-finish-victory-idle.png` });
+  // c: exactly one onFinishShown, 1,500 ms after the first FINISHED frame (one frame of slack).
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown');
   await waitFrames(page, 60); // QA-02: a window of frames in which a second call would show
   const done = await trace(page);
   expect(done.finishShownAt).toHaveLength(1);
-  const after = done.finishShownAt[0]! - done.winnerAt!;
+  const after = done.finishShownAt[0]! - done.finishedAt!;
   expect(after).toBeGreaterThanOrEqual(1500);
   expect(after).toBeLessThan(1550);
   expect((await page.getByTestId('event-log').textContent())!.match(/onFinishShown/g)).toHaveLength(1);
 });
 
-test('e: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut', async ({ page }) => {
+test('d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
-  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+  await page.goto(`arena.html?seed=1&clock=30&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
+  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
   const samples = await sampleFrames(page, 600);
   expect(samples.length).toBeGreaterThan(10);
   for (const s of samples) expect(s.frame).toBe(0);

@@ -1,6 +1,6 @@
 // Test-only helpers: drive a game through a race the way the arena would.
 import roster from '../__fixtures__/role-roster-195.json';
-import type { Game, GameEvent, Setup, Winner } from '../types';
+import type { Game, GameEvent, Place, Setup, Winner } from '../types';
 
 export const ROSTER: unknown[] = roster.roles;
 
@@ -48,18 +48,49 @@ export interface Trace {
   /** Positions after every step, lanes concatenated. */
   positions: number[];
   winner: Winner | undefined;
+  /** Crossing times in race ms by lane, null for DNF. */
+  crossedAtMs: (number | null)[];
+  places: Place[] | undefined;
 }
 
-/** Runs a READY game one simulated step per advance call and records the deal, every step's positions and the winner. */
+/** Runs a READY game one simulated step per advance call to FINISHED; records the deal, every step's positions, crossings and places. */
 export function traceRace(game: Game): Trace {
   const positions: number[] = [];
   game.startRace(0);
-  for (let k = 1; !game.snapshot().winner && k < 60 * 1000; k++) {
+  for (let k = 1; game.snapshot().state !== 'FINISHED' && k < 60 * 1000; k++) {
     game.advance(3000 + Math.ceil((k * 1000) / 60)); // exactly step k is due
     positions.push(...game.snapshot().positions);
   }
   const s = game.snapshot();
-  return { roleIds: s.participants.map((p) => p.roleId), positions, winner: s.winner };
+  const crossedAtMs: (number | null)[] = s.participants.map(() => null);
+  for (const r of s.rankings ?? []) crossedAtMs[r.lane] = r.crossedAtMs;
+  return { roleIds: s.participants.map((p) => p.roleId), positions, winner: s.winner, crossedAtMs, places: s.places };
+}
+
+/** startRace, then advance at the given cadence until FINISHED (the run-on after the winner included). */
+export function runToFinish(game: Game, opts: Omit<RunOptions, 'extraCalls'>): RunResult {
+  const start = opts.startMs ?? 0;
+  const events: GameEvent[] = [...game.startRace(start)];
+  const giveUp = start + 3000 + (game.snapshot().clockSeconds ?? 0) * 1000 + 120_000;
+  let t = start;
+  let calls = 0;
+  let stalled = false;
+  let finished = false;
+  while (t <= giveUp && !finished) {
+    let gap = opts.gapMs;
+    if (opts.stall && !stalled && t - start - 3000 >= opts.stall.fromRaceMs) {
+      gap = opts.stall.ms;
+      stalled = true;
+    }
+    t += gap;
+    const ev = game.advance(t);
+    calls++;
+    events.push(...ev);
+    opts.onCall?.(t, ev);
+    finished = ev.some((e) => e.type === 'state' && e.state === 'FINISHED'); // events, not snapshots: cheap at 200 runners
+  }
+  const winners = events.filter((e): e is Extract<GameEvent, { type: 'winner' }> => e.type === 'winner').map(({ lane, method, atMs }) => ({ lane, method, atMs }));
+  return { events, winners, calls, lastNowMs: t };
 }
 
 /** startRace, then advance at the given cadence until a winner is reported (plus extraCalls). */

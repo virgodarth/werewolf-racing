@@ -34,17 +34,17 @@ function reachable(from: string): Set<string> {
 
 describe('engine boundaries (AC-FE-12, TC-11)', () => {
   it('finds the engine sources', () => {
-    for (const f of ['game.ts', 'race.ts', 'winner.ts', 'clock.ts', 'rng.ts', 'roles.ts', 'leaderboard.ts', 'types.ts', 'index.ts']) {
+    for (const f of ['game.ts', 'race.ts', 'winner.ts', 'clock.ts', 'rng.ts', 'roles.ts', 'leaderboard.ts', 'types.ts', 'index.ts', 'pacing.ts', 'places.ts']) {
       expect(SHIPPED_ENGINE).toContain(`/src/engine/${f}`);
     }
     expect(SHIPPED).toContain('/src/main.ts');
     expect(SHIPPED).not.toContain('/src/engine/test-support/lexer.ts');
   });
 
-  it('AC-FE-12 a: only game.ts imports roles.ts; race, winner and clock reach no role code', () => {
+  it('AC-FE-12 a, AC-FE-07 a: only game.ts imports roles.ts; race, winner, clock, pacing and places reach no role code', () => {
     const importers = SHIPPED.filter((p) => importsOf(p).includes('/src/engine/roles.ts'));
     expect(importers).toEqual(['/src/engine/game.ts']);
-    for (const f of ['race.ts', 'winner.ts', 'clock.ts']) {
+    for (const f of ['race.ts', 'winner.ts', 'clock.ts', 'pacing.ts', 'places.ts']) {
       const reach = reachable(`/src/engine/${f}`);
       expect(reach.has('/src/engine/roles.ts')).toBe(false);
       expect(reach.has('/src/engine/game.ts')).toBe(false);
@@ -56,8 +56,8 @@ describe('engine boundaries (AC-FE-12, TC-11)', () => {
     expect(hits).toEqual([]);
   });
 
-  it('AC-FE-12 c: no identifier `name` in race.ts, winner.ts or clock.ts', () => {
-    for (const f of ['race.ts', 'winner.ts', 'clock.ts']) {
+  it('AC-FE-12 c, AC-FE-02 f: no identifier `name` in race.ts, winner.ts, clock.ts, pacing.ts or places.ts', () => {
+    for (const f of ['race.ts', 'winner.ts', 'clock.ts', 'pacing.ts', 'places.ts']) {
       expect(scan(src(`/src/engine/${f}`)).identifiers).not.toContain('name');
     }
   });
@@ -93,7 +93,7 @@ describe('engine boundaries (AC-FE-12, TC-11)', () => {
 
   it('AC-FE-12 d (RV-01): a real game exposes no path to other rules or to draw counts', () => {
     const game = indexModule.createGame([]);
-    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'snapshot', 'startRace', 'stopRace'];
+    const METHODS = ['advance', 'celebrationStarted', 'confirmSetup', 'newRace', 'restart', 'revealDone', 'skipToResults', 'snapshot', 'startRace', 'stopRace'];
     expect(Object.getPrototypeOf(game)).toBe(Object.prototype);
     expect(game.constructor).toBe(Object);
     expect(Reflect.ownKeys(game).map(String).sort()).toEqual(METHODS);

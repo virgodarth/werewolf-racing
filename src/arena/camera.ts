@@ -1,77 +1,84 @@
-// Camera plan (FR-16, FR-17): which lanes are drawn, at what scale, row and x. Reads positions and state only,
-// never a role or a name, and never writes to the snapshot (INV-2).
-import type { GameState } from '../engine';
+// Camera view (FR-16, FR-26, FR-27, FR-57): where the race area looks. Reads positions only, never a role or a name,
+// and never writes to the snapshot (INV-2).
 
-/** Design spec v2 "Camera rules", A-74, DA-02: 15% of the course, ending 0.8% ahead of the leader. */
-export const SPAN = 0.15;
-export const LEAD_AHEAD = 0.008;
-/** During a cut the span ends 1% ahead of the target. */
-export const CUT_AHEAD = 0.01;
-export const MAX_DRAWN = 10; // FR-17
-/** DA-03, NFR-15: 128 px for the focus, 96 px for the rest at 1280x720. */
-export const SCALE_FOCUS = 1;
-export const SCALE_OTHER = 0.75;
-/** DA-04: four depth rows 32 px apart, in stage coordinates; row = lane mod 4. */
-export const BASELINES = [282, 314, 346, 378] as const;
-/** Characters stay left of the leaderboard panel. */
-export const X_MIN = 70;
-export const X_MAX = 890;
+// Version 5 camera (A-171, A-172, A-160): the followed runner at 40% of the race area, a span of 5% to 15% of the
+// track, a 400 ms pan when the followed runner changes, a 600 ms span ease, and a hold at the finish.
+export const FOLLOW_AT = 0.4;
+export const MIN_SPAN = 0.05;
+/** FinalStretch: 70% of the minimum (FR-57). */
+export const MIN_SPAN_FINAL = 0.035;
+export const MAX_SPAN = 0.15;
+const SPARE = 0.03;
+export const PAN_MS = 400;
+export const SPAN_EASE_MS = 600;
+/** The span's time constant: three of them make the 600 ms ease (about 95% of a step). */
+const SPAN_TAU_MS = SPAN_EASE_MS / 3;
+/** Within this track share of the target the span settles on it. */
+const SPAN_SNAP = 0.0005;
 
-export interface DrawnLane {
-  lane: number;
-  scale: number;
-  row: number;
-  baseline: number;
-  x: number;
+export interface View {
+  /** The track position drawn at 40% of the race-area width. */
+  center: number;
+  /** Track share across the race-area width. */
+  span: number;
 }
 
-export interface CameraPlan {
-  span: { start: number; end: number };
-  /** The lane at 1.0x: the leader, or the cut target. */
-  focus: number;
-  /** Rank order. */
-  drawn: DrawnLane[];
-  /** Every lane by rank: position descending, equal positions by lane. */
-  ranked: number[];
+export function viewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }): View {
+  // Row 39 (Virgo, 2026-12-11, "Follow to the line"): follow the runner until it reaches the line, then hold there.
+  const center = input.followedPos > 1 ? 1 : input.followedPos;
+  const min = input.finalStretch ? MIN_SPAN_FINAL : MIN_SPAN;
+  let span = min;
+  for (const p of input.candidatePositions) {
+    const q = p > 1 ? 1 : p; // displayed distance is capped at the finish (A-195)
+    const need = q < center ? (center - q) / (FOLLOW_AT - SPARE) : (q - center) / (1 - FOLLOW_AT - SPARE);
+    if (need > span) span = need;
+  }
+  return { center, span: span > MAX_SPAN ? MAX_SPAN : span };
 }
 
-export function rankLanes(positions: readonly number[]): number[] {
-  return positions.map((_, l) => l).sort((a, b) => (positions[b] as number) - (positions[a] as number) || a - b);
+/** Screen x of a track position: monotone in position, so the span never reorders x. */
+export function screenX(pos: number, view: View, areaX0: number, areaW: number): number {
+  return areaX0 + areaW * (FOLLOW_AT + (pos - view.center) / view.span);
 }
 
-export function planCamera(
-  snapshot: { state: GameState; positions: readonly number[] },
-  cut: { lane: number } | null,
-): CameraPlan {
-  const { positions } = snapshot;
-  const ranked = rankLanes(positions);
-  const pos = (l: number) => positions[l] as number;
-  const atStart = snapshot.state === 'READY' || snapshot.state === 'START_COUNTDOWN' || positions.every((p) => p === 0);
-  const target = cut && cut.lane < positions.length ? cut.lane : null;
-  const focus = target ?? (ranked[0] ?? 0);
-  const end = target !== null ? pos(target) + CUT_AHEAD : pos(focus) + LEAD_AHEAD;
-  const start = end - SPAN;
+const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-  let lanes: number[];
-  if (atStart && target === null) lanes = positions.map((_, l) => l).slice(0, MAX_DRAWN);
-  else lanes = ranked.filter((l) => pos(l) >= start && pos(l) <= end).slice(0, MAX_DRAWN);
-  if (target !== null && !lanes.includes(target)) {
-    if (lanes.length === MAX_DRAWN) lanes.pop();
-    lanes.push(target);
-    lanes = ranked.filter((l) => lanes.includes(l));
+/** The eased camera: steps toward the frame's target view with wall-clock dt. */
+export class CameraView {
+  view: View = { center: 0, span: MIN_SPAN };
+  private followed: number | null = null;
+  private pan: { from: number; elapsed: number } | null = null;
+  private started = false;
+
+  reset(): void {
+    this.started = false;
+    this.followed = null;
+    this.pan = null;
   }
 
-  const drawn = lanes.map((lane) => {
-    const row = lane % BASELINES.length;
-    const x = X_MIN + ((pos(lane) - start) / SPAN) * (X_MAX - X_MIN);
-    return {
-      lane,
-      scale: lane === focus ? SCALE_FOCUS : SCALE_OTHER,
-      row,
-      baseline: BASELINES[row] as number,
-      x: Math.min(X_MAX, Math.max(X_MIN, x)),
-    };
-  });
-  return { span: { start, end }, focus, drawn, ranked };
+  step(target: View, followed: number, dt: number, reduced: boolean): View {
+    if (!this.started) {
+      this.started = true;
+      this.followed = followed;
+      this.view = { ...target };
+      return this.view;
+    }
+    if (followed !== this.followed) {
+      this.followed = followed;
+      this.pan = reduced ? null : { from: this.view.center, elapsed: 0 };
+    }
+    let center = target.center;
+    if (this.pan) {
+      this.pan.elapsed += dt;
+      const k = ease(this.pan.elapsed / PAN_MS);
+      center = this.pan.from + (target.center - this.pan.from) * k;
+      if (k >= 1) this.pan = null;
+    }
+    // RV-FE2-01: an exponential approach, not a tween: a step in the target, even mid-ease, moves at most about 8% of
+    // the gap in a 60 Hz frame and is about 95% done in 600 ms (3 time constants); a drifting target is tracked.
+    let span = this.view.span + (target.span - this.view.span) * (1 - Math.exp(-dt / SPAN_TAU_MS));
+    if (Math.abs(target.span - span) < SPAN_SNAP) span = target.span;
+    this.view = { center, span };
+    return this.view;
+  }
 }
-

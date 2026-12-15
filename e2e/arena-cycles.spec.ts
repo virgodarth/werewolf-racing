@@ -9,7 +9,7 @@ const stats = (p: import('@playwright/test').Page) => p.evaluate(() => window.__
 test('a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame', async ({ page }) => {
   await countGlDraws(page);
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await page.evaluate(() => window.__arenaTest!.setActive(false));
   await expect(page.getByTestId('arena-root')).toBeHidden();
   await waitFrames(page, 2);
@@ -37,7 +37,7 @@ test('b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite 
   expect(t.racedCycles).toBe(20); // RV-FE-03: every cycle reached RACING
   expect(t.created).toEqual({ arenas: 1 }); // reused, never re-created
   await expect(page.locator('canvas')).toHaveCount(1); // QA-03: retrying
-  expect((await trace(page)).spritesCreated).toBe(10); // QA-07: the pool of 10 sprites, made once
+  expect((await trace(page)).spritesCreated).toBe(200); // QA-07: the pool of 200 sprites (row 34), made once
   expect((await stats(page)).residentStrips).toBeGreaterThan(0); // textures kept between races (Q-01)
   expect((await trace(page)).wantedWhileInactive).toBeGreaterThan(0); // READY strips requested while inactive
   const { afterFirst, afterLast } = t.heap;
@@ -53,7 +53,7 @@ test('d: destroy removes the canvas, the overlay and the textures, stops the loo
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
-  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await page.evaluate(() => window.__arenaTest!.destroy());
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);

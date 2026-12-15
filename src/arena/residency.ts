@@ -1,16 +1,28 @@
-// Strip textures on demand (A-106, ADR-003 OPT-1): which strips each frame wants, a 48-strip cap evicted by
+// Strip textures on demand (A-106, ADR-003 OPT-1): which strips each frame wants, a byte cap evicted by
 // last-wanted time, and the counters the Task 3.a gate reads. Phaser-free: the texture manager is injected.
 import type { GameState } from '../engine';
 import { ANIMS, type Anim } from './assets';
 
-export const CAP = 48;
+/** A strip at full size (8 frames of 128 px): the placeholder set and a found runner drawn at 1.0x. */
 export const STRIP_BYTES = 1024 * 128 * 4;
+/**
+ * Row 34: every runner in view is drawn, up to 200. A 0.5x figure covers 64 px of the 1280x720 canvas, so its strip is
+ * kept at that size (512x64, a quarter of the bytes) and loses no pixel the canvas can show.
+ */
+export const CELL_STRIP_BYTES = 512 * 64 * 4;
+/** The residency cap: 456 cell strips (57 MiB); with the 4 full placeholder strips the peak stays under 64 MB. */
+export const CAP = 456;
+export const CAP_BYTES = CAP * CELL_STRIP_BYTES;
 export const CUT_WAIT_MS = 250;
 export const PLACEHOLDER = 'PLACEHOLDER';
-const TOP_N = 20;
-const START_DRAWN = 10;
+const TOP_N = 30; // the paced pack reshuffles ranks often: 30 run strips ahead of the drawn top 10 (A-191, Task 6.a)
 
 export const keyOf = (roleId: string, anim: Anim): string => `${roleId}/${anim}`;
+const FULL = '@1';
+/** The full-size strip of a role, for a found runner drawn at 1.0x. */
+export const fullKeyOf = (roleId: string, anim: Anim): string => `${keyOf(roleId, anim)}${FULL}`;
+export const isFull = (key: string): boolean => key.endsWith(FULL) || key.startsWith(`${PLACEHOLDER}/`);
+export const bytesOf = (key: string): number => (isFull(key) ? STRIP_BYTES : CELL_STRIP_BYTES);
 
 export interface WantInput {
   state: GameState;
@@ -19,9 +31,12 @@ export interface WantInput {
   ranked: readonly number[];
   /** Lanes drawn this frame. */
   drawn: readonly number[];
-  /** A find or timeout-pick target. */
+  /** A find target. */
   target: number | null;
-  winnerLane: number | null;
+  /** Each drawn lane's animation this frame, so idle, victory and defeat load as they start. */
+  drawnAnims: readonly { lane: number; anim: Anim }[];
+  /** The lane drawn at 1.0x (a found runner), which also wants its full-size strip. */
+  zoomed?: number | null;
 }
 
 /** AC-FE-07 a: the strips wanted this frame, without duplicates. */
@@ -34,14 +49,13 @@ export function wantedStrips(i: WantInput): string[] {
     }
   };
   const top = i.ranked.slice(0, TOP_N);
-  if (i.winnerLane !== null) {
-    add([i.winnerLane], 'victory');
-    add(i.drawn.filter((l) => l !== i.winnerLane), 'defeat');
-  } else if (i.state === 'READY') {
-    add(i.participants.slice(0, START_DRAWN).map((p) => p.lane), 'idle');
-    add(top, 'run');
-  } else if (i.state === 'START_COUNTDOWN') {
-    add(i.drawn, 'idle');
+  // Row 34: the found runner's full strip, then every drawn lane's own animation in priority order (followed, leader, rank).
+  const z = i.zoomed ?? null;
+  const zp = z === null ? undefined : i.participants[z];
+  const zAnim = i.drawnAnims.find((d) => d.lane === z)?.anim;
+  if (zp && zAnim && i.state !== 'SETUP') out.add(fullKeyOf(zp.roleId, zAnim));
+  if (i.state !== 'SETUP') for (const d of i.drawnAnims) add([d.lane], d.anim);
+  if (i.state === 'READY' || i.state === 'START_COUNTDOWN') {
     add(i.drawn, 'run');
     add(top, 'run');
   } else if (i.state === 'RACING') {
@@ -103,10 +117,13 @@ export class Residency {
     for (const k of wanted) if (this.resident.has(k)) this.resident.set(k, now);
     for (const k of wanted) {
       if (this.resident.has(k) || this.pending.has(k) || this.broken.has(k)) continue;
-      const slash = k.lastIndexOf('/');
-      const blob = this.blobFor(k.slice(0, slash), k.slice(slash + 1) as Anim);
+      const base = k.endsWith(FULL) ? k.slice(0, -FULL.length) : k;
+      const slash = base.lastIndexOf('/');
+      const blob = this.blobFor(base.slice(0, slash), base.slice(slash + 1) as Anim);
       if (!blob) continue; // a failed role: drawn with the placeholder, never requested
-      if (this.resident.size + this.pending.size >= CAP && !this.evictOne(now)) return;
+      let room = true;
+      while (this.used() + bytesOf(k) > CAP_BYTES) if (!this.evictOne(now)) { room = false; break; }
+      if (!room) return;
       this.pending.add(k);
       this.host.create(k, blob).then(
         () => {
@@ -125,6 +142,13 @@ export class Residency {
     }
   }
 
+  private used(): number {
+    let sum = 0;
+    for (const k of this.resident.keys()) sum += bytesOf(k);
+    for (const k of this.pending) sum += bytesOf(k);
+    return sum;
+  }
+
   /** Removes the strip with the oldest last-wanted time, never one wanted this frame. */
   private evictOne(now: number): boolean {
     let oldest: string | null = null;
@@ -141,11 +165,24 @@ export class Residency {
     return true;
   }
 
+  /** Row 37: true when every drawn, non-failed role has the strip of its wanted animation resident (start-line hold). */
+  allReady(entries: readonly { roleId: string; anim: Anim }[], failed: ReadonlySet<string>): boolean {
+    // A strip whose texture creation failed is excused like a failed role, or the hold never releases (RV-FE-S2-05).
+    return entries.every((e) => {
+      const k = keyOf(e.roleId, e.anim);
+      return failed.has(e.roleId) || this.resident.has(k) || this.broken.has(k);
+    });
+  }
+
   /** AC-FE-07 c: counts a frame in which a drawn, non-failed role shows the placeholder. */
-  shown(entries: readonly { roleId: string; anim: Anim }[], failed: ReadonlySet<string>, msSinceWinner: number | null): void {
-    const popped = entries.some((e) => !failed.has(e.roleId) && !this.resident.has(keyOf(e.roleId, e.anim)));
-    if (!popped) return;
-    if (msSinceWinner !== null && msSinceWinner < CUT_WAIT_MS) this.finishPlaceholderFrames++;
+  /**
+   * AC-FE-15 e: a frame with a drawn role on the placeholder counts as pop-in, except within 250 ms after that
+   * runner's animation change at its crossing or at FINISHED (`msSinceFinishChange`), which counts apart.
+   */
+  shown(entries: readonly { roleId: string; anim: Anim; msSinceFinishChange: number | null }[], failed: ReadonlySet<string>): void {
+    const popped = entries.filter((e) => !failed.has(e.roleId) && !this.resident.has(keyOf(e.roleId, e.anim)));
+    if (popped.length === 0) return;
+    if (popped.every((e) => e.msSinceFinishChange !== null && e.msSinceFinishChange < CUT_WAIT_MS)) this.finishPlaceholderFrames++;
     else this.popInFrames++;
   }
 

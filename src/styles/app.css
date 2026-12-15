@@ -66,12 +66,12 @@ button {
 .on-dark :focus-visible,
 .arena-host :focus-visible {
   outline: 3px solid var(--color-focus-dark);
-  outline-offset: 2px;
+  outline-offset: 3px; /* design v3: 3 px offset on dark (RV-UX-SB-09) */
 }
 /* The toggles sit on the dark bar of every screen; the rankings card is white on the dark Winner (RV-UX-Sa, Sb-01). */
 .toggles :focus-visible {
   outline: 3px solid var(--color-focus-dark);
-  outline-offset: 2px;
+  outline-offset: 3px; /* design v3: 3 px offset on dark (RV-UX-SB-09) */
 }
 .rankings :focus-visible {
   outline: 3px solid var(--color-focus-light);
@@ -241,10 +241,6 @@ button {
   line-height: var(--lh-body);
   font-size: 15px;
 }
-.notice {
-  background: var(--color-surface);
-  border: 2px solid var(--color-plate);
-}
 .notice p,
 .panel-error p {
   margin: 0;
@@ -275,21 +271,9 @@ button {
 }
 .clock-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-}
-.clock-input {
-  width: 110px;
-  height: var(--size-target);
-  border: 2px solid var(--color-plate);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  padding: 0 12px;
-  font: 700 24px/1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-.clock-input[aria-invalid='true'] {
-  border-color: var(--color-error);
+  column-gap: 12px;
 }
 .help {
   margin: 0;
@@ -786,18 +770,25 @@ button {
   outline-offset: 2px;
 }
 
-/* 4 Winner */
+/* Podium and Final results */
 .winner-controls {
   position: absolute;
   top: 10px;
   right: 16px;
 }
 .confetti {
+  /* the whole stage, behind the heading and the podium: no hard-edged band, nothing falls over text (RV-UX-SB-03) */
   position: absolute;
-  inset: 0 400px auto 0; /* clear of the toggles and the rankings card (design spec, 4 Winner) */
-  height: 120px;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
+  z-index: 0;
+}
+.screen-podium .podium-title,
+.screen-podium .podium-steps,
+.screen-podium .podium-actions,
+.screen-podium .app-controls {
+  z-index: 1;
 }
 .piece {
   position: absolute;
@@ -812,105 +803,14 @@ button {
     opacity: 1;
   }
   to {
-    transform: translateY(40px);
-    opacity: 0.9;
+    transform: translateY(640px);
+    opacity: 0;
   }
-}
-.victory-disc {
-  position: absolute;
-  left: 20px;
-  top: 200px;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: var(--color-signal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 .victory {
   width: 256px;
   height: 256px;
   image-rendering: pixelated;
-}
-.winner-centre {
-  position: absolute;
-  left: 316px;
-  top: 70px;
-  width: 580px; /* a 40-code-point name fits 2 lines at 64 px (design spec, Name and text rules) */
-  height: 640px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-.winner-label {
-  margin: 0;
-  font: 700 22px/var(--lh-caps) var(--font-display);
-  color: var(--color-muted-on-plate);
-  text-transform: uppercase;
-}
-.winner-name {
-  margin: 0;
-  padding-block: 0.05em; /* stacked Vietnamese marks (Ờ, Ấ) stay inside the box at line height 1.15 */
-  font: 800 136px/1.15 var(--font-display);
-  color: var(--color-signal);
-  overflow-wrap: anywhere;
-}
-.winner-role {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 18px;
-}
-.winner-method {
-  margin: 0;
-  font: 600 24px/var(--lh-display) var(--font-display);
-}
-.winner-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-}
-.winner-help {
-  margin: 0;
-  font-size: 14px;
-  line-height: var(--lh-body);
-  color: var(--color-muted-on-plate);
-}
-.rankings {
-  position: absolute;
-  right: 20px;
-  top: 76px;
-  width: 344px;
-  height: 624px;
-  padding: 14px 16px;
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  display: flex;
-  flex-direction: column;
-}
-.rankings h2 {
-  margin: 0 0 6px;
-  font: 700 24px/var(--lh-display) var(--font-display);
-  color: var(--color-plate);
-}
-.rank-list {
-  flex: 1;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-}
-.rank-list .row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  border-bottom: 1px solid var(--color-disabled-bg);
 }
 .rank-pos {
   min-width: 2.4em;
@@ -918,30 +818,440 @@ button {
   color: var(--color-plate);
   font-variant-numeric: tabular-nums;
 }
-.rank-name {
-  flex: 1;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: var(--lh-list);
+
+/* Race screen chrome over the arena (design v3, direction B), in stage px */
+.race-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar-btn {
+  min-height: var(--size-target);
+  font-size: 18px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.finished-chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-plate);
+  background: var(--color-plate-2);
+  color: #fff;
+  font: 700 16px/var(--lh-caps) var(--font-display);
+  white-space: nowrap;
+}
+.arena-host[data-flow='FinalStretch'] .ar-clock {
+  visibility: hidden;
+}
+.stretch-panel {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-plate);
+  text-align: center;
+}
+.stretch-label {
+  font: 800 22.67px/var(--lh-caps) var(--font-display); /* 34 px at 1080p */
+  color: #fff;
+  text-transform: uppercase;
+}
+.stretch-clock {
+  font: 800 80px/1.2 var(--font-display); /* 120 px at 1080p */
+  color: var(--color-signal);
+  font-variant-numeric: tabular-nums;
+}
+.winner-card {
+  position: absolute;
+  right: 11px;
+  bottom: 74px;
+  width: 290px; /* at least 420 px at 1080p */
+  padding: 8px 12px;
+  border: 3px solid var(--color-signal);
+  border-radius: var(--radius-card);
+  background: var(--color-plate);
+  color: #fff;
+}
+.winner-card p {
+  margin: 0;
+}
+.winner-card-head {
+  font: 700 14px/var(--lh-caps) var(--font-display);
+  color: var(--color-muted-on-plate);
+}
+.winner-card-name {
+  font: 800 22.67px/var(--lh-display) var(--font-display); /* 34 px at 1080p */
   overflow-wrap: anywhere;
 }
-.rank-time,
-.rank-tag {
+.winner-card-role {
+  font-size: 13px;
+}
+
+/* Verification: the still dimmed, a white referee panel at the right (700 px at 1080p) */
+.verify {
+  position: absolute;
+  inset: 48px 0 64px 0;
+}
+.verify-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(36 27 94 / 35%);
+}
+.verify-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 467px;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.verify-kicker {
+  margin: 0;
+  font: 700 14px/var(--lh-caps) var(--font-display);
+  color: var(--color-accent-text);
+  text-transform: uppercase;
+}
+.verify-title {
+  margin: 2px 0 10px;
+  font: 800 29.33px/var(--lh-display) var(--font-display); /* 44 px at 1080p */
+  color: var(--color-plate);
+}
+.verify-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.verify-row {
+  display: grid;
+  grid-template-columns: 2em 1fr;
+  column-gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-disabled-bg);
+}
+.verify-place {
+  grid-row: span 2;
+  font: 800 24px/1.2 var(--font-display);
+  color: var(--color-plate);
+}
+.verify-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.verify-detail {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.verify-note {
+  margin: 10px 0 8px;
+  font-size: 13px;
+  line-height: var(--lh-body);
+}
+.verify-bar {
+  height: 4px;
+  background: var(--color-plate);
+  transform-origin: 0 0;
+}
+.verify-bar-time {
+  display: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.verify-bar.run {
+  animation: fillbar 2500ms linear both;
+}
+@keyframes fillbar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Rules card (white on plate, 880 px wide at 1080p) */
+.rules-controls {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+}
+.rules-brand {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+}
+.rules-card {
+  position: absolute;
+  left: 347px;
+  top: 50%; /* centred in the stage, not high (RV-UX-SB-07) */
+  transform: translateY(-50%);
+  width: 587px;
+  padding: 24px 28px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.rules-title {
+  margin: 0 0 12px;
+  font: 800 40px/var(--lh-display) var(--font-display); /* 60 px at 1080p */
+  color: var(--color-plate);
+}
+.rules-list {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 14.67px; /* 22 px at 1080p */
+  line-height: var(--lh-body);
+}
+.rules-list li {
+  display: flex;
+  gap: 10px;
+}
+.rules-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--color-plate);
+}
+.rules-card :focus-visible {
+  outline: 3px solid var(--color-focus-light);
+  outline-offset: 2px;
+}
+.rules-credit {
+  position: static;
+  margin: 16px 0 0;
+}
+
+/* Cancelled and the standings at stop */
+.cancel-notice {
+  position: absolute;
+  left: 240px;
+  top: 260px;
+  width: 800px;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+}
+.cancel-title {
+  margin: 0;
+  font: 800 32px/var(--lh-display) var(--font-display); /* 48 px at 1080p */
+  color: var(--color-plate);
+}
+.standings {
+  position: absolute;
+  left: 290px;
+  top: 64px;
+  width: 700px;
+  height: 620px;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.standings-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.standings-title {
+  margin: 0;
+  font: 800 30px/var(--lh-display) var(--font-display);
+  color: var(--color-plate);
+}
+.not-result {
+  padding: 2px 8px;
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius-plate);
+  color: var(--color-error);
+  font-weight: 700;
+  font-size: 14px;
+}
+.standings-list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.standings-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-disabled-bg);
+}
+.standings-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.standings-pct {
+  font-variant-numeric: tabular-nums;
+}
+.standings :focus-visible {
+  outline: 3px solid var(--color-focus-light);
+  outline-offset: 2px;
+}
+
+/* Podium: places 2, 1, 3 */
+.podium-title,
+.results-title {
+  position: absolute;
+  left: 32px;
+  top: 16px;
+  margin: 0;
+  font: 800 36px/var(--lh-display) var(--font-display);
+  color: #fff;
+}
+.podium-steps {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 130px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 24px;
+}
+.podium-step {
+  width: 360px;
+  text-align: center;
+}
+.podium-step p {
+  margin: 4px 0 0;
+}
+.podium-block {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 200px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-plate-2);
+}
+.podium-step.p1 .podium-block {
+  height: 290px;
+  background: var(--color-signal);
+}
+.podium-no {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  font: 800 32px/1.2 var(--font-display);
+}
+.podium-step.p1 .podium-no {
+  color: var(--color-plate);
+}
+.podium-name {
+  font: 800 26px/1.15 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.podium-role,
+.podium-detail {
+  font-size: 15px;
+}
+.podium-detail.random {
+  font-weight: 700;
+}
+.podium-actions {
+  position: absolute;
+  left: 32px;
+  bottom: 24px;
+  display: flex;
+  gap: 12px;
+}
+
+/* Final results: top 3 pinned on plate-2, the rest scrolls below them in two columns, read down each column. The two
+   lists share one flex column, so a tall top-3 card pushes the list down instead of covering it (RV-FE-S5-01). */
+.results-body {
+  position: absolute;
+  top: 70px;
+  bottom: 100px;
+  left: 32px;
+  right: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.results-top,
+.results-rest {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.results-top {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.results-top .results-row {
+  flex-wrap: wrap;
+  background: var(--color-plate-2);
+  border-radius: var(--radius-plate);
+  padding: 6px 10px;
+}
+.results-top .results-name {
+  flex: 1 1 auto; /* keeps its width; the role wraps to its own line */
+}
+.results-top .results-role {
+  flex-basis: 100%;
+  order: 9;
+}
+.results-rest {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* column-major: 4, 5, 6 … down the left column, then the right (RV-UX-SB-05) */
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows, 1), min-content);
+  column-gap: 24px;
+}
+.results-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 15%);
+}
+.results-row .rank-pos {
+  color: #fff;
+}
+.results-name {
+  flex: 1;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.results-role {
+  font-size: 13px;
+  color: var(--color-muted-on-plate);
+}
+.results-detail {
   font-size: 14px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.rank-tag {
-  font-weight: 700;
-  color: var(--color-accent-text);
-}
-.rank-note {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--color-ink);
+.results-row.dnf .results-detail {
+  color: var(--color-muted-on-plate);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .verify-bar-time {
+    display: block;
+  }
+  .verify-bar.run,
   .countdown-digit.zoom,
   .piece {
     animation: none;
@@ -950,4 +1260,67 @@ button {
   .card-back {
     transition: none;
   }
+}
+
+/* Setup v3: clock presets, the window, the Rules-card option */
+.presets {
+  display: flex;
+  gap: 8px;
+}
+.preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--size-target);
+  min-width: 64px;
+  padding: 0 12px;
+  border: 2px solid var(--color-plate);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-plate);
+  font: 700 18px/var(--lh-display) var(--font-display);
+}
+.preset[aria-checked='true'] {
+  background: var(--color-plate);
+  color: #fff;
+}
+.preset-tick {
+  display: none;
+}
+.preset[aria-checked='true'] .preset-tick {
+  display: inline;
+}
+.clock-row .window {
+  margin: 6px 0 0;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--size-target);
+}
+.show-rules {
+  /* the 44 px target at 1080p (29 stage px), in the palette, not the browser's blue (RV-UX-SB-08, RV-UX-SB-10) */
+  width: 29px;
+  height: 29px;
+  accent-color: var(--color-plate);
+}
+input[type='search']::-webkit-search-cancel-button {
+  /* the find box's clear control in the palette (RV-UX-SB-08) */
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--color-plate);
+  clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+  cursor: pointer;
+}
+.arena-host[data-flow='Verification'] .winner-card,
+.arena-host[data-flow='Verification'] .race-actions {
+  display: none;
+}
+.podium-block .idle {
+  width: 128px; /* 1.0x of the stage cell (design v3 "Podium") */
+  height: 128px;
+  image-rendering: pixelated;
 }

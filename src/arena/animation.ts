@@ -1,7 +1,6 @@
 // Animations by state (FR-50, FR-21, A-115) and the finish moment. Phaser-free.
-import type { GameState, Winner } from '../engine';
+import type { GameState } from '../engine';
 import type { Anim } from './assets';
-import { cutReady } from './residency';
 
 /** A-115: ms per frame from the shared motion template (V001.anim.json). */
 export const ANIM_MS: Record<Anim, number> = { idle: 150, run: 80, victory: 120, defeat: 120 };
@@ -100,10 +99,42 @@ export class Motion {
   }
 }
 
-/** `celebrating` is the winner lane once the celebration has started, else null. */
-export function animFor(state: GameState, lane: number, celebrating: number | null): Anim {
-  if (celebrating !== null) return lane === celebrating ? 'victory' : 'defeat';
-  return state === 'READY' || state === 'START_COUNTDOWN' ? 'idle' : 'run';
+export interface AnimContext {
+  /** Lanes that have crossed the finish. */
+  crossed(lane: number): boolean;
+  /** The recorded winner's lane, if it crossed (a finish); null otherwise. */
+  finishWinner: number | null;
+  /** Lanes placed by a random pick at T. */
+  picked: ReadonlySet<number>;
+}
+
+/**
+ * FR-50, A-64, A-203: idle on the start line and in the countdown; run while racing; victory for the winner from its
+ * crossing; idle for each later finisher from its crossing; at FINISHED idle for a runner placed by a random pick and
+ * defeat for every other runner that has not crossed.
+ */
+export function animFor(state: GameState, lane: number, ctx: AnimContext): Anim {
+  if (state === 'READY' || state === 'START_COUNTDOWN') return 'idle';
+  if (ctx.crossed(lane)) return lane === ctx.finishWinner ? 'victory' : 'idle';
+  if (state === 'RACING') return 'run';
+  return ctx.picked.has(lane) ? 'idle' : 'defeat';
+}
+
+/** When each lane's animation last changed, so victory and defeat play from their own start. */
+export class AnimClock {
+  private readonly lanes = new Map<number, { anim: Anim; since: number }>();
+
+  /** Records `anim` for `lane` at `now`; returns when this animation started. */
+  since(lane: number, anim: Anim, now: number): number {
+    const m = this.lanes.get(lane);
+    if (m && m.anim === anim) return m.since;
+    this.lanes.set(lane, { anim, since: now });
+    return now;
+  }
+
+  reset(): void {
+    this.lanes.clear();
+  }
 }
 
 /** The frame at `now` of an animation that started at `since`; defeat plays once and holds its last frame. */
@@ -114,35 +145,27 @@ export function frameAt(anim: Anim, now: number, since: number, reducedMotion: b
 }
 
 /**
- * The finish moment: a finish celebrates at once with the camera on the winner. A timeout pick first cuts to the
- * picked runner (AC-FE-12 c), the cut waiting up to 250 ms for its texture (AC-FE-07 e), and celebrates from the
- * cut. onFinishShown fires once, 1,500 ms after the winner event (AC-FE-12 d).
+ * The finish beat (A-204): keyed on the snapshot, never on events. onFinishShown fires exactly once per race,
+ * 1,500 ms after the first frame whose state is FINISHED, however FINISHED was reached (advance, skip or stop).
+ * No camera cut to a picked runner (A-203).
  */
 export class FinishDirector {
-  private winnerAt: number | null = null;
-  private celebrateFrom: number | null = null;
+  private finishedAt: number | null = null;
   private shown = false;
 
-  frame(
-    winner: Winner | undefined,
-    now: number,
-    ready: (lane: number) => boolean,
-  ): { target: number | null; celebrateFrom: number | null; finishShown: boolean } {
-    if (!winner) {
-      this.winnerAt = this.celebrateFrom = null;
+  frame(state: GameState, now: number): { finishedAt: number | null; finishShown: boolean } {
+    if (state !== 'FINISHED' && state !== 'WINNER_CELEBRATION') {
+      this.finishedAt = null;
       this.shown = false;
-      return { target: null, celebrateFrom: null, finishShown: false };
+      return { finishedAt: null, finishShown: false };
     }
-    if (this.winnerAt === null) this.winnerAt = now;
-    if (this.celebrateFrom === null && (winner.method === 'finish' || cutReady(ready(winner.lane), this.winnerAt, now))) {
-      this.celebrateFrom = now;
-    }
+    if (this.finishedAt === null) this.finishedAt = now;
     let finishShown = false;
-    if (!this.shown && now - this.winnerAt >= FINISH_SHOWN_MS) finishShown = this.shown = true;
-    return { target: this.celebrateFrom === null ? null : winner.lane, celebrateFrom: this.celebrateFrom, finishShown };
+    if (!this.shown && now - this.finishedAt >= FINISH_SHOWN_MS) finishShown = this.shown = true;
+    return { finishedAt: this.finishedAt, finishShown };
   }
 
   get since(): number | null {
-    return this.winnerAt;
+    return this.finishedAt;
   }
 }
