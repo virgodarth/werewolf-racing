@@ -22,6 +22,8 @@ export interface Mixer {
   readonly crowd: boolean;
 }
 
+/** C13 cuts the beds in 180 ms, inside NFR-27's 200 ms from the event's frame. */
+export const C13_CUT_S = 0.18;
 const DUCK = 10 ** (-6 / 20);
 const SWELL = 10 ** (3 / 20);
 const MAX_VOICES = 4;
@@ -101,7 +103,7 @@ export function createMixer(ctx: BaseAudioContext, make: VoiceFactory): Mixer {
         crowd = start(cue, crowdBus, at, note);
         return;
       }
-      if (cue === 'C13') cut(0.2, at); // every bed cut within 200 ms, then the stopped tone
+      if (cue === 'C13') cut(C13_CUT_S, at); // every bed cut within 200 ms, then the stopped tone
       live(at);
       if (voices.length >= MAX_VOICES) end(voices.shift()!, at, 0.02);
       const p = start(cue, shots, at, note);

@@ -1,7 +1,7 @@
 // The audio module (FR-71 to FR-76, A-231, A-237, A-315): loaded by dynamic import(); owns the context hand-over,
 // the hidden tab, mute and the cue log. It reads views only and sends nothing back (BR-11, INV-1); nothing throws out.
 import { cueActions, type CueAction, type CueId, type CueView } from './cues';
-import { createMixer, type Mixer } from './mixer';
+import { C13_CUT_S, createMixer, type Mixer } from './mixer';
 import { prewarm, synthVoice } from './synth';
 
 /** One cue-log entry, the fields of Brief §6 only: cue IDs and times, no participant data (R-016, A-313). */
@@ -45,7 +45,8 @@ export interface AudioEnv {
 }
 
 const RACE = new Set(['Racing', 'FinalStretch', 'Finishing']);
-const CUT_SECONDS: Partial<Record<CueId, number>> = { C2: 0.1, C15: 0.2 };
+/** NFR-27 counts from the event's frame, so the ramps leave room for the sync's own time: C2 80 ms of 100, C15 180 ms of 200. */
+const CUT_SECONDS: Partial<Record<CueId, number>> = { C2: 0.08, C15: 0.18 };
 const BEDS: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C6', 'C11']);
 
 const defaultEnv = (): AudioEnv => ({
@@ -112,14 +113,14 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     const at = ctx.currentTime + a.offsetMs / 1000;
     if (a.action === 'stop') return mixer.stop(a.cue, at) && entry(a.cue, 'stop', eventAt, 0, { start_at: env.now() });
     if (a.action === 'cut') {
-      const s = CUT_SECONDS[a.cue] ?? 0.2;
+      const s = CUT_SECONDS[a.cue] ?? 0.18;
       mixer.cut(s, at);
       const t = env.now();
       return entry(a.cue, 'cut', eventAt, 0, { start_at: t, ramp_end_at: t + s * 1000 });
     }
     mixer.play(a.cue, at, a.note);
     const t = env.now();
-    entry(a.cue, 'start', eventAt, a.offsetMs, { start_at: t + a.offsetMs, ramp_end_at: a.cue === 'C13' ? t + 200 : null });
+    entry(a.cue, 'start', eventAt, a.offsetMs, { start_at: t + a.offsetMs, ramp_end_at: a.cue === 'C13' ? t + C13_CUT_S * 1000 : null });
   };
 
   const update = (view: CueView) => {
