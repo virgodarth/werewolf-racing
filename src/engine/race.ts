@@ -9,8 +9,13 @@ export interface RaceRules {
 }
 
 const TARGET_REDRAW_STEPS = 30;
-const SPEED_MIN = 0.75; // x base
-const SPEED_SPAN = 0.5; // up to 1.25 x base
+const SPEED_MIN = 0.6; // x base
+const SPEED_SPAN = 0.8; // up to 1.4 x base
+const CATCH_UP = 3; // x base per track share behind (+) or ahead of (-) the pack mean
+const SPEED_FLOOR = 0.2; // x base: a far leader never stops
+const LATE_FROM = 0.85; // track share where the final stretch starts
+const LATE_MIN = 0.4; // x base
+const LATE_SPAN = 1.2; // up to 1.6 x base
 const MAX_SPEED_CHANGE = 0.02; // x base, per step
 
 export interface Race {
@@ -50,7 +55,16 @@ export function stepRace(race: Race, rules: RaceRules, movement: Stream): readon
       race.targets[i] = v;
     }
   } else if ((s - 1) % TARGET_REDRAW_STEPS === 0) {
-    for (let i = 0; i < n; i++) race.targets[i] = (SPEED_MIN + SPEED_SPAN * nextFloat(movement)) * base;
+    // Suspense: the pack mean is read before any target changes, so every lane sees the same positions.
+    let mean = 0;
+    for (let i = 0; i < n; i++) mean += race.positions[i] as number;
+    mean /= n;
+    for (let i = 0; i < n; i++) {
+      const p = race.positions[i] as number;
+      const late = p >= LATE_FROM;
+      const m = ((late ? LATE_MIN : SPEED_MIN) + (late ? LATE_SPAN : SPEED_SPAN) * nextFloat(movement)) + CATCH_UP * (mean - p);
+      race.targets[i] = (m > SPEED_FLOOR ? m : SPEED_FLOOR) * base;
+    }
   }
   const maxChange = MAX_SPEED_CHANGE * base;
   let crossed: number[] | undefined;

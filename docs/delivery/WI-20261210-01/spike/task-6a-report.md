@@ -1,10 +1,108 @@
 # Task 6.a report: the version 5 race screen on the paced engine
 
-WI-20261210-01. The current result is the re-measure after rows 33 to 36 (FE lane attempt 4, arena at `a61a600`) and the start-line hold of row 37 (FE lane attempt 5). The attempt-2 measurement below it is superseded.
+WI-20261210-01. The current result is the re-measure on option D (FE lane attempt 8, arena at `ada21b5`), section one below; the G3 re-measure before D follows it. Before it: the re-measure after rows 33 to 36 (FE lane attempt 4, arena at `a61a600`) and the start-line hold of row 37 (FE lane attempt 5). The attempt-2 measurement below it is superseded.
 
-**Result (current):** on the reference Mac (MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080), all 12 re-measured 200-runner races meet NFR-01 (median 120.5 fps, 1% low 96.2 to 106.4 fps), with 0 tag collisions, the leader's and the followed runner's tags always shown, and peak texture 53.4 to 54.4 MB of 64 MB. Overlap is reported, not gated (AC-FE-26 b as amended by row 34). Start-line pop-in: 0 frames in the 60 s and 300 s races after the start-line hold ("Start-line hold (row 37)" at the end). The iPhone row is NOT PROVEN (row 27).
+**Result (current):** on the reference Mac (MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080), all 12 re-measured 200-runner races on the final engine (the G3 fixes plus option D, `ada21b5`) meet NFR-01: median 120.5 fps and 1% low 96.2 to 107.5 fps. They had 0 tag collisions, the leader's and the followed runner's tags were always shown, `popInFrames` was 0 and peak texture was 53.4 to 54.4 MB of 64 MB. The leader changed 33 to 46 times per 60 s race and 83 to 113 times per 300 s race, with 12 to 56 lead banners shown. Overlap is reported, not gated (AC-FE-26 b as amended by row 34). The iPhone row is NOT PROVEN (row 27).
 
-**Gate:** closed. Virgo's Task 6.a answers are rows 30 to 32 and, for the rows 33 to 36 re-measure, his go of 2026-12-11 in row 37 of `handoff.md`.
+**Gate:** the option D re-measure goes back to Virgo (it replaces figures he accepted, and measures the engine he chose in row 40). Before it the gate was closed. Virgo's Task 6.a answers are rows 30 to 32 and, for the rows 33 to 36 re-measure, his go of 2026-12-11 in row 37 of `handoff.md`.
+
+## Re-measure on option D (final engine)
+
+FE lane attempt 8, 2026-12-11. Arena at `ada21b5`: the G3 fixes plus Virgo's option D engine (handoff row 40: mild catch-up, wider speed draws, a wider final stretch; pacing recalibrated). This is the measure of the final engine; the "Re-measure after the G3 fixes" below was taken on the same arena before D and is superseded by this one.
+
+**Result:** all 12 headed 200-runner races meet NFR-01: median 120.5 fps in every race, 1% low 96.2 to 107.5 fps. There were 0 tag collisions, the leader's and the followed runner's tags were never missing, `popInFrames` was 0 in every race, and peak texture was 53.4 to 54.4 MB of 64 MB. With `find=5` the leader–followed > 50% share is 0.00% to 1.77%.
+
+**Lead changes and pack spread on screen** (new harness fields, counted over RACING frames before the winner):
+
+| Preset | Leader changes per race | Lead banners shown per race | 1st-to-10th gap, mean | 1st-to-10th gap when the leader reaches 90% |
+|---|---|---|---|---|
+| 60 s | 33 to 46 | 12 to 15 | 0.92% to 1.04% of the track | 1.36% to 1.80% |
+| 300 s | 83 to 113 | 43 to 56 | 0.41% | 0.32% to 0.45% |
+
+- "Leader changes" counts every change of the engine's leader, including swaps a few frames apart. "Lead banners" counts what the room sees: the banner and live region at most once every 3 s, never in the first 2 s (AC-FE-12 d).
+- The same seed gives the same race whichever runner is followed, so the leader and `find=5` rows of a seed share these four figures.
+- The earlier measures did not record these fields, so there is no before-D figure from the arena. The study's engine-level comparison is in `task-6b-report.md`, "Re-run on option D" (for 200 runners at 60 s: 22.4 lead changes per race before D, 30.5 with D).
+
+### How it ran
+
+| Item | Value |
+|---|---|
+| Machine and browser | MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080, one browser per race; no race timed out |
+| Build | `pnpm build` at `ada21b5`, copied out of the worktree and served by `vite preview --outDir <copy>` on 127.0.0.1:4180 |
+| Command | `caffeinate -dimsu node docs/delivery/WI-20261210-01/spike/measure-6a.mjs <out> 4180 60,300 0`, exit 0 |
+| Races | 200 runners; 60 s and 300 s presets; seeds 1 to 3; once with the leader followed, once with `find=5` |
+| Raw data | `task-6a-mac-option-d.json` |
+| Wall time | 61 to 62 s per 60 s race, 282 to 283 s per 300 s race |
+| Load | nothing else ran on the machine's CPU while it measured: no build, no test |
+
+### Results
+
+| Clock | Follow | Seed | Median fps | 1% low fps | Drawn mean | Drawn max | Drawn min | Over 20% share | Over 50% frames (other pairs) | Leader–followed > 50% share | Tags visible mean / max | Tag collisions | Key tag missing | x share | Longest pan ms | popInFrames | finishPlaceholderFrames | Peak texture MB | Most-covered max share | Most-covered mean share (runners) | Lead changes | Lead banners | 1st–10th gap mean | Gap at leader's 90% |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 60 s | leader | 1 | 120.5 | 106.4 | 82.2 | 200 | 13 | 99.1% | 6581 | 0.00% | 21.8 / 34 | 0 | 0 | 97.9% | 392 | 0 | 0 | 53.4 | 3.6% | 0.7% (137) | 37 | 12 | 0.92% | 1.57% |
+| 60 s | leader | 2 | 120.5 | 106.4 | 89.6 | 200 | 17 | 100.0% | 6914 | 0.00% | 21.6 / 29 | 0 | 0 | 97.5% | 392 | 0 | 0 | 53.4 | 4.3% | 0.7% (150) | 33 | 15 | 0.93% | 1.36% |
+| 60 s | leader | 3 | 120.5 | 106.4 | 79.7 | 200 | 11 | 99.3% | 6603 | 0.00% | 20.9 / 31 | 0 | 0 | 95.7% | 393 | 0 | 0 | 53.4 | 4.7% | 0.7% (146) | 46 | 15 | 1.04% | 1.80% |
+| 60 s | find=5 | 1 | 120.5 | 106.4 | 191.2 | 200 | 161 | 100.0% | 6916 | 1.77% | 24.6 / 34 | 0 | 0 | 100.0% | 392 | 0 | 0 | 54.4 | 4.2% | 0.8% (132) | 37 | 12 | 0.92% | 1.57% |
+| 60 s | find=5 | 2 | 120.5 | 98.0 | 193.1 | 200 | 159 | 100.0% | 6936 | 0.27% | 23.4 / 30 | 0 | 0 | 100.0% | 391 | 0 | 0 | 54.4 | 5.6% | 0.7% (150) | 33 | 15 | 0.93% | 1.36% |
+| 60 s | find=5 | 3 | 120.5 | 96.2 | 180.9 | 200 | 138 | 100.0% | 6884 | 1.33% | 24.1 / 32 | 0 | 0 | 100.0% | 390 | 0 | 0 | 54.4 | 5.1% | 0.7% (145) | 46 | 15 | 1.04% | 1.80% |
+| 300 s | leader | 1 | 120.5 | 97.1 | 194.0 | 200 | 102 | 100.0% | 33422 | 0.00% | 18.4 / 26 | 0 | 0 | 100.0% | 393 | 0 | 0 | 53.4 | 5.3% | 0.8% (120) | 83 | 43 | 0.41% | 0.45% |
+| 300 s | leader | 2 | 120.5 | 107.5 | 194.5 | 200 | 138 | 100.0% | 33399 | 0.00% | 17.3 / 23 | 0 | 0 | 100.0% | 392 | 0 | 0 | 53.4 | 3.6% | 0.8% (128) | 85 | 48 | 0.41% | 0.32% |
+| 300 s | leader | 3 | 120.5 | 106.4 | 196.0 | 200 | 117 | 100.0% | 33416 | 0.00% | 17.2 / 23 | 0 | 0 | 100.0% | 392 | 0 | 0 | 53.4 | 8.4% | 0.9% (114) | 113 | 56 | 0.41% | 0.39% |
+| 300 s | find=5 | 1 | 120.5 | 106.4 | 199.7 | 200 | 188 | 100.0% | 33383 | 0.00% | 19.2 / 26 | 0 | 0 | 100.0% | 384 | 0 | 0 | 54.4 | 6.9% | 0.8% (121) | 83 | 43 | 0.41% | 0.45% |
+| 300 s | find=5 | 2 | 120.5 | 107.5 | 200.0 | 200 | 200 | 100.0% | 33434 | 0.30% | 18.0 / 24 | 0 | 0 | 100.0% | 391 | 0 | 0 | 54.4 | 6.1% | 0.8% (126) | 85 | 48 | 0.41% | 0.32% |
+| 300 s | find=5 | 3 | 120.5 | 106.4 | 200.0 | 200 | 199 | 100.0% | 33638 | 0.68% | 17.6 / 24 | 0 | 0 | 100.0% | 387 | 0 | 0 | 54.4 | 7.4% | 0.9% (117) | 113 | 56 | 0.41% | 0.39% |
+
+The column definitions are under "Re-measure after rows 33 to 36" below.
+
+## Re-measure after the G3 fixes (before option D; superseded by the section above)
+
+FE lane attempt 8, 2026-12-11. Arena at `232c00f`: the fixes RV-FE-S2-01 (rank order for motion and find), RV-FE-S2-02 and RV-FE-S2-04 (span ease, scenery scroll) and RV-FE-S2-03 (follow to the line, handoff row 39). Virgo accepted the earlier figures, but they were taken with the RV-FE-S2-01 ordering bug, so these numbers go back to him.
+
+**Result:** all 12 headed 200-runner races meet NFR-01: median 120.5 fps in every race, 1% low 96.2 to 107.5 fps. There were 0 tag collisions, the leader's and the followed runner's tags were never missing, `popInFrames` was 0 in every race, and peak texture was 53.4 to 54.4 MB of 64 MB.
+
+**What changed against the rows 33 to 36 re-measure:**
+
+| Measure | Rows 33 to 36 (`a61a600`) | G3 fixes (`232c00f`) | Why |
+|---|---|---|---|
+| Leader–followed > 50% share, `find=5` | 5.2% to 82.7% | 0.00% to 2.84% | RV-FE-S2-01: with a found runner first in the motion order, the clamp pulled the leader and everyone ranked above the found runner back onto its x, stacking them on it |
+| Drawn min, leader followed | 1 | 11 to 158 | the same clamp no longer piles the drawn runners onto one x |
+| x share (AC-FE-26 d) | 97.0% to 100% | 97.4% to 100% | the window now runs until the followed runner reaches the line (row 39), not until it is within 10% of it |
+| `popInFrames` | 1 to 2 | 0 | the start-line hold of row 37 |
+
+Overlap is still reported, not gated (row 34). Over 20% share stays at 96.8% to 100% of RACING frames, because every runner in view is drawn.
+
+**Later fixes not in these numbers:** RV-FE-S3-01 (`08be407`) hides plain tags under the ranked list and moves the leader's and the followed runner's tags beside it, so tag counts can be a little lower. RV-FE-S2-06 (`e14695a`) runs the counters only in the harness, which the measure already used. Neither changes the drawing work that sets the frame rate.
+
+### How it ran
+
+| Item | Value |
+|---|---|
+| Machine and browser | MacBook Pro M4 Pro, Chrome 159, headed, 1920x1080, one browser per race; no race timed out |
+| Build | `pnpm build` at `232c00f`, copied out of the worktree and served by `vite preview --outDir <copy>` on 127.0.0.1:4180, so later builds could not change it mid-run |
+| Command | `caffeinate -dimsu node docs/delivery/WI-20261210-01/spike/measure-6a.mjs <out> 4180 60,300 0`, exit 0 |
+| Races | 200 runners; 60 s and 300 s presets; seeds 1 to 3; once with the leader followed, once with `find=5` |
+| Raw data | `task-6a-mac-g3.json` |
+| Wall time | 62 s per 60 s race, 283 s per 300 s race |
+| Load | while it ran, the lane edited files and ran short focused unit tests (under 1 s each); no build and no e2e ran |
+
+### Results
+
+| Clock | Follow | Seed | Median fps | 1% low fps | Drawn mean | Drawn max | Drawn min | Over 20% share | Over 50% frames (other pairs) | Leader–followed > 50% share | Tags visible mean / max | Tag collisions | Key tag missing | x share | Longest pan ms | popInFrames | finishPlaceholderFrames | Peak texture MB | Most-covered max share | Most-covered mean share (runners) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 60 s | leader | 1 | 120.5 | 106.4 | 76.0 | 200 | 11 | 96.8% | 5858 | 0.00% | 19.3 / 34 | 0 | 0 | 99.5% | 392 | 0 | 0 | 53.4 | 8.2% | 0.9% (106) |
+| 60 s | leader | 2 | 120.5 | 106.4 | 91.8 | 200 | 12 | 99.9% | 6688 | 0.00% | 18.2 / 33 | 0 | 0 | 98.3% | 391 | 0 | 0 | 53.4 | 7.0% | 1.0% (105) |
+| 60 s | leader | 3 | 120.5 | 106.4 | 84.4 | 200 | 14 | 97.7% | 6354 | 0.00% | 20.7 / 35 | 0 | 0 | 97.4% | 392 | 0 | 0 | 53.4 | 8.3% | 0.9% (109) |
+| 60 s | find=5 | 1 | 120.5 | 106.4 | 181.3 | 200 | 131 | 100.0% | 6936 | 2.84% | 25.6 / 36 | 0 | 0 | 100.0% | 383 | 0 | 0 | 54.4 | 3.7% | 0.9% (116) |
+| 60 s | find=5 | 2 | 120.5 | 98.0 | 199.5 | 200 | 185 | 100.0% | 6966 | 2.37% | 21.2 / 34 | 0 | 0 | 100.0% | 392 | 0 | 0 | 54.4 | 4.3% | 0.9% (111) |
+| 60 s | find=5 | 3 | 120.5 | 96.2 | 172.9 | 200 | 116 | 100.0% | 6948 | 1.86% | 24.5 / 34 | 0 | 0 | 100.0% | 392 | 0 | 0 | 54.4 | 4.2% | 0.8% (126) |
+| 300 s | leader | 1 | 120.5 | 97.1 | 172.4 | 200 | 57 | 100.0% | 33542 | 0.00% | 20.1 / 27 | 0 | 0 | 100.0% | 393 | 0 | 0 | 53.4 | 7.7% | 1.0% (96) |
+| 300 s | leader | 2 | 120.5 | 97.1 | 189.2 | 200 | 158 | 100.0% | 33504 | 0.00% | 17.2 / 25 | 0 | 0 | 100.0% | 393 | 0 | 0 | 53.4 | 6.3% | 1.0% (104) |
+| 300 s | leader | 3 | 120.5 | 97.1 | 183.2 | 200 | 134 | 100.0% | 33583 | 0.00% | 19.3 / 28 | 0 | 0 | 100.0% | 393 | 0 | 0 | 53.4 | 12.3% | 1.2% (86) |
+| 300 s | find=5 | 1 | 120.5 | 107.5 | 200.0 | 200 | 200 | 100.0% | 33561 | 0.00% | 20.8 / 28 | 0 | 0 | 100.0% | 391 | 0 | 0 | 54.4 | 7.4% | 1.1% (92) |
+| 300 s | find=5 | 2 | 120.5 | 97.1 | 199.8 | 200 | 199 | 100.0% | 33504 | 0.34% | 17.6 / 26 | 0 | 0 | 100.0% | 384 | 0 | 0 | 54.4 | 9.6% | 1.0% (97) |
+| 300 s | find=5 | 3 | 120.5 | 96.2 | 200.0 | 200 | 200 | 100.0% | 33578 | 0.37% | 19.5 / 28 | 0 | 0 | 100.0% | 392 | 0 | 0 | 54.4 | 12.0% | 1.2% (86) |
+
+The column definitions are under "Re-measure after rows 33 to 36" below.
 
 ## Attempt 2 measurement (superseded by the re-measure after rows 33 to 36)
 

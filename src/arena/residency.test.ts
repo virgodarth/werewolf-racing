@@ -199,6 +199,17 @@ describe('residency (AC-FE-07 b to f)', () => {
     expect(r.allReady([{ roleId: 'R1', anim: 'run' }], failed)).toBe(false);
   });
 
+  it('RV-FE-S2-05: a strip whose texture creation fails does not hold the start line', async () => {
+    const host = new FakeHost();
+    host.create = () => Promise.reject(new Error('decode failed'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const r = new Residency(host, blobFor);
+    r.update([keyOf('R1', 'idle')]);
+    await flush();
+    expect(r.allReady([{ roleId: 'R1', anim: 'idle' }], new Set())).toBe(true);
+    warn.mockRestore();
+  });
+
   it('AC-FE-15 e: within 250 ms after a runner animation change at its crossing or at FINISHED a placeholder counts apart', () => {
     const host = new FakeHost();
     host.auto = false;

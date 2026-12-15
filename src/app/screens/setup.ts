@@ -69,10 +69,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const namesHead = el('div', 'names-head');
   const namesLabel = texts.bind(el('label', 'field-label'), 'names_label');
   const count = el('span', 'count');
+  count.dataset.testid = 'names-count';
   count.setAttribute('aria-live', 'polite');
   namesHead.append(namesLabel, count);
   const names = el('textarea', 'names-input');
   names.id = 'setup-names';
+  names.dataset.testid = 'setup-names';
   namesLabel.htmlFor = names.id;
   names.spellcheck = false;
   names.autocomplete = 'off';
@@ -178,7 +180,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     }
     const more = parsed.issues.length - SHOWN_ISSUES;
     if (more > 0) items.push(el('li', 'more', fill(s.issue_more, { k: more })));
-    if (parsed.count === 0) items.push(el('li', 'none', s.issue_none));
+    // An empty list: the reason shows once, beside the disabled Chia vai (RV-UX-SB-11).
     issues.hidden = items.length === 0;
     if (items.length) {
       const h = el('h2', undefined, parsed.count === 0 ? '' : s.issues_title);
@@ -204,10 +206,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     chips.replaceChildren(
       ...parsed.names.slice(0, MAX_NAMES).map((n, i) => {
         const li = el('li', 'chip');
+        li.dataset.testid = 'name-chip';
         li.append(el('span', 'chip-no', String(i + 1)), nameEl('span', 'chip-name', n));
         const tag = tagByName.get(i);
         if (tag) {
           li.classList.add('marked');
+          li.dataset.marked = tag;
           li.append(el('span', 'chip-tag', `⚠ ${s[tag]}`));
         }
         return li;

@@ -14,12 +14,15 @@ export function createVerificationScreen(arena: { host: HTMLElement; layer: HTML
   const scrim = el('div', 'verify-scrim');
   const panel = el('section', 'verify-panel');
   panel.setAttribute('role', 'status');
+  panel.tabIndex = -1; // takes focus when the race actions it hides held it (RV-UX-SB-02, RV-FE-S5-04)
   const kicker = texts.bind(el('p', 'verify-kicker'), 'ref');
   const title = el('h2', 'verify-title');
   const list = el('ol', 'verify-list');
   const note = texts.bind(el('p', 'verify-note'), 'ref_note');
   const bar = el('div', 'verify-bar');
-  panel.append(kicker, title, list, note, bar);
+  // Under reduced motion the bar does not fill: its length shows as text instead (RV-UX-SB-12).
+  const barTime = texts.bind(el('span', 'verify-bar-time'), 'secs', () => ({ t: ctx.lang === 'vi' ? '2,5' : '2.5' }));
+  panel.append(kicker, title, list, note, bar, barTime);
   root.append(scrim, panel);
   arena.layer.append(root);
   let snap: Snapshot | null = null;
@@ -49,6 +52,7 @@ export function createVerificationScreen(arena: { host: HTMLElement; layer: HTML
       arena.host.hidden = false;
       arena.host.dataset.flow = 'Verification';
       root.hidden = false;
+      panel.focus(); // the race actions that held focus are hidden by data-flow, or focus had already moved on to a toggle
       bar.classList.remove('run');
       void bar.offsetWidth;
       bar.classList.add('run');

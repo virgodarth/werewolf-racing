@@ -30,7 +30,7 @@ test('AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of 
   list.splice(50, 0, '');
   list.splice(120, 0, '   ');
   list.splice(170, 0, '');
-  const textarea = page.locator('#setup-names');
+  const textarea = page.getByTestId('setup-names');
   // Action 1: paste
   const ms = await textarea.evaluate(async (t: HTMLTextAreaElement, text) => {
     const t0 = performance.now();
@@ -98,9 +98,9 @@ test('TC-22: reduced motion', async ({ page }) => {
   expect(await running()).toBe(0);
   await skipWhenOffered(page, 60_000);
   await flowIs(page, 'Podium', 60_000);
-  await expect(page.locator('.confetti .piece').first()).toBeAttached();
+  await expect(page.getByTestId('confetti-piece').first()).toBeAttached();
   expect(await page.locator('.confetti').evaluate((c) => c.getAnimations({ subtree: true }).length)).toBe(0);
-  const canvas = page.locator('canvas.victory');
+  const canvas = page.getByTestId('victory-pose');
   await expect(canvas).toHaveAttribute('data-source', /placeholder|role/);
   // The strip is drawn (data-source set above); sample data-frame on every animation frame for 1 s of page time (RV-QA-02).
   const frames = await canvas.evaluate(
@@ -131,7 +131,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(screen(page, 'arena')).toBeVisible();
     await expect(startButton(page)).toBeFocused();
     await expect(page.getByRole('button', { name: 'Cuộc đua mới' })).toBeVisible();
-    await expect(page.locator('#ar-find-input')).toBeVisible();
+    await expect(page.getByTestId('find-input')).toBeVisible();
     await expect(page.getByRole('timer').first()).toHaveText('1:30');
     await expect(page.locator('.ar-board h2')).toHaveText('Vạch xuất phát');
     await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'UL');
@@ -173,7 +173,9 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await toReady(page, names(6), 30);
     await startButton(page).dblclick();
     await expect(restartButton(page)).toBeVisible();
-    await page.waitForTimeout(600);
+    // Both presses are handled before the countdown's next digit: a second countdown, a restart or a stop dialog
+    // would already show when "2" does (RVQ-01: a condition, not a fixed sleep).
+    await expect(page.locator('.countdown-digit')).toHaveText('2', { timeout: 3_000 });
     await stateIs(page, 'START_COUNTDOWN');
     await expect(page.getByRole('alertdialog')).toBeHidden();
     await restartButton(page).click(); // back to the start line, then the keyboard
@@ -181,10 +183,13 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(startButton(page)).toBeFocused();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(600);
+    await expect(page.locator('.countdown-digit')).toHaveText('2', { timeout: 3_000 });
     await stateIs(page, 'START_COUNTDOWN');
     await expect(page.getByRole('alertdialog')).toBeHidden();
+    // RV-UX-SA-03: the withdrawn Bắt đầu đua hands focus to the race controls group, never the body; at GO to Dừng đua
+    await expect(page.getByRole('group', { name: 'Chuẩn bị' })).toBeFocused();
     await stateIs(page, 'RACING', 5_000);
+    await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeFocused();
   });
 
   test('(d) at race time 0 Đếm lại is withdrawn', async ({ page }) => {
@@ -196,7 +201,8 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await expect(restartButton(page)).toBeHidden();
     await expect(page.getByRole('button', { name: 'Dừng đua' })).toBeFocused();
     // FE5-03 on the app: the strips were resident on the start line, so nothing pops in at GO.
-    await page.waitForTimeout(3_000);
+    // Three seconds of racing, read from the race clock (30 s preset), not a fixed sleep (RVQ-01).
+    await expect(page.getByRole('timer').first()).toHaveText('0:27', { timeout: 10_000 });
     await expect(arenaRoot(page)).toHaveAttribute('data-pop-in', '0');
   });
 });

@@ -29,7 +29,7 @@ export function placeRows(snap: Snapshot, lang: Lang, long = true): PlaceRow[] {
       lane: p.lane,
       name: who?.name ?? '',
       roleId: who?.roleId ?? '',
-      detail: random ? (long ? fill(s.ref_random, { m: p.pool ?? 0 }) : s.picked) : fill(s.secs, { t: timeText(p.atMs, lang) }),
+      detail: p.method === 'timeout' ? (long ? fill(s.ref_random, { m: p.pool }) : s.picked) : fill(s.secs, { t: timeText(p.atMs, lang) }),
       random,
     };
   });

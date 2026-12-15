@@ -48,6 +48,7 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
   find.append(findLabel, findInput, findLive, findList);
 
   const bands = el('div', 'bands');
+  bands.dataset.testid = 'bands';
   const foot = el('footer', 'reveal-foot');
   const newRace = texts.bind(button('btn-secondary', () => ctx.act.newRace()), 'new_race');
   const fairness = texts.bind(el('p', 'fairness'), 'fairness');
@@ -104,7 +105,9 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
       img.alt = '';
       portrait.append(img, dyn.role(el('span', 'role-name'), role));
     } else portrait = placeholderPortrait(dyn, role, density === 'large' ? 36 : 24);
-    face.append(nameEl('span', 'card-name', p.name), portrait);
+    const cardName = nameEl('span', 'card-name', p.name);
+    cardName.dataset.testid = 'card-name';
+    face.append(cardName, portrait);
     const back = el('div', 'card-back');
     back.setAttribute('aria-hidden', 'true');
     c.append(face, back);
@@ -132,8 +135,11 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
       if (!list) continue; // an empty band is omitted (DA-07)
       list.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.p.lane - b.p.lane)); // A-66 fold, Q-12
       const section = el('section', 'band');
+      section.dataset.testid = 'band';
       const h = el('h2', 'band-head');
-      h.append(factionChip(dyn, f), dyn.bind(el('span', 'band-count'), 'band_count', () => ({ n: list.length })));
+      const bandCount = dyn.bind(el('span', 'band-count'), 'band_count', () => ({ n: list.length }));
+      bandCount.dataset.testid = 'band-count';
+      h.append(factionChip(dyn, f), bandCount);
       const grid = el('ol', 'grid');
       for (const { p, role } of list) {
         const c = card(p, role, density);
@@ -208,6 +214,7 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
       for (const lane of r.lanes) {
         const li = el('li');
         const b = button('find-option', () => pick(lane));
+        b.dataset.testid = 'find-option';
         b.append(nameEl('span', '', snap.participants[lane]!.name));
         li.append(b);
         findList.append(li);

@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
-import { baselineY, candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, type Box } from './draw';
+import { baselineY, candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, ROWS, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FindCut } from './find';
@@ -17,7 +17,7 @@ import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
-import { ditherSpecks, planScenery, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
+import { ditherSpecks, finishLook, type FinishLook, planScenery, TrackScroll, SCENERY_PX, SCENERY_TEXTURE_BYTES } from './scenery';
 import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -28,6 +28,8 @@ export interface ArenaOptions {
   lang: Lang;
   onEvents(events: GameEvent[]): void;
   onFinishShown(): void;
+  /** Task 6.a counters (overlap pairs, tag collisions, x share): the harness only; off in the app (RV-FE-S2-06). */
+  measure?: boolean;
 }
 
 /** The shell's flow state (D19, R-017); the arena reads it for the camera and chrome only. */
@@ -83,7 +85,7 @@ export interface ArenaStats {
   /** Frames with the leader followed / another runner followed. */
   leaderFollowedFrames: number;
   otherFollowedFrames: number;
-  /** AC-FE-26 d: frames from 2 s after GO until the followed runner is within 10% of the finish, and those at 35% to 45%. */
+  /** AC-FE-26 d (row 39): frames from 2 s after GO until the followed runner reaches the line, and those at 35% to 45%. */
   xShareFrames: number;
   xShareInside: number;
   longestPanMs: number;
@@ -95,6 +97,11 @@ export interface ArenaStats {
   mostCoveredMeanShare: number;
   mostCoveredRunners: number;
   visibleTagsMax: number;
+  leadChanges: number;
+  leadBanners: number;
+  packSpreadSum: number;
+  packSpreadFrames: number;
+  packSpreadAt90: number;
 }
 const statsByHandle = new WeakMap<ArenaHandle, () => ArenaStats>();
 export const arenaStats = (h: ArenaHandle): ArenaStats | undefined => statsByHandle.get(h)?.();
@@ -205,8 +212,8 @@ class ArenaScene extends Phaser.Scene {
 }
 
 /** FR-62, A-182: sky, far hills (0.15), near trees and fence (0.5), the track with world-fixed dither, rows, markers, lines. */
-function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean): { markers: { pct: number; x: number }[] } {
-  const p = planScenery(view, AREA, reduced);
+function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean, travel: number, finishLook: FinishLook = 'checker'): { markers: { pct: number; x: number }[] } {
+  const p = planScenery(view, AREA, reduced, travel);
   const px = SCENERY_PX;
   g.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
@@ -268,7 +275,8 @@ function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolea
     g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
   }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
-  if (p.finishX !== null) {
+  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.flower).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
+  else if (p.finishX !== null && finishLook === 'checker') {
     for (let y = TRACK_TOP, i = 0; y < TRACK_END; y += px, i++) {
       g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);
       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
@@ -345,6 +353,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const motion = new Motion();
   const animClock = new AnimClock();
   const camera = new CameraView();
+  const trackScroll = new TrackScroll();
   const lead = new LeadAnnouncer();
   let flow: ArenaFlow = 'Ready';
   let still: number[] | null = null;
@@ -370,7 +379,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     longestPanMs: 0,
     drawnMax: 0,
     visibleTagsMax: 0,
+    leadChanges: 0,
+    leadBanners: 0,
+    packSpreadSum: 0,
+    packSpreadFrames: 0,
+    packSpreadAt90: -1,
   };
+  let measuredLeader: number | null = null;
   /** Row 35 report: RACING frames in which each lane was the most covered figure. */
   const mostCoveredCounts = new Map<number, number>();
   /** Harness-only trace for the finish e2e checks: what each drawn lane shows, and when. */
@@ -437,7 +452,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       motion.reset();
       animClock.reset();
       camera.reset();
+      trackScroll.reset();
       lead.reset();
+      measuredLeader = null;
       hold = null;
       racingSince = null;
       panStart = null;
@@ -473,13 +490,14 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       cutStartedAt = now;
     }
     const followed = found !== null && found < n ? found : leader;
-    const inTop = new Set(snap.top10);
-    const ranked = [...snap.top10];
-    for (let l = 0; l < n; l++) if (!inTop.has(l)) ranked.push(l);
+    const ranked = rankOrder(snap.top10, snap.positions);
     const atStart = state === 'READY' || state === 'START_COUNTDOWN';
     const cands = candidates(state, atStart ? Array.from({ length: n }, (_, l) => l) : ranked, found);
     const reduced = reducedMotion.matches;
-    const target = still
+    // RV-FE-S5-02 (Virgo, 2026-12-11): when every place is a random pick the still neither centres on nor draws the
+    // finish line; the camera frames the pack as in the race.
+    const look = finishLook(still !== null, snap.places);
+    const target = look === 'signal'
       ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }).span }
       : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: flow === 'FinalStretch' });
     const view = camera.step(target, followed, dt, reduced);
@@ -502,8 +520,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const pick = { drawn: drawnList };
     // Rank order of the drawn lanes (motion, strip priority); tags only for the camera candidates (A-173, row 34 (4)).
     const drawnSet = new Set(drawnList.map((d) => d.lane));
-    const rankOrder = atStart ? all : ranked;
-    const drawnRank = [followed, leader, ...rankOrder].filter((l, i, arr) => drawnSet.has(l) && arr.indexOf(l) === i);
+    const laneRank = atStart ? all : ranked;
+    // Strip priority: the followed runner and the leader first. Motion gets true rank order, so its "never ahead of
+    // the runner ranked above" clamp cannot pull anyone back onto a followed runner's x (RV-FE-S2-01).
+    const drawnRank = [followed, leader, ...laneRank].filter((l, i, arr) => drawnSet.has(l) && arr.indexOf(l) === i);
+    const drawnByRank = laneRank.filter((l) => drawnSet.has(l));
 
     const crossed = (l: number) => (snap.positions[l] ?? 0) >= 1;
     const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
@@ -526,12 +547,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (active && ready && n > 0) {
       trace.draws++;
       trace.at = now;
-      const { markers } = drawScenery(scene.scenery, view, reduced);
+      const { markers } = drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look);
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(
         dt,
-        drawnRank.map((l) => ({ lane: l, x: xOf(l), scale: (byLane.get(l) as { scale: number }).scale })),
+        drawnByRank.map((l) => ({ lane: l, x: xOf(l), scale: (byLane.get(l) as { scale: number }).scale })),
         positions,
         { anim: animOf, cut: true, reduced }, // x straight from the camera: the camera eases, and the draw rule saw these boxes
       );
@@ -601,6 +622,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const m = movedBy.get(d.lane) as { x: number; bob: number };
         return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
       });
+      const board = overlay.boardRect();
       const tags = layoutTags({
         figures,
         order: drawnRank, // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it)
@@ -608,10 +630,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         followed: followed === leader ? null : followed,
         size: (l, small) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), `${l === leader ? 'leader' : l === followed ? 'followed' : 'plain'}${small ? ' small' : ''}`),
         area: AREA_BOX,
+        avoid: board ? [board] : [],
       });
 
       const progress = planProgress(snap, followed === leader ? null : followed, view, findCut.pin !== null && findCut.pin < n ? findCut.pin : found);
       drawBar(scene.bar, progress);
+      const leadShown = lead.frame({ state, leader, now, winnerRecorded: !!snap.winner });
       overlay.update(snap, {
         board: boardRows(snap),
         tags,
@@ -624,11 +648,23 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           cut: cutLane === null || hold !== null ? null : { lane: cutLane, startedAt: cutStartedAt },
           now,
         },
-        lead: lead.frame({ state, leader, now, winnerRecorded: !!snap.winner }),
+        lead: leadShown,
         now,
       });
+      // Option D (row 40), harness only: lead changes and banners before the winner, and how spread the top 10 is.
+      if (options.measure && state === 'RACING' && !still && !snap.winner) {
+        if (measuredLeader !== null && leader !== measuredLeader) stats.leadChanges++;
+        measuredLeader = leader;
+        if (leadShown !== null) stats.leadBanners++;
+        const tenth = snap.top10[snap.top10.length - 1] ?? leader;
+        const at = (l: number) => Math.min(1, snap.positions[l] ?? 0);
+        const gap = at(leader) - at(tenth);
+        stats.packSpreadSum += gap;
+        stats.packSpreadFrames++;
+        if (stats.packSpreadAt90 < 0 && at(leader) >= 0.9) stats.packSpreadAt90 = gap;
+      }
 
-      if (state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
+      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -685,7 +721,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       stats.otherFollowedFrames++;
       if (lf50) stats.leaderFollowed50Frames++;
     }
-    if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 0.9) {
+    if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 1) {
       stats.xShareFrames++;
       const share = xOf(followed) / W;
       if (share >= FOLLOW_AT - 0.05 && share <= FOLLOW_AT + 0.05) stats.xShareInside++;
@@ -729,9 +765,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
     setFlow(f) {
       flow = f;
+      root.dataset.flow = f ?? ''; // CSS: the lead banner moves below the FinalStretch panel (RV-UX-SA-02)
     },
     showStill(p) {
       still = p ? p.map(cap1) : null;
+      // RV-UX-SB-04: Verification shows the still and the referee panel only: no name tags, no ranked list (A-179).
+      if (still) root.dataset.still = '';
+      else delete root.dataset.still;
     },
     destroy() {
       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)

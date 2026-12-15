@@ -3,6 +3,9 @@ import { existsSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { app, dealButton, evidence, fillSetup, names, openApp, raceToPodium, setLang, toReady } from './app-helpers';
 
+// The second preview's origin: 4174 by playwright.config.ts; a run on other ports (another preview holds 4173/4174) sets it.
+const SUBPATH_ORIGIN = process.env.E2E_SUBPATH_ORIGIN ?? 'http://127.0.0.1:4174';
+
 test('TC-17: no WebGL blocks the game with a panel on Setup', async ({ page }) => {
   await page.addInitScript(() => {
     const orig = HTMLCanvasElement.prototype.getContext;
@@ -41,7 +44,7 @@ test('TC-18: the build works from a project path', async ({ page }) => {
 
   const statuses: { url: string; status: number }[] = [];
   page.on('response', (r) => statuses.push({ url: r.url(), status: r.status() }));
-  await page.goto('http://127.0.0.1:4174/werewolf-racing/');
+  await page.goto(`${SUBPATH_ORIGIN}/werewolf-racing/`);
   await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   const initial = await page.evaluate(() =>
@@ -61,6 +64,6 @@ test('TC-18: the build works from a project path', async ({ page }) => {
   const strips = statuses.filter((s) => s.url.includes('/werewolf-racing/art/'));
   expect(strips.length).toBeGreaterThan(0);
   expect(strips.filter((s) => s.status !== 200)).toEqual([]);
-  expect(statuses.filter((s) => s.url.startsWith('http://127.0.0.1:4174/') && !s.url.includes('/werewolf-racing/'))).toEqual([]);
+  expect(statuses.filter((s) => s.url.startsWith(`${SUBPATH_ORIGIN}/`) && !s.url.includes('/werewolf-racing/'))).toEqual([]);
 });
 

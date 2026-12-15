@@ -2,15 +2,13 @@
 // and never writes to the snapshot (INV-2).
 
 // Version 5 camera (A-171, A-172, A-160): the followed runner at 40% of the race area, a span of 5% to 15% of the
-// track, a 400 ms pan when the followed runner changes, a 600 ms span ease, and a stop at the finish.
+// track, a 400 ms pan when the followed runner changes, a 600 ms span ease, and a hold at the finish.
 export const FOLLOW_AT = 0.4;
 export const MIN_SPAN = 0.05;
 /** FinalStretch: 70% of the minimum (FR-57). */
 export const MIN_SPAN_FINAL = 0.035;
 export const MAX_SPAN = 0.15;
 const SPARE = 0.03;
-/** Within 10% of the finish the camera stops with the finish line at 40% (NFR-21's exemption). */
-const FINISH_ZONE = 0.9;
 export const PAN_MS = 400;
 export const SPAN_EASE_MS = 600;
 
@@ -22,7 +20,8 @@ export interface View {
 }
 
 export function viewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }): View {
-  const center = input.followedPos >= FINISH_ZONE ? 1 : input.followedPos;
+  // Row 39 (Virgo, 2026-12-11, "Follow to the line"): follow the runner until it reaches the line, then hold there.
+  const center = input.followedPos > 1 ? 1 : input.followedPos;
   const min = input.finalStretch ? MIN_SPAN_FINAL : MIN_SPAN;
   let span = min;
   for (const p of input.candidatePositions) {
@@ -73,9 +72,9 @@ export class CameraView {
       center = this.pan.from + (target.center - this.pan.from) * k;
       if (k >= 1) this.pan = null;
     }
-    if (target.span !== this.view.span && (!this.spanTween || this.spanTween.to !== target.span)) {
-      this.spanTween = { from: this.view.span, to: target.span, elapsed: 0 };
-    }
+    // A moving target is retargeted in place, not restarted, so each ease completes in 600 ms (RV-FE-S2-02).
+    if (this.spanTween) this.spanTween.to = target.span;
+    else if (target.span !== this.view.span) this.spanTween = { from: this.view.span, to: target.span, elapsed: 0 };
     let span = this.view.span;
     if (this.spanTween) {
       this.spanTween.elapsed += dt;

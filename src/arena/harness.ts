@@ -7,6 +7,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
+import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
 
@@ -120,6 +121,7 @@ async function main(): Promise<void> {
     created.arenas++;
     handle = createArena(host, {
       game,
+      measure: true,
       roles,
       strings: arenaStrings[lang],
       lang,
@@ -208,7 +210,8 @@ async function main(): Promise<void> {
   const tick = (t: number) => {
     if (state === 'RACING' && goAt === null) goAt = t;
     if (findRank && goAt !== null && t - goAt >= 2000 && t - goAt < 1e9) {
-      const lane = game.snapshot().top10[findRank - 1] ?? null;
+      const snap = game.snapshot();
+      const lane = rankOrder(snap.top10, snap.positions)[findRank - 1] ?? null; // any rank 1 to 200 (RV-FE-S2-07)
       if (lane !== null) arenaHoldFollow(handle, lane);
       goAt = -1e12; // held once, for the rest of the race
     }

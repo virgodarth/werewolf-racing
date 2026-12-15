@@ -29,6 +29,26 @@ describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
     expect(edge!.x + size.w / 2).toBeLessThanOrEqual(30 + 12);
   });
 
+  it('RV-FE-S3-01: no shown tag sits under the ranked list; the leader and followed tags move behind it, plain tags hide', () => {
+    const board = { x0: 1053, y0: 56, x1: 1269, y1: 290 };
+    const hits = (t: { x: number; y: number; w: number; h: number }) => t.x < board.x1 && board.x0 < t.x + t.w && t.y < board.y1 && board.y0 < t.y + t.h;
+    const tags = layoutTags({
+      figures: [fig(0, 1240, 260), fig(1, 900, 400), fig(2, 1150, 250)],
+      order: [0, 2, 1],
+      leader: 0,
+      followed: 1,
+      size: () => size,
+      area: AREA,
+      avoid: [board],
+    });
+    const leader = tags.find((t) => t.lane === 0)!;
+    expect(leader.hidden).toBe(false);
+    expect(hits(leader)).toBe(false);
+    expect(leader.x + size.w).toBeLessThanOrEqual(1240 - 12); // still behind its figure
+    expect(tags.find((t) => t.lane === 2)!.hidden).toBe(true);
+    for (const t of tags.filter((x) => !x.hidden)) expect(hits(t)).toBe(false);
+  });
+
   it('AC-FE-10 c: tags stay inside the race area', () => {
     const [t] = layoutTags({ figures: [fig(0, 30, 70)], order: [0], leader: 0, followed: null, size: () => size, area: AREA });
     expect(t!.y).toBeGreaterThanOrEqual(AREA.y0);

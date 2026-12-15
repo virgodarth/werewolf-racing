@@ -65,6 +65,23 @@ describe('screenFor (AC-FE-17 a, R-017)', () => {
 });
 
 describe('createShell (A-126, AC-FE-17)', () => {
+  it('RV-FE-S4-03: a show that throws is retried on the next tick', () => {
+    const g = fakeGame('SETUP');
+    const { screens } = fakeScreens();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let fail = true;
+    screens.setup.show.mockImplementation(() => {
+      if (fail) throw new Error('boom');
+      return 0;
+    });
+    const shell = createShell({ game: g.game, screens, arena: null, onEvent: () => {}, now: () => 0 });
+    shell.tick();
+    expect(shell.current).toBeNull();
+    fail = false;
+    shell.tick();
+    expect(shell.current).toBe('setup');
+  });
+
   it('sync chooses the screen from the snapshot and the beats, hiding the old one first', () => {
     const g = fakeGame('SETUP');
     const { log, screens } = fakeScreens();

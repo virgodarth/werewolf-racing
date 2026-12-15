@@ -33,6 +33,21 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     expect([...xs].sort((a, b) => a - b)).toEqual(xs);
   });
 
+  it('RV-FE-S2-02: a span target that drifts every frame is still reached, at 60 Hz and 120 Hz', () => {
+    for (const dt of [1000 / 60, 1000 / 120]) {
+      const cam = new CameraView();
+      cam.step({ center: 0.5, span: 0.05 }, 1, dt, false);
+      let to = 0.1;
+      for (let t = 0; t < 3000; t += dt) {
+        to += 0.00001 * dt; // the pack spreads slowly: 0.1 to about 0.13 over 3 s
+        cam.step({ center: 0.5, span: to }, 1, dt, false);
+      }
+      expect(Math.abs(cam.view.span - to)).toBeLessThan(0.01); // within one 600 ms ease of drift (0.006)
+      for (let t = 0; t < 600 + dt; t += dt) cam.step({ center: 0.5, span: to }, 1, dt, false);
+      expect(cam.view.span).toBeCloseTo(to, 9); // a held target is reached in 600 ms
+    }
+  });
+
   it('AC-FE-11 c: a change of followed runner pans in 400 ms; under reduced motion it cuts', () => {
     const cam = new CameraView();
     cam.step({ center: 0.5, span: 0.05 }, 1, 16, false);
@@ -51,9 +66,19 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     expect(viewTarget({ followedPos: 0.5, candidatePositions: [0.5], finalStretch: true }).span).toBe(0.035);
   });
 
-  it('AC-FE-11 e: within 10% of the finish the camera stops with the finish line at 40%', () => {
+  it('AC-FE-11 e (amended 2026-12-11, handoff row 39, "Follow to the line"): the camera follows the followed runner to the line, then holds with the line at 40%, with no jump', () => {
     const v = viewTarget({ followedPos: 0.92, candidatePositions: [0.92, 0.93], finalStretch: false });
-    expect(at(1, v)).toBeCloseTo(0.4 * 1280, 9);
-    expect(viewTarget({ followedPos: 1.3, candidatePositions: [1.3], finalStretch: false }).center).toBe(1);
+    expect(at(0.92, v)).toBeCloseTo(0.4 * 1280, 9); // still followed inside the last 10%
+    expect(viewTarget({ followedPos: 0.999, candidatePositions: [0.999], finalStretch: false }).center).toBe(0.999);
+    const held = viewTarget({ followedPos: 1.3, candidatePositions: [1.3], finalStretch: false });
+    expect(held.center).toBe(1);
+    expect(at(1, held)).toBeCloseTo(0.4 * 1280, 9);
+    // no jump: from 0.85 past the line, the centre never moves more in a frame than the runner does
+    let prev = viewTarget({ followedPos: 0.85, candidatePositions: [0.85], finalStretch: false }).center;
+    for (let p = 0.85; p <= 1.05; p += 0.001) {
+      const c = viewTarget({ followedPos: p, candidatePositions: [p], finalStretch: false }).center;
+      expect(Math.abs(c - prev)).toBeLessThanOrEqual(0.001 + 1e-12);
+      prev = c;
+    }
   });
 });

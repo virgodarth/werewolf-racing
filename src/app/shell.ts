@@ -63,7 +63,7 @@ export interface Shell {
   tick(): void;
   /** Runs the handler over the events, then sync(); logs and never re-throws (A-126). */
   apply(events: GameEvent[]): void;
-  /** A command: its returned events take the same path as onEvents (AC-FE-10 c). */
+  /** A command: its returned events take the same path as onEvents (A-126). */
   command(run: (game: Game) => GameEvent[]): void;
   /** What the host's actions set; the shell reads them on every sync (R-017). */
   readonly beats: Omit<Beats, 'now'>;
@@ -135,7 +135,8 @@ export function createShell(opts: {
       if (snap.state === 'RACING' && !snap.winner && !beats.finalStretch && snap.clockSeconds !== null && finalStretchDue(snap.remainingMs, snap.clockSeconds))
         beats.finalStretch = true; // once per race, never after a winner (AC-FE-17 b)
       const next = flowFor(snap, { ...beats, now: opts.now() });
-      if (next !== flow || (current !== null && LIVE.has(current))) safeSync(snap);
+      // current is null after a show that threw: retry it (RV-FE-S4-03).
+      if (next !== flow || current === null || LIVE.has(current)) safeSync(snap);
     },
     apply,
     command: (run) => apply(run(game)),

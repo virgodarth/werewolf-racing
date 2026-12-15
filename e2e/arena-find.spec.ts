@@ -86,7 +86,7 @@ test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns 
       }),
   );
   await input(page).fill('thu ha');
-  await expect(live(page)).toContainText('Đã tìm thấy Thu Hà, hạng');
+  await expect(live(page)).toHaveText('Đã tìm thấy Thu Hà'); // no rank outside the leaderboard (RV-UX-SA-01)
   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà');
   await expectFollowed(page, 'Thu Hà');
   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');

@@ -15,12 +15,14 @@ export function boardRows(snap: { state: GameState; top10: readonly number[]; pa
   return { mode: 'top10', lanes };
 }
 
-/** AC-FE-12 c: the rows that change place, and by how many slots (positive: moved up); a newcomer has no old slot. */
-export function rowMoves(prev: readonly number[], next: readonly number[]): { lane: number; by: number }[] {
-  const out: { lane: number; by: number }[] = [];
+/**
+ * AC-FE-12 c as amended by row 41 ("Fixed rows, crossfade", V-01): each rank is a fixed row; the slots whose runner
+ * changed crossfade their name in place. Nothing slides, so two ranks never overlap.
+ */
+export function changedSlots(prev: readonly number[], next: readonly number[]): number[] {
+  const out: number[] = [];
   next.forEach((lane, i) => {
-    const was = prev.indexOf(lane);
-    if (was !== -1 && was !== i) out.push({ lane, by: was - i });
+    if (prev[i] !== lane) out.push(i);
   });
   return out;
 }

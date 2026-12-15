@@ -64,17 +64,12 @@ export interface Winner {
   atMs: number;
 }
 
-/** One of places 1 to P (P = min(3, runners), D20-3). */
-export interface Place {
-  place: number;
-  lane: number;
-  /** finish: from a crossing; timeout: a uniform pick at T over the runners not yet placed. */
-  method: WinMethod;
-  /** Race ms: the crossing time, or T for a timeout pick. */
-  atMs: number;
-  /** Timeout picks only: m, the number of runners the pick was drawn from. */
-  pool?: number;
-}
+/**
+ * One of places 1 to P (P = min(3, runners), D20-3). finish: from a crossing, at its race ms; timeout: a uniform pick
+ * at T over the runners not yet placed, with no time (Brief §6 `at_ms` null; Virgo 2026-12-11, RV-FE-S1-01) and m, the
+ * number of runners the pick was drawn from.
+ */
+export type Place = { place: number; lane: number } & ({ method: 'finish'; atMs: number; pool?: undefined } | { method: 'timeout'; atMs: null; pool: number });
 
 export type GameEvent =
   | { type: 'state'; state: GameState }

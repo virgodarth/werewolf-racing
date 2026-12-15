@@ -27,8 +27,8 @@ describe('race movement (A-36)', () => {
     expect(race.step).toBe(1);
     for (let i = 0; i < 5; i++) {
       const p = race.positions[i] as number;
-      expect(p).toBeGreaterThanOrEqual(0.75 * BASE);
-      expect(p).toBeLessThan(1.25 * BASE);
+      expect(p).toBeGreaterThanOrEqual(0.6 * BASE);
+      expect(p).toBeLessThan(1.4 * BASE);
       expect(race.speeds[i]).toBe(p); // first target equals initial speed: no change at step 1
     }
   });
@@ -44,7 +44,7 @@ describe('race movement (A-36)', () => {
     expect(s.draws).toBe(9);
   });
 
-  it('moves speed toward the target by at most 0.02 x base per step, within 0.75 to 1.25 x base', () => {
+  it('moves speed toward the target by at most 0.02 x base per step, within 0.4 to 1.6 x base', () => {
     const race = createRace(1);
     const s = createStream(3, STREAM_MOVEMENT);
     let prev = 0;
@@ -52,8 +52,8 @@ describe('race movement (A-36)', () => {
       stepRace(race, RULES, s);
       const v = race.speeds[0] as number;
       if (k > 1) expect(Math.abs(v - prev)).toBeLessThanOrEqual(0.02 * BASE + 1e-15);
-      expect(v).toBeGreaterThanOrEqual(0.75 * BASE - 1e-15);
-      expect(v).toBeLessThanOrEqual(1.25 * BASE + 1e-15);
+      expect(v).toBeGreaterThanOrEqual(0.4 * BASE - 1e-15); // one runner: no catch-up; 0.4 to 1.6 in the final stretch
+      expect(v).toBeLessThanOrEqual(1.6 * BASE + 1e-15);
       prev = v;
     }
   });

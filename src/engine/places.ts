@@ -10,8 +10,9 @@ export function placesFor(runners: number): number {
 
 /**
  * One step's crossings in place order: by crossing time; an exact tie is drawn from the tie-break stream
- * over the tied runners in lane order, while `open` places remain (BR-03). The first draw of a group is the
- * one decideWinner makes, so the winner and place 1 agree.
+ * over the tied runners in lane order, while `open` places remain (BR-03). In the winner's step `game.ts` takes
+ * place 1 from the recorded winner and orders only the other crossings here, so these draws come after
+ * decideWinner's on the same stream (RV-FE-S1-02).
  */
 export function orderCrossings(crossings: readonly Crossing[], open: number, tieBreak: Stream): Crossing[] {
   const sorted = [...crossings].sort((a, b) => a.t - b.t || a.lane - b.lane);
@@ -32,7 +33,8 @@ export function orderCrossings(crossings: readonly Crossing[], open: number, tie
  * timeout-stream pick over the m runners not yet placed, indexed in lane order (D20-3 rule 2, A-141).
  * With no crossing, place 1 is the first timeout draw over all runners, as in versions 1 to 4.
  */
-export function fillPlaces(order: readonly Place[], runners: number, expiryMs: number, timeout: Stream): Place[] {
+// expiryMs stays in the Brief's sketch signature; a timeout place carries no time (RV-FE-S1-01).
+export function fillPlaces(order: readonly Place[], runners: number, _expiryMs: number, timeout: Stream): Place[] {
   const total = placesFor(runners);
   const places = order.slice(0, total).map((p) => ({ ...p }));
   const placed = new Set(places.map((p) => p.lane));
@@ -41,7 +43,7 @@ export function fillPlaces(order: readonly Place[], runners: number, expiryMs: n
     for (let lane = 0; lane < runners; lane++) if (!placed.has(lane)) pool.push(lane);
     const lane = pool[nextInt(timeout, pool.length)] as number;
     placed.add(lane);
-    places.push({ place: places.length + 1, lane, method: 'timeout', atMs: expiryMs, pool: pool.length });
+    places.push({ place: places.length + 1, lane, method: 'timeout', atMs: null, pool: pool.length });
   }
   return places;
 }

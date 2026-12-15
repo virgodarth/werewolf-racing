@@ -2,9 +2,128 @@
 
 WI-20261210-01, FE lane attempt 1, 2026-12-10. Engine at commit `43ba0f0` (T-FE-05) with the stat suites of T-FE-07, branch `feat/WI-20261210-01-fe`.
 
-**Result:** every check of NFR-04, NFR-05, NFR-13 and NFR-24 passed on its primary seed range. No check needed the A-166 rerun. WI-01's stat suites also still pass on the changed engine.
+**Current result (option D, attempt 8):** see "Re-run on option D" below: every check passes on the D engine at the first run. The rest of this report is the version 5 engine before D.
+
+**Result (version 5, before D):** every check of NFR-04, NFR-05, NFR-13 and NFR-24 passed on its primary seed range. No check needed the A-166 rerun. WI-01's stat suites also still pass on the changed engine.
 
 **Gate:** Virgo decides the Task 6.b gate. Until his message is quoted in `handoff.md`, no task from T-FE-15 on starts (A-191).
+
+## Re-run on option D
+
+FE lane attempt 8, 2026-12-11. On 2026-12-11 Virgo asked that "the winner should not predictable until it finish", and he chose option D from the measured study `suspense-report.md` (handoff.md row 40). Option D adds mild catch-up, wider speed draws and a wider final stretch. All three are symmetric: the rules read only a runner's own position and the pack's mean position. Each lane takes the same number of draws as before, and no role, name or lane is read. The pacing table was recalibrated for D. Every number in this section is from this attempt's runs on the D engine; the sections below it are the version 5 engine before D.
+
+**Result:** every fairness and pacing check passes on D at the first run, so no rerun (A-166) was needed. The worst chi-square of a place per lane or per role is 12.070, against a limit of 18.475.
+
+### How it ran
+
+| Item | Value |
+|---|---|
+| Engine | the shipped engine with `option-D-full.patch` applied (`race.ts` speed rules, the recalibrated `RATIOS` in `pacing.ts`, two `race.test.ts` range updates) |
+| Calibration check (T-FE-05) | `CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts`, exit 0, 476 s. The printed table is identical, digit for digit, to `RATIOS` in `pacing.ts` (`diff` exit 0). `pacing.test.ts` then passed (10 tests) |
+| Stat suites | `pnpm test:stat`, exit 0: 47 passed, 1 skipped (the calibration), 374 s |
+| Engine suite | `pnpm exec vitest run src/engine`, exit 0, 168 tests |
+| Step budget (AC-FE-07 d) | median 0.264 ms for 300 steps of 200 runners over 20 runs (max 0.959 ms), limit 16 ms |
+
+### NFR-04: one winner and P places
+
+10,000 seeded races over 1 to 200 runners and the six presets each emitted one `winner` and P places (35.0 s).
+
+### NFR-05: 8-runner fairness for places 1 to 3
+
+100,000 races at the 30 s preset with pacing, 8-role fixture.
+
+| Check | Chi-square | Limit | Seeds |
+|---|---|---|---|
+| NFR-05 place 1 lane | 6.064 | 18.475 | 50000000+100000 |
+| NFR-05 place 1 role | 4.964 | 18.475 | 50000000+100000 |
+| NFR-05 place 2 lane | 3.776 | 18.475 | 50000000+100000 |
+| NFR-05 place 2 role | 10.977 | 18.475 | 50000000+100000 |
+| NFR-05 place 3 lane | 2.871 | 18.475 | 50000000+100000 |
+| NFR-05 place 3 role | 5.231 | 18.475 | 50000000+100000 |
+
+### NFR-13: pacing at every preset
+
+The first finish as a share of the clock. The window is 80% to 100% for 1 to 7 runners and 85% to 95% from 8 runners; the median band is 88% to 92%; at least 90% of races must fall inside the window.
+
+| Clock | Runners | Base s | Inside window | Median | p5 | p95 |
+|---|---|---|---|---|---|---|
+| 30 s | 1 | 27.0000 | 99.79% | 90.07% | 84.92% | 95.64% |
+| 30 s | 7 | 27.6675 | 100.00% | 90.04% | 87.72% | 92.38% |
+| 30 s | 8 | 27.7034 | 99.97% | 90.07% | 87.89% | 92.25% |
+| 30 s | 200 | 28.2682 | 100.00% | 89.99% | 88.97% | 90.80% |
+| 60 s | 1 | 54.0331 | 100.00% | 90.04% | 86.48% | 93.89% |
+| 60 s | 7 | 54.9387 | 100.00% | 90.00% | 88.36% | 91.65% |
+| 60 s | 8 | 55.0069 | 100.00% | 90.02% | 88.41% | 91.60% |
+| 60 s | 200 | 55.8479 | 100.00% | 90.01% | 89.20% | 90.62% |
+| 90 s | 1 | 81.0941 | 100.00% | 90.13% | 87.11% | 93.25% |
+| 90 s | 7 | 82.1530 | 100.00% | 90.00% | 88.58% | 91.34% |
+| 90 s | 8 | 82.2511 | 100.00% | 90.04% | 88.75% | 91.34% |
+| 90 s | 37 | 82.8135 | 100.00% | 90.04% | 89.15% | 90.79% |
+| 90 s | 200 | 83.3193 | 100.00% | 90.05% | 89.36% | 90.56% |
+| 120 s | 1 | 108.0842 | 100.00% | 90.08% | 87.44% | 92.82% |
+| 120 s | 7 | 109.3444 | 100.00% | 90.01% | 88.81% | 91.17% |
+| 120 s | 8 | 109.4135 | 100.00% | 90.02% | 88.87% | 91.14% |
+| 120 s | 200 | 110.6700 | 100.00% | 90.02% | 89.43% | 90.46% |
+| 180 s | 1 | 162.1222 | 100.00% | 90.09% | 87.98% | 92.26% |
+| 180 s | 7 | 163.6591 | 100.00% | 90.01% | 89.02% | 90.99% |
+| 180 s | 8 | 163.7341 | 100.00% | 90.02% | 89.05% | 90.92% |
+| 180 s | 200 | 165.2940 | 100.00% | 90.02% | 89.53% | 90.39% |
+| 300 s | 1 | 270.0000 | 100.00% | 90.00% | 88.35% | 91.69% |
+| 300 s | 7 | 272.1489 | 100.00% | 90.02% | 89.23% | 90.77% |
+| 300 s | 8 | 272.2302 | 100.00% | 90.01% | 89.26% | 90.72% |
+| 300 s | 200 | 274.2492 | 100.00% | 90.01% | 89.62% | 90.30% |
+
+The lowest share inside the window is 99.79%, for 1 runner at 30 s (wider speed draws spread a lone runner more); the bar is 90%.
+
+### NFR-24: places filled at T
+
+| Population | Kept | Acceptance | Time |
+|---|---|---|---|
+| no crossing | 100000 of 100000 | 100.00% | 19.3 s |
+| one crossing | 100000 of 394991 | 25.32% | 70.3 s |
+
+| Check | Chi-square | Limit | Seeds |
+|---|---|---|---|
+| NFR-24 none place 1 lanes | 6.624 | 18.475 | 130000000+100000 |
+| NFR-24 none place 1 roles | 8.245 | 18.475 | 130000000+100000 |
+| NFR-24 none place 2 lanes | 4.317 | 18.475 | 130000000+100000 |
+| NFR-24 none place 2 roles | 10.695 | 18.475 | 130000000+100000 |
+| NFR-24 none place 3 lanes | 5.983 | 18.475 | 130000000+100000 |
+| NFR-24 none place 3 roles | 4.410 | 18.475 | 130000000+100000 |
+| NFR-24 one place 2 lanes | 5.168 | 18.475 | 132000000+100000 |
+| NFR-24 one place 2 roles | 12.070 | 18.475 | 132000000+100000 |
+| NFR-24 one place 3 lanes | 3.853 | 18.475 | 132000000+100000 |
+| NFR-24 one place 3 roles | 2.408 | 18.475 | 132000000+100000 |
+
+### WI-01 suites on the D engine
+
+| Check | Statistic | Limit | Seeds |
+|---|---|---|---|
+| AC-FE-03 a position 0 | 0.623 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 1 | 17.335 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 2 | 4.084 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 3 | 8.460 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 4 | 4.741 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 5 | 16.060 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 6 | 13.950 | 18.475 | 10000000+100000 |
+| AC-FE-03 a position 7 | 10.262 | 18.475 | 10000000+100000 |
+| AC-FE-03 b 195x195 table | 37977.736 | 38474.5 | 30000000+100000 |
+| AC-FE-17 b 200 lanes | 223.600 | 248.33 | 70000000+10000 |
+| AC-FE-18 a timeout pick | 7.824 | 18.475 | 72000000+100000 |
+| AC-FE-18 b tie draw | 8.804 | 18.475 | 74000000+100000 |
+
+### Predictability (cited from the study)
+
+These figures are from `suspense-report.md` (the measured study Virgo chose from), not re-run in this attempt. "Leader at x% wins" is the share of races the runner leading at x% of the race goes on to win.
+
+| Measure | Before D | Option D |
+|---|---|---|
+| Leader at 50 / 80 / 95% wins, 8 runners | 45 / 65 / 83% | 17 / 28 / 55% |
+| Leader at 50 / 80 / 95% wins, 200 runners | 18.9 / 42 / 69% | 1.1 / 6.7 / 30% |
+| Lead changes per race, 8 / 200 runners | 11.8 / 22.4 | 16.6 / 30.5 |
+| Races with a lead change in the last 20%, 8 / 200 runners | 52 / 74% | 91 / 99% |
+| Winning margin, median, 8 runners | 0.33 s | 0.32 s |
+| Gap from 1st to 10th at 90%, 200 runners | 1.29% of track | 1.07% |
 
 ## How it ran
 

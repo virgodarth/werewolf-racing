@@ -50,6 +50,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
   const title = texts.bind(el('h1', 'podium-title'), 'podium');
   const steps = el('ol', 'podium-steps');
   const canvas = el('canvas', 'victory');
+  canvas.dataset.testid = 'victory-pose';
   canvas.width = SIZE;
   canvas.height = SIZE;
   canvas.setAttribute('aria-hidden', 'true');
@@ -91,7 +92,9 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         block.append(el('span', 'podium-no', String(r.place)));
         const roleName = el('p', 'podium-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
         roleName.lang = ctx.lang;
-        li.append(block, nameEl('p', 'podium-name', r.name), roleName, el('p', r.random ? 'podium-detail random' : 'podium-detail', r.detail));
+        const detail = el('p', r.random ? 'podium-detail random' : 'podium-detail', r.detail);
+        detail.dataset.testid = 'podium-detail';
+        li.append(block, nameEl('p', 'podium-name', r.name), roleName, detail);
         return li;
       }),
     );
@@ -109,34 +112,40 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     c.dataset.source = 'none';
     c.dataset.frame = '0';
     let raf = 0;
+    let running = false;
     const next = () => {
       rafs.delete(raf);
       raf = requestAnimationFrame(frame);
       rafs.add(raf);
     };
     const frame = () => {
-      if (mine !== token) return;
+      if (mine !== token || !source) return;
       const f = reduced ? 0 : Math.floor((performance.now() - started) / frameMs) % FRAMES;
-      if (source) {
-        g.clearRect(0, 0, size, size);
-        g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
-        c.dataset.frame = String(f);
-      }
-      if (!reduced || !source) next();
+      g.clearRect(0, 0, size, size);
+      g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
+      c.dataset.frame = String(f);
+      if (!reduced) next();
     };
-    next();
+    // No frame loop until a strip arrives, and none under reduced motion: one draw per strip (RV-FE-S5-03).
+    const use = (img: CanvasImageSource) => {
+      source = img;
+      if (reduced) frame();
+      else if (!running) {
+        running = true;
+        next();
+      }
+    };
     void loadImage(placeholderUrl(anim)).then((img) => {
       if (mine === token && c.dataset.source === 'none') {
-        source = tinted(img, role.color);
         c.dataset.source = 'placeholder';
+        use(tinted(img, role.color));
       }
     }, () => {});
     if (!ctx.art.failed.has(role.id))
       void loadImage(spriteUrl(role.id, anim)).then((img) => {
         if (mine !== token) return;
-        source = img;
         c.dataset.source = 'role';
-        if (reduced) next();
+        use(img);
       }, () => {});
   }
 
@@ -146,6 +155,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     confetti.replaceChildren(
       ...Array.from({ length: CONFETTI }, (_, i) => {
         const p = el('span', 'piece');
+        p.dataset.testid = 'confetti-piece';
         p.style.left = `${((i * 37) % 100) + 0.5}%`;
         p.style.top = `${(i * 53) % 90}px`;
         p.style.background = colours[i % colours.length] as string;

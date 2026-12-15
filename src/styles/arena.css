@@ -303,7 +303,7 @@
 .ar-find-input:focus-visible,
 .ar-follow:focus-visible {
   outline: 3px solid var(--color-focus-dark);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .ar-find-list {
   position: absolute;
@@ -340,6 +340,14 @@
   font: 600 13px/var(--lh-list) var(--font-text);
 }
 /* No rule hides .ar-find-live when empty: it must already be in the accessibility tree when text arrives (RV-UX-01). */
+/* A single match is shown by the cut notice; the line stays for screen readers only (RV-UX-SA-01). */
+.ar-find-live.quiet {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .ar-sr-only {
   position: absolute;
   width: 1px;
@@ -436,7 +444,13 @@
 .ar-row {
   grid-template-columns: 18px 1fr;
   gap: 6px;
-  min-height: 20px;
+  /* fixed rows (row 41, V-01): room for a name wrapped to two 11 px lines, Vietnamese marks included, so a wrapped
+     name is never cut and never moves the rows below */
+  min-height: 22px; /* overrides the 30 px of the base rule */
+  height: 22px;
+}
+.ar-row-name.wrap {
+  line-height: 11px;
 }
 .ar-board ul .ar-row {
   grid-template-columns: 1fr;
@@ -531,8 +545,12 @@
   white-space: nowrap;
 }
 .ar-progress .ar-course {
-  top: 47px;
-  left: 470px;
+  /* V-02: on the top row, ending 4 px before the bar's start, so the pin row below never covers it and nothing nears
+     the bottom edge */
+  top: 3px;
+  left: auto; /* the base rule's left: 40px would win over right */
+  right: 814px;
+  white-space: nowrap;
   color: var(--color-muted-on-plate);
   font: 400 9px/1.2 var(--font-text);
 }
@@ -544,7 +562,7 @@
 .ar-find {
   top: 668px;
   left: 11px;
-  gap: 6px;
+  gap: 10px; /* V-02: the label clear of the input's 3 px focus ring and its 3 px offset */
 }
 .ar-find-label {
   font-size: 10px;
@@ -561,11 +579,11 @@
   font-size: 12px;
 }
 .ar-pin {
-  top: 704px;
+  top: 701px; /* V-02: 6 px clear of the bottom edge */
   font-size: 9px;
 }
 .ar-find-live {
-  top: 52px;
+  top: 88px; /* below the cut notice, never over it (RV-UX-SA-01) */
   left: 11px;
   font-size: 10px;
 }
@@ -573,4 +591,16 @@
   top: 52px;
   left: 11px;
   font-size: 12px;
+}
+
+/* Verification's still (A-179, RV-UX-SB-04): the referee panel over the still, no name tags and no ranked list. */
+.ar-root[data-still] .ar-tags,
+.ar-root[data-still] .ar-board {
+  visibility: hidden;
+}
+
+/* FinalStretch: the "Nước rút" panel (52 to about 181 stage px) sits where the lead banner does; the banner moves below
+   it so sighted viewers still see a lead change (RV-UX-SA-02). */
+.ar-root[data-flow='FinalStretch'] .ar-banner {
+  top: 188px;
 }

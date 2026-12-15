@@ -42,7 +42,7 @@ async function switchAndCheck(page: Page, label: string): Promise<void> {
   }
   await expect(page.getByRole('group', { name: /^(Ngôn ngữ|Language)$/ })).toBeVisible();
   const stateBefore = await app(page).getAttribute('data-state');
-  const namesBefore = await page.locator('#setup-names').inputValue();
+  const namesBefore = await page.getByTestId('setup-names').inputValue();
   for (const lang of ['en', 'vi'] as const) {
     const button = lang === 'en' ? en : vi;
     // b: every string within 200 ms of the press, measured in the page
@@ -66,7 +66,7 @@ async function switchAndCheck(page: Page, label: string): Promise<void> {
   // b: state and the names typed unchanged (the race keeps running underneath, as it should)
   const after = await app(page).getAttribute('data-state');
   if (!['RACING', 'START_COUNTDOWN', 'FINISHED'].includes(stateBefore ?? '')) expect(after, label).toBe(stateBefore);
-  await expect(page.locator('#setup-names')).toHaveValue(namesBefore);
+  await expect(page.getByTestId('setup-names')).toHaveValue(namesBefore);
 }
 
 for (const size of [

@@ -1,6 +1,6 @@
 // Scenery (FR-62, A-155, A-182): the race area's backdrop, code-drawn into the arena's one canvas with Phaser
 // graphics, so it adds no texture and no image file. Reads only the camera view, never the engine.
-import { screenX, type View } from './camera';
+import { FOLLOW_AT, screenX, type View } from './camera';
 
 /** One scenery pixel is 4 screen px at 1080p: 8/3 stage px on the 1280x720 stage. */
 export const SCENERY_PX = (4 * 720) / 1080;
@@ -37,9 +37,33 @@ export interface SceneryPlan {
 
 const inside = (x: number, a: Area) => x >= a.x0 - 8 && x <= a.x0 + a.w + 8;
 
-export function planScenery(view: View, area: Area, reduced: boolean): SceneryPlan {
-  const pxPerTrack = area.w / view.span;
-  let scroll = (view.center - view.span * 0.4) * pxPerTrack;
+/** World x of the area's left edge at the current zoom. */
+const leftEdgePx = (view: View, w: number) => (view.center - view.span * FOLLOW_AT) * (w / view.span);
+
+/**
+ * Track scroll that follows camera travel at the current zoom but does not move when only the span changes, so the
+ * dither and the layers stay world-fixed through a span ease (RV-FE-S2-04).
+ */
+export class TrackScroll {
+  private last: View | null = null;
+  private px = 0;
+
+  at(view: View, w: number): number {
+    const prev = this.last;
+    // A jump wider than the view (a new race, the Verification still) starts afresh.
+    if (!prev || Math.abs(view.center - prev.center) > view.span) this.px = leftEdgePx(view, w);
+    else this.px += ((view.center - prev.center) * w) / view.span;
+    this.last = view;
+    return this.px;
+  }
+
+  reset(): void {
+    this.last = null;
+  }
+}
+
+export function planScenery(view: View, area: Area, reduced: boolean, travel = leftEdgePx(view, area.w)): SceneryPlan {
+  let scroll = travel;
   if (reduced) scroll = Math.floor(scroll / REDUCED_STEP) * REDUCED_STEP;
   const shift = (pos: number) => screenX(pos, view, area.x0, area.w);
   const markers: { pct: number; x: number }[] = [];
@@ -73,4 +97,13 @@ export function ditherSpecks(scroll: number, area: Area, rows: number): { x: num
     out.push({ x, y });
   }
   return out;
+}
+
+/** The finish line: checkered in the race; in Verification a 4 px signal line, or none when every place is random (A-179). */
+export type FinishLook = 'checker' | 'signal' | 'none';
+
+/** RV-FE-S5-02 (Virgo, 2026-12-11): the all-random Verification neither draws nor centres on the finish line. */
+export function finishLook(still: boolean, places: readonly { method: string }[] | undefined): FinishLook {
+  if (!still) return 'checker';
+  return places && places.length > 0 && places.every((p) => p.method === 'timeout') ? 'none' : 'signal';
 }

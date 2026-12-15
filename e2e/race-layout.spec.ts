@@ -91,3 +91,70 @@ test.describe('(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, lea
     }
   }
 });
+
+/** V-02: the glyph boxes of every text in the bottom band (bar labels, count, the pin) against the band and the stage. */
+const bandText = (page: Page) =>
+  page.evaluate(() => {
+    const stage = document.querySelector('[data-testid=arena-stage]')!.getBoundingClientRect();
+    const band = document.querySelector('.ar-progress')!.getBoundingClientRect();
+    const out: { text: string; bottom: number; top: number; left: number; right: number }[] = [];
+    const roots = [document.querySelector('.ar-progress')!, document.querySelector('[data-testid=strip-pin]')!];
+    for (const root of roots) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement!;
+        if (!n.textContent!.trim() || el.closest('[hidden]') || getComputedStyle(el).visibility === 'hidden') continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const b of range.getClientRects()) out.push({ text: n.textContent!, top: b.top, bottom: b.bottom, left: b.left, right: b.right });
+      }
+    }
+    return { scale: stage.width / 1280, stage: { top: stage.top, bottom: stage.bottom, left: stage.left, right: stage.right }, band: { top: band.top, bottom: band.bottom }, boxes: out };
+  });
+
+for (const size of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+  test(`V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at ${size.width}x${size.height}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(size);
+    // find=5 pins a runner, so the pin label is measured too
+    await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi&find=5');
+    await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+    for (const lang of ['vi', 'en'] as const) {
+      if (lang === 'en') await page.evaluate(() => window.__arenaTest!.setLang('en'));
+      await expect.poll(async () => (await bandText(page)).boxes.some((b) => /người tham gia|participants/.test(b.text))).toBe(true);
+      const { scale, stage, band, boxes } = await bandText(page);
+      const margin = 4 * scale; // a 6 px clear margin at 1080p: no text reaches the bottom edge
+      for (const b of boxes) {
+        expect(b.bottom, `${lang} "${b.text}" bottom`).toBeLessThanOrEqual(Math.min(band.bottom, stage.bottom) - margin);
+        expect(b.top, `${lang} "${b.text}" top`).toBeGreaterThanOrEqual(band.top);
+        expect(b.left, `${lang} "${b.text}" left`).toBeGreaterThanOrEqual(stage.left + margin);
+        expect(b.right, `${lang} "${b.text}" right`).toBeLessThanOrEqual(stage.right - margin);
+      }
+    }
+  });
+}
+
+for (const size of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+  test(`V-02 on the app: the bottom band's texts sit inside the band at ${size.width}x${size.height}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(size);
+    await openApp(page, '?seed=7');
+    await toReady(page, names(200), 60);
+    await startButton(page).click();
+    await flowIs(page, 'Racing', 15_000);
+    await page.getByTestId('find-input').fill('Người chạy 148');
+    await expect(page.getByTestId('strip-pin')).toBeVisible();
+    const { scale, stage, band, boxes } = await bandText(page);
+    expect(boxes.length).toBeGreaterThan(3);
+    for (const b of boxes) {
+      expect(b.bottom, `"${b.text}" bottom`).toBeLessThanOrEqual(Math.min(band.bottom, stage.bottom) - 4 * scale);
+      expect(b.left, `"${b.text}" left`).toBeGreaterThanOrEqual(stage.left + 4 * scale);
+      expect(b.right, `"${b.text}" right`).toBeLessThanOrEqual(stage.right - 4 * scale);
+    }
+    // the pin never covers the count, and the find label stays clear of the input's focus ring
+    const r = (sel: string) => page.locator(sel).evaluate((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; });
+    const [count, pin, label, input] = [await r('.ar-course'), await r('[data-testid=strip-pin]'), await r('.ar-find-label'), await r('[data-testid=find-input]')];
+    expect(count.r <= pin.l || pin.r <= count.l || count.b <= pin.t || pin.b <= count.t, 'pin over the count').toBe(true);
+    expect(label.r, 'find label into the input and its ring').toBeLessThanOrEqual(input.l - 6 * scale);
+  });
+}

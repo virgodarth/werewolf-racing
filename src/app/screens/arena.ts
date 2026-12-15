@@ -6,7 +6,7 @@ import type { Snapshot } from '../../engine';
 import { clockText } from '../clock-text';
 import type { AppContext, Screen } from '../context';
 import { Countdown } from '../countdown';
-import { button, el, fitStage, Texts } from '../dom';
+import { button, el, focusLost, typing, fitStage, Texts } from '../dom';
 import { timeText } from '../results-text';
 import { fill, type AppStrings, type Lang } from '../strings';
 import { createStopDialog, type StopDialog } from './stop-dialog';
@@ -23,8 +23,14 @@ export interface ArenaScreen extends Screen {
 
 /** Dừng đua: in the countdown and while RACING until a winner is recorded (A-60, A-71, A-198). */
 const stoppable = (s: Snapshot) => s.state === 'START_COUNTDOWN' || (s.state === 'RACING' && !s.winner);
-/** AC-FE-21 a, d, A-203: the winner card and the finished count show only once a winner is recorded. */
-export const finishingChrome = (s: Pick<Snapshot, 'winner'>): { card: boolean; count: boolean } => ({ card: !!s.winner, count: !!s.winner });
+/**
+ * AC-FE-21 a, d, A-203: the winner card and the finished count show only once a runner has crossed. At T with nobody
+ * across the engine still records a timeout winner, so the key is a finish, not any winner (RV-FE-S4-01).
+ */
+export const finishingChrome = (s: Pick<Snapshot, 'winner'>): { card: boolean; count: boolean } => {
+  const crossed = s.winner?.method === 'finish';
+  return { card: crossed, count: crossed };
+};
 
 /** FR-70, A-206: offered once P places are decided by crossings and some runner is still running. */
 export const skippable = (s: Pick<Snapshot, 'state' | 'finishedCount' | 'participants'>): boolean => {
@@ -51,6 +57,11 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   count.dataset.testid = 'finished-count';
   const actions = el('div', 'race-actions');
   actions.append(start, newRace, restart, stop, skip, count);
+  // In the countdown a withdrawn Bắt đầu đua hands focus to this group, not onto Đếm lại, so a second Enter does
+  // nothing (FR-14); Tab reaches Đếm lại and Dừng đua from here (RV-UX-SA-03).
+  actions.tabIndex = -1;
+  actions.setAttribute('role', 'group');
+  texts.bind(actions, 'st_countdown', undefined, 'aria-label');
   const dialog: StopDialog = createStopDialog(texts, stop, () => ctx.act.stop());
 
   // FinalStretch (FR-57): the top-bar clock hides and this panel holds "Nước rút" and the clock at 120 px (1080p).
@@ -66,8 +77,10 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   card.dataset.testid = 'winner-card';
   const cardHead = el('p', 'winner-card-head');
   const cardName = el('p', 'winner-card-name');
+  cardName.dataset.testid = 'winner-name';
   cardName.lang = 'vi';
   const cardRole = el('p', 'winner-card-role');
+  cardRole.dataset.testid = 'winner-role';
   card.append(cardHead, cardName, cardRole);
 
   layer.append(stretch, card, countdown.root, dialog.root);
@@ -78,7 +91,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   function renderCard(s: Snapshot): void {
     const w = s.winner;
     card.hidden = !finishingChrome(s).card;
-    if (!w) return;
+    if (!w || card.hidden) return;
     const p = s.participants[w.lane];
     const role = p ? ctx.roles.get(p.roleId) : undefined;
     const head = `${ctx.strings.winner} · ${fill(ctx.strings.crossed, { t: timeText(w.atMs, ctx.lang) })}`;
@@ -95,20 +108,26 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     snap = s;
     const flow = ctx.flow;
     host.dataset.flow = flow ?? '';
+    // Read before any control is withdrawn: hiding the focused one moves focus to the body at once.
+    const owned = actions.contains(document.activeElement) || dialog.root.contains(document.activeElement);
     const ready = s.state === 'READY';
     start.hidden = !ready;
     newRace.hidden = !ready;
-    const restartFocused = document.activeElement === restart;
     restart.hidden = s.state !== 'START_COUNTDOWN';
     stop.hidden = !stoppable(s);
-    // AC-FE-19 d: withdrawn at race time 0; focus moves to the next top-bar control.
-    if (restartFocused && restart.hidden && !stop.hidden) stop.focus();
     if (stop.hidden) dialog.close();
     const canSkip = skippable(s);
-    if (canSkip && skip.hidden) {
-      skip.hidden = false;
-      skip.focus(); // the focused primary once P places are decided (AC-FE-21 c)
-    } else if (!canSkip) skip.hidden = true;
+    const skipNew = canSkip && skip.hidden;
+    skip.hidden = !canSkip;
+    // AC-FE-21 c: the focused primary once P places are decided, unless the host is typing (RV-FE-S4-02, Virgo 2026-12-11).
+    if (skipNew && !typing()) skip.focus();
+    // A withdrawn control or a closed dialog hands focus to the next control: AC-FE-19 d (Đếm lại at GO to Dừng đua),
+    // Dừng đua at the winner to Xem kết quả or the toggles (RV-FE-S4-04), Bắt đầu đua to the countdown group.
+    else if (owned && (focusLost() || (document.activeElement === actions && s.state !== 'START_COUNTDOWN'))) {
+      const next = s.state === 'START_COUNTDOWN' ? actions : [skip, stop].find((b) => !b.hidden);
+      const fallback = handle?.controlsSlot.querySelector<HTMLElement>('button:not([hidden]):not([aria-disabled="true"])');
+      (next ?? fallback)?.focus();
+    }
     count.hidden = !finishingChrome(s).count; // nobody crossed at T: no count (A-203)
     const n = fill(ctx.strings.finished, { n: s.finishedCount, N: s.participants.length });
     if (count.textContent !== n) count.textContent = n;

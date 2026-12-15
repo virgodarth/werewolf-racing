@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { boardRows, LeadAnnouncer, rowMoves } from './board';
+import { boardRows, changedSlots, LeadAnnouncer } from './board';
+import overlaySource from './overlay.ts?raw';
 
 const participants = Array.from({ length: 30 }, (_, l) => ({ lane: l }));
 
@@ -18,14 +19,23 @@ describe('the one ranked list (AC-FE-12 b, e)', () => {
     expect(boardRows({ state: 'FINISHED', top10, participants, rankings }).lanes).toEqual(rankings.slice(0, 10).map((r) => r.lane));
   });
 
-  it('AC-FE-12 e: exactly one list: one mode per frame', () => {
-    expect(['start', 'top10']).toContain(boardRows({ state: 'RACING', top10: [], participants }).mode);
+  it('AC-FE-12 e (RV-FE-S3-02): exactly one list: the overlay keeps one list element and swaps it, never adds a second', () => {
+    // a new list replaces the old one in place; the field starts as the one list
+    expect(overlaySource.match(/'leaderboard-list'/g)).toHaveLength(2);
+    expect(overlaySource).toMatch(/this\.board\.replaceWith\(list\);\s*this\.board = list;/);
+    expect(overlaySource.match(/append\([^)]*this\.board\b/g) ?? []).toHaveLength(1);
+    // and the mode follows the state: the unranked start list only before GO
+    expect(boardRows({ state: 'READY', top10: [], participants }).mode).toBe('start');
+    expect(boardRows({ state: 'RACING', top10: [], participants }).mode).toBe('top10');
+    expect(boardRows({ state: 'FINISHED', top10: [], participants }).mode).toBe('top10');
   });
 
-  it('AC-FE-12 c: a row that changes place moves from its old slot to its new one; rows that stay do not move', () => {
-    expect(rowMoves([1, 2, 3], [2, 1, 3])).toEqual([{ lane: 2, by: 1 }, { lane: 1, by: -1 }]);
-    expect(rowMoves([1, 2, 3], [1, 2, 3])).toEqual([]);
-    expect(rowMoves([1, 2, 3], [4, 1, 2])).toEqual([{ lane: 1, by: -1 }, { lane: 2, by: -1 }]); // a newcomer slides in from below
+  it('AC-FE-12 c (amended 2026-12-11, handoff row 41, "Fixed rows, crossfade"): only the slots whose runner changed crossfade; no row moves', () => {
+    expect(changedSlots([1, 2, 3], [2, 1, 3])).toEqual([0, 1]);
+    expect(changedSlots([1, 2, 3], [1, 2, 3])).toEqual([]);
+    expect(changedSlots([1, 2, 3], [4, 1, 2])).toEqual([0, 1, 2]);
+    expect(changedSlots([1, 2], [1, 2, 3])).toEqual([2]); // a new slot fades in
+    expect(overlaySource).not.toMatch(/translateY/); // V-01: nothing slides, so two ranks never overlap
   });
 });
 
