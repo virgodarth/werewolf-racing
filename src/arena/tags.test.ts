@@ -49,6 +49,15 @@ describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
     for (const t of tags.filter((x) => !x.hidden)) expect(hits(t)).toBe(false);
   });
 
+  it('RV-FE2-04: a leader tag moved out from under the list never lands on the followed runner\'s tag', () => {
+    const board = { x0: 1053, y0: 56, x1: 1269, y1: 290 };
+    const tags = layoutTags({ figures: [fig(1, 1060, 260), fig(0, 1240, 260)], order: [0, 1], leader: 0, followed: 1, size: () => ({ w: 100, h: 20 }), area: AREA, avoid: [board] });
+    const [a, b] = tags.filter((t) => !t.hidden);
+    expect(tags.every((t) => !t.hidden)).toBe(true);
+    expect(a!.x < b!.x + b!.w && b!.x < a!.x + a!.w && a!.y < b!.y + b!.h && b!.y < a!.y + a!.h).toBe(false);
+    for (const t of [a!, b!]) expect(t.x < board.x1 && board.x0 < t.x + t.w && t.y < board.y1 && board.y0 < t.y + t.h).toBe(false);
+  });
+
   it('AC-FE-10 c: tags stay inside the race area', () => {
     const [t] = layoutTags({ figures: [fig(0, 30, 70)], order: [0], leader: 0, followed: null, size: () => size, area: AREA });
     expect(t!.y).toBeGreaterThanOrEqual(AREA.y0);
