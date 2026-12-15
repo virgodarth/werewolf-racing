@@ -3,7 +3,10 @@
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
 import { createArena, preloadArt, type ArenaFlow, type ArenaHandle } from '../arena';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
+import type { Audio } from './audio';
+import { cueView, type Hint } from './audio/cues';
 import type { AppContext, Screen } from './context';
+import { countdownDigit } from './countdown';
 import { finalStretchDue, flowFor, type Beats, type Flow } from './flow';
 import { loadRoster } from './registry';
 import { createArenaScreen } from './screens/arena';
@@ -98,7 +101,11 @@ export function createShell(opts: {
   const sync = (snap = game.snapshot()) => {
     flow = flowFor(snap, { ...beats, now: opts.now() });
     const want = screenFor(flow, snap.state);
-    opts.onSync?.(snap, flow);
+    try {
+      opts.onSync?.(snap, flow);
+    } catch (e) {
+      console.error('shell: onSync failed', e); // A-361: the screens still update for this sync
+    }
     arena?.setActive(want === 'arena' || want === 'verification');
     arena?.setFlow?.(flow === 'Rules' || flow === 'Assembly' ? 'Ready' : flow);
     if (want === current) {
@@ -181,6 +188,57 @@ export function seedSequence(debug: number | null, draw: () => number): () => nu
   };
 }
 
+/**
+ * A-361, AC-FE-07 e: the page's part of each sync. The flow and the dataset come first; the audio call comes last in
+ * its own try, so a throw there never leaves the screens reading a stale ctx.flow.
+ */
+export function syncPage(snap: Snapshot, flow: Flow, ctx: Pick<AppContext, 'flow'>, root: { dataset: DOMStringMap }, audio: ((snap: Snapshot, flow: Flow) => void) | null): void {
+  ctx.flow = flow;
+  root.dataset.state = snap.state;
+  root.dataset.flow = flow;
+  try {
+    audio?.(snap, flow);
+  } catch (e) {
+    console.error('shell: audio update failed', e);
+  }
+}
+
+type UnlockTarget = Pick<Document, 'addEventListener' | 'removeEventListener'>;
+const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'keydown'] as const;
+
+/**
+ * FR-72, A-231, Q-21: one context for the page, created or resumed on the first gesture by a capture-phase passive
+ * listener, so a gesture before the audio chunk loads still unlocks. It never prevents or stops the event, and it
+ * removes itself once the context runs. A context that cannot be created leaves nothing attached (Q-12).
+ */
+export function listenForUnlock(doc: UnlockTarget, make: () => BaseAudioContext, onContext: (ctx: BaseAudioContext) => void): { readonly ctx: BaseAudioContext | null } {
+  let ctx: BaseAudioContext | null = null;
+  const opts = { capture: true, passive: true } as const;
+  const done = () => UNLOCK_EVENTS.forEach((t) => doc.removeEventListener(t, handler, opts));
+  function handler() {
+    try {
+      if (!ctx) {
+        ctx = make();
+        onContext(ctx);
+      }
+      if (ctx.state === 'running') return done();
+      void (ctx as AudioContext)
+        .resume?.()
+        .then(() => ctx?.state === 'running' && done())
+        .catch(() => {});
+    } catch (e) {
+      console.error('shell: no audio context', e);
+      done();
+    }
+  }
+  UNLOCK_EVENTS.forEach((t) => doc.addEventListener(t, handler, opts));
+  return {
+    get ctx() {
+      return ctx;
+    },
+  };
+}
+
 /** The SETUP snapshot shown while the roster loads, before the Game exists. */
 const BOOT: Snapshot = { state: 'SETUP', seed: null, clockSeconds: null, remainingMs: 0, participants: [], positions: [], top10: [], finishedCount: 0, lastRaceStopped: false };
 
@@ -196,6 +254,21 @@ export function startApp(root: HTMLElement): void {
   let game: Game | null = null;
   const nextRaceSeed = seedSequence(debugSeed(location.search), drawSeed);
   const options = createOptions();
+  /** A-362: the host command that took effect, set inside the command and consumed by the next view. */
+  let hint: Hint | null = null;
+  let audio: Audio | null = null;
+  let soundOn = true;
+  const unlock = listenForUnlock(document, () => new AudioContext(), (c) => audio?.attach(c));
+  // A-308: loaded by dynamic import(); a gesture first hands over the context here, a chunk first gets it by attach().
+  void import('./audio')
+    .then((m) => (audio = m.createAudio(unlock.ctx, !soundOn)))
+    .catch((e: unknown) => console.error('shell: audio unavailable', e));
+  const playCues = (snap: Snapshot, flow: Flow) => {
+    const h = hint;
+    hint = null; // cleared before the call, so a throw cannot leave it set
+    const digit = flow === 'Countdown' && ctx.startedAt !== null ? countdownDigit(ctx.startedAt, performance.now()) : null;
+    audio?.update(cueView(snap, flow, digit, h));
+  };
   /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
   let bootRules = options.get().showRules;
 
@@ -248,6 +321,7 @@ export function startApp(root: HTMLElement): void {
         run((g) => {
           const events = restartStep(g, performance.now());
           if (g.snapshot().state === 'READY') {
+            hint = 'restartCountdown';
             ctx.startedAt = null;
             options.unlock();
           }
@@ -256,6 +330,7 @@ export function startApp(root: HTMLElement): void {
       stop: () =>
         run((g) => {
           const r = stopStep(g, performance.now());
+          if (r.cancelled) hint = 'stop';
           if (r.cancelled && shell) {
             ctx.standings = r.kept;
             shell.beats.cancelledAt = performance.now();
@@ -263,7 +338,13 @@ export function startApp(root: HTMLElement): void {
           }
           return r.events;
         }),
-      skip: () => run((g) => g.skipToResults(performance.now())),
+      skip: () =>
+        run((g) => {
+          const events = g.skipToResults(performance.now());
+          // A-362: [] is a refusal; a catch-up that reached the clock's end finished by expiry (C9, not C10).
+          if (events.length > 0 && g.snapshot().remainingMs > 0) hint = 'skip';
+          return events;
+        }),
       showResults: () => {
         if (!shell) return;
         shell.beats.resultsShown = true;
@@ -271,13 +352,19 @@ export function startApp(root: HTMLElement): void {
       },
       raceAgain: () => {
         resetBeats({ atStartLine: true });
-        run((g) => g.restart(nextRaceSeed()));
+        run((g) => {
+          hint = 'raceAgain';
+          return g.restart(nextRaceSeed());
+        });
       },
       newRace: () => {
         ctx.standings = null;
         toSetupBeats();
         // From the standings the engine is already in SETUP; newRace() then returns [] and the sync shows Rules or Setup.
-        run((g) => g.newRace());
+        run((g) => {
+          hint = 'newRace';
+          return g.newRace();
+        });
       },
     },
   };
@@ -291,7 +378,10 @@ export function startApp(root: HTMLElement): void {
     for (const s of Object.values(screens)) s.setLang(ctx.strings, next);
     arena?.setStrings(ctx.strings, next);
   };
-  const toggles = createToggles(lang, setLang);
+  const toggles = createToggles(lang, setLang, (on) => {
+    soundOn = on; // held for an audio module that has not loaded yet (A-365)
+    audio?.setMuted(!on);
+  });
   const arenaScreen = createArenaScreen(root, ctx);
   const screens: Record<ScreenName, Screen> = {
     rules: createRulesScreen(root, ctx),
@@ -355,11 +445,7 @@ export function startApp(root: HTMLElement): void {
           onEvent,
           now: () => performance.now(),
           initial: bootShown ?? undefined,
-          onSync: (snap, flow) => {
-            ctx.flow = flow;
-            root.dataset.state = snap.state;
-            root.dataset.flow = flow;
-          },
+          onSync: (snap, flow) => syncPage(snap, flow, ctx, root, playCues),
         });
         shell.beats.rules = bootRules;
         preload(r.roles);
