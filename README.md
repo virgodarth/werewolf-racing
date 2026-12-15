@@ -169,7 +169,7 @@ Every cue is generated in the browser with the Web Audio API. The build holds no
 
 `window.__audioLog` lists every cue the app started, stopped, cut or dropped, with cue ID and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
 
-## Deploy to GitHub Pages
+## Deploy the production build to GitHub Pages
 
 The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
 
