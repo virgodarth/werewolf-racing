@@ -27,6 +27,27 @@ export function changedSlots(prev: readonly number[], next: readonly number[]): 
   return out;
 }
 
+/** RV-FE2-03: a crossfade starts from half opacity, so a row is never blank. */
+export const FADE_FROM = 0.5;
+/** RV-FE2-03: a slot that changed within this long swaps its next name at once, so a churning rank does not flicker. */
+export const FADE_QUIET_MS = 500;
+
+/** Per-slot crossfade decisions: fade only when the slot was quiet for FADE_QUIET_MS before this change. */
+export class SlotFades {
+  private readonly last = new Map<number, number>();
+
+  /** Records a change of slot `i` at `now`; true when it should crossfade. */
+  change(i: number, now: number): boolean {
+    const before = this.last.get(i);
+    this.last.set(i, now);
+    return before === undefined || now - before >= FADE_QUIET_MS;
+  }
+
+  reset(): void {
+    this.last.clear();
+  }
+}
+
 export const LEAD_GAP_MS = 3000;
 export const LEAD_QUIET_MS = 2000;
 

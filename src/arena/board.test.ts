@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardRows, changedSlots, LeadAnnouncer } from './board';
+import { boardRows, changedSlots, FADE_FROM, LeadAnnouncer, SlotFades } from './board';
 import overlaySource from './overlay.ts?raw';
 
 const participants = Array.from({ length: 30 }, (_, l) => ({ lane: l }));
@@ -28,6 +28,18 @@ describe('the one ranked list (AC-FE-12 b, e)', () => {
     expect(boardRows({ state: 'READY', top10: [], participants }).mode).toBe('start');
     expect(boardRows({ state: 'RACING', top10: [], participants }).mode).toBe('top10');
     expect(boardRows({ state: 'FINISHED', top10: [], participants }).mode).toBe('top10');
+  });
+
+  it('RV-FE2-03: a slot fades from 0.5 when its name changes, but a second change within 500 ms swaps at once', () => {
+    expect(FADE_FROM).toBe(0.5);
+    const f = new SlotFades();
+    expect(f.change(3, 1000)).toBe(true); // first change: crossfade
+    expect(f.change(3, 1300)).toBe(false); // 300 ms later: no new fade
+    expect(f.change(3, 1700)).toBe(false); // still churning: 400 ms after the last change
+    expect(f.change(3, 2300)).toBe(true); // quiet for 600 ms: fades again
+    expect(f.change(4, 2300)).toBe(true); // other slots are independent
+    f.reset();
+    expect(f.change(3, 2400)).toBe(true);
   });
 
   it('AC-FE-12 c (amended 2026-12-11, handoff row 41, "Fixed rows, crossfade"): only the slots whose runner changed crossfade; no row moves', () => {

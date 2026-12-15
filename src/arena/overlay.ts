@@ -1,7 +1,7 @@
 // HTML overlay (A-108): top bar, name tags, the one ranked list, marker labels and the progress bar's text. DOM writes happen only
 // when a shown value changes.
 import type { Role, Snapshot } from '../engine';
-import { changedSlots, type BoardRows } from './board';
+import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, type ProgressPlan } from './progress';
 import { TAG_CAP, tagText, type PlacedTag } from './tags';
@@ -75,6 +75,7 @@ export class Overlay {
   private readonly boardTitle = el('h2');
   private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
+  private readonly slotFades = new SlotFades();
   private boardRectCache: { x0: number; y0: number; x1: number; y1: number } | null = null;
   private readonly tagLayer = el('div', 'ar-tags');
   private readonly banner = el('div', 'ar-banner', 'lead-banner');
@@ -419,6 +420,7 @@ export class Overlay {
     this.boardLanes = rows.lanes;
     const nameOf = (lane: number) => snap.participants[lane]?.name ?? '';
     if (!sameRows) {
+      this.slotFades.reset();
       // A new mode or row count: one list, built afresh and swapped in place.
       const list = el(rows.mode === 'start' ? 'ul' : 'ol', rows.mode === 'start' ? 'start' : undefined, 'leaderboard-list');
       list.append(
@@ -435,9 +437,10 @@ export class Overlay {
       this.board.replaceWith(list);
       this.board = list;
     } else {
-      // Row 41 (V-01): fixed rows, the rank column never moves; a changed name crossfades in its row, at once under
-      // reduced motion.
+      // Row 41 (V-01): fixed rows, the rank column never moves; a changed name crossfades in its row from half opacity,
+      // at once under reduced motion or when the slot changed within the last 500 ms (RV-FE2-03).
       const fade = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const now = performance.now();
       const moved = new Set(changedSlots(prev, rows.lanes));
       rows.lanes.forEach((lane, i) => {
         const li = this.board.children[i] as HTMLElement;
@@ -448,7 +451,7 @@ export class Overlay {
         name.textContent = nameOf(lane);
         name.classList.remove('wrap');
         name.style.fontSize = '';
-        if (fade) name.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+        if (this.slotFades.change(i, now) && fade) name.animate([{ opacity: FADE_FROM }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
       });
     }
     const list = this.board;
