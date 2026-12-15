@@ -1,9 +1,12 @@
-// AC-FE-03 a, b (FR-72, A-231, A-300): the context hand-over and dropped cues before it. The listener is in shell.test-style
-// coverage below; the browser part (c) is e2e/audio-unlock.spec.ts.
-import { describe, expect, it } from 'vitest';
+// AC-FE-03 a, b (FR-72, A-231, A-300): the context hand-over, dropped cues before it, and the shell's unlock listener.
+// The browser part (c) is e2e/audio-unlock.spec.ts.
+import { describe, expect, it, vi } from 'vitest';
 import { createAudio } from './index';
 import { FakeAudioContext } from './test-support/fake-audio';
 import { fakeDoc, sources, toGo } from './test-support/audio-env';
+
+vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
+const { listenForUnlock } = await import('../shell');
 
 const env = () => ({ now: () => 1000, doc: fakeDoc().doc, publish: false as const });
 
@@ -60,5 +63,51 @@ describe('createAudio unlock (AC-FE-03)', () => {
     const audio = createAudio(ctx.asContext, false, env());
     expect(() => toGo.forEach((v) => audio.update(v))).not.toThrow();
     expect(audio.log.filter((e) => e.action === 'start')).toEqual([]);
+  });
+});
+
+describe('listenForUnlock (AC-FE-03 a, Q-12, Q-21)', () => {
+  function doc() {
+    const on = new Map<string, { f: () => void; o: unknown }>();
+    return {
+      on,
+      addEventListener: (t: string, f: () => void, o: unknown) => on.set(t, { f, o }),
+      removeEventListener: (t: string) => on.delete(t),
+      fire: (t: string) => on.get(t)?.f(),
+    };
+  }
+
+  it('listens to pointerdown, touchend and keydown in the capture phase, passive; the first gesture creates one context and hands it over', async () => {
+    const d = doc();
+    const made: FakeAudioContext[] = [];
+    const handed: unknown[] = [];
+    const u = listenForUnlock(d as never, () => {
+      const c = new FakeAudioContext();
+      c.state = 'suspended';
+      made.push(c);
+      return c.asContext;
+    }, (c) => handed.push(c));
+    expect([...d.on.keys()]).toEqual(['pointerdown', 'touchend', 'keydown']);
+    for (const { o } of d.on.values()) expect(o).toEqual({ capture: true, passive: true });
+    expect(u.ctx).toBeNull();
+    d.fire('keydown');
+    d.fire('pointerdown');
+    expect(made.length).toBe(1);
+    expect(handed).toEqual([made[0]]);
+    expect(made[0]!.calls).toContain('resume');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(d.on.size).toBe(0); // removed once running
+  });
+
+  it('Q-12: a context that cannot be created attaches nothing and throws nothing', () => {
+    const d = doc();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const handed: unknown[] = [];
+    const u = listenForUnlock(d as never, () => {
+      throw new Error('no AudioContext');
+    }, (c) => handed.push(c));
+    expect(() => d.fire('pointerdown')).not.toThrow();
+    expect([u.ctx, handed.length]).toEqual([null, 0]);
   });
 });

@@ -51,6 +51,21 @@ describe('src/app seams', () => {
     for (const f of ['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled']) expect(APP).toContain(`/src/app/screens/${f}.ts`);
   });
 
+  it('AC-FE-07 b, R-003, R-004, BR-11: the audio module draws no randomness or time of its own, sends no engine command and imports only src/engine/index.ts', () => {
+    const audio = APP.filter((p) => p.startsWith('/src/app/audio/'));
+    for (const f of ['index.ts', 'cues.ts', 'mixer.ts', 'synth.ts']) expect(audio).toContain(`/src/app/audio/${f}`);
+    expect(hits(audio, /Math\.random|crypto|Date\.now|advance\(|restart\(|stopRace\(|skipToResults\(/)).toEqual([]);
+    const engineImports = audio.flatMap((p) => [...(SOURCES[p] as string).matchAll(/from '([^']*engine[^']*)'/g)].map((m) => m[1]));
+    expect(engineImports.every((m) => /^(\.\.\/)+engine(\/index)?$/.test(m!))).toBe(true);
+    expect(hits(audio, /^import (?!type)[^;]*engine/m)).toEqual([]); // A-369: engine types only, no engine runtime in the audio chunk
+  });
+
+  it('AC-FE-06 c: the shell loads the audio module by dynamic import() only', () => {
+    const shell = SOURCES['/src/app/shell.ts'] as string;
+    expect(shell).toMatch(/import\('\.\/audio'\)/);
+    expect(shell).not.toMatch(/^import (?!type)[^;]*from '\.\/audio(\/index)?';/m);
+  });
+
   it('the guards catch a planted violation', () => {
     expect(/innerHTML/.test('el.innerHTML = name')).toBe(true);
   });

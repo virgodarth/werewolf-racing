@@ -4,7 +4,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 
 vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
-const { createShell, restartStep, screenFor, seedSequence, stopStep } = await import('./shell');
+const { createShell, restartStep, screenFor, seedSequence, stopStep, syncPage } = await import('./shell');
 type ScreenName = ReturnType<typeof screenFor>;
 
 const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
@@ -269,5 +269,41 @@ describe('seedSequence (A-129)', () => {
     let n = 0;
     const next = seedSequence(null, () => ++n);
     expect([next(), next(), next()]).toEqual([1, 2, 3]);
+  });
+});
+
+describe('A-361, AC-FE-07 e: a throwing onSync or audio call never stops a sync', () => {
+  it('createShell: a throwing onSync is logged and the screens still update through tick(), apply() and sync()', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const g = fakeGame('SETUP');
+    const { log, screens } = fakeScreens();
+    const shell = createShell({
+      game: g.game,
+      screens,
+      arena: null,
+      onEvent: () => {},
+      now: () => 0,
+      onSync: () => {
+        throw new Error('onSync failed');
+      },
+    });
+    shell.tick();
+    expect(log).toEqual(['show setup SETUP']);
+    shell.apply([]);
+    shell.sync();
+    expect(log).toEqual(['show setup SETUP', 'update setup SETUP', 'update setup SETUP']);
+    expect(error).toHaveBeenCalledTimes(3);
+  });
+
+  it('syncPage: the flow and the dataset are set first; a throwing audio call is logged and changes neither', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const page = { flow: null as string | null };
+    const root = { dataset: {} as DOMStringMap };
+    syncPage(snap('RACING'), 'FinalStretch', page as never, root, () => {
+      expect([page.flow, root.dataset.state, root.dataset.flow]).toEqual(['FinalStretch', 'RACING', 'FinalStretch']);
+      throw new Error('update failed');
+    });
+    expect([page.flow, root.dataset.state, root.dataset.flow]).toEqual(['FinalStretch', 'RACING', 'FinalStretch']);
+    expect(error).toHaveBeenCalledWith('shell: audio update failed', expect.any(Error));
   });
 });
