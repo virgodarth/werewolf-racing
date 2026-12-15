@@ -115,13 +115,61 @@ Without the query parameters, `arena.html` lists the allowed ranges and starts n
 
 The host's buttons and their effects are in "Race flow"; the rules the engine applies are in "Race rules and timing". Setup takes 1 to 200 names, one per line, and a clock preset (30, 60, 90, 120, 180 or 300 s, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines, and **Chia vai** / **Deal the roles** stays disabled until they are fixed.
 
-Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button keeps its pressed state in memory and plays nothing until WI-20261204-05.
+Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button is described in "Sound".
 
 ### Debug seed
 
 Add `?seed=` and a whole number from 0 to 4294967295 to the page address, for example `http://localhost:4173/?seed=12345`. The number seeds the first deal. Every later deal (Race again, or a new deal after New race or Stop race) uses `nextSeed` of the last seed. With the same names, clock and seed, the roles and the winner repeat. Without `?seed=`, each seed comes from `crypto.getRandomValues`. A value that is not digits, or is out of range, is ignored with one `console.warn`.
 
-## Deploy to GitHub Pages
+## Sound
+
+The app plays a cue at each race moment. Sound never changes the race: the audio code in `src/app/audio/` reads the screen state and sends no command to the engine, so places, crossing times and the winner are the same with sound on, off or toggled ([ADR-006](docs/architecture/adr/ADR-006-race-sound-synthesised-web-audio.md)).
+
+### What plays when
+
+| Moment | Cue |
+|---|---|
+| Countdown digits 3, 2, 1 | Tick, one per digit |
+| GO | Start sound, then the race music and the crowd |
+| Final stretch | Faster music replaces the first music |
+| Runners 1 to 3 cross the line | One chime each, rising in pitch. Crossings 4 and later are silent |
+| Clock reaches 0:00 with runners still racing | One horn |
+| Skip to results | Short sweep, then the music and crowd stop |
+| Stop race, confirmed | Low tone, everything else cut |
+| Verification | Suspense bed for its 2.5 s |
+| Podium | Fanfare |
+| Final results | Closing sound |
+| Restart countdown, Race again, New race | Everything cut at once, no sound |
+
+Each cue has a visible twin on screen (the digit, "Đang diễn ra", the winner card, "Đã về đích n / N"), so a muted room misses nothing.
+
+### First-tap unlock
+
+Browsers block audio until the page gets a gesture. The app listens for the first pointer or key press, creates the audio context then and loads the audio code. Cues that fall due before that tap are dropped, never played late. Sound is on at load and no screen shows a "locked" state. If the browser has no `AudioContext`, the app stays silent and the race runs as usual.
+
+A hidden tab suspends the sound. When you show the tab again, the music and crowd that belong to the current screen resume and missed one-shot cues stay missed.
+
+### Mute
+
+The speaker button in the top toggles mutes and unmutes within 100 ms. It shows a speaker with waves when sound is on and a speaker with a cross when it is off, and sets `aria-pressed`. The state lives in memory only: a reload starts with sound on. There is no volume control.
+
+### Synthesised, original cues
+
+Every cue is generated in the browser with the Web Audio API. The build holds no audio files, no recorded music and no stock sounds, and the audio code is about 3.5 KB gzipped (budget 30 KB). The cue recipes are original to this project, as is the roster, which is unofficial.
+
+### Render the levels with `audio.html`
+
+`audio.html` is a build input beside `arena.html`. It renders each cue and the busiest mix offline through the real mixer and prints peak and RMS levels in dBFS. Run `pnpm exec vite`, open `http://localhost:5173/audio.html`, and wait for the status "Rendered". The JSON on the page, also in `window.__audioLevels`, holds the levels. The limits are a master peak of at most -1 dBFS, music beds between -24 and -18 dBFS RMS, one-shot cues at most -12 dBFS RMS, and a 6 dB duck under each chime. `pnpm exec playwright test e2e/audio-levels.spec.ts` checks them.
+
+### Check the frame rate with sound on
+
+`PERF=1 pnpm exec playwright test e2e/app-perf.spec.ts` runs three 200-runner races of 60 s at 1920x1080 with sound on, in headed Chrome with the GPU. It needs Google Chrome and is meant for the reference MacBook Pro M4 Pro; `pnpm e2e` skips it without `PERF=1`. It writes `docs/delivery/WI-20261204-05/spike/frame-rate-sound.md` with the median and 1% low frame rate and a line `NFR-01: PASS` or `FAIL`.
+
+### Read the cue log
+
+`window.__audioLog` lists every cue the app started, stopped, cut or dropped, with cue ID and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
+
+## Deploy the production build to GitHub Pages
 
 The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
 
