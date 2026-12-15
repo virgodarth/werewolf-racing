@@ -1,7 +1,7 @@
 // HTML overlay (A-108): top bar, name tags, the one ranked list, marker labels and the progress bar's text. DOM writes happen only
 // when a shown value changes.
 import type { Role, Snapshot } from '../engine';
-import { changedSlots, type BoardRows } from './board';
+import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, type ProgressPlan } from './progress';
 import { TAG_CAP, tagText, type PlacedTag } from './tags';
@@ -75,6 +75,8 @@ export class Overlay {
   private readonly boardTitle = el('h2');
   private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
+  private readonly slotFades = new SlotFades();
+  private readonly labelWidths = new Map<string, number>();
   private boardRectCache: { x0: number; y0: number; x1: number; y1: number } | null = null;
   private readonly tagLayer = el('div', 'ar-tags');
   private readonly banner = el('div', 'ar-banner', 'lead-banner');
@@ -313,6 +315,17 @@ export class Overlay {
     this.shown.labels = ''; // re-place both bar labels (V-03)
   }
 
+  /** A bar label's width, read from layout once per text and language, not every frame (RV-FE2-05). */
+  private labelWidth(e: HTMLElement): number {
+    const key = `${e.className}|${this.lang}|${e.textContent ?? ''}`;
+    let w = this.labelWidths.get(key);
+    if (w === undefined) {
+      w = e.offsetWidth;
+      if (w > 0) this.labelWidths.set(key, w);
+    }
+    return w;
+  }
+
   /** V-03: the leader's and the pin's labels beside their own markers; apart when they would read as one. */
   private placeBarLabels(p: ProgressPlan): void {
     const key = `${this.shown.pct}|${this.shown.pin}`;
@@ -320,7 +333,7 @@ export class Overlay {
     this.shown.labels = key;
     const lead = p.leader && p.leaderPct !== null && !this.leaderPct.hidden ? BAR_X + p.leader.at * BAR_W : null;
     const pin = p.pin && !this.pinLabel.hidden ? BAR_X + p.pin.at * BAR_W : null;
-    const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.leaderPct.offsetWidth, pinX: pin, pinW: pin === null ? 0 : this.pinLabel.offsetWidth });
+    const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.labelWidth(this.leaderPct), pinX: pin, pinW: pin === null ? 0 : this.labelWidth(this.pinLabel) });
     if (at.leader !== null) this.leaderPct.style.left = `${at.leader}px`;
     if (at.pin !== null) this.pinLabel.style.left = `${at.pin}px`;
   }
@@ -419,6 +432,7 @@ export class Overlay {
     this.boardLanes = rows.lanes;
     const nameOf = (lane: number) => snap.participants[lane]?.name ?? '';
     if (!sameRows) {
+      this.slotFades.reset();
       // A new mode or row count: one list, built afresh and swapped in place.
       const list = el(rows.mode === 'start' ? 'ul' : 'ol', rows.mode === 'start' ? 'start' : undefined, 'leaderboard-list');
       list.append(
@@ -435,9 +449,10 @@ export class Overlay {
       this.board.replaceWith(list);
       this.board = list;
     } else {
-      // Row 41 (V-01): fixed rows, the rank column never moves; a changed name crossfades in its row, at once under
-      // reduced motion.
+      // Row 41 (V-01): fixed rows, the rank column never moves; a changed name crossfades in its row from half opacity,
+      // at once under reduced motion or when the slot changed within the last 500 ms (RV-FE2-03).
       const fade = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const now = performance.now();
       const moved = new Set(changedSlots(prev, rows.lanes));
       rows.lanes.forEach((lane, i) => {
         const li = this.board.children[i] as HTMLElement;
@@ -448,7 +463,7 @@ export class Overlay {
         name.textContent = nameOf(lane);
         name.classList.remove('wrap');
         name.style.fontSize = '';
-        if (fade) name.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+        if (this.slotFades.change(i, now) && fade) name.animate([{ opacity: FADE_FROM }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
       });
     }
     const list = this.board;

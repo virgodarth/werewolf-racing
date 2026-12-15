@@ -28,7 +28,7 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     expect(cam.view.span).toBeGreaterThan(0.05);
     expect(cam.view.span).toBeLessThan(0.15);
     cam.step({ center: 0.5, span: 0.15 }, 1, 300, false);
-    expect(cam.view.span).toBeCloseTo(0.15, 9);
+    expect(0.15 - cam.view.span).toBeLessThanOrEqual(0.06 * 0.1); // about 95% of the step after 600 ms (RV-FE2-01)
     const xs = [0.41, 0.45, 0.5, 0.52].map((p) => at(p, cam.view));
     expect([...xs].sort((a, b) => a - b)).toEqual(xs);
   });
@@ -45,6 +45,29 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
       expect(Math.abs(cam.view.span - to)).toBeLessThan(0.01); // within one 600 ms ease of drift (0.006)
       for (let t = 0; t < 600 + dt; t += dt) cam.step({ center: 0.5, span: to }, 1, dt, false);
       expect(cam.view.span).toBeCloseTo(to, 9); // a held target is reached in 600 ms
+    }
+  });
+
+  it('RV-FE2-01: a step in the target during drift never jumps in one frame and is done within about 600 ms', () => {
+    const dt = 1000 / 60;
+    for (const startAt of [100, 300, 500, 580]) {
+      const cam = new CameraView();
+      cam.step({ center: 0.5, span: 0.05 }, 1, dt, false);
+      let to = 0.06;
+      for (let t = 0; t < startAt; t += dt) {
+        to += 0.000005 * dt;
+        cam.step({ center: 0.5, span: to }, 1, dt, false);
+      }
+      const before = cam.view.span;
+      const gap = 0.15 - before;
+      let prev = before;
+      let t = 0;
+      for (; t < 600; t += dt) {
+        cam.step({ center: 0.5, span: 0.15 }, 1, dt, false);
+        expect((cam.view.span - prev) / gap, `step at ${startAt} ms, frame at ${t.toFixed(0)} ms`).toBeLessThanOrEqual(0.1);
+        prev = cam.view.span;
+      }
+      expect((0.15 - cam.view.span) / gap, `left after 600 ms, step at ${startAt} ms`).toBeLessThanOrEqual(0.06);
     }
   });
 

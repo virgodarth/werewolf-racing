@@ -114,6 +114,10 @@ test('(c) at 200 runners the list scrolls with the top 3 pinned; long names neve
   await expect(top.getByTestId('results-row')).toHaveCount(3);
   const [topBox, restBox] = [await top.boundingBox(), await rest.boundingBox()];
   expect(topBox!.y + topBox!.height).toBeLessThanOrEqual(restBox!.y + 0.5); // no overlap
+  // RV-FE2-02: only the pinned top 3 sit on plates; ranks 4 onward are plain rows on the stage
+  const bg = (l: ReturnType<typeof page.getByTestId>) => l.getByTestId('results-row').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await bg(rest)).toBe('rgba(0, 0, 0, 0)');
+  expect(await bg(top)).not.toBe('rgba(0, 0, 0, 0)');
   // read down each column: the left column holds ranks 4 onward in order, the right column the second half
   const cells = await rest.getByTestId('results-row').evaluateAll((li) => li.map((e) => ({ rank: Number((e as HTMLElement).dataset.rank), x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y })));
   const left = cells.filter((c) => c.x === cells[0]!.x);

@@ -11,6 +11,10 @@ export const MAX_SPAN = 0.15;
 const SPARE = 0.03;
 export const PAN_MS = 400;
 export const SPAN_EASE_MS = 600;
+/** The span's time constant: three of them make the 600 ms ease (about 95% of a step). */
+const SPAN_TAU_MS = SPAN_EASE_MS / 3;
+/** Within this track share of the target the span settles on it. */
+const SPAN_SNAP = 0.0005;
 
 export interface View {
   /** The track position drawn at 40% of the race-area width. */
@@ -44,14 +48,12 @@ export class CameraView {
   view: View = { center: 0, span: MIN_SPAN };
   private followed: number | null = null;
   private pan: { from: number; elapsed: number } | null = null;
-  private spanTween: { from: number; to: number; elapsed: number } | null = null;
   private started = false;
 
   reset(): void {
     this.started = false;
     this.followed = null;
     this.pan = null;
-    this.spanTween = null;
   }
 
   step(target: View, followed: number, dt: number, reduced: boolean): View {
@@ -72,16 +74,10 @@ export class CameraView {
       center = this.pan.from + (target.center - this.pan.from) * k;
       if (k >= 1) this.pan = null;
     }
-    // A moving target is retargeted in place, not restarted, so each ease completes in 600 ms (RV-FE-S2-02).
-    if (this.spanTween) this.spanTween.to = target.span;
-    else if (target.span !== this.view.span) this.spanTween = { from: this.view.span, to: target.span, elapsed: 0 };
-    let span = this.view.span;
-    if (this.spanTween) {
-      this.spanTween.elapsed += dt;
-      const k = ease(this.spanTween.elapsed / SPAN_EASE_MS);
-      span = this.spanTween.from + (this.spanTween.to - this.spanTween.from) * k;
-      if (k >= 1) this.spanTween = null;
-    }
+    // RV-FE2-01: an exponential approach, not a tween: a step in the target, even mid-ease, moves at most about 8% of
+    // the gap in a 60 Hz frame and is about 95% done in 600 ms (3 time constants); a drifting target is tracked.
+    let span = this.view.span + (target.span - this.view.span) * (1 - Math.exp(-dt / SPAN_TAU_MS));
+    if (Math.abs(target.span - span) < SPAN_SNAP) span = target.span;
     this.view = { center, span };
     return this.view;
   }

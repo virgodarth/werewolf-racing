@@ -79,16 +79,17 @@ export function layoutTags(input: TagInput): PlacedTag[] {
     let { w, h } = input.size(lane, false);
     let { x, y } = place(f, w, h, area);
     let box = { x0: x, y0: y, x1: x + w, y1: y + h };
-    if (kind === 'leader' && followedTag && hit(box, shown[0] as Box)) {
-      // the leader's tag stacks directly above the followed runner's
-      x = followedTag.x;
-      y = followedTag.y - h;
-      box = { x0: x, y0: y, x1: x + w, y1: y + h };
-    }
     const under = covered(box);
     if (always && under) {
       // the leader's and the followed runner's tags never hide: move behind (left of) the list, at the same height
       x = clamp(under.x0 - GAP - w, area.x0, area.x1 - w);
+      box = { x0: x, y0: y, x1: x + w, y1: y + h };
+    }
+    // Checked after the move above, so a tag moved out from under the list still stacks (RV-FE2-04).
+    if (kind === 'leader' && followedTag && hit(box, shown[0] as Box)) {
+      // the leader's tag stacks directly above the followed runner's
+      x = followedTag.x;
+      y = followedTag.y - h;
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
     if (!always && (shown.some((s) => hit(s, box)) || covered(box))) {
