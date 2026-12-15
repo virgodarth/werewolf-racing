@@ -22,14 +22,13 @@ export interface Mixer {
   readonly crowd: boolean;
 }
 
-export const FLOOR = 0.001; // −60 dB
 const DUCK = 10 ** (-6 / 20);
 const SWELL = 10 ** (3 / 20);
 const MAX_VOICES = 4;
 const MUSIC: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C11']);
 const DUCKERS: ReadonlySet<CueId> = new Set(['C3', 'C7', 'C9', 'C12', 'C13']);
-/** τ so that a setTarget ramp from unity is below −60 dB after `seconds` (e^−7 < 0.001). */
-const tauFor = (seconds: number) => seconds / 7;
+/** τ so that a setTarget ramp from unity is below −60 dB after `seconds` (e^−7.5 < 0.001). */
+const tauFor = (seconds: number) => seconds / 7.5;
 
 interface Playing {
   cue: CueId;
@@ -129,7 +128,7 @@ export function createMixer(ctx: BaseAudioContext, make: VoiceFactory): Mixer {
     setMuted(on, at) {
       master.gain.cancelScheduledValues(at);
       if (on) {
-        master.gain.setTargetAtTime(FLOOR / 2, at, tauFor(0.1));
+        master.gain.setTargetAtTime(0, at, tauFor(0.1));
         return;
       }
       for (const v of live(at)) v.voice.stop(at); // a one-shot from while muted is never heard late (Q-02)
