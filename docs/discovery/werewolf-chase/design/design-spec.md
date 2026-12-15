@@ -3,6 +3,7 @@
 2026-12-10 · ui-ux-designer-agent, design step of the shape phase for WI-20261210-01 (race-screen redesign and race flow) · status: accepted by Virgo at P3, 2026-12-10, direction B (handoff.md, "Design direction picked at P3", rows 22 to 25) · version 2 with its errata is kept as `design-spec.v2.md`
 
 **Source of truth:** `discovery-package.md` version 5, accepted by Virgo on 2026-12-10 (Epic-6, FR-51 to FR-70, NFR-18 to NFR-24, A-137 to A-166, D19, SR-1 to SR-4). Where this spec and the package differ, the package wins.
+**Build errata:** the errata of 2026-12-11 at the end of this file record what the build changed (rows 33 to 38 of `handoff.md` and the Task 6.a re-measure) and supersede the body where they say so.
 **Run mode:** unattended. Nobody could answer questions during this run, so each standard-practice choice is recorded as an assumption (A-167 to A-189, below).
 
 **Chosen: B · Làn bơi, picked by Virgo at P3 on 2026-12-10 (row 22).** Ten shared rows at the 0.5x floor, each name tag riding in its runner's row behind the figure. Measured on the built engine's frames at 200 runners, B draws the most of the top 10 (9.0 to 9.3, against 6.9 to 7.6 for A and 8.2 to 8.7 for C) and shows the most tags. A and B keep the race area at 75% or more in every racing state (B lowest 75.5%, A 75.1%, both in Finishing); C falls below 75%.
@@ -515,3 +516,26 @@ Virgo answered the P3 decisions on 2026-12-10 (rows 22 to 25, first screen). Sti
   - The leader edge tag (A-186) is specified but never triggered in the sampled races.
   - The C board path still lacks the followed-runner marker and the start and finish labels.
   - The design canvas artifact was not updated: the mockups are local HTML and PNG.
+
+### Errata of the build, 2026-12-11 (WI-20261210-01)
+
+"Row" below means a numbered row of Virgo's answers in `docs/discovery/werewolf-chase/handoff.md`. A-200 to A-204 are assumptions of the Solution Brief `docs/delivery/WI-20261210-01/solution-brief.md`. These lines supersede the body where it says: the camera "draws at most 10 characters" and the draw rule (A-169, row 23); "Ten shared rows" and the leader at 1.0x (direction B); and the NFR-19 gate on overlap. Every other statement above stands.
+
+- 2026-12-11, NFR-19 gate (A-200): the only gated overlap was the leader-followed pair, at up to 1.1% of frames.
+- 2026-12-11, NFR-19 measured: on the paced engine that pair measured 0.19% to 1.02% (Task 6.a, before rows 33 to 36).
+- 2026-12-11, NFR-19 after rows 33 and 34: every runner in view is drawn, in 5 rows, so overlap is reported, not gated (`docs/delivery/WI-20261210-01/spike/task-6a-report.md`).
+- 2026-12-11, find on the start line (A-201): a single match is followed for 3 s on the start line as in Racing, and highlights the card on the Reveal. Find is offered from the start line through Finishing, not in the countdown or after FINISHED.
+- 2026-12-11, lead changes (A-202): the lead-change banner shows only while no winner is recorded (Racing and Final stretch).
+- 2026-12-11, Finishing with nobody across (A-203): the race enters FINISHED at the clock's zero; Finishing shows no winner card or count, the camera does not cut to a picked runner, and Verification names the random picks.
+- 2026-12-11, finish beat (A-204): the beat starts at the first FINISHED frame and lasts 1,500 ms, then Verification shows for 2.5 s.
+- 2026-12-11, drawn figures at 300 s (row 31): the means of 7.9 to 9.1 of 10 are superseded by row 34.
+- 2026-12-11, leader size (row 33): the leader is drawn at 0.5x like the pack; only a found runner is drawn at 1.0x.
+- 2026-12-11, everyone in view (row 34): every runner inside the camera window is drawn, in 5 rows (lane mod 5), with more scenery. Task 6.a re-measure: drawn 79 to 194 of 200 per frame on average, median 120.5 fps, 1% low 96.2 to 106.4 fps, peak texture 53.4 to 54.4 MB.
+- 2026-12-11, stagger depth (row 35): each runner has a lane-derived offset inside its row and draw order follows on-screen y across rows.
+- 2026-12-11, track tags (row 36): tags for up to 50 runners in view, at least 12 px, 0 collisions in the re-measure (mean 17.8 to 25.4 shown, up to 42).
+- 2026-12-11, strips and start line (row 37): 0.5x runners use 512x64 strips and a found runner the full strips; the start line waits for the drawn runners' art, so `popInFrames` is 0 in the 60 s and 300 s races re-run (1 to 2 before the hold).
+- 2026-12-11, unreachable parts (row 38): a race ending at the clock with nobody across, an all-random Verification and a non-preset clock are proven by unit tests (`finishing.test.ts`, `results-text.test.ts`, `setup-parse.test.ts`), not in the shipped app.
+- 2026-12-11, start-line buttons (design review RV-UX-SA-04): **Bắt đầu đua** and **Cuộc đua mới** sit in the top bar, not in the bottom band. Accepted by the design review as built.
+- 2026-12-11, final stretch chip (RV-UX-SA-05): the status chip keeps its racing label while the panel says "Nước rút". Accepted as built.
+- 2026-12-11, winner card (RV-UX-SA-06): the winner card sits at the bottom right, not under the leaderboard. Accepted as built.
+- 2026-12-11, follow to the line (row 39, Virgo): the camera follows the followed runner until it reaches the finish line, then holds with the line at 40% of the width. This supersedes the stop once the followed runner is within 10% of the finish.

@@ -1,7 +1,7 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app: four screens (Setup, Reveal, Arena, Winner) in Vietnamese and English that drive the engine (WI-20261204-03). `arena.html` stays as the arena's measuring harness.
+**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. `arena.html` stays as the arena's measuring harness.
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
 **Not in scope:** Roster art (WI-20261204-04) and polish: sound, effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
 
@@ -49,12 +49,13 @@ Import only from `src/engine/index.ts`. It exports `createGame`, `validateRegist
 | `confirmSetup({ names, clockSeconds, seed })` | `ROLE_SHUFFLING`, then `CHARACTER_REVEAL` | Rejects with a `setupRejected` event listing error codes |
 | `revealDone()` | `READY` | Call when the reveal has been shown |
 | `startRace(nowMs)` | `START_COUNTDOWN`, then `RACING` 3,000 ms later | |
-| `advance(nowMs)` | `FINISHED` after a `winner` event | Call every frame; simulates at most 300 steps per call |
-| `stopRace(nowMs)` | `SETUP` with a `stopped` event | Discarded if a winner is recorded up to `nowMs` |
+| `advance(nowMs)` | `FINISHED` when every runner has crossed or the clock reaches zero | Call every frame; simulates at most 300 steps per call. The first crossing emits `winner` and the race stays in `RACING`; `places` is emitted immediately before the `FINISHED` state event |
+| `stopRace(nowMs)` | `SETUP` with a `stopped` event | Returns `[]` once a winner is recorded, including one recorded while it catches up to `nowMs` |
+| `skipToResults(nowMs)` | `FINISHED` | Ends a race in `RACING` when at least min(3, runners) runners have crossed and not all have; returns `[]` otherwise (see "Race rules and timing") |
 | `celebrationStarted()` | `WINNER_CELEBRATION` | |
 | `restart(seed)` | `READY` | Same participants and roles, new seed |
 | `newRace()` | `SETUP` | Keeps `lastSetup` |
-| `snapshot()` | none | Read-only view: positions, `top10`, `remainingMs`, `winner`, `rankings`, `lastRaceStopped` |
+| `snapshot()` | none | Read-only view: positions, `top10`, `remainingMs`, `winner`, `finishedCount`, `decidingPositions`, `places`, `rankings`, `lastRaceStopped` |
 
 `validateRegistry(roles)` returns the registry errors (`RegistryError[]`, empty when valid) so the app can check the file at load.
 
@@ -64,15 +65,14 @@ import grimoire from './src/engine/__fixtures__/role-roster-195.json';
 
 const game = createGame(grimoire.roles);
 
-// One race: setup, reveal, start, then feed the clock until a winner is reported.
+// One race: setup, reveal, start, then feed the clock until the race is FINISHED.
 game.confirmSetup({ names: ['An', 'Binh', 'Chi'], clockSeconds: 60, seed: 12345 });
 game.revealDone();
 let now = 1000;
 game.startRace(now);
-let winner;
-while (!winner) {
+while (game.snapshot().state !== 'FINISHED') {
   now += 16;
-  winner = game.advance(now).find((e) => e.type === 'winner');
+  game.advance(now);
 }
 game.celebrationStarted();
 
@@ -86,7 +86,7 @@ game.stopRace(now + 5000); // returns a `stopped` event
 console.log(game.snapshot().state, game.snapshot().lastRaceStopped); // SETUP true
 ```
 
-The example runs as written in a Vitest test (checked 2026-12-08). The fixture is a test-only copy of the roster; the app loads the roster itself through `src/app/registry.ts`. `src/engine/testing.ts` is for tests only.
+The example runs as written in a Vitest test (checked 2026-12-11). The fixture is a test-only copy of the roster; the app loads the roster itself through `src/app/registry.ts`. `src/engine/testing.ts` is for tests only.
 
 ## Run locally
 
@@ -104,12 +104,16 @@ Without the query parameters, `arena.html` lists the allowed ranges and starts n
 
 `index.html` and `src/main.ts` boot the app shell (`src/app/shell.ts`). The shell is plain TypeScript DOM and CSS tokens, with no framework ([ADR-004](docs/architecture/adr/ADR-004-host-screens-plain-dom-shell.md)). It fetches the roster `docs/discovery/werewolf-chase/role-roster-195.json`, checks it with `validateRegistry`, creates the game and the arena once, and shows Setup. After that the screen follows the engine state alone, and only the host's buttons send commands to the engine. The interface starts in Vietnamese; the VI and EN buttons switch it in place. Nothing is stored: a reload returns to an empty Setup.
 
-| Screen | Engine states | What the host does |
-|---|---|---|
-| Setup | `SETUP` | Pastes 1 to 200 names, one per line, and sets the clock (22 to 900 seconds, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines. **Deal the roles** sends `confirmSetup` |
-| Reveal | `ROLE_SHUFFLING`, `CHARACTER_REVEAL`, `READY` | Watches the cards flip, finds a name, then presses **Start the race**. **New race** goes back to Setup with the names and clock kept |
-| Arena | `START_COUNTDOWN`, `RACING`, `FINISHED` | Watches the 3-2-1 overlay and the race. **Stop race** asks for confirmation and, on **Stop, no winner**, returns to Setup with a notice |
-| Winner | `WINNER_CELEBRATION` | Sees who won and how. **Race again** keeps the runners and roles with a new seed and opens the Reveal face-up. **New race** goes back to Setup |
+| Screen | Engine states |
+|---|---|
+| Rules, Setup | `SETUP` |
+| Reveal | `ROLE_SHUFFLING`, `CHARACTER_REVEAL` |
+| Start line | `READY` |
+| Countdown | `START_COUNTDOWN` |
+| Racing, Finishing | `RACING`, `FINISHED` |
+| Verification, Podium, Final results | `WINNER_CELEBRATION` |
+
+The host's buttons and their effects are in "Race flow"; the rules the engine applies are in "Race rules and timing". Setup takes 1 to 200 names, one per line, and a clock preset (30, 60, 90, 120, 180 or 300 s, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines, and **Chia vai** / **Deal the roles** stays disabled until they are fixed.
 
 Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button keeps its pressed state in memory and plays nothing until WI-20261204-05.
 
@@ -181,7 +185,7 @@ Start it as in "Run locally", with the query parameters below.
 |---|---|---|---|
 | `n` | 1 to 200 | required | Number of runners, named `Người chạy 001` onward (five have 40-character names) |
 | `seed` | 0 to 4294967295 | required | Engine seed |
-| `clock` | 22 to 900 | required | Race clock in seconds |
+| `clock` | 30, 60, 90, 120, 180, 300 | required | Race clock in seconds (the presets) |
 | `lang` | `vi`, `en` | `en` | Overlay language |
 | `names` | `a\|b\|c` | none | Runner names; replaces `n` |
 | `cycles` | 1 to 50 | none | Runs that many races on one arena; each stops 2 s after it reaches RACING |
@@ -229,6 +233,58 @@ WI-03 calls `preloadArt` at page load and `createArena` once.
 4. Compare with the launch checks: median at least 30 fps on the phone (55 fps and 1% low 45 fps on the reference desktop), peak texture bytes at most 64 MB, art at most 15 MB.
 
 > **Note:** Virgo named this Mac the reference laptop on 2026-12-09, so label its runs "Reference laptop (Virgo, 2026-12-09): MacBook Pro Mac16,7, Apple M4 Pro". No iPhone was available, so the phone is not measured. See the Device paragraph of `docs/delivery/WI-20261204-02/spike/task-3a-report.md`.
+
+## Race rules and timing
+
+The race keeps running after the first runner crosses the finish line. The clock is a countdown to T, the clock you chose, and pacing aims the first crossing at 90% of it.
+
+- **Run-on.** The first crossing is the winner, and the race stays in `RACING`. Crossed runners keep moving, every later crossing is timed, and the engine enters `FINISHED` when every runner has crossed or the clock reaches zero, whichever comes first. A runner who has not crossed then is DNF ("Chưa về đích").
+- **Three places.** Places 1 to 3 go to the first three crossings in time order. An exact tie on time breaks by a seeded draw. With one or two runners there are as many places as runners.
+- **Random fill only at zero.** A place is picked at random only when the clock reaches zero before a crossing won it. With no crossing, place 1 is a uniform pick from all runners. Each place still open is a uniform pick from the runners not yet placed. The seed makes the picks repeatable. Role, name and lane never change anyone's chance.
+- **Pacing to 90%.** One base speed, derived only from the clock and the runner count, scales every runner. The median first crossing lands at 90% of the clock. Setup shows the window as 85% to 95% of the clock in whole seconds: 51 to 57 s at the 60 s preset. The host has no control over pacing. The engine accepts any clock from 22 to 900 s; Setup offers the six presets only.
+- **Skip to results.** Offered once the three places are decided by crossings and at least one runner is still running. The engine simulates to the press time, ends the race, marks the runners who have not crossed as DNF and changes no place or time. It draws no randomness.
+- **Restart countdown.** Available during the 3-2-1 countdown only. It returns to the start line with the same names, roles and seed. After GO it is withdrawn.
+- **Stop race.** Offered until a winner is recorded. After that the race cannot be stopped, and a stop confirmed in the frame of the first crossing is discarded.
+
+The roster is original and unofficial. A role decides appearance only. The results are this app's record of one race.
+
+## Race flow
+
+Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing".
+
+1. **Rules**: three statements. **Tiếp tục** / **Continue** moves on. A load always shows it.
+2. **Setup**: names and clock preset as under "App". **Chia vai** / **Deal the roles** moves on.
+3. **Reveal**: the role cards flip, and the host can find a name. **Ra vạch xuất phát** / **To the start line** moves on.
+4. **Start line**: ten names without ranks, and find works. **Bắt đầu đua** / **Start the race** begins the countdown. **Cuộc đua mới** / **New race** returns to the Rules card, or to Setup when the Rules card is switched off, with names and clock kept.
+5. **Countdown**: 3-2-1, with **Đếm lại** / **Restart countdown** and **Dừng đua** / **Stop race**.
+6. **Racing**: the camera follows the leader, or a found runner for 3 s. Name tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded. The final stretch ("Nước rút") is a phase of this step: it starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s, and it changes no movement.
+7. **Finishing**: the first crossing shows the winner card and "finished n / N", and **Xem kết quả** / **Skip to results** appears when allowed. When nobody crosses before zero there is no winner card or count.
+8. **Verification** ("Trọng tài kiểm tra"): 2.5 s. For a finish, a still of the positions at the deciding step with the crossing time to 0.01 s. For a random pick, the statement that the place was picked at random with an equal chance.
+9. **Podium**: places 1 to 3. **Đua lại** / **Race again** keeps the runners and roles with a new seed and returns to the start line.
+10. **Final results** ("Kết quả chung cuộc"): places 1 to 3, then other crossers by time, then DNF runners by distance. **Đua lại** and **Cuộc đua mới** work as on the Podium.
+
+**Cancelled**: a confirmed stop with no winner shows "Đã dừng đua, không có người thắng" for 2 s, then the standings at the stop, marked "Không phải kết quả" (not a result). Its one action is **Cuộc đua mới**.
+
+## Fairness and pacing runs
+
+`pnpm test:stat` runs the statistical suites (the Task 6.b fairness and pacing run of WI-20261210-01) (`vitest.stat.config.ts`): one winner and the places per race, 8-runner fairness for places 1 to 3, the first-finish window per preset and the random-fill fairness. On the build run it took 307.6 s on a Mac with Apple silicon, files in parallel (`docs/delivery/WI-20261210-01/spike/task-6b-report.md`); expect several minutes. The calibration suite is skipped unless you ask for it.
+
+Recalibrate the pacing table after any change to a movement constant in `src/engine/race.ts`, and never by hand:
+
+```bash
+CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts
+```
+
+The build run printed the table in 401 s on that Mac. Paste the printed `RATIOS` into `src/engine/pacing.ts` with its header (seeds, races per cell, date), then run `pnpm test:stat` again. Calibration seeds are 2,000,000,000 + i, and test seeds stay below 2,000,000,000.
+
+## Measure the race screen
+
+`arena.html` is also the harness for Task 6.a, the measurement of the race screen at 200 runners. Start it as in "Run locally" with the parameters of the Harness table. Two details matter here:
+
+- `clock` takes a preset only: 30, 60, 90, 120, 180 or 300.
+- `find` (1 to 200) is a test mode: it follows the runner ranked at that number 2 s after GO for the whole race.
+
+Example: `arena.html?n=200&seed=1&clock=60&find=5&lang=vi`. At the end of the race `window.__arenaPerf` holds the frame, texture, tag, overlap and pop-in counters. The build run drove 12 races of this kind with `docs/delivery/WI-20261210-01/spike/measure-6a.mjs` and recorded them in `docs/delivery/WI-20261210-01/spike/task-6a-report.md`.
 
 ## Further reading
 
