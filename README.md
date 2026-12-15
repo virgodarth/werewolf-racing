@@ -267,7 +267,7 @@ Ten steps lead the host from the Rules card to Final results. Flow states sit ov
 
 ## Fairness and pacing runs
 
-`pnpm test:stat` runs the statistical suites (the Task 6.b fairness and pacing run of WI-20261210-01) (`vitest.stat.config.ts`): one winner and the places per race, 8-runner fairness for places 1 to 3, the first-finish window per preset and the random-fill fairness. On the build run it took 307.6 s on a Mac with Apple silicon, files in parallel (`docs/delivery/WI-20261210-01/spike/task-6b-report.md`); expect several minutes. The calibration suite is skipped unless you ask for it.
+`pnpm test:stat` runs the statistical suites (the Task 6.b fairness and pacing run of WI-20261210-01) (`vitest.stat.config.ts`): one winner and the places per race, 8-runner fairness for places 1 to 3, the first-finish window per preset and the random-fill fairness. On the build run it took 374 s on a Mac with Apple silicon, files in parallel (`docs/delivery/WI-20261210-01/spike/task-6b-report.md`); expect several minutes. The calibration suite is skipped unless you ask for it.
 
 Recalibrate the pacing table after any change to a movement constant in `src/engine/race.ts`, and never by hand:
 
@@ -275,7 +275,7 @@ Recalibrate the pacing table after any change to a movement constant in `src/eng
 CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts
 ```
 
-The build run printed the table in 401 s on that Mac. Paste the printed `RATIOS` into `src/engine/pacing.ts` with its header (seeds, races per cell, date), then run `pnpm test:stat` again. Calibration seeds are 2,000,000,000 + i, and test seeds stay below 2,000,000,000.
+The build run printed the table in 476 s on that Mac. Paste the printed `RATIOS` into `src/engine/pacing.ts` with its header (seeds, races per cell, date), then run `pnpm test:stat` again. Calibration seeds are 2,000,000,000 + i, and test seeds stay below 2,000,000,000.
 
 ## Measure the race screen
 
