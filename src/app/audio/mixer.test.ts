@@ -83,6 +83,21 @@ describe('mixer (AC-FE-02)', () => {
     }
   });
 
+  it('RV1a-02 (c): overlapping duckers hold the duck until the later one ends, then the beds return', () => {
+    const { mixer, started, level } = setup();
+    mixer.play('C4', 0);
+    const bed = started[0]!.out;
+    mixer.play('C7', 1, 1); // ends 2.5
+    mixer.play('C9', 2); // ends 3.2: the duck must not lift at 2.5
+    const ref = level(bed, 0.99);
+    for (const t of [2.7, 3.0]) {
+      const d = dB(level(bed, t) / ref);
+      expect(d, `at ${t}`).toBeGreaterThanOrEqual(-7);
+      expect(d, `at ${t}`).toBeLessThanOrEqual(-5);
+    }
+    expect(dB(level(bed, 3.5) / ref)).toBeGreaterThan(-0.5);
+  });
+
   it('a tick does not duck', () => {
     const { mixer, started, level } = setup();
     mixer.play('C4', 0);
