@@ -48,6 +48,14 @@ const RACE = new Set(['Racing', 'FinalStretch', 'Finishing']);
 /** NFR-27 counts from the event's frame, so the ramps leave room for the sync's own time: C2 80 ms of 100, C15 180 ms of 200. */
 const CUT_SECONDS: Partial<Record<CueId, number>> = { C2: 0.08, C15: 0.18 };
 const BEDS: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C6', 'C11']);
+/**
+ * RV-B-01, A-306: a hidden tab runs no frames, and on return the engine catches up at most 300 steps (5 s) per frame,
+ * so the catch-up spans ceil(hidden / 5 s) views. The view carries no step count (remainingMs follows the wall clock),
+ * so the catch-up is held open for that many frames at 100 ms each.
+ * shortcut: assumes frames of at most 100 ms on return and drops any cue in that window; upgrade if the view ever
+ * carries the engine's step, and end the catch-up when the step stops jumping.
+ */
+const catchUpWindowMs = (hiddenMs: number) => Math.ceil(hiddenMs / 5000) * 100;
 
 const defaultEnv = (): AudioEnv => ({
   now: () => performance.now(),
@@ -60,7 +68,11 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   let mixer: Mixer | null = null;
   let prev: CueView | null = null;
   let hidden = env.doc?.visibilityState === 'hidden';
+  /** From visible through the catch-up window; the first view after visible always counts (A-306). */
   let catchUp = false;
+  let catchUpFirst = false;
+  let hiddenAt = 0;
+  let catchUpUntil = 0;
   /** The race's beds have ended (C9, C10, C13, a cut or every runner stopped); cleared at GO. */
   let ended = true;
   /** C5 started in this race, so C4 never comes back (FR-76). */
@@ -132,8 +144,9 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       for (const a of actions) if (a.action !== 'stop') entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'hidden' });
       return;
     }
+    if (catchUp && !catchUpFirst && eventAt > catchUpUntil) catchUp = false;
     if (catchUp) {
-      catchUp = false;
+      catchUpFirst = false;
       for (const a of actions) {
         if (a.action === 'cut') run(a, eventAt);
         else if (a.action === 'start' && !BEDS.has(a.cue)) entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'catch-up' });
@@ -159,10 +172,12 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     const live = ctx as AudioContext | null;
     if (env.doc!.visibilityState === 'hidden') {
       hidden = true;
+      hiddenAt = env.now();
       void live?.suspend?.().catch(() => {});
     } else if (hidden) {
       hidden = false;
-      catchUp = true;
+      catchUp = catchUpFirst = true;
+      catchUpUntil = env.now() + catchUpWindowMs(env.now() - hiddenAt);
       void live?.resume?.().catch(() => {});
     }
   });

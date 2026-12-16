@@ -1,8 +1,15 @@
 // AC-FE-04 a, b, c (FR-73, A-237, A-306): hidden tab suspends and drops; visible resumes the current beds only.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import roster from '../../../docs/discovery/werewolf-chase/role-roster-195.json';
+import { createGame, type Role } from '../../engine';
+import { countdownDigit } from '../countdown';
+import { cueView } from './cues';
 import { createAudio } from './index';
 import { FakeAudioContext } from './test-support/fake-audio';
 import { fakeDoc, toGo, view } from './test-support/audio-env';
+
+vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
+const { createShell } = await import('../shell');
 
 function racing() {
   const ctx = new FakeAudioContext();
@@ -49,5 +56,47 @@ describe('hidden tab (AC-FE-04)', () => {
     audio.update(view({ flow: 'Finishing', remainingMs: 0, finishedCount: 2 }));
     expect(audio.state.bed).toBeNull();
     expect(audio.log.find((e) => e.cue === 'C9')).toMatchObject({ action: 'drop', reason: 'catch-up' });
+  });
+});
+
+describe('RV-B-01: a real hidden tab, whose catch-up spans several frames (MAX_STEPS_PER_CALL = 300, 5 s each)', () => {
+  /** Seed 4602, 8 runners at 30 s, driven through createShell; no frames at all while hidden, as in a real tab. */
+  function hiddenRace(hideAt: number, showAt: number) {
+    const game = createGame((roster as { roles: Role[] }).roles);
+    const d = fakeDoc();
+    let t = 0;
+    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false });
+    const screen = { show() {}, update() {}, hide() {}, setLang() {} };
+    const screens = Object.fromEntries(['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'].map((n) => [n, screen])) as never;
+    const shell = createShell({ game, screens, arena: null, onEvent: () => {}, now: () => t, onSync: (s, f) => audio.update(cueView(s, f, f === 'Countdown' ? countdownDigit(0, t) : null, null)) });
+    shell.command((g) => g.confirmSetup({ names: Array.from({ length: 8 }, (_, i) => `Người chạy ${i + 1}`), clockSeconds: 30, seed: 4602 }));
+    shell.command((g) => g.revealDone());
+    shell.beats.atStartLine = true;
+    shell.sync();
+    shell.command((g) => g.startRace(0));
+    const frame = () => {
+      shell.apply(game.advance(t));
+      shell.tick();
+    };
+    while (t < hideAt) {
+      t += 1000 / 60;
+      frame();
+    }
+    d.set('hidden');
+    t = showAt; // no rAF while hidden
+    d.set('visible');
+    const from = audio.log.length;
+    for (let i = 0; i < 120; i++) {
+      frame();
+      t += 1000 / 60;
+    }
+    return { after: audio.log.slice(from), game };
+  }
+
+  it('hidden from race time 20 s to 30 s: no chime and no time-up buzzer play on return, however many frames the catch-up takes', () => {
+    const { after, game } = hiddenRace(3000 + 20_000, 3000 + 30_000);
+    expect(game.snapshot().finishedCount).toBeGreaterThanOrEqual(3); // the places were decided during the catch-up
+    expect(after.filter((e) => e.action === 'start' && (e.cue === 'C7' || e.cue === 'C9'))).toEqual([]);
+    expect(after.filter((e) => e.cue === 'C7').map((e) => e.reason)).toEqual(['catch-up', 'catch-up', 'catch-up']);
   });
 });
