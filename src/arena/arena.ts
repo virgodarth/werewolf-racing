@@ -211,7 +211,7 @@ class ArenaScene extends Phaser.Scene {
   }
 }
 
-/** FR-62, A-182: sky, far hills (0.15), near trees and fence (0.5), the track with world-fixed dither, rows, markers, lines. */
+/** FR-62, A-182: sky, far hills (0.15), near trees (0.5), the fence at track speed (1.0, A-335), the track with world-fixed dither, rows, markers, lines. */
 function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolean, travel: number, finishLook: FinishLook = 'checker'): { markers: { pct: number; x: number }[] } {
   const p = planScenery(view, AREA, reduced, travel);
   const px = SCENERY_PX;
@@ -243,13 +243,14 @@ function drawScenery(g: Phaser.GameObjects.Graphics, view: View, reduced: boolea
     g.fillStyle(COLOR.wall).fillRect(x, SKY_END + px * 2, px * 6, px * 4);
     g.fillStyle(COLOR.roof).fillTriangle(x - px, SKY_END + px * 2, x + px * 3, SKY_END - px, x + px * 7, SKY_END + px * 2);
   }
-  // near layer at parallax 0.5: round trees and a fence along the top of the track
+  // near layer at parallax 0.5: round trees; the fence along the top of the track moves at track speed (A-335)
   const nearShift = ((p.near % 160) + 160) % 160;
   g.fillStyle(COLOR.tree);
   for (let x = -160 + nearShift; x < W + 40; x += 160) g.fillCircle(x, TRACK_TOP - px * 9, px * 5).fillCircle(x + 70, TRACK_TOP - px * 7, px * 4);
   g.fillStyle(COLOR.fence);
   g.fillRect(0, TRACK_TOP - px * 3, W, px);
-  for (let x = -40 + (nearShift % 40); x < W; x += 40) g.fillRect(x, TRACK_TOP - px * 5, px, px * 5);
+  const fenceShift = ((p.fence % 40) + 40) % 40;
+  for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, TRACK_TOP - px * 5, px, px * 5);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
   g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);

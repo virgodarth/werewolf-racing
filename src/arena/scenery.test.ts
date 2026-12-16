@@ -33,6 +33,17 @@ describe('scenery (AC-FE-13, A-155, A-182)', () => {
     expect(planScenery({ center: 0.35, span: 0.15 }, AREA, false).markers.map((m) => m.pct)).toEqual([30, 40]);
   });
 
+  it('WI-20261211-01 AC-FE-02 e (A-335): the fence is world-anchored at parallax 1.0, stepped with the track under reduced motion', () => {
+    const t = new TrackScroll();
+    const a = planScenery({ center: 0.5, span: 0.1 }, AREA, false, t.at({ center: 0.5, span: 0.1 }, AREA.w));
+    expect(a.fence).toBeCloseTo(-a.scroll, 9);
+    const b = planScenery({ center: 0.5, span: 0.15 }, AREA, false, t.at({ center: 0.5, span: 0.15 }, AREA.w));
+    expect(b.fence).toBe(a.fence); // world-fixed through a span ease
+    const r = planScenery({ center: 0.5, span: 0.1 }, AREA, true, 1000);
+    expect(r.fence).toBe(-r.scroll);
+    expect(r.scroll % REDUCED_STEP).toBe(0);
+  });
+
   it('AC-FE-13 c: no scenery texture; AC-FE-13 b: no image file is referenced', () => {
     expect(SCENERY_TEXTURE_BYTES).toBeLessThanOrEqual(16 * 1024 * 1024);
     expect(scenerySource).not.toMatch(/\.png|\.webp|\.jpg|load\.image/);

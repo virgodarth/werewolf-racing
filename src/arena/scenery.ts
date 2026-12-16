@@ -29,6 +29,8 @@ export interface SceneryPlan {
   mid: number;
   near: number;
   fore: number;
+  /** The fence at track speed (A-335): world-anchored, so it steps with the track under reduced motion. */
+  fence: number;
   /** Markers every 10% between start and finish, with their screen x, when inside the area. */
   markers: { pct: number; x: number }[];
   startX: number | null;
@@ -79,6 +81,7 @@ export function planScenery(view: View, area: Area, reduced: boolean, travel = l
     mid: reduced ? 0 : -scroll * PARALLAX_MID,
     near: reduced ? 0 : -scroll * PARALLAX_NEAR,
     fore: reduced ? 0 : -scroll * PARALLAX_FORE,
+    fence: -scroll,
     markers,
     startX: inside(s, area) ? s : null,
     finishX: inside(f, area) ? f : null,
