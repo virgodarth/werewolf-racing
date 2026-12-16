@@ -111,6 +111,8 @@ export interface Snapshot {
   positions: number[];
   /** RACING: crossed runners by crossing time, then running runners by position, ties by lane (A-196). */
   top10: number[];
+  /** Interpolated crossing time in race ms by lane, null until crossed; [] with no race. A fresh copy per call (FR-110, ADR-007). */
+  crossedAtMs: (number | null)[];
   /** Runners who have crossed (FR-69). */
   finishedCount: number;
   winner?: Winner;

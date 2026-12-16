@@ -5,7 +5,7 @@ vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class exten
 const { placeRows, resultRows, standingRows, timeText } = await import('./results-text');
 
 const people = ['An', 'Bình', 'Chi', 'Dũng', 'Em'].map((name, lane) => ({ lane, name, roleId: `V00${lane + 1}` }));
-const base = { state: 'WINNER_CELEBRATION', seed: 1, clockSeconds: 30, remainingMs: 0, participants: people, positions: [1.1, 1.02, 0.9, 1.05, 0.4], top10: [], finishedCount: 3, lastRaceStopped: false } as Snapshot;
+const base = { state: 'WINNER_CELEBRATION', seed: 1, clockSeconds: 30, remainingMs: 0, participants: people, positions: [1.1, 1.02, 0.9, 1.05, 0.4], top10: [], crossedAtMs: [null, null, null, null, null], finishedCount: 3, lastRaceStopped: false } as Snapshot;
 
 describe('timeText (Q-11)', () => {
   it('two decimals, comma in VI and point in EN', () => {

@@ -249,7 +249,7 @@ export function listenForUnlock(doc: UnlockTarget, make: () => BaseAudioContext,
 }
 
 /** The SETUP snapshot shown while the roster loads, before the Game exists. */
-const BOOT: Snapshot = { state: 'SETUP', seed: null, clockSeconds: null, remainingMs: 0, participants: [], positions: [], top10: [], finishedCount: 0, lastRaceStopped: false };
+const BOOT: Snapshot = { state: 'SETUP', seed: null, clockSeconds: null, remainingMs: 0, participants: [], positions: [], top10: [], crossedAtMs: [], finishedCount: 0, lastRaceStopped: false };
 
 let started = false;
 

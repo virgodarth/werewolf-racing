@@ -253,6 +253,7 @@ class RaceGame implements Game {
       participants: setup ? setup.names.map((n, lane) => ({ lane, name: n, roleId: this.roleIds[lane] as string })) : [],
       positions: race ? Array.from(race.positions) : [],
       top10: race ? top10(race.positions, race.crossedAt) : [],
+      crossedAtMs: race ? Array.from(race.crossedAt, (t) => (Number.isNaN(t) ? null : stepsToMs(t))) : [],
       finishedCount: this.finishedCount,
       lastRaceStopped: this.lastRaceStopped,
     };

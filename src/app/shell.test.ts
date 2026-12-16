@@ -8,7 +8,7 @@ const { createShell, restartStep, screenFor, seedSequence, skipStep, stopStep, s
 type ScreenName = ReturnType<typeof screenFor>;
 
 const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
-  ({ state, seed: 1, clockSeconds: 60, remainingMs: 0, participants: [], positions: [], top10: [], finishedCount: 0, lastRaceStopped: false, ...extra }) as Snapshot;
+  ({ state, seed: 1, clockSeconds: 60, remainingMs: 0, participants: [], positions: [], top10: [], crossedAtMs: [], finishedCount: 0, lastRaceStopped: false, ...extra }) as Snapshot;
 
 function fakeGame(start: GameState) {
   let state = start;

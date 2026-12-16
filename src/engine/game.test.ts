@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, validateRegistry } from './game';
-import { createTestGame } from './testing';
-import { fixtureRegistry, makeNames, ROSTER, runToFinish, runToWinner, toReady } from './test-support/harness';
+import { createTestGame, streamDrawCounts } from './testing';
+import { fixtureRegistry, makeNames, ROSTER, runToFinish, runToWinner, toReady, traceRace } from './test-support/harness';
+
+const MERGE_BASE_DIGEST = '19558ea6'; // AC-FE-01 d, computed on main 267ef30
 import type { Game, GameEvent, GameState, Setup } from './types';
 
 const SETUP8: Setup = { names: makeNames(8), clockSeconds: 60, seed: 11 };
@@ -350,5 +352,60 @@ describe('restart and new race (AC-FE-14)', () => {
     const game = createGame(fixtureRegistry(3));
     toReady(game, { names: makeNames(10), clockSeconds: 30, seed: 2 });
     expect(runToWinner(game, { gapMs: 16 }).winners).toHaveLength(1);
+  });
+});
+
+describe('crossing time in the snapshot (AC-FE-01, WI-20261211-01)', () => {
+  const ready = (seed: number, n = 12) => {
+    const game = createTestGame(ROSTER);
+    toReady(game, { names: makeNames(n), clockSeconds: 30, seed });
+    return game;
+  };
+  /** FNV-1a over a string: a stable digest of one race's trace. */
+  const fnv = (s: string) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+    return h.toString(16);
+  };
+
+  it('AC-FE-01 a: empty before a race, one entry per lane while racing, null until crossed', () => {
+    const game = createTestGame(ROSTER);
+    expect(game.snapshot().crossedAtMs).toEqual([]);
+    toReady(game, { names: makeNames(5), clockSeconds: 30, seed: 3 });
+    expect(game.snapshot().crossedAtMs).toEqual([null, null, null, null, null]);
+    game.startRace(0);
+    game.advance(3000 + 1000);
+    const s = game.snapshot();
+    expect(s.crossedAtMs).toHaveLength(5);
+    expect(s.crossedAtMs.every((t) => t === null)).toBe(true);
+  });
+  it('AC-FE-01 b: a fresh array per call; a caller write changes nothing', () => {
+    const game = ready(4);
+    const a = game.snapshot().crossedAtMs;
+    a[0] = 123;
+    expect(game.snapshot().crossedAtMs[0]).toBeNull();
+    expect(game.snapshot().crossedAtMs).not.toBe(game.snapshot().crossedAtMs);
+  });
+  it('AC-FE-01 c: at FINISHED it equals rankings[].crossedAtMs for every lane, over 20 seeds', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const game = ready(seed);
+      runToFinish(game, { gapMs: 50 });
+      const s = game.snapshot();
+      expect(s.state).toBe('FINISHED');
+      const byLane: (number | null)[] = s.participants.map(() => null);
+      for (const r of s.rankings ?? []) byLane[r.lane] = r.crossedAtMs;
+      expect(s.crossedAtMs).toEqual(byLane);
+      expect(s.crossedAtMs.some((t) => t !== null)).toBe(true);
+    }
+  });
+  it('AC-FE-01 d: per-step positions, places and drawCounts equal the merge base (267ef30) for 20 seeds', () => {
+    const digests: string[] = [];
+    for (let seed = 1; seed <= 20; seed++) {
+      const game = ready(seed);
+      const t = traceRace(game);
+      digests.push(fnv(JSON.stringify([t.positions, t.places, t.winner, streamDrawCounts(game)])));
+    }
+    // Recorded on main 267ef30 before the field was added.
+    expect(fnv(digests.join(','))).toBe(MERGE_BASE_DIGEST);
   });
 });
