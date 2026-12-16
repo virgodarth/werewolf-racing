@@ -45,6 +45,9 @@ export interface AudioEnv {
 }
 
 const RACE = new Set(['Racing', 'FinalStretch', 'Finishing']);
+/** RV-B-04: the engine advances only in the countdown and the race, and never past the clock's end. */
+const ADVANCING = new Set(['Countdown', ...RACE]);
+const COUNTDOWN_MS = 3000;
 /** NFR-27 counts from the event's frame, so the ramps leave room for the sync's own time: C2 80 ms of 100, C15 180 ms of 200. */
 const CUT_SECONDS: Partial<Record<CueId, number>> = { C2: 0.08, C15: 0.18 };
 const BEDS: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C6', 'C11']);
@@ -52,12 +55,15 @@ const BEDS: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C6', 'C11']);
 const HOST_CUES: ReadonlySet<CueId> = new Set(['C10', 'C13', 'C14']);
 /**
  * RV-B-01, A-306: a hidden tab runs no frames, and on return the engine catches up at most 300 steps (5 s) per frame,
- * so the catch-up spans ceil(hidden / 5 s) views. The view carries no step count (remainingMs follows the wall clock),
- * so the catch-up is held open for that many frames at 100 ms each.
+ * so the catch-up spans ceil(lag / 5 s) views. The view carries no step count (remainingMs follows the wall clock),
+ * so the catch-up is held open for that many frames at 100 ms each. RV-B-04: the lag is what the engine had left to
+ * run when the tab hid (the countdown plus the clock, at most), 0 outside the countdown and the race, and the
+ * catch-up also ends once the flow leaves them.
  * shortcut: assumes frames of at most 100 ms on return and drops any cue in that window; upgrade if the view ever
  * carries the engine's step, and end the catch-up when the step stops jumping.
  */
-const catchUpWindowMs = (hiddenMs: number) => Math.ceil(hiddenMs / 5000) * 100;
+const catchUpWindowMs = (lagMs: number) => Math.ceil(lagMs / 5000) * 100;
+const lagMs = (hiddenMs: number, atHide: CueView | null) => (atHide && ADVANCING.has(atHide.flow) ? Math.min(hiddenMs, atHide.remainingMs + COUNTDOWN_MS) : 0);
 
 const defaultEnv = (): AudioEnv => ({
   now: () => performance.now(),
@@ -73,7 +79,9 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   /** From visible through the catch-up window; the first view after visible always counts (A-306). */
   let catchUp = false;
   let catchUpFirst = false;
-  let hiddenAt = 0;
+  let hiddenAt = hidden ? env.now() : 0; // RV-B-04: a page loaded in a background tab is hidden from the start
+  /** The last view before the tab hid: what the engine still had to run (RV-B-04). */
+  let atHide: CueView | null = null;
   let catchUpUntil = 0;
   /** The race's beds have ended (C9, C10, C13, a cut or every runner stopped); cleared at GO. */
   let ended = true;
@@ -146,7 +154,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       for (const a of actions) if (a.action !== 'stop') entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'hidden' });
       return;
     }
-    if (catchUp && !catchUpFirst && eventAt > catchUpUntil) catchUp = false;
+    if (catchUp && !catchUpFirst && (eventAt > catchUpUntil || !ADVANCING.has(view.flow))) catchUp = false;
     if (catchUp) {
       catchUpFirst = false;
       for (const a of actions) {
@@ -175,11 +183,12 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     if (env.doc!.visibilityState === 'hidden') {
       hidden = true;
       hiddenAt = env.now();
+      atHide = prev;
       void live?.suspend?.().catch(() => {});
     } else if (hidden) {
       hidden = false;
       catchUp = catchUpFirst = true;
-      catchUpUntil = env.now() + catchUpWindowMs(env.now() - hiddenAt);
+      catchUpUntil = env.now() + catchUpWindowMs(lagMs(env.now() - hiddenAt, atHide));
       void live?.resume?.().catch(() => {});
     }
   });

@@ -138,3 +138,64 @@ describe('RV-B-03: host cues are never catch-up; they answer a press made after 
     expect(audio.log.find((e) => e.cue === 'C7')).toMatchObject({ action: 'drop', reason: 'catch-up' });
   });
 });
+
+describe('RV-B-04: the catch-up window only covers what the engine had to catch up', () => {
+  const startsOf = (a: ReturnType<typeof createAudio>) => a.log.filter((e) => e.action === 'start').map((e) => e.cue);
+  function hiddenFor(start: ReturnType<typeof view>, hiddenMs: number, initiallyHidden = false) {
+    const d = fakeDoc();
+    let t = 1000;
+    if (initiallyHidden) d.doc.visibilityState = 'hidden';
+    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false });
+    if (!initiallyHidden) {
+      audio.update(start);
+      d.set('hidden');
+    }
+    t += hiddenMs;
+    d.set('visible');
+    const back = t;
+    return { audio, at: (ms: number) => (t = back + ms) };
+  }
+
+  it('repro A: hidden 5 min on the Podium, then Race again at +1.5 s and Start: the countdown and GO play', () => {
+    const { audio, at } = hiddenFor(view({ flow: 'Podium', remainingMs: 4000, finishedCount: 8 }), 300_000);
+    at(1500);
+    audio.update(view({ flow: 'Ready', command: 'raceAgain', remainingMs: 30_000 }));
+    for (const [ms, v] of [
+      [1600, view({ flow: 'Countdown', digit: 3, remainingMs: 30_000 })],
+      [2600, view({ flow: 'Countdown', digit: 2, remainingMs: 30_000 })],
+      [3600, view({ flow: 'Countdown', digit: 1, remainingMs: 30_000 })],
+      [4600, view({ flow: 'Racing', remainingMs: 30_000 })],
+    ] as const) {
+      at(ms);
+      audio.update(v);
+    }
+    expect(audio.log.filter((e) => e.action === 'drop')).toEqual([]);
+    expect(startsOf(audio)).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6']);
+  });
+
+  it('repro B: hidden 5 min with 40 s left, the race ends while hidden; Verification starts C11 and the Podium plays C12', () => {
+    const { audio, at } = hiddenFor(view({ flow: 'Racing', remainingMs: 40_000 }), 300_000);
+    at(0);
+    audio.update(view({ flow: 'Finishing', remainingMs: 0, finishedCount: 3 })); // the catch-up: places and time-up, silent
+    at(16);
+    audio.update(view({ flow: 'Finishing', remainingMs: 0, finishedCount: 7 }));
+    at(1600);
+    audio.update(view({ flow: 'Verification', remainingMs: 0, finishedCount: 7 }));
+    expect(audio.state.bed).toBe('C11');
+    at(4200);
+    audio.update(view({ flow: 'Podium', remainingMs: 0, finishedCount: 7 }));
+    expect(startsOf(audio)).toEqual(['C11', 'C12']);
+    expect(audio.log.filter((e) => e.reason === 'catch-up').map((e) => e.cue)).toEqual(['C7', 'C7', 'C7', 'C9']);
+  });
+
+  it('a page first loaded in a background tab: the first race after it comes to the front plays its countdown', () => {
+    const { audio, at } = hiddenFor(view(), 600_000, true);
+    at(0);
+    audio.update(view({ flow: 'Rules', remainingMs: 0, runners: 0 }));
+    at(2000);
+    audio.update(view({ flow: 'Ready', remainingMs: 30_000 }));
+    at(2100);
+    audio.update(view({ flow: 'Countdown', digit: 3, remainingMs: 30_000 }));
+    expect(startsOf(audio)).toEqual(['C1']);
+  });
+});
