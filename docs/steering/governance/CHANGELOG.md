@@ -43,3 +43,6 @@
 | 2026-12-10 | R-020 | approved, active | Virgo |  |
 | 2026-12-15 | R-021 | proposed | governance agent | WI-20261210-01 envelopes/FE-1.md:100, FE-6.md:137, FE-7.md:172, FE-8.md:174, FE-9.md:189, FE-10.md:200; WI-20261204-03 observation 2026-12-10 |
 | 2026-12-15 | R-021 | approved, active | Virgo |  |
+| 2026-12-16 | R-022 | proposed | governance agent | WI-20261204-05 run-ledger.md:22; WI-20261204-05 delivery-report.md:87; WI-20261210-01 run-ledger.md:30,32,36; WI-20261204-03 envelopes/FE-2.md, FE-3.md |
+| 2026-12-16 | R-023 | ready for approval | governance agent | WI-20261204-05 solution-brief.md:6; ADR-006; AC-FE-05 |
+| 2026-12-16 | R-023 | approved, active | Virgo |  |

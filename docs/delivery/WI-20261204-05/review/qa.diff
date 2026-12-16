@@ -1,0 +1,463 @@
+diff --git a/e2e/app-perf.spec.ts b/e2e/app-perf.spec.ts
+new file mode 100644
+index 0000000..d10dd22
+--- /dev/null
++++ b/e2e/app-perf.spec.ts
+@@ -0,0 +1,75 @@
++// AC-FE-18, TC-17, NFR-01 (A-316, A-319, A-366): desktop frame rate with sound on, in the app page. Runs only with
++// PERF=1, headed with the GPU on the reference MacBook Pro M4 Pro, so `pnpm e2e` stays device-independent.
++import { expect, test } from '@playwright/test';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { cpus } from 'node:os';
++import { join } from 'node:path';
++import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
++import { audioLoaded, audioState } from './audio-helpers';
++
++const SEEDS = [1, 2, 3];
++const REPORT = join(process.cwd(), 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
++
++test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
++// A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
++test.use({ headless: false, viewport: { width: 1920, height: 1080 }, launchOptions: { args: [] } });
++
++test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 55 fps and 1% low ≥ 45 fps each', async ({ page }) => {
++  test.setTimeout(600_000);
++  // Test-only rAF counter (A-366): frame times while __sampling is on.
++  await page.addInitScript(() => {
++    const w = window as unknown as { __frames: number[]; __sampling: boolean };
++    w.__frames = [];
++    w.__sampling = false;
++    const tick = (t: number) => {
++      if (w.__sampling) w.__frames.push(t);
++      requestAnimationFrame(tick);
++    };
++    requestAnimationFrame(tick);
++  });
++  const rows: { seed: number; frames: number; median: number; low1: number; sound: string }[] = [];
++  for (const seed of SEEDS) {
++    await openApp(page, `?seed=${seed}`);
++    await audioLoaded(page);
++    await toReady(page, names(200), 60);
++    await startButton(page).click();
++    await flowIs(page, 'Racing', 15_000);
++    const s = (await audioState(page))!;
++    await page.evaluate(() => ((window as unknown as { __sampling: boolean }).__sampling = true));
++    await flowIs(page, /Finishing|Verification/, 120_000);
++    const ts = await page.evaluate(() => {
++      const w = window as unknown as { __frames: number[]; __sampling: boolean };
++      w.__sampling = false;
++      const out = w.__frames.slice();
++      w.__frames.length = 0;
++      return out;
++    });
++    const dts = ts.slice(1).map((t, i) => t - ts[i]!).sort((a, b) => a - b);
++    const median = 1000 / dts[Math.floor(dts.length / 2)]!;
++    const low1 = 1000 / dts[Math.min(dts.length - 1, Math.floor(dts.length * 0.99))]!;
++    rows.push({ seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}` });
++  }
++  const pass = rows.every((r) => r.median >= 55 && r.low1 >= 45);
++  mkdirSync(join(REPORT, '..'), { recursive: true });
++  writeFileSync(
++    REPORT,
++    [
++      '# Frame rate with sound on, desktop (WI-20261204-05, AC-FE-18, NFR-01)',
++      '',
++      `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)}: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
++      '',
++      '| Seed | Frames | Median fps | 1% low fps | Audio state at GO |',
++      '|---|---|---|---|---|',
++      ...rows.map((r) => `| ${r.seed} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
++      '',
++      'Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps.',
++      '',
++      `NFR-01: ${pass ? 'PASS' : 'FAIL'}`,
++      '',
++    ].join('\n'),
++  );
++  for (const r of rows) {
++    expect(r.median, `seed ${r.seed} median`).toBeGreaterThanOrEqual(55);
++    expect(r.low1, `seed ${r.seed} 1% low`).toBeGreaterThanOrEqual(45);
++  }
++});
+diff --git a/e2e/audio-budget.spec.ts b/e2e/audio-budget.spec.ts
+new file mode 100644
+index 0000000..1f7728d
+--- /dev/null
++++ b/e2e/audio-budget.spec.ts
+@@ -0,0 +1,41 @@
++// AC-FE-06 b, c, TC-09, NFR-25, A-308, A-369: no audio files in dist/, and the audio payload (the dynamic entry plus
++// every chunk reachable through its imports, less what index.html's own static imports already reach) is ≤ 30 KB gzipped.
++// Node-side: reads dist/.vite/manifest.json from the build the web server made, never a guessed file name.
++import { expect, test } from '@playwright/test';
++import { readdirSync, readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { gzipSync } from 'node:zlib';
++
++type Chunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean; imports?: string[]; dynamicImports?: string[] };
++const DIST = join(process.cwd(), 'dist');
++const AUDIO_ENTRY = 'src/app/audio/index.ts';
++
++const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
++
++/** Every manifest key reachable from `key` through static imports. */
++function reach(m: Record<string, Chunk>, key: string, seen = new Set<string>()): Set<string> {
++  if (seen.has(key)) return seen;
++  seen.add(key);
++  for (const k of m[key]?.imports ?? []) reach(m, k, seen);
++  return seen;
++}
++
++test('TC-09 budget: dist/ holds no audio file', () => {
++  const audio = walk(DIST).filter((f) => /\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)$/i.test(f));
++  expect(audio).toEqual([]);
++});
++
++test('TC-09 budget: the audio payload is a dynamic entry of at most 30 KB gzipped, with no engine runtime', () => {
++  const m = JSON.parse(readFileSync(join(DIST, '.vite', 'manifest.json'), 'utf8')) as Record<string, Chunk>;
++  expect(m[AUDIO_ENTRY], 'the audio module is in the manifest').toBeDefined();
++  expect(m[AUDIO_ENTRY]!.isDynamicEntry).toBe(true);
++  expect(m['index.html']!.dynamicImports ?? []).toContain(AUDIO_ENTRY);
++  const app = reach(m, 'index.html');
++  const payload = [...reach(m, AUDIO_ENTRY)].filter((k) => !app.has(k));
++  const sizes = payload.map((k) => ({ key: k, file: m[k]!.file, gzip: gzipSync(readFileSync(join(DIST, m[k]!.file))).length }));
++  const total = sizes.reduce((s, x) => s + x.gzip, 0);
++  console.log(`AUDIO PAYLOAD ${total} B gzipped: ${JSON.stringify(sizes)}`);
++  test.info().annotations.push({ type: 'audio-payload-gzip-bytes', description: String(total) });
++  expect(total).toBeLessThanOrEqual(30 * 1024);
++  for (const x of sizes) expect(readFileSync(join(DIST, m[x.key]!.file), 'utf8')).not.toMatch(/skipToResults|confirmSetup/); // A-369: engine types only
++});
+diff --git a/e2e/audio-flow.spec.ts b/e2e/audio-flow.spec.ts
+new file mode 100644
+index 0000000..d827bf4
+--- /dev/null
++++ b/e2e/audio-flow.spec.ts
+@@ -0,0 +1,207 @@
++// AC-FE-04 b, AC-FE-05, AC-FE-08, AC-FE-09; TC-01, TC-03, TC-04, TC-06, TC-07, TC-10: cues in the real app, read from
++// the cue log the audio module publishes (Brief §6), in Chrome with the autoplay policy that needs a gesture (Q-24).
++import { expect, test, type Page } from '@playwright/test';
++import { app, evidence, flowIs, names, openApp, raceToPodium, screen, startButton, toReady } from './app-helpers';
++import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, reportOutputLatency, setVisibility, soundButton, starts } from './audio-helpers';
++
++test.use(AUTOPLAY_LAUNCH);
++test.setTimeout(150_000);
++
++/**
++ * Q-25: found by a search over seeds with the engine alone (deterministic): 8 runners at 30 s, FinalStretch starts at
++ * race time 17 s before the first crossing (about 27 s), three runners cross for the places and the clock reaches 0:00
++ * with one runner still running (seeds 1 to 4601 all end with every runner across).
++ */
++const TC01_SEED = 4602;
++const finalButton = (page: Page) => page.getByRole('button', { name: /^(Kết quả chung cuộc|Final results)$/ });
++
++async function startTc01(page: Page): Promise<void> {
++  await openApp(page, `?seed=${TC01_SEED}`);
++  await audioLoaded(page);
++  await toReady(page, names(8), 30);
++  await startButton(page).click();
++}
++
++test('TC-01 cues follow the flow from Countdown to Final results, within 100 ms of each event', async ({ page }) => {
++  await startTc01(page);
++  await flowIs(page, 'Podium', 90_000); // no Skip: the clock runs out with a runner still running
++  await finalButton(page).click();
++  await flowIs(page, 'Results');
++  await expect.poll(async () => starts(await audioLog(page)).at(-1)).toBe('C14');
++  const log = await audioLog(page);
++  expect(starts(log)).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6', 'C5', 'C7', 'C7', 'C7', 'C9', 'C11', 'C12', 'C14']);
++  expect(log.filter((e) => e.action === 'drop')).toEqual([]);
++  expectLatency(log);
++  await reportOutputLatency(page, test.info());
++});
++
++test('TC-03 Restart countdown at 2 cuts the ticks within 100 ms, plays no GO, and the next countdown ticks from 3', async ({ page }) => {
++  await startTc01(page);
++  await expect.poll(async () => starts(await audioLog(page)).length, { timeout: 5_000 }).toBe(2);
++  await page.getByRole('button', { name: /^(Đếm lại|Restart countdown)$/ }).click();
++  await flowIs(page, 'Ready');
++  let log = await audioLog(page);
++  const cut = log.find((e) => e.cue === 'C2')!;
++  expect(cut).toMatchObject({ action: 'cut' });
++  expect(cut.ramp_end_at! - cut.event_at).toBeLessThanOrEqual(100);
++  expect(starts(log)).not.toContain('C3');
++  await startButton(page).click();
++  await flowIs(page, 'Racing', 10_000);
++  log = await audioLog(page);
++  expect(starts(log.filter((e) => e.seq > cut.seq))).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6']);
++  expectLatency(log);
++});
++
++test('TC-03 a confirmed stop cuts the beds within 200 ms and logs C13 once', async ({ page }) => {
++  await startTc01(page);
++  await flowIs(page, 'Racing', 10_000);
++  await expect.poll(async () => (await audioState(page))!.bed).toBe('C4');
++  await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).click();
++  await page.getByRole('button', { name: /^(Dừng, không có người thắng|Stop, no winner)$/ }).click();
++  await flowIs(page, 'Cancelled');
++  const log = await audioLog(page);
++  expect(log.filter((e) => e.cue === 'C13')).toHaveLength(1);
++  expect((await audioState(page))!.bed).toBeNull();
++  expectLatency(log);
++});
++
++test('TC-04 Race again and New race from the Podium silence everything within 200 ms', async ({ page }) => {
++  await openApp(page, '?seed=21');
++  await audioLoaded(page);
++  await toReady(page, names(5), 30);
++  await raceToPodium(page);
++  await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
++  await flowIs(page, 'Ready');
++  let log = await audioLog(page);
++  expect(log.at(-1)).toMatchObject({ cue: 'C15', action: 'cut' });
++  await raceToPodium(page);
++  await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
++  await expect(app(page)).toHaveAttribute('data-flow', /Rules|Assembly/);
++  log = await audioLog(page);
++  expect(log.filter((e) => e.cue === 'C15')).toHaveLength(2);
++  expect(log.filter((e) => e.cue === 'C10').length).toBe(2); // each race was skipped to results
++  expect(log.filter((e) => e.cue === 'C9')).toEqual([]);
++  expect((await audioState(page))!).toMatchObject({ bed: null, voices: 0 });
++  expectLatency(log);
++});
++
++test('TC-06 hidden tab: nothing plays while hidden, no one-shot for the winner, and the current beds resume', async ({ page }) => {
++  await startTc01(page);
++  await flowIs(page, 'FinalStretch', 30_000);
++  await setVisibility(page, 'hidden');
++  await expect.poll(async () => (await audioState(page))!.context_state).toBe('suspended');
++  const hiddenFrom = (await audioLog(page)).length;
++  await flowIs(page, 'Finishing', 30_000); // the winner crosses while hidden
++  await expect(page.getByTestId('finished-count')).toHaveText(/Đã về đích [3-7] \/ 8/, { timeout: 15_000 }); // and places 2 and 3
++  await setVisibility(page, 'visible');
++  await expect.poll(async () => (await audioState(page))!.context_state).toBe('running');
++  await page.waitForTimeout(300); // let a few views pass
++  const log = (await audioLog(page)).slice(hiddenFrom);
++  expect(starts(log).filter((c) => c === 'C7')).toEqual([]);
++  expect(log.filter((e) => e.cue === 'C7').every((e) => e.action === 'drop' && (e.reason === 'hidden' || e.reason === 'catch-up'))).toBe(true);
++  const s = (await audioState(page))!;
++  if ((await app(page).getAttribute('data-flow')) === 'Finishing' && !starts(log).includes('C9')) expect(s.bed).toBe('C5');
++});
++
++test('TC-07 mute: off at −60 dB, aria-pressed false and the crossed speaker; reduced motion does not mute; a reload starts on', async ({ page }) => {
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await startTc01(page);
++  const sound = soundButton(page);
++  await expect(sound).toHaveAttribute('aria-pressed', 'true'); // reduced motion alone does not mute (FR-75)
++  await expect(sound.locator('svg')).toHaveAttribute('data-sound', 'on');
++  expect((await audioState(page))!.muted).toBe(false);
++  await flowIs(page, 'Racing', 10_000);
++  await evidence(page, 'sound-toggle-success-on');
++  await sound.click();
++  await expect(sound).toHaveAttribute('aria-pressed', 'false');
++  await expect(sound.locator('svg')).toHaveAttribute('data-sound', 'off');
++  expect((await audioState(page))!).toMatchObject({ muted: true, bed: 'C4' });
++  await evidence(page, 'sound-toggle-success-off');
++  await sound.click();
++  await expect(sound).toHaveAttribute('aria-pressed', 'true');
++  expect((await audioState(page))!).toMatchObject({ muted: false, bed: 'C4', voices: 0 });
++  await sound.click();
++  await page.reload();
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
++  await audioLoaded(page);
++  expect((await audioState(page))!.muted).toBe(false);
++});
++
++/** The FR-77 twins seen during one race, in order, sampled every frame in the page. */
++async function recordTwins(page: Page): Promise<void> {
++  await page.evaluate(() => {
++    const seen: string[] = [];
++    const q = (s: string) => document.querySelector(s) as HTMLElement | null;
++    const shown = (e: HTMLElement | null) => !!e && !e.hidden && e.offsetParent !== null;
++    const add = (s: string) => seen.at(-1) !== s && !seen.includes(s) && seen.push(s);
++    const frame = () => {
++      const d = q('.countdown-digit');
++      if (d && shown(q('.countdown')) && d.textContent) add(`digit ${d.textContent}`);
++      if (q('[data-testid=arena-status]')?.textContent === 'Đang diễn ra') add('status Đang diễn ra');
++      const fs = q('[data-testid=final-stretch]');
++      if (shown(fs) && fs!.textContent!.includes('Nước rút')) add('final-stretch Nước rút');
++      if (shown(q('[data-testid=winner-card]'))) add('winner-card');
++      const c = q('[data-testid=finished-count]');
++      if (shown(c) && c!.textContent) add(`finished-count ${c!.textContent}`);
++      for (const t of document.querySelectorAll<HTMLElement>('[role=timer]')) if (shown(t) && t.textContent === '0:00') add('clock 0:00');
++      const flow = document.querySelector('#app')!.getAttribute('data-flow');
++      if (flow === 'Verification' || flow === 'Podium') add(`flow ${flow}`);
++      if (shown(q('#results-title'))) add(`results-title ${q('#results-title')!.textContent}`);
++      requestAnimationFrame(frame);
++    };
++    (window as unknown as { __twins: string[] }).__twins = seen;
++    requestAnimationFrame(frame);
++  });
++}
++
++async function twinsOfTc01(page: Page, muted: boolean): Promise<string[]> {
++  await openApp(page, `?seed=${TC01_SEED}`);
++  await audioLoaded(page);
++  if (muted) await soundButton(page).click();
++  await toReady(page, names(8), 30);
++  await recordTwins(page);
++  await startButton(page).click();
++  await flowIs(page, 'FinalStretch', 30_000);
++  if (muted) await evidence(page, 'visual-twins-final-stretch-muted');
++  await expect(page.getByTestId('winner-card')).toBeVisible({ timeout: 30_000 });
++  if (muted) await evidence(page, 'visual-twins-winner-card-muted');
++  await flowIs(page, 'Podium', 60_000);
++  await finalButton(page).click();
++  await flowIs(page, 'Results');
++  await expect(page.locator('#results-title')).toBeVisible();
++  if (muted) await evidence(page, 'visual-twins-results-muted');
++  const twins = () => page.evaluate(() => (window as unknown as { __twins: string[] }).__twins);
++  await expect.poll(twins).toContain('results-title Kết quả chung cuộc'); // the recorder's frame after the title shows
++  return twins();
++}
++
++test('TC-10 visual twins: with sound muted every cued event shows its visual state, exactly as with sound on', async ({ browser }) => {
++  test.setTimeout(240_000);
++  const run = async (muted: boolean) => {
++    const page = await browser.newPage();
++    try {
++      return await twinsOfTc01(page, muted);
++    } finally {
++      await page.close();
++    }
++  };
++  const mutedTwins = await run(true);
++  const onTwins = await run(false);
++  for (const t of ['digit 3', 'digit 2', 'digit 1', 'status Đang diễn ra', 'final-stretch Nước rút', 'winner-card', 'finished-count Đã về đích 1 / 8', 'clock 0:00', 'flow Verification', 'flow Podium', 'results-title Kết quả chung cuộc'])
++    expect(mutedTwins, t).toContain(t);
++  expect(mutedTwins).toEqual(onTwins);
++});
++
++test('TC-10 visual twin of a stop with sound muted: the Cancelled notice with role="alert"', async ({ page }) => {
++  await openApp(page, `?seed=${TC01_SEED}`);
++  await audioLoaded(page);
++  await soundButton(page).click();
++  await toReady(page, names(8), 30);
++  await startButton(page).click();
++  await flowIs(page, 'Racing', 10_000);
++  await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).click();
++  await page.getByRole('button', { name: /^(Dừng, không có người thắng|Stop, no winner)$/ }).click();
++  await flowIs(page, 'Cancelled');
++  await expect(screen(page, 'cancelled').getByRole('alert')).toBeVisible();
++  await evidence(page, 'visual-twins-cancelled-muted');
++});
+diff --git a/e2e/audio-helpers.ts b/e2e/audio-helpers.ts
+new file mode 100644
+index 0000000..4effc3b
+--- /dev/null
++++ b/e2e/audio-helpers.ts
+@@ -0,0 +1,38 @@
++// Helpers for the audio specs (WI-20261204-05): the cue log and state the audio module publishes read-only (Brief §6).
++import { expect, type Page } from '@playwright/test';
++
++export type CueLogEntry = { seq: number; cue: string; action: 'start' | 'stop' | 'cut' | 'drop'; event_at: number; offset_ms: number; start_at: number | null; ramp_end_at: number | null; reason: string | null };
++export type AudioState = { context_state: 'none' | 'suspended' | 'running'; muted: boolean; bed: string | null; voices: number; output_latency_ms: number | null };
++
++/** FAQ Q-24: a per-file launchOptions replaces the config's args, so the SwiftShader flags are listed again. */
++export const AUTOPLAY_LAUNCH = { launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'] } };
++
++export const audioLog = (page: Page) => page.evaluate(() => (window as unknown as { __audioLog?: CueLogEntry[] }).__audioLog ?? []);
++export const audioState = (page: Page) => page.evaluate(() => (window as unknown as { __audioState?: AudioState }).__audioState ?? null);
++export const starts = (log: CueLogEntry[]) => log.filter((e) => e.action === 'start').map((e) => e.cue);
++export const soundButton = (page: Page) => page.getByRole('button', { name: /^(Âm thanh|Sound)$/ });
++
++/** The audio module has loaded (it publishes its state). */
++export const audioLoaded = (page: Page) => expect.poll(() => audioState(page), { timeout: 15_000 }).not.toBeNull();
++
++/** NFR-27, A-368: a start within 100 ms of its event plus its planned offset; a cut reaches −60 dB within 100 ms (C2) or 200 ms (C13, C15). */
++export function expectLatency(log: CueLogEntry[]): void {
++  for (const e of log) {
++    if (e.action === 'start') expect(e.start_at! - e.event_at - e.offset_ms, `${e.cue} #${e.seq}`).toBeLessThanOrEqual(100);
++    if (e.action === 'cut' || e.cue === 'C13') expect(e.ramp_end_at! - e.event_at, `${e.cue} #${e.seq}`).toBeLessThanOrEqual(e.cue === 'C2' ? 100 : 200);
++  }
++}
++
++/** A-302: outputLatency goes to the run report, never asserted. */
++export async function reportOutputLatency(page: Page, info: { annotations: { type: string; description?: string }[] }): Promise<void> {
++  const s = await audioState(page);
++  info.annotations.push({ type: 'outputLatency', description: `${s?.output_latency_ms ?? 'n/a'} ms` });
++  console.log(`outputLatency: ${s?.output_latency_ms ?? 'n/a'} ms`);
++}
++
++/** Emulates the tab hiding or showing: a headless tab never really hides (Assumption in the FE envelope). */
++export const setVisibility = (page: Page, state: 'hidden' | 'visible') =>
++  page.evaluate((s) => {
++    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
++    document.dispatchEvent(new Event('visibilitychange'));
++  }, state);
+diff --git a/e2e/audio-levels.spec.ts b/e2e/audio-levels.spec.ts
+new file mode 100644
+index 0000000..9b8000b
+--- /dev/null
++++ b/e2e/audio-levels.spec.ts
+@@ -0,0 +1,25 @@
++// AC-FE-06 a, TC-09, NFR-26: levels from the offline render in audio.html.
++import { expect, test } from '@playwright/test';
++import { evidence } from './app-helpers';
++
++type Levels = { cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }>; masterPeakDb: number; duckDb: number };
++
++test('TC-09 levels: master peak ≤ −1 dBFS, beds −24 to −18 dBFS RMS, one-shots ≤ −12 dBFS RMS, duck 6 ± 1 dB within 50 ms', async ({ page }) => {
++  await page.goto('audio.html');
++  await expect(page.getByTestId('audio-status')).toHaveText('Rendered', { timeout: 60_000 });
++  const l = (await page.evaluate(() => (window as unknown as { __audioLevels: unknown }).__audioLevels)) as Levels;
++  console.log(`LEVELS ${JSON.stringify(l)}`);
++  expect(l.masterPeakDb).toBeLessThanOrEqual(-1);
++  const all = Object.entries(l.cues);
++  expect(all.length).toBe(15);
++  for (const [cue, c] of all) {
++    expect(c.peakDb, cue).toBeLessThanOrEqual(-1);
++    if (c.kind === 'bed') {
++      expect(c.rmsDb, cue).toBeGreaterThanOrEqual(-24);
++      expect(c.rmsDb, cue).toBeLessThanOrEqual(-18);
++    } else expect(c.rmsDb, cue).toBeLessThanOrEqual(-12);
++  }
++  expect(l.duckDb).toBeGreaterThanOrEqual(-7);
++  expect(l.duckDb).toBeLessThanOrEqual(-5);
++  await evidence(page, 'audio-levels-success');
++});
+diff --git a/e2e/audio-unlock.spec.ts b/e2e/audio-unlock.spec.ts
+new file mode 100644
+index 0000000..3a408f4
+--- /dev/null
++++ b/e2e/audio-unlock.spec.ts
+@@ -0,0 +1,41 @@
++// AC-FE-03 c, TC-02 (FR-72, A-300): locked until the first gesture, in Chrome with the autoplay policy that requires one.
++import { expect, test } from '@playwright/test';
++import { continueRules, evidence, names, openApp, startButton, toReady } from './app-helpers';
++import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, soundButton, starts } from './audio-helpers';
++
++test.use(AUTOPLAY_LAUNCH);
++
++test('TC-02 unlock: the context is not running before a gesture and is running before GO after Continue on the Rules card', async ({ page }) => {
++  await openApp(page, '?seed=4602', 'ok', 'keep');
++  await audioLoaded(page);
++  expect((await audioState(page))!.context_state).not.toBe('running');
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
++  await evidence(page, 'sound-toggle-loading');
++  await continueRules(page);
++  await expect.poll(async () => (await audioState(page))!.context_state).toBe('running');
++  await toReady(page, names(8), 30);
++  await startButton(page).click();
++  await expect.poll(async () => starts(await audioLog(page)).filter((c) => c === 'C1').length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
++  expect((await audioState(page))!.context_state).toBe('running');
++  expect((await audioLog(page)).filter((e) => e.reason === 'locked')).toEqual([]);
++});
++
++test('TC-02 (b) no AudioContext in the browser: the toggle still works, nothing plays and nothing throws', async ({ page }) => {
++  const errors: string[] = [];
++  page.on('pageerror', (e) => errors.push(e.message));
++  await page.addInitScript(() => {
++    delete (window as { AudioContext?: unknown }).AudioContext;
++  });
++  await openApp(page, '?seed=4602');
++  await audioLoaded(page);
++  await toReady(page, names(8), 30);
++  await startButton(page).click();
++  await expect.poll(async () => (await audioLog(page)).filter((e) => e.reason === 'locked').length, { timeout: 10_000 }).toBeGreaterThan(0);
++  expect(starts(await audioLog(page))).toEqual([]);
++  await soundButton(page).click();
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
++  await expect(soundButton(page).locator('svg')).toHaveAttribute('data-sound', 'off');
++  expect((await audioState(page))!).toMatchObject({ context_state: 'none', muted: true });
++  expect(errors).toEqual([]);
++  await evidence(page, 'sound-toggle-error');
++});

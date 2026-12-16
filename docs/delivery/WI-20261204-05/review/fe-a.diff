@@ -1,0 +1,764 @@
+diff --git a/audio.html b/audio.html
+new file mode 100644
+index 0000000..3e5e37c
+--- /dev/null
++++ b/audio.html
+@@ -0,0 +1,17 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <title>MA SÓI RACE · audio levels harness</title>
++    <style>
++      body { margin: 0; padding: 12px 16px; background: #241b5e; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
++      pre { white-space: pre-wrap; }
++    </style>
++  </head>
++  <body>
++    <div data-testid="audio-status" role="status">Rendering…</div>
++    <pre data-testid="audio-levels"></pre>
++    <script type="module" src="./src/app/audio/harness.ts"></script>
++  </body>
++</html>
+diff --git a/e2e/audio-levels.spec.ts b/e2e/audio-levels.spec.ts
+new file mode 100644
+index 0000000..9b8000b
+--- /dev/null
++++ b/e2e/audio-levels.spec.ts
+@@ -0,0 +1,25 @@
++// AC-FE-06 a, TC-09, NFR-26: levels from the offline render in audio.html.
++import { expect, test } from '@playwright/test';
++import { evidence } from './app-helpers';
++
++type Levels = { cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }>; masterPeakDb: number; duckDb: number };
++
++test('TC-09 levels: master peak ≤ −1 dBFS, beds −24 to −18 dBFS RMS, one-shots ≤ −12 dBFS RMS, duck 6 ± 1 dB within 50 ms', async ({ page }) => {
++  await page.goto('audio.html');
++  await expect(page.getByTestId('audio-status')).toHaveText('Rendered', { timeout: 60_000 });
++  const l = (await page.evaluate(() => (window as unknown as { __audioLevels: unknown }).__audioLevels)) as Levels;
++  console.log(`LEVELS ${JSON.stringify(l)}`);
++  expect(l.masterPeakDb).toBeLessThanOrEqual(-1);
++  const all = Object.entries(l.cues);
++  expect(all.length).toBe(15);
++  for (const [cue, c] of all) {
++    expect(c.peakDb, cue).toBeLessThanOrEqual(-1);
++    if (c.kind === 'bed') {
++      expect(c.rmsDb, cue).toBeGreaterThanOrEqual(-24);
++      expect(c.rmsDb, cue).toBeLessThanOrEqual(-18);
++    } else expect(c.rmsDb, cue).toBeLessThanOrEqual(-12);
++  }
++  expect(l.duckDb).toBeGreaterThanOrEqual(-7);
++  expect(l.duckDb).toBeLessThanOrEqual(-5);
++  await evidence(page, 'audio-levels-success');
++});
+diff --git a/src/app/audio/harness.ts b/src/app/audio/harness.ts
+new file mode 100644
+index 0000000..19991ca
+--- /dev/null
++++ b/src/app/audio/harness.ts
+@@ -0,0 +1,51 @@
++// AC-FE-06 a, NFR-26, A-301: renders each cue and the busiest permitted mix through the real mixer and recipes in an
++// OfflineAudioContext, and publishes peak and RMS as window.__audioLevels. Not part of the app (its own build input).
++import type { CueId } from './cues';
++import { createMixer } from './mixer';
++import { synthVoice } from './synth';
++
++const RATE = 48_000;
++const db = (x: number) => (x > 0 ? 20 * Math.log10(x) : -Infinity);
++const rms = (x: Float32Array, from = 0, to = x.length) => {
++  let s = 0;
++  for (let i = from; i < to; i++) s += x[i]! * x[i]!;
++  return Math.sqrt(s / Math.max(1, to - from));
++};
++const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
++
++async function render(seconds: number, plays: [CueId, number, number?][]): Promise<Float32Array> {
++  const ctx = new OfflineAudioContext(1, Math.round(RATE * seconds), RATE);
++  const mixer = createMixer(ctx, synthVoice);
++  for (const [cue, at, note] of plays) mixer.play(cue, at, note);
++  return (await ctx.startRendering()).getChannelData(0);
++}
++
++const BEDS: [CueId, number][] = [['C4', 4], ['C5', 4], ['C6', 4], ['C11', 2.5]];
++const SHOTS: [CueId, number, number?][] = [['C1', 0.12, 3], ['C1', 0.12, 1], ['C3', 1], ['C7', 1.6, 1], ['C7', 0.9, 2], ['C7', 0.9, 3], ['C9', 1.1], ['C10', 0.45], ['C12', 4], ['C13', 1.2], ['C14', 2]];
++
++async function run() {
++  const cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }> = {};
++  for (const [cue, s] of BEDS) {
++    const x = await render(s, [[cue, 0]]);
++    cues[cue] = { kind: 'bed', rmsDb: db(rms(x)), peakDb: db(peak(x)) };
++  }
++  for (const [cue, s, note] of SHOTS) {
++    const x = await render(s, [[cue, 0, note]]);
++    cues[note ? `${cue}.${note}` : cue] = { kind: 'one-shot', rmsDb: db(rms(x)), peakDb: db(peak(x)) };
++  }
++  // The busiest permitted mix (FR-76): one music bed, the swollen crowd and 4 one-shots at once.
++  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C5', 0.5], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]]);
++  // Ducking: the mix is linear, so (bed + C7) − (C7 alone) is the ducked bed; compare it with the bed alone.
++  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]]), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]])]);
++  const ducked = both.map((v, i) => v - shot[i]!);
++  const at = (s: number) => Math.round(s * RATE);
++  const duckDb = db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5)));
++  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s' };
++  (window as unknown as { __audioLevels: unknown }).__audioLevels = levels;
++  document.querySelector('[data-testid=audio-levels]')!.textContent = JSON.stringify(levels, null, 2);
++  document.querySelector('[data-testid=audio-status]')!.textContent = 'Rendered';
++}
++
++void run().catch((e: unknown) => {
++  document.querySelector('[data-testid=audio-status]')!.textContent = `Render failed: ${String(e)}`;
++});
+diff --git a/src/app/audio/mixer.test.ts b/src/app/audio/mixer.test.ts
+new file mode 100644
+index 0000000..777fcda
+--- /dev/null
++++ b/src/app/audio/mixer.test.ts
+@@ -0,0 +1,126 @@
++// AC-FE-02: the mixer rules (FR-76, NFR-26, A-236) against the fake sink.
++import { describe, expect, it } from 'vitest';
++import type { CueId } from './cues';
++import { createMixer, type Voice } from './mixer';
++import { dB, FakeAudioContext, type FakeNode } from './test-support/fake-audio';
++
++const LEN: Partial<Record<CueId, number>> = { C1: 0.1, C3: 1, C7: 1.5, C9: 1.2, C10: 0.4, C12: 4, C13: 1.2, C14: 2 };
++
++function setup() {
++  const ctx = new FakeAudioContext();
++  const started: { cue: CueId; out: FakeNode; voice: Voice & { stops: number[] } }[] = [];
++  const mixer = createMixer(ctx.asContext, (_c, cue, out) => {
++    const voice = { duration: LEN[cue] ?? Infinity, stops: [] as number[], onended: null, stop: (t: number) => voice.stops.push(t) };
++    started.push({ cue, out: out as unknown as FakeNode, voice });
++    return voice;
++  });
++  /** The gain from a voice's own node to the destination at time t. */
++  const level = (out: FakeNode, t: number): number => {
++    if (out === ctx.destination) return 1;
++    return out.gain.at(t) * Math.max(0, ...out.outputs.map((o) => level(o, t)));
++  };
++  return { ctx, mixer, started, level, playing: (cue: CueId) => started.filter((s) => s.cue === cue && s.voice.stops.length === 0) };
++}
++
++describe('mixer (AC-FE-02)', () => {
++  it('(a) at most one music bed plus the crowd bed: C5 replaces C4, C11 replaces C5', () => {
++    const { mixer, started } = setup();
++    mixer.play('C4', 0);
++    mixer.play('C6', 0);
++    mixer.play('C5', 5);
++    expect(mixer.bed).toBe('C5');
++    expect(started.find((s) => s.cue === 'C4')!.voice.stops.length).toBe(1);
++    mixer.play('C11', 9);
++    expect(mixer.bed).toBe('C11');
++    expect(started.find((s) => s.cue === 'C5')!.voice.stops.length).toBe(1);
++    expect(started.find((s) => s.cue === 'C6')!.voice.stops).toEqual([]);
++  });
++
++  it('C5 swells the crowd by 3 dB', () => {
++    const { mixer, started, level } = setup();
++    mixer.play('C4', 0);
++    mixer.play('C6', 0);
++    const crowd = started.find((s) => s.cue === 'C6')!.out;
++    const before = level(crowd, 1);
++    mixer.play('C5', 2);
++    expect(dB(level(crowd, 4) / before)).toBeCloseTo(3, 1);
++  });
++
++  it('(b) at most 4 one-shot voices; a fifth stops the oldest', () => {
++    const { mixer, started } = setup();
++    for (let i = 0; i < 4; i++) mixer.play('C7', 0.01 * i, i + 1);
++    expect(mixer.voices(0.05)).toBe(4);
++    mixer.play('C14', 0.05);
++    expect(mixer.voices(0.05)).toBe(4);
++    expect(started[0]!.voice.stops.length).toBe(1);
++    expect(started.slice(1).every((s) => s.voice.stops.length === 0)).toBe(true);
++  });
++
++  it('(c) beds duck by 6 dB within 50 ms while C3, C7, C9, C12 or C13 plays, and return after', () => {
++    for (const cue of ['C3', 'C7', 'C9', 'C12'] as const) {
++      const { mixer, started, level } = setup();
++      mixer.play('C4', 0);
++      const bed = started[0]!.out;
++      mixer.play(cue, 1);
++      const drop = dB(level(bed, 1.05) / level(bed, 0.99));
++      expect(drop).toBeLessThanOrEqual(-5);
++      expect(drop).toBeGreaterThanOrEqual(-7);
++      expect(dB(level(bed, 1 + LEN[cue]! + 0.3) / level(bed, 0.99))).toBeGreaterThan(-0.5);
++    }
++  });
++
++  it('a tick does not duck', () => {
++    const { mixer, started, level } = setup();
++    mixer.play('C4', 0);
++    mixer.play('C1', 1, 3);
++    expect(level(started[0]!.out, 1.05)).toBeCloseTo(level(started[0]!.out, 0.99), 3);
++  });
++
++  it('(d) a cut ramps beds and voices to −60 dB within 100 ms (C2) or 200 ms (C13, C15)', () => {
++    for (const [ms, run] of [
++      [100, (m: ReturnType<typeof createMixer>) => m.cut(0.1, 2)],
++      [200, (m: ReturnType<typeof createMixer>) => m.cut(0.2, 2)],
++      [200, (m: ReturnType<typeof createMixer>) => m.play('C13', 2)],
++    ] as const) {
++      const { mixer, started, level } = setup();
++      mixer.play('C4', 0);
++      mixer.play('C6', 0);
++      mixer.play('C1', 1.95, 2);
++      run(mixer);
++      for (const s of started.filter((x) => x.cue !== 'C13')) {
++        expect(dB(level(s.out, 2 + ms / 1000))).toBeLessThanOrEqual(-60);
++        expect(s.voice.stops.at(-1)!).toBeLessThanOrEqual(2 + ms / 1000 + 0.001);
++      }
++      expect(mixer.bed).toBeNull();
++    }
++  });
++
++  it('C13 plays its tone after cutting the beds', () => {
++    const { mixer, started } = setup();
++    mixer.play('C4', 0);
++    mixer.play('C13', 2);
++    expect(started.at(-1)!.cue).toBe('C13');
++    expect(mixer.voices(2.01)).toBe(1);
++  });
++
++  it('stop ends a bed; stopping one that is not playing reports false', () => {
++    const { mixer } = setup();
++    mixer.play('C4', 0);
++    expect(mixer.stop('C4', 1)).toBe(true);
++    expect(mixer.stop('C4', 1)).toBe(false);
++    expect(mixer.stop('C6', 1)).toBe(false);
++    expect(mixer.bed).toBeNull();
++  });
++
++  it('mute ramps the master to −60 dB within 100 ms; unmute restores it and stops the one-shots', () => {
++    const { ctx, mixer, started, level } = setup();
++    mixer.play('C4', 0);
++    mixer.play('C12', 1);
++    mixer.setMuted(true, 1.5);
++    expect(dB(level(started[0]!.out, 1.6))).toBeLessThanOrEqual(-60);
++    mixer.setMuted(false, 3);
++    expect(started[1]!.voice.stops).toEqual([3]);
++    expect(dB(level(started[0]!.out, 3.1))).toBeGreaterThan(-1);
++    expect(ctx.destination.outputs).toEqual([]);
++  });
++});
+diff --git a/src/app/audio/mixer.ts b/src/app/audio/mixer.ts
+new file mode 100644
+index 0000000..a0a0f9e
+--- /dev/null
++++ b/src/app/audio/mixer.ts
+@@ -0,0 +1,149 @@
++// The mixer (FR-76, NFR-26, A-236): one music bed plus the crowd, at most 4 one-shots, ducking and cuts. Every call
++// takes an explicit context time, so the same code drives the live context, the fake sink and the offline render.
++import type { CueId } from './cues';
++
++/** A started recipe: `duration` in seconds (Infinity for a bed); `stop(at)` ends its sources at context time `at`. */
++export interface Voice {
++  readonly duration: number;
++  stop(at: number): void;
++  onended: (() => void) | null;
++}
++export type VoiceFactory = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => Voice;
++
++export interface Mixer {
++  play(cue: CueId, at: number, note?: number): void;
++  /** Ends a bed or the voices of a cue; false when nothing of it was playing. */
++  stop(cue: CueId, at: number): boolean;
++  /** Every bed and voice to −60 dB within `seconds`, then stopped. */
++  cut(seconds: number, at: number): void;
++  setMuted(on: boolean, at: number): void;
++  voices(at: number): number;
++  readonly bed: CueId | null;
++  readonly crowd: boolean;
++}
++
++/** C13 cuts the beds in 180 ms, inside NFR-27's 200 ms from the event's frame. */
++export const C13_CUT_S = 0.18;
++const DUCK = 10 ** (-6 / 20);
++const SWELL = 10 ** (3 / 20);
++const MAX_VOICES = 4;
++const MUSIC: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C11']);
++const DUCKERS: ReadonlySet<CueId> = new Set(['C3', 'C7', 'C9', 'C12', 'C13']);
++/** τ so that a setTarget ramp from unity is below −60 dB after `seconds` (e^−7.5 < 0.001). */
++const tauFor = (seconds: number) => seconds / 7.5;
++
++interface Playing {
++  cue: CueId;
++  voice: Voice;
++  gain: GainNode;
++  end: number;
++}
++
++export function createMixer(ctx: BaseAudioContext, make: VoiceFactory): Mixer {
++  const master = ctx.createGain();
++  master.connect(ctx.destination);
++  const beds = ctx.createGain(); // the duck target
++  beds.connect(master);
++  const crowdBus = ctx.createGain();
++  crowdBus.connect(beds);
++  const shots = ctx.createGain();
++  shots.connect(master);
++
++  let music: Playing | null = null;
++  let crowd: Playing | null = null;
++  let voices: Playing[] = [];
++  let duckUntil = -Infinity;
++
++  const start = (cue: CueId, bus: AudioNode, at: number, note?: number): Playing => {
++    const gain = ctx.createGain();
++    gain.connect(bus);
++    const voice = make(ctx, cue, gain, at, note);
++    const p: Playing = { cue, voice, gain, end: at + voice.duration };
++    voice.onended = () => gain.disconnect();
++    return p;
++  };
++  const end = (p: Playing, at: number, seconds = 0.05) => {
++    p.gain.gain.setTargetAtTime(0, at, tauFor(seconds));
++    p.voice.stop(at + seconds);
++    p.end = Math.min(p.end, at + seconds);
++  };
++  const live = (at: number) => (voices = voices.filter((v) => v.end > at));
++
++  const duck = (at: number, until: number) => {
++    const g = beds.gain;
++    g.cancelScheduledValues(at); // drops a pending return; a duck already under way keeps its earlier start
++    if (at >= duckUntil) g.setTargetAtTime(DUCK, at, 0.01); // 5τ = 50 ms: within 0.1 dB of −6 dB
++    duckUntil = Math.max(duckUntil, until);
++    g.setTargetAtTime(1, duckUntil, 0.05);
++  };
++  const unduck = (at: number) => {
++    beds.gain.cancelScheduledValues(at);
++    beds.gain.setTargetAtTime(1, at, 0.01);
++    duckUntil = at;
++  };
++
++  const cut = (seconds: number, at: number) => {
++    for (const p of [music, crowd, ...live(at)]) if (p) end(p, at, seconds);
++    music = crowd = null;
++    voices = [];
++    crowdBus.gain.setValueAtTime(1, at + seconds);
++  };
++
++  return {
++    play(cue, at, note) {
++      if (MUSIC.has(cue)) {
++        if (music) end(music, at);
++        music = start(cue, beds, at, note);
++        if (cue === 'C5') crowdBus.gain.setTargetAtTime(SWELL, at, 0.3);
++        return;
++      }
++      if (cue === 'C6') {
++        if (crowd) end(crowd, at);
++        crowdBus.gain.setValueAtTime(1, at);
++        crowd = start(cue, crowdBus, at, note);
++        return;
++      }
++      if (cue === 'C13') cut(C13_CUT_S, at); // every bed cut within 200 ms, then the stopped tone
++      live(at);
++      if (voices.length >= MAX_VOICES) end(voices.shift()!, at, 0.02);
++      const p = start(cue, shots, at, note);
++      voices.push(p);
++      if (DUCKERS.has(cue)) duck(at, p.end);
++    },
++    stop(cue, at) {
++      if (music?.cue === cue) {
++        end(music, at);
++        music = null;
++        return true;
++      }
++      if (crowd?.cue === cue) {
++        end(crowd, at);
++        crowd = null;
++        return true;
++      }
++      const hit = live(at).filter((v) => v.cue === cue);
++      for (const v of hit) end(v, at);
++      voices = voices.filter((v) => !hit.includes(v));
++      return hit.length > 0;
++    },
++    cut,
++    setMuted(on, at) {
++      master.gain.cancelScheduledValues(at);
++      if (on) {
++        master.gain.setTargetAtTime(0, at, tauFor(0.1));
++        return;
++      }
++      for (const v of live(at)) v.voice.stop(at); // a one-shot from while muted is never heard late (Q-02)
++      voices = [];
++      unduck(at);
++      master.gain.setTargetAtTime(1, at, 0.01);
++    },
++    voices: (at) => live(at).length,
++    get bed() {
++      return music?.cue ?? null;
++    },
++    get crowd() {
++      return crowd !== null;
++    },
++  };
++}
+diff --git a/src/app/audio/synth.ts b/src/app/audio/synth.ts
+new file mode 100644
+index 0000000..f103213
+--- /dev/null
++++ b/src/app/audio/synth.ts
+@@ -0,0 +1,168 @@
++// Cue recipes (A-230, ADR-006, A-314). Provenance: every recipe here is original to this project, written as plain
++// additive and noise synthesis from sines, harmonics and a fixed noise generator; no sample, file or third-party sound
++// is copied or traced. Samples are computed once per sample rate and played from buffers, so a render is repeatable.
++import type { CueId } from './cues';
++import type { Voice, VoiceFactory } from './mixer';
++
++/** A-246: the fixed noise generator (mulberry32 on a constant seed); the module draws no randomness of its own. */
++export function noise(seed: number): () => number {
++  let a = seed >>> 0;
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0;
++    let t = a;
++    t = Math.imul(t ^ (t >>> 15), t | 1);
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++    return (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
++  };
++}
++
++const TAU = Math.PI * 2;
++const dbToGain = (db: number) => 10 ** (db / 20);
++
++function fill(rate: number, seconds: number, f: (t: number) => number): Float32Array {
++  const out = new Float32Array(Math.round(rate * seconds));
++  for (let i = 0; i < out.length; i++) out[i] = f(i / rate);
++  return out;
++}
++const rms = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
++const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
++/** Beds are levelled by RMS (NFR-26: −24 to −18 dBFS), one-shots by peak, so four at once stay under −1 dBFS. */
++const toRms = (x: Float32Array, db: number) => scale(x, dbToGain(db) / (rms(x) || 1));
++const toPeak = (x: Float32Array, db: number) => scale(x, dbToGain(db) / (peak(x) || 1));
++function scale(x: Float32Array, k: number): Float32Array {
++  for (let i = 0; i < x.length; i++) x[i]! *= k;
++  return x;
++}
++const env = (t: number, attack: number, decay: number) => Math.min(1, t / attack) * Math.exp(-t / decay);
++/** A one-pole low-pass over a noise source. */
++function filteredNoise(seed: number, cutoff: (t: number) => number, rate: number) {
++  const n = noise(seed);
++  let y = 0;
++  return (t: number) => {
++    const a = 1 - Math.exp((-TAU * cutoff(t)) / rate);
++    y += a * (n() - y);
++    return y;
++  };
++}
++const harm = (f: number, t: number, partials: number[]) => partials.reduce((s, g, k) => s + g * Math.sin(TAU * f * (k + 1) * t), 0);
++
++const ONE_SHOT_PEAK = -14.5;
++const BED_RMS = -21;
++const CROWD_RMS = -23;
++
++/** The recipe for a cue and note at a sample rate; `loop` for the running beds. */
++function recipe(cue: CueId, note: number, rate: number): { data: Float32Array; loop: boolean } {
++  switch (cue) {
++    case 'C1': {
++      const f = note === 1 ? 1568 : 1046; // the last tick is higher
++      return { data: toPeak(fill(rate, 0.12, (t) => Math.sin(TAU * f * t) * env(t, 0.002, 0.025)), ONE_SHOT_PEAK), loop: false };
++    }
++    case 'C3':
++      return { data: toPeak(fill(rate, 1, (t) => (harm(233, t, [1, 0.6, 0.4, 0.25, 0.15]) + harm(349, t, [0.8, 0.4, 0.2])) * Math.min(1, t / 0.03) * Math.min(1, (1 - t) / 0.2)), ONE_SHOT_PEAK), loop: false };
++    case 'C4':
++    case 'C5': {
++      const bpm = cue === 'C4' ? 120 : 150;
++      const beat = 60 / bpm;
++      const len = beat * 8;
++      const hat = filteredNoise(cue === 'C4' ? 11 : 12, () => 6000, rate);
++      const bass = cue === 'C4' ? [55, 55, 65.4, 49] : [65.4, 73.4, 82.4, 73.4];
++      const data = fill(rate, len, (t) => {
++        const b = t % beat;
++        const bar = Math.floor(t / (beat * 2)) % 4;
++        const kick = Math.sin(TAU * (50 + 60 * Math.exp(-b / 0.03)) * b) * Math.exp(-b / 0.12);
++        const off = (t + beat / 2) % beat;
++        const hats = hat(t) * Math.exp(-off / 0.03) * (cue === 'C5' ? 0.6 : 0.4);
++        const bs = Math.sin(TAU * bass[bar]! * t) * 0.5 * (1 - Math.exp(-b / 0.01));
++        return kick + hats + bs;
++      });
++      return { data: toRms(data, BED_RMS), loop: true };
++    }
++    case 'C6': {
++      const n = filteredNoise(6, () => 900, rate);
++      return { data: toRms(fill(rate, 4, (t) => n(t) * (0.8 + 0.2 * Math.sin((TAU * t) / 4))), CROWD_RMS), loop: true };
++    }
++    case 'C7': {
++      if (note === 1) {
++        const cheer = filteredNoise(7, () => 1400, rate);
++        return { data: toPeak(fill(rate, 1.6, (t) => harm(880, t, [1, 0, 0.5, 0, 0.3]) * env(t, 0.003, 0.5) + cheer(t) * env(t, 0.15, 0.6) * 1.5), ONE_SHOT_PEAK), loop: false };
++      }
++      const f = note === 2 ? 660 : 523;
++      return { data: toPeak(fill(rate, 0.9, (t) => harm(f, t, [1, 0, 0.4]) * env(t, 0.003, 0.25)), ONE_SHOT_PEAK), loop: false };
++    }
++    case 'C9':
++      return { data: toPeak(fill(rate, 1.1, (t) => harm(110, t, [1, 0, 0.33, 0, 0.2, 0, 0.14]) * Math.min(1, t / 0.01) * Math.min(1, (1.1 - t) / 0.05)), ONE_SHOT_PEAK), loop: false };
++    case 'C10': {
++      const n = filteredNoise(10, (t) => 300 + 5000 * (t / 0.45), rate);
++      return { data: toPeak(fill(rate, 0.45, (t) => n(t) * Math.sin((Math.PI * t) / 0.45)), ONE_SHOT_PEAK), loop: false };
++    }
++    case 'C11': {
++      const n = filteredNoise(11, () => 2500, rate);
++      return { data: toRms(fill(rate, 2.5, (t) => n(t) * (0.5 + 0.5 * Math.exp(-(t % 0.05) / 0.012)) * (0.4 + 0.6 * (t / 2.5))), BED_RMS), loop: false };
++    }
++    case 'C12': {
++      const notes = [523, 659, 784, 1046];
++      return {
++        data: toPeak(
++          fill(rate, 4, (t) => {
++            const k = Math.min(3, Math.floor(t / 0.3));
++            const start = k * 0.3;
++            const lt = t - start;
++            const held = k === 3 ? Math.min(1, (4 - t) / 1) : Math.exp(-lt / 0.4);
++            return harm(notes[k]!, t, [1, 0.5, 0.3, 0.2]) * Math.min(1, lt / 0.02) * held;
++          }),
++          ONE_SHOT_PEAK,
++        ),
++        loop: false,
++      };
++    }
++    case 'C13': {
++      let phase = 0;
++      return { data: toPeak(fill(rate, 1.2, (t) => ((phase += (TAU * (300 - 180 * (t / 1.2))) / rate), Math.sin(phase) * Math.min(1, t / 0.02) * Math.min(1, (1.2 - t) / 0.3))), ONE_SHOT_PEAK), loop: false };
++    }
++    case 'C14':
++      return { data: toPeak(fill(rate, 2, (t) => (Math.sin(TAU * 262 * t) + Math.sin(TAU * 330 * t) + Math.sin(TAU * 392 * t)) * env(t, 0.08, 0.8)), ONE_SHOT_PEAK), loop: false };
++    case 'C2':
++    case 'C15':
++      return { data: new Float32Array(1), loop: false }; // cuts: no sound of their own
++  }
++}
++
++const cache = new Map<string, { data: Float32Array; loop: boolean }>();
++function samples(cue: CueId, note: number, rate: number) {
++  const key = `${cue}:${note}:${rate}`;
++  let r = cache.get(key);
++  if (!r) cache.set(key, (r = recipe(cue, note, rate)));
++  return r;
++}
++
++/** Every recipe the cue map can start, computed ahead so the first GO does not pay for it. */
++export const SOUNDING: readonly [CueId, number][] = [['C1', 3], ['C1', 1], ['C3', 0], ['C4', 0], ['C5', 0], ['C6', 0], ['C7', 1], ['C7', 2], ['C7', 3], ['C9', 0], ['C10', 0], ['C11', 0], ['C12', 0], ['C13', 0], ['C14', 0]];
++export const prewarm = (rate: number) => SOUNDING.forEach(([c, n]) => samples(c, n, rate));
++
++/** The VoiceFactory the mixer plays: one buffer source per cue into the mixer's voice gain. */
++export const synthVoice: VoiceFactory = (ctx, cue, out, at, note = 0) => {
++  const { data, loop } = samples(cue, note === 1 || note === 2 || note === 3 ? note : 0, ctx.sampleRate);
++  const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
++  buf.getChannelData(0).set(data);
++  const src = ctx.createBufferSource();
++  src.buffer = buf;
++  src.loop = loop;
++  src.connect(out);
++  src.start(at);
++  const voice: Voice = {
++    duration: loop ? Infinity : data.length / ctx.sampleRate,
++    stop: (t) => {
++      try {
++        src.stop(t);
++      } catch {
++        // already stopped
++      }
++    },
++    onended: null,
++  };
++  src.onended = () => {
++    src.disconnect();
++    voice.onended?.();
++  };
++  return voice;
++};
+diff --git a/src/app/audio/test-support/audio-env.ts b/src/app/audio/test-support/audio-env.ts
+new file mode 100644
+index 0000000..9ad4685
+--- /dev/null
++++ b/src/app/audio/test-support/audio-env.ts
+@@ -0,0 +1,29 @@
++// Shared helpers for the facade tests: a fake document for visibilitychange, a fixed clock and views.
++import type { CueView } from '../cues';
++import { FakeAudioContext, type FakeNode } from './fake-audio';
++
++export function fakeDoc() {
++  const listeners: (() => void)[] = [];
++  const doc = {
++    visibilityState: 'visible' as 'visible' | 'hidden',
++    addEventListener: (_t: string, f: () => void) => listeners.push(f),
++    removeEventListener: () => {},
++  };
++  const set = (s: 'visible' | 'hidden') => {
++    doc.visibilityState = s;
++    for (const f of listeners) f();
++  };
++  return { doc, set };
++}
++
++export const view = (p: Partial<CueView> = {}): CueView => ({ flow: 'Racing', digit: null, finishedCount: 0, remainingMs: 20_000, runners: 8, command: null, ...p });
++
++/** The views of a countdown into the race: Ready, 3, 2, 1, GO. */
++export const toGo: CueView[] = [view({ flow: 'Ready' }), view({ flow: 'Countdown', digit: 3 }), view({ flow: 'Countdown', digit: 2 }), view({ flow: 'Countdown', digit: 1 }), view({ flow: 'Racing' })];
++
++/** The gain from a node to the destination at context time t. */
++export function gainToOut(ctx: FakeAudioContext, n: FakeNode, t: number): number {
++  if (n === ctx.destination) return 1;
++  return n.gain.at(t) * Math.max(0, ...n.outputs.map((o) => gainToOut(ctx, o, t)));
++}
++export const sources = (ctx: FakeAudioContext) => ctx.nodes.filter((n) => n.kind === 'bufferSource');
+diff --git a/src/app/audio/test-support/fake-audio.ts b/src/app/audio/test-support/fake-audio.ts
+new file mode 100644
+index 0000000..eb0eb32
+--- /dev/null
++++ b/src/app/audio/test-support/fake-audio.ts
+@@ -0,0 +1,151 @@
++// A fake BaseAudioContext for Node tests (A-360, A-301): records every node and every parameter automation and
++// computes a parameter's value at any time, so ramps and ducking are checked without rendering sound.
++type Ev = { kind: 'set' | 'target' | 'linear'; time: number; value: number; tau?: number };
++
++export class FakeParam {
++  readonly events: Ev[] = [];
++  constructor(public value: number) {}
++  setValueAtTime(value: number, time: number) {
++    this.events.push({ kind: 'set', time, value });
++    return this;
++  }
++  setTargetAtTime(value: number, time: number, tau: number) {
++    this.events.push({ kind: 'target', time, value, tau });
++    return this;
++  }
++  linearRampToValueAtTime(value: number, time: number) {
++    this.events.push({ kind: 'linear', time, value });
++    return this;
++  }
++  exponentialRampToValueAtTime(value: number, time: number) {
++    return this.linearRampToValueAtTime(value, time); // close enough for the checks that read it
++  }
++  cancelScheduledValues(time: number) {
++    for (let i = this.events.length - 1; i >= 0; i--) if (this.events[i]!.time >= time) this.events.splice(i, 1);
++    return this;
++  }
++  cancelAndHoldAtTime(time: number) {
++    const v = this.at(time);
++    this.cancelScheduledValues(time);
++    return this.setValueAtTime(v, time);
++  }
++  /** The value at time t, following the Web Audio automation rules this code uses. */
++  at(t: number): number {
++    let v = this.value;
++    let t0 = 0;
++    let target: Ev | null = null;
++    const evs = [...this.events].sort((a, b) => a.time - b.time);
++    for (const e of evs) {
++      if (e.kind === 'linear') {
++        const from = target ? target.value + (v - target.value) * Math.exp(-(e.time - t0) / target.tau!) : v;
++        if (t < e.time) {
++          const base = target ? target.value + (v - target.value) * Math.exp(-(t - t0) / target.tau!) : v;
++          return target ? base : from + (e.value - from) * ((t - t0) / (e.time - t0 || 1));
++        }
++        v = e.value;
++        t0 = e.time;
++        target = null;
++        continue;
++      }
++      if (e.time > t) break;
++      if (target) v = target.value + (v - target.value) * Math.exp(-(e.time - t0) / target.tau!);
++      t0 = e.time;
++      if (e.kind === 'set') {
++        v = e.value;
++        target = null;
++      } else target = e;
++    }
++    if (target) return target.value + (v - target.value) * Math.exp(-(t - t0) / target.tau!);
++    return v;
++  }
++}
++
++export class FakeNode {
++  readonly outputs: FakeNode[] = [];
++  readonly gain = new FakeParam(1);
++  readonly frequency = new FakeParam(440);
++  readonly detune = new FakeParam(0);
++  readonly Q = new FakeParam(1);
++  readonly playbackRate = new FakeParam(1);
++  readonly pan = new FakeParam(0);
++  type = '';
++  buffer: unknown = null;
++  loop = false;
++  startedAt: number | null = null;
++  stoppedAt: number | null = null;
++  onended: (() => void) | null = null;
++  disconnected = false;
++  constructor(readonly ctx: FakeAudioContext, readonly kind: string) {
++    ctx.nodes.push(this);
++  }
++  connect<T>(n: T): T {
++    this.outputs.push(n as unknown as FakeNode);
++    return n;
++  }
++  disconnect() {
++    this.outputs.length = 0;
++    this.disconnected = true;
++  }
++  start(when = 0) {
++    this.startedAt = when;
++  }
++  stop(when = 0) {
++    this.stoppedAt = when;
++  }
++  setPeriodicWave() {}
++}
++
++export class FakeAudioContext {
++  readonly nodes: FakeNode[] = [];
++  currentTime = 0;
++  sampleRate = 48_000;
++  outputLatency = 0.01;
++  state: 'suspended' | 'running' | 'closed' = 'running';
++  readonly calls: string[] = [];
++  readonly destination: FakeNode;
++  constructor() {
++    this.destination = new FakeNode(this, 'destination');
++  }
++  createGain() {
++    return new FakeNode(this, 'gain');
++  }
++  createOscillator() {
++    return new FakeNode(this, 'oscillator');
++  }
++  createBufferSource() {
++    return new FakeNode(this, 'bufferSource');
++  }
++  createBiquadFilter() {
++    return new FakeNode(this, 'biquad');
++  }
++  createStereoPanner() {
++    return new FakeNode(this, 'panner');
++  }
++  createDynamicsCompressor() {
++    return new FakeNode(this, 'compressor');
++  }
++  createBuffer(channels: number, length: number, sampleRate: number) {
++    const data = Array.from({ length: channels }, () => new Float32Array(length));
++    return { numberOfChannels: channels, length, sampleRate, duration: length / sampleRate, getChannelData: (c: number) => data[c]! };
++  }
++  resume() {
++    this.calls.push('resume');
++    this.state = 'running';
++    return Promise.resolve();
++  }
++  suspend() {
++    this.calls.push('suspend');
++    this.state = 'suspended';
++    return Promise.resolve();
++  }
++  /** The fake as the type the module takes. */
++  get asContext(): BaseAudioContext {
++    return this as unknown as BaseAudioContext;
++  }
++  playing(): FakeNode[] {
++    return this.nodes.filter((n) => n.startedAt !== null && (n.stoppedAt === null || n.stoppedAt > this.currentTime));
++  }
++}
++
++/** −60 dB, the floor a mute or a cut ramps to. */
++export const dB = (g: number) => 20 * Math.log10(g);

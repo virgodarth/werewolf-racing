@@ -61,6 +61,7 @@ The house way. An agent departs from one only with a stated reason. Maintained w
 |---|---|---|---|---|---|---|
 | R-012 | Keep unit tests beside the module as *.test.ts; slow statistical checks are *.stat.test.ts and run only through npm run test:stat. | src | proposed | 2026-12-09 | vite.config.ts:6-8; package.json:11 | |
 | R-013 | Run art checks with tools/art/check_sprites.py before any role set enters public/art/sprites, and copy a batch only after Virgo approves its contact sheet. | art/, public/art/sprites | active | 2026-12-09 | art/README.md; ADR-002 | Virgo, 2026-12-09 |
+| R-022 | Gate on one full pnpm e2e run that exits 0 on the lane head, run with no other lane's e2e or build on the machine; a re-run of only the stalled tests does not stand in. | e2e, delivery gates | proposed | 2026-12-16 | WI-20261204-05 run-ledger.md:22; WI-20261204-05 delivery-report.md:87; WI-20261210-01 run-ledger.md:30,32,36; WI-20261204-03 envelopes/FE-2.md, FE-3.md | |
 
 ## DevOps and deployment
 

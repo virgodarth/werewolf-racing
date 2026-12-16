@@ -1,0 +1,19 @@
+**Observer report: SB-WI-20261204-05-v1 (solution-brief.md), Gate 2, round 2** · 8 findings: 0 Critical, 2 Major, 6 Minor · Verdict: fix then ship
+
+Round 1 check: M-01 (partly fixed, see M-02 below), M-02 to M-07, m-08, m-10, m-11, m-13 and m-14 are fixed (decision list is numbered and matches §12; WebKit points to 14; C9 follows the delta's 0:00 rule; INV-1 line says `Date.now`; T-DC-01/02 exist with commands; AC-FE-18 asserts fps; the 5-row phone landscape departure is listed; TC-01 states a fixed log). m-09 is partly fixed (TC-18). m-12 and m-15 are not fixed (see R2-04, R2-06).
+
+| ID | Severity | Location | Check | Problem | Fix |
+|---|---|---|---|---|---|
+| R2-01 | Major | AC-FE-12 (a) and TC-12 ("with the list collapsed", 768x1024); DRV-05 | F3, R4 | The criterion says tp is judged with the list collapsed. The design has no collapsed list on tp: it shows the full Top 10 in two columns (design A-285, 58.0% at worst) and A-265/Q-35 cover phone portrait and landscape only. A tester cannot collapse a list that does not collapse, so the tp check is ambiguous. | Say the collapse applies to pp and pl; tp is measured as shown |
+| R2-02 | Major | §1 Header, first screen | F1, R1 | The decision list now leads, but it sits after the one-line, Decision line and before 17 further labelled lines (Risk tier to Key to IDs, plus a 21-row ID key) ahead of §2. Virgo's "what must I approve" is a 16-item list of Q-numbers with recommendations; the two sentences "what and how we know it worked" (targets, done-when) are at §2 and DRV table. | Keep In one line, Decision, the list, Risk tier and Targets on screen one; move Key to IDs, Source, Terms and the metadata rows below §2 |
+| R2-03 | Minor | AC-DC-02 and T-DC-02 command | Testable AC | `git diff --numstat main -- file | cut -f2` prints nothing when the file is unchanged against `main` (and when the design spec is still uncommitted), so `= 0` fails for a file with no deletions, and the check cannot tell "no erratum yet" from a pass. | Test "no deleted lines" with `-z` on the output or `awk '{d+=$2} END{exit d}'` |
+| R2-04 | Minor | A-312 vs AC-FE-07 command and AC-FE-19 | R4, testable AC | Unfixed from round 1 (m-12): if INV-1 runs over 60 s the check may move to `pnpm test:stat`, so AC-FE-19's `pnpm test` would no longer run it while AC-FE-07 still names `vitest run` directly. The proving set is conditional. | Name the fallback command in AC-FE-07 or make the move a stated v2 trigger |
+| R2-05 | Minor | §3 item 3 ("all 12 screens") vs AC-FE-14 and §10 ("13 screens × 10 runs") | R4 | The grid is 12 screens plus the standings, 13. §3 says 12. | Say 13, or "12 screens and the standings" |
+| R2-06 | Minor | §1 Targets, §4 DRV-04 to DRV-06, AC-FE-06/12/18, §10 Launch checks | R3 | Unfixed from round 1 (m-15): the same dB, fps and percentage figures are restated in five places. | Keep figures in §4 and cite DRV ids from the ACs and launch checks |
+| R2-07 | Minor | AC-FE-16 (b) and (c) | Testable AC | "within 10% of heap after the tenth" has no stated measurement method (forced GC, `performance.memory`), so two runs can disagree. | Name the measure and the GC step |
+| R2-08 | Minor | AC-FE-18 command; AC-DC-01 command (`\|` inside `grep -E` and `(^\|[^n])official`) | Testable AC | The `\|` is a table-cell escape. If copied as written, in BSD/macOS grep it matches a literal pipe, and the pattern never matches. | State the commands outside the table, or note the escape |
+
+**Fix first:** R2-02, the first screen, because Virgo reads G0 from it and still has to scroll past the metadata and a 21-row ID key to reach the goal and the done-when.
+**Open for the owner:** (Virgo) Is tablet portrait, which shows the full Top 10, judged as shown for NFR-31 (R2-01)? (Virgo) Is INV-1 allowed to move to a slower script if it runs over 60 s (R2-04)?
+
+Verdict: fix then ship; 0 Critical, 2 Major.

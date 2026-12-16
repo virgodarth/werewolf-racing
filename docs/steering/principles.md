@@ -32,6 +32,7 @@ Rules that bind every agent and person on this project. Maintained with `governa
 |---|---|---|---|---|---|---|
 | R-003 | Shipped engine code draws no time or randomness of its own: the caller passes the seed and nowMs. | src/engine (non-test files) | active | 2026-12-09 | ADR-001; SB-WI-20261204-01-v3 AC-FE-12 b; src/engine/boundary.test.ts | Virgo, 2026-12-09 |
 | R-004 | Code outside src/engine imports only src/engine/index.ts, and the arena calls only advance and snapshot. | src outside src/engine | active | 2026-12-09 | SB-WI-20261204-01-v3 AC-FE-12 d4; SB-WI-20261204-02-v2 AC-FE-06 | Virgo, 2026-12-09 |
+| R-023 | Synthesise race sound with the Web Audio API in src/app/audio; ship no audio files or audio dependency, keep the mute state in memory only, and make the race identical with sound on, off or toggled. | src/app/audio | active | 2026-12-16 | WI-20261204-05 solution-brief.md:6; ADR-006; AC-FE-05 | Virgo, 2026-12-16 |
 
 ## Database
 
