@@ -1,5 +1,6 @@
 // Source guards for src/app (this WI: AC-FE-27 b, c, d, AC-FE-25 e; the WI-03 ids each guard first came from in brackets), read as text.
 import { describe, expect, it } from 'vitest';
+import { FILES } from './audio/tunes';
 
 const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
 const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
@@ -24,8 +25,8 @@ describe('src/app seams', () => {
   it('AC-FE-27 b, R-016 [WI-03 AC-FE-13]: no HTML parsing sink, and nothing written to the address, storage or a request', () => {
     expect(hits(APP, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment/)).toEqual([]);
     expect(hits(APP, /localStorage|sessionStorage|indexedDB|document\.cookie|pushState|replaceState|location\.(assign|replace|href\s*=)|sendBeacon|XMLHttpRequest|WebSocket/)).toEqual([]);
-    // The one request is the roster fetch, which sends nothing.
-    expect(hits(APP, /fetch\(/)).toEqual(['/src/app/registry.ts']);
+    // The requests are the roster fetch and, since WI-20261216-01 (R-024, AC-FE-09 c), the music loader; both send nothing.
+    expect(hits(APP, /fetch\(/).sort()).toEqual(['/src/app/audio/loader.ts', '/src/app/registry.ts']);
   });
 
   it('AC-FE-27 c [WI-03 AC-FE-11 a]: createArena( is called at exactly one site outside src/arena', () => {
@@ -98,5 +99,25 @@ describe('race-music track seams', () => {
 
   it('the track guard catches a planted reference', () => {
     expect(/\bsetTune\b|\.tune\b/.test('createGame(roles, options.get().tune)')).toBe(true);
+  });
+});
+
+// WI-20261216-01 AC-FE-09 c (R-024): the music loader's one request, and every file under public/music approved by name.
+describe('music file seams', () => {
+  it('the loader fetches only the track\'s fixed path, with no other input', () => {
+    const loader = SOURCES['/src/app/audio/loader.ts'] as string;
+    const calls = [...loader.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(calls).toEqual(['FILES[track].file, { signal }']);
+  });
+
+  it('every file under public/music/ is a file track in tunes.ts with Virgo\'s approval and the date', () => {
+    // Listed by path only (`?url`); an empty folder or none (the mp3 is not committed without Virgo's go) lists nothing.
+    const files = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default', eager: true })).map((p) => p.replace('/public/music/', ''));
+    for (const f of files) {
+      const entry = Object.values(FILES).find((x) => x.file === `music/${f}`);
+      expect(entry, `public/music/${f} is listed`).toBeDefined();
+      expect(entry!.approval, f).toMatch(/^approved by Virgo, \d{4}-\d{2}-\d{2}$/);
+    }
+    for (const x of Object.values(FILES)) expect(x.file).toMatch(/^music\/[\w-]+\.(mp3|ogg|m4a|wav)$/);
   });
 });

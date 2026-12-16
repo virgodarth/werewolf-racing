@@ -3,7 +3,9 @@
 import { cueActions, type CueAction, type CueId, type CueView } from './cues';
 import { C13_CUT_S, createMixer, type Mixer } from './mixer';
 import { prewarm, renderTrack, synthVoice } from './synth';
-import type { TrackId } from './tunes';
+import { isFileTrack, type TrackId } from './tunes';
+
+export { loadFile } from './loader';
 
 /** One cue-log entry, the fields of Brief §6 only: cue IDs and times, no participant data (R-016, A-313). */
 export interface CueLogEntry {
@@ -103,8 +105,8 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     ctx = c;
     try {
       prewarm(c.sampleRate);
-      renderTrack(tune, c.sampleRate); // a pick made before the unlock (Q-02)
-      mixer = createMixer(c, (x, cue, out, at, note) => synthVoice(x, cue, out, at, note, tune)); // C4 reads the track when it starts
+      if (!isFileTrack(tune)) renderTrack(tune, c.sampleRate); // a pick made before the unlock (Q-02)
+      mixer = createMixer(c, (x, cue, out, at, note) => synthVoice(x, cue, out, at, note, isFileTrack(tune) ? 'race-beat' : tune)); // C4 reads the track when it starts
       if (muted) mixer.setMuted(true, c.currentTime);
     } catch (e) {
       mixer = null; // A-315: a failing context leaves the instance silent
@@ -227,7 +229,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       if (track === tune) return;
       tune = track;
       try {
-        if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+        if (ctx && !isFileTrack(track)) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
       } catch (e) {
         console.error('audio: track render failed', e); // A-315
       }

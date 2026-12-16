@@ -5,7 +5,7 @@
 // hats, tempo and timbre under it are written new here in the C4 style, and no arrangement is copied (A-408).
 import type { CueId } from './cues';
 import type { Voice } from './mixer';
-import { TUNES, type TrackId, type Tune } from './tunes';
+import { TUNES, type FileTrack, type SynthTrackId, type Tune } from './tunes';
 
 /** A-246: the fixed noise generator (mulberry32 on a constant seed); the module draws no randomness of its own. */
 export function noise(seed: number): () => number {
@@ -165,7 +165,7 @@ function tuneRecipe(tune: Tune, rate: number): Float32Array {
 }
 
 const cache = new Map<string, { data: Float32Array; loop: boolean }>();
-function samples(cue: CueId, note: number, rate: number, track: TrackId = 'race-beat') {
+function samples(cue: CueId, note: number, rate: number, track: SynthTrackId = 'race-beat') {
   if (cue === 'C4' && track !== 'race-beat') {
     const key = `C4:${track}:${rate}`;
     let r = cache.get(key);
@@ -182,24 +182,43 @@ function samples(cue: CueId, note: number, rate: number, track: TrackId = 'race-
 }
 
 /** The C4 samples for a track, rendered once and cached (FR-123: when the track is picked or the context unlocks). */
-export const renderTrack = (track: TrackId, rate: number) => samples('C4', 0, rate, track).data;
+export const renderTrack = (track: SynthTrackId, rate: number) => samples('C4', 0, rate, track).data;
 
 /** Every recipe the cue map can start, computed ahead so the first GO does not pay for it. */
 export const SOUNDING: readonly [CueId, number][] = [['C1', 3], ['C1', 1], ['C3', 0], ['C4', 0], ['C5', 0], ['C6', 0], ['C7', 1], ['C7', 2], ['C7', 3], ['C9', 0], ['C10', 0], ['C11', 0], ['C12', 0], ['C13', 0], ['C14', 0]];
 export const prewarm = (rate: number) => SOUNDING.forEach(([c, n]) => samples(c, n, rate));
 
 /** The VoiceFactory the mixer plays: one buffer source per cue into the mixer's voice gain; `track` picks C4's recipe. */
-export const synthVoice = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note = 0, track: TrackId = 'race-beat'): Voice => {
+export const synthVoice = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note = 0, track: SynthTrackId = 'race-beat'): Voice => {
   const { data, loop } = samples(cue, note === 1 || note === 2 || note === 3 ? note : 0, ctx.sampleRate, track);
   const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
   buf.getChannelData(0).set(data);
+  return bufferVoice(ctx, buf, loop, out, at);
+};
+
+/** C4 from a decoded file track (R-024): the prepared buffer itself, never copied, looped between its loop points. */
+export const fileVoice = (ctx: BaseAudioContext, buf: AudioBuffer, f: FileTrack, out: AudioNode, at: number): Voice => bufferVoice(ctx, buf, true, out, at, f);
+
+/** Applies a file track's fixed gain and a 10 ms fade at both ends, once, to a freshly decoded buffer (AC-FE-11). */
+export function prepareFile(buf: AudioBuffer, f: FileTrack): AudioBuffer {
+  const k = dbToGain(f.gainDb);
+  const fade = Math.round(buf.sampleRate * 0.01);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const x = buf.getChannelData(c);
+    for (let i = 0; i < x.length; i++) x[i]! *= k * Math.min(1, i / fade, (x.length - 1 - i) / fade);
+  }
+  return buf;
+}
+
+function bufferVoice(ctx: BaseAudioContext, buf: AudioBuffer, loop: boolean, out: AudioNode, at: number, points?: FileTrack): Voice {
   const src = ctx.createBufferSource();
   src.buffer = buf;
   src.loop = loop;
+  if (points) [src.loopStart, src.loopEnd] = [points.loopStart, points.loopEnd];
   src.connect(out);
   src.start(at);
   const voice: Voice = {
-    duration: loop ? Infinity : data.length / ctx.sampleRate,
+    duration: loop ? Infinity : buf.length / buf.sampleRate,
     stop: (t) => {
       try {
         src.stop(t);
@@ -214,4 +233,4 @@ export const synthVoice = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at
     voice.onended?.();
   };
   return voice;
-};
+}

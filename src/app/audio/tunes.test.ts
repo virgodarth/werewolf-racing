@@ -1,7 +1,7 @@
 // AC-FE-01 (delta §3.1, NFR-52, A-403, A-404, A-411): the six tracks, tempos, whole bars of 8 to 24 s, and the note
 // tables against references written here as note names and lengths, parsed independently of the table's encoding.
 import { describe, expect, it } from 'vitest';
-import { TRACKS, TUNES, type Tune } from './tunes';
+import { FILES, isFileTrack, SYNTH_TRACKS, TRACKS, TUNES, type Tune } from './tunes';
 import tunesSource from './tunes.ts?raw';
 
 const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -54,13 +54,25 @@ const REFERENCES: Record<string, string> = {
 };
 
 describe('tracks (AC-FE-01)', () => {
-  it('(a) TRACKS lists the six IDs of §1 in order', () => {
-    expect(TRACKS).toEqual(['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king']);
-    expect(Object.keys(TUNES)).toEqual(TRACKS.slice(1));
+  it('(a) TRACKS lists the seven IDs of §1 in order; north-pole-gp is the one file track (v2)', () => {
+    expect(TRACKS).toEqual(['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp']);
+    expect(Object.keys(TUNES)).toEqual(TRACKS.slice(1, 6));
+    expect(SYNTH_TRACKS).toEqual(TRACKS.slice(0, 6));
+    expect(TRACKS.filter(isFileTrack)).toEqual(['north-pole-gp']);
   });
 
-  it.each(TRACKS.slice(1))('(b) %s: 110 to 160 bpm, whole bars, 8 to 24 s, a whole number of samples at 44.1 and 48 kHz', (id) => {
-    const t = TUNES[id as Exclude<(typeof TRACKS)[number], 'race-beat'>];
+  it('(a) the file track has its path under music/, a fixed gain, loop points and Virgo\'s approval with the date', () => {
+    const f = FILES['north-pole-gp'];
+    expect(f.file).toBe('music/north-pole-gp.mp3');
+    expect(Number.isFinite(f.gainDb)).toBe(true);
+    expect(f.gainDb).toBeLessThan(0);
+    expect(f.loopStart).toBeGreaterThanOrEqual(0);
+    expect(f.loopEnd === 0 || f.loopEnd > f.loopStart).toBe(true);
+    expect(f.approval).toBe('approved by Virgo, 2026-12-16');
+  });
+
+  it.each(SYNTH_TRACKS.slice(1))('(b) %s: 110 to 160 bpm, whole bars, 8 to 24 s, a whole number of samples at 44.1 and 48 kHz', (id) => {
+    const t = TUNES[id as keyof typeof TUNES];
     expect(t.bpm).toBeGreaterThanOrEqual(110);
     expect(t.bpm).toBeLessThanOrEqual(160);
     expect(beats(t) % t.beatsPerBar).toBe(0);

@@ -1,10 +1,36 @@
-// The race-music tracks (delta §3.1, FR-120, A-403, ADR-008). A track is one entry of the dropdown; a tune is one of
-// the five public-domain melodies. Only each melody line is taken; the bass, drums, tempo and timbre are written new
-// for this game in synth.ts. No text here calls a tune, an arrangement or a role official (BR-20, R-002).
+// The race-music tracks (delta §3.1 and §11, FR-120, FR-128, A-403, ADR-008). A track is one entry of the dropdown; a
+// tune is one of the five public-domain melodies. Only each melody line is taken; the bass, drums, tempo and timbre are
+// written new for this game in synth.ts. A file track plays a music file from public/music/ that Virgo approved by name
+// (R-024). No text here calls a tune, an arrangement or a role official (BR-20, R-002).
 
-export const TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king'] as const;
+/** The one track list: the dropdown, the session options and the audio module all read it, in this order. */
+export const TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp'] as const;
 export type TrackId = (typeof TRACKS)[number];
 export const isTrack = (x: unknown): x is TrackId => (TRACKS as readonly unknown[]).includes(x);
+
+/** A file track (R-024): fetched only when picked, decoded by the browser, played as C4 at a fixed gain. */
+export interface FileTrack {
+  /** Under the app's base URL (A-453); the loader fetches exactly this path, with no query or body. */
+  file: string;
+  /** Fixed gain applied once to the decoded buffer, measured so the bed sits at −21 dBFS RMS (A-451, AC-FE-11). */
+  gainDb: number;
+  /** Loop points in seconds; end 0 is the end of the decoded buffer (Web Audio's default), so the whole file loops (A-452). */
+  loopStart: number;
+  loopEnd: number;
+  /** R-024 (2): Virgo's approval, by name and date. */
+  approval: string;
+}
+
+export const FILES = {
+  // Virgo's own track, made or commissioned by him, may ship in a public web game (A-450). Measured in
+  // docs/delivery/WI-20261216-01/spike/north-pole-gp.md.
+  'north-pole-gp': { file: 'music/north-pole-gp.mp3', gainDb: -8, loopStart: 0, loopEnd: 0, approval: 'approved by Virgo, 2026-12-16' },
+} as const satisfies Partial<Record<TrackId, FileTrack>>;
+export type FileTrackId = keyof typeof FILES;
+/** The tracks rendered in code: race-beat and the five tunes. */
+export type SynthTrackId = Exclude<TrackId, FileTrackId>;
+export const isFileTrack = (x: TrackId): x is FileTrackId => Object.hasOwn(FILES, x);
+export const SYNTH_TRACKS = TRACKS.filter((t): t is SynthTrackId => !isFileTrack(t));
 
 export interface Tune {
   bpm: number;
@@ -24,7 +50,7 @@ const JINGLE_1_6 = [71, 4, 71, 4, 71, 8, 71, 4, 71, 4, 71, 8, 71, 4, 74, 4, 67, 
 // William Tell finale, the galop's call (bars 1, 3 and 5 of the loop).
 const CALL = [59, 1, 59, 1, 59, 2, 59, 1, 59, 1, 59, 2];
 
-export const TUNES: Record<Exclude<TrackId, 'race-beat'>, Tune> = {
+export const TUNES: Record<Exclude<SynthTrackId, 'race-beat'>, Tune> = {
   // melody line as sung; no print before 1931; Q-63. G major, 3/4; "wish you a merry Christmas" to "new year", the
   // pickup "we" closing the last bar so the loop is whole bars.
   'merry-christmas': {

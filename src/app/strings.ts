@@ -20,6 +20,7 @@ const vi = {
   track_deck_the_halls: 'Trang hoàng nhà cửa',
   track_william_tell: 'Khúc dạo đầu William Tell (phần cuối)',
   track_mountain_king: 'Trong cung điện vua núi',
+  track_north_pole_gp: 'North Pole GP', // Q-80: the track's title in both languages
   names_label: 'Người chạy, mỗi dòng một tên',
   count: '{n} / 200',
   names_help: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.',
@@ -103,6 +104,7 @@ const en: AppStrings = {
   track_deck_the_halls: 'Deck the Halls',
   track_william_tell: 'William Tell Overture (finale)',
   track_mountain_king: 'In the Hall of the Mountain King',
+  track_north_pole_gp: 'North Pole GP',
   names_label: 'Runners, one name per line',
   count: '{n} / 200',
   names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderTrack, synthVoice } from './synth';
 import { FakeAudioContext } from './test-support/fake-audio';
-import { TRACKS, TUNES, type TrackId } from './tunes';
+import { SYNTH_TRACKS, TUNES, type SynthTrackId } from './tunes';
 
 const RATE = 48_000;
 /** FNV-1a over the float bits. */
@@ -11,7 +11,7 @@ function hash(d: Float32Array) {
   for (const x of new Uint32Array(d.buffer, d.byteOffset, d.length)) h = Math.imul(h ^ x, 0x01000193);
   return (h >>> 0).toString(16);
 }
-const started = (track: TrackId) => {
+const started = (track: SynthTrackId) => {
   const ctx = new FakeAudioContext();
   synthVoice(ctx.asContext, 'C4', ctx.createGain() as unknown as AudioNode, 0, 0, track);
   const src = ctx.nodes.find((n) => n.kind === 'bufferSource')!;
@@ -28,7 +28,7 @@ describe('C4 by track (AC-FE-02)', () => {
     expect(hash((ctx.nodes.find((n) => n.kind === 'bufferSource')!.buffer as { getChannelData(c: number): Float32Array }).getChannelData(0))).toBe('fe0b5255');
   });
 
-  it.each(TRACKS.slice(1))('(b, c) %s: one buffer of whole bars, started with loop = true', (id) => {
+  it.each(SYNTH_TRACKS.slice(1))('(b, c) %s: one buffer of whole bars, started with loop = true', (id) => {
     const t = TUNES[id as keyof typeof TUNES];
     const sixteenths = t.notes.filter((_, i) => i % 2 === 1).reduce((s, x) => s + x, 0);
     const t0 = performance.now();
@@ -40,7 +40,7 @@ describe('C4 by track (AC-FE-02)', () => {
 
   it('(c) race-beat is looped too', () => expect(started('race-beat').src.loop).toBe(true));
 
-  it.each(TRACKS)('(f) %s: the step from the last sample to the first is no larger than the largest step inside', (id) => {
+  it.each(SYNTH_TRACKS)('(f) %s: the step from the last sample to the first is no larger than the largest step inside', (id) => {
     const d = renderTrack(id, RATE);
     let max = 0;
     for (let i = 1; i < d.length; i++) max = Math.max(max, Math.abs(d[i]! - d[i - 1]!));
