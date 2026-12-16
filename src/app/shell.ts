@@ -5,6 +5,7 @@ import { createArena, preloadArt, type ArenaFlow, type ArenaHandle } from '../ar
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
 import { cueView, type Hint } from './audio/cues';
+import { isFileTrack } from './audio/tunes';
 import type { AppContext, Screen } from './context';
 import { countdownDigit } from './countdown';
 import { finalStretchDue, flowFor, type Beats, type Flow } from './flow';
@@ -267,16 +268,47 @@ export function startApp(root: HTMLElement): void {
   let hint: Hint | null = null;
   let audio: Audio | null = null;
   let soundOn = true;
-  const unlock = listenForUnlock(document, () => new AudioContext(), (c) => audio?.attach(c));
+  /** WI-20261216-01: the session's track, read in one place; it goes to the audio module only (BR-20). */
+  const picked = () => options.get().tune;
+  /** v2 AC-FE-12 b: no audio module or no context, so a file track can never load; its status line says so. */
+  let noAudio = false;
+  const showMusic = (status: AppContext['musicStatus']) => {
+    ctx.musicStatus = status;
+    screens.setup.update(BOOT); // the setup screen re-reads ctx; it ignores the snapshot
+  };
+  const audioGone = () => {
+    noAudio = true;
+    if (isFileTrack(picked())) showMusic('failed');
+  };
+  const unlock = listenForUnlock(
+    document,
+    () => {
+      try {
+        return new AudioContext();
+      } catch (e) {
+        audioGone();
+        throw e;
+      }
+    },
+    (c) => audio?.attach(c),
+  );
   // A-308: loaded by dynamic import(); a gesture first hands over the context here, a chunk first gets it by attach().
   void import('./audio')
-    .then((m) => (audio = m.createAudio(unlock.ctx, !soundOn)))
-    .catch((e: unknown) => console.error('shell: audio unavailable', e));
+    .then((m) => {
+      const a = m.createAudio(unlock.ctx, !soundOn);
+      a.onTrackStatus = (t, status) => t === picked() && showMusic(status);
+      audio = a;
+      a.setTune(picked()); // a pick made before the chunk loaded starts its fetch now (Q-11)
+    })
+    .catch((e: unknown) => {
+      console.error('shell: audio unavailable', e);
+      audioGone();
+    });
   const playCues = (snap: Snapshot, flow: Flow) => {
     const h = hint;
     hint = null; // cleared before the call, so a throw cannot leave it set
     const digit = flow === 'Countdown' && ctx.startedAt !== null ? countdownDigit(ctx.startedAt, performance.now()) : null;
-    audio?.setTune(options.get().tune); // A-413: the session's track, before each update; idempotent, audio only (BR-20)
+    audio?.setTune(picked()); // A-413: the session's track, before each update; idempotent, audio only (BR-20)
     audio?.update(cueView(snap, flow, digit, h));
   };
   /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
@@ -294,6 +326,7 @@ export function startApp(root: HTMLElement): void {
     roster: { status: 'loading', errors: [] },
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
     options,
+    musicStatus: 'idle',
     standings: null,
     flow: null,
     startedAt: null,
@@ -365,6 +398,10 @@ export function startApp(root: HTMLElement): void {
           hint = 'raceAgain';
           return g.restart(nextRaceSeed());
         });
+      },
+      pickMusic: () => {
+        if (noAudio && isFileTrack(picked())) return showMusic('failed');
+        audio?.setTune(picked());
       },
       newRace: () => {
         ctx.standings = null;

@@ -86,15 +86,19 @@ describe('race-music track seams', () => {
       .filter((p) => shipped(p) && !p.startsWith('/src/engine/'))
       .flatMap((p) => [...(SOURCES[p] as string).matchAll(/\b(createGame|drawSeed)\(([^)]*)\)/g)].map((m) => `${p}: ${m[0]}`));
     expect(calls.length).toBeGreaterThan(0);
-    expect(calls.filter((c) => /tune|options/.test(c))).toEqual([]);
+    expect(calls.filter((c) => /tune|options|picked/.test(c))).toEqual([]);
   });
 
   it('A-413: startApp hands the track to the audio module before each update, never to the game', () => {
     const shell = SOURCES['/src/app/shell.ts'] as string;
-    const at = shell.indexOf('audio?.setTune(options.get().tune)');
+    // v2: the track is read in one place, `picked`, and only reaches setTune, isFileTrack and the status listener
+    expect(shell.match(/\.tune\b/g)).toEqual(['.tune']);
+    expect(shell).toContain('const picked = () => options.get().tune;');
+    const at = shell.indexOf('audio?.setTune(picked())');
     expect(at).toBeGreaterThan(0);
     expect(shell.indexOf('audio?.update(cueView(', at)).toBeGreaterThan(at);
-    expect(shell.match(/\.tune\b/g)).toHaveLength(1);
+    const uses = [...shell.matchAll(/^.*\bpicked\(\).*$/gm)].map((m) => m[0].trim());
+    for (const u of uses) expect(u, u).toMatch(/setTune\(picked\(\)\)|isFileTrack\(picked\(\)\)|t === picked\(\)/);
   });
 
   it('the track guard catches a planted reference', () => {

@@ -2,7 +2,7 @@
 import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
-import { TRACKS, type TrackId } from '../audio/tunes';
+import { isFileTrack, TRACKS, type TrackId } from '../audio/tunes';
 import { DEFAULT_CLOCK, PRESETS } from '../options';
 import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
 import { fill, joinLines, type AppStrings, type Lang } from '../strings';
@@ -81,7 +81,13 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       return o;
     }),
   );
-  music.addEventListener('change', () => ctx.options.set({ tune: music.value as TrackId })); // options.set refuses an unknown ID
+  music.addEventListener('change', () => {
+    ctx.options.set({ tune: music.value as TrackId }); // options.set refuses an unknown ID
+    // AC-FE-12 b: the status shows on the pick itself, before the audio module answers or even loads
+    ctx.musicStatus = isFileTrack(ctx.options.get().tune) ? 'loading' : 'idle';
+    ctx.act.pickMusic();
+    render();
+  });
   // AC-FE-05 c: ArrowDown and ArrowUp change the pick on every platform, as on the presets; macOS Chrome would open the
   // popup instead. Alt+Arrow still opens the list.
   music.addEventListener('keydown', (e) => {
@@ -94,6 +100,10 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     music.dispatchEvent(new Event('change'));
   });
   musicRow.append(musicLabel, music);
+  // v2 FR-130, NFR-60: the file track's loading or failure line, a polite live region by the dropdown.
+  const musicStatus = el('p', 'help music-status');
+  musicStatus.id = 'setup-music-status';
+  musicStatus.setAttribute('role', 'status');
 
   const namesHead = el('div', 'names-head');
   const namesLabel = texts.bind(el('label', 'field-label'), 'names_label');
@@ -117,7 +127,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   dealRow.append(deal, reason);
   const live = el('div', 'sr-only');
   live.setAttribute('aria-live', 'polite');
-  form.append(panel, clockLabel, clockRow, musicRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
+  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
 
   const preview = el('aside', 'preview');
   const previewTitle = texts.bind(el('h2'), 'preview_title');
@@ -181,6 +191,9 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       for (const e of ctx.roster.errors) list.append(el('li', undefined, e.ids.length ? `${e.code}: ${e.ids.join(', ')}` : e.code));
       panel.append(list);
     }
+
+    const ms = ctx.musicStatus === 'loading' ? s.music_loading : ctx.musicStatus === 'failed' ? s.music_failed : '';
+    if (musicStatus.textContent !== ms) musicStatus.textContent = ms;
 
     const w = clockOk === null ? null : presetWindow(clockOk);
     const wt = w ? fill(s.window, { a: w.from, b: w.to }) : '';

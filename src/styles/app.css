@@ -1313,6 +1313,12 @@ button {
   color: var(--color-plate);
   font: 600 15px/1.2 var(--font-text);
 }
+.music-status:empty {
+  display: none; /* no blank line under the dropdown while there is nothing to say */
+}
+.music-status {
+  margin-top: 4px;
+}
 .check-row {
   display: flex;
   align-items: center;

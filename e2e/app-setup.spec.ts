@@ -448,3 +448,67 @@ test.describe('AC-FE-05: race music', () => {
     });
   }
 });
+
+// WI-20261216-01 v2 AC-FE-12 a, b, c (FR-128 to FR-131, NFR-60): the file track's status line by the dropdown.
+const MUSIC_FILE = '**/music/north-pole-gp.mp3';
+const musicStatus = (page: Page) => page.locator('#setup-music-status');
+const LOADING = { vi: 'Đang tải nhạc…', en: 'Loading music…' };
+const FAILED = { vi: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', en: "Couldn't load the music; Race beat will play. Pick it again to retry." };
+
+test.describe('AC-FE-12: race music file status', () => {
+  test('(a, b) music status: North Pole GP is seventh; the pick shows Loading music at once, a polite status, cleared when ready or by a synthesised pick', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(MUSIC_FILE, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openApp(page);
+    await expect(music(page).locator('option').nth(6)).toHaveText('North Pole GP');
+    await expect(musicStatus(page)).toHaveAttribute('role', 'status');
+    await expect(musicStatus(page)).toHaveText('');
+    const t0 = Date.now();
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 100 });
+    console.log(`music status shown in ${Date.now() - t0} ms (includes the round trip)`);
+    await evidence(page, 'setup-music-file-loading-vi');
+    await setLang(page, 'en');
+    await expect(musicStatus(page)).toHaveText(LOADING.en);
+    await evidence(page, 'setup-music-file-loading-en');
+    release();
+    await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
+    await evidence(page, 'setup-music-file-success-en');
+    await music(page).selectOption('jingle-bells');
+    await expect(musicStatus(page)).toHaveText('');
+  });
+
+  test('(c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable', async ({ page }) => {
+    await page.route(MUSIC_FILE, (route) => route.abort());
+    await openApp(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 15_000 });
+    await fillSetup(page, ['An', 'Bình']);
+    await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+    for (const lang of ['vi', 'en'] as const) {
+      await setLang(page, lang);
+      await expect(musicStatus(page)).toHaveText(FAILED[lang]);
+      const clip = await musicStatus(page).evaluate((e) => {
+        const form = document.querySelector('.setup-form')!.getBoundingClientRect();
+        const r = e.getBoundingClientRect();
+        return { x: e.scrollWidth - e.clientWidth, inside: r.right <= form.right };
+      });
+      expect(clip.x, lang).toBeLessThanOrEqual(0);
+      expect(clip.inside, lang).toBe(true);
+      await evidence(page, `setup-music-file-error-${lang}`);
+    }
+    await music(page).selectOption('race-beat');
+    await expect(musicStatus(page)).toHaveText('');
+  });
+
+  test('(b) music status: the failure text too when the audio module cannot load', async ({ page }) => {
+    await page.route('**/assets/audio-*.js', (route) => route.abort()); // the app's dynamic audio chunk
+    await openApp(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 15_000 });
+  });
+});
