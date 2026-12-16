@@ -378,6 +378,18 @@ describe('crossing time in the snapshot (AC-FE-01, WI-20261211-01)', () => {
     const s = game.snapshot();
     expect(s.crossedAtMs).toHaveLength(5);
     expect(s.crossedAtMs.every((t) => t === null)).toBe(true);
+    // mid-race, after the first crossing: that lane's entry is set and equals what rankings report at FINISHED
+    let mid: (number | null)[] = [];
+    for (let now = 4000; game.snapshot().state === 'RACING'; now += 50) {
+      game.advance(now);
+      const c = game.snapshot().crossedAtMs;
+      if (game.snapshot().state === 'RACING' && c.some((t) => t !== null)) { mid = c; break; }
+    }
+    const first = mid.findIndex((t) => t !== null);
+    expect(first).toBeGreaterThanOrEqual(0);
+    runToFinish(game, { startMs: 0, gapMs: 50 });
+    const end = game.snapshot();
+    expect(end.rankings?.find((r) => r.lane === first)?.crossedAtMs).toBe(mid[first]);
   });
   it('AC-FE-01 b: a fresh array per call; a caller write changes nothing', () => {
     const game = ready(4);
