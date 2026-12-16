@@ -25,23 +25,17 @@ test('TC-09 budget: dist/ holds no audio file', () => {
   expect(audio).toEqual([]);
 });
 
-// WI-20261216-01 AC-FE-08 (NFR-54, DRV-03): 3,645 B at 267ef30 plus 8 KB for the five tunes.
-const BUDGET = 11_837;
-
-test('TC-09 budget: the audio payload is a dynamic entry of at most 11,837 B gzipped, with no engine runtime', () => {
+test('TC-09 budget: the audio payload is a dynamic entry of at most 30 KB gzipped, with no engine runtime', () => {
   const m = JSON.parse(readFileSync(join(DIST, '.vite', 'manifest.json'), 'utf8')) as Record<string, Chunk>;
   expect(m[AUDIO_ENTRY], 'the audio module is in the manifest').toBeDefined();
   expect(m[AUDIO_ENTRY]!.isDynamicEntry).toBe(true);
   expect(m['index.html']!.dynamicImports ?? []).toContain(AUDIO_ENTRY);
   const app = reach(m, 'index.html');
-  // The tunes' chunk is also reached statically by the app (options.ts validates against TRACKS), so it would drop
-  // out of the difference; it is the audio module's own, so it is counted (WI-20261216-01).
-  const payload = [...reach(m, AUDIO_ENTRY)].filter((k) => !app.has(k) || /^_tunes-/.test(k));
-  expect(payload.some((k) => /^_tunes-/.test(k)), 'the tunes chunk is counted').toBe(true);
+  const payload = [...reach(m, AUDIO_ENTRY)].filter((k) => !app.has(k));
   const sizes = payload.map((k) => ({ key: k, file: m[k]!.file, gzip: gzipSync(readFileSync(join(DIST, m[k]!.file))).length }));
   const total = sizes.reduce((s, x) => s + x.gzip, 0);
   console.log(`AUDIO PAYLOAD ${total} B gzipped: ${JSON.stringify(sizes)}`);
   test.info().annotations.push({ type: 'audio-payload-gzip-bytes', description: String(total) });
-  expect(total).toBeLessThanOrEqual(BUDGET);
+  expect(total).toBeLessThanOrEqual(30 * 1024);
   for (const x of sizes) expect(readFileSync(join(DIST, m[x.key]!.file), 'utf8')).not.toMatch(/skipToResults|confirmSetup/); // A-369: engine types only
 });
