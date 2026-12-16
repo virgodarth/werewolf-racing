@@ -147,7 +147,7 @@ Each cue has a visible twin on screen (the digit, "Đang diễn ra", the winner 
 
 Browsers block audio until the page gets a gesture. The app listens for the first pointer or key press, creates the audio context then and loads the audio code. Cues that fall due before that tap are dropped, never played late. Sound is on at load and no screen shows a "locked" state. If the browser has no `AudioContext`, the app stays silent and the race runs as usual.
 
-A hidden tab suspends the sound. When you show the tab again, the music and crowd that belong to the current screen resume and missed one-shot cues stay missed.
+A hidden tab suspends the sound. When you show the tab again, the music and crowd that belong to the current screen resume. Race cues that fall due while the race catches up stay silent and are never replayed. Cues for the host's own presses (Skip, a confirmed stop, Final results) and the next race play normally.
 
 ### Mute
 
