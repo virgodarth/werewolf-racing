@@ -46,6 +46,20 @@ describe('mixer (AC-FE-02)', () => {
     expect(dB(level(crowd, 4) / before)).toBeCloseTo(3, 1);
   });
 
+  it('RV1a-01: GO straight into FinalStretch (C3, C5, C6 at one time) keeps the +3 dB crowd swell', () => {
+    const { mixer, started, level } = setup();
+    mixer.play('C3', 1);
+    mixer.play('C5', 1);
+    mixer.play('C6', 1);
+    const crowd = started.find((s) => s.cue === 'C6')!.out;
+    const ref = setup();
+    ref.mixer.play('C3', 1);
+    ref.mixer.play('C4', 1);
+    ref.mixer.play('C6', 1);
+    const plain = ref.level(ref.started.find((s) => s.cue === 'C6')!.out, 3);
+    expect(dB(level(crowd, 3) / plain)).toBeCloseTo(3, 1);
+  });
+
   it('(b) at most 4 one-shot voices; a fifth stops the oldest', () => {
     const { mixer, started } = setup();
     for (let i = 0; i < 4; i++) mixer.play('C7', 0.01 * i, i + 1);

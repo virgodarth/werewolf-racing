@@ -99,7 +99,7 @@ export function createMixer(ctx: BaseAudioContext, make: VoiceFactory): Mixer {
       }
       if (cue === 'C6') {
         if (crowd) end(crowd, at);
-        crowdBus.gain.setValueAtTime(1, at);
+        crowdBus.gain.setValueAtTime(music?.cue === 'C5' ? SWELL : 1, at); // RV1a-01: a crowd starting under C5 keeps the swell
         crowd = start(cue, crowdBus, at, note);
         return;
       }
