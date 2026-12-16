@@ -2,7 +2,8 @@
 // the hidden tab, mute and the cue log. It reads views only and sends nothing back (BR-11, INV-1); nothing throws out.
 import { cueActions, type CueAction, type CueId, type CueView } from './cues';
 import { C13_CUT_S, createMixer, type Mixer } from './mixer';
-import { prewarm, synthVoice } from './synth';
+import { prewarm, renderTrack, synthVoice } from './synth';
+import type { TrackId } from './tunes';
 
 /** One cue-log entry, the fields of Brief §6 only: cue IDs and times, no participant data (R-016, A-313). */
 export interface CueLogEntry {
@@ -14,6 +15,8 @@ export interface CueLogEntry {
   start_at: number | null;
   ramp_end_at: number | null;
   reason: 'locked' | 'hidden' | 'catch-up' | null;
+  /** The track ID, on C4 start entries only (FR-127, A-412); never a display name. */
+  tune?: TrackId;
 }
 
 export interface AudioState {
@@ -28,6 +31,8 @@ export interface Audio {
   update(view: CueView): void;
   attach(ctx: BaseAudioContext): void;
   setMuted(on: boolean): void;
+  /** The race music for the next C4 (A-413); idempotent, and a C4 already playing keeps its buffer. */
+  setTune(track: TrackId): void;
   readonly log: readonly CueLogEntry[];
   readonly state: AudioState;
 }
@@ -88,16 +93,18 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   /** C5 started in this race, so C4 never comes back (FR-76). */
   let stretch = false;
   const log: CueLogEntry[] = [];
+  let tune: TrackId = 'race-beat';
 
   const entry = (cue: CueId, action: CueLogEntry['action'], eventAt: number, offset: number, extra: Partial<CueLogEntry> = {}) =>
-    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra });
+    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? { tune } : {}) });
 
   const attach = (c: BaseAudioContext) => {
     if (ctx) return;
     ctx = c;
     try {
       prewarm(c.sampleRate);
-      mixer = createMixer(c, synthVoice);
+      renderTrack(tune, c.sampleRate); // a pick made before the unlock (Q-02)
+      mixer = createMixer(c, (x, cue, out, at, note) => synthVoice(x, cue, out, at, note, tune)); // C4 reads the track when it starts
       if (muted) mixer.setMuted(true, c.currentTime);
     } catch (e) {
       mixer = null; // A-315: a failing context leaves the instance silent
@@ -214,6 +221,15 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
         if (mixer && ctx) mixer.setMuted(on, ctx.currentTime);
       } catch (e) {
         console.error('audio: mute failed', e);
+      }
+    },
+    setTune(track) {
+      if (track === tune) return;
+      tune = track;
+      try {
+        if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+      } catch (e) {
+        console.error('audio: track render failed', e); // A-315
       }
     },
     log,

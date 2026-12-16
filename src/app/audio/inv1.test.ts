@@ -107,6 +107,7 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Ready', null, null));
     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Countdown', 3, null));
     expect(r.log.length).toBe(1);
-    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at']);
+    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`
+    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(e.cue === 'C4' && e.action === 'start' ? ['tune'] : [])].sort());
   });
 });
