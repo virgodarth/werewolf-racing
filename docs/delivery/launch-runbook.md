@@ -1,6 +1,6 @@
 # Launch runbook: first GitHub Pages deployment
 
-Prepared 2026-12-10 for `main` at 404ee06. It covers WI-20261204-01 to WI-20261204-04. Every step here is Virgo's own: nothing in it has been run against GitHub. The procedure is the README's "Deploy to GitHub Pages" section, split into one command per block, with checks added before and after.
+Prepared 2026-12-10 for `main` at 404ee06. It covers WI-20261204-01 to WI-20261204-04. Every step here is Virgo's own: nothing in it has been run against GitHub. The procedure is the README's "Deploy the production build to GitHub Pages" section (`README.md#deploy-the-production-build-to-github-pages`), split into one command per block, with checks added before and after.
 
 ## Where things stand
 

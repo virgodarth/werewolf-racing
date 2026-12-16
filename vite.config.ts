@@ -3,8 +3,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   base: './', // relative asset paths, so dist/ works under a GitHub Pages project path (CH-04)
   build: {
+    manifest: true, // AC-FE-06 c: the audio budget spec reads dist/.vite/manifest.json, never a guessed file name
     rolldownOptions: {
-      input: { index: 'index.html', arena: 'arena.html' }, // arena.html: the Task 3.a harness (A-114)
+      input: { index: 'index.html', arena: 'arena.html', audio: 'audio.html' }, // arena.html: the Task 3.a harness (A-114); audio.html: the levels render (A-301)
     },
   },
   test: {

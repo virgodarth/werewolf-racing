@@ -4,7 +4,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 
 vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
-const { createShell, restartStep, screenFor, seedSequence, stopStep } = await import('./shell');
+const { createShell, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage } = await import('./shell');
 type ScreenName = ReturnType<typeof screenFor>;
 
 const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
@@ -234,6 +234,42 @@ describe('stopStep (AC-FE-23 a)', () => {
   });
 });
 
+describe('skipStep (RV-B-02, A-362: the skip hint is set only for a skip in effect)', () => {
+  /** Seed 4602, 8 runners at 30 s: the clock ends with a runner still running (e2e TC-01). Runs until P = 3 have crossed. */
+  function threeAcross(): { game: Game; t: number } {
+    const game = readyGame(8, 4602);
+    game.startRace(0);
+    let t = 0;
+    while (game.snapshot().finishedCount < 3) game.advance((t += 1000 / 60));
+    return { game, t };
+  }
+
+  it('accepted: the places are decided and the clock has time left, so skipped is true', () => {
+    const { game, t } = threeAcross();
+    const r = skipStep(game, t + 16);
+    expect(r.events.length).toBeGreaterThan(0);
+    expect(game.snapshot().remainingMs).toBeGreaterThan(0);
+    expect(r.skipped).toBe(true);
+  });
+
+  it('a skip whose catch-up reaches the clock\'s end finishes by expiry: events, but not a skip (C9, not C10)', () => {
+    const { game } = threeAcross();
+    const r = skipStep(game, 3000 + 30_000 + 2000);
+    expect(r.events.length).toBeGreaterThan(0);
+    expect(game.snapshot().remainingMs).toBe(0);
+    expect(r.skipped).toBe(false);
+  });
+
+  it('refused before P runners crossed: no events, not a skip', () => {
+    const game = readyGame(8, 4602);
+    game.startRace(0);
+    for (let t = 16; t < 8000; t += 16) game.advance(t);
+    const r = skipStep(game, 8000);
+    expect(r).toEqual({ events: [], skipped: false });
+    expect(game.snapshot().state).toBe('RACING');
+  });
+});
+
 describe('restartStep (AC-FE-19 c, d; A-211)', () => {
   it('before race time 0: back in READY with the same names, roles, clock and seed, and no stop notice', () => {
     const game = readyGame(12, 4242);
@@ -269,5 +305,41 @@ describe('seedSequence (A-129)', () => {
     let n = 0;
     const next = seedSequence(null, () => ++n);
     expect([next(), next(), next()]).toEqual([1, 2, 3]);
+  });
+});
+
+describe('A-361, AC-FE-07 e: a throwing onSync or audio call never stops a sync', () => {
+  it('createShell: a throwing onSync is logged and the screens still update through tick(), apply() and sync()', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const g = fakeGame('SETUP');
+    const { log, screens } = fakeScreens();
+    const shell = createShell({
+      game: g.game,
+      screens,
+      arena: null,
+      onEvent: () => {},
+      now: () => 0,
+      onSync: () => {
+        throw new Error('onSync failed');
+      },
+    });
+    shell.tick();
+    expect(log).toEqual(['show setup SETUP']);
+    shell.apply([]);
+    shell.sync();
+    expect(log).toEqual(['show setup SETUP', 'update setup SETUP', 'update setup SETUP']);
+    expect(error).toHaveBeenCalledTimes(3);
+  });
+
+  it('syncPage: the flow and the dataset are set first; a throwing audio call is logged and changes neither', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const page = { flow: null as string | null };
+    const root = { dataset: {} as DOMStringMap };
+    syncPage(snap('RACING'), 'FinalStretch', page as never, root, () => {
+      expect([page.flow, root.dataset.state, root.dataset.flow]).toEqual(['FinalStretch', 'RACING', 'FinalStretch']);
+      throw new Error('update failed');
+    });
+    expect([page.flow, root.dataset.state, root.dataset.flow]).toEqual(['FinalStretch', 'RACING', 'FinalStretch']);
+    expect(error).toHaveBeenCalledWith('shell: audio update failed', expect.any(Error));
   });
 });
