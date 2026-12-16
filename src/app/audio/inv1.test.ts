@@ -41,6 +41,8 @@ function hasher() {
 function race(seed: number, mode: Mode) {
   const game = createGame(ROLES);
   const fake = new FakeAudioContext();
+  // The track's samples never reach the race; a low rate keeps the 500 races inside A-312's 60 s (render cost only).
+  if (mode === 'tune') fake.sampleRate = 8000;
   const audio = createAudio(fake.asContext, mode === 'off', { now: () => t, doc: null, publish: false });
   const flip = noise(seed ^ 0x5eed); // seeded toggle times (AC-FE-07 a)
   let t = 0;
