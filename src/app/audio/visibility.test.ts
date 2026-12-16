@@ -100,3 +100,41 @@ describe('RV-B-01: a real hidden tab, whose catch-up spans several frames (MAX_S
     expect(after.filter((e) => e.cue === 'C7').map((e) => e.reason)).toEqual(['catch-up', 'catch-up', 'catch-up']);
   });
 });
+
+describe('RV-B-03: host cues are never catch-up; they answer a press made after the tab came back', () => {
+  function shown(start: ReturnType<typeof view>) {
+    const d = fakeDoc();
+    let t = 0;
+    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false });
+    audio.update(start);
+    d.set('hidden');
+    t = 60_000; // a minute away: a 1.2 s catch-up window
+    d.set('visible');
+    return { audio, at: (ms: number) => (t = ms) };
+  }
+  const startsOf = (a: ReturnType<typeof createAudio>) => a.log.filter((e) => e.action === 'start').map((e) => e.cue);
+
+  it('hidden on the Podium: Final results pressed after return plays C14', () => {
+    const { audio } = shown(view({ flow: 'Podium' }));
+    audio.update(view({ flow: 'Results' }));
+    expect(startsOf(audio)).toEqual(['C14']);
+  });
+
+  it('Skip pressed inside the catch-up window plays C10; a confirmed stop plays C13', () => {
+    const a = shown(view({ flow: 'Finishing', finishedCount: 3 }));
+    a.at(60_100);
+    a.audio.update(view({ flow: 'Finishing', finishedCount: 3, command: 'skip' }));
+    expect(startsOf(a.audio)).toEqual(['C10']);
+    const b = shown(view({ flow: 'Racing' }));
+    b.audio.update(view({ flow: 'Cancelled', runners: 0, remainingMs: 0, command: 'stop' }));
+    expect(startsOf(b.audio)).toEqual(['C13']);
+  });
+
+  it('a chime inside the window is still dropped', () => {
+    const { audio, at } = shown(view({ flow: 'FinalStretch' }));
+    audio.update(view({ flow: 'FinalStretch' }));
+    at(60_050);
+    audio.update(view({ flow: 'Finishing', finishedCount: 1 }));
+    expect(audio.log.find((e) => e.cue === 'C7')).toMatchObject({ action: 'drop', reason: 'catch-up' });
+  });
+});

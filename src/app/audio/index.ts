@@ -48,6 +48,8 @@ const RACE = new Set(['Racing', 'FinalStretch', 'Finishing']);
 /** NFR-27 counts from the event's frame, so the ramps leave room for the sync's own time: C2 80 ms of 100, C15 180 ms of 200. */
 const CUT_SECONDS: Partial<Record<CueId, number>> = { C2: 0.08, C15: 0.18 };
 const BEDS: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C6', 'C11']);
+/** RV-B-03: cues that answer a host press (Skip, a confirmed stop, Final results); never part of a catch-up. */
+const HOST_CUES: ReadonlySet<CueId> = new Set(['C10', 'C13', 'C14']);
 /**
  * RV-B-01, A-306: a hidden tab runs no frames, and on return the engine catches up at most 300 steps (5 s) per frame,
  * so the catch-up spans ceil(hidden / 5 s) views. The view carries no step count (remainingMs follows the wall clock),
@@ -148,7 +150,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     if (catchUp) {
       catchUpFirst = false;
       for (const a of actions) {
-        if (a.action === 'cut') run(a, eventAt);
+        if (a.action === 'cut' || (a.action === 'start' && HOST_CUES.has(a.cue))) run(a, eventAt);
         else if (a.action === 'start' && !BEDS.has(a.cue)) entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'catch-up' });
       }
       reconcile(view, eventAt);
