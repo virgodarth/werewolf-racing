@@ -70,3 +70,33 @@ describe('src/app seams', () => {
     expect(/innerHTML/.test('el.innerHTML = name')).toBe(true);
   });
 });
+
+// WI-20261216-01 AC-FE-06 b, c (BR-20, NFR-53): the race-music track never reaches the engine, the seed or the game.
+describe('race-music track seams', () => {
+  it('(b) no TRACKS, TrackId, setTune or .tune in the engine or seed.ts', () => {
+    const files = Object.keys(SOURCES).filter((p) => shipped(p) && (p.startsWith('/src/engine/') || p === '/src/app/seed.ts'));
+    expect(files).toContain('/src/app/seed.ts');
+    expect(files.length).toBeGreaterThan(3);
+    expect(hits(files, /\bTRACKS\b|\bTrackId\b|\bsetTune\b|\.tune\b/)).toEqual([]);
+  });
+
+  it('(c) createGame and drawSeed call sites take no argument derived from the options track', () => {
+    const calls = Object.keys(SOURCES)
+      .filter((p) => shipped(p) && !p.startsWith('/src/engine/'))
+      .flatMap((p) => [...(SOURCES[p] as string).matchAll(/\b(createGame|drawSeed)\(([^)]*)\)/g)].map((m) => `${p}: ${m[0]}`));
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.filter((c) => /tune|options/.test(c))).toEqual([]);
+  });
+
+  it('A-413: startApp hands the track to the audio module before each update, never to the game', () => {
+    const shell = SOURCES['/src/app/shell.ts'] as string;
+    const at = shell.indexOf('audio?.setTune(options.get().tune)');
+    expect(at).toBeGreaterThan(0);
+    expect(shell.indexOf('audio?.update(cueView(', at)).toBeGreaterThan(at);
+    expect(shell.match(/\.tune\b/g)).toHaveLength(1);
+  });
+
+  it('the track guard catches a planted reference', () => {
+    expect(/\bsetTune\b|\.tune\b/.test('createGame(roles, options.get().tune)')).toBe(true);
+  });
+});

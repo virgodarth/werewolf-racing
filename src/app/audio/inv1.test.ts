@@ -8,6 +8,7 @@ import { cueView } from './cues';
 import { createAudio } from './index';
 import { noise } from './synth';
 import { FakeAudioContext } from './test-support/fake-audio';
+import { TRACKS } from './tunes';
 
 vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { createShell, syncPage, screenFor } = await import('../shell');
@@ -15,7 +16,7 @@ const { createShell, syncPage, screenFor } = await import('../shell');
 const ROLES = (roster as { roles: Role[] }).roles;
 const NAMES = Array.from({ length: 200 }, (_, i) => `Người ${i + 1}`);
 const STEP = 1000 / 60;
-type Mode = 'on' | 'off' | 'toggled' | 'throwing';
+type Mode = 'on' | 'off' | 'toggled' | 'throwing' | 'tune';
 
 const screen = { show() {}, update() {}, hide() {}, setLang() {} };
 const SCREENS = Object.fromEntries(['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'].map((n) => [n, screen])) as Record<ReturnType<typeof screenFor>, typeof screen>;
@@ -48,6 +49,7 @@ function race(seed: number, mode: Mode) {
   const root = { dataset: {} as DOMStringMap };
   const play = (snap: Snapshot, flow: Parameters<typeof syncPage>[1]) => {
     if (mode === 'throwing') throw new Error('audio failed');
+    if (mode === 'tune') audio.setTune(TRACKS[seed % 6]!); // WI-20261216-01 AC-FE-06 a, A-410: track seed mod 6, as startApp calls it
     audio.update(cueView(snap, flow, flow === 'Countdown' ? countdownDigit(0, t) : null, null));
   };
   const shell = createShell({ game, screens: SCREENS, arena: null, onEvent: () => {}, now: () => t, onSync: (s, f) => syncPage(s, f, page, root, play) });
@@ -83,13 +85,14 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
     const t0 = performance.now();
     let cued = 0;
     for (let seed = 1; seed <= 100; seed++) {
-      const [on, ...rest] = (['on', 'off', 'toggled', 'throwing'] as const).map((m) => race(seed * 7919, m));
+      const [on, ...rest] = (['on', 'off', 'toggled', 'throwing', 'tune'] as const).map((m) => race(seed * 7919, m));
       expect(on!.state).toBe('FINISHED');
       cued += on!.cues;
       for (const r of rest) expect({ ...r, cues: 0 }, `seed ${seed * 7919}`).toEqual({ ...on, cues: 0 });
+      expect(rest.at(-1)!.cues, 'the tune run really cued').toBeGreaterThan(6);
     }
     expect(cued).toBeGreaterThan(100 * 6); // the audio module really ran: ticks, GO and beds in every race
-    console.log(`INV-1: 400 races in ${((performance.now() - t0) / 1000).toFixed(1)} s`); // A-312: over 60 s needs a new Brief version
+    console.log(`INV-1: 500 races in ${((performance.now() - t0) / 1000).toFixed(1)} s`); // A-312: over 60 s needs a new Brief version
     vi.restoreAllMocks();
   });
 

@@ -276,6 +276,7 @@ export function startApp(root: HTMLElement): void {
     const h = hint;
     hint = null; // cleared before the call, so a throw cannot leave it set
     const digit = flow === 'Countdown' && ctx.startedAt !== null ? countdownDigit(ctx.startedAt, performance.now()) : null;
+    audio?.setTune(options.get().tune); // A-413: the session's track, before each update; idempotent, audio only (BR-20)
     audio?.update(cueView(snap, flow, digit, h));
   };
   /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
