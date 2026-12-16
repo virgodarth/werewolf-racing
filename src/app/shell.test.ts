@@ -4,7 +4,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 
 vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
-const { createShell, restartStep, screenFor, seedSequence, stopStep, syncPage } = await import('./shell');
+const { createShell, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage } = await import('./shell');
 type ScreenName = ReturnType<typeof screenFor>;
 
 const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
@@ -231,6 +231,42 @@ describe('stopStep (AC-FE-23 a)', () => {
     expect(r.kept.state).toBe('RACING');
     expect(r.kept.positions.some((p) => p > 0)).toBe(true);
     expect(game.snapshot().state).toBe('SETUP');
+  });
+});
+
+describe('skipStep (RV-B-02, A-362: the skip hint is set only for a skip in effect)', () => {
+  /** Seed 4602, 8 runners at 30 s: the clock ends with a runner still running (e2e TC-01). Runs until P = 3 have crossed. */
+  function threeAcross(): { game: Game; t: number } {
+    const game = readyGame(8, 4602);
+    game.startRace(0);
+    let t = 0;
+    while (game.snapshot().finishedCount < 3) game.advance((t += 1000 / 60));
+    return { game, t };
+  }
+
+  it('accepted: the places are decided and the clock has time left, so skipped is true', () => {
+    const { game, t } = threeAcross();
+    const r = skipStep(game, t + 16);
+    expect(r.events.length).toBeGreaterThan(0);
+    expect(game.snapshot().remainingMs).toBeGreaterThan(0);
+    expect(r.skipped).toBe(true);
+  });
+
+  it('a skip whose catch-up reaches the clock\'s end finishes by expiry: events, but not a skip (C9, not C10)', () => {
+    const { game } = threeAcross();
+    const r = skipStep(game, 3000 + 30_000 + 2000);
+    expect(r.events.length).toBeGreaterThan(0);
+    expect(game.snapshot().remainingMs).toBe(0);
+    expect(r.skipped).toBe(false);
+  });
+
+  it('refused before P runners crossed: no events, not a skip', () => {
+    const game = readyGame(8, 4602);
+    game.startRace(0);
+    for (let t = 16; t < 8000; t += 16) game.advance(t);
+    const r = skipStep(game, 8000);
+    expect(r).toEqual({ events: [], skipped: false });
+    expect(game.snapshot().state).toBe('RACING');
   });
 });
 

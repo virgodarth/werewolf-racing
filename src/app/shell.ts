@@ -166,6 +166,15 @@ export function stopStep(game: Game, t: number): { events: GameEvent[]; kept: Sn
 }
 
 /**
+ * A-362, RV-B-02: Xem kết quả. `skipped` is true only for a skip in effect: [] is a refusal, and a catch-up that reached
+ * the clock's end finished the race by expiry first (remainingMs 0), which is C9's, not C10's.
+ */
+export function skipStep(game: Game, t: number): { events: GameEvent[]; skipped: boolean } {
+  const events = game.skipToResults(t);
+  return { events, skipped: events.length > 0 && game.snapshot().remainingMs > 0 };
+}
+
+/**
  * A-211, AC-FE-19 c, d: Đếm lại. Catch up first; only still in the countdown, stop and deal again with the same
  * names, clock and seed, then back to READY. The `stopped` event is dropped: no notice, no Cancelled.
  */
@@ -340,10 +349,9 @@ export function startApp(root: HTMLElement): void {
         }),
       skip: () =>
         run((g) => {
-          const events = g.skipToResults(performance.now());
-          // A-362: [] is a refusal; a catch-up that reached the clock's end finished by expiry (C9, not C10).
-          if (events.length > 0 && g.snapshot().remainingMs > 0) hint = 'skip';
-          return events;
+          const r = skipStep(g, performance.now());
+          if (r.skipped) hint = 'skip';
+          return r.events;
         }),
       showResults: () => {
         if (!shell) return;
