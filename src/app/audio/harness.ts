@@ -1,8 +1,10 @@
 // AC-FE-06 a, NFR-26, A-301: renders each cue and the busiest permitted mix through the real mixer and recipes in an
 // OfflineAudioContext, and publishes peak and RMS as window.__audioLevels. Not part of the app (its own build input).
+// WI-20261216-01 AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4, its repeat, levels, duck and loop seam.
 import type { CueId } from './cues';
 import { createMixer } from './mixer';
-import { synthVoice } from './synth';
+import { renderTrack, synthVoice } from './synth';
+import { TRACKS, type TrackId } from './tunes';
 
 const RATE = 48_000;
 const db = (x: number) => (x > 0 ? 20 * Math.log10(x) : -Infinity);
@@ -13,9 +15,9 @@ const rms = (x: Float32Array, from = 0, to = x.length) => {
 };
 const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 
-async function render(seconds: number, plays: [CueId, number, number?][]): Promise<Float32Array> {
+async function render(seconds: number, plays: [CueId, number, number?][], track: TrackId = 'race-beat'): Promise<Float32Array> {
   const ctx = new OfflineAudioContext(1, Math.round(RATE * seconds), RATE);
-  const mixer = createMixer(ctx, synthVoice);
+  const mixer = createMixer(ctx, (c, cue, out, at, note) => synthVoice(c, cue, out, at, note, track));
   for (const [cue, at, note] of plays) mixer.play(cue, at, note);
   return (await ctx.startRendering()).getChannelData(0);
 }
@@ -40,10 +42,38 @@ async function run() {
   const ducked = both.map((v, i) => v - shot[i]!);
   const at = (s: number) => Math.round(s * RATE);
   const duckDb = db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5)));
-  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s' };
+  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s', tracks: await tracks(at) };
   (window as unknown as { __audioLevels: unknown }).__audioLevels = levels;
   document.querySelector('[data-testid=audio-levels]')!.textContent = JSON.stringify(levels, null, 2);
   document.querySelector('[data-testid=audio-status]')!.textContent = 'Rendered';
+}
+
+/** Per track: C4 alone for 2.5 buffers (the second pass must equal the first), the busiest mix with the track still
+ * playing under the crowd and 4 one-shots, the duck, and the seam step against the largest step inside one buffer. */
+async function tracks(at: (s: number) => number) {
+  const out: Record<string, object> = {};
+  for (const track of TRACKS) {
+    const n = renderTrack(track, RATE).length; // the buffer the C4 voice loops
+    const x = await render((2.5 * n) / RATE, [['C4', 0]], track);
+    let repeatDiffs = 0;
+    for (let i = 0; i < n; i++) if (x[i] !== x[i + n]) repeatDiffs++;
+    let maxStep = 0;
+    for (let i = 1; i < n; i++) maxStep = Math.max(maxStep, Math.abs(x[i]! - x[i - 1]!));
+    const busiest = await render(3, [['C4', 0], ['C6', 0], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]], track);
+    const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]], track), render(2.5, [['C7', 1, 1]], track), render(2.5, [['C4', 0]], track)]);
+    const ducked = both.map((v, i) => v - shot[i]!);
+    out[track] = {
+      samples: n,
+      rmsDb: db(rms(x, 0, n)),
+      peakDb: db(peak(x.subarray(0, n))),
+      masterPeakDb: db(peak(busiest)),
+      duckDb: db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5))),
+      repeatDiffs,
+      seamStep: Math.abs(x[n - 1]! - x[0]!),
+      maxStep,
+    };
+  }
+  return out;
 }
 
 void run().catch((e: unknown) => {

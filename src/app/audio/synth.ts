@@ -1,8 +1,11 @@
 // Cue recipes (A-230, ADR-006, A-314). Provenance: every recipe here is original to this project, written as plain
 // additive and noise synthesis from sines, harmonics and a fixed noise generator; no sample, file or third-party sound
 // is copied or traced. Samples are computed once per sample rate and played from buffers, so a render is repeatable.
+// The race-music tunes (ADR-008, delta §3.1) take only each public-domain melody line from tunes.ts; the kick, bass,
+// hats, tempo and timbre under it are written new here in the C4 style, and no arrangement is copied (A-408).
 import type { CueId } from './cues';
-import type { Voice, VoiceFactory } from './mixer';
+import type { Voice } from './mixer';
+import { TUNES, type TrackId, type Tune } from './tunes';
 
 /** A-246: the fixed noise generator (mulberry32 on a constant seed); the module draws no randomness of its own. */
 export function noise(seed: number): () => number {
@@ -127,21 +130,67 @@ function recipe(cue: CueId, note: number, rate: number): { data: Float32Array; l
   }
 }
 
+const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/** A tune as C4 (A-408): its melody over a kick, hats and a bass in the C4 style, one buffer of whole bars. */
+function tuneRecipe(tune: Tune, rate: number): Float32Array {
+  const beat = 60 / tune.bpm;
+  const sixteenth = beat / 4;
+  const total = tune.notes.reduce((s, x, i) => (i % 2 ? s + x : s), 0);
+  const hat = filteredNoise(13, () => 6000, rate);
+  const out = fill(rate, total * sixteenth, (t) => {
+    const b = t % beat;
+    const kick = Math.sin(TAU * (50 + 60 * Math.exp(-b / 0.03)) * b) * Math.exp(-b / 0.12);
+    const hats = hat(t) * Math.exp(-((t + beat / 2) % beat) / 0.03) * 0.3;
+    const root = tune.bass[Math.floor(t / (beat * tune.beatsPerBar))] ?? 0;
+    const bs = Math.sin(TAU * hz(root) * t) * 0.45 * (1 - Math.exp(-b / 0.01)) * Math.min(1, (beat - b) / 0.01);
+    return kick + hats + bs;
+  });
+  // The melody, note by note; each note shaped to silence at its end so the loop seam meets NFR-50.
+  let at = 0;
+  for (let i = 0; i < tune.notes.length; i += 2) {
+    const [pitch, len] = [tune.notes[i]!, tune.notes[i + 1]!];
+    const s0 = Math.round(at * sixteenth * rate);
+    at += len;
+    const s1 = Math.round(at * sixteenth * rate);
+    if (!pitch) continue;
+    const f = hz(pitch);
+    const d = (s1 - s0) / rate;
+    for (let j = 0; j < s1 - s0; j++) {
+      const lt = j / rate;
+      out[s0 + j]! += 0.5 * harm(f, lt, [1, 0.45, 0.2, 0.1]) * Math.min(1, lt / 0.005) * Math.min(1, (d - lt) / 0.03) * (0.6 + 0.4 * Math.exp(-lt / 0.25));
+    }
+  }
+  return toRms(out, BED_RMS);
+}
+
 const cache = new Map<string, { data: Float32Array; loop: boolean }>();
-function samples(cue: CueId, note: number, rate: number) {
+function samples(cue: CueId, note: number, rate: number, track: TrackId = 'race-beat') {
+  if (cue === 'C4' && track !== 'race-beat') {
+    const key = `C4:${track}:${rate}`;
+    let r = cache.get(key);
+    if (!r) {
+      for (const k of cache.keys()) if (/^C4:[a-z]/.test(k)) cache.delete(k); // Q-09: race-beat and the current track only
+      cache.set(key, (r = { data: tuneRecipe(TUNES[track], rate), loop: true }));
+    }
+    return r;
+  }
   const key = `${cue}:${note}:${rate}`;
   let r = cache.get(key);
   if (!r) cache.set(key, (r = recipe(cue, note, rate)));
   return r;
 }
 
+/** The C4 samples for a track, rendered once and cached (FR-123: when the track is picked or the context unlocks). */
+export const renderTrack = (track: TrackId, rate: number) => samples('C4', 0, rate, track).data;
+
 /** Every recipe the cue map can start, computed ahead so the first GO does not pay for it. */
 export const SOUNDING: readonly [CueId, number][] = [['C1', 3], ['C1', 1], ['C3', 0], ['C4', 0], ['C5', 0], ['C6', 0], ['C7', 1], ['C7', 2], ['C7', 3], ['C9', 0], ['C10', 0], ['C11', 0], ['C12', 0], ['C13', 0], ['C14', 0]];
 export const prewarm = (rate: number) => SOUNDING.forEach(([c, n]) => samples(c, n, rate));
 
-/** The VoiceFactory the mixer plays: one buffer source per cue into the mixer's voice gain. */
-export const synthVoice: VoiceFactory = (ctx, cue, out, at, note = 0) => {
-  const { data, loop } = samples(cue, note === 1 || note === 2 || note === 3 ? note : 0, ctx.sampleRate);
+/** The VoiceFactory the mixer plays: one buffer source per cue into the mixer's voice gain; `track` picks C4's recipe. */
+export const synthVoice = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note = 0, track: TrackId = 'race-beat'): Voice => {
+  const { data, loop } = samples(cue, note === 1 || note === 2 || note === 3 ? note : 0, ctx.sampleRate, track);
   const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
   buf.getChannelData(0).set(data);
   const src = ctx.createBufferSource();
