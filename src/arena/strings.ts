@@ -34,6 +34,16 @@ const vi = {
   f_WEREWOLF: 'Ma Sói',
   f_INDEPENDENT: 'Độc Lập',
   f_SPECIAL: 'Đặc Biệt',
+  // WI-20261211-01 (FR-98, FR-112; design "Strings")
+  loc_s1: 'Quảng trường làng',
+  loc_s2: 'Cánh đồng lúa',
+  loc_s3: 'Bờ sông',
+  loc_s4: 'Rừng tre',
+  loc_s5: 'Lễ hội đèn lồng',
+  loc_prefix: 'Vị trí:',
+  arch_start: 'XUẤT PHÁT',
+  arch_finish: 'ĐÍCH',
+  halfway: 'Nửa đường',
 };
 
 export type ArenaStrings = Record<keyof typeof vi, string>;
@@ -69,6 +79,15 @@ const en: ArenaStrings = {
   f_WEREWOLF: 'Werewolf',
   f_INDEPENDENT: 'Independent',
   f_SPECIAL: 'Special',
+  loc_s1: 'Village square',
+  loc_s2: 'Rice fields',
+  loc_s3: 'Riverside',
+  loc_s4: 'Bamboo grove',
+  loc_s5: 'Lantern festival',
+  loc_prefix: 'Location:',
+  arch_start: 'START',
+  arch_finish: 'FINISH',
+  halfway: 'Halfway',
 };
 
 export const arenaStrings: { vi: ArenaStrings; en: ArenaStrings } = { vi, en };

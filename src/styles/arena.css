@@ -604,3 +604,11 @@
 .ar-root[data-flow='FinalStretch'] .ar-banner {
   top: 188px;
 }
+/* WI-20261211-01 FR-94: the halfway bridge's "50%" banner chip (22 px display at 1080p), hung from the crossbar */
+.ar-marker.bridge {
+  top: -18px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--scene-landmark-chip);
+  font: 600 15px/18px var(--font-display);
+}

@@ -522,7 +522,17 @@ export class Overlay {
       if (!k) return;
       const text = `${k.pct}%`;
       if (m.textContent !== text) m.textContent = text;
-      m.style.transform = `translate(${Math.round(k.x + 4)}px, 0)`;
+      // FR-94: at 50% the bridge's banner chip, hung from its crossbar, replaces the built chip
+      const bridge = k.pct === 50;
+      if (m.classList.contains('bridge') !== bridge) m.classList.toggle('bridge', bridge);
+      const label = bridge ? `${this.strings.halfway} 50%` : null;
+      if (m.getAttribute('aria-label') !== label) {
+        if (label) m.setAttribute('aria-label', label);
+        else m.removeAttribute('aria-label');
+      }
+      if (bridge) m.dataset.testid = 'landmark-chip';
+      else delete m.dataset.testid;
+      m.style.transform = bridge ? `translate(${Math.round(k.x)}px, 0) translateX(-50%)` : `translate(${Math.round(k.x + 4)}px, 0)`;
     });
   }
 

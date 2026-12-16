@@ -49,3 +49,9 @@
   --lh-body: 1.4;
   --lh-numeral: 1;
 }
+
+/* WI-20261211-01 scene tokens for HTML chips; the canvas reads the same values from src/styles/scene.ts. */
+:root {
+  --scene-landmark-chip: #8e3b2e;
+  --scene-landmark-board-edge: #e8b04a;
+}

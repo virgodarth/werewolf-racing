@@ -41,11 +41,13 @@ export function planJourney(view: View, reduced: boolean): JourneyPlan {
   let from = settingAt(c);
   let to = from;
   let w = 0;
+  let past = false;
   for (const [i, b] of BOUNDARIES.entries()) {
     if (Math.abs(c - b) < BLEND / 2) {
       from = i as Setting;
       to = (i + 1) as Setting;
       w = smoothstep((c - (b - BLEND / 2)) / BLEND);
+      past = c > b; // read from the boundary, not from w, so float rounding at exactly 40% keeps S2
     }
   }
   const lo = c - view.span * FOLLOW_AT;
@@ -55,7 +57,7 @@ export function planJourney(view: View, reduced: boolean): JourneyPlan {
     to,
     w,
     landmarks: LANDMARKS.filter(([, at]) => at >= lo && at <= hi).map(([k]) => k),
-    label: w > 0.5 ? to : from,
+    label: past ? to : from,
     still: reduced,
   };
 }

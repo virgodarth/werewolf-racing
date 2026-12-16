@@ -24,6 +24,7 @@ describe('journey plan (AC-FE-02, FR-90 to FR-92, NFR-43)', () => {
       const mid = at(b);
       expect([mid.from, mid.to]).toEqual([i, i + 1]);
       expect(mid.w).toBeCloseTo(0.5, 9);
+      expect(mid.label).toBe(i); // exactly on the boundary the label is still the earlier setting
       // the span where 0 < w < 1, found on a 0.01% grid
       const inside: number[] = [];
       for (let c = b - 0.04; c <= b + 0.04; c += 0.0001) if (at(c).w > 0 && at(c).w < 1) inside.push(c);

@@ -19,6 +19,7 @@ import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
+import type { JourneyPlan } from './journey';
 import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -114,6 +115,9 @@ export const arenaTrace = (h: ArenaHandle): unknown => traceByHandle.get(h)?.();
 const holdByHandle = new WeakMap<ArenaHandle, (lane: number | null) => void>();
 /** Harness-only (A-200, `find=`): follow `lane` for the rest of the race, as design v3 measured; null releases. */
 export const arenaHoldFollow = (h: ArenaHandle, lane: number | null): void => holdByHandle.get(h)?.(lane);
+const viewAtByHandle = new WeakMap<ArenaHandle, (center: number | null) => void>();
+/** Harness-only (WI-20261211-01 TC-05): draw the scenery with the camera centred on this course share; null releases. */
+export const arenaViewAt = (h: ArenaHandle, center: number | null): void => viewAtByHandle.get(h)?.(center);
 
 const CELL = 128;
 /** Row 34: every runner in view is drawn, so the sprite pool holds the largest field (FR-03: 200). */
@@ -255,6 +259,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let flow: ArenaFlow = 'Ready';
   let still: number[] | null = null;
   let hold: number | null = null;
+  let viewAt: number | null = null;
   let prevState = '';
   let prevSeed: number | null = null;
   let racingSince: number | null = null;
@@ -298,6 +303,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     draws: 0,
     wantedWhileInactive: 0,
     startLineHeld: false,
+    /** The journey plan of the last drawn frame (null with scenery=0). */
+    journey: null as JourneyPlan | null,
   };
 
   let destroyed = false;
@@ -397,7 +404,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const target = look === 'signal'
       ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }).span }
       : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: flow === 'FinalStretch' });
-    const view = camera.step(target, followed, dt, reduced);
+    const stepped = camera.step(target, followed, dt, reduced);
+    const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
     trace.view = view;
     trace.followed = followed;
     // FR-27 pan timing for the report: from a change of followed runner until the view centre reaches its target.
@@ -444,9 +452,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (active && ready && n > 0) {
       trace.draws++;
       trace.at = now;
-      const { markers } = options.scenery === false
-        ? (scene.scenery.clear(), { markers: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look);
+      const { markers, plan } = options.scenery === false
+        ? (scene.scenery.clear(), { markers: [], plan: null })
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now);
+      trace.journey = plan;
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(
@@ -689,6 +698,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
   holdByHandle.set(handle, (lane) => {
     hold = lane;
+  });
+  viewAtByHandle.set(handle, (center) => {
+    viewAt = center;
   });
   statsByHandle.set(handle, () => ({
     popInFrames: residency.popInFrames,

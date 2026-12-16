@@ -7,7 +7,7 @@
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
-import { arenaHoldFollow, arenaStats, arenaTrace, type ArenaHandle } from './arena';
+import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, type Lang } from './index';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
@@ -29,6 +29,8 @@ declare global {
       newRace(names: string[]): void;
       /** From WINNER_CELEBRATION: restart and startRace in one task, with no READY frame (RV-FE-08). */
       raceAgain(): void;
+      /** TC-05: centre the camera on this course share (0 to 1) for the scenery checks; null returns to the race camera. */
+      viewAt(center: number | null): void;
       /** hold=1 only: leaves the start line (startRace). */
       start?: () => void;
       created: { arenas: number };
@@ -172,6 +174,7 @@ async function main(): Promise<void> {
       handle.setStrings(arenaStrings[next], next);
     },
     setActive: (on: boolean) => handle.setActive(on),
+    viewAt: (center: number | null) => arenaViewAt(handle, center),
     destroy: () => handle.destroy(),
     newRace(list: string[]) {
       follow(game.stopRace(performance.now()));
