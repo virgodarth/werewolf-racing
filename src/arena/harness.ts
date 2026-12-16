@@ -1,6 +1,8 @@
 // Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
+// WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
+// makes (advance with its nowMs, snapshot) and a hash of every snapshot it receives, read by __arenaTest.log().
 // Builds a game from the roster, preloads art, mounts the arena, starts the race and records frames.
 // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
@@ -15,7 +17,9 @@ declare global {
   interface Window {
     __arenaPerf?: ArenaPerf;
     __arenaTest?: {
-      log: string[];
+      /** log=1: the arena's engine calls and a hash of each snapshot it received (AC-FE-03 a); empty without it. */
+      log(): { calls: string[]; hashes: string[] };
+      events: string[];
       stats(): unknown;
       trace(): unknown;
       setLang(lang: Lang): void;
@@ -93,6 +97,25 @@ async function main(): Promise<void> {
   const real = createGame(roles);
   const game: Game =
     q.get('freeze') === '1' ? { ...real, snapshot: () => deepFreeze(real.snapshot()) } : real;
+  // log=1: what the arena (not the harness) calls, wrapped around the game the arena receives.
+  const calls: string[] = [];
+  const hashes: string[] = [];
+  const arenaGame: Game =
+    q.get('log') === '1'
+      ? {
+          ...game,
+          advance(nowMs) {
+            calls.push(`advance ${nowMs}`);
+            return game.advance(nowMs);
+          },
+          snapshot() {
+            calls.push('snapshot');
+            const s = game.snapshot();
+            hashes.push(snapshotHash(s));
+            return s;
+          },
+        }
+      : game;
   game.confirmSetup({ names: runners, clockSeconds: clock, seed });
   game.revealDone();
 
@@ -120,8 +143,9 @@ async function main(): Promise<void> {
   try {
     created.arenas++;
     handle = createArena(host, {
-      game,
+      game: arenaGame,
       measure: true,
+      scenery: q.get('scenery') !== '0',
       roles,
       strings: arenaStrings[lang],
       lang,
@@ -139,7 +163,8 @@ async function main(): Promise<void> {
     return;
   }
   const test = (window.__arenaTest = {
-    log,
+    log: () => ({ calls: [...calls], hashes: [...hashes] }),
+    events: log,
     stats: () => arenaStats(handle),
     trace: () => arenaTrace(handle),
     setLang(next: Lang) {
@@ -241,11 +266,27 @@ async function main(): Promise<void> {
   };
   // hold=1 (test mode): stay on the start line (READY) until the test calls __arenaTest.start() (A-201 start-line find).
   if (q.get('hold') === '1') test.start = () => follow(game.startRace(performance.now()));
-  else follow(game.startRace(performance.now()));
+  else if (q.get('log') === '1') {
+    // log=1 under a paused test clock: start inside a frame, where performance.now() is the clock's, not the moment the
+    // art preload happened to resolve; the log records the start so two runs can be compared from it.
+    requestAnimationFrame(() => {
+      const at = performance.now();
+      calls.push(`harness startRace ${at}`);
+      follow(game.startRace(at));
+    });
+  } else follow(game.startRace(performance.now()));
   requestAnimationFrame(tick);
 }
 
 void main();
+
+/** FNV-1a over what the race decides: positions, crossing times, top 10, finishers, winner and places (AC-FE-03 a). */
+function snapshotHash(s: ReturnType<Game['snapshot']>): string {
+  const text = JSON.stringify([s.state, s.positions, s.crossedAtMs, s.top10, s.finishedCount, s.winner ?? null, s.places ?? null]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16);
+}
 
 /** AC-FE-14 c: heap after a forced garbage collection, where Chrome exposes gc() (--js-flags=--expose-gc). */
 async function heapAfterGc(): Promise<number | null> {
