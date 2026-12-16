@@ -2,6 +2,7 @@
 import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
+import { TRACKS, type TrackId } from '../audio/tunes';
 import { DEFAULT_CLOCK, PRESETS } from '../options';
 import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
 import { fill, joinLines, type AppStrings, type Lang } from '../strings';
@@ -66,6 +67,34 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const clockRow = el('div', 'clock-row');
   clockRow.append(clock, windowText);
 
+  // FR-120, A-407, A-414: the race music, one native select on its own line under the presets (with the window text
+  // the clock row has no room for it in Vietnamese). Option values are track IDs; names are set by textContent (R-016).
+  const musicRow = el('div', 'music-row');
+  const musicLabel = texts.bind(el('label', 'field-label'), 'music_label');
+  const music = el('select', 'music-select');
+  music.id = 'setup-music';
+  musicLabel.htmlFor = music.id;
+  music.append(
+    ...TRACKS.map((id) => {
+      const o = texts.bind(el('option'), `track_${id.replaceAll('-', '_')}` as keyof AppStrings);
+      o.value = id;
+      return o;
+    }),
+  );
+  music.addEventListener('change', () => ctx.options.set({ tune: music.value as TrackId })); // options.set refuses an unknown ID
+  // AC-FE-05 c: ArrowDown and ArrowUp change the pick on every platform, as on the presets; macOS Chrome would open the
+  // popup instead. Alt+Arrow still opens the list.
+  music.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!step || e.altKey) return;
+    e.preventDefault();
+    const i = music.selectedIndex + step;
+    if (i < 0 || i >= music.options.length) return;
+    music.selectedIndex = i;
+    music.dispatchEvent(new Event('change'));
+  });
+  musicRow.append(musicLabel, music);
+
   const namesHead = el('div', 'names-head');
   const namesLabel = texts.bind(el('label', 'field-label'), 'names_label');
   const count = el('span', 'count');
@@ -88,7 +117,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   dealRow.append(deal, reason);
   const live = el('div', 'sr-only');
   live.setAttribute('aria-live', 'polite');
-  form.append(panel, clockLabel, clockRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
+  form.append(panel, clockLabel, clockRow, musicRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
 
   const preview = el('aside', 'preview');
   const previewTitle = texts.bind(el('h2'), 'preview_title');
@@ -248,6 +277,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       // Options are kept across New race (AC-FE-18 f); a non-preset clock after a stop shows none selected (A-210).
       const kept = snap.lastSetup?.clockSeconds;
       showRules.checked = ctx.options.get().showRules;
+      music.value = ctx.options.get().tune; // FR-121: the session's pick, race-beat on a fresh load
       choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
       ctx.placeToggles(controls);
       root.hidden = false;

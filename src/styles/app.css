@@ -1293,6 +1293,26 @@ button {
 .clock-row .window {
   margin: 6px 0 0;
 }
+/* WI-20261216-01 FR-120, A-407: the race-music select, in the field tokens of the presets and the names box; the focus
+   ring is the light-ground ring every setup control uses (.on-light :focus-visible). */
+.music-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.music-row .field-label {
+  margin: 0;
+}
+.music-select {
+  min-height: var(--size-target);
+  padding: 0 12px;
+  border: 2px solid var(--color-plate);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-plate);
+  font: 600 15px/1.2 var(--font-text);
+}
 .check-row {
   display: flex;
   align-items: center;
