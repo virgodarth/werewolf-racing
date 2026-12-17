@@ -1,10 +1,10 @@
 // The scenery drawing (FR-62, A-182, AC-FE-03 a; WI-20261211-01 FR-90 to FR-95): the stage geometry, the palette and
 // drawScenery. It reads the camera view and a wall-clock phase only; no engine import, no randomness (BR-15, BR-16).
-// Task 7.a (AC-FE-04 a): S2, the S2-to-S3 blend, S3, the halfway bridge, the egret and the sampan. S1, S4 and S5 are
-// the built village scenery until Virgo's go after Task 7.a (Q-56).
+// Task 7.a (AC-FE-04 a): S2, the S2-to-S3 blend, S3, the halfway bridge, the egret and the sampan. After Virgo's go
+// (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
 import type Phaser from 'phaser';
 import { hex, SCENE, type SettingPalette } from '../styles/scene';
-import { ambientAt, anchorsIn } from './ambient';
+import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, type View } from './camera';
 import { planJourney, settingAt, type JourneyPlan, type Setting } from './journey';
@@ -57,12 +57,10 @@ const BLOCK = px * 2;
 const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
 const mod = (v: number, m: number) => ((v % m) + m) % m;
 
-/** Settings drawn as the built village until their own drawings land (T-FE-06, T-FE-07). */
-const PALETTE: Partial<Record<Setting, SettingPalette>> = { 1: SCENE.s2, 2: SCENE.s3 };
-const BASE_SKY = ['#FFD9B0', '#FFD9B0', '#FFD9B0'] as const;
-const skyOf = (s: Setting) => PALETTE[s]?.sky ?? BASE_SKY;
-const groundOf = (s: Setting) => (PALETTE[s] ? hex(PALETTE[s].ground[0]) : COLOR.field);
-const fenceOf = (s: Setting) => (PALETTE[s] ? hex(PALETTE[s].fence) : COLOR.fence);
+const PALETTE: Record<Setting, SettingPalette> = { 0: SCENE.s1, 1: SCENE.s2, 2: SCENE.s3, 3: SCENE.s4, 4: SCENE.s5 };
+const skyOf = (s: Setting) => PALETTE[s].sky;
+const groundOf = (s: Setting) => hex(PALETTE[s].ground[0]);
+const fenceOf = (s: Setting) => hex(PALETTE[s].fence);
 
 const lerp = (a: string, b: string, w: number) => {
   const ca = hex(a);
@@ -79,40 +77,117 @@ function rect(g: G, x: number, y: number, w: number, h: number, xa: number, xb: 
 }
 const within = (x: number, xa: number, xb: number) => x >= xa && x < xb;
 
-/** The built village (the baseline's sky clouds, far hills, meadow, tree line, houses and round trees), in [xa, xb). */
-function drawBase(g: G, p: SceneryPlan, xa: number, xb: number): void {
-  g.fillStyle(COLOR.cloud);
-  for (const [cx, cy] of [[140, 58], [520, 64], [930, 56]] as const) {
-    rect(g, cx, cy, px * 10, px * 2, xa, xb);
-    rect(g, cx + px * 2, cy - px, px * 6, px, xa, xb);
+/** S1 Quảng trường làng: hills and a communal-house roof (0.15); earth with houses and striped awnings (0.3); a banyan (0.5). */
+function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+  const [wall, roof, awnA, awnB, commRoof, banyanLeaf, bark] = SCENE.s1.props.map(hex) as [number, number, number, number, number, number, number];
+  const farShift = mod(p.far, 360);
+  g.fillStyle(hex(SCENE.s1.far[0]));
+  for (let x = -360 + farShift; x < xb; x += px * 5) {
+    const k = Math.floor((x - farShift) / (px * 5));
+    const h = 8 + ((k * 7) % 9);
+    rect(g, x, SKY_END - h * px * 0.6, px * 5, h * px * 0.6, xa, xb);
   }
-  const farShift = mod(p.far, 240);
-  for (const [color, lift, step] of [[COLOR.hillFar, 14, 5], [COLOR.hill, 0, 3]] as const) {
+  // the communal house (đình): a wide curved roof on the far layer, once per 360 px
+  for (let x = -360 + farShift + 150; x < xb + 80; x += 360) {
+    g.fillStyle(hex(SCENE.s1.far[1]));
+    rect(g, x - px * 14, SKY_END - px * 7, px * 28, px * 3, xa, xb);
+    g.fillStyle(commRoof);
+    rect(g, x - px * 10, SKY_END - px * 10, px * 20, px * 3, xa, xb);
+    rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
+    rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
+  }
+  const stripH = TRACK_TOP - SKY_END;
+  g.fillStyle(hex(SCENE.s1.ground[0]));
+  rect(g, 0, SKY_END, W, stripH, xa, xb);
+  // houses with striped awnings along the square
+  const midShift = mod(p.mid, 280);
+  for (let x = -280 + midShift + 40; x < xb + 80; x += 140) {
+    if (x + px * 18 < xa || x > xb) continue;
+    const y = SKY_END + stripH * 0.25;
+    g.fillStyle(wall);
+    rect(g, x, y, px * 16, px * 12, xa, xb);
+    g.fillStyle(roof);
+    rect(g, x - px, y - px * 3, px * 18, px * 3, xa, xb);
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle(i % 2 ? awnB : awnA);
+      rect(g, x + i * px * 2, y + px * 4, px * 2, px * 2, xa, xb);
+    }
+    g.fillStyle(bark);
+    rect(g, x + px * 6, y + px * 8, px * 3, px * 4, xa, xb);
+  }
+  // the banyan (0.5): a wide crown on a thick trunk, rising above the fence line into the sky
+  const nearShift = mod(p.near, 520);
+  for (let x = -520 + nearShift + 260; x < xb + 80; x += 520) {
+    if (x + px * 14 < xa || x - px * 14 > xb) continue;
+    g.fillStyle(bark);
+    rect(g, x - px * 2, SKY_END - px * 2, px * 4, FENCE_TOP - SKY_END + px * 2, xa, xb);
+    g.fillStyle(banyanLeaf);
+    if (within(x, xa, xb)) g.fillCircle(x, SKY_END - px * 4, px * 9).fillCircle(x - px * 8, SKY_END, px * 6).fillCircle(x + px * 8, SKY_END, px * 6);
+  }
+}
+
+/** S4 Rừng tre: the ridge (0.15), dense culms with nodes (0.3) and the bamboo frame's tall culms into the sky (0.5). */
+function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
+  const [node, tall] = SCENE.s4.props.map(hex) as [number, number];
+  const farShift = mod(p.far, 300);
+  for (const [color, base, step] of [[hex(SCENE.s4.far[0]), 14, 7], [hex(SCENE.s4.far[1]), 8, 5]] as const) {
     g.fillStyle(color);
-    for (let x = -240 + farShift; x < xb; x += px * step) {
+    for (let x = -300 + farShift; x < xb; x += px * step) {
       const k = Math.floor((x - farShift) / (px * step));
-      const h = 6 + ((k * 7) % 11) + lift / px;
-      rect(g, x, SKY_END - h * px * 0.6, px * step, h * px * 0.6, xa, xb);
+      const h = base + ((k * 3) % 5) * 1.5;
+      rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
     }
   }
-  g.fillStyle(COLOR.field);
-  rect(g, 0, SKY_END, W, TRACK_TOP - SKY_END, xa, xb);
-  const midShift = mod(p.mid, 320);
-  g.fillStyle(COLOR.treeDark);
-  for (let x = -320 + midShift; x < xb + 40; x += px * 4) {
-    const k = Math.floor((x - midShift) / (px * 4));
-    rect(g, x, SKY_END - px * (1 + (k % 3)), px * 4, px * (3 + (k % 3)), xa, xb);
+  const stripH = TRACK_TOP - SKY_END;
+  g.fillStyle(hex(SCENE.s4.ground[1]));
+  rect(g, 0, SKY_END, W, stripH, xa, xb);
+  const midShift = mod(p.mid, 60);
+  for (let x = -60 + midShift; x < xb; x += px * 3) {
+    const k = Math.floor((x - midShift) / (px * 3));
+    g.fillStyle(hex(SCENE.s4.ground[mod(k, 2)] as string));
+    rect(g, x, SKY_END + (mod(k * 5, 7) * px), px * 2, stripH, xa, xb);
+    g.fillStyle(node);
+    for (let y = SKY_END + px * (4 + mod(k, 3) * 2); y < FENCE_TOP; y += px * 10) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
   }
-  for (let x = -320 + midShift + 90; x < xb + 40; x += 320) {
-    if (!within(x + px * 3, xa, xb)) continue;
-    g.fillStyle(COLOR.wall).fillRect(x, SKY_END + px * 2, px * 6, px * 4);
-    g.fillStyle(COLOR.roof).fillTriangle(x - px, SKY_END + px * 2, x + px * 3, SKY_END - px, x + px * 7, SKY_END + px * 2);
+  // the bamboo frame: tall culms on the far side, from the fence line up into the sky
+  const nearShift = mod(p.near, 120);
+  for (let x = -120 + nearShift; x < xb + 20; x += 40) {
+    const k = Math.floor((x - nearShift) / 40);
+    if (!within(x, xa, xb)) continue;
+    const top = AREA.y0 + px * (2 + mod(k * 7, 9));
+    g.fillStyle(tall).fillRect(x, top, px * 2, FENCE_TOP - top);
+    g.fillStyle(node);
+    for (let y = top + px * 6; y < FENCE_TOP; y += px * 12) g.fillRect(x, y, px * 2, px * 0.5 + 1);
+    g.fillStyle(tall).fillRect(x - px * 3, top + px * 2, px * 3, px).fillRect(x + px * 2, top + px * 5, px * 3, px);
   }
-  const nearShift = mod(p.near, 160);
-  g.fillStyle(COLOR.tree);
-  for (let x = -160 + nearShift; x < xb + 40; x += 160) {
-    if (within(x, xa, xb)) g.fillCircle(x, TRACK_TOP - px * 9, px * 5);
-    if (within(x + 70, xa, xb)) g.fillCircle(x + 70, TRACK_TOP - px * 7, px * 4);
+}
+
+/** S5 Lễ hội đèn lồng: town roofs (0.15), the street (0.3), lantern poles with lanterns hanging still (0.5). */
+function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
+  const [pole, red, orange] = SCENE.s5.props.map(hex) as [number, number, number];
+  const farShift = mod(p.far, 320);
+  for (const [color, base, step] of [[hex(SCENE.s5.far[0]), 12, 8], [hex(SCENE.s5.far[1]), 7, 6]] as const) {
+    g.fillStyle(color);
+    for (let x = -320 + farShift; x < xb; x += px * step) {
+      const k = Math.floor((x - farShift) / (px * step));
+      const h = base + mod(k * 5, 4) * 2;
+      rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
+      rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
+    }
+  }
+  const stripH = TRACK_TOP - SKY_END;
+  g.fillStyle(hex(SCENE.s5.ground[0]));
+  rect(g, 0, SKY_END, W, stripH, xa, xb);
+  const nearShift = mod(p.near, 240);
+  for (let x = -240 + nearShift; x < xb + 40; x += 120) {
+    if (!within(x, xa, xb)) continue;
+    g.fillStyle(pole).fillRect(x, AREA.y0 + px * 10, px, FENCE_TOP - AREA.y0 - px * 10);
+    g.fillRect(x, AREA.y0 + px * 10, px * 30, px * 0.5 + 1);
+    for (let i = 0; i < 4; i++) {
+      const lx = x + px * (4 + i * 7);
+      g.fillStyle(pole).fillRect(lx + px, AREA.y0 + px * 10, px * 0.5 + 1, px * 2);
+      g.fillStyle(i % 2 ? orange : red).fillRect(lx, AREA.y0 + px * 12, px * 3, px * 4);
+    }
   }
 }
 
@@ -195,9 +270,44 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
 
 function drawUpper(g: G, s: Setting, p: SceneryPlan, xa: number, xb: number): void {
   if (xb <= xa) return;
-  if (s === 1) drawS2(g, p, xa, xb);
-  else if (s === 2) drawS3(g, p, xa, xb);
-  else drawBase(g, p, xa, xb);
+  const draw: Record<Setting, typeof drawS1> = { 0: drawS1, 1: drawS2, 2: drawS3, 3: drawS4, 4: drawS5 };
+  draw[s](g, p, xa, xb);
+}
+
+/** A small figure behind the fence: head, shirt, and arms up (waving or cheering) or down (the still pose). */
+function person(g: G, x: number, y: number, shirt: number, armsUp: boolean): void {
+  g.fillStyle(hex(SCENE.detail.skin)).fillRect(x - px, y - px * 5, px * 2, px * 2);
+  g.fillStyle(shirt).fillRect(x - px * 1.5, y - px * 3, px * 3, px * 3);
+  if (armsUp) g.fillRect(x - px * 2.5, y - px * 6, px, px * 3).fillRect(x + px * 1.5, y - px * 6, px, px * 3);
+  else g.fillRect(x - px * 2.5, y - px * 3, px, px * 2.5).fillRect(x + px * 1.5, y - px * 3, px, px * 2.5);
+}
+
+/** S1 villagers behind the wall, S4 the drifting leaves and the wolf on the ridge, S5 the crowd (FR-95, A-362). */
+function drawLandDetail(g: G, s: Setting, x: number, a: Ambient, still: boolean): void {
+  const shirts = SCENE.shirts.map(hex);
+  if (s === 0 || s === 4) {
+    // villagers waving (S1) or the crowd cheering (S5), standing just behind the fence; arms down when still
+    const count = s === 0 ? 3 : 7;
+    for (let i = 0; i < count; i++) {
+      const up = !still && Math.sin((a.phase * 2 + i * 0.27) * 2 * Math.PI) > (s === 0 ? 0.3 : -0.2);
+      person(g, x + (i - count / 2) * px * 5, FENCE_TOP - px, shirts[(a.variant + i) % shirts.length] as number, up);
+    }
+  } else if (s === 3) {
+    // drifting leaves above the fence (the same leaves drawn still under reduced motion)
+    const dx = still ? 0 : Math.sin(a.phase * 2 * Math.PI) * px * 8;
+    const dy = still ? 0 : Math.cos(a.phase * 4 * Math.PI) * px * 2;
+    g.fillStyle(hex(SCENE.detail.leaves));
+    for (let i = 0; i < 5; i++) g.fillRect(x + dx + i * px * 4, FENCE_TOP - px * (10 + (i % 3) * 3) + dy, px * 2, px);
+    // the wolf: a sitting-wolf silhouette, 8 by 7 scenery px, on the ridge for 2 s of each 8 s (always, still, when reduced)
+    if (a.wolfVisible) {
+      const wx = x + px * 40;
+      const wy = SKY_END - px * 9;
+      g.fillStyle(hex(SCENE.detail.wolf));
+      g.fillRect(wx, wy + px * 3, px * 5, px * 4).fillRect(wx + px * 4, wy + px, px * 3, px * 3);
+      g.fillRect(wx + px * 4, wy, px, px).fillRect(wx + px * 6, wy, px, px).fillRect(wx + px * 7, wy + px * 2, px, px);
+      g.fillRect(wx - px, wy + px * 5, px * 2, px);
+    }
+  }
 }
 
 /** The egret (S2) lifting off a paddy and the sampan (S3) on the river, on the strip layer's anchors (FR-95, A-362). */
@@ -208,7 +318,8 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
     const x = wx - left;
     const s = x < front ? plan.from : plan.to;
     const a = ambientAt(wx, phaseMs, plan.still);
-    if (s === 1) {
+    if (s !== 1 && s !== 2) drawLandDetail(g, s, x, a, plan.still);
+    else if (s === 1) {
       // standing in the paddy (phase 0, the still pose); lifting off and settling in the first half of the cycle
       const lift = a.phase < 0.5 ? Math.sin(a.phase * 2 * Math.PI) * px * 6 : 0;
       const wing = a.phase > 0 && a.phase < 0.5 ? px * 4 : 0;
@@ -230,6 +341,40 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
         g.fillStyle(hex(SCENE.detail.reflection), 0.7 - r * 0.2).fillRect(bx - px * 6 + sh, y + px * (2 + r), px * (12 - r * 3), px * 0.5 + 1);
       }
     }
+  }
+}
+
+/** A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub. */
+function drawArch(g: G, x: number, finish: boolean): { boardX: number; boardY: number } {
+  const post = hex(SCENE.landmark.post);
+  const topY = (112 * H) / 1080;
+  const boardW = (120 * H) / 1080;
+  const boardH = px * 5;
+  g.fillStyle(post).fillRect(x - px, topY, px * 2, FENCE_TOP - topY + px * 5);
+  g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - boardW / 2 - 1, topY - 1, boardW + 2, boardH + 2);
+  g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - boardW / 2, topY, boardW, boardH);
+  if (finish) {
+    const [, red, orange] = SCENE.s5.props.map(hex) as [number, number, number];
+    for (let i = 0; i < 4; i++) {
+      const lx = x - boardW / 2 + px * 2 + (i * (boardW - px * 6)) / 3;
+      g.fillStyle(post).fillRect(lx + px, topY + boardH, px * 0.5 + 1, px * 2);
+      g.fillStyle(i % 2 ? orange : red).fillRect(lx, topY + boardH + px * 2, px * 3, px * 4);
+    }
+  }
+  g.fillStyle(post).fillRect(x - px, TRACK_END, px * 2, BAND_Y - TRACK_END); // the near post stub in the foreground
+  return { boardX: x, boardY: topY };
+}
+
+/** Finish confetti (FR-96) at the arch, in the strip and the sky only; wall-clock phase moves it (none when reduced). */
+function drawConfetti(g: G, x: number, phaseMs: number): void {
+  const colours = SCENE.confetti.map(hex);
+  const span = FENCE_TOP - AREA.y0;
+  for (let i = 0; i < 60; i++) {
+    const h = hash(i, 97);
+    const fall = ((phaseMs / (2200 + (h % 900)) + (h % 1000) / 1000) % 1) * span;
+    const sway = Math.sin(phaseMs / 300 + i) * px * 2;
+    const cx = x + ((h % 240) - 120) * px * 0.5 + sway;
+    g.fillStyle(colours[i % colours.length] as number).fillRect(cx, AREA.y0 + fall, px * 1.5, px);
   }
 }
 
@@ -264,7 +409,9 @@ export function drawScenery(
   travel: number,
   finishLook: FinishLook = 'checker',
   phaseMs = 0,
-): { markers: { pct: number; x: number }[]; plan: JourneyPlan } {
+  /** FR-96, A-374: a real crossing decided the race (winner method `finish`); never after a random pick or a stop. */
+  confetti = false,
+): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
   const p = planScenery(view, AREA, reduced, travel);
   const plan = planJourney(view, reduced);
   g.clear();
@@ -331,6 +478,15 @@ export function drawScenery(
   }
   // the halfway bridge replaces the 50% post (FR-94); it is decoration, drawn above the fence line only
   if (plan.landmarks.includes('bridge')) drawBridge(g, screenX(0.5, view, AREA.x0, AREA.w));
+  // the arches at 0% and 100%, side-on over the start line and the checkered line (FR-94)
+  const arches: { kind: 'start' | 'finish'; x: number; y: number }[] = [];
+  for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
+    if (!plan.landmarks.includes(kind)) continue;
+    const ax = screenX(at, view, AREA.x0, AREA.w);
+    const b = drawArch(g, ax, kind === 'finish');
+    arches.push({ kind, x: b.boardX, y: b.boardY });
+    if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
+  }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
   if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.flower).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
   else if (p.finishX !== null && finishLook === 'checker') {
@@ -339,5 +495,5 @@ export function drawScenery(
       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
     }
   }
-  return { markers: p.markers, plan };
+  return { markers: p.markers, plan, arches };
 }

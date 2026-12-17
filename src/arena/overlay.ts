@@ -50,6 +50,8 @@ export interface OverlayFrame {
   board: BoardRows;
   tags: readonly PlacedTag[];
   markers: readonly { pct: number; x: number }[];
+  /** FR-94: the arches' banner boards in view, where their chips hang. */
+  arches: readonly { kind: 'start' | 'finish'; x: number; y: number }[];
   progress: ProgressPlan;
   /** Every lane by rank (find ordering). */
   ranked: readonly number[];
@@ -149,6 +151,8 @@ export class Overlay {
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
   private readonly markerEls: HTMLElement[] = [];
+  /** FR-94: "XUẤT PHÁT" / "START" and "ĐÍCH" / "FINISH" on the arches' boards. */
+  private readonly archEls = { start: el('div', 'ar-arch-chip', 'arch-chip-start'), finish: el('div', 'ar-arch-chip', 'arch-chip-finish') };
   private readonly progress = el('div', 'ar-progress', 'progress-bar');
   private readonly course = el('div', 'ar-course');
   private readonly leaderPct = el('div', 'ar-leader-pct', 'leader-pct');
@@ -245,12 +249,13 @@ export class Overlay {
       this.markerEls.push(m);
     }
     this.markerLayer.append(...this.markerEls);
+    this.archEls.start.hidden = this.archEls.finish.hidden = true;
     this.markerLayer.style.top = `${MARKERS_TOP}px`;
     this.cameraWindow.setAttribute('role', 'img');
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
     this.banner.hidden = true;
     this.leadLive.setAttribute('aria-live', 'polite');
-    this.root.append(this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.progress, findBox, this.pinLabel, this.findLive);
+    this.root.append(this.archEls.start, this.archEls.finish, this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.progress, findBox, this.pinLabel, this.findLive);
     parent.append(this.root);
     this.applyStatic();
     // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
@@ -449,6 +454,8 @@ export class Overlay {
       Object.assign(el('span'), { textContent: s.finish_line }),
     );
     this.locPrefix.textContent = s.loc_prefix;
+    this.archEls.start.textContent = s.arch_start;
+    this.archEls.finish.textContent = s.arch_finish;
     this.findLabel.textContent = s.find_label;
     this.follow.textContent = s.follow;
   }
@@ -506,6 +513,7 @@ export class Overlay {
     this.renderLead(snap, frame);
     this.renderTags(snap, frame.tags);
     this.renderMarkers(frame.markers);
+    this.renderArches(frame.arches);
     this.renderProgress(frame.progress);
   }
 
@@ -675,6 +683,34 @@ export class Overlay {
       t.dataset.lane = String(tag.lane);
       t.hidden = false;
     });
+  }
+
+  /**
+   * FR-94 chips on the arches' boards. Panels win over chips (AC-FE-05 d): a chip under the ranked list, the lead banner,
+   * the "Nước rút" panel or the winner card is not shown; the drawing stays.
+   */
+  private renderArches(arches: OverlayFrame['arches']): void {
+    for (const kind of ['start', 'finish'] as const) {
+      const chip = this.archEls[kind];
+      const a = arches.find((x) => x.kind === kind);
+      if (!a) {
+        if (!chip.hidden) chip.hidden = true;
+        continue;
+      }
+      chip.hidden = false;
+      // centred on the board, kept inside the stage so the text is never cut at the edge (AC-FE-14 b)
+      const w = this.labelWidth(chip);
+      const left = Math.min(1280 - w - 2, Math.max(2, a.x - w / 2));
+      chip.style.transform = `translate(${Math.round(left)}px, ${Math.round(a.y)}px)`;
+      const r = chip.getBoundingClientRect();
+      const panels = [this.boardBox, this.banner, ...document.querySelectorAll<HTMLElement>('[data-testid=final-stretch], [data-testid=winner-card]')];
+      const under = panels.some((p) => {
+        if (!p || p.hidden || p.offsetParent === null) return false;
+        const b = p.getBoundingClientRect();
+        return b.width > 0 && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
+      });
+      if (under) chip.hidden = true;
+    }
   }
 
   /** Distance labels for the markers every 10% (A-182). */

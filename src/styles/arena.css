@@ -741,3 +741,21 @@
 .ar-root[data-still] .toggles {
   display: none;
 }
+/* FR-94: the arches' board chips, 20 px display at 1080p, white on the landmark chip red */
+.ar-arch-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: var(--scene-landmark-chip);
+  color: #fff;
+  font: 700 13.33px/18px var(--font-display);
+  white-space: nowrap;
+}
+.ar-arch-chip[hidden] {
+  display: none;
+}
+.ar-root[data-still] .ar-arch-chip {
+  visibility: hidden;
+}

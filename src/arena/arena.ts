@@ -309,6 +309,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     startLineHeld: false,
     /** The journey plan of the last drawn frame (null with scenery=0). */
     journey: null as JourneyPlan | null,
+    /** FR-96: confetti drawn this frame at the finish arch. */
+    confetti: false,
   };
 
   let destroyed = false;
@@ -460,10 +462,14 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (active && ready && n > 0) {
       trace.draws++;
       trace.at = now;
-      const { markers, plan } = options.scenery === false
-        ? (scene.scenery.clear(), { markers: [], plan: null })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now);
+      // FR-96, A-374, BR-17: confetti from the first snapshot whose winner crossed, until Verification; none after a
+      // random pick or a stop. The snapshot is read for the winner's method only (Q-06).
+      const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
+      const { markers, plan, arches } = options.scenery === false
+        ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti);
       trace.journey = plan;
+      trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(
@@ -564,6 +570,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         board: boardRows(snap),
         tags,
         markers,
+        arches,
         progress,
         ranked,
         find: {

@@ -11,6 +11,14 @@ export interface SettingPalette {
 }
 
 export const SCENE = {
+  /** S1 Quảng trường làng: hills and the communal-house roof; earth, houses with striped awnings; a banyan. */
+  s1: {
+    sky: ['#FFC9A0', '#FFD3AA', '#FFDDB6'],
+    far: ['#E6B08F', '#C98A70'],
+    ground: ['#E2BE8C', '#E2BE8C'],
+    props: ['#F3D9B8', '#A8524A', '#C0503F', '#FFF1E0', '#B0705E', '#4F7F3A', '#6E4A2C'],
+    fence: '#B5654F',
+  },
   /** S2 Cánh đồng lúa: paddies, dikes, the channel and the distant waterwheel; areca palms. */
   s2: {
     sky: ['#B8DCE8', '#C6E3EC', '#D6ECEE'],
@@ -27,11 +35,31 @@ export const SCENE = {
     props: ['#4F8FB8', '#8EC3DA', '#3F7F56', '#6E4A2C'],
     fence: '#8A5A3A',
   },
+  /** S4 Rừng tre: the ridge; dense culms with nodes; the bamboo frame's tall culms. */
+  s4: {
+    sky: ['#D6E5B5', '#DFEBC4', '#E8F0D2'],
+    far: ['#8FA585', '#6F8E6C'],
+    ground: ['#5A9A42', '#4E8A3A'],
+    props: ['#3E6E2E', '#6FAE4E'],
+    fence: '#8AA04A',
+  },
+  /** S5 Lễ hội đèn lồng: town roofs; the street with its crowd; lantern poles with red and orange lanterns. */
+  s5: {
+    sky: ['#F29E7A', '#F6B48A', '#FBCB9C'],
+    far: ['#A65A55', '#8E4A50'],
+    ground: ['#C9845A', '#C9845A'],
+    props: ['#5A3A2A', '#D94A3A', '#F29A3A'],
+    fence: '#8A5A3A',
+  },
   bridge: { deck: '#9A6A40', rail: '#6E4A2C' },
   landmark: { post: '#7A3328', board: '#C0503F', boardEdge: '#E8B04A', chip: '#8E3B2E' },
   /** The egret (white with a plate-tinted shade) and the sampan (hull and reflection). */
-  detail: { egret: '#FFFFFF', egretShade: '#C9C3EE', beak: '#E8B04A', sampan: '#5A3A2A', sampanRoof: '#B0705E', reflection: '#8EC3DA' },
-} as const satisfies { s2: SettingPalette; s3: SettingPalette } & Record<string, unknown>;
+  detail: { egret: '#FFFFFF', egretShade: '#C9C3EE', beak: '#E8B04A', sampan: '#5A3A2A', sampanRoof: '#B0705E', reflection: '#8EC3DA', leaves: '#A9D16A', wolf: '#2A2233', skin: '#E8B48A' },
+  /** S1 villagers' and S5 crowd's shirts: six colours, none signal yellow (design). */
+  shirts: ['#C0503F', '#5AA0D0', '#8062A8', '#3F7F56', '#FFFFFF', '#E07A3A'],
+  /** Finish confetti (FR-96), never signal. */
+  confetti: ['#D94A3A', '#F29A3A', '#5AA0D0', '#FFFFFF', '#8062A8'],
+} as const satisfies { s1: SettingPalette; s2: SettingPalette; s3: SettingPalette; s4: SettingPalette; s5: SettingPalette } & Record<string, unknown>;
 
 /** '#RRGGBB' to the 0xRRGGBB number Phaser's graphics take. */
 export const hex = (c: string): number => parseInt(c.slice(1), 16);
