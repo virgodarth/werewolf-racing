@@ -11,6 +11,7 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
   await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
   const input = page.getByTestId('find-input');
   await input.fill('Đức');
+  await input.press('Enter'); // A-382 (T-FE-12, T-FE-13): one match shows its row; Enter follows
   await expect(page.getByTestId('follow-leader')).toHaveAttribute('aria-pressed', 'false');
   await input.focus();
 

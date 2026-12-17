@@ -2,7 +2,7 @@
 // when a shown value changes.
 import type { Role, Snapshot } from '../engine';
 import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
-import { CUT_MS, findRunners } from './find';
+import { findRunners } from './find';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
@@ -10,12 +10,13 @@ import { MARKERS_TOP } from './scenery-draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
-/** What the find controls show this frame; arena.ts owns the FindCut state. */
+/** What the find controls show this frame; arena.ts owns the FollowState. */
 export interface FindView {
   /** Find and Follow leader take input only while racing (BR-07). */
   enabled: boolean;
   following: boolean;
-  cut: { lane: number; startedAt: number } | null;
+  /** The followed runner for the follow status (`leader`: in follow-leader mode), or null from Verification on (AC-FE-12 b). */
+  status: { lane: number; leader: boolean } | null;
   now: number;
 }
 
@@ -157,7 +158,10 @@ export class Overlay {
   private readonly findList = el('ul', 'ar-find-list');
   private readonly findLive = el('div', 'ar-find-live', 'find-live');
   private readonly follow = el('button', 'ar-follow', 'follow-leader');
-  private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
+  /** FR-108, Q-53: the follow status under the find field, a polite live region announced once per change. */
+  private readonly followStatus = el('div', 'ar-follow-status', 'follow-status');
+  private readonly followStatusIcon = icon('triangle', 'ar-bar-icon');
+  private readonly followStatusText = el('span');
   /** FR-102: the followed runner's label under the bar, "[triangle] {n}" (it replaces the built pin; test id kept). */
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
   private readonly pinText = el('span');
@@ -209,7 +213,9 @@ export class Overlay {
     this.findLive.setAttribute('aria-live', 'polite');
     this.follow.type = 'button';
     this.follow.setAttribute('aria-pressed', 'true');
-    this.cutNotice.hidden = true;
+    this.followStatus.setAttribute('aria-live', 'polite');
+    this.followStatus.append(this.followStatusIcon, this.followStatusText);
+    this.followStatus.hidden = true;
     this.pinLabel.hidden = true;
     this.pinLabel.append(icon('triangle', 'ar-bar-icon'), this.pinText);
     this.leaderPct.append(icon('crown', 'ar-bar-icon'), this.leaderTri, this.leaderText);
@@ -243,7 +249,7 @@ export class Overlay {
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
     this.banner.hidden = true;
     this.leadLive.setAttribute('aria-live', 'polite');
-    this.root.append(this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.cutNotice, this.progress, findBox, this.pinLabel, this.findLive);
+    this.root.append(this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.progress, findBox, this.pinLabel, this.findLive);
     parent.append(this.root);
     this.applyStatic();
     // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
@@ -379,19 +385,17 @@ export class Overlay {
     const following = String(f.following);
     if (following !== this.shown.following) this.follow.setAttribute('aria-pressed', (this.shown.following = following));
 
-    // Design v3: "Người chơi đã chọn: {name}" replaces the v2 countdown text; the seconds left stay in `data-left` (test hook).
-    let cut = '';
-    let left = '';
-    if (f.cut) {
-      left = String(Math.max(0, Math.ceil((CUT_MS - (f.now - f.cut.startedAt)) / 1000)));
-      cut = fill(s.find_selected, { name: snap.participants[f.cut.lane]?.name ?? '' });
+    // FR-108: "Đang theo dõi {n}" for a selected runner; in follow-leader mode nothing until an outcome (T-FE-14)
+    const st = f.status;
+    const text = st && !st.leader ? fill(s.following, { n: st.lane + 1 }) : '';
+    const key = `${text}|${st?.leader ?? ''}`;
+    if (key !== this.shown.cut) {
+      this.shown.cut = key;
+      this.followStatusText.textContent = text;
+      this.followStatusIcon.style.display = st?.leader ? '' : 'none';
+      this.followStatus.hidden = text === '';
+      if (st) this.followStatus.dataset.lane = String(st.lane);
     }
-    if (cut !== this.shown.cut) {
-      this.shown.cut = cut;
-      this.cutNotice.textContent = cut;
-      this.cutNotice.hidden = cut === '';
-    }
-    if (this.cutNotice.dataset.left !== left) this.cutNotice.dataset.left = left;
   }
 
   /** FR-102: the followed runner's "[triangle] {n}" under the bar, when it is not the leader. */

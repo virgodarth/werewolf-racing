@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FindCut, findRunners, foldName, MAX_MATCHES } from './find';
+import { findRunners, foldName, FollowState, MAX_MATCHES } from './find';
+import findSource from './find.ts?raw';
 
 const people = (names: string[]) => names.map((name, lane) => ({ lane, name, roleId: 'V001' }));
 const P = people(['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức', 'Anh Đào']);
@@ -66,65 +67,53 @@ describe('find by number or name (AC-FE-10 a, Q-09, Q-10, Q-43)', () => {
   });
 });
 
-describe('find cut and Follow leader (AC-FE-11 b, d; AC-FE-07 e)', () => {
+describe('persistent follow (AC-FE-11; A-382: replaces the 3 s cut)', () => {
   const ready = () => true;
   const notReady = () => false;
 
-  it('one match: the cut starts when the texture is ready, lasts 3,000 ms, then returns to the leader', () => {
-    const f = new FindCut();
-    f.find(7, 1000);
-    expect(f.following).toBe(false);
-    expect(f.wantedLane).toBe(7);
+  it('follow a: a selection moves the marks at once; the camera switches when the strip is ready', () => {
+    const f = new FollowState();
+    expect([f.following, f.followed(3)]).toEqual([true, 3]);
+    f.select(7, 1000);
+    expect([f.following, f.lane, f.followed(3), f.wantedLane]).toEqual([false, 7, 7, 7]);
     expect(f.frame(1001, ready)).toBe(7);
-    expect(f.frame(4001, ready)).toBe(7); // 3,000 ms from the cut's first frame
-    expect(f.frame(4002, ready)).toBeNull();
-    expect(f.following).toBe(true);
-    expect(f.pin).toBe(7); // the pin stays until the query is cleared
   });
 
-  it('without a texture the cut starts 250 ms after the request', () => {
-    const f = new FindCut();
-    f.find(7, 1000);
-    expect(f.frame(1249, notReady)).toBeNull();
+  it('follow a: without the strip the pan starts 250 ms after the selection', () => {
+    const f = new FollowState();
+    f.select(7, 1000);
+    expect(f.frame(1100, notReady)).toBeNull();
+    expect(f.followed(3)).toBe(7); // the marks are already on the runner (A-373)
     expect(f.frame(1250, notReady)).toBe(7);
-    expect(f.frame(4250, notReady)).toBe(7);
-    expect(f.frame(4251, notReady)).toBeNull();
   });
 
-  it('a new find during a cut restarts the 3 s with the new target', () => {
-    const f = new FindCut();
-    f.find(7, 0);
-    f.frame(0, ready);
-    f.find(9, 2000);
-    expect(f.frame(2000, ready)).toBe(9);
-    expect(f.frame(4999, ready)).toBe(9);
-    expect(f.frame(5001, ready)).toBeNull();
+  it('follow b: the runner stays followed with no end time, 30 s later included; CUT_MS is gone', () => {
+    const f = new FollowState();
+    f.select(7, 0);
+    f.frame(1, ready);
+    expect(f.frame(31_000, ready)).toBe(7);
+    expect(f.frame(600_000, ready)).toBe(7);
+    expect(findSource).not.toMatch(/CUT_MS/);
   });
 
-  it('RV-FE-09: a second find during a cut keeps the old target until the new cut starts, never the leader', () => {
-    const f = new FindCut();
-    f.find(7, 0);
-    expect(f.frame(0, ready)).toBe(7);
-    f.find(9, 1000);
-    expect(f.frame(1000, notReady)).toBe(7); // waiting for 9's texture: still on 7, not the leader
-    expect(f.following).toBe(false);
-    expect(f.frame(1249, notReady)).toBe(7);
-    expect(f.frame(1250, notReady)).toBe(9);
-    expect(f.frame(4250, notReady)).toBe(9);
-    expect(f.frame(4251, notReady)).toBeNull();
+  it('follow Q-03: a newer selection wins; the camera keeps the earlier runner until the new one is ready', () => {
+    const f = new FollowState();
+    f.select(7, 0);
+    expect(f.frame(1, ready)).toBe(7);
+    f.select(9, 100);
+    expect(f.followed(3)).toBe(9);
+    expect(f.frame(150, notReady)).toBe(7);
+    expect(f.frame(350, notReady)).toBe(9);
   });
 
-  it('Follow leader while released returns at once; clearPin removes the pin; reset drops everything', () => {
-    const f = new FindCut();
-    f.find(7, 0);
-    f.frame(0, ready);
+  it('follow c, d: Follow leader and a new race return to the leader', () => {
+    const f = new FollowState();
+    f.select(7, 0);
+    f.frame(1, ready);
     f.followLeader();
-    expect(f.following).toBe(true);
-    expect(f.frame(1, ready)).toBeNull();
-    f.clearPin();
-    expect(f.pin).toBeNull();
-    f.find(3, 10);
+    expect([f.following, f.frame(2, ready), f.followed(4)]).toEqual([true, null, 4]);
+    f.select(5, 3);
     f.reset();
-    expect([f.pin, f.wantedLane, f.following]).toEqual([null, null, true]);
+    expect([f.following, f.wantedLane, f.frame(400, ready)]).toEqual([true, null, null]);
   });
 });

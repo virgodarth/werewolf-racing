@@ -2,54 +2,58 @@
 import { cutReady } from './residency';
 
 export const MAX_MATCHES = 10;
-/** A-32, A-67: a found runner holds the camera for 3 s of wall clock. */
-export const CUT_MS = 3000;
 
-/** The find cut and Follow leader (FR-26, FR-27, A-67): wall-clock times from performance.now(). */
-export class FindCut {
-  pin: number | null = null;
+/**
+ * Persistent follow (FR-107 to FR-109, Q-45, A-373, A-384): a selected runner stays followed until another selection
+ * or Follow leader; a new race clears it. The marks move at once; the camera's pan waits for the runner's strip, at
+ * most 250 ms (built). Wall-clock times from performance.now(); it sends no engine command.
+ */
+export class FollowState {
+  /** The selected runner, or null: the leader is followed. */
+  lane: number | null = null;
   private request: { lane: number; at: number } | null = null;
-  private cut: { lane: number; until: number } | null = null;
+  private cam: number | null = null;
 
-  /** One match: pin it and ask for a cut; a find during a cut restarts with the new target. */
-  find(lane: number, now: number): void {
-    this.pin = lane;
-    // A running cut holds until the new one starts, so the camera never falls back to the leader between them.
+  /** A selection; a newer one wins, also during an earlier one's strip wait (Q-03). */
+  select(lane: number, now: number): void {
+    if (lane === this.lane) return;
+    this.lane = lane;
+    // the camera keeps the earlier runner until the new strip is ready, so it never falls back to the leader between
     this.request = { lane, at: now };
   }
 
   followLeader(): void {
+    this.lane = null;
     this.request = null;
-    this.cut = null;
-  }
-
-  clearPin(): void {
-    this.pin = null;
+    this.cam = null;
   }
 
   reset(): void {
-    this.pin = null;
     this.followLeader();
   }
 
-  /** Pressed state of Follow leader: true unless a cut is pending or running. */
+  /** Pressed state of Follow leader. */
   get following(): boolean {
-    return this.request === null && this.cut === null;
+    return this.lane === null;
+  }
+
+  /** The followed lane this frame for the marks: the selection, else the leader. */
+  followed(leader: number): number {
+    return this.lane ?? leader;
   }
 
   /** The lane whose run strip the residency should want. */
   get wantedLane(): number | null {
-    return this.request?.lane ?? this.cut?.lane ?? null;
+    return this.request?.lane ?? this.cam;
   }
 
-  /** The camera target this frame; the cut starts when its texture is ready or 250 ms after the request (AC-FE-07 e). */
+  /** The camera's selected runner this frame; it switches when the strip is ready or 250 ms after the selection. */
   frame(now: number, ready: (lane: number) => boolean): number | null {
     if (this.request && cutReady(ready(this.request.lane), this.request.at, now)) {
-      this.cut = { lane: this.request.lane, until: now + CUT_MS };
+      this.cam = this.request.lane;
       this.request = null;
     }
-    if (this.cut && now > this.cut.until) this.cut = null;
-    return this.cut?.lane ?? null;
+    return this.cam;
   }
 }
 

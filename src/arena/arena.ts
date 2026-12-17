@@ -12,7 +12,7 @@ import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera'
 import { candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
-import { FindCut } from './find';
+import { FollowState } from './find';
 import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
@@ -225,18 +225,18 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     root.remove();
     throw new ArenaError('WEBGL_UNAVAILABLE');
   }
-  const findCut = new FindCut();
+  const follow = new FollowState();
   let lastSnap: Snapshot | null = null;
   const overlay = new Overlay(stage, roles, options.strings, options.lang, {
     onPick(lane) {
       // Typing on after a single match finds the same runner again: that is not a new find.
-      if (lane !== findCut.pin || findCut.following) findCut.find(lane, performance.now());
+      follow.select(lane, performance.now()); // FR-107: no engine command (AC-FE-11 e)
     },
     onClear() {
-      findCut.clearPin();
+      // an emptied or unmatched field keeps the follow (FR-107: until another selection or Follow leader)
     },
     onFollow() {
-      findCut.followLeader();
+      follow.followLeader();
     },
   });
   const residency = new Residency(phaserHost(phaser), stripBlob);
@@ -244,8 +244,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const p = lastSnap?.participants[lane];
     return !!p && residency.isReady(keyOf(p.roleId, 'run'));
   };
-  let cutStartedAt = 0;
-  let cutLane: number | null = null;
   const loop = new FrameLoop(options.game, options.onEvents);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -359,7 +357,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (newRace) {
       overlay.resetFind();
       overlay.resetTags();
-      findCut.reset();
+      follow.reset();
       motion.reset();
       animClock.reset();
       camera.reset();
@@ -396,13 +394,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const leader = snap.top10[0] ?? 0;
     // A-201: find on the start line and while racing; not in the countdown or after FINISHED.
     const findAllowed = state === 'READY' || state === 'RACING';
-    if (!findAllowed) findCut.followLeader();
-    const found = hold ?? findCut.frame(now, runReady);
-    if (found !== cutLane) {
-      cutLane = found;
-      cutStartedAt = now;
-    }
+    // A-384: the follow is kept through the countdown and FINISHED until Verification; a new race clears it
+    const found = hold ?? follow.frame(now, runReady);
     const followed = found !== null && found < n ? found : leader;
+    // A-373: the marks (triangle, ring, pointer, status) move to a selection in the next frame; the camera pan waits
+    const selected = hold ?? follow.lane;
+    const marked = selected !== null && selected < n ? selected : leader;
     const ranked = rankOrder(snap.top10, snap.positions);
     const atStart = state === 'READY' || state === 'START_COUNTDOWN';
     const cands = candidates(state, atStart ? Array.from({ length: n }, (_, l) => l) : ranked, found);
@@ -454,7 +451,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       ranked,
       drawn: drawnRank,
       zoomed,
-      target: findCut.wantedLane ?? hold,
+      target: follow.wantedLane ?? hold,
       drawnAnims,
     });
     residency.update(wanted); // also while inactive: READY happens while the shell shows Reveal (AC-FE-14 a)
@@ -515,7 +512,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
-        if (d.lane === followed) {
+        if (d.lane === marked) {
           const k = d.scale;
           under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64 * k + 4, 16 * k + 3);
           under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
@@ -544,7 +541,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const board = overlay.boardRect();
       // Q-08: no crown before GO; on the start line only a found runner carries the triangle.
       const tagLeader = atStart ? null : leader;
-      const tagFollowed = atStart && found === null ? null : followed;
+      const tagFollowed = atStart && selected === null ? null : marked;
       const kindOf = (l: number): TagKind => (l === tagLeader ? (l === tagFollowed ? 'both' : 'leader') : l === tagFollowed ? 'followed' : 'plain');
       // FR-113, FR-117: the key tags always carry the role line; ranks 1 to 10 (lanes 0 to 9 before GO) after the hold
       const roleLines = new Set(options.roleLines === false ? [] : overlay.roleLanes(atStart, snap.top10, n, now));
@@ -571,8 +568,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         ranked,
         find: {
           enabled: findAllowed,
-          following: hold === null && findCut.following,
-          cut: cutLane === null || hold !== null ? null : { lane: cutLane, startedAt: cutStartedAt },
+          following: hold === null && follow.following,
+          status: still === null && !LABEL_GONE.has(flow) && !(atStart && selected === null) ? { lane: marked, leader: selected === null } : null,
           now,
         },
         lead: leadShown,

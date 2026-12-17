@@ -71,7 +71,7 @@ test('(d) find works in RACING; Follow the leader is aria-pressed and returns at
   await expect(follow).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('find-input').fill(list[17]!);
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('cut-notice')).toContainText(list[17]!);
+  await expect(page.getByTestId('follow-status')).toHaveText('Đang theo dõi 18'); // A-382 (T-FE-13): the follow status replaces the cut notice
   await expect(follow).toHaveAttribute('aria-pressed', 'false');
   await follow.click();
   await expect(follow).toHaveAttribute('aria-pressed', 'true');

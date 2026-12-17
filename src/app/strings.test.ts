@@ -34,7 +34,7 @@ describe('string table v3 (AC-FE-25 a, e)', () => {
   });
 
   it('the v3 keys exist in both languages; removed arena keys are gone', () => {
-    for (const k of ['rules_title', 'rule_looks', 'rule_first', 'rule_random', 'continue', 'window', 'fixed_rules', 'show_rules', 'to_line', 'restart', 'finished', 'crossed', 'skip', 'ref', 'ref_title', 'ref_random', 'ref_note', 'podium', 'final', 'dnf', 'cancelled', 'standings', 'not_result', 'st_ready', 'st_final', 'st_finishing', 'find_selected', 'start_title', 'lead_change', 'leader_label'] as const)
+    for (const k of ['rules_title', 'rule_looks', 'rule_first', 'rule_random', 'continue', 'window', 'fixed_rules', 'show_rules', 'to_line', 'restart', 'finished', 'crossed', 'skip', 'ref', 'ref_title', 'ref_random', 'ref_note', 'podium', 'final', 'dnf', 'cancelled', 'standings', 'not_result', 'st_ready', 'st_final', 'st_finishing', 'following', 'start_title', 'lead_change', 'leader_label'] as const)
       for (const lang of ['vi', 'en'] as const) expect(strings[lang][k].trim(), `${lang}.${k}`).not.toBe('');
     for (const gone of ['course', 'legend_density', 'cut', 'to_go']) expect(gone in strings.vi).toBe(false);
     expect(fill(strings.vi.window, { a: 51, b: 57 })).toBe('Người về đích đầu tiên dự kiến sau 51 đến 57 giây');

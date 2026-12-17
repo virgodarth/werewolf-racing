@@ -144,6 +144,7 @@ for (const size of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]
     await startButton(page).click();
     await flowIs(page, 'Racing', 15_000);
     await page.getByTestId('find-input').fill('Người chạy 148');
+    await page.getByTestId('find-input').press('Enter'); // A-382 (T-FE-12, T-FE-13, Brief §8): one match shows its row; Enter follows
     await expect(page.getByTestId('strip-pin')).toBeVisible();
     const { scale, stage, band, boxes } = await bandText(page);
     expect(boxes.length).toBeGreaterThan(3);

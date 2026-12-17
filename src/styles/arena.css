@@ -382,17 +382,6 @@
   overflow-wrap: anywhere; /* a 40-code-point name wraps to a second line, never cut with "…" (AC-FE-25 d) */
   border-radius: var(--radius-plate);
 }
-.ar-cut {
-  position: absolute;
-  top: 76px;
-  left: 16px;
-  max-width: 560px;
-  padding: 8px 12px;
-  background: var(--color-plate);
-  color: #fff;
-  font: 600 17px/var(--lh-display) var(--font-display);
-  border-radius: var(--radius-plate);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .arena-overlay * {
@@ -628,11 +617,6 @@
   left: 11px;
   font-size: 10px;
 }
-.ar-cut {
-  top: 52px;
-  left: 11px;
-  font-size: 12px;
-}
 
 /* Verification's still (A-179, RV-UX-SB-04): the referee panel over the still, no name tags and no ranked list. */
 .ar-root[data-still] .ar-tags,
@@ -741,4 +725,15 @@
 }
 .ar-find-option[aria-selected='true'] .ar-find-sub {
   color: var(--color-muted-on-plate);
+}
+/* FR-108, Q-53 (design "Follow status"): under the find field, y 1056 to 1073 at 1080p; 14 px Be Vietnam Pro 600 */
+.ar-follow-status {
+  position: absolute;
+  top: 703px;
+  left: 11px;
+  max-width: 420px;
+  background: var(--color-plate);
+  color: #fff;
+  font: 600 9.33px/1.2 var(--font-text);
+  white-space: nowrap;
 }

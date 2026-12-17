@@ -26,11 +26,13 @@ test('RV-FE-08: Race again with no READY frame drops the old pin, find text and 
   await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
   await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
   await page.getByTestId('find-input').fill('Khoa');
-  await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
+  await page.getByTestId('find-input').press('Enter'); // A-382 (T-FE-12, T-FE-13): Enter follows; the follow status replaces the pin's name
+  await expect(page.getByTestId('follow-status')).toBeVisible();
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
   await page.evaluate(() => window.__arenaTest!.raceAgain());
   await expect(status(page)).toHaveText('Get ready');
   await expect(page.getByTestId('strip-pin')).toBeHidden();
+  await expect(page.getByTestId('follow-status')).toBeHidden();
   await expect(page.getByTestId('find-input')).toHaveValue('');
   await expect(page.getByTestId('find-live')).toHaveText('');
 });

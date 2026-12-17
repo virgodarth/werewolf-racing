@@ -173,7 +173,8 @@ test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots ra
   await page.goto('arena.html?seed=1&clock=60&lang=en&freeze=1&names=' + encodeURIComponent('An|Bình|Chi|Dũng|Em'));
   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await page.getByTestId('find-input').fill('Chi');
-  await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
+  await page.getByTestId('find-input').press('Enter'); // A-382 (T-FE-12, T-FE-13): one match shows its row; Enter follows
+  await expect(page.getByTestId('follow-status')).toHaveText('Following 3');
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
   expect(errors).toEqual([]);
 });
