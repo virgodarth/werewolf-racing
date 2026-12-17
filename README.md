@@ -143,6 +143,28 @@ The app plays a cue at each race moment. Sound never changes the race: the audio
 
 Each cue has a visible twin on screen (the digit, "Đang diễn ra", the winner card, "Đã về đích n / N"), so a muted room misses nothing.
 
+### Race music
+
+The setup screen has a "Race music" dropdown ("Nhạc cuộc đua" in Vietnamese) that picks the track for the race music, the cue that plays from GO to the final stretch. The final-stretch music is not affected by the pick. It has seven tracks, in this order:
+
+| Track | Basis |
+|---|---|
+| Race beat | The synthesised music of "What plays when". It is the default |
+| We Wish You a Merry Christmas | Synthesised: a melody line over a kick and bass written for this project. The melody has no known print before 1931 |
+| Jingle Bells | Synthesised in the same way: today's chorus melody |
+| Deck the Halls | Synthesised in the same way |
+| William Tell Overture (finale) | Synthesised in the same way: the galop's call |
+| In the Hall of the Mountain King | Synthesised in the same way, without the accelerando |
+| North Pole GP | A music file, `public/music/north-pole-gp.mp3`: Virgo's own track, which he made or commissioned. The app names no performer and no recording |
+
+The five tunes are melody lines only. The project uses no arrangement, harmony or recording of them, and the tracks are this project's own versions, unrelated to any publisher. The Vietnamese names are translations, except "Chuông ngân vang", a common title.
+
+- The file loads only when picked. The app makes no request for it until the host picks "North Pole GP", then fetches it once with a plain GET and decodes it in the browser. The setup screen shows "Loading music…" meanwhile, and Start stays enabled.
+- If the file is not loaded when the race music starts, or fails to load, that race plays "Race beat" throughout and the race never waits. Pick another track and then "North Pole GP" again to retry.
+- The pick lasts for the session. It holds for every race until you reload the page, which starts at "Race beat". "Race again" keeps it. "New race" returns to setup, where the dropdown is open again. It is locked while a race runs, and a pick takes effect at the next GO.
+- On the 30 s clock the race music plays for 8 to 11 bars before the final-stretch music takes over, so a tune is heard only briefly.
+- The pick never reaches the engine: places, crossing times and the winner are the same with every track ([ADR-008](docs/architecture/adr/ADR-008-race-music-tune-as-c4-recipe-parameter.md)). The cue log records the track ID on each race-music start, and `fallback_from` when the file was not ready.
+
 ### First-tap unlock
 
 Browsers block audio until the page gets a gesture. The app listens for the first pointer or key press, creates the audio context then and loads the audio code. Cues that fall due before that tap are dropped, never played late. Sound is on at load and no screen shows a "locked" state. If the browser has no `AudioContext`, the app stays silent and the race runs as usual.
@@ -155,7 +177,7 @@ The speaker button in the top bar toggles between muted and unmuted, and the sou
 
 ### Synthesised, original cues
 
-Every cue is generated in the browser with the Web Audio API. The build holds no audio files, no recorded music and no stock sounds, and the audio code is about 3.5 KB gzipped (budget 30 KB). The cue recipes are original to this project.
+Every cue, and every track except "North Pole GP", is generated in the browser with the Web Audio API. The build holds one audio file, `music/north-pole-gp.mp3` (Virgo's own track, approved by name under R-024), no stock sounds and no other recordings, and the audio code is about 5.5 KB gzipped with the tunes. The cue recipes are original to this project.
 
 ### Render the levels with `audio.html`
 
