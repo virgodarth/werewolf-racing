@@ -3,7 +3,7 @@
 import { cueActions, type CueAction, type CueId, type CueView } from './cues';
 import { C13_CUT_S, createMixer, type Mixer } from './mixer';
 import { loadFile } from './loader';
-import { fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
+import { dropTunes, fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
 import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
 
 export { loadFile };
@@ -138,13 +138,18 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     notify(t, 'loading');
     const settle = (buffer: AudioBuffer | null, e?: unknown) => {
       if (file !== me) return;
-      if (tune !== t) return void (file = null);
+      if (tune !== t || (!buffer && e === undefined)) return void (file = null); // not picked any more: dropped
       if (!buffer) console.error('audio: music file unavailable', e);
       [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
       notify(t, me.status);
     };
     load(t)
-      .then(async (bytes) => prepareFile(await (await context).decodeAudioData(bytes), FILES[t]))
+      .then(async (bytes) => {
+        const c = await context;
+        // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
+        if (file !== me || tune !== t) return null;
+        return prepareFile(await c.decodeAudioData(bytes), FILES[t]);
+      })
       .then((b) => settle(b), (e: unknown) => settle(null, e));
   };
 
@@ -286,7 +291,10 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       if (track === tune) return;
       tune = track;
       try {
-        if (isFileTrack(track)) return fetchFile(track); // R-024 (3): fetched only once picked
+        if (isFileTrack(track)) {
+          dropTunes(); // RV-fe-1-02, Q-09: no synthesised tune's samples held beside the decoded file
+          return fetchFile(track); // R-024 (3): fetched only once picked
+        }
         if (file && file.status !== 'loading') file = null; // AC-FE-10 e: release; a running fetch is kept for a re-pick
         if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
       } catch (e) {

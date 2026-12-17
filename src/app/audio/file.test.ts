@@ -145,6 +145,15 @@ describe('file track (AC-FE-10)', () => {
     expect(l.load).toHaveBeenCalledTimes(2);
   });
 
+  it('Q-09 (RV-fe-1-02): picking the file track drops a synthesised tune\'s samples', () => {
+    const { audio } = setup();
+    audio.setTune('jingle-bells');
+    const held = renderTrack('jingle-bells', 48_000);
+    expect(renderTrack('jingle-bells', 48_000)).toBe(held);
+    audio.setTune(NPG);
+    expect(renderTrack('jingle-bells', 48_000)).not.toBe(held); // rendered afresh: the old samples were dropped
+  });
+
   it('(e) picking another track releases the decoded file; picking it again fetches again', async () => {
     const { audio, l } = setup();
     audio.setTune(NPG);
@@ -165,8 +174,8 @@ describe('file track (AC-FE-10)', () => {
     audio.setTune('race-beat');
     l.ok();
     await settle();
-    expect(audio.trackStatus(NPG)).not.toBe('ready'); // decoded for a track no longer picked: discarded
-    expect(ctx!.decoded).toBeLessThanOrEqual(1);
+    expect(audio.trackStatus(NPG)).not.toBe('ready'); // fetched for a track no longer picked: discarded
+    expect(ctx!.decoded).toBe(0); // RV-fe-2-03: and never decoded
     audio.setTune(NPG);
     expect(l.load).toHaveBeenCalledTimes(2);
   });

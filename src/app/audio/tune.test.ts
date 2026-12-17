@@ -63,11 +63,14 @@ describe('Audio.setTune (AC-FE-03)', () => {
     for (const v of toGo) audio.update(v);
     const playing = bed(ctx);
     const before = data(playing);
+    const nodes = sources(ctx).length;
     audio.setTune('william-tell');
     audio.update(view());
-    expect(bed(ctx)).toBe(playing);
+    expect(sources(ctx)).toHaveLength(nodes); // RV-fe-1-04: no voice started by the change
     expect(data(playing)).toBe(before);
+    expect(same(before, renderTrack('deck-the-halls', 48_000))).toBe(true);
     expect(playing.stoppedAt).toBeNull();
+    expect(audio.state.bed).toBe('C4');
   });
 
   it('(e) mute: off ramps the tune to −60 dB within 100 ms and it keeps running; on brings it back (as mute.test.ts a)', () => {
@@ -85,7 +88,7 @@ describe('Audio.setTune (AC-FE-03)', () => {
     expect(dB(gainToOut(ctx, tune, 2.6))).toBeGreaterThan(-1.5);
   });
 
-  it('(e) hidden tab: suspends and drops; on return in Racing a fresh C4 plays the race track (as visibility.test.ts)', () => {
+  it('(e) hidden tab: suspends and resumes; a race that ended while hidden resumes no bed (as visibility.test.ts)', () => {
     const ctx = new FakeAudioContext();
     const d = fakeDoc();
     const audio = createAudio(ctx.asContext, false, env(d.doc));

@@ -31,8 +31,8 @@ const table = (t: Tune): [number, number][] => Array.from({ length: t.notes.leng
 const beats = (t: Tune) => table(t).reduce((s, [, q]) => s + q, 0);
 const seconds = (t: Tune) => (beats(t) * 60) / t.bpm;
 
-// References, one line per bar. See the envelope of WI-20261216-01 FE-1: these lines were typed from the melody as
-// commonly published, not from a scan of the print each comment names; RV-fe compares 8 bars per tune with the print (A-411).
+// References, one line per bar. These lines were typed from the melody as commonly published, not from a scan of the
+// print each comment names; the check against the prints (A-411) was waived by Virgo on 2026-12-17 ('Accept, skip scans').
 const REFERENCES: Record<string, string> = {
   // "Nos Galan", Edward Jones, Musical and Poetical Relicks of the Welsh Bards (1784/1794); IMSLP "Deck the Halls (Welsh Folk Music)".
   // Melody only, in C, 4/4; the whole tune of four lines, the first line repeated.
@@ -69,6 +69,9 @@ describe('tracks (AC-FE-01)', () => {
     expect(f.loopStart).toBeGreaterThanOrEqual(0);
     expect(f.loopEnd === 0 || f.loopEnd > f.loopStart).toBe(true);
     expect(f.approval).toBe('approved by Virgo, 2026-12-16');
+    // RV-fe-1-03: prepareFile fades the buffer's ends and the harness measures the seam at the buffer's end, which is
+    // the loop only while the whole file loops. Real loop points need both moved first.
+    expect([f.loopStart, f.loopEnd]).toEqual([0, 0]);
   });
 
   it.each(SYNTH_TRACKS.slice(1))('(b) %s: 110 to 160 bpm, whole bars, 8 to 24 s, a whole number of samples at 44.1 and 48 kHz', (id) => {

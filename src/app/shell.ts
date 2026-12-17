@@ -280,6 +280,14 @@ export function startApp(root: HTMLElement): void {
     noAudio = true;
     if (isFileTrack(picked())) showMusic('failed');
   };
+  /**
+   * A-413: hands the session's track to the audio module (idempotent there). RV-fe-2-01: with no audio a file track
+   * could never decode, so it is not handed over (no download) and its status stays failed.
+   */
+  const tellAudio = () => {
+    if (noAudio && isFileTrack(picked())) return void (ctx.musicStatus === 'failed' || showMusic('failed'));
+    audio?.setTune(picked());
+  };
   const unlock = listenForUnlock(
     document,
     () => {
@@ -298,7 +306,7 @@ export function startApp(root: HTMLElement): void {
       const a = m.createAudio(unlock.ctx, !soundOn);
       a.onTrackStatus = (t, status) => t === picked() && showMusic(status);
       audio = a;
-      a.setTune(picked()); // a pick made before the chunk loaded starts its fetch now (Q-11)
+      tellAudio(); // a pick made before the chunk loaded starts its fetch now (Q-11)
     })
     .catch((e: unknown) => {
       console.error('shell: audio unavailable', e);
@@ -308,7 +316,7 @@ export function startApp(root: HTMLElement): void {
     const h = hint;
     hint = null; // cleared before the call, so a throw cannot leave it set
     const digit = flow === 'Countdown' && ctx.startedAt !== null ? countdownDigit(ctx.startedAt, performance.now()) : null;
-    audio?.setTune(picked()); // A-413: the session's track, before each update; idempotent, audio only (BR-20)
+    tellAudio(); // A-413: the session's track, before each update; audio only (BR-20)
     audio?.update(cueView(snap, flow, digit, h));
   };
   /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
@@ -400,8 +408,7 @@ export function startApp(root: HTMLElement): void {
         });
       },
       pickMusic: () => {
-        if (noAudio && isFileTrack(picked())) return showMusic('failed');
-        audio?.setTune(picked());
+        tellAudio();
       },
       newRace: () => {
         ctx.standings = null;
