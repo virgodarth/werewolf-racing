@@ -36,6 +36,10 @@ declare global {
       /** The registry the arena receives, and the deal (role checks of AC-FE-16). */
       roles(): Role[];
       participants(): { lane: number; name: string; roleId: string }[];
+      /** Xem kết quả: skipToResults once places 1 to 3 are decided, as the app's Skip does (AC-FE-12 c). */
+      skip(): void;
+      /** The race's crossing times, places and state (AC-FE-12 checks): read by the harness, not the arena. */
+      race(): { state: string; remainingMs: number; positions: number[]; crossedAtMs: (number | null)[]; places: { place: number; lane: number; method: string }[] };
       showStill(positions: readonly number[] | null): void;
       /** hold=1 only: leaves the start line (startRace). */
       start?: () => void;
@@ -185,6 +189,11 @@ async function main(): Promise<void> {
     setFlow: (flow: ArenaFlow) => handle.setFlow(flow),
     roles: () => roles,
     participants: () => game.snapshot().participants,
+    skip: () => follow(game.skipToResults(performance.now())),
+    race: () => {
+      const s = game.snapshot();
+      return { state: s.state, remainingMs: s.remainingMs, positions: s.positions, crossedAtMs: s.crossedAtMs, places: s.places ?? [] };
+    },
     showStill: (positions: readonly number[] | null) => handle.showStill(positions),
     destroy: () => handle.destroy(),
     newRace(list: string[]) {

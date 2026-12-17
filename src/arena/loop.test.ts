@@ -82,7 +82,8 @@ describe('index surface (AC-FE-06 e)', () => {
     // Read as text: importing index.ts would load Phaser, which needs a browser.
     const runtime = [...indexSource.matchAll(/\bexport \{([^}]*)\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
     expect(runtime).toContain('foldName'); // a second export on one line is read too (RV-FE-S1-01)
-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName'].includes(n))).toBe(true);
+    // WI-20261211-01 AC-FE-12 e (A-382): timeText, one function for Final results and the follow status
+    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText'].includes(n))).toBe(true);
     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
   });
 });

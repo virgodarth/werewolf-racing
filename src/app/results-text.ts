@@ -1,12 +1,10 @@
 // The words of Verification, the Podium and Final results (FR-58 to FR-60, A-14, A-163, Q-11), from the snapshot.
 import type { Place, Snapshot } from '../engine';
+import { timeText } from '../arena';
 import { fill, strings, type Lang } from './strings';
 
-/** Race ms to seconds with 2 decimals: a comma in VI, a point in EN (Q-11). */
-export const timeText = (ms: number, lang: Lang): string => {
-  const t = (ms / 1000).toFixed(2);
-  return lang === 'vi' ? t.replace('.', ',') : t;
-};
+// WI-20261211-01 AC-FE-12 e: one timeText for Final results and the arena's follow status (moved to the arena, A-382).
+export { timeText };
 
 export interface PlaceRow {
   place: number;

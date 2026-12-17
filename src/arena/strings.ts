@@ -48,6 +48,10 @@ const vi = {
   find_runner: 'Người chạy {n}',
   find_rank: 'Hạng {r}',
   following: 'Đang theo dõi {n}',
+  fs_finished: 'Về đích thứ {k} · {t} giây',
+  fs_dnf: 'Chưa về đích',
+  fs_place: 'Hạng {p}',
+  picked: 'Chọn ngẫu nhiên',
 };
 
 export type ArenaStrings = Record<keyof typeof vi, string>;
@@ -96,6 +100,10 @@ const en: ArenaStrings = {
   find_runner: 'Runner {n}',
   find_rank: 'Rank {r}',
   following: 'Following {n}',
+  fs_finished: 'Finished {k}{o} · {t} s',
+  fs_dnf: 'Did not finish',
+  fs_place: 'Place {p}',
+  picked: 'Picked at random',
 };
 
 export const arenaStrings: { vi: ArenaStrings; en: ArenaStrings } = { vi, en };

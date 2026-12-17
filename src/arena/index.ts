@@ -4,6 +4,7 @@ export type { ArenaError, ArenaFlow, ArenaHandle, ArenaOptions } from './arena';
 export { preloadArt, spriteUrl } from './assets';
 export type { Anim } from './assets';
 export { findRunners } from './find';
+export { timeText } from './follow-status';
 export type { FindResult } from './find';
 export { arenaStrings } from './strings';
 export type { ArenaStrings, Lang } from './strings';

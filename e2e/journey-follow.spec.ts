@@ -168,3 +168,76 @@ test('follow e: selecting sends no engine command; a run with selections gives t
   expect(picked.calls).toEqual(plain.calls);
   expect(picked.hashes).toEqual(plain.hashes); // positions, crossing times, top 10, finishers, winner and places
 });
+
+// ---------- the followed runner's finish (AC-FE-12; T-FE-14) ----------
+
+/** In the page: frame by frame until FINISHED, the frame time the lane's crossing appears and the status shows it. */
+const watchFinish = (page: Page, lane: number) =>
+  page.evaluate(
+    (l) =>
+      new Promise<{ crossedAt: number | null; shownAt: number | null; ms: number | null; text: string; state: string }>((resolve) => {
+        let crossedAt: number | null = null;
+        let shownAt: number | null = null;
+        let ms: number | null = null;
+        const t0 = performance.now();
+        const f = (t: number) => {
+          const r = window.__arenaTest!.race();
+          const st = document.querySelector<HTMLElement>('[data-testid=follow-status]')!;
+          if (crossedAt === null && r.crossedAtMs[l] !== null && r.crossedAtMs[l] !== undefined) (crossedAt = t), (ms = r.crossedAtMs[l] as number);
+          if (shownAt === null && /Về đích thứ|Finished \d/.test(st.textContent ?? '') && !st.hidden) shownAt = t;
+          if (r.state === 'FINISHED' || r.state === 'WINNER_CELEBRATION' || t - t0 > 90_000) return resolve({ crossedAt, shownAt, ms, text: st.hidden ? '' : (st.textContent ?? ''), state: r.state });
+          requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+      }),
+    lane,
+  );
+
+for (const lang of ['vi', 'en'] as const) {
+  test(`finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (${lang})`, async ({ page }) => {
+    test.setTimeout(150_000);
+    await open(page, `n=12&seed=5&clock=30&lang=${lang}`);
+    await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
+    await select(page, '4');
+    const r = await watchFinish(page, 3);
+    expect(r.crossedAt, 'runner 4 crossed').not.toBeNull();
+    expect(r.shownAt! - r.crossedAt!).toBeLessThanOrEqual(100);
+    const t = (r.ms! / 1000).toFixed(2);
+    const race = await page.evaluate(() => window.__arenaTest!.race());
+    const k = 1 + race.crossedAtMs.filter((c, l) => c !== null && (c < r.ms! || (c === r.ms && l < 3))).length;
+    const ord = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'));
+    const expected = lang === 'vi' ? `Đang theo dõi 4 · Về đích thứ ${k} · ${t.replace('.', ',')} giây` : `Following 4 · Finished ${k}${ord(k)} · ${t} s`;
+    await expect(status(page)).toHaveText(expected); // (b) it stays through FINISHED
+    await shot(page, `follow-finished-${lang}`);
+  });
+}
+
+test('finish c: the race ends before the runner crosses: "Chưa về đích" from the FINISHED frame (Xem kết quả after places 1 to 3)', async ({ page }) => {
+  test.setTimeout(150_000);
+  await open(page, 'n=200&seed=11&clock=60&lang=vi');
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  const lane = await page.evaluate(() => {
+    const r = window.__arenaTest!.race();
+    return r.positions.indexOf(Math.min(...r.positions));
+  });
+  await select(page, String(lane + 1));
+  await expect(status(page)).toHaveText(`Đang theo dõi ${lane + 1}`);
+  await expect.poll(() => page.evaluate(() => window.__arenaTest!.race().crossedAtMs.filter((c) => c !== null).length), { timeout: 90_000, intervals: [100] }).toBeGreaterThanOrEqual(3);
+  await page.evaluate(() => window.__arenaTest!.skip());
+  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 5000 });
+  const race = await page.evaluate(() => window.__arenaTest!.race());
+  expect(race.crossedAtMs[lane]).toBeNull();
+  await expect(status(page)).toHaveText(`Đang theo dõi ${lane + 1} · Chưa về đích`);
+  await shot(page, 'follow-dnf-vi');
+});
+
+test('finish: in follow-leader mode the status opens with the triangle and the number once the leader crosses', async ({ page }) => {
+  test.setTimeout(150_000);
+  await open(page, 'n=12&seed=5&clock=30&lang=en');
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+  await expect(status(page)).toBeHidden();
+  await expect(status(page)).toHaveText(/^\d+ · Finished 1st · \d+\.\d\d s$/, { timeout: 60_000 });
+  await expect(status(page).locator('[data-icon=triangle]')).toBeVisible();
+  await shot(page, 'follow-leader-finished-en');
+});

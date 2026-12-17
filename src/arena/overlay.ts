@@ -3,6 +3,7 @@
 import type { Role, Snapshot } from '../engine';
 import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { findRunners } from './find';
+import { followOutcome, followStatus } from './follow-status';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
@@ -385,9 +386,15 @@ export class Overlay {
     const following = String(f.following);
     if (following !== this.shown.following) this.follow.setAttribute('aria-pressed', (this.shown.following = following));
 
-    // FR-108: "Đang theo dõi {n}" for a selected runner; in follow-leader mode nothing until an outcome (T-FE-14)
+    // FR-108, FR-110: "Đang theo dõi {n}" for a selected runner, then its finish, DNF or random-pick place; in
+    // follow-leader mode "[triangle] {n} · (the outcome)" once there is one (A-390)
     const st = f.status;
-    const text = st && !st.leader ? fill(s.following, { n: st.lane + 1 }) : '';
+    let text = '';
+    if (st && !st.leader) text = followStatus(snap, st.lane, this.lang);
+    else if (st) {
+      const out = followOutcome(snap, st.lane, this.lang);
+      text = out === null ? '' : `${st.lane + 1} · ${out}`;
+    }
     const key = `${text}|${st?.leader ?? ''}`;
     if (key !== this.shown.cut) {
       this.shown.cut = key;
