@@ -1313,11 +1313,8 @@ button {
   color: var(--color-plate);
   font: 600 15px/1.2 var(--font-text);
 }
-.music-status:empty {
-  display: none; /* no blank line under the dropdown while there is nothing to say */
-}
 .music-status {
-  margin-top: 4px;
+  margin-top: 4px; /* RV-fe-2-02: rendered even when empty, so the live region exists before its text changes */
 }
 .check-row {
   display: flex;
