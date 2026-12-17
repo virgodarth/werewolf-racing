@@ -159,11 +159,11 @@ test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fiel
     'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
     'drawnMean', 'drawnMin', 'visibleTagsMean', 'tagCollisionFrames', 'keyTagMissingFrames', 'over20Share', 'over50OtherFrames', 'leaderFollowed50Share',
     'followedXShare', 'longestPanMs', 'sceneryTextureBytes', 'racingFrames', 'drawnMax', 'stripCap', 'mostCoveredMaxShare', 'mostCoveredMeanShare',
-    'mostCoveredRunners', 'visibleTagsMax', 'leadChanges', 'leadBanners', 'packSpreadMean', 'packSpreadAt90',
+    'mostCoveredRunners', 'visibleTagsMax', 'leadChanges', 'leadBanners', 'packSpreadMean', 'packSpreadAt90', 'leadWindows', // WI-20261211-01 AC-FE-20 a
   ]);
   expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
   for (const [k, v] of Object.entries(perf)) {
-    await expect(page.getByTestId('perf-panel')).toContainText(`${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`);
+    await expect(page.getByTestId('perf-panel')).toContainText(`${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.length : v}`);
   }
 });
 

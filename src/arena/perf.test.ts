@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LONG_FRAME_MS, perfResult, PerfRecorder, PERF_FIELDS } from './perf';
+import { LEAD_WINDOW_MS, LONG_FRAME_MS, perfResult, PerfRecorder, PERF_FIELDS, SLOW_FRAME_MS } from './perf';
 
 describe('perf recorder (AC-FE-09 b, A-110)', () => {
   it('median fps from the median frame, 1% low from the 99th-percentile frame, long frames over 50 ms', () => {
@@ -87,6 +87,7 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
       'leadBanners',
       'packSpreadMean',
       'packSpreadAt90',
+      'leadWindows', // WI-20261211-01 AC-FE-20 a
     ]);
   });
 });
@@ -100,5 +101,43 @@ describe('Task 6.a counters stay in the harness (RV-FE-S2-06, RV-FE-S2-07)', () 
   });
   it('find=<rank> follows any rank 1 to 200, not only the top 10', () => {
     expect(sources['/src/arena/harness.ts']).toMatch(/rankOrder\(snap\.top10, snap\.positions\)\[findRank - 1\]/);
+  });
+});
+
+describe('lead-change frame guard (WI-20261211-01 AC-FE-20 a, A-445 to A-447)', () => {
+  it('keeps every frame time in the 500 ms after each lead banner, with the worst frame, frames over 33 ms and the longest run over 33 ms', () => {
+    const r = new PerfRecorder();
+    let t = 0;
+    const step = (ms: number) => r.frame(ms, (t += ms));
+    for (let i = 0; i < 10; i++) step(16);
+    r.banner(t); // banner at 160 ms
+    step(16);
+    step(40);
+    step(35);
+    step(16);
+    step(50);
+    for (let i = 0; i < 30; i++) step(16); // past the 500 ms window
+    step(90); // outside every window
+    r.banner(t);
+    step(16);
+    const w = r.leadWindows();
+    expect(w).toHaveLength(2);
+    expect(w[0]!.atMs).toBe(160);
+    expect(w[0]!.frames.slice(0, 5)).toEqual([16, 40, 35, 16, 50]);
+    expect(w[0]!.frames.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(500 + 16);
+    expect(w[0]).toMatchObject({ worstMs: 50, over33: 3, longestRun33: 2 });
+    expect(w[1]).toMatchObject({ frames: [16], worstMs: 16, over33: 0, longestRun33: 0 });
+    expect(LEAD_WINDOW_MS).toBe(500);
+    expect(SLOW_FRAME_MS).toBe(33);
+  });
+
+  it('publishes leadWindows last in __arenaPerf; no banner gives an empty list', () => {
+    const r = new PerfRecorder();
+    r.frame(16, 16);
+    expect(r.leadWindows()).toEqual([]);
+    r.banner(32);
+    r.frame(45, 32); // the frame at the banner's own tick is in its window (the harness opens it before recording)
+    expect(r.leadWindows()[0]).toMatchObject({ frames: [45], worstMs: 45, over33: 1, longestRun33: 1 });
+    expect(PERF_FIELDS[PERF_FIELDS.length - 1]).toBe('leadWindows');
   });
 });

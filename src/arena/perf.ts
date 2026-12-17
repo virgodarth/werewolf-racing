@@ -1,6 +1,18 @@
 // Frame recorder for the Task 3.a harness (A-110): each requestAnimationFrame interval; median fps, and the
 // 99th-percentile frame time (nearest rank) as the 1% low.
 export const LONG_FRAME_MS = 50;
+/** WI-20261211-01 AC-FE-20 (A-445 to A-447): the window after each lead banner, and the frame time counted as slow there. */
+export const LEAD_WINDOW_MS = 500;
+export const SLOW_FRAME_MS = 33;
+
+/** One lead banner: its time, every frame time ending in the 500 ms after it, the worst, the count and longest run over 33 ms. */
+export interface LeadWindow {
+  atMs: number;
+  frames: number[];
+  worstMs: number;
+  over33: number;
+  longestRun33: number;
+}
 
 export const PERF_FIELDS = [
   'device',
@@ -35,6 +47,7 @@ export const PERF_FIELDS = [
   'leadBanners',
   'packSpreadMean',
   'packSpreadAt90',
+  'leadWindows',
 ] as const;
 
 export interface ArenaPerf {
@@ -78,6 +91,7 @@ export interface ArenaPerf {
   leadBanners: number;
   packSpreadMean: number;
   packSpreadAt90: number;
+  leadWindows: LeadWindow[];
 }
 
 /** The arena counters perfResult reads. */
@@ -158,6 +172,7 @@ export function perfResult(
     leadBanners: stats.leadBanners,
     packSpreadMean: ratio(stats.packSpreadSum, stats.packSpreadFrames),
     packSpreadAt90: stats.packSpreadAt90,
+    leadWindows: recorder.leadWindows(),
   };
 }
 
@@ -167,9 +182,26 @@ const rank = (sorted: number[], p: number) => sorted[Math.max(0, Math.ceil(p * s
 
 export class PerfRecorder {
   private readonly frames: number[] = [];
+  private readonly windows: { atMs: number; frames: number[] }[] = [];
 
-  frame(ms: number): void {
+  /** ms: the frame interval; at: the frame's timestamp, which places it in a lead window. */
+  frame(ms: number, at = -Infinity): void {
     this.frames.push(ms);
+    const w = this.windows[this.windows.length - 1];
+    if (w && at >= w.atMs && at <= w.atMs + LEAD_WINDOW_MS) w.frames.push(ms);
+  }
+
+  banner(atMs: number): void {
+    this.windows.push({ atMs, frames: [] });
+  }
+
+  leadWindows(): LeadWindow[] {
+    return this.windows.map(({ atMs, frames }) => {
+      let run = 0;
+      let longestRun33 = 0;
+      for (const f of frames) longestRun33 = Math.max(longestRun33, (run = f > SLOW_FRAME_MS ? run + 1 : 0));
+      return { atMs, frames: [...frames], worstMs: Math.max(0, ...frames), over33: frames.filter((f) => f > SLOW_FRAME_MS).length, longestRun33 };
+    });
   }
 
   get count(): number {

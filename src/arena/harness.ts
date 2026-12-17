@@ -234,6 +234,7 @@ async function main(): Promise<void> {
   const panel = page.querySelector('[data-testid=perf-panel]') as HTMLElement;
   let last: number | null = null;
   let shownAt = 0;
+  let bannersSeen = 0;
   let goAt: number | null = null;
   const tick = (t: number) => {
     if (state === 'RACING' && goAt === null) goAt = t;
@@ -244,9 +245,12 @@ async function main(): Promise<void> {
       goAt = -1e12; // held once, for the rest of the race
     }
     // A-110: the requestAnimationFrame interval, from the frame timestamp, not from when this callback runs (RV-FE-20).
-    if (state === 'RACING' && last !== null) perf.frame(t - last);
-    last = t;
     const stats = arenaStats(handle);
+    // AC-FE-20 a: a lead banner shown since the last tick opens a 500 ms frame window, before this frame is recorded,
+    // so the interval that carries the banner's cost is in it whichever rAF callback (arena or harness) runs first.
+    if (stats && stats.leadBanners > bannersSeen) (bannersSeen = stats.leadBanners), perf.banner(t);
+    if (state === 'RACING' && last !== null) perf.frame(t - last, t);
+    last = t;
     if ((state === 'FINISHED' || state === 'WINNER_CELEBRATION') && !window.__arenaPerf && stats) {
       const mem = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
       const artBytes = performance
@@ -255,7 +259,7 @@ async function main(): Promise<void> {
         .reduce((a, r) => a + (r as PerformanceResourceTiming).encodedBodySize, 0);
       window.__arenaPerf = perfResult(q.get('device') ?? navigator.userAgent, perf, stats, artBytes, mem ? mem.usedJSHeapSize : null);
       panel.textContent = Object.entries(window.__arenaPerf)
-        .map(([k, v]) => `${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`)
+        .map(([k, v]) => `${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.length : v}`)
         .join('\n');
       if (art.failed.length) panel.textContent += `\nart failures: ${art.failed.join(', ')}`;
       return; // recording ends at FINISHED
