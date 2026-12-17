@@ -46,6 +46,8 @@ const vi = {
   arch_finish: 'ĐÍCH',
   halfway: 'Nửa đường',
   leader_sr: 'Dẫn đầu: người chạy {n}, {p}%',
+  find_runner: 'Người chạy {n}',
+  find_rank: 'Hạng {r}',
   following: 'Đang theo dõi {n}',
 };
 
@@ -93,6 +95,8 @@ const en: ArenaStrings = {
   arch_finish: 'FINISH',
   halfway: 'Halfway',
   leader_sr: 'Leader: runner {n}, {p}%',
+  find_runner: 'Runner {n}',
+  find_rank: 'Rank {r}',
   following: 'Following {n}',
 };
 

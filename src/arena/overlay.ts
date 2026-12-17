@@ -5,6 +5,7 @@ import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
+import { failedRoles, placeholderUrl, spriteUrl } from './assets';
 import { MARKERS_TOP } from './scenery-draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
@@ -198,6 +199,7 @@ export class Overlay {
     this.findInput.setAttribute('role', 'combobox');
     this.findInput.setAttribute('aria-expanded', 'false');
     this.findInput.setAttribute('aria-controls', 'ar-find-list');
+    this.findLive.setAttribute('role', 'status'); // AC-FE-10 c: the 0-match line
     this.findLabel.htmlFor = 'ar-find-input';
     this.findList.id = 'ar-find-list';
     this.findList.setAttribute('role', 'listbox');
@@ -266,7 +268,9 @@ export class Overlay {
       this.say({ key: 'find_none', vars: { q: q.trim() } });
       this.handlers.onClear();
     } else if (r.kind === 'one') {
-      this.pick(r.lane);
+      // §8: one match shows its row alone, selected; Enter or a click follows it
+      this.showOptions([r.lane]);
+      this.say({ key: 'find_one', vars: { name: snap.participants[r.lane]?.name ?? '' } });
     } else {
       this.showOptions(r.lanes);
       this.say({ key: 'find_many', vars: { k: r.lanes.length } });
@@ -307,14 +311,30 @@ export class Overlay {
     this.options = lanes;
     this.active = 0;
     const snap = this.last?.snap;
+    const s = this.strings;
+    // FR-104, A-340: no rank on the start line or in the countdown
+    const ranked = snap && snap.state !== 'READY' && snap.state !== 'START_COUNTDOWN';
     this.findList.replaceChildren(
       ...lanes.map((lane, i) => {
         const li = el('li', 'ar-find-option', 'find-result');
         li.id = `ar-find-opt-${i}`;
         li.setAttribute('role', 'option');
-        li.dataset.rank = String((this.last?.frame.ranked.indexOf(lane) ?? -1) + 1); // rank when listed (QA-05)
-        li.lang = 'vi';
-        li.textContent = snap?.participants[lane]?.name ?? '';
+        const rank = (this.last?.frame.ranked.indexOf(lane) ?? -1) + 1;
+        li.dataset.rank = String(rank); // rank when listed (QA-05)
+        li.dataset.lane = String(lane);
+        // FR-106: idle frame 0 of the sprite at 48 px (1080p), or the placeholder for a role whose art failed
+        const roleId = snap?.participants[lane]?.roleId ?? '';
+        const sprite = el('span', 'ar-find-sprite');
+        sprite.style.backgroundImage = `url("${failedRoles.has(roleId) || !roleId ? placeholderUrl('idle') : spriteUrl(roleId, 'idle')}")`;
+        sprite.setAttribute('aria-hidden', 'true');
+        const name = el('span', 'ar-find-name', 'find-result-name');
+        name.lang = 'vi';
+        name.textContent = snap?.participants[lane]?.name ?? ''; // R-016: textContent only
+        const sub = el('span', 'ar-find-sub', 'find-result-sub');
+        sub.textContent = ranked ? `${fill(s.find_runner, { n: lane + 1 })} · ${fill(s.find_rank, { r: rank })}` : fill(s.find_runner, { n: lane + 1 });
+        const text = el('span', 'ar-find-text');
+        text.append(name, sub);
+        li.append(sprite, text);
         li.addEventListener('mousedown', (e) => {
           e.preventDefault();
           this.showOptions([]);

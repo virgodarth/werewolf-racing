@@ -1,173 +1,107 @@
-// AC-FE-11: find a runner and Follow leader (FR-26, FR-27, A-66, A-67, BR-07).
+// Find a runner by number or name (WI-20261211-01 AC-FE-10; FR-104 to FR-106, A-339, A-340, A-383, Q-43; built AC-FE-11 e
+// of WI-20261210-01 for the disabled states). What a selection does to the camera and the marks is journey-follow.spec.ts.
+// A-382 (T-FE-12): the 3 s cut cases moved to journey-follow.spec.ts with the persistent follow that replaces the cut.
 import { expect, test, type Page } from '@playwright/test';
 
 const EVIDENCE = process.env.EVIDENCE_DIR;
 const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
-const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES) =>
-  page.goto(`arena.html?seed=1&clock=300&lang=${lang}&names=${encodeURIComponent(names.join('|'))}`);
+const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES, extra = '') =>
+  page.goto(`arena.html?seed=1&clock=300&lang=${lang}&names=${encodeURIComponent(names.join('|'))}${extra}`);
 const input = (p: Page) => p.getByTestId('find-input');
 const follow = (p: Page) => p.getByTestId('follow-leader');
 const live = (p: Page) => p.getByTestId('find-live');
-/** Version 5 hooks: the followed runner's name tag (`data-lane` equals the camera's followed lane). */
-const followedName = (p: Page) =>
-  p.evaluate(() => {
-    const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
-    return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden]) .ar-tag-name`)?.textContent ?? null; // A-382: the name part (T-FE-10)
-  });
-const expectFollowed = (p: Page, name: string, timeout?: number) => expect.poll(() => followedName(p), { timeout }).toBe(name);
-/** The camera follows the leader: the followed lane is ranked 1st and its tag is the leader's. */
-const expectLeaderFollowed = (p: Page) =>
-  expect
-    .poll(() =>
-      p.evaluate(() => {
-        const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
-        return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.matches('.leader, .both') ?? false; // A-382: the leader followed carries the combined tag (T-FE-10)
-      }),
-    )
-    .toBe(true);
+const rows = (p: Page) => p.getByTestId('find-result');
 const racing = (p: Page, lang: 'vi' | 'en' = 'vi') =>
   expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
 
-test('e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there', async ({ page }) => {
+test('e: find and Follow leader are disabled in the countdown; typing there lists nothing', async ({ page }) => {
   await page.goto(`arena.html?seed=1&clock=60&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
   await expect(page.getByTestId('arena-status')).toHaveText('Chuẩn bị', { timeout: 30_000 });
   await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
   await input(page).focus();
   await page.keyboard.type('Linh');
-  await expect(page.getByTestId('find-result')).toHaveCount(0);
-  await expect(page.getByTestId('strip-pin')).toBeHidden();
+  await expect(rows(page)).toHaveCount(0);
   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-loading-disabled.png` });
-  await racing(page);
-  await input(page).fill('Đức');
-  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
-  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 100_000 });
-  await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
-  await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
-  // RV-FE-12: Escape at FINISHED keeps the field, the announcement and the pin.
-  await input(page).press('Escape');
-  await expect(input(page)).toHaveValue('Đức');
-  await expect(live(page)).toContainText('Đức');
-  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
 });
 
-test('A-201: on the start line (READY) a single find pins the runner and the camera follows it', async ({ page }) => {
-  await page.goto(`arena.html?seed=1&clock=60&lang=vi&hold=1&names=${encodeURIComponent(NAMES.join('|'))}`);
-  await expect(page.getByTestId('leaderboard-name')).toHaveText(NAMES, { timeout: 30_000 }); // lanes 0 to 4, no ranks
-  await expect(page.getByTestId('leaderboard-rank')).toHaveCount(0);
+test('b: on the start line the rows show the sprite, the name and "Người chạy {n}" with no rank', async ({ page }) => {
+  await open(page, 'vi', NAMES, '&hold=1');
+  await expect(page.getByTestId('leaderboard-name')).toHaveText(NAMES, { timeout: 30_000 });
   await expect(input(page)).toHaveAttribute('aria-disabled', 'false');
-  await input(page).fill('Đức');
-  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
-  await expect(live(page)).toContainText('Đức');
-  await expectFollowed(page, 'Đức');
-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-start-line.png` });
-});
-
-test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader', async ({ page }) => {
-  await open(page);
-  await racing(page);
-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
-  // RV-UX-01: the polite live region is in the accessibility tree before any text arrives.
-  await expect(live(page)).toHaveAttribute('aria-live', 'polite');
-  expect(await live(page).evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
-  // QA-04: time the release in the page, from the press to the release of Follow leader.
-  const held = page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        const btn = document.querySelector('[data-testid=follow-leader]')!;
-        let start = 0;
-        const f = (t: number) => {
-          const pressed = btn.getAttribute('aria-pressed') === 'true';
-          if (!pressed && !start) start = t;
-          if (pressed && start) return resolve(t - start);
-          requestAnimationFrame(f);
-        };
-        requestAnimationFrame(f);
-      }),
-  );
-  await input(page).fill('thu ha');
-  await expect(live(page)).toHaveText('Đã tìm thấy Thu Hà'); // no rank outside the leaderboard (RV-UX-SA-01)
-  await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà');
-  await expectFollowed(page, 'Thu Hà');
-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-cut.png` });
-  const ms = await held;
-  expect(ms).toBeGreaterThanOrEqual(2980); // the 3,000 ms cut, within a frame
-  expect(ms).toBeLessThan(3300); // plus at most the 250 ms texture wait
-  await expectLeaderFollowed(page);
-  await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà'); // the pin stays until the field is cleared
-});
-
-test('a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named', async ({ page }) => {
-  await open(page);
-  await racing(page);
   await input(page).fill('Linh');
-  await expect(page.getByTestId('find-result')).toHaveCount(3);
-  await expect(live(page)).toHaveText('3 người khớp. Chọn một:');
-  await expect(page.getByRole('listbox', { name: 'Tìm người chơi' })).toBeVisible(); // RV-FE-13
-  await expect(input(page)).toHaveAttribute('aria-autocomplete', 'list');
-  // QA-05: listed in rank order, as ranked when the list was made.
-  const ranks = (await page.getByTestId('find-result').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank))));
-  expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
-  const listed = await page.getByTestId('find-result').allTextContents();
-  expect([...listed].sort()).toEqual(['Linh An', 'Linh Bảo', 'Linh Chi']);
-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-many.png` });
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByTestId('find-result').nth(1)).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('find-result')).toHaveCount(0);
-  await expect(page.getByTestId('strip-pin')).toHaveText(listed[1]!);
-  await expectFollowed(page, listed[1]!);
+  await expect(rows(page)).toHaveCount(3);
+  await expect(page.getByTestId('find-result-sub')).toHaveText(['Người chạy 2', 'Người chạy 3', 'Người chạy 4']);
+  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-start-line-rows.png` });
 });
 
-test('a, c: none says not found in the active language; an empty field shows nothing', async ({ page }) => {
-  await open(page, 'en');
-  await racing(page, 'en');
-  await input(page).fill('Zed');
-  await expect(live(page)).toHaveText('No runner named “Zed”');
-  await expect(page.getByTestId('strip-pin')).toBeHidden();
-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-error-not-found.png` });
-  await input(page).fill('   ');
-  await expect(live(page)).toHaveText('');
-  await expect(page.getByTestId('find-result')).toHaveCount(0);
-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-empty.png` });
-});
+for (const lang of ['vi', 'en'] as const) {
+  test(`a, b, c: several matches: number first, then names by rank; rows of ≥ 44 px with sprite, name, number and rank (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await open(page, lang);
+    await racing(page, lang);
+    await input(page).fill('Linh');
+    await expect(rows(page)).toHaveCount(3);
+    await expect(live(page)).toHaveText(lang === 'vi' ? '3 người khớp. Chọn một:' : '3 runners match. Pick one:');
+    await expect(page.getByRole('listbox', { name: lang === 'vi' ? 'Tìm người chơi' : 'Find a participant' })).toBeVisible();
+    await expect(rows(page).first()).toHaveAttribute('role', 'option');
+    const ranks = await rows(page).evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank)));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    const subs = await page.getByTestId('find-result-sub').allTextContents();
+    const lanes = await rows(page).evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.lane)));
+    subs.forEach((s, i) => expect(s).toBe(lang === 'vi' ? `Người chạy ${lanes[i]! + 1} · Hạng ${ranks[i]}` : `Runner ${lanes[i]! + 1} · Rank ${ranks[i]}`));
+    expect([...(await page.getByTestId('find-result-name').allTextContents())].sort()).toEqual(['Linh An', 'Linh Bảo', 'Linh Chi']);
+    // ≥ 44 px rows at 1080p and a 48 px sprite showing frame 0 of the idle strip
+    const geo = await rows(page).first().evaluate((e) => {
+      const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
+      const k = stage.getBoundingClientRect().width / stage.offsetWidth;
+      const sp = e.querySelector('.ar-find-sprite') as HTMLElement;
+      return { row: e.getBoundingClientRect().height, sprite: sp.getBoundingClientRect().height, bg: getComputedStyle(sp).backgroundImage, k };
+    });
+    expect(geo.row).toBeGreaterThanOrEqual(44);
+    expect(geo.sprite).toBeCloseTo(48, 0);
+    expect(geo.bg).toMatch(/art\/(sprites\/[A-Z]\d{3}|fallback\/PLACEHOLDER)\/idle\.webp/);
+    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-many-${lang}.png` });
+    // a number query lists that runner first
+    await input(page).fill(lang === 'vi' ? 'Người chạy 3' : 'Runner 3');
+    await expect(rows(page)).toHaveCount(1);
+    await expect(page.getByTestId('find-result-name')).toHaveText('Linh Bảo');
+    await input(page).fill('5');
+    await expect(page.getByTestId('find-result-name')).toHaveText('Đức');
+    await expect(rows(page).first()).toHaveAttribute('aria-selected', 'true'); // §8: the row alone, selected
+    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-one-${lang}.png` });
+  });
 
-test('d: Follow leader while released returns at once; pressing it while pressed does nothing', async ({ page }) => {
-  await open(page);
-  await racing(page);
-  await follow(page).click();
-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
-  await input(page).fill('Đức');
-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
-  await expectFollowed(page, 'Đức');
-  await follow(page).click();
-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
-  await expectLeaderFollowed(page);
-});
-
-test('b: a new find during a cut restarts the 3 s with the new target', async ({ page }) => {
-  await open(page);
-  await racing(page);
-  const notice = page.getByTestId('cut-notice');
-  await input(page).fill('Thu');
-  await expectFollowed(page, 'Thu Hà');
-  // QA-01: wait on the cut's own countdown (`data-left`), not a sleep: 1 s left means at least 2 s into the cut.
-  await expect(notice).toHaveText('Người chơi đã chọn: Thu Hà'); // design v3 find_selected
-  await expect(notice).toHaveAttribute('data-left', '1');
-  await input(page).fill('Đức');
-  await expectFollowed(page, 'Đức');
-  await expect(notice).toHaveText('Người chơi đã chọn: Đức');
-  await expect(notice).toHaveAttribute('data-left', '3');
-  // At least 2 s into the new cut, so more than 3 s after the first find: the restarted cut still holds.
-  await expect(notice).toHaveAttribute('data-left', '1', { timeout: 4000 });
-  await expectFollowed(page, 'Đức');
-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
-});
+  test(`c: no match says not found with role="status"; an out-of-range number gives the same line (${lang})`, async ({ page }) => {
+    await open(page, lang);
+    await racing(page, lang);
+    await input(page).fill('Zed');
+    await expect(live(page)).toHaveText(lang === 'vi' ? 'Không tìm thấy “Zed”' : 'No runner named “Zed”');
+    await expect(live(page)).toHaveAttribute('role', 'status');
+    await expect(rows(page)).toHaveCount(0);
+    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-error-not-found-${lang}.png` });
+    await input(page).fill('6'); // five runners: 6 is out of range and no name starts with it
+    await expect(live(page)).toHaveText(lang === 'vi' ? 'Không tìm thấy “6”' : 'No runner named “6”');
+    await input(page).fill('   ');
+    await expect(live(page)).toHaveText('');
+    await expect(rows(page)).toHaveCount(0);
+    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-empty-${lang}.png` });
+  });
+}
 
 test('a: twelve matches list exactly ten', async ({ page }) => {
   await open(page, 'en', Array.from({ length: 12 }, (_, i) => `Linh ${String.fromCharCode(65 + i)}`));
   await racing(page, 'en');
   await input(page).fill('linh');
-  await expect(page.getByTestId('find-result')).toHaveCount(10);
+  await expect(rows(page)).toHaveCount(10);
+});
+
+test('d: names reach the rows only through textContent (R-016)', async ({ page }) => {
+  const evil = '<img src=x onerror=window.__pwned=1>';
+  await open(page, 'en', [evil, 'An']);
+  await racing(page, 'en');
+  await input(page).fill('<img');
+  await expect(page.getByTestId('find-result-name')).toHaveText(evil);
+  expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+  expect(await page.locator('.ar-find-list img').count()).toBe(0);
 });

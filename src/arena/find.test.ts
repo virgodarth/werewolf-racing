@@ -41,6 +41,31 @@ describe('findRunners (AC-FE-11 a)', () => {
   });
 });
 
+describe('find by number or name (AC-FE-10 a, Q-09, Q-10, Q-43)', () => {
+  const field = people(Array.from({ length: 200 }, (_, l) => (l === 3 ? '148' : l === 9 ? 'Runner Bee' : `Người ${l}`)));
+
+  it('a query of digits 1 to N, or "Người chạy {n}" / "Runner {n}" in either language, matches runner n (lane n - 1)', () => {
+    for (const q of ['7', '007', 'Người chạy 7', 'người chạy 7', 'NGUOI CHAY 7', 'Runner 7', 'runner   7', ' Runner 7 ']) expect(findRunners(q, field), q).toEqual({ kind: 'one', lane: 6 });
+    expect(findRunners('200', field)).toEqual({ kind: 'one', lane: 199 });
+  });
+
+  it('the number match comes first, then name prefix matches by rank, at most 10', () => {
+    // "148" is runner 148 (lane 147) and the runner named "148" (lane 3): number first (Q-10)
+    expect(findRunners('148', field)).toEqual({ kind: 'many', lanes: [147, 3] });
+    const ranked = Array.from({ length: 200 }, (_, i) => 199 - i);
+    const r = findRunners('1', field, ranked);
+    expect(r.kind === 'many' && r.lanes[0]).toBe(0);
+    expect(r.kind === 'many' && r.lanes.length).toBeLessThanOrEqual(MAX_MATCHES);
+  });
+
+  it('"201" with 200 runners, and 0, give name matches or none', () => {
+    expect(findRunners('201', field)).toEqual({ kind: 'none' });
+    expect(findRunners('0', field)).toEqual({ kind: 'none' });
+    expect(findRunners('201', people(['201 Lan', 'An']))).toEqual({ kind: 'one', lane: 0 });
+    expect(findRunners('Runner B', field)).toEqual({ kind: 'one', lane: 9 }); // a name, not a number
+  });
+});
+
 describe('find cut and Follow leader (AC-FE-11 b, d; AC-FE-07 e)', () => {
   const ready = () => true;
   const notReady = () => false;

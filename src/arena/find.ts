@@ -64,8 +64,12 @@ export const foldName = (s: string): string =>
     .normalize('NFD')
     .replace(/\p{M}/gu, '');
 
+/** FR-105, Q-09, Q-43: digits only, or "Người chạy {n}" / "Runner {n}" in either language, after foldName. */
+const NUMBER = /^(?:(?:nguoi chay|runner) ?)?(\d+)$/;
+
 /**
- * Matching lanes. `ranked` (every lane by rank) orders several matches; without it they come in lane order.
+ * Matching lanes. A runner number (lane + 1, 1 to N) comes first, then name prefix matches by rank, at most 10
+ * (FR-105, FR-106, A-383). `ranked` (every lane by rank) orders the name matches; without it they come in lane order.
  * The third parameter is optional, so the sketch's two-argument call still works.
  */
 export function findRunners(
@@ -73,11 +77,15 @@ export function findRunners(
   participants: readonly { lane: number; name: string }[],
   ranked?: readonly number[],
 ): FindResult {
-  const q = foldName(query);
+  const q = foldName(query).replace(/\s+/g, ' ');
   if (q === '') return { kind: 'none' };
-  const hits = new Set(participants.filter((p) => foldName(p.name).startsWith(q)).map((p) => p.lane));
+  const m = NUMBER.exec(q);
+  const num = m ? Number(m[1]) : 0;
+  // out of range ("201" with 200 runners) gives no number match, only names
+  const byNumber = num >= 1 && participants.some((p) => p.lane === num - 1) ? num - 1 : null;
+  const hits = new Set(participants.filter((p) => p.lane !== byNumber && foldName(p.name).replace(/\s+/g, ' ').startsWith(q)).map((p) => p.lane));
   const order = ranked ?? participants.map((p) => p.lane);
-  const lanes = order.filter((l) => hits.has(l)).slice(0, MAX_MATCHES);
+  const lanes = [...(byNumber === null ? [] : [byNumber]), ...order.filter((l) => hits.has(l))].slice(0, MAX_MATCHES);
   if (lanes.length === 0) return { kind: 'none' };
   return lanes.length === 1 ? { kind: 'one', lane: lanes[0] as number } : { kind: 'many', lanes };
 }
