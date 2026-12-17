@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitFrames } from './helpers';
 
+const input = (p: Page) => p.getByTestId('find-input');
 const shot = async (page: Page, name: string) => {
   if (process.env.EVIDENCE) await page.screenshot({ path: `${process.env.EVIDENCE}/${name}.png` });
 };
@@ -138,4 +139,68 @@ for (const lang of ['vi', 'en'] as const) {
     expect(name).toMatch(lang === 'vi' ? /Đang theo dõi \d+/ : /Following \d+/);
     await shot(page, `bar-found-followed-${lang}`);
   });
+}
+
+// ---------- fit (AC-FE-14 b, c; AC-FE-17 f; T-FE-16) ----------
+
+/** This item's new text: clipped (overflowing its box or the stage) and the rendered px of each kind, at the viewport. */
+const fitCheck = (page: Page) =>
+  page.evaluate(() => {
+    const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
+    const k = stage.getBoundingClientRect().width / stage.offsetWidth;
+    const sr = stage.getBoundingClientRect();
+    const vis = (e: Element | null): e is HTMLElement => !!e && !(e as HTMLElement).closest('[hidden]') && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
+    const sel = '[data-testid=location-name], [data-testid=leader-pct], [data-testid=strip-pin], [data-testid=follow-status], [data-testid=arch-chip-start], [data-testid=arch-chip-finish], [data-testid=landmark-chip], .ar-tag-num, .ar-tag-name, .ar-tag-role';
+    const clipped: string[] = [];
+    const px: Record<string, number[]> = { loc: [], num: [], bar: [], role: [], status: [] };
+    for (const e of document.querySelectorAll(sel)) {
+      if (!vis(e)) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width === 0) continue;
+      const own = e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline';
+      // a tag may run past the race area's edge only as the built clamp allows: the stage edge is the hard limit
+      if (own || r.left < sr.left - 0.5 || r.right > sr.right + 0.5 || r.top < sr.top - 0.5 || r.bottom > sr.bottom + 0.5) clipped.push(`${(e as HTMLElement).dataset.testid ?? e.className} "${e.textContent}"`);
+      const size = parseFloat(getComputedStyle(e).fontSize) * k;
+      const t = (e as HTMLElement).dataset.testid ?? e.className;
+      if (t === 'location-name') px.loc!.push(size);
+      else if (t === 'ar-tag-num') px.num!.push(size);
+      else if (t === 'leader-pct' || t === 'strip-pin') px.bar!.push(size);
+      else if (t === 'ar-tag-role') px.role!.push(size);
+      else if (t === 'follow-status') px.status!.push(size);
+    }
+    return { clipped, px };
+  });
+
+for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
+  for (const lang of ['vi', 'en'] as const) {
+    test(`fit b: ${size.width}x${size.height} ${lang}: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await page.setViewportSize(size);
+      const check = async (label: string) => {
+        const f = await fitCheck(page);
+        expect(f.clipped, label).toEqual([]);
+        // px at the 1080p layout: 1280x720 is the same layout scaled (R-018 note); scale the floor with the viewport
+        const s = size.width / 1920;
+        for (const v of [...f.px.num!, ...f.px.bar!, ...f.px.role!]) expect(v / s, label).toBeGreaterThanOrEqual(12 - 0.01);
+        for (const v of f.px.loc!) expect(v / s, label).toBeGreaterThanOrEqual(18 - 0.01);
+      };
+      await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}&hold=1`);
+      await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      await waitFrames(page, 5);
+      await check('start line');
+      await page.evaluate(() => window.__arenaTest!.start!());
+      await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 5_000 });
+      await check('countdown');
+      await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 10_000 });
+      await input(page).fill('150');
+      await input(page).press('Enter');
+      await page.waitForTimeout(1500);
+      await check('racing, a found runner');
+      await page.evaluate(() => window.__arenaTest!.setFlow('FinalStretch'));
+      await expect(page.getByTestId('event-log')).toContainText('winner', { timeout: 90_000 });
+      await waitFrames(page, 5);
+      await check('finishing');
+      await shot(page, `fit-finishing-${size.width}-${lang}`);
+    });
+  }
 }

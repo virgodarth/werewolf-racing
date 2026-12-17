@@ -11,8 +11,11 @@ const GAP = 4;
 /** FR-111, design tag.pointer: a key tag's pointer counts inside its box, 8 px at 1080p (stage px here). */
 export const TAG_POINTER = (8 * 720) / 1080;
 
-/** FR-115, Q-66 (decision 20): the role line's cap in code points; 18 is the fallback of A-421. */
-export const ROLE_MAX = 22;
+/**
+ * FR-115, Q-66 (decision 20), A-421: the role line's cap in code points. 22 missed AC-FE-17 (d)'s dense frame (21 of 50
+ * shown), so the cap is A-421's fallback 18; 18 misses too (21 of 50), so the target goes to Virgo (NEEDS-DECISION).
+ */
+export const ROLE_MAX = 18;
 /** A-426: a rank-driven show or hide of a role line waits this long after that tag's last one (LEAD_QUIET_MS). */
 export const ROLE_HOLD_MS = 2000;
 /** FR-117, A-427: before GO the role line goes on the first 10 names listed (lanes 0 to 9). */

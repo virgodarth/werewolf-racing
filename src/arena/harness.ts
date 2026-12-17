@@ -159,7 +159,9 @@ async function main(): Promise<void> {
       measure: true,
       scenery: q.get('scenery') !== '0',
       roleLines: q.get('rolelines') !== '0',
-      roles,
+      // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
+      // dense frame's worst case; the engine deals the real roles, so the race is unchanged
+      roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
       strings: arenaStrings[lang],
       lang,
       onEvents: (events) => {
@@ -306,6 +308,13 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+/** Every role renamed to the registry's longest name in each language (by code points); ids, factions, colours kept. */
+function longestNames(roles: Role[]): Role[] {
+  const longest = (k: 'name_vi' | 'name_en') => roles.map((r) => r[k]).reduce((a, b) => (Array.from(b).length > Array.from(a).length ? b : a));
+  const [vi, en] = [longest('name_vi'), longest('name_en')];
+  return roles.map((r) => ({ ...r, name_vi: vi, name_en: en }));
+}
 
 /** FNV-1a over what the race decides: positions, crossing times, top 10, finishers, winner and places (AC-FE-03 a). */
 function snapshotHash(s: ReturnType<Game['snapshot']>): string {

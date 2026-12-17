@@ -99,7 +99,7 @@ const registry = (page: Page) => page.evaluate(() => window.__arenaTest!.roles()
 const participants = (page: Page) => page.evaluate(() => window.__arenaTest!.participants());
 const cap = (s: string) => {
   const cps = Array.from(s.normalize('NFC'));
-  return cps.length <= 22 ? cps.join('') : `${cps.slice(0, 22).join('').trimEnd()}…`;
+  return cps.length <= 18 ? cps.join('') : `${cps.slice(0, 18).join('').trimEnd()}…`; // ROLE_MAX 18 (A-421)
 };
 const expectedRole = async (page: Page, lane: number, lang: 'vi' | 'en') => {
   const [roles, ps] = await Promise.all([registry(page), participants(page)]);
@@ -203,4 +203,104 @@ test('role g (BR-22): on the start line each role line equals the role the Revea
   const tags = (await shownTags(page)).filter((t) => t.role !== null);
   expect(tags.length).toBeGreaterThan(0);
   for (const t of tags) expect(t.role, `lane ${t.lane}`).toBe(cap(reveal[String(t.lane)] as string));
+});
+
+// AC-FE-17 d: 0 overlaps is asserted. The "≥ 48 of 50 shown" target is REPORTED: it missed at cap 22 (21 shown) and at
+// A-421's cap 18 (21 shown), and name-only tags show 24, so the miss is the dense pack, not the role line; Virgo decides.
+test('role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest role names: 0 overlapping tags; tags shown reported', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  // rolesort=longest: every role line shows the registry's longest name, the worst case of "longest names dealt first"
+  await page.goto('arena.html?n=200&seed=20261210&clock=60&lang=vi&rolesort=longest');
+  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+  const f = await page.evaluate(
+    () =>
+      new Promise<{ center: number; drawn: number; shown: number; withRole: number; small: number; overlaps: number }>((resolve) => {
+        const step = () => {
+          const tr = window.__arenaTest!.trace() as { view: { center: number }; shown: unknown[] };
+          if (tr.view.center < 0.3) return requestAnimationFrame(step);
+          const tags = [...document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])')];
+          const boxes = tags.map((t) => t.getBoundingClientRect());
+          let overlaps = 0;
+          for (let i = 0; i < boxes.length; i++)
+            for (let j = i + 1; j < boxes.length; j++) {
+              const a = boxes[i]!;
+              const b = boxes[j]!;
+              if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) overlaps++;
+            }
+          resolve({
+            center: tr.view.center,
+            drawn: tr.shown.length,
+            shown: tags.length,
+            withRole: tags.filter((t) => !(t.querySelector('.ar-tag-role') as HTMLElement).hidden).length,
+            small: tags.filter((t) => t.classList.contains('small')).length,
+            overlaps,
+          });
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  info.annotations.push({ type: 'AC-FE-17 d (NEEDS-DECISION)', description: `${f.shown} of 50 tags shown (target 48), drawn ${f.drawn}` });
+  console.log(`AC-FE-17 d dense frame (cap 18): center ${f.center.toFixed(3)} drawn ${f.drawn} shown ${f.shown} with role ${f.withRole} small ${f.small} overlaps ${f.overlaps}`);
+  await shot(page, 'tags-role-dense-vi');
+  expect(f.overlaps).toBe(0);
+});
+
+// ---------- seeded races (AC-FE-13, T-FE-15; AC-FE-17 e and NFR-52, T-FE-20) ----------
+
+/** Task 6.a's option D visible tag means at the 60 s preset (task-6a-report.md), for NFR-52's 85% bound. */
+const TASK_6A_MEAN: Record<string, number> = { 'leader 1': 21.8, 'leader 2': 21.6, 'leader 3': 20.9, 'found 1': 24.6, 'found 2': 23.4, 'found 3': 24.1 };
+
+test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+  for (const mode of ['leader', 'found'] as const) {
+    for (const seed of [1, 2, 3]) {
+      test(`seeded ${mode} seed ${seed}: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms`, async ({ page }) => {
+        test.setTimeout(180_000);
+        await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi`);
+        await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+        if (mode === 'found') {
+          // 2 s after GO, through the product's search: the runner ranked 5th then (as Task 6.a's find=5)
+          await page.waitForTimeout(2000);
+          const lane = Number(await page.locator('ol [data-testid=leaderboard-row]').nth(4).getAttribute('data-lane'));
+          await page.getByTestId('find-input').fill(String(lane + 1));
+          await page.getByTestId('find-input').press('Enter');
+          await expect(page.getByTestId('follow-status')).toHaveText(`Đang theo dõi ${lane + 1}`);
+          await page.getByTestId('find-input').blur();
+        }
+        // at most 50 tags, and the share of shown tags with a role line (NFR-52), sampled every frame in the page
+        const sampled = page.evaluate(
+          () =>
+            new Promise<{ max: number; roleShare: number }>((resolve) => {
+              let m = 0;
+              let shown = 0;
+              let roles = 0;
+              const f = () => {
+                const tags = document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])');
+                m = Math.max(m, tags.length);
+                shown += tags.length;
+                for (const t of tags) if (!(t.querySelector('.ar-tag-role') as HTMLElement).hidden) roles++;
+                if ((window as unknown as { __arenaPerf?: unknown }).__arenaPerf) resolve({ max: m, roleShare: shown ? roles / shown : 0 });
+                else requestAnimationFrame(f);
+              };
+              requestAnimationFrame(f);
+            }),
+        );
+        await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 150_000 }).toBeTruthy();
+        const p = (await page.evaluate(() => (window as unknown as { __arenaPerf: Record<string, number> }).__arenaPerf))!;
+        const { max, roleShare } = await sampled;
+        const base = TASK_6A_MEAN[`${mode} ${seed}`] as number;
+        console.log(
+          `AC-FE-13/17 seed ${seed} ${mode}: tagCollisionFrames ${p.tagCollisionFrames} keyTagMissingFrames ${p.keyTagMissingFrames} visibleTagsMean ${p.visibleTagsMean} (Task 6.a ${base}, ${((p.visibleTagsMean! / base) * 100).toFixed(1)}%) visibleTagsMax ${max} roleLineShare ${roleShare.toFixed(3)} followedXShare ${p.followedXShare} longestPanMs ${p.longestPanMs} racingFrames ${p.racingFrames}`,
+        );
+        expect(p.racingFrames).toBeGreaterThan(0);
+        expect(p.tagCollisionFrames).toBe(0); // (a), icons and pointer inside each box
+        expect(p.keyTagMissingFrames).toBe(0); // (b)
+        expect(max).toBeLessThanOrEqual(50); // (c)
+        expect(p.followedXShare).toBeGreaterThanOrEqual(0.95); // (d)
+        expect(p.longestPanMs).toBeLessThanOrEqual(400); // (e)
+        expect(p.visibleTagsMean).toBeGreaterThanOrEqual(0.85 * base); // NFR-52 (AC-FE-17 e)
+      });
+    }
+  }
 });
