@@ -138,7 +138,7 @@ export class FakeAudioContext {
     for (let c = 0; c < 2; c++) b.getChannelData(c).fill(0.5);
     return Promise.resolve(b as unknown as AudioBuffer);
   }
-    resume() {
+  resume() {
     this.calls.push('resume');
     this.state = 'running';
     return Promise.resolve();
