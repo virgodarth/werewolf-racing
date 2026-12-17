@@ -1,0 +1,53 @@
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 7 tests using 1 worker
+
+  ✓  1 e2e/music-qa.spec.ts:25:3 › music QA TC-Q26 merry-christmas: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune (7.5s)
+  ✓  2 e2e/music-qa.spec.ts:25:3 › music QA TC-Q26 jingle-bells: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune (6.8s)
+  ✓  3 e2e/music-qa.spec.ts:25:3 › music QA TC-Q26 deck-the-halls: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune (6.8s)
+  ✓  4 e2e/music-qa.spec.ts:25:3 › music QA TC-Q26 william-tell: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune (6.7s)
+  ✓  5 e2e/music-qa.spec.ts:25:3 › music QA TC-Q26 mountain-king: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune (6.8s)
+  ✘  6 e2e/music-qa.spec.ts:37:1 › music QA TC-Q31 Race again keeps the track: the second race logs the same C4 tune (2.5m)
+  ✓  7 e2e/music-qa.spec.ts:49:1 › music QA TC-Q27 mute and a hidden tab with a tune: the bed keeps running and restarts carry the same track (7.0s)
+
+
+  1) e2e/music-qa.spec.ts:37:1 › music QA TC-Q31 Race again keeps the track: the second race logs the same C4 tune 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /^(Đua lại|Race again)$/ })
+
+
+      39 |   await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).click();
+      40 |   await page.getByRole('button', { name: /^(Dừng, không có người thắng|Stop, no winner)$/ }).click();
+    > 41 |   await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+         |                                                                      ^
+      42 |   await flowIs(page, 'Ready');
+      43 |   const before = (await log(page)).length;
+      44 |   await startButton(page).click();
+        at /private/tmp/claude-502/s/803458362929/scratchpad/wi16-qa/e2e/music-qa.spec.ts:41:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/music-qa-music-QA-TC-Q31-R-f19f4--race-logs-the-same-C4-tune/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/music-qa-music-QA-TC-Q31-R-f19f4--race-logs-the-same-C4-tune/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/music-qa-music-QA-TC-Q31-R-f19f4--race-logs-the-same-C4-tune/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/music-qa-music-QA-TC-Q31-R-f19f4--race-logs-the-same-C4-tune/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/music-qa.spec.ts:37:1 › music QA TC-Q31 Race again keeps the track: the second race logs the same C4 tune 
+  6 passed (3.3m)

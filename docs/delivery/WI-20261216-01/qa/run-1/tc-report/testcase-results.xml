@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261216-01 race music picker" tests="48" failures="2" errors="0" skipped="5">
+  <testsuite name="WI-20261216-01 race music picker" tests="48" failures="2" errors="0" skipped="5" timestamp="2026-12-17">
+    <properties><property name="environment" value="vite preview of pnpm build on 127.0.0.1:4173 (Playwright webServer), Chrome channel, 1280x720 and 1920x1080, head 7af3bcf"/></properties>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-01 Note tables vs references"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-02 Loop, levels, duck, seam, six+file tracks"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-03 Picked track plays as C4, fixed once playing"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-04 Pick lives in session options only"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-05 Dropdown on setup (AC-FE-05)"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-06 Pick never changes the race (INV-1)"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-07 merry-christmas replaces C4 only"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-08 Byte budget v2 and one audio file"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-09 Nothing else moved; README">
+      <failure message="Step 1: expected 'see test-cases.md', got 'AC-FE-09: git diff main on package.json, lock, cues.ts, mixer.ts exit 0; frozen install, typecheck, 517 unit tests, build, full e2e all exit 0. AC-DC-01: README &quot;Sound&quot; has no &quot;Race music&quot; at 7af3bcf (grep exit 1); DC lane (T-DC-01) not merged on this head'" type="AssertionFailure">1. Nothing else moved; README | expected: see test-cases.md | actual: AC-FE-09: git diff main on package.json, lock, cues.ts, mixer.ts exit 0; frozen install, typecheck, 517 unit tests, build, full e2e all exit 0. AC-DC-01: README "Sound" has no "Race music" at 7af3bcf (grep exit 1); DC lane (T-DC-01) not merged on this head | fail</failure>
+    </testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-10 File track in the audio module (AC-FE-10)"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-11 File levels and loop (AC-FE-11)"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-12 File track in the app (AC-FE-12)"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q01 TRACKS order"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q02 Tempo and length bounds"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q03 Provenance comment, no harmony"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q04 Reference check can fail"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q05 race-beat equals 267ef30"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q06 loop=true for every track"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q07 setTune idempotent, attach renders"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q08 tune only on C4 start"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q09 mute and visibility tests unchanged"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q10 Invalid values ignored"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q11 Lock ignores pick"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q12 No storage or address"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q13 Select structure and order"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q14 Placement recorded"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q15 Keyboard and focus ring &gt;= 3:1"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q16 Language toggle keeps pick"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q17 Pick survives Race again/New race; reload resets"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q18 Contrast &gt;= 4.5:1"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q19 No clipping"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q20 Open-list screenshot in headed Chrome, per language">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q21 Tokens, yellow only on focus"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q22 Loading state"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q23 Roster failure state">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q24 Source guard and call sites"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q25 Audio guard"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q26 C4 tune ID and latency, five synthesised tracks"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q27 Mute and hidden tab with a tune"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q28 300 s repeat with Deck the Halls">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q29 Pick before audio chunk or gesture">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q30 No display names in log"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q31 Race again keeps track"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q32 Payload baseline and growth"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q33 AC-FE-09 a, b diff"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q34 README race music paragraph">
+      <failure message="Step 1: expected 'see test-cases.md', got 'README &quot;Sound&quot; has no race music paragraph at 7af3bcf; DC lane not merged'" type="AssertionFailure">1. README race music paragraph | expected: see test-cases.md | actual: README "Sound" has no race music paragraph at 7af3bcf; DC lane not merged | fail</failure>
+    </testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q35 Race beat control run equals TC-01 sequence"></testcase>
+    <testcase classname="WI-20261216-01 race music picker" name="TC-Q36 Validation errors leave pick unchanged">
+      <skipped message="not run"/>
+    </testcase>
+  </testsuite>
+</testsuites>

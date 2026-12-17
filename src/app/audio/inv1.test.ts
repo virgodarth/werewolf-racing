@@ -8,6 +8,7 @@ import { cueView } from './cues';
 import { createAudio } from './index';
 import { noise } from './synth';
 import { FakeAudioContext } from './test-support/fake-audio';
+import { TRACKS } from './tunes';
 
 vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { createShell, syncPage, screenFor } = await import('../shell');
@@ -15,7 +16,7 @@ const { createShell, syncPage, screenFor } = await import('../shell');
 const ROLES = (roster as { roles: Role[] }).roles;
 const NAMES = Array.from({ length: 200 }, (_, i) => `Người ${i + 1}`);
 const STEP = 1000 / 60;
-type Mode = 'on' | 'off' | 'toggled' | 'throwing';
+type Mode = 'on' | 'off' | 'toggled' | 'throwing' | 'tune' | 'file-failing';
 
 const screen = { show() {}, update() {}, hide() {}, setLang() {} };
 const SCREENS = Object.fromEntries(['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'].map((n) => [n, screen])) as Record<ReturnType<typeof screenFor>, typeof screen>;
@@ -37,10 +38,21 @@ function hasher() {
   };
 }
 
-function race(seed: number, mode: Mode) {
+/** WI-20261216-01 AC-FE-06 a, A-410: the track a seed plays: `seed mod 7`, or the file track with its fetch failing. */
+const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? 'north-pole-gp' : TRACKS[seed % 7]!);
+
+async function race(seed: number, mode: Mode) {
   const game = createGame(ROLES);
   const fake = new FakeAudioContext();
-  const audio = createAudio(fake.asContext, mode === 'off', { now: () => t, doc: null, publish: false });
+  // The track's samples never reach the race; a low rate keeps the suite inside the 90 s bound (render cost only).
+  if (mode === 'tune') fake.sampleRate = 8000;
+  const load = mode === 'file-failing' ? () => Promise.reject(new Error('aborted')) : () => Promise.resolve(new ArrayBuffer(8));
+  const audio = createAudio(fake.asContext, mode === 'off', { now: () => t, doc: null, publish: false, load });
+  const picked = mode === 'tune' || mode === 'file-failing';
+  if (picked) {
+    audio.setTune(trackFor(seed, mode));
+    await new Promise((r) => setTimeout(r, 0)); // the fake fetch and decode settle before Start, as a pick on Setup does
+  }
   const flip = noise(seed ^ 0x5eed); // seeded toggle times (AC-FE-07 a)
   let t = 0;
   let on = mode !== 'off';
@@ -48,6 +60,7 @@ function race(seed: number, mode: Mode) {
   const root = { dataset: {} as DOMStringMap };
   const play = (snap: Snapshot, flow: Parameters<typeof syncPage>[1]) => {
     if (mode === 'throwing') throw new Error('audio failed');
+    if (picked) audio.setTune(trackFor(seed, mode)); // before each update, as startApp calls it
     audio.update(cueView(snap, flow, flow === 'Countdown' ? countdownDigit(0, t) : null, null));
   };
   const shell = createShell({ game, screens: SCREENS, arena: null, onEvent: () => {}, now: () => t, onSync: (s, f) => syncPage(s, f, page, root, play) });
@@ -74,22 +87,34 @@ function race(seed: number, mode: Mode) {
     dnf: s.rankings?.filter((r) => r.dnf).map((r) => r.lane),
     hash: h.get(),
     cues: audio.log.filter((e) => e.action === 'start').length,
+    c4: audio.log.filter((e) => e.cue === 'C4' && e.action === 'start').map((e) => [e.tune, e.fallback_from ?? null]),
   };
 }
 
 describe('INV-1 (AC-FE-07 a, TC-08)', () => {
-  it('100 seeds × sound on, off, toggled and a throwing audio module: identical places, crossings, DNF lists and position hashes', { timeout: 120_000 }, () => {
+  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod 7, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t0 = performance.now();
     let cued = 0;
+    const played = new Set<string>();
     for (let seed = 1; seed <= 100; seed++) {
-      const [on, ...rest] = (['on', 'off', 'toggled', 'throwing'] as const).map((m) => race(seed * 7919, m));
-      expect(on!.state).toBe('FINISHED');
-      cued += on!.cues;
-      for (const r of rest) expect({ ...r, cues: 0 }, `seed ${seed * 7919}`).toEqual({ ...on, cues: 0 });
+      const modes: Mode[] = ['on', 'off', 'toggled', 'throwing', 'tune', ...(seed <= 10 ? (['file-failing'] as const) : [])];
+      const runs = [];
+      for (const m of modes) runs.push(await race(seed * 7919, m));
+      const [first, ...others] = runs;
+      expect(first!.state).toBe('FINISHED');
+      cued += first!.cues;
+      for (const r of others) expect({ ...r, cues: 0, c4: [] }, `seed ${seed * 7919}`).toEqual({ ...first, cues: 0, c4: [] });
+      const tune = runs[4]!;
+      expect(tune.cues, 'the tune run really cued').toBeGreaterThan(6);
+      for (const [t] of tune.c4) played.add(String(t));
+      if (seed <= 10) expect(runs[5]!.c4[0], 'the failing file falls back').toEqual(['race-beat', 'north-pole-gp']);
     }
     expect(cued).toBeGreaterThan(100 * 6); // the audio module really ran: ticks, GO and beds in every race
-    console.log(`INV-1: 400 races in ${((performance.now() - t0) / 1000).toFixed(1)} s`); // A-312: over 60 s needs a new Brief version
+    expect([...played].sort()).toEqual([...TRACKS].sort()); // every track, the decoded file included, really played as C4
+    const s = (performance.now() - t0) / 1000;
+    console.log(`INV-1: 510 races in ${s.toFixed(1)} s`);
+    expect(s, 'the INV-1 suite bound (ruling on A-312)').toBeLessThanOrEqual(90);
     vi.restoreAllMocks();
   });
 
@@ -107,6 +132,8 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Ready', null, null));
     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Countdown', 3, null));
     expect(r.log.length).toBe(1);
-    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at']);
+    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`, and v2's `fallback_from` when it fell back
+    const c4 = (e: (typeof r.log)[number]) => e.cue === 'C4' && e.action === 'start';
+    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : []), ...(c4(e) && e.fallback_from ? ['fallback_from'] : [])].sort());
   });
 });

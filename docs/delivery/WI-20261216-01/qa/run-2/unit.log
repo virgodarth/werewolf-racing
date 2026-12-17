@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/803458362929/scratchpad/wi16-qa
+
+
+ Test Files  57 passed (57)
+      Tests  528 passed (528)
+   Start at  11:19:20
+   Duration  60.41s (tests 98%, transform 1%, import 1%)
+

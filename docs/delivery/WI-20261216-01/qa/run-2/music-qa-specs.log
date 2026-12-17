@@ -1,0 +1,2 @@
+[run] npx --no-install playwright test --add-reporter=json e2e/music-qa2.spec.ts e2e/music-qa.spec.ts
+passed 13 · failed 0 · flaky 0 · skipped 0 → /private/tmp/claude-502/s/803458362929/scratchpad/wi16-qa/qa-run/q2/run-report.md

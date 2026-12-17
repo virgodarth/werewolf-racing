@@ -1,0 +1,470 @@
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index 2e52cf9..efc3fbe 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -505,6 +505,54 @@ test.describe('AC-FE-12: race music file status', () => {
+     await expect(musicStatus(page)).toHaveText('');
+   });
+ 
++  // RV-fe-2-01: with no AudioContext the failure text must stay, through Deal and through a late audio chunk, and the
++  // file must never be requested (it could never be decoded).
++  const noAudioContext = (page: Page) =>
++    page.addInitScript(() => {
++      delete (window as { AudioContext?: unknown }).AudioContext;
++    });
++  const musicRequests = (page: Page) => {
++    const seen: string[] = [];
++    page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r.url()));
++    return seen;
++  };
++  const audioModuleLoaded = (page: Page) => expect.poll(() => page.evaluate(() => '__audioState' in window), { timeout: 15_000 }).toBe(true);
++
++  test('(b) music status RV-fe-2-01: no AudioContext, chunk loaded before the pick: the failure text stays through Deal; no request', async ({ page }) => {
++    await noAudioContext(page);
++    const seen = musicRequests(page);
++    await openApp(page);
++    await audioModuleLoaded(page);
++    await music(page).selectOption('north-pole-gp');
++    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 5_000 });
++    await fillSetup(page, ['An', 'Bình']);
++    await dealButton(page).click();
++    await stateIs(page, 'READY', 10_000);
++    await page.waitForTimeout(3_000); // the reviewer saw "Loading music…" 2 s and 7 s after Deal
++    await expect(screen(page, 'setup')).toBeHidden();
++    expect(await musicStatus(page).textContent()).toBe(FAILED.vi);
++    expect(seen).toEqual([]);
++  });
++
++  test('(b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request', async ({ page }) => {
++    await noAudioContext(page);
++    const seen = musicRequests(page);
++    let release!: () => void;
++    const held = new Promise<void>((r) => (release = r));
++    await page.route('**/assets/audio-*.js', async (route) => {
++      await held;
++      await route.continue();
++    });
++    await openApp(page);
++    await music(page).selectOption('north-pole-gp');
++    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 5_000 });
++    release();
++    await audioModuleLoaded(page);
++    await page.waitForTimeout(3_000);
++    await expect(musicStatus(page)).toHaveText(FAILED.vi);
++    expect(seen).toEqual([]);
++  });
++
+   test('(b) music status: the failure text too when the audio module cannot load', async ({ page }) => {
+     await page.route('**/assets/audio-*.js', (route) => route.abort()); // the app's dynamic audio chunk
+     await openApp(page);
+diff --git a/src/app/audio/catchup-track.test.ts b/src/app/audio/catchup-track.test.ts
+new file mode 100644
+index 0000000..d9fe909
+--- /dev/null
++++ b/src/app/audio/catchup-track.test.ts
+@@ -0,0 +1,134 @@
++// AC-FE-03 e and AC-FE-10 f (RV-fe-1-01): the hidden tab's catch-up acts on a picked track as WI-05's visibility.test.ts
++// checks it on C4. Each case runs with a tune and with the decoded file track.
++import { describe, expect, it, vi } from 'vitest';
++import roster from '../../../docs/discovery/werewolf-chase/role-roster-195.json';
++import { createGame, type Role } from '../../engine';
++import { countdownDigit } from '../countdown';
++import { cueView } from './cues';
++import { createAudio } from './index';
++import { FakeAudioContext } from './test-support/fake-audio';
++import { fakeDoc, sources, toGo, view } from './test-support/audio-env';
++import type { TrackId } from './tunes';
++
++vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
++const { createShell } = await import('../shell');
++
++/** An audio module with `track` picked and, for the file track, its fake fetch and decode settled. */
++async function picked(track: TrackId, now: () => number = () => 0, initiallyHidden = false) {
++  const ctx = new FakeAudioContext();
++  const d = fakeDoc();
++  if (initiallyHidden) d.doc.visibilityState = 'hidden';
++  const audio = createAudio(ctx.asContext, false, { now, doc: d.doc, publish: false, load: () => Promise.resolve(new ArrayBuffer(8)) });
++  audio.setTune(track);
++  await new Promise((r) => setTimeout(r, 0));
++  expect(audio.trackStatus(track)).toBe('ready');
++  return { ctx, d, audio };
++}
++const startsOf = (a: ReturnType<typeof createAudio>) => a.log.filter((e) => e.action === 'start').map((e) => e.cue);
++const c4Tunes = (a: ReturnType<typeof createAudio>) => a.log.filter((e) => e.cue === 'C4' && e.action === 'start').map((e) => [e.tune, e.fallback_from]);
++/** Whether the looped source is the track's: the file track's decoded buffer is stereo, a synthesised C4 is mono. */
++const isFile = (ctx: FakeAudioContext, i: number) => (sources(ctx).filter((s) => s.loop)[i]!.buffer as AudioBuffer).numberOfChannels === 2;
++
++describe.each([['jingle-bells' as const], ['north-pole-gp' as const]])('catch-up with %s picked', (track) => {
++  it('visibility (b, c): FinalStretch while hidden; the first view back plays only C5, the chimes are dropped', async () => {
++    const { ctx, d, audio } = await picked(track);
++    for (const v of toGo) audio.update(v);
++    expect(isFile(ctx, 0)).toBe(track === 'north-pole-gp');
++    d.set('hidden');
++    audio.update(view({ flow: 'FinalStretch' }));
++    d.set('visible');
++    const before = audio.log.length;
++    audio.update(view({ flow: 'Finishing', finishedCount: 3 }));
++    const after = audio.log.slice(before);
++    expect(after.filter((e) => e.action === 'start').map((e) => e.cue)).toEqual(['C5']);
++    expect(after.filter((e) => e.action === 'drop').map((e) => [e.cue, e.reason])).toEqual([['C7', 'catch-up'], ['C7', 'catch-up'], ['C7', 'catch-up']]);
++    expect(audio.state.bed).toBe('C5');
++    expect(c4Tunes(audio)).toEqual([[track, undefined]]);
++  });
++
++  it('a catch-up in Racing restarts C4 with the race track when no bed plays (hidden through GO)', async () => {
++    const { ctx, d, audio } = await picked(track);
++    for (const v of toGo.slice(0, 4)) audio.update(v);
++    d.set('hidden');
++    audio.update(toGo[4]!);
++    d.set('visible');
++    audio.update(view({ flow: 'Racing', finishedCount: 0 }));
++    expect(audio.state.bed).toBe('C4');
++    expect(isFile(ctx, 0)).toBe(track === 'north-pole-gp');
++    expect(c4Tunes(audio)).toEqual([[track, undefined]]);
++    expect(audio.log.filter((e) => e.cue === 'C3').map((e) => e.reason)).toEqual(['hidden']);
++  });
++
++  it('RV-B-01: hidden from race time 20 s to 30 s through createShell, seed 4602: no chime or buzzer on return', async () => {
++    let t = 0;
++    const { d, audio } = await picked(track, () => t);
++    const game = createGame((roster as { roles: Role[] }).roles);
++    const screen = { show() {}, update() {}, hide() {}, setLang() {} };
++    const screens = Object.fromEntries(['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'].map((n) => [n, screen])) as never;
++    const shell = createShell({ game, screens, arena: null, onEvent: () => {}, now: () => t, onSync: (s, f) => audio.update(cueView(s, f, f === 'Countdown' ? countdownDigit(0, t) : null, null)) });
++    shell.command((g) => g.confirmSetup({ names: Array.from({ length: 8 }, (_, i) => `Người chạy ${i + 1}`), clockSeconds: 30, seed: 4602 }));
++    shell.command((g) => g.revealDone());
++    shell.beats.atStartLine = true;
++    shell.sync();
++    shell.command((g) => g.startRace(0));
++    const frame = () => {
++      shell.apply(game.advance(t));
++      shell.tick();
++    };
++    while (t < 23_000) {
++      t += 1000 / 60;
++      frame();
++    }
++    d.set('hidden');
++    t = 33_000;
++    d.set('visible');
++    const from = audio.log.length;
++    for (let i = 0; i < 120; i++) {
++      frame();
++      t += 1000 / 60;
++    }
++    const after = audio.log.slice(from);
++    expect(game.snapshot().finishedCount).toBeGreaterThanOrEqual(3);
++    expect(after.filter((e) => e.action === 'start' && (e.cue === 'C7' || e.cue === 'C9'))).toEqual([]);
++    expect(after.filter((e) => e.cue === 'C7').map((e) => e.reason)).toEqual(['catch-up', 'catch-up', 'catch-up']);
++    expect(c4Tunes(audio)).toEqual([[track, undefined]]);
++  });
++
++  it('RV-B-04 repro A: hidden 5 min on the Podium, then Race again: countdown, GO and C4 with the track', async () => {
++    let t = 1000;
++    const { d, audio } = await picked(track, () => t);
++    audio.update(view({ flow: 'Podium', remainingMs: 4000, finishedCount: 8 }));
++    d.set('hidden');
++    t += 300_000;
++    d.set('visible');
++    const back = t;
++    for (const [ms, v] of [
++      [1500, view({ flow: 'Ready', command: 'raceAgain', remainingMs: 30_000 })],
++      [1600, view({ flow: 'Countdown', digit: 3, remainingMs: 30_000 })],
++      [2600, view({ flow: 'Countdown', digit: 2, remainingMs: 30_000 })],
++      [3600, view({ flow: 'Countdown', digit: 1, remainingMs: 30_000 })],
++      [4600, view({ flow: 'Racing', remainingMs: 30_000 })],
++    ] as const) {
++      t = back + ms;
++      audio.update(v);
++    }
++    expect(audio.log.filter((e) => e.action === 'drop')).toEqual([]);
++    expect(startsOf(audio)).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6']);
++    expect(c4Tunes(audio)).toEqual([[track, undefined]]);
++  });
++
++  it('a page first loaded in a background tab: the first race after it comes to the front plays C4 with the track', async () => {
++    let t = 1000;
++    const { audio, d } = await picked(track, () => t, true);
++    t += 600_000;
++    d.set('visible');
++    t += 2000;
++    audio.update(view({ flow: 'Ready', remainingMs: 30_000 }));
++    for (const v of toGo.slice(1)) {
++      t += 1000;
++      audio.update(v);
++    }
++    expect(startsOf(audio)).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6']);
++    expect(c4Tunes(audio)).toEqual([[track, undefined]]);
++  });
++});
+diff --git a/src/app/audio/file.test.ts b/src/app/audio/file.test.ts
+index 5e8a3ec..6312727 100644
+--- a/src/app/audio/file.test.ts
++++ b/src/app/audio/file.test.ts
+@@ -145,6 +145,15 @@ describe('file track (AC-FE-10)', () => {
+     expect(l.load).toHaveBeenCalledTimes(2);
+   });
+ 
++  it('Q-09 (RV-fe-1-02): picking the file track drops a synthesised tune\'s samples', () => {
++    const { audio } = setup();
++    audio.setTune('jingle-bells');
++    const held = renderTrack('jingle-bells', 48_000);
++    expect(renderTrack('jingle-bells', 48_000)).toBe(held);
++    audio.setTune(NPG);
++    expect(renderTrack('jingle-bells', 48_000)).not.toBe(held); // rendered afresh: the old samples were dropped
++  });
++
+   it('(e) picking another track releases the decoded file; picking it again fetches again', async () => {
+     const { audio, l } = setup();
+     audio.setTune(NPG);
+@@ -165,8 +174,8 @@ describe('file track (AC-FE-10)', () => {
+     audio.setTune('race-beat');
+     l.ok();
+     await settle();
+-    expect(audio.trackStatus(NPG)).not.toBe('ready'); // decoded for a track no longer picked: discarded
+-    expect(ctx!.decoded).toBeLessThanOrEqual(1);
++    expect(audio.trackStatus(NPG)).not.toBe('ready'); // fetched for a track no longer picked: discarded
++    expect(ctx!.decoded).toBe(0); // RV-fe-2-03: and never decoded
+     audio.setTune(NPG);
+     expect(l.load).toHaveBeenCalledTimes(2);
+   });
+diff --git a/src/app/audio/index.ts b/src/app/audio/index.ts
+index 7c71e92..dbd31e3 100644
+--- a/src/app/audio/index.ts
++++ b/src/app/audio/index.ts
+@@ -3,7 +3,7 @@
+ import { cueActions, type CueAction, type CueId, type CueView } from './cues';
+ import { C13_CUT_S, createMixer, type Mixer } from './mixer';
+ import { loadFile } from './loader';
+-import { fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
++import { dropTunes, fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
+ import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
+ 
+ export { loadFile };
+@@ -138,13 +138,18 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+     notify(t, 'loading');
+     const settle = (buffer: AudioBuffer | null, e?: unknown) => {
+       if (file !== me) return;
+-      if (tune !== t) return void (file = null);
++      if (tune !== t || (!buffer && e === undefined)) return void (file = null); // not picked any more: dropped
+       if (!buffer) console.error('audio: music file unavailable', e);
+       [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
+       notify(t, me.status);
+     };
+     load(t)
+-      .then(async (bytes) => prepareFile(await (await context).decodeAudioData(bytes), FILES[t]))
++      .then(async (bytes) => {
++        const c = await context;
++        // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
++        if (file !== me || tune !== t) return null;
++        return prepareFile(await c.decodeAudioData(bytes), FILES[t]);
++      })
+       .then((b) => settle(b), (e: unknown) => settle(null, e));
+   };
+ 
+@@ -286,7 +291,10 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+       if (track === tune) return;
+       tune = track;
+       try {
+-        if (isFileTrack(track)) return fetchFile(track); // R-024 (3): fetched only once picked
++        if (isFileTrack(track)) {
++          dropTunes(); // RV-fe-1-02, Q-09: no synthesised tune's samples held beside the decoded file
++          return fetchFile(track); // R-024 (3): fetched only once picked
++        }
+         if (file && file.status !== 'loading') file = null; // AC-FE-10 e: release; a running fetch is kept for a re-pick
+         if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+       } catch (e) {
+diff --git a/src/app/audio/loader.ts b/src/app/audio/loader.ts
+index fea7b04..401c123 100644
+--- a/src/app/audio/loader.ts
++++ b/src/app/audio/loader.ts
+@@ -3,8 +3,8 @@
+ import { FILES, type FileTrackId } from './tunes';
+ 
+ /** The file's bytes; the caller decodes them with its own context's decodeAudioData. Rejects on a non-2xx answer. */
+-export async function loadFile(track: FileTrackId, signal?: AbortSignal): Promise<ArrayBuffer> {
+-  const res = await fetch(FILES[track].file, { signal });
++export async function loadFile(track: FileTrackId): Promise<ArrayBuffer> {
++  const res = await fetch(FILES[track].file);
+   if (!res.ok) throw new Error(`music: HTTP ${res.status}`);
+   return res.arrayBuffer();
+ }
+diff --git a/src/app/audio/synth.ts b/src/app/audio/synth.ts
+index d1b7368..764245f 100644
+--- a/src/app/audio/synth.ts
++++ b/src/app/audio/synth.ts
+@@ -170,7 +170,7 @@ function samples(cue: CueId, note: number, rate: number, track: SynthTrackId = '
+     const key = `C4:${track}:${rate}`;
+     let r = cache.get(key);
+     if (!r) {
+-      for (const k of cache.keys()) if (/^C4:[a-z]/.test(k)) cache.delete(k); // Q-09: race-beat and the current track only
++      dropTunes(); // Q-09: race-beat and the current track only
+       cache.set(key, (r = { data: tuneRecipe(TUNES[track], rate), loop: true }));
+     }
+     return r;
+@@ -181,6 +181,11 @@ function samples(cue: CueId, note: number, rate: number, track: SynthTrackId = '
+   return r;
+ }
+ 
++/** Q-09: forgets every synthesised tune's samples (race-beat's C4 is keyed `C4:0:<rate>` and stays). */
++export function dropTunes(): void {
++  for (const k of cache.keys()) if (/^C4:[a-z]/.test(k)) cache.delete(k);
++}
++
+ /** The C4 samples for a track, rendered once and cached (FR-123: when the track is picked or the context unlocks). */
+ export const renderTrack = (track: SynthTrackId, rate: number) => samples('C4', 0, rate, track).data;
+ 
+diff --git a/src/app/audio/test-support/fake-audio.ts b/src/app/audio/test-support/fake-audio.ts
+index 19f4c85..ed17ed0 100644
+--- a/src/app/audio/test-support/fake-audio.ts
++++ b/src/app/audio/test-support/fake-audio.ts
+@@ -138,7 +138,7 @@ export class FakeAudioContext {
+     for (let c = 0; c < 2; c++) b.getChannelData(c).fill(0.5);
+     return Promise.resolve(b as unknown as AudioBuffer);
+   }
+-    resume() {
++  resume() {
+     this.calls.push('resume');
+     this.state = 'running';
+     return Promise.resolve();
+diff --git a/src/app/audio/tune.test.ts b/src/app/audio/tune.test.ts
+index 5472b08..f5aff01 100644
+--- a/src/app/audio/tune.test.ts
++++ b/src/app/audio/tune.test.ts
+@@ -63,11 +63,14 @@ describe('Audio.setTune (AC-FE-03)', () => {
+     for (const v of toGo) audio.update(v);
+     const playing = bed(ctx);
+     const before = data(playing);
++    const nodes = sources(ctx).length;
+     audio.setTune('william-tell');
+     audio.update(view());
+-    expect(bed(ctx)).toBe(playing);
++    expect(sources(ctx)).toHaveLength(nodes); // RV-fe-1-04: no voice started by the change
+     expect(data(playing)).toBe(before);
++    expect(same(before, renderTrack('deck-the-halls', 48_000))).toBe(true);
+     expect(playing.stoppedAt).toBeNull();
++    expect(audio.state.bed).toBe('C4');
+   });
+ 
+   it('(e) mute: off ramps the tune to −60 dB within 100 ms and it keeps running; on brings it back (as mute.test.ts a)', () => {
+@@ -85,7 +88,7 @@ describe('Audio.setTune (AC-FE-03)', () => {
+     expect(dB(gainToOut(ctx, tune, 2.6))).toBeGreaterThan(-1.5);
+   });
+ 
+-  it('(e) hidden tab: suspends and drops; on return in Racing a fresh C4 plays the race track (as visibility.test.ts)', () => {
++  it('(e) hidden tab: suspends and resumes; a race that ended while hidden resumes no bed (as visibility.test.ts)', () => {
+     const ctx = new FakeAudioContext();
+     const d = fakeDoc();
+     const audio = createAudio(ctx.asContext, false, env(d.doc));
+diff --git a/src/app/audio/tunes.test.ts b/src/app/audio/tunes.test.ts
+index 9b58c7a..c899d90 100644
+--- a/src/app/audio/tunes.test.ts
++++ b/src/app/audio/tunes.test.ts
+@@ -31,8 +31,8 @@ const table = (t: Tune): [number, number][] => Array.from({ length: t.notes.leng
+ const beats = (t: Tune) => table(t).reduce((s, [, q]) => s + q, 0);
+ const seconds = (t: Tune) => (beats(t) * 60) / t.bpm;
+ 
+-// References, one line per bar. See the envelope of WI-20261216-01 FE-1: these lines were typed from the melody as
+-// commonly published, not from a scan of the print each comment names; RV-fe compares 8 bars per tune with the print (A-411).
++// References, one line per bar. These lines were typed from the melody as commonly published, not from a scan of the
++// print each comment names; the check against the prints (A-411) was waived by Virgo on 2026-12-17 ('Accept, skip scans').
+ const REFERENCES: Record<string, string> = {
+   // "Nos Galan", Edward Jones, Musical and Poetical Relicks of the Welsh Bards (1784/1794); IMSLP "Deck the Halls (Welsh Folk Music)".
+   // Melody only, in C, 4/4; the whole tune of four lines, the first line repeated.
+@@ -69,6 +69,9 @@ describe('tracks (AC-FE-01)', () => {
+     expect(f.loopStart).toBeGreaterThanOrEqual(0);
+     expect(f.loopEnd === 0 || f.loopEnd > f.loopStart).toBe(true);
+     expect(f.approval).toBe('approved by Virgo, 2026-12-16');
++    // RV-fe-1-03: prepareFile fades the buffer's ends and the harness measures the seam at the buffer's end, which is
++    // the loop only while the whole file loops. Real loop points need both moved first.
++    expect([f.loopStart, f.loopEnd]).toEqual([0, 0]);
+   });
+ 
+   it.each(SYNTH_TRACKS.slice(1))('(b) %s: 110 to 160 bpm, whole bars, 8 to 24 s, a whole number of samples at 44.1 and 48 kHz', (id) => {
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+index 7e59b81..8969d10 100644
+--- a/src/app/seam.test.ts
++++ b/src/app/seam.test.ts
+@@ -94,7 +94,8 @@ describe('race-music track seams', () => {
+     // v2: the track is read in one place, `picked`, and only reaches setTune, isFileTrack and the status listener
+     expect(shell.match(/\.tune\b/g)).toEqual(['.tune']);
+     expect(shell).toContain('const picked = () => options.get().tune;');
+-    const at = shell.indexOf('audio?.setTune(picked())');
++    expect(shell.match(/audio\?\.setTune\(/g)).toHaveLength(1); // only inside tellAudio, which guards a file track with no audio
++    const at = shell.indexOf('tellAudio(); // A-413');
+     expect(at).toBeGreaterThan(0);
+     expect(shell.indexOf('audio?.update(cueView(', at)).toBeGreaterThan(at);
+     const uses = [...shell.matchAll(/^.*\bpicked\(\).*$/gm)].map((m) => m[0].trim());
+@@ -111,7 +112,7 @@ describe('music file seams', () => {
+   it('the loader fetches only the track\'s fixed path, with no other input', () => {
+     const loader = SOURCES['/src/app/audio/loader.ts'] as string;
+     const calls = [...loader.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]);
+-    expect(calls).toEqual(['FILES[track].file, { signal }']);
++    expect(calls).toEqual(['FILES[track].file']);
+   });
+ 
+   it('every file under public/music/ is a file track in tunes.ts with Virgo\'s approval and the date', () => {
+diff --git a/src/app/shell.ts b/src/app/shell.ts
+index 65d6f47..99953cb 100644
+--- a/src/app/shell.ts
++++ b/src/app/shell.ts
+@@ -280,6 +280,14 @@ export function startApp(root: HTMLElement): void {
+     noAudio = true;
+     if (isFileTrack(picked())) showMusic('failed');
+   };
++  /**
++   * A-413: hands the session's track to the audio module (idempotent there). RV-fe-2-01: with no audio a file track
++   * could never decode, so it is not handed over (no download) and its status stays failed.
++   */
++  const tellAudio = () => {
++    if (noAudio && isFileTrack(picked())) return void (ctx.musicStatus === 'failed' || showMusic('failed'));
++    audio?.setTune(picked());
++  };
+   const unlock = listenForUnlock(
+     document,
+     () => {
+@@ -298,7 +306,7 @@ export function startApp(root: HTMLElement): void {
+       const a = m.createAudio(unlock.ctx, !soundOn);
+       a.onTrackStatus = (t, status) => t === picked() && showMusic(status);
+       audio = a;
+-      a.setTune(picked()); // a pick made before the chunk loaded starts its fetch now (Q-11)
++      tellAudio(); // a pick made before the chunk loaded starts its fetch now (Q-11)
+     })
+     .catch((e: unknown) => {
+       console.error('shell: audio unavailable', e);
+@@ -308,7 +316,7 @@ export function startApp(root: HTMLElement): void {
+     const h = hint;
+     hint = null; // cleared before the call, so a throw cannot leave it set
+     const digit = flow === 'Countdown' && ctx.startedAt !== null ? countdownDigit(ctx.startedAt, performance.now()) : null;
+-    audio?.setTune(picked()); // A-413: the session's track, before each update; idempotent, audio only (BR-20)
++    tellAudio(); // A-413: the session's track, before each update; audio only (BR-20)
+     audio?.update(cueView(snap, flow, digit, h));
+   };
+   /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
+@@ -400,8 +408,7 @@ export function startApp(root: HTMLElement): void {
+         });
+       },
+       pickMusic: () => {
+-        if (noAudio && isFileTrack(picked())) return showMusic('failed');
+-        audio?.setTune(picked());
++        tellAudio();
+       },
+       newRace: () => {
+         ctx.standings = null;
+diff --git a/src/styles/app.css b/src/styles/app.css
+index 9c69325..626b548 100644
+--- a/src/styles/app.css
++++ b/src/styles/app.css
+@@ -1313,11 +1313,8 @@ button {
+   color: var(--color-plate);
+   font: 600 15px/1.2 var(--font-text);
+ }
+-.music-status:empty {
+-  display: none; /* no blank line under the dropdown while there is nothing to say */
+-}
+ .music-status {
+-  margin-top: 4px;
++  margin-top: 4px; /* RV-fe-2-02: rendered even when empty, so the live region exists before its text changes */
+ }
+ .check-row {
+   display: flex;

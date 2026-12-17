@@ -23,6 +23,11 @@ export interface AppContext {
   art: { loaded: number; total: number; running: boolean; failed: ReadonlySet<string> };
   /** The session's rule options (A-207): clock preset and the Rules card. */
   options: ReturnType<typeof createOptions>;
+  /**
+   * WI-20261216-01 v2 (AC-FE-12 b): the picked file track's state for the setup screen's status line. The setup screen
+   * sets `loading` on the pick; the shell then sets it from the audio module, or `failed` when there is no audio.
+   */
+  musicStatus: 'idle' | 'loading' | 'ready' | 'failed';
   /** The snapshot kept at a confirmed stop, for the standings (AC-FE-23 c); null otherwise. */
   standings: Snapshot | null;
   /** The flow state of the last sync, set before the screens are shown or updated. */
@@ -49,5 +54,7 @@ export interface AppContext {
     showResults(): void;
     raceAgain(): void;
     newRace(): void;
+    /** WI-20261216-01 v2: hands the picked track to the audio module at once (a file track starts its fetch). */
+    pickMusic(): void;
   };
 }

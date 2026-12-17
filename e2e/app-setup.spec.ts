@@ -1,6 +1,7 @@
 // Rules card and Setup (WI-20261210-01 AC-FE-18; WI-03 TC-01 to TC-05, TC-19, TC-23).
 import { expect, test } from '@playwright/test';
 import { app, continueRules, dealButton, evidence, fillSetup, flowIs, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import type { Page } from '@playwright/test';
 
 const ROSTER = '**/role-roster-195-*.json';
 const dealReason = (page: import('@playwright/test').Page) => page.locator('#setup-deal-reason');
@@ -256,7 +257,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
   test('(e) no control for pacing or prize places; the fixed-rules line says so', async ({ page }) => {
     await openApp(page);
     await expect(page.getByText('Ba giải: nhất, nhì, ba. Tốc độ được canh theo đồng hồ, như nhau cho mọi người.')).toBeVisible();
-    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select')).toHaveCount(0);
+    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select:not(#setup-music)')).toHaveCount(0); // WI-20261216-01: the race-music select is the one select
     await expect(screen(page, 'setup').getByRole('checkbox')).toHaveCount(1);
   });
 
@@ -275,5 +276,287 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
     await continueRules(page);
     await expect(presetRadio(page, 60)).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByLabel('Hiện thẻ luật chơi khi bắt đầu')).toBeChecked();
+  });
+});
+
+// WI-20261216-01 AC-FE-05 (FR-120, FR-121, FR-126, NFR-56, A-407, A-414): the race-music dropdown.
+const TRACK_IDS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp'];
+const TRACK_NAMES = {
+  vi: ['Nhịp đua', 'Chúc mừng Giáng sinh', 'Chuông ngân vang', 'Trang hoàng nhà cửa', 'Khúc dạo đầu William Tell (phần cuối)', 'Trong cung điện vua núi', 'North Pole GP'],
+  en: ['Race beat', 'We Wish You a Merry Christmas', 'Jingle Bells', 'Deck the Halls', 'William Tell Overture (finale)', 'In the Hall of the Mountain King', 'North Pole GP'],
+};
+const music = (page: Page) => page.locator('#setup-music');
+/** WCAG relative-luminance contrast of two computed `rgb()` colours. */
+const contrast = (a: string, b: string) => {
+  const lum = (c: string) => {
+    const [r, g, bl] = c.match(/[\d.]+/g)!.slice(0, 3).map((x) => Number(x) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x! + 0.05) / (y! + 0.05);
+};
+const sky = (page: Page) => page.locator('.screen-setup .app-stage').evaluate((e) => getComputedStyle(e).backgroundColor);
+
+test.describe('AC-FE-05: race music', () => {
+  test('(a, g) music: one labelled select, six tracks in order, between the presets and the names in tab order, in the tokens', async ({ page }) => {
+    await openApp(page);
+    await expect(screen(page, 'setup').locator('select')).toHaveCount(1);
+    await expect(page.getByLabel('Nhạc cuộc đua')).toHaveAttribute('id', 'setup-music');
+    await expect(page.locator('label[for=setup-music]')).toHaveText('Nhạc cuộc đua');
+    await expect(music(page).locator('option')).toHaveText(TRACK_NAMES.vi);
+    expect(await music(page).locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).toEqual(TRACK_IDS);
+    await expect(music(page)).toHaveValue('race-beat');
+    await presetRadio(page, 60).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      order.push(await page.evaluate(() => document.activeElement?.id ?? ''));
+    }
+    expect(order).toEqual(['setup-music', 'setup-show-rules', 'setup-names']);
+    const st = await music(page).evaluate((e) => {
+      const c = getComputedStyle(e);
+      const p = getComputedStyle(document.querySelector('.preset')!);
+      return { font: c.fontFamily, radius: c.borderTopLeftRadius, presetRadius: p.borderTopLeftRadius, border: c.borderTopColor, presetBorder: p.borderTopColor, colors: [c.color, c.backgroundColor, c.borderTopColor, c.outlineColor] };
+    });
+    expect(st.font).toContain('Be Vietnam Pro');
+    expect(st.radius).toBe(st.presetRadius);
+    expect(st.border).toBe(st.presetBorder);
+    expect(st.colors).not.toContain('rgb(255, 210, 63)'); // R-019: no yellow accent on the setup's light ground
+  });
+
+  test('(c) music: Tab reaches it with a visible focus ring of at least 3:1; ArrowDown and ArrowUp change the pick', async ({ page }) => {
+    await openApp(page);
+    await presetRadio(page, 60).focus();
+    await page.keyboard.press('Tab');
+    await expect(music(page)).toBeFocused();
+    const ring = await music(page).evaluate((e) => {
+      const c = getComputedStyle(e);
+      return { style: c.outlineStyle, width: parseFloat(c.outlineWidth), color: c.outlineColor };
+    });
+    expect(ring.style).toBe('solid');
+    expect(ring.width).toBeGreaterThanOrEqual(2);
+    expect(contrast(ring.color, await sky(page))).toBeGreaterThanOrEqual(3);
+    await page.keyboard.press('ArrowDown');
+    await expect(music(page)).toHaveValue('merry-christmas');
+    await page.keyboard.press('ArrowDown');
+    await expect(music(page)).toHaveValue('jingle-bells');
+    await page.keyboard.press('ArrowUp');
+    await expect(music(page)).toHaveValue('merry-christmas');
+    await evidence(page, 'setup-music-focus-vi');
+  });
+
+  test('(d) music: changing the language changes the label and the names and keeps the pick', async ({ page }) => {
+    await openApp(page);
+    await music(page).selectOption('jingle-bells');
+    await setLang(page, 'en');
+    await expect(page.locator('label[for=setup-music]')).toHaveText('Race music');
+    await expect(music(page).locator('option')).toHaveText(TRACK_NAMES.en);
+    await expect(music(page)).toHaveValue('jingle-bells');
+    await evidence(page, 'setup-music-success-en');
+    await setLang(page, 'vi');
+    await expect(music(page)).toHaveValue('jingle-bells');
+    await expect(music(page).locator('option:checked')).toHaveText('Chuông ngân vang');
+    await evidence(page, 'setup-music-success-vi');
+  });
+
+  test('(e) music: the pick survives Race again and New race; a reload shows Race beat; nothing is stored', async ({ page }) => {
+    await openApp(page);
+    await music(page).selectOption('deck-the-halls');
+    await toReady(page, names(3), 30);
+    await raceToPodium(page);
+    await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+    await page.getByRole('button', { name: 'Đua lại' }).click();
+    await flowIs(page, 'Ready');
+    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+    await continueRules(page);
+    await expect(screen(page, 'setup')).toBeVisible();
+    await expect(music(page)).toHaveValue('deck-the-halls');
+    expect(page.url()).not.toMatch(/deck|tune|music/);
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).toBe('{}{}');
+    await page.reload();
+    await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+    await continueRules(page);
+    await expect(music(page)).toHaveValue('race-beat');
+  });
+
+  test('(loading) music: shown with the session pick and usable like the presets while the roster loads', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(ROSTER, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('./');
+    await continueRules(page);
+    await expect(app(page)).not.toHaveAttribute('data-roster', 'ok');
+    await expect(music(page)).toBeVisible();
+    await expect(music(page)).toHaveValue('race-beat');
+    expect(await music(page).isEnabled()).toBe(await presetRadio(page, 60).isEnabled());
+    await music(page).selectOption('william-tell');
+    await expect(music(page)).toHaveValue('william-tell');
+    await evidence(page, 'setup-music-loading-vi');
+    release();
+    await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+    await expect(music(page)).toHaveValue('william-tell');
+  });
+
+  for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
+    test(`(b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at ${size.width}×${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await openApp(page);
+      for (const lang of ['vi', 'en'] as const) {
+        await setLang(page, lang);
+        const m = await page.evaluate(() => {
+          const sel = document.querySelector<HTMLSelectElement>('#setup-music')!;
+          const label = document.querySelector<HTMLElement>('label[for=setup-music]')!;
+          const form = document.querySelector<HTMLElement>('.setup-form')!;
+          // size the closed select to its longest option, the worst case (AC-FE-05 f)
+          const keep = sel.value;
+          let worst = { clip: 0, text: '' };
+          for (const o of sel.options) {
+            sel.value = o.value;
+            const clip = sel.scrollWidth - sel.clientWidth;
+            if (clip >= worst.clip) worst = { clip, text: o.text };
+          }
+          sel.value = keep;
+          const box = (e: Element) => e.getBoundingClientRect();
+          const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const others = [...document.querySelectorAll('.screen-setup .preset, #setup-show-rules, .screen-setup .check-label, #setup-names, .screen-setup .window')];
+          const c = getComputedStyle(sel);
+          return {
+            worst,
+            labelClip: label.scrollWidth - label.clientWidth,
+            inForm: box(sel).right <= box(form).right && box(label).right <= box(form).right,
+            overlap: others.filter((o) => overlaps(box(o), box(sel)) || overlaps(box(o), box(label))).map((o) => o.className || o.id),
+            text: [c.color, c.backgroundColor],
+            label: getComputedStyle(label).color,
+          };
+        });
+        expect(m.worst.clip, `${lang} ${m.worst.text}`).toBeLessThanOrEqual(0);
+        expect(m.labelClip, lang).toBeLessThanOrEqual(0);
+        expect(m.inForm, lang).toBe(true);
+        expect(m.overlap, lang).toEqual([]);
+        expect(contrast(m.text[0]!, m.text[1]!), lang).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(m.label, await sky(page)), lang).toBeGreaterThanOrEqual(4.5);
+        if (size.width === 1280) {
+          // The native popup is drawn outside the page, so the list is shown in-page (size = 7) for the screenshot.
+          await music(page).evaluate((e) => ((e as HTMLSelectElement).size = 7));
+          await evidence(page, `setup-music-open-${lang}`);
+          await music(page).evaluate((e) => ((e as HTMLSelectElement).size = 0));
+        }
+      }
+    });
+  }
+});
+
+// WI-20261216-01 v2 AC-FE-12 a, b, c (FR-128 to FR-131, NFR-60): the file track's status line by the dropdown.
+const MUSIC_FILE = '**/music/north-pole-gp.mp3';
+const musicStatus = (page: Page) => page.locator('#setup-music-status');
+const LOADING = { vi: 'Đang tải nhạc…', en: 'Loading music…' };
+const FAILED = { vi: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', en: "Couldn't load the music; Race beat will play. Pick it again to retry." };
+
+test.describe('AC-FE-12: race music file status', () => {
+  test('(a, b) music status: North Pole GP is seventh; the pick shows Loading music at once, a polite status, cleared when ready or by a synthesised pick', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(MUSIC_FILE, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openApp(page);
+    await expect(music(page).locator('option').nth(6)).toHaveText('North Pole GP');
+    await expect(musicStatus(page)).toHaveAttribute('role', 'status');
+    await expect(musicStatus(page)).toHaveText('');
+    const t0 = Date.now();
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 100 });
+    console.log(`music status shown in ${Date.now() - t0} ms (includes the round trip)`);
+    await evidence(page, 'setup-music-file-loading-vi');
+    await setLang(page, 'en');
+    await expect(musicStatus(page)).toHaveText(LOADING.en);
+    await evidence(page, 'setup-music-file-loading-en');
+    release();
+    await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
+    await evidence(page, 'setup-music-file-success-en');
+    await music(page).selectOption('jingle-bells');
+    await expect(musicStatus(page)).toHaveText('');
+  });
+
+  test('(c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable', async ({ page }) => {
+    await page.route(MUSIC_FILE, (route) => route.abort());
+    await openApp(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 15_000 });
+    await fillSetup(page, ['An', 'Bình']);
+    await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+    for (const lang of ['vi', 'en'] as const) {
+      await setLang(page, lang);
+      await expect(musicStatus(page)).toHaveText(FAILED[lang]);
+      const clip = await musicStatus(page).evaluate((e) => {
+        const form = document.querySelector('.setup-form')!.getBoundingClientRect();
+        const r = e.getBoundingClientRect();
+        return { x: e.scrollWidth - e.clientWidth, inside: r.right <= form.right };
+      });
+      expect(clip.x, lang).toBeLessThanOrEqual(0);
+      expect(clip.inside, lang).toBe(true);
+      await evidence(page, `setup-music-file-error-${lang}`);
+    }
+    await music(page).selectOption('race-beat');
+    await expect(musicStatus(page)).toHaveText('');
+  });
+
+  // RV-fe-2-01: with no AudioContext the failure text must stay, through Deal and through a late audio chunk, and the
+  // file must never be requested (it could never be decoded).
+  const noAudioContext = (page: Page) =>
+    page.addInitScript(() => {
+      delete (window as { AudioContext?: unknown }).AudioContext;
+    });
+  const musicRequests = (page: Page) => {
+    const seen: string[] = [];
+    page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r.url()));
+    return seen;
+  };
+  const audioModuleLoaded = (page: Page) => expect.poll(() => page.evaluate(() => '__audioState' in window), { timeout: 15_000 }).toBe(true);
+
+  test('(b) music status RV-fe-2-01: no AudioContext, chunk loaded before the pick: the failure text stays through Deal; no request', async ({ page }) => {
+    await noAudioContext(page);
+    const seen = musicRequests(page);
+    await openApp(page);
+    await audioModuleLoaded(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 5_000 });
+    await fillSetup(page, ['An', 'Bình']);
+    await dealButton(page).click();
+    await stateIs(page, 'READY', 10_000);
+    await page.waitForTimeout(3_000); // the reviewer saw "Loading music…" 2 s and 7 s after Deal
+    await expect(screen(page, 'setup')).toBeHidden();
+    expect(await musicStatus(page).textContent()).toBe(FAILED.vi);
+    expect(seen).toEqual([]);
+  });
+
+  test('(b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request', async ({ page }) => {
+    await noAudioContext(page);
+    const seen = musicRequests(page);
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/assets/audio-*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openApp(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 5_000 });
+    release();
+    await audioModuleLoaded(page);
+    await page.waitForTimeout(3_000);
+    await expect(musicStatus(page)).toHaveText(FAILED.vi);
+    expect(seen).toEqual([]);
+  });
+
+  test('(b) music status: the failure text too when the audio module cannot load', async ({ page }) => {
+    await page.route('**/assets/audio-*.js', (route) => route.abort()); // the app's dynamic audio chunk
+    await openApp(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 15_000 });
   });
 });

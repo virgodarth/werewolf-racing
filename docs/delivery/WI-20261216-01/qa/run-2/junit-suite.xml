@@ -1,0 +1,482 @@
+<testsuites id="" name="" tests="158" failures="0" skipped="1" errors="0" time="3964.5581730000004">
+<testsuite name="app-cycles.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="2" failures="0" skipped="0" time="918.728" errors="0">
+<testcase name="TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Final results and from the start line" classname="app-cycles.spec.ts" time="745.666">
+<system-out>
+<![CDATA[TC-13 Race again to the start line ms: 16 27 16 17 29 18 18 17 19 18 11 11 34 17 42 18 17 18 12 12
+TC-13 heap by cycle: 27258564 27776809 27823773 27910592 27529739 27341808 27324657 26950702 27399730 27464921 27507958 27110337 27478595 27517509 27461953 27503149 27482570 27528020 27387578 27579679; cycle 20 / cycle 10 = 1.004
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-20, AC-FE-24 c: twenty stops in a row" classname="app-cycles.spec.ts" time="173.062">
+<system-out>
+<![CDATA[TC-20 stop to Cancelled ms: 11 11 11 10 10 11 10 11 10 10 10 11 9 11 11 12 11 11 10 9
+TC-20 heap by cycle: 24869653 25325380 25668755 25647338 25573394 25698450 25833118 25880464 25877249 25941692 25803584 25805912 25964332 26002834 26017720 25978345 26073825 26076352 26046284 26051602; cycle 20 / cycle 10 = 1.004
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="app-finish.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="104.378" errors="0">
+<testcase name="(a, b, c) the winner card and the finished count rise with each crossing; Dừng đua goes; Xem kết quả is the focused primary" classname="app-finish.spec.ts" time="35.625">
+</testcase>
+<testcase name="RV-FE-S4-02: a host typing in the find box keeps focus when Xem kết quả appears; a space typed there does not skip" classname="app-finish.spec.ts" time="33.486">
+</testcase>
+<testcase name="RV-FE-S4-04, RV-UX-SB-02: when the winner withdraws a focused Dừng đua, focus moves on; in Verification it rests on the referee panel" classname="app-finish.spec.ts" time="35.267">
+</testcase>
+</testsuite>
+<testsuite name="app-language.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="2" failures="0" skipped="0" time="93.513" errors="0">
+<testcase name="TC-15: switch the language on every screen at 1280x720" classname="app-language.spec.ts" time="46.684">
+</testcase>
+<testcase name="TC-15: switch the language on every screen at 1920x1080" classname="app-language.spec.ts" time="46.829">
+</testcase>
+</testsuite>
+<testsuite name="app-perf.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 55 fps and 1% low ≥ 45 fps each" classname="app-perf.spec.ts">
+<properties>
+<property name="skip" value="PERF=1 only: headed Chrome with the GPU on the reference Mac">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="app-qa.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="13" failures="0" skipped="0" time="116.827" errors="0">
+<testcase name="WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ" classname="app-qa.spec.ts" time="0.456">
+</testcase>
+<testcase name="WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names" classname="app-qa.spec.ts" time="0.608">
+</testcase>
+<testcase name="WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners" classname="app-qa.spec.ts" time="3.295">
+</testcase>
+<testcase name="WI-03 TC-Q09: 30 matches list at most 10" classname="app-qa.spec.ts" time="3.352">
+</testcase>
+<testcase name="WI-03 TC-Q10: the keyboard alone goes from paste to RACING" classname="app-qa.spec.ts" time="6.558">
+</testcase>
+<testcase name="WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 are used (same seed twice gives the same deal)" classname="app-qa.spec.ts" time="13.13">
+</testcase>
+<testcase name="WI-03 TC-Q17: a 500 and a network failure both show role data unavailable" classname="app-qa.spec.ts" time="0.605">
+</testcase>
+<testcase name="WI-03 TC-Q18: a reload returns to Vietnamese (G-05)" classname="app-qa.spec.ts" time="0.624">
+</testcase>
+<testcase name="WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars" classname="app-qa.spec.ts" time="0.69">
+</testcase>
+<testcase name="WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on every screen, Stop race before them" classname="app-qa.spec.ts" time="6.827">
+</testcase>
+<testcase name="WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view" classname="app-qa.spec.ts" time="38.309">
+</testcase>
+<testcase name="WI-03 TC-Q30: V065 reads &quot;Blacksmith Apprentice&quot; in English, role names carry their language" classname="app-qa.spec.ts" time="3.688">
+</testcase>
+<testcase name="WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request" classname="app-qa.spec.ts" time="38.685">
+</testcase>
+</testsuite>
+<testsuite name="app-race.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="38.699" errors="0">
+<testcase name="(a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING" classname="app-race.spec.ts" time="7.781">
+</testcase>
+<testcase name="(c) FinalStretch hides the top-bar clock and shows &quot;Nước rút&quot; with the clock at 120 px" classname="app-race.spec.ts" time="24.051">
+</testcase>
+<testcase name="(d) find works in RACING; Follow the leader is aria-pressed and returns at once" classname="app-race.spec.ts" time="6.867">
+</testcase>
+</testsuite>
+<testsuite name="app-results.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="118.2" errors="0">
+<testcase name="(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last" classname="app-results.spec.ts" time="38.935">
+</testcase>
+<testcase name="(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say &quot;Chọn ngẫu nhiên&quot;" classname="app-results.spec.ts" time="40.862">
+</testcase>
+<testcase name="(c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05)" classname="app-results.spec.ts" time="38.403">
+</testcase>
+</testsuite>
+<testsuite name="app-reveal.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="7" failures="0" skipped="0" time="67.126" errors="0">
+<testcase name="TC-07 a: the Reveal of 200 runners at 1920x1080" classname="app-reveal.spec.ts" time="3.56">
+</testcase>
+<testcase name="TC-07 b: the reshuffle line shows only when the runners outnumber the roles" classname="app-reveal.spec.ts" time="3.596">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › &quot;thu ha&quot; scrolls to and highlights the card of &quot;Thu Hà&quot; for 3 s" classname="app-reveal.spec.ts" time="6.74">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › &quot;Linh&quot; lists three names to choose from" classname="app-reveal.spec.ts" time="3.396">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01)" classname="app-reveal.spec.ts" time="8.121">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › &quot;Quang&quot; is not found, in the active language" classname="app-reveal.spec.ts" time="3.387">
+</testcase>
+<testcase name="TC-21: character art is slow, then missing" classname="app-reveal.spec.ts" time="38.326">
+</testcase>
+</testsuite>
+<testsuite name="app-setup.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="30" failures="0" skipped="0" time="109.911" errors="0">
+<testcase name="TC-01: the roster loads at start and Setup is usable" classname="app-setup.spec.ts" time="0.581">
+</testcase>
+<testcase name="Setup loading: usable at once while the roster check runs" classname="app-setup.spec.ts" time="0.548">
+</testcase>
+<testcase name="TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled" classname="app-setup.spec.ts" time="0.489">
+</testcase>
+<testcase name="TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled" classname="app-setup.spec.ts" time="0.39">
+</testcase>
+<testcase name="TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled" classname="app-setup.spec.ts" time="0.392">
+</testcase>
+<testcase name="TC-02: a role with faction &quot;village&quot; stops the game with REGISTRY_FACTION_INVALID and its id" classname="app-setup.spec.ts" time="0.493">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › 201 names show &quot;201 / 200&quot;" classname="app-setup.spec.ts" time="0.595">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › &quot;An&quot; on line 2 and &quot; an &quot; on line 9 are both marked as duplicates" classname="app-setup.spec.ts" time="0.434">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › a 41-code-point name on line 4 is marked too long; more than 5 issues collapse" classname="app-setup.spec.ts" time="0.544">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › an empty list says so; activating the disabled button announces the reason and does nothing" classname="app-setup.spec.ts" time="0.416">
+</testcase>
+<testcase name="TC-04: the credit names the roster as original and unofficial; no visible string calls a role official" classname="app-setup.spec.ts" time="0.431">
+</testcase>
+<testcase name="TC-05: a reload forgets the session" classname="app-setup.spec.ts" time="6.958">
+</testcase>
+<testcase name="TC-19: a name that looks like markup stays text, and no name leaves the page" classname="app-setup.spec.ts" time="38.704">
+</testcase>
+<testcase name="TC-23: no fullscreen in this browser; the sound toggle only flips its state" classname="app-setup.spec.ts" time="0.588">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (a) a load shows the Rules card: three statements, Tiếp tục focused, the credit line" classname="app-setup.spec.ts" time="0.547">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s" classname="app-setup.spec.ts" time="0.511">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (e) no control for pacing or prize places; the fixed-rules line says so" classname="app-setup.spec.ts" time="0.391">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (a, f) options kept across New race, Rules card off shows Setup directly; reset on reload" classname="app-setup.spec.ts" time="3.593">
+</testcase>
+<testcase name="AC-FE-05: race music › (a, g) music: one labelled select, six tracks in order, between the presets and the names in tab order, in the tokens" classname="app-setup.spec.ts" time="0.42">
+</testcase>
+<testcase name="AC-FE-05: race music › (c) music: Tab reaches it with a visible focus ring of at least 3:1; ArrowDown and ArrowUp change the pick" classname="app-setup.spec.ts" time="0.627">
+</testcase>
+<testcase name="AC-FE-05: race music › (d) music: changing the language changes the label and the names and keeps the pick" classname="app-setup.spec.ts" time="0.609">
+</testcase>
+<testcase name="AC-FE-05: race music › (e) music: the pick survives Race again and New race; a reload shows Race beat; nothing is stored" classname="app-setup.spec.ts" time="38.712">
+</testcase>
+<testcase name="AC-FE-05: race music › (loading) music: shown with the session pick and usable like the presets while the roster loads" classname="app-setup.spec.ts" time="0.506">
+</testcase>
+<testcase name="AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1280×720" classname="app-setup.spec.ts" time="0.526">
+</testcase>
+<testcase name="AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1920×1080" classname="app-setup.spec.ts" time="0.475">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (a, b) music status: North Pole GP is seventh; the pick shows Loading music at once, a polite status, cleared when ready or by a synthesised pick" classname="app-setup.spec.ts" time="0.841">
+<system-out>
+<![CDATA[music status shown in 10 ms (includes the round trip)
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-12: race music file status › (c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable" classname="app-setup.spec.ts" time="0.559">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, chunk loaded before the pick: the failure text stays through Deal; no request" classname="app-setup.spec.ts" time="6.226">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request" classname="app-setup.spec.ts" time="3.461">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (b) music status: the failure text too when the audio module cannot load" classname="app-setup.spec.ts" time="0.344">
+</testcase>
+</testsuite>
+<testsuite name="app-start.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="7" failures="0" skipped="0" time="74.145" errors="0">
+<testcase name="AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting" classname="app-start.spec.ts" time="6.755">
+</testcase>
+<testcase name="TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown" classname="app-start.spec.ts" time="6.83">
+</testcase>
+<testcase name="TC-22: reduced motion" classname="app-start.spec.ts" time="36.282">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › (a) after the flips Ra vạch xuất phát is focused; the start line shows runners, ticks at 0, the preset clock and Bắt đầu đua focused" classname="app-start.spec.ts" time="3.482">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › (b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice" classname="app-start.spec.ts" time="3.494">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › FR-14: a double click or Enter twice on Bắt đầu đua starts one countdown and nothing else" classname="app-start.spec.ts" time="7.807">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › (d) at race time 0 Đếm lại is withdrawn" classname="app-start.spec.ts" time="9.495">
+</testcase>
+</testsuite>
+<testsuite name="app-stop.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="2" failures="0" skipped="0" time="47.735" errors="0">
+<testcase name="TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the standings, then New race with names and clock kept" classname="app-stop.spec.ts" time="10.501">
+</testcase>
+<testcase name="TC-11: a finish beats an open stop dialog" classname="app-stop.spec.ts" time="37.234">
+</testcase>
+</testsuite>
+<testsuite name="app-subpath.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="2" failures="0" skipped="0" time="40.276" errors="0">
+<testcase name="TC-17: no WebGL blocks the game with a panel on Setup" classname="app-subpath.spec.ts" time="0.599">
+</testcase>
+<testcase name="TC-18: the build works from a project path" classname="app-subpath.spec.ts" time="39.677">
+<system-out>
+<![CDATA[TC-18 initial download without character art: 577565 B
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="arena-cycles.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="118.368" errors="0">
+<testcase name="a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame" classname="arena-cycles.spec.ts" time="4.293">
+</testcase>
+<testcase name="b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10" classname="arena-cycles.spec.ts" time="110.071">
+<system-out>
+<![CDATA[heap by cycle: 26256159 26899125 26957876 27116128 27035565 29702339 27206699 27177151 27044305 27269925 27456821 27218873 27380079 27629677 27427781 27322741 27539033 27547507 27492025 27424717; resident strips: 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390
+heap after cycle 1: 26256159 B; after cycle 20: 29604621 B; ratio 1.128
+heap after cycle 10: 27269925 B; ratio of cycle 20 to cycle 10 1.086
+]]>
+</system-out>
+</testcase>
+<testcase name="d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless" classname="arena-cycles.spec.ts" time="4.004">
+</testcase>
+</testsuite>
+<testsuite name="arena-find.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="8" failures="0" skipped="0" time="89.016" errors="0">
+<testcase name="e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there" classname="arena-find.spec.ts" time="58.944">
+</testcase>
+<testcase name="A-201: on the start line (READY) a single find pins the runner and the camera follows it" classname="arena-find.spec.ts" time="0.603">
+</testcase>
+<testcase name="a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader" classname="arena-find.spec.ts" time="6.588">
+</testcase>
+<testcase name="a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named" classname="arena-find.spec.ts" time="3.667">
+</testcase>
+<testcase name="a, c: none says not found in the active language; an empty field shows nothing" classname="arena-find.spec.ts" time="3.636">
+</testcase>
+<testcase name="d: Follow leader while released returns at once; pressing it while pressed does nothing" classname="arena-find.spec.ts" time="3.665">
+</testcase>
+<testcase name="b: a new find during a cut restarts the 3 s with the new target" classname="arena-find.spec.ts" time="8.351">
+</testcase>
+<testcase name="a: twelve matches list exactly ten" classname="arena-find.spec.ts" time="3.562">
+</testcase>
+</testsuite>
+<testsuite name="arena-finish.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="2" failures="0" skipped="0" time="67.52" errors="0">
+<testcase name="a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED" classname="arena-finish.spec.ts" time="35.301">
+</testcase>
+<testcase name="d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut" classname="arena-finish.spec.ts" time="32.219">
+</testcase>
+</testsuite>
+<testsuite name="arena-language.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="1" failures="0" skipped="0" time="3.657" errors="0">
+<testcase name="vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged" classname="arena-language.spec.ts" time="3.657">
+</testcase>
+</testsuite>
+<testsuite name="arena-overlay.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="12" failures="0" skipped="0" time="258.135" errors="0">
+<testcase name="overlay 1280x720 vi: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.843">
+</testcase>
+<testcase name="overlay 1280x720 en: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.828">
+</testcase>
+<testcase name="overlay 1920x1080 vi: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="7.046">
+</testcase>
+<testcase name="overlay 1920x1080 en: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.983">
+</testcase>
+<testcase name="clock: shows the engine time left and changes once a second while racing (NFR-03)" classname="arena-overlay.spec.ts" time="6.08">
+</testcase>
+<testcase name="status chip reads &quot;Đã về đích&quot; at the finish" classname="arena-overlay.spec.ts" time="59.826">
+</testcase>
+<testcase name="harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page" classname="arena-overlay.spec.ts" time="0.493">
+</testcase>
+<testcase name="WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text" classname="arena-overlay.spec.ts" time="0.578">
+</testcase>
+<testcase name="AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same" classname="arena-overlay.spec.ts" time="60.144">
+</testcase>
+<testcase name="AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error" classname="arena-overlay.spec.ts" time="60.612">
+</testcase>
+<testcase name="AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s" classname="arena-overlay.spec.ts" time="5.573">
+</testcase>
+<testcase name="AC-FE-12 c (amended, row 41 &quot;Fixed rows, crossfade&quot;, V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion" classname="arena-overlay.spec.ts" time="37.129">
+</testcase>
+</testsuite>
+<testsuite name="arena-race-reset.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="66.373" errors="0">
+<testcase name="RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names" classname="arena-race-reset.spec.ts" time="0.589">
+</testcase>
+<testcase name="RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement" classname="arena-race-reset.spec.ts" time="61.15">
+</testcase>
+<testcase name="RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing" classname="arena-race-reset.spec.ts" time="4.634">
+</testcase>
+</testsuite>
+<testsuite name="audio-budget.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="6.671" errors="0">
+<testcase name="TC-09 budget: dist/ holds exactly one audio file, music/north-pole-gp.mp3, at most 4 MB and readable" classname="audio-budget.spec.ts" time="0.009">
+<system-out>
+<![CDATA[MUSIC FILE 3073329 B, mode 600
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzipped, music files excluded, with no engine runtime" classname="audio-budget.spec.ts" time="0.003">
+<properties>
+<property name="audio-payload-gzip-bytes" value="5534">
+</property>
+</properties>
+<system-out>
+<![CDATA[AUDIO PAYLOAD 5534 B gzipped: [{"key":"src/app/audio/index.ts","file":"assets/audio-CXX7E4EE.js","gzip":2059},{"key":"_tunes-BR8RWIIO.js","file":"assets/tunes-BR8RWIIO.js","gzip":664},{"key":"_synth-CipR7tdW.js","file":"assets/synth-CipR7tdW.js","gzip":2811}]
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-09 budget music: from page load to GO with Race beat, no request goes to music/" classname="audio-budget.spec.ts" time="6.659">
+</testcase>
+</testsuite>
+<testsuite name="audio-file.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="125.021" errors="0">
+<testcase name="music file (a, b, e): picking North Pole GP makes one plain GET to music/north-pole-gp.mp3; the status clears when it is ready" classname="audio-file.spec.ts" time="1.002">
+</testcase>
+<testcase name="music file (d): decoded, it plays as C4 within 100 ms of GO and C5 replaces it at the final stretch" classname="audio-file.spec.ts" time="40.96">
+</testcase>
+<testcase name="music file (c): with the request aborted, the failure text shows and the race plays Race beat on time with the same places" classname="audio-file.spec.ts" time="83.059">
+</testcase>
+</testsuite>
+<testsuite name="audio-flow.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="9" failures="0" skipped="0" time="342.074" errors="0">
+<testcase name="TC-01 cues follow the flow from Countdown to Final results, within 100 ms of each event" classname="audio-flow.spec.ts" time="41.013">
+<properties>
+<property name="outputLatency" value="32 ms">
+</property>
+</properties>
+<system-out>
+<![CDATA[outputLatency: 32 ms
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-03 Restart countdown at 2 cuts the ticks within 100 ms, plays no GO, and the next countdown ticks from 3" classname="audio-flow.spec.ts" time="8.669">
+</testcase>
+<testcase name="TC-03 a confirmed stop cuts the beds within 200 ms and logs C13 once" classname="audio-flow.spec.ts" time="6.795">
+</testcase>
+<testcase name="TC-04 Race again and New race from the Podium silence everything within 200 ms" classname="audio-flow.spec.ts" time="73.596">
+</testcase>
+<testcase name="TC-06 hidden tab: nothing plays while hidden, no one-shot for the winner, and the current beds resume" classname="audio-flow.spec.ts" time="35.853">
+</testcase>
+<testcase name="TC-07 mute: off at −60 dB, aria-pressed false and the crossed speaker; reduced motion does not mute; a reload starts on" classname="audio-flow.spec.ts" time="4.294">
+</testcase>
+<testcase name="TC-10 visual twins: with sound muted every cued event shows its visual state, exactly as with sound on" classname="audio-flow.spec.ts" time="82.36">
+</testcase>
+<testcase name="TC-10 visual twin of a stop with sound muted: the Cancelled notice with role=&quot;alert&quot;" classname="audio-flow.spec.ts" time="6.87">
+</testcase>
+<testcase name="AC-FE-07 music: with Merry Christmas picked, C4 logs the track ID within 100 ms of GO, C5 takes over, and the other cues match Race beat" classname="audio-flow.spec.ts" time="82.624">
+</testcase>
+</testsuite>
+<testsuite name="audio-levels.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="3" failures="0" skipped="0" time="4.764" errors="0">
+<testcase name="TC-09 levels: master peak ≤ −1 dBFS, beds −24 to −18 dBFS RMS, one-shots ≤ −12 dBFS RMS, duck 6 ± 1 dB within 50 ms" classname="audio-levels.spec.ts" time="1.648">
+<system-out>
+<![CDATA[LEVELS {"cues":{"C4":{"kind":"bed","rmsDb":-20.999999998749423,"peakDb":-11.44856773572037},"C5":{"kind":"bed","rmsDb":-20.967053154082244,"peakDb":-11.975172985875918},"C6":{"kind":"bed","rmsDb":-23.000000001459426,"peakDb":-8.956594956275847},"C11":{"kind":"bed","rmsDb":-21.000000002227445,"peakDb":-5.699712917920662},"C1.3":{"kind":"one-shot","rmsDb":-27.0435433496162,"peakDb":-14.500000039186265},"C1.1":{"kind":"one-shot","rmsDb":-27.03278097544508,"peakDb":-14.500000039186265},"C3":{"kind":"one-shot","rmsDb":-23.429082832259986,"peakDb":-14.500000039186265},"C7.1":{"kind":"one-shot","rmsDb":-26.842467146135867,"peakDb":-14.500000039186265},"C7.2":{"kind":"one-shot","rmsDb":-25.33839161637202,"peakDb":-14.500000039186265},"C7.3":{"kind":"one-shot","rmsDb":-25.32673855973514,"peakDb":-14.500000039186265},"C9":{"kind":"one-shot","rmsDb":-16.326419172881657,"peakDb":-14.500000039186265},"C10":{"kind":"one-shot","rmsDb":-26.991205496694697,"peakDb":-14.500000039186265},"C12":{"kind":"one-shot","rmsDb":-20.927261418392803,"peakDb":-14.500000039186265},"C13":{"kind":"one-shot","rmsDb":-18.360431395117843,"peakDb":-14.500000039186265},"C14":{"kind":"one-shot","rmsDb":-28.14427295946116,"peakDb":-14.500000039186265}},"masterPeakDb":-1.8570371301279258,"duckDb":-5.9972689527457055,"duckWindow":"1.05 s to 1.5 s, the duck starts at 1.0 s","tracks":{"race-beat":{"samples":192000,"rmsDb":-20.999999998749423,"peakDb":-11.44856773572037,"masterPeakDb":-2.9313648501254894,"duckDb":-5.9972689527457055,"repeatDiffs":0,"seamStep":0.000699984679414456,"maxStep":0.0996838939790905},"merry-christmas":{"samples":480000,"rmsDb":-20.99999999998882,"peakDb":-9.908615820728002,"masterPeakDb":-3.252172672114366,"duckDb":-5.998942408785949,"repeatDiffs":0,"seamStep":0.00469569342021714,"maxStep":0.05064098536968231},"jingle-bells":{"samples":1152000,"rmsDb":-21.000000000108024,"peakDb":-9.88356972777926,"masterPeakDb":-3.1474740374267274,"duckDb":-5.998974572675575,"repeatDiffs":0,"seamStep":0.0077101974652578065,"maxStep":0.05320214480161667},"deck-the-halls":{"samples":1152000,"rmsDb":-20.999999999910038,"peakDb":-10.015034938562465,"masterPeakDb":-2.747440618791752,"duckDb":-5.999063925831041,"repeatDiffs":0,"seamStep":0.007550034000360029,"maxStep":0.049619585275650024},"william-tell":{"samples":384000,"rmsDb":-20.999999999830866,"peakDb":-10.07503312037241,"masterPeakDb":-3.21370276311302,"duckDb":-5.998051354048188,"repeatDiffs":0,"seamStep":0.00013901721143838586,"maxStep":0.05071372725069523},"mountain-king":{"samples":384000,"rmsDb":-20.99999999990024,"peakDb":-9.773568501248024,"masterPeakDb":-3.2060004293161777,"duckDb":-5.997551810682635,"repeatDiffs":0,"seamStep":0.00004529642558281921,"maxStep":0.047854918986558914}},"file":{"raw":{"bytes":3073329,"seconds":128,"channels":2,"decodedRate":48000,"rmsDb":-13.002769477159386,"peakDb":-1.2479248020185687,"firstAboveMinus60s":0,"lastAboveMinus60s":127.99997916666666,"edges":[-0.01772407628595829,-0.02470977045595646],"gainForMinus21Db":-7.9972305228406135},"gainDb":-8,"samples":6144000,"rmsDb":-21.00310946389807,"masterPeakDb":-2.646304589199345,"duckDb":-5.99845634842517,"seamStep":0,"maxStep":0.3144935220479965}}
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4 repeats sample for sample, meets the bed levels and has no click at the seam" classname="audio-levels.spec.ts" time="1.555">
+<system-out>
+<![CDATA[TRACK LEVELS {"race-beat":{"samples":192000,"rmsDb":-20.999999998749423,"peakDb":-11.44856773572037,"masterPeakDb":-2.9313648501254894,"duckDb":-5.9972689527457055,"repeatDiffs":0,"seamStep":0.000699984679414456,"maxStep":0.0996838939790905},"merry-christmas":{"samples":480000,"rmsDb":-20.99999999998882,"peakDb":-9.908615820728002,"masterPeakDb":-3.252172672114366,"duckDb":-5.998942408785949,"repeatDiffs":0,"seamStep":0.00469569342021714,"maxStep":0.05064098536968231},"jingle-bells":{"samples":1152000,"rmsDb":-21.000000000108024,"peakDb":-9.88356972777926,"masterPeakDb":-3.1474740374267274,"duckDb":-5.998974572675575,"repeatDiffs":0,"seamStep":0.0077101974652578065,"maxStep":0.05320214480161667},"deck-the-halls":{"samples":1152000,"rmsDb":-20.999999999910038,"peakDb":-10.015034938562465,"masterPeakDb":-2.747440618791752,"duckDb":-5.999063925831041,"repeatDiffs":0,"seamStep":0.007550034000360029,"maxStep":0.049619585275650024},"william-tell":{"samples":384000,"rmsDb":-20.999999999830866,"peakDb":-10.07503312037241,"masterPeakDb":-3.2137035126267066,"duckDb":-5.998051354048188,"repeatDiffs":0,"seamStep":0.00013901721143838586,"maxStep":0.05071372725069523},"mountain-king":{"samples":384000,"rmsDb":-20.99999999990024,"peakDb":-9.773568501248024,"masterPeakDb":-3.2060004293161777,"duckDb":-5.997551810682635,"repeatDiffs":0,"seamStep":0.00004529642558281921,"maxStep":0.047854918986558914}}
+]]>
+</system-out>
+</testcase>
+<testcase name="music file AC-FE-11 (NFR-58, TC-11): North Pole GP at its stored gain meets the bed levels and has no click at the loop seam" classname="audio-levels.spec.ts" time="1.561">
+<system-out>
+<![CDATA[FILE LEVELS {"raw":{"bytes":3073329,"seconds":128,"channels":2,"decodedRate":48000,"rmsDb":-13.002769477159386,"peakDb":-1.2479248020185687,"firstAboveMinus60s":0,"lastAboveMinus60s":127.99997916666666,"edges":[-0.01772407628595829,-0.02470977045595646],"gainForMinus21Db":-7.9972305228406135},"gainDb":-8,"samples":6144000,"rmsDb":-21.00310946389807,"masterPeakDb":-2.646304589199345,"duckDb":-5.99845634842517,"seamStep":0,"maxStep":0.3144935220479965}
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="audio-unlock.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="2" failures="0" skipped="0" time="6.876" errors="0">
+<testcase name="TC-02 unlock: the context is not running before a gesture and is running before GO after Continue on the Rules card" classname="audio-unlock.spec.ts" time="3.45">
+</testcase>
+<testcase name="TC-02 (b) no AudioContext in the browser: the toggle still works, nothing plays and nothing throws" classname="audio-unlock.spec.ts" time="3.426">
+</testcase>
+</testsuite>
+<testsuite name="music-qa.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="7" failures="0" skipped="0" time="85.022" errors="0">
+<testcase name="music QA TC-Q26 merry-christmas: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune" classname="music-qa.spec.ts" time="6.746">
+</testcase>
+<testcase name="music QA TC-Q26 jingle-bells: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune" classname="music-qa.spec.ts" time="6.829">
+</testcase>
+<testcase name="music QA TC-Q26 deck-the-halls: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune" classname="music-qa.spec.ts" time="6.82">
+</testcase>
+<testcase name="music QA TC-Q26 william-tell: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune" classname="music-qa.spec.ts" time="6.721">
+</testcase>
+<testcase name="music QA TC-Q26 mountain-king: C4 start carries the ID and starts within 100 ms of GO; only that entry has a tune" classname="music-qa.spec.ts" time="6.747">
+</testcase>
+<testcase name="music QA TC-Q31 Race again keeps the track: the second race logs the same C4 tune" classname="music-qa.spec.ts" time="44.324">
+</testcase>
+<testcase name="music QA TC-Q27 mute and a hidden tab with a tune: the bed keeps running and restarts carry the same track" classname="music-qa.spec.ts" time="6.835">
+</testcase>
+</testsuite>
+<testsuite name="music-qa2.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="6" failures="0" skipped="0" time="292.221" errors="0">
+<testcase name="music QA2 TC-Q23 role data unavailable: the picker behaves as the presets do and keeps its pick" classname="music-qa2.spec.ts" time="0.509">
+</testcase>
+<testcase name="music QA2 TC-Q36 an invalid list and a Deal leave the pick unchanged through New race" classname="music-qa2.spec.ts" time="3.648">
+</testcase>
+<testcase name="music QA2 TC-Q29 a synthesised pick made before the audio chunk loads still plays as C4" classname="music-qa2.spec.ts" time="6.913">
+</testcase>
+<testcase name="music QA2 TC-Q29 the file pick made before the audio chunk loads: one request once it loads, then it plays as C4" classname="music-qa2.spec.ts" time="6.932">
+</testcase>
+<testcase name="music QA2 TC-Q27 the file track through a hidden tab: every C4 start carries north-pole-gp" classname="music-qa2.spec.ts" time="6.929">
+</testcase>
+<testcase name="music QA2 TC-Q28 300 s clock, Deck the Halls: C4 runs unbroken over several loops until C5 takes over at about 260 s" classname="music-qa2.spec.ts" time="267.29">
+<properties>
+<property name="C5 after C4 start (s)" value="260.5">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="qa-harness.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="9" failures="0" skipped="0" time="300.589" errors="0">
+<testcase name="TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080" classname="qa-harness.spec.ts" time="61.883">
+<system-out>
+<![CDATA[PERF seed 1: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":26790458,"drawnMean":82.10555234239445,"drawnMin":13,"visibleTagsMean":21.792943898207056,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9916136495083864,"over50OtherFrames":3291,"leaderFollowed50Share":0,"followedXShare":0.9823264781491002,"longestPanMs":383.5,"sceneryTextureBytes":0,"racingFrames":3458,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.03589001447178003,"mostCoveredMeanShare":0.007246376811594203,"mostCoveredRunners":138,"visibleTagsMax":34,"leadChanges":37,"leadBanners":12,"packSpreadMean":0.009229337487914269,"packSpreadAt90":0.015728795901287174}
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080" classname="qa-harness.spec.ts" time="61.946">
+<system-out>
+<![CDATA[PERF seed 2: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":22818352,"drawnMean":89.55680507497117,"drawnMin":17,"visibleTagsMean":21.606978085351788,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":1,"over50OtherFrames":3457,"leaderFollowed50Share":0,"followedXShare":0.9769968051118211,"longestPanMs":384.29999999701977,"sceneryTextureBytes":0,"racingFrames":3468,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.04267589388696655,"mostCoveredMeanShare":0.006666666666666667,"mostCoveredRunners":150,"visibleTagsMax":30,"leadChanges":33,"leadBanners":15,"packSpreadMean":0.009254265788196665,"packSpreadAt90":0.01361801645709304}
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080" classname="qa-harness.spec.ts" time="61.878">
+<system-out>
+<![CDATA[PERF seed 3: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":35219447,"drawnMean":79.6321905868681,"drawnMin":11,"visibleTagsMean":20.89192330040674,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9956420685647879,"over50OtherFrames":3304,"leaderFollowed50Share":0,"followedXShare":0.961947758787488,"longestPanMs":384.1000000014901,"sceneryTextureBytes":0,"racingFrames":3442,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.04712041884816754,"mostCoveredMeanShare":0.006896551724137931,"mostCoveredRunners":145,"visibleTagsMax":31,"leadChanges":46,"leadBanners":15,"packSpreadMean":0.010448627453833691,"packSpreadAt90":0.017966594552508486}
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused" classname="qa-harness.spec.ts" time="1.047">
+</testcase>
+<testcase name="TC-Q13 one runner: one name tag, one row, wins" classname="qa-harness.spec.ts" time="31.448">
+</testcase>
+<testcase name="TC-Q14 never more than 50 name tags (row 36) over a 200-runner race" classname="qa-harness.spec.ts" time="21.09">
+</testcase>
+<testcase name="TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127)" classname="qa-harness.spec.ts" time="0.299">
+</testcase>
+<testcase name="TC-Q11 every strip fails: race runs on the placeholder, one warning per role" classname="qa-harness.spec.ts" time="60.43">
+</testcase>
+<testcase name="TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once" classname="qa-harness.spec.ts" time="0.568">
+</testcase>
+</testsuite>
+<testsuite name="race-layout.spec.ts" timestamp="2026-12-17T03:12:20.053Z" hostname="" tests="12" failures="0" skipped="0" time="458.958" errors="0">
+<testcase name="(a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1280x720, one ranked list" classname="race-layout.spec.ts" time="33.453">
+<system-out>
+<![CDATA[AC-FE-26 a 1280x720: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+]]>
+</system-out>
+</testcase>
+<testcase name="(a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1920x1080, one ranked list" classname="race-layout.spec.ts" time="33.619">
+<system-out>
+<![CDATA[AC-FE-26 a 1920x1080: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101 (leader followed)" classname="race-layout.spec.ts" time="61.752">
+<system-out>
+<![CDATA[AC-FE-26 seed 101: over20Share 1 over50OtherFrames 3344 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9759923175416133 longestPanMs 383.59999999403954 drawnMean 92.7320809248555 racingFrames 3460
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202 (leader followed)" classname="race-layout.spec.ts" time="61.781">
+<system-out>
+<![CDATA[AC-FE-26 seed 202: over20Share 0.9882487818859272 over50OtherFrames 3219 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9829362524146813 longestPanMs 383.3999999985099 drawnMean 79.32358842075094 racingFrames 3489
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303 (leader followed)" classname="race-layout.spec.ts" time="61.786">
+<system-out>
+<![CDATA[AC-FE-26 seed 303: over20Share 1 over50OtherFrames 3473 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9710238248551192 longestPanMs 383.80000000447035 drawnMean 96.28095374892273 racingFrames 3481
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101&amp;find=5" classname="race-layout.spec.ts" time="61.783">
+<system-out>
+<![CDATA[AC-FE-26 seed 101&find=5: over20Share 1 over50OtherFrames 3460 leaderFollowed50Share 0.013177598083258461 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.40000000596046 drawnMean 189.0543352601156 racingFrames 3460
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202&amp;find=5" classname="race-layout.spec.ts" time="61.727">
+<system-out>
+<![CDATA[AC-FE-26 seed 202&find=5: over20Share 1 over50OtherFrames 3490 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9972170686456401 longestPanMs 383.30000000447035 drawnMean 198.8779369627507 racingFrames 3490
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303&amp;find=5" classname="race-layout.spec.ts" time="61.792">
+<system-out>
+<![CDATA[AC-FE-26 seed 303&find=5: over20Share 1 over50OtherFrames 3481 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.30000000447035 drawnMean 190.53691467968974 racingFrames 3481
+]]>
+</system-out>
+</testcase>
+<testcase name="V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1920x1080" classname="race-layout.spec.ts" time="3.668">
+</testcase>
+<testcase name="V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1280x720" classname="race-layout.spec.ts" time="3.588">
+</testcase>
+<testcase name="V-02 on the app: the bottom band&apos;s texts sit inside the band at 1920x1080" classname="race-layout.spec.ts" time="7.187">
+</testcase>
+<testcase name="V-02 on the app: the bottom band&apos;s texts sit inside the band at 1280x720" classname="race-layout.spec.ts" time="6.822">
+</testcase>
+</testsuite>
+</testsuites>

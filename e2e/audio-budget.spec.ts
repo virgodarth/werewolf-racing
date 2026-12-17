@@ -2,8 +2,10 @@
 // every chunk reachable through its imports, less what index.html's own static imports already reach) is ≤ 30 KB gzipped.
 // Node-side: reads dist/.vite/manifest.json from the build the web server made, never a guessed file name.
 import { expect, test } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { accessSync, constants, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { audioLoaded } from './audio-helpers';
+import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
 import { gzipSync } from 'node:zlib';
 
 type Chunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean; imports?: string[]; dynamicImports?: string[] };
@@ -20,22 +22,48 @@ function reach(m: Record<string, Chunk>, key: string, seen = new Set<string>()):
   return seen;
 }
 
-test('TC-09 budget: dist/ holds no audio file', () => {
-  const audio = walk(DIST).filter((f) => /\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)$/i.test(f));
-  expect(audio).toEqual([]);
+const AUDIO_FILE = /\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)$/i;
+
+// WI-20261216-01 v2 AC-FE-08 b (R-024, NFR-57): Virgo's one approved file, and nothing else.
+test('TC-09 budget: dist/ holds exactly one audio file, music/north-pole-gp.mp3, at most 4 MB and readable', () => {
+  const audio = walk(DIST).filter((f) => AUDIO_FILE.test(f));
+  expect(audio.map((f) => relative(DIST, f))).toEqual(['music/north-pole-gp.mp3']);
+  const st = statSync(audio[0]!);
+  console.log(`MUSIC FILE ${st.size} B, mode ${(st.mode & 0o777).toString(8)}`);
+  expect(st.size).toBeLessThanOrEqual(4 * 1024 * 1024);
+  expect(() => accessSync(audio[0]!, constants.R_OK)).not.toThrow(); // Q-17
 });
 
-test('TC-09 budget: the audio payload is a dynamic entry of at most 30 KB gzipped, with no engine runtime', () => {
+// WI-20261216-01 v2 AC-FE-08 a (NFR-54, DRV-03): 3,645 B at ac1c465, plus 8 KB for the tunes and 1 KB for the loader.
+const BUDGET = 12_861;
+
+test('TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzipped, music files excluded, with no engine runtime', () => {
   const m = JSON.parse(readFileSync(join(DIST, '.vite', 'manifest.json'), 'utf8')) as Record<string, Chunk>;
   expect(m[AUDIO_ENTRY], 'the audio module is in the manifest').toBeDefined();
   expect(m[AUDIO_ENTRY]!.isDynamicEntry).toBe(true);
   expect(m['index.html']!.dynamicImports ?? []).toContain(AUDIO_ENTRY);
   const app = reach(m, 'index.html');
-  const payload = [...reach(m, AUDIO_ENTRY)].filter((k) => !app.has(k));
+  // The tunes' chunk is also reached statically by the app (options.ts validates against TRACKS), so it would drop
+  // out of the difference; it is the audio module's own, so it is counted (WI-20261216-01).
+  const payload = [...reach(m, AUDIO_ENTRY)].filter((k) => !app.has(k) || /^_tunes-/.test(k));
+  expect(payload.some((k) => /^_tunes-/.test(k)), 'the tunes chunk is counted').toBe(true);
+  expect(payload.filter((k) => AUDIO_FILE.test(m[k]!.file))).toEqual([]); // .mp3 is never counted as code
   const sizes = payload.map((k) => ({ key: k, file: m[k]!.file, gzip: gzipSync(readFileSync(join(DIST, m[k]!.file))).length }));
   const total = sizes.reduce((s, x) => s + x.gzip, 0);
   console.log(`AUDIO PAYLOAD ${total} B gzipped: ${JSON.stringify(sizes)}`);
   test.info().annotations.push({ type: 'audio-payload-gzip-bytes', description: String(total) });
-  expect(total).toBeLessThanOrEqual(30 * 1024);
+  expect(total).toBeLessThanOrEqual(BUDGET);
   for (const x of sizes) expect(readFileSync(join(DIST, m[x.key]!.file), 'utf8')).not.toMatch(/skipToResults|confirmSetup/); // A-369: engine types only
+});
+
+// WI-20261216-01 v2 AC-FE-08 c (R-024 (3), NFR-57, TC-12): no music byte before a pick.
+test('TC-09 budget music: from page load to GO with Race beat, no request goes to music/', async ({ page }) => {
+  const seen: string[] = [];
+  page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r.url()));
+  await openApp(page, '?seed=21');
+  await audioLoaded(page);
+  await toReady(page, names(3), 30);
+  await startButton(page).click();
+  await flowIs(page, 'Racing', 10_000);
+  expect(seen).toEqual([]);
 });

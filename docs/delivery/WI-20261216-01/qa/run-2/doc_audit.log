@@ -1,0 +1,42 @@
+README.md:3: info: [long-sentence] sentence has 33 words (>30): split it
+README.md:4: info: [long-sentence] sentence has 49 words (>30): split it
+README.md:5: info: [long-sentence] sentence has 33 words (>30): split it
+README.md:45: info: [passive-voice] possible passive voice: '…was ignored…'
+README.md:52: info: [passive-voice] possible passive voice: '…is emitted…'
+README.md:53: info: [passive-voice] possible passive voice: '…is recorded…'
+README.md:105: info: [passive-voice] possible passive voice: '…is stored…'
+README.md:116: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:116: info: [passive-voice] possible passive voice: '…are listed…'
+README.md:118: info: [passive-voice] possible passive voice: '…is described…'
+README.md:122: info: [passive-voice] possible passive voice: '…is ignored…'
+README.md:126: info: [long-sentence] sentence has 46 words (>30): split it
+README.md:148: info: [long-sentence] sentence has 33 words (>30): split it
+README.md:164: info: [passive-voice] possible passive voice: '…is open…'
+README.md:170: info: [passive-voice] possible passive voice: '…are dropped…'
+README.md:180: info: [passive-voice] possible passive voice: '…is generated…'
+README.md:180: info: [long-sentence] sentence has 35 words (>30): split it
+README.md:202: info: [passive-voice] possible passive voice: '…are installed…'
+README.md:216: info: [passive-voice] possible passive voice: '…is served…'
+README.md:230: info: [passive-voice] possible passive voice: '…is rejected…'
+README.md:242: info: [long-sentence] sentence has 32 words (>30): split it
+README.md:311: info: [passive-voice] possible passive voice: '…is timed…'
+README.md:313: info: [passive-voice] possible passive voice: '…is picked…'
+README.md:315: info: [passive-voice] possible passive voice: '…are decided…'
+README.md:317: info: [passive-voice] possible passive voice: '…is recorded…'
+README.md:325: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:326: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:327: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:328: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:328: info: [passive-voice] possible passive voice: '…is switched…'
+README.md:329: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:330: info: [passive-voice] possible passive voice: '…are announced…'
+README.md:330: info: [long-sentence] sentence has 38 words (>30): split it
+README.md:331: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:332: info: [passive-voice] possible passive voice: '…was picked…'
+README.md:333: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:334: info: [bold-sprinkle] AI tell: bold sprinkled mid-sentence: bold UI labels and one warning per section only
+README.md:336: info: [long-sentence] sentence has 37 words (>30): split it
+README.md:340: info: [passive-voice] possible passive voice: '…is skipped…'
+README.md:340: info: [long-sentence] sentence has 41 words (>30): split it
+
+40 finding(s): 0 error, 0 warning, 40 info

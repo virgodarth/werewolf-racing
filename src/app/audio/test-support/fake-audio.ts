@@ -71,6 +71,8 @@ export class FakeNode {
   type = '';
   buffer: unknown = null;
   loop = false;
+  loopStart = 0;
+  loopEnd = 0;
   startedAt: number | null = null;
   stoppedAt: number | null = null;
   onended: (() => void) | null = null;
@@ -127,6 +129,14 @@ export class FakeAudioContext {
   createBuffer(channels: number, length: number, sampleRate: number) {
     const data = Array.from({ length: channels }, () => new Float32Array(length));
     return { numberOfChannels: channels, length, sampleRate, duration: length / sampleRate, getChannelData: (c: number) => data[c]! };
+  }
+  /** WI-20261216-01: a decode gives a 2 s stereo buffer of a constant 0.5, so the stored gain can be read back. */
+  decoded = 0;
+  decodeAudioData(_bytes: ArrayBuffer) {
+    this.decoded++;
+    const b = this.createBuffer(2, this.sampleRate * 2, this.sampleRate);
+    for (let c = 0; c < 2; c++) b.getChannelData(c).fill(0.5);
+    return Promise.resolve(b as unknown as AudioBuffer);
   }
   resume() {
     this.calls.push('resume');

@@ -2,7 +2,11 @@
 // the hidden tab, mute and the cue log. It reads views only and sends nothing back (BR-11, INV-1); nothing throws out.
 import { cueActions, type CueAction, type CueId, type CueView } from './cues';
 import { C13_CUT_S, createMixer, type Mixer } from './mixer';
-import { prewarm, synthVoice } from './synth';
+import { loadFile } from './loader';
+import { dropTunes, fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
+import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
+
+export { loadFile };
 
 /** One cue-log entry, the fields of Brief §6 only: cue IDs and times, no participant data (R-016, A-313). */
 export interface CueLogEntry {
@@ -14,7 +18,14 @@ export interface CueLogEntry {
   start_at: number | null;
   ramp_end_at: number | null;
   reason: 'locked' | 'hidden' | 'catch-up' | null;
+  /** The track ID that played, on C4 start entries only (FR-127, A-412); never a display name. */
+  tune?: TrackId;
+  /** v2, Q-84: the picked file track that was not ready at the race's first C4; `tune` is then race-beat. */
+  fallback_from?: FileTrackId;
 }
+
+/** A file track's readiness (AC-FE-10 b); synthesised tracks are always ready. */
+export type TrackStatus = 'loading' | 'ready' | 'failed';
 
 export interface AudioState {
   context_state: 'none' | 'suspended' | 'running';
@@ -28,6 +39,12 @@ export interface Audio {
   update(view: CueView): void;
   attach(ctx: BaseAudioContext): void;
   setMuted(on: boolean): void;
+  /** The race music for the next C4 (A-413); idempotent, and a C4 already playing keeps its buffer. */
+  setTune(track: TrackId): void;
+  /** `ready` for a synthesised track; for a file track `loading`, `ready` or `failed` (also when not picked). */
+  trackStatus(track: TrackId): TrackStatus;
+  /** Called on each status change of a file track; errors are logged (A-315). */
+  onTrackStatus: ((track: FileTrackId, status: TrackStatus) => void) | null;
   readonly log: readonly CueLogEntry[];
   readonly state: AudioState;
 }
@@ -42,6 +59,8 @@ export interface AudioEnv {
   doc: VisibilityDoc | null;
   /** Publish window.__audioLog and window.__audioState read-only (A-313). */
   publish: boolean;
+  /** The file loader; loader.ts's when absent (tests inject one). */
+  load?: (track: FileTrackId) => Promise<ArrayBuffer>;
 }
 
 const RACE = new Set(['Racing', 'FinalStretch', 'Finishing']);
@@ -88,25 +107,77 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   /** C5 started in this race, so C4 never comes back (FR-76). */
   let stretch = false;
   const log: CueLogEntry[] = [];
+  let tune: TrackId = 'race-beat';
+  /** The one file track held (A-454): its fetch and decode, then its prepared buffer while it stays picked. */
+  let file: { track: FileTrackId; status: TrackStatus; buffer: AudioBuffer | null } | null = null;
+  /** AC-FE-10 c: what this race's C4 plays, fixed at its first C4; cleared at GO (C3). */
+  let race: { tune: TrackId; fallback_from?: FileTrackId } | null = null;
+  let gotContext!: (c: BaseAudioContext) => void;
+  const context = new Promise<BaseAudioContext>((r) => (gotContext = r)); // Q-11: the decode waits for the unlock
+  const load = env.load ?? loadFile;
+
+  const raceTrack = () =>
+    (race ??= !isFileTrack(tune) ? { tune } : file?.track === tune && file.status === 'ready' ? { tune } : { tune: 'race-beat', fallback_from: tune });
 
   const entry = (cue: CueId, action: CueLogEntry['action'], eventAt: number, offset: number, extra: Partial<CueLogEntry> = {}) =>
-    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra });
+    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? raceTrack() : {}) });
+
+  const notify = (t: FileTrackId, s: TrackStatus) => {
+    try {
+      api.onTrackStatus?.(t, s);
+    } catch (e) {
+      console.error('audio: track status listener failed', e);
+    }
+  };
+
+  /** AC-FE-10 a, d, e: one fetch per pick, reused while it runs; a result for a track no longer picked is dropped. */
+  const fetchFile = (t: FileTrackId) => {
+    if (file?.track === t && file.status !== 'failed') return;
+    const me = { track: t, status: 'loading' as TrackStatus, buffer: null as AudioBuffer | null };
+    file = me;
+    notify(t, 'loading');
+    const settle = (buffer: AudioBuffer | null, e?: unknown) => {
+      if (file !== me) return;
+      if (tune !== t || (!buffer && e === undefined)) return void (file = null); // not picked any more: dropped
+      if (!buffer) console.error('audio: music file unavailable', e);
+      [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
+      notify(t, me.status);
+    };
+    load(t)
+      .then(async (bytes) => {
+        const c = await context;
+        // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
+        if (file !== me || tune !== t) return null;
+        return prepareFile(await c.decodeAudioData(bytes), FILES[t]);
+      })
+      .then((b) => settle(b), (e: unknown) => settle(null, e));
+  };
+
+  /** C4 plays the race's track: the decoded file, or a synthesised recipe; every other cue as WI-05 built it. */
+  const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => {
+    if (cue !== 'C4') return synthVoice(x, cue, out, at, note);
+    const r = raceTrack();
+    if (isFileTrack(r.tune) && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune], out, at);
+    return synthVoice(x, cue, out, at, note, isFileTrack(r.tune) ? 'race-beat' : r.tune);
+  };
 
   const attach = (c: BaseAudioContext) => {
     if (ctx) return;
     ctx = c;
     try {
       prewarm(c.sampleRate);
-      mixer = createMixer(c, synthVoice);
+      if (!isFileTrack(tune)) renderTrack(tune, c.sampleRate); // a pick made before the unlock (Q-02)
+      mixer = createMixer(c, voice);
       if (muted) mixer.setMuted(true, c.currentTime);
     } catch (e) {
       mixer = null; // A-315: a failing context leaves the instance silent
       console.error('audio: context unusable, staying silent', e);
     }
+    gotContext(c);
   };
 
   const track = (a: CueAction) => {
-    if (a.cue === 'C3') [ended, stretch] = [false, false];
+    if (a.cue === 'C3') [ended, stretch, race] = [false, false, null];
     if (a.cue === 'C5' && a.action === 'start') stretch = true;
     if ((a.action === 'start' && (a.cue === 'C9' || a.cue === 'C10' || a.cue === 'C13')) || a.action === 'cut' || (a.action === 'stop' && a.cue !== 'C11')) ended = true;
   };
@@ -199,7 +270,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     Object.defineProperty(window, '__audioState', { get: state, configurable: true });
   }
 
-  return {
+  const api: Audio = {
     update(view) {
       try {
         update(view);
@@ -216,9 +287,26 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
         console.error('audio: mute failed', e);
       }
     },
+    setTune(track) {
+      if (track === tune) return;
+      tune = track;
+      try {
+        if (isFileTrack(track)) {
+          dropTunes(); // RV-fe-1-02, Q-09: no synthesised tune's samples held beside the decoded file
+          return fetchFile(track); // R-024 (3): fetched only once picked
+        }
+        if (file && file.status !== 'loading') file = null; // AC-FE-10 e: release; a running fetch is kept for a re-pick
+        if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+      } catch (e) {
+        console.error('audio: track change failed', e); // A-315
+      }
+    },
+    trackStatus: (track) => (!isFileTrack(track) ? 'ready' : file?.track === track ? file.status : 'failed'),
+    onTrackStatus: null,
     log,
     get state() {
       return state();
     },
   };
+  return api;
 }

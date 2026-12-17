@@ -1,0 +1,9 @@
+# Impact: qa
+
+CodeGraph impact: unavailable (fill with `codegraph impact <symbol>` per changed symbol when indexed)
+
+- e2e/app-setup.spec.ts
+- e2e/audio-budget.spec.ts
+- e2e/audio-file.spec.ts
+- e2e/audio-flow.spec.ts
+- e2e/audio-levels.spec.ts
