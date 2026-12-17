@@ -8,7 +8,7 @@
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
-import { arenaStrings, createArena, preloadArt, type Lang } from './index';
+import { arenaStrings, createArena, preloadArt, type ArenaFlow, type Lang } from './index';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -31,6 +31,9 @@ declare global {
       raceAgain(): void;
       /** TC-05: centre the camera on this course share (0 to 1) for the scenery checks; null returns to the race camera. */
       viewAt(center: number | null): void;
+      /** The shell's flow and Verification's still, as screens/arena.ts sets them (AC-FE-07 b). */
+      setFlow(flow: ArenaFlow): void;
+      showStill(positions: readonly number[] | null): void;
       /** hold=1 only: leaves the start line (startRace). */
       start?: () => void;
       created: { arenas: number };
@@ -175,6 +178,8 @@ async function main(): Promise<void> {
     },
     setActive: (on: boolean) => handle.setActive(on),
     viewAt: (center: number | null) => arenaViewAt(handle, center),
+    setFlow: (flow: ArenaFlow) => handle.setFlow(flow),
+    showStill: (positions: readonly number[] | null) => handle.showStill(positions),
     destroy: () => handle.destroy(),
     newRace(list: string[]) {
       follow(game.stopRace(performance.now()));

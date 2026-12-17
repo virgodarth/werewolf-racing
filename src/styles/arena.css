@@ -611,3 +611,25 @@
   background: var(--scene-landmark-chip);
   font: 600 15px/18px var(--font-display);
 }
+
+/* WI-20261211-01 FR-98: the header location label (20 px Be Vietnam Pro 600 at 1080p, a 22 px pin, a 2 px plate-2 rule) */
+.ar-loc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 9.33px;
+  border-left: 1.33px solid var(--color-plate-2);
+  white-space: nowrap;
+}
+.ar-loc[hidden] {
+  display: none;
+}
+.ar-loc-icon {
+  width: 14.67px;
+  height: 14.67px;
+  fill: var(--color-muted-on-plate);
+}
+.ar-loc-name {
+  color: #fff;
+  font: 600 13.33px/1.2 var(--font-text);
+}

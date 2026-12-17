@@ -27,6 +27,12 @@ describe('arena strings (AC-FE-08 d)', () => {
     for (const gone of ['course', 'legend_density', 'cut']) expect(gone in vi).toBe(false);
   });
 
+  it('AC-FE-07 c: the five location labels, loc_prefix, arch_start, arch_finish and halfway in both languages (label)', () => {
+    const keys = ['loc_s1', 'loc_s2', 'loc_s3', 'loc_s4', 'loc_s5', 'loc_prefix', 'arch_start', 'arch_finish', 'halfway'] as const;
+    expect(keys.map((k) => arenaStrings.vi[k])).toEqual(['Quảng trường làng', 'Cánh đồng lúa', 'Bờ sông', 'Rừng tre', 'Lễ hội đèn lồng', 'Vị trí:', 'XUẤT PHÁT', 'ĐÍCH', 'Nửa đường']);
+    expect(keys.map((k) => arenaStrings.en[k])).toEqual(['Village square', 'Rice fields', 'Riverside', 'Bamboo grove', 'Lantern festival', 'Location:', 'START', 'FINISH', 'Halfway']);
+  });
+
   it('no string calls a role official (FR-38)', () => {
     for (const lang of ['vi', 'en'] as const) for (const v of Object.values(arenaStrings[lang])) expect(v).not.toMatch(/official|chính thức/i);
   });

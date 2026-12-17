@@ -19,7 +19,7 @@ import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
-import type { JourneyPlan } from './journey';
+import { shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, tagText } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -186,6 +186,7 @@ class ArenaScene extends Phaser.Scene {
   }
 }
 
+const LABEL_GONE: ReadonlySet<ArenaFlow> = new Set(['Verification', 'Podium', 'Results', 'Cancelled']);
 const cap1 = (p: number) => (p > 1 ? 1 : p < 0 ? 0 : p);
 
 export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHandle {
@@ -260,6 +261,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let still: number[] | null = null;
   let hold: number | null = null;
   let viewAt: number | null = null;
+  /** FR-98: the header's setting, held with 0.5% hysteresis in the direction of travel (A-333). */
+  let label: Setting = 0;
+  let labelCenter = 0;
   let prevState = '';
   let prevSeed: number | null = null;
   let racingSince: number | null = null;
@@ -362,6 +366,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       hold = null;
       racingSince = null;
       panStart = null;
+      label = 0;
+      labelCenter = 0;
     }
     if (state === 'RACING' && racingSince === null) racingSince = now;
     prevState = state;
@@ -407,6 +413,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const stepped = camera.step(target, followed, dt, reduced);
     const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
     trace.view = view;
+    label = shownLabel(label, view.center, Math.sign(view.center - labelCenter));
+    labelCenter = view.center;
     trace.followed = followed;
     // FR-27 pan timing for the report: from a change of followed runner until the view centre reaches its target.
     if (panStart === null || panStart.followed !== followed) panStart = { followed, at: now };
@@ -557,6 +565,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           now,
         },
         lead: leadShown,
+        // AC-FE-07 b: from the start line to Finishing; not on Verification's still or the screens after it
+        location: still === null && !LABEL_GONE.has(flow) ? label : null,
         now,
       });
       // Option D (row 40), harness only: lead changes and banners before the winner, and how spread the top 10 is.

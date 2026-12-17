@@ -4,6 +4,7 @@ import type { Role, Snapshot } from '../engine';
 import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, type ProgressPlan } from './progress';
+import type { Setting } from './journey';
 import { MARKERS_TOP } from './scenery-draw';
 import { TAG_CAP, tagText, type PlacedTag } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
@@ -50,6 +51,8 @@ export interface OverlayFrame {
   find: FindView;
   /** AC-FE-12 d: a lane that just took the lead (LeadAnnouncer), or null. */
   lead: number | null;
+  /** FR-98: the setting the header names, held by `shownLabel`; null from Verification on (AC-FE-07 b). */
+  location: Setting | null;
   now: number;
 }
 
@@ -59,6 +62,28 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?
   if (testId) e.dataset.testid = testId;
   return e;
 };
+
+const SVG = 'http://www.w3.org/2000/svg';
+/** 24 px icon-set shapes (A-357): the header pin, the leader's crown and the followed runner's triangle. */
+const ICONS = {
+  pin: 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',
+  crown: 'M2 7l5 4 5-7 5 7 5-4-2 12H4z',
+  triangle: 'M12 4l9 16H3z',
+} as const;
+export type IconKind = keyof typeof ICONS;
+
+/** An inline SVG icon, aria-hidden: its meaning is carried by hidden text (A-377). */
+export function icon(kind: IconKind, cls: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', `ar-icon ${cls}`);
+  svg.dataset.icon = kind;
+  const path = document.createElementNS(SVG, 'path');
+  path.setAttribute('d', ICONS[kind]);
+  svg.append(path);
+  return svg;
+}
 
 /** Whole seconds left, rounded up, as m:ss (FR-51, A-177: "1:00"). src/app/clock-text.ts writes the same for the FinalStretch panel. */
 export const clockText = (ms: number): string => {
@@ -73,6 +98,9 @@ export class Overlay {
   private readonly clockLabel = el('span', 'ar-clock-label');
   private readonly clock = el('span', 'ar-clock-digits');
   private readonly status = el('span', 'ar-status', 'arena-status');
+  private readonly loc = el('div', 'ar-loc', 'location-label');
+  private readonly locPrefix = el('span', 'ar-sr-only');
+  private readonly locName = el('span', 'ar-loc-name', 'location-name');
   private readonly boardTitle = el('h2');
   private board: HTMLOListElement | HTMLUListElement = el('ol', undefined, 'leaderboard-list');
   private boardBox: HTMLElement | null = null;
@@ -101,7 +129,7 @@ export class Overlay {
   private readonly follow = el('button', 'ar-follow', 'follow-leader');
   private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
-  private shown = { clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '', labels: '' };
+  private shown = { loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '', labels: '' };
   private last: { snap: Snapshot; frame: OverlayFrame } | null = null;
   private message: Message = null;
   private options: number[] = [];
@@ -120,7 +148,10 @@ export class Overlay {
     this.clockLabel.dataset.testid = 'race-clock-label';
     clockBox.append(this.clockLabel, this.clock);
     const top = el('header', 'ar-top');
-    top.append(this.brand, clockBox, this.status, this.controlsSlot);
+    // FR-98, A-341: the location label after the status chips; a hidden prefix, and no live region
+    this.loc.append(icon('pin', 'ar-loc-icon'), this.locPrefix, this.locName);
+    this.loc.hidden = true;
+    top.append(this.brand, clockBox, this.status, this.loc, this.controlsSlot);
     this.status.setAttribute('role', 'status'); // the chip's three changes are announced (RV-UX-09)
     const boardBox = el('aside', 'ar-board');
     this.boardBox = boardBox;
@@ -350,6 +381,7 @@ export class Overlay {
       Object.assign(el('span'), { textContent: s.start_line }),
       Object.assign(el('span'), { textContent: s.finish_line }),
     );
+    this.locPrefix.textContent = s.loc_prefix;
     this.findLabel.textContent = s.find_label;
     this.follow.textContent = s.follow;
   }
@@ -358,7 +390,7 @@ export class Overlay {
   setStrings(strings: ArenaStrings, lang: Lang): void {
     this.strings = strings;
     this.lang = lang;
-    this.shown = { ...this.shown, clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
+    this.shown = { ...this.shown, loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
     this.applyStatic();
     this.say(this.message);
     if (this.last) this.update(this.last.snap, this.last.frame);
@@ -390,6 +422,12 @@ export class Overlay {
             ? s.st_finished
             : s.st_countdown;
     if (status !== this.shown.status) this.status.textContent = this.shown.status = status;
+    const loc = frame.location === null ? '' : this.strings[`loc_s${frame.location + 1}` as `loc_s${1 | 2 | 3 | 4 | 5}`];
+    if (loc !== this.shown.loc) {
+      this.shown.loc = loc;
+      this.locName.textContent = loc;
+      this.loc.hidden = loc === '';
+    }
 
     const n = snap.participants.length;
     if (n !== this.shown.runners) {
