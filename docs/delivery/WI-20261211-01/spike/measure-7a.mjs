@@ -20,7 +20,7 @@ const quick = process.argv.includes('--quick');
 const PORT = 4180;
 const clocks = quick ? [60] : [60, 300];
 const seeds = quick ? [1] : [1, 2, 3];
-const modes = ['leader', 'find5'];
+const modes = full ? ['leader', 'search'] : ['leader', 'find5']; // 7.b: a found runner through the product's search (AC-FE-15 a)
 const BOUNDS = { median: 108, low1: 86, peakTextureMB: 62 }; // NFR-40 (DRV-02), R-011 / DRV-03
 const LEAD = { worstMs: 33, run: 3 }; // AC-FE-20 b2, DRV-13 proposed (Q-78, A-446): worst < 33 ms, no run of 3+ over 33 ms
 const URL = `http://127.0.0.1:${PORT}/arena.html`;
@@ -85,6 +85,16 @@ for (const clock of clocks) {
       const query = `n=200&seed=${seed}&clock=${clock}&lang=vi${mode === 'find5' ? '&find=5' : ''}`;
       const t0 = Date.now();
       await page.goto(`${URL}?${query}`);
+      if (mode === 'search') {
+        // AC-FE-15 a: 2 s after GO, the runner ranked 5th then is followed through the product's find field (type its
+        // number, Enter), as Task 6.a's find=5 held it
+        await page.getByTestId('arena-status').filter({ hasText: 'Đang diễn ra' }).waitFor({ timeout: 60_000 });
+        await page.waitForTimeout(2000);
+        const lane = Number(await page.locator('ol [data-testid=leaderboard-row]').nth(4).getAttribute('data-lane'));
+        await page.getByTestId('find-input').fill(String(lane + 1));
+        await page.getByTestId('find-input').press('Enter');
+        await page.getByTestId('find-input').blur();
+      }
       let perf = null;
       let timedOut = false;
       let shot = false;
@@ -123,13 +133,13 @@ const leadPass = rows.length === clocks.length * modes.length * seeds.length && 
 const addedKB = (head.gzipBytes - base.gzipBytes) / 1024;
 const date = new Date().toISOString().slice(0, 10);
 const table = rows
-  .map((r) => `| ${r.clock} s | ${r.mode === 'find5' ? 'find=5' : 'leader'} | ${r.seed} | ${r.medianFps?.toFixed(1)} | ${r.low1Fps?.toFixed(1)} | ${mb(r.peakTextureBytes ?? 0)} | ${r.tagCollisionFrames} | ${r.keyTagMissingFrames} | ${r.visibleTagsMean?.toFixed(1)} | ${r.racingFrames} | ${r.over20Share?.toFixed(3)} | ${ok(r) ? 'yes' : 'no'} |`)
+  .map((r) => `| ${r.clock} s | ${r.mode === 'find5' ? 'find=5' : r.mode === 'search' ? 'found (search)' : 'leader'} | ${r.seed} | ${r.medianFps?.toFixed(1)} | ${r.low1Fps?.toFixed(1)} | ${mb(r.peakTextureBytes ?? 0)} | ${r.tagCollisionFrames} | ${r.keyTagMissingFrames} | ${r.visibleTagsMean?.toFixed(1)} | ${r.racingFrames} | ${r.over20Share?.toFixed(3)} | ${ok(r) ? 'yes' : 'no'} |`)
   .join('\n');
 const report = `# Task ${full ? '7.b' : '7.a'} report (WI-20261211-01${quick ? ', QUICK run: not the gate' : ''})
 
 **NFR-40: ${pass ? 'PASS' : 'FAIL'}** · **Lead frames: ${leadPass ? 'PASS' : 'FAIL'}** · head \`${head.ref}\` · Chrome ${chromeVersion} headed, 1920x1080, 200 runners · ${date}
 
-${full ? 'All five settings and Stories 7.2 to 7.6.' : 'Band geometry: design O1 (AC-FE-18, rows at 476 + 101 r px at 1080p). Drawn: S2 Cánh đồng lúa, the S2-to-S3 blend, S3 Bờ sông, the halfway bridge with its "50%" banner chip, the egret and the sampan, on the baseline tags, markers and find. S1, S4 and S5 are the built village until Virgo\'s go (Q-56).'}
+${full ? 'All five settings and Stories 7.2 to 7.6: two-line tags on (role cap 18, A-421), the v4 band (O1), the leader followed and a found runner followed through the product\'s search.' : 'Band geometry: design O1 (AC-FE-18, rows at 476 + 101 r px at 1080p). Drawn: S2 Cánh đồng lúa, the S2-to-S3 blend, S3 Bờ sông, the halfway bridge with its "50%" banner chip, the egret and the sampan, on the baseline tags, markers and find. S1, S4 and S5 are the built village until Virgo\'s go (Q-56).'}
 
 | Bound | Target | Result |
 |---|---|---|
@@ -149,10 +159,10 @@ Lead frames: ${leadPass ? 'PASS' : 'FAIL'} against worst frame < ${LEAD.worstMs}
 
 | Clock | Follow | Seed | Lead banners | Worst frame ms | Frames over 33 ms | Longest run over 33 ms | Within gate |
 |---|---|---|---|---|---|---|---|
-${rows.map((r) => { const l = lead(r); return `| ${r.clock} s | ${r.mode === 'find5' ? 'find=5' : 'leader'} | ${r.seed} | ${l.banners} | ${l.worst.toFixed(1)} | ${l.over33} | ${l.run} | ${leadOk(r) ? 'yes' : 'no'} |`; }).join('\n')}
+${rows.map((r) => { const l = lead(r); return `| ${r.clock} s | ${r.mode === 'find5' ? 'find=5' : r.mode === 'search' ? 'found (search)' : 'leader'} | ${r.seed} | ${l.banners} | ${l.worst.toFixed(1)} | ${l.over33} | ${l.run} | ${leadOk(r) ? 'yes' : 'no'} |`; }).join('\n')}
 
 NFR-48 halfway: NOT RUN (Virgo, ${date})
-
+${full ? `NFR-48 overtake: NOT RUN (Virgo, ${date})\n` : ''}
 The viewer test (A-380) is Virgo's: five viewers, the bar covered, name where the race is within 3 s; record \`k/5 (Virgo, <date>)\` here.
 
 Raw rows: \`${full ? 'task-7b-mac.json' : 'task-7a-mac.json'}\`. Screenshots: \`task7a-*-racing.png\` (seed 1, mid-race).
