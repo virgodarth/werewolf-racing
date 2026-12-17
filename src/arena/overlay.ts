@@ -6,7 +6,7 @@ import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { MARKERS_TOP } from './scenery-draw';
-import { TAG_CAP, tagText, type PlacedTag } from './tags';
+import { TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
 /** What the find controls show this frame; arena.ts owns the FindCut state. */
@@ -54,6 +54,25 @@ export interface OverlayFrame {
   /** FR-98: the setting the header names, held by `shownLabel`; null from Verification on (AC-FE-07 b). */
   location: Setting | null;
   now: number;
+}
+
+/** What one tag shows (AC-FE-08): number for key tags only, the name, and the hidden text of a key tag. */
+interface TagContent {
+  kind: TagKind;
+  small: boolean;
+  num: string;
+  name: string;
+  sr: string;
+}
+
+/** A tag's parts, made once per pooled element; only changed text is written (R-016: textContent only). */
+interface TagParts {
+  sr: HTMLElement;
+  crown: SVGSVGElement;
+  tri: SVGSVGElement;
+  num: HTMLElement;
+  name: HTMLElement;
+  key: string;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?: string): HTMLElementTagNameMap[K] => {
@@ -114,6 +133,8 @@ export class Overlay {
   private boardMode = '';
   private boardLanes: readonly number[] = [];
   private readonly tagEls: HTMLElement[] = [];
+  private readonly tagParts = new Map<HTMLElement, TagParts>();
+  private readonly tagProbe = el('div', 'ar-tag ar-tag-probe');
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
   private readonly markerEls: HTMLElement[] = [];
@@ -186,11 +207,13 @@ export class Overlay {
 
     for (let i = 0; i < MAX_TAGS; i++) {
       const t = el('div', 'ar-tag', 'name-tag');
-      t.lang = 'vi'; // participant names are never translated
+      this.buildTag(t);
       t.hidden = true;
       this.tagEls.push(t);
     }
-    this.tagLayer.append(...this.tagEls);
+    this.buildTag(this.tagProbe);
+    this.tagProbe.setAttribute('aria-hidden', 'true');
+    this.tagLayer.append(...this.tagEls, this.tagProbe);
     for (let i = 0; i < MAX_MARKERS; i++) {
       const m = el('div', 'ar-marker');
       m.hidden = true;
@@ -390,6 +413,7 @@ export class Overlay {
   setStrings(strings: ArenaStrings, lang: Lang): void {
     this.strings = strings;
     this.lang = lang;
+    this.tagWidth.clear(); // the hidden prefixes change language
     this.shown = { ...this.shown, loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
     this.applyStatic();
     this.say(this.message);
@@ -519,21 +543,56 @@ export class Overlay {
     return this.boardRectCache;
   }
 
-  /** The measured width of a tag text, in stage px (cached: layout is read once per new text). */
-  tagSize(text: string, kind: string): { w: number; h: number } {
-    const key = `${kind}|${text}`;
+  /** The tag's parts: hidden prefix, crown and triangle icons, number, name (`lang="vi"`, never translated). */
+  private buildTag(t: HTMLElement): void {
+    const parts: TagParts = {
+      sr: el('span', 'ar-sr-only'),
+      crown: icon('crown', 'ar-tag-icon'),
+      tri: icon('triangle', 'ar-tag-icon'),
+      num: el('span', 'ar-tag-num'),
+      name: el('span', 'ar-tag-name'),
+      key: '',
+    };
+    parts.num.setAttribute('aria-hidden', 'true'); // the hidden prefix says the number
+    parts.name.lang = 'vi';
+    t.append(parts.sr, parts.crown, parts.tri, parts.num, parts.name);
+    this.tagParts.set(t, parts);
+  }
+
+  /** What a tag shows: the runner number (lane + 1, display only, FR-101) and the icons on key tags only. */
+  tagContent(snap: Snapshot, lane: number, kind: TagKind, small: boolean): TagContent {
+    const s = this.strings;
+    const n = lane + 1;
+    const pct = Math.min(100, Math.floor((snap.positions[lane] ?? 0) * 100));
+    const lead = fill(s.leader_sr, { n, p: pct });
+    const sr = kind === 'leader' ? lead : kind === 'followed' ? fill(s.following, { n }) : kind === 'both' ? `${lead}. ${fill(s.following, { n })}` : '';
+    return { kind, small, num: kind === 'plain' ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr };
+  }
+
+  private fillTag(t: HTMLElement, c: TagContent): void {
+    const p = this.tagParts.get(t) as TagParts;
+    const key = `${c.kind}|${c.small}|${c.num}|${c.name}|${c.sr}`;
+    if (p.key === key) return;
+    p.key = key;
+    if (p.sr.textContent !== c.sr) p.sr.textContent = c.sr;
+    p.crown.style.display = c.kind === 'leader' || c.kind === 'both' ? '' : 'none';
+    p.tri.style.display = c.kind === 'followed' || c.kind === 'both' ? '' : 'none';
+    if (p.num.textContent !== c.num) p.num.textContent = c.num;
+    p.num.hidden = c.num === '';
+    if (p.name.textContent !== c.name) p.name.textContent = c.name;
+  }
+
+  /** A tag's size in stage px, the icons and number included (AC-FE-08 e); layout is read once per new content. */
+  tagSize(c: TagContent): { w: number; h: number } {
+    const key = `${c.kind}|${c.small}|${c.num}|${c.name}`;
     let w = this.tagWidth.get(key);
     if (w === undefined) {
-      const probe = this.tagEls[MAX_TAGS - 1] as HTMLElement;
-      const was = { text: probe.textContent, hidden: probe.hidden, cls: probe.className };
-      probe.className = `ar-tag ${kind}`;
-      probe.textContent = text;
-      probe.hidden = false;
-      w = probe.offsetWidth;
-      Object.assign(probe, { textContent: was.text, hidden: was.hidden, className: was.cls });
+      this.tagProbe.className = `ar-tag ar-tag-probe ${c.kind}${c.small ? ' small' : ''}`;
+      this.fillTag(this.tagProbe, c);
+      w = this.tagProbe.offsetWidth;
       if (w > 0) this.tagWidth.set(key, w);
     }
-    return { w: w || text.length * 6 + 10, h: kind.includes('small') ? TAG_H_SMALL : TAG_H };
+    return { w: w || c.name.length * 6 + 10, h: c.small ? TAG_H_SMALL : TAG_H };
   }
 
   /** FR-52, R-016: HTML tags over the canvas, names through textContent only, no rank (A-187). */
@@ -544,9 +603,8 @@ export class Overlay {
         if (!t.hidden) t.hidden = true;
         return;
       }
-      const text = tagText(snap.participants[tag.lane]?.name ?? '');
-      if (t.textContent !== text) t.textContent = text;
-      const cls = `ar-tag ${tag.kind}${tag.small ? ' small' : ''}`;
+      this.fillTag(t, this.tagContent(snap, tag.lane, tag.kind, tag.small));
+      const cls = `ar-tag ${tag.kind}${tag.small ? ' small' : ''}${tag.pointer ? ` ptr-${tag.pointer}` : ''}`;
       if (t.className !== cls) t.className = cls;
       t.style.transform = `translate(${Math.round(tag.x)}px, ${Math.round(tag.y)}px)`;
       t.dataset.lane = String(tag.lane);

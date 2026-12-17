@@ -16,7 +16,7 @@ test('RV-FE-02: stopped in the countdown and dealt again, the board and name tag
   // Version 5 hooks: visible name tags (a pool of 50, hidden ones carry `hidden`) show only the new race's names.
   await expect
     .poll(async () => {
-      const tags = await page.locator('[data-testid=name-tag]:not([hidden])').allTextContents();
+      const tags = await page.locator('[data-testid=name-tag]:not([hidden]) .ar-tag-name').allTextContents(); // A-382: the name part (T-FE-10)
       return tags.length > 0 && tags.every((t) => FIXED.includes(t));
     })
     .toBe(true);

@@ -19,7 +19,7 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
       focusIsInput: document.activeElement?.getAttribute('data-testid') === 'find-input',
       value: (document.querySelector('[data-testid=find-input]') as HTMLInputElement).value,
       pin: document.querySelector('[data-testid=strip-pin]')?.textContent,
-      followedTag: document.querySelector('[data-testid=name-tag].followed:not([hidden])')?.textContent,
+      followedTag: document.querySelector('[data-testid=name-tag].followed:not([hidden]) .ar-tag-name')?.textContent,
       pressed: document.querySelector('[data-testid=follow-leader]')?.getAttribute('aria-pressed'),
       board: [...document.querySelectorAll('[data-testid=leaderboard-name]')].map((e) => e.textContent).sort(),
     }));

@@ -44,6 +44,8 @@ const vi = {
   arch_start: 'XUẤT PHÁT',
   arch_finish: 'ĐÍCH',
   halfway: 'Nửa đường',
+  leader_sr: 'Dẫn đầu: người chạy {n}, {p}%',
+  following: 'Đang theo dõi {n}',
 };
 
 export type ArenaStrings = Record<keyof typeof vi, string>;
@@ -88,6 +90,8 @@ const en: ArenaStrings = {
   arch_start: 'START',
   arch_finish: 'FINISH',
   halfway: 'Halfway',
+  leader_sr: 'Leader: runner {n}, {p}%',
+  following: 'Following {n}',
 };
 
 export const arenaStrings: { vi: ArenaStrings; en: ArenaStrings } = { vi, en };

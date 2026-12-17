@@ -20,7 +20,7 @@ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHos
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
 import { shownLabel, type JourneyPlan, type Setting } from './journey';
-import { layoutTags, tagText } from './tags';
+import { layoutTags, type TagKind } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
 export interface ArenaOptions {
@@ -539,12 +539,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
       });
       const board = overlay.boardRect();
+      // Q-08: no crown before GO; on the start line only a found runner carries the triangle.
+      const tagLeader = atStart ? null : leader;
+      const tagFollowed = atStart && found === null ? null : followed;
+      const kindOf = (l: number): TagKind => (l === tagLeader ? (l === tagFollowed ? 'both' : 'leader') : l === tagFollowed ? 'followed' : 'plain');
       const tags = layoutTags({
         figures,
         order: drawnRank, // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it)
-        leader,
-        followed: followed === leader ? null : followed,
-        size: (l, small) => overlay.tagSize(tagText(snap.participants[l]?.name ?? ''), `${l === leader ? 'leader' : l === followed ? 'followed' : 'plain'}${small ? ' small' : ''}`),
+        leader: tagLeader,
+        followed: tagFollowed,
+        size: (l, small) => overlay.tagSize(overlay.tagContent(snap, l, small ? 'plain' : kindOf(l), small)),
         area: AREA_BOX,
         avoid: board ? [board] : [],
       });

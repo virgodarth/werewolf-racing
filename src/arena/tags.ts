@@ -8,6 +8,8 @@ export const TAG_CAP = 50;
 /** The tag's centre sits at 55% of the figure's height, measured up from the feet. */
 const AT_HEIGHT = 0.55;
 const GAP = 4;
+/** FR-111, design tag.pointer: a key tag's pointer counts inside its box, 8 px at 1080p (stage px here). */
+export const TAG_POINTER = (8 * 720) / 1080;
 
 /** At most 18 code points of the NFC name; trailing spaces trimmed before "…". */
 export function tagText(raw: string): string {
@@ -21,7 +23,8 @@ export interface TagFigure {
   box: Box;
 }
 
-export type TagKind = 'leader' | 'followed' | 'plain';
+/** FR-99 to FR-101: `both` is the followed runner while it leads, one tag with both icons (AC-FE-08 d). */
+export type TagKind = 'leader' | 'followed' | 'both' | 'plain';
 
 export interface PlacedTag {
   lane: number;
@@ -31,15 +34,20 @@ export interface PlacedTag {
   hidden: boolean;
   /** Row 36: shrunk to the small size (12 px at 1080p, NFR-15's floor) because the full one did not fit. */
   small: boolean;
+  /** Box size, the pointer included. */
   w: number;
   h: number;
+  /** Key tags: the pointer at the right edge (tag behind the figure) or the bottom edge (tag above the head). */
+  pointer: 'right' | 'down' | null;
 }
 
 export interface TagInput {
   figures: readonly TagFigure[];
   /** Drawn lanes by rank. */
   order: readonly number[];
-  leader: number;
+  /** No leader before GO: no crown on the start line or in the countdown (Q-08). */
+  leader: number | null;
+  /** May equal `leader`: then one combined tag (AC-FE-08 d). */
   followed: number | null;
   /** The tag's size at full size, or at the small size. */
   size(lane: number, small: boolean): { w: number; h: number };
@@ -51,14 +59,26 @@ export interface TagInput {
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 const hit = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-/** Behind (left of) the figure at 55% of its height; above the head if that leaves the area; inside the area. */
-function place(f: TagFigure, w: number, h: number, area: Box): { x: number; y: number } {
+interface Spot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  pointer: PlacedTag['pointer'];
+}
+
+/**
+ * Behind (left of) the figure at 55% of its height; above the head if that leaves the area; inside the area. A key
+ * tag's pointer adds 8 px at 1080p to the side that faces the figure: the width behind, the height above (FR-111).
+ */
+function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean): Spot {
+  const p = ptr ? TAG_POINTER : 0;
   const figH = f.box.y1 - f.box.y0;
-  const behindX = f.box.x0 - GAP - w;
-  if (behindX >= area.x0) return { x: behindX, y: clamp(f.box.y1 - figH * AT_HEIGHT - h / 2, area.y0, area.y1 - h) };
+  const behindX = f.box.x0 - GAP - (w + p);
+  if (behindX >= area.x0) return { x: behindX, y: clamp(f.box.y1 - figH * AT_HEIGHT - h / 2, area.y0, area.y1 - h), w: w + p, h, pointer: ptr ? 'right' : null };
   // above the head, its right end no further forward than the figure's front
   const x = clamp(f.box.x1 - w, area.x0, area.x1 - w);
-  return { x, y: clamp(f.box.y0 - GAP - h, area.y0, area.y1 - h) };
+  return { x, y: clamp(f.box.y0 - GAP - (h + p), area.y0, area.y1 - (h + p)), w, h: h + p, pointer: ptr ? 'down' : null };
 }
 
 export function layoutTags(input: TagInput): PlacedTag[] {
@@ -73,11 +93,11 @@ export function layoutTags(input: TagInput): PlacedTag[] {
   let followedTag: { x: number; y: number } | null = null;
   for (const lane of walk.slice(0, TAG_CAP)) {
     const f = byLane.get(lane) as TagFigure;
-    const kind: TagKind = lane === leader ? 'leader' : lane === followed ? 'followed' : 'plain';
+    const kind: TagKind = lane === leader ? (lane === followed ? 'both' : 'leader') : lane === followed ? 'followed' : 'plain';
     const always = kind !== 'plain';
     let small = false;
-    let { w, h } = input.size(lane, false);
-    let { x, y } = place(f, w, h, area);
+    let spot = place(f, input.size(lane, false).w, input.size(lane, false).h, area, always);
+    let { x, y, w, h } = spot;
     let box = { x0: x, y0: y, x1: x + w, y1: y + h };
     const under = covered(box);
     if (always && under) {
@@ -86,7 +106,7 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
     // Checked after the move above, so a tag moved out from under the list still stacks (RV-FE2-04).
-    if (kind === 'leader' && followedTag && hit(box, shown[0] as Box)) {
+    if ((kind === 'leader' || kind === 'both') && followedTag && hit(box, shown[0] as Box)) {
       // the leader's tag stacks directly above the followed runner's
       x = followedTag.x;
       y = followedTag.y - h;
@@ -94,15 +114,16 @@ export function layoutTags(input: TagInput): PlacedTag[] {
     }
     if (!always && (shown.some((s) => hit(s, box)) || covered(box))) {
       // row 36: where crowded, try the small size before hiding
-      ({ w, h } = input.size(lane, true));
-      ({ x, y } = place(f, w, h, area));
+      const sm = input.size(lane, true);
+      spot = place(f, sm.w, sm.h, area, false);
+      ({ x, y, w, h } = spot);
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
       small = true;
     }
     const hidden = !always && (shown.some((s) => hit(s, box)) || !!covered(box));
     if (!hidden) shown.push(box);
     if (kind === 'followed') followedTag = { x, y };
-    out.push({ lane, x, y, kind, hidden, small, w, h });
+    out.push({ lane, x, y, kind, hidden, small, w, h, pointer: spot.pointer });
   }
   return out;
 }

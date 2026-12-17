@@ -12,7 +12,7 @@ const live = (p: Page) => p.getByTestId('find-live');
 const followedName = (p: Page) =>
   p.evaluate(() => {
     const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
-    return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.textContent ?? null;
+    return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden]) .ar-tag-name`)?.textContent ?? null; // A-382: the name part (T-FE-10)
   });
 const expectFollowed = (p: Page, name: string, timeout?: number) => expect.poll(() => followedName(p), { timeout }).toBe(name);
 /** The camera follows the leader: the followed lane is ranked 1st and its tag is the leader's. */
@@ -21,7 +21,7 @@ const expectLeaderFollowed = (p: Page) =>
     .poll(() =>
       p.evaluate(() => {
         const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
-        return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.classList.contains('leader') ?? false;
+        return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.matches('.leader, .both') ?? false; // A-382: the leader followed carries the combined tag (T-FE-10)
       }),
     )
     .toBe(true);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutTags, TAG_CAP, TAG_MAX, tagText, type TagFigure } from './tags';
+import { layoutTags, TAG_CAP, TAG_MAX, TAG_POINTER, tagText, type TagFigure } from './tags';
 import tagsSource from './tags.ts?raw';
 
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
@@ -120,5 +120,52 @@ describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
         const b = shown[j]!;
         expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).toBe(false);
       }
+  });
+});
+
+describe('marks: runner number, key tags, icons and pointer (AC-FE-08)', () => {
+  const two = [fig(1, 200, 300), fig(2, 600, 300)];
+
+  it('marks b, c, d: kinds leader, followed and both; the followed runner leading is one combined tag', () => {
+    const tags = layoutTags({ figures: two, order: [2, 1], leader: 2, followed: 1, size: () => size, area: AREA });
+    expect(tags.find((t) => t.lane === 2)!.kind).toBe('leader');
+    expect(tags.find((t) => t.lane === 1)!.kind).toBe('followed');
+    const both = layoutTags({ figures: two, order: [2, 1], leader: 2, followed: 2, size: () => size, area: AREA });
+    expect(both.filter((t) => t.lane === 2)).toHaveLength(1);
+    expect(both.find((t) => t.lane === 2)!.kind).toBe('both');
+    expect(both.find((t) => t.lane === 1)!.kind).toBe('plain');
+  });
+
+  it('marks: no leader before GO, so no crown tag on the start line (Q-08)', () => {
+    const tags = layoutTags({ figures: two, order: [1, 2], leader: null, followed: null, size: () => size, area: AREA });
+    expect(tags.every((t) => t.kind === 'plain' && t.pointer === null)).toBe(true);
+  });
+
+  it('marks e: the pointer counts inside a key tag\'s box: 8 px (1080p) wider behind the figure, taller above the head', () => {
+    expect(TAG_POINTER).toBeCloseTo(16 / 3, 6);
+    const [behind] = layoutTags({ figures: [fig(1, 400, 300)], order: [1], leader: null, followed: 1, size: () => size, area: AREA });
+    expect(behind).toMatchObject({ pointer: 'right', w: size.w + TAG_POINTER, h: size.h });
+    expect(behind!.x + behind!.w).toBeLessThanOrEqual(400 - 12); // the pointer's tip stays behind the figure
+    // at the left edge: above the head, the pointer at the bottom still points down at the figure
+    const [above] = layoutTags({ figures: [fig(1, 30, 300)], order: [1], leader: null, followed: 1, size: () => size, area: AREA });
+    expect(above).toMatchObject({ pointer: 'down', w: size.w, h: size.h + TAG_POINTER });
+    expect(above!.y + above!.h).toBeLessThanOrEqual(300 - 52);
+    expect(above!.x + above!.w).toBeGreaterThan(30 - 12); // over the figure, so the pointer lands on it
+    // plain tags carry no pointer
+    const plain = layoutTags({ figures: two, order: [1, 2], leader: 2, followed: null, size: () => size, area: AREA });
+    expect(plain.find((t) => t.lane === 1)!.pointer).toBeNull();
+  });
+
+  it('marks e: crowded, at most 50 tags; the two key tags never hide and never overlap another shown tag', () => {
+    const figures = Array.from({ length: 120 }, (_, l) => fig(l, 300 + (l % 12) * 22, 200 + Math.floor(l / 12) * 30));
+    const order = figures.map((f) => f.lane);
+    const tags = layoutTags({ figures, order, leader: 60, followed: 61, size: (_l, sm) => (sm ? { w: 50, h: 15 } : { w: 90, h: 20 }), area: AREA });
+    expect(tags.length).toBeLessThanOrEqual(TAG_CAP);
+    expect(tags.find((t) => t.lane === 60)!.hidden).toBe(false);
+    expect(tags.find((t) => t.lane === 61)!.hidden).toBe(false);
+    const shown = tags.filter((t) => !t.hidden);
+    const plainShown = shown.filter((t) => t.kind === 'plain');
+    for (const k of shown.filter((t) => t.kind !== 'plain'))
+      for (const p of plainShown) expect(k.x < p.x + p.w && p.x < k.x + k.w && k.y < p.y + p.h && p.y < k.y + k.h).toBe(false);
   });
 });
