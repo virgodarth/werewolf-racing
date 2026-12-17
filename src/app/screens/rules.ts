@@ -47,7 +47,6 @@ export function createRulesScreen(parent: HTMLElement, ctx: AppContext): Screen 
   fitStage(root, stage);
   return {
     show() {
-      ctx.placeToggles(controls);
       root.hidden = false;
       go.focus();
     },

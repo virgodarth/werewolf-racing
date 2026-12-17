@@ -1,4 +1,4 @@
-// Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15.
+// Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15. WI-20261211-01 AC-FE-19: the toggles on the race screen only.
 import { expect, test, type Page } from '@playwright/test';
 import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
 
@@ -26,6 +26,18 @@ const clipped = (page: Page) =>
     }
     return bad;
   }, OWNED);
+
+/**
+ * A-382 (T-FE-22, AC-FE-19 d): a screen without the toggles (VI/EN, sound, fullscreen are on the race screen only): none
+ * shows, the language set on the race screen holds, and nothing is clipped in it.
+ */
+async function noTogglesCheck(page: Page, label: string, lang: 'vi' | 'en'): Promise<void> {
+  for (const name of ['VI', 'EN']) await expect(page.getByRole('button', { name, exact: true }), label).toBeHidden();
+  await expect(page.getByRole('button', { name: /^(Âm thanh|Sound|Toàn màn hình|Fullscreen)$/ }), label).toBeHidden();
+  await expect(page.locator('html'), label).toHaveAttribute('lang', lang);
+  for (const r of await page.locator('[data-screen]:not([hidden]) .role-name').all()) await expect(r).toHaveAttribute('lang', lang);
+  expect(await clipped(page), `${label} ${lang}`).toEqual([]);
+}
 
 /** Switches language by the toggle and checks everything TC-15 asks of one screen state. */
 async function switchAndCheck(page: Page, label: string): Promise<void> {
@@ -77,15 +89,15 @@ for (const size of [
     test.setTimeout(180_000);
     await page.setViewportSize(size);
     await openApp(page, '?seed=8', 'ok', 'keep');
-    await switchAndCheck(page, 'Rules');
+    await noTogglesCheck(page, 'Rules', 'vi');
     await continueRules(page);
     const list = names(199);
     list.splice(0, 0, LONG_NAME); // lane 0: drawn in camera at the start
     await fillSetup(page, list, 30);
-    await switchAndCheck(page, 'Setup');
+    await noTogglesCheck(page, 'Setup', 'vi');
     await dealButton(page).click();
     await stateIs(page, 'READY', 10_000);
-    await switchAndCheck(page, 'Reveal');
+    await noTogglesCheck(page, 'Reveal', 'vi');
     await toLineButton(page).click();
     await flowIs(page, 'Ready');
     await switchAndCheck(page, 'start line');
@@ -103,9 +115,9 @@ for (const size of [
     await switchAndCheck(page, 'Finishing');
     await skipWhenOffered(page);
     await flowIs(page, 'Podium', 15_000);
-    await switchAndCheck(page, 'Podium');
+    await noTogglesCheck(page, 'Podium', 'vi');
     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
-    await switchAndCheck(page, 'Final results');
+    await noTogglesCheck(page, 'Final results', 'vi');
     // The stop path: Cancelled, then the standings
     await page.getByRole('button', { name: 'Đua lại' }).click();
     await flowIs(page, 'Ready');
@@ -114,6 +126,6 @@ for (const size of [
     await page.getByRole('button', { name: 'Dừng đua' }).click();
     await page.getByRole('button', { name: 'Dừng, không có người thắng' }).click();
     await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
-    await switchAndCheck(page, 'standings at stop');
+    await noTogglesCheck(page, 'standings at stop', 'vi');
   });
 }

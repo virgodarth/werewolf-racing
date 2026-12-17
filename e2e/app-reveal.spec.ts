@@ -1,6 +1,6 @@
 // Reveal (AC-FE-03, AC-FE-04, AC-FE-07 b): TC-07, TC-08, TC-21.
 import { expect, test } from '@playwright/test';
-import { dealButton, evidence, fillSetup, LONG_NAME, names, openApp, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import { dealButton, evidence, fillSetup, langFromStartLine, LONG_NAME, names, openApp, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 
 import { foldName as fold } from '../src/arena/find'; // the A-66 fold itself, not a copy (RV-QA-09)
 
@@ -49,7 +49,8 @@ test('TC-07 a: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
   await expect(v060).toHaveAttribute('lang', 'vi');
   await expect(page.locator('.card-name').first()).toHaveAttribute('lang', 'vi');
   await evidence(page, 'reveal-success-vi');
-  await setLang(page, 'en');
+  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: set there, kept for the next Reveal (A-441)
+  await toReveal(page, list, 60);
   await expect(page.locator('.reveal-summary')).toHaveText('200 runners, 195 roles · 5 roles dealt twice');
   await expect(page.locator('.role-name', { hasText: 'Alibi Maker' }).first()).toHaveAttribute('lang', 'en');
   await evidence(page, 'reveal-success-en');
@@ -81,8 +82,8 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     const heldMs = (await page.evaluate(() => performance.now())) - shownAt;
     expect(heldMs).toBeGreaterThan(2_000);
     expect(heldMs).toBeLessThan(4_000);
-    await setLang(page, 'en');
-    await expect(page.locator('.find-live')).toHaveText('Found Thu Hà');
+    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
+    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
     await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('thu');
     await expect(card).toHaveClass(/found/);
     await evidence(page, 'reveal-success-find-one-en');
@@ -93,7 +94,9 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     await expect(page.locator('.find-option')).toHaveText(['Linh An', 'Linh Bảo', 'Linh Chi']);
     await expect(page.locator('.find-live')).toHaveText('3 người khớp. Chọn một:');
     await evidence(page, 'reveal-error-find-many-vi');
-    await setLang(page, 'en');
+    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
+    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
+    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('Linh');
     await expect(page.locator('.find-live')).toHaveText('3 runners match. Pick one:');
     await evidence(page, 'reveal-error-find-many-en');
     await page.getByRole('button', { name: 'Linh Bảo' }).click();
@@ -116,7 +119,9 @@ test.describe('TC-08: Find a name on the Reveal', () => {
     await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Quang');
     await expect(page.locator('.find-live')).toHaveText('Không tìm thấy “Quang”');
     await evidence(page, 'reveal-error-find-none-vi');
-    await setLang(page, 'en');
+    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
+    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
+    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('Quang');
     await expect(page.locator('.find-live')).toHaveText('No runner named “Quang”');
     await evidence(page, 'reveal-error-find-none-en');
   });
@@ -134,11 +139,10 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
   await expect(page.locator('.art-progress')).toHaveText(/^Đang tải nhân vật \d+\/195$/);
   await expect(page.locator('.badge')).toBeVisible();
   await evidence(page, 'reveal-loading-art-vi');
-  await setLang(page, 'en');
-  await expect(page.locator('.art-progress')).toHaveText(/^Loading characters \d+\/195$/);
-  await evidence(page, 'reveal-loading-art-en');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: the first Reveal comes before any race, so its English loading line is not reachable
   await stateIs(page, 'READY');
   await toLineButton(page).click();
+  await setLang(page, 'en'); // on the start line; kept for the Podium
   await raceToPodium(page);
   const canvas = page.locator('canvas.victory');
   await expect(canvas).toHaveAttribute('data-source', 'placeholder');
@@ -151,6 +155,4 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
   });
   expect(coloured).toBeGreaterThan(100);
   await evidence(page, 'podium-loading-placeholder-en');
-  await setLang(page, 'vi');
-  await evidence(page, 'podium-loading-placeholder-vi');
 });

@@ -238,7 +238,6 @@ export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen
       findInput.value = '';
       runFind();
       build();
-      ctx.placeToggles(controls);
       root.hidden = false;
       // After Deal the roles: face-down, then flip and revealDone. After Race again: face-up in READY (Q-13).
       flipping = next.state === 'CHARACTER_REVEAL';

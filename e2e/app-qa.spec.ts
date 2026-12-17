@@ -1,7 +1,7 @@
 // QA lane, WI-20261204-03: the cases FE's app-*.spec.ts do not carry. IDs are WI-03's TC-Qnn (WI-02's TC-Q02, Q11 to Q14, Q19 and Q25 live in qa-harness.spec.ts).
 // Covered elsewhere: Q01, Q05, Q06 (app-setup, app-stop), Q07 (app-reveal), Q11, Q12 (app-stop), Q17 partly (app-setup), Q21 (TC-19), Q25 (app-setup TC-23).
 import { expect, test } from '@playwright/test';
-import { app, dealButton, fillSetup, names, openApp, flowIs, raceToPodium, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import { app, dealButton, fillSetup, langFromStartLine, names, openApp, flowIs, raceToPodium, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 
 
 test('WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ', async ({ page }) => {
@@ -101,7 +101,7 @@ test('WI-03 TC-Q17: a 500 and a network failure both show role data unavailable'
 
 test('WI-03 TC-Q18: a reload returns to Vietnamese (G-05)', async ({ page }) => {
   await openApp(page);
-  await setLang(page, 'en');
+  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.reload();
   await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
@@ -122,9 +122,12 @@ test('WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scro
   }
 });
 
-test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on every screen, Stop race before them', async ({ page }) => {
+test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on the race screen, Stop race before them', async ({ page }) => {
   test.setTimeout(60_000);
   await openApp(page);
+  // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only: none on Setup; the first time they show is the start line
+  await expect(page.getByRole('button', { name: /^(Âm thanh|Sound)$/ })).toHaveCount(0);
+  await toReady(page, names(5), 120);
   const sound = page.getByRole('button', { name: /^(Âm thanh|Sound)$/ });
   const vi = page.getByRole('button', { name: 'VI', exact: true });
   const topRight = async () => {
@@ -140,9 +143,6 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
   await sound.click();
   const after = await sound.getAttribute('aria-pressed');
   expect(after).not.toBe(before);
-  await toReady(page, names(5), 120);
-  await topRight();
-  await expect(sound).toHaveAttribute('aria-pressed', after!);
   await startButton(page).click();
   await stateIs(page, 'RACING', 10_000);
   await topRight();
@@ -166,8 +166,8 @@ test('WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view', 
 
 test('WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language', async ({ page }) => {
   await openApp(page, '?seed=5');
+  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only; kept for the Reveal
   await toReveal(page, names(200), 60);
-  await setLang(page, 'en');
   const v = page.getByText(/^Blacksmith Apprentice$/).first();
   await expect(v).toBeAttached();
   await expect(v).toHaveAttribute('lang', 'en');

@@ -737,3 +737,7 @@
   font: 600 9.33px/1.2 var(--font-text);
   white-space: nowrap;
 }
+/* AC-FE-19 a, A-440: the top-bar toggles show from the start line to Finishing; Verification's still is not racing. */
+.ar-root[data-still] .toggles {
+  display: none;
+}

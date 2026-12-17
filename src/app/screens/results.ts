@@ -62,7 +62,6 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
     show(next) {
       snap = next;
       render();
-      ctx.placeToggles(controls);
       root.hidden = false;
       rest.scrollTop = 0;
       again.focus();

@@ -9,11 +9,12 @@ test('TC-02 unlock: the context is not running before a gesture and is running b
   await openApp(page, '?seed=4602', 'ok', 'keep');
   await audioLoaded(page);
   expect((await audioState(page))!.context_state).not.toBe('running');
-  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(soundButton(page)).toHaveCount(0); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only (A-444); AC-FE-19 e: the unlock still comes from the first gesture
   await evidence(page, 'sound-toggle-loading');
   await continueRules(page);
   await expect.poll(async () => (await audioState(page))!.context_state).toBe('running');
   await toReady(page, names(8), 30);
+  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
   await startButton(page).click();
   await expect.poll(async () => starts(await audioLog(page)).filter((c) => c === 'C1').length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
   expect((await audioState(page))!.context_state).toBe('running');

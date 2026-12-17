@@ -1,6 +1,6 @@
 // Verification, the Podium and Final results (WI-20261210-01 AC-FE-22), 30 s preset with Xem kết quả (A-209).
 import { expect, test } from '@playwright/test';
-import { evidence, flowIs, names, openApp, screen, setLang, skipWhenOffered, startButton, toReady } from './app-helpers';
+import { evidence, flowIs, names, openApp, screen, skipWhenOffered, startButton, toReady } from './app-helpers';
 
 test.setTimeout(120_000);
 test.use({ viewport: { width: 1920, height: 1080 } });
@@ -55,10 +55,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   await expect(page.getByRole('button', { name: 'Kết quả chung cuộc' })).toBeFocused();
   await expect(steps.nth(1).getByTestId('podium-detail')).toHaveText(/^\d+,\d\d giây$/);
   await evidence(page, 'podium-success-vi');
-  await setLang(page, 'en');
-  await expect(page.getByRole('button', { name: 'Final results' })).toBeVisible();
-  await evidence(page, 'podium-success-en');
-  await setLang(page, 'vi');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: the Podium has no VI/EN; its English is checked in app-reveal TC-21, set on the start line
 
   // Final results
   await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
@@ -76,9 +73,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   const text = await page.evaluate(() => document.body.innerText);
   expect(text.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
   await evidence(page, 'results-success-vi');
-  await setLang(page, 'en');
-  await expect(res.getByTestId('results-detail').filter({ hasText: 'DNF' }).first()).toBeVisible();
-  await evidence(page, 'results-success-en');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: Final results has no VI/EN; the language set while racing carries over (toggles-race-only.spec.ts)
 });
 
 test('(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên"', async ({ page }) => {

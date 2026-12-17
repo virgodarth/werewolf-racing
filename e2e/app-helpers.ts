@@ -68,6 +68,23 @@ export async function skipWhenOffered(page: Page, timeout = 60_000): Promise<voi
 export const setLang = (page: Page, lang: 'vi' | 'en') =>
   page.getByRole('button', { name: lang === 'vi' ? 'VI' : 'EN', exact: true }).click();
 
+/**
+ * WI-20261211-01 AC-FE-19 (A-382, A-441): VI/EN sits in the race screen's top bar only, and the language chosen there
+ * stays for every later screen of the page load. From Setup (dealing two runners) or the Reveal: set the language on
+ * the start line, then Cuộc đua mới back to Setup.
+ */
+export async function langFromStartLine(page: Page, lang: 'vi' | 'en'): Promise<void> {
+  if (await screen(page, 'reveal').isVisible()) {
+    await toLineButton(page).click();
+    await flowIs(page, 'Ready', 10_000);
+  } else await toReady(page, names(2), 30);
+  await setLang(page, lang);
+  await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+  await flowIs(page, /Rules|Assembly/, 10_000);
+  if ((await app(page).getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+  await flowIs(page, 'Assembly', 10_000);
+}
+
 /** One screenshot per built state, named `<screen>-<state>-<lang>.png` (the run's evidence, outside the repo). */
 export async function evidence(page: Page, file: string): Promise<void> {
   const dir = process.env.EVIDENCE_DIR;

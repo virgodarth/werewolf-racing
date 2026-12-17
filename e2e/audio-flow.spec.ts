@@ -1,7 +1,7 @@
 // AC-FE-04 b, AC-FE-05, AC-FE-08, AC-FE-09; TC-01, TC-03, TC-04, TC-06, TC-07, TC-10: cues in the real app, read from
 // the cue log the audio module publishes (Brief §6), in Chrome with the autoplay policy that needs a gesture (Q-24).
 import { expect, test, type Page } from '@playwright/test';
-import { app, evidence, flowIs, names, openApp, raceToPodium, screen, startButton, toReady } from './app-helpers';
+import { app, continueRules, evidence, flowIs, names, openApp, raceToPodium, screen, startButton, toReady } from './app-helpers';
 import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, reportOutputLatency, setVisibility, soundButton, starts } from './audio-helpers';
 
 test.use(AUTOPLAY_LAUNCH);
@@ -122,6 +122,9 @@ test('TC-07 mute: off at −60 dB, aria-pressed false and the crossed speaker; r
   expect((await audioState(page))!).toMatchObject({ muted: false, bed: 'C4', voices: 0 });
   await sound.click();
   await page.reload();
+  await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+  await continueRules(page);
+  await toReady(page, names(3), 30); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only: a reload's sound state is read on the start line
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
   await audioLoaded(page);
   expect((await audioState(page))!.muted).toBe(false);
@@ -157,8 +160,8 @@ async function recordTwins(page: Page): Promise<void> {
 async function twinsOfTc01(page: Page, muted: boolean): Promise<string[]> {
   await openApp(page, `?seed=${TC01_SEED}`);
   await audioLoaded(page);
-  if (muted) await soundButton(page).click();
   await toReady(page, names(8), 30);
+  if (muted) await soundButton(page).click(); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only
   await recordTwins(page);
   await startButton(page).click();
   await flowIs(page, 'FinalStretch', 30_000);
@@ -195,8 +198,8 @@ test('TC-10 visual twins: with sound muted every cued event shows its visual sta
 test('TC-10 visual twin of a stop with sound muted: the Cancelled notice with role="alert"', async ({ page }) => {
   await openApp(page, `?seed=${TC01_SEED}`);
   await audioLoaded(page);
-  await soundButton(page).click();
   await toReady(page, names(8), 30);
+  await soundButton(page).click(); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only
   await startButton(page).click();
   await flowIs(page, 'Racing', 10_000);
   await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).click();

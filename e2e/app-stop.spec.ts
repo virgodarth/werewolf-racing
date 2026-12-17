@@ -64,10 +64,7 @@ test('TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the s
   const again = page.getByRole('button', { name: 'Cuộc đua mới' });
   await expect(again).toBeFocused();
   await evidence(page, 'standings-success-vi');
-  await setLang(page, 'en');
-  await expect(standings).toContainText('Positions at stop');
-  await evidence(page, 'standings-success-en');
-  await setLang(page, 'vi');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: Cancelled has no VI/EN
   // (d) its one action shows the Rules card, then Setup with names and clock kept
   await again.click();
   await flowIs(page, 'Rules');

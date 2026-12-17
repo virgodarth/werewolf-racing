@@ -292,7 +292,6 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       showRules.checked = ctx.options.get().showRules;
       music.value = ctx.options.get().tune; // FR-121: the session's pick, race-beat on a fresh load
       choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
-      ctx.placeToggles(controls);
       root.hidden = false;
       onInput();
       if (deal.getAttribute('aria-disabled') === 'false') deal.focus();

@@ -170,7 +170,6 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     show(next) {
       snap = next;
       render();
-      ctx.placeToggles(controls);
       root.hidden = false;
       token++;
       for (const p of next.places ?? []) {

@@ -1,6 +1,6 @@
 // Rules card and Setup (WI-20261210-01 AC-FE-18; WI-03 TC-01 to TC-05, TC-19, TC-23).
 import { expect, test } from '@playwright/test';
-import { app, continueRules, dealButton, evidence, fillSetup, flowIs, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 import type { Page } from '@playwright/test';
 
 const ROSTER = '**/role-roster-195-*.json';
@@ -19,7 +19,8 @@ test('TC-01: the roster loads at start and Setup is usable', async ({ page }) =>
   await fillSetup(page, ['An', 'Bình', 'Chi']);
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
   await evidence(page, 'setup-success-vi');
-  await setLang(page, 'en');
+  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: set there, kept for Setup (A-441)
+  await fillSetup(page, ['An', 'Bình', 'Chi']);
   await evidence(page, 'setup-success-en');
   await fillSetup(page, []);
   await evidence(page, 'setup-empty-en');
@@ -40,9 +41,7 @@ test('Setup loading: usable at once while the roster check runs', async ({ page 
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(dealReason(page)).toHaveText('Đang tải dữ liệu vai…');
   await evidence(page, 'setup-loading-vi');
-  await setLang(page, 'en');
-  await expect(dealReason(page)).toHaveText('Loading the role data…');
-  await evidence(page, 'setup-loading-en');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: before the first race the page is in Vietnamese, so the English loading line is not reachable
   release();
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
 });
@@ -64,8 +63,7 @@ for (const [label, answer, panel] of broken) {
     await expect(app(page)).not.toHaveAttribute('data-state', /./);
     if (label === 'status 404') {
       await evidence(page, 'setup-error-unavailable-vi');
-      await setLang(page, 'en');
-      await evidence(page, 'setup-error-unavailable-en');
+      // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: no race can start without the roster, so English is not reachable here
     }
   });
 }
@@ -84,9 +82,7 @@ test('TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_
   await fillSetup(page, ['An']);
   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
   await evidence(page, 'setup-error-invalid-vi');
-  await setLang(page, 'en');
-  await expect(alert).toContainText('Cannot start: the role data has 1 error.');
-  await evidence(page, 'setup-error-invalid-en');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: no race can start with an invalid roster, so English is not reachable here
 });
 
 test.describe('TC-03: Setup blocks an invalid list or clock', () => {
@@ -122,7 +118,8 @@ test.describe('TC-03: Setup blocks an invalid list or clock', () => {
     await expect(page.locator('.issues li')).toHaveCount(6);
     await expect(page.getByText('Và 2 lỗi khác. Sửa các lỗi trên để xem tiếp.')).toBeVisible();
     await evidence(page, 'setup-error-issues-vi');
-    await setLang(page, 'en');
+    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
+    await fillSetup(page, ['x', 'x', 'y', 'y', 'z', 'z', 'w', 'w', 'v', 'v', 'u', 'u', 't', 't']);
     await expect(page.getByText('And 2 more issues. Fix the ones above to see them.')).toBeVisible();
     await evidence(page, 'setup-error-issues-en');
   });
@@ -142,7 +139,7 @@ test('TC-04: the credit names the roster as original and unofficial; no visible 
   await expect(page.locator('.screen-setup .credit')).toHaveText(
     'Bộ vai: Ma Sói: The Grand Grimoire, bộ vai gốc không chính thức, lấy cảm hứng từ Ultimate Deluxe.',
   );
-  await setLang(page, 'en');
+  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
   await expect(page.locator('.screen-setup .credit')).toHaveText('Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.');
   // What the page shows; the string tables themselves are checked in src/app/seam.test.ts.
   const texts = await page.evaluate(() => document.body.innerText);
@@ -198,21 +195,21 @@ test('TC-19: a name that looks like markup stays text, and no name leaves the pa
 test('TC-23: no fullscreen in this browser; the sound toggle only flips its state', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false }));
   await openApp(page);
+  await toReady(page, ['An'], 30); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only (AC-FE-19 d): the toggles are reached on the start line
   const fs = page.getByRole('button', { name: 'Toàn màn hình' });
   await expect(fs).toHaveAttribute('aria-disabled', 'true');
   await expect(fs).toHaveAccessibleDescription('Trình duyệt này không hỗ trợ toàn màn hình.');
   await fs.focus();
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
-  await fillSetup(page, ['An']);
   const sound = page.getByRole('button', { name: 'Âm thanh' });
-  const before = await page.locator('.screen-setup .app-stage').innerText();
+  const before = await page.getByTestId('leaderboard-list').innerText();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await expect(sound).toBeFocused();
-  await expect.poll(() => page.locator('.screen-setup .app-stage').innerText()).toBe(before);
-  await expect(page.locator('#setup-names')).toHaveValue('An');
+  await expect.poll(() => page.getByTestId('leaderboard-list').innerText()).toBe(before);
+  await expect(app(page)).toHaveAttribute('data-flow', 'Ready');
   await evidence(page, 'toggles-error-fullscreen-vi');
   await setLang(page, 'en');
   await expect(page.getByRole('button', { name: 'Fullscreen' })).toHaveAccessibleDescription('Fullscreen is not available in this browser.');
@@ -229,7 +226,12 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
     await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeFocused();
     await expect(card.getByText(/bộ vai gốc không chính thức/)).toBeVisible();
     await evidence(page, 'rules-success-vi');
+    // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: set on the start line, the language stays for the Rules card New race shows
+    await continueRules(page);
+    await toReady(page, names(2), 30);
     await setLang(page, 'en');
+    await page.getByRole('button', { name: 'New race' }).click();
+    await flowIs(page, 'Rules');
     await expect(card.getByText('How the race works')).toBeVisible();
     await evidence(page, 'rules-success-en');
     await continueRules(page);
@@ -348,12 +350,12 @@ test.describe('AC-FE-05: race music', () => {
   test('(d) music: changing the language changes the label and the names and keeps the pick', async ({ page }) => {
     await openApp(page);
     await music(page).selectOption('jingle-bells');
-    await setLang(page, 'en');
+    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only; the pick survives New race (e)
     await expect(page.locator('label[for=setup-music]')).toHaveText('Race music');
     await expect(music(page).locator('option')).toHaveText(TRACK_NAMES.en);
     await expect(music(page)).toHaveValue('jingle-bells');
     await evidence(page, 'setup-music-success-en');
-    await setLang(page, 'vi');
+    await langFromStartLine(page, 'vi');
     await expect(music(page)).toHaveValue('jingle-bells');
     await expect(music(page).locator('option:checked')).toHaveText('Chuông ngân vang');
     await evidence(page, 'setup-music-success-vi');
@@ -405,7 +407,7 @@ test.describe('AC-FE-05: race music', () => {
       await page.setViewportSize(size);
       await openApp(page);
       for (const lang of ['vi', 'en'] as const) {
-        await setLang(page, lang);
+        if (lang === 'en') await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
         const m = await page.evaluate(() => {
           const sel = document.querySelector<HTMLSelectElement>('#setup-music')!;
           const label = document.querySelector<HTMLElement>('label[for=setup-music]')!;
@@ -472,12 +474,10 @@ test.describe('AC-FE-12: race music file status', () => {
     await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 100 });
     console.log(`music status shown in ${Date.now() - t0} ms (includes the round trip)`);
     await evidence(page, 'setup-music-file-loading-vi');
-    await setLang(page, 'en');
-    await expect(musicStatus(page)).toHaveText(LOADING.en);
-    await evidence(page, 'setup-music-file-loading-en');
+    // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: switching to English needs a race in between, which lets the held file load; the English failure text is checked in (c)
     release();
     await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
-    await evidence(page, 'setup-music-file-success-en');
+    await evidence(page, 'setup-music-file-success-vi');
     await music(page).selectOption('jingle-bells');
     await expect(musicStatus(page)).toHaveText('');
   });
@@ -490,8 +490,13 @@ test.describe('AC-FE-12: race music file status', () => {
     await fillSetup(page, ['An', 'Bình']);
     await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
     for (const lang of ['vi', 'en'] as const) {
-      await setLang(page, lang);
-      await expect(musicStatus(page)).toHaveText(FAILED[lang]);
+      if (lang === 'en') {
+        await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only; New race keeps the pick, so pick again to fail again
+        await music(page).selectOption('race-beat');
+        await music(page).selectOption('north-pole-gp');
+        await fillSetup(page, ['An', 'Bình']);
+      }
+      await expect(musicStatus(page)).toHaveText(FAILED[lang], { timeout: 15_000 });
       const clip = await musicStatus(page).evaluate((e) => {
         const form = document.querySelector('.setup-form')!.getBoundingClientRect();
         const r = e.getBoundingClientRect();

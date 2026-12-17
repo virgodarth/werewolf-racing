@@ -58,7 +58,6 @@ export function createCancelledScreen(parent: HTMLElement, ctx: AppContext): Scr
       shownAt = performance.now();
       phase = 'standings';
       setPhase('notice');
-      ctx.placeToggles(controls);
       root.hidden = false;
       notice.focus(); // the stop dialog that held focus is gone with the race screen
     },

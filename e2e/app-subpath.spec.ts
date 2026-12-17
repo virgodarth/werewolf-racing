@@ -1,7 +1,7 @@
 // No WebGL, and the build under a GitHub Pages project path (AC-FE-11 b, AC-FE-12): TC-17, TC-18.
 import { existsSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { app, dealButton, evidence, fillSetup, names, openApp, raceToPodium, setLang, toReady } from './app-helpers';
+import { app, dealButton, evidence, fillSetup, names, openApp, raceToPodium, toReady } from './app-helpers';
 
 // The second preview's origin: 4174 by playwright.config.ts; a run on other ports (another preview holds 4173/4174) sets it.
 const SUBPATH_ORIGIN = process.env.E2E_SUBPATH_ORIGIN ?? 'http://127.0.0.1:4174';
@@ -22,18 +22,12 @@ test('TC-17: no WebGL blocks the game with a panel on Setup', async ({ page }) =
   await page.keyboard.press('Enter');
   await expect(app(page)).not.toHaveAttribute('data-state', /./);
   await evidence(page, 'setup-error-webgl-vi');
-  await setLang(page, 'en');
-  await expect(page.getByRole('alert')).toHaveText('This browser cannot draw the race because WebGL is unavailable. Dealing is off.');
-  // NFR-14 for the panel TC-15 never reaches: no clipping or ellipsis in either language.
-  for (const lang of ['en', 'vi'] as const) {
-    await setLang(page, lang);
-    const fit = await page.getByRole('alert').locator('p').evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, sh: e.scrollHeight, ch: e.clientHeight, to: getComputedStyle(e).textOverflow }));
-    expect(fit.sw).toBeLessThanOrEqual(fit.cw);
-    expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1);
-    expect(fit.to).not.toBe('ellipsis');
-  }
-  await setLang(page, 'en');
-  await evidence(page, 'setup-error-webgl-en');
+  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: with no WebGL no race starts, so English is not reachable here.
+  // NFR-14 for the panel TC-15 never reaches: no clipping or ellipsis.
+  const fit = await page.getByRole('alert').locator('p').evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, sh: e.scrollHeight, ch: e.clientHeight, to: getComputedStyle(e).textOverflow }));
+  expect(fit.sw).toBeLessThanOrEqual(fit.cw);
+  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1);
+  expect(fit.to).not.toBe('ellipsis');
 });
 
 test('TC-18: the build works from a project path', async ({ page }) => {

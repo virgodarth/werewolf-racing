@@ -126,3 +126,11 @@ describe('music file seams', () => {
     for (const x of Object.values(FILES)) expect(x.file).toMatch(/^music\/[\w-]+\.(mp3|ogg|m4a|wav)$/);
   });
 });
+
+// WI-20261211-01 AC-FE-19 a (A-444): the top-bar toggles are placed by the race screen only.
+describe('top-bar toggles seam', () => {
+  it('ctx.placeToggles is called only by screens/arena.ts', () => {
+    const callers = Object.keys(SOURCES).filter((p) => shipped(p) && /\bplaceToggles\(/.test(SOURCES[p] as string) && !/placeToggles\(host/.test(SOURCES[p] as string) && !p.endsWith('/context.ts'));
+    expect(callers).toEqual(['/src/app/screens/arena.ts']);
+  });
+});
