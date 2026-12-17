@@ -135,29 +135,31 @@ const date = new Date().toISOString().slice(0, 10);
 const table = rows
   .map((r) => `| ${r.clock} s | ${r.mode === 'find5' ? 'find=5' : r.mode === 'search' ? 'found (search)' : 'leader'} | ${r.seed} | ${r.medianFps?.toFixed(1)} | ${r.low1Fps?.toFixed(1)} | ${mb(r.peakTextureBytes ?? 0)} | ${r.tagCollisionFrames} | ${r.keyTagMissingFrames} | ${r.visibleTagsMean?.toFixed(1)} | ${r.racingFrames} | ${r.over20Share?.toFixed(3)} | ${ok(r) ? 'yes' : 'no'} |`)
   .join('\n');
-const report = `# Task ${full ? '7.b' : '7.a'} report (WI-20261211-01${quick ? ', QUICK run: not the gate' : ''})
+const report = `# Task ${full ? '7.b' : '7.a'} report (WI-20261211-01${quick ? ', QUICK run: not the gate' : ''}): NFR-40 ${pass ? 'PASS' : 'FAIL'} · Lead frames ${leadPass ? 'PASS' : 'FAIL'} · NFR-48 NOT RUN (Virgo's viewer tests)
 
-**NFR-40: ${pass ? 'PASS' : 'FAIL'}** · **Lead frames: ${leadPass ? 'PASS' : 'FAIL'}** · head \`${head.ref}\` · Chrome ${chromeVersion} headed, 1920x1080, 200 runners · ${date}
+**NFR-40: ${pass ? 'PASS' : 'FAIL'}** · **Lead frames: ${leadPass ? 'PASS' : 'FAIL'}** · **NFR-48: NOT RUN** · measured on \`${head.ref}\` (the commit that holds this report comes after it) · Chrome ${chromeVersion} headed, 1920x1080, 200 runners · ${date}
 
 ${full ? 'All five settings and Stories 7.2 to 7.6: two-line tags on (role cap 18, A-421), the v4 band (O1), the leader followed and a found runner followed through the product\'s search.' : 'Band geometry: design O1 (AC-FE-18, rows at 476 + 101 r px at 1080p). Drawn: S2 Cánh đồng lúa, the S2-to-S3 blend, S3 Bờ sông, the halfway bridge with its "50%" banner chip, the egret and the sampan, on the baseline tags, markers and find. S1, S4 and S5 are the built village until Virgo\'s go (Q-56).'}
 
+IDs (NFR, R, DRV, A, Q) are defined in the Brief: \`docs/delivery/WI-20261211-01/solution-brief.md\`.
+
 | Bound | Target | Result |
 |---|---|---|
-| NFR-40 median fps, every race | ≥ ${BOUNDS.median} | ${Math.min(...rows.map((r) => r.medianFps ?? 0)).toFixed(1)} lowest |
-| NFR-40 1% low fps, every race | ≥ ${BOUNDS.low1} | ${Math.min(...rows.map((r) => r.low1Fps ?? 0)).toFixed(1)} lowest |
-| Peak texture (R-011, DRV-03) | ≤ ${BOUNDS.peakTextureMB} MB | ${mb(Math.max(...rows.map((r) => r.peakTextureBytes ?? 0)))} MB highest |
-| Added gzipped JavaScript (NFR-42, A-388) | ≤ 40 KB | ${addedKB.toFixed(1)} KB (${head.gzipBytes} B at \`${head.ref}\` against ${base.gzipBytes} B at \`${base.ref}\`) |
-| Added images under \`public/\` | 0 | ${addedImages.length} |
+| NFR-40 median fps | ≥ ${BOUNDS.median} | ${Math.min(...rows.map((r) => r.medianFps ?? 0)).toFixed(1)} lowest |
+| NFR-40 1% low fps | ≥ ${BOUNDS.low1} | ${Math.min(...rows.map((r) => r.low1Fps ?? 0)).toFixed(1)} lowest |
+| Peak texture | ≤ ${BOUNDS.peakTextureMB} MB | ${mb(Math.max(...rows.map((r) => r.peakTextureBytes ?? 0)))} MB highest |
+| Added gzipped JS | ≤ 40 KB | ${addedKB.toFixed(1)} KB (${head.gzipBytes} B at \`${head.ref}\` against ${base.gzipBytes} B at \`${base.ref}\`) |
+| Images added | 0 | ${addedImages.length} |
 
-| Clock | Follow | Seed | Median fps | 1% low fps | Peak texture MB | Tag collision frames | Key tag missing frames | Tags visible mean | RACING frames | Figure pairs over 20% (share of frames, reported, Q-72) | Within bounds |
+| Clock | Follow | Seed | Median fps | 1% low | Texture MB | Tag overlaps | Key tag missing | Tags shown (mean) | Frames | Figure overlap > 20% | In bounds |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 ${table}
 
-## Lead-change frames (AC-FE-20, DRV-13 proposed gate, Q-78)
+## Lead-change frames
 
 Lead frames: ${leadPass ? 'PASS' : 'FAIL'} against worst frame < ${LEAD.worstMs} ms in the 500 ms after each lead banner and no run of ${LEAD.run} or more consecutive frames over ${LEAD.worstMs} ms (proposed figures, A-446).
 
-| Clock | Follow | Seed | Lead banners | Worst frame ms | Frames over 33 ms | Longest run over 33 ms | Within gate |
+| Clock | Follow | Seed | Banners | Worst ms | Over 33 ms | Longest run | In gate |
 |---|---|---|---|---|---|---|---|
 ${rows.map((r) => { const l = lead(r); return `| ${r.clock} s | ${r.mode === 'find5' ? 'find=5' : r.mode === 'search' ? 'found (search)' : 'leader'} | ${r.seed} | ${l.banners} | ${l.worst.toFixed(1)} | ${l.over33} | ${l.run} | ${leadOk(r) ? 'yes' : 'no'} |`; }).join('\n')}
 
