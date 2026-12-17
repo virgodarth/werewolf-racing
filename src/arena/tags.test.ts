@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { layoutTags, TAG_CAP, TAG_MAX, TAG_POINTER, tagText, type TagFigure } from './tags';
+import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+import { layoutTags, ROLE_HOLD_MS, ROLE_MAX, roleCoverage, RoleLineHold, roleText, TAG_CAP, TAG_MAX, TAG_POINTER, tagText, type TagFigure } from './tags';
 import tagsSource from './tags.ts?raw';
 
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
@@ -167,5 +168,85 @@ describe('marks: runner number, key tags, icons and pointer (AC-FE-08)', () => {
     const plainShown = shown.filter((t) => t.kind === 'plain');
     for (const k of shown.filter((t) => t.kind !== 'plain'))
       for (const p of plainShown) expect(k.x < p.x + p.w && p.x < k.x + k.w && k.y < p.y + p.h && p.y < k.y + k.h).toBe(false);
+  });
+});
+
+describe('role line on tags (AC-FE-16, AC-FE-17)', () => {
+  const big = { w: 80, h: 20 };
+  const two = { w: 90, h: 30 };
+  const small = { w: 50, h: 15 };
+  const sizeOf = (_l: number, sm: boolean, role: boolean) => (sm ? small : role ? two : big);
+  const overlaps = (ts: readonly { x: number; y: number; w: number; h: number; hidden: boolean }[]) => {
+    const shown = ts.filter((t) => !t.hidden);
+    let n = 0;
+    for (let i = 0; i < shown.length; i++)
+      for (let j = i + 1; j < shown.length; j++) {
+        const a = shown[i]!;
+        const b = shown[j]!;
+        if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) n++;
+      }
+    return n;
+  };
+
+  it('role b: the role is cut at 22 code points of its NFC string, trailing spaces trimmed, then "…"', () => {
+    expect(ROLE_MAX).toBe(22);
+    expect(roleText('Sói Alpha')).toBe('Sói Alpha');
+    expect(roleText('A'.repeat(22))).toBe('A'.repeat(22));
+    expect(roleText(`${'B'.repeat(21)} C`)).toBe(`${'B'.repeat(21)}…`);
+    expect(roleText('Ồ'.normalize('NFD').repeat(23))).toBe(`${'Ồ'.repeat(22)}…`);
+    // over the registry: 6 of 195 Vietnamese names and no English name are cut at 22 (design, Q-66)
+    const cutVi = roster.roles.filter((r) => roleText(r.name_vi) !== r.name_vi.normalize('NFC')).length;
+    const cutEn = roster.roles.filter((r) => roleText(r.name_en) !== r.name_en.normalize('NFC')).length;
+    expect([roster.roles.length, cutVi, cutEn]).toEqual([195, 6, 0]);
+  });
+
+  it('role f (R-002, A-422): no role line in either language contains "official" or "chính thức"', () => {
+    for (const r of roster.roles) for (const name of [r.name_vi, r.name_en]) expect(roleText(name)).not.toMatch(/official|chính thức/i);
+  });
+
+  it('role a (FR-117, A-427): lanes 0 to 9 before GO; the top 10 from GO', () => {
+    expect(roleCoverage(true, [], 40)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(roleCoverage(true, [], 4)).toEqual([0, 1, 2, 3]);
+    expect(roleCoverage(false, [7, 3, 9, 1, 0, 2, 4, 5, 6, 8, 11], 40)).toEqual([7, 3, 9, 1, 0, 2, 4, 5, 6, 8]);
+  });
+
+  it('role a (A-426): a rank-driven show or hide holds 2,000 ms after that lane\'s last switch; the first applies at once', () => {
+    expect(ROLE_HOLD_MS).toBe(2000);
+    const h = new RoleLineHold();
+    expect([...h.frame([1, 2], 0)].sort()).toEqual([1, 2]); // first switch of each lane: at once
+    expect([...h.frame([1, 3], 100)].sort()).toEqual([1, 2, 3]); // lane 3's first switch at once; lane 2 holds its line
+    expect(h.frame([1, 3], 1999).has(2)).toBe(true);
+    expect(h.frame([1, 3], 2000).has(2)).toBe(false); // 2,000 ms after its last switch, it leaves
+    // back in at once? No: 2,000 ms after leaving
+    expect(h.frame([1, 2, 3], 2500).has(2)).toBe(false);
+    expect(h.frame([1, 2, 3], 4000).has(2)).toBe(true);
+    // so a lane's line changes at most once per 2 s, entering and leaving alike
+    h.reset();
+    expect(h.frame([5], 10).has(5)).toBe(true);
+  });
+
+  it('role b, c: a crowded plain tag drops its role line, then takes the small size, then hides; key tags keep both lines', () => {
+    // two figures one above the other: the second's two-line tag hits the first's; one line fits under it
+    const figures = [fig(1, 400, 300), fig(2, 400, 325)];
+    const roleLines = new Set([1, 2]);
+    const a = layoutTags({ figures, order: [1, 2], leader: null, followed: null, size: sizeOf, area: AREA, roleLines });
+    expect(a[0]).toMatchObject({ lane: 1, role: true, small: false, h: 30 });
+    expect(a[1]).toMatchObject({ lane: 2, role: false, small: false, hidden: false, h: 20 });
+    expect(overlaps(a)).toBe(0);
+    // closer: one line does not fit either; the small size does (never with a role line)
+    const b = layoutTags({ figures: [fig(1, 400, 300), fig(2, 400, 323)], order: [1, 2], leader: null, followed: null, size: sizeOf, area: AREA, roleLines });
+    expect(b[1]).toMatchObject({ lane: 2, role: false, small: true, hidden: false });
+    // on top of it: hides
+    const c = layoutTags({ figures: [fig(1, 400, 300), fig(2, 400, 301)], order: [1, 2], leader: null, followed: null, size: sizeOf, area: AREA, roleLines });
+    expect(c[1]).toMatchObject({ lane: 2, hidden: true });
+    // key tags keep both lines and never hide, even right on top of each other
+    const k = layoutTags({ figures: [fig(1, 400, 300), fig(2, 400, 301)], order: [1, 2], leader: 2, followed: 1, size: sizeOf, area: AREA, roleLines });
+    expect(k.map((t) => [t.lane, t.role, t.hidden])).toEqual([[1, true, false], [2, true, false]]);
+  });
+
+  it('role c: collisions use the height of the lines shown; tags outside the role set stay one line', () => {
+    const tags = layoutTags({ figures: [fig(1, 200, 300), fig(2, 600, 300)], order: [1, 2], leader: null, followed: null, size: sizeOf, area: AREA, roleLines: new Set([1]) });
+    expect(tags.map((t) => [t.lane, t.role, t.h])).toEqual([[1, true, 30], [2, false, 20]]);
+    expect(TAG_CAP).toBe(50);
   });
 });

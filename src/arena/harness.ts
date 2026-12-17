@@ -33,6 +33,9 @@ declare global {
       viewAt(center: number | null): void;
       /** The shell's flow and Verification's still, as screens/arena.ts sets them (AC-FE-07 b). */
       setFlow(flow: ArenaFlow): void;
+      /** The registry the arena receives, and the deal (role checks of AC-FE-16). */
+      roles(): Role[];
+      participants(): { lane: number; name: string; roleId: string }[];
       showStill(positions: readonly number[] | null): void;
       /** hold=1 only: leaves the start line (startRace). */
       start?: () => void;
@@ -151,6 +154,7 @@ async function main(): Promise<void> {
       game: arenaGame,
       measure: true,
       scenery: q.get('scenery') !== '0',
+      roleLines: q.get('rolelines') !== '0',
       roles,
       strings: arenaStrings[lang],
       lang,
@@ -179,6 +183,8 @@ async function main(): Promise<void> {
     setActive: (on: boolean) => handle.setActive(on),
     viewAt: (center: number | null) => arenaViewAt(handle, center),
     setFlow: (flow: ArenaFlow) => handle.setFlow(flow),
+    roles: () => roles,
+    participants: () => game.snapshot().participants,
     showStill: (positions: readonly number[] | null) => handle.showStill(positions),
     destroy: () => handle.destroy(),
     newRace(list: string[]) {

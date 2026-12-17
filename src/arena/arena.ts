@@ -34,6 +34,8 @@ export interface ArenaOptions {
   measure?: boolean;
   /** Harness only (AC-FE-03 a, `scenery=0`): false draws no scenery or ambient detail and never calls the journey planner. */
   scenery?: boolean;
+  /** Harness only (AC-FE-03 d, A-425, `rolelines=0`): false renders name-only tags. */
+  roleLines?: boolean;
 }
 
 /** The shell's flow state (D19, R-017); the arena reads it for the camera and chrome only. */
@@ -356,6 +358,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const newRace = (state !== prevState && (state === 'SETUP' || state === 'READY')) || snap.seed !== prevSeed;
     if (newRace) {
       overlay.resetFind();
+      overlay.resetTags();
       findCut.reset();
       motion.reset();
       animClock.reset();
@@ -543,12 +546,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const tagLeader = atStart ? null : leader;
       const tagFollowed = atStart && found === null ? null : followed;
       const kindOf = (l: number): TagKind => (l === tagLeader ? (l === tagFollowed ? 'both' : 'leader') : l === tagFollowed ? 'followed' : 'plain');
+      // FR-113, FR-117: the key tags always carry the role line; ranks 1 to 10 (lanes 0 to 9 before GO) after the hold
+      const roleLines = new Set(options.roleLines === false ? [] : overlay.roleLanes(atStart, snap.top10, n, now));
+      if (options.roleLines !== false) for (const k of [tagLeader, tagFollowed]) if (k !== null) roleLines.add(k);
       const tags = layoutTags({
         figures,
         order: drawnRank, // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it)
         leader: tagLeader,
         followed: tagFollowed,
-        size: (l, small) => overlay.tagSize(overlay.tagContent(snap, l, small ? 'plain' : kindOf(l), small)),
+        size: (l, small, role) => overlay.tagSize(overlay.tagContent(snap, l, small ? 'plain' : kindOf(l), small, role)),
+        roleLines,
         area: AREA_BOX,
         avoid: board ? [board] : [],
       });

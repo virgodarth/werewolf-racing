@@ -675,3 +675,20 @@
   color: #fff;
   font: 600 13.33px/1.2 var(--font-text);
 }
+/* FR-113, A-424: the role line under the name: 12 px Be Vietnam Pro 400 on a 14 px line (8 and 9.33 stage px); muted
+   lavender on plate tags, plate on the gold leader and combined tags. The tag is 41 px tall at 1080p. */
+.ar-tag.two {
+  height: 27.33px;
+}
+.ar-tag-role {
+  display: block;
+  color: var(--color-muted-on-plate);
+  font: 400 8px/9.33px var(--font-text);
+}
+.ar-tag-role[hidden] {
+  display: none;
+}
+.ar-tag.leader .ar-tag-role,
+.ar-tag.both .ar-tag-role {
+  color: var(--color-plate);
+}

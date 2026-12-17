@@ -11,11 +11,55 @@ const GAP = 4;
 /** FR-111, design tag.pointer: a key tag's pointer counts inside its box, 8 px at 1080p (stage px here). */
 export const TAG_POINTER = (8 * 720) / 1080;
 
-/** At most 18 code points of the NFC name; trailing spaces trimmed before "…". */
-export function tagText(raw: string): string {
+/** FR-115, Q-66 (decision 20): the role line's cap in code points; 18 is the fallback of A-421. */
+export const ROLE_MAX = 22;
+/** A-426: a rank-driven show or hide of a role line waits this long after that tag's last one (LEAD_QUIET_MS). */
+export const ROLE_HOLD_MS = 2000;
+/** FR-117, A-427: before GO the role line goes on the first 10 names listed (lanes 0 to 9). */
+export const ROLE_RANKS = 10;
+
+const cut = (raw: string, max: number): string => {
   const cps = Array.from(raw.normalize('NFC'));
-  if (cps.length <= TAG_MAX) return cps.join('');
-  return `${cps.slice(0, TAG_MAX).join('').trimEnd()}…`;
+  if (cps.length <= max) return cps.join('');
+  return `${cps.slice(0, max).join('').trimEnd()}…`;
+};
+
+/** At most 18 code points of the NFC name; trailing spaces trimmed before "…". */
+export const tagText = (raw: string): string => cut(raw, TAG_MAX);
+/** The role line: the registry name cut by `tagText`'s rule at ROLE_MAX code points (AC-FE-16 b). */
+export const roleText = (raw: string): string => cut(raw, ROLE_MAX);
+
+/** FR-117, A-423, A-427: the lanes whose rank gives them a role line: lanes 0 to 9 before GO, the top 10 from GO. */
+export function roleCoverage(atStart: boolean, top10: readonly number[], runners: number): number[] {
+  return atStart ? Array.from({ length: Math.min(ROLE_RANKS, runners) }, (_, l) => l) : top10.slice(0, ROLE_RANKS);
+}
+
+/**
+ * A-426: rank-driven role lines settle symmetrically. A lane's line switches on or off only when 2,000 ms of wall
+ * clock have passed since that lane's last switch; a lane's first switch of a race applies at once. Presentation state
+ * only: it reads lanes and wall time, never the race.
+ */
+export class RoleLineHold {
+  private readonly on = new Set<number>();
+  private readonly at = new Map<number, number>();
+
+  reset(): void {
+    this.on.clear();
+    this.at.clear();
+  }
+
+  frame(wanted: readonly number[], now: number): ReadonlySet<number> {
+    const want = new Set(wanted);
+    for (const lane of new Set([...this.on, ...want])) {
+      if (want.has(lane) === this.on.has(lane)) continue;
+      const last = this.at.get(lane);
+      if (last !== undefined && now - last < ROLE_HOLD_MS) continue;
+      if (want.has(lane)) this.on.add(lane);
+      else this.on.delete(lane);
+      this.at.set(lane, now);
+    }
+    return this.on;
+  }
 }
 
 export interface TagFigure {
@@ -34,6 +78,8 @@ export interface PlacedTag {
   hidden: boolean;
   /** Row 36: shrunk to the small size (12 px at 1080p, NFR-15's floor) because the full one did not fit. */
   small: boolean;
+  /** FR-113: the tag shows its second line, the role (never with `small`). */
+  role: boolean;
   /** Box size, the pointer included. */
   w: number;
   h: number;
@@ -49,8 +95,10 @@ export interface TagInput {
   leader: number | null;
   /** May equal `leader`: then one combined tag (AC-FE-08 d). */
   followed: number | null;
-  /** The tag's size at full size, or at the small size. */
-  size(lane: number, small: boolean): { w: number; h: number };
+  /** The tag's size at full size (with or without its role line), or at the small size (never a role line). */
+  size(lane: number, small: boolean, role: boolean): { w: number; h: number };
+  /** FR-113, FR-117: lanes whose tag carries the role line when it fits (the key tags among them always keep it). */
+  roleLines?: ReadonlySet<number>;
   area: Box;
   /** Opaque HTML over the race area (the ranked list): no shown tag may sit under it (RV-FE-S3-01). */
   avoid?: readonly Box[];
@@ -96,7 +144,9 @@ export function layoutTags(input: TagInput): PlacedTag[] {
     const kind: TagKind = lane === leader ? (lane === followed ? 'both' : 'leader') : lane === followed ? 'followed' : 'plain';
     const always = kind !== 'plain';
     let small = false;
-    let spot = place(f, input.size(lane, false).w, input.size(lane, false).h, area, always);
+    let role = !!input.roleLines?.has(lane);
+    const full = input.size(lane, false, role);
+    let spot = place(f, full.w, full.h, area, always);
     let { x, y, w, h } = spot;
     let box = { x0: x, y0: y, x1: x + w, y1: y + h };
     const under = covered(box);
@@ -112,9 +162,17 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       y = followedTag.y - h;
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
+    if (!always && role && (shown.some((s) => hit(s, box)) || covered(box))) {
+      // FR-116: a crowded plain tag first drops its role line
+      role = false;
+      const one = input.size(lane, false, false);
+      spot = place(f, one.w, one.h, area, false);
+      ({ x, y, w, h } = spot);
+      box = { x0: x, y0: y, x1: x + w, y1: y + h };
+    }
     if (!always && (shown.some((s) => hit(s, box)) || covered(box))) {
       // row 36: where crowded, try the small size before hiding
-      const sm = input.size(lane, true);
+      const sm = input.size(lane, true, false);
       spot = place(f, sm.w, sm.h, area, false);
       ({ x, y, w, h } = spot);
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
@@ -123,7 +181,7 @@ export function layoutTags(input: TagInput): PlacedTag[] {
     const hidden = !always && (shown.some((s) => hit(s, box)) || !!covered(box));
     if (!hidden) shown.push(box);
     if (kind === 'followed') followedTag = { x, y };
-    out.push({ lane, x, y, kind, hidden, small, w, h, pointer: spot.pointer });
+    out.push({ lane, x, y, kind, hidden, small, role, w, h, pointer: spot.pointer });
   }
   return out;
 }

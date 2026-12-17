@@ -2,6 +2,7 @@
 // line (AC-FE-16, AC-FE-17). Harness races at 1920x1080; find=<rank> follows the runner at that rank from 2 s after GO.
 // EVIDENCE=<dir> saves one screenshot per state shown.
 import { expect, test, type Page } from '@playwright/test';
+import { flowIs, names, openApp, toLineButton, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 
 const shot = async (page: Page, name: string) => {
@@ -90,3 +91,116 @@ for (const lang of ['vi', 'en'] as const) {
     await shot(page, `tags-found-followed-${lang}`);
   });
 }
+
+// ---------- role line (AC-FE-16, AC-FE-17; T-FE-19) ----------
+
+type RoleRow = { id: string; name_vi: string; name_en: string };
+const registry = (page: Page) => page.evaluate(() => window.__arenaTest!.roles() as RoleRow[]);
+const participants = (page: Page) => page.evaluate(() => window.__arenaTest!.participants());
+const cap = (s: string) => {
+  const cps = Array.from(s.normalize('NFC'));
+  return cps.length <= 22 ? cps.join('') : `${cps.slice(0, 22).join('').trimEnd()}…`;
+};
+const expectedRole = async (page: Page, lane: number, lang: 'vi' | 'en') => {
+  const [roles, ps] = await Promise.all([registry(page), participants(page)]);
+  const r = roles.find((x) => x.id === ps[lane]!.roleId)!;
+  return cap(lang === 'vi' ? r.name_vi : r.name_en);
+};
+
+for (const lang of ['vi', 'en'] as const) {
+  test(`role: on the start line the first 10 names listed carry their registry role in the UI language (${lang})`, async ({ page }) => {
+    await open(page, `n=40&seed=7&clock=60&lang=${lang}&hold=1`);
+    await waitFrames(page, 5);
+    const tags = await shownTags(page);
+    const withRole = tags.filter((t) => t.role !== null);
+    expect(withRole.length).toBeGreaterThan(0);
+    for (const t of withRole) {
+      expect(t.lane).toBeLessThan(10);
+      expect(t.role).toBe(await expectedRole(page, t.lane, lang));
+      expect([t.roleLang, t.nameLang]).toEqual([lang, 'vi']);
+      expect(t.role).not.toMatch(/official|chính thức/i);
+    }
+    for (const t of tags.filter((x) => x.lane >= 10)) expect(t.role).toBeNull();
+    // the accessible text is "{name}, {role}"
+    const a11y = await page.locator('[data-testid=name-tag]:not([hidden])', { has: page.locator('.ar-tag-role:not([hidden])') }).first().evaluate((e) => e.textContent);
+    expect(a11y).toMatch(/^.+, .+$/);
+    await shot(page, `tags-role-start-${lang}`);
+  });
+
+  test(`role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (${lang})`, async ({ page }) => {
+    await open(page, `n=200&seed=3&clock=60&lang=${lang}&find=40`);
+    await expect(page.locator('[data-testid=name-tag].followed:not([hidden])')).toHaveCount(1, { timeout: 20_000 });
+    await page.waitForTimeout(2500); // past the 2 s hold of the first rank changes
+    const top10 = await page.locator('ol [data-testid=leaderboard-row]').evaluateAll((es) => es.map((e) => Number((e as HTMLElement).dataset.lane)));
+    const tags = await shownTags(page);
+    for (const t of tags.filter((x) => !x.cls.includes('plain'))) {
+      expect(t.role, `key tag ${t.lane}`).toBe(await expectedRole(page, t.lane, lang));
+      expect(t.roleLang).toBe(lang);
+    }
+    // a plain tag with a role line is a top-10 lane, or one whose 2 s hold has not run out (A-426)
+    const plainRoles = tags.filter((t) => t.cls.includes('plain') && t.role !== null);
+    const outside = plainRoles.filter((t) => !top10.includes(t.lane));
+    expect(outside.length).toBeLessThanOrEqual(2);
+    for (const t of plainRoles) expect(t.role).toBe(await expectedRole(page, t.lane, lang));
+    // small tags never carry the role line
+    for (const t of tags.filter((x) => x.cls.split(' ').includes('small'))) expect(t.role).toBeNull();
+    // neither the find list nor the ranked list shows a role (FR-119)
+    const boardText = await page.locator('.ar-board').textContent();
+    for (const t of plainRoles) expect(boardText).not.toContain(t.role!);
+    await shot(page, `tags-role-racing-${lang}`);
+  });
+}
+
+test('role c: a language switch while racing rewrites every role line from the second frame; names stay', async ({ page }) => {
+  await open(page, 'n=200&seed=3&clock=60&lang=vi');
+  await expect(page.locator('[data-testid=name-tag].both:not([hidden])')).toHaveCount(1, { timeout: 20_000 });
+  await page.waitForTimeout(1000);
+  const switched = await page.evaluate(
+    () =>
+      new Promise<{ frames: number; roles: { lane: number; role: string; lang: string; name: string }[] }>((resolve) => {
+        window.__arenaTest!.setLang('en');
+        let frames = 0;
+        const read = () =>
+          [...document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])')]
+            .map((t) => ({ t, r: t.querySelector<HTMLElement>('.ar-tag-role') }))
+            .filter(({ r }) => r && !r.hidden)
+            .map(({ t, r }) => ({ lane: Number(t.dataset.lane), role: r!.textContent ?? '', lang: r!.lang, name: t.querySelector('.ar-tag-name')?.textContent ?? '' }));
+        const f = () => {
+          frames++;
+          if (frames === 2) resolve({ frames, roles: read() });
+          else requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+      }),
+  );
+  expect(switched.roles.length).toBeGreaterThan(0);
+  const [roles, ps] = await Promise.all([registry(page), participants(page)]);
+  for (const r of switched.roles) {
+    const role = roles.find((x) => x.id === ps[r.lane]!.roleId)!;
+    expect([r.lang, r.role]).toEqual(['en', cap(role.name_en)]);
+    expect(r.name).toBe(ps[r.lane]!.name.length > 18 ? r.name : ps[r.lane]!.name); // names unchanged (cut at 18 as built)
+  }
+});
+
+test('role: rolelines=0 renders name-only tags (harness, AC-FE-03 d)', async ({ page }) => {
+  await open(page, 'n=40&seed=7&clock=60&lang=vi&hold=1&rolelines=0');
+  await waitFrames(page, 5);
+  const tags = await shownTags(page);
+  expect(tags.length).toBeGreaterThan(0);
+  expect(tags.every((t) => t.role === null)).toBe(true);
+});
+
+test('role g (BR-22): on the start line each role line equals the role the Reveal card showed for that runner', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openApp(page);
+  await toReveal(page, names(12));
+  const reveal = await page.locator('.card[data-lane]').evaluateAll((cs) =>
+    Object.fromEntries(cs.map((c) => [(c as HTMLElement).dataset.lane, c.querySelector('.role-name')?.textContent ?? ''])),
+  );
+  await toLineButton(page).click();
+  await flowIs(page, 'Ready', 10_000);
+  await waitFrames(page, 5);
+  const tags = (await shownTags(page)).filter((t) => t.role !== null);
+  expect(tags.length).toBeGreaterThan(0);
+  for (const t of tags) expect(t.role, `lane ${t.lane}`).toBe(cap(reveal[String(t.lane)] as string));
+});

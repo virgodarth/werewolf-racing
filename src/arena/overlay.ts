@@ -6,7 +6,7 @@ import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { MARKERS_TOP } from './scenery-draw';
-import { TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
+import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
 /** What the find controls show this frame; arena.ts owns the FindCut state. */
@@ -39,6 +39,8 @@ const MAX_MARKERS = 12;
 export const TAG_H = 18;
 /** Row 36: the small tag, 12 px text at 1080p (NFR-15's floor). */
 export const TAG_H_SMALL = 14.67;
+/** FR-118, A-424: the two-line tag, 41 px at 1080p (4 + 19 + 14 + 4). */
+export const TAG_H_TWO = 41 / 1.5;
 
 /** What the overlay shows this frame besides the snapshot; arena.ts plans it. */
 export interface OverlayFrame {
@@ -63,6 +65,8 @@ interface TagContent {
   num: string;
   name: string;
   sr: string;
+  /** FR-113: the role's registry name in the UI language, cut at the cap; '' for a name-only tag. */
+  role: string;
 }
 
 /** A tag's parts, made once per pooled element; only changed text is written (R-016: textContent only). */
@@ -72,6 +76,8 @@ interface TagParts {
   tri: SVGSVGElement;
   num: HTMLElement;
   name: HTMLElement;
+  comma: HTMLElement;
+  role: HTMLElement;
   key: string;
 }
 
@@ -135,6 +141,8 @@ export class Overlay {
   private readonly tagEls: HTMLElement[] = [];
   private readonly tagParts = new Map<HTMLElement, TagParts>();
   private readonly tagProbe = el('div', 'ar-tag ar-tag-probe');
+  /** A-426: the 2 s hold of rank-driven role lines, presentation state only. */
+  private readonly roleHold = new RoleLineHold();
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
   private readonly markerEls: HTMLElement[] = [];
@@ -551,27 +559,35 @@ export class Overlay {
       tri: icon('triangle', 'ar-tag-icon'),
       num: el('span', 'ar-tag-num'),
       name: el('span', 'ar-tag-name'),
+      comma: el('span', 'ar-sr-only'),
+      role: el('span', 'ar-tag-role'),
       key: '',
     };
     parts.num.setAttribute('aria-hidden', 'true'); // the hidden prefix says the number
     parts.name.lang = 'vi';
-    t.append(parts.sr, parts.crown, parts.tri, parts.num, parts.name);
+    parts.comma.textContent = ', '; // the accessible text reads "{name}, {role}" (FR-119)
+    parts.comma.hidden = true;
+    parts.role.hidden = true;
+    t.append(parts.sr, parts.crown, parts.tri, parts.num, parts.name, parts.comma, parts.role);
     this.tagParts.set(t, parts);
   }
 
   /** What a tag shows: the runner number (lane + 1, display only, FR-101) and the icons on key tags only. */
-  tagContent(snap: Snapshot, lane: number, kind: TagKind, small: boolean): TagContent {
+  tagContent(snap: Snapshot, lane: number, kind: TagKind, small: boolean, withRole = false): TagContent {
     const s = this.strings;
     const n = lane + 1;
     const pct = Math.min(100, Math.floor((snap.positions[lane] ?? 0) * 100));
     const lead = fill(s.leader_sr, { n, p: pct });
     const sr = kind === 'leader' ? lead : kind === 'followed' ? fill(s.following, { n }) : kind === 'both' ? `${lead}. ${fill(s.following, { n })}` : '';
-    return { kind, small, num: kind === 'plain' ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr };
+    // FR-114, A-420: the registry role the arena already holds, by the snapshot's roleId, in the UI language
+    const r = withRole && !small ? this.roles.get(snap.participants[lane]?.roleId ?? '') : undefined;
+    const role = r ? roleText(this.lang === 'vi' ? r.name_vi : r.name_en) : '';
+    return { kind, small, num: kind === 'plain' ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr, role };
   }
 
   private fillTag(t: HTMLElement, c: TagContent): void {
     const p = this.tagParts.get(t) as TagParts;
-    const key = `${c.kind}|${c.small}|${c.num}|${c.name}|${c.sr}`;
+    const key = `${c.kind}|${c.small}|${c.num}|${c.name}|${c.sr}|${c.role}|${this.lang}`;
     if (p.key === key) return;
     p.key = key;
     if (p.sr.textContent !== c.sr) p.sr.textContent = c.sr;
@@ -580,19 +596,32 @@ export class Overlay {
     if (p.num.textContent !== c.num) p.num.textContent = c.num;
     p.num.hidden = c.num === '';
     if (p.name.textContent !== c.name) p.name.textContent = c.name;
+    if (p.role.textContent !== c.role) p.role.textContent = c.role;
+    p.role.lang = this.lang; // the role follows the UI language; the name keeps lang="vi" (AC-FE-16 d)
+    p.role.hidden = p.comma.hidden = c.role === '';
+  }
+
+  /** FR-117, A-426, A-427: the lanes whose rank gives them a role line this frame, after the 2 s hold. */
+  roleLanes(atStart: boolean, top10: readonly number[], runners: number, now: number): ReadonlySet<number> {
+    return this.roleHold.frame(roleCoverage(atStart, top10, runners), now);
+  }
+
+  /** A new race: no role line holds over (Q-01). */
+  resetTags(): void {
+    this.roleHold.reset();
   }
 
   /** A tag's size in stage px, the icons and number included (AC-FE-08 e); layout is read once per new content. */
   tagSize(c: TagContent): { w: number; h: number } {
-    const key = `${c.kind}|${c.small}|${c.num}|${c.name}`;
+    const key = `${c.kind}|${c.small}|${c.num}|${c.name}|${c.role}`;
     let w = this.tagWidth.get(key);
     if (w === undefined) {
-      this.tagProbe.className = `ar-tag ar-tag-probe ${c.kind}${c.small ? ' small' : ''}`;
+      this.tagProbe.className = `ar-tag ar-tag-probe ${c.kind}${c.small ? ' small' : ''}${c.role ? ' two' : ''}`;
       this.fillTag(this.tagProbe, c);
       w = this.tagProbe.offsetWidth;
       if (w > 0) this.tagWidth.set(key, w);
     }
-    return { w: w || c.name.length * 6 + 10, h: c.small ? TAG_H_SMALL : TAG_H };
+    return { w: w || Math.max(c.name.length, c.role.length) * 6 + 10, h: c.small ? TAG_H_SMALL : c.role ? TAG_H_TWO : TAG_H };
   }
 
   /** FR-52, R-016: HTML tags over the canvas, names through textContent only, no rank (A-187). */
@@ -603,8 +632,8 @@ export class Overlay {
         if (!t.hidden) t.hidden = true;
         return;
       }
-      this.fillTag(t, this.tagContent(snap, tag.lane, tag.kind, tag.small));
-      const cls = `ar-tag ${tag.kind}${tag.small ? ' small' : ''}${tag.pointer ? ` ptr-${tag.pointer}` : ''}`;
+      this.fillTag(t, this.tagContent(snap, tag.lane, tag.kind, tag.small, tag.role));
+      const cls = `ar-tag ${tag.kind}${tag.small ? ' small' : ''}${tag.role ? ' two' : ''}${tag.pointer ? ` ptr-${tag.pointer}` : ''}`;
       if (t.className !== cls) t.className = cls;
       t.style.transform = `translate(${Math.round(tag.x)}px, ${Math.round(tag.y)}px)`;
       t.dataset.lane = String(tag.lane);
