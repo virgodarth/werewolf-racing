@@ -3,7 +3,7 @@
 import type { Role, Snapshot } from '../engine';
 import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
-import { barLabelLefts, type ProgressPlan } from './progress';
+import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { MARKERS_TOP } from './scenery-draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
@@ -157,8 +157,12 @@ export class Overlay {
   private readonly findLive = el('div', 'ar-find-live', 'find-live');
   private readonly follow = el('button', 'ar-follow', 'follow-leader');
   private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
+  /** FR-102: the followed runner's label under the bar, "[triangle] {n}" (it replaces the built pin; test id kept). */
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
-  private shown = { loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '', labels: '' };
+  private readonly pinText = el('span');
+  private readonly leaderText = el('span');
+  private readonly leaderTri = icon('triangle', 'ar-bar-icon');
+  private shown = { bar: '', loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pin: '', enabled: '', following: '', pct: '', win: '', labels: '' };
   private last: { snap: Snapshot; frame: OverlayFrame } | null = null;
   private message: Message = null;
   private options: number[] = [];
@@ -205,6 +209,10 @@ export class Overlay {
     this.follow.setAttribute('aria-pressed', 'true');
     this.cutNotice.hidden = true;
     this.pinLabel.hidden = true;
+    this.pinLabel.append(icon('triangle', 'ar-bar-icon'), this.pinText);
+    this.leaderPct.append(icon('crown', 'ar-bar-icon'), this.leaderTri, this.leaderText);
+    this.leaderPct.hidden = true; // until a leader exists (no crown before GO)
+    this.progress.setAttribute('role', 'img'); // AC-FE-09 d: named by barName
     const findBox = el('div', 'ar-find');
     findBox.append(this.findLabel, this.findInput, this.follow, this.findList);
     this.findInput.addEventListener('input', () => this.onInput());
@@ -366,16 +374,13 @@ export class Overlay {
     if (this.cutNotice.dataset.left !== left) this.cutNotice.dataset.left = left;
   }
 
-  /** The found runner's pin label under the progress bar (FR-26). */
-  private renderPin(snap: Snapshot, pin: ProgressPlan['pin']): void {
+  /** FR-102: the followed runner's "[triangle] {n}" under the bar, when it is not the leader. */
+  private renderPin(pin: ProgressPlan['followed']): void {
     const pinKey = pin ? `${pin.lane}:${pin.at.toFixed(3)}` : '';
     if (pinKey === this.shown.pin) return;
     this.shown.pin = pinKey;
     this.pinLabel.hidden = !pin;
-    if (pin) {
-      this.pinLabel.textContent = snap.participants[pin.lane]?.name ?? '';
-      this.pinLabel.lang = 'vi';
-    }
+    if (pin) this.pinText.textContent = fill(this.strings.followed_label, { n: pin.lane + 1 });
     this.shown.labels = ''; // re-place both bar labels (V-03)
   }
 
@@ -396,7 +401,7 @@ export class Overlay {
     if (key === this.shown.labels) return;
     this.shown.labels = key;
     const lead = p.leader && p.leaderPct !== null && !this.leaderPct.hidden ? BAR_X + p.leader.at * BAR_W : null;
-    const pin = p.pin && !this.pinLabel.hidden ? BAR_X + p.pin.at * BAR_W : null;
+    const pin = p.followed && !this.pinLabel.hidden ? BAR_X + p.followed.at * BAR_W : null;
     const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.labelWidth(this.leaderPct), pinX: pin, pinW: pin === null ? 0 : this.labelWidth(this.pinLabel) });
     if (at.leader !== null) this.leaderPct.style.left = `${at.leader}px`;
     if (at.pin !== null) this.pinLabel.style.left = `${at.pin}px`;
@@ -422,7 +427,7 @@ export class Overlay {
     this.strings = strings;
     this.lang = lang;
     this.tagWidth.clear(); // the hidden prefixes change language
-    this.shown = { ...this.shown, loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
+    this.shown = { ...this.shown, bar: '', pin: '', loc: '', clock: '', status: '', board: '', runners: -1, cut: '', pct: '', labels: '' };
     this.applyStatic();
     this.say(this.message);
     if (this.last) this.update(this.last.snap, this.last.frame);
@@ -438,7 +443,7 @@ export class Overlay {
   update(snap: Snapshot, frame: OverlayFrame): void {
     this.last = { snap, frame };
     this.renderFind(snap, frame.find);
-    this.renderPin(snap, frame.progress.pin);
+    this.renderPin(frame.progress.followed);
     const s = this.strings;
     const clock = clockText(snap.remainingMs);
     if (clock !== this.shown.clock) this.clock.textContent = this.shown.clock = clock;
@@ -665,14 +670,19 @@ export class Overlay {
 
   /** FR-25: the bar's text: leader percentage, count and the camera window's name (drawn by arena.ts). */
   private renderProgress(p: ProgressPlan): void {
-    const pct = p.leaderPct === null || !p.leader ? '' : `${p.leaderPct}|${p.leader.at.toFixed(3)}`;
+    const pct = p.leaderPct === null || !p.leader ? '' : `${p.leader.lane}|${p.combined}|${p.leaderPct}|${p.leader.at.toFixed(3)}`;
     if (pct !== this.shown.pct) {
       this.shown.pct = pct;
       this.leaderPct.hidden = pct === '';
       if (p.leader && p.leaderPct !== null) {
-        this.leaderPct.textContent = fill(this.strings.leader_pct, { p: p.leaderPct });
+        // "[crown] {n} · {p}%", or "[crown][triangle] {n} · {p}%" for the combined runner (FR-102); the class keys the width cache
+        this.leaderText.textContent = fill(this.strings.leader_label, { n: p.leader.lane + 1, p: p.leaderPct });
+        this.leaderTri.style.display = p.combined ? '' : 'none';
+        this.leaderPct.classList.toggle('both', p.combined);
       }
     }
+    const name = barName(p, this.strings);
+    if (name !== this.shown.bar) this.progress.setAttribute('aria-label', (this.shown.bar = name));
     this.placeBarLabels(p);
     const win = `${p.window.start.toFixed(4)}:${p.window.end.toFixed(4)}`;
     if (win !== this.shown.win) {

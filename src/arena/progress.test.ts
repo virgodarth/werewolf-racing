@@ -1,31 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { barLabelLefts, planProgress } from './progress';
+import { barLabelLefts, barName, planProgress } from './progress';
+import { arenaStrings } from './strings';
 
 const view = { center: 0.5, span: 0.1 };
 
 describe('progress bar (AC-FE-12 a, b)', () => {
   it('AC-FE-12 a: one tick per runner at its distance, capped at the finish; leader diamond and a whole percentage capped at 100', () => {
-    const p = planProgress({ state: 'RACING', positions: [0.2, 1.07, 0.555], top10: [1, 2, 0] }, null, view, null);
+    const p = planProgress({ state: 'RACING', positions: [0.2, 1.07, 0.555], top10: [1, 2, 0] }, null, view);
     expect(p.ticks).toEqual([0.2, 1, 0.555]);
     expect(p.leader).toEqual({ lane: 1, at: 1 });
     expect(p.leaderPct).toBe(100);
-    expect(planProgress({ state: 'RACING', positions: [0.2, 0.555], top10: [1, 0] }, null, view, null).leaderPct).toBe(55);
+    expect(planProgress({ state: 'RACING', positions: [0.2, 0.555], top10: [1, 0] }, null, view).leaderPct).toBe(55);
     expect(p.count).toBe(3);
   });
 
-  it('AC-FE-12 a: the followed triangle, the camera window and a found runner\'s pin', () => {
-    const p = planProgress({ state: 'RACING', positions: [0.2, 0.6, 0.5], top10: [1, 2, 0] }, 2, view, 0);
+  it('bar b (A-382: the pin is gone, FR-102): the followed triangle and the camera window', () => {
+    const p = planProgress({ state: 'RACING', positions: [0.2, 0.6, 0.5], top10: [1, 2, 0] }, 2, view);
     expect(p.followed).toEqual({ lane: 2, at: 0.5 });
+    expect(p.combined).toBe(false);
     expect(p.window.start).toBeCloseTo(0.46, 9);
     expect(p.window.end).toBeCloseTo(0.56, 9);
-    expect(p.pin).toEqual({ lane: 0, at: 0.2 });
-    // the leader followed: no separate triangle
-    expect(planProgress({ state: 'RACING', positions: [0.2, 0.6], top10: [1, 0] }, 1, view, null).followed).toBeNull();
+    expect('pin' in p).toBe(false);
+    // bar a: the leader followed: no separate triangle, one combined label above
+    const both = planProgress({ state: 'RACING', positions: [0.2, 0.6], top10: [1, 0] }, 1, view);
+    expect([both.followed, both.combined]).toEqual([null, true]);
+  });
+
+  it('bar: a runner followed on the start line has its triangle; no crown there', () => {
+    const p = planProgress({ state: 'READY', positions: [0, 0, 0], top10: [0, 1, 2] }, 0, { center: 0, span: 0.05 });
+    expect([p.leader, p.followed, p.combined]).toEqual([null, { lane: 0, at: 0 }, false]);
+  });
+
+  it('bar d: the bar\'s accessible name includes the leader, the count, "Nửa đường 50%" and "Đích 100%"', () => {
+    const p = planProgress({ state: 'RACING', positions: Array.from({ length: 200 }, (_, l) => (l === 9 ? 0.505 : 0.1)), top10: [9] }, 9, view);
+    expect(barName(p, arenaStrings.vi)).toBe('Dẫn đầu: người chạy 10, 50%, 200 người tham gia, Nửa đường 50%, Đích 100%');
+    const f = planProgress({ state: 'RACING', positions: [0.3, 0.6], top10: [1, 0] }, 0, view);
+    expect(barName(f, arenaStrings.en)).toBe('Leader: runner 2, 60%, Following 1, 2 participants, Halfway 50%, Finish 100%');
   });
 
   it('AC-FE-12 b: no leader marker or percentage on the start line and in the countdown', () => {
     for (const state of ['READY', 'START_COUNTDOWN'] as const) {
-      const p = planProgress({ state, positions: [0, 0, 0], top10: [0, 1, 2] }, null, { center: 0, span: 0.05 }, null);
+      const p = planProgress({ state, positions: [0, 0, 0], top10: [0, 1, 2] }, null, { center: 0, span: 0.05 });
       expect(p.leader).toBeNull();
       expect(p.leaderPct).toBeNull();
       expect(p.window.start).toBe(0);

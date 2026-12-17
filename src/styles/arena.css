@@ -692,3 +692,15 @@
 .ar-tag.both .ar-tag-role {
   color: var(--color-plate);
 }
+/* FR-102: the bar labels' icons, 13 px at 1080p (mark.icon) */
+.ar-bar-icon {
+  width: 8.67px;
+  height: 8.67px;
+  margin-right: 1.5px;
+  vertical-align: -1px;
+  fill: currentColor;
+}
+.ar-pin {
+  background: var(--color-plate);
+  color: #fff;
+}

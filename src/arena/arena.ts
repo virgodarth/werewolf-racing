@@ -560,7 +560,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         avoid: board ? [board] : [],
       });
 
-      const progress = planProgress(snap, followed === leader ? null : followed, view, findCut.pin !== null && findCut.pin < n ? findCut.pin : found);
+      const progress = planProgress(snap, tagFollowed, view);
       drawBar(scene.bar, progress);
       const leadShown = lead.frame({ state, leader, now, winnerRecorded: !!snap.winner });
       overlay.update(snap, {
@@ -657,7 +657,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
   };
 
-  /** FR-25: the progress bar in the bottom band. */
+  /** FR-25, FR-102, FR-103: the progress bar in the bottom band. Draw order: line, window, ticks, bridge and flag, triangle, crown. */
   function drawBar(g: Phaser.GameObjects.Graphics, p: ReturnType<typeof planProgress>): void {
     g.clear();
     g.fillStyle(COLOR.plate).fillRect(0, BAND_Y, W, H - BAND_Y);
@@ -667,15 +667,24 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     g.lineStyle(1.5, COLOR.white).strokeRect(xOf(p.window.start), BAR_Y - 12, Math.max(2, (p.window.end - p.window.start) * BAR_W), 24);
     g.fillStyle(COLOR.white, 0.55);
     for (const t of p.ticks) g.fillRect(xOf(t) - 1, BAR_Y - 5, 2, 11);
+    // the halfway bridge: a 24 x 10 px arch (1080p) in muted lavender with a plate edge, on the line at 50%
+    const bx = xOf(0.5);
+    g.fillStyle(COLOR.plate).fillRect(bx - 9, BAR_Y - 6, 18, 8.7);
+    g.fillStyle(COLOR.muted).fillRect(bx - 8, BAR_Y - 5, 16, 2.7).fillRect(bx - 8, BAR_Y - 5, 2.7, 6.7).fillRect(bx + 5.3, BAR_Y - 5, 2.7, 6.7);
+    // the finish flag: a 3 x 26 px white pole and a 15 x 10 px cloth of 3 x 2 cells pointing back (1080p)
+    const fx = xOf(1);
+    g.fillStyle(COLOR.plate).fillRect(fx - 1.5, BAR_Y - 18, 3, 19);
+    g.fillStyle(COLOR.white).fillRect(fx - 1, BAR_Y - 17.3, 2, 17.3);
+    for (let c = 0; c < 3; c++)
+      for (let r = 0; r < 2; r++) g.fillStyle((c + r) % 2 ? COLOR.plate : COLOR.white).fillRect(fx - 1 - (c + 1) * 3.33, BAR_Y - 17.3 + r * 3.33, 3.33, 3.33);
     if (p.followed) g.fillStyle(COLOR.white).fillTriangle(xOf(p.followed.at), BAR_Y + 7, xOf(p.followed.at) - 5, BAR_Y + 15, xOf(p.followed.at) + 5, BAR_Y + 15);
     if (p.leader) {
+      // the crown, 20 px at 1080p, signal with a 2 px plate edge, replacing the diamond (FR-102)
       const x = xOf(p.leader.at);
-      g.fillStyle(COLOR.plate).fillTriangle(x, BAR_Y - 8, x - 8, BAR_Y, x + 8, BAR_Y).fillTriangle(x, BAR_Y + 8, x - 8, BAR_Y, x + 8, BAR_Y);
-      g.fillStyle(COLOR.signal).fillTriangle(x, BAR_Y - 6, x - 6, BAR_Y, x + 6, BAR_Y).fillTriangle(x, BAR_Y + 6, x - 6, BAR_Y, x + 6, BAR_Y);
-    }
-    if (p.pin) {
-      g.fillStyle(COLOR.plate).fillCircle(xOf(p.pin.at), BAR_Y + 14, 5);
-      g.fillStyle(COLOR.signal).fillCircle(xOf(p.pin.at), BAR_Y + 14, 3.5);
+      const crown = (k: number) =>
+        [[-6.7, 4], [6.7, 4], [6.7, -4], [3.3, -1], [0, -6], [-3.3, -1], [-6.7, -4]].map(([dx, dy]) => new Phaser.Math.Vector2(x + (dx as number) * k, BAR_Y + (dy as number) * k));
+      g.fillStyle(COLOR.plate).fillPoints(crown(1.25), true);
+      g.fillStyle(COLOR.signal).fillPoints(crown(1), true);
     }
   }
 

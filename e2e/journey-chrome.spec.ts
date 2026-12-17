@@ -91,3 +91,51 @@ test('label: a language switch rewrites it on the next frame', async ({ page }) 
   await expect(page.getByTestId('location-name')).toHaveText('Riverside');
   await expect(page.getByTestId('location-label').locator('.ar-sr-only')).toHaveText('Location:');
 });
+
+const barLabel = (page: Page, testId: string) =>
+  page.getByTestId(testId).evaluate((e) => ({
+    text: e.textContent,
+    hidden: (e as HTMLElement).hidden,
+    icons: [...e.querySelectorAll<SVGElement>('[data-icon]')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.dataset.icon),
+    box: (({ left, right, top, bottom }) => ({ left, right, top, bottom }))(e.getBoundingClientRect()),
+  }));
+const overlap = (a: { left: number; right: number; top: number; bottom: number }, b: typeof a) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+for (const lang of ['vi', 'en'] as const) {
+  test(`bar a, d: the leader followed: one combined label above, "[crown][triangle] {n} · {p}%", none below; the bar's name (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}`);
+    await expect(page.getByTestId('leader-pct')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(1500);
+    const lead = await barLabel(page, 'leader-pct');
+    expect(lead.icons).toEqual(['crown', 'triangle']);
+    expect(lead.text).toMatch(/^\d+ · \d+%$/);
+    await expect(page.getByTestId('strip-pin')).toBeHidden();
+    const name = await page.getByTestId('progress-bar').getAttribute('aria-label');
+    expect(await page.getByTestId('progress-bar').getAttribute('role')).toBe('img');
+    expect(name).toContain(lang === 'vi' ? 'Nửa đường 50%' : 'Halfway 50%');
+    expect(name).toContain(lang === 'vi' ? 'Đích 100%' : 'Finish 100%');
+    expect(name).toMatch(lang === 'vi' ? /^Dẫn đầu: người chạy \d+, \d+%, 200 người tham gia/ : /^Leader: runner \d+, \d+%, 200 participants/);
+    await shot(page, `bar-leader-followed-${lang}`);
+  });
+
+  test(`bar a, b, c: a found runner: crown label above, "[triangle] {n}" below, neither over the other or the count (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}&find=40`);
+    await expect(page.getByTestId('strip-pin')).toBeVisible({ timeout: 60_000 });
+    for (let i = 0; i < 5; i++) {
+      const lead = await barLabel(page, 'leader-pct');
+      const pin = await barLabel(page, 'strip-pin');
+      expect(lead.icons).toEqual(['crown']);
+      expect(pin.icons).toEqual(['triangle']);
+      expect(pin.text).toMatch(/^\d+$/);
+      const count = await page.locator('.ar-course').evaluate((e) => (({ left, right, top, bottom }) => ({ left, right, top, bottom }))(e.getBoundingClientRect()));
+      expect(overlap(lead.box, pin.box)).toBe(false);
+      expect(overlap(lead.box, count) || overlap(pin.box, count)).toBe(false);
+      await page.waitForTimeout(700);
+    }
+    const name = await page.getByTestId('progress-bar').getAttribute('aria-label');
+    expect(name).toMatch(lang === 'vi' ? /Đang theo dõi \d+/ : /Following \d+/);
+    await shot(page, `bar-found-followed-${lang}`);
+  });
+}

@@ -1,7 +1,8 @@
-// Progress bar (FR-25, A-190, A-202): every runner as a tick, the leader diamond, the followed triangle, the camera
-// window and a found runner's pin. Replaces version 4's course strip. Reads positions and ranks only.
+// Progress bar (FR-25, A-190, A-202; WI-20261211-01 FR-102, FR-103): every runner as a tick, the leader's crown, the
+// followed runner's triangle, the camera window, the halfway bridge and the finish flag. Reads positions and ranks only.
 import type { GameState } from '../engine';
 import { FOLLOW_AT, type View } from './camera';
+import { fill, type ArenaStrings } from './strings';
 
 const cap = (p: number) => (p < 0 ? 0 : p > 1 ? 1 : p);
 
@@ -12,9 +13,11 @@ export interface ProgressPlan {
   leader: { lane: number; at: number } | null;
   /** The leader's distance as a whole percentage capped at 100, or null with no leader marker. */
   leaderPct: number | null;
+  /** The followed runner's triangle under the bar, when it is not the leader (FR-102). */
   followed: { lane: number; at: number } | null;
+  /** The followed runner leads: one label above, "[crown][triangle] {n} · {p}%", and none below (AC-FE-09 a). */
+  combined: boolean;
   window: { start: number; end: number };
-  pin: { lane: number; at: number } | null;
   count: number;
 }
 
@@ -22,7 +25,6 @@ export function planProgress(
   snap: { state: GameState; positions: readonly number[]; top10: readonly number[] },
   followed: number | null,
   view: View,
-  pinLane: number | null,
 ): ProgressPlan {
   const atStart = snap.state === 'READY' || snap.state === 'START_COUNTDOWN';
   const lead = snap.top10[0];
@@ -32,11 +34,19 @@ export function planProgress(
     ticks: snap.positions.map(cap),
     leader,
     leaderPct: leader ? Math.floor(leader.at * 100) : null,
-    followed: followed !== null && followed < snap.positions.length && followed !== lead ? { lane: followed, at: at(followed) } : null,
+    followed: followed !== null && followed < snap.positions.length && (followed !== lead || !leader) ? { lane: followed, at: at(followed) } : null,
+    combined: leader !== null && followed === lead,
     window: { start: cap(view.center - view.span * FOLLOW_AT), end: cap(view.center + view.span * (1 - FOLLOW_AT)) }, // RV-FE-S3-03
-    pin: pinLane !== null && pinLane < snap.positions.length ? { lane: pinLane, at: at(pinLane) } : null,
     count: snap.positions.length,
   };
+}
+
+/** AC-FE-09 d: the bar's `role="img"` name, e.g. "Dẫn đầu: người chạy 10, 50%, 200 người tham gia, Nửa đường 50%, Đích 100%". */
+export function barName(p: ProgressPlan, s: ArenaStrings): string {
+  const parts = p.leader && p.leaderPct !== null ? [fill(s.leader_sr, { n: p.leader.lane + 1, p: p.leaderPct })] : [];
+  if (p.followed) parts.push(fill(s.following, { n: p.followed.lane + 1 }));
+  parts.push(fill(s.participants, { n: p.count }), `${s.halfway} 50%`, `${s.finish_line} 100%`);
+  return parts.join(', ');
 }
 
 const LABEL_GAP = 4;

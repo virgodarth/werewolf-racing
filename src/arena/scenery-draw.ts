@@ -42,6 +42,7 @@ export const COLOR = {
   speck: 0x9c6a42,
   laneLine: 0xe8c39a,
   density: 0x8f86d6,
+  muted: 0xc9c3ee,
   signal: 0xffd23f,
   white: 0xffffff,
 };
