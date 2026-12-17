@@ -110,6 +110,7 @@ test('d: under prefers-reduced-motion every character holds frame 0, and a find 
   const target = before.shown.find((s) => s.scale !== 1)!.lane;
   const name = ['An', 'Bình', 'Chi', 'Dũng', 'Em'][target]!;
   await page.getByTestId('find-input').fill(name);
+  await page.getByTestId('find-input').press('Enter'); // A-382 (WI-20261211-01 T-FE-12, §8): one match shows its row; Enter follows
   await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === target)?.scale, { timeout: 1000 }).toBe(1);
   const a = (await trace(page)).shown.find((s) => s.lane === target)!.x;
   await waitFrames(page, 2);
