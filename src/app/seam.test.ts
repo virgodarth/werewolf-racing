@@ -94,7 +94,8 @@ describe('race-music track seams', () => {
     // v2: the track is read in one place, `picked`, and only reaches setTune, isFileTrack and the status listener
     expect(shell.match(/\.tune\b/g)).toEqual(['.tune']);
     expect(shell).toContain('const picked = () => options.get().tune;');
-    const at = shell.indexOf('audio?.setTune(picked())');
+    expect(shell.match(/audio\?\.setTune\(/g)).toHaveLength(1); // only inside tellAudio, which guards a file track with no audio
+    const at = shell.indexOf('tellAudio(); // A-413');
     expect(at).toBeGreaterThan(0);
     expect(shell.indexOf('audio?.update(cueView(', at)).toBeGreaterThan(at);
     const uses = [...shell.matchAll(/^.*\bpicked\(\).*$/gm)].map((m) => m[0].trim());
@@ -111,7 +112,7 @@ describe('music file seams', () => {
   it('the loader fetches only the track\'s fixed path, with no other input', () => {
     const loader = SOURCES['/src/app/audio/loader.ts'] as string;
     const calls = [...loader.matchAll(/fetch\(([^)]*)\)/g)].map((m) => m[1]);
-    expect(calls).toEqual(['FILES[track].file, { signal }']);
+    expect(calls).toEqual(['FILES[track].file']);
   });
 
   it('every file under public/music/ is a file track in tunes.ts with Virgo\'s approval and the date', () => {

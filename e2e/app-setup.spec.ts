@@ -505,6 +505,54 @@ test.describe('AC-FE-12: race music file status', () => {
     await expect(musicStatus(page)).toHaveText('');
   });
 
+  // RV-fe-2-01: with no AudioContext the failure text must stay, through Deal and through a late audio chunk, and the
+  // file must never be requested (it could never be decoded).
+  const noAudioContext = (page: Page) =>
+    page.addInitScript(() => {
+      delete (window as { AudioContext?: unknown }).AudioContext;
+    });
+  const musicRequests = (page: Page) => {
+    const seen: string[] = [];
+    page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r.url()));
+    return seen;
+  };
+  const audioModuleLoaded = (page: Page) => expect.poll(() => page.evaluate(() => '__audioState' in window), { timeout: 15_000 }).toBe(true);
+
+  test('(b) music status RV-fe-2-01: no AudioContext, chunk loaded before the pick: the failure text stays through Deal; no request', async ({ page }) => {
+    await noAudioContext(page);
+    const seen = musicRequests(page);
+    await openApp(page);
+    await audioModuleLoaded(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 5_000 });
+    await fillSetup(page, ['An', 'Bình']);
+    await dealButton(page).click();
+    await stateIs(page, 'READY', 10_000);
+    await page.waitForTimeout(3_000); // the reviewer saw "Loading music…" 2 s and 7 s after Deal
+    await expect(screen(page, 'setup')).toBeHidden();
+    expect(await musicStatus(page).textContent()).toBe(FAILED.vi);
+    expect(seen).toEqual([]);
+  });
+
+  test('(b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request', async ({ page }) => {
+    await noAudioContext(page);
+    const seen = musicRequests(page);
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/assets/audio-*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openApp(page);
+    await music(page).selectOption('north-pole-gp');
+    await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 5_000 });
+    release();
+    await audioModuleLoaded(page);
+    await page.waitForTimeout(3_000);
+    await expect(musicStatus(page)).toHaveText(FAILED.vi);
+    expect(seen).toEqual([]);
+  });
+
   test('(b) music status: the failure text too when the audio module cannot load', async ({ page }) => {
     await page.route('**/assets/audio-*.js', (route) => route.abort()); // the app's dynamic audio chunk
     await openApp(page);
