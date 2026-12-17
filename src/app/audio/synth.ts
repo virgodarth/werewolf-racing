@@ -170,7 +170,7 @@ function samples(cue: CueId, note: number, rate: number, track: SynthTrackId = '
     const key = `C4:${track}:${rate}`;
     let r = cache.get(key);
     if (!r) {
-      for (const k of cache.keys()) if (/^C4:[a-z]/.test(k)) cache.delete(k); // Q-09: race-beat and the current track only
+      dropTunes(); // Q-09: race-beat and the current track only
       cache.set(key, (r = { data: tuneRecipe(TUNES[track], rate), loop: true }));
     }
     return r;
@@ -179,6 +179,11 @@ function samples(cue: CueId, note: number, rate: number, track: SynthTrackId = '
   let r = cache.get(key);
   if (!r) cache.set(key, (r = recipe(cue, note, rate)));
   return r;
+}
+
+/** Q-09: forgets every synthesised tune's samples (race-beat's C4 is keyed `C4:0:<rate>` and stays). */
+export function dropTunes(): void {
+  for (const k of cache.keys()) if (/^C4:[a-z]/.test(k)) cache.delete(k);
 }
 
 /** The C4 samples for a track, rendered once and cached (FR-123: when the track is picked or the context unlocks). */
