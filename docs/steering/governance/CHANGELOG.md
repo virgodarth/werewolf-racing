@@ -46,3 +46,6 @@
 | 2026-12-16 | R-022 | proposed | governance agent | WI-20261204-05 run-ledger.md:22; WI-20261204-05 delivery-report.md:87; WI-20261210-01 run-ledger.md:30,32,36; WI-20261204-03 envelopes/FE-2.md, FE-3.md |
 | 2026-12-16 | R-023 | ready for approval | governance agent | WI-20261204-05 solution-brief.md:6; ADR-006; AC-FE-05 |
 | 2026-12-16 | R-023 | approved, active | Virgo |  |
+| 2026-12-16 | R-024 | ready for approval | governance agent | R-023-amendment-proposal.md in docs/steering/governance; WI-20261216-01 Brief v2; ADR-008 |
+| 2026-12-16 | R-024 | approved, active | Virgo |  |
+| 2026-12-16 | R-023 | deprecated | Virgo | superseded by R-024 |
