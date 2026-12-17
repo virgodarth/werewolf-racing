@@ -50,8 +50,8 @@ for (const lang of ['vi', 'en'] as const) {
 }
 
 test('7a: the egret and the sampan move on wall-clock phase, and hold their still poses under reduced motion', async ({ page }) => {
-  // the strip layer above the fence, at the 1280x720 stage's 1:1 scale
-  const strip = { x: 0, y: 112, width: 1280, height: 70 };
+  // the strip layer above the fence, at the 1280x720 stage's 1:1 scale: SKY_END 133.3 to TRACK_TOP 261.3 (design O1, AC-FE-18 b)
+  const strip = { x: 0, y: 134, width: 1280, height: 127 };
   for (const [center, name] of [[0.3, 'egret'], [0.45, 'sampan']] as const) {
     await open(page, 'vi', false);
     await viewAt(page, center);

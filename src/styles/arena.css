@@ -508,8 +508,7 @@
 }
 /* Distance marker labels (A-182) */
 .ar-markers {
-  position: absolute;
-  top: 84px;
+  position: absolute; /* top: MARKERS_TOP, set by overlay.ts from the track top (AC-FE-18 c) */
   left: 0;
   width: 1280px;
 }

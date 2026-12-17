@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { baselineY, candidates, rankOrder, coverSpread, figureBox, footY, inView, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
 import drawSource from './draw.ts?raw';
+import { MARKERS_TOP, ROW_PITCH, SKY_END, TRACK_END, TRACK_TOP } from './scenery-draw';
 
 const H = 720; // the arena's stage height; 1080p values scale by 720 / 1080
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
@@ -22,12 +23,12 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
   });
 
 
-  it('AC-FE-09 a (amended 2026-12-11, handoff row 34): row = lane mod 5, row 0 on top, baselines 380 + 125 r px at 1080p scaled with the stage', () => {
+  it('AC-FE-09 a (amended by WI-20261211-01 AC-FE-18 a, design O1): row = lane mod 5, row 0 on top, baselines 476 + 101 r px at 1080p scaled with the stage', () => {
     expect(ROWS).toBe(5);
     expect([0, 1, 4, 5, 9, 199].map(rowOf)).toEqual([0, 1, 4, 0, 4, 4]);
-    expect(baselineY(0, 1080)).toBe(380);
-    expect(baselineY(4, 1080)).toBe(880);
-    expect(baselineY(3, H)).toBeCloseTo(((380 + 125 * 3) * 720) / 1080, 9);
+    expect(baselineY(0, 1080)).toBe(476);
+    expect(baselineY(4, 1080)).toBe(880); // row 4 stays put
+    expect(baselineY(3, H)).toBeCloseTo(((476 + 101 * 3) * 720) / 1080, 9);
     for (let r = 1; r < ROWS; r++) expect(baselineY(r, H)).toBeGreaterThan(baselineY(r - 1, H));
     // landscape above and below the rows, inside the race area (72 to 984 at 1080p)
     expect(baselineY(0, 1080) - 156).toBeGreaterThan(72 + 100); // a 1.0x figure on row 0 leaves sky and hills above it
@@ -99,10 +100,13 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
     const offs = rowLanes.map(laneOffset);
     expect(new Set(offs).size).toBe(8); // spread over 8 depths
     expect(rowLanes.map(laneOffset)).toEqual(offs); // a pure function of the lane: a second pass gives the same offsets (RV-FE-S2-08)
-    expect(Math.max(...offs.map(Math.abs))).toBeLessThanOrEqual(40); // 1080p px, inside the 125 px row pitch
+    // AC-FE-18 a: steps of 11 x 101 / 125 = 8.9 px, so ±31.1 px at 1080p inside the 101 px pitch
+    expect(Math.max(...offs.map(Math.abs))).toBeCloseTo(3.5 * 11 * 101 / 125, 9);
+    const depths = [...new Set(offs)].sort((a, b) => a - b);
+    for (let i = 1; i < depths.length; i++) expect(depths[i]! - depths[i - 1]!).toBeCloseTo(11 * 101 / 125, 9);
     for (let i = 1; i < 8; i++) expect(offs[i]).not.toBe(offs[i - 1]); // neighbours in a row never share a baseline
     // rows keep their order: the lowest foot of a row is above the highest foot of the next
-    for (let r = 0; r < ROWS - 1; r++) expect(baselineY(r, 1080) + 40).toBeLessThan(baselineY(r + 1, 1080) - 40);
+    for (let r = 0; r < ROWS - 1; r++) expect(baselineY(r, 1080) + 32).toBeLessThan(baselineY(r + 1, 1080) - 32);
     expect(footY(7, 1080)).toBe(baselineY(rowOf(7), 1080) + laneOffset(7));
     expect(footY(7, H)).toBeCloseTo((footY(7, 1080) * H) / 1080, 9);
     // inside the race area (72 to 984 at 1080p), a 1.0x figure (156 px) included
@@ -151,5 +155,21 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
     const code = drawSource.replace(/\/\/[^\n]*/g, '');
     expect(code).not.toMatch(/\brole(Id)?\b|\bname\b|participants/);
     expect(drawSource).not.toMatch(/\.(advance|confirmSetup|startRace|stopRace|skipToResults|restart|newRace)\(/);
+  });
+});
+
+describe('track band and scenery proportions (WI-20261211-01 AC-FE-18, design amendment 2, option O1)', () => {
+  const at1080 = (v: number) => (v * 1080) / H;
+  it('AC-FE-18 b: sky ends at 200 px, the track top is baselineY(0) - 84 px (392), the row pitch 101 px, the fence 5 scenery px above it', () => {
+    expect(at1080(SKY_END)).toBeCloseTo(200, 9);
+    expect(at1080(TRACK_TOP)).toBeCloseTo(392, 9);
+    expect(TRACK_TOP).toBeCloseTo(baselineY(0, H) - (84 * H) / 1080, 9);
+    expect(at1080(ROW_PITCH)).toBeCloseTo(101, 9);
+    expect(at1080(TRACK_TOP - SKY_END)).toBeCloseTo(192, 9); // the strip grows from 128 to 192 px
+    expect(TRACK_END).toBeCloseTo(baselineY(ROWS - 1, H) + 32, 9); // the track bottom does not move
+  });
+  it('AC-FE-18 c: the 10% chips sit a fixed offset above the track top: about 148 stage px (222 at 1080p)', () => {
+    expect(MARKERS_TOP).toBeCloseTo(148, 0);
+    expect(at1080(TRACK_TOP - MARKERS_TOP)).toBeCloseTo(170, 9);
   });
 });

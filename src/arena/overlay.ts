@@ -4,6 +4,7 @@ import type { Role, Snapshot } from '../engine';
 import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { CUT_MS, findRunners } from './find';
 import { barLabelLefts, type ProgressPlan } from './progress';
+import { MARKERS_TOP } from './scenery-draw';
 import { TAG_CAP, tagText, type PlacedTag } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
@@ -165,6 +166,7 @@ export class Overlay {
       this.markerEls.push(m);
     }
     this.markerLayer.append(...this.markerEls);
+    this.markerLayer.style.top = `${MARKERS_TOP}px`;
     this.cameraWindow.setAttribute('role', 'img');
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
     this.banner.hidden = true;

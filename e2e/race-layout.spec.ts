@@ -68,12 +68,13 @@ test.describe('(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, lea
         await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi${mode}`);
         await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
         // (e) names at 1080p
-        const px = await page.evaluate(() =>
-          [...document.querySelectorAll('[data-testid=name-tag]:not([hidden]), [data-testid=leaderboard-row]')].map((e) => {
-            const scale = e.getBoundingClientRect().height / (e as HTMLElement).offsetHeight || 1;
-            return parseFloat(getComputedStyle(e).fontSize) * scale;
-          }),
-        );
+        // WI-20261211-01 T-FE-21: the stage's scale, not each element's rect / offsetHeight, which offsetHeight's integer
+        // rounding skews (a 14.66 px small tag reads 15, so its 12 px text measured 11.7); the assertion is unchanged.
+        const px = await page.evaluate(() => {
+          const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
+          const scale = stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+          return [...document.querySelectorAll('[data-testid=name-tag]:not([hidden]), [data-testid=leaderboard-row]')].map((e) => parseFloat(getComputedStyle(e).fontSize) * scale);
+        });
         expect(px.length).toBeGreaterThan(0);
         expect(Math.min(...px)).toBeGreaterThanOrEqual(12);
         await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 120_000 }).toBeTruthy();

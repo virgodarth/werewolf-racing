@@ -15,11 +15,14 @@ export const H = 720;
 /** Race area (A-176): y 48 to 656 on the 1280x720 stage (72 to 984 at 1080p); the band below is 64 px (8.9%). */
 export const AREA = { x0: 0, y0: 48, w: W, h: 608 };
 export const BAND_Y = AREA.y0 + AREA.h;
-export const SKY_END = 112;
-/** Row 34: the track spans the 5 rows; landscape above it and a foreground strip below it. */
-export const TRACK_TOP = baselineY(0, H) - 56;
-export const TRACK_END = baselineY(ROWS - 1, H) + 32; // row 35: the lowest stagger depth is 26 stage px below the baseline
-export const ROW_PITCH = (125 * H) / 1080;
+/** Design O1 (AC-FE-18 b): the sky ends at 200 px at 1080p (128 px of sky), leaving a 192 px strip above the track. */
+export const SKY_END = (200 * H) / 1080;
+/** Row 34: the track spans the 5 rows; landscape above it and a foreground strip below it. 84 px above row 0 at 1080p. */
+export const TRACK_TOP = baselineY(0, H) - (84 * H) / 1080;
+export const TRACK_END = baselineY(ROWS - 1, H) + 32; // row 35: the lowest stagger depth is 21 stage px below the baseline
+export const ROW_PITCH = baselineY(1, H) - baselineY(0, H);
+/** AC-FE-18 c: the 10% chips' row, a fixed 170 px (1080p) above the track top, as built before O1. */
+export const MARKERS_TOP = TRACK_TOP - (170 * H) / 1080;
 export const COLOR = {
   plate: 0x241b5e,
   plate2: 0x3a2f7a,

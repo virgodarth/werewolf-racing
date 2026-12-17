@@ -23,15 +23,15 @@ export interface Box {
 
 export const rowOf = (lane: number): number => lane % ROWS;
 
-/** Baseline of a row: 380 + 125 r px at 1080p (row 34), scaled with the stage height. */
-export const baselineY = (row: number, stageH: number): number => ((380 + 125 * row) * stageH) / 1080;
+/** Baseline of a row: 476 + 101 r px at 1080p (design O1, AC-FE-18 a; row 4 stays at 880), scaled with the stage height. */
+export const baselineY = (row: number, stageH: number): number => ((476 + 101 * row) * stageH) / 1080;
 
 /**
- * Row 35 (Virgo, 2026-12-11, "Stagger depth"): each lane stands at its own depth inside its row, 8 depths 11 px apart
- * at 1080p (±38.5 px, inside the 125 px pitch), stepped by 3 so neighbours in a row never share one. A pure function
+ * Row 35 (Virgo, 2026-12-11, "Stagger depth"): each lane stands at its own depth inside its row, 8 depths 11 × 101 / 125
+ * = 8.9 px apart at 1080p (±31.1 px, scaled with the 101 px pitch of design O1, AC-FE-18 a), stepped by 3 so neighbours in a row never share one. A pure function
  * of the lane, never of who runs in it, with no randomness; it changes only where a figure is drawn.
  */
-export const laneOffset = (lane: number): number => ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * 11;
+export const laneOffset = (lane: number): number => ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * ((11 * 101) / 125);
 
 /** The foot of a lane's figure on the stage: its row's baseline plus its own depth. */
 export const footY = (lane: number, stageH: number): number => baselineY(rowOf(lane), stageH) + (laneOffset(lane) * stageH) / 1080;
