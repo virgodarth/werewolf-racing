@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /private/tmp/claude-502/s/803458362929/scratchpad/wi16-qa
+
+ ❯ src/app/audio/tunes.test.ts (12 tests | 1 failed) 8ms
+   ❯ tracks (AC-FE-01) (12)
+     × (c) deck-the-halls: 0 differences from the reference typed as note names 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/app/audio/tunes.test.ts > tracks (AC-FE-01) > (c) deck-the-halls: 0 differences from the reference typed as note names
+AssertionError: expected [ [ 67, 1.5 ], [ 65, 0.5 ], …(66) ] to deeply equal [ [ 67, 1.5 ], [ 65, 0.5 ], …(66) ]
+
+- Expected
++ Received
+
+@@ -134,11 +134,11 @@
+    [
+      60,
+      2,
+    ],
+    [
+-     62,
++     63,
+      1.5,
+    ],
+    [
+      64,
+      0.5,
+
+ ❯ src/app/audio/tunes.test.ts:96:22
+     94|     const ref = parse(REFERENCES[id]!);
+     95|     expect(ref.bars).toBe(beats(t) / t.beatsPerBar);
+     96|     expect(table(t)).toEqual(ref.notes);
+       |                      ^
+     97|   });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  09:45:04
+   Duration  107ms (transform 53%, tests 26%, import 16%, worker 6%)
+

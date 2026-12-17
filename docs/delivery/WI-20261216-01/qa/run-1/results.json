@@ -1,0 +1,872 @@
+{
+ "suite": "WI-20261216-01 race music picker",
+ "environment": "vite preview of pnpm build on 127.0.0.1:4173 (Playwright webServer), Chrome channel, 1280x720 and 1920x1080, head 7af3bcf",
+ "executed_by": "Claude (playwright-qa-agent)",
+ "date": "2026-12-17",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "Note tables vs references",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Note tables vs references",
+     "expected": "see test-cases.md",
+     "actual": "vitest on 7af3bcf: tunes.test.ts 12 passed (exit 0). AC-FE-01 c accepted without fix by Virgo 2026-12-17: references are typed from common melodies, not prints",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "vitest on 7af3bcf: tunes.test.ts 12 passed (exit 0). AC-FE-01 c accepted without fix by Virgo 2026-12-17: references are typed from common melodies, not prints"
+  },
+  {
+   "id": "TC-02",
+   "title": "Loop, levels, duck, seam, six+file tracks",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Loop, levels, duck, seam, six+file tracks",
+     "expected": "see test-cases.md",
+     "actual": "vitest on 7af3bcf src/app/audio 94 passed; e2e/audio-levels.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "vitest on 7af3bcf src/app/audio 94 passed; e2e/audio-levels.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)"
+  },
+  {
+   "id": "TC-03",
+   "title": "Picked track plays as C4, fixed once playing",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Picked track plays as C4, fixed once playing",
+     "expected": "see test-cases.md",
+     "actual": "vitest on 7af3bcf: src/app/audio 94 passed (exit 0)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "vitest on 7af3bcf: src/app/audio 94 passed (exit 0)"
+  },
+  {
+   "id": "TC-04",
+   "title": "Pick lives in session options only",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Pick lives in session options only",
+     "expected": "see test-cases.md",
+     "actual": "vitest on 7af3bcf: options.test.ts + seam.test.ts 22 passed (exit 0)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "vitest on 7af3bcf: options.test.ts + seam.test.ts 22 passed (exit 0)"
+  },
+  {
+   "id": "TC-05",
+   "title": "Dropdown on setup (AC-FE-05)",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Dropdown on setup (AC-FE-05)",
+     "expected": "see test-cases.md",
+     "actual": "FE music cases in e2e/app-setup.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip); evidence PNGs in run-1/evidence",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "FE music cases in e2e/app-setup.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip); evidence PNGs in run-1/evidence"
+  },
+  {
+   "id": "TC-06",
+   "title": "Pick never changes the race (INV-1)",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Pick never changes the race (INV-1)",
+     "expected": "see test-cases.md",
+     "actual": "vitest on 7af3bcf: inv1.test.ts + seam.test.ts 20 passed, 59.7 s (exit 0)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "vitest on 7af3bcf: inv1.test.ts + seam.test.ts 20 passed, 59.7 s (exit 0)"
+  },
+  {
+   "id": "TC-07",
+   "title": "merry-christmas replaces C4 only",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "merry-christmas replaces C4 only",
+     "expected": "see test-cases.md",
+     "actual": "audio-flow.spec.ts music case passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "audio-flow.spec.ts music case passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)"
+  },
+  {
+   "id": "TC-08",
+   "title": "Byte budget v2 and one audio file",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Byte budget v2 and one audio file",
+     "expected": "see test-cases.md",
+     "actual": "audio-budget.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip) (bound 12,861 B code, one mp3 <= 4 MB, no music/ request with Race beat)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "audio-budget.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip) (bound 12,861 B code, one mp3 <= 4 MB, no music/ request with Race beat)"
+  },
+  {
+   "id": "TC-09",
+   "title": "Nothing else moved; README",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Nothing else moved; README",
+     "expected": "see test-cases.md",
+     "actual": "AC-FE-09: git diff main on package.json, lock, cues.ts, mixer.ts exit 0; frozen install, typecheck, 517 unit tests, build, full e2e all exit 0. AC-DC-01: README \"Sound\" has no \"Race music\" at 7af3bcf (grep exit 1); DC lane (T-DC-01) not merged on this head",
+     "status": "fail",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "AC-FE-09: git diff main on package.json, lock, cues.ts, mixer.ts exit 0; frozen install, typecheck, 517 unit tests, build, full e2e all exit 0. AC-DC-01: README \"Sound\" has no \"Race music\" at 7af3bcf (grep exit 1); DC lane (T-DC-01) not merged on this head"
+  },
+  {
+   "id": "TC-10",
+   "title": "File track in the audio module (AC-FE-10)",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "File track in the audio module (AC-FE-10)",
+     "expected": "see test-cases.md",
+     "actual": "vitest on 7af3bcf src/app/audio (file.test.ts) 94 passed; e2e/audio-file.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "vitest on 7af3bcf src/app/audio (file.test.ts) 94 passed; e2e/audio-file.spec.ts passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)"
+  },
+  {
+   "id": "TC-11",
+   "title": "File levels and loop (AC-FE-11)",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "File levels and loop (AC-FE-11)",
+     "expected": "see test-cases.md",
+     "actual": "audio-levels.spec.ts file case passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip); spike/north-pole-gp.md present",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "audio-levels.spec.ts file case passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip); spike/north-pole-gp.md present"
+  },
+  {
+   "id": "TC-12",
+   "title": "File track in the app (AC-FE-12)",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "File track in the app (AC-FE-12)",
+     "expected": "see test-cases.md",
+     "actual": "audio-file.spec.ts and app-setup.spec.ts AC-FE-12 cases passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "audio-file.spec.ts and app-setup.spec.ts AC-FE-12 cases passed in suite run on 7af3bcf: 149 passed, 0 failed, 1 skipped (pre-existing TC-17 skip)"
+  },
+  {
+   "id": "TC-Q01",
+   "title": "TRACKS order",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "TRACKS order",
+     "expected": "see test-cases.md",
+     "actual": "tunes.test.ts and DOM option order (app-setup (a,g)) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "tunes.test.ts and DOM option order (app-setup (a,g)) passed"
+  },
+  {
+   "id": "TC-Q02",
+   "title": "Tempo and length bounds",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Tempo and length bounds",
+     "expected": "see test-cases.md",
+     "actual": "tunes.test.ts passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "tunes.test.ts passed"
+  },
+  {
+   "id": "TC-Q03",
+   "title": "Provenance comment, no harmony",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Provenance comment, no harmony",
+     "expected": "see test-cases.md",
+     "actual": "tunes.ts lines 54 and 62 carry \"melody line as sung; no print before 1931; Q-63\"; tunes.test.ts asserts no Warrell/harmony/chords; read by QA",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "tunes.ts lines 54 and 62 carry \"melody line as sung; no print before 1931; Q-63\"; tunes.test.ts asserts no Warrell/harmony/chords; read by QA"
+  },
+  {
+   "id": "TC-Q04",
+   "title": "Reference check can fail",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Reference check can fail",
+     "expected": "see test-cases.md",
+     "actual": "one note of deck-the-halls changed in a scratch edit: tunes.test.ts exit 1, failed (c) deck-the-halls; file restored, exit 0",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "one note of deck-the-halls changed in a scratch edit: tunes.test.ts exit 1, failed (c) deck-the-halls; file restored, exit 0"
+  },
+  {
+   "id": "TC-Q05",
+   "title": "race-beat equals 267ef30",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "race-beat equals 267ef30",
+     "expected": "see test-cases.md",
+     "actual": "synth.test.ts (a) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "synth.test.ts (a) passed"
+  },
+  {
+   "id": "TC-Q06",
+   "title": "loop=true for every track",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "loop=true for every track",
+     "expected": "see test-cases.md",
+     "actual": "src/app/audio passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "src/app/audio passed"
+  },
+  {
+   "id": "TC-Q07",
+   "title": "setTune idempotent, attach renders",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "setTune idempotent, attach renders",
+     "expected": "see test-cases.md",
+     "actual": "src/app/audio passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "src/app/audio passed"
+  },
+  {
+   "id": "TC-Q08",
+   "title": "tune only on C4 start",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "tune only on C4 start",
+     "expected": "see test-cases.md",
+     "actual": "music-qa.spec.ts TC-Q26 x5 and FE AC-FE-07 case passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "music-qa.spec.ts TC-Q26 x5 and FE AC-FE-07 case passed"
+  },
+  {
+   "id": "TC-Q09",
+   "title": "mute and visibility tests unchanged",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "mute and visibility tests unchanged",
+     "expected": "see test-cases.md",
+     "actual": "src/app/audio passed incl. mute.test.ts, visibility.test.ts",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "src/app/audio passed incl. mute.test.ts, visibility.test.ts"
+  },
+  {
+   "id": "TC-Q10",
+   "title": "Invalid values ignored",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Invalid values ignored",
+     "expected": "see test-cases.md",
+     "actual": "options.test.ts ignores \"Jingle Bells\",\"random\",\"\",null,3,undefined; \"__proto__\" and \"RACE-BEAT\" not tried by QA (validation is a TRACKS lookup per FE test)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "options.test.ts ignores \"Jingle Bells\",\"random\",\"\",null,3,undefined; \"__proto__\" and \"RACE-BEAT\" not tried by QA (validation is a TRACKS lookup per FE test)"
+  },
+  {
+   "id": "TC-Q11",
+   "title": "Lock ignores pick",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Lock ignores pick",
+     "expected": "see test-cases.md",
+     "actual": "options.test.ts lock/unlock case passed; music-qa Q26 shows the track at Start plays",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "options.test.ts lock/unlock case passed; music-qa Q26 shows the track at Start plays"
+  },
+  {
+   "id": "TC-Q12",
+   "title": "No storage or address",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "No storage or address",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (e) checks url; seam.test.ts storage guard passed. QA did not read localStorage/sessionStorage in a browser",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (e) checks url; seam.test.ts storage guard passed. QA did not read localStorage/sessionStorage in a browser"
+  },
+  {
+   "id": "TC-Q13",
+   "title": "Select structure and order",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Select structure and order",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (a,g) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (a,g) passed"
+  },
+  {
+   "id": "TC-Q14",
+   "title": "Placement recorded",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Placement recorded",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (b,f) passed at 1280x720 and 1920x1080 both languages (placement per ruling G2 not recorded by QA)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (b,f) passed at 1280x720 and 1920x1080 both languages (placement per ruling G2 not recorded by QA)"
+  },
+  {
+   "id": "TC-Q15",
+   "title": "Keyboard and focus ring >= 3:1",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Keyboard and focus ring >= 3:1",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (c) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (c) passed"
+  },
+  {
+   "id": "TC-Q16",
+   "title": "Language toggle keeps pick",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Language toggle keeps pick",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (d) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (d) passed"
+  },
+  {
+   "id": "TC-Q17",
+   "title": "Pick survives Race again/New race; reload resets",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Pick survives Race again/New race; reload resets",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (e) passed; music-qa TC-Q31 (Race again keeps deck-the-halls) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (e) passed; music-qa TC-Q31 (Race again keeps deck-the-halls) passed"
+  },
+  {
+   "id": "TC-Q18",
+   "title": "Contrast >= 4.5:1",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Contrast >= 4.5:1",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (b,f) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (b,f) passed"
+  },
+  {
+   "id": "TC-Q19",
+   "title": "No clipping",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "No clipping",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (b,f) passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (b,f) passed"
+  },
+  {
+   "id": "TC-Q20",
+   "title": "Open-list screenshot in headed Chrome, per language",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Open-list screenshot in headed Chrome, per language",
+     "expected": "see test-cases.md",
+     "actual": "not executed: needs headed Chrome and an OS capture. FE evidence setup-music-open-en/vi.png draws the list with size=7, not the native popup",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "not executed: needs headed Chrome and an OS capture. FE evidence setup-music-open-en/vi.png draws the list with size=7, not the native popup"
+  },
+  {
+   "id": "TC-Q21",
+   "title": "Tokens, yellow only on focus",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Tokens, yellow only on focus",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (a,g) passed (QA did not re-measure)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (a,g) passed (QA did not re-measure)"
+  },
+  {
+   "id": "TC-Q22",
+   "title": "Loading state",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Loading state",
+     "expected": "see test-cases.md",
+     "actual": "app-setup (loading) passed: select enabled as the presets are (ruling G3)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "app-setup (loading) passed: select enabled as the presets are (ruling G3)"
+  },
+  {
+   "id": "TC-Q23",
+   "title": "Roster failure state",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Roster failure state",
+     "expected": "see test-cases.md",
+     "actual": "not executed: only the loading half is tested by FE; no case drives a failing roster with the picker",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "not executed: only the loading half is tested by FE; no case drives a failing roster with the picker"
+  },
+  {
+   "id": "TC-Q24",
+   "title": "Source guard and call sites",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Source guard and call sites",
+     "expected": "see test-cases.md",
+     "actual": "seam.test.ts (b) passed; call sites not read by hand",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "seam.test.ts (b) passed; call sites not read by hand"
+  },
+  {
+   "id": "TC-Q25",
+   "title": "Audio guard",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Audio guard",
+     "expected": "see test-cases.md",
+     "actual": "src/app/audio guard test passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "src/app/audio guard test passed"
+  },
+  {
+   "id": "TC-Q26",
+   "title": "C4 tune ID and latency, five synthesised tracks",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "C4 tune ID and latency, five synthesised tracks",
+     "expected": "see test-cases.md",
+     "actual": "music-qa.spec.ts x5 passed (first run: 3 of 5 timed out under heavy machine load, load average 12.8; rerun alone and in group passed)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "music-qa.spec.ts x5 passed (first run: 3 of 5 timed out under heavy machine load, load average 12.8; rerun alone and in group passed)"
+  },
+  {
+   "id": "TC-Q27",
+   "title": "Mute and hidden tab with a tune",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Mute and hidden tab with a tune",
+     "expected": "see test-cases.md",
+     "actual": "music-qa.spec.ts TC-Q27 passed; audibility by ear is Task 8.a",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "music-qa.spec.ts TC-Q27 passed; audibility by ear is Task 8.a"
+  },
+  {
+   "id": "TC-Q28",
+   "title": "300 s repeat with Deck the Halls",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "300 s repeat with Deck the Halls",
+     "expected": "see test-cases.md",
+     "actual": "not executed: 260 s real-time run; loop equality covered by TC-02",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "not executed: 260 s real-time run; loop equality covered by TC-02"
+  },
+  {
+   "id": "TC-Q29",
+   "title": "Pick before audio chunk or gesture",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Pick before audio chunk or gesture",
+     "expected": "see test-cases.md",
+     "actual": "not executed as a spec; FE audio-file.spec covers the module-load failure path only",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "not executed as a spec; FE audio-file.spec covers the module-load failure path only"
+  },
+  {
+   "id": "TC-Q30",
+   "title": "No display names in log",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "No display names in log",
+     "expected": "see test-cases.md",
+     "actual": "music-qa.spec.ts TC-Q26 x5 asserts none of the six names in the log JSON",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "music-qa.spec.ts TC-Q26 x5 asserts none of the six names in the log JSON"
+  },
+  {
+   "id": "TC-Q31",
+   "title": "Race again keeps track",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Race again keeps track",
+     "expected": "see test-cases.md",
+     "actual": "music-qa.spec.ts passed on 2nd attempt after fixing my own selector (test defect: after Stop only \"Cuộc đua mới\" is offered)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "music-qa.spec.ts passed on 2nd attempt after fixing my own selector (test defect: after Stop only \"Cuộc đua mới\" is offered)"
+  },
+  {
+   "id": "TC-Q32",
+   "title": "Payload baseline and growth",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Payload baseline and growth",
+     "expected": "see test-cases.md",
+     "actual": "audio-budget.spec.ts (v2 bound) passed; 267ef30 baseline of 3,645 B taken from the delta, not re-measured by QA",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "audio-budget.spec.ts (v2 bound) passed; 267ef30 baseline of 3,645 B taken from the delta, not re-measured by QA"
+  },
+  {
+   "id": "TC-Q33",
+   "title": "AC-FE-09 a, b diff",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-09 a, b diff",
+     "expected": "see test-cases.md",
+     "actual": "git diff --exit-code main -- package.json pnpm-lock.yaml cues.ts mixer.ts exit 0",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "git diff --exit-code main -- package.json pnpm-lock.yaml cues.ts mixer.ts exit 0"
+  },
+  {
+   "id": "TC-Q34",
+   "title": "README race music paragraph",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "README race music paragraph",
+     "expected": "see test-cases.md",
+     "actual": "README \"Sound\" has no race music paragraph at 7af3bcf; DC lane not merged",
+     "status": "fail",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "README \"Sound\" has no race music paragraph at 7af3bcf; DC lane not merged"
+  },
+  {
+   "id": "TC-Q35",
+   "title": "Race beat control run equals TC-01 sequence",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Race beat control run equals TC-01 sequence",
+     "expected": "see test-cases.md",
+     "actual": "audio-flow.spec.ts music case compares the run to a Race beat run; passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "audio-flow.spec.ts music case compares the run to a Race beat run; passed"
+  },
+  {
+   "id": "TC-Q36",
+   "title": "Validation errors leave pick unchanged",
+   "priority": "",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Validation errors leave pick unchanged",
+     "expected": "see test-cases.md",
+     "actual": "not executed as a spec; app-setup (loading) keeps a pick across a roster reload only",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "not executed as a spec; app-setup (loading) keeps a pick across a roster reload only"
+  }
+ ]
+}
