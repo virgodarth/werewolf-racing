@@ -1,0 +1,2080 @@
+diff --git a/arena.html b/arena.html
+index 25b5b0a..7564989 100644
+--- a/arena.html
++++ b/arena.html
+@@ -7,13 +7,14 @@
+     <style>
+       body { margin: 0; background: #241b5e; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
+       #arena { width: 100vw; height: 100vh; }
++      #arena:empty { height: 0; } /* the loading line and range message show at the top until the arena mounts (RV-FE-21) */
+       #harness { padding: 12px 16px; }
+       #harness pre { margin: 6px 0; white-space: pre-wrap; }
+     </style>
+   </head>
+   <body>
+     <div id="arena"></div>
+-    <div id="harness">
++    <div id="harness" data-testid="harness">
+       <div data-testid="harness-status" role="status">Loading…</div>
+       <pre data-testid="perf-panel"></pre>
+       <pre data-testid="event-log"></pre>
+diff --git a/e2e/arena-cycles.spec.ts b/e2e/arena-cycles.spec.ts
+index a735ec2..ec2ecc3 100644
+--- a/e2e/arena-cycles.spec.ts
++++ b/e2e/arena-cycles.spec.ts
+@@ -1,40 +1,43 @@
+ // AC-FE-14: lifecycle. setActive, reuse over 20 races, heap after forced GC, destroy.
+-import { expect, test, type Page } from '@playwright/test';
++import { expect, test } from '@playwright/test';
++import { countGlDraws, glDraws, trace, waitFrames } from './helpers';
+ 
+ test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] } });
+ 
+-type Trace = { ticks: number; draws: number; wantedWhileInactive: number };
+-const trace = (p: Page) => p.evaluate(() => window.__arenaTest!.trace() as Trace);
+-const stats = (p: Page) => p.evaluate(() => window.__arenaTest!.stats() as { residentStrips: number });
++const stats = (p: import('@playwright/test').Page) => p.evaluate(() => window.__arenaTest!.stats() as { residentStrips: number });
+ 
+ test('a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame', async ({ page }) => {
++  await countGlDraws(page);
+   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
+   await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+   await page.evaluate(() => window.__arenaTest!.setActive(false));
+-  await expect(page.locator('.ar-root')).toBeHidden();
++  await expect(page.getByTestId('arena-root')).toBeHidden();
++  await waitFrames(page, 2);
+   const a = await trace(page);
+-  await page.waitForTimeout(500);
++  const gl = await glDraws(page);
++  await waitFrames(page, 30); // QA-02: a window of frames, not a sleep
+   const b = await trace(page);
+-  expect(b.ticks - a.ticks).toBeGreaterThan(10); // snapshot() keeps running
+-  expect(b.draws).toBe(a.draws); // nothing drawn
++  expect(b.ticks - a.ticks).toBeGreaterThanOrEqual(25); // snapshot() keeps running
++  expect(b.draws).toBe(a.draws); // the arena draws nothing
++  expect(await glDraws(page)).toBe(gl); // and nothing renders the canvas (RV-FE-01)
+   expect(b.wantedWhileInactive).toBeGreaterThan(0); // wanted strips stay current
+   await page.evaluate(() => window.__arenaTest!.setActive(true));
+-  await expect(page.locator('.ar-root')).toBeVisible();
++  await expect(page.getByTestId('arena-root')).toBeVisible();
+   await expect.poll(async () => (await trace(page)).draws).toBeGreaterThan(b.draws);
+ });
+ 
+ // c, as amended by Virgo on 2026-12-09 (FE5-01): heap after GC at cycle 20 is within 10% of heap after cycle 10.
+-// The heap grows over the first cycles while the 48-strip cache fills, so cycle 1 is no baseline.
+-test('b, c: 20 races, each stopped after 2 s, on one arena; heap after cycle 20 within 10% of cycle 10', async ({ page }) => {
+-  test.setTimeout(240_000);
++// Each race is stopped 2 s after it reaches RACING (ruling on RV-FE-03), so every cycle really races.
++test('b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10', async ({ page }) => {
++  test.setTimeout(300_000);
+   await page.goto('arena.html?n=200&seed=1&clock=60&lang=vi&cycles=20');
+   await expect.poll(() => page.evaluate(() => window.__arenaTest?.cycle ?? 0), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+-  const residentAfterFirst = (await stats(page)).residentStrips;
+-  expect(residentAfterFirst).toBeGreaterThan(0);
+-  await expect(page.getByTestId('harness-status')).toHaveText('Cycles done: 20', { timeout: 200_000 });
++  await expect(page.getByTestId('harness-status')).toHaveText('Cycles done: 20', { timeout: 280_000 });
+   const t = await page.evaluate(() => window.__arenaTest!);
++  expect(t.racedCycles).toBe(20); // RV-FE-03: every cycle reached RACING
+   expect(t.created).toEqual({ arenas: 1 }); // reused, never re-created
+-  expect(await page.locator('canvas').count()).toBe(1);
++  await expect(page.locator('canvas')).toHaveCount(1); // QA-03: retrying
++  expect((await trace(page)).spritesCreated).toBe(10); // QA-07: the pool of 10 sprites, made once
+   expect((await stats(page)).residentStrips).toBeGreaterThan(0); // textures kept between races (Q-01)
+   expect((await trace(page)).wantedWhileInactive).toBeGreaterThan(0); // READY strips requested while inactive
+   const { afterFirst, afterLast } = t.heap;
+@@ -46,15 +49,21 @@ test('b, c: 20 races, each stopped after 2 s, on one arena; heap after cycle 20
+   expect(afterLast!).toBeLessThanOrEqual(mid * 1.1);
+ });
+ 
+-test('d: destroy removes the canvas, the overlay and the textures, and stops the frame loop', async ({ page }) => {
++test('d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless', async ({ page }) => {
++  const errors: string[] = [];
++  page.on('pageerror', (e) => errors.push(e.message));
+   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
+   await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
+   await page.evaluate(() => window.__arenaTest!.destroy());
+   await expect(page.locator('canvas')).toHaveCount(0);
+   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+-  await expect(page.locator('.ar-root')).toHaveCount(0);
++  await expect(page.getByTestId('arena-root')).toHaveCount(0);
+   expect((await stats(page)).residentStrips).toBe(0);
+   const a = await trace(page);
+-  await page.waitForTimeout(300);
++  await waitFrames(page, 20); // QA-02
+   expect((await trace(page)).ticks).toBe(a.ticks);
++  await page.evaluate(() => window.__arenaTest!.destroy()); // RV-FE-10: a second unmount
++  await waitFrames(page, 5);
++  expect(errors).toEqual([]);
++  expect(await page.evaluate(() => window.onblur === null && window.onfocus === null)).toBe(true); // RV-FE-17
+ });
+diff --git a/e2e/arena-find.spec.ts b/e2e/arena-find.spec.ts
+index 055cca7..d8c6f98 100644
+--- a/e2e/arena-find.spec.ts
++++ b/e2e/arena-find.spec.ts
+@@ -8,11 +8,12 @@ const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES) =>
+ const input = (p: Page) => p.getByTestId('find-input');
+ const follow = (p: Page) => p.getByTestId('follow-leader');
+ const live = (p: Page) => p.getByTestId('find-live');
+-const focusName = (p: Page) => p.locator('[data-testid=caption-plate].focus .ar-name');
++const focusPlate = (p: Page) => p.getByTestId('caption-plate').and(p.locator('[aria-current="true"]'));
++const focusName = (p: Page) => focusPlate(p).getByTestId('caption-name');
+ const racing = (p: Page, lang: 'vi' | 'en' = 'vi') =>
+   expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 30_000 });
+ 
+-test('e: find and Follow leader are disabled in the countdown and at the finish', async ({ page }) => {
++test('e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there', async ({ page }) => {
+   await page.goto(`arena.html?seed=1&clock=60&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
+   await expect(page.getByTestId('arena-status')).toHaveText('Chuẩn bị', { timeout: 30_000 });
+   await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
+@@ -22,36 +23,65 @@ test('e: find and Follow leader are disabled in the countdown and at the finish'
+   await expect(page.getByTestId('find-result')).toHaveCount(0);
+   await expect(page.getByTestId('strip-pin')).toBeHidden();
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-loading-disabled.png` });
++  await racing(page);
++  await input(page).fill('Đức');
++  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+   await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
+   await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
+   await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
++  // RV-FE-12: Escape at FINISHED keeps the field, the announcement and the pin.
++  await input(page).press('Escape');
++  await expect(input(page)).toHaveValue('Đức');
++  await expect(live(page)).toContainText('Đức');
++  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+ });
+ 
+ test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader', async ({ page }) => {
+   await open(page);
+   await racing(page);
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
+-  await input(page).fill('thu ha');
++  // RV-UX-01: the polite live region is in the accessibility tree before any text arrives.
+   await expect(live(page)).toHaveAttribute('aria-live', 'polite');
++  expect(await live(page).evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
++  // QA-04: time the release in the page, from the press to the release of Follow leader.
++  const held = page.evaluate(
++    () =>
++      new Promise<number>((resolve) => {
++        const btn = document.querySelector('[data-testid=follow-leader]')!;
++        let start = 0;
++        const f = (t: number) => {
++          const pressed = btn.getAttribute('aria-pressed') === 'true';
++          if (!pressed && !start) start = t;
++          if (pressed && start) return resolve(t - start);
++          requestAnimationFrame(f);
++        };
++        requestAnimationFrame(f);
++      }),
++  );
++  await input(page).fill('thu ha');
+   await expect(live(page)).toContainText('Đã tìm thấy Thu Hà, hạng');
+   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà');
+   await expect(focusName(page)).toHaveText('Thu Hà');
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-cut.png` });
+-  const t0 = Date.now();
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+-  const held = Date.now() - t0;
+-  expect(held).toBeGreaterThan(2000); // 3 s from the cut start, less the time the assertions above took
+-  await expect(page.locator('[data-testid=caption-plate].focus .ar-rank')).toHaveText('1');
++  const ms = await held;
++  expect(ms).toBeGreaterThanOrEqual(2980); // the 3,000 ms cut, within a frame
++  expect(ms).toBeLessThan(3300); // plus at most the 250 ms texture wait
++  await expect(focusPlate(page).getByTestId('caption-rank')).toHaveText('1');
+   await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà'); // the pin stays until the field is cleared
+ });
+ 
+-test('a, c: several matches list up to 10 in rank order; arrows and Enter pick one', async ({ page }) => {
++test('a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named', async ({ page }) => {
+   await open(page);
+   await racing(page);
+   await input(page).fill('Linh');
+   await expect(page.getByTestId('find-result')).toHaveCount(3);
+   await expect(live(page)).toHaveText('3 người khớp. Chọn một:');
++  await expect(page.getByRole('listbox', { name: 'Tìm tên' })).toBeVisible(); // RV-FE-13
++  await expect(input(page)).toHaveAttribute('aria-autocomplete', 'list');
++  // QA-05: listed in rank order, as ranked when the list was made.
++  const ranks = (await page.getByTestId('find-result').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank))));
++  expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+   const listed = await page.getByTestId('find-result').allTextContents();
+   expect([...listed].sort()).toEqual(['Linh An', 'Linh Bảo', 'Linh Chi']);
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-many.png` });
+@@ -71,7 +101,7 @@ test('a, c: none says not found in the active language; an empty field shows not
+   await expect(page.getByTestId('strip-pin')).toBeHidden();
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-error-not-found.png` });
+   await input(page).fill('   ');
+-  await expect(live(page)).toBeHidden();
++  await expect(live(page)).toHaveText('');
+   await expect(page.getByTestId('find-result')).toHaveCount(0);
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-empty.png` });
+ });
+@@ -86,18 +116,22 @@ test('d: Follow leader while released returns at once; pressing it while pressed
+   await expect(focusName(page)).toHaveText('Đức');
+   await follow(page).click();
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+-  await expect(page.locator('[data-testid=caption-plate].focus .ar-rank')).toHaveText('1');
++  await expect(focusPlate(page).getByTestId('caption-rank')).toHaveText('1');
+ });
+ 
+ test('b: a new find during a cut restarts the 3 s with the new target', async ({ page }) => {
+   await open(page);
+   await racing(page);
++  const notice = page.getByTestId('cut-notice');
+   await input(page).fill('Thu');
+   await expect(focusName(page)).toHaveText('Thu Hà');
+-  await page.waitForTimeout(2000);
++  // QA-01: wait on the cut's own countdown, not a sleep: "1 giây" left means at least 2 s into the cut.
++  await expect(notice).toContainText('Thu Hà. Quay về người dẫn đầu sau 1 giây');
+   await input(page).fill('Đức');
+   await expect(focusName(page)).toHaveText('Đức');
+-  await page.waitForTimeout(2000); // 4 s after the first find: the restarted cut still holds
++  await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 3 giây');
++  // At least 2 s into the new cut, so more than 3 s after the first find: the restarted cut still holds.
++  await expect(notice).toContainText('Đức. Quay về người dẫn đầu sau 1 giây', { timeout: 4000 });
+   await expect(focusName(page)).toHaveText('Đức');
+   await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+ });
+diff --git a/e2e/arena-finish.spec.ts b/e2e/arena-finish.spec.ts
+index 923e963..6692ed4 100644
+--- a/e2e/arena-finish.spec.ts
++++ b/e2e/arena-finish.spec.ts
+@@ -1,38 +1,76 @@
+-// AC-FE-12: animations by state and the finish moment. Read through the harness's trace of what each drawn
+-// lane shows (window.__arenaTest.trace()). The timeout pick (c) is proved in animation.test.ts: at clock ≥ 22 s the
++// AC-FE-12: animations by state and the finish moment, read through the harness's trace of what each drawn lane
++// shows (window.__arenaTest.trace()). The timeout pick (c) is proved in animation.test.ts: at clock ≥ 22 s the
+ // engine's frozen movement model gives no timeout seed (40,000 races searched, slowest finish 21.9 s).
+ import { expect, test, type Page } from '@playwright/test';
++import { trace, waitFrames } from './helpers';
+ 
+ const EVIDENCE = process.env.EVIDENCE_DIR;
+-type Shown = { lane: number; anim: string; frame: number; scale: number };
+-type Trace = { winnerAt: number | null; celebrateFrom: number | null; finishShownAt: number[]; shown: Shown[] };
+-const trace = (p: Page) => p.evaluate(() => window.__arenaTest?.trace() as Trace | undefined);
+ const status = (p: Page) => p.getByTestId('arena-status');
+ 
+-test('a, b, d: idle in the countdown, run while racing, then victory and defeat; onFinishShown once at +1,500 ms', async ({ page }) => {
++/** Samples one drawn lane's frame number and the draw time over `ms`, in the page, once per animation frame. */
++const sampleFrames = (p: Page, ms: number) =>
++  p.evaluate(
++    (span) =>
++      new Promise<{ at: number; frame: number; anim: string }[]>((resolve) => {
++        const out: { at: number; frame: number; anim: string }[] = [];
++        const t0 = performance.now();
++        let lane: number | null = null; // follow one lane: the rank order changes while racing
++        const f = () => {
++          const t = window.__arenaTest!.trace() as { at: number; shown: { lane: number; frame: number; anim: string }[] };
++          const s = lane === null ? t.shown[0] : t.shown.find((x) => x.lane === lane);
++          if (s && lane === null) lane = s.lane;
++          if (s) out.push({ at: t.at, frame: s.frame, anim: s.anim });
++          if (performance.now() - t0 < span) requestAnimationFrame(f);
++          else resolve(out);
++        };
++        requestAnimationFrame(f);
++      }),
++    ms,
++  );
++
++/** Frames per ms from samples: counts frame changes, with wrap-around after frame 7. */
++const msPerFrame = (s: { at: number; frame: number }[]) => {
++  let steps = 0;
++  for (let i = 1; i < s.length; i++) steps += (s[i]!.frame - s[i - 1]!.frame + 8) % 8;
++  return (s.at(-1)!.at - s[0]!.at) / steps;
++};
++
++test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; then victory and defeat; onFinishShown once at +1,500 ms', async ({ page }) => {
+   await page.goto('arena.html?n=30&seed=1&clock=60&lang=en');
+   await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
+-  await expect.poll(async () => (await trace(page))?.shown.map((s) => s.anim) ?? []).toEqual(Array(10).fill('idle'));
++  await expect.poll(async () => (await trace(page)).shown.map((s) => s.anim)).toEqual(Array(10).fill('idle'));
++  // QA-06: timing, not only the animation name. 1.2 s of idle frames, then 1.2 s of run frames.
++  const idle = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'idle');
++  expect(msPerFrame(idle)).toBeGreaterThan(135);
++  expect(msPerFrame(idle)).toBeLessThan(165);
+   await expect(status(page)).toHaveText('Racing', { timeout: 10_000 });
+-  await expect.poll(async () => new Set((await trace(page))?.shown.map((s) => s.anim))).toEqual(new Set(['run']));
+-  // Frames advance while racing.
+-  const f1 = (await trace(page))!.shown[0]!.frame;
+-  await expect.poll(async () => (await trace(page))!.shown[0]!.frame, { timeout: 2000 }).not.toBe(f1);
++  await expect.poll(async () => new Set((await trace(page)).shown.map((s) => s.anim))).toEqual(new Set(['run']));
++  const run = (await sampleFrames(page, 1200)).filter((s) => s.anim === 'run');
++  // Natural movement a (Virgo, 2026-12-09): the run frame time follows the runner's speed, within 60 to 120 ms.
++  expect(msPerFrame(run)).toBeGreaterThan(55);
++  expect(msPerFrame(run)).toBeLessThan(125);
++  // b: drawn characters are not in lockstep; d: they bob while running.
++  const now = await trace(page);
++  expect(new Set(now.shown.map((s) => s.frame)).size).toBeGreaterThan(1);
++  await expect.poll(async () => (await trace(page)).shown.some((s) => s.bob > 0)).toBe(true);
+ 
+   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
+   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);
+-  await expect.poll(async () => (await trace(page))!.shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
+-  const t = (await trace(page))!;
++  await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === winnerLane)?.anim).toBe('victory');
++  const t = await trace(page);
+   expect(t.shown.find((s) => s.lane === winnerLane)!.scale).toBe(1);
+   for (const s of t.shown.filter((x) => x.lane !== winnerLane)) expect(s.anim).toBe('defeat');
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/finish-success-victory-defeat.png` });
+-  // Defeat plays once (8 x 120 ms) and holds its last frame.
+-  await page.waitForTimeout(1100);
+-  for (const s of (await trace(page))!.shown.filter((x) => x.lane !== winnerLane)) expect(s.frame).toBe(7);
++  // Defeat plays once (8 x 120 ms) and holds its last frame (QA-01: polled, not slept).
++  await expect
++    .poll(async () => (await trace(page)).shown.filter((x) => x.lane !== winnerLane).every((s) => s.frame === 7), { timeout: 3000 })
++    .toBe(true);
++  await waitFrames(page, 30);
++  for (const s of (await trace(page)).shown.filter((x) => x.lane !== winnerLane)) expect(s.frame).toBe(7);
+   // d: exactly one onFinishShown, 1,500 ms after the winner event (one frame of slack).
+   await expect(page.getByTestId('event-log')).toContainText('onFinishShown');
+-  await page.waitForTimeout(1000);
+-  const done = (await trace(page))!;
++  await waitFrames(page, 60); // QA-02: a window of frames in which a second call would show
++  const done = await trace(page);
+   expect(done.finishShownAt).toHaveLength(1);
+   const after = done.finishShownAt[0]! - done.winnerAt!;
+   expect(after).toBeGreaterThanOrEqual(1500);
+@@ -40,17 +78,25 @@ test('a, b, d: idle in the countdown, run while racing, then victory and defeat;
+   expect((await page.getByTestId('event-log').textContent())!.match(/onFinishShown/g)).toHaveLength(1);
+ });
+ 
+-test('e: under prefers-reduced-motion every character holds frame 0', async ({ page }) => {
++test('e: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut', async ({ page }) => {
+   await page.emulateMedia({ reducedMotion: 'reduce' });
+-  await page.goto('arena.html?n=30&seed=1&clock=60&lang=en');
++  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent('An|Bình|Chi|Dũng|Em')}`);
+   await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
+-  for (let i = 0; i < 5; i++) {
+-    const t = (await trace(page))!;
+-    expect(t.shown.length).toBeGreaterThan(0);
+-    for (const s of t.shown) expect(s.frame).toBe(0);
+-    await page.waitForTimeout(150);
+-  }
++  const samples = await sampleFrames(page, 600);
++  expect(samples.length).toBeGreaterThan(10);
++  for (const s of samples) expect(s.frame).toBe(0);
++  for (const s of (await trace(page)).shown) expect(s.bob).toBe(0); // no bob under reduced motion
++  // QA-06: the camera cuts. The frame the target becomes the 1.0x character, it is already at its final x.
++  const before = await trace(page);
++  const target = before.shown.find((s) => s.scale !== 1)!.lane;
++  const name = ['An', 'Bình', 'Chi', 'Dũng', 'Em'][target]!;
++  await page.getByTestId('find-input').fill(name);
++  await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === target)?.scale, { timeout: 1000 }).toBe(1);
++  const a = (await trace(page)).shown.find((s) => s.lane === target)!.x;
++  await waitFrames(page, 2);
++  const b = (await trace(page)).shown.find((s) => s.lane === target)!.x;
++  expect(Math.abs(b - a)).toBeLessThan(20); // no pan: frame to frame it moves only with the race, not across the stage
+   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
+-  await page.waitForTimeout(500);
+-  for (const s of (await trace(page))!.shown) expect(s.frame).toBe(0);
++  await waitFrames(page, 30);
++  for (const s of (await trace(page)).shown) expect(s.frame).toBe(0);
+ });
+diff --git a/e2e/arena-language.spec.ts b/e2e/arena-language.spec.ts
+index abfd389..cb69c4c 100644
+--- a/e2e/arena-language.spec.ts
++++ b/e2e/arena-language.spec.ts
+@@ -18,9 +18,9 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
+       focusIsInput: document.activeElement?.getAttribute('data-testid') === 'find-input',
+       value: (document.querySelector('[data-testid=find-input]') as HTMLInputElement).value,
+       pin: document.querySelector('[data-testid=strip-pin]')?.textContent,
+-      focusPlate: document.querySelector('[data-testid=caption-plate].focus .ar-name')?.textContent,
++      focusPlate: document.querySelector('[data-testid=caption-plate][aria-current=true] [data-testid=caption-name]')?.textContent,
+       pressed: document.querySelector('[data-testid=follow-leader]')?.getAttribute('aria-pressed'),
+-      plates: [...document.querySelectorAll('[data-testid=caption-plate] .ar-name')].map((e) => e.textContent).sort(),
++      plates: [...document.querySelectorAll('[data-testid=caption-name]')].map((e) => e.textContent).sort(),
+     }));
+   const before = await state();
+ 
+diff --git a/e2e/arena-overlay.spec.ts b/e2e/arena-overlay.spec.ts
+index 31e1736..c78b663 100644
+--- a/e2e/arena-overlay.spec.ts
++++ b/e2e/arena-overlay.spec.ts
+@@ -7,7 +7,7 @@ const EVIDENCE = process.env.EVIDENCE_DIR;
+ function audit(page: Page) {
+   return page.evaluate(() => {
+     const root = document.querySelector<HTMLElement>('[data-testid=arena-overlay]')!;
+-    const scale = document.querySelector('.ar-stage')!.getBoundingClientRect().width / 1280;
++    const scale = document.querySelector('[data-testid=arena-stage]')!.getBoundingClientRect().width / 1280;
+     const lum = (c: string) => {
+       const [r, g, b] = c.match(/[\d.]+/g)!.map(Number).map((v) => {
+         v /= 255;
+@@ -29,6 +29,7 @@ function audit(page: Page) {
+       const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+       if (!own) continue;
+       const cs = getComputedStyle(e);
++      if (cs.clipPath === 'inset(50%)') continue; // visually hidden text for screen readers (faction names), not drawn
+       const id = `${e.className || e.tagName} "${e.textContent!.slice(0, 20)}"`;
+       if (cs.display !== 'inline' && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) problems.push(`clipped ${id}`);
+       if (cs.textOverflow === 'ellipsis') problems.push(`ellipsis ${id}`);
+@@ -37,12 +38,12 @@ function audit(page: Page) {
+       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+       if (ratio < 4.5) problems.push(`contrast ${ratio.toFixed(2)} ${id}`);
+       const px = parseFloat(cs.fontSize) * scale;
+-      if (e.classList.contains('ar-name')) {
++      if (e.dataset.testid === 'caption-name') {
+         sizes.plate!.push(px);
+         const lines = Math.round(e.getBoundingClientRect().height / (parseFloat(cs.lineHeight) * scale));
+         if (lines > 2) problems.push(`${lines} lines ${id}`);
+       }
+-      if (e.classList.contains('ar-row-name')) sizes.row!.push(parseFloat(cs.fontSize));
++      if (e.dataset.testid === 'leaderboard-name') sizes.row!.push(parseFloat(cs.fontSize));
+     }
+     const timer = root.querySelector<HTMLElement>('[role=timer]')!;
+     const ctx = document.createElement('canvas').getContext('2d')!;
+@@ -66,7 +67,7 @@ for (const size of [
+       const status = page.getByTestId('arena-status');
+       await expect(status).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 30_000 });
+       await expect(page.getByTestId('controls-slot')).toBeEmpty();
+-      await expect(page.getByRole('timer')).toHaveText('1:00');
++      await expect(page.getByRole('timer')).toHaveText('01:00');
+       // Countdown: lanes 0 to 9, which hold four 40-code-point names and V060's role name.
+       const start = await audit(page);
+       expect(start.lang).toBe(lang);
+@@ -75,16 +76,17 @@ for (const size of [
+       if (EVIDENCE && size.width === 1920) await page.screenshot({ path: `${EVIDENCE}/arena-stage-loading-${lang}.png` });
+ 
+       await expect(status).toHaveText(lang === 'vi' ? 'Đang đua' : 'Racing', { timeout: 10_000 });
+-      await page.waitForTimeout(3000);
++      await expect(page.getByRole('timer')).toHaveText(/^00:5[0-7]$/, { timeout: 10_000 }); // 3 s into the race (QA-01)
+       const racing = await audit(page);
+       expect(racing.problems).toEqual([]);
+       expect(racing.plates).toBeGreaterThanOrEqual(1);
+       expect(racing.plates).toBeLessThanOrEqual(10);
+       await expect(page.getByTestId('leaderboard-row')).toHaveCount(10);
+-      await expect(page.locator('ol > [data-testid=leaderboard-row]')).toHaveCount(10);
+-      await expect(page.locator('.ar-row-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
++      await expect(page.getByTestId('leaderboard-list').getByTestId('leaderboard-row')).toHaveCount(10);
++      await expect(page.getByTestId('leaderboard-list')).toHaveJSProperty('tagName', 'OL');
++      await expect(page.getByTestId('leaderboard-rank')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+       // Caption plates in rank order: their rank chips ascend.
+-      const chips = (await page.locator('[data-testid=caption-plate] .ar-rank').allTextContents()).map(Number);
++      const chips = (await page.getByTestId('caption-rank').allTextContents()).map(Number);
+       expect(chips).toEqual([...chips].sort((a, b) => a - b));
+       for (const px of racing.sizes.row!) expect(px).toBeGreaterThanOrEqual(13); // 15 shrinking to 13, then wrap
+       if (size.height === 1080) {
+@@ -124,13 +126,14 @@ test('status chip reads "Đã về đích" at the finish', async ({ page }) => {
+   await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 60_000 });
+ });
+ 
+-test('harness: out-of-range parameters list the allowed ranges and start nothing', async ({ page }) => {
++test('harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page', async ({ page }) => {
+   for (const q of ['n=0&seed=1&clock=60', 'n=201&seed=1&clock=60', 'n=5&seed=1&clock=21', 'n=5&seed=1&clock=901', 'n=abc&seed=1&clock=60', 'n=5&clock=60']) {
+     await page.goto(`arena.html?${q}`);
+     await expect(page.getByTestId('harness-status')).toContainText('Not started. Allowed: n: 1 to 200');
+     await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
++    expect((await page.getByTestId('harness-status').boundingBox())!.y).toBeLessThan(100); // RV-FE-21
+   }
+-  if (EVIDENCE) await page.locator('#harness').screenshot({ path: `${EVIDENCE}/harness-empty-out-of-range.png` });
++  if (EVIDENCE) await page.getByTestId('harness').screenshot({ path: `${EVIDENCE}/harness-empty-out-of-range.png` });
+ });
+ 
+ test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text', async ({ page }) => {
+@@ -143,5 +146,32 @@ test('WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness sh
+   await page.goto('arena.html?n=5&seed=1&clock=60&lang=en');
+   await expect(page.getByTestId('harness-status')).toHaveText('Arena error: WEBGL_UNAVAILABLE', { timeout: 30_000 });
+   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+-  if (EVIDENCE) await page.locator('#harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
++  if (EVIDENCE) await page.getByTestId('harness').screenshot({ path: `${EVIDENCE}/arena-stage-error-webgl-unavailable.png` });
++});
++
++test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with the ten fields in order, and the page shows the same', async ({ page }) => {
++  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
++  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
++  expect(await page.evaluate(() => window.__arenaPerf)).toBeUndefined();
++  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 60_000 });
++  await expect.poll(() => page.evaluate(() => window.__arenaPerf)).toBeTruthy();
++  const perf = (await page.evaluate(() => window.__arenaPerf))!;
++  expect(Object.keys(perf)).toEqual([
++    'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
++  ]);
++  expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
++  for (const [k, v] of Object.entries(perf)) {
++    await expect(page.getByTestId('perf-panel')).toContainText(`${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`);
++  }
++});
++
++test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error', async ({ page }) => {
++  const errors: string[] = [];
++  page.on('pageerror', (e) => errors.push(e.message));
++  await page.goto('arena.html?seed=1&clock=60&lang=en&freeze=1&names=' + encodeURIComponent('An|Bình|Chi|Dũng|Em'));
++  await expect(page.getByTestId('arena-status')).toHaveText('Racing', { timeout: 30_000 });
++  await page.getByTestId('find-input').fill('Chi');
++  await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
++  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
++  expect(errors).toEqual([]);
+ });
+diff --git a/e2e/arena-race-reset.spec.ts b/e2e/arena-race-reset.spec.ts
+new file mode 100644
+index 0000000..0278a26
+--- /dev/null
++++ b/e2e/arena-race-reset.spec.ts
+@@ -0,0 +1,42 @@
++// A new race shows only the new race (RV-FE-02, RV-FE-08), and the arena runs one frame loop (RV-FE-01, AC-FE-06 a).
++import { expect, test } from '@playwright/test';
++import { countGlDraws, glDraws, trace, waitFrames } from './helpers';
++
++const FIRST = ['An', 'Bình', 'Chi', 'Dũng', 'Em', 'Giang', 'Hà', 'Khoa', 'Lan', 'Minh'];
++const FIXED = ['Nga', 'Oanh', 'Phúc', 'Quân', 'Rạng', 'Sơn', 'Tâm', 'Uyên', 'Vy', 'Xuân'];
++const status = (p: import('@playwright/test').Page) => p.getByTestId('arena-status');
++
++test('RV-FE-02: stopped in the countdown and dealt again, the board and plates show the new names', async ({ page }) => {
++  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
++  await expect(status(page)).toHaveText('Get ready', { timeout: 30_000 });
++  await expect(page.getByTestId('caption-name')).toHaveCount(10);
++  await page.evaluate((names) => window.__arenaTest!.newRace(names), FIXED);
++  await expect(status(page)).toHaveText('Get ready');
++  await expect(page.getByTestId('caption-name')).toHaveText(FIXED);
++  await expect(page.getByTestId('leaderboard-name')).toHaveText(FIXED);
++});
++
++test('RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement', async ({ page }) => {
++  await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
++  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
++  await page.getByTestId('find-input').fill('Khoa');
++  await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
++  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 60_000 });
++  await page.evaluate(() => window.__arenaTest!.raceAgain());
++  await expect(status(page)).toHaveText('Get ready');
++  await expect(page.getByTestId('strip-pin')).toBeHidden();
++  await expect(page.getByTestId('find-input')).toHaveValue('');
++  await expect(page.getByTestId('find-live')).toHaveText('');
++});
++
++test('RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing', async ({ page }) => {
++  await countGlDraws(page);
++  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
++  await expect(status(page)).toHaveText('Racing', { timeout: 30_000 });
++  expect((await trace(page)).phaserLoopRunning).toBe(false);
++  await page.evaluate(() => window.__arenaTest!.setActive(false));
++  await waitFrames(page, 5);
++  const before = await glDraws(page);
++  await waitFrames(page, 60);
++  expect(await glDraws(page)).toBe(before);
++});
+diff --git a/e2e/helpers.ts b/e2e/helpers.ts
+new file mode 100644
+index 0000000..1e5c783
+--- /dev/null
++++ b/e2e/helpers.ts
+@@ -0,0 +1,47 @@
++// Shared e2e helpers. Waits are on page state or on animation frames, never fixed sleeps (QA-01, QA-02).
++import type { Page } from '@playwright/test';
++
++/** Resolves after `n` animation frames in the page: a "nothing changes" window measured in frames. */
++export const waitFrames = (page: Page, n: number) =>
++  page.evaluate(
++    (count) =>
++      new Promise<void>((resolve) => {
++        let left = count;
++        const f = () => (--left <= 0 ? resolve() : requestAnimationFrame(f));
++        requestAnimationFrame(f);
++      }),
++    n,
++  );
++
++/** Counts WebGL draw calls from page load, in window.__glDraws (RV-FE-01: the canvas must not render twice). */
++export const countGlDraws = (page: Page) =>
++  page.addInitScript(() => {
++    const w = window as unknown as { __glDraws: number };
++    w.__glDraws = 0;
++    for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
++      for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'] as const) {
++        const orig = (proto as unknown as Record<string, (...a: unknown[]) => unknown>)[name];
++        if (!orig) continue;
++        (proto as unknown as Record<string, unknown>)[name] = function (this: unknown, ...a: unknown[]) {
++          w.__glDraws++;
++          return orig.apply(this, a);
++        };
++      }
++    }
++  });
++
++export const glDraws = (page: Page) => page.evaluate(() => (window as unknown as { __glDraws: number }).__glDraws);
++
++export type Trace = {
++  winnerAt: number | null;
++  celebrateFrom: number | null;
++  finishShownAt: number[];
++  shown: { lane: number; anim: string; frame: number; scale: number; x: number; bob: number }[];
++  at: number;
++  ticks: number;
++  draws: number;
++  wantedWhileInactive: number;
++  phaserLoopRunning: boolean;
++  spritesCreated: number;
++};
++export const trace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as Trace);
+diff --git a/e2e/qa-harness.spec.ts b/e2e/qa-harness.spec.ts
+new file mode 100644
+index 0000000..f29c05b
+--- /dev/null
++++ b/e2e/qa-harness.spec.ts
+@@ -0,0 +1,87 @@
++// QA lane, WI-20261204-02. TC-10, TC-Q02, TC-Q11, TC-Q12, TC-Q13, TC-Q14, TC-Q19, TC-Q25.
++import { expect, test, type Page } from '@playwright/test';
++
++const perf = (p: Page) => p.evaluate(() => (window as any).__arenaPerf);
++const status = (p: Page) => p.getByTestId('arena-status');
++const finished = (p: Page, ms = 100_000) => expect.poll(() => perf(p), { timeout: ms }).toBeTruthy();
++const FIELDS = ['device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes'];
++
++for (const seed of [1, 2, 3]) {
++  test(`TC-10 / TC-Q19 perf record, seed ${seed}, n=200 clock=60 at 1920x1080`, async ({ page }) => {
++    test.setTimeout(180_000);
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=en`);
++    await expect(status(page)).toBeVisible({ timeout: 60_000 });
++    expect(await perf(page)).toBeFalsy(); // not before FINISHED
++    await finished(page);
++    const p = await perf(page);
++    for (const k of FIELDS) expect(p, k).toHaveProperty(k);
++    expect(typeof p.heapBytes).toBe('number');
++    expect(p.peakTextureBytes).toBeLessThanOrEqual(64 * 1024 * 1024);
++    await expect(page.getByTestId('perf-panel')).toContainText('medianFps');
++    console.log(`PERF seed ${seed}: ${JSON.stringify({ ...p, device: undefined })}`);
++  });
++}
++
++test('TC-Q02 boundaries start: n=1 clock=22, n=200 clock=900', async ({ page }) => {
++  for (const q of ['n=1&seed=1&clock=22', 'n=200&seed=1&clock=900']) {
++    await page.goto(`arena.html?${q}&lang=en`);
++    await expect(status(page)).toBeVisible({ timeout: 60_000 });
++    await expect(page.getByTestId('harness-status')).not.toContainText('Not started');
++  }
++});
++
++test('TC-Q13 one runner: one plate, one row, wins', async ({ page }) => {
++  test.setTimeout(90_000);
++  await page.goto('arena.html?n=1&seed=1&clock=22&lang=en');
++  await expect(page.getByTestId('caption-plate')).toHaveCount(1, { timeout: 30_000 });
++  await expect(page.getByTestId('leaderboard-row')).toHaveCount(1);
++  await expect(status(page)).toHaveText(/Finished|Đã về đích/, { timeout: 60_000 });
++});
++
++test('TC-Q14 never more than 10 plates over a 200-runner race', async ({ page }) => {
++  test.setTimeout(120_000);
++  await page.goto('arena.html?n=200&seed=2&clock=60&lang=en');
++  await expect(page.getByTestId('caption-plate')).not.toHaveCount(0, { timeout: 60_000 });
++  const max = await page.evaluate(async () => {
++    let m = 0, min = 99; const end = Date.now() + 20_000;
++    while (Date.now() < end) { const c = document.querySelectorAll('[data-testid=caption-plate]').length; m = Math.max(m, c); min = Math.min(min, c); await new Promise((r) => requestAnimationFrame(r)); }
++    return { m, min };
++  });
++  expect(max.m).toBeLessThanOrEqual(10);
++  expect(max.min).toBeGreaterThanOrEqual(1);
++});
++
++test('TC-Q25 app shell does not mount the arena', async ({ page }) => {
++  await page.goto('index.html');
++  await expect(page.locator('canvas')).toHaveCount(0);
++});
++
++test('TC-Q11 every strip fails: race runs on the placeholder, one warning per role', async ({ page }) => {
++  test.setTimeout(120_000);
++  const warns: string[] = [];
++  page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
++  await page.route('**/art/sprites/**', (r) => r.abort());
++  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
++  await finished(page);
++  expect((await perf(page)).popInFrames).toBe(0);
++  const roleWarns = warns.filter((w) => w.includes('uses the placeholder'));
++  expect(roleWarns.length).toBe(195);
++  expect(new Set(roleWarns).size).toBe(roleWarns.length);
++});
++
++test('TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once', async ({ page }) => {
++  const warns: string[] = [];
++  page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
++  const real = async (route: any) => route.continue();
++  await page.route('**/art/sprites/V001/run.webp', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' }));
++  await page.route('**/art/sprites/V002/idle.webp', (r) => r.fulfill({ status: 404 }));
++  await page.route('**/art/sprites/V003/**', real);
++  await page.goto('arena.html?n=20&seed=1&clock=22&lang=en');
++  await expect(page.getByTestId('harness-status')).toContainText('placeholder:', { timeout: 60_000 });
++  await expect(page.getByTestId('harness-status')).toContainText('V001');
++  await expect(page.getByTestId('harness-status')).toContainText('V002');
++  await expect(page.getByTestId('harness-status')).not.toContainText('V003');
++  expect(warns.filter((w) => w.includes('role V001 ')).length).toBe(1);
++  expect(warns.filter((w) => w.includes('role V002 ')).length).toBe(1);
++});
+diff --git a/playwright.config.ts b/playwright.config.ts
+index aa85496..48f6256 100644
+--- a/playwright.config.ts
++++ b/playwright.config.ts
+@@ -6,11 +6,15 @@ export default defineConfig({
+   timeout: 120_000,
+   fullyParallel: false,
+   workers: 1,
+-  reporter: [['list']],
++  forbidOnly: !!process.env.CI,
++  retries: process.env.CI ? 1 : 0, // locally a flake should show, not be retried away
++  reporter: [['list'], ['junit', { outputFile: 'test-results/junit.xml' }]],
+   use: {
+     baseURL: 'http://127.0.0.1:4173/',
+     channel: 'chrome',
+     viewport: { width: 1280, height: 720 },
++    trace: 'retain-on-failure',
++    screenshot: 'only-on-failure',
+     // Headless Chrome needs SwiftShader for WebGL on some machines.
+     launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+   },
+diff --git a/src/arena/animation.test.ts b/src/arena/animation.test.ts
+index d02e28a..498e063 100644
+--- a/src/arena/animation.test.ts
++++ b/src/arena/animation.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest';
+-import { ANIM_MS, animFor, FINISH_SHOWN_MS, FinishDirector, frameAt } from './animation';
++import { ANIM_MS, animFor, BASE_SPEED, BOB_PX, FINISH_SHOWN_MS, FinishDirector, frameAt, laneOffset, Motion, RUN_MS_MAX, RUN_MS_MIN, runFrameMs } from './animation';
+ 
+ describe('animations by state (AC-FE-12 a, b, e)', () => {
+   it('a: idle at 150 ms a frame in START_COUNTDOWN, run at 80 ms in RACING', () => {
+@@ -24,6 +24,92 @@ describe('animations by state (AC-FE-12 a, b, e)', () => {
+   });
+ });
+ 
++describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
++  const run = () => 'run' as const;
++  /** Steps a Motion for `frames` frames of `dt` ms; each lane moves at its own speed in track per second. */
++  function simulate(speeds: number[], frames: number, dt = 16, opts: { reduced?: boolean; anim?: () => 'run' | 'idle' } = {}) {
++    const m = new Motion();
++    const pos = speeds.map(() => 0.3);
++    let out: ReturnType<Motion['step']> = [];
++    for (let f = 0; f < frames; f++) {
++      speeds.forEach((v, l) => (pos[l]! += (v * dt) / 1000));
++      const drawn = speeds.map((_, lane) => ({ lane, x: 500 + pos[lane]! * 1000, scale: 1 }));
++      drawn.sort((a, b) => b.x - a.x);
++      out = m.step(dt, drawn, pos, { anim: opts.anim ?? run, cut: false, reduced: !!opts.reduced });
++    }
++    return { m, out };
++  }
++
++  it('a: the run frame time scales with speed around 80 ms, clamped to 60 to 120 ms; idle stays at 150 ms', () => {
++    expect(runFrameMs(BASE_SPEED)).toBeCloseTo(80, 6);
++    expect(runFrameMs(BASE_SPEED * 1.25)).toBeCloseTo(64, 6);
++    expect(runFrameMs(BASE_SPEED * 2)).toBe(RUN_MS_MIN);
++    expect(runFrameMs(BASE_SPEED * 0.5)).toBe(RUN_MS_MAX);
++    expect(runFrameMs(0)).toBe(RUN_MS_MAX);
++    expect([RUN_MS_MIN, RUN_MS_MAX]).toEqual([60, 120]);
++    // Over the same 2 s, a fast runner's legs make more steps than a slow runner's.
++    const m = new Motion();
++    const steps = [0, 0];
++    const pos = [0.3, 0.3];
++    let prev = [-1, -1];
++    for (let f = 0; f < 125; f++) {
++      pos[0]! += (BASE_SPEED * 1.25 * 16) / 1000;
++      pos[1]! += (BASE_SPEED * 0.8 * 16) / 1000;
++      const drawn = [0, 1].map((lane) => ({ lane, x: 100 + lane, scale: 1 }));
++      const out = m.step(16, drawn, pos, { anim: run, cut: false, reduced: false });
++      out.forEach((o) => {
++        if (prev[o.lane] !== -1 && o.frame !== prev[o.lane]) steps[o.lane]!++;
++        prev[o.lane] = o.frame;
++      });
++    }
++    expect(steps[0]!).toBeGreaterThan(steps[1]! * 1.3);
++  });
++
++  it('b: no lockstep: each lane starts at its own frame, from lane index alone, the same on every run', () => {
++    const a = simulate([BASE_SPEED, BASE_SPEED, BASE_SPEED, BASE_SPEED], 1).out;
++    const b = simulate([BASE_SPEED, BASE_SPEED, BASE_SPEED, BASE_SPEED], 1).out;
++    expect(a).toEqual(b);
++    const byLane = new Map(a.map((o) => [o.lane, o.frame]));
++    expect(new Set([0, 1, 2, 3].map((l) => byLane.get(l))).size).toBe(4);
++    expect([0, 1, 2, 3, 4, 5, 6, 7].map(laneOffset)).toEqual([0, 3, 6, 1, 4, 7, 2, 5]);
++  });
++
++  it('c: screen x eases toward its target instead of jumping; a cut and reduced motion snap', () => {
++    const m = new Motion();
++    const pos = [0.3];
++    const at = (x: number, cut = false, reduced = false) =>
++      m.step(16, [{ lane: 0, x, scale: 1 }], pos, { anim: run, cut, reduced })[0]!.x;
++    expect(at(100)).toBe(100); // first sight: placed, not eased
++    const eased = at(200);
++    expect(eased).toBeGreaterThan(100);
++    expect(eased).toBeLessThan(200);
++    let x = eased;
++    for (let i = 0; i < 40; i++) x = at(200);
++    expect(x).toBeCloseTo(200, 0);
++    expect(at(400, true)).toBe(400);
++    expect(at(600, false, true)).toBe(600);
++  });
++
++  it('c: a smoothed x never puts a runner ahead of one ranked above it', () => {
++    const m = new Motion();
++    const pos = [0.3, 0.3];
++    m.step(16, [{ lane: 0, x: 100, scale: 1 }, { lane: 1, x: 90, scale: 0.75 }], pos, { anim: run, cut: false, reduced: false });
++    // Lane 0 jumps far ahead and lane 1 to just behind it: eased, lane 1 alone would pass lane 0's eased x.
++    const out = m.step(16, [{ lane: 0, x: 400, scale: 1 }, { lane: 1, x: 399, scale: 0.75 }], pos, { anim: run, cut: false, reduced: false });
++    expect(out[0]!.x).toBeGreaterThanOrEqual(out[1]!.x);
++  });
++
++  it('d: a small bob in step with the stride while running; none when idle or under reduced motion; frame 0 then holds', () => {
++    const { out } = simulate([BASE_SPEED, BASE_SPEED * 1.2], 30);
++    expect(out.some((o) => o.bob > 0)).toBe(true);
++    for (const o of out) expect(o.bob).toBeLessThanOrEqual(BOB_PX);
++    const idle = simulate([BASE_SPEED], 30, 16, { anim: () => 'idle' }).out;
++    expect(idle[0]!.bob).toBe(0);
++    const reduced = simulate([BASE_SPEED, BASE_SPEED], 30, 16, { reduced: true }).out;
++    for (const o of reduced) expect([o.bob, o.frame]).toEqual([0, 0]);
++  });
++});
++
+ describe('finish moment (AC-FE-12 b, c, d)', () => {
+   const ready = () => true;
+   const notReady = () => false;
+diff --git a/src/arena/animation.ts b/src/arena/animation.ts
+index bbbc648..9f5bdc6 100644
+--- a/src/arena/animation.ts
++++ b/src/arena/animation.ts
+@@ -9,6 +9,82 @@ export const FRAMES = 8;
+ /** A-115: the finish moment lasts 1,500 ms before onFinishShown. */
+ export const FINISH_SHOWN_MS = 1500;
+ 
++/** The engine's base speed: the track (length 1.0) in 20 s (A-36), in track per second. */
++export const BASE_SPEED = 1 / 20;
++/** Virgo, 2026-12-09 (natural movement a): the run frame time follows speed around 80 ms, within these bounds. */
++export const RUN_MS_MIN = 60;
++export const RUN_MS_MAX = 120;
++/** Natural movement d: the stride bob at 1.0x, in stage px. */
++export const BOB_PX = 3;
++const SPEED_SMOOTHING = 0.2; // per frame: positions arrive in 1/60 s engine steps, so one frame's speed is noisy
++const EASE_MS = 90; // natural movement c: screen x closes about 63% of the gap to its target every 90 ms
++
++/** Run frame time for a speed in track per second: 80 ms at the base speed, faster legs for a faster runner. */
++export const runFrameMs = (speed: number): number =>
++  speed <= 0 ? RUN_MS_MAX : Math.min(RUN_MS_MAX, Math.max(RUN_MS_MIN, (ANIM_MS.run * BASE_SPEED) / speed));
++
++/** Natural movement b: each lane's cycle starts at its own frame, from the lane index alone (no randomness). */
++export const laneOffset = (lane: number): number => (lane * 3) % FRAMES;
++
++export interface MotionOut {
++  lane: number;
++  x: number;
++  frame: number;
++  /** Lift above the baseline, in stage px. */
++  bob: number;
++}
++
++/**
++ * Idle and run frames, screen x and bob of the drawn characters (Virgo's natural-movement decisions of 2026-12-09).
++ * Uses only the engine's positions and wall-clock frame times: no randomness and no speed of its own, so what is
++ * shown never misrepresents the race.
++ */
++export class Motion {
++  private readonly lanes = new Map<number, { phase: number; x: number; speed: number; pos: number }>();
++
++  /** `drawn` in rank order, with each lane's target x from the camera. */
++  step(
++    dtMs: number,
++    drawn: readonly { lane: number; x: number; scale: number }[],
++    positions: readonly number[],
++    opts: { anim: (lane: number) => Anim; cut: boolean; reduced: boolean },
++  ): MotionOut[] {
++    const out: MotionOut[] = [];
++    const ease = 1 - Math.exp(-dtMs / EASE_MS);
++    for (const d of drawn) {
++      const pos = positions[d.lane] ?? 0;
++      let m = this.lanes.get(d.lane);
++      const firstSight = !m;
++      if (!m) {
++        m = { phase: laneOffset(d.lane), x: d.x, speed: BASE_SPEED, pos };
++        this.lanes.set(d.lane, m);
++      } else if (dtMs > 0) {
++        const v = ((pos - m.pos) * 1000) / dtMs;
++        m.speed += (v - m.speed) * SPEED_SMOOTHING;
++      }
++      m.pos = pos;
++      const anim = opts.anim(d.lane);
++      if (anim === 'run' || anim === 'idle') m.phase += dtMs / (anim === 'run' ? runFrameMs(m.speed) : ANIM_MS.idle);
++      m.x = firstSight || opts.cut || opts.reduced ? d.x : m.x + (d.x - m.x) * ease;
++      const prev = out[out.length - 1];
++      if (prev && m.x > prev.x) m.x = prev.x; // never visually ahead of the runner ranked above
++      const running = anim === 'run' && !opts.reduced;
++      out.push({
++        lane: d.lane,
++        x: m.x,
++        frame: opts.reduced ? 0 : Math.floor(m.phase) % FRAMES,
++        bob: running ? (BOB_PX * d.scale * (1 - Math.cos((2 * Math.PI * m.phase) / 4))) / 2 : 0,
++      });
++    }
++    return out;
++  }
++
++  /** A new race: every lane is placed afresh. */
++  reset(): void {
++    this.lanes.clear();
++  }
++}
++
+ /** `celebrating` is the winner lane once the celebration has started, else null. */
+ export function animFor(state: GameState, lane: number, celebrating: number | null): Anim {
+   if (celebrating !== null) return lane === celebrating ? 'victory' : 'defeat';
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index f0fce3e..37b56bf 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -6,9 +6,9 @@ import '../styles/fonts.css';
+ import '../styles/arena.css';
+ import type { Game, GameEvent, Role, Snapshot } from '../engine';
+ import { failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
+-import { DEFAULT_CAMERA, MAX_DRAWN, planCamera, type CameraPlan, type CameraTuning } from './camera';
++import { MAX_DRAWN, planCamera, type CameraPlan } from './camera';
+ import { FrameLoop } from './loop';
+-import { animFor, FinishDirector, frameAt } from './animation';
++import { animFor, FinishDirector, frameAt, Motion } from './animation';
+ import { FindCut } from './find';
+ import { Overlay, STRIP_W, STRIP_X } from './overlay';
+ import { spriteFor } from './placeholder';
+@@ -54,16 +54,6 @@ const traceByHandle = new WeakMap<ArenaHandle, () => unknown>();
+ /** Harness-only: the finish trace the e2e checks read. Not part of the index surface. */
+ export const arenaTrace = (h: ArenaHandle): unknown => traceByHandle.get(h)?.();
+ 
+-/** Task 3.a gate only (A-107): the harness compares nearest with linear filtering. Not part of the index surface. */
+-let gateFilter: 'nearest' | 'linear' = 'nearest';
+-export const setGateFilter = (mode: 'nearest' | 'linear'): void => {
+-  gateFilter = mode;
+-};
+-/** Harness only: show another camera option (FE1-02). The default is option B, Virgo's pick of 2026-12-09. */
+-let gateCamera: CameraTuning = DEFAULT_CAMERA;
+-export const setGateCamera = (tuning: CameraTuning): void => {
+-  gateCamera = tuning;
+-};
+ 
+ const W = 1280;
+ const H = 720;
+@@ -87,8 +77,7 @@ function phaserHost(game: Phaser.Game): TextureHost {
+         img.src = url;
+         await img.decode();
+         if (game.textures.exists(key)) game.textures.remove(key);
+-        const tex = game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
+-        if (tex && gateFilter === 'linear') tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
++        game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
+       } finally {
+         URL.revokeObjectURL(url);
+       }
+@@ -106,6 +95,8 @@ function phaserHost(game: Phaser.Game): TextureHost {
+ 
+ class ArenaScene extends Phaser.Scene {
+   sprites: Phaser.GameObjects.Sprite[] = [];
++  /** Sprites ever made: the pool is made once and reused race after race (AC-FE-14 b, QA-07). */
++  created = 0;
+   strip!: Phaser.GameObjects.Graphics;
+ 
+   create(): void {
+@@ -115,7 +106,10 @@ class ArenaScene extends Phaser.Scene {
+     g.fillStyle(COLOR.road).fillRect(0, 262, W, 130);
+     g.fillStyle(COLOR.plate).fillRect(0, 468, W, H - 468);
+     this.strip = this.add.graphics().setDepth(10);
+-    for (let i = 0; i < MAX_DRAWN; i++) this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
++    for (let i = 0; i < MAX_DRAWN; i++) {
++      this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
++      this.created++;
++    }
+   }
+ }
+ 
+@@ -124,12 +118,17 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   const roles = new Map(options.roles.map((r) => [r.id, r]));
+   const root = document.createElement('div');
+   root.className = 'ar-root';
++  root.dataset.testid = 'arena-root';
+   const stage = document.createElement('div');
+   stage.className = 'ar-stage';
++  stage.dataset.testid = 'arena-stage';
+   root.append(stage);
+   parent.append(root);
+ 
+   const scene = new ArenaScene('arena');
++  // Phaser's VisibilityHandler assigns window.onblur and onfocus; the host's own handlers come back on destroy (RV-FE-17).
++  const hostBlur = window.onblur;
++  const hostFocus = window.onfocus;
+   let phaser: Phaser.Game;
+   try {
+     phaser = new Phaser.Game({
+@@ -137,7 +136,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       parent: stage,
+       width: W,
+       height: H,
+-      pixelArt: true, // A-107: nearest filtering until the gate
++      pixelArt: true, // A-107: nearest filtering, kept at the Task 3.a gate (decision 3)
+       backgroundColor: '#241b5e',
+       banner: false,
+       audio: { noAudio: true },
+@@ -177,14 +176,20 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   let raf = 0;
+   let lastNow = performance.now();
+   const finish = new FinishDirector();
++  const motion = new Motion();
++  let prevTarget: number | null = null;
+   let celebrateFrom: number | null = null;
+   let prevState = '';
++  let prevWinner = false;
++  let prevSeed: number | null = null;
+   /** Harness-only trace for the finish e2e checks (AC-FE-12): what each drawn lane shows, and when. */
+   const trace = {
+     winnerAt: null as number | null,
+     celebrateFrom: null as number | null,
+     finishShownAt: [] as number[],
+-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number }[],
++    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number }[],
++    /** performance.now() of the last drawn frame. */
++    at: 0,
+     /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
+     ticks: 0,
+     draws: 0,
+@@ -192,13 +197,23 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   };
+ 
+   let destroyed = false;
++  /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */
++  const loadPlaceholder = (delayMs: number): void => {
++    residency
++      .loadPlaceholder((a) => fetchStrip(placeholderUrl(a)))
++      .catch((e: unknown) => {
++        if (destroyed) return;
++        console.warn(`arena: placeholder set failed, retrying in ${delayMs} ms: ${e instanceof Error ? e.message : String(e)}`);
++        setTimeout(() => !destroyed && loadPlaceholder(Math.min(delayMs * 2, 30_000)), delayMs);
++      });
++  };
+   phaser.events.once(Phaser.Core.Events.READY, () => {
+     if (destroyed) return;
+-    phaser.loop.stop(); // our own frame loop steps Phaser (AC-FE-06 a, AC-FE-14 a)
+     ready = true;
+-    residency
+-      .loadPlaceholder((a) => fetchStrip(placeholderUrl(a)))
+-      .catch((e: unknown) => console.warn(`arena: placeholder set failed: ${e instanceof Error ? e.message : String(e)}`));
++    // Phaser emits READY and then starts its own loop (Game.texturesReady); stop it once that call has returned,
++    // so our frame loop is the only one (AC-FE-06 a, AC-FE-14 a, RV-FE-01).
++    queueMicrotask(() => phaser.loop.stop());
++    loadPlaceholder(1000);
+   });
+ 
+   const fit = () => {
+@@ -212,10 +227,17 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   fit();
+ 
+ 
+-  const draw = (snap: Snapshot, plan: CameraPlan, now: number, pinLane: number | null) => {
++  const draw = (snap: Snapshot, plan: CameraPlan, now: number, dt: number, cut: boolean, pinLane: number | null) => {
+     const shown: { roleId: string; anim: Anim }[] = [];
+     trace.shown = [];
+     const celebrating = celebrateFrom !== null && snap.winner ? snap.winner.lane : null;
++    const reduced = reducedMotion.matches;
++    // Natural movement (Virgo, 2026-12-09): legs follow speed, no lockstep, eased x in rank order, a stride bob.
++    const moved = motion.step(dt, plan.drawn, snap.positions, {
++      anim: (lane) => animFor(snap.state, lane, celebrating),
++      cut,
++      reduced,
++    });
+     scene.sprites.forEach((sp, i) => {
+       const d = plan.drawn[i];
+       const p = d && snap.participants[d.lane];
+@@ -225,9 +247,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+         return;
+       }
+       const anim = animFor(snap.state, d.lane, celebrating);
+-      const frameNo = frameAt(anim, now, celebrating !== null ? (celebrateFrom as number) : 0, reducedMotion.matches);
++      const m = moved[i] as { x: number; frame: number; bob: number };
++      // Victory and defeat keep their fixed timing from the celebration start (AC-FE-12 b).
++      const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, celebrateFrom as number, reduced) : m.frame;
+       shown.push({ roleId: role.id, anim });
+-      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale });
++      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob });
+       const pick = spriteFor(role, anim, (k) => residency.isReady(k));
+       if (!phaser.textures.exists(pick.key)) {
+         sp.setVisible(false); // placeholder itself not loaded yet
+@@ -236,7 +260,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       sp.setTexture(pick.key, frameNo);
+       if (pick.tint === null) sp.clearTint();
+       else sp.setTint(pick.tint);
+-      sp.setPosition(d.x, d.baseline).setScale(d.scale).setDepth(d.row).setVisible(true);
++      sp.setPosition(m.x, d.baseline - m.bob).setScale(d.scale).setDepth(d.row).setVisible(true);
+     });
+     residency.shown(shown, failedRoles, finish.since === null ? null : now - finish.since);
+ 
+@@ -266,19 +290,30 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   };
+ 
+   const frame = () => {
++    if (destroyed) return;
+     raf = requestAnimationFrame(frame);
+     const now = performance.now();
+     const dt = now - lastNow;
+     lastNow = now;
+     const snap = loop.tick();
++    if (destroyed) return; // the host destroyed the arena from onEvents (RV-FE-10)
+     trace.ticks++;
+     lastSnap = snap;
+-    if (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) {
+-      // A new race (Q-02): no cut, no pin and no find text carry over.
++    // A new race (Q-02): no cut, no pin and no find text carry over. A host may go from the celebration straight to
++    // the countdown with no READY frame (restart and startRace in one task), so a cleared winner or a new seed counts
++    // too (RV-FE-08).
++    const newRace =
++      (snap.state !== prevState && (snap.state === 'SETUP' || snap.state === 'READY')) ||
++      (prevWinner && !snap.winner) ||
++      snap.seed !== prevSeed;
++    if (newRace) {
+       overlay.resetFind();
+       findCut.reset();
++      motion.reset();
+     }
+     prevState = snap.state;
++    prevWinner = !!snap.winner;
++    prevSeed = snap.seed;
+ 
+     const victoryReady = (lane: number) => {
+       const p = snap.participants[lane];
+@@ -291,6 +326,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     if (fin.finishShown) {
+       trace.finishShownAt.push(now);
+       options.onFinishShown();
++      if (destroyed) return; // the host destroyed the arena from onFinishShown (RV-FE-10)
+     }
+ 
+     const racing = snap.state === 'RACING';
+@@ -302,7 +338,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     }
+     // At the finish the winner is the camera target at 1.0x; a timeout pick cuts to it first (AC-FE-12 c).
+     const target = snap.winner ? fin.target : found;
+-    const plan = planCamera(snap, target === null ? null : { lane: target }, gateCamera);
++    const plan = planCamera(snap, target === null ? null : { lane: target });
++    const cut = target !== prevTarget; // a camera cut stays a cut: no easing across it
++    prevTarget = target;
+     const wanted = wantedStrips({
+       state: snap.state,
+       participants: snap.participants,
+@@ -315,8 +353,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
+     if (active && ready && snap.participants.length > 0) {
+       trace.draws++;
++      trace.at = now;
+       const strip = findCut.pin !== null && findCut.pin < snap.participants.length ? findCut.pin : null;
+-      draw(snap, plan, now, strip);
++      draw(snap, plan, now, dt, cut, strip);
+       const pinPlan = strip === null ? null : planStrip(snap, strip, plan.span).pin;
+       overlay.update(
+         snap,
+@@ -350,6 +389,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       root.hidden = !on;
+     },
+     destroy() {
++      if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
+       destroyed = true;
+       cancelAnimationFrame(raf);
+       resize.disconnect();
+@@ -358,9 +398,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       phaser.destroy(true);
+       if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
+       root.remove();
++      window.onblur = hostBlur;
++      window.onfocus = hostFocus;
+     },
+   };
+-  traceByHandle.set(handle, () => trace);
++  traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
+   statsByHandle.set(handle, () => ({
+     popInFrames: residency.popInFrames,
+     finishPlaceholderFrames: residency.finishPlaceholderFrames,
+diff --git a/src/arena/assets.test.ts b/src/arena/assets.test.ts
+index 245d6e9..701f2a1 100644
+--- a/src/arena/assets.test.ts
++++ b/src/arena/assets.test.ts
+@@ -1,5 +1,5 @@
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+-import { ANIMS, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
++import { ANIMS, failedRoles, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
+ 
+ type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
+ 
+@@ -72,6 +72,24 @@ describe('assets (AC-FE-02)', () => {
+     expect(stripBlob('V010', 'idle')).toBeInstanceOf(Blob);
+   });
+ 
++  it('RV-FE-19: a failed role lands in failedRoles, and a later success takes it out', async () => {
++    install({ N172: { idle: '404' } });
++    await preloadArt(['N172']);
++    expect(failedRoles.has('N172')).toBe(true);
++    install({});
++    await preloadArt(['N172']);
++    expect(failedRoles.has('N172')).toBe(false);
++  });
++
++  it('RV-FE-18: a throwing onProgress does not reject preloadArt or stop the other roles', async () => {
++    install({});
++    const r = await preloadArt(['I140', 'I141', 'I142'], () => {
++      throw new Error('progress node gone');
++    });
++    expect(r).toEqual({ loaded: 3, failed: [] });
++    for (const id of ['I140', 'I141', 'I142']) expect(stripBlob(id, 'run')).toBeInstanceOf(Blob);
++  });
++
+   it('b: a decode error and a network error list the role and never reject', async () => {
+     install({});
+     vi.stubGlobal('createImageBitmap', vi.fn(async () => Promise.reject(new Error('bad data'))));
+diff --git a/src/arena/assets.ts b/src/arena/assets.ts
+index fe9010a..5b95e8e 100644
+--- a/src/arena/assets.ts
++++ b/src/arena/assets.ts
+@@ -68,7 +68,11 @@ export async function preloadArt(
+           console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
+         }
+       }
+-      onProgress?.(++done, ids.length);
++      try {
++        onProgress?.(++done, ids.length);
++      } catch {
++        // A caller's progress display failing must not stop the load (RV-FE-18): §7 says never rejects.
++      }
+     }
+   };
+   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, ids.length) }, worker));
+diff --git a/src/arena/camera.test.ts b/src/arena/camera.test.ts
+index e59f4a5..7ea06fb 100644
+--- a/src/arena/camera.test.ts
++++ b/src/arena/camera.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest';
+-import { BASELINES, CAMERA_OPTIONS, DEFAULT_CAMERA, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
++import { BASELINES, planCamera, rankLanes, SCALE_FOCUS, SCALE_OTHER, X_MAX, X_MIN } from './camera';
+ 
+ const snap = (positions: number[], state: 'RACING' | 'START_COUNTDOWN' | 'READY' = 'RACING') => ({ state, positions });
+ 
+@@ -26,8 +26,12 @@ describe('planCamera (AC-FE-04)', () => {
+   it('c: a cut ends the span 1% ahead of the target; an undrawn target replaces the lowest-ranked drawn lane', () => {
+     const p = planCamera(snap(positions), { lane: 150 });
+     expect(p.span.end).toBeCloseTo(positions[150]! + 0.01, 10);
+-    expect(p.drawn).toHaveLength(10);
+-    expect(p.drawn.map((d) => d.lane)).toContain(150);
++    // RV-FE-16: the 9 highest-ranked lanes inside the span stay; only the 10th gives way to the target.
++    const inSpan = p.ranked.filter((l) => positions[l]! >= p.span.start && positions[l]! <= p.span.end);
++    expect(inSpan.slice(0, 10)).not.toContain(150);
++    expect(p.drawn.map((d) => d.lane)).toEqual(p.ranked.filter((l) => [...inSpan.slice(0, 9), 150].includes(l)));
++    expect(p.drawn.find((d) => d.lane === 150)!.scale).toBe(SCALE_FOCUS); // an undrawn target is drawn at 1.0x
++    expect(p.drawn.filter((d) => d.scale === SCALE_FOCUS)).toHaveLength(1);
+     // Inside the re-centred span: no replacement; lane 0 is now 0.5% ahead of the span end, so it leaves.
+     const q = planCamera(snap(positions), { lane: 3 });
+     expect(q.drawn.map((d) => d.lane)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+@@ -42,15 +46,13 @@ describe('planCamera (AC-FE-04)', () => {
+     expect(c.focus).toBe(3);
+   });
+ 
+-  it('e: depth row is lane mod 4 with baselines 282, 314, 346, 378; back rows drawn first', () => {
++  it('e: depth row is lane mod 4 with baselines 282, 314, 346, 378 (arena.ts draws with setDepth(row))', () => {
+     expect(BASELINES).toEqual([282, 314, 346, 378]);
+     const p = planCamera(snap(positions), null);
+     for (const d of p.drawn) {
+       expect(d.row).toBe(d.lane % 4);
+       expect(d.baseline).toBe(BASELINES[d.lane % 4]);
+     }
+-    const rows = p.drawOrder.map((l) => l % 4);
+-    expect(rows).toEqual([...rows].sort((a, b) => a - b));
+   });
+ 
+   it('f: x stays within stage 70 to 890', () => {
+@@ -73,28 +75,9 @@ describe('planCamera (AC-FE-04)', () => {
+     expect(s).toEqual(frozen);
+   });
+ 
+-  it('T-FE-14: the default is option B (Virgo, 2026-12-09): the spec numbers plus a 76 px minimum gap', () => {
+-    expect(CAMERA_OPTIONS.A).toEqual({ span: 0.15, scaleOther: 0.75, minGap: 0 });
+-    expect(CAMERA_OPTIONS.B).toEqual({ span: 0.15, scaleOther: 0.75, minGap: 76 });
+-    expect(DEFAULT_CAMERA).toBe(CAMERA_OPTIONS.B);
+-    expect(planCamera(snap(positions), null, CAMERA_OPTIONS.B)).toEqual(planCamera(snap(positions), null));
++  it('camera A (Virgo, 2026-12-09, "Free overlap"): x follows position alone, so equal positions share one x', () => {
+     const xs = planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null).drawn.map((d) => d.x);
+-    for (let i = 1; i < xs.length; i++) expect(xs[i - 1]! - xs[i]!).toBeGreaterThanOrEqual(76 - 1e-9); // the start is spread
+-    const c = planCamera(snap(positions), null, CAMERA_OPTIONS.C);
+-    expect(c.span.end - c.span.start).toBeCloseTo(CAMERA_OPTIONS.C.span, 10);
+-    const d = planCamera(snap(positions), null, CAMERA_OPTIONS.D);
+-    expect(d.drawn.slice(1).every((x) => x.scale === CAMERA_OPTIONS.D.scaleOther)).toBe(true);
+-  });
+-
+-  it('T-FE-14: a minimum gap spreads equal positions, the start included, and keeps x in 70 to 890', () => {
+-    const start = planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null, CAMERA_OPTIONS.B);
+-    const xs = start.drawn.map((d) => d.x);
+-    for (let i = 1; i < xs.length; i++) expect(xs[i - 1]! - xs[i]!).toBeGreaterThanOrEqual(CAMERA_OPTIONS.B.minGap - 1e-9);
+-    for (const x of xs) {
+-      expect(x).toBeGreaterThanOrEqual(X_MIN);
+-      expect(x).toBeLessThanOrEqual(X_MAX);
+-    }
+-    expect(xs[0]).toBe(planCamera(snap(new Array(200).fill(0), 'START_COUNTDOWN'), null, CAMERA_OPTIONS.A).drawn[0]!.x); // the leader keeps its place
++    expect(new Set(xs).size).toBe(1);
+   });
+ 
+   it('a one-runner race draws one character at 1.0x', () => {
+diff --git a/src/arena/camera.ts b/src/arena/camera.ts
+index 6217562..370a4ec 100644
+--- a/src/arena/camera.ts
++++ b/src/arena/camera.ts
+@@ -1,5 +1,5 @@
+ // Camera plan (FR-16, FR-17): which lanes are drawn, at what scale, row and x. Reads positions and state only,
+-// never a role or a name, and never writes to the snapshot (INV-2). T-FE-14 changes these numbers at the gate.
++// never a role or a name, and never writes to the snapshot (INV-2).
+ import type { GameState } from '../engine';
+ 
+ /** Design spec v2 "Camera rules", A-74, DA-02: 15% of the course, ending 0.8% ahead of the leader. */
+@@ -31,8 +31,6 @@ export interface CameraPlan {
+   focus: number;
+   /** Rank order. */
+   drawn: DrawnLane[];
+-  /** Lanes, back rows first, so overlaps always stack the same way. */
+-  drawOrder: number[];
+   /** Every lane by rank: position descending, equal positions by lane. */
+   ranked: number[];
+ }
+@@ -41,30 +39,9 @@ export function rankLanes(positions: readonly number[]): number[] {
+   return positions.map((_, l) => l).sort((a, b) => (positions[b] as number) - (positions[a] as number) || a - b);
+ }
+ 
+-/** T-FE-14: the camera numbers the gate compares. `minGap` is the least stage px between drawn characters. */
+-export interface CameraTuning {
+-  span: number;
+-  scaleOther: number;
+-  minGap: number;
+-}
+-
+-/**
+- * The options shown to Virgo at the Task 3.a gate (FE1-02). A is the spec; B keeps every AC-FE-04 number and adds a
+- * minimum gap; C narrows the span; D narrows the span and shrinks the others. Virgo picked B on 2026-12-09.
+- * The harness can still show any option (`arena.html?...&cam=`).
+- */
+-export const CAMERA_OPTIONS = {
+-  A: { span: SPAN, scaleOther: SCALE_OTHER, minGap: 0 },
+-  B: { span: SPAN, scaleOther: SCALE_OTHER, minGap: 76 },
+-  C: { span: 0.05, scaleOther: SCALE_OTHER, minGap: 76 },
+-  D: { span: 0.04, scaleOther: 0.6, minGap: 64 },
+-} as const satisfies Record<string, CameraTuning>;
+-export const DEFAULT_CAMERA: CameraTuning = CAMERA_OPTIONS.B;
+-
+ export function planCamera(
+   snapshot: { state: GameState; positions: readonly number[] },
+   cut: { lane: number } | null,
+-  tuning: CameraTuning = DEFAULT_CAMERA,
+ ): CameraPlan {
+   const { positions } = snapshot;
+   const ranked = rankLanes(positions);
+@@ -73,7 +50,7 @@ export function planCamera(
+   const target = cut && cut.lane < positions.length ? cut.lane : null;
+   const focus = target ?? (ranked[0] ?? 0);
+   const end = target !== null ? pos(target) + CUT_AHEAD : pos(focus) + LEAD_AHEAD;
+-  const start = end - tuning.span;
++  const start = end - SPAN;
+ 
+   let lanes: number[];
+   if (atStart && target === null) lanes = positions.map((_, l) => l).slice(0, MAX_DRAWN);
+@@ -86,23 +63,15 @@ export function planCamera(
+ 
+   const drawn = lanes.map((lane) => {
+     const row = lane % BASELINES.length;
+-    const x = X_MIN + ((pos(lane) - start) / tuning.span) * (X_MAX - X_MIN);
++    const x = X_MIN + ((pos(lane) - start) / SPAN) * (X_MAX - X_MIN);
+     return {
+       lane,
+-      scale: lane === focus ? SCALE_FOCUS : tuning.scaleOther,
++      scale: lane === focus ? SCALE_FOCUS : SCALE_OTHER,
+       row,
+       baseline: BASELINES[row] as number,
+       x: Math.min(X_MAX, Math.max(X_MIN, x)),
+     };
+   });
+-  if (tuning.minGap > 0) {
+-    // Right to left, ties in rank order: each character at least minGap left of the one before it.
+-    const byX = [...drawn].sort((a, b) => b.x - a.x);
+-    for (let i = 1; i < byX.length; i++) {
+-      const d = byX[i] as DrawnLane;
+-      d.x = Math.max(X_MIN, Math.min(d.x, (byX[i - 1] as DrawnLane).x - tuning.minGap));
+-    }
+-  }
+-  const drawOrder = [...drawn].sort((a, b) => a.row - b.row).map((d) => d.lane);
+-  return { span: { start, end }, focus, drawn, drawOrder, ranked };
++  return { span: { start, end }, focus, drawn, ranked };
+ }
++
+diff --git a/src/arena/find.test.ts b/src/arena/find.test.ts
+index 0f6d700..f9219b1 100644
+--- a/src/arena/find.test.ts
++++ b/src/arena/find.test.ts
+@@ -76,6 +76,19 @@ describe('find cut and Follow leader (AC-FE-11 b, d; AC-FE-07 e)', () => {
+     expect(f.frame(5001, ready)).toBeNull();
+   });
+ 
++  it('RV-FE-09: a second find during a cut keeps the old target until the new cut starts, never the leader', () => {
++    const f = new FindCut();
++    f.find(7, 0);
++    expect(f.frame(0, ready)).toBe(7);
++    f.find(9, 1000);
++    expect(f.frame(1000, notReady)).toBe(7); // waiting for 9's texture: still on 7, not the leader
++    expect(f.following).toBe(false);
++    expect(f.frame(1249, notReady)).toBe(7);
++    expect(f.frame(1250, notReady)).toBe(9);
++    expect(f.frame(4250, notReady)).toBe(9);
++    expect(f.frame(4251, notReady)).toBeNull();
++  });
++
+   it('Follow leader while released returns at once; clearPin removes the pin; reset drops everything', () => {
+     const f = new FindCut();
+     f.find(7, 0);
+diff --git a/src/arena/find.ts b/src/arena/find.ts
+index e31a96c..661be9f 100644
+--- a/src/arena/find.ts
++++ b/src/arena/find.ts
+@@ -14,7 +14,7 @@ export class FindCut {
+   /** One match: pin it and ask for a cut; a find during a cut restarts with the new target. */
+   find(lane: number, now: number): void {
+     this.pin = lane;
+-    this.cut = null;
++    // A running cut holds until the new one starts, so the camera never falls back to the leader between them.
+     this.request = { lane, at: now };
+   }
+ 
+diff --git a/src/arena/harness.ts b/src/arena/harness.ts
+index a9bb183..a068011 100644
+--- a/src/arena/harness.ts
++++ b/src/arena/harness.ts
+@@ -1,13 +1,13 @@
+-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&filter=linear]
+-// [&cycles=1-50][&cam=A|B|C|D]: with cycles, each race is stopped 2 s after it starts and the next one runs on the same arena (AC-FE-14).
++// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1].
++// With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
++// With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
+ // Builds a game from the roster, preloads art, mounts the arena, starts the race and records frames.
+ // Reads only its own query parameters, holds no data entry and sends nothing anywhere.
+ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+-import { createGame, type GameEvent, type GameState, type Role } from '../engine';
+-import { arenaStats, arenaTrace, setGateCamera, setGateFilter, type ArenaHandle } from './arena';
+-import { CAMERA_OPTIONS } from './camera';
++import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
++import { arenaStats, arenaTrace, type ArenaHandle } from './arena';
+ import { arenaStrings, createArena, preloadArt, type Lang } from './index';
+-import { PerfRecorder, type ArenaPerf } from './perf';
++import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
+ import { fill } from './strings';
+ 
+ declare global {
+@@ -20,8 +20,14 @@ declare global {
+       setLang(lang: Lang): void;
+       setActive(active: boolean): void;
+       destroy(): void;
++      /** Stop the race, deal again with these names and start: the host fixing a wrong list (RV-FE-02). */
++      newRace(names: string[]): void;
++      /** From WINNER_CELEBRATION: restart and startRace in one task, with no READY frame (RV-FE-08). */
++      raceAgain(): void;
+       created: { arenas: number };
+       cycle: number;
++      /** Cycles in which the state reached RACING before the stop (RV-FE-03). */
++      racedCycles: number;
+       heap: { afterFirst: number | null; afterLast: number | null; byCycle: (number | null)[]; resident: number[] };
+     };
+     gc?: () => void;
+@@ -38,6 +44,7 @@ const LONG_NAMES: Record<number, string> = {
+   9: 'Lương Thị Ngọc Diễm Trịnh Công Sơn Thịnh',
+   150: 'Đoàn Nguyễn Hải Đăng Tôn Nữ Thục Quyên Ý',
+ };
++const STOP_AFTER_RACING_MS = 2000; // AC-FE-14 c ruling (RV-FE-03): 2 s after the state reaches RACING
+ 
+ const page = document.getElementById('harness') as HTMLElement;
+ const host = document.getElementById('arena') as HTMLElement;
+@@ -52,6 +59,14 @@ function intParam(q: URLSearchParams, key: string, min: number, max: number): nu
+   return n >= min && n <= max ? n : null;
+ }
+ 
++function deepFreeze<T>(o: T): T {
++  if (o && typeof o === 'object' && !Object.isFrozen(o)) {
++    Object.freeze(o);
++    for (const v of Object.values(o)) deepFreeze(v);
++  }
++  return o;
++}
++
+ async function main(): Promise<void> {
+   performance.setResourceTimingBufferSize(4000); // 780 strips: the default buffer of 250 would undercount artBytes
+   const q = new URLSearchParams(location.search);
+@@ -66,12 +81,11 @@ async function main(): Promise<void> {
+     return;
+   }
+   let lang: Lang = langParam;
+-  if (q.get('filter') === 'linear') setGateFilter('linear'); // Task 3.a filtering comparison (A-107)
+-  const cam = q.get('cam');
+-  if (cam === 'A' || cam === 'B' || cam === 'C' || cam === 'D') setGateCamera(CAMERA_OPTIONS[cam]); // T-FE-14, FE1-02
+   const roles = roster.roles as Role[];
+   const runners = names ?? Array.from({ length: n }, (_, i) => LONG_NAMES[i] ?? `Người chạy ${String(i + 1).padStart(3, '0')}`);
+-  const game = createGame(roles);
++  const real = createGame(roles);
++  const game: Game =
++    q.get('freeze') === '1' ? { ...real, snapshot: () => deepFreeze(real.snapshot()) } : real;
+   game.confirmSetup({ names: runners, clockSeconds: clock, seed });
+   game.revealDone();
+ 
+@@ -88,8 +102,12 @@ async function main(): Promise<void> {
+   };
+   const describe = (e: GameEvent) => (e.type === 'state' ? `state ${e.state}` : e.type === 'winner' ? `winner lane ${e.lane} ${e.method}` : e.type);
+ 
+-  // Followed through onEvents, so the recorder adds no snapshot() call of its own.
+-  let state: GameState = 'START_COUNTDOWN';
++  // Followed through events, so the recorder adds no snapshot() call of its own.
++  let state: GameState = 'READY';
++  const follow = (events: GameEvent[]) => {
++    for (const e of events) if (e.type === 'state') state = e.state;
++  };
++  let raceSeed = seed;
+   let handle: ArenaHandle;
+   const created = { arenas: 0 };
+   try {
+@@ -100,57 +118,72 @@ async function main(): Promise<void> {
+       strings: arenaStrings[lang],
+       lang,
+       onEvents: (events) => {
+-        for (const e of events) if (e.type === 'state') state = e.state;
++        follow(events);
+         note(`onEvents: ${events.map(describe).join(', ')}`);
+       },
+       onFinishShown: () => {
+         note('onFinishShown');
+-        game.celebrationStarted();
++        follow(game.celebrationStarted());
+       },
+     });
+   } catch (e) {
+     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
+     return;
+   }
+-  window.__arenaTest = {
++  const test = (window.__arenaTest = {
+     log,
+     stats: () => arenaStats(handle),
+     trace: () => arenaTrace(handle),
+-    setLang(next) {
++    setLang(next: Lang) {
+       lang = next;
+       handle.setStrings(arenaStrings[next], next);
+     },
+-    setActive: (on) => handle.setActive(on),
++    setActive: (on: boolean) => handle.setActive(on),
+     destroy: () => handle.destroy(),
++    newRace(list: string[]) {
++      follow(game.stopRace(performance.now()));
++      raceSeed = (raceSeed + 1) >>> 0;
++      follow(game.confirmSetup({ names: list, clockSeconds: clock, seed: raceSeed }));
++      follow(game.revealDone());
++      follow(game.startRace(performance.now()));
++    },
++    raceAgain() {
++      raceSeed = (raceSeed + 1) >>> 0;
++      follow(game.restart(raceSeed));
++      follow(game.startRace(performance.now()));
++    },
+     created,
+     cycle: 0,
+-    heap: { afterFirst: null, afterLast: null, byCycle: [], resident: [] },
+-  };
++    racedCycles: 0,
++    heap: { afterFirst: null as number | null, afterLast: null as number | null, byCycle: [] as (number | null)[], resident: [] as number[] },
++  });
+   if (cycles > 0) {
+     void runCycles(cycles, handle);
+     return;
+   }
+-  /** Each race stopped 2 s after its start; READY spent inactive, as while WI-03 shows Reveal (AC-FE-14). */
++
++  /** Each race stopped 2 s after it reaches RACING; READY spent inactive, as while WI-03 shows Reveal (AC-FE-14). */
+   async function runCycles(count: number, h: ArenaHandle): Promise<void> {
+     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+-    const test = window.__arenaTest!;
+     for (let c = 1; c <= count; c++) {
+       if (c > 1) {
+-        game.confirmSetup({ names: runners, clockSeconds: clock as number, seed: ((seed as number) + c) >>> 0 });
+-        game.revealDone();
++        follow(game.confirmSetup({ names: runners, clockSeconds: clock as number, seed: ((seed as number) + c) >>> 0 }));
++        follow(game.revealDone());
+         h.setActive(false);
+         await wait(300);
+         h.setActive(true);
+       }
+-      game.startRace(performance.now());
+-      await wait(2000);
+-      game.stopRace(performance.now());
++      follow(game.startRace(performance.now()));
++      while (state !== 'RACING') await wait(16);
++      await wait(STOP_AFTER_RACING_MS);
++      if (state === 'RACING') test.racedCycles++;
++      follow(game.stopRace(performance.now()));
+       await wait(100);
+       test.cycle = c;
+       status(`Cycle ${c} of ${count}`);
+       const heap = await heapAfterGc();
+       test.heap.byCycle.push(heap);
+-      test.heap.resident.push((arenaStats(h)?.residentStrips ?? 0));
++      test.heap.resident.push(arenaStats(h)?.residentStrips ?? 0);
+       if (c === 1) test.heap.afterFirst = heap;
+     }
+     test.heap.afterLast = await heapAfterGc();
+@@ -161,44 +194,34 @@ async function main(): Promise<void> {
+ 
+   const perf = new PerfRecorder();
+   const panel = page.querySelector('[data-testid=perf-panel]') as HTMLElement;
+-  let last = performance.now();
++  let last: number | null = null;
+   let shownAt = 0;
+-  const tick = () => {
+-    const now = performance.now();
+-    const st = state;
+-    if (st === 'RACING') perf.frame(now - last);
+-    last = now;
++  const tick = (t: number) => {
++    // A-110: the requestAnimationFrame interval, from the frame timestamp, not from when this callback runs (RV-FE-20).
++    if (state === 'RACING' && last !== null) perf.frame(t - last);
++    last = t;
+     const stats = arenaStats(handle);
+-    if ((st === 'FINISHED' || st === 'WINNER_CELEBRATION') && !window.__arenaPerf && stats) {
++    if ((state === 'FINISHED' || state === 'WINNER_CELEBRATION') && !window.__arenaPerf && stats) {
+       const mem = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
+       const artBytes = performance
+         .getEntriesByType('resource')
+         .filter((r) => r.name.includes('/art/'))
+         .reduce((a, r) => a + (r as PerformanceResourceTiming).encodedBodySize, 0);
+-      window.__arenaPerf = {
+-        device: q.get('device') ?? navigator.userAgent,
+-        ...perf.summary(),
+-        uploadLongFrames: stats.uploadLongFrames,
+-        peakTextureBytes: stats.peakTextureBytes,
+-        artBytes,
+-        popInFrames: stats.popInFrames,
+-        finishPlaceholderFrames: stats.finishPlaceholderFrames,
+-        heapBytes: mem ? mem.usedJSHeapSize : null,
+-      };
++      window.__arenaPerf = perfResult(q.get('device') ?? navigator.userAgent, perf, stats, artBytes, mem ? mem.usedJSHeapSize : null);
+       panel.textContent = Object.entries(window.__arenaPerf)
+         .map(([k, v]) => `${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`)
+         .join('\n');
+       if (art.failed.length) panel.textContent += `\nart failures: ${art.failed.join(', ')}`;
+       return; // recording ends at FINISHED
+     }
+-    if (stats && now - shownAt > 500) {
+-      shownAt = now;
++    if (stats && t - shownAt > 500) {
++      shownAt = t;
+       const s = perf.summary();
+       panel.textContent = `frames ${perf.count} · median ${s.medianFps.toFixed(1)} fps · 1% low ${s.low1Fps.toFixed(1)} fps · long ${s.longFrames} · resident strips ${stats.residentStrips} · pop-in ${stats.popInFrames} · peak textures ${(stats.peakTextureBytes / 1e6).toFixed(1)} MB`;
+     }
+     requestAnimationFrame(tick);
+   };
+-  game.startRace(performance.now());
++  follow(game.startRace(performance.now()));
+   requestAnimationFrame(tick);
+ }
+ 
+diff --git a/src/arena/overlay.ts b/src/arena/overlay.ts
+index a79a379..9946e93 100644
+--- a/src/arena/overlay.ts
++++ b/src/arena/overlay.ts
+@@ -36,10 +36,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, testId?
+   return e;
+ };
+ 
+-/** Whole seconds left, rounded up, as m:ss. */
++/** Whole seconds left, rounded up, as mm:ss (design spec E-14: "Còn lại 00:42"). */
+ export const clockText = (ms: number): string => {
+   const s = Math.ceil(Math.max(0, ms) / 1000);
+-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
++  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+ };
+ 
+ export class Overlay {
+@@ -50,8 +50,9 @@ export class Overlay {
+   private readonly clock = el('span', 'ar-clock-digits');
+   private readonly status = el('span', 'ar-status', 'arena-status');
+   private readonly boardTitle = el('h2');
+-  private readonly board = el('ol');
++  private readonly board = el('ol', undefined, 'leaderboard-list');
+   private readonly rail = el('section', 'ar-rail');
++  private boardBox: HTMLElement | null = null;
+   private readonly course = el('div', 'ar-course');
+   private readonly legend = el('div', 'ar-legend');
+   private readonly ends = el('div', 'ar-ends');
+@@ -60,7 +61,7 @@ export class Overlay {
+   private readonly findList = el('ul', 'ar-find-list');
+   private readonly findLive = el('div', 'ar-find-live', 'find-live');
+   private readonly follow = el('button', 'ar-follow', 'follow-leader');
+-  private readonly cutNotice = el('div', 'ar-cut');
++  private readonly cutNotice = el('div', 'ar-cut', 'cut-notice');
+   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
+   private shown = { clock: '', status: '', board: '', rail: '', runners: -1, cut: '', pin: '', enabled: '', following: '' };
+   private last: { snap: Snapshot; drawn: readonly number[]; ranked: readonly number[]; focus: number; find: FindView } | null = null;
+@@ -81,18 +82,24 @@ export class Overlay {
+     clockBox.append(this.clockLabel, this.clock);
+     const top = el('header', 'ar-top');
+     top.append(this.brand, clockBox, this.status, this.controlsSlot);
++    this.status.setAttribute('role', 'status'); // the chip's three changes are announced (RV-UX-09)
+     const boardBox = el('aside', 'ar-board');
++    this.boardBox = boardBox;
+     boardBox.append(this.boardTitle, this.board);
+ 
+     this.findInput.type = 'search';
+     this.findInput.id = 'ar-find-input';
+     this.findInput.autocomplete = 'off';
++    this.findInput.maxLength = 40; // a valid name is at most 40 code points (RV-UX-10)
++    this.findInput.setAttribute('aria-autocomplete', 'list');
+     this.findInput.setAttribute('role', 'combobox');
+     this.findInput.setAttribute('aria-expanded', 'false');
+     this.findInput.setAttribute('aria-controls', 'ar-find-list');
+     this.findLabel.htmlFor = 'ar-find-input';
+     this.findList.id = 'ar-find-list';
+     this.findList.setAttribute('role', 'listbox');
++    this.findList.setAttribute('aria-labelledby', 'ar-find-label');
++    this.findLabel.id = 'ar-find-label';
+     this.findList.hidden = true;
+     this.findLive.setAttribute('aria-live', 'polite');
+     this.follow.type = 'button';
+@@ -110,6 +117,10 @@ export class Overlay {
+     this.root.append(top, boardBox, this.cutNotice, this.rail, this.course, findBox, this.ends, this.pinLabel, this.findLive, this.legend);
+     parent.append(this.root);
+     this.applyStatic();
++    // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
++    void document.fonts?.ready.then(() => {
++      this.shown.board = '';
++    });
+   }
+ 
+   // ---------- find (FR-26, FR-27, A-66, A-67, BR-07) ----------
+@@ -135,6 +146,7 @@ export class Overlay {
+   }
+ 
+   private onKey(e: KeyboardEvent): void {
++    if (!this.enabled) return; // AC-FE-11 e: no activation while disabled, Escape included (RV-FE-12)
+     if (e.key === 'Escape') {
+       this.findInput.value = '';
+       this.showOptions([]);
+@@ -142,7 +154,7 @@ export class Overlay {
+       this.handlers.onClear();
+       return;
+     }
+-    if (!this.enabled || this.options.length === 0) return;
++    if (this.options.length === 0) return;
+     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+       e.preventDefault();
+       const n = this.options.length;
+@@ -172,6 +184,7 @@ export class Overlay {
+         const li = el('li', 'ar-find-option', 'find-result');
+         li.id = `ar-find-opt-${i}`;
+         li.setAttribute('role', 'option');
++        li.dataset.rank = String((this.last?.ranked.indexOf(lane) ?? -1) + 1); // rank when listed (QA-05)
+         li.lang = 'vi';
+         li.textContent = snap?.participants[lane]?.name ?? '';
+         li.addEventListener('mousedown', (e) => {
+@@ -243,6 +256,8 @@ export class Overlay {
+     this.brand.textContent = s.brand;
+     this.clockLabel.textContent = s.time_left;
+     this.boardTitle.textContent = s.top10;
++    this.boardBox?.setAttribute('aria-label', s.top10);
++    this.rail.setAttribute('aria-label', s.camera);
+     this.legend.replaceChildren(
+       ...([
+         ['lg-camera', s.camera],
+@@ -295,14 +310,15 @@ export class Overlay {
+ 
+     // Leaderboard: the final ranking once a winner is recorded, else the engine's top 10.
+     const top = snap.rankings ? snap.rankings.slice(0, 10).map((r) => r.lane) : snap.top10;
+-    const boardKey = top.join(',');
++    // Names are part of the key: a new race can have the same lane order with other runners (RV-FE-02).
++    const boardKey = top.map((l) => `${l}:${snap.participants[l]?.name}`).join('\n');
+     if (boardKey !== this.shown.board) {
+       this.shown.board = boardKey;
+       this.board.replaceChildren(
+         ...top.map((lane, i) => {
+           const li = el('li', 'ar-row', 'leaderboard-row');
+-          const rank = Object.assign(el('span', 'ar-row-rank'), { textContent: String(i + 1) });
+-          const name = Object.assign(el('span', 'ar-row-name'), { textContent: snap.participants[lane]?.name ?? '' });
++          const rank = Object.assign(el('span', 'ar-row-rank', 'leaderboard-rank'), { textContent: String(i + 1) });
++          const name = Object.assign(el('span', 'ar-row-name', 'leaderboard-name'), { textContent: snap.participants[lane]?.name ?? '' });
+           name.lang = 'vi'; // participant names are never translated (DA-15)
+           li.append(rank, name);
+           return li;
+@@ -313,7 +329,8 @@ export class Overlay {
+     }
+ 
+     const rankOf = new Map(ranked.map((l, i) => [l, i + 1]));
+-    const railKey = drawn.map((l) => `${l}:${rankOf.get(l)}`).join(',') + `|${focus}`;
++    const railKey =
++      drawn.map((l) => `${l}:${rankOf.get(l)}:${snap.participants[l]?.roleId}:${snap.participants[l]?.name}`).join('\n') + `|${focus}`;
+     if (railKey !== this.shown.rail) {
+       this.shown.rail = railKey;
+       this.rail.replaceChildren(
+@@ -321,14 +338,17 @@ export class Overlay {
+           const p = snap.participants[lane];
+           const role = p ? this.roles.get(p.roleId) : undefined;
+           const plate = el('div', lane === focus ? 'ar-plate focus' : 'ar-plate', 'caption-plate');
+-          const rank = Object.assign(el('span', 'ar-rank'), { textContent: String(rankOf.get(lane) ?? '') });
++          if (lane === focus) plate.setAttribute('aria-current', 'true'); // the character the camera is on
++          const rank = Object.assign(el('span', 'ar-rank', 'caption-rank'), { textContent: String(rankOf.get(lane) ?? '') });
+           const fac = el('span', 'ar-fac');
+           if (role) {
+             fac.dataset.faction = role.faction;
+             fac.innerHTML = FACTION_SYMBOL[role.faction]; // our own constant SVG, no user text
+-            fac.title = s[`f_${role.faction}`];
++            const factionName = el('span', 'ar-sr-only');
++            factionName.textContent = s[`f_${role.faction}`]; // text for screen readers (RV-FE-14, WCAG 1.1.1)
++            fac.append(factionName);
+           }
+-          const name = Object.assign(el('span', 'ar-name'), { textContent: p?.name ?? '' });
++          const name = Object.assign(el('span', 'ar-name', 'caption-name'), { textContent: p?.name ?? '' });
+           name.lang = 'vi';
+           plate.append(rank, fac, name);
+           return plate;
+diff --git a/src/arena/perf.test.ts b/src/arena/perf.test.ts
+index 47a5e87..f0e65dd 100644
+--- a/src/arena/perf.test.ts
++++ b/src/arena/perf.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest';
+-import { LONG_FRAME_MS, PerfRecorder, PERF_FIELDS } from './perf';
++import { LONG_FRAME_MS, perfResult, PerfRecorder, PERF_FIELDS } from './perf';
+ 
+ describe('perf recorder (AC-FE-09 b, A-110)', () => {
+   it('median fps from the median frame, 1% low from the 99th-percentile frame, long frames over 50 ms', () => {
+@@ -18,6 +18,17 @@ describe('perf recorder (AC-FE-09 b, A-110)', () => {
+     expect(new PerfRecorder().summary()).toEqual({ medianFps: 0, low1Fps: 0, longFrames: 0 });
+   });
+ 
++  it('RV-FE-05: perfResult, which the harness publishes, carries exactly PERF_FIELDS in order, with heapBytes null when absent', () => {
++    const r = new PerfRecorder();
++    for (let i = 0; i < 100; i++) r.frame(1000 / 60);
++    const stats = { uploadLongFrames: 2, peakTextureBytes: 27e6, popInFrames: 3, finishPlaceholderFrames: 1 };
++    const withHeap = perfResult('Mac', r, stats, 1036670, 20e6);
++    expect(Object.keys(withHeap)).toEqual([...PERF_FIELDS]);
++    expect(withHeap).toMatchObject({ device: 'Mac', uploadLongFrames: 2, peakTextureBytes: 27e6, artBytes: 1036670, popInFrames: 3, finishPlaceholderFrames: 1, heapBytes: 20e6, longFrames: 0 });
++    expect(withHeap.medianFps).toBeCloseTo(60, 6);
++    expect(perfResult('Safari', r, stats, 0, null).heapBytes).toBeNull();
++  });
++
+   it('the result carries exactly the ten fields the gate reads', () => {
+     expect(PERF_FIELDS).toEqual([
+       'device',
+diff --git a/src/arena/perf.ts b/src/arena/perf.ts
+index 6bfa2e2..bb44bdb 100644
+--- a/src/arena/perf.ts
++++ b/src/arena/perf.ts
+@@ -28,6 +28,29 @@ export interface ArenaPerf {
+   heapBytes: number | null;
+ }
+ 
++/** The record the harness publishes at FINISHED as window.__arenaPerf, fields in PERF_FIELDS order (AC-FE-09 b). */
++export function perfResult(
++  device: string,
++  recorder: PerfRecorder,
++  stats: { uploadLongFrames: number; peakTextureBytes: number; popInFrames: number; finishPlaceholderFrames: number },
++  artBytes: number,
++  heapBytes: number | null,
++): ArenaPerf {
++  const s = recorder.summary();
++  return {
++    device,
++    medianFps: s.medianFps,
++    low1Fps: s.low1Fps,
++    longFrames: s.longFrames,
++    uploadLongFrames: stats.uploadLongFrames,
++    peakTextureBytes: stats.peakTextureBytes,
++    artBytes,
++    popInFrames: stats.popInFrames,
++    finishPlaceholderFrames: stats.finishPlaceholderFrames,
++    heapBytes,
++  };
++}
++
+ const rank = (sorted: number[], p: number) => sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] as number;
+ 
+ export class PerfRecorder {
+diff --git a/src/arena/residency.test.ts b/src/arena/residency.test.ts
+index e1ae5de..e59d024 100644
+--- a/src/arena/residency.test.ts
++++ b/src/arena/residency.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, expect, it } from 'vitest';
++import { describe, expect, it, vi } from 'vitest';
+ import type { Anim } from './assets';
+ import { cutReady, keyOf, Residency, STRIP_BYTES, wantedStrips, type TextureHost, type WantInput } from './residency';
+ 
+@@ -95,6 +95,50 @@ describe('residency (AC-FE-07 b to f)', () => {
+     for (const k of host.removed.slice(before)) expect(keys(49, 100)).not.toContain(k);
+   });
+ 
++  it('b (RV-FE-04): wanting a resident strip refreshes its last-wanted time, so the first-inserted strip is kept', async () => {
++    const host = new FakeHost();
++    const r = new Residency(host, blobFor);
++    r.update(keys(48)); // frame 1: R0..R47, R0 inserted first
++    await flush();
++    r.update([keyOf('R0', 'run')]); // frame 2: R0 wanted again
++    r.update([keyOf('R99', 'run')]); // frame 3: one eviction
++    await flush();
++    expect(host.removed).toEqual([keyOf('R1', 'run')]); // without the refresh, insertion order would evict R0
++    expect(host.textures.has(keyOf('R0', 'run'))).toBe(true);
++  });
++
++  it('b (RV-FE-04): with every resident strip wanted this frame, none is removed and the new one waits', async () => {
++    const host = new FakeHost();
++    const r = new Residency(host, blobFor);
++    r.update(keys(48));
++    await flush();
++    r.update([...keys(48), keyOf('R99', 'run')]);
++    await flush();
++    expect(host.removed).toEqual([]);
++    expect(host.textures.has(keyOf('R99', 'run'))).toBe(false);
++    expect(host.textures.size).toBe(48);
++  });
++
++  it('RV-FE-10: after clear() (destroy) a create still in flight is dropped quietly and nothing new is requested', async () => {
++    const host = new FakeHost();
++    host.auto = false;
++    const r = new Residency(host, blobFor);
++    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
++    let failNext = true;
++    host.create = (key: string) =>
++      new Promise<void>((res, rej) => host.waiting.push(() => (failNext ? rej(new Error('game destroyed')) : (host.textures.set(key, STRIP_BYTES), res()))));
++    r.update(keys(2));
++    r.clear();
++    host.waiting.forEach((f) => f());
++    await flush();
++    expect(warn).not.toHaveBeenCalled();
++    expect(r.residentCount).toBe(0);
++    failNext = false;
++    r.update(keys(3, 10));
++    expect(host.waiting).toHaveLength(2); // no new request after clear()
++    warn.mockRestore();
++  });
++
+   it('b: the placeholder set is outside the cap', async () => {
+     const host = new FakeHost();
+     const r = new Residency(host, blobFor);
+diff --git a/src/arena/residency.ts b/src/arena/residency.ts
+index a3bc5ff..96393c7 100644
+--- a/src/arena/residency.ts
++++ b/src/arena/residency.ts
+@@ -75,11 +75,11 @@ export class Residency {
+   private readonly resident = new Map<string, number>();
+   private readonly pending = new Set<string>();
+   private readonly broken = new Set<string>();
++  private closed = false;
+ 
+   constructor(
+     private readonly host: TextureHost,
+     private readonly blobFor: (roleId: string, anim: Anim) => Blob | undefined,
+-    private readonly cap = CAP,
+   ) {}
+ 
+   /** The placeholder set stays resident outside the cap. */
+@@ -98,6 +98,7 @@ export class Residency {
+ 
+   /** Marks this frame's wanted strips and requests every one without a texture, evicting as needed. */
+   update(wanted: readonly string[]): void {
++    if (this.closed) return;
+     const now = ++this.frame;
+     for (const k of wanted) if (this.resident.has(k)) this.resident.set(k, now);
+     for (const k of wanted) {
+@@ -105,16 +106,18 @@ export class Residency {
+       const slash = k.lastIndexOf('/');
+       const blob = this.blobFor(k.slice(0, slash), k.slice(slash + 1) as Anim);
+       if (!blob) continue; // a failed role: drawn with the placeholder, never requested
+-      if (this.resident.size + this.pending.size >= this.cap && !this.evictOne(now)) return;
++      if (this.resident.size + this.pending.size >= CAP && !this.evictOne(now)) return;
+       this.pending.add(k);
+       this.host.create(k, blob).then(
+         () => {
+           this.pending.delete(k);
++          if (this.closed) return; // destroyed while in flight (RV-FE-10)
+           this.resident.set(k, now);
+           this.createdSinceFrame = true;
+         },
+         (e: unknown) => {
+           this.pending.delete(k);
++          if (this.closed) return;
+           this.broken.add(k);
+           console.warn(`arena: texture ${k} failed: ${e instanceof Error ? e.message : String(e)}`);
+         },
+@@ -155,6 +158,7 @@ export class Residency {
+ 
+   /** Removes every strip this residency created (destroy). */
+   clear(): void {
++    this.closed = true;
+     for (const k of this.resident.keys()) this.host.remove(k);
+     for (const a of ANIMS) this.host.remove(keyOf(PLACEHOLDER, a));
+     this.resident.clear();
+diff --git a/src/arena/strings.test.ts b/src/arena/strings.test.ts
+index 528315c..14003d8 100644
+--- a/src/arena/strings.test.ts
++++ b/src/arena/strings.test.ts
+@@ -22,11 +22,11 @@ describe('arena strings (AC-FE-08 d)', () => {
+     expect(fill('{a}/{b}', { a: 1 })).toBe('1/{b}');
+   });
+ 
+-  it('the clock shows whole seconds left, rounded up, as m:ss (AC-FE-08 a)', () => {
+-    expect(clockText(60_000)).toBe('1:00');
+-    expect(clockText(59_001)).toBe('1:00');
+-    expect(clockText(59_000)).toBe('0:59');
+-    expect(clockText(0)).toBe('0:00');
++  it('the clock shows whole seconds left, rounded up, as mm:ss (AC-FE-08 a, E-14)', () => {
++    expect(clockText(60_000)).toBe('01:00');
++    expect(clockText(59_001)).toBe('01:00');
++    expect(clockText(59_000)).toBe('00:59');
++    expect(clockText(0)).toBe('00:00');
+     expect(clockText(900_000)).toBe('15:00');
+   });
+ });
+diff --git a/src/styles/arena.css b/src/styles/arena.css
+index b8daecc..4553598 100644
+--- a/src/styles/arena.css
++++ b/src/styles/arena.css
+@@ -208,7 +208,7 @@
+ }
+ .ar-legend {
+   position: absolute;
+-  top: 696px;
++  top: 594px;
+   right: 40px;
+   display: flex;
+   gap: 18px;
+@@ -236,9 +236,10 @@
+ .ar-legend .lg-density::before {
+   background: var(--color-density);
+ }
++/* Start and finish labels on their own row, below the pin label's row, so the two never collide (RV-UX-06) */
+ .ar-ends {
+   position: absolute;
+-  top: 676px;
++  top: 698px;
+   left: 40px;
+   width: 1200px;
+   display: flex;
+@@ -265,7 +266,7 @@
+   font: 600 15px/var(--lh-list) var(--font-text);
+ }
+ .ar-find-input {
+-  width: 300px;
++  width: 240px;
+   height: var(--size-target);
+   box-sizing: border-box;
+   padding: 0 12px;
+@@ -331,15 +332,21 @@
+ }
+ .ar-find-live {
+   position: absolute;
+-  top: 696px;
++  top: 698px;
+   left: 330px;
+   max-width: 560px;
+   background: var(--color-plate);
+   color: #fff;
+   font: 600 13px/var(--lh-list) var(--font-text);
+ }
+-.ar-find-live:empty {
+-  display: none;
++/* No rule hides .ar-find-live when empty: it must already be in the accessibility tree when text arrives (RV-UX-01). */
++.ar-sr-only {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
+ }
+ .ar-pin {
+   position: absolute;

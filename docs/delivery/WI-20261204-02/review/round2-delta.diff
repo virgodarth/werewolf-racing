@@ -1,0 +1,216 @@
+diff --git a/e2e/arena-finish.spec.ts b/e2e/arena-finish.spec.ts
+index 6692ed4..a832b51 100644
+--- a/e2e/arena-finish.spec.ts
++++ b/e2e/arena-finish.spec.ts
+@@ -53,6 +53,24 @@ test('a, b, d: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stri
+   const now = await trace(page);
+   expect(new Set(now.shown.map((s) => s.frame)).size).toBeGreaterThan(1);
+   await expect.poll(async () => (await trace(page)).shown.some((s) => s.bob > 0)).toBe(true);
++  // RV-FE-23: per lane, not on average. Engine speeds are 0.75x to 1.25x base, so legs run at 64 to 107 ms; no
++  // drawn lane, re-entering ones included, may sit at the 60 ms clamp. 3 s of frames, about 9 re-entries.
++  const fastest = await page.evaluate(
++    () =>
++      new Promise<number>((resolve) => {
++        let min = Infinity;
++        const t0 = performance.now();
++        const f = () => {
++          for (const s of (window.__arenaTest!.trace() as { shown: { anim: string; runMs: number }[] }).shown) {
++            if (s.anim === 'run') min = Math.min(min, s.runMs);
++          }
++          if (performance.now() - t0 < 3000) requestAnimationFrame(f);
++          else resolve(min);
++        };
++        requestAnimationFrame(f);
++      }),
++  );
++  expect(fastest).toBeGreaterThan(60);
+ 
+   await expect(status(page)).toHaveText('Finished', { timeout: 60_000 });
+   const winnerLane = Number((await page.getByTestId('event-log').textContent())!.match(/winner lane (\d+)/)![1]);
+diff --git a/e2e/helpers.ts b/e2e/helpers.ts
+index 1e5c783..751d539 100644
+--- a/e2e/helpers.ts
++++ b/e2e/helpers.ts
+@@ -36,7 +36,7 @@ export type Trace = {
+   winnerAt: number | null;
+   celebrateFrom: number | null;
+   finishShownAt: number[];
+-  shown: { lane: number; anim: string; frame: number; scale: number; x: number; bob: number }[];
++  shown: { lane: number; anim: string; frame: number; scale: number; x: number; bob: number; runMs: number }[];
+   at: number;
+   ticks: number;
+   draws: number;
+diff --git a/src/arena/animation.test.ts b/src/arena/animation.test.ts
+index 498e063..65fa23e 100644
+--- a/src/arena/animation.test.ts
++++ b/src/arena/animation.test.ts
+@@ -110,6 +110,71 @@ describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
+   });
+ });
+ 
++describe('RV-FE-23: run frame time on re-entry, resume and 120 Hz', () => {
++  const run = () => 'run' as const;
++  /** Engine-like positions: whole 1/60 s steps at `speed`, starting `offsetMs` after the frame clock. */
++  const enginePos = (speed: number, tMs: number, offsetMs: number) => (speed * Math.floor(((tMs + offsetMs) * 60) / 1000)) / 60;
++
++  for (const hz of [60, 120]) {
++    const dt = 1000 / hz;
++
++    it(`${hz} Hz: a lane that leaves the drawn set and comes back starts at base speed and at its true x; legs never hit 60 ms`, () => {
++      const m = new Motion();
++      const msOf: number[] = [];
++      let t = 0;
++      const step = (lanes: number[]) => {
++        t += dt;
++        const pos = [0, 1].map(() => enginePos(BASE_SPEED, t, 3.1));
++        const drawn = lanes.map((lane) => ({ lane, x: 300 + pos[lane]! * 1000 - lane, scale: 1 }));
++        const out = m.step(dt, drawn, pos, { anim: run, cut: false, reduced: false });
++        for (let i = 1; i < out.length; i++) expect(out[i]!.x).toBeLessThanOrEqual(out[i - 1]!.x); // rank order holds
++        return { out, drawn };
++      };
++      for (let f = 0; f < hz / 2; f++) step([0, 1]);
++      for (let f = 0; f < hz; f++) step([0]); // lane 1 out of view for 1 s while it keeps running
++      for (let f = 0; f < hz; f++) {
++        const { out, drawn } = step([0, 1]);
++        if (f === 0) expect(out[1]!.x).toBe(Math.min(drawn[1]!.x, out[0]!.x)); // placed, not slid in from an old x
++        msOf.push(m.runFrameMsOf(1));
++      }
++      expect(Math.min(...msOf)).toBeGreaterThan(RUN_MS_MIN);
++      expect(msOf.at(-1)!).toBeGreaterThan(70);
++      expect(msOf.at(-1)!).toBeLessThan(90);
++    });
++
++    it(`${hz} Hz: after a pause (setActive false, then true) the arena's reset gives base speed, not a jump`, () => {
++      const m = new Motion();
++      let t = 0;
++      const step = () => {
++        t += dt;
++        const pos = [enginePos(BASE_SPEED, t, 5.7)];
++        return m.step(dt, [{ lane: 0, x: 300 + pos[0]! * 1000, scale: 1 }], pos, { anim: run, cut: false, reduced: false });
++      };
++      for (let f = 0; f < hz; f++) step();
++      t += 3000; // 3 s inactive: the arena reads the engine but does not step Motion
++      m.reset(); // what the arena does on setActive(true) after false
++      const ms: number[] = [];
++      for (let f = 0; f < hz / 2; f++) {
++        step();
++        ms.push(m.runFrameMsOf(0));
++      }
++      expect(Math.min(...ms)).toBeGreaterThan(RUN_MS_MIN);
++    });
++  }
++
++  it('120 Hz at base speed: the smoothing is per unit of time, so the 0/1-step ripple stays near 80 ms', () => {
++    const m = new Motion();
++    const ms: number[] = [];
++    for (let f = 1; f <= 600; f++) {
++      const pos = [enginePos(BASE_SPEED, f * (1000 / 120), 3.1)];
++      m.step(1000 / 120, [{ lane: 0, x: pos[0]! * 1000, scale: 1 }], pos, { anim: run, cut: false, reduced: false });
++      if (f > 120) ms.push(m.runFrameMsOf(0));
++    }
++    expect(Math.min(...ms)).toBeGreaterThan(70);
++    expect(Math.max(...ms)).toBeLessThan(90);
++  });
++});
++
+ describe('finish moment (AC-FE-12 b, c, d)', () => {
+   const ready = () => true;
+   const notReady = () => false;
+diff --git a/src/arena/animation.ts b/src/arena/animation.ts
+index 9f5bdc6..10ffb53 100644
+--- a/src/arena/animation.ts
++++ b/src/arena/animation.ts
+@@ -16,7 +16,9 @@ export const RUN_MS_MIN = 60;
+ export const RUN_MS_MAX = 120;
+ /** Natural movement d: the stride bob at 1.0x, in stage px. */
+ export const BOB_PX = 3;
+-const SPEED_SMOOTHING = 0.2; // per frame: positions arrive in 1/60 s engine steps, so one frame's speed is noisy
++// Speed smoothing time constant: positions arrive in 1/60 s engine steps, so one frame's speed is noisy. Per unit of
++// time, not per frame, so 60 Hz and 120 Hz displays read the same speed (RV-FE-23).
++const SPEED_TAU_MS = 200;
+ const EASE_MS = 90; // natural movement c: screen x closes about 63% of the gap to its target every 90 ms
+ 
+ /** Run frame time for a speed in track per second: 80 ms at the base speed, faster legs for a faster runner. */
+@@ -40,7 +42,8 @@ export interface MotionOut {
+  * shown never misrepresents the race.
+  */
+ export class Motion {
+-  private readonly lanes = new Map<number, { phase: number; x: number; speed: number; pos: number }>();
++  private readonly lanes = new Map<number, { phase: number; x: number; speed: number; pos: number; seen: number }>();
++  private steps = 0;
+ 
+   /** `drawn` in rank order, with each lane's target x from the camera. */
+   step(
+@@ -50,19 +53,25 @@ export class Motion {
+     opts: { anim: (lane: number) => Anim; cut: boolean; reduced: boolean },
+   ): MotionOut[] {
+     const out: MotionOut[] = [];
++    const now = ++this.steps;
+     const ease = 1 - Math.exp(-dtMs / EASE_MS);
+     for (const d of drawn) {
+       const pos = positions[d.lane] ?? 0;
+       let m = this.lanes.get(d.lane);
+-      const firstSight = !m;
++      // A lane not drawn in the previous step comes back with fresh state: its old position and x are stale, and a
++      // speed taken from them shows sprinting legs or a slide (RV-FE-23). Its phase is kept.
++      const firstSight = !m || m.seen !== now - 1;
+       if (!m) {
+-        m = { phase: laneOffset(d.lane), x: d.x, speed: BASE_SPEED, pos };
++        m = { phase: laneOffset(d.lane), x: d.x, speed: BASE_SPEED, pos, seen: now };
+         this.lanes.set(d.lane, m);
++      } else if (firstSight) {
++        m.speed = BASE_SPEED;
+       } else if (dtMs > 0) {
+         const v = ((pos - m.pos) * 1000) / dtMs;
+-        m.speed += (v - m.speed) * SPEED_SMOOTHING;
++        m.speed += (v - m.speed) * (1 - Math.exp(-dtMs / SPEED_TAU_MS));
+       }
+       m.pos = pos;
++      m.seen = now;
+       const anim = opts.anim(d.lane);
+       if (anim === 'run' || anim === 'idle') m.phase += dtMs / (anim === 'run' ? runFrameMs(m.speed) : ANIM_MS.idle);
+       m.x = firstSight || opts.cut || opts.reduced ? d.x : m.x + (d.x - m.x) * ease;
+@@ -79,6 +88,12 @@ export class Motion {
+     return out;
+   }
+ 
++  /** The run frame time a lane's legs use now (tests and the trace). */
++  runFrameMsOf(lane: number): number {
++    const m = this.lanes.get(lane);
++    return m ? runFrameMs(m.speed) : runFrameMs(BASE_SPEED);
++  }
++
+   /** A new race: every lane is placed afresh. */
+   reset(): void {
+     this.lanes.clear();
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index 37b56bf..0c1d56f 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -187,7 +187,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     winnerAt: null as number | null,
+     celebrateFrom: null as number | null,
+     finishShownAt: [] as number[],
+-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number }[],
++    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; bob: number; runMs: number }[],
+     /** performance.now() of the last drawn frame. */
+     at: 0,
+     /** AC-FE-14: frames read from the engine, frames drawn, and the most strips wanted in one inactive frame. */
+@@ -251,7 +251,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       // Victory and defeat keep their fixed timing from the celebration start (AC-FE-12 b).
+       const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, celebrateFrom as number, reduced) : m.frame;
+       shown.push({ roleId: role.id, anim });
+-      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob });
++      trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
+       const pick = spriteFor(role, anim, (k) => residency.isReady(k));
+       if (!phaser.textures.exists(pick.key)) {
+         sp.setVisible(false); // placeholder itself not loaded yet
+@@ -385,6 +385,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       overlay.setStrings(strings, lang);
+     },
+     setActive(on) {
++      // Back from inactive: Motion was not stepped while hidden, so every lane starts afresh (RV-FE-23).
++      if (on && !active) motion.reset();
+       active = on;
+       root.hidden = !on;
+     },

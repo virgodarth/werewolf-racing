@@ -1,0 +1,3221 @@
+diff --git a/index.html b/index.html
+index 16d692b..31b494e 100644
+--- a/index.html
++++ b/index.html
+@@ -6,7 +6,7 @@
+     <title>MA SÓI RACE</title>
+   </head>
+   <body>
+-    <div id="app"></div>
+-    <script type="module" src="/src/main.ts"></script>
++    <main id="app"></main>
++    <script type="module" src="./src/main.ts"></script>
+   </body>
+ </html>
+diff --git a/package.json b/package.json
+index a354a59..37ad262 100644
+--- a/package.json
++++ b/package.json
+@@ -23,5 +23,6 @@
+     "@fontsource/barlow-condensed": "5.3.1",
+     "@fontsource/be-vietnam-pro": "5.3.1",
+     "phaser": "4.2.1"
+-  }
++  },
++  "packageManager": "pnpm@12.6.0"
+ }
+diff --git a/src/app/context.ts b/src/app/context.ts
+new file mode 100644
+index 0000000..53aaac7
+--- /dev/null
++++ b/src/app/context.ts
+@@ -0,0 +1,37 @@
++// What the shell hands each screen. Type-only: the shell owns the values.
++import type { RegistryError, Role, Snapshot } from '../engine';
++import type { AppStrings, Lang } from './strings';
++
++export type RosterStatus = 'loading' | 'ok' | 'unavailable' | 'invalid' | 'webgl';
++
++export interface Screen {
++  show(snap: Snapshot): void;
++  update(snap: Snapshot): void;
++  hide(): void;
++  setLang(strings: AppStrings, lang: Lang): void;
++}
++
++export interface AppContext {
++  roles: ReadonlyMap<string, Role>;
++  rosterSize: number;
++  lang: Lang;
++  strings: AppStrings;
++  roster: { status: RosterStatus; errors: RegistryError[] };
++  /** preloadArt's progress; `failed` lists roles drawn with the placeholder. */
++  art: { loaded: number; total: number; running: boolean; failed: ReadonlySet<string> };
++  /** The stopped notice was dismissed since the last stop. */
++  noticeDismissed: boolean;
++  /** performance.now() passed to startRace (A-128). */
++  startedAt: number | null;
++  reducedMotion(): boolean;
++  /** Moves the one toggles element to the end of `host` (Q-15). */
++  placeToggles(host: HTMLElement): void;
++  act: {
++    deal(names: string[], clockSeconds: number): void;
++    revealDone(): void;
++    start(): void;
++    stop(): void;
++    raceAgain(): void;
++    newRace(): void;
++  };
++}
+diff --git a/src/app/countdown.test.ts b/src/app/countdown.test.ts
+new file mode 100644
+index 0000000..250f029
+--- /dev/null
++++ b/src/app/countdown.test.ts
+@@ -0,0 +1,20 @@
++import { describe, expect, it } from 'vitest';
++import { countdownDigit } from './countdown';
++
++describe('countdownDigit (AC-FE-05 b)', () => {
++  const t = 10_000;
++  it.each([
++    [t, 3],
++    [t + 999, 3],
++    [t + 1000, 2],
++    [t + 1999, 2],
++    [t + 2000, 1],
++    [t + 2999.9, 1],
++    [t + 3000, null],
++    [t + 9000, null],
++  ])('at %d shows %s', (now, want) => expect(countdownDigit(t, now)).toBe(want));
++
++  it('never shows more than 3, even for a clock read just before the press', () => {
++    expect(countdownDigit(t, t - 50)).toBe(3);
++  });
++});
+diff --git a/src/app/countdown.ts b/src/app/countdown.ts
+new file mode 100644
+index 0000000..7687812
+--- /dev/null
++++ b/src/app/countdown.ts
+@@ -0,0 +1,49 @@
++// The 3-2-1 overlay (A-128, AC-FE-05 b): the shell's own element over the arena, timed from the performance.now()
++// value passed to startRace and recomputed every frame, so a hidden tab shows the right digit on return (Q-07).
++const el = (cls: string) => Object.assign(document.createElement('div'), { className: cls }); // no strings import: unit-tested in node
++
++export const COUNTDOWN_MS = 3000;
++
++/** ceil((t + 3000 − now) / 1000), or null once the countdown is over. */
++export function countdownDigit(startedAt: number, now: number): number | null {
++  const d = Math.ceil((startedAt + COUNTDOWN_MS - now) / 1000);
++  if (d <= 0) return null;
++  return Math.min(d, 3);
++}
++
++export class Countdown {
++  readonly root = el('countdown');
++  private readonly digit = el('countdown-digit');
++  private raf = 0;
++  private shown: number | null = null;
++
++  constructor() {
++    this.root.setAttribute('aria-hidden', 'true'); // the status chip announces "Get ready"; digits are not read out
++    this.root.hidden = true;
++    this.root.append(this.digit);
++  }
++
++  start(startedAt: number): void {
++    this.stop();
++    const frame = () => {
++      const d = countdownDigit(startedAt, performance.now());
++      if (d !== this.shown) {
++        this.shown = d;
++        this.root.hidden = d === null;
++        this.digit.textContent = d === null ? '' : String(d);
++        // Restart the zoom on each new digit (none under reduced motion, app.css).
++        this.digit.classList.remove('zoom');
++        void this.digit.offsetWidth;
++        this.digit.classList.add('zoom');
++      }
++      if (d !== null) this.raf = requestAnimationFrame(frame);
++    };
++    frame();
++  }
++
++  stop(): void {
++    cancelAnimationFrame(this.raf);
++    this.shown = null;
++    this.root.hidden = true;
++  }
++}
+diff --git a/src/app/dom.ts b/src/app/dom.ts
+new file mode 100644
+index 0000000..fbd73a7
+--- /dev/null
++++ b/src/app/dom.ts
+@@ -0,0 +1,134 @@
++// Small DOM helpers for the screens. Text goes in through textContent only (AC-FE-13).
++import type { Faction, Role } from '../engine';
++import { fill, type AppStrings, type Lang } from './strings';
++
++export const STAGE_W = 1280;
++export const STAGE_H = 720;
++
++export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
++  const e = document.createElement(tag);
++  if (cls) e.className = cls;
++  if (text !== undefined) e.textContent = text;
++  return e;
++}
++
++export function button(cls: string, onClick: () => void): HTMLButtonElement {
++  const b = el('button', cls);
++  b.type = 'button';
++  b.addEventListener('click', onClick);
++  return b;
++}
++
++/** A participant name: always text, always marked Vietnamese (DA-15). */
++export function nameEl<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, name: string): HTMLElementTagNameMap[K] {
++  const e = el(tag, cls, name);
++  e.lang = 'vi';
++  return e;
++}
++
++/**
++ * Interface text bound to a string key, so a language switch rewrites it in place (FR-45).
++ * `vars` may be a function, read again on every apply.
++ */
++export class Texts {
++  private readonly bound: { e: HTMLElement; key: keyof AppStrings; vars?: () => Record<string, string | number>; attr?: string }[] = [];
++  private readonly roleNames: { e: HTMLElement; role: Role }[] = [];
++
++  constructor(private s: AppStrings, private lang: Lang) {}
++
++  /** Sets the text (or the attribute) now and on every language switch. */
++  bind<E extends HTMLElement>(e: E, key: keyof AppStrings, vars?: () => Record<string, string | number>, attr?: string): E {
++    this.bound.push({ e, key, vars, attr });
++    this.write(this.bound[this.bound.length - 1]!);
++    return e;
++  }
++
++  /** A role name in the active language, carrying its `lang` (FR-35, DA-15). */
++  role<E extends HTMLElement>(e: E, role: Role): E {
++    this.roleNames.push({ e, role });
++    this.writeRole(e, role);
++    return e;
++  }
++
++  setLang(s: AppStrings, lang: Lang): void {
++    this.s = s;
++    this.lang = lang;
++    for (const b of this.bound) this.write(b);
++    for (const r of this.roleNames) this.writeRole(r.e, r.role);
++  }
++
++  private write(b: { e: HTMLElement; key: keyof AppStrings; vars?: () => Record<string, string | number>; attr?: string }): void {
++    const t = fill(this.s[b.key], b.vars ? b.vars() : {});
++    if (b.attr) b.e.setAttribute(b.attr, t);
++    else b.e.textContent = t;
++  }
++
++  private writeRole(e: HTMLElement, role: Role): void {
++    e.textContent = this.lang === 'vi' ? role.name_vi : role.name_en;
++    e.lang = this.lang;
++  }
++}
++
++/** The 1280x720 stage scaled by min(w / 1280, h / 720) and centred, with plate bars (DA-01, Q-14). */
++export function fitStage(root: HTMLElement, stage: HTMLElement): ResizeObserver {
++  const fit = () => {
++    const s = Math.min(root.clientWidth / STAGE_W, root.clientHeight / STAGE_H) || 1;
++    stage.style.transform = `scale(${s})`;
++    stage.style.left = `${(root.clientWidth - STAGE_W * s) / 2}px`;
++    stage.style.top = `${(root.clientHeight - STAGE_H * s) / 2}px`;
++  };
++  const ro = new ResizeObserver(fit);
++  ro.observe(root);
++  fit();
++  return ro;
++}
++
++const SVG = 'http://www.w3.org/2000/svg';
++type Shape = [string, Record<string, string>];
++/** Design spec DA-13: house, paw, four-point star, half-filled circle (the arena draws the same shapes). */
++const SYMBOLS: Record<Faction, Shape[]> = {
++  VILLAGE: [['path', { d: 'M8 1.5 15 7.5h-2.2V14.5H9.6v-4H6.4v4H3.2V7.5H1z' }]],
++  WEREWOLF: [
++    ['ellipse', { cx: '8', cy: '11', rx: '3.6', ry: '3' }],
++    ['circle', { cx: '3.2', cy: '6.8', r: '1.6' }],
++    ['circle', { cx: '6', cy: '3.6', r: '1.6' }],
++    ['circle', { cx: '10', cy: '3.6', r: '1.6' }],
++    ['circle', { cx: '12.8', cy: '6.8', r: '1.6' }],
++  ],
++  INDEPENDENT: [['path', { d: 'M8 .8 9.9 6.1 15.2 8 9.9 9.9 8 15.2 6.1 9.9.8 8 6.1 6.1z' }]],
++  SPECIAL: [
++    ['circle', { cx: '8', cy: '8', r: '6.2', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }],
++    ['path', { d: 'M8 1.8a6.2 6.2 0 0 1 0 12.4z' }],
++  ],
++};
++
++export function factionSymbol(f: Faction, size: number): SVGSVGElement {
++  const svg = document.createElementNS(SVG, 'svg');
++  for (const [k, v] of Object.entries({ viewBox: '0 0 16 16', width: String(size), height: String(size), fill: 'currentColor', 'aria-hidden': 'true' }))
++    svg.setAttribute(k, v);
++  for (const [tag, attrs] of SYMBOLS[f]) {
++    const s = document.createElementNS(SVG, tag);
++    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
++    svg.append(s);
++  }
++  return svg;
++}
++
++/** Faction chip: symbol plus name in the faction colour and ink (not colour alone, SC 1.4.1). */
++export function factionChip(texts: Texts, f: Faction, cls = 'fchip'): HTMLElement {
++  const chip = el('span', `${cls} f-${f.toLowerCase()}`);
++  chip.append(factionSymbol(f, 16), texts.bind(el('span'), `f_${f}`));
++  return chip;
++}
++
++/** The FR-36 placeholder portrait: a faction block with the symbol, the role name and the faction name (DA-12). */
++export function placeholderPortrait(texts: Texts, role: Role, symbolSize: number): HTMLElement {
++  const p = el('div', `portrait f-${role.faction.toLowerCase()}`);
++  const words = el('div', 'portrait-words');
++  words.append(texts.role(el('span', 'role-name'), role), texts.bind(el('span', 'faction-name'), `f_${role.faction}`));
++  p.append(factionSymbol(role.faction, symbolSize), words);
++  return p;
++}
++
++/** Visually hidden text for screen readers. */
++export const srOnly = (text = ''): HTMLElement => el('span', 'sr-only', text);
+diff --git a/src/app/portraits.ts b/src/app/portraits.ts
+new file mode 100644
+index 0000000..b3a4a8e
+--- /dev/null
++++ b/src/app/portraits.ts
+@@ -0,0 +1,3 @@
++// WI-03's half of the asset manifest (A-104, A-125): role id -> Virgo's card image URL.
++// Empty until his card files arrive (Story 4.3), so every role shows the FR-36 placeholder portrait.
++export const portraits: ReadonlyMap<string, string> = new Map();
+diff --git a/src/app/registry.test.ts b/src/app/registry.test.ts
+new file mode 100644
+index 0000000..8d4e413
+--- /dev/null
++++ b/src/app/registry.test.ts
+@@ -0,0 +1,48 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { loadRoster } from './registry';
++
++const ROSTER_PATH = '/docs/discovery/werewolf-chase/role-roster-195.json';
++const ROSTER_TEXT = import.meta.glob<string>('/docs/discovery/werewolf-chase/role-roster-195.json', { query: '?raw', import: 'default', eager: true })[ROSTER_PATH] as string;
++
++const serve = (body: string, init: { status?: number; type?: string } = {}) =>
++  vi.stubGlobal(
++    'fetch',
++    vi.fn(async () => new Response(body, { status: init.status ?? 200, headers: { 'content-type': init.type ?? 'application/json' } })),
++  );
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++});
++
++describe('loadRoster (AC-FE-01)', () => {
++  it('(a) loads the real roster: 195 roles, 75/55/40/25', async () => {
++    serve(ROSTER_TEXT);
++    const r = await loadRoster('/assets/roster.json');
++    expect(r.kind).toBe('ok');
++    if (r.kind !== 'ok') return;
++    expect(r.roles).toHaveLength(195);
++    const by = (f: string) => r.roles.filter((x) => x.faction === f).length;
++    expect([by('VILLAGE'), by('WEREWOLF'), by('INDEPENDENT'), by('SPECIAL')]).toEqual([75, 55, 40, 25]);
++    expect(fetch).toHaveBeenCalledWith('/assets/roster.json');
++  });
++
++  it.each([
++    ['status 404', () => serve('nope', { status: 404, type: 'text/plain' })],
++    ['an HTML page with status 200', () => serve('<!doctype html>', { type: 'text/html' })],
++    ['JSON that does not parse', () => serve('{"roles": [')],
++    ['JSON without a roles array', () => serve('{"roles": 3}')],
++    ['a network failure', () => vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))))],
++  ])('(b) %s is unavailable and never throws', async (_label, arrange) => {
++    arrange();
++    const r = await loadRoster('/x.json');
++    expect(r.kind).toBe('unavailable');
++  });
++
++  it('(c) a roster that fails validateRegistry is invalid, with codes and ids', async () => {
++    const roster = JSON.parse(ROSTER_TEXT) as { roles: { faction: string }[] };
++    roster.roles[0]!.faction = 'village';
++    serve(JSON.stringify(roster));
++    const r = await loadRoster('/x.json');
++    expect(r).toEqual({ kind: 'invalid', errors: [{ code: 'REGISTRY_FACTION_INVALID', ids: ['V001'] }] });
++  });
++});
+diff --git a/src/app/registry.ts b/src/app/registry.ts
+new file mode 100644
+index 0000000..8097392
+--- /dev/null
++++ b/src/app/registry.ts
+@@ -0,0 +1,26 @@
++// The roster at load (Story 4.1, FR-30, FR-43, FR-44): fetched from the URL Vite emits for the one roster file (A-124).
++import { validateRegistry, type RegistryError, type Role } from '../engine';
++
++export type RosterResult =
++  | { kind: 'ok'; roles: Role[] }
++  | { kind: 'unavailable'; reason: string }
++  | { kind: 'invalid'; errors: RegistryError[] };
++
++/** Never throws: every failure is a result. Only `roles` is passed on; the engine reads id, names, faction and colour. */
++export async function loadRoster(url: string): Promise<RosterResult> {
++  let body: unknown;
++  try {
++    const res = await fetch(url);
++    if (!res.ok) return { kind: 'unavailable', reason: `HTTP ${res.status}` };
++    const type = res.headers.get('content-type') ?? '';
++    // vite preview and GitHub Pages can answer a missing file with an HTML page and status 200.
++    if (!type.includes('json')) return { kind: 'unavailable', reason: `not JSON (${type || 'no content-type'})` };
++    body = await res.json();
++  } catch (e) {
++    return { kind: 'unavailable', reason: e instanceof Error ? e.message : String(e) };
++  }
++  const roles = (body as { roles?: unknown } | null)?.roles;
++  if (!Array.isArray(roles)) return { kind: 'unavailable', reason: 'no roles array' };
++  const errors = validateRegistry(roles);
++  return errors.length > 0 ? { kind: 'invalid', errors } : { kind: 'ok', roles: roles as Role[] };
++}
+diff --git a/src/app/screens/arena.ts b/src/app/screens/arena.ts
+new file mode 100644
+index 0000000..215accd
+--- /dev/null
++++ b/src/app/screens/arena.ts
+@@ -0,0 +1,70 @@
++// 3 Arena, the shell's part (A-128, Q-14, Q-15): the arena's container, the 3-2-1 overlay, Stop race and its dialog.
++// The arena itself (WI-02) draws everything else.
++import type { ArenaHandle } from '../../arena';
++import type { Snapshot } from '../../engine';
++import type { AppContext, Screen } from '../context';
++import { Countdown } from '../countdown';
++import { button, el, fitStage, Texts } from '../dom';
++import { createStopDialog, type StopDialog } from './stop-dialog';
++import type { AppStrings, Lang } from '../strings';
++
++export interface ArenaScreen extends Screen {
++  /** The element the arena mounts in. */
++  readonly host: HTMLElement;
++  attach(handle: ArenaHandle): void;
++  /** Closes the dialog: a winner beat the stop (FR-41). */
++  closeDialog(): void;
++}
++
++const stoppable = (s: Snapshot) => s.state === 'START_COUNTDOWN' || s.state === 'RACING';
++
++export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaScreen {
++  const texts = new Texts(ctx.strings, ctx.lang);
++  const host = el('section', 'arena-host');
++  host.hidden = true;
++  host.dataset.screen = 'arena';
++  const layer = el('div', 'app-stage arena-layer');
++  const countdown = new Countdown();
++  const stop = texts.bind(button('btn-outline stop-btn', () => dialog.open()), 'stop');
++  const dialog: StopDialog = createStopDialog(texts, stop, () => ctx.act.stop());
++  layer.append(countdown.root, dialog.root);
++  parent.append(host);
++  let handle: ArenaHandle | null = null;
++
++  const place = (snap: Snapshot) => {
++    stop.hidden = !stoppable(snap);
++    if (!stoppable(snap)) dialog.close();
++    if (snap.state !== 'START_COUNTDOWN') countdown.stop();
++  };
++
++  return {
++    host,
++    attach(h) {
++      handle = h;
++      host.append(layer); // over the arena's own root
++      fitStage(host, layer);
++    },
++    closeDialog: () => dialog.close(),
++    show(snap) {
++      host.hidden = false;
++      // Stop race sits before the toggles in the arena's controls slot (Q-15).
++      if (handle) {
++        handle.controlsSlot.append(stop);
++        ctx.placeToggles(handle.controlsSlot);
++      }
++      place(snap);
++      if (snap.state === 'START_COUNTDOWN' && ctx.startedAt !== null) countdown.start(ctx.startedAt);
++    },
++    update(snap) {
++      place(snap);
++    },
++    hide() {
++      countdown.stop();
++      dialog.close();
++      host.hidden = true;
++    },
++    setLang(s: AppStrings, lang: Lang) {
++      texts.setLang(s, lang);
++    },
++  };
++}
+diff --git a/src/app/screens/reveal.ts b/src/app/screens/reveal.ts
+new file mode 100644
+index 0000000..9fa9ffd
+--- /dev/null
++++ b/src/app/screens/reveal.ts
+@@ -0,0 +1,257 @@
++// 2 Reveal (Story 2.2, FR-12, FR-26, FR-35 to FR-37, FR-47, FR-48, DA-07, DA-08, design spec "2 Reveal").
++import { findRunners, foldName } from '../../arena';
++import type { Faction, Participant, Role, Snapshot } from '../../engine';
++import type { AppContext, Screen } from '../context';
++import { button, el, factionChip, fitStage, nameEl, placeholderPortrait, Texts } from '../dom';
++import { portraits } from '../portraits';
++import { fill, type AppStrings, type Lang } from '../strings';
++
++const FACTIONS: Faction[] = ['VILLAGE', 'WEREWOLF', 'INDEPENDENT', 'SPECIAL'];
++const FLIP_SPREAD_MS = 2000; // the last card starts its 400 ms flip here: all face-up within 3 s (DA-08)
++const FLIP_MS = 400;
++const HIGHLIGHT_MS = 3000;
++
++export function createRevealScreen(parent: HTMLElement, ctx: AppContext): Screen {
++  const texts = new Texts(ctx.strings, ctx.lang);
++  let dyn = new Texts(ctx.strings, ctx.lang);
++  const root = el('section', 'app-screen screen-reveal');
++  root.hidden = true;
++  root.dataset.screen = 'reveal';
++  const stage = el('div', 'app-stage on-light');
++  root.append(stage);
++
++  const top = el('header', 'app-top');
++  const head = el('div', 'reveal-head');
++  const title = texts.bind(el('h1', 'app-title'), 'reveal_title');
++  const summary = el('p', 'reveal-summary');
++  const badge = el('span', 'badge');
++  badge.append(el('span', 'badge-icon', '▨'), texts.bind(el('span'), 'badge'));
++  badge.firstElementChild!.setAttribute('aria-hidden', 'true');
++  const progress = el('p', 'art-progress');
++  progress.setAttribute('role', 'status');
++  head.append(title, summary);
++  const controls = el('div', 'app-controls');
++  top.append(texts.bind(el('div', 'brand'), 'brand'), head, badge, progress, controls);
++
++  const find = el('div', 'reveal-find');
++  const findLabel = texts.bind(el('label', 'field-label'), 'find_label');
++  const findInput = el('input', 'find-input');
++  findInput.id = 'reveal-find';
++  findInput.type = 'search';
++  findInput.autocomplete = 'off';
++  findInput.maxLength = 40;
++  findLabel.htmlFor = findInput.id;
++  const findLive = el('div', 'find-live');
++  findLive.setAttribute('aria-live', 'polite');
++  const findList = el('ul', 'find-list');
++  findList.hidden = true;
++  find.append(findLabel, findInput, findLive, findList);
++
++  const bands = el('div', 'bands');
++  const foot = el('footer', 'reveal-foot');
++  const newRace = texts.bind(button('btn-secondary', () => ctx.act.newRace()), 'new_race');
++  const fairness = texts.bind(el('p', 'fairness'), 'fairness');
++  const start = texts.bind(button('btn-primary', () => {
++    if (start.getAttribute('aria-disabled') !== 'true') ctx.act.start();
++  }), 'start');
++  foot.append(newRace, fairness, start);
++  stage.append(top, find, bands, foot);
++  parent.append(root);
++  fitStage(root, stage);
++
++  let snap: Snapshot | null = null;
++  let cards = new Map<number, HTMLElement>();
++  let timers: number[] = [];
++  let flipping = false;
++  const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
++  const clearTimers = () => {
++    timers.forEach(clearTimeout);
++    timers = [];
++  };
++
++  const dealtRoles = () => new Set((snap?.participants ?? []).map((p) => p.roleId));
++
++  function renderHead(): void {
++    const s = ctx.strings;
++    if (!snap) return;
++    const n = snap.participants.length;
++    const r = dealtRoles();
++    const twice = n - ctx.rosterSize; // the deck reshuffles only when the runners outnumber the roster (FR-48)
++    summary.textContent = flipping
++      ? s.dealing
++      : `${fill(s.reveal_summary, { n, r: r.size })}${twice > 0 ? ` · ${fill(s.reshuffle, { k: twice })}` : ''}`;
++    // FR-37: while any dealt role shows a placeholder portrait or has a failed sprite set (A-125)
++    badge.hidden = ![...r].some((id) => !portraits.has(id) || ctx.art.failed.has(id));
++    progress.hidden = !ctx.art.running;
++    progress.textContent = ctx.art.running ? fill(s.art_loading, { a: ctx.art.loaded, b: ctx.art.total }) : '';
++    const ready = snap.state === 'READY';
++    start.setAttribute('aria-disabled', String(!ready));
++    newRace.hidden = !ready;
++  }
++
++  function card(p: Participant, role: Role, density: string): HTMLElement {
++    const c = el('li', 'card');
++    c.dataset.lane = String(p.lane);
++    const face = el('div', 'card-face');
++    const url = portraits.get(role.id);
++    let portrait: HTMLElement;
++    if (url) {
++      portrait = el('div', 'portrait-card');
++      const img = el('img');
++      img.src = url;
++      img.alt = '';
++      portrait.append(img, dyn.role(el('span', 'role-name'), role));
++    } else portrait = placeholderPortrait(dyn, role, density === 'large' ? 36 : 24);
++    face.append(nameEl('span', 'card-name', p.name), portrait);
++    const back = el('div', 'card-back');
++    back.setAttribute('aria-hidden', 'true');
++    c.append(face, back);
++    return c;
++  }
++
++  function build(): void {
++    const s = snap as Snapshot;
++    dyn = new Texts(ctx.strings, ctx.lang);
++    const n = s.participants.length;
++    const density = n <= 12 ? 'large' : n <= 60 ? 'medium' : 'dense';
++    bands.className = `bands ${density}`;
++    cards = new Map();
++    const byFaction = new Map<Faction, { p: Participant; role: Role; key: string }[]>();
++    for (const p of s.participants) {
++      const role = ctx.roles.get(p.roleId);
++      if (!role) continue;
++      const list = byFaction.get(role.faction) ?? [];
++      list.push({ p, role, key: foldName(p.name) });
++      byFaction.set(role.faction, list);
++    }
++    const sections: HTMLElement[] = [];
++    for (const f of FACTIONS) {
++      const list = byFaction.get(f);
++      if (!list) continue; // an empty band is omitted (DA-07)
++      list.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.p.lane - b.p.lane)); // A-66 fold, Q-12
++      const section = el('section', 'band');
++      const h = el('h2', 'band-head');
++      h.append(factionChip(dyn, f), dyn.bind(el('span', 'band-count'), 'band_count', () => ({ n: list.length })));
++      const grid = el('ol', 'grid');
++      for (const { p, role } of list) {
++        const c = card(p, role, density);
++        cards.set(p.lane, c);
++        grid.append(c);
++      }
++      section.append(h, grid);
++      sections.push(section);
++    }
++    bands.replaceChildren(...sections);
++    bands.scrollTop = 0;
++  }
++
++  function flip(): void {
++    for (const c of cards.values()) c.classList.add('down');
++    if (ctx.reducedMotion()) {
++      // Cards appear without flipping (design spec, Accessibility, Motion).
++      for (const c of cards.values()) c.classList.remove('down');
++      later(done, 0);
++      return;
++    }
++    const n = Math.max(1, snap!.participants.length);
++    // Deal order is lane order.
++    for (const [lane, c] of cards) later(() => c.classList.remove('down'), (lane / n) * FLIP_SPREAD_MS);
++    later(done, FLIP_SPREAD_MS + FLIP_MS);
++  }
++
++  function done(): void {
++    flipping = false;
++    ctx.act.revealDone();
++  }
++
++  // ---------- Find a name (FR-26, AC-FE-04) ----------
++  const highlight = (lane: number) => {
++    const c = cards.get(lane);
++    if (!c) return;
++    for (const other of bands.querySelectorAll('.card.found')) other.classList.remove('found');
++    c.classList.add('found');
++    c.scrollIntoView({ block: 'center' });
++    later(() => c.classList.remove('found'), HIGHLIGHT_MS);
++  };
++  const say = (key: 'find_one_reveal' | 'find_many' | 'find_none', vars: Record<string, string | number>) => {
++    findLive.textContent = fill(ctx.strings[key], vars);
++  };
++  const pick = (lane: number) => {
++    const p = snap?.participants[lane];
++    if (!p) return;
++    findList.hidden = true;
++    say('find_one_reveal', { name: p.name });
++    highlight(lane);
++  };
++  let lastFind: (() => void) | null = null;
++  function runFind(): void {
++    const q = findInput.value;
++    findList.replaceChildren();
++    findList.hidden = true;
++    lastFind = null;
++    if (!snap || q.trim() === '') {
++      findLive.textContent = '';
++      return;
++    }
++    const r = findRunners(q, snap.participants);
++    if (r.kind === 'none') {
++      lastFind = () => say('find_none', { q });
++    } else if (r.kind === 'one') {
++      lastFind = () => say('find_one_reveal', { name: snap!.participants[r.lane]!.name });
++      highlight(r.lane);
++    } else {
++      lastFind = () => say('find_many', { k: r.lanes.length });
++      for (const lane of r.lanes) {
++        const li = el('li');
++        const b = button('find-option', () => pick(lane));
++        b.append(nameEl('span', '', snap.participants[lane]!.name));
++        li.append(b);
++        findList.append(li);
++      }
++      findList.hidden = false;
++    }
++    lastFind();
++  }
++  findInput.addEventListener('input', runFind);
++  findInput.addEventListener('keydown', (e) => {
++    if (e.key === 'Escape') {
++      findInput.value = '';
++      runFind();
++    } else if (e.key === 'Enter') runFind();
++  });
++
++  return {
++    show(next) {
++      snap = next;
++      clearTimers();
++      findInput.value = '';
++      runFind();
++      build();
++      ctx.placeToggles(controls);
++      root.hidden = false;
++      // After Deal the roles: face-down, then flip and revealDone. After Race again: face-up in READY (Q-13).
++      flipping = next.state === 'CHARACTER_REVEAL';
++      renderHead();
++      if (flipping) flip();
++      else start.focus();
++    },
++    update(next) {
++      const wasReady = snap?.state === 'READY';
++      snap = next;
++      renderHead();
++      if (next.state === 'READY' && !wasReady) start.focus();
++    },
++    hide() {
++      clearTimers();
++      root.hidden = true;
++      bands.replaceChildren(); // 200 cards go with the round (DRV-02)
++      cards = new Map();
++    },
++    setLang(s: AppStrings, lang: Lang) {
++      texts.setLang(s, lang);
++      dyn.setLang(s, lang);
++      renderHead();
++      lastFind?.();
++    },
++  };
++}
+diff --git a/src/app/screens/setup.ts b/src/app/screens/setup.ts
+new file mode 100644
+index 0000000..ed8e504
+--- /dev/null
++++ b/src/app/screens/setup.ts
+@@ -0,0 +1,242 @@
++// 1 Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-40, FR-42 to FR-44, design spec "1 Setup").
++import type { Snapshot } from '../../engine';
++import type { AppContext, Screen } from '../context';
++import { button, el, fitStage, nameEl, Texts } from '../dom';
++import { checkClock, CLOCK_DEFAULT, MAX_NAMES, parseNames, type ParsedNames } from '../setup-parse';
++import { fill, joinLines, type AppStrings, type Lang } from '../strings';
++
++const SHOWN_ISSUES = 5;
++
++export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen {
++  const texts = new Texts(ctx.strings, ctx.lang);
++  let dyn = new Texts(ctx.strings, ctx.lang); // issue list, preview tags and panel: rebuilt on each input
++  const root = el('section', 'app-screen screen-setup');
++  root.hidden = true;
++  root.dataset.screen = 'setup';
++  const stage = el('div', 'app-stage on-light');
++  root.append(stage);
++
++  const top = el('header', 'app-top');
++  const brand = texts.bind(el('div', 'brand'), 'brand');
++  const title = texts.bind(el('h1', 'app-title'), 'setup_title');
++  const controls = el('div', 'app-controls');
++  top.append(brand, title, controls);
++
++  const form = el('div', 'setup-form');
++  const notice = el('div', 'notice');
++  notice.setAttribute('role', 'status');
++  const noticeText = texts.bind(el('p'), 'stopped');
++  const dismiss = texts.bind(
++    button('btn-secondary small', () => {
++      ctx.noticeDismissed = true;
++      render();
++      clock.focus();
++    }),
++    'dismiss',
++  );
++  notice.append(noticeText, dismiss);
++  const panel = el('div', 'panel-error');
++  panel.setAttribute('role', 'alert');
++
++  const clockLabel = texts.bind(el('label', 'field-label'), 'clock_label');
++  const clock = el('input', 'clock-input');
++  clock.id = 'setup-clock';
++  clockLabel.htmlFor = clock.id;
++  clock.type = 'text';
++  clock.inputMode = 'numeric';
++  clock.autocomplete = 'off';
++  clock.value = String(CLOCK_DEFAULT);
++  const clockHelp = el('p', 'help');
++  clockHelp.id = 'setup-clock-help';
++  clock.setAttribute('aria-describedby', clockHelp.id);
++  const clockRow = el('div', 'clock-row');
++  clockRow.append(clock, clockHelp);
++
++  const namesHead = el('div', 'names-head');
++  const namesLabel = texts.bind(el('label', 'field-label'), 'names_label');
++  const count = el('span', 'count');
++  count.setAttribute('aria-live', 'polite');
++  namesHead.append(namesLabel, count);
++  const names = el('textarea', 'names-input');
++  names.id = 'setup-names';
++  namesLabel.htmlFor = names.id;
++  names.spellcheck = false;
++  names.autocomplete = 'off';
++  const namesHelp = texts.bind(el('p', 'help'), 'names_help');
++
++  const issues = el('div', 'issues');
++  const dealRow = el('div', 'deal-row');
++  const deal = texts.bind(button('btn-primary', () => onDeal()), 'deal');
++  const reason = el('p', 'deal-reason');
++  reason.id = 'setup-deal-reason';
++  dealRow.append(deal, reason);
++  const live = el('div', 'sr-only');
++  live.setAttribute('aria-live', 'polite');
++  form.append(notice, panel, clockLabel, clockRow, namesHead, names, namesHelp, issues, dealRow, live);
++
++  const preview = el('aside', 'preview');
++  const previewTitle = texts.bind(el('h2'), 'preview_title');
++  const previewHint = texts.bind(el('p', 'help'), 'preview_hint');
++  const chips = el('ol', 'chips');
++  preview.append(previewTitle, previewHint, chips);
++
++  const credit = texts.bind(el('footer', 'credit'), 'credit');
++  stage.append(top, form, preview, credit);
++  parent.append(root);
++  fitStage(root, stage);
++
++  let parsed: ParsedNames = parseNames('');
++  let clockOk: number | null = CLOCK_DEFAULT;
++  let lastSnap: Snapshot | null = null;
++
++  /** The reason Deal the roles is off, or null when it is on. */
++  const blocked = (s: AppStrings): string | null => {
++    const st = ctx.roster.status;
++    if (st === 'loading') return s.roster_loading;
++    if (st === 'unavailable') return s.registry_unavailable;
++    if (st === 'invalid') return fill(s.registry_error, { k: ctx.roster.errors.length });
++    if (st === 'webgl') return s.webgl_unavailable;
++    if (parsed.count === 0) return s.issue_none;
++    const k = parsed.issues.length + (parsed.count > MAX_NAMES ? 1 : 0) + (clockOk === null ? 1 : 0);
++    return k > 0 ? fill(s.deal_reason, { k }) : null;
++  };
++
++  const selectLine = (line: number) => {
++    const lines = names.value.split('\n');
++    const start = lines.slice(0, line - 1).reduce((a, l) => a + l.length + 1, 0);
++    names.focus();
++    names.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
++  };
++
++  function render(): void {
++    const s = ctx.strings;
++    dyn = new Texts(s, ctx.lang);
++    notice.hidden = !(lastSnap?.lastRaceStopped && !ctx.noticeDismissed) || ctx.roster.status !== 'ok';
++
++    // Blocking panel: FR-43, FR-44, WEBGL_UNAVAILABLE (A-130)
++    const st = ctx.roster.status;
++    panel.replaceChildren();
++    panel.hidden = st === 'ok' || st === 'loading';
++    if (st === 'unavailable') panel.append(dyn.bind(el('p'), 'registry_unavailable'));
++    if (st === 'webgl') panel.append(dyn.bind(el('p'), 'webgl_unavailable'));
++    if (st === 'invalid') {
++      panel.append(dyn.bind(el('p'), 'registry_error', () => ({ k: ctx.roster.errors.length })));
++      const list = el('ul', 'registry-errors');
++      for (const e of ctx.roster.errors) list.append(el('li', undefined, e.ids.length ? `${e.code}: ${e.ids.join(', ')}` : e.code));
++      panel.append(list);
++    }
++
++    clockHelp.textContent = clockOk === null ? s.clock_error : s.clock_help;
++    clockHelp.classList.toggle('error', clockOk === null);
++    clock.setAttribute('aria-invalid', String(clockOk === null));
++    count.textContent = fill(s.count, { n: parsed.count });
++    count.classList.toggle('error', parsed.count > MAX_NAMES);
++
++    // Issue list: over 200 first, then the first 5 line issues, then "and k more" (design spec, 1 Setup)
++    issues.replaceChildren();
++    const items: HTMLElement[] = [];
++    if (parsed.count > MAX_NAMES) items.push(el('li', undefined, fill(s.issue_over, { n: parsed.count, k: parsed.count - MAX_NAMES })));
++    for (const issue of parsed.issues.slice(0, SHOWN_ISSUES)) {
++      const li = el('li');
++      const b = button('issue-link', () => selectLine(issue.lines[0] as number));
++      const words =
++        issue.kind === 'duplicate'
++          ? fill(s.issue_dup, { list: joinLines(issue.lines, s), name: '\u0000' })
++          : fill(s.issue_long, { a: issue.lines[0] as number, n: [...issue.name.normalize('NFC')].length });
++      // The name goes in as its own text node (AC-FE-13); \u0000 marks where.
++      const [before, after = ''] = words.split('\u0000');
++      b.append(before as string);
++      if (issue.kind === 'duplicate') b.append(nameEl('span', 'issue-name', issue.name), after);
++      li.append(b);
++      items.push(li);
++    }
++    const more = parsed.issues.length - SHOWN_ISSUES;
++    if (more > 0) items.push(el('li', 'more', fill(s.issue_more, { k: more })));
++    if (parsed.count === 0) items.push(el('li', 'none', s.issue_none));
++    issues.hidden = items.length === 0;
++    if (items.length) {
++      const h = el('h2', undefined, parsed.count === 0 ? '' : s.issues_title);
++      h.hidden = parsed.count === 0;
++      const ul = el('ul');
++      ul.append(...items);
++      issues.append(h, ul);
++      issues.classList.toggle('empty', parsed.count === 0);
++    }
++
++    // Preview chips, 2 columns, number = start position; marked lines carry a text tag (FR-05, FR-06)
++    const tagByName = new Map<number, 'dup_tag' | 'long_tag'>();
++    let index = 0;
++    const lineToIndex = new Map<number, number>();
++    names.value.split(/\r?\n/).forEach((l, i) => {
++      if (l.trim() !== '') lineToIndex.set(i + 1, index++);
++    });
++    for (const issue of parsed.issues)
++      for (const line of issue.lines) {
++        const at = lineToIndex.get(line);
++        if (at !== undefined) tagByName.set(at, issue.kind === 'duplicate' ? 'dup_tag' : 'long_tag');
++      }
++    chips.replaceChildren(
++      ...parsed.names.slice(0, MAX_NAMES).map((n, i) => {
++        const li = el('li', 'chip');
++        li.append(el('span', 'chip-no', String(i + 1)), nameEl('span', 'chip-name', n));
++        const tag = tagByName.get(i);
++        if (tag) {
++          li.classList.add('marked');
++          li.append(el('span', 'chip-tag', `⚠ ${s[tag]}`));
++        }
++        return li;
++      }),
++    );
++
++    const why = blocked(s);
++    deal.setAttribute('aria-disabled', String(why !== null));
++    reason.textContent = why ?? '';
++    if (why) deal.setAttribute('aria-describedby', reason.id);
++    else deal.removeAttribute('aria-describedby');
++  }
++
++  const onInput = () => {
++    parsed = parseNames(names.value);
++    clockOk = checkClock(clock.value);
++    render();
++  };
++  names.addEventListener('input', onInput);
++  clock.addEventListener('input', onInput);
++
++  function onDeal(): void {
++    const why = blocked(ctx.strings);
++    if (why !== null) {
++      live.textContent = '';
++      live.textContent = why; // DA-18: activation announces the reason
++      return;
++    }
++    ctx.act.deal(parsed.names, clockOk as number);
++  }
++
++  return {
++    show(snap) {
++      lastSnap = snap;
++      // Prefill after a stop or New race (FR-24, FR-40); a fresh page starts empty with 60 s (FR-42).
++      if (snap.lastSetup) {
++        names.value = snap.lastSetup.names.join('\n');
++        clock.value = String(snap.lastSetup.clockSeconds);
++      }
++      ctx.placeToggles(controls);
++      root.hidden = false;
++      onInput();
++      if (deal.getAttribute('aria-disabled') === 'false') deal.focus();
++      else names.focus();
++    },
++    update(snap) {
++      lastSnap = snap;
++      render();
++    },
++    hide() {
++      root.hidden = true;
++    },
++    setLang(s: AppStrings, lang: Lang) {
++      texts.setLang(s, lang);
++      render();
++    },
++  };
++}
+diff --git a/src/app/screens/stop-dialog.ts b/src/app/screens/stop-dialog.ts
+new file mode 100644
+index 0000000..c6078e5
+--- /dev/null
++++ b/src/app/screens/stop-dialog.ts
+@@ -0,0 +1,67 @@
++// Stop race guard (Story 2.4, FR-39 to FR-41, A-60, design spec "3 Arena"): an alertdialog over the stage while
++// the race keeps running; "Keep racing" takes focus, Escape cancels, focus is trapped and returns to Stop race.
++import { button, el, Texts } from '../dom';
++import type { AppStrings, Lang } from '../strings';
++
++export interface StopDialog {
++  readonly root: HTMLElement;
++  open(): void;
++  close(): void;
++  readonly isOpen: boolean;
++  setLang(s: AppStrings, lang: Lang): void;
++}
++
++export function createStopDialog(texts: Texts, trigger: HTMLElement, onConfirm: () => void): StopDialog {
++  const root = el('div', 'scrim');
++  root.hidden = true;
++  const box = el('div', 'dialog');
++  box.setAttribute('role', 'alertdialog');
++  box.setAttribute('aria-modal', 'true');
++  const title = texts.bind(el('h2'), 'stop_title');
++  title.id = 'stop-title';
++  const body = texts.bind(el('p'), 'stop_body');
++  body.id = 'stop-body';
++  box.setAttribute('aria-labelledby', title.id);
++  box.setAttribute('aria-describedby', body.id);
++  const cancel = texts.bind(button('btn-secondary', () => close()), 'stop_cancel');
++  const confirm = texts.bind(button('btn-danger', () => onConfirm()), 'stop_confirm');
++  const row = el('div', 'dialog-actions');
++  row.append(cancel, confirm);
++  box.append(title, body, row);
++  root.append(box);
++
++  function close(returnFocus = true): void {
++    if (root.hidden) return;
++    root.hidden = true;
++    document.removeEventListener('keydown', onKey);
++    if (returnFocus && trigger.isConnected && !trigger.hidden) trigger.focus();
++  }
++
++  // On the document while open: the top bar's language toggles stay usable above the scrim (TC-15), and Escape and
++  // Tab still belong to the dialog wherever focus is.
++  const onKey = (e: KeyboardEvent) => {
++    if (e.key === 'Escape') {
++      e.preventDefault();
++      close();
++    } else if (e.key === 'Tab') {
++      e.preventDefault(); // two buttons: Tab and Shift+Tab move between them
++      (document.activeElement === cancel ? confirm : cancel).focus();
++    }
++  };
++
++  return {
++    root,
++    open() {
++      root.hidden = false;
++      document.addEventListener('keydown', onKey);
++      cancel.focus();
++    },
++    close: () => close(false),
++    get isOpen() {
++      return !root.hidden;
++    },
++    setLang(s, lang) {
++      texts.setLang(s, lang);
++    },
++  };
++}
+diff --git a/src/app/screens/winner.ts b/src/app/screens/winner.ts
+new file mode 100644
+index 0000000..cfc61af
+--- /dev/null
++++ b/src/app/screens/winner.ts
+@@ -0,0 +1,202 @@
++// 4 Winner (Story 2.3, FR-22, FR-31, FR-35, A-14, A-133, Q-16, design spec "4 Winner").
++import { placeholderUrl, spriteUrl } from '../../arena';
++import type { Role, Snapshot } from '../../engine';
++import type { AppContext, Screen } from '../context';
++import { button, el, factionChip, fitStage, nameEl, Texts } from '../dom';
++import { fill, type AppStrings, type Lang } from '../strings';
++import { winnerText } from '../winner-text';
++
++const CELL = 128;
++const FRAMES = 8;
++const FRAME_MS = 120; // the arena's victory timing
++const SIZE = 256; // 2.0x (design spec E-03)
++const CONFETTI = 36;
++const NAME_MAX_PX = 136;
++const NAME_MIN_PX = 64;
++/** Below the spec's 64 px only for a name wider than any real one (40 wide capitals), so it still keeps to 2 lines. */
++const NAME_FLOOR_PX = 40;
++
++const loadImage = (url: string): Promise<HTMLImageElement> =>
++  new Promise((resolve, reject) => {
++    const img = new Image();
++    img.onload = () => resolve(img);
++    img.onerror = () => reject(new Error(url));
++    img.src = url;
++  });
++
++/** The placeholder strip tinted with the role colour: multiply, then clipped to the strip's alpha (Q-16). */
++function tinted(strip: HTMLImageElement, color: string): HTMLCanvasElement {
++  const c = el('canvas');
++  c.width = strip.naturalWidth;
++  c.height = strip.naturalHeight;
++  const g = c.getContext('2d') as CanvasRenderingContext2D;
++  g.drawImage(strip, 0, 0);
++  g.globalCompositeOperation = 'multiply';
++  g.fillStyle = color;
++  g.fillRect(0, 0, c.width, c.height);
++  g.globalCompositeOperation = 'destination-in';
++  g.drawImage(strip, 0, 0);
++  return c;
++}
++
++export function createWinnerScreen(parent: HTMLElement, ctx: AppContext): Screen {
++  const texts = new Texts(ctx.strings, ctx.lang);
++  let dyn = new Texts(ctx.strings, ctx.lang);
++  const root = el('section', 'app-screen screen-winner');
++  root.hidden = true;
++  root.dataset.screen = 'winner';
++  const stage = el('div', 'app-stage on-dark');
++  root.append(stage);
++
++  const confetti = el('div', 'confetti');
++  confetti.setAttribute('aria-hidden', 'true');
++  const controls = el('div', 'app-controls winner-controls');
++
++  const disc = el('div', 'victory-disc');
++  const canvas = el('canvas', 'victory');
++  canvas.width = SIZE;
++  canvas.height = SIZE;
++  canvas.setAttribute('aria-hidden', 'true');
++  disc.append(canvas);
++
++  const centre = el('div', 'winner-centre');
++  const label = texts.bind(el('p', 'winner-label'), 'winner');
++  const name = el('h1', 'winner-name');
++  name.lang = 'vi';
++  const roleLine = el('p', 'winner-role');
++  const method = el('p', 'winner-method');
++  const again = texts.bind(button('btn-signal', () => ctx.act.raceAgain()), 'race_again');
++  const newRace = texts.bind(button('btn-outline', () => ctx.act.newRace()), 'new_race');
++  const actions = el('div', 'winner-actions');
++  actions.append(again, newRace);
++  const help = texts.bind(el('p', 'winner-help'), 'again_help');
++  centre.append(label, name, roleLine, method, actions, help);
++
++  const card = el('section', 'rankings');
++  const finalTitle = texts.bind(el('h2'), 'final');
++  finalTitle.id = 'final-title';
++  const list = el('ol', 'rank-list');
++  list.setAttribute('aria-labelledby', finalTitle.id);
++  list.tabIndex = 0; // the host scrolls it by keyboard too
++  const note = el('p', 'rank-note');
++  card.append(finalTitle, list, note);
++
++  stage.append(confetti, controls, disc, centre, card);
++  parent.append(root);
++  fitStage(root, stage);
++
++  let snap: Snapshot | null = null;
++  let raf = 0;
++  let token = 0;
++
++  function renderText(): void {
++    if (!snap) return;
++    const t = winnerText(snap, ctx.lang);
++    method.textContent = t.method;
++    note.textContent = fill(ctx.strings.final_note, { n: snap.participants.length });
++    list.replaceChildren(
++      ...t.rows.map((r) => {
++        const li = el('li', r.picked ? 'row picked' : 'row');
++        li.append(el('span', 'rank-pos', String(r.rank)), nameEl('span', 'rank-name', r.name));
++        if (r.picked) li.append(el('span', 'rank-tag', ctx.strings.picked));
++        else if (r.time) li.append(el('span', 'rank-time', r.time));
++        return li;
++      }),
++    );
++  }
++
++  /** Fit-text from 136 px down to 64 px (NAME_FLOOR_PX past that), at most 2 lines at 1.15 (design spec, Name and text rules). */
++  function fitName(): void {
++    for (let px = NAME_MAX_PX; px >= NAME_FLOOR_PX; px -= px > NAME_MIN_PX ? 4 : 2) {
++      name.style.fontSize = `${px}px`;
++      if (name.scrollHeight <= Math.ceil(px * (1.15 * 2 + 0.1)) + 1 && name.scrollWidth <= name.clientWidth) return; // 2 lines plus the padding
++    }
++  }
++
++  /** The victory strip at 256 px, 8 frames; the tinted placeholder until (or instead of) the role's own strip. */
++  function animate(role: Role): void {
++    const mine = ++token;
++    const g = canvas.getContext('2d') as CanvasRenderingContext2D;
++    g.imageSmoothingEnabled = false;
++    let source: CanvasImageSource | null = null;
++    const started = performance.now();
++    const reduced = ctx.reducedMotion();
++    canvas.dataset.source = 'none';
++    canvas.dataset.frame = '0';
++    const frame = () => {
++      if (mine !== token) return;
++      const f = reduced ? 0 : Math.floor((performance.now() - started) / FRAME_MS) % FRAMES;
++      if (source) {
++        g.clearRect(0, 0, SIZE, SIZE);
++        g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, SIZE, SIZE);
++        canvas.dataset.frame = String(f);
++      }
++      if (!reduced || !source) raf = requestAnimationFrame(frame);
++    };
++    raf = requestAnimationFrame(frame);
++    void loadImage(placeholderUrl('victory')).then((img) => {
++      if (mine === token && canvas.dataset.source === 'none') {
++        source = tinted(img, role.color);
++        canvas.dataset.source = 'placeholder';
++      }
++    }, () => {});
++    if (!ctx.art.failed.has(role.id))
++      void loadImage(spriteUrl(role.id, 'victory')).then((img) => {
++        if (mine !== token) return;
++        source = img;
++        canvas.dataset.source = 'role';
++        if (reduced) raf = requestAnimationFrame(frame);
++      }, () => {});
++  }
++
++  function burst(): void {
++    // One burst of fixed pieces (no randomness needed); static under reduced motion (app.css).
++    const colours = ['var(--color-signal)', 'var(--faction-village)', 'var(--faction-werewolf)', 'var(--faction-independent)', 'var(--faction-special)', '#fff'];
++    confetti.replaceChildren(
++      ...Array.from({ length: CONFETTI }, (_, i) => {
++        const p = el('span', 'piece');
++        p.style.left = `${((i * 37) % 100) + 0.5}%`;
++        p.style.top = `${(i * 53) % 90}px`;
++        p.style.background = colours[i % colours.length] as string;
++        p.style.animationDelay = `${(i % 9) * 60}ms`;
++        p.style.rotate = `${(i * 47) % 180}deg`;
++        return p;
++      }),
++    );
++  }
++
++  return {
++    show(next) {
++      snap = next;
++      dyn = new Texts(ctx.strings, ctx.lang);
++      const w = next.winner;
++      const p = w ? next.participants[w.lane] : undefined;
++      const role = p ? ctx.roles.get(p.roleId) : undefined;
++      name.textContent = p?.name ?? '';
++      roleLine.replaceChildren();
++      if (role) roleLine.append(factionChip(dyn, role.faction), dyn.role(el('span', 'role-name'), role));
++      renderText();
++      ctx.placeToggles(controls);
++      root.hidden = false;
++      fitName();
++      if (role) animate(role);
++      burst();
++      again.focus();
++      list.scrollTop = 0;
++    },
++    update(next) {
++      snap = next;
++    },
++    hide() {
++      token++;
++      cancelAnimationFrame(raf);
++      confetti.replaceChildren();
++      root.hidden = true;
++    },
++    setLang(s: AppStrings, lang: Lang) {
++      texts.setLang(s, lang);
++      dyn.setLang(s, lang);
++      renderText();
++    },
++  };
++}
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+new file mode 100644
+index 0000000..a327450
+--- /dev/null
++++ b/src/app/seam.test.ts
+@@ -0,0 +1,48 @@
++// Source guards for src/app (AC-FE-01 d, AC-FE-10 d, AC-FE-11 a, AC-FE-13), read as text.
++import { describe, expect, it } from 'vitest';
++
++const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
++const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
++const APP = Object.keys(SOURCES).filter((p) => p.startsWith('/src/app/') && shipped(p));
++const hits = (files: string[], re: RegExp) => files.filter((p) => re.test(SOURCES[p] as string));
++
++describe('src/app seams', () => {
++  it('finds the app sources', () => {
++    for (const f of ['shell.ts', 'registry.ts', 'setup-parse.ts', 'seed.ts', 'strings.ts', 'countdown.ts', 'winner-text.ts', 'toggles.ts']) {
++      expect(APP).toContain(`/src/app/${f}`);
++    }
++  });
++
++  it('AC-FE-01 d: nothing reads a role ability (BR-01)', () => {
++    expect(hits(APP, /ability/i)).toEqual([]);
++  });
++
++  it('AC-FE-10 d: no Date.now', () => {
++    expect(hits(APP, /Date\.now/)).toEqual([]);
++  });
++
++  it('AC-FE-13: no HTML parsing sink, and nothing written to the address, storage or a request', () => {
++    expect(hits(APP, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment/)).toEqual([]);
++    expect(hits(APP, /localStorage|sessionStorage|indexedDB|document\.cookie|pushState|replaceState|location\.(assign|replace|href\s*=)|sendBeacon|XMLHttpRequest|WebSocket/)).toEqual([]);
++    // The one request is the roster fetch, which sends nothing.
++    expect(hits(APP, /fetch\(/)).toEqual(['/src/app/registry.ts']);
++  });
++
++  it('AC-FE-11 a: createArena( is called at exactly one site outside src/arena', () => {
++    const outside = Object.keys(SOURCES).filter((p) => shipped(p) && !p.startsWith('/src/arena/'));
++    const sites = outside.flatMap((p) => [...(SOURCES[p] as string).matchAll(/createArena\(/g)].map(() => p));
++    expect(sites).toEqual(['/src/app/shell.ts']);
++  });
++
++  it('AC-FE-09 g, FR-38: no string in either language calls a role official; only the negated form appears', () => {
++    for (const p of ['/src/app/strings.ts', '/src/arena/strings.ts']) {
++      const src = SOURCES[p] as string;
++      expect(src.replace(/unofficial/gi, '')).not.toMatch(/official/i);
++      expect(src.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
++    }
++  });
++
++  it('the guards catch a planted violation', () => {
++    expect(/innerHTML/.test('el.innerHTML = name')).toBe(true);
++  });
++});
+diff --git a/src/app/seed.test.ts b/src/app/seed.test.ts
+new file mode 100644
+index 0000000..324e2e3
+--- /dev/null
++++ b/src/app/seed.test.ts
+@@ -0,0 +1,44 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { debugSeed, drawSeed, nextSeed } from './seed';
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++describe('seeds (A-129, AC-FE-08 d)', () => {
++  it('nextSeed is murmur3 fmix32 of (s + 0x9E3779B9) >>> 0 (vectors computed independently in Python)', () => {
++    expect(nextSeed(0)).toBe(2462723854);
++    expect(nextSeed(12345)).toBe(1200724404);
++    expect(nextSeed(4294967295)).toBe(920564995);
++  });
++
++  it('drawSeed takes a uint32 from crypto.getRandomValues', () => {
++    const getRandomValues = vi.fn((a: Uint32Array) => {
++      a[0] = 4000000000;
++      return a;
++    });
++    vi.stubGlobal('crypto', { getRandomValues });
++    expect(drawSeed()).toBe(4000000000);
++    expect(getRandomValues).toHaveBeenCalledOnce();
++  });
++
++  it('debugSeed reads ?seed= in 0 to 4294967295', () => {
++    expect(debugSeed('?seed=12345')).toBe(12345);
++    expect(debugSeed('?a=1&seed=0')).toBe(0);
++    expect(debugSeed('?seed=4294967295')).toBe(4294967295);
++  });
++
++  it('no ?seed= is null without a warning', () => {
++    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
++    expect(debugSeed('')).toBeNull();
++    expect(debugSeed('?lang=en')).toBeNull();
++    expect(warn).not.toHaveBeenCalled();
++  });
++
++  it.each(['?seed=4294967296', '?seed=-1', '?seed=1.5', '?seed=abc', '?seed=', '?seed=+1'])('%s is ignored with one warning', (q) => {
++    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
++    expect(debugSeed(q)).toBeNull();
++    expect(warn).toHaveBeenCalledOnce();
++  });
++});
+diff --git a/src/app/seed.ts b/src/app/seed.ts
+new file mode 100644
+index 0000000..3187f59
+--- /dev/null
++++ b/src/app/seed.ts
+@@ -0,0 +1,27 @@
++// Race seeds (A-129, FR-33): a debug ?seed= seeds the first deal; every later seed is nextSeed of the last one used.
++const SEED_MAX = 4294967295;
++
++/** A uint32 from the platform's cryptographic source. */
++export function drawSeed(): number {
++  return crypto.getRandomValues(new Uint32Array(1))[0] as number;
++}
++
++/** murmur3 fmix32 of (s + 0x9E3779B9) >>> 0. */
++export function nextSeed(s: number): number {
++  let h = (s + 0x9e3779b9) >>> 0;
++  h ^= h >>> 16;
++  h = Math.imul(h, 0x85ebca6b);
++  h ^= h >>> 13;
++  h = Math.imul(h, 0xc2b2ae35);
++  h ^= h >>> 16;
++  return h >>> 0;
++}
++
++/** `?seed=` from the page address, or null; a value that is not digits or is out of range is ignored with one warning. */
++export function debugSeed(search: string): number | null {
++  const v = new URLSearchParams(search).get('seed');
++  if (v === null) return null;
++  if (/^[0-9]+$/.test(v) && Number(v) <= SEED_MAX) return Number(v);
++  console.warn(`?seed= ignored: want a whole number from 0 to ${SEED_MAX}, got "${v}"`);
++  return null;
++}
+diff --git a/src/app/setup-parse.test.ts b/src/app/setup-parse.test.ts
+new file mode 100644
+index 0000000..baf1a12
+--- /dev/null
++++ b/src/app/setup-parse.test.ts
+@@ -0,0 +1,54 @@
++import { describe, expect, it } from 'vitest';
++import { checkClock, MAX_NAME, parseNames } from './setup-parse';
++
++describe('parseNames (AC-FE-02 b, c)', () => {
++  it('one trimmed name per non-blank line; blank and whitespace-only lines skipped', () => {
++    const r = parseNames('  An \n\n   \nBình\r\nChi\n');
++    expect(r.names).toEqual(['An', 'Bình', 'Chi']);
++    expect(r.count).toBe(3);
++    expect(r.issues).toEqual([]);
++  });
++
++  it('an empty field has no names', () => {
++    expect(parseNames('')).toEqual({ names: [], issues: [], count: 0 });
++  });
++
++  it('names equal after trim, NFC and case folding mark every duplicate line, keeping diacritics apart', () => {
++    const decomposed = 'Thu Hà'; // "Thu Hà" with a combining grave
++    const r = parseNames(['An', 'Thu Hà', 'Ân', ' an ', 'x', decomposed, 'AN'].join('\n'));
++    expect(r.issues).toEqual([
++      { kind: 'duplicate', lines: [1, 4, 7], name: 'An' },
++      { kind: 'duplicate', lines: [2, 6], name: 'Thu Hà' },
++    ]);
++  });
++
++  it('a name over 40 code points after trim is too long; 40 is fine; code points, not UTF-16 units', () => {
++    const forty = 'Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý';
++    expect([...forty]).toHaveLength(MAX_NAME);
++    const emoji40 = '😀'.repeat(40); // 80 UTF-16 units, 40 code points
++    const r = parseNames([forty, `${forty}x`, ` ${emoji40} `, `${emoji40}😀`].join('\n'));
++    expect(r.issues).toEqual([
++      { kind: 'too_long', lines: [2], name: `${forty}x` },
++      { kind: 'too_long', lines: [4], name: `${emoji40}😀` },
++    ]);
++  });
++
++  it('counts past 200 without an issue of its own: the count against 200 shows it', () => {
++    const r = parseNames(Array.from({ length: 201 }, (_, i) => `N${i}`).join('\n'));
++    expect(r.count).toBe(201);
++    expect(r.issues).toEqual([]);
++  });
++});
++
++describe('checkClock (AC-FE-02 a)', () => {
++  it.each([
++    ['60', 60],
++    ['22', 22],
++    ['900', 900],
++    ['060', 60],
++  ])('%s is %d', (text, want) => expect(checkClock(text)).toBe(want));
++
++  it.each(['21', '901', '60.0', '+60', '-60', ' 60', '', '6e1', '٦٠'])('%j is rejected', (text) => {
++    expect(checkClock(text)).toBeNull();
++  });
++});
+diff --git a/src/app/setup-parse.ts b/src/app/setup-parse.ts
+new file mode 100644
+index 0000000..a94523f
+--- /dev/null
++++ b/src/app/setup-parse.ts
+@@ -0,0 +1,50 @@
++// Setup's input rules (FR-01 to FR-07, Q-11): pure functions, no DOM.
++export const MAX_NAMES = 200;
++export const MAX_NAME = 40;
++export const CLOCK_MIN = 22;
++export const CLOCK_MAX = 900;
++export const CLOCK_DEFAULT = 60;
++
++export interface NameIssue {
++  /** 1-based textarea lines, ascending. */
++  lines: number[];
++  kind: 'duplicate' | 'too_long';
++  /** The name as typed on the first line, trimmed: the issue text shows it. */
++  name: string;
++}
++
++export interface ParsedNames {
++  names: string[];
++  issues: NameIssue[];
++  count: number;
++}
++
++const nfc = (s: string) => s.trim().normalize('NFC');
++
++/** One name per non-blank line. Duplicates compare after trim, NFC and toLowerCase, so diacritics still differ. */
++export function parseNames(text: string): ParsedNames {
++  const names: string[] = [];
++  const groups = new Map<string, { lines: number[]; name: string }>();
++  const long: NameIssue[] = [];
++  text.split(/\r?\n/).forEach((raw, i) => {
++    const name = raw.trim();
++    if (name === '') return;
++    names.push(name);
++    const line = i + 1;
++    const key = nfc(name).toLowerCase();
++    const g = groups.get(key);
++    if (g) g.lines.push(line);
++    else groups.set(key, { lines: [line], name });
++    if ([...nfc(name)].length > MAX_NAME) long.push({ kind: 'too_long', lines: [line], name });
++  });
++  const dups: NameIssue[] = [...groups.values()].filter((g) => g.lines.length > 1).map((g) => ({ kind: 'duplicate', ...g }));
++  const issues = [...dups, ...long].sort((a, b) => (a.lines[0] as number) - (b.lines[0] as number));
++  return { names, issues, count: names.length };
++}
++
++/** The clock in whole seconds, or null when it is not ASCII digits or outside 22 to 900. */
++export function checkClock(text: string): number | null {
++  if (!/^[0-9]+$/.test(text)) return null;
++  const n = Number(text);
++  return n >= CLOCK_MIN && n <= CLOCK_MAX ? n : null;
++}
+diff --git a/src/app/shell.test.ts b/src/app/shell.test.ts
+new file mode 100644
+index 0000000..4457bcf
+--- /dev/null
++++ b/src/app/shell.test.ts
+@@ -0,0 +1,155 @@
++// The shell's seam (A-126, AC-FE-05 d, AC-FE-06, AC-FE-10, TC-16), with a fake Game and fake screens: no DOM.
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import type { Game, GameEvent, GameState, Snapshot } from '../engine';
++
++vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
++const { createShell, screenFor, seedSequence } = await import('./shell');
++type ScreenName = ReturnType<typeof screenFor>;
++
++const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
++  ({ state, seed: 1, clockSeconds: 60, remainingMs: 0, participants: [], positions: [], top10: [], lastRaceStopped: false, ...extra }) as Snapshot;
++
++function fakeGame(start: GameState) {
++  let state = start;
++  const calls: string[] = [];
++  const to = (s: GameState, ...more: GameEvent[]): GameEvent[] => {
++    state = s;
++    return [{ type: 'state', state: s }, ...more];
++  };
++  const game: Game = {
++    confirmSetup: () => (calls.push('confirmSetup'), to('CHARACTER_REVEAL')),
++    revealDone: () => (calls.push('revealDone'), to('READY')),
++    startRace: (t) => (calls.push(`startRace ${t}`), to('START_COUNTDOWN')),
++    advance: () => [],
++    stopRace: (t) => (calls.push(`stopRace ${t}`), to('SETUP', { type: 'stopped' })),
++    celebrationStarted: () => (calls.push('celebrationStarted'), to('WINNER_CELEBRATION')),
++    restart: (s) => (calls.push(`restart ${s}`), to('READY')),
++    newRace: () => (calls.push('newRace'), to('SETUP')),
++    snapshot: () => snap(state),
++  };
++  return { game, calls, set: (s: GameState) => (state = s) };
++}
++
++function fakeScreens() {
++  const log: string[] = [];
++  const make = (name: ScreenName) => ({
++    show: vi.fn((s: Snapshot) => log.push(`show ${name} ${s.state}`)),
++    update: vi.fn((s: Snapshot) => log.push(`update ${name} ${s.state}`)),
++    hide: vi.fn(() => log.push(`hide ${name}`)),
++    setLang: vi.fn(),
++  });
++  return { log, screens: { setup: make('setup'), reveal: make('reveal'), arena: make('arena'), winner: make('winner') } };
++}
++
++afterEach(() => {
++  vi.restoreAllMocks();
++});
++
++describe('screenFor', () => {
++  it('maps every state to one of four screens', () => {
++    const want: Record<GameState, ScreenName> = {
++      SETUP: 'setup',
++      ROLE_SHUFFLING: 'reveal',
++      CHARACTER_REVEAL: 'reveal',
++      READY: 'reveal',
++      START_COUNTDOWN: 'arena',
++      RACING: 'arena',
++      FINISHED: 'arena',
++      WINNER_CELEBRATION: 'winner',
++    };
++    for (const [s, name] of Object.entries(want)) expect(screenFor(s as GameState)).toBe(name);
++  });
++});
++
++describe('createShell (A-126)', () => {
++  it('AC-FE-10 a: sync chooses the screen from snapshot().state alone, hiding the old one first', () => {
++    const g = fakeGame('SETUP');
++    const { log, screens } = fakeScreens();
++    const shell = createShell({ game: g.game, screens, arena: null, onEvent: () => {} });
++    shell.sync();
++    g.set('READY');
++    shell.sync();
++    shell.sync();
++    expect(log).toEqual(['show setup SETUP', 'hide setup', 'show reveal READY', 'update reveal READY']);
++    expect(shell.current).toBe('reveal');
++  });
++
++  it('AC-FE-05 d: the arena is active on the arena screen and inactive on every other', () => {
++    const g = fakeGame('READY');
++    const { screens } = fakeScreens();
++    const arena = { setActive: vi.fn() };
++    const shell = createShell({ game: g.game, screens, arena, onEvent: () => {} });
++    const seen: boolean[] = [];
++    for (const s of ['READY', 'START_COUNTDOWN', 'RACING', 'FINISHED', 'WINNER_CELEBRATION', 'SETUP'] as GameState[]) {
++      g.set(s);
++      shell.sync();
++      seen.push(arena.setActive.mock.lastCall?.[0] as boolean);
++    }
++    expect(seen).toEqual([false, true, true, true, false, false]);
++  });
++
++  it('AC-FE-10 c: events returned by a command go through the same handler as onEvents, then sync', () => {
++    const g = fakeGame('RACING');
++    const { log, screens } = fakeScreens();
++    const handled: GameEvent[] = [];
++    const shell = createShell({ game: g.game, screens, arena: null, onEvent: (e) => handled.push(e) });
++    shell.sync();
++    shell.command((game) => game.stopRace(1234));
++    expect(g.calls).toEqual(['stopRace 1234']);
++    expect(handled).toEqual([{ type: 'state', state: 'SETUP' }, { type: 'stopped' }]);
++    expect(log.at(-1)).toBe('show setup SETUP');
++    shell.apply([{ type: 'winner', lane: 0, method: 'finish', atMs: 1 }]); // the arena's onEvents path
++    expect(handled.at(-1)).toEqual({ type: 'winner', lane: 0, method: 'finish', atMs: 1 });
++  });
++
++  it('a command that returns [] (wrong state, double click) changes nothing but a sync (Q-03)', () => {
++    const g = fakeGame('READY');
++    const { screens } = fakeScreens();
++    const onEvent = vi.fn();
++    const shell = createShell({ game: g.game, screens, arena: null, onEvent });
++    shell.sync();
++    shell.command(() => []);
++    expect(onEvent).not.toHaveBeenCalled();
++    expect(shell.current).toBe('reveal');
++  });
++
++  it('TC-16, AC-FE-10 b: a throwing handler and a throwing show() are logged, and the next sync shows Winner', () => {
++    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
++    const g = fakeGame('RACING');
++    const { screens } = fakeScreens();
++    screens.arena.show.mockImplementationOnce(() => {
++      throw new Error('show failed');
++    });
++    const shell = createShell({
++      game: g.game,
++      screens,
++      arena: null,
++      onEvent: (e) => {
++        if (e.type === 'winner') throw new Error('handler failed');
++      },
++    });
++    g.set('FINISHED');
++    expect(() => shell.apply([{ type: 'winner', lane: 0, method: 'finish', atMs: 20000 }, { type: 'state', state: 'FINISHED' }])).not.toThrow();
++    expect(error).toHaveBeenCalledTimes(2);
++    expect(shell.current).toBeNull(); // show threw: nothing is recorded as shown
++    // onFinishShown: celebrationStarted, then the same path
++    expect(() => shell.command((game) => game.celebrationStarted())).not.toThrow();
++    expect(shell.current).toBe('winner');
++    expect(screens.winner.show).toHaveBeenCalledOnce();
++  });
++});
++
++describe('seedSequence (A-129)', () => {
++  it('with a debug seed: the first is it, every later one is nextSeed of the last; nothing is drawn', () => {
++    const draw = vi.fn(() => 7);
++    const next = seedSequence(12345, draw);
++    expect([next(), next(), next()]).toEqual([12345, 1200724404, expect.any(Number)]);
++    expect(draw).not.toHaveBeenCalled();
++  });
++
++  it('without one: every seed is drawn', () => {
++    let n = 0;
++    const next = seedSequence(null, () => ++n);
++    expect([next(), next(), next()]).toEqual([1, 2, 3]);
++  });
++});
+diff --git a/src/app/shell.ts b/src/app/shell.ts
+new file mode 100644
+index 0000000..485f2a4
+--- /dev/null
++++ b/src/app/shell.ts
+@@ -0,0 +1,226 @@
++// The app shell (A-126, A-127, A-129, A-130): boots, loads the roster, owns the one Game and the one arena, and
++// shows the screen that snapshot().state names. Every command's events and the arena's onEvents go through one path.
++import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
++import { createArena, preloadArt, type ArenaHandle } from '../arena';
++import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
++import type { AppContext, Screen } from './context';
++import { loadRoster } from './registry';
++import { createArenaScreen } from './screens/arena';
++import { createRevealScreen } from './screens/reveal';
++import { createSetupScreen } from './screens/setup';
++import { createWinnerScreen } from './screens/winner';
++import { debugSeed, drawSeed, nextSeed } from './seed';
++import { strings, type Lang } from './strings';
++import { createToggles } from './toggles';
++import '../styles/tokens.css';
++import '../styles/fonts.css';
++import '../styles/app.css';
++
++export type ScreenName = 'setup' | 'reveal' | 'arena' | 'winner';
++
++export function screenFor(state: GameState): ScreenName {
++  switch (state) {
++    case 'SETUP':
++      return 'setup';
++    case 'ROLE_SHUFFLING':
++    case 'CHARACTER_REVEAL':
++    case 'READY':
++      return 'reveal';
++    case 'START_COUNTDOWN':
++    case 'RACING':
++    case 'FINISHED':
++      return 'arena';
++    case 'WINNER_CELEBRATION':
++      return 'winner';
++  }
++}
++
++export interface Shell {
++  sync(): void;
++  /** Runs the handler over the events, then sync(); logs and never re-throws (A-126). */
++  apply(events: GameEvent[]): void;
++  /** A command: its returned events take the same path as onEvents (AC-FE-10 c). */
++  command(run: (game: Game) => GameEvent[]): void;
++  readonly current: ScreenName | null;
++}
++
++export function createShell(opts: {
++  game: Game;
++  screens: Record<ScreenName, Screen>;
++  arena: { setActive(on: boolean): void } | null;
++  onEvent(e: GameEvent): void;
++  initial?: ScreenName;
++  /** Told every snapshot sync() reads; the page marks its state for tests and styling. */
++  onSync?(snap: Snapshot): void;
++}): Shell {
++  const { game, screens, arena, onEvent } = opts;
++  let current: ScreenName | null = opts.initial ?? null;
++  const sync = () => {
++    const snap = game.snapshot();
++    const want = screenFor(snap.state); // the snapshot alone picks the screen (AC-FE-10 a)
++    opts.onSync?.(snap);
++    arena?.setActive(want === 'arena');
++    if (want === current) {
++      screens[want].update(snap);
++      return;
++    }
++    if (current) screens[current].hide();
++    current = null; // if show throws, the next sync shows it again
++    screens[want].show(snap);
++    current = want;
++  };
++  const apply = (events: GameEvent[]) => {
++    try {
++      for (const e of events) onEvent(e);
++    } catch (e) {
++      console.error('shell: event handler failed', e);
++    }
++    try {
++      sync();
++    } catch (e) {
++      console.error('shell: screen update failed', e);
++    }
++  };
++  return {
++    sync,
++    apply,
++    command: (run) => apply(run(game)),
++    get current() {
++      return current;
++    },
++  };
++}
++
++/** A-129: a debug seed seeds the first deal and nextSeed follows it; otherwise every seed is drawn. */
++export function seedSequence(debug: number | null, draw: () => number): () => number {
++  let last: number | null = null;
++  return () => {
++    const s: number = last === null ? (debug ?? draw()) : debug !== null ? nextSeed(last) : draw();
++    last = s;
++    return s;
++  };
++}
++
++/** The SETUP snapshot shown while the roster loads, before the Game exists. */
++const BOOT: Snapshot = { state: 'SETUP', seed: null, clockSeconds: null, remainingMs: 0, participants: [], positions: [], top10: [], lastRaceStopped: false };
++
++let started = false;
++
++export function startApp(root: HTMLElement): void {
++  if (started) throw new Error('startApp: the app is already running');
++  started = true;
++  const lang: Lang = 'vi'; // A-61; a reload returns to it, nothing is persisted
++  document.documentElement.lang = lang;
++  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
++  let shell: Shell | null = null;
++  let game: Game | null = null;
++  const nextRaceSeed = seedSequence(debugSeed(location.search), drawSeed);
++
++  const run = (cmd: (g: Game) => GameEvent[]) => game && shell?.command(cmd);
++  const ctx: AppContext = {
++    roles: new Map(),
++    rosterSize: 0,
++    lang,
++    strings: strings[lang],
++    roster: { status: 'loading', errors: [] },
++    art: { loaded: 0, total: 0, running: false, failed: new Set() },
++    noticeDismissed: false,
++    startedAt: null,
++    reducedMotion: () => reduced.matches,
++    placeToggles: (host) => host.append(toggles.root),
++    act: {
++      deal: (names, clockSeconds) => run((g) => g.confirmSetup({ names, clockSeconds, seed: nextRaceSeed() })),
++      revealDone: () => run((g) => g.revealDone()),
++      start: () =>
++        run((g) => {
++          const t = performance.now();
++          const events = g.startRace(t);
++          if (events.length > 0) ctx.startedAt = t; // a second press returns [] and changes nothing (FR-14)
++          return events;
++        }),
++      stop: () => run((g) => g.stopRace(performance.now())),
++      raceAgain: () => run((g) => g.restart(nextRaceSeed())),
++      newRace: () => run((g) => g.newRace()),
++    },
++  };
++
++  const setLang = (next: Lang) => {
++    if (next === ctx.lang) return;
++    ctx.lang = next;
++    ctx.strings = strings[next];
++    document.documentElement.lang = next;
++    toggles.setLang(next);
++    for (const s of Object.values(screens)) s.setLang(ctx.strings, next);
++    arena?.setStrings(ctx.strings, next);
++  };
++  const toggles = createToggles(lang, setLang);
++  const arenaScreen = createArenaScreen(root, ctx);
++  const screens: Record<ScreenName, Screen> = {
++    setup: createSetupScreen(root, ctx),
++    reveal: createRevealScreen(root, ctx),
++    arena: arenaScreen,
++    winner: createWinnerScreen(root, ctx),
++  };
++  let arena: ArenaHandle | null = null;
++  screens.setup.show(BOOT);
++
++  const onEvent = (e: GameEvent) => {
++    if (e.type === 'winner') arenaScreen.closeDialog(); // a finish beat the stop (FR-41)
++    if (e.type === 'stopped') ctx.noticeDismissed = false;
++    if (e.type === 'setupRejected') console.error('shell: setup rejected', e.errors);
++  };
++
++  void loadRoster(rosterUrl).then((r) => {
++    if (r.kind === 'unavailable') {
++      console.error(`shell: role data unavailable: ${r.reason}`);
++      ctx.roster.status = 'unavailable';
++    } else if (r.kind === 'invalid') {
++      ctx.roster = { status: 'invalid', errors: r.errors };
++    } else {
++      ctx.roles = new Map(r.roles.map((role: Role) => [role.id, role]));
++      ctx.rosterSize = r.roles.length;
++      const g = createGame(r.roles);
++      try {
++        // A-127: the one call site outside src/arena; created once, never destroyed in this work item (Q-01).
++        arena = createArena(arenaScreen.host, {
++          game: g,
++          roles: r.roles,
++          strings: ctx.strings,
++          lang: ctx.lang,
++          onEvents: (events) => shell?.apply(events),
++          onFinishShown: () => shell?.command((x) => x.celebrationStarted()),
++        });
++        arenaScreen.attach(arena);
++        game = g;
++        ctx.roster.status = 'ok';
++        shell = createShell({ game: g, screens, arena, onEvent, initial: 'setup', onSync: (snap) => (root.dataset.state = snap.state) });
++        preload(r.roles);
++      } catch (e) {
++        if ((e as { code?: string }).code !== 'WEBGL_UNAVAILABLE') throw e;
++        ctx.roster.status = 'webgl'; // A-130: blocking panel, Deal the roles stays off
++      }
++    }
++    root.dataset.roster = ctx.roster.status;
++    if (shell) shell.sync();
++    else screens.setup.update(BOOT);
++  });
++
++  /** Art loads behind Setup from page load (A-68, A-135); progress shows on Reveal while it runs. */
++  function preload(roles: readonly Role[]): void {
++    ctx.art = { loaded: 0, total: roles.length, running: true, failed: new Set() };
++    const refresh = () => {
++      if (shell?.current === 'reveal') shell.sync();
++    };
++    void preloadArt(
++      roles.map((x) => x.id),
++      (a, b) => {
++        ctx.art.loaded = a;
++        ctx.art.total = b;
++        refresh();
++      },
++    ).then((res) => {
++      ctx.art = { loaded: res.loaded, total: roles.length, running: false, failed: new Set(res.failed) };
++      refresh();
++    });
++  }
++}
+diff --git a/src/app/strings.ts b/src/app/strings.ts
+new file mode 100644
+index 0000000..7539df1
+--- /dev/null
++++ b/src/app/strings.ts
+@@ -0,0 +1,146 @@
++// Every interface string, VI and EN (FR-46): the design spec v2 string table, spreading the arena's own table.
++// `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-09 d).
++// Placeholders in braces are filled with `fill` from the arena's strings module, re-exported here.
++import { arenaStrings, type Lang } from '../arena';
++
++export type { Lang };
++
++const vi = {
++  ...arenaStrings.vi,
++  lang_group: 'Ngôn ngữ',
++  lang_vi: 'Tiếng Việt',
++  lang_en: 'English',
++  sound: 'Âm thanh',
++  fullscreen: 'Toàn màn hình',
++  setup_title: 'Thiết lập cuộc đua',
++  clock_label: 'Đồng hồ cuộc đua, tính bằng giây',
++  clock_help: 'Từ 22 đến 900. Hết giờ mà chưa ai về đích thì chọn ngẫu nhiên một người thắng.',
++  clock_error: 'Nhập số giây từ 22 đến 900, chỉ gồm chữ số.',
++  names_label: 'Người chạy, mỗi dòng một tên',
++  count: '{n} / 200',
++  names_help: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.',
++  issues_title: 'Cần sửa trước khi chia vai',
++  issue_dup: 'Dòng {list} trùng tên: {name}',
++  issue_more: 'Và {k} lỗi khác. Sửa các lỗi trên để xem tiếp.',
++  issue_long: 'Dòng {a} dài {n} ký tự, tối đa 40',
++  issue_over: '{n} tên, tối đa 200. Xoá bớt {k} tên.',
++  issue_none: 'Chưa có tên nào. Dán danh sách vào ô trên.',
++  list_and: ' và ',
++  deal: 'Chia vai',
++  deal_reason: 'Sửa {k} lỗi ở trên để chia vai.',
++  credit: 'Bộ vai: Ma Sói: The Grand Grimoire, bộ vai gốc không chính thức, lấy cảm hứng từ Ultimate Deluxe.',
++  stopped: 'Cuộc đua trước đã dừng, không có người thắng. Tên và đồng hồ được giữ nguyên.',
++  dismiss: 'Đóng',
++  preview_title: 'Vạch xuất phát',
++  preview_hint: 'Số là vị trí xuất phát. Vai được chia ở màn sau.',
++  dup_tag: 'Trùng',
++  long_tag: 'Quá dài',
++  registry_error: 'Không thể bắt đầu: dữ liệu vai có {k} lỗi. Chia vai bị tắt.',
++  registry_unavailable: 'Không tải được dữ liệu vai. Tải lại trang để thử lại.',
++  roster_loading: 'Đang tải dữ liệu vai…',
++  webgl_unavailable: 'Trình duyệt này không vẽ được cuộc đua vì không có WebGL. Chia vai bị tắt.',
++  fullscreen_unavailable: 'Trình duyệt này không hỗ trợ toàn màn hình.',
++  reveal_title: 'Vai đã chia',
++  reveal_summary: '{n} người chạy, {r} vai',
++  reshuffle: '{k} vai được chia hai lần',
++  dealing: 'Đang chia vai…',
++  badge: 'Hình tạm',
++  band_count: '{n} người',
++  find_one_reveal: 'Đã tìm thấy {name}',
++  fairness: 'Vai chỉ quyết định hình dáng. Mọi người chạy có cơ hội như nhau.',
++  start: 'Bắt đầu đua',
++  new_race: 'Cuộc đua mới',
++  stop: 'Dừng cuộc đua',
++  stop_title: 'Dừng cuộc đua?',
++  stop_body: 'Sẽ không có người thắng. Cuộc đua vẫn chạy cho đến khi bạn xác nhận.',
++  stop_cancel: 'Tiếp tục đua',
++  stop_confirm: 'Dừng, không có người thắng',
++  winner: 'Người thắng',
++  decided_finish: 'Về đích đầu tiên sau {t} giây',
++  decided_timeout: 'Hết giờ. Chọn ngẫu nhiên 1 trong {n} người chạy.',
++  picked: 'Chọn ngẫu nhiên',
++  final: 'Thứ hạng chung cuộc',
++  final_note: '{n} người chạy. Danh sách cuộn được.',
++  secs: '{t} giây',
++  race_again: 'Đua lại',
++  again_help: 'Đua lại giữ người chạy và vai. Cuộc đua mới quay về thiết lập.',
++};
++
++export type AppStrings = Record<keyof typeof vi, string>;
++
++const en: AppStrings = {
++  ...arenaStrings.en,
++  lang_group: 'Language',
++  lang_vi: 'Tiếng Việt',
++  lang_en: 'English',
++  sound: 'Sound',
++  fullscreen: 'Fullscreen',
++  setup_title: 'Race setup',
++  clock_label: 'Race clock, in seconds',
++  clock_help: 'From 22 to 900. If nobody finishes before time runs out, one runner is picked at random.',
++  clock_error: 'Enter whole seconds from 22 to 900, digits only.',
++  names_label: 'Runners, one name per line',
++  count: '{n} / 200',
++  names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',
++  issues_title: 'Fix these before dealing the roles',
++  issue_dup: 'Lines {list} have the same name: {name}',
++  issue_more: 'And {k} more issues. Fix the ones above to see them.',
++  issue_long: 'Line {a} is {n} characters long, 40 at most',
++  issue_over: '{n} names, 200 at most. Remove {k}.',
++  issue_none: 'No names yet. Paste the list above.',
++  list_and: ' and ',
++  deal: 'Deal the roles',
++  deal_reason: 'Fix the {k} issues above to deal the roles.',
++  credit: 'Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.',
++  stopped: 'The last race was stopped with no winner. Names and clock are kept.',
++  dismiss: 'Dismiss',
++  preview_title: 'On the start line',
++  preview_hint: 'The number is the start position. Roles are dealt on the next screen.',
++  dup_tag: 'Duplicate',
++  long_tag: 'Too long',
++  registry_error: 'Cannot start: the role data has {k} errors. Dealing is off.',
++  registry_unavailable: 'Role data could not be loaded. Reload the page to try again.',
++  roster_loading: 'Loading the role data…',
++  webgl_unavailable: 'This browser cannot draw the race because WebGL is unavailable. Dealing is off.',
++  fullscreen_unavailable: 'Fullscreen is not available in this browser.',
++  reveal_title: 'The roles are dealt',
++  reveal_summary: '{n} runners, {r} roles',
++  reshuffle: '{k} roles dealt twice',
++  dealing: 'Dealing the roles…',
++  badge: 'Placeholder art',
++  band_count: '{n} runners',
++  find_one_reveal: 'Found {name}',
++  fairness: 'A role decides the look only. Every runner has the same chance.',
++  start: 'Start the race',
++  new_race: 'New race',
++  stop: 'Stop race',
++  stop_title: 'Stop the race?',
++  stop_body: 'No winner will be declared. The race keeps running until you confirm.',
++  stop_cancel: 'Keep racing',
++  stop_confirm: 'Stop, no winner',
++  winner: 'Winner',
++  decided_finish: 'First over the line after {t} s',
++  decided_timeout: 'Time ran out. Picked at random from all {n} runners.',
++  picked: 'Picked at random',
++  final: 'Final rankings',
++  final_note: '{n} runners. The list scrolls.',
++  secs: '{t} s',
++  race_again: 'Race again',
++  again_help: 'Race again keeps the runners and roles. New race goes back to setup.',
++};
++
++export const strings: { vi: AppStrings; en: AppStrings } = { vi, en };
++
++/** Fills `{key}` placeholders (same rule as the arena's). */
++export const fill = (s: string, vars: Record<string, string | number>): string =>
++  s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
++
++/** "1, 2 và 3" / "1, 2 and 3" (design spec, 1 Setup). */
++export const joinLines = (lines: readonly number[], s: AppStrings): string =>
++  lines.length < 2 ? lines.join('') : `${lines.slice(0, -1).join(', ')}${s.list_and}${lines[lines.length - 1]}`;
++
++/** One decimal, comma in VI and point in EN (DA-11). */
++export const secondsText = (ms: number, lang: Lang): string => {
++  const t = (ms / 1000).toFixed(1);
++  return lang === 'vi' ? t.replace('.', ',') : t;
++};
+diff --git a/src/app/toggles.ts b/src/app/toggles.ts
+new file mode 100644
+index 0000000..276210b
+--- /dev/null
++++ b/src/app/toggles.ts
+@@ -0,0 +1,63 @@
++// The VI/EN pair, sound and fullscreen (FR-28, FR-45, A-132): one element, moved by the shell into each screen's
++// header and into the arena's controlsSlot, so focus and pressed state survive every screen change.
++import { button, el, srOnly, Texts } from './dom';
++import { strings, type Lang } from './strings';
++
++export interface Toggles {
++  readonly root: HTMLElement;
++  setLang(lang: Lang): void;
++}
++
++export function createToggles(lang: Lang, onLang: (lang: Lang) => void): Toggles {
++  const texts = new Texts(strings[lang], lang);
++  const root = el('div', 'toggles');
++  const group = el('div', 'seg');
++  group.setAttribute('role', 'group');
++  texts.bind(group, 'lang_group', undefined, 'aria-label');
++  const langBtn = (l: Lang) => {
++    const b = button('', () => onLang(l));
++    b.textContent = l.toUpperCase();
++    b.lang = l;
++    texts.bind(b, l === 'vi' ? 'lang_vi' : 'lang_en', undefined, 'aria-label');
++    return b;
++  };
++  const vi = langBtn('vi');
++  const en = langBtn('en');
++  group.append(vi, en);
++
++  // Mute keeps its pressed state only; nothing plays until WI-05's sound (A-132).
++  const sound = button('ibtn', () => sound.setAttribute('aria-pressed', String(sound.getAttribute('aria-pressed') !== 'true')));
++  sound.setAttribute('aria-pressed', 'true');
++  sound.append(el('span', 'glyph', '♪'));
++  sound.firstElementChild!.setAttribute('aria-hidden', 'true');
++  texts.bind(sound, 'sound', undefined, 'aria-label');
++
++  const fs = button('ibtn', () => {
++    if (!document.fullscreenEnabled) return; // aria-disabled: activation does nothing
++    if (document.fullscreenElement) void document.exitFullscreen();
++    else void document.documentElement.requestFullscreen().catch(() => {});
++  });
++  fs.append(el('span', 'glyph', '⛶'));
++  fs.firstElementChild!.setAttribute('aria-hidden', 'true');
++  texts.bind(fs, 'fullscreen', undefined, 'aria-label');
++  fs.setAttribute('aria-pressed', 'false');
++  if (!document.fullscreenEnabled) {
++    const reason = srOnly();
++    reason.id = 'fullscreen-reason';
++    texts.bind(reason, 'fullscreen_unavailable');
++    texts.bind(fs, 'fullscreen_unavailable', undefined, 'title');
++    fs.setAttribute('aria-disabled', 'true');
++    fs.setAttribute('aria-describedby', reason.id);
++    root.append(reason);
++  }
++  document.addEventListener('fullscreenchange', () => fs.setAttribute('aria-pressed', String(!!document.fullscreenElement)));
++  root.append(group, sound, fs);
++
++  const setLang = (l: Lang) => {
++    texts.setLang(strings[l], l);
++    vi.setAttribute('aria-pressed', String(l === 'vi'));
++    en.setAttribute('aria-pressed', String(l === 'en'));
++  };
++  setLang(lang);
++  return { root, setLang };
++}
+diff --git a/src/app/winner-text.test.ts b/src/app/winner-text.test.ts
+new file mode 100644
+index 0000000..db3d5a4
+--- /dev/null
++++ b/src/app/winner-text.test.ts
+@@ -0,0 +1,63 @@
++import { describe, expect, it, vi } from 'vitest';
++import type { Snapshot } from '../engine';
++
++vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
++const { winnerText } = await import('./winner-text');
++
++const base = {
++  state: 'WINNER_CELEBRATION',
++  seed: 1,
++  clockSeconds: 60,
++  remainingMs: 0,
++  positions: [],
++  top10: [],
++  lastRaceStopped: false,
++  participants: [
++    { lane: 0, name: 'Thu Hà', roleId: 'V001' },
++    { lane: 1, name: 'Linh', roleId: 'W001' },
++    { lane: 2, name: 'Bảo', roleId: 'V002' },
++  ],
++} as const;
++
++const finish = {
++  ...base,
++  winner: { lane: 1, method: 'finish', atMs: 47_216 },
++  rankings: [
++    { lane: 1, position: 1.004, crossedAtMs: 47_216, method: 'finish' },
++    { lane: 0, position: 1.0001, crossedAtMs: 47_540 },
++    { lane: 2, position: 0.97, crossedAtMs: null },
++  ],
++} as unknown as Snapshot;
++
++const timeout = {
++  ...base,
++  winner: { lane: 2, method: 'timeout', atMs: 22_000 },
++  rankings: [
++    { lane: 2, position: 0.61, crossedAtMs: null, method: 'timeout' },
++    { lane: 0, position: 0.9, crossedAtMs: null },
++    { lane: 1, position: 0.8, crossedAtMs: null },
++  ],
++} as unknown as Snapshot;
++
++describe('winnerText (AC-FE-07 a, c)', () => {
++  it('a finish: the time with a point in EN and a comma in VI', () => {
++    expect(winnerText(finish, 'en').method).toBe('First over the line after 47.2 s');
++    expect(winnerText(finish, 'vi').method).toBe('Về đích đầu tiên sau 47,2 giây');
++  });
++
++  it('a finish: rows in the engine order, with each crossing time', () => {
++    expect(winnerText(finish, 'vi').rows).toEqual([
++      { rank: 1, lane: 1, name: 'Linh', time: '47,2 giây', picked: false },
++      { rank: 2, lane: 0, name: 'Thu Hà', time: '47,5 giây', picked: false },
++      { rank: 3, lane: 2, name: 'Bảo', time: null, picked: false },
++    ]);
++  });
++
++  it('a timeout pick: the method line names the field, and the winner is first and tagged', () => {
++    const t = winnerText(timeout, 'en');
++    expect(t.method).toBe('Time ran out. Picked at random from all 3 runners.');
++    expect(winnerText(timeout, 'vi').method).toBe('Hết giờ. Chọn ngẫu nhiên 1 trong 3 người chạy.');
++    expect(t.rows[0]).toEqual({ rank: 1, lane: 2, name: 'Bảo', time: null, picked: true });
++    expect(t.rows.slice(1).every((r) => !r.picked)).toBe(true);
++  });
++});
+diff --git a/src/app/winner-text.ts b/src/app/winner-text.ts
+new file mode 100644
+index 0000000..a5a1cba
+--- /dev/null
++++ b/src/app/winner-text.ts
+@@ -0,0 +1,38 @@
++// Winner's words (FR-22, DA-11, A-14, Q-09, Q-10): how the race was decided and the ranking rows, from the snapshot.
++import type { Snapshot } from '../engine';
++import { fill, secondsText, strings, type Lang } from './strings';
++
++export interface RankingRow {
++  /** 1-based rank: the row's place in the engine's order (`Ranking.position` is the course position). */
++  rank: number;
++  lane: number;
++  name: string;
++  /** "47,2 giây" / "47.2 s" for a runner that crossed, else null. */
++  time: string | null;
++  /** The timeout-picked winner, tagged "Picked at random". */
++  picked: boolean;
++}
++
++export interface WinnerText {
++  method: string;
++  rows: RankingRow[];
++}
++
++/** For a snapshot in WINNER_CELEBRATION; rankings are used as the engine gives them (Q-10). */
++export function winnerText(snap: Snapshot, lang: Lang): WinnerText {
++  const s = strings[lang];
++  const w = snap.winner;
++  const method = !w
++    ? ''
++    : w.method === 'finish'
++      ? fill(s.decided_finish, { t: secondsText(w.atMs, lang) })
++      : fill(s.decided_timeout, { n: snap.participants.length });
++  const rows = (snap.rankings ?? []).map((r, i) => ({
++    rank: i + 1,
++    lane: r.lane,
++    name: snap.participants[r.lane]?.name ?? '',
++    time: r.crossedAtMs === null ? null : fill(s.secs, { t: secondsText(r.crossedAtMs, lang) }),
++    picked: r.method === 'timeout',
++  }));
++  return { method, rows };
++}
+diff --git a/src/arena/index.ts b/src/arena/index.ts
+index ea48326..6262ffe 100644
+--- a/src/arena/index.ts
++++ b/src/arena/index.ts
+@@ -7,3 +7,4 @@ export { findRunners } from './find';
+ export type { FindResult } from './find';
+ export { arenaStrings } from './strings';
+ export type { ArenaStrings, Lang } from './strings';
++export { placeholderUrl } from './assets'; export { foldName } from './find'; // A-133: WI-03's Winner and Reveal
+diff --git a/src/arena/loop.test.ts b/src/arena/loop.test.ts
+index 9c9ab4d..36aab6b 100644
+--- a/src/arena/loop.test.ts
++++ b/src/arena/loop.test.ts
+@@ -76,10 +76,10 @@ describe('frame loop (AC-FE-06 a, b, d)', () => {
+ });
+ 
+ describe('index surface (AC-FE-06 e)', () => {
+-  it('exports at runtime only createArena, preloadArt, spriteUrl, arenaStrings and findRunners', () => {
++  it('exports at runtime only createArena, preloadArt, spriteUrl, arenaStrings, findRunners, and placeholderUrl and foldName (WI-03 A-133)', () => {
+     // Read as text: importing index.ts would load Phaser, which needs a browser.
+     const runtime = [...indexSource.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
+-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners'].includes(n))).toBe(true);
++    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName'].includes(n))).toBe(true);
+     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
+   });
+ });
+diff --git a/src/main.ts b/src/main.ts
+index 67d42e8..be15ed3 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,3 +1,4 @@
+-// Entry stub: the screens (WI-20261204-03) and the arena (WI-20261204-02) mount here.
+-const app = document.querySelector('#app');
+-if (app) app.textContent = 'MA SÓI RACE';
++// Entry: the screens (WI-20261204-03) around the arena (WI-20261204-02).
++import { startApp } from './app/shell';
++
++startApp(document.querySelector('#app') as HTMLElement);
+diff --git a/src/styles/app.css b/src/styles/app.css
+new file mode 100644
+index 0000000..aa9c37b
+--- /dev/null
++++ b/src/styles/app.css
+@@ -0,0 +1,944 @@
++/* The screens around the arena (WI-03): design spec v2 tokens (tokens.css), authored on the 1280x720 stage and
++   scaled to fit with color.plate bars (DA-01, Q-14). No text uses text-overflow: ellipsis (FR-47, NFR-14). */
++html,
++body {
++  margin: 0;
++  height: 100%;
++  background: var(--color-plate);
++  font-family: var(--font-text);
++  color: var(--color-ink);
++}
++#app {
++  position: fixed;
++  inset: 0;
++}
++*,
++*::before,
++*::after {
++  box-sizing: border-box;
++}
++button,
++input,
++textarea {
++  font: inherit;
++  color: inherit;
++}
++button {
++  cursor: pointer;
++}
++[hidden] {
++  display: none !important;
++}
++.sr-only {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++}
++
++/* Screens and stage */
++.app-screen,
++.arena-host {
++  position: fixed;
++  inset: 0;
++  overflow: hidden;
++  background: var(--color-plate);
++}
++.app-stage {
++  position: absolute;
++  width: 1280px;
++  height: 720px;
++  transform-origin: 0 0;
++}
++.on-light {
++  background: var(--color-sky);
++}
++.on-dark {
++  background: var(--color-plate);
++  color: #fff;
++}
++.on-light :focus-visible {
++  outline: 3px solid var(--color-focus-light);
++  outline-offset: 2px;
++}
++.on-dark :focus-visible,
++.arena-host :focus-visible {
++  outline: 3px solid var(--color-focus-dark);
++  outline-offset: 2px;
++}
++.btn-signal:focus-visible,
++.toggles [aria-pressed='true']:focus-visible {
++  outline: 3px solid var(--color-focus-dark);
++  box-shadow: inset 0 0 0 2px var(--color-plate);
++}
++
++/* Top bar (Setup, Reveal) */
++.app-top {
++  position: absolute;
++  inset: 0 0 auto 0;
++  height: 64px;
++  display: flex;
++  align-items: center;
++  gap: 16px;
++  padding: 0 16px;
++  background: var(--color-plate);
++  color: #fff;
++}
++.brand {
++  background: var(--color-signal);
++  color: var(--color-plate);
++  font: 800 24px/var(--lh-caps) var(--font-display);
++  padding: 4px 10px;
++  border-radius: var(--radius-plate);
++  white-space: nowrap;
++}
++.app-title {
++  margin: 0;
++  font: 700 28px/var(--lh-display) var(--font-display);
++}
++.app-controls {
++  margin-left: auto;
++  display: flex;
++  align-items: center;
++  gap: 8px;
++}
++
++/* Toggles (FR-28, DA-10) */
++.toggles {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  color: #fff;
++}
++.seg {
++  display: flex;
++  height: 44px;
++  border: 2px solid currentColor;
++  border-radius: 10px;
++  overflow: hidden;
++}
++.seg button {
++  border: 0;
++  background: transparent;
++  min-width: 44px;
++  padding: 0 10px;
++  font-weight: 700;
++  font-size: 15px;
++}
++.seg button[aria-pressed='true'],
++.ibtn[aria-pressed='true'] {
++  background: var(--color-signal);
++  color: var(--color-plate);
++}
++.ibtn {
++  width: 44px;
++  height: 44px;
++  border: 2px solid currentColor;
++  border-radius: 10px;
++  background: transparent;
++  padding: 0;
++  font-size: 20px;
++  line-height: 1;
++}
++.ibtn[aria-pressed='true'] {
++  border-color: var(--color-signal);
++}
++.ibtn[aria-disabled='true'] {
++  border-style: dashed;
++  opacity: 0.75;
++  cursor: not-allowed;
++}
++
++/* Buttons */
++.btn-primary,
++.btn-signal,
++.btn-secondary,
++.btn-outline,
++.btn-danger {
++  min-height: var(--size-target);
++  border-radius: var(--radius-control);
++  font-family: var(--font-display);
++  font-weight: 700;
++  line-height: var(--lh-display);
++}
++.btn-primary {
++  min-height: 64px;
++  border: 0;
++  background: var(--color-plate);
++  color: #fff;
++  font-size: 30px;
++  padding: 0 36px;
++}
++.btn-primary[aria-disabled='true'] {
++  background: var(--color-disabled-bg);
++  color: var(--color-disabled-text);
++  border: 2px dashed var(--color-disabled-text);
++  cursor: not-allowed;
++}
++.btn-signal {
++  min-height: 64px;
++  border: 0;
++  background: var(--color-signal);
++  color: var(--color-plate);
++  font-size: 30px;
++  padding: 0 36px;
++}
++.btn-secondary {
++  border: 2px solid var(--color-plate);
++  background: var(--color-surface);
++  color: var(--color-plate);
++  font-size: 20px;
++  padding: 0 18px;
++}
++.btn-secondary.small {
++  font-size: 17px;
++  padding: 0 14px;
++}
++.btn-outline {
++  border: 2px solid currentColor;
++  background: transparent;
++  color: #fff;
++  font-size: 20px;
++  padding: 0 18px;
++}
++.btn-danger {
++  border: 0;
++  background: var(--color-error);
++  color: #fff;
++  font-size: 20px;
++  padding: 0 18px;
++}
++
++/* 1 Setup */
++.setup-form {
++  position: absolute;
++  left: 32px;
++  top: 76px;
++  width: 640px;
++  height: 594px;
++  overflow-y: auto;
++  padding: 4px 8px 8px 4px;
++}
++.notice,
++.panel-error {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  margin: 0 0 10px;
++  padding: 10px 14px;
++  border-radius: var(--radius-card);
++  line-height: var(--lh-body);
++  font-size: 15px;
++}
++.notice {
++  background: var(--color-surface);
++  border: 2px solid var(--color-plate);
++}
++.notice p,
++.panel-error p {
++  margin: 0;
++  flex: 1;
++}
++.panel-error {
++  flex-direction: column;
++  align-items: stretch;
++  background: var(--color-error-bg);
++  border: 2px solid var(--color-error);
++  color: var(--color-error);
++  font-weight: 600;
++}
++.registry-errors {
++  margin: 4px 0 0;
++  padding-left: 20px;
++  font: 400 14px/var(--lh-body) var(--font-text);
++  color: var(--color-ink);
++  overflow-wrap: anywhere;
++}
++.field-label {
++  display: block;
++  font-weight: 700;
++  font-size: 16px;
++  line-height: var(--lh-list);
++  color: var(--color-plate);
++  margin: 6px 0 4px;
++}
++.clock-row {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++}
++.clock-input {
++  width: 110px;
++  height: var(--size-target);
++  border: 2px solid var(--color-plate);
++  border-radius: var(--radius-control);
++  background: var(--color-surface);
++  padding: 0 12px;
++  font: 700 24px/1 var(--font-display);
++  font-variant-numeric: tabular-nums;
++}
++.clock-input[aria-invalid='true'] {
++  border-color: var(--color-error);
++}
++.help {
++  margin: 0;
++  font-size: 14px;
++  line-height: var(--lh-body);
++  color: var(--color-ink);
++}
++.help.error {
++  color: var(--color-error);
++  font-weight: 600;
++}
++.names-head {
++  display: flex;
++  align-items: baseline;
++  justify-content: space-between;
++  margin-top: 8px;
++}
++.count {
++  font: 700 18px/1.2 var(--font-display);
++  font-variant-numeric: tabular-nums;
++  color: var(--color-plate);
++}
++.count.error {
++  color: var(--color-error);
++}
++.names-input {
++  width: 100%;
++  height: 170px;
++  resize: none;
++  border: 2px solid var(--color-plate);
++  border-radius: var(--radius-control);
++  background: var(--color-surface);
++  padding: 8px 12px;
++  font-size: 15px;
++  line-height: 1.4;
++}
++.issues {
++  margin-top: 8px;
++  padding: 8px 12px;
++  border-radius: var(--radius-card);
++  background: var(--color-error-bg);
++  border: 2px solid var(--color-error);
++  color: var(--color-error);
++  font-size: 14px;
++  line-height: var(--lh-body);
++}
++.issues.empty {
++  background: var(--color-surface);
++  border-color: var(--color-plate);
++  color: var(--color-ink);
++}
++.issues h2 {
++  margin: 0 0 2px;
++  font-size: 15px;
++}
++.issues ul {
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++.issue-link {
++  min-height: 28px;
++  border: 0;
++  background: none;
++  padding: 2px 0;
++  color: var(--color-error);
++  text-align: left;
++  text-decoration: underline;
++  overflow-wrap: anywhere;
++}
++.deal-row {
++  display: flex;
++  align-items: center;
++  gap: 16px;
++  margin-top: 12px;
++}
++.deal-reason {
++  margin: 0;
++  flex: 1;
++  font-size: 15px;
++  line-height: var(--lh-body);
++  color: var(--color-error);
++  font-weight: 600;
++}
++.preview {
++  position: absolute;
++  left: 696px;
++  top: 76px;
++  width: 552px;
++  height: 594px;
++  display: flex;
++  flex-direction: column;
++}
++.preview h2 {
++  margin: 0;
++  font: 700 22px/var(--lh-display) var(--font-display);
++  color: var(--color-plate);
++}
++.chips {
++  flex: 1;
++  margin: 8px 0 0;
++  padding: 0;
++  list-style: none;
++  overflow-y: auto;
++  display: grid;
++  grid-template-columns: 1fr 1fr;
++  gap: 6px;
++  align-content: start;
++}
++.chip {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  min-height: 40px;
++  padding: 4px 8px;
++  border-radius: var(--radius-plate);
++  background: var(--color-surface);
++}
++.chip.marked {
++  outline: 2px solid var(--color-error);
++}
++.chip-no {
++  min-width: 2.2em;
++  font: 700 15px/1 var(--font-display);
++  color: var(--color-accent-text);
++  font-variant-numeric: tabular-nums;
++}
++.chip-name {
++  flex: 1;
++  font: 600 17px/var(--lh-display) var(--font-display);
++  overflow-wrap: anywhere;
++}
++.chip-tag {
++  font-size: 12px;
++  font-weight: 700;
++  color: var(--color-error);
++  white-space: nowrap;
++}
++.credit {
++  position: absolute;
++  left: 0;
++  right: 0;
++  bottom: 0;
++  height: 44px;
++  display: flex;
++  align-items: center;
++  padding: 0 32px;
++  font-size: 15px;
++  line-height: var(--lh-list);
++  color: var(--color-ink);
++}
++
++/* 2 Reveal */
++.reveal-head {
++  display: flex;
++  flex-direction: column;
++  min-width: 0;
++}
++.reveal-head .app-title {
++  font-size: 24px;
++}
++.reveal-summary {
++  margin: 0;
++  font-size: 14px;
++  line-height: var(--lh-list);
++  color: var(--color-muted-on-plate);
++}
++.badge {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  padding: 4px 10px;
++  border-radius: 999px;
++  background: var(--color-surface);
++  color: var(--color-plate);
++  font-size: 14px;
++  font-weight: 700;
++  white-space: nowrap;
++}
++.art-progress {
++  margin: 0;
++  font-size: 14px;
++  color: var(--color-muted-on-plate);
++  white-space: nowrap;
++}
++.reveal-find {
++  position: absolute;
++  left: 24px;
++  top: 72px;
++  width: 1232px;
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  z-index: 2;
++}
++.reveal-find .field-label {
++  margin: 0;
++}
++.find-input {
++  width: 300px;
++  height: var(--size-target);
++  border: 2px solid var(--color-plate);
++  border-radius: var(--radius-control);
++  background: var(--color-surface);
++  padding: 0 12px;
++  font-size: 16px;
++}
++.find-live {
++  font-size: 15px;
++  line-height: var(--lh-list);
++  color: var(--color-plate);
++  font-weight: 600;
++}
++.find-list {
++  position: absolute;
++  top: 48px;
++  left: 90px;
++  margin: 0;
++  padding: 6px;
++  list-style: none;
++  background: var(--color-surface);
++  border: 2px solid var(--color-plate);
++  border-radius: var(--radius-control);
++  width: 320px;
++}
++.find-option {
++  width: 100%;
++  min-height: 36px;
++  border: 0;
++  background: none;
++  text-align: left;
++  padding: 4px 8px;
++  font-size: 15px;
++  overflow-wrap: anywhere;
++}
++.find-option:hover {
++  background: var(--color-sky);
++}
++.bands {
++  position: absolute;
++  left: 24px;
++  top: 124px;
++  width: 1232px;
++  height: 508px;
++  overflow-y: auto;
++}
++.band-head {
++  position: sticky;
++  top: 0;
++  z-index: 1;
++  margin: 0;
++  padding: 6px 0;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  background: var(--color-sky);
++  font-size: 15px;
++}
++.band-count {
++  font-weight: 700;
++  color: var(--color-plate);
++}
++.fchip {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  border-radius: 8px;
++  padding: 3px 10px 3px 6px;
++  font-weight: 600;
++  line-height: var(--lh-list);
++}
++.f-village {
++  background: var(--faction-village);
++  color: var(--faction-village-ink);
++}
++.f-werewolf {
++  background: var(--faction-werewolf);
++  color: var(--faction-werewolf-ink);
++}
++.f-independent {
++  background: var(--faction-independent);
++  color: var(--faction-independent-ink);
++}
++.f-special {
++  background: var(--faction-special);
++  color: var(--faction-special-ink);
++}
++.grid {
++  margin: 0 0 12px;
++  padding: 0;
++  list-style: none;
++  display: grid;
++  grid-template-columns: repeat(4, 1fr);
++  gap: 10px;
++}
++.dense .grid {
++  grid-template-columns: repeat(5, 1fr);
++  gap: 8px;
++}
++.card {
++  position: relative;
++  border-radius: var(--radius-card);
++  background: var(--color-surface);
++  perspective: 600px;
++}
++/* The flip: each side turns in 400 ms and swaps visibility half-way, so no side relies on backface culling. */
++.card-face,
++.card-back {
++  transition:
++    transform 400ms ease-out,
++    visibility 0s linear 200ms;
++}
++.card-back,
++.card.down .card-face {
++  visibility: hidden;
++}
++.card.down .card-back {
++  visibility: visible;
++}
++.card-face {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  padding: 8px;
++}
++.card-back {
++  position: absolute;
++  inset: 0;
++  border-radius: var(--radius-card);
++  background: repeating-linear-gradient(45deg, var(--color-plate) 0 10px, var(--color-plate-2) 10px 20px);
++  transform: rotateY(180deg);
++}
++.card.down .card-face {
++  transform: rotateY(180deg);
++}
++.card.down .card-back {
++  transform: rotateY(0deg);
++}
++.card.found {
++  box-shadow:
++    0 0 0 3px var(--color-focus-light),
++    0 0 0 9px var(--color-signal);
++}
++.card-name {
++  font: 600 19px/var(--lh-display) var(--font-display);
++  overflow-wrap: anywhere;
++}
++.dense .card-name {
++  font-size: 16px;
++}
++.portrait {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  padding: 6px 8px;
++  border-radius: 8px;
++  box-shadow: inset 0 0 0 2px var(--color-plate);
++}
++.large .portrait {
++  min-height: 100px;
++  min-width: 180px;
++}
++.portrait svg {
++  flex-shrink: 0;
++}
++.portrait-words {
++  display: flex;
++  flex-direction: column;
++  min-width: 0;
++}
++.role-name {
++  font-weight: 600;
++  line-height: var(--lh-list);
++  overflow-wrap: anywhere;
++}
++.portrait .role-name {
++  font-size: 14px;
++}
++.medium .portrait .role-name,
++.dense .portrait .role-name {
++  font-size: 12.5px;
++}
++.faction-name {
++  font-size: 12px;
++  line-height: var(--lh-list);
++}
++.medium .faction-name,
++.dense .faction-name {
++  font-size: 11px;
++}
++.portrait-card {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++}
++.portrait-card img {
++  width: 64px;
++  height: 64px;
++}
++.reveal-foot {
++  position: absolute;
++  left: 0;
++  right: 0;
++  bottom: 0;
++  height: 84px;
++  display: flex;
++  align-items: center;
++  gap: 20px;
++  padding: 0 24px;
++  background: var(--color-sky);
++  border-top: 2px solid var(--color-plate);
++}
++.fairness {
++  flex: 1;
++  margin: 0;
++  font-size: 15px;
++  line-height: var(--lh-body);
++  text-align: center;
++}
++
++/* 3 Arena: the shell's layer over the arena stage */
++.arena-layer {
++  pointer-events: none;
++  z-index: 5;
++}
++.arena-layer .scrim {
++  pointer-events: auto;
++}
++.stop-btn {
++  min-height: var(--size-target);
++  font-size: 18px;
++  white-space: nowrap;
++}
++.countdown {
++  position: absolute;
++  inset: 64px 0 0 0;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++}
++.countdown-digit {
++  font: 800 160px/1.2 var(--font-display); /* 1.0 clips the stroke and the descent */
++  color: var(--color-signal);
++  text-shadow:
++    0 0 0 var(--color-plate),
++    6px 6px 0 var(--color-plate);
++  -webkit-text-stroke: 4px var(--color-plate);
++}
++.countdown-digit.zoom {
++  animation: zoom 600ms ease-out;
++}
++@keyframes zoom {
++  from {
++    transform: scale(1.6);
++    opacity: 0.4;
++  }
++  to {
++    transform: scale(1);
++    opacity: 1;
++  }
++}
++.scrim {
++  position: absolute;
++  inset: 64px 0 0 0; /* below the top bar: the clock stays in view and the toggles stay usable */
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  background: rgb(36 27 94 / 45%);
++}
++.dialog {
++  width: 560px;
++  padding: 24px;
++  border-radius: var(--radius-card);
++  background: var(--color-surface);
++  color: var(--color-ink);
++}
++.dialog h2 {
++  margin: 0 0 8px;
++  font: 700 30px/var(--lh-display) var(--font-display);
++  color: var(--color-plate);
++}
++.dialog p {
++  margin: 0 0 16px;
++  font-size: 16px;
++  line-height: var(--lh-body);
++}
++.dialog-actions {
++  display: flex;
++  justify-content: flex-end;
++  gap: 12px;
++}
++.dialog :focus-visible {
++  outline: 3px solid var(--color-focus-light);
++  outline-offset: 2px;
++}
++
++/* 4 Winner */
++.winner-controls {
++  position: absolute;
++  top: 10px;
++  right: 16px;
++}
++.confetti {
++  position: absolute;
++  inset: 0 400px auto 0; /* clear of the toggles and the rankings card (design spec, 4 Winner) */
++  height: 120px;
++  overflow: hidden;
++  pointer-events: none;
++}
++.piece {
++  position: absolute;
++  width: 10px;
++  height: 16px;
++  border-radius: 2px;
++  animation: fall 1800ms ease-in 1 both;
++}
++@keyframes fall {
++  from {
++    transform: translateY(-120px);
++    opacity: 1;
++  }
++  to {
++    transform: translateY(40px);
++    opacity: 0.9;
++  }
++}
++.victory-disc {
++  position: absolute;
++  left: 20px;
++  top: 200px;
++  width: 280px;
++  height: 280px;
++  border-radius: 50%;
++  background: var(--color-signal);
++  display: flex;
++  align-items: center;
++  justify-content: center;
++}
++.victory {
++  width: 256px;
++  height: 256px;
++  image-rendering: pixelated;
++}
++.winner-centre {
++  position: absolute;
++  left: 316px;
++  top: 70px;
++  width: 580px; /* a 40-code-point name fits 2 lines at 64 px (design spec, Name and text rules) */
++  height: 640px;
++  display: flex;
++  flex-direction: column;
++  justify-content: center;
++  gap: 10px;
++}
++.winner-label {
++  margin: 0;
++  font: 700 22px/var(--lh-caps) var(--font-display);
++  color: var(--color-muted-on-plate);
++  text-transform: uppercase;
++}
++.winner-name {
++  margin: 0;
++  padding-block: 0.05em; /* stacked Vietnamese marks (Ờ, Ấ) stay inside the box at line height 1.15 */
++  font: 800 136px/1.15 var(--font-display);
++  color: var(--color-signal);
++  overflow-wrap: anywhere;
++}
++.winner-role {
++  margin: 0;
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 10px;
++  font-size: 18px;
++}
++.winner-method {
++  margin: 0;
++  font: 600 24px/var(--lh-display) var(--font-display);
++}
++.winner-actions {
++  display: flex;
++  gap: 12px;
++  margin-top: 8px;
++}
++.winner-help {
++  margin: 0;
++  font-size: 14px;
++  line-height: var(--lh-body);
++  color: var(--color-muted-on-plate);
++}
++.rankings {
++  position: absolute;
++  right: 20px;
++  top: 76px;
++  width: 344px;
++  height: 624px;
++  padding: 14px 16px;
++  border-radius: var(--radius-card);
++  background: var(--color-surface);
++  color: var(--color-ink);
++  display: flex;
++  flex-direction: column;
++}
++.rankings h2 {
++  margin: 0 0 6px;
++  font: 700 24px/var(--lh-display) var(--font-display);
++  color: var(--color-plate);
++}
++.rank-list {
++  flex: 1;
++  margin: 0;
++  padding: 0;
++  list-style: none;
++  overflow-y: auto;
++}
++.rank-list .row {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  min-height: 50px;
++  border-bottom: 1px solid var(--color-disabled-bg);
++}
++.rank-pos {
++  min-width: 2.4em;
++  font: 800 20px/1.2 var(--font-display);
++  color: var(--color-plate);
++  font-variant-numeric: tabular-nums;
++}
++.rank-name {
++  flex: 1;
++  font-size: 15px;
++  font-weight: 600;
++  line-height: var(--lh-list);
++  overflow-wrap: anywhere;
++}
++.rank-time,
++.rank-tag {
++  font-size: 14px;
++  white-space: nowrap;
++  font-variant-numeric: tabular-nums;
++}
++.rank-tag {
++  font-weight: 700;
++  color: var(--color-accent-text);
++}
++.rank-note {
++  margin: 6px 0 0;
++  font-size: 13px;
++  color: var(--color-ink);
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .countdown-digit.zoom,
++  .piece {
++    animation: none;
++  }
++  .card-face,
++  .card-back {
++    transition: none;
++  }
++}
