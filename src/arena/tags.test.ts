@@ -188,16 +188,16 @@ describe('role line on tags (AC-FE-16, AC-FE-17)', () => {
     return n;
   };
 
-  it('role b: the role is cut at the cap (18, A-421 after the dense frame missed at 22) of its NFC string, trailing spaces trimmed, then "…"', () => {
-    expect(ROLE_MAX).toBe(18);
+  it('role b: the role is cut at 22 code points (Virgo, 2026-12-18) of its NFC string, trailing spaces trimmed, then "…"', () => {
+    expect(ROLE_MAX).toBe(22);
     expect(roleText('Sói Alpha')).toBe('Sói Alpha');
-    expect(roleText('A'.repeat(18))).toBe('A'.repeat(18));
-    expect(roleText(`${'B'.repeat(17)} C`)).toBe(`${'B'.repeat(17)}…`);
-    expect(roleText('Ồ'.normalize('NFD').repeat(19))).toBe(`${'Ồ'.repeat(18)}…`);
-    // over the registry: 21 of 195 Vietnamese names and 3 English names are cut at 18 (design, Q-66)
+    expect(roleText('A'.repeat(22))).toBe('A'.repeat(22));
+    expect(roleText(`${'B'.repeat(21)} C`)).toBe(`${'B'.repeat(21)}…`);
+    expect(roleText('Ồ'.normalize('NFD').repeat(23))).toBe(`${'Ồ'.repeat(22)}…`);
+    // over the registry: 6 of 195 Vietnamese names and no English name are cut at 22 (design, Q-66)
     const cutVi = roster.roles.filter((r) => roleText(r.name_vi) !== r.name_vi.normalize('NFC')).length;
     const cutEn = roster.roles.filter((r) => roleText(r.name_en) !== r.name_en.normalize('NFC')).length;
-    expect([roster.roles.length, cutVi, cutEn]).toEqual([195, 21, 3]);
+    expect([roster.roles.length, cutVi, cutEn]).toEqual([195, 6, 0]);
   });
 
   it('role f (R-002, A-422): no role line in either language contains "official" or "chính thức"', () => {

@@ -99,7 +99,7 @@ const registry = (page: Page) => page.evaluate(() => window.__arenaTest!.roles()
 const participants = (page: Page) => page.evaluate(() => window.__arenaTest!.participants());
 const cap = (s: string) => {
   const cps = Array.from(s.normalize('NFC'));
-  return cps.length <= 18 ? cps.join('') : `${cps.slice(0, 18).join('').trimEnd()}…`; // ROLE_MAX 18 (A-421)
+  return cps.length <= 22 ? cps.join('') : `${cps.slice(0, 22).join('').trimEnd()}…`; // ROLE_MAX 22 (Virgo, 2026-12-18)
 };
 const expectedRole = async (page: Page, lane: number, lang: 'vi' | 'en') => {
   const [roles, ps] = await Promise.all([registry(page), participants(page)]);
@@ -206,7 +206,8 @@ test('role g (BR-22): on the start line each role line equals the role the Revea
 });
 
 // AC-FE-17 d: 0 overlaps is asserted. The "≥ 48 of 50 shown" target is REPORTED: it missed at cap 22 (21 shown) and at
-// A-421's cap 18 (21 shown), and name-only tags show 24, so the miss is the dense pack, not the role line; Virgo decides.
+// A-421's cap 18 (21 shown), and name-only tags show 24, so the miss is the dense pack, not the role line. Virgo,
+// 2026-12-18: "Restore cap 22"; the 48 target stays unmet and is on his G4 list.
 test('role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest role names: 0 overlapping tags; tags shown reported', async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -241,7 +242,7 @@ test('role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest 
       }),
   );
   info.annotations.push({ type: 'AC-FE-17 d (NEEDS-DECISION)', description: `${f.shown} of 50 tags shown (target 48), drawn ${f.drawn}` });
-  console.log(`AC-FE-17 d dense frame (cap 18): center ${f.center.toFixed(3)} drawn ${f.drawn} shown ${f.shown} with role ${f.withRole} small ${f.small} overlaps ${f.overlaps}`);
+  console.log(`AC-FE-17 d dense frame (cap 22): center ${f.center.toFixed(3)} drawn ${f.drawn} shown ${f.shown} with role ${f.withRole} small ${f.small} overlaps ${f.overlaps}`);
   await shot(page, 'tags-role-dense-vi');
   expect(f.overlaps).toBe(0);
 });

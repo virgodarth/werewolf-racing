@@ -12,10 +12,10 @@ const GAP = 4;
 export const TAG_POINTER = (8 * 720) / 1080;
 
 /**
- * FR-115, Q-66 (decision 20), A-421: the role line's cap in code points. 22 missed AC-FE-17 (d)'s dense frame (21 of 50
- * shown), so the cap is A-421's fallback 18; 18 misses too (21 of 50), so the target goes to Virgo (NEEDS-DECISION).
+ * FR-115, Q-66 (decision 20): the role line's cap in code points. Virgo, 2026-12-18, "Restore cap 22": the dense frame of
+ * AC-FE-17 (d) shows 21 of 50 at both 22 and A-421's 18, so the cap is not the cause and stays 22.
  */
-export const ROLE_MAX = 18;
+export const ROLE_MAX = 22;
 /** A-426: a rank-driven show or hide of a role line waits this long after that tag's last one (LEAD_QUIET_MS). */
 export const ROLE_HOLD_MS = 2000;
 /** FR-117, A-427: before GO the role line goes on the first 10 names listed (lanes 0 to 9). */

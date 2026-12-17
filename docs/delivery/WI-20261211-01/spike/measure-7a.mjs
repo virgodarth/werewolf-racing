@@ -139,7 +139,7 @@ const report = `# Task ${full ? '7.b' : '7.a'} report (WI-20261211-01${quick ? '
 
 **NFR-40: ${pass ? 'PASS' : 'FAIL'}** · **Lead frames: ${leadPass ? 'PASS' : 'FAIL'}** · **NFR-48: NOT RUN** · measured on \`${head.ref}\` (the commit that holds this report comes after it) · Chrome ${chromeVersion} headed, 1920x1080, 200 runners · ${date}
 
-${full ? 'All five settings and Stories 7.2 to 7.6: two-line tags on (role cap 18, A-421), the v4 band (O1), the leader followed and a found runner followed through the product\'s search.' : 'Band geometry: design O1 (AC-FE-18, rows at 476 + 101 r px at 1080p). Drawn: S2 Cánh đồng lúa, the S2-to-S3 blend, S3 Bờ sông, the halfway bridge with its "50%" banner chip, the egret and the sampan, on the baseline tags, markers and find. S1, S4 and S5 are the built village until Virgo\'s go (Q-56).'}
+${full ? 'All five settings and Stories 7.2 to 7.6: two-line tags on (role cap 22), the v4 band (O1), the leader followed and a found runner followed through the product\'s search.' : 'Band geometry: design O1 (AC-FE-18, rows at 476 + 101 r px at 1080p). Drawn: S2 Cánh đồng lúa, the S2-to-S3 blend, S3 Bờ sông, the halfway bridge with its "50%" banner chip, the egret and the sampan, on the baseline tags, markers and find. S1, S4 and S5 are the built village until Virgo\'s go (Q-56).'}
 
 IDs (NFR, R, DRV, A, Q) are defined in the Brief: \`docs/delivery/WI-20261211-01/solution-brief.md\`.
 

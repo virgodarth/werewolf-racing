@@ -2,7 +2,7 @@
 
 **NFR-40: PASS** · **Lead frames: PASS** · **NFR-48: NOT RUN** · measured on `8a1707d`, committed in `23d5c7a` · Chrome 159.0.8154.59 headed, 1920x1080, 200 runners · 2026-12-17
 
-All five settings and Stories 7.2 to 7.6: two-line tags on (role cap 18, A-421), the v4 band (O1), the leader followed and a found runner followed through the product's search.
+All five settings and Stories 7.2 to 7.6: two-line tags on (role cap 18, A-421; Virgo restored cap 22 on 2026-12-18, after this run), the v4 band (O1), the leader followed and a found runner followed through the product's search.
 
 IDs (NFR, R, DRV, A, Q) are defined in the Brief: `docs/delivery/WI-20261211-01/solution-brief.md`.
 
