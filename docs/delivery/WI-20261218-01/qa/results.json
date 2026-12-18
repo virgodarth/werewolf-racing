@@ -1,6 +1,6 @@
 {
  "suite": "WI-20261218-01 QA",
- "environment": "vite preview of production build, ec94db8, Chrome 159.0.8154.112, reference Mac",
+ "environment": "vite preview of production build, ec94db8, Chrome 159.0.8154.112, reference Mac; TC-09 and TC-Q25 re-run on 5fbd4a1",
  "executed_by": "Claude (playwright-qa-agent)",
  "date": "2026-12-19",
  "cases": [
@@ -158,13 +158,13 @@
      "n": 1,
      "action": "checks on DC branch e7972f3 via git show (DC lane not merged into ec94db8)",
      "expected": "as in test-cases.md",
-     "actual": "README no 4.2.1, 4.3.0 in README/CLAUDE/context-scan, ADR-001 cites WI. doc_audit.py not run (tool path not given). On ec94db8 itself docs still say 4.2.1",
-     "status": "blocked",
+     "actual": "re-run on 5fbd4a1: AC-DC-01 command line exit 0; doc_audit.py README.md exit 0 (0 error, 0 warning, 41 info); no 4.2.1 in README; 4.3.0 in README, CLAUDE.md, context-scan.md; ADR-001 cites WI-20261218-01",
+     "status": "pass",
      "evidence": []
     }
    ],
    "defects": [],
-   "notes": "partial: DC branch only"
+   "notes": "re-run 2026-12-19 on 5fbd4a1 (attempt 1 was blocked on ec94db8: DC unmerged)"
   },
   {
    "id": "TC-Q01",
@@ -626,13 +626,13 @@
      "n": 1,
      "action": "-",
      "expected": "as in test-cases.md",
-     "actual": "On ec94db8 README line 34 still says 4.2.1 (DC lane unmerged); on DC e7972f3 none",
-     "status": "blocked",
+     "actual": "re-run on 5fbd4a1: AC-DC-01 command line exit 0; doc_audit.py README.md exit 0 (0 error, 0 warning, 41 info); no 4.2.1 in README; 4.3.0 in README, CLAUDE.md, context-scan.md; ADR-001 cites WI-20261218-01",
+     "status": "pass",
      "evidence": []
     }
    ],
    "defects": [],
-   "notes": ""
+   "notes": "re-run 2026-12-19 on 5fbd4a1 (attempt 1 was blocked on ec94db8: DC unmerged)"
   },
   {
    "id": "TC-Q26",

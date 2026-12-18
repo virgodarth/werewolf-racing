@@ -1,12 +1,12 @@
 # Test execution report — WI-20261218-01 QA
 
-**Environment**: vite preview of production build, ec94db8, Chrome 159.0.8154.112, reference Mac · **Date**: 2026-12-19 · **Executed by**: Claude (playwright-qa-agent)
+**Environment**: vite preview of production build, ec94db8, Chrome 159.0.8154.112, reference Mac; TC-09 and TC-Q25 re-run on 5fbd4a1 · **Date**: 2026-12-19 · **Executed by**: Claude (playwright-qa-agent)
 
 ## Summary
 
 | Total | Pass | Fail | Blocked | Not run | Pass rate (executed) |
 |---|---|---|---|---|---|
-| 37 | 31 | 0 | 4 | 2 | 89% |
+| 37 | 33 | 0 | 2 | 2 | 94% |
 
 ## Results
 
@@ -20,7 +20,7 @@
 | TC-06 | JS budget | P1 | ✅ Pass |  |
 | TC-07 | Not worse | P1 | ✅ Pass |  |
 | TC-08 | Whole suite and guards | P1 | ✅ Pass |  |
-| TC-09 | Docs name 4.3.0 | P1 | ⛔ Blocked |  |
+| TC-09 | Docs name 4.3.0 | P1 | ✅ Pass |  |
 | TC-Q01 | setActive(false) adds 0 draws | P1 | ✅ Pass |  |
 | TC-Q02 | counters start 0, end exactly 1 | P1 | ✅ Pass |  |
 | TC-Q03 | 0 page errors | P1 | ✅ Pass |  |
@@ -46,19 +46,9 @@
 | TC-Q23 | audit_project | P1 | ✅ Pass |  |
 | TC-Q16 | baseline re-run if sitting differs | P1 | ⏸ Not run |  |
 | TC-Q18 | FAIL handling | P1 | ⏸ Not run |  |
-| TC-Q25 | README 4.2.1 | P1 | ⛔ Blocked |  |
+| TC-Q25 | README 4.2.1 | P1 | ✅ Pass |  |
 | TC-Q26 | event laptop tab switch | P1 | ⛔ Blocked |  |
 | TC-Q27 | visual 4x look | P1 | ⛔ Blocked |  |
-
-### TC-09 — Docs name 4.3.0 (⛔ Blocked)
-
-Preconditions: head ec94db8, vite preview production build, Chrome 159 on the reference Mac
-
-| # | Action | Expected | Actual | Result | Evidence |
-|---|---|---|---|---|---|
-| 1 | checks on DC branch e7972f3 via git show (DC lane not merged into ec94db8) | as in test-cases.md | README no 4.2.1, 4.3.0 in README/CLAUDE/context-scan, ADR-001 cites WI. doc_audit.py not run (tool path not given). On ec94db8 itself docs still say 4.2.1 | ⛔ Blocked |  |
-
-Notes: partial: DC branch only
 
 ### TC-Q16 — baseline re-run if sitting differs (⏸ Not run)
 
@@ -75,14 +65,6 @@ Preconditions: head ec94db8, vite preview production build, Chrome 159 on the re
 | # | Action | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|
 | 1 | - | as in test-cases.md | n/a: verdict PASS | ↷ Skipped |  |
-
-### TC-Q25 — README 4.2.1 (⛔ Blocked)
-
-Preconditions: head ec94db8, vite preview production build, Chrome 159 on the reference Mac
-
-| # | Action | Expected | Actual | Result | Evidence |
-|---|---|---|---|---|---|
-| 1 | - | as in test-cases.md | On ec94db8 README line 34 still says 4.2.1 (DC lane unmerged); on DC e7972f3 none | ⛔ Blocked |  |
 
 ### TC-Q26 — event laptop tab switch (⛔ Blocked)
 
@@ -110,6 +92,7 @@ Preconditions: head ec94db8, vite preview production build, Chrome 159 on the re
 - TC-06 JS budget
 - TC-07 Not worse
 - TC-08 Whole suite and guards
+- TC-09 Docs name 4.3.0
 - TC-Q01 setActive(false) adds 0 draws
 - TC-Q02 counters start 0, end exactly 1
 - TC-Q03 0 page errors
@@ -133,3 +116,4 @@ Preconditions: head ec94db8, vite preview production build, Chrome 159 on the re
 - TC-Q21 A-462
 - TC-Q22 engine/app unchanged
 - TC-Q23 audit_project
+- TC-Q25 README 4.2.1
