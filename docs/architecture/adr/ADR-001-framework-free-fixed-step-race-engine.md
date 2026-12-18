@@ -39,6 +39,8 @@ Chosen option: "OPT-1 Pure core with a thin stateful facade", because time and r
 - Neutral, because the spec §6 module names survive as files and functions, not as classes; the mapping is in the Brief §3.
 - Bad, because the caller (WI-03) must draw every seed, for `confirmSetup` and for `restart` (A-42); the engine has no randomness source of its own.
 
+**Note 2026-12-18.** The renderer moved from Phaser 4.2.1 to 4.3.0 in WI-20261218-01. The engine is unchanged, as this decision intended: it imports no renderer.
+
 ### Confirmation
 
 - `npm test` runs the D20-1 table, state-machine and clock tests; `npm run test:stat` runs NFR-04 to NFR-06.
