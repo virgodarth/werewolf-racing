@@ -34,7 +34,7 @@ const modes = full ? ['leader', 'search'] : ['leader', 'find5'];
 const NFR40 = { median: 108, low1: 86, peakTextureMB: 62 }; // A-460
 const DROP = { median: 1, low1: 3 }; // A-461
 const LEAD = { slowMs: 33, maxSlowWindows: 1, run: 3, worstMs: 50 }; // A-462
-const JS_KB = 40; // A-463
+const JS_BYTES = 64_213; // A-463, Brief v2 Q-103: the growth measured at 0b1bff7 (62.7 KB), for this item only
 const URL = `http://127.0.0.1:${PORT}/arena.html`;
 const sh = (cmd, cwd = ROOT) => execSync(cmd, { cwd, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
 const LAUNCH = {
@@ -303,8 +303,8 @@ if (compareTo) {
   rows.push([`A-462 longest run of frames over ${LEAD.slowMs} ms in a lead window`, String(was.run), String(now.run), `< ${LEAD.run}`, now.run < LEAD.run]);
   rows.push(['A-462 worst lead-window frame ms', was.worstLead.toFixed(1), now.worstLead.toFixed(1), `< ${LEAD.worstMs}`, now.worstLead < LEAD.worstMs]);
   const added = result.head.gzipBytes - base.gzipBytes;
-  rows.push([`A-463 gzipped JS added over \`${base.ref}\` (${base.gzipBytes} B)`, `${kb(before.head.gzipBytes - base.gzipBytes)} KB`, `${kb(added)} KB`, `≤ ${JS_KB} KB`, added <= JS_KB * 1024]);
-  rows.push([`A-463 gzipped JS growth over \`3b4f32c\` (the baseline's build, ${before.head.gzipBytes} B)`, '0.0 KB', `${kb(result.head.gzipBytes - before.head.gzipBytes)} KB`, 'reported, not bounded', true]);
+  rows.push([`A-463 gzipped JS added over \`${base.ref}\` (${base.gzipBytes} B)`, `${kb(before.head.gzipBytes - base.gzipBytes)} KB`, `${kb(added)} KB`, `≤ ${kb(JS_BYTES)} KB (${JS_BYTES} B)`, added <= JS_BYTES]);
+  rows.push([`A-463 gzipped JS growth over \`3b4f32c\` (${before.head.gzipBytes} B, built at the baseline's \`${before.head.ref}\`, whose src, e2e, package.json and pnpm-lock.yaml equal 3b4f32c's)`, '0.0 KB', `${kb(result.head.gzipBytes - before.head.gzipBytes)} KB`, 'reported, not bounded', true]);
   for (const v of ['shadows', 'ring', 'trees', 'bar']) {
     const a = before.shots?.[v];
     const b = result.shots?.[v];
@@ -333,7 +333,7 @@ ${verdict}
 }
 
 const report = `# Measurement \`${label}\` (WI-20261218-01${quick ? ', QUICK run: not the gate' : ''})
-
+${verdict ? `\n**${verdict}** (against \`${compareTo}\`; the bounds are in the last section)\n` : ''}
 Measured on \`${head.ref}\` (the commit that holds this report comes after it) · Chrome ${result.chromeVersion} headed, 1920x1080, 200 runners · Mac booted \`${bootTime}\` · ${new Date().toISOString()}
 
 Settings: ${clocks.join(' s and ')} s clocks, seeds ${seeds.join(', ')}, followed: ${modes.map(modeName).join(' and ')}. Gzipped JS ${head.gzipBytes} B at \`${head.ref}\`: ${kb(head.gzipBytes - base.gzipBytes)} KB over ${base.gzipBytes} B at \`${base.ref}\` (the journey's recorded figure). IDs (A, AC, DRV) are the Brief's: \`docs/delivery/WI-20261218-01/solution-brief.md\`.
