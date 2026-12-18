@@ -180,7 +180,7 @@ class ArenaScene extends Phaser.Scene {
   create(): void {
     this.scenery = this.add.graphics().setDepth(0);
     this.under = this.add.graphics().setDepth(1);
-    this.bar = this.add.graphics().setDepth(100);
+    this.bar = this.add.graphics({ miterLimit: 1 }).setDepth(100); // Q-90 (b): the pre-4.3 cut joins; sdfShapes does not cover miter joins
     for (let i = 0; i < POOL; i++) {
       this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
       this.created++;
@@ -216,6 +216,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       banner: false,
       audio: { noAudio: true },
       scale: { mode: Phaser.Scale.NONE },
+      render: { sdfShapes: false }, // Q-90 (b), Virgo 2026-12-18: shapes drawn as triangles, today's look
       scene,
     });
   } catch {
