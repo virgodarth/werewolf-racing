@@ -183,6 +183,7 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]
         const s = size.width / 1920;
         for (const v of [...f.px.num!, ...f.px.bar!, ...f.px.role!]) expect(v / s, label).toBeGreaterThanOrEqual(12 - 0.01);
         for (const v of f.px.loc!) expect(v / s, label).toBeGreaterThanOrEqual(18 - 0.01);
+        for (const v of f.px.status!) expect(v / s, label).toBeGreaterThanOrEqual(20 - 0.01); // decision 38
       };
       await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}&hold=1`);
       await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });

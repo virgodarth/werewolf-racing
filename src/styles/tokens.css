@@ -10,6 +10,8 @@
   --color-ink: #2a2233;
   --color-accent-text: #4a3f8f;
   --color-muted-on-plate: #c9c3ee;
+  /* The tag and list plate: the plate at 92% (journey-contrast.test computes every text pair on it, RV-FE-S5-03) */
+  --color-plate-92: rgba(36, 27, 94, 0.92);
   --color-error: #9e1b12;
   --color-error-bg: #fff1ee;
   --color-disabled-bg: #e6e3ef;

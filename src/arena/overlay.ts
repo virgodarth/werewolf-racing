@@ -3,7 +3,7 @@
 import type { Role, Snapshot } from '../engine';
 import { changedSlots, FADE_FROM, SlotFades, type BoardRows } from './board';
 import { findRunners } from './find';
-import { followOutcome, followStatus } from './follow-status';
+import { followParts } from './follow-status';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
@@ -166,7 +166,13 @@ export class Overlay {
   /** FR-108, Q-53: the follow status under the find field, a polite live region announced once per change. */
   private readonly followStatus = el('div', 'ar-follow-status', 'follow-status');
   private readonly followStatusIcon = icon('triangle', 'ar-bar-icon');
+  /** RV-UX-Sc-10: "Dẫn đầu:" before the bare number in follow-leader mode, for screen readers only. */
+  private readonly followStatusSr = el('span', 'ar-sr-only');
   private readonly followStatusText = el('span');
+  /** Decision 38: the outcome part in the signal colour. */
+  private readonly followStatusOut = el('span', 'ar-follow-out');
+  /** RV-UX-Sc-11: why find and Theo dõi dẫn đầu are off, for screen readers. */
+  private readonly findOff = el('span', 'ar-sr-only');
   /** FR-102: the followed runner's label under the bar, "[triangle] {n}" (it replaces the built pin; test id kept). */
   private readonly pinLabel = el('div', 'ar-pin', 'strip-pin');
   private readonly pinText = el('span');
@@ -208,27 +214,33 @@ export class Overlay {
     this.findInput.setAttribute('role', 'combobox');
     this.findInput.setAttribute('aria-expanded', 'false');
     this.findInput.setAttribute('aria-controls', 'ar-find-list');
-    this.findLive.setAttribute('role', 'status'); // AC-FE-10 c: the 0-match line
+    this.findLive.setAttribute('role', 'status'); // AC-FE-10 c: the 0-match line; role status is polite (RV-UX-Sc-10)
     this.findLabel.htmlFor = 'ar-find-input';
     this.findList.id = 'ar-find-list';
     this.findList.setAttribute('role', 'listbox');
     this.findList.setAttribute('aria-labelledby', 'ar-find-label');
     this.findLabel.id = 'ar-find-label';
     this.findList.hidden = true;
-    this.findLive.setAttribute('aria-live', 'polite');
     this.follow.type = 'button';
     this.follow.setAttribute('aria-pressed', 'true');
     this.followStatus.setAttribute('aria-live', 'polite');
-    this.followStatus.append(this.followStatusIcon, this.followStatusText);
-    this.followStatus.hidden = true;
+    this.followStatus.append(this.followStatusIcon, this.followStatusSr, this.followStatusText, this.followStatusOut);
+    this.followStatus.classList.add('empty'); // never `hidden`: the live region is in the tree before its text (RV-UX-Sc-02)
+    this.findOff.id = 'ar-find-off';
     this.pinLabel.hidden = true;
+    this.pinLabel.setAttribute('aria-hidden', 'true'); // the bar's name already says it (RV-UX-Sc-09)
     this.pinLabel.append(icon('triangle', 'ar-bar-icon'), this.pinText);
     this.leaderPct.append(icon('crown', 'ar-bar-icon'), this.leaderTri, this.leaderText);
     this.leaderPct.hidden = true; // until a leader exists (no crown before GO)
     this.progress.setAttribute('role', 'img'); // AC-FE-09 d: named by barName
     const findBox = el('div', 'ar-find');
-    findBox.append(this.findLabel, this.findInput, this.follow, this.findList);
+    // the find line sits right above the field, the list above it (RV-UX-Sc-03)
+    findBox.append(this.findLabel, this.findInput, this.follow, this.findLive, this.findList, this.findOff);
     this.findInput.addEventListener('input', () => this.onInput());
+    // RV-UX-Sc-07: leaving the find box closes the list, so it neither covers the track nor goes stale
+    findBox.addEventListener('focusout', (e) => {
+      if (!findBox.contains(e.relatedTarget as Node | null)) this.showOptions([]);
+    });
     this.findInput.addEventListener('keydown', (e) => this.onKey(e));
     this.follow.addEventListener('click', () => {
       if (this.enabled && this.follow.getAttribute('aria-disabled') !== 'true' && this.follow.getAttribute('aria-pressed') === 'false') this.handlers.onFollow();
@@ -251,11 +263,11 @@ export class Overlay {
     this.markerLayer.append(...this.markerEls);
     this.archEls.start.hidden = this.archEls.finish.hidden = true;
     this.markerLayer.style.top = `${MARKERS_TOP}px`;
-    this.cameraWindow.setAttribute('role', 'img');
+    this.cameraWindow.setAttribute('aria-hidden', 'true'); // inside the bar's own img: presentational (RV-UX-Sc-09)
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
     this.banner.hidden = true;
     this.leadLive.setAttribute('aria-live', 'polite');
-    this.root.append(this.archEls.start, this.archEls.finish, this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.progress, findBox, this.pinLabel, this.findLive);
+    this.root.append(this.archEls.start, this.archEls.finish, this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.progress, findBox, this.pinLabel);
     parent.append(this.root);
     this.applyStatic();
     // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
@@ -292,6 +304,11 @@ export class Overlay {
   private onKey(e: KeyboardEvent): void {
     if (!this.enabled) return; // AC-FE-11 e: no activation while disabled, Escape included (RV-FE-12)
     if (e.key === 'Escape') {
+      // the combobox pattern: the first Escape closes an open list, the next clears the field (RV-UX-Sc-08)
+      if (this.options.length > 0) {
+        this.showOptions([]);
+        return;
+      }
       this.findInput.value = '';
       this.showOptions([]);
       this.say(null);
@@ -314,8 +331,9 @@ export class Overlay {
 
   private pick(lane: number): void {
     if (!this.last) return;
-    // RV-UX-SA-01: no rank outside the leaderboard (A-187); the cut notice shows the name, so this line is for screen readers.
-    this.say({ key: 'find_one', vars: { name: this.last.snap.participants[lane]?.name ?? '' } });
+    // RV-UX-Sc-01: the follow status, which stays in the tree, announces "Đang theo dõi {n}" once; the find line goes
+    // quiet so the selection is not spoken twice, nor as the "Đã tìm thấy" already heard while typing.
+    this.say(null);
     this.handlers.onPick(lane);
   }
 
@@ -380,7 +398,13 @@ export class Overlay {
       this.enabled = f.enabled;
       this.findInput.setAttribute('aria-disabled', String(!f.enabled));
       this.findInput.readOnly = !f.enabled;
-      this.follow.setAttribute('aria-disabled', String(!f.enabled || snap.state !== 'RACING')); // racing only (RV-UX-SA-07)
+      const followOff = !f.enabled || snap.state !== 'RACING';
+      this.follow.setAttribute('aria-disabled', String(followOff)); // racing only (RV-UX-SA-07)
+      // RV-UX-Sc-11: a disabled control says why
+      for (const [c, off] of [[this.findInput, !f.enabled], [this.follow, followOff]] as const) {
+        if (off) c.setAttribute('aria-describedby', 'ar-find-off');
+        else c.removeAttribute('aria-describedby');
+      }
       if (!f.enabled) {
         this.showOptions([]);
         // RV-UX-SA-01: a visible find line does not outlive find; a single match's line is for screen readers only
@@ -392,20 +416,18 @@ export class Overlay {
     if (following !== this.shown.following) this.follow.setAttribute('aria-pressed', (this.shown.following = following));
 
     // FR-108, FR-110: "Đang theo dõi {n}" for a selected runner, then its finish, DNF or random-pick place; in
-    // follow-leader mode "[triangle] {n} · (the outcome)" once there is one (A-390)
+    // follow-leader mode "[triangle] {n}" while it runs (decision 39), then " · (the outcome)" (A-390). The outcome is
+    // in the signal colour (decision 38).
     const st = f.status;
-    let text = '';
-    if (st && !st.leader) text = followStatus(snap, st.lane, this.lang);
-    else if (st) {
-      const out = followOutcome(snap, st.lane, this.lang);
-      text = out === null ? '' : `${st.lane + 1} · ${out}`;
-    }
-    const key = `${text}|${st?.leader ?? ''}`;
+    const parts = st ? followParts(snap, st.lane, st.leader, this.lang) : null;
+    const key = `${parts?.head ?? ''}|${parts?.out ?? ''}|${st?.leader ?? ''}`;
     if (key !== this.shown.cut) {
       this.shown.cut = key;
-      this.followStatusText.textContent = text;
+      this.followStatusSr.textContent = st?.leader ? `${this.strings.leader}: ` : '';
+      this.followStatusText.textContent = parts?.head ?? '';
+      this.followStatusOut.textContent = parts?.out ? ` · ${parts.out}` : '';
       this.followStatusIcon.style.display = st?.leader ? '' : 'none';
-      this.followStatus.hidden = text === '';
+      this.followStatus.classList.toggle('empty', !parts);
       if (st) this.followStatus.dataset.lane = String(st.lane);
     }
   }
@@ -448,7 +470,7 @@ export class Overlay {
     this.root.lang = this.lang;
     this.brand.textContent = s.brand;
     this.clockLabel.textContent = s.time_left;
-    this.cameraWindow.setAttribute('aria-label', s.camera_window);
+    this.findOff.textContent = s.find_off;
     this.ends.replaceChildren(
       Object.assign(el('span'), { textContent: s.start_line }),
       Object.assign(el('span'), { textContent: s.finish_line }),

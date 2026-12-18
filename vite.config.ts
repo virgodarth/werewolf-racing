@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts'],
+    css: { include: [/src\/styles\/.*\.css/] }, // RV-FE-S5-03: the contrast test reads the real CSS
     // The statistical suite is slow; it runs only through `npm run test:stat`.
     exclude: ['**/node_modules/**', '**/*.stat.test.ts'],
   },

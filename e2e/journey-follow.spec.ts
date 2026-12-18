@@ -71,6 +71,7 @@ for (const lang of ['vi', 'en'] as const) {
     expect(r.panEnd - r.panStart).toBeLessThanOrEqual(400 + 3 * 17); // ≤ 400 ms, plus the 3 frames read to call it settled
     await expect(status(page)).toHaveText(lang === 'vi' ? 'Đang theo dõi 150' : 'Following 150');
     await expect(status(page)).toHaveAttribute('aria-live', 'polite');
+    await expect(page.getByTestId('find-live')).toHaveText(''); // RV-UX-Sc-01: the pick is spoken once, by the follow status
     await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'false');
     await shot(page, `follow-found-${lang}`);
   });
@@ -93,7 +94,7 @@ test('follow b, c: the runner stays followed 30 s later; Follow leader then foll
   await expect(status(page)).toHaveText('Đang theo dõi 77');
   await followBtn(page).click();
   await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(status(page)).toBeHidden();
+  await expect(status(page)).toHaveText(/^Dẫn đầu: \d+$/); // decision 39: "[triangle] {n}" while the leader runs
   // the crown moves with the lead in the same frame: over 240 frames the crowned tag is always rank 1 of the list
   const mismatches = await page.evaluate(
     () =>
@@ -128,7 +129,7 @@ test('follow d: the follow is kept through FINISHED until Verification; a new ra
     window.__arenaTest!.showStill([0.5]);
   });
   await waitFrames(page, 2);
-  await expect(status(page)).toBeHidden();
+  await expect(status(page)).toHaveText(''); // empty, still in the tree (RV-UX-Sc-02)
   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 30_000 });
   await page.evaluate(() => {
     window.__arenaTest!.showStill(null);
@@ -137,7 +138,7 @@ test('follow d: the follow is kept through FINISHED until Verification; a new ra
   });
   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(status(page)).toBeHidden();
+  await expect(status(page)).toHaveText(/^Leader: \d+$/); // the leader followed again (decision 39)
 });
 
 test('follow e: selecting sends no engine command; a run with selections gives the same calls, places and crossing times', async ({ browser }) => {
@@ -236,8 +237,9 @@ test('finish: in follow-leader mode the status opens with the triangle and the n
   test.setTimeout(150_000);
   await open(page, 'n=12&seed=5&clock=30&lang=en');
   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
-  await expect(status(page)).toBeHidden();
-  await expect(status(page)).toHaveText(/^\d+ · Finished 1st · \d+\.\d\d s$/, { timeout: 60_000 });
+  await expect(status(page)).toHaveText(/^Leader: \d+$/); // decision 39: "[triangle] {n}" while it runs
+  await expect(status(page)).toHaveText(/^Leader: \d+ · Finished 1st · \d+\.\d\d s$/, { timeout: 60_000 });
+  await expect(status(page).locator('.ar-follow-out')).toHaveCSS('color', 'rgb(255, 210, 63)'); // decision 38: signal
   await expect(status(page).locator('[data-icon=triangle]')).toBeVisible();
   await shot(page, 'follow-leader-finished-en');
 });

@@ -1,9 +1,11 @@
 // AC-FE-14 a, AC-FE-17 f (NFR-44, NFR-53, SC 1.4.3, SC 1.4.11; design "Accessibility" and "Role line on tags"): contrast
 // of every text-on-plate pair and every mark against every scene colour, computed from the tokens the draw code uses
-// (src/styles/scene.ts, scenery-draw.ts COLOR); the HTML chips' CSS twins in tokens.css carry the same values.
+// (src/styles/scene.ts, scenery-draw.ts COLOR); the HTML marks' CSS in tokens.css and arena.css is checked against them below (RV-FE-S5-03).
 import { describe, expect, it } from 'vitest';
 import { SCENE } from '../styles/scene';
 import { COLOR } from './scenery-draw';
+import tokensCss from '../styles/tokens.css?raw';
+import arenaCss from '../styles/arena.css?raw';
 
 type RGB = [number, number, number];
 const rgb = (c: string | number): RGB => {
@@ -72,5 +74,38 @@ describe('role line contrast (AC-FE-17 f, NFR-53)', () => {
 
   it('plate role text on the gold tag ≥ 4.5:1', () => {
     expect(ratio(PLATE, SIGNAL)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('the CSS the HTML marks use equals the colours computed above (RV-FE-S5-03)', () => {
+  const token = (name: string) => tokensCss.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]?.trim().toLowerCase();
+  /** Every block of a selector in arena.css, joined. */
+  const rule = (sel: string) => [...arenaCss.matchAll(new RegExp(`(?:^|\\n)${sel.replace(/[.*]/g, (c) => `\\${c}`)}\\s*\\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join('\n');
+  const hex6 = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
+
+  it('tokens.css: plate, signal, muted and the landmark chip are the TypeScript copies', () => {
+    expect(token('--color-plate')).toBe(hex6(COLOR.plate));
+    expect(token('--color-signal')).toBe(hex6(COLOR.signal));
+    expect(token('--color-muted-on-plate')).toBe(hex6(COLOR.muted));
+    expect(token('--scene-landmark-chip')).toBe(SCENE.landmark.chip.toLowerCase());
+  });
+
+  it('the tag and list plate is the plate at 92%, by token, with no literal left in arena.css', () => {
+    const [r, g, b] = PLATE;
+    expect(token('--color-plate-92')).toBe(`rgba(${r}, ${g}, ${b}, 0.92)`);
+    expect(arenaCss).not.toMatch(/rgba\(36,\s*27,\s*94/);
+    expect(rule('.ar-tag')).toMatch(/background:\s*var\(--color-plate-92\)/);
+    expect(rule('.ar-board')).toMatch(/background:\s*var\(--color-plate-92\)/);
+  });
+
+  it('the role line is muted on plate tags and plate on the gold ones; the follow outcome is signal (decision 38)', () => {
+    expect(rule('.ar-tag-role')).toMatch(/color:\s*var\(--color-muted-on-plate\)/);
+    expect(arenaCss).toMatch(/\.ar-tag\.both \.ar-tag-role \{\s*color:\s*var\(--color-plate\)/);
+    expect(rule('.ar-follow-out')).toMatch(/color:\s*var\(--color-signal\)/);
+  });
+
+  it('RV-UX-Sb-03: the pointer has a 1 stage px (1.5 px at 1080p) plate edge on all four sides', () => {
+    const f = arenaCss.match(/\.ar-tag\.ptr-down::after \{[^}]*filter:([^;]+);/)?.[1] ?? '';
+    for (const off of ['1px 0 0', '-1px 0 0', '0 1px 0', '0 -1px 0']) expect(f).toContain(`drop-shadow(${off} var(--color-plate))`);
   });
 });

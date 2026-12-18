@@ -418,7 +418,7 @@
   width: 216px;
   padding: 6px 8px;
   box-sizing: border-box;
-  background: rgba(36, 27, 94, 0.92);
+  background: var(--color-plate-92);
 }
 .ar-board h2 {
   font-size: 15px;
@@ -468,7 +468,7 @@
   height: 18px;
   padding: 2.67px 4.67px;
   border-radius: 4px;
-  background: rgba(36, 27, 94, 0.92);
+  background: var(--color-plate-92);
   color: #fff;
   font: 600 10px/12.67px var(--font-text);
   white-space: nowrap;
@@ -505,8 +505,8 @@
 .ar-tag-probe {
   visibility: hidden;
 }
-/* The pointer (tag.pointer, 7 px with a 1.5 px plate edge), inside the box layoutTags placed: right when the tag sits
-   behind the figure, down when it sits above the head. */
+/* The pointer (tag.pointer, 7 px with a 1.5 px plate edge: 1 stage px on each side, RV-UX-Sb-03), inside the box
+   layoutTags placed: right when the tag sits behind the figure, down when it sits above the head. */
 .ar-tag.ptr-right::after,
 .ar-tag.ptr-down::after {
   content: '';
@@ -514,7 +514,8 @@
   width: 0;
   height: 0;
   border: 3.5px solid transparent;
-  filter: drop-shadow(0 0 0.5px var(--color-plate)) drop-shadow(0 0 0.5px var(--color-plate));
+  filter: drop-shadow(1px 0 0 var(--color-plate)) drop-shadow(-1px 0 0 var(--color-plate)) drop-shadow(0 1px 0 var(--color-plate))
+    drop-shadow(0 -1px 0 var(--color-plate));
 }
 .ar-tag.ptr-right::after {
   left: 100%;
@@ -582,7 +583,7 @@
   right: 814px;
   white-space: nowrap;
   color: var(--color-muted-on-plate);
-  font: 400 9px/1.2 var(--font-text);
+  font: 400 9.33px/1.2 var(--font-text); /* the count, 14 px at 1080p (decision 38) */
 }
 .ar-window {
   position: absolute;
@@ -590,7 +591,7 @@
   height: 24px;
 }
 .ar-find {
-  top: 668px;
+  top: 661px; /* lifted 7 px so the 20 px follow status sits 12 px (1080p) clear of the bottom edge (RV-UX-Sb-05) */
   left: 11px;
   gap: 10px; /* V-02: the label clear of the input's 3 px focus ring and its 3 px offset */
 }
@@ -613,9 +614,15 @@
   font-size: 9px;
 }
 .ar-find-live {
-  top: 88px; /* below the cut notice, never over it (RV-UX-SA-01) */
-  left: 11px;
-  font-size: 10px;
+  /* RV-UX-Sc-03: right above the find field, where the host is looking; 18 px at 1080p */
+  top: auto;
+  bottom: calc(100% + 4px);
+  left: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ar-find-live:not(:empty):not(.quiet) ~ .ar-find-list {
+  bottom: calc(100% + 26px);
 }
 
 /* Verification's still (A-179, RV-UX-SB-04): the referee panel over the still, no name tags and no ranked list. */
@@ -715,7 +722,7 @@
   white-space: nowrap;
 }
 .ar-find-sub {
-  font: 400 8px/1.25 var(--font-text); /* 12 px at 1080p */
+  font: 400 9.33px/1.25 var(--font-text); /* 14 px at 1080p (decision 38) */
   color: var(--color-muted-on-plate);
 }
 .ar-find-option[aria-selected='true'] {
@@ -726,16 +733,27 @@
 .ar-find-option[aria-selected='true'] .ar-find-sub {
   color: var(--color-muted-on-plate);
 }
-/* FR-108, Q-53 (design "Follow status"): under the find field, y 1056 to 1073 at 1080p; 14 px Be Vietnam Pro 600 */
+/* FR-108, Q-53 (design "Follow status"): under the find field; decision 38: 20 px Be Vietnam Pro 600 at 1080p, the
+   outcome in the signal colour, 12 px clear of the bottom edge */
 .ar-follow-status {
   position: absolute;
-  top: 703px;
+  top: 696px;
   left: 11px;
-  max-width: 420px;
+  max-width: 600px;
   background: var(--color-plate);
   color: #fff;
-  font: 600 9.33px/1.2 var(--font-text);
+  font: 600 13.33px/1.2 var(--font-text);
   white-space: nowrap;
+}
+.ar-follow-out {
+  color: var(--color-signal);
+}
+/* RV-UX-Sc-02: an empty status stays in the accessibility tree, so its first text is announced */
+.ar-follow-status.empty {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 /* AC-FE-19 a, A-440: the top-bar toggles show from the start line to Finishing; Verification's still is not racing. */
 .ar-root[data-still] .toggles {

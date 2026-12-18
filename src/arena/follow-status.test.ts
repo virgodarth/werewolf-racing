@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { timeText: resultsTimeText } = await import('../app/results-text');
-import { followOutcome, followStatus, ordinal, timeText } from './follow-status';
+import { followOutcome, followParts, followStatus, ordinal, timeText } from './follow-status';
 import { arenaStrings } from './strings';
 
 const racing = (crossedAtMs: (number | null)[]) => ({ state: 'RACING' as const, crossedAtMs, places: undefined });
@@ -15,6 +15,26 @@ describe('the followed runner\'s finish (AC-FE-12)', () => {
     expect(followStatus(snap, 0, 'vi')).toBe('Đang theo dõi 1 · Về đích thứ 2 · 20,50 giây');
     expect(followStatus(snap, 2, 'vi')).toBe('Đang theo dõi 3 · Về đích thứ 3 · 20,50 giây'); // a tie: lane order
     expect(followStatus(snap, 1, 'en')).toBe('Following 2 · Finished 1st · 18.25 s');
+  });
+
+  it('RV-FE-S4-01 ruling: on an exact tie the engine\'s place from the snapshot wins; lane order only without one', () => {
+    const fin = {
+      state: 'FINISHED' as const,
+      crossedAtMs: [20_500, 20_500, null],
+      places: [
+        { place: 1, lane: 1, method: 'finish' as const, atMs: 20_500 },
+        { place: 2, lane: 0, method: 'finish' as const, atMs: 20_500 },
+      ],
+    };
+    expect(followOutcome(fin, 1, 'en')).toBe('Finished 1st · 20.50 s'); // lane order alone would say 2nd
+    expect(followOutcome(fin, 0, 'en')).toBe('Finished 2nd · 20.50 s');
+    expect(followOutcome(racing([20_500, 20_500]), 1, 'en')).toBe('Finished 2nd · 20.50 s'); // no places yet: lane order
+  });
+
+  it('decision 39: following the leader shows "{n}" (after the triangle) while it runs, then the outcome', () => {
+    expect(followParts(racing([null, null, null, null]), 3, true, 'vi')).toEqual({ head: '4', out: null });
+    expect(followStatus(racing([null, null, null, 9_000]), 3, 'en', true)).toBe('4 · Finished 1st · 9.00 s');
+    expect(followParts(racing([null, null]), 1, false, 'en')).toEqual({ head: 'Following 2', out: null });
   });
 
   it('finish a: English ordinals', () => {

@@ -20,8 +20,8 @@ export const ordinal = (k: number): string => {
 type FollowSnap = Pick<Snapshot, 'state' | 'crossedAtMs' | 'places'>;
 
 /**
- * The outcome part, or null while the runner is still running: "Về đích thứ {k} · {t} giây" (k by crossing time, ties
- * by lane), "Hạng {p} · Chọn ngẫu nhiên" for a place filled by random pick, or "Chưa về đích" once the race ended.
+ * The outcome part, or null while the runner is still running: "Về đích thứ {k} · {t} giây" (k by crossing time; on an
+ * exact tie the engine's own place from the snapshot's places, else lane order: orchestrator ruling on RV-FE-S4-01), "Hạng {p} · Chọn ngẫu nhiên" for a place filled by random pick, or "Chưa về đích" once the race ended.
  */
 export function followOutcome(snap: FollowSnap, lane: number, lang: Lang): string | null {
   const s = arenaStrings[lang];
@@ -29,7 +29,13 @@ export function followOutcome(snap: FollowSnap, lane: number, lang: Lang): strin
   const t = times[lane];
   if (t !== null && t !== undefined) {
     let k = 1;
-    for (const [l, c] of times.entries()) if (c !== null && (c < t || (c === t && l < lane))) k++;
+    let tie = false;
+    for (const [l, c] of times.entries()) {
+      if (c !== null && (c < t || (c === t && l < lane))) k++;
+      if (c === t && l !== lane) tie = true;
+    }
+    const placed = tie ? snap.places?.find((p) => p.lane === lane && p.method === 'finish') : undefined;
+    if (placed) k = placed.place;
     return fill(s.fs_finished, { k, o: ordinal(k), t: timeText(t, lang) });
   }
   if (snap.state !== 'FINISHED' && snap.state !== 'WINNER_CELEBRATION') return null;
@@ -37,9 +43,16 @@ export function followOutcome(snap: FollowSnap, lane: number, lang: Lang): strin
   return pick ? `${fill(s.fs_place, { p: pick.place })} · ${s.picked}` : s.fs_dnf;
 }
 
+/**
+ * The line's two parts: the head, "Đang theo dõi {n}" for a selected runner or "{n}" after the triangle when the leader
+ * is followed (decision 39), shown at once; and the outcome once there is one.
+ */
+export function followParts(snap: FollowSnap, lane: number, leader: boolean, lang: Lang): { head: string; out: string | null } {
+  return { head: leader ? String(lane + 1) : fill(arenaStrings[lang].following, { n: lane + 1 }), out: followOutcome(snap, lane, lang) };
+}
+
 /** The whole line for a selected runner: "Đang theo dõi {n}", then the outcome when there is one. */
-export function followStatus(snap: FollowSnap, lane: number, lang: Lang): string {
-  const head = fill(arenaStrings[lang].following, { n: lane + 1 });
-  const out = followOutcome(snap, lane, lang);
+export function followStatus(snap: FollowSnap, lane: number, lang: Lang, leader = false): string {
+  const { head, out } = followParts(snap, lane, leader, lang);
   return out === null ? head : `${head} · ${out}`;
 }
