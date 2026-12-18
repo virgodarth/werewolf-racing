@@ -180,7 +180,8 @@ class ArenaScene extends Phaser.Scene {
   create(): void {
     this.scenery = this.add.graphics().setDepth(0);
     this.under = this.add.graphics().setDepth(1);
-    this.bar = this.add.graphics({ miterLimit: 1 }).setDepth(100); // Q-90 (b): the pre-4.3 cut joins; sdfShapes does not cover miter joins
+    // Q-90 (b), A-465: kept as Virgo accepted it; inert in 4.3.0 while sdfShapes is false, and strokeRect draws four lines with no joins
+    this.bar = this.add.graphics({ miterLimit: 1 }).setDepth(100);
     for (let i = 0; i < POOL; i++) {
       this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
       this.created++;
