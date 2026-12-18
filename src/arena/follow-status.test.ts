@@ -31,6 +31,22 @@ describe('the followed runner\'s finish (AC-FE-12)', () => {
     expect(followOutcome(racing([20_500, 20_500]), 1, 'en')).toBe('Finished 2nd · 20.50 s'); // no places yet: lane order
   });
 
+  it('RV-FE2-02: from FINISHED the place is the runner\'s row in rankings, as Final results prints it, ties across place 3 included', () => {
+    const row = (lane: number, crossedAtMs: number) => ({ lane, position: 1, crossedAtMs, dnf: false, roleId: 'V001' });
+    const fin = {
+      state: 'FINISHED' as const,
+      crossedAtMs: [9_000, 10_000, 11_000, 11_000],
+      places: [
+        { place: 1, lane: 0, method: 'finish' as const, atMs: 9_000 },
+        { place: 2, lane: 1, method: 'finish' as const, atMs: 10_000 },
+        { place: 3, lane: 3, method: 'finish' as const, atMs: 11_000 },
+      ],
+      rankings: [row(0, 9_000), row(1, 10_000), row(3, 11_000), row(2, 11_000)],
+    };
+    expect(followOutcome(fin, 3, 'en')).toBe('Finished 3rd · 11.00 s');
+    expect(followOutcome(fin, 2, 'en')).toBe('Finished 4th · 11.00 s'); // lane order alone would say 3rd
+  });
+
   it('decision 39: following the leader shows "{n}" (after the triangle) while it runs, then the outcome', () => {
     expect(followParts(racing([null, null, null, null]), 3, true, 'vi')).toEqual({ head: '4', out: null });
     expect(followStatus(racing([null, null, null, 9_000]), 3, 'en', true)).toBe('4 · Finished 1st · 9.00 s');

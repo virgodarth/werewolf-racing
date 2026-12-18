@@ -17,11 +17,12 @@ export const ordinal = (k: number): string => {
   return ['th', 'st', 'nd', 'rd'][k % 10] ?? 'th';
 };
 
-type FollowSnap = Pick<Snapshot, 'state' | 'crossedAtMs' | 'places'>;
+type FollowSnap = Pick<Snapshot, 'state' | 'crossedAtMs' | 'places'> & Partial<Pick<Snapshot, 'rankings'>>;
 
 /**
  * The outcome part, or null while the runner is still running: "Về đích thứ {k} · {t} giây" (k by crossing time; on an
- * exact tie the engine's own place from the snapshot's places, else lane order: orchestrator ruling on RV-FE-S4-01), "Hạng {p} · Chọn ngẫu nhiên" for a place filled by random pick, or "Chưa về đích" once the race ended.
+ * exact tie the engine's own place from the snapshot's places, else lane order: orchestrator ruling on RV-FE-S4-01; from
+ * FINISHED the runner's row in the snapshot's rankings, as Final results prints it, RV-FE2-02), "Hạng {p} · Chọn ngẫu nhiên" for a place filled by random pick, or "Chưa về đích" once the race ended.
  */
 export function followOutcome(snap: FollowSnap, lane: number, lang: Lang): string | null {
   const s = arenaStrings[lang];
@@ -36,6 +37,9 @@ export function followOutcome(snap: FollowSnap, lane: number, lang: Lang): strin
     }
     const placed = tie ? snap.places?.find((p) => p.lane === lane && p.method === 'finish') : undefined;
     if (placed) k = placed.place;
+    // RV-FE2-02: from FINISHED the rank is Final results' own (its row order), so a tie across place 3 matches it too
+    const ranked = snap.rankings?.findIndex((r) => r.lane === lane) ?? -1;
+    if (ranked >= 0) k = ranked + 1;
     return fill(s.fs_finished, { k, o: ordinal(k), t: timeText(t, lang) });
   }
   if (snap.state !== 'FINISHED' && snap.state !== 'WINNER_CELEBRATION') return null;

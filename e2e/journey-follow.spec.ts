@@ -10,6 +10,8 @@ const shot = async (page: Page, name: string) => {
 const input = (p: Page) => p.getByTestId('find-input');
 const status = (p: Page) => p.getByTestId('follow-status');
 const followBtn = (p: Page) => p.getByTestId('follow-leader');
+/** RV-FE2-01: the running leader's "[triangle] {n}", shown in the status's place, outside the live region. */
+const leadLine = (p: Page) => p.getByTestId('follow-lead');
 
 async function open(page: Page, query: string): Promise<void> {
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -92,9 +94,25 @@ test('follow b, c: the runner stays followed 30 s later; Follow leader then foll
   await input(page).fill('');
   await waitFrames(page, 3);
   await expect(status(page)).toHaveText('Đang theo dõi 77');
+  // RV-UX-R3-01: picking the runner already followed empties and rewrites the live status, so it is spoken again
+  await page.evaluate(() => {
+    const st = document.querySelector('[data-testid=follow-status]')!;
+    const w = window as unknown as { rewritten: boolean };
+    w.rewritten = false;
+    let emptied = false;
+    new MutationObserver(() => {
+      if (st.textContent === '') emptied = true;
+      else if (emptied) w.rewritten = true;
+    }).observe(st, { subtree: true, childList: true, characterData: true });
+  });
+  await select(page, 'Người chạy 77');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { rewritten: boolean }).rewritten)).toBe(true);
+  await expect(status(page)).toHaveText('Đang theo dõi 77');
   await followBtn(page).click();
   await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(status(page)).toHaveText(/^Dẫn đầu: \d+$/); // decision 39: "[triangle] {n}" while the leader runs
+  await expect(leadLine(page)).toHaveText(/^Dẫn đầu: \d+$/); // decision 39: "[triangle] {n}" while the leader runs
+  await expect(leadLine(page)).not.toHaveAttribute('aria-live');
+  await expect(status(page)).toHaveText(''); // RV-FE2-01: lead changes are not spoken by the live status
   // the crown moves with the lead in the same frame: over 240 frames the crowned tag is always rank 1 of the list
   const mismatches = await page.evaluate(
     () =>
@@ -138,7 +156,7 @@ test('follow d: the follow is kept through FINISHED until Verification; a new ra
   });
   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
   await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(status(page)).toHaveText(/^Leader: \d+$/); // the leader followed again (decision 39)
+  await expect(leadLine(page)).toHaveText(/^Leader: \d+$/); // the leader followed again (decision 39)
 });
 
 test('follow e: selecting sends no engine command; a run with selections gives the same calls, places and crossing times', async ({ browser }) => {
@@ -237,8 +255,11 @@ test('finish: in follow-leader mode the status opens with the triangle and the n
   test.setTimeout(150_000);
   await open(page, 'n=12&seed=5&clock=30&lang=en');
   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
-  await expect(status(page)).toHaveText(/^Leader: \d+$/); // decision 39: "[triangle] {n}" while it runs
+  await expect(leadLine(page)).toHaveText(/^Leader: \d+$/); // decision 39: "[triangle] {n}" while it runs
+  await expect(status(page)).toHaveText(''); // RV-FE2-01: not in the live region while running
   await expect(status(page)).toHaveText(/^Leader: \d+ · Finished 1st · \d+\.\d\d s$/, { timeout: 60_000 });
+  await expect(status(page)).toHaveAttribute('aria-atomic', 'true'); // the outcome is read with the number
+  await expect(leadLine(page)).toBeHidden();
   await expect(status(page).locator('.ar-follow-out')).toHaveCSS('color', 'rgb(255, 210, 63)'); // decision 38: signal
   await expect(status(page).locator('[data-icon=triangle]')).toBeVisible();
   await shot(page, 'follow-leader-finished-en');

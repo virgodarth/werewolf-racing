@@ -166,6 +166,13 @@ export class Overlay {
   /** FR-108, Q-53: the follow status under the find field, a polite live region announced once per change. */
   private readonly followStatus = el('div', 'ar-follow-status', 'follow-status');
   private readonly followStatusIcon = icon('triangle', 'ar-bar-icon');
+  /**
+   * RV-FE2-01: the running leader's "[triangle] {n}" (decision 39), visible in the status's place but not live, so each
+   * lead change is not spoken on top of the throttled lead banner. Its outcome goes to the live status.
+   */
+  private readonly followLead = el('div', 'ar-follow-status', 'follow-lead');
+  private readonly followLeadSr = el('span', 'ar-sr-only');
+  private readonly followLeadText = el('span');
   /** RV-UX-Sc-10: "Dẫn đầu:" before the bare number in follow-leader mode, for screen readers only. */
   private readonly followStatusSr = el('span', 'ar-sr-only');
   private readonly followStatusText = el('span');
@@ -224,6 +231,9 @@ export class Overlay {
     this.follow.type = 'button';
     this.follow.setAttribute('aria-pressed', 'true');
     this.followStatus.setAttribute('aria-live', 'polite');
+    this.followStatus.setAttribute('aria-atomic', 'true'); // an outcome is read with the runner's number (RV-FE2-01)
+    this.followLead.append(icon('triangle', 'ar-bar-icon'), this.followLeadSr, this.followLeadText);
+    this.followLead.hidden = true;
     this.followStatus.append(this.followStatusIcon, this.followStatusSr, this.followStatusText, this.followStatusOut);
     this.followStatus.classList.add('empty'); // never `hidden`: the live region is in the tree before its text (RV-UX-Sc-02)
     this.findOff.id = 'ar-find-off';
@@ -267,7 +277,7 @@ export class Overlay {
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
     this.banner.hidden = true;
     this.leadLive.setAttribute('aria-live', 'polite');
-    this.root.append(this.archEls.start, this.archEls.finish, this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.progress, findBox, this.pinLabel);
+    this.root.append(this.archEls.start, this.archEls.finish, this.markerLayer, this.tagLayer, this.banner, this.leadLive, top, boardBox, this.followStatus, this.followLead, this.progress, findBox, this.pinLabel);
     parent.append(this.root);
     this.applyStatic();
     // Names are fitted against the loaded webfont, not the fallback measured before the swap (RV-UX-07).
@@ -331,6 +341,10 @@ export class Overlay {
 
   private pick(lane: number): void {
     if (!this.last) return;
+    // RV-UX-R3-01: emptied now and rewritten on the next frame, so picking the runner already followed is spoken too
+    this.followStatusText.textContent = '';
+    this.followStatusOut.textContent = '';
+    this.shown.cut = '';
     // RV-UX-Sc-01: the follow status, which stays in the tree, announces "Đang theo dõi {n}" once; the find line goes
     // quiet so the selection is not spoken twice, nor as the "Đã tìm thấy" already heard while typing.
     this.say(null);
@@ -423,12 +437,17 @@ export class Overlay {
     const key = `${parts?.head ?? ''}|${parts?.out ?? ''}|${st?.leader ?? ''}`;
     if (key !== this.shown.cut) {
       this.shown.cut = key;
-      this.followStatusSr.textContent = st?.leader ? `${this.strings.leader}: ` : '';
-      this.followStatusText.textContent = parts?.head ?? '';
-      this.followStatusOut.textContent = parts?.out ? ` · ${parts.out}` : '';
+      const leadRunning = !!st?.leader && parts !== null && parts.out === null;
+      const live = leadRunning ? null : parts;
+      this.followStatusSr.textContent = live && st?.leader ? `${this.strings.leader}: ` : '';
+      this.followStatusText.textContent = live?.head ?? '';
+      this.followStatusOut.textContent = live?.out ? ` · ${live.out}` : '';
       this.followStatusIcon.style.display = st?.leader ? '' : 'none';
-      this.followStatus.classList.toggle('empty', !parts);
+      this.followStatus.classList.toggle('empty', !live);
       if (st) this.followStatus.dataset.lane = String(st.lane);
+      this.followLead.hidden = !leadRunning;
+      this.followLeadText.textContent = leadRunning ? (parts?.head ?? '') : '';
+      this.followLeadSr.textContent = leadRunning ? `${this.strings.leader}: ` : '';
     }
   }
 
