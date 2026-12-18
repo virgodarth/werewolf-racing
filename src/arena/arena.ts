@@ -204,9 +204,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   parent.append(root);
 
   const scene = new ArenaScene('arena');
-  // Phaser's VisibilityHandler assigns window.onblur and onfocus; the host's own handlers come back on destroy (RV-FE-17).
-  const hostBlur = window.onblur;
-  const hostFocus = window.onfocus;
   let phaser: Phaser.Game;
   try {
     phaser = new Phaser.Game({
@@ -739,8 +736,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       phaser.destroy(true);
       if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
       root.remove();
-      window.onblur = hostBlur;
-      window.onfocus = hostFocus;
     },
   };
   traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
