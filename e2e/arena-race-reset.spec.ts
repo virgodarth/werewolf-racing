@@ -85,3 +85,23 @@ test('AC-FE-02 (CH-05): hide, show, blur and focus reach Phaser; our loop keeps 
   expect(await glDraws(page)).toBe(gl); // d
   expect(errors).toEqual([]); // e
 });
+
+test('AC-FE-05 b (Q-90): the progress-bar Graphics reaches Phaser with miterLimit 1; the other Graphics keep the default', async ({ page }) => {
+  // Test-only probe: a setter on Object.prototype records each value Phaser's Graphics constructor assigns to
+  // defaultMiterLimit, so a misspelt or dropped option shows here, where the held views cannot see it.
+  await page.addInitScript(() => {
+    const seen: number[] = [];
+    (window as unknown as { __miter: number[] }).__miter = seen;
+    Object.defineProperty(Object.prototype, 'defaultMiterLimit', {
+      configurable: true,
+      set(this: object, v: number) {
+        seen.push(v);
+        Object.defineProperty(this, 'defaultMiterLimit', { value: v, writable: true, configurable: true, enumerable: true });
+      },
+    });
+  });
+  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
+  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
+  const seen = await page.evaluate(() => (window as unknown as { __miter: number[] }).__miter);
+  expect(seen).toEqual([10, 10, 1]); // ArenaScene.create: scenery, under, bar (arena.ts:181-183)
+});
