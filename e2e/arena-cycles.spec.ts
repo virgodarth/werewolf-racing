@@ -87,3 +87,31 @@ test('d: destroy removes the canvas, the overlay and the textures, stops the loo
   expect(await hostKept()).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('AC-FE-04 c: a host onblur/onfocus pair set before mount is the same after destroy, and after a second mount and destroy', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  type Host = { __host: { blur: () => void; focus: () => void } };
+  await page.addInitScript(() => {
+    const pair = { blur: () => {}, focus: () => {} };
+    (window as unknown as Host).__host = pair;
+    window.onblur = pair.blur;
+    window.onfocus = pair.focus;
+  });
+  const hostKept = () => page.evaluate(() => {
+    const h = (window as unknown as Host).__host;
+    return window.onblur === h.blur && window.onfocus === h.focus;
+  });
+  await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
+  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+  await page.evaluate(() => window.__arenaTest!.destroy());
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(await hostKept()).toBe(true);
+  await page.evaluate(() => window.__arenaTest!.remount());
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await waitFrames(page, 20);
+  await page.evaluate(() => window.__arenaTest!.destroy());
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(await hostKept()).toBe(true);
+  expect(errors).toEqual([]);
+});
