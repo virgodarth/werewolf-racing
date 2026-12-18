@@ -87,6 +87,23 @@ function rect(g: G, x: number, y: number, w: number, h: number, xa: number, xb: 
 }
 
 /**
+ * A circle clipped to [xa, xb): whole when it lies inside, or when only the screen edge cuts it; else drawn as half-
+ * scenery-px row slices, so a crown in a blend column stops at the column (RV-FE-S1-02, RV-UX-Sa-01).
+ */
+function disc(g: G, cx: number, cy: number, r: number, xa: number, xb: number): void {
+  if ((cx - r >= xa || xa <= 0) && (cx + r <= xb || xb >= W)) {
+    g.fillCircle(cx, cy, r);
+    return;
+  }
+  const dy = px * 0.5;
+  for (let y = -r; y < r; y += dy) {
+    const m = y + dy / 2;
+    const half = Math.sqrt(Math.max(0, r * r - m * m));
+    rect(g, cx - half, cy + y, half * 2, dy, xa, xb);
+  }
+}
+
+/**
  * RV-FE-S1-01, RV-UX-Sa-02: a layer's cells by world index. Cell k stands at `off + k * step` (`off` is the layer's
  * unwrapped offset), so its pattern belongs to the world cell and never jumps when the layer moves. `fn` runs for each
  * cell whose drawing, `left` px before and `right` px after x, meets [xa, xb) (RV-FE-S1-02: culled by extent).
@@ -138,7 +155,10 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     g.fillStyle(bark);
     rect(g, x - px * 2, SKY_END - px * 2, px * 4, FENCE_TOP - SKY_END + px * 2, xa, xb);
     for (const [dx, len] of [[-px * 9, 9], [-px * 6, 12], [px * 6, 10], [px * 9, 7]] as const) rect(g, x + dx, SKY_END + px * 3, px * 0.5 + 1, px * len, xa, xb);
-    g.fillStyle(banyanLeaf).fillCircle(x, SKY_END - px * 4, px * 9).fillCircle(x - px * 8, SKY_END, px * 6).fillCircle(x + px * 8, SKY_END, px * 6);
+    g.fillStyle(banyanLeaf);
+    disc(g, x, SKY_END - px * 4, px * 9, xa, xb);
+    disc(g, x - px * 8, SKY_END, px * 6, xa, xb);
+    disc(g, x + px * 8, SKY_END, px * 6, xa, xb);
   });
 }
 
@@ -240,8 +260,10 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
   // the waterwheel, far off on the channel, with four spokes (RV-UX-Sa-06)
   const cy = FENCE_TOP - px * 6;
   cells(p.mid + 120, 240, xa, xb, px * 3, px * 3, (x) => {
-    g.fillStyle(wheel).fillCircle(x, cy, px * 3);
-    g.fillStyle(channel).fillCircle(x, cy, px * 1.5);
+    g.fillStyle(wheel);
+    disc(g, x, cy, px * 3, xa, xb);
+    g.fillStyle(channel);
+    disc(g, x, cy, px * 1.5, xa, xb);
     g.fillStyle(wheel);
     rect(g, x - px * 3, cy - 0.5, px * 6, 1, xa, xb);
     rect(g, x - 0.5, cy - px * 3, 1, px * 6, xa, xb);
@@ -290,7 +312,9 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
   cells(p.near, 560, xa, xb, px * 6, px * 11, (x) => {
     g.fillStyle(bark);
     rect(g, x, SKY_END - px * 2, px * 2, FENCE_TOP - SKY_END + px * 2, xa, xb);
-    g.fillStyle(leaf).fillCircle(x + px, SKY_END - px * 4, px * 7).fillCircle(x + px * 6, SKY_END - px * 1, px * 5);
+    g.fillStyle(leaf);
+    disc(g, x + px, SKY_END - px * 4, px * 7, xa, xb);
+    disc(g, x + px * 6, SKY_END - px * 1, px * 5, xa, xb);
   });
 }
 

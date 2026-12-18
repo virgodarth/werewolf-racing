@@ -39,7 +39,7 @@ const LAYERS: [setting: number, colour: string, k: number][] = [
   [0, SCENE.s1.far[0], 0.15], [0, SCENE.s1.props[0], 0.3], [0, SCENE.s1.props[5], 0.5],
   [1, SCENE.s2.far[0], 0.15], [1, SCENE.s2.far[1], 0.15], [1, SCENE.s2.props[2], 0.3], [1, SCENE.s2.props[4], 0.5],
   [2, SCENE.s3.far[0], 0.15], [2, SCENE.s3.far[1], 0.15], [2, SCENE.s3.props[1], 0.3], [2, SCENE.s3.props[3], 0.5],
-  [3, SCENE.s4.far[0], 0.15], [3, SCENE.s4.far[1], 0.15], [3, SCENE.s4.props[1], 0.5],
+  [3, SCENE.s4.far[0], 0.15], [3, SCENE.s4.far[1], 0.15], [3, SCENE.s4.ground[0], 0.3], [3, SCENE.s4.props[1], 0.5],
   [4, SCENE.s5.far[0], 0.15], [4, SCENE.s5.far[1], 0.15], [4, SCENE.s5.props[0], 0.5], [4, SCENE.s5.props[1], 0.5],
 ];
 
@@ -76,6 +76,17 @@ describe('props and landmarks leave the screen smoothly (RV-FE-S1-02, RV-FE-S1-0
         const a = area(draw(center, t), c);
         expect(Math.abs(a - prev), `S${s + 1} ${colour} at travel ${t}`).toBeLessThan(25);
         prev = a;
+      }
+    }
+  });
+
+  it('in a blend, the setting going out never paints past the dithered edge, its round crowns included', () => {
+    // at the 0.5 point the edge spans 0.4 W ± 24 scenery px; S1's banyan crowns, S2's wheel and S3's tree crowns are discs
+    const hi = 0.4 * W + SCENERY_PX * 24 + 1e-6;
+    for (const [center, colours] of [[0.2, [SCENE.s1.props[5], SCENE.s1.props[0]]], [0.4, [SCENE.s2.props[2], SCENE.s2.props[4]]], [0.6, [SCENE.s3.props[2], SCENE.s3.props[3]]]] as const) {
+      for (let t = 0; t < 1200; t += 4) {
+        const out = draw(center, t).filter((f) => colours.map(hex).includes(f.c) && f.y + f.h < TRACK_TOP);
+        for (const f of out) expect(f.x + f.w, `centre ${center} travel ${t}`).toBeLessThanOrEqual(hi);
       }
     }
   });
