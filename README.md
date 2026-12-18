@@ -370,18 +370,18 @@ The track scenery tells the room where the race is. Five code-drawn settings fol
 
 Each boundary blends over 4% of the track. The header label "Vị trí: ..." (EN "Location: ...") changes 0.5% past a boundary in the direction of travel, so it does not flicker. `src/arena/journey.ts` holds the plan as a pure function of the camera view.
 
-Marks tell the room where the runners are:
+Marks:
 
 - A start arch (XUẤT PHÁT / START) at 0%, a bridge at 50% ("Nửa đường" / "Halfway") and a finish arch (ĐÍCH / FINISH) at 100%.
 - The leader's tag carries a crown, a number and the leader's percentage. A runner the host follows carries a triangle and a number. A runner who is both gets one combined tag.
 - The runner number is the lane plus 1. It shows on those tags, on the bar labels, in the find rows and in the follow status, and nowhere else.
-- Each full-size tag carries the role name as a second line, in the interface language (22 code points at most). On the dense frame of 200 runners at 30% the shipped layout shows 21 of 50 tags with no overlap (Virgo accepted that count on 2026-12-18).
+- Each full-size tag carries the role name as a second line, in the interface language (22 code points at most). On the dense frame of 200 runners at 30% the shipped layout shows 21 of 50 tags with no overlap.
 
 Find by number: type 7 or "Runner 7" in the find field and runner 7 comes first, then name matches, at most 10. Digits alone read as a number, so "007" is runner 7.
 
-Persistent follow: a runner you pick stays followed until you pick another or press "Theo dõi dẫn đầu" (EN "Follow leader"). A new race clears it. The status line under the find field reads "Đang theo dõi {n}". When the followed runner crosses the line it shows the finishing place and the engine's time ("Về đích thứ {k} · {t} giây"), and the camera holds at the line. If the clock ran out, it shows the place and "Chọn ngẫu nhiên". The time comes from `snapshot().crossedAtMs`, a read-only copy of a value the engine already keeps, so it equals Final results.
+Persistent follow: a runner you pick stays followed until you pick another or press "Theo dõi dẫn đầu" (EN "Follow leader"). A new race clears it, but "Đếm lại" (countdown restarted with the same seed) keeps the followed runner. The status line under the find field reads "Đang theo dõi {n}" for a picked runner, and "[triangle] {n}" while the leader is followed. When the followed runner crosses the line it shows the finishing place and the engine's time ("Về đích thứ {k} · {t} giây"), and the camera holds at the line. If the clock ran out, it shows the place and "Chọn ngẫu nhiên". The time comes from `snapshot().crossedAtMs`, a read-only copy of a value the engine already keeps, so it equals Final results.
 
-Reduced motion: with the system setting "reduce motion" on, parallax, moving details and confetti stand still. Blends and the label still follow position.
+Reduced motion: with the system setting "reduce motion" on, parallax and moving details stand still and there is no confetti. A change from one place to the next is a cut in one frame, not a sweep. The label still follows position.
 
 Scenery never changes the race. It reads the camera view and wall-clock animation phase only, never the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
 
