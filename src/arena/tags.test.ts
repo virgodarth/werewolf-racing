@@ -165,9 +165,44 @@ describe('marks: runner number, key tags, icons and pointer (AC-FE-08)', () => {
     expect(tags.find((t) => t.lane === 60)!.hidden).toBe(false);
     expect(tags.find((t) => t.lane === 61)!.hidden).toBe(false);
     const shown = tags.filter((t) => !t.hidden);
-    const plainShown = shown.filter((t) => t.kind === 'plain');
-    for (const k of shown.filter((t) => t.kind !== 'plain'))
-      for (const p of plainShown) expect(k.x < p.x + p.w && p.x < k.x + k.w && k.y < p.y + p.h && p.y < k.y + k.h).toBe(false);
+    // RV-FE-S5-06: every pair of shown tags, the two key tags with each other included
+    for (let i = 0; i < shown.length; i++)
+      for (let j = i + 1; j < shown.length; j++) {
+        const [a, b] = [shown[i]!, shown[j]!];
+        expect(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).toBe(false);
+      }
+  });
+
+  it('RV-FE-S2-01, S2-03: a stacked leader tag wider than the followed one stays clear of the list and carries no stray pointer', () => {
+    const board = { x0: 1000, y0: 56, x1: 1264, y1: 400 };
+    const widths: Record<number, number> = { 1: 60, 0: 140 };
+    const hits = (t: { x: number; y: number; w: number; h: number }) => t.x < board.x1 && board.x0 < t.x + t.w && t.y < board.y1 && board.y0 < t.y + t.h;
+    // the followed runner just right of the list's left edge, the leader just behind it in the same row
+    const tags = layoutTags({ figures: [fig(1, 1040, 300), fig(0, 1060, 300)], order: [0, 1], leader: 0, followed: 1, size: (l) => ({ w: widths[l]!, h: 20 }), area: AREA, avoid: [board] });
+    const [f, l] = [tags.find((t) => t.lane === 1)!, tags.find((t) => t.lane === 0)!];
+    expect([f.hidden, l.hidden]).toEqual([false, false]);
+    expect(hits(f)).toBe(false);
+    expect(hits(l)).toBe(false);
+    expect(f.x < l.x + l.w && l.x < f.x + f.w && f.y < l.y + l.h && l.y < f.y + f.h).toBe(false);
+    expect(l.y + l.h).toBeLessThanOrEqual(f.y); // stacked above
+    expect(l.pointer).toBeNull();
+    expect(f.pointer).toBe('right');
+  });
+
+  it('RV-FE-S2-02: at the area\'s top a stacked leader tag goes below the followed one, not above the area', () => {
+    const top = { x0: 0, y0: 48, x1: 1280, y1: 656 };
+    const tags = layoutTags({ figures: [fig(1, 500, 80, 20), fig(0, 505, 80, 20)], order: [0, 1], leader: 0, followed: 1, size: () => size, area: top });
+    for (const t of tags) expect(t.y).toBeGreaterThanOrEqual(top.y0);
+    const [f, l] = [tags.find((t) => t.lane === 1)!, tags.find((t) => t.lane === 0)!];
+    expect(f.x < l.x + l.w && l.x < f.x + f.w && f.y < l.y + l.h && l.y < f.y + f.h).toBe(false);
+  });
+
+  it('RV-UX-Sb-01: a key tag whose figure is at or past the right edge stays inside the area', () => {
+    for (const x of [1270, 1290, 1400]) {
+      const [t] = layoutTags({ figures: [fig(0, x, 300)], order: [0], leader: 0, followed: null, size: () => size, area: AREA });
+      expect(t!.x + t!.w).toBeLessThanOrEqual(AREA.x1);
+      expect(t!.hidden).toBe(false);
+    }
   });
 });
 
@@ -242,6 +277,7 @@ describe('role line on tags (AC-FE-16, AC-FE-17)', () => {
     // key tags keep both lines and never hide, even right on top of each other
     const k = layoutTags({ figures: [fig(1, 400, 300), fig(2, 400, 301)], order: [1, 2], leader: 2, followed: 1, size: sizeOf, area: AREA, roleLines });
     expect(k.map((t) => [t.lane, t.role, t.hidden])).toEqual([[1, true, false], [2, true, false]]);
+    expect(overlaps(k)).toBe(0); // RV-FE-S5-06
   });
 
   it('role c: collisions use the height of the lines shown; tags outside the role set stay one line', () => {

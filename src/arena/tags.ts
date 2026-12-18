@@ -1,5 +1,6 @@
 // Floating name tags (FR-52, A-145, A-146, A-173): text and placement. The overlay sets the text with textContent
-// (R-016); this module only cuts the text and places boxes. Tags carry the name only, never a rank (A-187).
+// (R-016); this module only cuts the text and places boxes. A tag carries the name and, on a second line, the role
+// (FR-113); never a rank (A-187).
 import type { Box } from './draw';
 
 export const TAG_MAX = 18;
@@ -125,7 +126,8 @@ interface Spot {
 function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean): Spot {
   const p = ptr ? TAG_POINTER : 0;
   const figH = f.box.y1 - f.box.y0;
-  const behindX = f.box.x0 - GAP - (w + p);
+  // RV-UX-Sb-01: a figure at or past the right edge keeps its tag inside the area
+  const behindX = Math.min(f.box.x0 - GAP - (w + p), area.x1 - (w + p));
   if (behindX >= area.x0) return { x: behindX, y: clamp(f.box.y1 - figH * AT_HEIGHT - h / 2, area.y0, area.y1 - h), w: w + p, h, pointer: ptr ? 'right' : null };
   // above the head, its right end no further forward than the figure's front
   const x = clamp(f.box.x1 - w, area.x0, area.x1 - w);
@@ -141,7 +143,7 @@ export function layoutTags(input: TagInput): PlacedTag[] {
   for (const l of [followed, leader, ...input.order]) if (l !== null && byLane.has(l) && !walk.includes(l)) walk.push(l);
   const shown: Box[] = [];
   const out: PlacedTag[] = [];
-  let followedTag: { x: number; y: number } | null = null;
+  let followedTag: Box | null = null;
   for (const lane of walk.slice(0, TAG_CAP)) {
     const f = byLane.get(lane) as TagFigure;
     const kind: TagKind = lane === leader ? (lane === followed ? 'both' : 'leader') : lane === followed ? 'followed' : 'plain';
@@ -159,11 +161,19 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
     // Checked after the move above, so a tag moved out from under the list still stacks (RV-FE2-04).
+    let pointer = spot.pointer;
     if ((kind === 'leader' || kind === 'both') && followedTag && hit(box, shown[0] as Box)) {
-      // the leader's tag stacks directly above the followed runner's
-      x = followedTag.x;
-      y = followedTag.y - h;
+      // the leader's tag stacks directly above the followed runner's (below it at the area's top, RV-FE-S2-02),
+      // right-aligned with it so a wider leader tag reaches away from the list, not under it (RV-FE-S2-01)
+      x = clamp(followedTag.x1 - w, area.x0, area.x1 - w);
+      y = followedTag.y0 - h < area.y0 ? followedTag.y1 : followedTag.y0 - h;
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
+      const stillUnder = covered(box);
+      if (stillUnder) {
+        x = clamp(stillUnder.x0 - GAP - w, area.x0, area.x1 - w);
+        box = { x0: x, y0: y, x1: x + w, y1: y + h };
+      }
+      pointer = null; // its first spot's pointer would point beside the followed tag (RV-FE-S2-03)
     }
     if (!always && role && (shown.some((s) => hit(s, box)) || covered(box))) {
       // FR-116: a crowded plain tag first drops its role line
@@ -183,8 +193,8 @@ export function layoutTags(input: TagInput): PlacedTag[] {
     }
     const hidden = !always && (shown.some((s) => hit(s, box)) || !!covered(box));
     if (!hidden) shown.push(box);
-    if (kind === 'followed') followedTag = { x, y };
-    out.push({ lane, x, y, kind, hidden, small, role, w, h, pointer: spot.pointer });
+    if (kind === 'followed') followedTag = box;
+    out.push({ lane, x, y, kind, hidden, small, role, w, h, pointer: kind === 'plain' ? spot.pointer : pointer });
   }
   return out;
 }
