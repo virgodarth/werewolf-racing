@@ -6,7 +6,7 @@ import type Phaser from 'phaser';
 import { hex, SCENE, type SettingPalette } from '../styles/scene';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
-import { screenX, type View } from './camera';
+import { screenX, worldAt, type View } from './camera';
 import { planJourney, settingAt, type JourneyPlan, type Setting } from './journey';
 import { ditherSpecks, type FinishLook, planScenery, SCENERY_PX, type SceneryPlan } from './scenery';
 
@@ -50,17 +50,27 @@ export const COLOR = {
 type G = Phaser.GameObjects.Graphics;
 const px = SCENERY_PX;
 /** The fence line: a rail 3 scenery px above the track and posts 5 px tall (built geometry). */
-const FENCE_TOP = TRACK_TOP - px * 5;
+export const FENCE_TOP = TRACK_TOP - px * 5;
 /** Blend front edge: 48 scenery px of 2 x 2 blocks (FR-91). */
 const EDGE = px * 48;
 const BLOCK = px * 2;
 const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
 const mod = (v: number, m: number) => ((v % m) + m) % m;
 
-const PALETTE: Record<Setting, SettingPalette> = { 0: SCENE.s1, 1: SCENE.s2, 2: SCENE.s3, 3: SCENE.s4, 4: SCENE.s5 };
-const skyOf = (s: Setting) => PALETTE[s].sky;
-const groundOf = (s: Setting) => hex(PALETTE[s].ground[0]);
-const fenceOf = (s: Setting) => hex(PALETTE[s].fence);
+/** The palettes as numbers, parsed once (RV-FE-S1-05). */
+interface Pal {
+  sky: readonly string[];
+  far: readonly number[];
+  ground: readonly number[];
+  props: readonly number[];
+  fence: number;
+}
+const pal = (s: SettingPalette): Pal => ({ sky: s.sky, far: s.far.map(hex), ground: s.ground.map(hex), props: s.props.map(hex), fence: hex(s.fence) });
+const PAL: Record<Setting, Pal> = { 0: pal(SCENE.s1), 1: pal(SCENE.s2), 2: pal(SCENE.s3), 3: pal(SCENE.s4), 4: pal(SCENE.s5) };
+const SHIRTS = SCENE.shirts.map(hex);
+/** RV-UX-Sa-10: white confetti on the S5 sky is 1.49:1, so the finish leaves it out. */
+const CONFETTI = SCENE.confetti.filter((c) => c !== '#FFFFFF').map(hex);
+const n = (v: number | undefined) => v as number;
 
 const lerp = (a: string, b: string, w: number) => {
   const ca = hex(a);
@@ -75,35 +85,43 @@ function rect(g: G, x: number, y: number, w: number, h: number, xa: number, xb: 
   const r = Math.min(x + w, xb);
   if (r > l) g.fillRect(l, y, r - l, h);
 }
-const within = (x: number, xa: number, xb: number) => x >= xa && x < xb;
+
+/**
+ * RV-FE-S1-01, RV-UX-Sa-02: a layer's cells by world index. Cell k stands at `off + k * step` (`off` is the layer's
+ * unwrapped offset), so its pattern belongs to the world cell and never jumps when the layer moves. `fn` runs for each
+ * cell whose drawing, `left` px before and `right` px after x, meets [xa, xb) (RV-FE-S1-02: culled by extent).
+ */
+function cells(off: number, step: number, xa: number, xb: number, left: number, right: number, fn: (x: number, k: number) => void): void {
+  for (let k = Math.floor((xa - right - off) / step); off + k * step - left < xb; k++) {
+    const x = off + k * step;
+    if (x + right > xa) fn(x, k);
+  }
+}
 
 /** S1 Quảng trường làng: hills and a communal-house roof (0.15); earth with houses and striped awnings (0.3); a banyan (0.5). */
 function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
-  const [wall, roof, awnA, awnB, commRoof, banyanLeaf, bark] = SCENE.s1.props.map(hex) as [number, number, number, number, number, number, number];
-  const farShift = mod(p.far, 360);
-  g.fillStyle(hex(SCENE.s1.far[0]));
-  for (let x = -360 + farShift; x < xb; x += px * 5) {
-    const k = Math.floor((x - farShift) / (px * 5));
-    const h = 8 + ((k * 7) % 9);
+  const P = PAL[0];
+  const [wall, roof, awnA, awnB, commRoof, banyanLeaf, bark] = P.props as [number, number, number, number, number, number, number];
+  g.fillStyle(n(P.far[0]));
+  cells(p.far, px * 5, xa, xb, 0, px * 5, (x, k) => {
+    const h = 8 + mod(k * 7, 9);
     rect(g, x, SKY_END - h * px * 0.6, px * 5, h * px * 0.6, xa, xb);
-  }
+  });
   // the communal house (đình): a wide curved roof on the far layer, once per 360 px
-  for (let x = -360 + farShift + 150; x < xb + 80; x += 360) {
-    g.fillStyle(hex(SCENE.s1.far[1]));
+  cells(p.far + 150, 360, xa, xb, px * 16, px * 16, (x) => {
+    g.fillStyle(n(P.far[1]));
     rect(g, x - px * 14, SKY_END - px * 7, px * 28, px * 3, xa, xb);
     g.fillStyle(commRoof);
     rect(g, x - px * 10, SKY_END - px * 10, px * 20, px * 3, xa, xb);
     rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
     rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
-  }
+  });
   const stripH = TRACK_TOP - SKY_END;
-  g.fillStyle(hex(SCENE.s1.ground[0]));
+  g.fillStyle(n(P.ground[0]));
   rect(g, 0, SKY_END, W, stripH, xa, xb);
   // houses with striped awnings along the square
-  const midShift = mod(p.mid, 280);
-  for (let x = -280 + midShift + 40; x < xb + 80; x += 140) {
-    if (x + px * 18 < xa || x > xb) continue;
-    const y = SKY_END + stripH * 0.25;
+  const y = SKY_END + stripH * 0.25;
+  cells(p.mid + 40, 140, xa, xb, px, px * 18, (x) => {
     g.fillStyle(wall);
     rect(g, x, y, px * 16, px * 12, xa, xb);
     g.fillStyle(roof);
@@ -114,164 +132,172 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     }
     g.fillStyle(bark);
     rect(g, x + px * 6, y + px * 8, px * 3, px * 4, xa, xb);
-  }
-  // the banyan (0.5): a wide crown on a thick trunk, rising above the fence line into the sky
-  const nearShift = mod(p.near, 520);
-  for (let x = -520 + nearShift + 260; x < xb + 80; x += 520) {
-    if (x + px * 14 < xa || x - px * 14 > xb) continue;
+  });
+  // the banyan (0.5): a wide crown on a thick trunk with aerial roots, rising above the fence line into the sky
+  cells(p.near + 260, 520, xa, xb, px * 14, px * 14, (x) => {
     g.fillStyle(bark);
     rect(g, x - px * 2, SKY_END - px * 2, px * 4, FENCE_TOP - SKY_END + px * 2, xa, xb);
-    g.fillStyle(banyanLeaf);
-    if (within(x, xa, xb)) g.fillCircle(x, SKY_END - px * 4, px * 9).fillCircle(x - px * 8, SKY_END, px * 6).fillCircle(x + px * 8, SKY_END, px * 6);
-  }
+    for (const [dx, len] of [[-px * 9, 9], [-px * 6, 12], [px * 6, 10], [px * 9, 7]] as const) rect(g, x + dx, SKY_END + px * 3, px * 0.5 + 1, px * len, xa, xb);
+    g.fillStyle(banyanLeaf).fillCircle(x, SKY_END - px * 4, px * 9).fillCircle(x - px * 8, SKY_END, px * 6).fillCircle(x + px * 8, SKY_END, px * 6);
+  });
 }
 
 /** S4 Rừng tre: the ridge (0.15), dense culms with nodes (0.3) and the bamboo frame's tall culms into the sky (0.5). */
 function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
-  const [node, tall] = SCENE.s4.props.map(hex) as [number, number];
-  const farShift = mod(p.far, 300);
-  for (const [color, base, step] of [[hex(SCENE.s4.far[0]), 14, 7], [hex(SCENE.s4.far[1]), 8, 5]] as const) {
+  const P = PAL[3];
+  const [node, tall] = P.props as [number, number];
+  for (const [color, base, step] of [[n(P.far[0]), 14, 7], [n(P.far[1]), 8, 5]] as const) {
     g.fillStyle(color);
-    for (let x = -300 + farShift; x < xb; x += px * step) {
-      const k = Math.floor((x - farShift) / (px * step));
-      const h = base + ((k * 3) % 5) * 1.5;
+    cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
+      const h = base + mod(k * 3, 5) * 1.5;
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
-    }
+    });
   }
   const stripH = TRACK_TOP - SKY_END;
-  g.fillStyle(hex(SCENE.s4.ground[1]));
+  g.fillStyle(n(P.ground[1]));
   rect(g, 0, SKY_END, W, stripH, xa, xb);
-  const midShift = mod(p.mid, 60);
-  for (let x = -60 + midShift; x < xb; x += px * 3) {
-    const k = Math.floor((x - midShift) / (px * 3));
-    g.fillStyle(hex(SCENE.s4.ground[mod(k, 2)] as string));
-    rect(g, x, SKY_END + (mod(k * 5, 7) * px), px * 2, stripH, xa, xb);
+  // RV-UX-Sa-08: culms 12 px apart (1280), nodes every 20 scenery px, so the grove shimmers less on a projector
+  cells(p.mid, px * 4.5, xa, xb, 0, px * 2, (x, k) => {
+    g.fillStyle(n(P.ground[mod(k, 2)]));
+    rect(g, x, SKY_END + mod(k * 5, 7) * px, px * 2, stripH, xa, xb);
     g.fillStyle(node);
-    for (let y = SKY_END + px * (4 + mod(k, 3) * 2); y < FENCE_TOP; y += px * 10) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
-  }
+    for (let y = SKY_END + px * (4 + mod(k, 3) * 2); y < FENCE_TOP; y += px * 20) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
+  });
   // the bamboo frame: tall culms on the far side, from the fence line up into the sky
-  const nearShift = mod(p.near, 120);
-  for (let x = -120 + nearShift; x < xb + 20; x += 40) {
-    const k = Math.floor((x - nearShift) / 40);
-    if (!within(x, xa, xb)) continue;
+  cells(p.near, 40, xa, xb, px * 3, px * 5, (x, k) => {
     const top = AREA.y0 + px * (2 + mod(k * 7, 9));
-    g.fillStyle(tall).fillRect(x, top, px * 2, FENCE_TOP - top);
+    g.fillStyle(tall);
+    rect(g, x, top, px * 2, FENCE_TOP - top, xa, xb);
+    rect(g, x - px * 3, top + px * 2, px * 3, px, xa, xb);
+    rect(g, x + px * 2, top + px * 5, px * 3, px, xa, xb);
     g.fillStyle(node);
-    for (let y = top + px * 6; y < FENCE_TOP; y += px * 12) g.fillRect(x, y, px * 2, px * 0.5 + 1);
-    g.fillStyle(tall).fillRect(x - px * 3, top + px * 2, px * 3, px).fillRect(x + px * 2, top + px * 5, px * 3, px);
-  }
+    for (let y = top + px * 6; y < FENCE_TOP; y += px * 12) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
+  });
 }
 
-/** S5 Lễ hội đèn lồng: town roofs (0.15), the street (0.3), lantern poles with lanterns hanging still (0.5). */
+/** S5 Lễ hội đèn lồng: town roofs (0.15), the street and its crowd (0.3), lantern poles strung with lanterns (0.5). */
 function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
-  const [pole, red, orange] = SCENE.s5.props.map(hex) as [number, number, number];
-  const farShift = mod(p.far, 320);
-  for (const [color, base, step] of [[hex(SCENE.s5.far[0]), 12, 8], [hex(SCENE.s5.far[1]), 7, 6]] as const) {
+  const P = PAL[4];
+  const [pole, red, orange] = P.props as [number, number, number];
+  for (const [color, base, step] of [[n(P.far[0]), 12, 8], [n(P.far[1]), 7, 6]] as const) {
     g.fillStyle(color);
-    for (let x = -320 + farShift; x < xb; x += px * step) {
-      const k = Math.floor((x - farShift) / (px * step));
+    cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
       const h = base + mod(k * 5, 4) * 2;
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
       rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
-    }
+    });
   }
   const stripH = TRACK_TOP - SKY_END;
-  g.fillStyle(hex(SCENE.s5.ground[0]));
+  g.fillStyle(n(P.ground[0]));
   rect(g, 0, SKY_END, W, stripH, xa, xb);
-  const nearShift = mod(p.near, 240);
-  for (let x = -240 + nearShift; x < xb + 40; x += 120) {
-    if (!within(x, xa, xb)) continue;
-    g.fillStyle(pole).fillRect(x, AREA.y0 + px * 10, px, FENCE_TOP - AREA.y0 - px * 10);
-    g.fillRect(x, AREA.y0 + px * 10, px * 30, px * 0.5 + 1);
+  // RV-UX-Sa-03: a solid crowd along the fence (shirt colour by a hash of the world cell) parts the street from the track
+  const skin = hex(SCENE.detail.skin);
+  cells(p.mid, px * 3, xa, xb, 0, px * 3, (x, k) => {
+    const hk = hash(k, 5);
+    const lift = ((hk >> 4) % 2) * px;
+    g.fillStyle(n(SHIRTS[hk % SHIRTS.length]));
+    rect(g, x, FENCE_TOP - px * 3 - lift, px * 3, px * 3 + lift, xa, xb);
+    g.fillStyle(skin);
+    rect(g, x + px * 0.5, FENCE_TOP - px * 5 - lift, px * 2, px * 2, xa, xb);
+  });
+  // lantern poles 120 px apart, a string from each crossbar to the next pole (RV-UX-Sa-06)
+  cells(p.near, 120, xa, xb, 0, 120, (x) => {
+    g.fillStyle(pole);
+    rect(g, x, AREA.y0 + px * 10, px, FENCE_TOP - AREA.y0 - px * 10, xa, xb);
+    rect(g, x, AREA.y0 + px * 10, px * 30, px * 0.5 + 1, xa, xb);
+    rect(g, x + px * 30, AREA.y0 + px * 10, 120 - px * 30, 1, xa, xb);
     for (let i = 0; i < 4; i++) {
       const lx = x + px * (4 + i * 7);
-      g.fillStyle(pole).fillRect(lx + px, AREA.y0 + px * 10, px * 0.5 + 1, px * 2);
-      g.fillStyle(i % 2 ? orange : red).fillRect(lx, AREA.y0 + px * 12, px * 3, px * 4);
+      g.fillStyle(pole);
+      rect(g, lx + px, AREA.y0 + px * 10, px * 0.5 + 1, px * 2, xa, xb);
+      g.fillStyle(i % 2 ? orange : red);
+      rect(g, lx, AREA.y0 + px * 12, px * 3, px * 4, xa, xb);
     }
-  }
+  });
 }
 
 /** S2 Cánh đồng lúa: mountains (0.15), paddies with dikes, a channel and a distant waterwheel (0.3), areca palms (0.5). */
 function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
-  const [dike, channel, wheel, trunk, frond] = SCENE.s2.props.map(hex) as [number, number, number, number, number];
-  const farShift = mod(p.far, 360);
-  for (const [color, base, step] of [[hex(SCENE.s2.far[0]), 18, 6], [hex(SCENE.s2.far[1]), 10, 4]] as const) {
+  const P = PAL[1];
+  const [dike, channel, wheel, trunk, frond] = P.props as [number, number, number, number, number];
+  for (const [color, base, step] of [[n(P.far[0]), 18, 6], [n(P.far[1]), 10, 4]] as const) {
     g.fillStyle(color);
-    for (let x = -360 + farShift; x < xb; x += px * step) {
-      const k = Math.floor((x - farShift) / (px * step));
-      const h = base + ((k * 5) % 7) * 1.5;
+    cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
+      const h = base + mod(k * 5, 7) * 1.5;
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
-    }
+    });
   }
-  const midShift = mod(p.mid, 240);
   const stripH = TRACK_TOP - SKY_END;
   // paddies: two greens in long terraces, dikes between them, the channel along the bottom
   for (let r = 0; r < 4; r++) {
-    g.fillStyle(hex(SCENE.s2.ground[r % 2] as string));
+    g.fillStyle(n(P.ground[r % 2]));
     rect(g, 0, SKY_END + (r * stripH) / 4, W, stripH / 4, xa, xb);
     g.fillStyle(dike);
     rect(g, 0, SKY_END + ((r + 1) * stripH) / 4 - px, W, px, xa, xb);
   }
   g.fillStyle(channel);
   rect(g, 0, FENCE_TOP - px * 4, W, px * 2, xa, xb);
-  for (let x = -240 + midShift; x < xb + 40; x += 240) {
-    // the waterwheel, far off on the channel
-    if (!within(x + 120, xa, xb)) continue;
-    g.fillStyle(wheel).fillCircle(x + 120, FENCE_TOP - px * 6, px * 3);
-    g.fillStyle(channel).fillCircle(x + 120, FENCE_TOP - px * 6, px * 1.5);
-  }
-  const nearShift = mod(p.near, 200);
-  for (let x = -200 + nearShift; x < xb + 40; x += 200) {
-    if (!within(x, xa, xb)) continue;
-    g.fillStyle(trunk).fillRect(x, SKY_END - px * 6, px, FENCE_TOP - SKY_END + px * 6);
-    g.fillStyle(frond).fillRect(x - px * 4, SKY_END - px * 8, px * 9, px * 2).fillRect(x - px * 2, SKY_END - px * 10, px * 5, px * 2);
-  }
+  // the waterwheel, far off on the channel, with four spokes (RV-UX-Sa-06)
+  const cy = FENCE_TOP - px * 6;
+  cells(p.mid + 120, 240, xa, xb, px * 3, px * 3, (x) => {
+    g.fillStyle(wheel).fillCircle(x, cy, px * 3);
+    g.fillStyle(channel).fillCircle(x, cy, px * 1.5);
+    g.fillStyle(wheel);
+    rect(g, x - px * 3, cy - 0.5, px * 6, 1, xa, xb);
+    rect(g, x - 0.5, cy - px * 3, 1, px * 6, xa, xb);
+  });
+  // areca palms: a thin trunk and a three-row frond fan
+  cells(p.near, 200, xa, xb, px * 6, px * 7, (x) => {
+    g.fillStyle(trunk);
+    rect(g, x, SKY_END - px * 6, px, FENCE_TOP - SKY_END + px * 6, xa, xb);
+    g.fillStyle(frond);
+    rect(g, x - px * 2, SKY_END - px * 10, px * 5, px * 2, xa, xb);
+    rect(g, x - px * 4, SKY_END - px * 8, px * 9, px * 2, xa, xb);
+    rect(g, x - px * 6, SKY_END - px * 6, px * 3, px * 2, xa, xb);
+    rect(g, x + px * 4, SKY_END - px * 6, px * 3, px * 2, xa, xb);
+  });
 }
 
 /** S3 Bờ sông: karst towers (0.15), banks and the river with ripples (0.3), a lone tree (0.5). */
 function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
-  const [river, ripple, leaf, bark] = SCENE.s3.props.map(hex) as [number, number, number, number];
-  // karst towers: tall, narrowing upward in three tiers, irregularly spaced by a hash of their index
-  const farShift = mod(p.far, 400);
-  for (const [color, tall, gap] of [[hex(SCENE.s3.far[0]), 34, 40], [hex(SCENE.s3.far[1]), 22, 28]] as const) {
+  const P = PAL[2];
+  const [river, ripple, leaf, bark] = P.props as [number, number, number, number];
+  // karst towers: broad at the base, narrowing upward in three tiers, irregularly spaced by a hash of their world cell
+  for (const [color, tall, gap] of [[n(P.far[0]), 34, 40], [n(P.far[1]), 22, 28]] as const) {
     g.fillStyle(color);
-    for (let x = -400 + farShift; x < xb; x += px * gap) {
-      const k = Math.floor((x - farShift) / (px * gap));
+    cells(p.far, px * gap, xa, xb, 0, px * 24, (x, k) => {
       const hk = hash(k, tall);
       const tx = x + (hk % 12) * px;
       const h = (tall - (hk % 9)) * px * 0.5;
-      const w = px * (6 + (hk % 3));
+      const w = px * (10 + (hk % 3));
       rect(g, tx, SKY_END - h * 0.6, w, h * 0.6, xa, xb);
       rect(g, tx + px, SKY_END - h * 0.9, w - px * 2, h * 0.3, xa, xb);
       rect(g, tx + px * 2, SKY_END - h, w - px * 4, h * 0.1 + 1, xa, xb);
-    }
+    });
   }
   const stripH = TRACK_TOP - SKY_END;
-  g.fillStyle(hex(SCENE.s3.ground[1]));
+  g.fillStyle(n(P.ground[1]));
   rect(g, 0, SKY_END, W, stripH * 0.3, xa, xb);
   g.fillStyle(river);
   rect(g, 0, SKY_END + stripH * 0.3, W, stripH * 0.5, xa, xb);
-  g.fillStyle(hex(SCENE.s3.ground[0]));
+  g.fillStyle(n(P.ground[0]));
   rect(g, 0, SKY_END + stripH * 0.8, W, stripH * 0.2, xa, xb);
   // ripples: world-fixed on the strip layer; under reduced motion they keep their place
-  const midShift = mod(p.mid, 96);
   g.fillStyle(ripple);
-  for (let x = -96 + midShift; x < xb; x += px * 12) {
-    const k = Math.floor((x - midShift) / (px * 12));
-    rect(g, x + (k % 3) * px * 2, SKY_END + stripH * (0.38 + (mod(k, 4) * 0.1)), px * 4, px * 0.5 + 1, xa, xb);
-  }
-  const nearShift = mod(p.near, 560);
-  for (let x = -560 + nearShift; x < xb + 60; x += 560) {
-    if (!within(x, xa, xb)) continue;
-    g.fillStyle(bark).fillRect(x, SKY_END - px * 2, px * 2, FENCE_TOP - SKY_END + px * 2);
+  cells(p.mid, px * 12, xa, xb, 0, px * 8, (x, k) => {
+    rect(g, x + mod(k, 3) * px * 2, SKY_END + stripH * (0.38 + mod(k, 4) * 0.1), px * 4, px * 0.5 + 1, xa, xb);
+  });
+  cells(p.near, 560, xa, xb, px * 6, px * 11, (x) => {
+    g.fillStyle(bark);
+    rect(g, x, SKY_END - px * 2, px * 2, FENCE_TOP - SKY_END + px * 2, xa, xb);
     g.fillStyle(leaf).fillCircle(x + px, SKY_END - px * 4, px * 7).fillCircle(x + px * 6, SKY_END - px * 1, px * 5);
-  }
+  });
 }
 
+const DRAW: Record<Setting, typeof drawS1> = { 0: drawS1, 1: drawS2, 2: drawS3, 3: drawS4, 4: drawS5 };
+
 function drawUpper(g: G, s: Setting, p: SceneryPlan, xa: number, xb: number): void {
-  if (xb <= xa) return;
-  const draw: Record<Setting, typeof drawS1> = { 0: drawS1, 1: drawS2, 2: drawS3, 3: drawS4, 4: drawS5 };
-  draw[s](g, p, xa, xb);
+  if (xb > xa) DRAW[s](g, p, xa, xb);
 }
 
 /** A small figure behind the fence: head, shirt, and arms up (waving or cheering) or down (the still pose). */
@@ -284,13 +310,12 @@ function person(g: G, x: number, y: number, shirt: number, armsUp: boolean): voi
 
 /** S1 villagers behind the wall, S4 the drifting leaves and the wolf on the ridge, S5 the crowd (FR-95, A-362). */
 function drawLandDetail(g: G, s: Setting, x: number, a: Ambient, still: boolean): void {
-  const shirts = SCENE.shirts.map(hex);
   if (s === 0 || s === 4) {
     // villagers waving (S1) or the crowd cheering (S5), standing just behind the fence; arms down when still
     const count = s === 0 ? 3 : 7;
     for (let i = 0; i < count; i++) {
       const up = !still && Math.sin((a.phase * 2 + i * 0.27) * 2 * Math.PI) > (s === 0 ? 0.3 : -0.2);
-      person(g, x + (i - count / 2) * px * 5, FENCE_TOP - px, shirts[(a.variant + i) % shirts.length] as number, up);
+      person(g, x + (i - count / 2) * px * 5, FENCE_TOP - px, n(SHIRTS[(a.variant + i) % SHIRTS.length]), up);
     }
   } else if (s === 3) {
     // drifting leaves above the fence (the same leaves drawn still under reduced motion)
@@ -298,14 +323,15 @@ function drawLandDetail(g: G, s: Setting, x: number, a: Ambient, still: boolean)
     const dy = still ? 0 : Math.cos(a.phase * 4 * Math.PI) * px * 2;
     g.fillStyle(hex(SCENE.detail.leaves));
     for (let i = 0; i < 5; i++) g.fillRect(x + dx + i * px * 4, FENCE_TOP - px * (10 + (i % 3) * 3) + dy, px * 2, px);
-    // the wolf: a sitting-wolf silhouette, 8 by 7 scenery px, on the ridge for 2 s of each 8 s (always, still, when reduced)
-    if (a.wolfVisible) {
+    // the wolf: a sitting-wolf silhouette, 9 by 8 scenery px, on the ridge for 2 s of each 8 s, fading in and out over
+    // 300 ms (RV-UX-Sa-09); always, still, under reduced motion
+    if (a.wolfVisible && a.wolfAlpha > 0) {
       const wx = x + px * 40;
-      const wy = SKY_END - px * 9;
-      g.fillStyle(hex(SCENE.detail.wolf));
-      g.fillRect(wx, wy + px * 3, px * 5, px * 4).fillRect(wx + px * 4, wy + px, px * 3, px * 3);
-      g.fillRect(wx + px * 4, wy, px, px).fillRect(wx + px * 6, wy, px, px).fillRect(wx + px * 7, wy + px * 2, px, px);
-      g.fillRect(wx - px, wy + px * 5, px * 2, px);
+      const wy = SKY_END - px * 10;
+      g.fillStyle(hex(SCENE.detail.wolf), a.wolfAlpha);
+      g.fillRect(wx, wy + px * 3, px * 6, px * 5).fillRect(wx + px * 5, wy + px, px * 3, px * 4);
+      g.fillRect(wx + px * 5, wy, px, px).fillRect(wx + px * 7, wy, px, px).fillRect(wx + px * 8, wy + px * 2, px, px);
+      g.fillRect(wx - px, wy + px * 6, px * 2, px);
     }
   }
 }
@@ -320,13 +346,14 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
     const a = ambientAt(wx, phaseMs, plan.still);
     if (s !== 1 && s !== 2) drawLandDetail(g, s, x, a, plan.still);
     else if (s === 1) {
-      // standing in the paddy (phase 0, the still pose); lifting off and settling in the first half of the cycle
+      // standing in the paddy (phase 0, the still pose); lifting off and settling in the first half of the cycle; the
+      // wing opens with the lift, not in one frame (RV-UX-Sa-11)
       const lift = a.phase < 0.5 ? Math.sin(a.phase * 2 * Math.PI) * px * 6 : 0;
-      const wing = a.phase > 0 && a.phase < 0.5 ? px * 4 : 0;
+      const wing = px * 4 * Math.min(1, lift / (px * 2));
       const y = SKY_END + stripH * 0.55 - lift;
       g.fillStyle(hex(SCENE.detail.egretShade)).fillRect(x - px * 2, y + px * 2, px * 4, px);
       g.fillStyle(hex(SCENE.detail.egret)).fillRect(x - px * 2, y, px * 4, px * 2).fillRect(x + px, y - px * 3, px, px * 3);
-      g.fillRect(x - px * 2 - wing, y - wing / 2, wing, px);
+      if (wing > 0) g.fillRect(x - px * 2 - wing, y - wing / 2, wing, px);
       g.fillStyle(hex(SCENE.detail.beak)).fillRect(x + px * 2, y - px * 3, px * 2, px * 0.5 + 1);
       if (lift === 0) g.fillStyle(hex(SCENE.detail.beak)).fillRect(x - px, y + px * 3, px * 0.5 + 1, px * 2).fillRect(x + px, y + px * 3, px * 0.5 + 1, px * 2);
     } else if (s === 2) {
@@ -344,52 +371,66 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
   }
 }
 
-/** A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub. */
-function drawArch(g: G, x: number, finish: boolean): { boardX: number; boardY: number } {
+const ARCH_TOP = (112 * H) / 1080;
+const ARCH_BOARD_W = (120 * H) / 1080;
+
+/**
+ * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
+ * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
+ */
+function drawArch(g: G, x: number, finish: boolean): void {
   const post = hex(SCENE.landmark.post);
-  const topY = (112 * H) / 1080;
-  const boardW = (120 * H) / 1080;
   const boardH = px * 5;
-  g.fillStyle(post).fillRect(x - px, topY, px * 2, FENCE_TOP - topY + px * 5);
-  g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - boardW / 2 - 1, topY - 1, boardW + 2, boardH + 2);
-  g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - boardW / 2, topY, boardW, boardH);
+  const bw = ARCH_BOARD_W;
+  g.fillStyle(post).fillRect(x - px, ARCH_TOP, px * 2, FENCE_TOP - ARCH_TOP + px * 5);
+  g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, ARCH_TOP - 2, bw + 4, boardH + 4);
+  g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, ARCH_TOP - 1, bw + 2, boardH + 2);
+  g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, ARCH_TOP, bw, boardH);
   if (finish) {
-    const [, red, orange] = SCENE.s5.props.map(hex) as [number, number, number];
+    const [, red, orange] = PAL[4].props as [number, number, number];
     for (let i = 0; i < 4; i++) {
-      const lx = x - boardW / 2 + px * 2 + (i * (boardW - px * 6)) / 3;
-      g.fillStyle(post).fillRect(lx + px, topY + boardH, px * 0.5 + 1, px * 2);
-      g.fillStyle(i % 2 ? orange : red).fillRect(lx, topY + boardH + px * 2, px * 3, px * 4);
+      const lx = x - bw / 2 + px * 2 + (i * (bw - px * 6)) / 3;
+      g.fillStyle(post).fillRect(lx + px, ARCH_TOP + boardH, px * 0.5 + 1, px * 2);
+      g.fillStyle(COLOR.plate).fillRect(lx - 1, ARCH_TOP + boardH + px * 2 - 1, px * 3 + 2, px * 4 + 2);
+      g.fillStyle(i % 2 ? orange : red).fillRect(lx, ARCH_TOP + boardH + px * 2, px * 3, px * 4);
     }
   }
   g.fillStyle(post).fillRect(x - px, TRACK_END, px * 2, BAND_Y - TRACK_END); // the near post stub in the foreground
-  return { boardX: x, boardY: topY };
 }
+
+/** Confetti reaches this far either side of the arch: 120 scenery px of spread, its sway and its width. */
+const CONFETTI_REACH = 120 * px * 0.5 + px * 4;
 
 /** Finish confetti (FR-96) at the arch, in the strip and the sky only; wall-clock phase moves it (none when reduced). */
 function drawConfetti(g: G, x: number, phaseMs: number): void {
-  const colours = SCENE.confetti.map(hex);
   const span = FENCE_TOP - AREA.y0;
   for (let i = 0; i < 60; i++) {
     const h = hash(i, 97);
     const fall = ((phaseMs / (2200 + (h % 900)) + (h % 1000) / 1000) % 1) * span;
     const sway = Math.sin(phaseMs / 300 + i) * px * 2;
     const cx = x + ((h % 240) - 120) * px * 0.5 + sway;
-    g.fillStyle(colours[i % colours.length] as number).fillRect(cx, AREA.y0 + fall, px * 1.5, px);
+    // RV-UX-Sa-10: 2 scenery px wide, so a piece reads as confetti, not a speck
+    g.fillStyle(n(CONFETTI[i % CONFETTI.length])).fillRect(cx, AREA.y0 + fall, px * 2, px);
   }
 }
 
-/** The halfway bridge at 50%, world-anchored over the river: deck, rails, two posts and the crossbar the chip hangs from. */
+const BRIDGE_HALF = (208 * (720 / 1080)) / 2;
+
+/**
+ * The halfway bridge at 50%, world-anchored over the river: deck, rails with posts, two posts and the crossbar the chip
+ * hangs from. RV-UX-Sa-05: a 3-scenery-px deck and a 1-px rail with a post every 3 px, so the bridge is the subject.
+ */
 function drawBridge(g: G, x: number): void {
   const stripH = TRACK_TOP - SKY_END;
   const deckY = SKY_END + stripH * 0.42;
-  const half = (208 * (720 / 1080)) / 2;
+  const half = BRIDGE_HALF;
   const deck = hex(SCENE.bridge.deck);
   const rail = hex(SCENE.bridge.rail);
   for (let dx = -half; dx < half; dx += px) {
     const arch = Math.cos((dx / half) * (Math.PI / 2)) * px * 5;
-    g.fillStyle(deck).fillRect(x + dx, deckY - arch, px, px * 2);
-    g.fillStyle(rail).fillRect(x + dx, deckY - arch - px * 3, px, px * 0.5 + 1);
-    if (Math.round(dx / px) % 6 === 0) g.fillRect(x + dx, deckY - arch - px * 3, px * 0.5 + 1, px * 3);
+    g.fillStyle(deck).fillRect(x + dx, deckY - arch, px, px * 3);
+    g.fillStyle(rail).fillRect(x + dx, deckY - arch - px * 3, px, px);
+    if (Math.round(dx / px) % 3 === 0) g.fillRect(x + dx, deckY - arch - px * 3, px * 0.5 + 1, px * 3);
   }
   const post = hex(SCENE.landmark.post);
   g.fillStyle(post).fillRect(x - half - px, AREA.y0 + px * 6, px * 2, deckY - AREA.y0 - px * 6 + px * 2);
@@ -414,29 +455,40 @@ export function drawScenery(
 ): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
   const p = planScenery(view, AREA, reduced, travel);
   const plan = planJourney(view, reduced);
+  // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
+  const w = plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w;
   g.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
   // sky: three bands, lerped by the blend weight
   const bandH = (SKY_END - AREA.y0) / 3;
   for (let b = 0; b < 3; b++) {
-    g.fillStyle(lerp(skyOf(plan.from)[b] as string, skyOf(plan.to)[b] as string, plan.w));
+    g.fillStyle(lerp(PAL[plan.from].sky[b] as string, PAL[plan.to].sky[b] as string, w));
     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
   }
-  // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91)
-  const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - plan.w) * 1.2) * W;
-  drawUpper(g, plan.from, p, 0, Math.min(front, W));
-  drawUpper(g, plan.to, p, Math.max(front, 0), W);
-  if (front > -EDGE && front < W + EDGE / 2) {
-    // the dithered edge: 2 x 2 scenery-px blocks of the strip, switched by a hash of their strip-layer position
+  // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
+  // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
+  const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
+  const lo = front - EDGE / 2;
+  const hi = front + EDGE / 2;
+  drawUpper(g, plan.from, p, 0, Math.min(lo, W));
+  drawUpper(g, plan.to, p, Math.max(hi, 0), W);
+  if (plan.from !== plan.to && hi > 0 && lo < W) {
+    // the dithered edge, world-fixed on the strip layer: each 2-scenery-px column draws one setting's far, strip and prop
+    // layers, chosen by a hash of the column (RV-UX-Sa-01); then the strip's 2 x 2 blocks switch by a hash of their cell
     const layerX = -p.mid;
-    for (let x = front - EDGE / 2; x < front + EDGE / 2; x += BLOCK) {
-      const col = Math.floor((x + layerX) / BLOCK);
-      const t = (x - (front - EDGE / 2)) / EDGE; // 0 at the from side, 1 at the to side
+    for (let x0 = lo - mod(lo + layerX, BLOCK); x0 < hi; x0 += BLOCK) {
+      const xa = Math.max(x0, lo, 0);
+      const xb = Math.min(x0 + BLOCK, hi, W);
+      if (xb <= xa) continue;
+      const col = Math.round((x0 + layerX) / BLOCK);
+      const t = (x0 + BLOCK / 2 - lo) / EDGE; // 0 at the from side, 1 at the to side
+      const colTo = (hash(col, 7919) % 1000) / 1000 < t;
+      drawUpper(g, colTo ? plan.to : plan.from, p, xa, xb);
       for (let y = SKY_END; y < FENCE_TOP; y += BLOCK) {
-        const k = hash(col, Math.floor(y / BLOCK)) % 1000;
-        const useTo = k / 1000 < t;
-        if (useTo === x >= front) continue; // already that side's drawing
-        g.fillStyle(groundOf(useTo ? plan.to : plan.from)).fillRect(x - (mod(x + layerX, BLOCK)), y, BLOCK, BLOCK);
+        const useTo = (hash(col, Math.floor(y / BLOCK)) % 1000) / 1000 < t;
+        if (useTo === colTo) continue; // already that setting's drawing
+        g.fillStyle(n(PAL[useTo ? plan.to : plan.from].ground[0]));
+        rect(g, x0, y, BLOCK, Math.min(BLOCK, FENCE_TOP - y), xa, xb);
       }
     }
   }
@@ -444,14 +496,8 @@ export function drawScenery(
   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
   const run = (8 * 720) / 1080;
   const fenceShift = mod(p.fence, 40);
-  for (let x = 0; x < W; x += run) {
-    const at = view.center + ((x + run / 2) / W - 0.4) * view.span;
-    g.fillStyle(fenceOf(settingAt(at))).fillRect(x, TRACK_TOP - px * 3, run, px);
-  }
-  for (let x = -40 + fenceShift; x < W; x += 40) {
-    const at = view.center + (x / W - 0.4) * view.span;
-    g.fillStyle(fenceOf(settingAt(at))).fillRect(x, FENCE_TOP, px, px * 5);
-  }
+  for (let x = 0; x < W; x += run) g.fillStyle(PAL[settingAt(worldAt(x + run / 2, view, AREA.x0, AREA.w))].fence).fillRect(x, TRACK_TOP - px * 3, run, px);
+  for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
   g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
@@ -476,16 +522,19 @@ export function drawScenery(
     g.fillStyle(COLOR.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
     if (m.pct !== 50) g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
   }
-  // the halfway bridge replaces the 50% post (FR-94); it is decoration, drawn above the fence line only
-  if (plan.landmarks.includes('bridge')) drawBridge(g, screenX(0.5, view, AREA.x0, AREA.w));
+  // RV-FE-S1-03: the landmarks are drawn while any part of them is on screen; plan.landmarks (centre in view) still
+  // decides the chips, the label and the trace. The halfway bridge replaces the 50% post (FR-94), above the fence only.
+  const bx = screenX(0.5, view, AREA.x0, AREA.w);
+  if (bx > -BRIDGE_HALF - px * 2 && bx < W + BRIDGE_HALF + px * 2) drawBridge(g, bx);
   // the arches at 0% and 100%, side-on over the start line and the checkered line (FR-94)
   const arches: { kind: 'start' | 'finish'; x: number; y: number }[] = [];
   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
-    if (!plan.landmarks.includes(kind)) continue;
     const ax = screenX(at, view, AREA.x0, AREA.w);
-    const b = drawArch(g, ax, kind === 'finish');
-    arches.push({ kind, x: b.boardX, y: b.boardY });
-    if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
+    if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
+      drawArch(g, ax, kind === 'finish');
+      if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
+    }
+    if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
   }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
   if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.flower).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);

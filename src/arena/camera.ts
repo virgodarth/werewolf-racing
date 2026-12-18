@@ -41,6 +41,11 @@ export function screenX(pos: number, view: View, areaX0: number, areaW: number):
   return areaX0 + areaW * (FOLLOW_AT + (pos - view.center) / view.span);
 }
 
+/** The track position at screen x: screenX's inverse (RV-FE-S1-06). */
+export function worldAt(x: number, view: View, areaX0: number, areaW: number): number {
+  return view.center + ((x - areaX0) / areaW - FOLLOW_AT) * view.span;
+}
+
 const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 /** The eased camera: steps toward the frame's target view with wall-clock dt. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ambientAt, ANCHOR_PX, anchorsIn, WOLF_CYCLE_MS, WOLF_SHOWN_MS } from './ambient';
+import { ambientAt, ANCHOR_PX, anchorsIn, WOLF_CYCLE_MS, WOLF_FADE_MS, WOLF_SHOWN_MS } from './ambient';
 import { SCENERY_PX } from './scenery';
 
 describe('ambient details (AC-FE-06 a, AC-FE-03 c, FR-95, A-336, A-362)', () => {
@@ -44,5 +44,15 @@ describe('ambient details (AC-FE-06 a, AC-FE-03 c, FR-95, A-336, A-362)', () => 
     for (let t = 0; t < WOLF_CYCLE_MS; t += 10) if (ambientAt(3000, t, false).wolfVisible) shown += 10;
     expect(shown).toBe(WOLF_SHOWN_MS);
     expect(ambientAt(3000, 0, true).wolfVisible).toBe(true);
+    expect(ambientAt(3000, 0, true).wolfAlpha).toBe(1);
+  });
+
+  it('RV-UX-Sa-09: the wolf fades over 300 ms at each end of its 2 s, with no one-frame pop', () => {
+    let prev = 0;
+    for (let t = 0; t < WOLF_CYCLE_MS * 2; t += 16) {
+      const a = ambientAt(3000, t, false).wolfAlpha;
+      expect(Math.abs(a - prev)).toBeLessThanOrEqual(16 / WOLF_FADE_MS + 1e-9);
+      prev = a;
+    }
   });
 });

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { baselineY, candidates, rankOrder, coverSpread, figureBox, footY, inView, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
 import drawSource from './draw.ts?raw';
-import { MARKERS_TOP, ROW_PITCH, SKY_END, TRACK_END, TRACK_TOP } from './scenery-draw';
+import { FENCE_TOP, MARKERS_TOP, ROW_PITCH, SKY_END, TRACK_END, TRACK_TOP } from './scenery-draw';
+import sceneryDrawSource from './scenery-draw.ts?raw';
+import { SCENERY_PX } from './scenery';
 
 const H = 720; // the arena's stage height; 1080p values scale by 720 / 1080
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
@@ -167,9 +169,11 @@ describe('track band and scenery proportions (WI-20261211-01 AC-FE-18, design am
     expect(at1080(ROW_PITCH)).toBeCloseTo(101, 9);
     expect(at1080(TRACK_TOP - SKY_END)).toBeCloseTo(192, 9); // the strip grows from 128 to 192 px
     expect(TRACK_END).toBeCloseTo(baselineY(ROWS - 1, H) + 32, 9); // the track bottom does not move
+    expect(FENCE_TOP).toBeCloseTo(TRACK_TOP - 5 * SCENERY_PX, 9); // RV-FE-S5-07
   });
   it('AC-FE-18 c: the 10% chips sit a fixed offset above the track top: about 148 stage px (222 at 1080p)', () => {
     expect(MARKERS_TOP).toBeCloseTo(148, 0);
     expect(at1080(TRACK_TOP - MARKERS_TOP)).toBeCloseTo(170, 9);
+    expect(sceneryDrawSource).toMatch(/export const MARKERS_TOP = TRACK_TOP - /); // derived, not a fixed y (RV-FE-S5-05)
   });
 });

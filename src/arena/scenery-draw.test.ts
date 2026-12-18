@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import type Phaser from 'phaser';
+import { hex, SCENE } from '../styles/scene';
+import { drawScenery, FENCE_TOP, TRACK_TOP, W } from './scenery-draw';
+import { SCENERY_PX } from './scenery';
+
+/** A Graphics stand-in that records every fill with its colour. */
+interface Fill {
+  c: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+function recorder() {
+  const fills: Fill[] = [];
+  let c = 0;
+  const g = {
+    clear: () => ((fills.length = 0), g),
+    fillStyle: (colour: number) => ((c = colour), g),
+    fillRect: (x: number, y: number, w: number, h: number) => (fills.push({ c, x, y, w, h }), g),
+    fillCircle: (x: number, y: number, r: number) => (fills.push({ c, x: x - r, y: y - r, w: r * 2, h: r * 2 }), g),
+  };
+  return { g: g as unknown as Phaser.GameObjects.Graphics, fills };
+}
+const draw = (center: number, travel: number, reduced = false, span = 0.05) => {
+  const { g, fills } = recorder();
+  drawScenery(g, { center, span }, reduced, travel);
+  return fills.slice();
+};
+const key = (f: Fill, dx: number) => `${f.c}|${(f.x + dx).toFixed(2)}|${f.y.toFixed(2)}|${f.w.toFixed(2)}|${f.h.toFixed(2)}`;
+/** The area of colour c on screen, clipped to [0, W). */
+const area = (fills: Fill[], c: number) => fills.filter((f) => f.c === c).reduce((a, f) => a + Math.max(0, Math.min(f.x + f.w, W) - Math.max(f.x, 0)) * f.h, 0);
+
+/** A view centre inside each setting, away from the blends and the bridge (whose rail shares S3's bark colour). */
+const CENTER = [0.1, 0.3, 0.45, 0.7, 0.9];
+/** A colour of each parallax layer, unique to it inside its setting, with the layer's speed. */
+const LAYERS: [setting: number, colour: string, k: number][] = [
+  [0, SCENE.s1.far[0], 0.15], [0, SCENE.s1.props[0], 0.3], [0, SCENE.s1.props[5], 0.5],
+  [1, SCENE.s2.far[0], 0.15], [1, SCENE.s2.far[1], 0.15], [1, SCENE.s2.props[2], 0.3], [1, SCENE.s2.props[4], 0.5],
+  [2, SCENE.s3.far[0], 0.15], [2, SCENE.s3.far[1], 0.15], [2, SCENE.s3.props[1], 0.3], [2, SCENE.s3.props[3], 0.5],
+  [3, SCENE.s4.far[0], 0.15], [3, SCENE.s4.far[1], 0.15], [3, SCENE.s4.props[1], 0.5],
+  [4, SCENE.s5.far[0], 0.15], [4, SCENE.s5.far[1], 0.15], [4, SCENE.s5.props[0], 0.5], [4, SCENE.s5.props[1], 0.5],
+];
+
+describe('scenery layers are world-fixed (RV-FE-S1-01, RV-UX-Sa-02, AC-FE-05 a)', () => {
+  it('every layer moves by exactly its parallax share of the travel, across every wrap of the old modulo', () => {
+    const step = 3;
+    for (const [s, colour, k] of LAYERS) {
+      const c = hex(colour);
+      const center = CENTER[s] as number;
+      let prev = draw(center, 0).filter((f) => f.c === c);
+      expect(prev.length).toBeGreaterThan(0);
+      for (let t = step; t <= 1500; t += step) {
+        const next = draw(center, t).filter((f) => f.c === c);
+        // inside [100, W - 100] every rect of the previous frame is in this one, moved by -k * step, and back
+        const inner = (f: Fill) => f.x > 100 && f.x + f.w < W - 100;
+        const now = new Set(next.map((f) => key(f, 0)));
+        const was = new Set(prev.map((f) => key(f, -k * step)));
+        for (const f of prev.filter(inner)) expect(now.has(key(f, -k * step)), `S${s + 1} ${colour} at travel ${t}`).toBe(true);
+        for (const f of next.filter(inner)) expect(was.has(key(f, 0)), `S${s + 1} ${colour} at travel ${t}`).toBe(true);
+        prev = next;
+      }
+    }
+  });
+});
+
+describe('props and landmarks leave the screen smoothly (RV-FE-S1-02, RV-FE-S1-03)', () => {
+  it('a tall prop\'s overhang never vanishes at once: each layer colour\'s area moves by a sliver per 0.5 px of travel', () => {
+    // 0.1 px of travel moves a 0.5 layer 0.05 px: a 200 px tall culm entering at each edge adds 20 px² at most
+    for (const [s, colour] of LAYERS.filter(([, , k]) => k > 0.15)) {
+      const c = hex(colour);
+      const center = CENTER[s] as number;
+      let prev = area(draw(center, 0), c);
+      for (let t = 0.1; t <= 600; t += 0.1) {
+        const a = area(draw(center, t), c);
+        expect(Math.abs(a - prev), `S${s + 1} ${colour} at travel ${t}`).toBeLessThan(25);
+        prev = a;
+      }
+    }
+  });
+
+  it('the bridge deck and the finish board shrink smoothly as they cross the screen edges', () => {
+    const deck = hex(SCENE.bridge.deck);
+    const edge = hex(SCENE.landmark.boardEdge);
+    const span = 0.05;
+    // 50% crosses x = 0 as the centre passes 0.5 + 0.4 span; 100% crosses x = W as it passes 1 - 0.6 span
+    let prev = area(draw(0.5 + 0.35 * span, 0, false, span), deck);
+    expect(prev).toBeGreaterThan(0);
+    for (let c = 0.5 + 0.35 * span; c < 0.5 + 0.5 * span; c += 0.00002) {
+      const a = area(draw(c, 0, false, span), deck);
+      expect(Math.abs(a - prev), `bridge at centre ${c}`).toBeLessThan(40);
+      prev = a;
+    }
+    prev = area(draw(1 - 0.58 * span, 0, false, span), edge);
+    expect(prev).toBeGreaterThan(0);
+    expect(area(draw(1 - 0.66 * span, 0, false, span), edge)).toBe(0);
+    for (let c = 1 - 0.58 * span; c > 1 - 0.66 * span; c -= 0.00002) {
+      const a = area(draw(c, 0, false, span), edge);
+      expect(Math.abs(a - prev), `finish arch at centre ${c}`).toBeLessThan(40);
+      prev = a;
+    }
+  });
+});
+
+describe('the blend front (RV-FE-S1-04, RV-UX-Sa-01, decision 36)', () => {
+  const s5Ground = hex(SCENE.s5.ground[0]);
+  const s5Far = [hex(SCENE.s5.far[0]), hex(SCENE.s5.far[1])];
+  const s4Far = [hex(SCENE.s4.far[0]), hex(SCENE.s4.far[1])];
+
+  it('the dithered edge enters from off-screen: nothing of the next setting shows as the blend starts', () => {
+    const fills = draw(0.78 + 1e-6, 0);
+    expect(fills.filter((f) => f.c === s5Ground || s5Far.includes(f.c)).filter((f) => f.x < W)).toHaveLength(0);
+  });
+
+  it('the far silhouettes are dithered too: at the 0.5 point the two settings\' far columns interleave, not cut on one line', () => {
+    const fills = draw(0.8, 0);
+    const front = 0.4 * W;
+    const inEdge = (f: Fill) => f.x + f.w > front - SCENERY_PX * 24 && f.x < front + SCENERY_PX * 24 && f.y < FENCE_TOP;
+    const four = fills.filter((f) => inEdge(f) && s4Far.includes(f.c));
+    const five = fills.filter((f) => inEdge(f) && s5Far.includes(f.c));
+    expect(five.some((b) => four.some((a) => b.x + 0.01 < a.x))).toBe(true); // an S5 column left of an S4 one
+  });
+
+  it('decision 36: under reduced motion the blend is a cut at its 0.5 point; no frame shows both settings', () => {
+    for (let c = 0.775; c <= 0.825; c += 0.0005) {
+      const fills = draw(c, 0, true).filter((f) => f.y < TRACK_TOP);
+      const four = fills.some((f) => s4Far.includes(f.c));
+      const five = fills.some((f) => s5Far.includes(f.c));
+      expect(four && five, `centre ${c}`).toBe(false);
+      expect(four || five).toBe(true);
+    }
+    expect(draw(0.799, 0, true).some((f) => s4Far.includes(f.c))).toBe(true);
+    expect(draw(0.801, 0, true).some((f) => s5Far.includes(f.c))).toBe(true);
+  });
+});
