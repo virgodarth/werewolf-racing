@@ -1,0 +1,2181 @@
+diff --git a/e2e/app-helpers.ts b/e2e/app-helpers.ts
+index 7b23970..261c4c9 100644
+--- a/e2e/app-helpers.ts
++++ b/e2e/app-helpers.ts
+@@ -68,6 +68,23 @@ export async function skipWhenOffered(page: Page, timeout = 60_000): Promise<voi
+ export const setLang = (page: Page, lang: 'vi' | 'en') =>
+   page.getByRole('button', { name: lang === 'vi' ? 'VI' : 'EN', exact: true }).click();
+ 
++/**
++ * WI-20261211-01 AC-FE-19 (A-382, A-441): VI/EN sits in the race screen's top bar only, and the language chosen there
++ * stays for every later screen of the page load. From Setup (dealing two runners) or the Reveal: set the language on
++ * the start line, then Cuộc đua mới back to Setup.
++ */
++export async function langFromStartLine(page: Page, lang: 'vi' | 'en'): Promise<void> {
++  if (await screen(page, 'reveal').isVisible()) {
++    await toLineButton(page).click();
++    await flowIs(page, 'Ready', 10_000);
++  } else await toReady(page, names(2), 30);
++  await setLang(page, lang);
++  await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
++  await flowIs(page, /Rules|Assembly/, 10_000);
++  if ((await app(page).getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
++  await flowIs(page, 'Assembly', 10_000);
++}
++
+ /** One screenshot per built state, named `<screen>-<state>-<lang>.png` (the run's evidence, outside the repo). */
+ export async function evidence(page: Page, file: string): Promise<void> {
+   const dir = process.env.EVIDENCE_DIR;
+diff --git a/e2e/app-language.spec.ts b/e2e/app-language.spec.ts
+index e0af22b..c15bb8a 100644
+--- a/e2e/app-language.spec.ts
++++ b/e2e/app-language.spec.ts
+@@ -1,4 +1,4 @@
+-// Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15.
++// Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15. WI-20261211-01 AC-FE-19: the toggles on the race screen only.
+ import { expect, test, type Page } from '@playwright/test';
+ import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
+ 
+@@ -27,6 +27,18 @@ const clipped = (page: Page) =>
+     return bad;
+   }, OWNED);
+ 
++/**
++ * A-382 (T-FE-22, AC-FE-19 d): a screen without the toggles (VI/EN, sound, fullscreen are on the race screen only): none
++ * shows, the language set on the race screen holds, and nothing is clipped in it.
++ */
++async function noTogglesCheck(page: Page, label: string, lang: 'vi' | 'en'): Promise<void> {
++  for (const name of ['VI', 'EN']) await expect(page.getByRole('button', { name, exact: true }), label).toBeHidden();
++  await expect(page.getByRole('button', { name: /^(Âm thanh|Sound|Toàn màn hình|Fullscreen)$/ }), label).toBeHidden();
++  await expect(page.locator('html'), label).toHaveAttribute('lang', lang);
++  for (const r of await page.locator('[data-screen]:not([hidden]) .role-name').all()) await expect(r).toHaveAttribute('lang', lang);
++  expect(await clipped(page), `${label} ${lang}`).toEqual([]);
++}
++
+ /** Switches language by the toggle and checks everything TC-15 asks of one screen state. */
+ async function switchAndCheck(page: Page, label: string): Promise<void> {
+   const viewport = page.viewportSize()!;
+@@ -77,15 +89,15 @@ for (const size of [
+     test.setTimeout(180_000);
+     await page.setViewportSize(size);
+     await openApp(page, '?seed=8', 'ok', 'keep');
+-    await switchAndCheck(page, 'Rules');
++    await noTogglesCheck(page, 'Rules', 'vi');
+     await continueRules(page);
+     const list = names(199);
+     list.splice(0, 0, LONG_NAME); // lane 0: drawn in camera at the start
+     await fillSetup(page, list, 30);
+-    await switchAndCheck(page, 'Setup');
++    await noTogglesCheck(page, 'Setup', 'vi');
+     await dealButton(page).click();
+     await stateIs(page, 'READY', 10_000);
+-    await switchAndCheck(page, 'Reveal');
++    await noTogglesCheck(page, 'Reveal', 'vi');
+     await toLineButton(page).click();
+     await flowIs(page, 'Ready');
+     await switchAndCheck(page, 'start line');
+@@ -103,9 +115,9 @@ for (const size of [
+     await switchAndCheck(page, 'Finishing');
+     await skipWhenOffered(page);
+     await flowIs(page, 'Podium', 15_000);
+-    await switchAndCheck(page, 'Podium');
++    await noTogglesCheck(page, 'Podium', 'vi');
+     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+-    await switchAndCheck(page, 'Final results');
++    await noTogglesCheck(page, 'Final results', 'vi');
+     // The stop path: Cancelled, then the standings
+     await page.getByRole('button', { name: 'Đua lại' }).click();
+     await flowIs(page, 'Ready');
+@@ -114,6 +126,6 @@ for (const size of [
+     await page.getByRole('button', { name: 'Dừng đua' }).click();
+     await page.getByRole('button', { name: 'Dừng, không có người thắng' }).click();
+     await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
+-    await switchAndCheck(page, 'standings at stop');
++    await noTogglesCheck(page, 'standings at stop', 'vi');
+   });
+ }
+diff --git a/e2e/app-qa.spec.ts b/e2e/app-qa.spec.ts
+index dd6d528..9909bc6 100644
+--- a/e2e/app-qa.spec.ts
++++ b/e2e/app-qa.spec.ts
+@@ -1,7 +1,7 @@
+ // QA lane, WI-20261204-03: the cases FE's app-*.spec.ts do not carry. IDs are WI-03's TC-Qnn (WI-02's TC-Q02, Q11 to Q14, Q19 and Q25 live in qa-harness.spec.ts).
+ // Covered elsewhere: Q01, Q05, Q06 (app-setup, app-stop), Q07 (app-reveal), Q11, Q12 (app-stop), Q17 partly (app-setup), Q21 (TC-19), Q25 (app-setup TC-23).
+ import { expect, test } from '@playwright/test';
+-import { app, dealButton, fillSetup, names, openApp, flowIs, raceToPodium, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
++import { app, dealButton, fillSetup, langFromStartLine, names, openApp, flowIs, raceToPodium, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ 
+ 
+ test('WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ', async ({ page }) => {
+@@ -101,7 +101,7 @@ test('WI-03 TC-Q17: a 500 and a network failure both show role data unavailable'
+ 
+ test('WI-03 TC-Q18: a reload returns to Vietnamese (G-05)', async ({ page }) => {
+   await openApp(page);
+-  await setLang(page, 'en');
++  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only
+   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+   await page.reload();
+   await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+@@ -122,9 +122,12 @@ test('WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scro
+   }
+ });
+ 
+-test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on every screen, Stop race before them', async ({ page }) => {
++test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on the race screen, Stop race before them', async ({ page }) => {
+   test.setTimeout(60_000);
+   await openApp(page);
++  // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only: none on Setup; the first time they show is the start line
++  await expect(page.getByRole('button', { name: /^(Âm thanh|Sound)$/ })).toHaveCount(0);
++  await toReady(page, names(5), 120);
+   const sound = page.getByRole('button', { name: /^(Âm thanh|Sound)$/ });
+   const vi = page.getByRole('button', { name: 'VI', exact: true });
+   const topRight = async () => {
+@@ -140,9 +143,6 @@ test('WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on eve
+   await sound.click();
+   const after = await sound.getAttribute('aria-pressed');
+   expect(after).not.toBe(before);
+-  await toReady(page, names(5), 120);
+-  await topRight();
+-  await expect(sound).toHaveAttribute('aria-pressed', after!);
+   await startButton(page).click();
+   await stateIs(page, 'RACING', 10_000);
+   await topRight();
+@@ -166,8 +166,8 @@ test('WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view',
+ 
+ test('WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language', async ({ page }) => {
+   await openApp(page, '?seed=5');
++  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only; kept for the Reveal
+   await toReveal(page, names(200), 60);
+-  await setLang(page, 'en');
+   const v = page.getByText(/^Blacksmith Apprentice$/).first();
+   await expect(v).toBeAttached();
+   await expect(v).toHaveAttribute('lang', 'en');
+diff --git a/e2e/app-race.spec.ts b/e2e/app-race.spec.ts
+index c39d2df..9ec2695 100644
+--- a/e2e/app-race.spec.ts
++++ b/e2e/app-race.spec.ts
+@@ -71,7 +71,7 @@ test('(d) find works in RACING; Follow the leader is aria-pressed and returns at
+   await expect(follow).toHaveAttribute('aria-pressed', 'true');
+   await page.getByTestId('find-input').fill(list[17]!);
+   await page.keyboard.press('Enter');
+-  await expect(page.getByTestId('cut-notice')).toContainText(list[17]!);
++  await expect(page.getByTestId('follow-status')).toHaveText('Đang theo dõi 18'); // A-382 (T-FE-13): the follow status replaces the cut notice
+   await expect(follow).toHaveAttribute('aria-pressed', 'false');
+   await follow.click();
+   await expect(follow).toHaveAttribute('aria-pressed', 'true');
+diff --git a/e2e/app-results.spec.ts b/e2e/app-results.spec.ts
+index 420efd5..a8c657b 100644
+--- a/e2e/app-results.spec.ts
++++ b/e2e/app-results.spec.ts
+@@ -1,6 +1,6 @@
+ // Verification, the Podium and Final results (WI-20261210-01 AC-FE-22), 30 s preset with Xem kết quả (A-209).
+ import { expect, test } from '@playwright/test';
+-import { evidence, flowIs, names, openApp, screen, setLang, skipWhenOffered, startButton, toReady } from './app-helpers';
++import { evidence, flowIs, names, openApp, screen, skipWhenOffered, startButton, toReady } from './app-helpers';
+ 
+ test.setTimeout(120_000);
+ test.use({ viewport: { width: 1920, height: 1080 } });
+@@ -55,10 +55,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
+   await expect(page.getByRole('button', { name: 'Kết quả chung cuộc' })).toBeFocused();
+   await expect(steps.nth(1).getByTestId('podium-detail')).toHaveText(/^\d+,\d\d giây$/);
+   await evidence(page, 'podium-success-vi');
+-  await setLang(page, 'en');
+-  await expect(page.getByRole('button', { name: 'Final results' })).toBeVisible();
+-  await evidence(page, 'podium-success-en');
+-  await setLang(page, 'vi');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: the Podium has no VI/EN; its English is checked in app-reveal TC-21, set on the start line
+ 
+   // Final results
+   await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+@@ -76,9 +73,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
+   const text = await page.evaluate(() => document.body.innerText);
+   expect(text.replace(/không chính thức/gi, '')).not.toMatch(/chính thức/i);
+   await evidence(page, 'results-success-vi');
+-  await setLang(page, 'en');
+-  await expect(res.getByTestId('results-detail').filter({ hasText: 'DNF' }).first()).toBeVisible();
+-  await evidence(page, 'results-success-en');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: Final results has no VI/EN; the language set while racing carries over (toggles-race-only.spec.ts)
+ });
+ 
+ test('(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên"', async ({ page }) => {
+diff --git a/e2e/app-reveal.spec.ts b/e2e/app-reveal.spec.ts
+index 7de9acd..f02d86d 100644
+--- a/e2e/app-reveal.spec.ts
++++ b/e2e/app-reveal.spec.ts
+@@ -1,6 +1,6 @@
+ // Reveal (AC-FE-03, AC-FE-04, AC-FE-07 b): TC-07, TC-08, TC-21.
+ import { expect, test } from '@playwright/test';
+-import { dealButton, evidence, fillSetup, LONG_NAME, names, openApp, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
++import { dealButton, evidence, fillSetup, langFromStartLine, LONG_NAME, names, openApp, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ 
+ import { foldName as fold } from '../src/arena/find'; // the A-66 fold itself, not a copy (RV-QA-09)
+ 
+@@ -49,7 +49,8 @@ test('TC-07 a: the Reveal of 200 runners at 1920x1080', async ({ page }) => {
+   await expect(v060).toHaveAttribute('lang', 'vi');
+   await expect(page.locator('.card-name').first()).toHaveAttribute('lang', 'vi');
+   await evidence(page, 'reveal-success-vi');
+-  await setLang(page, 'en');
++  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: set there, kept for the next Reveal (A-441)
++  await toReveal(page, list, 60);
+   await expect(page.locator('.reveal-summary')).toHaveText('200 runners, 195 roles · 5 roles dealt twice');
+   await expect(page.locator('.role-name', { hasText: 'Alibi Maker' }).first()).toHaveAttribute('lang', 'en');
+   await evidence(page, 'reveal-success-en');
+@@ -81,8 +82,8 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+     const heldMs = (await page.evaluate(() => performance.now())) - shownAt;
+     expect(heldMs).toBeGreaterThan(2_000);
+     expect(heldMs).toBeLessThan(4_000);
+-    await setLang(page, 'en');
+-    await expect(page.locator('.find-live')).toHaveText('Found Thu Hà');
++    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
++    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
+     await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('thu');
+     await expect(card).toHaveClass(/found/);
+     await evidence(page, 'reveal-success-find-one-en');
+@@ -93,7 +94,9 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+     await expect(page.locator('.find-option')).toHaveText(['Linh An', 'Linh Bảo', 'Linh Chi']);
+     await expect(page.locator('.find-live')).toHaveText('3 người khớp. Chọn một:');
+     await evidence(page, 'reveal-error-find-many-vi');
+-    await setLang(page, 'en');
++    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
++    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('Linh');
+     await expect(page.locator('.find-live')).toHaveText('3 runners match. Pick one:');
+     await evidence(page, 'reveal-error-find-many-en');
+     await page.getByRole('button', { name: 'Linh Bảo' }).click();
+@@ -116,7 +119,9 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+     await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Tìm người chơi' }).fill('Quang');
+     await expect(page.locator('.find-live')).toHaveText('Không tìm thấy “Quang”');
+     await evidence(page, 'reveal-error-find-none-vi');
+-    await setLang(page, 'en');
++    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
++    await toReveal(page, ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi'], 60);
++    await page.locator('[data-screen=reveal]').getByRole('searchbox', { name: 'Find a participant' }).fill('Quang');
+     await expect(page.locator('.find-live')).toHaveText('No runner named “Quang”');
+     await evidence(page, 'reveal-error-find-none-en');
+   });
+@@ -134,11 +139,10 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
+   await expect(page.locator('.art-progress')).toHaveText(/^Đang tải nhân vật \d+\/195$/);
+   await expect(page.locator('.badge')).toBeVisible();
+   await evidence(page, 'reveal-loading-art-vi');
+-  await setLang(page, 'en');
+-  await expect(page.locator('.art-progress')).toHaveText(/^Loading characters \d+\/195$/);
+-  await evidence(page, 'reveal-loading-art-en');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: the first Reveal comes before any race, so its English loading line is not reachable
+   await stateIs(page, 'READY');
+   await toLineButton(page).click();
++  await setLang(page, 'en'); // on the start line; kept for the Podium
+   await raceToPodium(page);
+   const canvas = page.locator('canvas.victory');
+   await expect(canvas).toHaveAttribute('data-source', 'placeholder');
+@@ -151,6 +155,4 @@ test('TC-21: character art is slow, then missing', async ({ page }) => {
+   });
+   expect(coloured).toBeGreaterThan(100);
+   await evidence(page, 'podium-loading-placeholder-en');
+-  await setLang(page, 'vi');
+-  await evidence(page, 'podium-loading-placeholder-vi');
+ });
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index efc3fbe..93ea235 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -1,6 +1,6 @@
+ // Rules card and Setup (WI-20261210-01 AC-FE-18; WI-03 TC-01 to TC-05, TC-19, TC-23).
+ import { expect, test } from '@playwright/test';
+-import { app, continueRules, dealButton, evidence, fillSetup, flowIs, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
++import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ import type { Page } from '@playwright/test';
+ 
+ const ROSTER = '**/role-roster-195-*.json';
+@@ -19,7 +19,8 @@ test('TC-01: the roster loads at start and Setup is usable', async ({ page }) =>
+   await fillSetup(page, ['An', 'Bình', 'Chi']);
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+   await evidence(page, 'setup-success-vi');
+-  await setLang(page, 'en');
++  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: set there, kept for Setup (A-441)
++  await fillSetup(page, ['An', 'Bình', 'Chi']);
+   await evidence(page, 'setup-success-en');
+   await fillSetup(page, []);
+   await evidence(page, 'setup-empty-en');
+@@ -40,9 +41,7 @@ test('Setup loading: usable at once while the roster check runs', async ({ page
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
+   await expect(dealReason(page)).toHaveText('Đang tải dữ liệu vai…');
+   await evidence(page, 'setup-loading-vi');
+-  await setLang(page, 'en');
+-  await expect(dealReason(page)).toHaveText('Loading the role data…');
+-  await evidence(page, 'setup-loading-en');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: before the first race the page is in Vietnamese, so the English loading line is not reachable
+   release();
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+ });
+@@ -64,8 +63,7 @@ for (const [label, answer, panel] of broken) {
+     await expect(app(page)).not.toHaveAttribute('data-state', /./);
+     if (label === 'status 404') {
+       await evidence(page, 'setup-error-unavailable-vi');
+-      await setLang(page, 'en');
+-      await evidence(page, 'setup-error-unavailable-en');
++      // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: no race can start without the roster, so English is not reachable here
+     }
+   });
+ }
+@@ -84,9 +82,7 @@ test('TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_
+   await fillSetup(page, ['An']);
+   await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'true');
+   await evidence(page, 'setup-error-invalid-vi');
+-  await setLang(page, 'en');
+-  await expect(alert).toContainText('Cannot start: the role data has 1 error.');
+-  await evidence(page, 'setup-error-invalid-en');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: no race can start with an invalid roster, so English is not reachable here
+ });
+ 
+ test.describe('TC-03: Setup blocks an invalid list or clock', () => {
+@@ -122,7 +118,8 @@ test.describe('TC-03: Setup blocks an invalid list or clock', () => {
+     await expect(page.locator('.issues li')).toHaveCount(6);
+     await expect(page.getByText('Và 2 lỗi khác. Sửa các lỗi trên để xem tiếp.')).toBeVisible();
+     await evidence(page, 'setup-error-issues-vi');
+-    await setLang(page, 'en');
++    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
++    await fillSetup(page, ['x', 'x', 'y', 'y', 'z', 'z', 'w', 'w', 'v', 'v', 'u', 'u', 't', 't']);
+     await expect(page.getByText('And 2 more issues. Fix the ones above to see them.')).toBeVisible();
+     await evidence(page, 'setup-error-issues-en');
+   });
+@@ -142,7 +139,7 @@ test('TC-04: the credit names the roster as original and unofficial; no visible
+   await expect(page.locator('.screen-setup .credit')).toHaveText(
+     'Bộ vai: Ma Sói: The Grand Grimoire, bộ vai gốc không chính thức, lấy cảm hứng từ Ultimate Deluxe.',
+   );
+-  await setLang(page, 'en');
++  await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
+   await expect(page.locator('.screen-setup .credit')).toHaveText('Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.');
+   // What the page shows; the string tables themselves are checked in src/app/seam.test.ts.
+   const texts = await page.evaluate(() => document.body.innerText);
+@@ -198,21 +195,21 @@ test('TC-19: a name that looks like markup stays text, and no name leaves the pa
+ test('TC-23: no fullscreen in this browser; the sound toggle only flips its state', async ({ page }) => {
+   await page.addInitScript(() => Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false }));
+   await openApp(page);
++  await toReady(page, ['An'], 30); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only (AC-FE-19 d): the toggles are reached on the start line
+   const fs = page.getByRole('button', { name: 'Toàn màn hình' });
+   await expect(fs).toHaveAttribute('aria-disabled', 'true');
+   await expect(fs).toHaveAccessibleDescription('Trình duyệt này không hỗ trợ toàn màn hình.');
+   await fs.focus();
+   await page.keyboard.press('Enter');
+   await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
+-  await fillSetup(page, ['An']);
+   const sound = page.getByRole('button', { name: 'Âm thanh' });
+-  const before = await page.locator('.screen-setup .app-stage').innerText();
++  const before = await page.getByTestId('leaderboard-list').innerText();
+   await expect(sound).toHaveAttribute('aria-pressed', 'true');
+   await sound.click();
+   await expect(sound).toHaveAttribute('aria-pressed', 'false');
+   await expect(sound).toBeFocused();
+-  await expect.poll(() => page.locator('.screen-setup .app-stage').innerText()).toBe(before);
+-  await expect(page.locator('#setup-names')).toHaveValue('An');
++  await expect.poll(() => page.getByTestId('leaderboard-list').innerText()).toBe(before);
++  await expect(app(page)).toHaveAttribute('data-flow', 'Ready');
+   await evidence(page, 'toggles-error-fullscreen-vi');
+   await setLang(page, 'en');
+   await expect(page.getByRole('button', { name: 'Fullscreen' })).toHaveAccessibleDescription('Fullscreen is not available in this browser.');
+@@ -229,7 +226,12 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
+     await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeFocused();
+     await expect(card.getByText(/bộ vai gốc không chính thức/)).toBeVisible();
+     await evidence(page, 'rules-success-vi');
++    // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: set on the start line, the language stays for the Rules card New race shows
++    await continueRules(page);
++    await toReady(page, names(2), 30);
+     await setLang(page, 'en');
++    await page.getByRole('button', { name: 'New race' }).click();
++    await flowIs(page, 'Rules');
+     await expect(card.getByText('How the race works')).toBeVisible();
+     await evidence(page, 'rules-success-en');
+     await continueRules(page);
+@@ -348,12 +350,12 @@ test.describe('AC-FE-05: race music', () => {
+   test('(d) music: changing the language changes the label and the names and keeps the pick', async ({ page }) => {
+     await openApp(page);
+     await music(page).selectOption('jingle-bells');
+-    await setLang(page, 'en');
++    await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only; the pick survives New race (e)
+     await expect(page.locator('label[for=setup-music]')).toHaveText('Race music');
+     await expect(music(page).locator('option')).toHaveText(TRACK_NAMES.en);
+     await expect(music(page)).toHaveValue('jingle-bells');
+     await evidence(page, 'setup-music-success-en');
+-    await setLang(page, 'vi');
++    await langFromStartLine(page, 'vi');
+     await expect(music(page)).toHaveValue('jingle-bells');
+     await expect(music(page).locator('option:checked')).toHaveText('Chuông ngân vang');
+     await evidence(page, 'setup-music-success-vi');
+@@ -405,7 +407,7 @@ test.describe('AC-FE-05: race music', () => {
+       await page.setViewportSize(size);
+       await openApp(page);
+       for (const lang of ['vi', 'en'] as const) {
+-        await setLang(page, lang);
++        if (lang === 'en') await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only
+         const m = await page.evaluate(() => {
+           const sel = document.querySelector<HTMLSelectElement>('#setup-music')!;
+           const label = document.querySelector<HTMLElement>('label[for=setup-music]')!;
+@@ -472,12 +474,10 @@ test.describe('AC-FE-12: race music file status', () => {
+     await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 100 });
+     console.log(`music status shown in ${Date.now() - t0} ms (includes the round trip)`);
+     await evidence(page, 'setup-music-file-loading-vi');
+-    await setLang(page, 'en');
+-    await expect(musicStatus(page)).toHaveText(LOADING.en);
+-    await evidence(page, 'setup-music-file-loading-en');
++    // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: switching to English needs a race in between, which lets the held file load; the English failure text is checked in (c)
+     release();
+     await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
+-    await evidence(page, 'setup-music-file-success-en');
++    await evidence(page, 'setup-music-file-success-vi');
+     await music(page).selectOption('jingle-bells');
+     await expect(musicStatus(page)).toHaveText('');
+   });
+@@ -490,8 +490,13 @@ test.describe('AC-FE-12: race music file status', () => {
+     await fillSetup(page, ['An', 'Bình']);
+     await expect(dealButton(page)).toHaveAttribute('aria-disabled', 'false');
+     for (const lang of ['vi', 'en'] as const) {
+-      await setLang(page, lang);
+-      await expect(musicStatus(page)).toHaveText(FAILED[lang]);
++      if (lang === 'en') {
++        await langFromStartLine(page, 'en'); // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only; New race keeps the pick, so pick again to fail again
++        await music(page).selectOption('race-beat');
++        await music(page).selectOption('north-pole-gp');
++        await fillSetup(page, ['An', 'Bình']);
++      }
++      await expect(musicStatus(page)).toHaveText(FAILED[lang], { timeout: 15_000 });
+       const clip = await musicStatus(page).evaluate((e) => {
+         const form = document.querySelector('.setup-form')!.getBoundingClientRect();
+         const r = e.getBoundingClientRect();
+diff --git a/e2e/app-stop.spec.ts b/e2e/app-stop.spec.ts
+index dd2d076..e1b7549 100644
+--- a/e2e/app-stop.spec.ts
++++ b/e2e/app-stop.spec.ts
+@@ -64,10 +64,7 @@ test('TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the s
+   const again = page.getByRole('button', { name: 'Cuộc đua mới' });
+   await expect(again).toBeFocused();
+   await evidence(page, 'standings-success-vi');
+-  await setLang(page, 'en');
+-  await expect(standings).toContainText('Positions at stop');
+-  await evidence(page, 'standings-success-en');
+-  await setLang(page, 'vi');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: Cancelled has no VI/EN
+   // (d) its one action shows the Rules card, then Setup with names and clock kept
+   await again.click();
+   await flowIs(page, 'Rules');
+diff --git a/e2e/app-subpath.spec.ts b/e2e/app-subpath.spec.ts
+index 470eee9..a4e6976 100644
+--- a/e2e/app-subpath.spec.ts
++++ b/e2e/app-subpath.spec.ts
+@@ -1,7 +1,7 @@
+ // No WebGL, and the build under a GitHub Pages project path (AC-FE-11 b, AC-FE-12): TC-17, TC-18.
+ import { existsSync, readdirSync } from 'node:fs';
+ import { expect, test } from '@playwright/test';
+-import { app, dealButton, evidence, fillSetup, names, openApp, raceToPodium, setLang, toReady } from './app-helpers';
++import { app, dealButton, evidence, fillSetup, names, openApp, raceToPodium, toReady } from './app-helpers';
+ 
+ // The second preview's origin: 4174 by playwright.config.ts; a run on other ports (another preview holds 4173/4174) sets it.
+ const SUBPATH_ORIGIN = process.env.E2E_SUBPATH_ORIGIN ?? 'http://127.0.0.1:4174';
+@@ -22,18 +22,12 @@ test('TC-17: no WebGL blocks the game with a panel on Setup', async ({ page }) =
+   await page.keyboard.press('Enter');
+   await expect(app(page)).not.toHaveAttribute('data-state', /./);
+   await evidence(page, 'setup-error-webgl-vi');
+-  await setLang(page, 'en');
+-  await expect(page.getByRole('alert')).toHaveText('This browser cannot draw the race because WebGL is unavailable. Dealing is off.');
+-  // NFR-14 for the panel TC-15 never reaches: no clipping or ellipsis in either language.
+-  for (const lang of ['en', 'vi'] as const) {
+-    await setLang(page, lang);
+-    const fit = await page.getByRole('alert').locator('p').evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, sh: e.scrollHeight, ch: e.clientHeight, to: getComputedStyle(e).textOverflow }));
+-    expect(fit.sw).toBeLessThanOrEqual(fit.cw);
+-    expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1);
+-    expect(fit.to).not.toBe('ellipsis');
+-  }
+-  await setLang(page, 'en');
+-  await evidence(page, 'setup-error-webgl-en');
++  // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: with no WebGL no race starts, so English is not reachable here.
++  // NFR-14 for the panel TC-15 never reaches: no clipping or ellipsis.
++  const fit = await page.getByRole('alert').locator('p').evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, sh: e.scrollHeight, ch: e.clientHeight, to: getComputedStyle(e).textOverflow }));
++  expect(fit.sw).toBeLessThanOrEqual(fit.cw);
++  expect(fit.sh).toBeLessThanOrEqual(fit.ch + 1);
++  expect(fit.to).not.toBe('ellipsis');
+ });
+ 
+ test('TC-18: the build works from a project path', async ({ page }) => {
+diff --git a/e2e/arena-find.spec.ts b/e2e/arena-find.spec.ts
+index 7f8106d..f7cf762 100644
+--- a/e2e/arena-find.spec.ts
++++ b/e2e/arena-find.spec.ts
+@@ -1,173 +1,107 @@
+-// AC-FE-11: find a runner and Follow leader (FR-26, FR-27, A-66, A-67, BR-07).
++// Find a runner by number or name (WI-20261211-01 AC-FE-10; FR-104 to FR-106, A-339, A-340, A-383, Q-43; built AC-FE-11 e
++// of WI-20261210-01 for the disabled states). What a selection does to the camera and the marks is journey-follow.spec.ts.
++// A-382 (T-FE-12): the 3 s cut cases moved to journey-follow.spec.ts with the persistent follow that replaces the cut.
+ import { expect, test, type Page } from '@playwright/test';
+ 
+ const EVIDENCE = process.env.EVIDENCE_DIR;
+ const NAMES = ['Thu Hà', 'Linh An', 'Linh Bảo', 'Linh Chi', 'Đức'];
+-const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES) =>
+-  page.goto(`arena.html?seed=1&clock=300&lang=${lang}&names=${encodeURIComponent(names.join('|'))}`);
++const open = (page: Page, lang: 'vi' | 'en' = 'vi', names = NAMES, extra = '') =>
++  page.goto(`arena.html?seed=1&clock=300&lang=${lang}&names=${encodeURIComponent(names.join('|'))}${extra}`);
+ const input = (p: Page) => p.getByTestId('find-input');
+ const follow = (p: Page) => p.getByTestId('follow-leader');
+ const live = (p: Page) => p.getByTestId('find-live');
+-/** Version 5 hooks: the followed runner's name tag (`data-lane` equals the camera's followed lane). */
+-const followedName = (p: Page) =>
+-  p.evaluate(() => {
+-    const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
+-    return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.textContent ?? null;
+-  });
+-const expectFollowed = (p: Page, name: string, timeout?: number) => expect.poll(() => followedName(p), { timeout }).toBe(name);
+-/** The camera follows the leader: the followed lane is ranked 1st and its tag is the leader's. */
+-const expectLeaderFollowed = (p: Page) =>
+-  expect
+-    .poll(() =>
+-      p.evaluate(() => {
+-        const lane = (window.__arenaTest!.trace() as { followed: number | null }).followed;
+-        return document.querySelector(`[data-testid=name-tag][data-lane="${lane}"]:not([hidden])`)?.classList.contains('leader') ?? false;
+-      }),
+-    )
+-    .toBe(true);
++const rows = (p: Page) => p.getByTestId('find-result');
+ const racing = (p: Page, lang: 'vi' | 'en' = 'vi') =>
+   expect(p.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
+ 
+-test('e: find and Follow leader are disabled in the countdown and at the finish; Escape does nothing there', async ({ page }) => {
++test('e: find and Follow leader are disabled in the countdown; typing there lists nothing', async ({ page }) => {
+   await page.goto(`arena.html?seed=1&clock=60&lang=vi&names=${encodeURIComponent(NAMES.join('|'))}`);
+   await expect(page.getByTestId('arena-status')).toHaveText('Chuẩn bị', { timeout: 30_000 });
+   await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
+   await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
+   await input(page).focus();
+   await page.keyboard.type('Linh');
+-  await expect(page.getByTestId('find-result')).toHaveCount(0);
+-  await expect(page.getByTestId('strip-pin')).toBeHidden();
++  await expect(rows(page)).toHaveCount(0);
+   if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-loading-disabled.png` });
+-  await racing(page);
+-  await input(page).fill('Đức');
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+-  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 100_000 });
+-  await expect(input(page)).toHaveAttribute('aria-disabled', 'true');
+-  await expect(follow(page)).toHaveAttribute('aria-disabled', 'true');
+-  // RV-FE-12: Escape at FINISHED keeps the field, the announcement and the pin.
+-  await input(page).press('Escape');
+-  await expect(input(page)).toHaveValue('Đức');
+-  await expect(live(page)).toContainText('Đức');
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+ });
+ 
+-test('A-201: on the start line (READY) a single find pins the runner and the camera follows it', async ({ page }) => {
+-  await page.goto(`arena.html?seed=1&clock=60&lang=vi&hold=1&names=${encodeURIComponent(NAMES.join('|'))}`);
+-  await expect(page.getByTestId('leaderboard-name')).toHaveText(NAMES, { timeout: 30_000 }); // lanes 0 to 4, no ranks
+-  await expect(page.getByTestId('leaderboard-rank')).toHaveCount(0);
++test('b: on the start line the rows show the sprite, the name and "Người chạy {n}" with no rank', async ({ page }) => {
++  await open(page, 'vi', NAMES, '&hold=1');
++  await expect(page.getByTestId('leaderboard-name')).toHaveText(NAMES, { timeout: 30_000 });
+   await expect(input(page)).toHaveAttribute('aria-disabled', 'false');
+-  await input(page).fill('Đức');
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Đức');
+-  await expect(live(page)).toContainText('Đức');
+-  await expectFollowed(page, 'Đức');
+-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-start-line.png` });
+-});
+-
+-test('a, b, c: one match pins, cuts for 3 s, announces, then the camera returns to the leader', async ({ page }) => {
+-  await open(page);
+-  await racing(page);
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
+-  // RV-UX-01: the polite live region is in the accessibility tree before any text arrives.
+-  await expect(live(page)).toHaveAttribute('aria-live', 'polite');
+-  expect(await live(page).evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
+-  // QA-04: time the release in the page, from the press to the release of Follow leader.
+-  const held = page.evaluate(
+-    () =>
+-      new Promise<number>((resolve) => {
+-        const btn = document.querySelector('[data-testid=follow-leader]')!;
+-        let start = 0;
+-        const f = (t: number) => {
+-          const pressed = btn.getAttribute('aria-pressed') === 'true';
+-          if (!pressed && !start) start = t;
+-          if (pressed && start) return resolve(t - start);
+-          requestAnimationFrame(f);
+-        };
+-        requestAnimationFrame(f);
+-      }),
+-  );
+-  await input(page).fill('thu ha');
+-  await expect(live(page)).toHaveText('Đã tìm thấy Thu Hà'); // no rank outside the leaderboard (RV-UX-SA-01)
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà');
+-  await expectFollowed(page, 'Thu Hà');
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-cut.png` });
+-  const ms = await held;
+-  expect(ms).toBeGreaterThanOrEqual(2980); // the 3,000 ms cut, within a frame
+-  expect(ms).toBeLessThan(3300); // plus at most the 250 ms texture wait
+-  await expectLeaderFollowed(page);
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Thu Hà'); // the pin stays until the field is cleared
+-});
+-
+-test('a, c: several matches list up to 10 in rank order; arrows and Enter pick one; the list is named', async ({ page }) => {
+-  await open(page);
+-  await racing(page);
+   await input(page).fill('Linh');
+-  await expect(page.getByTestId('find-result')).toHaveCount(3);
+-  await expect(live(page)).toHaveText('3 người khớp. Chọn một:');
+-  await expect(page.getByRole('listbox', { name: 'Tìm người chơi' })).toBeVisible(); // RV-FE-13
+-  await expect(input(page)).toHaveAttribute('aria-autocomplete', 'list');
+-  // QA-05: listed in rank order, as ranked when the list was made.
+-  const ranks = (await page.getByTestId('find-result').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank))));
+-  expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+-  const listed = await page.getByTestId('find-result').allTextContents();
+-  expect([...listed].sort()).toEqual(['Linh An', 'Linh Bảo', 'Linh Chi']);
+-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-many.png` });
+-  await page.keyboard.press('ArrowDown');
+-  await expect(page.getByTestId('find-result').nth(1)).toHaveAttribute('aria-selected', 'true');
+-  await page.keyboard.press('Enter');
+-  await expect(page.getByTestId('find-result')).toHaveCount(0);
+-  await expect(page.getByTestId('strip-pin')).toHaveText(listed[1]!);
+-  await expectFollowed(page, listed[1]!);
++  await expect(rows(page)).toHaveCount(3);
++  await expect(page.getByTestId('find-result-sub')).toHaveText(['Người chạy 2', 'Người chạy 3', 'Người chạy 4']);
++  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-start-line-rows.png` });
+ });
+ 
+-test('a, c: none says not found in the active language; an empty field shows nothing', async ({ page }) => {
+-  await open(page, 'en');
+-  await racing(page, 'en');
+-  await input(page).fill('Zed');
+-  await expect(live(page)).toHaveText('No runner named “Zed”');
+-  await expect(page.getByTestId('strip-pin')).toBeHidden();
+-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-error-not-found.png` });
+-  await input(page).fill('   ');
+-  await expect(live(page)).toHaveText('');
+-  await expect(page.getByTestId('find-result')).toHaveCount(0);
+-  if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-empty.png` });
+-});
+-
+-test('d: Follow leader while released returns at once; pressing it while pressed does nothing', async ({ page }) => {
+-  await open(page);
+-  await racing(page);
+-  await follow(page).click();
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true');
+-  await input(page).fill('Đức');
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+-  await expectFollowed(page, 'Đức');
+-  await follow(page).click();
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+-  await expectLeaderFollowed(page);
+-});
++for (const lang of ['vi', 'en'] as const) {
++  test(`a, b, c: several matches: number first, then names by rank; rows of ≥ 44 px with sprite, name, number and rank (${lang})`, async ({ page }) => {
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await open(page, lang);
++    await racing(page, lang);
++    await input(page).fill('Linh');
++    await expect(rows(page)).toHaveCount(3);
++    await expect(live(page)).toHaveText(lang === 'vi' ? '3 người khớp. Chọn một:' : '3 runners match. Pick one:');
++    await expect(page.getByRole('listbox', { name: lang === 'vi' ? 'Tìm người chơi' : 'Find a participant' })).toBeVisible();
++    await expect(rows(page).first()).toHaveAttribute('role', 'option');
++    const ranks = await rows(page).evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.rank)));
++    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
++    const subs = await page.getByTestId('find-result-sub').allTextContents();
++    const lanes = await rows(page).evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.lane)));
++    subs.forEach((s, i) => expect(s).toBe(lang === 'vi' ? `Người chạy ${lanes[i]! + 1} · Hạng ${ranks[i]}` : `Runner ${lanes[i]! + 1} · Rank ${ranks[i]}`));
++    expect([...(await page.getByTestId('find-result-name').allTextContents())].sort()).toEqual(['Linh An', 'Linh Bảo', 'Linh Chi']);
++    // ≥ 44 px rows at 1080p and a 48 px sprite showing frame 0 of the idle strip
++    const geo = await rows(page).first().evaluate((e) => {
++      const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
++      const k = stage.getBoundingClientRect().width / stage.offsetWidth;
++      const sp = e.querySelector('.ar-find-sprite') as HTMLElement;
++      return { row: e.getBoundingClientRect().height, sprite: sp.getBoundingClientRect().height, bg: getComputedStyle(sp).backgroundImage, k };
++    });
++    expect(geo.row).toBeGreaterThanOrEqual(44);
++    expect(geo.sprite).toBeCloseTo(48, 0);
++    expect(geo.bg).toMatch(/art\/(sprites\/[A-Z]\d{3}|fallback\/PLACEHOLDER)\/idle\.webp/);
++    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-many-${lang}.png` });
++    // a number query lists that runner first
++    await input(page).fill(lang === 'vi' ? 'Người chạy 3' : 'Runner 3');
++    await expect(rows(page)).toHaveCount(1);
++    await expect(page.getByTestId('find-result-name')).toHaveText('Linh Bảo');
++    await input(page).fill('5');
++    await expect(page.getByTestId('find-result-name')).toHaveText('Đức');
++    await expect(rows(page).first()).toHaveAttribute('aria-selected', 'true'); // §8: the row alone, selected
++    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-success-one-${lang}.png` });
++  });
+ 
+-test('b: a new find during a cut restarts the 3 s with the new target', async ({ page }) => {
+-  await open(page);
+-  await racing(page);
+-  const notice = page.getByTestId('cut-notice');
+-  await input(page).fill('Thu');
+-  await expectFollowed(page, 'Thu Hà');
+-  // QA-01: wait on the cut's own countdown (`data-left`), not a sleep: 1 s left means at least 2 s into the cut.
+-  await expect(notice).toHaveText('Người chơi đã chọn: Thu Hà'); // design v3 find_selected
+-  await expect(notice).toHaveAttribute('data-left', '1');
+-  await input(page).fill('Đức');
+-  await expectFollowed(page, 'Đức');
+-  await expect(notice).toHaveText('Người chơi đã chọn: Đức');
+-  await expect(notice).toHaveAttribute('data-left', '3');
+-  // At least 2 s into the new cut, so more than 3 s after the first find: the restarted cut still holds.
+-  await expect(notice).toHaveAttribute('data-left', '1', { timeout: 4000 });
+-  await expectFollowed(page, 'Đức');
+-  await expect(follow(page)).toHaveAttribute('aria-pressed', 'false');
+-});
++  test(`c: no match says not found with role="status"; an out-of-range number gives the same line (${lang})`, async ({ page }) => {
++    await open(page, lang);
++    await racing(page, lang);
++    await input(page).fill('Zed');
++    await expect(live(page)).toHaveText(lang === 'vi' ? 'Không tìm thấy “Zed”' : 'No runner named “Zed”');
++    await expect(live(page)).toHaveAttribute('role', 'status');
++    await expect(rows(page)).toHaveCount(0);
++    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-error-not-found-${lang}.png` });
++    await input(page).fill('6'); // five runners: 6 is out of range and no name starts with it
++    await expect(live(page)).toHaveText(lang === 'vi' ? 'Không tìm thấy “6”' : 'No runner named “6”');
++    await input(page).fill('   ');
++    await expect(live(page)).toHaveText('');
++    await expect(rows(page)).toHaveCount(0);
++    if (EVIDENCE) await page.screenshot({ path: `${EVIDENCE}/find-empty-${lang}.png` });
++  });
++}
+ 
+ test('a: twelve matches list exactly ten', async ({ page }) => {
+   await open(page, 'en', Array.from({ length: 12 }, (_, i) => `Linh ${String.fromCharCode(65 + i)}`));
+   await racing(page, 'en');
+   await input(page).fill('linh');
+-  await expect(page.getByTestId('find-result')).toHaveCount(10);
++  await expect(rows(page)).toHaveCount(10);
++});
++
++test('d: names reach the rows only through textContent (R-016)', async ({ page }) => {
++  const evil = '<img src=x onerror=window.__pwned=1>';
++  await open(page, 'en', [evil, 'An']);
++  await racing(page, 'en');
++  await input(page).fill('<img');
++  await expect(page.getByTestId('find-result-name')).toHaveText(evil);
++  expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
++  expect(await page.locator('.ar-find-list img').count()).toBe(0);
+ });
+diff --git a/e2e/arena-finish.spec.ts b/e2e/arena-finish.spec.ts
+index 31156c4..2fd896e 100644
+--- a/e2e/arena-finish.spec.ts
++++ b/e2e/arena-finish.spec.ts
+@@ -110,6 +110,7 @@ test('d: under prefers-reduced-motion every character holds frame 0, and a find
+   const target = before.shown.find((s) => s.scale !== 1)!.lane;
+   const name = ['An', 'Bình', 'Chi', 'Dũng', 'Em'][target]!;
+   await page.getByTestId('find-input').fill(name);
++  await page.getByTestId('find-input').press('Enter'); // A-382 (WI-20261211-01 T-FE-12, §8): one match shows its row; Enter follows
+   await expect.poll(async () => (await trace(page)).shown.find((s) => s.lane === target)?.scale, { timeout: 1000 }).toBe(1);
+   const a = (await trace(page)).shown.find((s) => s.lane === target)!.x;
+   await waitFrames(page, 2);
+diff --git a/e2e/arena-language.spec.ts b/e2e/arena-language.spec.ts
+index 532aa39..fb150f3 100644
+--- a/e2e/arena-language.spec.ts
++++ b/e2e/arena-language.spec.ts
+@@ -11,6 +11,7 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
+   await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+   const input = page.getByTestId('find-input');
+   await input.fill('Đức');
++  await input.press('Enter'); // A-382 (T-FE-12, T-FE-13): one match shows its row; Enter follows
+   await expect(page.getByTestId('follow-leader')).toHaveAttribute('aria-pressed', 'false');
+   await input.focus();
+ 
+@@ -19,7 +20,7 @@ test('vi to en during a find cut: strings within 200 ms, focus, camera, find and
+       focusIsInput: document.activeElement?.getAttribute('data-testid') === 'find-input',
+       value: (document.querySelector('[data-testid=find-input]') as HTMLInputElement).value,
+       pin: document.querySelector('[data-testid=strip-pin]')?.textContent,
+-      followedTag: document.querySelector('[data-testid=name-tag].followed:not([hidden])')?.textContent,
++      followedTag: document.querySelector('[data-testid=name-tag].followed:not([hidden]) .ar-tag-name')?.textContent,
+       pressed: document.querySelector('[data-testid=follow-leader]')?.getAttribute('aria-pressed'),
+       board: [...document.querySelectorAll('[data-testid=leaderboard-name]')].map((e) => e.textContent).sort(),
+     }));
+diff --git a/e2e/arena-overlay.spec.ts b/e2e/arena-overlay.spec.ts
+index 4cbdf44..057c8d8 100644
+--- a/e2e/arena-overlay.spec.ts
++++ b/e2e/arena-overlay.spec.ts
+@@ -159,11 +159,11 @@ test('AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fiel
+     'device', 'medianFps', 'low1Fps', 'longFrames', 'uploadLongFrames', 'peakTextureBytes', 'artBytes', 'popInFrames', 'finishPlaceholderFrames', 'heapBytes',
+     'drawnMean', 'drawnMin', 'visibleTagsMean', 'tagCollisionFrames', 'keyTagMissingFrames', 'over20Share', 'over50OtherFrames', 'leaderFollowed50Share',
+     'followedXShare', 'longestPanMs', 'sceneryTextureBytes', 'racingFrames', 'drawnMax', 'stripCap', 'mostCoveredMaxShare', 'mostCoveredMeanShare',
+-    'mostCoveredRunners', 'visibleTagsMax', 'leadChanges', 'leadBanners', 'packSpreadMean', 'packSpreadAt90',
++    'mostCoveredRunners', 'visibleTagsMax', 'leadChanges', 'leadBanners', 'packSpreadMean', 'packSpreadAt90', 'leadWindows', // WI-20261211-01 AC-FE-20 a
+   ]);
+   expect(typeof perf.heapBytes).toBe('number'); // Chrome has performance.memory
+   for (const [k, v] of Object.entries(perf)) {
+-    await expect(page.getByTestId('perf-panel')).toContainText(`${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : v}`);
++    await expect(page.getByTestId('perf-panel')).toContainText(`${k}: ${typeof v === 'number' ? Math.round(v * 10) / 10 : Array.isArray(v) ? v.length : v}`);
+   }
+ });
+ 
+@@ -173,7 +173,8 @@ test('AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots ra
+   await page.goto('arena.html?seed=1&clock=60&lang=en&freeze=1&names=' + encodeURIComponent('An|Bình|Chi|Dũng|Em'));
+   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
+   await page.getByTestId('find-input').fill('Chi');
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Chi');
++  await page.getByTestId('find-input').press('Enter'); // A-382 (T-FE-12, T-FE-13): one match shows its row; Enter follows
++  await expect(page.getByTestId('follow-status')).toHaveText('Following 3');
+   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
+   expect(errors).toEqual([]);
+ });
+diff --git a/e2e/arena-race-reset.spec.ts b/e2e/arena-race-reset.spec.ts
+index d3f8e8b..c2f1827 100644
+--- a/e2e/arena-race-reset.spec.ts
++++ b/e2e/arena-race-reset.spec.ts
+@@ -16,7 +16,7 @@ test('RV-FE-02: stopped in the countdown and dealt again, the board and name tag
+   // Version 5 hooks: visible name tags (a pool of 50, hidden ones carry `hidden`) show only the new race's names.
+   await expect
+     .poll(async () => {
+-      const tags = await page.locator('[data-testid=name-tag]:not([hidden])').allTextContents();
++      const tags = await page.locator('[data-testid=name-tag]:not([hidden]) .ar-tag-name').allTextContents(); // A-382: the name part (T-FE-10)
+       return tags.length > 0 && tags.every((t) => FIXED.includes(t));
+     })
+     .toBe(true);
+@@ -26,11 +26,13 @@ test('RV-FE-08: Race again with no READY frame drops the old pin, find text and
+   await page.goto(`arena.html?seed=1&clock=60&lang=en&names=${encodeURIComponent(FIRST.join('|'))}`);
+   await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
+   await page.getByTestId('find-input').fill('Khoa');
+-  await expect(page.getByTestId('strip-pin')).toHaveText('Khoa');
++  await page.getByTestId('find-input').press('Enter'); // A-382 (T-FE-12, T-FE-13): Enter follows; the follow status replaces the pin's name
++  await expect(page.getByTestId('follow-status')).toBeVisible();
+   await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 100_000 });
+   await page.evaluate(() => window.__arenaTest!.raceAgain());
+   await expect(status(page)).toHaveText('Get ready');
+   await expect(page.getByTestId('strip-pin')).toBeHidden();
++  await expect(page.getByTestId('follow-status')).toBeHidden();
+   await expect(page.getByTestId('find-input')).toHaveValue('');
+   await expect(page.getByTestId('find-live')).toHaveText('');
+ });
+diff --git a/e2e/audio-flow.spec.ts b/e2e/audio-flow.spec.ts
+index d5e50cd..50ee51a 100644
+--- a/e2e/audio-flow.spec.ts
++++ b/e2e/audio-flow.spec.ts
+@@ -1,7 +1,7 @@
+ // AC-FE-04 b, AC-FE-05, AC-FE-08, AC-FE-09; TC-01, TC-03, TC-04, TC-06, TC-07, TC-10: cues in the real app, read from
+ // the cue log the audio module publishes (Brief §6), in Chrome with the autoplay policy that needs a gesture (Q-24).
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, evidence, flowIs, names, openApp, raceToPodium, screen, startButton, toReady } from './app-helpers';
++import { app, continueRules, evidence, flowIs, names, openApp, raceToPodium, screen, startButton, toReady } from './app-helpers';
+ import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, reportOutputLatency, setVisibility, soundButton, starts } from './audio-helpers';
+ 
+ test.use(AUTOPLAY_LAUNCH);
+@@ -122,6 +122,9 @@ test('TC-07 mute: off at −60 dB, aria-pressed false and the crossed speaker; r
+   expect((await audioState(page))!).toMatchObject({ muted: false, bed: 'C4', voices: 0 });
+   await sound.click();
+   await page.reload();
++  await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
++  await continueRules(page);
++  await toReady(page, names(3), 30); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only: a reload's sound state is read on the start line
+   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
+   await audioLoaded(page);
+   expect((await audioState(page))!.muted).toBe(false);
+@@ -157,8 +160,8 @@ async function recordTwins(page: Page): Promise<void> {
+ async function twinsOfTc01(page: Page, muted: boolean): Promise<string[]> {
+   await openApp(page, `?seed=${TC01_SEED}`);
+   await audioLoaded(page);
+-  if (muted) await soundButton(page).click();
+   await toReady(page, names(8), 30);
++  if (muted) await soundButton(page).click(); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only
+   await recordTwins(page);
+   await startButton(page).click();
+   await flowIs(page, 'FinalStretch', 30_000);
+@@ -195,8 +198,8 @@ test('TC-10 visual twins: with sound muted every cued event shows its visual sta
+ test('TC-10 visual twin of a stop with sound muted: the Cancelled notice with role="alert"', async ({ page }) => {
+   await openApp(page, `?seed=${TC01_SEED}`);
+   await audioLoaded(page);
+-  await soundButton(page).click();
+   await toReady(page, names(8), 30);
++  await soundButton(page).click(); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only
+   await startButton(page).click();
+   await flowIs(page, 'Racing', 10_000);
+   await page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ }).click();
+diff --git a/e2e/audio-unlock.spec.ts b/e2e/audio-unlock.spec.ts
+index 3a408f4..1f6cf1c 100644
+--- a/e2e/audio-unlock.spec.ts
++++ b/e2e/audio-unlock.spec.ts
+@@ -9,11 +9,12 @@ test('TC-02 unlock: the context is not running before a gesture and is running b
+   await openApp(page, '?seed=4602', 'ok', 'keep');
+   await audioLoaded(page);
+   expect((await audioState(page))!.context_state).not.toBe('running');
+-  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
++  await expect(soundButton(page)).toHaveCount(0); // A-382 (T-FE-22, AC-FE-19 d): the toggles sit on the race screen only (A-444); AC-FE-19 e: the unlock still comes from the first gesture
+   await evidence(page, 'sound-toggle-loading');
+   await continueRules(page);
+   await expect.poll(async () => (await audioState(page))!.context_state).toBe('running');
+   await toReady(page, names(8), 30);
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
+   await startButton(page).click();
+   await expect.poll(async () => starts(await audioLog(page)).filter((c) => c === 'C1').length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
+   expect((await audioState(page))!.context_state).toBe('running');
+diff --git a/e2e/journey-budget.spec.ts b/e2e/journey-budget.spec.ts
+new file mode 100644
+index 0000000..25e15ad
+--- /dev/null
++++ b/e2e/journey-budget.spec.ts
+@@ -0,0 +1,27 @@
++// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and at most 40 KB of gzipped JavaScript
++// against the merge base's recorded figure (spike/merge-base-js-<ref>.json, written by measure-7a.mjs). Node-side: it reads
++// the production build in dist/ that the e2e web server just built.
++import { expect, test } from '@playwright/test';
++import { execFileSync } from 'node:child_process';
++import { existsSync, readdirSync, readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { gzipSync } from 'node:zlib';
++
++const ROOT = process.cwd(); // playwright runs from the repository root
++const SPIKE = join(ROOT, 'docs/delivery/WI-20261211-01/spike');
++const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
++
++test('budget: no image added under public/, added gzipped JavaScript ≤ 40 KB against the merge base', () => {
++  const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
++  const added = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/').split('\n').filter(Boolean);
++  expect(added.filter((f) => /\.(png|webp|jpe?g|gif|svg|avif)$/i.test(f))).toEqual([]);
++  const recorded = join(SPIKE, base === '267ef30' ? 'merge-base-js.json' : `merge-base-js-${base}.json`);
++  expect(existsSync(recorded), `${recorded}: run measure-7a.mjs once to record the merge base`).toBe(true);
++  const baseBytes = (JSON.parse(readFileSync(recorded, 'utf8')) as { gzipBytes: number }).gzipBytes;
++  const assets = join(ROOT, 'dist/assets');
++  const head = readdirSync(assets)
++    .filter((f) => f.endsWith('.js'))
++    .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
++  console.log(`AC-FE-15 b: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${base}: +${((head - baseBytes) / 1024).toFixed(1)} KB`);
++  expect(head - baseBytes).toBeLessThanOrEqual(40 * 1024);
++});
+diff --git a/e2e/journey-chrome.spec.ts b/e2e/journey-chrome.spec.ts
+new file mode 100644
+index 0000000..623f412
+--- /dev/null
++++ b/e2e/journey-chrome.spec.ts
+@@ -0,0 +1,206 @@
++// WI-20261211-01 race chrome: the header location label (AC-FE-07) and the progress bar's marks (AC-FE-09).
++// Runs on the harness at 1920x1080 with the race held on the start line (hold=1); the camera is put on a course share
++// with viewAt (TC-05). EVIDENCE=<dir> saves one screenshot per state shown.
++import { expect, test, type Page } from '@playwright/test';
++import { waitFrames } from './helpers';
++
++const input = (p: Page) => p.getByTestId('find-input');
++const shot = async (page: Page, name: string) => {
++  if (process.env.EVIDENCE) await page.screenshot({ path: `${process.env.EVIDENCE}/${name}.png` });
++};
++
++async function open(page: Page, lang: 'vi' | 'en', extra = ''): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.goto(`arena.html?n=40&seed=7&clock=60&lang=${lang}&hold=1${extra}`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++}
++async function viewAt(page: Page, center: number | null): Promise<void> {
++  await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
++  await waitFrames(page, 3);
++}
++/** Rendered px at the viewport: computed size times the stage's scale (FE3-01: the stage, not offsetHeight). */
++const renderedPx = (page: Page, testId: string) =>
++  page.getByTestId(testId).evaluate((e) => {
++    const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
++    return parseFloat(getComputedStyle(e).fontSize) * (stage.getBoundingClientRect().width / stage.offsetWidth);
++  });
++
++const LABELS = {
++  vi: ['Quảng trường làng', 'Cánh đồng lúa', 'Bờ sông', 'Rừng tre', 'Lễ hội đèn lồng'],
++  en: ['Village square', 'Rice fields', 'Riverside', 'Bamboo grove', 'Lantern festival'],
++};
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`label: the top bar names the setting by course position, ≥ 18 px, with a hidden prefix and no live region (${lang})`, async ({ page }) => {
++    await open(page, lang);
++    const label = page.getByTestId('location-label');
++    await expect(label).toBeVisible();
++    await expect(page.getByTestId('location-name')).toHaveText(LABELS[lang][0]);
++    await expect(label.locator('.ar-sr-only')).toHaveText(lang === 'vi' ? 'Vị trí:' : 'Location:');
++    await expect(label).not.toHaveAttribute('aria-live', /.*/);
++    await expect(label).not.toHaveAttribute('role', /.*/);
++    expect(await renderedPx(page, 'location-name')).toBeGreaterThanOrEqual(18);
++    // after the status chips in the top bar
++    const order = await page.locator('.ar-top > *').evaluateAll((es) => es.map((e) => (e as HTMLElement).dataset.testid ?? e.className));
++    expect(order.indexOf('location-label')).toBe(order.indexOf('arena-status') + 1);
++    await shot(page, `header-label-s1-${lang}`);
++    for (const [center, k] of [[0.3, 1], [0.45, 2], [0.7, 3], [0.9, 4]] as const) {
++      await viewAt(page, center);
++      await expect(page.getByTestId('location-name')).toHaveText(LABELS[lang][k]);
++    }
++    await shot(page, `header-label-s5-${lang}`);
++    // backwards: S5 to S3 passes back through the labels
++    await viewAt(page, 0.5);
++    await expect(page.getByTestId('location-name')).toHaveText(LABELS[lang][2]);
++  });
++}
++
++test('label: absent on Verification and after; back on the next start line', async ({ page }) => {
++  await open(page, 'vi');
++  const label = page.getByTestId('location-label');
++  await expect(label).toBeVisible();
++  for (const flow of ['Countdown', 'Racing', 'FinalStretch', 'Finishing'] as const) {
++    await page.evaluate((f) => window.__arenaTest!.setFlow(f), flow);
++    await waitFrames(page, 2);
++    await expect(label, flow).toBeVisible();
++  }
++  await page.evaluate(() => {
++    window.__arenaTest!.setFlow('Verification');
++    window.__arenaTest!.showStill([0.5]);
++  });
++  await waitFrames(page, 2);
++  await expect(label).toBeHidden();
++  for (const flow of ['Podium', 'Results', 'Cancelled'] as const) {
++    await page.evaluate((f) => window.__arenaTest!.setFlow(f), flow);
++    await waitFrames(page, 2);
++    await expect(label, flow).toBeHidden();
++  }
++  await page.evaluate(() => {
++    window.__arenaTest!.showStill(null);
++    window.__arenaTest!.setFlow('Ready');
++  });
++  await waitFrames(page, 2);
++  await expect(label).toBeVisible();
++});
++
++test('label: a language switch rewrites it on the next frame', async ({ page }) => {
++  await open(page, 'vi');
++  await viewAt(page, 0.45);
++  await expect(page.getByTestId('location-name')).toHaveText('Bờ sông');
++  await page.evaluate(() => window.__arenaTest!.setLang('en'));
++  await waitFrames(page, 2);
++  await expect(page.getByTestId('location-name')).toHaveText('Riverside');
++  await expect(page.getByTestId('location-label').locator('.ar-sr-only')).toHaveText('Location:');
++});
++
++const barLabel = (page: Page, testId: string) =>
++  page.getByTestId(testId).evaluate((e) => ({
++    text: e.textContent,
++    hidden: (e as HTMLElement).hidden,
++    icons: [...e.querySelectorAll<SVGElement>('[data-icon]')].filter((i) => getComputedStyle(i).display !== 'none').map((i) => i.dataset.icon),
++    box: (({ left, right, top, bottom }) => ({ left, right, top, bottom }))(e.getBoundingClientRect()),
++  }));
++const overlap = (a: { left: number; right: number; top: number; bottom: number }, b: typeof a) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`bar a, d: the leader followed: one combined label above, "[crown][triangle] {n} · {p}%", none below; the bar's name (${lang})`, async ({ page }) => {
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}`);
++    await expect(page.getByTestId('leader-pct')).toBeVisible({ timeout: 60_000 });
++    await page.waitForTimeout(1500);
++    const lead = await barLabel(page, 'leader-pct');
++    expect(lead.icons).toEqual(['crown', 'triangle']);
++    expect(lead.text).toMatch(/^\d+ · \d+%$/);
++    await expect(page.getByTestId('strip-pin')).toBeHidden();
++    const name = await page.getByTestId('progress-bar').getAttribute('aria-label');
++    expect(await page.getByTestId('progress-bar').getAttribute('role')).toBe('img');
++    expect(name).toContain(lang === 'vi' ? 'Nửa đường 50%' : 'Halfway 50%');
++    expect(name).toContain(lang === 'vi' ? 'Đích 100%' : 'Finish 100%');
++    expect(name).toMatch(lang === 'vi' ? /^Dẫn đầu: người chạy \d+, \d+%, 200 người tham gia/ : /^Leader: runner \d+, \d+%, 200 participants/);
++    await shot(page, `bar-leader-followed-${lang}`);
++  });
++
++  test(`bar a, b, c: a found runner: crown label above, "[triangle] {n}" below, neither over the other or the count (${lang})`, async ({ page }) => {
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}&find=40`);
++    await expect(page.getByTestId('strip-pin')).toBeVisible({ timeout: 60_000 });
++    for (let i = 0; i < 5; i++) {
++      const lead = await barLabel(page, 'leader-pct');
++      const pin = await barLabel(page, 'strip-pin');
++      expect(lead.icons).toEqual(['crown']);
++      expect(pin.icons).toEqual(['triangle']);
++      expect(pin.text).toMatch(/^\d+$/);
++      const count = await page.locator('.ar-course').evaluate((e) => (({ left, right, top, bottom }) => ({ left, right, top, bottom }))(e.getBoundingClientRect()));
++      expect(overlap(lead.box, pin.box)).toBe(false);
++      expect(overlap(lead.box, count) || overlap(pin.box, count)).toBe(false);
++      await page.waitForTimeout(700);
++    }
++    const name = await page.getByTestId('progress-bar').getAttribute('aria-label');
++    expect(name).toMatch(lang === 'vi' ? /Đang theo dõi \d+/ : /Following \d+/);
++    await shot(page, `bar-found-followed-${lang}`);
++  });
++}
++
++// ---------- fit (AC-FE-14 b, c; AC-FE-17 f; T-FE-16) ----------
++
++/** This item's new text: clipped (overflowing its box or the stage) and the rendered px of each kind, at the viewport. */
++const fitCheck = (page: Page) =>
++  page.evaluate(() => {
++    const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
++    const k = stage.getBoundingClientRect().width / stage.offsetWidth;
++    const sr = stage.getBoundingClientRect();
++    const vis = (e: Element | null): e is HTMLElement => !!e && !(e as HTMLElement).closest('[hidden]') && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
++    const sel = '[data-testid=location-name], [data-testid=leader-pct], [data-testid=strip-pin], [data-testid=follow-status], [data-testid=arch-chip-start], [data-testid=arch-chip-finish], [data-testid=landmark-chip], .ar-tag-num, .ar-tag-name, .ar-tag-role';
++    const clipped: string[] = [];
++    const px: Record<string, number[]> = { loc: [], num: [], bar: [], role: [], status: [] };
++    for (const e of document.querySelectorAll(sel)) {
++      if (!vis(e)) continue;
++      const r = e.getBoundingClientRect();
++      if (r.width === 0) continue;
++      const own = e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline';
++      // a tag may run past the race area's edge only as the built clamp allows: the stage edge is the hard limit
++      if (own || r.left < sr.left - 0.5 || r.right > sr.right + 0.5 || r.top < sr.top - 0.5 || r.bottom > sr.bottom + 0.5) clipped.push(`${(e as HTMLElement).dataset.testid ?? e.className} "${e.textContent}"`);
++      const size = parseFloat(getComputedStyle(e).fontSize) * k;
++      const t = (e as HTMLElement).dataset.testid ?? e.className;
++      if (t === 'location-name') px.loc!.push(size);
++      else if (t === 'ar-tag-num') px.num!.push(size);
++      else if (t === 'leader-pct' || t === 'strip-pin') px.bar!.push(size);
++      else if (t === 'ar-tag-role') px.role!.push(size);
++      else if (t === 'follow-status') px.status!.push(size);
++    }
++    return { clipped, px };
++  });
++
++for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
++  for (const lang of ['vi', 'en'] as const) {
++    test(`fit b: ${size.width}x${size.height} ${lang}: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px`, async ({ page }) => {
++      test.setTimeout(150_000);
++      await page.setViewportSize(size);
++      const check = async (label: string) => {
++        const f = await fitCheck(page);
++        expect(f.clipped, label).toEqual([]);
++        // px at the 1080p layout: 1280x720 is the same layout scaled (R-018 note); scale the floor with the viewport
++        const s = size.width / 1920;
++        for (const v of [...f.px.num!, ...f.px.bar!, ...f.px.role!]) expect(v / s, label).toBeGreaterThanOrEqual(12 - 0.01);
++        for (const v of f.px.loc!) expect(v / s, label).toBeGreaterThanOrEqual(18 - 0.01);
++      };
++      await page.goto(`arena.html?n=200&seed=3&clock=60&lang=${lang}&hold=1`);
++      await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++      await waitFrames(page, 5);
++      await check('start line');
++      await page.evaluate(() => window.__arenaTest!.start!());
++      await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Chuẩn bị' : 'Get ready', { timeout: 5_000 });
++      await check('countdown');
++      await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 10_000 });
++      await input(page).fill('150');
++      await input(page).press('Enter');
++      await page.waitForTimeout(1500);
++      await check('racing, a found runner');
++      await page.evaluate(() => window.__arenaTest!.setFlow('FinalStretch'));
++      await expect(page.getByTestId('event-log')).toContainText('winner', { timeout: 90_000 });
++      await waitFrames(page, 5);
++      await check('finishing');
++      await shot(page, `fit-finishing-${size.width}-${lang}`);
++    });
++  }
++}
+diff --git a/e2e/journey-fairness.spec.ts b/e2e/journey-fairness.spec.ts
+new file mode 100644
+index 0000000..e49e749
+--- /dev/null
++++ b/e2e/journey-fairness.spec.ts
+@@ -0,0 +1,57 @@
++// AC-FE-03 a and d (BR-15, NFR-47, R-001, R-003, R-004): the scenery, the reduced-motion setting and the role lines
++// never change what the arena asks of the engine or what the engine returns. Each seed runs a 200-runner race at the
++// 30 s preset under Playwright's paused clock with frozen snapshots, several ways; the arena's call-and-hash logs must
++// be identical. FAIR=100 runs 100 seeds (Task 7.b); the default is 10.
++import { expect, test, type Page } from '@playwright/test';
++
++const SEEDS = Array.from({ length: Number(process.env.FAIR ?? 10) }, (_, i) => i + 1);
++const STEP_MS = 2000;
++
++type Log = { calls: string[]; hashes: string[] };
++
++async function run(page: Page, seed: number, extra: string, reduced: boolean): Promise<Log> {
++  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++  await page.clock.install({ time: 0 });
++  await page.clock.pauseAt(1000);
++  await page.goto(`arena.html?n=200&seed=${seed}&clock=30&lang=vi&freeze=1&log=1${extra}`);
++  // startRace happens in the same task as the arena's creation, after the art preload: wait for it before time moves.
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++  for (let t = 0; t < 40_000; t += STEP_MS) {
++    await page.clock.runFor(STEP_MS);
++    const done = await page.evaluate(() => window.__arenaTest!.log().hashes.length > 0 && !!window.__arenaPerf);
++    if (done) break;
++  }
++  expect(await page.evaluate(() => !!window.__arenaPerf), 'the race reached FINISHED').toBe(true);
++  const log = await page.evaluate(() => window.__arenaTest!.log());
++  const errors = await page.evaluate(() => window.__arenaTest!.events.filter((l) => /error/i.test(l)));
++  expect(errors).toEqual([]);
++  return log;
++}
++
++for (const seed of SEEDS) {
++  test(`AC-FE-03 a, d: seed ${seed}: scenery on and off, reduced motion on and off, role lines on and off give one log`, async ({ browser }) => {
++    test.setTimeout(600_000);
++    const ways: [string, string, boolean][] = [
++      ['scenery on', '', false],
++      ['scenery on, reduced', '', true],
++      ['scenery=0', '&scenery=0', false],
++      ['scenery=0, reduced', '&scenery=0', true],
++      ['rolelines=0', '&rolelines=0', false],
++    ];
++    const logs: Log[] = [];
++    for (const [, extra, reduced] of ways) {
++      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
++      const page = await ctx.newPage();
++      logs.push(await run(page, seed, extra, reduced));
++      await ctx.close();
++    }
++    const first = logs[0]!;
++    // the race ran to FINISHED and the arena only ever called advance and snapshot
++    expect(first.calls.some((c) => c.startsWith('advance'))).toBe(true);
++    expect(first.calls.every((c) => c === 'snapshot' || /^advance \d+(\.\d+)?$/.test(c) || /^harness startRace /.test(c))).toBe(true);
++    for (const [i, log] of logs.entries()) {
++      expect.soft(log.calls, ways[i]![0]).toEqual(first.calls);
++      expect.soft(log.hashes, ways[i]![0]).toEqual(first.hashes);
++    }
++  });
++}
+diff --git a/e2e/journey-follow.spec.ts b/e2e/journey-follow.spec.ts
+new file mode 100644
+index 0000000..210cbf8
+--- /dev/null
++++ b/e2e/journey-follow.spec.ts
+@@ -0,0 +1,243 @@
++// WI-20261211-01 persistent follow (AC-FE-11) and the followed runner's finish (AC-FE-12). Harness races; a runner is
++// selected through the product's find field (type, then Enter). EVIDENCE=<dir> saves one screenshot per state shown.
++// A-382 (T-FE-13): replaces arena-find.spec.ts's 3 s cut cases.
++import { expect, test, type Page } from '@playwright/test';
++import { waitFrames } from './helpers';
++
++const shot = async (page: Page, name: string) => {
++  if (process.env.EVIDENCE) await page.screenshot({ path: `${process.env.EVIDENCE}/${name}.png` });
++};
++const input = (p: Page) => p.getByTestId('find-input');
++const status = (p: Page) => p.getByTestId('follow-status');
++const followBtn = (p: Page) => p.getByTestId('follow-leader');
++
++async function open(page: Page, query: string): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.goto(`arena.html?${query}`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++}
++async function select(page: Page, query: string): Promise<void> {
++  await input(page).fill(query);
++  await expect(page.getByTestId('find-result')).not.toHaveCount(0);
++  await input(page).press('Enter');
++}
++const followedTagLane = (page: Page) =>
++  page.evaluate(() => Number(document.querySelector<HTMLElement>('[data-testid=name-tag].followed:not([hidden]), [data-testid=name-tag].both:not([hidden])')?.dataset.lane ?? -1));
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends ≤ 400 ms after it starts, at 35-45% (${lang})`, async ({ page }) => {
++    await open(page, `n=200&seed=3&clock=300&lang=${lang}`);
++    await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
++    await page.waitForTimeout(2500);
++    await input(page).fill('150');
++    await expect(page.getByTestId('find-result')).toHaveCount(1);
++    // in the page: press Enter, then read every frame until the camera has settled on lane 149
++    const r = await page.evaluate(
++      () =>
++        new Promise<{ marksFrame: number; statusFrame: number; panStart: number; panEnd: number; listOpen: boolean }>((resolve) => {
++          const el = document.querySelector('[data-testid=find-input]') as HTMLInputElement;
++          const t0 = performance.now();
++          el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
++          const listOpen = !(document.querySelector('.ar-find-list') as HTMLElement).hidden;
++          let frame = 0;
++          let marksFrame = -1;
++          let statusFrame = -1;
++          let panStart = -1;
++          let inside = 0;
++          const f = (t: number) => {
++            frame++;
++            const tag = document.querySelector<HTMLElement>('[data-testid=name-tag].followed:not([hidden]), [data-testid=name-tag].both:not([hidden])');
++            if (marksFrame < 0 && tag?.dataset.lane === '149') marksFrame = frame;
++            const st = document.querySelector<HTMLElement>('[data-testid=follow-status]')!;
++            if (statusFrame < 0 && !st.hidden && /150$/.test(st.textContent ?? '')) statusFrame = frame;
++            const tr = window.__arenaTest!.trace() as { followed: number; shown: { lane: number; x: number }[] };
++            if (panStart < 0 && tr.followed === 149) panStart = t - t0;
++            const x = tr.shown.find((s) => s.lane === 149)?.x;
++            if (panStart >= 0 && x !== undefined && x / 1280 >= 0.35 && x / 1280 <= 0.45) inside++;
++            else inside = 0;
++            if (inside >= 3) return resolve({ marksFrame, statusFrame, panStart, panEnd: t - t0, listOpen });
++            if (t - t0 > 3000) return resolve({ marksFrame, statusFrame, panStart, panEnd: -1, listOpen });
++            requestAnimationFrame(f);
++          };
++          requestAnimationFrame(f);
++        }),
++    );
++    expect(r.listOpen).toBe(false);
++    expect(r.marksFrame).toBe(1);
++    expect(r.statusFrame).toBe(1);
++    expect(r.panStart).toBeGreaterThanOrEqual(0);
++    expect(r.panStart).toBeLessThanOrEqual(250 + 34);
++    expect(r.panEnd).toBeGreaterThan(0);
++    expect(r.panEnd - r.panStart).toBeLessThanOrEqual(400 + 3 * 17); // ≤ 400 ms, plus the 3 frames read to call it settled
++    await expect(status(page)).toHaveText(lang === 'vi' ? 'Đang theo dõi 150' : 'Following 150');
++    await expect(status(page)).toHaveAttribute('aria-live', 'polite');
++    await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'false');
++    await shot(page, `follow-found-${lang}`);
++  });
++}
++
++test('follow b, c: the runner stays followed 30 s later; Follow leader then follows whoever is first, pressed', async ({ page }) => {
++  test.setTimeout(120_000);
++  await open(page, 'n=200&seed=3&clock=300&lang=vi');
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++  await select(page, 'Người chạy 77');
++  await expect(status(page)).toHaveText('Đang theo dõi 77');
++  await page.waitForTimeout(31_000);
++  await expect(status(page)).toHaveText('Đang theo dõi 77');
++  expect(await followedTagLane(page)).toBe(76);
++  expect((await page.evaluate(() => window.__arenaTest!.trace() as { followed: number })).followed).toBe(76);
++  await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'false');
++  // an emptied field keeps the follow
++  await input(page).fill('');
++  await waitFrames(page, 3);
++  await expect(status(page)).toHaveText('Đang theo dõi 77');
++  await followBtn(page).click();
++  await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'true');
++  await expect(status(page)).toBeHidden();
++  // the crown moves with the lead in the same frame: over 240 frames the crowned tag is always rank 1 of the list
++  const mismatches = await page.evaluate(
++    () =>
++      new Promise<number>((resolve) => {
++        let n = 0;
++        let left = 240;
++        const f = () => {
++          const crowned = document.querySelector<HTMLElement>('[data-testid=name-tag].leader:not([hidden]), [data-testid=name-tag].both:not([hidden])')?.dataset.lane;
++          const first = document.querySelector<HTMLElement>('ol [data-testid=leaderboard-row]')?.dataset.lane;
++          if (crowned !== undefined && crowned !== first) n++;
++          if (--left <= 0) resolve(n);
++          else requestAnimationFrame(f);
++        };
++        requestAnimationFrame(f);
++      }),
++  );
++  expect(mismatches).toBe(0);
++  await shot(page, 'follow-leader-vi');
++});
++
++test('follow d: the follow is kept through FINISHED until Verification; a new race clears it', async ({ page }) => {
++  test.setTimeout(120_000);
++  await open(page, `n=12&seed=5&clock=30&lang=en`);
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
++  await select(page, 'Runner 4');
++  await expect(status(page)).toContainText('Following 4');
++  await expect(page.getByTestId('arena-status')).toHaveText('Finished', { timeout: 60_000 });
++  await expect(status(page)).toContainText('Following 4');
++  expect(await followedTagLane(page)).toBe(3);
++  await page.evaluate(() => {
++    window.__arenaTest!.setFlow('Verification');
++    window.__arenaTest!.showStill([0.5]);
++  });
++  await waitFrames(page, 2);
++  await expect(status(page)).toBeHidden();
++  await expect(page.getByTestId('event-log')).toContainText('onFinishShown', { timeout: 30_000 });
++  await page.evaluate(() => {
++    window.__arenaTest!.showStill(null);
++    window.__arenaTest!.setFlow('Racing');
++    window.__arenaTest!.raceAgain(); // Race again: a new race clears the follow (AC-FE-11 d)
++  });
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
++  await expect(followBtn(page)).toHaveAttribute('aria-pressed', 'true');
++  await expect(status(page)).toBeHidden();
++});
++
++test('follow e: selecting sends no engine command; a run with selections gives the same calls, places and crossing times', async ({ browser }) => {
++  test.setTimeout(300_000);
++  type Log = { calls: string[]; hashes: string[] };
++  const run = async (picks: boolean): Promise<Log> => {
++    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
++    const page = await ctx.newPage();
++    await page.clock.install({ time: 0 });
++    await page.clock.pauseAt(1000);
++    await page.goto('arena.html?n=200&seed=1&clock=30&lang=vi&freeze=1&log=1');
++    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++    for (let t = 0; t < 40_000; t += 2000) {
++      await page.clock.runFor(2000);
++      if (picks && t === 6000) await select(page, '7');
++      if (picks && t === 12_000) await select(page, 'Người chạy 120');
++      if (picks && t === 18_000) await followBtn(page).click();
++      if (picks && t === 22_000) await select(page, '33');
++      if (await page.evaluate(() => !!window.__arenaPerf)) break;
++    }
++    const log = await page.evaluate(() => window.__arenaTest!.log());
++    await ctx.close();
++    return log;
++  };
++  const plain = await run(false);
++  const picked = await run(true);
++  expect(plain.calls.every((c) => c === 'snapshot' || /^advance \d+(\.\d+)?$/.test(c) || /^harness startRace /.test(c))).toBe(true);
++  expect(picked.calls).toEqual(plain.calls);
++  expect(picked.hashes).toEqual(plain.hashes); // positions, crossing times, top 10, finishers, winner and places
++});
++
++// ---------- the followed runner's finish (AC-FE-12; T-FE-14) ----------
++
++/** In the page: frame by frame until FINISHED, the frame time the lane's crossing appears and the status shows it. */
++const watchFinish = (page: Page, lane: number) =>
++  page.evaluate(
++    (l) =>
++      new Promise<{ crossedAt: number | null; shownAt: number | null; ms: number | null; text: string; state: string }>((resolve) => {
++        let crossedAt: number | null = null;
++        let shownAt: number | null = null;
++        let ms: number | null = null;
++        const t0 = performance.now();
++        const f = (t: number) => {
++          const r = window.__arenaTest!.race();
++          const st = document.querySelector<HTMLElement>('[data-testid=follow-status]')!;
++          if (crossedAt === null && r.crossedAtMs[l] !== null && r.crossedAtMs[l] !== undefined) (crossedAt = t), (ms = r.crossedAtMs[l] as number);
++          if (shownAt === null && /Về đích thứ|Finished \d/.test(st.textContent ?? '') && !st.hidden) shownAt = t;
++          if (r.state === 'FINISHED' || r.state === 'WINNER_CELEBRATION' || t - t0 > 90_000) return resolve({ crossedAt, shownAt, ms, text: st.hidden ? '' : (st.textContent ?? ''), state: r.state });
++          requestAnimationFrame(f);
++        };
++        requestAnimationFrame(f);
++      }),
++    lane,
++  );
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (${lang})`, async ({ page }) => {
++    test.setTimeout(150_000);
++    await open(page, `n=12&seed=5&clock=30&lang=${lang}`);
++    await expect(page.getByTestId('arena-status')).toHaveText(lang === 'vi' ? 'Đang diễn ra' : 'In progress', { timeout: 30_000 });
++    await select(page, '4');
++    const r = await watchFinish(page, 3);
++    expect(r.crossedAt, 'runner 4 crossed').not.toBeNull();
++    expect(r.shownAt! - r.crossedAt!).toBeLessThanOrEqual(100);
++    const t = (r.ms! / 1000).toFixed(2);
++    const race = await page.evaluate(() => window.__arenaTest!.race());
++    const k = 1 + race.crossedAtMs.filter((c, l) => c !== null && (c < r.ms! || (c === r.ms && l < 3))).length;
++    const ord = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'));
++    const expected = lang === 'vi' ? `Đang theo dõi 4 · Về đích thứ ${k} · ${t.replace('.', ',')} giây` : `Following 4 · Finished ${k}${ord(k)} · ${t} s`;
++    await expect(status(page)).toHaveText(expected); // (b) it stays through FINISHED
++    await shot(page, `follow-finished-${lang}`);
++  });
++}
++
++test('finish c: the race ends before the runner crosses: "Chưa về đích" from the FINISHED frame (Xem kết quả after places 1 to 3)', async ({ page }) => {
++  test.setTimeout(150_000);
++  await open(page, 'n=200&seed=11&clock=60&lang=vi');
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++  await page.waitForTimeout(3000);
++  const lane = await page.evaluate(() => {
++    const r = window.__arenaTest!.race();
++    return r.positions.indexOf(Math.min(...r.positions));
++  });
++  await select(page, String(lane + 1));
++  await expect(status(page)).toHaveText(`Đang theo dõi ${lane + 1}`);
++  await expect.poll(() => page.evaluate(() => window.__arenaTest!.race().crossedAtMs.filter((c) => c !== null).length), { timeout: 90_000, intervals: [100] }).toBeGreaterThanOrEqual(3);
++  await page.evaluate(() => window.__arenaTest!.skip());
++  await expect(page.getByTestId('arena-status')).toHaveText('Đã về đích', { timeout: 5000 });
++  const race = await page.evaluate(() => window.__arenaTest!.race());
++  expect(race.crossedAtMs[lane]).toBeNull();
++  await expect(status(page)).toHaveText(`Đang theo dõi ${lane + 1} · Chưa về đích`);
++  await shot(page, 'follow-dnf-vi');
++});
++
++test('finish: in follow-leader mode the status opens with the triangle and the number once the leader crosses', async ({ page }) => {
++  test.setTimeout(150_000);
++  await open(page, 'n=12&seed=5&clock=30&lang=en');
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
++  await expect(status(page)).toBeHidden();
++  await expect(status(page)).toHaveText(/^\d+ · Finished 1st · \d+\.\d\d s$/, { timeout: 60_000 });
++  await expect(status(page).locator('[data-icon=triangle]')).toBeVisible();
++  await shot(page, 'follow-leader-finished-en');
++});
+diff --git a/e2e/journey-scenery.spec.ts b/e2e/journey-scenery.spec.ts
+new file mode 100644
+index 0000000..ad67bbe
+--- /dev/null
++++ b/e2e/journey-scenery.spec.ts
+@@ -0,0 +1,229 @@
++// WI-20261211-01 scenery (AC-FE-04 a, AC-FE-05, AC-FE-06). The "7a" cases are Task 7.a's: S2, the S2-to-S3 blend, S3,
++// the halfway bridge and its chip, and the egret and sampan, drawn by course position. The camera is put on a course
++// share with the harness's viewAt hook (TC-05) while the race is held on the start line (hold=1). EVIDENCE=<dir>
++// saves one screenshot per state shown.
++import { expect, test, type Page } from '@playwright/test';
++import { waitFrames } from './helpers';
++
++type Plan = { from: number; to: number; w: number; label: number; landmarks: string[]; still: boolean };
++const plan = (page: Page) => page.evaluate(() => (window.__arenaTest!.trace() as { journey: Plan | null }).journey);
++const shot = async (page: Page, name: string) => {
++  if (process.env.EVIDENCE) await page.screenshot({ path: `${process.env.EVIDENCE}/${name}.png` });
++};
++
++async function open(page: Page, lang: 'vi' | 'en' = 'vi', reduced = false): Promise<void> {
++  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++  await page.goto(`arena.html?n=40&seed=7&clock=60&lang=${lang}&hold=1`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++}
++async function viewAt(page: Page, center: number): Promise<Plan> {
++  await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
++  await waitFrames(page, 3);
++  return (await plan(page)) as Plan;
++}
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (${lang})`, async ({ page }) => {
++    await open(page, lang);
++    const s2 = await viewAt(page, 0.3);
++    expect([s2.from, s2.to, s2.w, s2.label]).toEqual([1, 1, 0, 1]);
++    await shot(page, `scenery-s2-${lang}`);
++    const blend = await viewAt(page, 0.4);
++    expect([blend.from, blend.to, blend.label]).toEqual([1, 2, 1]);
++    expect(blend.w).toBeCloseTo(0.5, 6);
++    await shot(page, `scenery-blend-s2-s3-${lang}`);
++    const s3 = await viewAt(page, 0.45);
++    expect([s3.from, s3.to, s3.label]).toEqual([2, 2, 2]);
++    await shot(page, `scenery-s3-${lang}`);
++    const bridge = await viewAt(page, 0.5);
++    expect(bridge.landmarks).toEqual(['bridge']);
++    const chip = page.getByTestId('landmark-chip');
++    await expect(chip).toBeVisible();
++    await expect(chip).toHaveText('50%');
++    await expect(chip).toHaveAttribute('aria-label', lang === 'vi' ? 'Nửa đường 50%' : 'Halfway 50%');
++    // the bridge chip replaces the built 50% chip: one chip reads "50%"
++    await expect(page.locator('.ar-marker:not([hidden])', { hasText: /^50%$/ })).toHaveCount(1);
++    await shot(page, `scenery-s3-bridge-${lang}`);
++    await viewAt(page, 0.3);
++    await expect(chip).toHaveCount(0);
++  });
++}
++
++test('7a: the egret and the sampan move on wall-clock phase, and hold their still poses under reduced motion', async ({ page }) => {
++  // the strip layer above the fence, at the 1280x720 stage's 1:1 scale: SKY_END 133.3 to TRACK_TOP 261.3 (design O1, AC-FE-18 b)
++  const strip = { x: 0, y: 134, width: 1280, height: 127 };
++  for (const [center, name] of [[0.3, 'egret'], [0.45, 'sampan']] as const) {
++    await open(page, 'vi', false);
++    await viewAt(page, center);
++    const a = await page.screenshot({ clip: strip });
++    await page.waitForTimeout(700); // wall-clock phase moves; the camera is held, so only the details change
++    await waitFrames(page, 2);
++    const b = await page.screenshot({ clip: strip });
++    expect(a.equals(b), `${name} moves`).toBe(false);
++
++    await open(page, 'vi', true);
++    const still = await viewAt(page, center);
++    expect(still.still).toBe(true);
++    const c = await page.screenshot({ clip: strip });
++    await page.waitForTimeout(700);
++    await waitFrames(page, 2);
++    const d = await page.screenshot({ clip: strip });
++    expect(c.equals(d), `${name} is still under reduced motion`).toBe(true);
++    await shot(page, `scenery-reduced-${name}`);
++  }
++});
++
++// ---------- T-FE-06 to T-FE-08 (after Virgo's go, 2026-12-17): S1, S4, S5, the arches, their details, confetti ----------
++
++const RUN_SURFACE = ['#C98B5A', '#B87C4D', '#9C6A42', '#E8C39A', '#FFFFFF', '#241B5E'];
++/** Pixels of the running surface (track top to track end) that are not the built road, lines, dither or finish cells. */
++async function foreignOnTrack(page: Page): Promise<number> {
++  await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
++  await waitFrames(page, 2);
++  // TRACK_TOP 261.3 to TRACK_END on the 1280x720 stage (design O1); no runners are drawn on the held start line with n=1 off view
++  const png = await page.screenshot({ clip: { x: 0, y: 263, width: 1280, height: 300 } });
++  const rgb = await page.evaluate(async (b64) => {
++    const img = new Image();
++    img.src = `data:image/png;base64,${b64}`;
++    await img.decode();
++    const c = new OffscreenCanvas(img.width, img.height);
++    const g = c.getContext('2d')!;
++    g.drawImage(img, 0, 0);
++    return Array.from(g.getImageData(0, 0, img.width, img.height).data);
++  }, png.toString('base64'));
++  const base = RUN_SURFACE.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
++  const mix = (a: number[], b: number[], w: number) => a.map((v, i) => v * w + (b[i] as number) * (1 - w));
++  const allowed = [...base, ...base.slice(0, 3).map((r) => mix(base[3] as number[], r, 0.7))];
++  let bad = 0;
++  for (let i = 0; i < rgb.length; i += 4) {
++    const p = [rgb[i]!, rgb[i + 1]!, rgb[i + 2]!];
++    if (!allowed.some((a) => a.every((v, k) => Math.abs(v - (p[k] as number)) <= 10))) bad++;
++  }
++  await page.addStyleTag({ content: '.arena-overlay { visibility: visible !important; }' });
++  return bad;
++}
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (${lang})`, async ({ page }) => {
++    await open(page, lang);
++    const s1 = await viewAt(page, 0.02);
++    expect([s1.from, s1.to, s1.label]).toEqual([0, 0, 0]);
++    expect(s1.landmarks).toContain('start');
++    const chip = page.getByTestId('arch-chip-start');
++    await expect(chip).toBeVisible();
++    await expect(chip).toHaveText(lang === 'vi' ? 'XUẤT PHÁT' : 'START');
++    await shot(page, `scenery-s1-start-arch-${lang}`);
++    const blend = await viewAt(page, 0.2);
++    expect([blend.from, blend.to]).toEqual([0, 1]);
++    expect(blend.w).toBeCloseTo(0.5, 6);
++    await expect(chip).toBeHidden();
++    await shot(page, `scenery-blend-s1-s2-${lang}`);
++  });
++
++  test(`s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (${lang})`, async ({ page }) => {
++    await open(page, lang);
++    for (const [center, from, to] of [[0.6, 2, 3], [0.7, 3, 3], [0.8, 3, 4], [0.9, 4, 4]] as const) {
++      const p = await viewAt(page, center);
++      expect([p.from, p.to], String(center)).toEqual([from, to]);
++      await shot(page, `scenery-${center === 0.7 ? 's4' : center === 0.9 ? 's5' : `blend-${from + 1}-${to + 1}`}-${lang}`);
++    }
++    const fin = await viewAt(page, 0.99);
++    expect(fin.landmarks).toContain('finish');
++    const chip = page.getByTestId('arch-chip-finish');
++    await expect(chip).toBeVisible();
++    await expect(chip).toHaveText(lang === 'vi' ? 'ĐÍCH' : 'FINISH');
++    await shot(page, `scenery-s5-finish-arch-${lang}`);
++  });
++}
++
++test('arch c: nothing new on the running surface: below the fence line only the built road, lines, dither and finish cells', async ({ page }) => {
++  await page.goto('arena.html?n=1&seed=7&clock=60&lang=vi&hold=1');
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++  for (const center of [0.1, 0.3, 0.5, 0.7, 0.9, 0.99]) {
++    await viewAt(page, center);
++    expect(await foreignOnTrack(page), `at ${center}`).toBe(0);
++  }
++});
++
++test('arch d: a landmark chip under a panel (the ranked list) is not shown', async ({ page }) => {
++  await open(page, 'vi');
++  // walk the finish arch across the view: wherever its chip meets the list, the chip hides
++  let sawHidden = false;
++  for (let c = 0.9; c <= 1.0; c += 0.004) {
++    await viewAt(page, c);
++    const r = await page.evaluate(() => {
++      const chip = document.querySelector<HTMLElement>('[data-testid=arch-chip-finish]')!;
++      const board = document.querySelector<HTMLElement>('.ar-board')!.getBoundingClientRect();
++      chip.hidden = false; // measure where it would stand
++      const b = chip.getBoundingClientRect();
++      return { overlaps: b.width > 0 && b.left < board.right && board.left < b.right && b.top < board.bottom && board.top < b.bottom };
++    });
++    await waitFrames(page, 2);
++    const visible = await page.getByTestId('arch-chip-finish').isVisible();
++    if (r.overlaps) {
++      expect(visible, `at ${c.toFixed(3)}`).toBe(false);
++      sawHidden = true;
++    }
++  }
++  expect(sawHidden).toBe(true);
++});
++
++test('confetti: plays at the finish arch from the first frame whose winner crossed; none before', async ({ page }) => {
++  test.setTimeout(120_000);
++  await page.setViewportSize({ width: 1280, height: 720 });
++  await page.goto('arena.html?n=12&seed=5&clock=30&lang=vi');
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++  const r = await page.evaluate(
++    () =>
++      new Promise<{ before: boolean; firstWin: number; firstConfetti: number }>((resolve) => {
++        let before = false;
++        let frame = 0;
++        let firstWin = -1;
++        const f = () => {
++          frame++;
++          const race = window.__arenaTest!.race();
++          const tr = window.__arenaTest!.trace() as { confetti: boolean };
++          const won = race.crossedAtMs.some((c) => c !== null);
++          if (!won && tr.confetti) before = true;
++          if (won && firstWin < 0) firstWin = frame;
++          if (tr.confetti) return resolve({ before, firstWin, firstConfetti: frame });
++          if (frame > 60 * 60) return resolve({ before, firstWin, firstConfetti: -1 });
++          requestAnimationFrame(f);
++        };
++        requestAnimationFrame(f);
++      }),
++  );
++  expect(r.before).toBe(false);
++  expect(r.firstConfetti).toBeGreaterThan(0);
++  expect(r.firstConfetti - r.firstWin).toBeLessThanOrEqual(2); // the frame of the winner's snapshot, or the next
++  await shot(page, 'scenery-confetti-finish');
++  // until Verification
++  await page.evaluate(() => {
++    window.__arenaTest!.setFlow('Verification');
++    window.__arenaTest!.showStill([1]);
++  });
++  await waitFrames(page, 3);
++  expect((await page.evaluate(() => window.__arenaTest!.trace() as { confetti: boolean })).confetti).toBe(false);
++});
++
++test('confetti reduced: under reduced motion no confetti, the S4 leaves and the wolf drawn still, S1 villagers and the S5 crowd still', async ({ page }) => {
++  test.setTimeout(120_000);
++  const strip = { x: 0, y: 48, width: 1280, height: 213 }; // sky and strip, above the track top
++  for (const center of [0.1, 0.7, 0.9]) {
++    await open(page, 'vi', true);
++    const p = await viewAt(page, center);
++    expect(p.still).toBe(true);
++    const a = await page.screenshot({ clip: strip });
++    await page.waitForTimeout(900);
++    await waitFrames(page, 2);
++    const b = await page.screenshot({ clip: strip });
++    expect(a.equals(b), `still at ${center}`).toBe(true);
++    if (center === 0.7) await shot(page, 'scenery-reduced-s4');
++  }
++  // a race to its finish under reduced motion: no confetti frame
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await page.goto('arena.html?n=12&seed=5&clock=30&lang=vi');
++  await expect(page.getByTestId('event-log')).toContainText('finish', { timeout: 60_000 });
++  await waitFrames(page, 10);
++  expect((await page.evaluate(() => window.__arenaTest!.trace() as { confetti: boolean })).confetti).toBe(false);
++});
+diff --git a/e2e/journey-tags.spec.ts b/e2e/journey-tags.spec.ts
+new file mode 100644
+index 0000000..66aa11d
+--- /dev/null
++++ b/e2e/journey-tags.spec.ts
+@@ -0,0 +1,307 @@
++// WI-20261211-01 track tags: the runner number, the leader's and the followed runner's marks (AC-FE-08) and the role
++// line (AC-FE-16, AC-FE-17). Harness races at 1920x1080; find=<rank> follows the runner at that rank from 2 s after GO.
++// EVIDENCE=<dir> saves one screenshot per state shown.
++import { expect, test, type Page } from '@playwright/test';
++import { flowIs, names, openApp, toLineButton, toReveal } from './app-helpers';
++import { waitFrames } from './helpers';
++
++const shot = async (page: Page, name: string) => {
++  if (process.env.EVIDENCE) await page.screenshot({ path: `${process.env.EVIDENCE}/${name}.png` });
++};
++
++async function open(page: Page, query: string): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.goto(`arena.html?${query}`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++}
++
++type Tag = { lane: number; cls: string; num: string; name: string; sr: string; crown: boolean; tri: boolean; role: string | null; roleLang: string | null; nameLang: string | null };
++const shownTags = (page: Page) =>
++  page.evaluate(() =>
++    [...document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])')].map((t) => {
++      const vis = (s: string) => {
++        const e = t.querySelector<SVGElement>(`[data-icon=${s}]`);
++        return !!e && getComputedStyle(e).display !== 'none';
++      };
++      const role = t.querySelector<HTMLElement>('.ar-tag-role');
++      return {
++        lane: Number(t.dataset.lane),
++        cls: t.className,
++        num: t.querySelector('.ar-tag-num')?.textContent ?? '',
++        name: t.querySelector('.ar-tag-name')?.textContent ?? '',
++        sr: t.querySelector('.ar-sr-only')?.textContent ?? '',
++        crown: vis('crown'),
++        tri: vis('triangle'),
++        role: role && !role.hidden ? role.textContent : null,
++        roleLang: role?.lang ?? null,
++        nameLang: t.querySelector<HTMLElement>('.ar-tag-name')?.lang ?? null,
++      };
++    }),
++  ) as Promise<Tag[]>;
++const leaderLane = (page: Page) => page.locator('ol [data-testid=leaderboard-row]').first().getAttribute('data-lane').then(Number);
++
++test('marks: on the start line there is no crown and no triangle; tags are name-only', async ({ page }) => {
++  await open(page, 'n=40&seed=7&clock=60&lang=vi&hold=1');
++  await waitFrames(page, 5);
++  const tags = await shownTags(page);
++  expect(tags.length).toBeGreaterThan(0);
++  for (const t of tags) expect([t.crown, t.tri, t.num, t.cls.includes('ptr-')]).toEqual([false, false, '', false]);
++});
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (${lang})`, async ({ page }) => {
++    await open(page, `n=200&seed=3&clock=60&lang=${lang}`);
++    await expect(page.locator('[data-testid=name-tag].both:not([hidden])')).toHaveCount(1, { timeout: 20_000 });
++    await page.waitForTimeout(1500); // into the race
++    const lead = await leaderLane(page);
++    const tags = await shownTags(page);
++    const both = tags.filter((t) => t.cls.includes('both'));
++    expect(both).toHaveLength(1);
++    expect(tags.filter((t) => t.lane === lead)).toHaveLength(1); // no second tag for the leader (AC-FE-08 d)
++    const b = both[0]!;
++    // the combined tag may trail the list's leader by a frame; its own number is its lane + 1 either way
++    expect(b.num).toBe(String(b.lane + 1));
++    expect([b.crown, b.tri]).toEqual([true, true]);
++    expect(b.cls).toMatch(/ptr-(right|down)/);
++    expect(b.sr).toMatch(lang === 'vi' ? new RegExp(`^Dẫn đầu: người chạy ${b.lane + 1}, \\d+%\\. Đang theo dõi ${b.lane + 1}$`) : new RegExp(`^Leader: runner ${b.lane + 1}, \\d+%\\. Following ${b.lane + 1}$`));
++    expect(b.nameLang).toBe('vi');
++    // plain tags: name only, no icon, no number, no pointer (numbers only on key tags, Q-44)
++    for (const t of tags.filter((x) => x.cls.includes('plain'))) expect([t.crown, t.tri, t.num, /ptr-/.test(t.cls)]).toEqual([false, false, '', false]);
++    expect(tags.length).toBeLessThanOrEqual(50);
++    await shot(page, `tags-leader-followed-${lang}`);
++  });
++
++  test(`marks: a found runner followed: its tag has the triangle and its number; the leader's the crown, plate on gold (${lang})`, async ({ page }) => {
++    await open(page, `n=200&seed=3&clock=60&lang=${lang}&find=40`);
++    await expect(page.locator('[data-testid=name-tag].followed:not([hidden])')).toHaveCount(1, { timeout: 20_000 });
++    await waitFrames(page, 3);
++    const tags = await shownTags(page);
++    const f = tags.find((t) => t.cls.split(' ').includes('followed'))!;
++    const l = tags.find((t) => t.cls.split(' ').includes('leader'))!;
++    expect([f.crown, f.tri, f.num]).toEqual([false, true, String(f.lane + 1)]);
++    expect(f.sr).toBe(lang === 'vi' ? `Đang theo dõi ${f.lane + 1}` : `Following ${f.lane + 1}`);
++    expect(f.cls).toMatch(/ptr-(right|down)/);
++    expect([l.crown, l.tri, l.num]).toEqual([true, false, String(l.lane + 1)]);
++    expect(l.sr).toMatch(lang === 'vi' ? /^Dẫn đầu: người chạy \d+, \d+%$/ : /^Leader: runner \d+, \d+%$/);
++    const colours = await page.locator('[data-testid=name-tag].leader:not([hidden])').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
++    expect(colours).toEqual(['rgb(255, 210, 63)', 'rgb(36, 27, 94)']); // A-355: plate ink on the signal fill
++    // the followed runner keeps its ring and pointer: three cues that are not colour (NFR-44)
++    const outline = await page.locator('[data-testid=name-tag].followed:not([hidden])').evaluate((e) => getComputedStyle(e).boxShadow);
++    expect(outline).toContain('rgb(255, 255, 255)');
++    await shot(page, `tags-found-followed-${lang}`);
++  });
++}
++
++// ---------- role line (AC-FE-16, AC-FE-17; T-FE-19) ----------
++
++type RoleRow = { id: string; name_vi: string; name_en: string };
++const registry = (page: Page) => page.evaluate(() => window.__arenaTest!.roles() as RoleRow[]);
++const participants = (page: Page) => page.evaluate(() => window.__arenaTest!.participants());
++const cap = (s: string) => {
++  const cps = Array.from(s.normalize('NFC'));
++  return cps.length <= 22 ? cps.join('') : `${cps.slice(0, 22).join('').trimEnd()}…`; // ROLE_MAX 22 (Virgo, 2026-12-18)
++};
++const expectedRole = async (page: Page, lane: number, lang: 'vi' | 'en') => {
++  const [roles, ps] = await Promise.all([registry(page), participants(page)]);
++  const r = roles.find((x) => x.id === ps[lane]!.roleId)!;
++  return cap(lang === 'vi' ? r.name_vi : r.name_en);
++};
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`role: on the start line the first 10 names listed carry their registry role in the UI language (${lang})`, async ({ page }) => {
++    await open(page, `n=40&seed=7&clock=60&lang=${lang}&hold=1`);
++    await waitFrames(page, 5);
++    const tags = await shownTags(page);
++    const withRole = tags.filter((t) => t.role !== null);
++    expect(withRole.length).toBeGreaterThan(0);
++    for (const t of withRole) {
++      expect(t.lane).toBeLessThan(10);
++      expect(t.role).toBe(await expectedRole(page, t.lane, lang));
++      expect([t.roleLang, t.nameLang]).toEqual([lang, 'vi']);
++      expect(t.role).not.toMatch(/official|chính thức/i);
++    }
++    for (const t of tags.filter((x) => x.lane >= 10)) expect(t.role).toBeNull();
++    // the accessible text is "{name}, {role}"
++    const a11y = await page.locator('[data-testid=name-tag]:not([hidden])', { has: page.locator('.ar-tag-role:not([hidden])') }).first().evaluate((e) => e.textContent);
++    expect(a11y).toMatch(/^.+, .+$/);
++    await shot(page, `tags-role-start-${lang}`);
++  });
++
++  test(`role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (${lang})`, async ({ page }) => {
++    await open(page, `n=200&seed=3&clock=60&lang=${lang}&find=40`);
++    await expect(page.locator('[data-testid=name-tag].followed:not([hidden])')).toHaveCount(1, { timeout: 20_000 });
++    await page.waitForTimeout(2500); // past the 2 s hold of the first rank changes
++    const top10 = await page.locator('ol [data-testid=leaderboard-row]').evaluateAll((es) => es.map((e) => Number((e as HTMLElement).dataset.lane)));
++    const tags = await shownTags(page);
++    for (const t of tags.filter((x) => !x.cls.includes('plain'))) {
++      expect(t.role, `key tag ${t.lane}`).toBe(await expectedRole(page, t.lane, lang));
++      expect(t.roleLang).toBe(lang);
++    }
++    // a plain tag with a role line is a top-10 lane, or one whose 2 s hold has not run out (A-426)
++    const plainRoles = tags.filter((t) => t.cls.includes('plain') && t.role !== null);
++    const outside = plainRoles.filter((t) => !top10.includes(t.lane));
++    expect(outside.length).toBeLessThanOrEqual(2);
++    for (const t of plainRoles) expect(t.role).toBe(await expectedRole(page, t.lane, lang));
++    // small tags never carry the role line
++    for (const t of tags.filter((x) => x.cls.split(' ').includes('small'))) expect(t.role).toBeNull();
++    // neither the find list nor the ranked list shows a role (FR-119)
++    const boardText = await page.locator('.ar-board').textContent();
++    for (const t of plainRoles) expect(boardText).not.toContain(t.role!);
++    await shot(page, `tags-role-racing-${lang}`);
++  });
++}
++
++test('role c: a language switch while racing rewrites every role line from the second frame; names stay', async ({ page }) => {
++  await open(page, 'n=200&seed=3&clock=60&lang=vi');
++  await expect(page.locator('[data-testid=name-tag].both:not([hidden])')).toHaveCount(1, { timeout: 20_000 });
++  await page.waitForTimeout(1000);
++  const switched = await page.evaluate(
++    () =>
++      new Promise<{ frames: number; roles: { lane: number; role: string; lang: string; name: string }[] }>((resolve) => {
++        window.__arenaTest!.setLang('en');
++        let frames = 0;
++        const read = () =>
++          [...document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])')]
++            .map((t) => ({ t, r: t.querySelector<HTMLElement>('.ar-tag-role') }))
++            .filter(({ r }) => r && !r.hidden)
++            .map(({ t, r }) => ({ lane: Number(t.dataset.lane), role: r!.textContent ?? '', lang: r!.lang, name: t.querySelector('.ar-tag-name')?.textContent ?? '' }));
++        const f = () => {
++          frames++;
++          if (frames === 2) resolve({ frames, roles: read() });
++          else requestAnimationFrame(f);
++        };
++        requestAnimationFrame(f);
++      }),
++  );
++  expect(switched.roles.length).toBeGreaterThan(0);
++  const [roles, ps] = await Promise.all([registry(page), participants(page)]);
++  for (const r of switched.roles) {
++    const role = roles.find((x) => x.id === ps[r.lane]!.roleId)!;
++    expect([r.lang, r.role]).toEqual(['en', cap(role.name_en)]);
++    expect(r.name).toBe(ps[r.lane]!.name.length > 18 ? r.name : ps[r.lane]!.name); // names unchanged (cut at 18 as built)
++  }
++});
++
++test('role: rolelines=0 renders name-only tags (harness, AC-FE-03 d)', async ({ page }) => {
++  await open(page, 'n=40&seed=7&clock=60&lang=vi&hold=1&rolelines=0');
++  await waitFrames(page, 5);
++  const tags = await shownTags(page);
++  expect(tags.length).toBeGreaterThan(0);
++  expect(tags.every((t) => t.role === null)).toBe(true);
++});
++
++test('role g (BR-22): on the start line each role line equals the role the Reveal card showed for that runner', async ({ page }) => {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await openApp(page);
++  await toReveal(page, names(12));
++  const reveal = await page.locator('.card[data-lane]').evaluateAll((cs) =>
++    Object.fromEntries(cs.map((c) => [(c as HTMLElement).dataset.lane, c.querySelector('.role-name')?.textContent ?? ''])),
++  );
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready', 10_000);
++  await waitFrames(page, 5);
++  const tags = (await shownTags(page)).filter((t) => t.role !== null);
++  expect(tags.length).toBeGreaterThan(0);
++  for (const t of tags) expect(t.role, `lane ${t.lane}`).toBe(cap(reveal[String(t.lane)] as string));
++});
++
++// AC-FE-17 d: 0 overlaps is asserted. The "≥ 48 of 50 shown" target is REPORTED: it missed at cap 22 (21 shown) and at
++// A-421's cap 18 (21 shown), and name-only tags show 24, so the miss is the dense pack, not the role line. Virgo,
++// 2026-12-18: "Restore cap 22"; the 48 target stays unmet and is on his G4 list.
++test('role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest role names: 0 overlapping tags; tags shown reported', async ({ page }, info) => {
++  test.setTimeout(120_000);
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  // rolesort=longest: every role line shows the registry's longest name, the worst case of "longest names dealt first"
++  await page.goto('arena.html?n=200&seed=20261210&clock=60&lang=vi&rolesort=longest');
++  await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++  const f = await page.evaluate(
++    () =>
++      new Promise<{ center: number; drawn: number; shown: number; withRole: number; small: number; overlaps: number }>((resolve) => {
++        const step = () => {
++          const tr = window.__arenaTest!.trace() as { view: { center: number }; shown: unknown[] };
++          if (tr.view.center < 0.3) return requestAnimationFrame(step);
++          const tags = [...document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])')];
++          const boxes = tags.map((t) => t.getBoundingClientRect());
++          let overlaps = 0;
++          for (let i = 0; i < boxes.length; i++)
++            for (let j = i + 1; j < boxes.length; j++) {
++              const a = boxes[i]!;
++              const b = boxes[j]!;
++              if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) overlaps++;
++            }
++          resolve({
++            center: tr.view.center,
++            drawn: tr.shown.length,
++            shown: tags.length,
++            withRole: tags.filter((t) => !(t.querySelector('.ar-tag-role') as HTMLElement).hidden).length,
++            small: tags.filter((t) => t.classList.contains('small')).length,
++            overlaps,
++          });
++        };
++        requestAnimationFrame(step);
++      }),
++  );
++  info.annotations.push({ type: 'AC-FE-17 d (NEEDS-DECISION)', description: `${f.shown} of 50 tags shown (target 48), drawn ${f.drawn}` });
++  console.log(`AC-FE-17 d dense frame (cap 22): center ${f.center.toFixed(3)} drawn ${f.drawn} shown ${f.shown} with role ${f.withRole} small ${f.small} overlaps ${f.overlaps}`);
++  await shot(page, 'tags-role-dense-vi');
++  expect(f.overlaps).toBe(0);
++});
++
++// ---------- seeded races (AC-FE-13, T-FE-15; AC-FE-17 e and NFR-52, T-FE-20) ----------
++
++/** Task 6.a's option D visible tag means at the 60 s preset (task-6a-report.md), for NFR-52's 85% bound. */
++const TASK_6A_MEAN: Record<string, number> = { 'leader 1': 21.8, 'leader 2': 21.6, 'leader 3': 20.9, 'found 1': 24.6, 'found 2': 23.4, 'found 3': 24.1 };
++
++test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search', () => {
++  test.use({ viewport: { width: 1920, height: 1080 } });
++  for (const mode of ['leader', 'found'] as const) {
++    for (const seed of [1, 2, 3]) {
++      test(`seeded ${mode} seed ${seed}: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms`, async ({ page }) => {
++        test.setTimeout(180_000);
++        await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi`);
++        await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
++        if (mode === 'found') {
++          // 2 s after GO, through the product's search: the runner ranked 5th then (as Task 6.a's find=5)
++          await page.waitForTimeout(2000);
++          const lane = Number(await page.locator('ol [data-testid=leaderboard-row]').nth(4).getAttribute('data-lane'));
++          await page.getByTestId('find-input').fill(String(lane + 1));
++          await page.getByTestId('find-input').press('Enter');
++          await expect(page.getByTestId('follow-status')).toHaveText(`Đang theo dõi ${lane + 1}`);
++          await page.getByTestId('find-input').blur();
++        }
++        // at most 50 tags, and the share of shown tags with a role line (NFR-52), sampled every frame in the page
++        const sampled = page.evaluate(
++          () =>
++            new Promise<{ max: number; roleShare: number }>((resolve) => {
++              let m = 0;
++              let shown = 0;
++              let roles = 0;
++              const f = () => {
++                const tags = document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])');
++                m = Math.max(m, tags.length);
++                shown += tags.length;
++                for (const t of tags) if (!(t.querySelector('.ar-tag-role') as HTMLElement).hidden) roles++;
++                if ((window as unknown as { __arenaPerf?: unknown }).__arenaPerf) resolve({ max: m, roleShare: shown ? roles / shown : 0 });
++                else requestAnimationFrame(f);
++              };
++              requestAnimationFrame(f);
++            }),
++        );
++        await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 150_000 }).toBeTruthy();
++        const p = (await page.evaluate(() => (window as unknown as { __arenaPerf: Record<string, number> }).__arenaPerf))!;
++        const { max, roleShare } = await sampled;
++        const base = TASK_6A_MEAN[`${mode} ${seed}`] as number;
++        console.log(
++          `AC-FE-13/17 seed ${seed} ${mode}: tagCollisionFrames ${p.tagCollisionFrames} keyTagMissingFrames ${p.keyTagMissingFrames} visibleTagsMean ${p.visibleTagsMean} (Task 6.a ${base}, ${((p.visibleTagsMean! / base) * 100).toFixed(1)}%) visibleTagsMax ${max} roleLineShare ${roleShare.toFixed(3)} followedXShare ${p.followedXShare} longestPanMs ${p.longestPanMs} racingFrames ${p.racingFrames}`,
++        );
++        expect(p.racingFrames).toBeGreaterThan(0);
++        expect(p.tagCollisionFrames).toBe(0); // (a), icons and pointer inside each box
++        expect(p.keyTagMissingFrames).toBe(0); // (b)
++        expect(max).toBeLessThanOrEqual(50); // (c)
++        expect(p.followedXShare).toBeGreaterThanOrEqual(0.95); // (d)
++        expect(p.longestPanMs).toBeLessThanOrEqual(400); // (e)
++        expect(p.visibleTagsMean).toBeGreaterThanOrEqual(0.85 * base); // NFR-52 (AC-FE-17 e)
++      });
++    }
++  }
++});
+diff --git a/e2e/lead-frames.spec.ts b/e2e/lead-frames.spec.ts
+new file mode 100644
+index 0000000..009858f
+--- /dev/null
++++ b/e2e/lead-frames.spec.ts
+@@ -0,0 +1,33 @@
++// WI-20261211-01 AC-FE-20 b (Q-77, Q-78, A-445 to A-447): the frame times in the 500 ms after each lead banner, on the
++// harness with 200 runners at the 60 s preset, seeds 1 to 3, headed Chrome. REPORTS only: each window's worst frame
++// and its longest run of frames over 33 ms go to the run report (annotations, an attachment and the console). The
++// gate (worst < 33 ms, no run of 3 or more over 33 ms) is applied only by measure-7a.mjs on the reference Mac (b2).
++import { expect, test } from '@playwright/test';
++
++test.use({
++  headless: false,
++  viewport: { width: 1920, height: 1080 },
++  // as measure-7a.mjs: an occluded or background window must not be throttled
++  launchOptions: { args: ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] },
++});
++
++type LeadWindow = { atMs: number; frames: number[]; worstMs: number; over33: number; longestRun33: number };
++
++for (const seed of [1, 2, 3]) {
++  test(`AC-FE-20 b lead-change frames, seed ${seed} (reported, not asserted)`, async ({ page }, info) => {
++    test.setTimeout(150_000);
++    await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=en`);
++    await expect.poll(() => page.evaluate(() => !!window.__arenaPerf), { timeout: 140_000 }).toBe(true);
++    const windows = await page.evaluate(() => (window.__arenaPerf as unknown as { leadWindows: LeadWindow[] }).leadWindows);
++    expect(Array.isArray(windows)).toBe(true); // the hook exists; its numbers are reported, not gated
++    const lines = windows.map(
++      (w, i) => `seed ${seed} banner ${i + 1} at ${Math.round(w.atMs)} ms: worst ${w.worstMs.toFixed(1)} ms, ${w.over33} over 33 ms, longest run ${w.longestRun33}, ${w.frames.length} frames`,
++    );
++    const worst = Math.max(0, ...windows.map((w) => w.worstMs));
++    const run = Math.max(0, ...windows.map((w) => w.longestRun33));
++    const summary = `seed ${seed}: ${windows.length} banners, worst ${worst.toFixed(1)} ms, longest run over 33 ms ${run} (not gated in pnpm e2e, Q-78)`;
++    info.annotations.push({ type: 'lead-frames', description: summary }, ...lines.map((description) => ({ type: 'lead-window', description })));
++    await info.attach(`lead-windows-seed-${seed}.json`, { body: JSON.stringify(windows, null, 1), contentType: 'application/json' });
++    console.log([summary, ...lines].join('\n'));
++  });
++}
+diff --git a/e2e/race-layout.spec.ts b/e2e/race-layout.spec.ts
+index 1c370f6..b7e806c 100644
+--- a/e2e/race-layout.spec.ts
++++ b/e2e/race-layout.spec.ts
+@@ -68,12 +68,13 @@ test.describe('(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, lea
+         await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi${mode}`);
+         await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
+         // (e) names at 1080p
+-        const px = await page.evaluate(() =>
+-          [...document.querySelectorAll('[data-testid=name-tag]:not([hidden]), [data-testid=leaderboard-row]')].map((e) => {
+-            const scale = e.getBoundingClientRect().height / (e as HTMLElement).offsetHeight || 1;
+-            return parseFloat(getComputedStyle(e).fontSize) * scale;
+-          }),
+-        );
++        // WI-20261211-01 T-FE-21: the stage's scale, not each element's rect / offsetHeight, which offsetHeight's integer
++        // rounding skews (a 14.66 px small tag reads 15, so its 12 px text measured 11.7); the assertion is unchanged.
++        const px = await page.evaluate(() => {
++          const stage = document.querySelector('[data-testid=arena-stage]') as HTMLElement;
++          const scale = stage.getBoundingClientRect().width / stage.offsetWidth || 1;
++          return [...document.querySelectorAll('[data-testid=name-tag]:not([hidden]), [data-testid=leaderboard-row]')].map((e) => parseFloat(getComputedStyle(e).fontSize) * scale);
++        });
+         expect(px.length).toBeGreaterThan(0);
+         expect(Math.min(...px)).toBeGreaterThanOrEqual(12);
+         await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 120_000 }).toBeTruthy();
+@@ -143,6 +144,7 @@ for (const size of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]
+     await startButton(page).click();
+     await flowIs(page, 'Racing', 15_000);
+     await page.getByTestId('find-input').fill('Người chạy 148');
++    await page.getByTestId('find-input').press('Enter'); // A-382 (T-FE-12, T-FE-13, Brief §8): one match shows its row; Enter follows
+     await expect(page.getByTestId('strip-pin')).toBeVisible();
+     const { scale, stage, band, boxes } = await bandText(page);
+     expect(boxes.length).toBeGreaterThan(3);
+diff --git a/e2e/toggles-race-only.spec.ts b/e2e/toggles-race-only.spec.ts
+new file mode 100644
+index 0000000..bcb30e9
+--- /dev/null
++++ b/e2e/toggles-race-only.spec.ts
+@@ -0,0 +1,97 @@
++// WI-20261211-01 AC-FE-19 (Virgo 2026-12-16 "only show when racing", Q-73 to Q-76, A-440 to A-444): VI/EN, sound and
++// fullscreen sit in the race screen's top bar from the start line to Finishing, and nowhere else. The language and the
++// mute state chosen there carry over to the screens without them and to the next race, in memory only.
++import { expect, test, type Page } from '@playwright/test';
++import { app, continueRules, dealButton, evidence, fillSetup, flowIs, names, openApp, setLang, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
++import { audioLoaded, audioState, soundButton } from './audio-helpers';
++
++const toggles = (page: Page) => [
++  page.getByRole('button', { name: 'VI', exact: true }),
++  page.getByRole('button', { name: 'EN', exact: true }),
++  soundButton(page),
++  page.getByRole('button', { name: /^(Toàn màn hình|Fullscreen)$/ }),
++];
++async function shown(page: Page, label: string): Promise<void> {
++  for (const t of toggles(page)) await expect(t, label).toBeVisible();
++}
++async function absent(page: Page, label: string): Promise<void> {
++  for (const t of toggles(page)) await expect(t, label).toBeHidden();
++}
++
++test('toggles: absent on Rules, Setup and Reveal; shown from the start line to Finishing; absent on Verification, the Podium and Results', async ({ page }) => {
++  test.setTimeout(150_000);
++  await openApp(page, '?seed=8', 'ok', 'keep');
++  await flowIs(page, 'Rules');
++  await absent(page, 'Rules');
++  await expect(page.locator('html')).toHaveAttribute('lang', 'vi'); // (c) a load starts in Vietnamese
++  await continueRules(page);
++  await absent(page, 'Setup');
++  await fillSetup(page, names(12), 30);
++  await dealButton(page).click();
++  await stateIs(page, 'READY', 10_000);
++  await absent(page, 'Reveal');
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready');
++  await shown(page, 'Ready');
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true'); // (c) sound on, as built
++  await evidence(page, 'toggles-start-line-vi');
++  // (b) the language set on the start line, and a mute
++  await setLang(page, 'en');
++  await soundButton(page).click();
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
++  await startButton(page).click();
++  await stateIs(page, 'START_COUNTDOWN', 2_000);
++  await shown(page, 'Countdown');
++  await flowIs(page, 'Racing', 10_000);
++  await shown(page, 'Racing');
++  await flowIs(page, /FinalStretch|Finishing/, 40_000);
++  await shown(page, 'FinalStretch or Finishing');
++  await flowIs(page, 'Finishing', 40_000);
++  await shown(page, 'Finishing');
++  await skipWhenOffered(page);
++  await flowIs(page, /Verification|Podium/, 15_000);
++  if ((await app(page).getAttribute('data-flow')) === 'Verification') {
++    await absent(page, 'Verification');
++    await evidence(page, 'toggles-verification-absent-en');
++  }
++  await flowIs(page, 'Podium', 15_000);
++  await absent(page, 'Podium');
++  await expect(page.locator('html')).toHaveAttribute('lang', 'en'); // the language chosen while racing stays
++  await audioLoaded(page);
++  expect((await audioState(page))!.muted).toBe(true); // the mute carries over (Q-73)
++  await evidence(page, 'toggles-podium-absent-en');
++  await page.getByRole('button', { name: 'Final results' }).click();
++  await flowIs(page, 'Results');
++  await absent(page, 'Results');
++  expect((await audioState(page))!.muted).toBe(true);
++  // the next race: the language and the mute are still the host's choice
++  await page.getByRole('button', { name: 'Race again' }).click();
++  await flowIs(page, 'Ready');
++  await shown(page, 'Ready again');
++  await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute('aria-pressed', 'true');
++  await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'false');
++  // a reload starts in Vietnamese with sound on (A-441, A-443)
++  await page.reload();
++  await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
++  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
++  await absent(page, 'Rules after reload');
++});
++
++test('toggles: absent on Cancelled; the stop path keeps the language', async ({ page }) => {
++  test.setTimeout(90_000);
++  await openApp(page, '?seed=8');
++  await fillSetup(page, names(6), 60);
++  await dealButton(page).click();
++  await stateIs(page, 'READY', 10_000);
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready');
++  await setLang(page, 'en');
++  await startButton(page).click();
++  await stateIs(page, 'RACING', 10_000);
++  await page.getByRole('button', { name: 'Stop race' }).click();
++  await page.getByRole('button', { name: 'Stop, no winner' }).click();
++  await flowIs(page, 'Cancelled');
++  await absent(page, 'Cancelled');
++  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
++  await evidence(page, 'toggles-cancelled-absent-en');
++});

@@ -1,0 +1,130 @@
+/* WI-20261211-01 board. Built tokens (src/styles/tokens.css) plus this spec's new tokens. All boxes in 1080p px;
+   #stage is a 1920x1080 box scaled uniformly to the viewport (DA-01), as the build scales its 1280x720 stage. */
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-800-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-600-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2') format('woff2'); }
+
+:root {
+  --plate: #241b5e; --plate-2: #3a2f7a; --signal: #ffd23f; --muted: #c9c3ee; --density: #8f86d6; --tag-bg: rgba(36, 27, 94, 0.92);
+  --f-d: 'Barlow Condensed', 'Arial Narrow', sans-serif; --f-t: 'Be Vietnam Pro', system-ui, sans-serif;
+  /* new (WI-20261211-01) */
+  --loc-size: 20px; --mark-icon: 14px; --pointer: 7px; --ring-edge: 2px; --bar-icon: 18px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #111; overflow: hidden; }
+body { font-family: var(--f-t); color: #fff; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--plate); overflow: hidden; }
+.abs { position: absolute; }
+.srx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* top bar 0-72 */
+.top { position: absolute; left: 0; top: 0; width: 1920px; height: 72px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: var(--plate); }
+.brand { font: 800 30px/1 var(--f-d); background: var(--signal); color: var(--plate); padding: 6px 12px; border-radius: 7px; letter-spacing: .02em; }
+.tl { font: 400 15px/1.15 var(--f-t); color: var(--muted); width: 74px; }
+.clock { font: 800 76px/.9 var(--f-d); color: var(--signal); font-variant-numeric: tabular-nums; }
+.chip { font: 600 15px/1 var(--f-t); background: var(--plate-2); padding: 8px 12px; border-radius: 999px; white-space: nowrap; }
+.loc { display: flex; align-items: center; gap: 8px; font: 600 var(--loc-size)/1.2 var(--f-t); color: #fff; padding-left: 16px; border-left: 2px solid var(--plate-2); white-space: nowrap; }
+.loc svg { width: 22px; height: 22px; color: var(--muted); }
+.sp { flex: 1; }
+.btn { height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--muted); background: transparent; color: #fff; font: 600 16px/1 var(--f-t); white-space: nowrap; }
+.btn svg { width: 22px; height: 22px; }
+.btn[aria-pressed=true] { background: var(--signal); color: var(--plate); border-color: var(--signal); }
+.btn.icon { padding: 0; width: 44px; }
+
+/* race area 72-984 */
+.race { position: absolute; left: 0; top: 72px; width: 1920px; height: 912px; overflow: hidden; z-index: 0; }
+.race canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 912px; image-rendering: pixelated; }
+.fig { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+.ring { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 0 var(--ring-edge) var(--plate); }
+.mlabel { position: absolute; font: 600 14px/1 var(--f-t); background: var(--tag-bg); padding: 4px 6px; border-radius: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mlabel.bridge { background: #8e3b2e; color: #fff; font: 800 22px/1 var(--f-d); padding: 3px 10px; border: 2px solid var(--plate); }
+.mlabel.arch { background: #8e3b2e; color: #fff; font: 800 20px/1 var(--f-d); padding: 3px 10px; border: 2px solid var(--plate); letter-spacing: .03em; }
+
+/* tags (FR-52, FR-99 to FR-101, FR-111) */
+.tag { position: absolute; height: 27px; padding: 4px 7px; border-radius: 6px; background: var(--tag-bg); font: 600 15px/19px var(--f-t); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.tag.small { height: 22px; padding: 2px 6px; font-size: 12px; line-height: 18px; }
+.tag .num { font: 800 17px/1 var(--f-d); font-variant-numeric: tabular-nums; }
+.tag svg { width: var(--mark-icon); height: var(--mark-icon); flex: none; }
+.tag.leader { background: var(--signal); color: var(--plate); }
+.tag.followed { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--plate); }
+.tag.key::after { content: ''; position: absolute; border: var(--pointer) solid transparent; filter: drop-shadow(1.5px 0 0 var(--plate)) drop-shadow(-1.5px 0 0 var(--plate)) drop-shadow(0 1.5px 0 var(--plate)) drop-shadow(0 -1.5px 0 var(--plate)); } /* plate edge: 3:1 over any scenery */
+.tag.key.behind::after { right: calc(-2 * var(--pointer) + 1px); top: 50%; margin-top: calc(-1 * var(--pointer)); border-left-color: var(--pc); }
+.tag.key.above::after { bottom: calc(-2 * var(--pointer) + 1px); left: 50%; margin-left: calc(-1 * var(--pointer)); border-top-color: var(--pc); }
+.tag.key { --pc: rgba(36, 27, 94, 0.92); }
+.tag.key.leader { --pc: var(--signal); }
+.tag.key.followed { --pc: #fff; }
+.tag.edge::before { content: '→'; font-weight: 600; }
+
+/* leaderboard (built, fixed rows: handoff row 41) */
+.board { position: absolute; left: 1580px; top: 12px; width: 324px; background: var(--tag-bg); border-radius: 14px; padding: 10px 12px; }
+.board h2 { margin: 0 0 6px; font: 800 24px/1.1 var(--f-d); color: var(--muted); }
+.board ol { list-style: none; margin: 0; padding: 0; }
+.board li { display: grid; grid-template-columns: 30px 1fr; align-items: center; height: 32px; font: 600 15px/1.2 var(--f-t); }
+.board li b { font: 800 20px/1 var(--f-d); color: var(--muted); font-variant-numeric: tabular-nums; }
+.board li.lead b { color: var(--signal); }
+.board li.fol { box-shadow: inset 0 0 0 2px #fff; border-radius: 6px; }
+.board li span { overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.wcard { position: absolute; right: 16px; bottom: 16px; width: 420px; background: var(--plate); border: 3px solid var(--signal); border-radius: 14px; padding: 12px 16px; }
+.wcard small { font: 400 15px/1.3 var(--f-t); color: var(--muted); }
+.wcard div { font: 800 34px/1.1 var(--f-d); }
+.reduced-note { position: absolute; left: 16px; top: 12px; font: 600 14px/1 var(--f-t); background: var(--tag-bg); padding: 6px 10px; border-radius: 6px; color: var(--muted); }
+
+/* bottom band 984-1080 (7ab0a87 layout) */
+.band { position: absolute; left: 0; top: 984px; width: 1920px; height: 96px; background: var(--plate); }
+.findl { position: absolute; left: 16px; top: 1006px; height: 44px; display: flex; align-items: center; gap: 15px; font: 400 15px/1 var(--f-t); color: var(--muted); }
+.findl input { width: 240px; height: 44px; border-radius: 12px; border: 2px solid var(--muted); background: var(--plate-2); color: #fff; font: 400 16px/1 var(--f-t); padding: 0 12px; }
+.folbtn { position: absolute; top: 1006px; }
+.status { position: absolute; top: 1056px; font: 600 14px/1.2 var(--f-t); color: #fff; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+.status svg { width: 12px; height: 12px; }
+.count { position: absolute; top: 988px; font: 400 13.5px/1.2 var(--f-t); color: var(--muted); white-space: nowrap; }
+.ends { position: absolute; top: 1017px; font: 400 13.5px/1.2 var(--f-t); color: var(--muted); white-space: nowrap; }
+.blab { position: absolute; font: 700 16.5px/1.2 var(--f-d); white-space: nowrap; display: flex; gap: 4px; align-items: center; font-variant-numeric: tabular-nums; }
+.blab svg { width: 13px; height: 13px; }
+.blab.lead { top: 986px; color: var(--signal); }
+.blab.fol { top: 1048px; color: #fff; }
+.bar-svg { position: absolute; left: 0; top: 984px; width: 1920px; height: 96px; overflow: visible; }
+
+/* find list (FR-105, FR-106) */
+.flist { position: absolute; z-index: 20; left: 16px; bottom: 100px; width: 460px; background: var(--plate); border: 2px solid var(--muted); border-radius: 14px; padding: 8px; }
+.flist p { margin: 4px 6px 8px; font: 600 15px/1.3 var(--f-t); color: var(--muted); }
+.flist li { list-style: none; display: grid; grid-template-columns: 56px 1fr; align-items: center; height: 56px; border-radius: 10px; padding: 0 6px; }
+.flist li.on { background: var(--plate-2); box-shadow: inset 0 0 0 3px var(--signal); }
+.flist ul { margin: 0; padding: 0; }
+.flist .sp48 { width: 48px; height: 48px; background-repeat: no-repeat; image-rendering: pixelated; }
+.flist .nm { font: 600 16px/1.2 var(--f-t); white-space: nowrap; overflow: hidden; }
+.flist .sub { font: 400 14px/1.3 var(--f-t); color: var(--muted); }
+
+/* directions and parts sheets */
+.sheet { position: absolute; inset: 0; background: #1b1446; padding: 24px; }
+.sheet h1 { margin: 0 0 6px; font: 800 34px/1.1 var(--f-d); color: var(--signal); }
+.sheet h3 { margin: 0 0 6px; font: 800 24px/1.1 var(--f-d); }
+.sheet p { margin: 0 0 10px; font: 400 15px/1.35 var(--f-t); color: var(--muted); }
+.dirs { display: flex; gap: 20px; }
+.dirs figure { margin: 0; width: 600px; }
+.dirs iframe { width: 1280px; height: 720px; border: 0; transform: scale(.46875); transform-origin: 0 0; }
+.dirs .frame { width: 600px; height: 338px; overflow: hidden; border: 2px solid var(--plate-2); }
+.cell { position: absolute; background: var(--plate); border-radius: 14px; padding: 14px; }
+.cell h3 { font-size: 20px; color: var(--muted); }
+.cell .stage-in { position: relative; }
+
+/* direction B only: pennants on 2 px poles above the leader and the followed runner */
+.pennant { position: absolute; height: 26px; padding: 3px 8px 3px 6px; background: #fff; color: var(--plate); border: 2px solid var(--plate); clip-path: polygon(0 0, 100% 0, 82% 50%, 100% 100%, 0 100%); display: flex; gap: 3px; }
+.pennant svg { width: 16px; height: 16px; }
+.pennant::after { content: ''; position: absolute; left: -2px; top: -2px; width: 3px; height: 64px; background: var(--plate); }
+.tag.pennant { font-size: 17px; }
+
+/* FinalStretch panel (built, v3): top centre of the race area */
+.fspanel { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--plate); border: 3px solid var(--signal); border-radius: 18px; padding: 8px 28px 4px; text-align: center; z-index: 700; }
+.fspanel .fst { font: 800 34px/1 var(--f-d); color: #fff; }
+.fspanel .fsc { font: 800 120px/.9 var(--f-d); color: var(--signal); font-variant-numeric: tabular-nums; }
+
+/* 2026-12-16 amendment: the role line (A-410 to A-413). Two-line tag: 4 + 19 + 14 + 4 = 41 px at 1080p */
+.tag.two { height: 41px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.tag .l1 { display: flex; align-items: center; gap: 5px; height: 19px; }
+.tag .role { font: 400 12px/14px var(--f-t); color: var(--muted); white-space: nowrap; }
+.tag.leader .role { color: var(--plate); }

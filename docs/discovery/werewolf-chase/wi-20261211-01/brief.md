@@ -1,0 +1,8 @@
+# Writing brief: WI-20261211-01 shape, "the race as a journey"
+
+Audience: Virgo (product owner, decides P2, P3 and G0), then the build lanes.
+Goal: shape WI-20261211-01 to a Solution Brief Virgo can accept at G0. Input: `ui-proposal-2026-12-11-journey.md` and Virgo's answers of 2026-12-11 in it.
+In scope: five-place scenery tied to course position (village square, rice fields, riverside with a 50% bridge, bamboo grove, lantern festival), blends between settings, parallax with a quiet running surface; leader crown ♛ and followed triangle ▲ with ground ring and anchored pointer on the track and on the progress bar, one combined nameplate when they coincide; header location label; footer with halfway landmark and finish flag; search by ID, "Người chạy N" or custom name with sprite and rank; "Theo dõi dẫn đầu" as a persistent camera mode; the followed runner's place and time at the finish; reduced motion turns off parallax, particles and camera pans. First scenery pass (rice fields → riverside → halfway bridge) tested with 200 runners.
+Out of scope (Virgo, 2026-12-11): overlapping ranks, clipped footer and conflicting markers (WI-20261210-01 fix round); small-screen layouts (WI-20261204-05); name tags stay "up to 50 on the track".
+Baseline: the end state of WI-20261210-01 after its fix round (handoff rows 1 to 40), not today's main. Build after it merges.
+Constraints: no application code; steering R-001 to R-020 bind (roles never affect odds; the engine draws no randomness of its own); never copy the publisher's card art; Markdown, Mermaid 12, DBML, Gherkin only, never YAML; approvals only from Virgo's own messages.

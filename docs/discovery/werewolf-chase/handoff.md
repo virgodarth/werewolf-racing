@@ -9,7 +9,9 @@ Source: `discovery-package.md`, Option B (MVP first on a registry-agnostic engin
 | Epic-2 Screens and host flow (Stories 2.1 to 2.3, plus Story 4.1: load the 195-role registry file) | WI-20261204-03 | feature | 4.8 | launch | merged to main (85284da); not launched |
 | Epic-4 Roster roles and original sprites (Task 4.a art pilot, Stories 4.2, 4.3). Story 4.1, loading the 195-role registry file, is carried by WI-20261204-03 | WI-20261204-04 | feature | 0.8 | launch | merged to main (d336f20, 195 code-drawn sets); not launched, L1 waits for a deployment |
 | Epic-6 Race-screen redesign and race flow: the 9 items of `ui-review-2026-12-10.md` (one leaderboard, separate lanes with a floating name tag per runner, camera at 35 to 45% of the width, minimap and progress, smaller bottom panel, pixel-art scenery, typography and icons, animated ranking and race events, finish and winner celebrations), the race flow of 2026-12-10 (Rules to Results, false start, cancelled), the nine microcopy changes and four steering rule proposals | WI-20261210-01 | feature | — | build | Brief v1 accepted at G0 2026-12-10; build not started |
-| Epic-5 Polish: audio and mobile (Story 5.2). Effects, celebrations and pace-to-clock (Story 5.1) moved to WI-20261210-01 on 2026-12-10 | WI-20261204-05 | feature | 1.6 | shape | waiting; after WI-20261210-01 |
+| Epic-5 Polish: audio and mobile (Stories 5.2, 5.3, Task 5.a; requirements delta `wi-20261204-05/requirements-delta.md`). Effects, celebrations and pace-to-clock (Story 5.1) moved to WI-20261210-01 on 2026-12-10 | WI-20261204-05 | feature | 1.6 | G0 | Brief v2 accepted 2026-12-15 but failed the re-check at merge; split 2026-12-15: audio as Brief v3 (to G0), phones parked for a design step |
+| Epic-7 The race as a journey (Stories 7.1 to 7.5, Tasks 7.a, 7.b; requirements delta `wi-20261211-01/requirements-delta.md`, design `design/wi-20261211-01/design-spec.md`): five-place scenery, crown and triangle markers, location label, footer landmarks, find by number, persistent follow, followed runner's finish line | WI-20261211-01 | feature | — | G0 | Brief v4 accepted at G0 2026-12-16 (track band O1, top-bar buttons on the race screen only, lead-change frame guard); build resumed at T-FE-21 |
+| Epic-8 Race music picker (Stories 8.1, 8.2, Task 8.a; requirements delta `wi-20261216-01/requirements-delta.md`; no design step, Q-64): a setup-screen dropdown of six tracks (today's race beat and five public-domain tunes) whose pick plays in place of cue C4 | WI-20261216-01 | feature | — | build | v1 accepted at G0 2026-12-16; T-FE-01 to T-FE-06 built on `feat/WI-20261216-01-fe` (f24ce16). v2 (music file "North Pole GP") accepted at G0 2026-12-16 with requirements amendment 1 and R-024; build of v2 tasks resuming |
 | FU-01 Engine Brief wording: AC-FE-16 d (a stop at the same `nowMs` adds the draws of a step backlog) and AC-FE-12 e (the `node:crypto` import line gives two hits), both accepted as built; and what "the step that holds `nowMs`" means in AC-FE-16 b | WI-20261204-01 follow-up | debt (docs) | — | backlog | next engine Brief version (strategist) |
 | FU-02 Review `package-lock.json`, left unreviewed by Virgo's ruling of 2026-12-08 | WI-20261204-01 follow-up | debt | — | backlog | before the first deployment (WI-02 or WI-03) |
 | FU-03 Refresh the expired lane skill pins: nextjs-principal-agent, nextjs-reviewer-agent, qa-automation-agent, delivery-orchestrator | WI-20261204-01 follow-up | debt | — | backlog | before WI-02 build starts |
@@ -474,3 +476,180 @@ T-FE-15 onward may start (released by rows 29 to 32; rows 33 to 36 accepted by V
 | 39 | Camera at the finish (RV-FE-S2-03) | "Follow to the line" | Amends AC-FE-11 e: the camera follows the followed runner until it reaches the line, then holds with the line at 40%; no jump |
 | 40 | "The winner should not be predictable until it finishes" | "Measure, then choose"; then "D: balanced" | Engine speed model: mild catch-up, wider speed draws and wider final stretch (symmetric; no role, name or lane input; caller's seed only); pacing table recalibrated; 8 runners at 60 s: leader at 80% wins 28% (was 65%), late lead change in 91% of races (was 52%); fairness suite re-run |
 | 41 | Leaderboard ranks collide (screenshots) | "Fixed rows, crossfade" | Amends AC-FE-12 c: each rank is a fixed row with an aligned rank column; a changed name crossfades within its row (instant under reduced motion); no row slides |
+
+## WI-20261204-05 shape: Virgo's answers of 2026-12-11
+
+Virgo wrote "WI-05: approve" in the parent session. Asked in the WI-05 shaping session to confirm that this covers P2, P3, G0 and the 16 recommended answers (the iPhone left NOT PROVEN, SR-5 as a separate step), he chose "Approve all as listed".
+
+| Item | Effect |
+|---|---|
+| P2: requirements v6 delta (`wi-20261204-05/requirements-delta.md`) | Accepted. FR-71 to FR-83, BR-11, NFR-25 to NFR-32, A-230 to A-249 bind WI-05. It is folded into `discovery-package.md` after WI-20261210-01 merges |
+| P3: phone and tablet design (`design/wi-20261204-05/design-spec.md`) | Accepted. Direction B adapted for phones and tablets: stacked layout in portrait, one top bar in landscape (A-260 to A-289) |
+| G0: SB-WI-20261204-05-v1 | Accepted, with decisions 3 to 16 as recommended: sound synthesised in code (ADR-006), on at load; phone as host; 5 figures and a collapsed list on a portrait phone; 56 px band; tags follow FR-52's hide rule in every class; 5 rows in phone landscape; three phone strings for screen readers only; NFR-31 judged with the list collapsed; wake lock; no WebKit download; A-300 to A-319. Tier trunk; no flag; the kill switch is revert and redeploy |
+| iPhone (decision 5) | None named: NFR-02 ships NOT PROVEN |
+| SR-5 (decision 15) | Still to be approved separately through governance |
+| Line 24 above ("It ships with WI-05") | Stale: pace-to-clock ships with WI-20261210-01 |
+
+The build waits for WI-20261210-01 to merge, a re-check of the Brief against its As built and Task 6.a answer (A-303), and Virgo asking for the build to start.
+
+## WI-20261204-05 shape v2: Virgo's answers of 2026-12-15
+
+Virgo's small-screen amendment of 2026-12-11 (`ui-proposal-2026-12-11-journey.md` §3) reopened WI-05. In the WI-05 shaping session, shown the nine decisions of SB-WI-20261204-05-v2 with their recommendations, he wrote "Accept v2".
+
+| Item | Effect |
+|---|---|
+| P2: requirements delta v2 | Accepted. FR-84 to FR-86, restated FR-17, FR-80, NFR-02 and NFR-31, NFR-33, NFR-34, NG-14, NG-15, RK-20, A-320 to A-331 bind WI-05 |
+| P3: design spec v2 (2026-12-15) | Accepted. A-340 to A-345; A-346 withdrawn, tablets stay as in v1 |
+| Q-36 | The small-screen rule applies to phones only; tablet portrait keeps its two-column Top 10 and find field |
+| Q-37 | The Top 10 sheet and the search panel may cover part of the race while the clock, the followed runner's ID and at least 25% of the race stay visible |
+| Q-38 | Phone tags: as many as fit, leader and followed runner always |
+| Q-40 | The ID line shows the runner's tag text; no start number |
+| Q-41 | In phone landscape the ID sits in the standings overlay under the leader row |
+| Q-42 | The keyboard is simulated at 300 px in portrait and 180 px in landscape |
+| G0: SB-WI-20261204-05-v2 | Accepted with A-350 to A-357. Tier trunk; no flag; the kill switch is revert and redeploy. NFR-02 stays NOT PROVEN |
+
+The build still waits for WI-20261210-01 to merge, the re-check of the Brief against its As built and rows 33 to 37 (A-303, A-356), and Virgo asking for the build to start.
+
+## WI-20261204-05: re-check of Brief v2 at merge, 2026-12-15
+
+Virgo wrote "Re-check and build" (relayed by the parent session) after WI-20261210-01 merged into local `main` at `c5d02c5`. The A-303 / A-356 re-check does not hold: every screen is a fixed 1280x720 stage scaled to fit (`src/app/dom.ts` `fitStage`), and the race screen's HTML (top bar, clock, list, find, tags, progress bar) lives in `src/arena/overlay.ts`. Both predate WI-20261210-01 and Brief v1 and v2 never name them, so the trunk list, the task files and `setDeviceClass` change. Brief v2 stays accepted as recorded but must not be built. Nothing was started: no run ledger, no branch. Details: `docs/delivery/WI-20261204-05/recheck-2026-12-15.md`.
+
+## WI-20261204-05 split: audio now, phones later (Virgo, 2026-12-15)
+
+Asked whether to build the audio half on its own or wait for one Brief covering both, Virgo answered "Audio now, phones later" (relayed by the parent session).
+
+| Half | State |
+|---|---|
+| Audio (AC-FE-01 to AC-FE-09; ADR-006) | Written as Brief v3, audio only, re-checked against `main` at `c5d02c5`; goes to Virgo at G0. No build before he accepts it |
+| Phones and tablets (FR-78 to FR-86, NFR-29 to NFR-34, AC-FE-10 to AC-FE-17, AC-FE-20 to AC-FE-22) | Parked. Waits on a design step for the fixed 1280x720 stage (`src/app/dom.ts` `fitStage`), the race HTML in `src/arena/overlay.ts` and the phone race geometry (canvas size, rows, camera), then a new Brief version. The design step starts only when Virgo asks. Requirements delta v2 and design spec v2 stay accepted as its inputs |
+
+## WI-20261211-01 shape: "the race as a journey", 2026-12-15
+
+Source: Virgo's proposal and his scope answers of 2026-12-11 (`ui-proposal-2026-12-11-journey.md`). Shaped unattended, so nothing below is decided until Virgo answers. Baseline: WI-20261210-01 at `feat/WI-20261210-01-fe` 7ab0a87 (fix round still moving).
+
+| Artifact | State |
+|---|---|
+| Requirements v7 delta `wi-20261211-01/requirements-delta.md` (FR-90 to FR-112, NFR-40 to NFR-49, BR-15 to BR-19, A-330 to A-349, Q-40 to Q-46) | P2 check PASS; observer "ship" after 2 fix rounds; awaits Virgo (P2) |
+| Design `design/wi-20261211-01/design-spec.md` v3, direction A "Đường làng" recommended (A-350 to A-362, Q-50 to Q-54) | P3 check PASS; observer "ship" after 2 fix rounds and an errata pass; awaits Virgo's pick (P3, Q-50) |
+| Brief `docs/delivery/WI-20261211-01/solution-brief.md` (SB-WI-20261211-01-v1), RR-r1, ADR-007 | proposed; intake G0 REFUSED until Virgo accepts and answers the 7 blocking decisions |
+
+Ids reserved: see `wi-20261211-01/baseline.md`.
+
+## WI-20261211-01: Virgo's answer of 2026-12-16
+
+Shown the shaped work item with the seven blocking decisions and "accept all recommendations" for decisions 8 to 17, Virgo wrote: "go ahead with your proposal". Read as accepting every recommendation:
+
+| Item | Effect |
+|---|---|
+| P2: requirements v7 delta | Accepted. FR-90 to FR-112, restated FR-26 and FR-27, NFR-40 to NFR-49, BR-15 to BR-19, NG-20 to NG-29, A-330 to A-349 bind WI-20261211-01; folded into `discovery-package.md` after WI-20261210-01 merges |
+| P3: design spec v3 (Q-50) | Direction A "Đường làng" |
+| G0: SB-WI-20261211-01-v1, ADR-007 | Accepted. Tier trunk (8 read paths); no flag; kill switch revert and redeploy |
+| Q-40 build order | WI-05 first; T-FE-01 to T-FE-05 may run in their own worktree meanwhile and merge after it (A-371, A-386) |
+| Q-42 art route | Code-drawn; sprite-forge only through a new Brief version; never the publisher's card art |
+| Q-45 persistent follow | A found runner stays followed until the host changes it; replaces the 3 s find (FR-26, FR-27, A-32, A-67) |
+| Q-46 engine boundary | Read-only `Snapshot.crossedAtMs` per lane |
+| Q-54 leader tag | Plate glyphs on the gold tag; SVG crown and triangle icons |
+| Decisions 8 to 17 | As recommended: "Runner N"; number = lane + 1; detail anchors per 1,200 px; 75% judged with the find list closed; follow status under the find field; phone journey design as a follow-up after both merge (Q-55); departures 14a to 14f accepted; Task 7.a's go holds T-FE-06 to T-FE-08 only; no flag; NFR-44 means the bar icons and chip |
+
+The iPhone stays NOT PROVEN. The build starts only after WI-20261210-01 merges, the A-371 re-check passes, and Virgo asks for it.
+
+## WI-20261211-01: build start and re-check, 2026-12-16
+
+Virgo's "go ahead start" was relayed by the parent session after WI-20261210-01 (c5d02c5) and WI-20261204-05 (3222146, sound only) merged. The A-371 re-check (`docs/delivery/WI-20261211-01/recheck-2026-12-16.md`) applied 6 errata and found one change.
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| D-01 | WI-05 shipped audio only, so main has no phone layouts; the Brief's phone clauses (AC-FE-15 c, DRV-08 mobile, T-FE-17/18 phone parts, TC-15 mobile line, §8 phone row, decision 14d / A-378) point at nothing | "Drop phone clauses (v2)" | SB-WI-20261211-01-v2: the journey ships on the one scaled 1280x720 stage like every other screen; the journey on phones moves with WI-05's parked phone half (Q-55) |
+
+## WI-20261216-01 shape: race music picker, 2026-12-16
+
+Virgo's request: "new requirements, I can select the audio by name like merry christmas when play". His answers to three scope questions, relayed by the parent session on 2026-12-16:
+
+| # | Question | Virgo's answer | Effect |
+|---|---|---|---|
+| M-01 | Where does the music come from? | "Code-played tunes" | Public-domain melodies synthesised in `src/app/audio` with new accompaniment; no audio file or library (R-023) |
+| M-02 | What does the pick replace? | "Race music only" | The picked track plays as cue C4; C5, C11, the countdown, the finish, the crowd and the one-shots are unchanged |
+| M-03 | Where is the picker? | "Setup screen" | A dropdown by the race clock, chosen before Start |
+
+Shaped to: requirements v8 delta (`wi-20261216-01/requirements-delta.md`, proposed), RR-WI-20261216-01-r1 (READY-WITH-ASSUMPTIONS), ADR-008 (proposed), SB-WI-20261216-01-v1 (proposed; trunk; no flag, default track "Race beat"). Waiting on Virgo: P2, G0, Q-60 to Q-64, RK-31 (30 s clock plays 8 to 11 bars), and A-401 to A-414 without A-406 (withdrawn). Q-60, Q-61 and Q-63 shape the ACs: any answer other than the recommended one needs a Brief v2. Nothing built or committed.
+
+## WI-20261211-01: role name on the tag, Virgo's new requirement of 2026-12-16
+
+Relayed by the parent session, his words: "display roles with name on chars"; asked how and where: "Second line under name" (player name on top, role name smaller below) and "Add it to the journey". He asked that the build wait until he accepts the new Brief version. Wave 1 (FE-1, QA-1) was stopped before any commit.
+
+Added: requirements delta §11 (Story 7.6, FR-113 to FR-119, NFR-50 to NFR-54, BR-20 to BR-22, A-400 to A-409), design spec v4 section "Role line on tags" (A-410 to A-417; dense board: 41 of 50 tags with a role line on every tag, 48 of 50 with it on the leader, followed and top 10 only, 0 overlaps), Brief v3 (AC-FE-16, AC-FE-17, T-FE-19, T-FE-20, A-420 to A-427). Observer on v3: ship after two fix rounds. Open for Virgo: 18 accept v3; 19 coverage (Q-65); 20 role-name cap (Q-66).
+
+Virgo's answer, relayed word for word by the parent session on 2026-12-16: "Accept v3 as recommended". Effect: decision 18, SB-WI-20261211-01-v3 accepted (G0 PASS); decision 19, the role line on the leader, the followed runner and ranks 1 to 10 (before GO: the first 10 listed plus the followed runner); decision 20, role names cut at 22 code points, falling back to 18 if the dense check fails (AC-FE-17 d). Wave 1 restarted on v3.
+
+Virgo confirmed it in the WI-20261211-01 session in his own words the same day: "Accept v3 as recommended".
+
+## WI-20261216-01: Virgo's answer of 2026-12-16
+
+Virgo, relayed word for word by the parent session: "Accept as recommended". He had been shown the nine decisions with their recommendations, and he confirmed it in the WI-20261216-01 session ("Allow and retry").
+
+| # | Decision | Answer | Effect |
+|---|---|---|---|
+| 1 | P2, requirements v8 delta | accepted | ledger P2 approved |
+| 2 | G0, SB-WI-20261216-01-v1 | accepted | Brief Status accepted; ADR-008 accepted |
+| 3 | Q-60 default track | "Race beat" | today's C4 is the default |
+| 4 | Q-61 track list | all six | §3.1 list stands |
+| 5 | Q-62 Vietnamese names | as proposed | strings as §3.1 |
+| 6 | Q-63 melodies with no print before 1931 | keep both, melody line only | the carol stays; Jingle Bells loops today's chorus |
+| 7 | Q-64 design step | skipped | no design folder; no RV-ux |
+| 8 | RK-31 short clocks | accepted | the 30 s clock plays 8 to 11 bars |
+| 9 | A-401 to A-414 without A-406 | accepted | as listed in Brief §12 |
+
+The shared ledger's P2 approval rows at 10:44Z and 11:08Z belong to the journey item (WI-20261211-01), not to this one.
+
+## WI-20261211-01: three more requests from Virgo, 2026-12-16 (Brief v4, proposed)
+
+Relayed word for word by the parent session: "reduce the race lane, more surrounding space"; "the screen is so lagging when change the lead, please optimize it"; "hide the button when Bục trao giải" and "only show when racing", then "All top-bar buttons". The FE lane paused after T-FE-04 (head 8210b92) so the Task 7.a measurement would not measure a layout about to change. Design spec v5 adds amendment 2 (track band options O1 to O3; O1 recommended). A profile on main 267ef30 did not reproduce the lag (seeds 1 to 7, worst app frame 16.4 ms; report in the shared notes folder), so v4 adds a frame-time guard and asks Virgo for his browser, machine and a recording, and claims no fix. Brief v4 observer: ship after one fix round. Open for Virgo: 24 accept v4; 25 track band (O1); 26 sound outside the race (mute carries over; no unmute after Finishing).
+
+Virgo's answer in the WI-20261211-01 session on 2026-12-16: "Accept v4" (asked: accept Brief v4 as recommended, decisions 24 to 34; the parent session had shown him O1 against O2 and O3 and decision 26, including no unmute until the next start line). Effect: SB-WI-20261211-01-v4 accepted (G0 PASS); track band O1; the mute carries over outside the race; decisions 27 to 34 as recommended; P3 approved for design v5. The build resumes at T-FE-21.
+
+## WI-20261216-01 v2: Virgo's own track, proposed 2026-12-16
+
+Virgo, relayed word for word: "use this audio as one option audio when racing". He copied the file to `public/music/north-pole-gp.mp3`; it is untracked and has owner-only permissions. His answers: rights "I made or commissioned it"; R-023 "Allow your own tracks"; loading "Only when picked".
+
+**Proposed:**
+- requirements amendment 1 (delta §11);
+- SB-WI-20261216-01-v2, with ADR-008 Amendment 1;
+- rule R-024 superseding R-023, in `docs/steering/governance/R-023-amendment-proposal.md`.
+
+**Waiting for Virgo:** P2 for the amendment, R-024, G0 for v2, and v2 decisions 4 to 11.
+
+Virgo, typed in the WI-20261216-01 session on 2026-12-16: "Accept as recommended".
+
+| What | Result |
+|---|---|
+| P2 | requirements amendment 1 approved |
+| R-024 | active; R-023 deprecated |
+| G0 | SB-WI-20261216-01-v2 accepted |
+| v2 decisions 4 to 11 | answered as recommended |
+
+The recommended answers in decisions 4 to 11:
+- "North Pole GP" keeps its English name in both languages, with no credit line on screen.
+- It sits seventh in the list, and "Race beat" stays the default.
+- A race whose file isn't ready falls back to "Race beat".
+- A-450 to A-454 are accepted.
+- The three IMSLP scans may be downloaded for the note check.
+- The INV-1 suite may take up to 90 s.
+
+The R-024 questions are answered as the proposal reads them: Virgo approves each file himself; his request is the by-name approval of this one; the fallback stands; and a plain GET of the file is fine under R-016.
+
+
+## WI-20261211-01: Task 7.a go, 2026-12-17
+
+Virgo, in the WI-20261211-01 session, on the Task 7.a report (head 6785b0d: median 120.5 fps, 1% low ≥ 106.4, worst lead-change frame 15.8 ms, +3.3 KB JS; NFR-48 viewer test not run): "Go". Effect: T-FE-06 to T-FE-08 (village square, bamboo grove, lantern festival) are released.
+
+## WI-20261211-01: dense-frame role cap, 2026-12-18
+
+Virgo, in the WI-20261211-01 session, on the FE-5 report (the shipped tag layout shows 21 of 50 tags in the dense frame at cap 18 and at cap 22, 24 with no role line, 0 overlaps): "Restore cap 22". The role line goes back to 22 code points. The 48-of-50 target in AC-FE-17 (d) is not met at 21 and is listed for him at G4.
+
+## WI-20261211-01: dense-frame target, 2026-12-18
+
+Virgo, in the WI-20261211-01 session, on FE-7: "Accept 21 of 50". AC-FE-17 (d) is restated as 0 overlapping tags with the count reported; the measured count at cap 22 is 21 of 50. The design board's 48 of 50 is not the shipped target.
+
+## WI-20261211-01: review-round answers, 2026-12-18
+
+Virgo, in the WI-20261211-01 session, on four questions from the wave-3 reviews, each the recommended option: reduced-motion blend is a cut at once ("Cut at once"); a runner picked on the start line stays followed through "Đếm lại" ("Keep the follow"); the follow status goes to 20 px at 1080p with the outcome in the signal colour, sub-lines and the bar count to 14 px, role line unchanged ("Enlarge follow status"); following the leader shows "[triangle] {n}" while running ("Show triangle and name"). Brief v6, decisions 36 to 39.

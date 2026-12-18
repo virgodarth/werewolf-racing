@@ -1,0 +1,14 @@
+**Observer report: design-spec.md v5, section "Track band and scenery proportions (amendment 2)", Gate 2** · 5 findings: 0 Critical, 1 Major, 4 Minor · Verdict: fix then ship
+
+Checked: every figure in the section against `measures.json` (rows `band-*`) and by arithmetic; both boards viewed; Brief v4 (T-FE-21, AC-FE-18, decision 25) as consumer. All O1, O2 and base numbers match: 50 (10/27/13), 42 vs 31 pairs (+35%), 41 and 49 (+58%), 48 (11/35/2), s3 14 to 13, race area 78.6%, band 8.9%, 536 = 4 x 101 + 84 + 48, 476 + 4 x 101 = 880, sky 128 and strip 192, SKY_END 133.3, TRACK_TOP 392 / 261.3, chips 222 / 148. The boards agree with the rows (leader 10 on the gold tag, followed 171 at 1.0x, Top 10 consistent). The Brief's AC-FE-18, DRV-11, TC-19 and decision 25 match the spec on every figure; no mismatch found.
+
+| ID | Severity | Location | Check | Problem | Fix |
+|---|---|---|---|---|---|
+| M-01 | Major | Options table, row "Stagger", column O3: "per row, ±22.4 to ±34.2 px" | R4 | O3's stagger breaks A-432 and the rule "scales with the pitch". Built and O1 and O2 all use 0.308 x pitch (38.5/125, 31.1/101, 24.0/78). O3's range is 0.28 x pitch (22.4/80, 34.2/122); 0.308 gives ±24.6 to ±37.6. The Brief does not consume O3, but Virgo reads this row when choosing at decision 25. | Recompute from the rule or say O3 uses a different ratio |
+| m-01 | Minor | Intro: "This will become Brief v4" | R4 | Brief v4 already exists (status proposed) and cites this section; the tense is stale. | "Is Brief v4's design input" |
+| m-02 | Minor | "Built pieces that change": "all values in 1280x720 stage px unless noted"; `laneOffset` row "step 11 px (±38.5)" / "8.9 px (±31.1)" | R2, R4 | These are 1080p values (the proportions table gives ±38.5 at 1080p; the Brief says "at 1080p"), so the stated unit is wrong. The `baselineY` formula is also a 1080 px formula. | Mark both rows "1080p px" |
+| m-03 | Minor | Measured table and "What the numbers show", O1 bullet | F5, R4 | s3 loses a tag under O1 (14 to 13, 0 to 1 small tag, `band-base-s3` vs `band-o1-s3`). The bullet says only that O1 "keeps every tag in the worst-case frame". Brief decision 25 repeats the dense-frame figures only. | One clause: "s3 goes from 14 to 13 tags" |
+| m-04 | Minor | Recommendation: "changes the fewest built pieces: one pitch constant and a derived sky end" | F3 | The table below it lists five edits (`baselineY`, `laneOffset`, `SKY_END`, `TRACK_TOP`/`ROW_PITCH`, `.ar-markers`). O3 differs only by per-row pitch code. | "no new structure" instead of a count |
+
+**Fix first:** M-01. It is the only figure in the section that disagrees with its own rule.
+**Open for the owner:** none for the design. Virgo still decides O1, O2 or O3 (Q-70) and the 35% figure-overlap rise (Q-72). Brief decision 25 is where he answers.

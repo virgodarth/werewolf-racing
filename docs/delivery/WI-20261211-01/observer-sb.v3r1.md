@@ -1,0 +1,29 @@
+**Observer report: solution-brief.md (SB-WI-20261211-01-v3), Gate 2, v3 delta against v2** · 11 findings: 0 Critical, 5 Major, 6 Minor · Verdict: fix then ship
+
+Checks run on the file on disk (14,691 words), diffed line by line against `solution-brief.v2.md`.
+
+- **Fidelity to v2:** pass apart from F-10. Every changed v2 line is a v3 marker: Status, Version, the Accepted lines merged into History, "answered" tags on decisions 8 to 17, the AC-FE-15 "Stories 7.2 to 7.6" edit, and ID-range updates in §11. No number, scope word or negation was altered.
+- **Reader is Virgo:** pass. The first screen carries blocking decisions 18, 19 and 20 with 41 or 48 of 50 and cap 22 or 18. F-01 covers the one claim on it that does not hold.
+- **Fairness:** pass. AC-FE-03 (d) and TC-17 prove display-only by comparing engine calls and snapshot hashes with `rolelines=0`, and by a guard on `tags.ts`. F-08 covers the gap in the guard's reach.
+- **Official:** pass. "official" and "chính thức" appear only in negative checks (AC-FE-16 f, AC-DC-01, TC-17). The AC-FE-16 (f) copy check runs over all 195 names in both languages.
+- **Every AC has a task:** pass. AC-FE-16 and AC-FE-17 (a) to (c) map to T-FE-19. AC-FE-17 (d) to (f) and AC-FE-03 (d) map to T-FE-20. AC-FE-15 maps to T-FE-17. Gaps are in F-02 to F-05, F-09 and F-11.
+
+| ID | Severity | Location | Check | Problem | Fix |
+|---|---|---|---|---|---|
+| F-01 | Major | §1 decision 19 and §12 decision 19; Risks row RK-30 | R4, S2 | The brief says 41 of 50 (82%) "misses the delta's own 85% floor" and that top 10 "is the only option that meets NFR-52". NFR-52's floor is 85% of Task 6.a option D's mean visible tags (17.2 to 24.6) over seeded races. The 41 and 48 are counts against 50 on one dense frame. They are different baselines, so the sentence is not supported by delta §11. | Say the 82% is against the name-only count on one frame, not NFR-52's baseline. Drop "only option that meets NFR-52", or say NFR-52 is measured only in Task 7.b |
+| F-02 | Major | §5 QA lane row | O2, D1 | Scope reads "TC-01 to TC-16 … all TC pass", while TC-17 and TC-18 are new. The QA lane is not told to run them. | Change the range to TC-01 to TC-18 |
+| F-03 | Major | §4 Drivers (no change from v2); §8 UI states table (no change); §3 approach and figure | R3, F3 | NFR-50 to NFR-54 and the role line have no driver row, and DRV-05 and DRV-02 are untouched. No §8 state mentions line 2, and the figure's `tags.ts` node is still "crown, triangle, number, pointer". The Gate 0 reader finds the story only in ACs and §12. | Add a driver row for NFR-50 to NFR-54, a role-line row in §8 (Racing, language switch), and one phrase in §3 |
+| F-04 | Major | AC-FE-17 (d), §12 decision 19 "48 of 50 measured" | S2, D2 | Design spec says the top-10 figure of 48 was "measured, not rendered". The brief calls it "measured" and sets a new pass threshold, ≥ 48, that appears in neither the delta nor the design as a requirement. All 48 and 41 figures were taken at cap 18, not at the recommended 22. Virgo is not told. | State "measured, not rendered, at cap 18" in decisions 19 and 20, and name ≥ 48 as a brief-level threshold |
+| F-05 | Major | AC-FE-17 (a), (c), (d) | F5 | Coverage depends on live `top10` rank. A runner crossing the rank 10 and 11 boundary flips its tag between 41 px and 27 px, which shifts placement, and in a 200-runner pack this happens often. No hysteresis, no check for tag jitter, and no risk row (only RK-30). RK-31 of the delta is not carried either. | Ask the design or lane owner for a rule, or add a risk row and a frame check |
+| F-06 | Minor | §11 traceability row "FR-90 to FR-119 … RK-25 to RK-31" | R2 | RK-31 (long role names cut) is cited but defined nowhere in the brief. A-401, A-406 and A-409 appear only inside range cells. | Define RK-31 in §10 or narrow the range to RK-30 |
+| F-07 | Minor | AC-FE-16 header, BR-22 | O2 | BR-22 ("roles reveal nothing new") is cited as covered, but no clause or TC checks it. FR-113's states (start line, countdown, racing, final stretch, finishing) are not named in AC-FE-16 (a); only RACING is exercised. | Add a one-line check, or drop BR-22 from the citation |
+| F-08 | Minor | AC-FE-03 (d) and T-FE-20 | R4 | The guard covers `tags.ts`, but the role lookup by `roleId` is written in `overlay.ts` (T-FE-19, A-420), which is not in the guard's file list. | Add `overlay.ts` to the guard for the role lookup, or state why the log comparison is enough |
+| F-09 | Minor | AC-FE-17 (d), A-421 | D2 | The fallback is 22 to 18. If 18 also misses 48 of 50 when rendered, nothing is said about what happens. | Add "else NEEDS-DECISION to Virgo" |
+| F-10 | Minor | §1 "Decisions for Virgo" | D1, R1 | The v2 first screen listed decisions 1 to 7 by title and the six named departures from the delta. v3 replaces this with "decisions 1 to 17 … not reopened". This is a deliberate reduction, but the departure count and the titles are no longer on the first screen. | Acceptable if intended. Otherwise keep one line on the six departures |
+| F-11 | Minor | AC-FE-16 (f) "WI-10-01 FE-25 e"; §8 Design line "version 3" | R2 | "WI-10-01 FE-25 e" is not defined in the brief. The delta calls it "AC-FE-25 e". The Design pointer says version 3, while v3 binds version 4's section. | Use the delta's ID, and write "versions 3 and 4" |
+
+**Fix first:** F-01. It is on the first screen, and it makes the recommendation for decision 19 rest on a comparison the sources do not make.
+**Open for the owner:**
+- Virgo: decisions 18, 19 and 20. For 19, whether a role line that flips at rank 10 is acceptable (F-05).
+- The strategist: whether the 85% NFR-52 floor applies to the dense frame or only to Task 7.b's races.
+- The designer: whether the dense-frame figures can be rendered at cap 22 before G0, so Virgo decides 20 on a measured value.

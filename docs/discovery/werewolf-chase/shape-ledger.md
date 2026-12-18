@@ -71,3 +71,76 @@
 | 2026-12-10T14:33Z | P3 | PASS | design-spec.md | directions considered: 38 |
 | 2026-12-10T14:34Z | P3 observer | PASS | design-spec.v3.observer.md | observer: fix then ship, 0 Critical |
 | 2026-12-10T15:13Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-10T16:27Z | P2 | FAIL | requirements-delta.md | Stage reached is missing; the package must reach stage 5 (PO recommendation); D1 absent (write 'D1: not applicable - <reason>' if it does not apply); D2 absent (write 'D2: not applicable - <reason>' if it does not apply); D3 absent (write 'D3: not applicable - <reason>' if it does not apply); D4 abs |
+| 2026-12-10T16:27Z | P2 | FAIL | requirements-delta.md | Stage reached is missing; the package must reach stage 5 (PO recommendation); D1 absent (write 'D1: not applicable - <reason>' if it does not apply); D2 absent (write 'D2: not applicable - <reason>' if it does not apply); D3 absent (write 'D3: not applicable - <reason>' if it does not apply); D4 abs |
+| 2026-12-10T16:27Z | P2 | PASS | requirements-delta.md | backlog items: Epic-5, Epic-6, Story 5.1, Story 5.2, Story 5.3, Story 6.5 |
+| 2026-12-10T16:29Z | P2 observer | FAIL | requirements-delta.observer.md | observer: fix then ship, 1 Critical: apply the findings and re-run the observer |
+| 2026-12-10T16:31Z | P2 | PASS | requirements-delta.md | backlog items: Epic-5, Epic-6, Story 5.1, Story 5.2, Story 5.3, Story 6.5 |
+| 2026-12-10T16:33Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-10T16:54Z | P3 | PASS | design-spec.md | directions considered: 5 |
+| 2026-12-10T16:57Z | P3 observer | FAIL | design-spec.observer.md | observer: fix then ship, 1 Critical: apply the findings and re-run the observer |
+| 2026-12-10T17:06Z | P3 | PASS | design-spec.md | directions considered: 4 |
+| 2026-12-10T17:09Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-11T13:33Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-11T13:33Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-11T16:38Z | P2 | PASS | requirements-delta.md | backlog items: Epic-5, Epic-6, Story 5.1, Story 5.2, Story 5.3, Story 6.5 |
+| 2026-12-11T16:40Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-11T16:45Z | P3 | PASS | design-spec.md | directions considered: 4 |
+| 2026-12-15T01:24Z | P2 | PASS | requirements-delta.md | backlog items: Epic-7, Epic-7 / 7.1, Epic-7 / 7.2, Epic-7 / 7.3, Epic-7 / 7.4, Epic-7 / 7.5, Story 7.1, Story 7.2, Story 7.3, Story 7.4, Story 7.5 |
+| 2026-12-15T01:25Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-15T01:26Z | P3 observer | FAIL | design-spec.observer.md | observer: fix then ship, 1 Critical: apply the findings and re-run the observer |
+| 2026-12-15T01:27Z | P2 | PASS | requirements-delta.md | backlog items: Epic-7, Epic-7 / 7.1, Epic-7 / 7.2, Epic-7 / 7.3, Epic-7 / 7.4, Epic-7 / 7.5, Story 7.1, Story 7.2, Story 7.3, Story 7.4, Story 7.5 |
+| 2026-12-15T01:28Z | P2 | PASS | requirements-delta.md | backlog items: Epic-7, Epic-7 / 7.1, Epic-7 / 7.2, Epic-7 / 7.3, Epic-7 / 7.4, Epic-7 / 7.5, Story 7.1, Story 7.2, Story 7.3, Story 7.4, Story 7.5 |
+| 2026-12-15T01:29Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-15T01:30Z | P2 | PASS | requirements-delta.md | backlog items: Epic-7, Epic-7 / 7.1, Epic-7 / 7.2, Epic-7 / 7.3, Epic-7 / 7.4, Epic-7 / 7.5, Story 7.1, Story 7.2, Story 7.3, Story 7.4, Story 7.5 |
+| 2026-12-15T01:30Z | P3 | PASS | design-spec.md | directions considered: 4 |
+| 2026-12-15T01:31Z | P2 observer | PASS | requirements-delta.observer.md | observer: ship, 0 Critical |
+| 2026-12-15T01:32Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-15T01:44Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T01:50Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T01:54Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-15T01:59Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T02:00Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T02:02Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-15T02:03Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T02:04Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T02:06Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-15T02:07Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-15T02:07Z | P3 observer | PASS | design-spec.observer.md | observer: ship, 0 Critical |
+| 2026-12-15T04:43Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-15T04:43Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-16T10:44Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-16T10:44Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-16T10:53Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2 |
+| 2026-12-16T10:54Z | P2 | PASS | requirements-delta.md | backlog items: Epic-7, Epic-7 / 7.1, Epic-7 / 7.2, Epic-7 / 7.3, Epic-7 / 7.4, Epic-7 / 7.5, Epic-7 / 7.6, Story 7.1, Story 7.2, Story 7.3, Story 7.4, Story 7.5, Story 7.6 |
+| 2026-12-16T10:54Z | P2 | PASS | requirements-delta.md | backlog items: Epic-7, Epic-7 / 7.1, Epic-7 / 7.2, Epic-7 / 7.3, Epic-7 / 7.4, Epic-7 / 7.5, Epic-7 / 7.6, Story 7.1, Story 7.2, Story 7.3, Story 7.4, Story 7.5, Story 7.6 |
+| 2026-12-16T10:55Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-16T10:57Z | P2 observer | PASS | requirements-delta.observer.r1.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T10:57Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2 |
+| 2026-12-16T11:00Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2 |
+| 2026-12-16T11:00Z | P2 observer | PASS | requirements-delta.observer.r2.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T11:01Z | P2 observer | PASS | requirements-delta.observer.md | observer: ship, 0 Critical |
+| 2026-12-16T11:02Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2 |
+| 2026-12-16T11:02Z | P2 observer | PASS | requirements-delta.observer.md | observer: ship, 0 Critical |
+| 2026-12-16T11:08Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-16T11:10Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2 |
+| 2026-12-16T11:12Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T11:12Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2 |
+| 2026-12-16T11:12Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T11:12Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-16T11:13Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-16T11:14Z | P3 observer | PASS | design-spec.observer.md | observer: ship, 0 Critical |
+| 2026-12-16T11:14Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-16T11:22Z | P2 approval | PASS | - | approved by Virgo ("Accept as recommended", relayed word for word; confirmed in the WI-20261216-01 session: "Allow and retry"; Epic-8) |
+| 2026-12-16T15:17Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-16T15:17Z | P3 | PASS | design-spec.md | directions considered: 3 (existing design system) |
+| 2026-12-16T15:32Z | P3 observer | PASS | design-spec.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T15:33Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-16T15:39Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2, Story 8.3 |
+| 2026-12-16T15:46Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2, Story 8.3 |
+| 2026-12-16T15:46Z | P2 observer | FAIL | requirements-delta.observer.md | observer: fix then ship, 2 Critical: apply the findings and re-run the observer |
+| 2026-12-16T15:47Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2, Story 8.3 |
+| 2026-12-16T15:47Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T15:48Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2, Story 8.3 |
+| 2026-12-16T15:48Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-16T16:33Z | P2 approval | PASS | - | approved by Virgo ("Accept as recommended", typed in the WI-20261216-01 session; requirements amendment 1, Epic-8 Story 8.3) |

@@ -1,0 +1,51 @@
+# Impact: fe
+
+CodeGraph impact: unavailable (fill with `codegraph impact <symbol>` per changed symbol when indexed)
+
+- src/app/results-text.test.ts
+- src/app/results-text.ts
+- src/app/screens/cancelled.ts
+- src/app/screens/podium.ts
+- src/app/screens/results.ts
+- src/app/screens/reveal.ts
+- src/app/screens/rules.ts
+- src/app/screens/setup.ts
+- src/app/seam.test.ts
+- src/app/shell.test.ts
+- src/app/shell.ts
+- src/app/strings.test.ts
+- src/app/strings.ts
+- src/arena/ambient.test.ts
+- src/arena/ambient.ts
+- src/arena/arena.ts
+- src/arena/draw.test.ts
+- src/arena/draw.ts
+- src/arena/find.test.ts
+- src/arena/find.ts
+- src/arena/follow-status.test.ts
+- src/arena/follow-status.ts
+- src/arena/harness.ts
+- src/arena/index.ts
+- src/arena/journey-contrast.test.ts
+- src/arena/journey-guard.test.ts
+- src/arena/journey.test.ts
+- src/arena/journey.ts
+- src/arena/loop.test.ts
+- src/arena/overlay.ts
+- src/arena/perf.test.ts
+- src/arena/perf.ts
+- src/arena/progress.test.ts
+- src/arena/progress.ts
+- src/arena/scenery-draw.ts
+- src/arena/scenery.test.ts
+- src/arena/scenery.ts
+- src/arena/strings.test.ts
+- src/arena/strings.ts
+- src/arena/tags.test.ts
+- src/arena/tags.ts
+- src/engine/game.test.ts
+- src/engine/game.ts
+- src/engine/types.ts
+- src/styles/arena.css
+- src/styles/scene.ts
+- src/styles/tokens.css
