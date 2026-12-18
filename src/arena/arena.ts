@@ -311,6 +311,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     journey: null as JourneyPlan | null,
     /** FR-96: confetti drawn this frame at the finish arch. */
     confetti: false,
+    /** CH-05: Phaser's HIDDEN, VISIBLE, BLUR and FOCUS events received (AC-FE-02 b). */
+    phaserHidden: 0,
+    phaserVisible: 0,
+    phaserBlur: 0,
+    phaserFocus: 0,
   };
 
   let destroyed = false;
@@ -332,6 +337,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     queueMicrotask(() => phaser.loop.stop());
     loadPlaceholder(1000);
   });
+  phaser.events.on(Phaser.Core.Events.HIDDEN, () => trace.phaserHidden++);
+  phaser.events.on(Phaser.Core.Events.VISIBLE, () => trace.phaserVisible++);
+  phaser.events.on(Phaser.Core.Events.BLUR, () => trace.phaserBlur++);
+  phaser.events.on(Phaser.Core.Events.FOCUS, () => trace.phaserFocus++);
 
   const fit = () => {
     const s = Math.min(root.clientWidth / W, root.clientHeight / H) || 1;

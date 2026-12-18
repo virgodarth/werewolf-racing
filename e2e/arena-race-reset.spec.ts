@@ -49,3 +49,39 @@ test('RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas 
   await waitFrames(page, 60);
   expect(await glDraws(page)).toBe(before);
 });
+
+test('AC-FE-02 (CH-05): hide, show, blur and focus reach Phaser; our loop keeps ticking and Phaser runs none of its own', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await countGlDraws(page);
+  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
+  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
+  const visibility = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  const steps = [
+    () => visibility(true),
+    () => visibility(false),
+    () => page.evaluate(() => window.dispatchEvent(new Event('blur'))),
+    () => page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+  ];
+  for (const step of steps) {
+    const before = (await trace(page)).ticks;
+    await step();
+    await waitFrames(page, 10);
+    const t = await trace(page);
+    expect(t.phaserLoopRunning).toBe(false); // c: Phaser's own loop stays stopped
+    expect(t.ticks).toBeGreaterThan(before); // c: our loop keeps reading the engine, document.hidden overridden included
+  }
+  const t = await trace(page);
+  expect([t.phaserHidden, t.phaserVisible, t.phaserBlur, t.phaserFocus]).toEqual([1, 1, 1, 1]); // b: all four reached Phaser
+  await page.evaluate(() => window.__arenaTest!.setActive(false));
+  await waitFrames(page, 5);
+  const gl = await glDraws(page);
+  await waitFrames(page, 60);
+  expect(await glDraws(page)).toBe(gl); // d
+  expect(errors).toEqual([]); // e
+});
