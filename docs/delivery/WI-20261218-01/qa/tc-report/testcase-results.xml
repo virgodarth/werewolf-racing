@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261218-01 QA" tests="37" failures="0" errors="4" skipped="2">
+  <testsuite name="WI-20261218-01 QA" tests="37" failures="0" errors="4" skipped="2" timestamp="2026-12-19">
+    <properties><property name="environment" value="vite preview of production build, ec94db8, Chrome 159.0.8154.112, reference Mac"/></properties>
+    <testcase classname="WI-20261218-01 QA" name="TC-01 Baseline recorded, journey folder untouched"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-02 Hide/show/blur/focus reach Phaser"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-03 Pin and types"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-04 Host handlers survive"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-05 Shapes as chosen (b)"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-06 JS budget"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-07 Not worse"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-08 Whole suite and guards"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-09 Docs name 4.3.0">
+      <error message="blocked" type="Blocked">1. checks on DC branch e7972f3 via git show (DC lane not merged into ec94db8) | expected: as in test-cases.md | actual: README no 4.2.1, 4.3.0 in README/CLAUDE/context-scan, ADR-001 cites WI. doc_audit.py not run (tool path not given). On ec94db8 itself docs still say 4.2.1 | blocked</error>
+    </testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q01 setActive(false) adds 0 draws"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q02 counters start 0, end exactly 1"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q03 0 page errors"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q04 overrides removed, real hidden=false"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q08 handler identity after remount"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q28 storage empty"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q24 WEBGL_UNAVAILABLE unchanged"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q05 lockfile only phaser entries"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q06 exact pin"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q07 no escape hatch"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q09 bundle grep"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q10 two levers present"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q11 views stable"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q12 bar rect in shot"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q13 held-view settings"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q14 budget spec reads 8c2f911 json"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q15 gz JS"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q17 report rows"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q19 A-460"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q20 A-461"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q21 A-462"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q22 engine/app unchanged"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q23 audit_project"></testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q16 baseline re-run if sitting differs">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q18 FAIL handling">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q25 README 4.2.1">
+      <error message="blocked" type="Blocked">1. - | expected: as in test-cases.md | actual: On ec94db8 README line 34 still says 4.2.1 (DC lane unmerged); on DC e7972f3 none | blocked</error>
+    </testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q26 event laptop tab switch">
+      <error message="blocked" type="Blocked">1. - | expected: as in test-cases.md | actual: not run: post-merge launch check | blocked</error>
+    </testcase>
+    <testcase classname="WI-20261218-01 QA" name="TC-Q27 visual 4x look">
+      <error message="blocked" type="Blocked">1. - | expected: as in test-cases.md | actual: not run by eye: 0 differing pixels stands in | blocked</error>
+    </testcase>
+  </testsuite>
+</testsuites>
