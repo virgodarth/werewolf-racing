@@ -1,6 +1,6 @@
-// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and at most 40 KB of gzipped JavaScript
-// against the merge base's recorded figure (spike/merge-base-js-<ref>.json, written by measure-7a.mjs). Node-side: it reads
-// the production build in dist/ that the e2e web server just built.
+// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and, for WI-20261218-01 (Brief v2 Q-103,
+// orchestrator ruling), at most 64,213 B of gzipped JavaScript over 8c2f911's recorded figure (spike/merge-base-js-8c2f911.json).
+// Node-side: it reads the production build in dist/ that the e2e web server just built.
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
