@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barLabelLefts, barName, planProgress } from './progress';
+import { barLabelLefts, barName, planProgress, LEADER_CLEAR_FLAG, LEADER_CLEAR_START } from './progress';
 import { arenaStrings } from './strings';
 
 const view = { center: 0.5, span: 0.1 };
@@ -63,9 +63,19 @@ describe('V-03 (AC-FE-12 a): the leader and followed labels never stack into one
       }
       // each next to its own marker: the edge facing the marker is within 8 px of it (at either end of the bar, where one
       // side has no room, the leader's touches it and the pin's sits beside the leader's)
-      expect(Math.min(Math.abs(l1 - x), Math.abs(l0 - x))).toBeLessThanOrEqual(8);
+      // (at the finish the leader's label also stops short of the flag, RV-UX-Sc-04)
+      expect(Math.min(Math.abs(l1 - x), Math.abs(l0 - x))).toBeLessThanOrEqual(x > 1200 ? LEADER_CLEAR_FLAG : 8);
       if (x >= 700 && x <= 1000) expect(Math.min(Math.abs(p1 - x), Math.abs(p0 - x))).toBeLessThanOrEqual(8);
     }
+  });
+  it('RV-UX-Sc-04, Sc-05: the leader label clears the finish flag at 100% and the count at 0%, alone or with the pin', () => {
+    for (const pin of [null, 600]) {
+      const end = barLabelLefts({ ...bar, leaderX: bar.x1, leaderW: 70, pinX: pin, pinW: pin === null ? 0 : 110 });
+      expect(end.leader! + 70).toBeLessThanOrEqual(bar.x1 - LEADER_CLEAR_FLAG);
+      const start = barLabelLefts({ ...bar, leaderX: bar.x0, leaderW: 70, pinX: pin, pinW: pin === null ? 0 : 110 });
+      expect(start.leader!).toBeGreaterThanOrEqual(bar.x0 + LEADER_CLEAR_START);
+    }
+    expect([LEADER_CLEAR_START, LEADER_CLEAR_FLAG]).toEqual([8, 15]);
   });
   it('apart: the leader label centres on its marker and the pin starts at its own', () => {
     const l = barLabelLefts({ ...bar, leaderX: 1000, leaderW: 70, pinX: 600, pinW: 110 });
