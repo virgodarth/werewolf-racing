@@ -45,5 +45,9 @@ export type Trace = {
   wantedWhileInactive: number;
   phaserLoopRunning: boolean;
   spritesCreated: number;
+  phaserHidden: number;
+  phaserVisible: number;
+  phaserBlur: number;
+  phaserFocus: number;
 };
 export const trace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as Trace);

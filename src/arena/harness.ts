@@ -25,6 +25,8 @@ declare global {
       setLang(lang: Lang): void;
       setActive(active: boolean): void;
       destroy(): void;
+      /** After destroy: mount a new arena on the same host and game (AC-FE-04 c, a second mount). */
+      remount(): void;
       /** Stop the race, deal again with these names and start: the host fixing a wrong list (RV-FE-02). */
       newRace(names: string[]): void;
       /** From WINNER_CELEBRATION: restart and startRace in one task, with no READY frame (RV-FE-08). */
@@ -152,27 +154,28 @@ async function main(): Promise<void> {
   let raceSeed = seed;
   let handle: ArenaHandle;
   const created = { arenas: 0 };
+  const arenaOptions: Parameters<typeof createArena>[1] = {
+    game: arenaGame,
+    measure: true,
+    scenery: q.get('scenery') !== '0',
+    roleLines: q.get('rolelines') !== '0',
+    // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
+    // dense frame's worst case; the engine deals the real roles, so the race is unchanged
+    roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
+    strings: arenaStrings[lang],
+    lang,
+    onEvents: (events) => {
+      follow(events);
+      note(`onEvents: ${events.map(describe).join(', ')}`);
+    },
+    onFinishShown: () => {
+      note('onFinishShown');
+      follow(game.celebrationStarted());
+    },
+  };
   try {
     created.arenas++;
-    handle = createArena(host, {
-      game: arenaGame,
-      measure: true,
-      scenery: q.get('scenery') !== '0',
-      roleLines: q.get('rolelines') !== '0',
-      // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
-      // dense frame's worst case; the engine deals the real roles, so the race is unchanged
-      roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
-      strings: arenaStrings[lang],
-      lang,
-      onEvents: (events) => {
-        follow(events);
-        note(`onEvents: ${events.map(describe).join(', ')}`);
-      },
-      onFinishShown: () => {
-        note('onFinishShown');
-        follow(game.celebrationStarted());
-      },
-    });
+    handle = createArena(host, arenaOptions);
   } catch (e) {
     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
     return;
@@ -198,6 +201,10 @@ async function main(): Promise<void> {
     },
     showStill: (positions: readonly number[] | null) => handle.showStill(positions),
     destroy: () => handle.destroy(),
+    remount: () => {
+      created.arenas++;
+      handle = createArena(host, arenaOptions);
+    },
     newRace(list: string[]) {
       follow(game.stopRace(performance.now()));
       raceSeed = (raceSeed + 1) >>> 0;
