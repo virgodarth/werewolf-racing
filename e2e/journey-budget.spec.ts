@@ -11,17 +11,18 @@ const ROOT = process.cwd(); // playwright runs from the repository root
 const SPIKE = join(ROOT, 'docs/delivery/WI-20261211-01/spike');
 const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 
-test('budget: no image added under public/, added gzipped JavaScript ≤ 40 KB against the merge base', () => {
+test('budget: no image added under public/, added gzipped JavaScript ≤ 40 KB against 8c2f911', () => {
   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
   const added = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/').split('\n').filter(Boolean);
   expect(added.filter((f) => /\.(png|webp|jpe?g|gif|svg|avif)$/i.test(f))).toEqual([]);
-  const recorded = join(SPIKE, base === '267ef30' ? 'merge-base-js.json' : `merge-base-js-${base}.json`);
-  expect(existsSync(recorded), `${recorded}: run measure-7a.mjs once to record the merge base`).toBe(true);
-  const baseBytes = (JSON.parse(readFileSync(recorded, 'utf8')) as { gzipBytes: number }).gzipBytes;
+  // SB-WI-20261218-01-v1 AC-FE-06 a (A-463): the JS base is the journey's recorded 8c2f911 figure, whatever the merge base.
+  const recorded = join(SPIKE, 'merge-base-js-8c2f911.json');
+  expect(existsSync(recorded), `${recorded}: the journey's recorded JS base`).toBe(true);
+  const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(recorded, 'utf8')) as { ref: string; gzipBytes: number };
   const assets = join(ROOT, 'dist/assets');
   const head = readdirSync(assets)
     .filter((f) => f.endsWith('.js'))
     .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
-  console.log(`AC-FE-15 b: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${base}: +${((head - baseBytes) / 1024).toFixed(1)} KB`);
+  console.log(`AC-FE-15 b: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${((head - baseBytes) / 1024).toFixed(1)} KB`);
   expect(head - baseBytes).toBeLessThanOrEqual(40 * 1024);
 });
