@@ -4,6 +4,16 @@ import { cutReady } from './residency';
 export const MAX_MATCHES = 10;
 
 /**
+ * Q-02 and decision 37 (v6): 'new' when the seed changes or the race goes back to SETUP or READY from anything but the
+ * countdown; 'restart' for "Đếm lại", the countdown back to READY with the same seed, which keeps the follow.
+ */
+export function raceChange(prevState: string, prevSeed: number | null, state: string, seed: number | null): 'none' | 'new' | 'restart' {
+  if (seed !== prevSeed) return 'new';
+  if (state === prevState || (state !== 'SETUP' && state !== 'READY')) return 'none';
+  return state === 'READY' && prevState === 'START_COUNTDOWN' ? 'restart' : 'new';
+}
+
+/**
  * Persistent follow (FR-107 to FR-109, Q-45, A-373, A-384): a selected runner stays followed until another selection
  * or Follow leader; a new race clears it. The marks move at once; the camera's pan waits for the runner's strip, at
  * most 250 ms (built). Wall-clock times from performance.now(); it sends no engine command.

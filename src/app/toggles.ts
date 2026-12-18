@@ -1,5 +1,5 @@
-// The VI/EN pair, sound and fullscreen (FR-28, FR-45, A-132): one element, moved by the shell into each screen's
-// header and into the arena's controlsSlot, so focus and pressed state survive every screen change.
+// The VI/EN pair, sound and fullscreen (FR-28, FR-45, A-132): one element, which the race screen alone places in the
+// arena's controlsSlot (WI-20261211-01 AC-FE-19, A-444), so focus and pressed state survive a language switch.
 import { button, el, srOnly, Texts } from './dom';
 import { strings, type Lang } from './strings';
 

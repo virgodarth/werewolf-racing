@@ -36,7 +36,22 @@ describe('scenery never changes the race: source guard (AC-FE-03 b, d)', () => {
     expect(engineImports('arena.ts').every((s) => s === '../engine' || s === '../engine/index')).toBe(true);
   });
 
-  it('the guard itself sees a hit (it is not vacuous)', () => {
+  it('RV-FE-S5-04: every src/arena module the five scenery files import, at any depth, has no entropy, seed or engine command either', () => {
+    const seen = new Set<string>();
+    const walk = (f: string) => {
+      if (seen.has(f)) return;
+      seen.add(f);
+      for (const imp of scan(src(f)).importSources) {
+        const m = /^\.\/([\w-]+)$/.exec(imp);
+        if (m) walk(`${m[1]}.ts`);
+      }
+    };
+    for (const f of ['journey.ts', 'ambient.ts', 'scenery.ts', 'scenery-draw.ts', 'tags.ts']) walk(f);
+    expect([...seen]).toEqual(expect.arrayContaining(['draw.ts', 'camera.ts']));
+    for (const f of seen) expect(hits(f, [...ENTROPY, 'seed', ...COMMANDS]), f).toEqual([]);
+  });
+
+    it('the guard itself sees a hit (it is not vacuous)', () => {
     expect(scan('const x = Math.random(); g.advance(1); // seed').identifiers.filter((id) => [...ENTROPY, ...COMMANDS, 'seed'].includes(id))).toEqual(['random', 'advance']);
   });
 });

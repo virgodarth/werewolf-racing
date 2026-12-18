@@ -23,7 +23,10 @@ export interface JourneyPlan {
   w: number;
   /** Landmarks inside the camera window. */
   landmarks: Landmark[];
-  /** The label the position offers; the header holds it with `shownLabel`'s hysteresis. */
+  /**
+   * The setting by the boundary alone, for the trace and tests. The header never reads it: it shows `shownLabel`, which
+   * switches 0.5% past a boundary (RV-FE-S3-01; journey.test guards arena.ts).
+   */
   label: Setting;
   /** Reduced motion: layers and details still; blends and the label still follow position (FR-97). */
   still: boolean;

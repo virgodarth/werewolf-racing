@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import arenaSource from './arena.ts?raw';
 import { BLEND, BOUNDARIES, HYSTERESIS, planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
 
 /** Deterministic sampler (an LCG), so the 1,000 views are the same every run. */
@@ -101,5 +102,12 @@ describe('journey plan (AC-FE-02, FR-90 to FR-92, NFR-43)', () => {
       label = next;
     }
     expect(seen).toEqual([0, 1, 2, 3, 4]);
+  });
+});
+
+describe('one label rule on screen (RV-FE-S3-01)', () => {
+  it('the header label comes from shownLabel; arena.ts never reads the plan\'s boundary label', () => {
+    expect(arenaSource).toMatch(/shownLabel\(/);
+    expect(arenaSource).not.toMatch(/(plan|journey)\??\.label\b/);
   });
 });

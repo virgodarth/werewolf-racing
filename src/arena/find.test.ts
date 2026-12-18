@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { findRunners, foldName, FollowState, MAX_MATCHES } from './find';
+import { findRunners, foldName, FollowState, MAX_MATCHES, raceChange } from './find';
+import arenaSource from './arena.ts?raw';
 import findSource from './find.ts?raw';
 
 const people = (names: string[]) => names.map((name, lane) => ({ lane, name, roleId: 'V001' }));
@@ -115,5 +116,19 @@ describe('persistent follow (AC-FE-11; A-382: replaces the 3 s cut)', () => {
     f.select(5, 3);
     f.reset();
     expect([f.following, f.wantedLane, f.frame(400, ready)]).toEqual([true, null, null]);
+  });
+});
+
+describe('decision 37: "Đếm lại" keeps the follow; only a new seed or a new race resets it (AC-FE-11 d, RV-FE-S4-06)', () => {
+  it('the countdown back to READY with the same seed is a restart; a new seed, Race again or New race is a new race', () => {
+    expect(raceChange('START_COUNTDOWN', 7, 'READY', 7)).toBe('restart');
+    expect(raceChange('START_COUNTDOWN', 7, 'READY', 8)).toBe('new'); // a new seed
+    expect(raceChange('FINISHED', 7, 'READY', 7)).toBe('new'); // Race again
+    expect(raceChange('RACING', 7, 'SETUP', 7)).toBe('new'); // New race
+    expect(raceChange('READY', 7, 'START_COUNTDOWN', 7)).toBe('none');
+    expect(raceChange('READY', 7, 'READY', 7)).toBe('none');
+  });
+  it('the arena resets the follow only on a new race', () => {
+    expect(arenaSource).toMatch(/if \(change === 'new'\) \{\s*overlay\.resetFind\(\);\s*follow\.reset\(\);/);
   });
 });

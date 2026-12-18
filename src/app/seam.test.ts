@@ -130,7 +130,7 @@ describe('music file seams', () => {
 // WI-20261211-01 AC-FE-19 a (A-444): the top-bar toggles are placed by the race screen only.
 describe('top-bar toggles seam', () => {
   it('ctx.placeToggles is called only by screens/arena.ts', () => {
-    const callers = Object.keys(SOURCES).filter((p) => shipped(p) && /\bplaceToggles\(/.test(SOURCES[p] as string) && !/placeToggles\(host/.test(SOURCES[p] as string) && !p.endsWith('/context.ts'));
-    expect(callers).toEqual(['/src/app/screens/arena.ts']);
+    const callers = Object.keys(SOURCES).filter((p) => shipped(p) && /\bplaceToggles\(/.test(SOURCES[p] as string) && !p.endsWith('/context.ts'));
+    expect(callers).toEqual(['/src/app/screens/arena.ts']); // context.ts only declares it (RV-FE-S4-02: no other skip)
   });
 });

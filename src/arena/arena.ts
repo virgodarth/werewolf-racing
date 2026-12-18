@@ -12,7 +12,7 @@ import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera'
 import { candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
-import { FollowState } from './find';
+import { FollowState, raceChange } from './find';
 import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
@@ -354,12 +354,15 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     trace.ticks++;
     lastSnap = snap;
     const state: GameState = snap.state;
-    // A new race (Q-02): no find, pin, hold or animation state carries over.
-    const newRace = (state !== prevState && (state === 'SETUP' || state === 'READY')) || snap.seed !== prevSeed;
-    if (newRace) {
-      overlay.resetFind();
+    // A new race (Q-02): no find, pin, hold or animation state carries over. "Đếm lại" (the countdown restarted with
+    // the same seed) keeps the followed runner and its marks (decision 37, AC-FE-11 d).
+    const change = raceChange(prevState, prevSeed, state, snap.seed);
+    if (change !== 'none') {
+      if (change === 'new') {
+        overlay.resetFind();
+        follow.reset();
+      }
       overlay.resetTags();
-      follow.reset();
       motion.reset();
       animClock.reset();
       camera.reset();
@@ -597,7 +600,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         if (stats.packSpreadAt90 < 0 && at(leader) >= 0.9) stats.packSpreadAt90 = gap;
       }
 
-      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, xOf, pos, now);
+      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -612,6 +615,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     tags: readonly { lane: number; x: number; y: number; w: number; h: number; hidden: boolean }[],
     leader: number,
     followed: number,
+    /** The runner whose marks and tag are the followed one's: the selection at once, before the camera's hand-off (RV-FE-S3-03). */
+    marked: number,
     xOf: (l: number) => number,
     pos: (l: number) => number,
     now: number,
@@ -630,7 +635,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     for (let i = 0; i < shown.length && !collide; i++)
       for (let j = i + 1; j < shown.length; j++) if (overlapShare(tagBox(shown[i]!), tagBox(shown[j]!)) > 0) collide = true;
     if (collide) stats.tagCollisionFrames++;
-    if (!shown.some((t) => t.lane === leader) || !shown.some((t) => t.lane === followed)) stats.keyTagMissingFrames++;
+    if (!shown.some((t) => t.lane === leader) || !shown.some((t) => t.lane === marked)) stats.keyTagMissingFrames++;
     let over20 = false;
     let over50Other = false;
     let lf50 = false;
