@@ -128,7 +128,8 @@ const lead = (r) => {
   const w = r.leadWindows ?? [];
   return { banners: w.length, worst: Math.max(0, ...w.map((x) => x.worstMs)), over33: w.reduce((a, x) => a + x.over33, 0), run: Math.max(0, ...w.map((x) => x.longestRun33)) };
 };
-const leadOk = (r) => !r.timedOut && Array.isArray(r.leadWindows) && lead(r).worst < LEAD.worstMs && lead(r).run < LEAD.run;
+// RV-FE-S5-02: a hook that publishes no windows fails; a race with no banner still passes
+const leadOk = (r) => !r.timedOut && Array.isArray(r.leadWindows) && r.leadWindows.length === r.leadBanners && lead(r).worst < LEAD.worstMs && lead(r).run < LEAD.run;
 const leadPass = rows.length === clocks.length * modes.length * seeds.length && rows.every(leadOk);
 const addedKB = (head.gzipBytes - base.gzipBytes) / 1024;
 const date = new Date().toISOString().slice(0, 10);

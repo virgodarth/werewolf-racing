@@ -184,11 +184,14 @@ export class PerfRecorder {
   private readonly frames: number[] = [];
   private readonly windows: { atMs: number; frames: number[] }[] = [];
 
-  /** ms: the frame interval; at: the frame's timestamp, which places it in a lead window. */
+  /**
+   * ms: the frame interval; at: the frame's end timestamp. A frame whose interval overlaps a lead window counts in it,
+   * so a slow frame that starts inside the 500 ms and ends after it, or one freeze longer than 500 ms, is kept (RV-FE-S5-01).
+   */
   frame(ms: number, at = -Infinity): void {
     this.frames.push(ms);
     const w = this.windows[this.windows.length - 1];
-    if (w && at >= w.atMs && at <= w.atMs + LEAD_WINDOW_MS) w.frames.push(ms);
+    if (w && at >= w.atMs && at - ms <= w.atMs + LEAD_WINDOW_MS) w.frames.push(ms);
   }
 
   banner(atMs: number): void {

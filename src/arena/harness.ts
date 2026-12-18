@@ -270,7 +270,8 @@ async function main(): Promise<void> {
     const stats = arenaStats(handle);
     // AC-FE-20 a: a lead banner shown since the last tick opens a 500 ms frame window, before this frame is recorded,
     // so the interval that carries the banner's cost is in it whichever rAF callback (arena or harness) runs first.
-    if (stats && stats.leadBanners > bannersSeen) (bannersSeen = stats.leadBanners), perf.banner(t);
+    // One window per banner, so the published list's length equals leadBanners (RV-FE-S5-02).
+    while (stats && stats.leadBanners > bannersSeen) bannersSeen++, perf.banner(t);
     if (state === 'RACING' && last !== null) perf.frame(t - last, t);
     last = t;
     if ((state === 'FINISHED' || state === 'WINNER_CELEBRATION') && !window.__arenaPerf && stats) {

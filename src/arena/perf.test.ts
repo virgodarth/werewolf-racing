@@ -124,7 +124,6 @@ describe('lead-change frame guard (WI-20261211-01 AC-FE-20 a, A-445 to A-447)', 
     expect(w).toHaveLength(2);
     expect(w[0]!.atMs).toBe(160);
     expect(w[0]!.frames.slice(0, 5)).toEqual([16, 40, 35, 16, 50]);
-    expect(w[0]!.frames.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(500 + 16);
     expect(w[0]).toMatchObject({ worstMs: 50, over33: 3, longestRun33: 2 });
     expect(w[1]).toMatchObject({ frames: [16], worstMs: 16, over33: 0, longestRun33: 0 });
     expect(LEAD_WINDOW_MS).toBe(500);
@@ -139,5 +138,41 @@ describe('lead-change frame guard (WI-20261211-01 AC-FE-20 a, A-445 to A-447)', 
     r.frame(45, 32); // the frame at the banner's own tick is in its window (the harness opens it before recording)
     expect(r.leadWindows()[0]).toMatchObject({ frames: [45], worstMs: 45, over33: 1, longestRun33: 1 });
     expect(PERF_FIELDS[PERF_FIELDS.length - 1]).toBe('leadWindows');
+  });
+
+  it('RV-FE-S5-01: a frame that straddles the window end, and one freeze longer than 500 ms, are both kept', () => {
+    const freeze = new PerfRecorder();
+    freeze.banner(100);
+    freeze.frame(16, 100);
+    freeze.frame(600, 700); // starts at 100, inside; ends 100 ms past the window
+    expect(freeze.leadWindows()[0]).toMatchObject({ frames: [16, 600], worstMs: 600, over33: 1 });
+    let t = 0;
+    const inside = new PerfRecorder();
+    inside.banner(0);
+    for (; t < 480; ) inside.frame(16, (t += 16));
+    inside.frame(80, t + 80); // starts at 480, inside the window; ends at 560, after it
+    expect(inside.leadWindows()[0]).toMatchObject({ worstMs: 80, over33: 1 });
+    inside.frame(16, t + 96); // starts at 560: outside
+    expect(inside.leadWindows()[0]!.frames.at(-1)).toBe(80);
+  });
+
+  it('RV-FE-S5-02: __arenaPerf publishes the recorder\'s own lead windows', () => {
+    const r = new PerfRecorder();
+    r.banner(0);
+    r.frame(16, 16);
+    r.frame(48, 64);
+    r.banner(1000);
+    r.frame(20, 1020);
+    const stats = {
+      uploadLongFrames: 0, peakTextureBytes: 0, popInFrames: 0, finishPlaceholderFrames: 0,
+      racingFrames: 1, drawnSum: 0, drawnMin: 0, visibleTagsSum: 0, tagCollisionFrames: 0, keyTagMissingFrames: 0,
+      over20Frames: 0, over50OtherFrames: 0, leaderFollowed50Frames: 0, otherFollowedFrames: 0,
+      xShareFrames: 0, xShareInside: 0, longestPanMs: 0, sceneryTextureBytes: 0, drawnMax: 0, stripCap: 0, mostCoveredMaxShare: 0, mostCoveredMeanShare: 0, mostCoveredRunners: 0, visibleTagsMax: 0,
+      leadChanges: 2, leadBanners: 2, packSpreadSum: 0, packSpreadFrames: 0, packSpreadAt90: 0,
+    };
+    const out = perfResult('Mac', r, stats, 0, null);
+    expect(out.leadWindows).toHaveLength(2);
+    expect(out.leadWindows).toEqual(r.leadWindows());
+    expect(out.leadWindows.length).toBe(out.leadBanners);
   });
 });
