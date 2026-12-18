@@ -1,5 +1,7 @@
 # Measurement `after` (WI-20261218-01)
 
+**Attempt 1, kept as history: NOT-WORSE: FAIL.** Superseded by the baseline2/after2 pair (Brief v2, Q-104), which is the gating verdict. Its baseline was measured on `dac219a`, the same code as `675120a`.
+
 Measured on `0b1bff7` (the commit that holds this report comes after it) · Chrome 159.0.8154.112 headed, 1920x1080, 200 runners · Mac booted `{ sec = 1797436651, usec = 86030 } Wed Dec 16 22:57:31 2026` · 2026-12-18T14:00:17.420Z
 
 Settings: 60 s and 300 s clocks, seeds 1, 2, 3, followed: leader and found (search). Gzipped JS 475554 B at `0b1bff7`: 62.7 KB over 411341 B at `8c2f911` (the journey's recorded figure). IDs (A, AC, DRV) are the Brief's: `docs/delivery/WI-20261218-01/solution-brief.md`.
