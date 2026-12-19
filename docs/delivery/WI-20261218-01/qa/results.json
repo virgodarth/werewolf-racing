@@ -1,0 +1,674 @@
+{
+ "suite": "WI-20261218-01 QA",
+ "environment": "vite preview of production build, ec94db8, Chrome 159.0.8154.112, reference Mac; TC-09 and TC-Q25 re-run on 5fbd4a1",
+ "executed_by": "Claude (playwright-qa-agent)",
+ "date": "2026-12-19",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "Baseline recorded, journey folder untouched",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "git diff 3b4f32c vs baseline head 675120a (src,e2e,package.json,lock); git diff 7e9c106 -- docs/delivery/WI-20261211-01; read measure-baseline2.json",
+     "expected": "as in test-cases.md",
+     "actual": "both diffs exit 0; 12 races; 4 views stable; Chrome 159.0.8154.112; JS base 8c2f911 411341 B",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-02",
+   "title": "Hide/show/blur/focus reach Phaser",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-hide-show.spec.ts + arena-race-reset.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed; counters 0,0,0,0 -> 1,1,1,1; loop false; ticks advance; 0 page errors",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-03",
+   "title": "Pin and types",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "grep phaser 4.3.0; pnpm install --frozen-lockfile; typecheck; pnpm test",
+     "expected": "as in test-cases.md",
+     "actual": "exit 0 each; 63 files 610 tests; no escape hatch added",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-04",
+   "title": "Host handlers survive",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-handlers.spec.ts, arena-cycles.spec.ts; greps",
+     "expected": "as in test-cases.md",
+     "actual": "specs passed; bundle grep 0 hits, arena.ts grep 0 hits",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-05",
+   "title": "Shapes as chosen (b)",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "greps sdfShapes:false, miterLimit:1; own PNG decoder on baseline2 vs after2",
+     "expected": "as in test-cases.md",
+     "actual": "4 views 0 differing px",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-06",
+   "title": "JS budget",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "journey-budget, audio-budget in full suite; own gzip sum",
+     "expected": "as in test-cases.md",
+     "actual": "passed; +64213 B = bound 64213 (Brief v2 Q-103)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-07",
+   "title": "Not worse",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "recomputed A-460..A-463 from measure-*2.json",
+     "expected": "as in test-cases.md",
+     "actual": "A-460 ok, A-461 4/4 settings ok, A-462 0 windows, run 0, worst 16.3 ms; same sitting (Chrome, boot time equal); NOT-WORSE: PASS",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-08",
+   "title": "Whole suite and guards",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "run_suite full: 237 passed, 0 failed, 1 skipped (PERF-gated TC-17); audit_project exit 0; src/engine+src/app diff",
+     "expected": "as in test-cases.md",
+     "actual": "all exit 0",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-09",
+   "title": "Docs name 4.3.0",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "checks on DC branch e7972f3 via git show (DC lane not merged into ec94db8)",
+     "expected": "as in test-cases.md",
+     "actual": "re-run on 5fbd4a1: AC-DC-01 command line exit 0; doc_audit.py README.md exit 0 (0 error, 0 warning, 41 info); no 4.2.1 in README; 4.3.0 in README, CLAUDE.md, context-scan.md; ADR-001 cites WI-20261218-01",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "re-run 2026-12-19 on 5fbd4a1 (attempt 1 was blocked on ec94db8: DC unmerged)"
+  },
+  {
+   "id": "TC-Q01",
+   "title": "setActive(false) adds 0 draws",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-hide-show.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q02",
+   "title": "counters start 0, end exactly 1",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-hide-show.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q03",
+   "title": "0 page errors",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-hide-show.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q04",
+   "title": "overrides removed, real hidden=false",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-hide-show.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q08",
+   "title": "handler identity after remount",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-handlers.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q28",
+   "title": "storage empty",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "qa-hide-show.spec.ts",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q24",
+   "title": "WEBGL_UNAVAILABLE unchanged",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "arena-overlay.spec.ts in full suite",
+     "expected": "as in test-cases.md",
+     "actual": "passed",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q05",
+   "title": "lockfile only phaser entries",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "git diff 3b4f32c -- pnpm-lock.yaml: phaser specifier/version and snapshot lines only (4.2.1 -> 4.3.0); no other package",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q06",
+   "title": "exact pin",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "package.json: \"phaser\": \"4.3.0\"",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q07",
+   "title": "no escape hatch",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "grep of added src lines: none",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q09",
+   "title": "bundle grep",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "phaser.esm.js exists; 0 window.onblur/onfocus assignments",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q10",
+   "title": "two levers present",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "arena.ts:219 sdfShapes false, :183 miterLimit 1 on bar",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q11",
+   "title": "views stable",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "all 4 stable per JSON",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q12",
+   "title": "bar rect in shot",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "rectInShot true, rectMidBar true",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q13",
+   "title": "held-view settings",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "JSON records 1920x1080 views; bar clipped 1920x96; reduced-motion is in measure.mjs (not re-read)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q14",
+   "title": "budget spec reads 8c2f911 json",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "journey-budget.spec.ts:18-19 with Brief comment",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q15",
+   "title": "gz JS",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "475554 B, +64213, at bound exactly",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q17",
+   "title": "report rows",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "report has bound rows, 4 pixel counts, JS growth, one NOT-WORSE line",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q19",
+   "title": "A-460",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "recomputed ok, texture 54.4 MB",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q20",
+   "title": "A-461",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "recomputed ok",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q21",
+   "title": "A-462",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "recomputed ok",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q22",
+   "title": "engine/app unchanged",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "Brief v2 form of the command exit 0 (one-line gap.test.ts pin change)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q23",
+   "title": "audit_project",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "cmd/recompute",
+     "expected": "as in test-cases.md",
+     "actual": "exit 0",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q16",
+   "title": "baseline re-run if sitting differs",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "-",
+     "expected": "as in test-cases.md",
+     "actual": "n/a: same Chrome and boot time",
+     "status": "skipped",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q18",
+   "title": "FAIL handling",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "-",
+     "expected": "as in test-cases.md",
+     "actual": "n/a: verdict PASS",
+     "status": "skipped",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q25",
+   "title": "README 4.2.1",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "-",
+     "expected": "as in test-cases.md",
+     "actual": "re-run on 5fbd4a1: AC-DC-01 command line exit 0; doc_audit.py README.md exit 0 (0 error, 0 warning, 41 info); no 4.2.1 in README; 4.3.0 in README, CLAUDE.md, context-scan.md; ADR-001 cites WI-20261218-01",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": "re-run 2026-12-19 on 5fbd4a1 (attempt 1 was blocked on ec94db8: DC unmerged)"
+  },
+  {
+   "id": "TC-Q26",
+   "title": "event laptop tab switch",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "-",
+     "expected": "as in test-cases.md",
+     "actual": "not run: post-merge launch check",
+     "status": "blocked",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q27",
+   "title": "visual 4x look",
+   "priority": "P1",
+   "preconditions": "head ec94db8, vite preview production build, Chrome 159 on the reference Mac",
+   "steps": [
+    {
+     "n": 1,
+     "action": "-",
+     "expected": "as in test-cases.md",
+     "actual": "not run by eye: 0 differing pixels stands in",
+     "status": "blocked",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  }
+ ]
+}

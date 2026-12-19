@@ -51,7 +51,7 @@ Ask these first. Do not assume answers.
 6. **Interface language.** English, Vietnamese, or both? The boards are English with Vietnamese names.
 7. **Button wording.** "Deal the roles", "Start the race", "Race again", or the spec's "Start Race" and "Restart Race". The validation models confirm two same-named start buttons are a defect (MV-07).
 8. **Short clocks.** With the Brief's movement model a clock under 16 s always ends in a random pick until pacing ships. Accept, or raise the minimum clock?
-9. **Phaser 4.2.1 instead of the spec's Phaser 3** (see `context-scan.md`).
+9. **Phaser 4.2.1 instead of the spec's Phaser 3** (see `context-scan.md`; 4.3.0 since WI-20261218-01).
 10. **His card art.** How many of the 195 roles do his card images cover? Only 13 file names are known (N183 to N195), and no file was supplied.
 11. **Accept the engine's Solution Brief**, once it is re-checked.
 
@@ -92,7 +92,7 @@ All under `docs/discovery/werewolf-chase/` unless a full path is given.
 | `design/design-spec.md` | Design spec. Out of date: it predates the roster and the art reference |
 | `design/design-review.md` | Independent review: 2 critical, 8 high, 11 medium, 5 low, and the enhancement list E-01 onward |
 | `design/reference/run-cycle-reference.png` | Virgo's sprite sheet, the art style target |
-| `context-scan.md` | Verified tool versions (TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2, Phaser 4.2.1 vs 3.90.0) |
+| `context-scan.md` | Verified tool versions (TypeScript 7.0.2, Vite 8.4.1, Vitest 5.1.2, Phaser 4.2.1 at the scan, 4.3.0 since WI-20261218-01, vs 3.90.0) |
 | `docs/delivery/WI-20261204-01/solution-brief.md` | The engine's Brief, version 2 |
 | `docs/architecture/adr/ADR-001-...md` | Decision record for the engine |
 | `shape-ledger.md` | The gate ledger. Scripts write it; do not edit by hand |

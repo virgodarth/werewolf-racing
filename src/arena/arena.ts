@@ -180,7 +180,8 @@ class ArenaScene extends Phaser.Scene {
   create(): void {
     this.scenery = this.add.graphics().setDepth(0);
     this.under = this.add.graphics().setDepth(1);
-    this.bar = this.add.graphics().setDepth(100);
+    // Q-90 (b), A-465: kept as Virgo accepted it; inert in 4.3.0 while sdfShapes is false, and strokeRect draws four lines with no joins
+    this.bar = this.add.graphics({ miterLimit: 1 }).setDepth(100);
     for (let i = 0; i < POOL; i++) {
       this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
       this.created++;
@@ -204,9 +205,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   parent.append(root);
 
   const scene = new ArenaScene('arena');
-  // Phaser's VisibilityHandler assigns window.onblur and onfocus; the host's own handlers come back on destroy (RV-FE-17).
-  const hostBlur = window.onblur;
-  const hostFocus = window.onfocus;
   let phaser: Phaser.Game;
   try {
     phaser = new Phaser.Game({
@@ -219,6 +217,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       banner: false,
       audio: { noAudio: true },
       scale: { mode: Phaser.Scale.NONE },
+      render: { sdfShapes: false }, // Q-90 (b), Virgo 2026-12-18: shapes drawn as triangles, today's look
       scene,
     });
   } catch {
@@ -311,6 +310,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     journey: null as JourneyPlan | null,
     /** FR-96: confetti drawn this frame at the finish arch. */
     confetti: false,
+    /** CH-05: Phaser's HIDDEN, VISIBLE, BLUR and FOCUS events received (AC-FE-02 b). */
+    phaserHidden: 0,
+    phaserVisible: 0,
+    phaserBlur: 0,
+    phaserFocus: 0,
   };
 
   let destroyed = false;
@@ -332,6 +336,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     queueMicrotask(() => phaser.loop.stop());
     loadPlaceholder(1000);
   });
+  phaser.events.on(Phaser.Core.Events.HIDDEN, () => trace.phaserHidden++);
+  phaser.events.on(Phaser.Core.Events.VISIBLE, () => trace.phaserVisible++);
+  phaser.events.on(Phaser.Core.Events.BLUR, () => trace.phaserBlur++);
+  phaser.events.on(Phaser.Core.Events.FOCUS, () => trace.phaserFocus++);
 
   const fit = () => {
     const s = Math.min(root.clientWidth / W, root.clientHeight / H) || 1;
@@ -730,8 +738,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       phaser.destroy(true);
       if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
       root.remove();
-      window.onblur = hostBlur;
-      window.onfocus = hostFocus;
     },
   };
   traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));

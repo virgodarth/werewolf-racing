@@ -31,7 +31,7 @@ pnpm install --frozen-lockfile
 | vite | 8.4.1 |
 | vitest | 5.1.2 |
 | node (`engines`) | ^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0 |
-| phaser | 4.2.1 (arena renderer, `dependencies`) |
+| phaser | 4.3.0 (arena renderer, `dependencies`) |
 | @playwright/test | 1.65.2 (`devDependencies`) |
 
 Versions come from `package.json` and `docs/discovery/werewolf-chase/context-scan.md` (Task 1.a). Runtime dependencies are `phaser`, `@fontsource/barlow-condensed` and `@fontsource/be-vietnam-pro`, all pinned exactly. The engine imports none of them.
