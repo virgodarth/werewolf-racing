@@ -1,0 +1,177 @@
+diff --git a/e2e/arena-cycles.spec.ts b/e2e/arena-cycles.spec.ts
+index 4a3e444..1621ffd 100644
+--- a/e2e/arena-cycles.spec.ts
++++ b/e2e/arena-cycles.spec.ts
+@@ -52,8 +52,22 @@ test('b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite
+ test('d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless', async ({ page }) => {
+   const errors: string[] = [];
+   page.on('pageerror', (e) => errors.push(e.message));
++  // AC-FE-04 c: the host's own window handlers, a pair set before mount and a second pair set mid-race
++  type Host = { __host: { blur: () => void; focus: () => void } };
++  const setHost = () => {
++    const pair = { blur: () => {}, focus: () => {} };
++    (window as unknown as Host).__host = pair;
++    window.onblur = pair.blur;
++    window.onfocus = pair.focus;
++  };
++  const hostKept = () => page.evaluate(() => {
++    const h = (window as unknown as Host).__host;
++    return window.onblur === h.blur && window.onfocus === h.focus;
++  });
++  await page.addInitScript(setHost);
+   await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
+   await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
++  await page.evaluate(setHost); // the second pair, mid-race
+   await page.evaluate(() => window.__arenaTest!.destroy());
+   await expect(page.locator('canvas')).toHaveCount(0);
+   await expect(page.getByTestId('arena-overlay')).toHaveCount(0);
+@@ -64,6 +78,40 @@ test('d: destroy removes the canvas, the overlay and the textures, stops the loo
+   expect((await trace(page)).ticks).toBe(a.ticks);
+   await page.evaluate(() => window.__arenaTest!.destroy()); // RV-FE-10: a second unmount
+   await waitFrames(page, 5);
++  expect(await hostKept()).toBe(true); // AC-FE-04 c: the mid-race pair, after destroy
++  await page.evaluate(() => window.__arenaTest!.remount()); // a second mount and destroy
++  await expect(page.locator('canvas')).toHaveCount(1);
++  await waitFrames(page, 20);
++  await page.evaluate(() => window.__arenaTest!.destroy());
++  await expect(page.locator('canvas')).toHaveCount(0);
++  expect(await hostKept()).toBe(true);
++  expect(errors).toEqual([]);
++});
++
++test('AC-FE-04 c: a host onblur/onfocus pair set before mount is the same after destroy, and after a second mount and destroy', async ({ page }) => {
++  const errors: string[] = [];
++  page.on('pageerror', (e) => errors.push(e.message));
++  type Host = { __host: { blur: () => void; focus: () => void } };
++  await page.addInitScript(() => {
++    const pair = { blur: () => {}, focus: () => {} };
++    (window as unknown as Host).__host = pair;
++    window.onblur = pair.blur;
++    window.onfocus = pair.focus;
++  });
++  const hostKept = () => page.evaluate(() => {
++    const h = (window as unknown as Host).__host;
++    return window.onblur === h.blur && window.onfocus === h.focus;
++  });
++  await page.goto('arena.html?n=50&seed=1&clock=60&lang=en');
++  await expect(page.getByTestId('arena-status')).toHaveText('In progress', { timeout: 30_000 });
++  await page.evaluate(() => window.__arenaTest!.destroy());
++  await expect(page.locator('canvas')).toHaveCount(0);
++  expect(await hostKept()).toBe(true);
++  await page.evaluate(() => window.__arenaTest!.remount());
++  await expect(page.locator('canvas')).toHaveCount(1);
++  await waitFrames(page, 20);
++  await page.evaluate(() => window.__arenaTest!.destroy());
++  await expect(page.locator('canvas')).toHaveCount(0);
++  expect(await hostKept()).toBe(true);
+   expect(errors).toEqual([]);
+-  expect(await page.evaluate(() => window.onblur === null && window.onfocus === null)).toBe(true); // RV-FE-17
+ });
+diff --git a/e2e/arena-race-reset.spec.ts b/e2e/arena-race-reset.spec.ts
+index 1693851..925672d 100644
+--- a/e2e/arena-race-reset.spec.ts
++++ b/e2e/arena-race-reset.spec.ts
+@@ -49,3 +49,59 @@ test('RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas
+   await waitFrames(page, 60);
+   expect(await glDraws(page)).toBe(before);
+ });
++
++test('AC-FE-02 (CH-05): hide, show, blur and focus reach Phaser; our loop keeps ticking and Phaser runs none of its own', async ({ page }) => {
++  const errors: string[] = [];
++  page.on('pageerror', (e) => errors.push(e.message));
++  await countGlDraws(page);
++  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
++  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
++  const visibility = (hidden: boolean) =>
++    page.evaluate((h) => {
++      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
++      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
++      document.dispatchEvent(new Event('visibilitychange'));
++    }, hidden);
++  const steps = [
++    () => visibility(true),
++    () => visibility(false),
++    () => page.evaluate(() => window.dispatchEvent(new Event('blur'))),
++    () => page.evaluate(() => window.dispatchEvent(new Event('focus'))),
++  ];
++  for (const step of steps) {
++    const before = (await trace(page)).ticks;
++    await step();
++    await waitFrames(page, 10);
++    const t = await trace(page);
++    expect(t.phaserLoopRunning).toBe(false); // c: Phaser's own loop stays stopped
++    expect(t.ticks).toBeGreaterThan(before); // c: our loop keeps reading the engine, document.hidden overridden included
++  }
++  const t = await trace(page);
++  expect([t.phaserHidden, t.phaserVisible, t.phaserBlur, t.phaserFocus]).toEqual([1, 1, 1, 1]); // b: all four reached Phaser
++  await page.evaluate(() => window.__arenaTest!.setActive(false));
++  await waitFrames(page, 5);
++  const gl = await glDraws(page);
++  await waitFrames(page, 60);
++  expect(await glDraws(page)).toBe(gl); // d
++  expect(errors).toEqual([]); // e
++});
++
++test('AC-FE-05 b (Q-90): the progress-bar Graphics reaches Phaser with miterLimit 1; the other Graphics keep the default', async ({ page }) => {
++  // Test-only probe: a setter on Object.prototype records each value Phaser's Graphics constructor assigns to
++  // defaultMiterLimit, so a misspelt or dropped option shows here, where the held views cannot see it.
++  await page.addInitScript(() => {
++    const seen: number[] = [];
++    (window as unknown as { __miter: number[] }).__miter = seen;
++    Object.defineProperty(Object.prototype, 'defaultMiterLimit', {
++      configurable: true,
++      set(this: object, v: number) {
++        seen.push(v);
++        Object.defineProperty(this, 'defaultMiterLimit', { value: v, writable: true, configurable: true, enumerable: true });
++      },
++    });
++  });
++  await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
++  await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
++  const seen = await page.evaluate(() => (window as unknown as { __miter: number[] }).__miter);
++  expect(seen).toEqual([10, 10, 1]); // ArenaScene.create: scenery, under, bar (arena.ts:181-183)
++});
+diff --git a/e2e/helpers.ts b/e2e/helpers.ts
+index 480b415..858812d 100644
+--- a/e2e/helpers.ts
++++ b/e2e/helpers.ts
+@@ -45,5 +45,9 @@ export type Trace = {
+   wantedWhileInactive: number;
+   phaserLoopRunning: boolean;
+   spritesCreated: number;
++  phaserHidden: number;
++  phaserVisible: number;
++  phaserBlur: number;
++  phaserFocus: number;
+ };
+ export const trace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as Trace);
+diff --git a/e2e/journey-budget.spec.ts b/e2e/journey-budget.spec.ts
+index 25e15ad..8ce6d0b 100644
+--- a/e2e/journey-budget.spec.ts
++++ b/e2e/journey-budget.spec.ts
+@@ -11,17 +11,19 @@ const ROOT = process.cwd(); // playwright runs from the repository root
+ const SPIKE = join(ROOT, 'docs/delivery/WI-20261211-01/spike');
+ const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+ 
+-test('budget: no image added under public/, added gzipped JavaScript ≤ 40 KB against the merge base', () => {
++test('budget: no image added under public/, added gzipped JavaScript ≤ 62.7 KB against 8c2f911', () => {
+   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
+   const added = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/').split('\n').filter(Boolean);
+   expect(added.filter((f) => /\.(png|webp|jpe?g|gif|svg|avif)$/i.test(f))).toEqual([]);
+-  const recorded = join(SPIKE, base === '267ef30' ? 'merge-base-js.json' : `merge-base-js-${base}.json`);
+-  expect(existsSync(recorded), `${recorded}: run measure-7a.mjs once to record the merge base`).toBe(true);
+-  const baseBytes = (JSON.parse(readFileSync(recorded, 'utf8')) as { gzipBytes: number }).gzipBytes;
++  // SB-WI-20261218-01-v1 AC-FE-06 a (A-463): the JS base is the journey's recorded 8c2f911 figure, whatever the merge base.
++  const recorded = join(SPIKE, 'merge-base-js-8c2f911.json');
++  expect(existsSync(recorded), `${recorded}: the journey's recorded JS base`).toBe(true);
++  const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(recorded, 'utf8')) as { ref: string; gzipBytes: number };
+   const assets = join(ROOT, 'dist/assets');
+   const head = readdirSync(assets)
+     .filter((f) => f.endsWith('.js'))
+     .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
+-  console.log(`AC-FE-15 b: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${base}: +${((head - baseBytes) / 1024).toFixed(1)} KB`);
+-  expect(head - baseBytes).toBeLessThanOrEqual(40 * 1024);
++  console.log(`AC-FE-15 b: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${((head - baseBytes) / 1024).toFixed(1)} KB`);
++  // SB-WI-20261218-01-v2 Q-103: for this item the bound is the measured growth at 0b1bff7, 64,213 B (62.7 KB), not 40 KB.
++  expect(head - baseBytes).toBeLessThanOrEqual(64_213);
+ });

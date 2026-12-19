@@ -1,0 +1,161 @@
+diff --git a/package.json b/package.json
+index 37ad262..fb6def4 100644
+--- a/package.json
++++ b/package.json
+@@ -22,7 +22,7 @@
+   "dependencies": {
+     "@fontsource/barlow-condensed": "5.3.1",
+     "@fontsource/be-vietnam-pro": "5.3.1",
+-    "phaser": "4.2.1"
++    "phaser": "4.3.0"
+   },
+   "packageManager": "pnpm@12.6.0"
+ }
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index 860768e..3557e5f 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -180,7 +180,7 @@ class ArenaScene extends Phaser.Scene {
+   create(): void {
+     this.scenery = this.add.graphics().setDepth(0);
+     this.under = this.add.graphics().setDepth(1);
+-    this.bar = this.add.graphics().setDepth(100);
++    this.bar = this.add.graphics({ miterLimit: 1 }).setDepth(100); // Q-90 (b): the pre-4.3 cut joins; sdfShapes does not cover miter joins
+     for (let i = 0; i < POOL; i++) {
+       this.sprites.push(this.add.sprite(0, 0, '__DEFAULT').setOrigin(0.5, FEET_Y / CELL).setVisible(false));
+       this.created++;
+@@ -204,9 +204,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   parent.append(root);
+ 
+   const scene = new ArenaScene('arena');
+-  // Phaser's VisibilityHandler assigns window.onblur and onfocus; the host's own handlers come back on destroy (RV-FE-17).
+-  const hostBlur = window.onblur;
+-  const hostFocus = window.onfocus;
+   let phaser: Phaser.Game;
+   try {
+     phaser = new Phaser.Game({
+@@ -219,6 +216,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       banner: false,
+       audio: { noAudio: true },
+       scale: { mode: Phaser.Scale.NONE },
++      render: { sdfShapes: false }, // Q-90 (b), Virgo 2026-12-18: shapes drawn as triangles, today's look
+       scene,
+     });
+   } catch {
+@@ -311,6 +309,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     journey: null as JourneyPlan | null,
+     /** FR-96: confetti drawn this frame at the finish arch. */
+     confetti: false,
++    /** CH-05: Phaser's HIDDEN, VISIBLE, BLUR and FOCUS events received (AC-FE-02 b). */
++    phaserHidden: 0,
++    phaserVisible: 0,
++    phaserBlur: 0,
++    phaserFocus: 0,
+   };
+ 
+   let destroyed = false;
+@@ -332,6 +335,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     queueMicrotask(() => phaser.loop.stop());
+     loadPlaceholder(1000);
+   });
++  phaser.events.on(Phaser.Core.Events.HIDDEN, () => trace.phaserHidden++);
++  phaser.events.on(Phaser.Core.Events.VISIBLE, () => trace.phaserVisible++);
++  phaser.events.on(Phaser.Core.Events.BLUR, () => trace.phaserBlur++);
++  phaser.events.on(Phaser.Core.Events.FOCUS, () => trace.phaserFocus++);
+ 
+   const fit = () => {
+     const s = Math.min(root.clientWidth / W, root.clientHeight / H) || 1;
+@@ -730,8 +737,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       phaser.destroy(true);
+       if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
+       root.remove();
+-      window.onblur = hostBlur;
+-      window.onfocus = hostFocus;
+     },
+   };
+   traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
+diff --git a/src/arena/harness.ts b/src/arena/harness.ts
+index 7e18948..5ff19fa 100644
+--- a/src/arena/harness.ts
++++ b/src/arena/harness.ts
+@@ -25,6 +25,8 @@ declare global {
+       setLang(lang: Lang): void;
+       setActive(active: boolean): void;
+       destroy(): void;
++      /** After destroy: mount a new arena on the same host and game (AC-FE-04 c, a second mount). */
++      remount(): void;
+       /** Stop the race, deal again with these names and start: the host fixing a wrong list (RV-FE-02). */
+       newRace(names: string[]): void;
+       /** From WINNER_CELEBRATION: restart and startRace in one task, with no READY frame (RV-FE-08). */
+@@ -152,27 +154,28 @@ async function main(): Promise<void> {
+   let raceSeed = seed;
+   let handle: ArenaHandle;
+   const created = { arenas: 0 };
++  const arenaOptions: Parameters<typeof createArena>[1] = {
++    game: arenaGame,
++    measure: true,
++    scenery: q.get('scenery') !== '0',
++    roleLines: q.get('rolelines') !== '0',
++    // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
++    // dense frame's worst case; the engine deals the real roles, so the race is unchanged
++    roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
++    strings: arenaStrings[lang],
++    lang,
++    onEvents: (events) => {
++      follow(events);
++      note(`onEvents: ${events.map(describe).join(', ')}`);
++    },
++    onFinishShown: () => {
++      note('onFinishShown');
++      follow(game.celebrationStarted());
++    },
++  };
+   try {
+     created.arenas++;
+-    handle = createArena(host, {
+-      game: arenaGame,
+-      measure: true,
+-      scenery: q.get('scenery') !== '0',
+-      roleLines: q.get('rolelines') !== '0',
+-      // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
+-      // dense frame's worst case; the engine deals the real roles, so the race is unchanged
+-      roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
+-      strings: arenaStrings[lang],
+-      lang,
+-      onEvents: (events) => {
+-        follow(events);
+-        note(`onEvents: ${events.map(describe).join(', ')}`);
+-      },
+-      onFinishShown: () => {
+-        note('onFinishShown');
+-        follow(game.celebrationStarted());
+-      },
+-    });
++    handle = createArena(host, arenaOptions);
+   } catch (e) {
+     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
+     return;
+@@ -198,6 +201,10 @@ async function main(): Promise<void> {
+     },
+     showStill: (positions: readonly number[] | null) => handle.showStill(positions),
+     destroy: () => handle.destroy(),
++    remount: () => {
++      created.arenas++;
++      handle = createArena(host, arenaOptions);
++    },
+     newRace(list: string[]) {
+       follow(game.stopRace(performance.now()));
+       raceSeed = (raceSeed + 1) >>> 0;
+diff --git a/src/engine/qa/gap.test.ts b/src/engine/qa/gap.test.ts
+index 9c062e1..3a7cb81 100644
+--- a/src/engine/qa/gap.test.ts
++++ b/src/engine/qa/gap.test.ts
+@@ -16,7 +16,7 @@ describe('QA gap cases', () => {
+     const p = JSON.parse(PKG['/package.json']!);
+     expect(p.devDependencies).toMatchObject({ typescript: '7.0.2', vite: '8.4.1', vitest: '5.1.2' });
+     // FE1-01, Virgo 2026-12-09: WI-02's arena adds exactly these runtime dependencies (AC-FE-01 a).
+-    expect(p.dependencies ?? {}).toEqual({ phaser: '4.2.1', '@fontsource/barlow-condensed': '5.3.1', '@fontsource/be-vietnam-pro': '5.3.1' });
++    expect(p.dependencies ?? {}).toEqual({ phaser: '4.3.0', '@fontsource/barlow-condensed': '5.3.1', '@fontsource/be-vietnam-pro': '5.3.1' });
+     expect(p.engines.node).toBe('^22.12.0 || ^24.0.0 || >=26.0.0');
+     for (const s of ['typecheck', 'test', 'test:stat', 'build']) expect(p.scripts[s]).toBeTruthy();
+   });
