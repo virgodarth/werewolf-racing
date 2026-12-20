@@ -135,7 +135,7 @@ export function musicFiles(): Plugin {
     },
     writeBundle() {
       // Vite copied public/ at renderStart, before this hook: drop the copy under the non-ASCII name (A-491)
-      for (const t of renamed()) rmSync(`${outDir}/music/${t.source}`);
+      for (const p of renamed().map((t) => `${outDir}/music/${t.source}`)) if (existsSync(p)) rmSync(p); // absent with copyPublicDir off
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

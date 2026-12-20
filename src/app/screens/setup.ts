@@ -77,8 +77,9 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   music.append(
     ...TRACKS.map((id) => {
       // a folder file's name is its label, the same in both languages (FR-136); the seven reserved tracks are bound
-      const o = isFileTrack(id) && id !== 'north-pole-gp' ? el('option') : texts.bind(el('option'), `track_${id.replaceAll('-', '_')}` as keyof AppStrings);
-      if (!o.textContent) o.textContent = FILES[id]!.label;
+      const folder = isFileTrack(id) && id !== 'north-pole-gp';
+      const o = folder ? el('option') : texts.bind(el('option'), `track_${id.replaceAll('-', '_')}` as keyof AppStrings);
+      if (folder) o.textContent = FILES[id]!.label;
       o.value = id;
       return o;
     }),

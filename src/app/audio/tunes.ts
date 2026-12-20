@@ -1,6 +1,7 @@
 // The race-music tracks (delta §3.1 and §11, FR-120, FR-128, A-403, ADR-008). A track is one entry of the dropdown; a
 // tune is one of the five public-domain melodies. Only each melody line is taken; the bass, drums, tempo and timbre are
-// written new for this game in synth.ts. A file track plays an .mp3 from public/music/, listed at build (R-024). No text here calls a tune, an arrangement or a role official (BR-20, R-002).
+// written new for this game in synth.ts. A file track plays an .mp3 from public/music/, listed at build (R-024). No text
+// here calls a tune, an arrangement or a role official (BR-20, R-002).
 
 import MUSIC from 'virtual:music-files';
 
