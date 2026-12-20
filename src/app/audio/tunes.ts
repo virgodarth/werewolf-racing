@@ -24,15 +24,12 @@ export interface FileTrack {
   /** Loop points in seconds; end 0 is the end of the decoded buffer (Web Audio's default), so the whole file loops (A-452). */
   loopStart: number;
   loopEnd: number;
-  /** R-024 (2) as it read before Q-108: Virgo's approval, by name and date. */
-  approval?: string;
 }
 
-const APPROVALS: Record<string, string> = { 'north-pole-gp': 'approved by Virgo, 2026-12-16' };
-
-/** Every file in public/music/, from the build plugin (FR-135 to FR-142); the label is the dropdown text in both languages. */
+/** Every file in public/music/, from the build plugin (FR-135 to FR-142); the label is the dropdown text in both languages.
+ * No approval note: R-024 (2) as amended (Q-108) approves every .mp3 Virgo adds; the build prints what ships (FR-144). */
 export const FILES: Readonly<Record<string, FileTrack & { label: string }>> = Object.fromEntries(
-  MUSIC.map((m) => [m.id, { file: m.file, label: m.label, gainDb: -8, loopStart: 0, loopEnd: 0, ...(Object.hasOwn(APPROVALS, m.id) && { approval: APPROVALS[m.id] }) }]),
+  MUSIC.map((m) => [m.id, { file: m.file, label: m.label, gainDb: -8, loopStart: 0, loopEnd: 0 }]),
 );
 export type FileTrackId = string;
 export const isFileTrack = (x: TrackId): boolean => Object.hasOwn(FILES, x);

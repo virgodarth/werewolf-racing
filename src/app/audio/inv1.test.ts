@@ -38,8 +38,9 @@ function hasher() {
   };
 }
 
-/** WI-20261216-01 AC-FE-06 a, A-410: the track a seed plays: `seed mod 7`, or the file track with its fetch failing. */
-const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? 'north-pole-gp' : TRACKS[seed % 7]!);
+/** WI-20261216-01 AC-FE-06 a, A-410, WI-20261220-01 AC-FE-07 a (NFR-63): the track a seed plays: `seed mod TRACKS.length`,
+ * or the file track with its fetch failing. */
+const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? 'north-pole-gp' : TRACKS[seed % TRACKS.length]!);
 
 async function race(seed: number, mode: Mode) {
   const game = createGame(ROLES);
@@ -92,7 +93,7 @@ async function race(seed: number, mode: Mode) {
 }
 
 describe('INV-1 (AC-FE-07 a, TC-08)', () => {
-  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod 7, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
+  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod TRACKS.length, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t0 = performance.now();
     let cued = 0;

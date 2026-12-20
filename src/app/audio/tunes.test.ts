@@ -67,6 +67,9 @@ describe('tracks (AC-FE-01)', () => {
     expect(TRACKS).toEqual([...SYNTH_TRACKS, ...listed.tracks.map((t) => t.id)]);
     expect(TRACKS.filter(isFileTrack)).toEqual(listed.tracks.map((t) => t.id));
     expect(TRACKS.slice(6, 7)).toEqual(['north-pole-gp']); // FR-138: seventh while its file is present
+    // Task 8.b: with the three files of the delta §2, nine tracks (extra files would follow by label)
+    expect(TRACKS.filter((t) => ['north-pole-gp', 'werewolf-howl', 'werewolf-start'].includes(t))).toEqual(['north-pole-gp', 'werewolf-howl', 'werewolf-start']);
+    if (FOLDER.length === 3) expect(TRACKS).toHaveLength(9);
   });
 
   it('WI-20261220-01 AC-FE-03 c ship name: every file track plays at -8 dB, loops 0/0, from music/ + the encoded ship name', () => {
@@ -77,6 +80,9 @@ describe('tracks (AC-FE-01)', () => {
       expect(f.file, id).toBe(`music/${encodeURIComponent(shipName(source))}`);
     }
     expect(FILES['north-pole-gp']).toMatchObject({ file: 'music/north-pole-gp.mp3', label: 'North Pole GP' });
+    expect(FILES['werewolf-howl']).toMatchObject({ file: 'music/werewolf-howl.mp3', label: 'Werewolf Howl' });
+    expect(FILES['werewolf-start']).toMatchObject({ file: 'music/werewolf-start.mp3', label: 'Werewolf Start' });
+    expect(Object.values(FILES).filter((f) => 'approval' in f)).toEqual([]); // Q-108: the approval note goes
   });
 
   it('WI-20261220-01 AC-FE-03 d: isTrack accepts exactly the IDs in TRACKS', () => {
