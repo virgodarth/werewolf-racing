@@ -20,7 +20,7 @@ const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0
 async function render(seconds: number, plays: [CueId, number, number?][], track: SynthTrackId | AudioBuffer = 'race-beat'): Promise<Float32Array> {
   const ctx = new OfflineAudioContext(1, Math.round(RATE * seconds), RATE);
   const mixer = createMixer(ctx, (c, cue, out, at, note) =>
-    typeof track !== 'string' && cue === 'C4' ? fileVoice(c, track, FILES['north-pole-gp'], out, at) : synthVoice(c, cue, out, at, note, typeof track === 'string' ? track : 'race-beat'),
+    typeof track !== 'string' && cue === 'C4' ? fileVoice(c, track, FILES['north-pole-gp']!, out, at) : synthVoice(c, cue, out, at, note, typeof track === 'string' ? track : 'race-beat'),
   );
   for (const [cue, at, note] of plays) mixer.play(cue, at, note);
   return (await ctx.startRendering()).getChannelData(0);
@@ -98,7 +98,7 @@ async function fileTrack(at: (s: number) => number) {
   let last = mono.length - 1;
   while (last > 0 && Math.abs(mono[last]!) <= floor) last--;
   const rawRmsDb = db(rms(mono));
-  const prepared = prepareFile(await probe.decodeAudioData(bytes.slice(0)), FILES[id]);
+  const prepared = prepareFile(await probe.decodeAudioData(bytes.slice(0)), FILES[id]!);
   const n = prepared.length;
   const x = await render(n / RATE + 1, [['C4', 0]], prepared);
   let maxStep = 0;
@@ -119,7 +119,7 @@ async function fileTrack(at: (s: number) => number) {
       edges: [mono[0], mono[mono.length - 1]],
       gainForMinus21Db: -21 - rawRmsDb,
     },
-    gainDb: FILES[id].gainDb,
+    gainDb: FILES[id]!.gainDb,
     samples: n,
     rmsDb: db(rms(x, 0, n)),
     masterPeakDb: db(peak(busiest)),

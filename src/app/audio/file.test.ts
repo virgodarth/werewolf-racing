@@ -112,8 +112,8 @@ describe('file track (AC-FE-10)', () => {
     const buf = src.buffer as AudioBuffer;
     expect(buf.numberOfChannels).toBe(2);
     expect(src.loop).toBe(true);
-    expect([src.loopStart, src.loopEnd]).toEqual([FILES[NPG].loopStart, FILES[NPG].loopEnd]);
-    expect(buf.getChannelData(0)[48_000]).toBeCloseTo(0.5 * 10 ** (FILES[NPG].gainDb / 20), 6); // the stored gain
+    expect([src.loopStart, src.loopEnd]).toEqual([FILES[NPG]!.loopStart, FILES[NPG]!.loopEnd]);
+    expect(buf.getChannelData(0)[48_000]).toBeCloseTo(0.5 * 10 ** (FILES[NPG]!.gainDb / 20), 6); // the stored gain
     expect(buf.getChannelData(1)[0]).toBe(0); // the 10 ms fades at both ends
     expect(buf.getChannelData(1).at(-1)).toBe(0);
     const [entry] = c4Starts(audio);

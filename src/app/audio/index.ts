@@ -4,7 +4,7 @@ import { cueActions, type CueAction, type CueId, type CueView } from './cues';
 import { C13_CUT_S, createMixer, type Mixer } from './mixer';
 import { loadFile } from './loader';
 import { dropTunes, fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
-import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
+import { FILES, isFileTrack, type FileTrackId, type SynthTrackId, type TrackId } from './tunes';
 
 export { loadFile };
 
@@ -148,7 +148,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
         const c = await context;
         // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
         if (file !== me || tune !== t) return null;
-        return prepareFile(await c.decodeAudioData(bytes), FILES[t]);
+        return prepareFile(await c.decodeAudioData(bytes), FILES[t]!);
       })
       .then((b) => settle(b), (e: unknown) => settle(null, e));
   };
@@ -157,8 +157,8 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => {
     if (cue !== 'C4') return synthVoice(x, cue, out, at, note);
     const r = raceTrack();
-    if (isFileTrack(r.tune) && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune], out, at);
-    return synthVoice(x, cue, out, at, note, isFileTrack(r.tune) ? 'race-beat' : r.tune);
+    if (isFileTrack(r.tune) && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune]!, out, at);
+    return synthVoice(x, cue, out, at, note, isFileTrack(r.tune) ? 'race-beat' : (r.tune as SynthTrackId));
   };
 
   const attach = (c: BaseAudioContext) => {
@@ -166,7 +166,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     ctx = c;
     try {
       prewarm(c.sampleRate);
-      if (!isFileTrack(tune)) renderTrack(tune, c.sampleRate); // a pick made before the unlock (Q-02)
+      if (!isFileTrack(tune)) renderTrack(tune as SynthTrackId, c.sampleRate); // a pick made before the unlock (Q-02)
       mixer = createMixer(c, voice);
       if (muted) mixer.setMuted(true, c.currentTime);
     } catch (e) {
@@ -296,7 +296,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
           return fetchFile(track); // R-024 (3): fetched only once picked
         }
         if (file && file.status !== 'loading') file = null; // AC-FE-10 e: release; a running fetch is kept for a re-pick
-        if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+        if (ctx) renderTrack(track as SynthTrackId, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
       } catch (e) {
         console.error('audio: track change failed', e); // A-315
       }

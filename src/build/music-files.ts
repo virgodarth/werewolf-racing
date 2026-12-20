@@ -1,6 +1,8 @@
 // WI-20261220-01 (ADR: OPT-2 of SB-WI-20261220-01): every .mp3 directly in public/music/ is a race-music track, listed
 // when the app is built (FR-135 to FR-144, A-490 to A-493). listMusic holds every rule and is pure; the plugin below
 // only reads the folder, prints the ship list and serves the result as `virtual:music-files`. Runs in Node, never shipped.
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import type { Plugin } from 'vite';
 import { TRACK_NAMES } from '../app/audio/track-names';
 
 export interface MusicEntry {
@@ -103,3 +105,45 @@ export const moduleText = (tracks: readonly MusicFile[]) => 'export default ' + 
 
 /** FR-144, A-483: the ship list line. */
 export const musicLine = (t: ListedMusic) => `music: ${t.label} · ${decodeURIComponent(t.file.slice('music/'.length))} · ${t.bytes} B`;
+
+const VIRTUAL = 'virtual:music-files';
+
+/** FR-142 to FR-144, A-490 to A-492: lists `<publicDir>/music` at each build, dev start and test run. */
+export function musicFiles(): Plugin {
+  let dir = '';
+  let outDir = '';
+  let tracks: ListedMusic[] = [];
+  /** The tracks shipped under a name other than their own: the non-ASCII ones (A-490). */
+  const renamed = () => tracks.filter((t) => t.file !== `music/${encodeURIComponent(t.source)}`);
+  return {
+    name: 'music-files',
+    configResolved(config) {
+      dir = config.publicDir && `${config.publicDir}/music`; // Vite's resolved publicDir, never the process cwd
+      outDir = config.build.outDir.startsWith('/') ? config.build.outDir : `${config.root}/${config.build.outDir}`;
+    },
+    buildStart() {
+      const entries = dir && existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: d.isFile() ? statSync(`${dir}/${d.name}`).size : 0 })) : [];
+      const r = listMusic(entries, RESERVED);
+      if (r.errors.length) this.error(r.errors.join('\n'));
+      tracks = r.tracks;
+      for (const t of tracks) console.log(musicLine(t)); // plain console.log, so a line starts with "music: " (Q-12)
+    },
+    resolveId: (id) => (id === VIRTUAL ? `\0${VIRTUAL}` : null),
+    load: (id) => (id === `\0${VIRTUAL}` ? moduleText(tracks) : null),
+    generateBundle() {
+      for (const t of renamed()) this.emitFile({ type: 'asset', fileName: t.file, source: readFileSync(`${dir}/${t.source}`) });
+    },
+    writeBundle() {
+      // Vite copied public/ at renderStart, before this hook: drop the copy under the non-ASCII name (A-491)
+      for (const t of renamed()) rmSync(`${outDir}/music/${t.source}`);
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const t = renamed().find((x) => (req as { url?: string }).url?.split('?')[0] === `/${x.file}`);
+        if (!t) return next();
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.end(readFileSync(`${dir}/${t.source}`));
+      });
+    },
+  };
+}
