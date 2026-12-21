@@ -2,7 +2,6 @@
 // `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-25 a).
 // Placeholders in braces are filled with `fill` from the arena's strings module, re-exported here.
 import { arenaStrings, type Lang } from '../arena';
-import { TRACK_NAMES } from './audio/track-names';
 
 export type { Lang };
 
@@ -15,9 +14,8 @@ const vi = {
   clock_label: 'Đồng hồ cuộc đua',
   // WI-20261216-01 FR-120, Q-62: the race-music dropdown; track names are option text only (Q-07)
   music_label: 'Nhạc cuộc đua',
-  ...TRACK_NAMES.vi, // the reserved track names (A-480)
   music_loading: 'Đang tải nhạc…',
-  music_failed: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.',
+  music_failed: 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.', // FR-151
   names_label: 'Người chạy, mỗi dòng một tên',
   count: '{n} / 200',
   names_help: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.',
@@ -94,9 +92,8 @@ const en: AppStrings = {
   setup_title: 'Race setup',
   clock_label: 'Race clock',
   music_label: 'Race music',
-  ...TRACK_NAMES.en,
   music_loading: 'Loading music…',
-  music_failed: "Couldn't load the music; Race beat will play. Pick it again to retry.",
+  music_failed: "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry.",
   names_label: 'Runners, one name per line',
   count: '{n} / 200',
   names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',

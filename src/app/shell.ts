@@ -7,7 +7,6 @@ import type { Audio } from './audio';
 import { cueView, type Hint } from './audio/cues';
 import { isFileTrack } from './audio/tunes';
 import type { AppContext, Screen } from './context';
-import { countdownDigit } from './countdown';
 import { finalStretchDue, flowFor, type Beats, type Flow } from './flow';
 import { loadRoster } from './registry';
 import { createArenaScreen } from './screens/arena';
@@ -285,6 +284,7 @@ export function startApp(root: HTMLElement): void {
    * could never decode, so it is not handed over (no download) and its status stays failed.
    */
   const tellAudio = () => {
+    if (typeof AudioContext === 'undefined') noAudio = true; // Q-10, A-510: nothing could decode the default fetched at load
     if (noAudio && isFileTrack(picked())) return void (ctx.musicStatus === 'failed' || showMusic('failed'));
     audio?.setTune(picked());
   };
@@ -312,12 +312,11 @@ export function startApp(root: HTMLElement): void {
       console.error('shell: audio unavailable', e);
       audioGone();
     });
-  const playCues = (snap: Snapshot, flow: Flow) => {
+  const playCues = (_snap: Snapshot, flow: Flow) => {
     const h = hint;
     hint = null; // cleared before the call, so a throw cannot leave it set
-    const digit = flow === 'Countdown' && ctx.startedAt !== null ? countdownDigit(ctx.startedAt, performance.now()) : null;
     tellAudio(); // A-413: the session's track, before each update; audio only (BR-20)
-    audio?.update(cueView(snap, flow, digit, h));
+    audio?.update(cueView(flow, h));
   };
   /** Before the roster loads: the Rules card, then Setup (FR-53); the shell takes over once the Game exists. */
   let bootRules = options.get().showRules;

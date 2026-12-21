@@ -2,7 +2,7 @@
 import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
-import { FILES, isFileTrack, TRACKS, type TrackId } from '../audio/tunes';
+import { FILES, TRACKS, type TrackId } from '../audio/tunes';
 import { DEFAULT_CLOCK, PRESETS } from '../options';
 import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
 import { fill, joinLines, type AppStrings, type Lang } from '../strings';
@@ -75,11 +75,9 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   music.id = 'setup-music';
   musicLabel.htmlFor = music.id;
   music.append(
+    // every track is a folder file; its label is the same in both languages (FR-136, FR-145)
     ...TRACKS.map((id) => {
-      // a folder file's name is its label, the same in both languages (FR-136); the seven reserved tracks are bound
-      const folder = isFileTrack(id) && id !== 'north-pole-gp';
-      const o = folder ? el('option') : texts.bind(el('option'), `track_${id.replaceAll('-', '_')}` as keyof AppStrings);
-      if (folder) o.textContent = FILES[id]!.label;
+      const o = el('option', undefined, FILES[id]!.label);
       o.value = id;
       return o;
     }),
@@ -87,7 +85,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   music.addEventListener('change', () => {
     ctx.options.set({ tune: music.value as TrackId }); // options.set refuses an unknown ID
     // AC-FE-12 b: the status shows on the pick itself, before the audio module answers or even loads
-    ctx.musicStatus = isFileTrack(ctx.options.get().tune) ? 'loading' : 'idle';
+    ctx.musicStatus = 'loading';
     ctx.act.pickMusic();
     render();
   });
@@ -195,8 +193,10 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       panel.append(list);
     }
 
+    // A-508: no line for fetched, so a default fetched before the first tap clears when its download ends
     const ms = ctx.musicStatus === 'loading' ? s.music_loading : ctx.musicStatus === 'failed' ? s.music_failed : '';
     if (musicStatus.textContent !== ms) musicStatus.textContent = ms;
+    musicStatus.dataset.status = ctx.musicStatus; // RV-fe-1-01: fetched and ready both show no line; tests tell them apart here
 
     const w = clockOk === null ? null : presetWindow(clockOk);
     const wt = w ? fill(s.window, { a: w.from, b: w.to }) : '';
@@ -293,7 +293,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       // Options are kept across New race (AC-FE-18 f); a non-preset clock after a stop shows none selected (A-210).
       const kept = snap.lastSetup?.clockSeconds;
       showRules.checked = ctx.options.get().showRules;
-      music.value = ctx.options.get().tune; // FR-121: the session's pick, race-beat on a fresh load
+      music.value = ctx.options.get().tune; // FR-146: the session's pick, the first track on a fresh load
       choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
       root.hidden = false;
       onInput();

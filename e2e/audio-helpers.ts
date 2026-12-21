@@ -1,8 +1,8 @@
 // Helpers for the audio specs (WI-20261204-05): the cue log and state the audio module publishes read-only (Brief §6).
 import { expect, type Page } from '@playwright/test';
 
-export type CueLogEntry = { seq: number; cue: string; action: 'start' | 'stop' | 'cut' | 'drop'; event_at: number; offset_ms: number; start_at: number | null; ramp_end_at: number | null; reason: string | null };
-export type AudioState = { context_state: 'none' | 'suspended' | 'running'; muted: boolean; bed: string | null; voices: number; output_latency_ms: number | null };
+export type CueLogEntry = { seq: number; cue: string; action: 'start' | 'cut' | 'drop'; event_at: number; offset_ms: number; start_at: number | null; ramp_end_at: number | null; reason: string | null; tune?: string };
+export type AudioState = { context_state: 'none' | 'suspended' | 'running'; muted: boolean; bed: string | null; output_latency_ms: number | null };
 
 /** FAQ Q-24: a per-file launchOptions replaces the config's args, so the SwiftShader flags are listed again. */
 export const AUTOPLAY_LAUNCH = { launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'] } };
@@ -15,12 +15,20 @@ export const soundButton = (page: Page) => page.getByRole('button', { name: /^(�
 /** The audio module has loaded (it publishes its state). */
 export const audioLoaded = (page: Page) => expect.poll(() => audioState(page), { timeout: 15_000 }).not.toBeNull();
 
-/** NFR-27, A-368: a start within 100 ms of its event plus its planned offset; a cut reaches −60 dB within 100 ms (C2) or 200 ms (C13, C15). */
+/** NFR-27: C4 only (FR-148); a start at GO within 100 ms of its event (a `late` or `catch-up` start is exempt, FR-150);
+ * a cut reaches −60 dB within 200 ms; never a stop (FR-147). */
 export function expectLatency(log: CueLogEntry[]): void {
   for (const e of log) {
-    if (e.action === 'start') expect(e.start_at! - e.event_at - e.offset_ms, `${e.cue} #${e.seq}`).toBeLessThanOrEqual(100);
-    if (e.action === 'cut' || e.cue === 'C13') expect(e.ramp_end_at! - e.event_at, `${e.cue} #${e.seq}`).toBeLessThanOrEqual(e.cue === 'C2' ? 100 : 200);
+    expect(e.cue, `#${e.seq}`).toBe('C4');
+    expect(e.action, `#${e.seq}`).not.toBe('stop');
+    if (e.action === 'start' && e.reason === null) expect(e.start_at! - e.event_at, `C4 #${e.seq}`).toBeLessThanOrEqual(100);
+    if (e.action === 'cut') expect(e.ramp_end_at! - e.event_at, `C4 #${e.seq}`).toBeLessThanOrEqual(200);
   }
+}
+
+/** A-511, RV-fe-1-01: the picked track is decoded: the setup screen's status is `ready`, not `fetched` (both show no line). */
+export async function musicReady(page: Page): Promise<void> {
+  await expect(page.locator('#setup-music-status')).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
 }
 
 /** A-302: outputLatency goes to the run report, never asserted. */

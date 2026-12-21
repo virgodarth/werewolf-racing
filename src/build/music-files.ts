@@ -20,7 +20,7 @@ export type ListedMusic = MusicFile & { source: string; bytes: number };
 export const MAX_BYTES = 4 * 1024 * 1024; // FR-142: 4 MiB per file
 const NORTH_POLE_GP = 'north-pole-gp';
 
-/** The reserved tracks: the six synthesised tracks and North Pole GP, with both languages' names (A-480). */
+/** The reserved track: North Pole GP, with both languages' names (A-480, A-515). */
 export const RESERVED = {
   ids: Object.keys(TRACK_NAMES.en).map((k) => k.slice('track_'.length).replaceAll('_', '-')),
   labels: [...Object.values(TRACK_NAMES.vi), ...Object.values(TRACK_NAMES.en)] as string[],
@@ -98,6 +98,8 @@ export function listMusic(entries: readonly MusicEntry[], reserved: { ids: reado
 
   const collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
   files.sort((a, b) => Number(b.npg) - Number(a.npg) || collator.compare(a.full, b.full) || byCodePoint(a.e.name, b.e.name));
+  // FR-152, Q-113: an empty folder stops the build
+  if (!files.length) errors.push('music: public/music/ has no .mp3 file; the game needs at least one .mp3 in public/music/');
   const tracks = files.map((x) => ({ id: x.id, label: x.label, file: `music/${encodeURIComponent(x.ship)}`, source: x.e.name, bytes: x.e.bytes }));
   return { tracks, errors };
 }

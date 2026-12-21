@@ -1,7 +1,7 @@
 // Rule options for the session (A-152, A-207): the clock preset and whether the Rules card shows. Only the clock
 // reaches the engine, through confirmSetup. Kept in memory only, so a reload starts from the defaults (FR-42, R-016).
 // WI-20261216-01: the race-music track (FR-121, FR-122); it reaches only the audio module, never the engine (BR-20).
-import { isTrack, type TrackId } from './audio/tunes';
+import { isTrack, TRACKS, type TrackId } from './audio/tunes';
 
 export const PRESETS = [30, 60, 90, 120, 180, 300] as const;
 export const DEFAULT_CLOCK = 60;
@@ -13,7 +13,7 @@ export interface RuleOptions {
 }
 
 export function createOptions() {
-  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: 'race-beat' };
+  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]! }; // FR-146: the first track
   let locked = false;
   return {
     get: (): RuleOptions => ({ ...value }),

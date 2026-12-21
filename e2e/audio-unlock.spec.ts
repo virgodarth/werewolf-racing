@@ -1,7 +1,8 @@
 // AC-FE-03 c, TC-02 (FR-72, A-300): locked until the first gesture, in Chrome with the autoplay policy that requires one.
+// WI-20261221-01 AC-FE-09 d: the one cue is C4 at GO.
 import { expect, test } from '@playwright/test';
 import { continueRules, evidence, names, openApp, startButton, toReady } from './app-helpers';
-import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, soundButton, starts } from './audio-helpers';
+import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, musicReady, soundButton, starts } from './audio-helpers';
 
 test.use(AUTOPLAY_LAUNCH);
 
@@ -13,10 +14,11 @@ test('TC-02 unlock: the context is not running before a gesture and is running b
   await evidence(page, 'sound-toggle-loading');
   await continueRules(page);
   await expect.poll(async () => (await audioState(page))!.context_state).toBe('running');
+  await musicReady(page); // A-511: the default, fetched at load, is decoded after the tap
   await toReady(page, names(8), 30);
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true');
   await startButton(page).click();
-  await expect.poll(async () => starts(await audioLog(page)).filter((c) => c === 'C1').length, { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
+  await expect.poll(async () => starts(await audioLog(page)), { timeout: 10_000 }).toEqual(['C4']); // the music at GO, the only cue
   expect((await audioState(page))!.context_state).toBe('running');
   expect((await audioLog(page)).filter((e) => e.reason === 'locked')).toEqual([]);
 });

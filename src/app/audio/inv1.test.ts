@@ -1,14 +1,13 @@
 // AC-FE-07 a, c, TC-08, NFR-28 (INV-1): sound never changes the race. 100 seeds, 200 runners at the 30 s preset, driven
 // through createShell at fixed nowMs steps; onSync is the page's syncPage calling the real audio module on a fake sink.
+// WI-20261221-01 AC-FE-12 c (NFR-63): every run plays track seed mod TRACKS.length; 10 seeds also run with it failing.
 import { describe, expect, it, vi } from 'vitest';
 import roster from '../../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Role, type Snapshot } from '../../engine';
-import { countdownDigit } from '../countdown';
 import { cueView } from './cues';
 import { createAudio } from './index';
-import { noise } from './synth';
 import { FakeAudioContext } from './test-support/fake-audio';
-import { isFileTrack, TRACKS } from './tunes';
+import { TRACKS } from './tunes';
 
 vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { createShell, syncPage, screenFor } = await import('../shell');
@@ -16,7 +15,7 @@ const { createShell, syncPage, screenFor } = await import('../shell');
 const ROLES = (roster as { roles: Role[] }).roles;
 const NAMES = Array.from({ length: 200 }, (_, i) => `Người ${i + 1}`);
 const STEP = 1000 / 60;
-type Mode = 'on' | 'off' | 'toggled' | 'throwing' | 'tune' | 'file-failing';
+type Mode = 'on' | 'off' | 'toggled' | 'throwing' | 'file-failing';
 
 const screen = { show() {}, update() {}, hide() {}, setLang() {} };
 const SCREENS = Object.fromEntries(['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'].map((n) => [n, screen])) as Record<ReturnType<typeof screenFor>, typeof screen>;
@@ -38,33 +37,38 @@ function hasher() {
   };
 }
 
-/** WI-20261216-01 AC-FE-06 a, A-410, WI-20261220-01 AC-FE-07 a (NFR-63): the track a seed plays: `seed mod TRACKS.length`,
- * or the file track with its fetch failing. */
-const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? FAILING! : TRACKS[seed % TRACKS.length]!);
-/** RV-fe-1-03: the first file track in the folder, whichever it is; with no file at all the failing-file runs are skipped. */
-const FAILING = TRACKS.find(isFileTrack);
+/** WI-20261216-01 AC-FE-06 a, A-410, NFR-63: the track a seed plays, `seed mod TRACKS.length`; failing in 'file-failing'. */
+const trackFor = (seed: number) => TRACKS[seed % TRACKS.length]!;
+
+/** Seeded toggle times (mulberry32), so a toggled run is repeatable; the audio module itself draws nothing (A-246). */
+function noise(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
+  };
+}
 
 async function race(seed: number, mode: Mode) {
   const game = createGame(ROLES);
   const fake = new FakeAudioContext();
-  // The track's samples never reach the race; a low rate keeps the suite inside the 90 s bound (render cost only).
-  if (mode === 'tune') fake.sampleRate = 8000;
+  fake.sampleRate = 8000; // the decoded samples never reach the race; a low rate keeps the suite inside the 90 s bound
   const load = mode === 'file-failing' ? () => Promise.reject(new Error('aborted')) : () => Promise.resolve(new ArrayBuffer(8));
   const audio = createAudio(fake.asContext, mode === 'off', { now: () => t, doc: null, publish: false, load });
-  const picked = mode === 'tune' || mode === 'file-failing';
-  if (picked) {
-    audio.setTune(trackFor(seed, mode));
-    await new Promise((r) => setTimeout(r, 0)); // the fake fetch and decode settle before Start, as a pick on Setup does
-  }
+  audio.setTune(trackFor(seed));
+  await new Promise((r) => setTimeout(r, 0)); // the fake fetch and decode settle before Start, as the default at load does
   const flip = noise(seed ^ 0x5eed); // seeded toggle times (AC-FE-07 a)
   let t = 0;
   let on = mode !== 'off';
   const page = { flow: null } as { flow: Parameters<typeof syncPage>[2]['flow'] };
   const root = { dataset: {} as DOMStringMap };
-  const play = (snap: Snapshot, flow: Parameters<typeof syncPage>[1]) => {
+  const play = (_snap: Snapshot, flow: Parameters<typeof syncPage>[1]) => {
     if (mode === 'throwing') throw new Error('audio failed');
-    if (picked) audio.setTune(trackFor(seed, mode)); // before each update, as startApp calls it
-    audio.update(cueView(snap, flow, flow === 'Countdown' ? countdownDigit(0, t) : null, null));
+    audio.setTune(trackFor(seed)); // before each update, as startApp calls it
+    audio.update(cueView(flow, null));
   };
   const shell = createShell({ game, screens: SCREENS, arena: null, onEvent: () => {}, now: () => t, onSync: (s, f) => syncPage(s, f, page, root, play) });
   shell.command((g) => g.confirmSetup({ names: NAMES, clockSeconds: 30, seed }));
@@ -90,53 +94,46 @@ async function race(seed: number, mode: Mode) {
     dnf: s.rankings?.filter((r) => r.dnf).map((r) => r.lane),
     hash: h.get(),
     cues: audio.log.filter((e) => e.action === 'start').length,
-    c4: audio.log.filter((e) => e.cue === 'C4' && e.action === 'start').map((e) => [e.tune, e.fallback_from ?? null]),
+    c4: audio.log.filter((e) => e.cue === 'C4').map((e) => [e.action, e.reason, e.tune ?? null]),
   };
 }
 
 describe('INV-1 (AC-FE-07 a, TC-08)', () => {
-  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod TRACKS.length, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
+  it('AC-FE-12 (c): 100 seeds × sound on, off, toggled and a throwing audio module with track seed mod TRACKS.length, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t0 = performance.now();
-    let cued = 0;
+    let races = 0;
     const played = new Set<string>();
     for (let seed = 1; seed <= 100; seed++) {
-      const modes: Mode[] = ['on', 'off', 'toggled', 'throwing', 'tune', ...(seed <= 10 && FAILING ? (['file-failing'] as const) : [])];
+      const modes: Mode[] = ['on', 'off', 'toggled', 'throwing', ...(seed <= 10 ? (['file-failing'] as const) : [])];
       const runs = [];
       for (const m of modes) runs.push(await race(seed * 7919, m));
+      races += runs.length;
       const [first, ...others] = runs;
       expect(first!.state).toBe('FINISHED');
-      cued += first!.cues;
       for (const r of others) expect({ ...r, cues: 0, c4: [] }, `seed ${seed * 7919}`).toEqual({ ...first, cues: 0, c4: [] });
-      const tune = runs[4]!;
-      expect(tune.cues, 'the tune run really cued').toBeGreaterThan(6);
-      for (const [t] of tune.c4) played.add(String(t));
-      if (seed <= 10 && FAILING) expect(runs[5]!.c4[0], 'the failing file falls back').toEqual(['race-beat', FAILING]);
+      // the audio module really ran: one C4 start at GO, the picked track, and nothing ends it (FR-147)
+      expect(first!.c4, `seed ${seed * 7919}`).toEqual([['start', null, trackFor(seed * 7919)]]);
+      for (const [, , t] of first!.c4) played.add(String(t));
+      if (seed <= 10) expect(runs[4]!.c4, 'the failing file leaves the race silent (FR-151)').toEqual([['drop', 'not-ready', null]]);
     }
-    expect(cued).toBeGreaterThan(100 * 6); // the audio module really ran: ticks, GO and beds in every race
-    expect([...played].sort()).toEqual([...TRACKS].sort()); // every track, the decoded file included, really played as C4
+    expect([...played].sort()).toEqual([...TRACKS].sort()); // every track really played as C4
     const s = (performance.now() - t0) / 1000;
-    console.log(`INV-1: 510 races in ${s.toFixed(1)} s`);
+    console.log(`INV-1: ${races} races in ${s.toFixed(1)} s`);
     expect(s, 'the INV-1 suite bound (ruling on A-312)').toBeLessThanOrEqual(90);
     vi.restoreAllMocks();
   });
 
-  it('(c) crowd noise comes from the fixed generator: the same sequence every time', () => {
-    const a = noise(6);
-    const b = noise(6);
-    const xs = Array.from({ length: 1000 }, () => a());
-    expect(Array.from({ length: 1000 }, () => b())).toEqual(xs);
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(-1);
-    expect(Math.max(...xs)).toBeLessThan(1);
-  });
-
-  it('(d) cue-log entries carry only the fields of Brief §6', () => {
-    const r = createAudio(new FakeAudioContext().asContext, false, { now: () => 0, doc: null, publish: false });
-    r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Ready', null, null));
-    r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Countdown', 3, null));
-    expect(r.log.length).toBe(1);
-    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`, and v2's `fallback_from` when it fell back
+  it('(d) cue-log entries carry only the fields of Brief §6', async () => {
+    const r = createAudio(new FakeAudioContext().asContext, false, { now: () => 0, doc: null, publish: false, load: () => Promise.resolve(new ArrayBuffer(8)) });
+    r.update(cueView('Countdown', null));
+    r.update(cueView('Racing', null)); // GO before the file: a drop
+    r.setTune(TRACKS[0]!);
+    await new Promise((res) => setTimeout(res, 0)); // decoded in Racing: a late start
+    r.update(cueView('Cancelled', 'stop')); // a cut
+    expect(r.log.map((e) => e.action)).toEqual(['drop', 'start', 'cut']);
+    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`; WI-20261221-01: no fallback_from
     const c4 = (e: (typeof r.log)[number]) => e.cue === 'C4' && e.action === 'start';
-    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : []), ...(c4(e) && e.fallback_from ? ['fallback_from'] : [])].sort());
+    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : [])].sort());
   });
 });
