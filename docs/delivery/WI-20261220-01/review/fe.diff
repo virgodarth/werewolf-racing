@@ -1,0 +1,802 @@
+diff --git a/src/app/audio/file.test.ts b/src/app/audio/file.test.ts
+index 6312727..8ec4b32 100644
+--- a/src/app/audio/file.test.ts
++++ b/src/app/audio/file.test.ts
+@@ -112,8 +112,8 @@ describe('file track (AC-FE-10)', () => {
+     const buf = src.buffer as AudioBuffer;
+     expect(buf.numberOfChannels).toBe(2);
+     expect(src.loop).toBe(true);
+-    expect([src.loopStart, src.loopEnd]).toEqual([FILES[NPG].loopStart, FILES[NPG].loopEnd]);
+-    expect(buf.getChannelData(0)[48_000]).toBeCloseTo(0.5 * 10 ** (FILES[NPG].gainDb / 20), 6); // the stored gain
++    expect([src.loopStart, src.loopEnd]).toEqual([FILES[NPG]!.loopStart, FILES[NPG]!.loopEnd]);
++    expect(buf.getChannelData(0)[48_000]).toBeCloseTo(0.5 * 10 ** (FILES[NPG]!.gainDb / 20), 6); // the stored gain
+     expect(buf.getChannelData(1)[0]).toBe(0); // the 10 ms fades at both ends
+     expect(buf.getChannelData(1).at(-1)).toBe(0);
+     const [entry] = c4Starts(audio);
+diff --git a/src/app/audio/harness.ts b/src/app/audio/harness.ts
+index cc2bd49..3710228 100644
+--- a/src/app/audio/harness.ts
++++ b/src/app/audio/harness.ts
+@@ -1,11 +1,12 @@
+ // AC-FE-06 a, NFR-26, A-301: renders each cue and the busiest permitted mix through the real mixer and recipes in an
+ // OfflineAudioContext, and publishes peak and RMS as window.__audioLevels. Not part of the app (its own build input).
+ // WI-20261216-01 AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4, its repeat, levels, duck and loop seam.
++// WI-20261220-01 AC-FE-08 (NFR-64): every file track of public/music/, each at its stored gain.
+ import type { CueId } from './cues';
+ import { createMixer } from './mixer';
+ import { loadFile } from './loader';
+ import { fileVoice, prepareFile, renderTrack, synthVoice } from './synth';
+-import { FILES, SYNTH_TRACKS, type SynthTrackId } from './tunes';
++import { FILES, isFileTrack, SYNTH_TRACKS, TRACKS, type FileTrack, type SynthTrackId } from './tunes';
+ 
+ const RATE = 48_000;
+ const db = (x: number) => (x > 0 ? 20 * Math.log10(x) : -Infinity);
+@@ -16,11 +17,11 @@ const rms = (x: Float32Array, from = 0, to = x.length) => {
+ };
+ const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+ 
+-/** `track` is a synthesised track, or a prepared file buffer played as C4 (WI-20261216-01 v2). */
+-async function render(seconds: number, plays: [CueId, number, number?][], track: SynthTrackId | AudioBuffer = 'race-beat'): Promise<Float32Array> {
++/** `track` is a synthesised track, or a prepared file buffer played as C4 with its file track's loop points `f` (WI-20261216-01 v2). */
++async function render(seconds: number, plays: [CueId, number, number?][], track: SynthTrackId | AudioBuffer = 'race-beat', f?: FileTrack): Promise<Float32Array> {
+   const ctx = new OfflineAudioContext(1, Math.round(RATE * seconds), RATE);
+   const mixer = createMixer(ctx, (c, cue, out, at, note) =>
+-    typeof track !== 'string' && cue === 'C4' ? fileVoice(c, track, FILES['north-pole-gp'], out, at) : synthVoice(c, cue, out, at, note, typeof track === 'string' ? track : 'race-beat'),
++    typeof track !== 'string' && cue === 'C4' ? fileVoice(c, track, f!, out, at) : synthVoice(c, cue, out, at, note, typeof track === 'string' ? track : 'race-beat'),
+   );
+   for (const [cue, at, note] of plays) mixer.play(cue, at, note);
+   return (await ctx.startRendering()).getChannelData(0);
+@@ -46,7 +47,7 @@ async function run() {
+   const ducked = both.map((v, i) => v - shot[i]!);
+   const at = (s: number) => Math.round(s * RATE);
+   const duckDb = db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5)));
+-  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s', tracks: await tracks(at), file: await fileTrack(at) };
++  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s', tracks: await tracks(at), files: await fileTracks(at) };
+   (window as unknown as { __audioLevels: unknown }).__audioLevels = levels;
+   document.querySelector('[data-testid=audio-levels]')!.textContent = JSON.stringify(levels, null, 2);
+   document.querySelector('[data-testid=audio-status]')!.textContent = 'Rendered';
+@@ -80,12 +81,19 @@ async function tracks(at: (s: number) => number) {
+   return out;
+ }
+ 
++/** WI-20261220-01 AC-FE-08: every file track in list order, one at a time (one decoded file held, as in the app). */
++async function fileTracks(at: (s: number) => number) {
++  const out: Record<string, object> = {};
++  for (const id of TRACKS.filter(isFileTrack)) out[id] = await fileTrack(at, id);
++  return out;
++}
++
+ /**
+- * T-FE-09, AC-FE-11: the file track, fetched through the app's own loader. `raw` measures the decoded file as it is
++ * T-FE-09, AC-FE-11: a file track, fetched through the app's own loader. `raw` measures the decoded file as it is
+  * (mono sum, as this mono render downmixes it); `bed` renders it prepared (stored gain, 10 ms end fades) as C4.
+  */
+-async function fileTrack(at: (s: number) => number) {
+-  const id = 'north-pole-gp';
++async function fileTrack(at: (s: number) => number, id: string) {
++  const f = FILES[id]!;
+   const bytes = await loadFile(id);
+   const probe = new OfflineAudioContext(1, 1, RATE);
+   const raw = await probe.decodeAudioData(bytes.slice(0));
+@@ -98,13 +106,13 @@ async function fileTrack(at: (s: number) => number) {
+   let last = mono.length - 1;
+   while (last > 0 && Math.abs(mono[last]!) <= floor) last--;
+   const rawRmsDb = db(rms(mono));
+-  const prepared = prepareFile(await probe.decodeAudioData(bytes.slice(0)), FILES[id]);
++  const prepared = prepareFile(await probe.decodeAudioData(bytes.slice(0)), f);
+   const n = prepared.length;
+-  const x = await render(n / RATE + 1, [['C4', 0]], prepared);
++  const x = await render(n / RATE + 1, [['C4', 0]], prepared, f);
+   let maxStep = 0;
+   for (let i = 1; i < n; i++) maxStep = Math.max(maxStep, Math.abs(x[i]! - x[i - 1]!));
+-  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]], prepared);
+-  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]], prepared), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]], prepared)]);
++  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]], prepared, f);
++  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]], prepared, f), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]], prepared, f)]);
+   const ducked = both.map((v, i) => v - shot[i]!);
+   return {
+     raw: {
+@@ -119,7 +127,7 @@ async function fileTrack(at: (s: number) => number) {
+       edges: [mono[0], mono[mono.length - 1]],
+       gainForMinus21Db: -21 - rawRmsDb,
+     },
+-    gainDb: FILES[id].gainDb,
++    gainDb: f.gainDb,
+     samples: n,
+     rmsDb: db(rms(x, 0, n)),
+     masterPeakDb: db(peak(busiest)),
+diff --git a/src/app/audio/index.ts b/src/app/audio/index.ts
+index dbd31e3..787efad 100644
+--- a/src/app/audio/index.ts
++++ b/src/app/audio/index.ts
+@@ -4,7 +4,7 @@ import { cueActions, type CueAction, type CueId, type CueView } from './cues';
+ import { C13_CUT_S, createMixer, type Mixer } from './mixer';
+ import { loadFile } from './loader';
+ import { dropTunes, fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
+-import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
++import { FILES, isFileTrack, type FileTrackId, type SynthTrackId, type TrackId } from './tunes';
+ 
+ export { loadFile };
+ 
+@@ -148,7 +148,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+         const c = await context;
+         // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
+         if (file !== me || tune !== t) return null;
+-        return prepareFile(await c.decodeAudioData(bytes), FILES[t]);
++        return prepareFile(await c.decodeAudioData(bytes), FILES[t]!);
+       })
+       .then((b) => settle(b), (e: unknown) => settle(null, e));
+   };
+@@ -157,8 +157,8 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+   const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => {
+     if (cue !== 'C4') return synthVoice(x, cue, out, at, note);
+     const r = raceTrack();
+-    if (isFileTrack(r.tune) && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune], out, at);
+-    return synthVoice(x, cue, out, at, note, isFileTrack(r.tune) ? 'race-beat' : r.tune);
++    if (isFileTrack(r.tune) && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune]!, out, at);
++    return synthVoice(x, cue, out, at, note, isFileTrack(r.tune) ? 'race-beat' : (r.tune as SynthTrackId));
+   };
+ 
+   const attach = (c: BaseAudioContext) => {
+@@ -166,7 +166,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+     ctx = c;
+     try {
+       prewarm(c.sampleRate);
+-      if (!isFileTrack(tune)) renderTrack(tune, c.sampleRate); // a pick made before the unlock (Q-02)
++      if (!isFileTrack(tune)) renderTrack(tune as SynthTrackId, c.sampleRate); // a pick made before the unlock (Q-02)
+       mixer = createMixer(c, voice);
+       if (muted) mixer.setMuted(true, c.currentTime);
+     } catch (e) {
+@@ -296,7 +296,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+           return fetchFile(track); // R-024 (3): fetched only once picked
+         }
+         if (file && file.status !== 'loading') file = null; // AC-FE-10 e: release; a running fetch is kept for a re-pick
+-        if (ctx) renderTrack(track, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
++        if (ctx) renderTrack(track as SynthTrackId, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+       } catch (e) {
+         console.error('audio: track change failed', e); // A-315
+       }
+diff --git a/src/app/audio/inv1.test.ts b/src/app/audio/inv1.test.ts
+index 58107fd..781d5a6 100644
+--- a/src/app/audio/inv1.test.ts
++++ b/src/app/audio/inv1.test.ts
+@@ -38,8 +38,9 @@ function hasher() {
+   };
+ }
+ 
+-/** WI-20261216-01 AC-FE-06 a, A-410: the track a seed plays: `seed mod 7`, or the file track with its fetch failing. */
+-const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? 'north-pole-gp' : TRACKS[seed % 7]!);
++/** WI-20261216-01 AC-FE-06 a, A-410, WI-20261220-01 AC-FE-07 a (NFR-63): the track a seed plays: `seed mod TRACKS.length`,
++ * or the file track with its fetch failing. */
++const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? 'north-pole-gp' : TRACKS[seed % TRACKS.length]!);
+ 
+ async function race(seed: number, mode: Mode) {
+   const game = createGame(ROLES);
+@@ -92,7 +93,7 @@ async function race(seed: number, mode: Mode) {
+ }
+ 
+ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
+-  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod 7, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
++  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod TRACKS.length, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
+     vi.spyOn(console, 'error').mockImplementation(() => {});
+     const t0 = performance.now();
+     let cued = 0;
+diff --git a/src/app/audio/loader.ts b/src/app/audio/loader.ts
+index 401c123..13a25dd 100644
+--- a/src/app/audio/loader.ts
++++ b/src/app/audio/loader.ts
+@@ -4,6 +4,7 @@ import { FILES, type FileTrackId } from './tunes';
+ 
+ /** The file's bytes; the caller decodes them with its own context's decodeAudioData. Rejects on a non-2xx answer. */
+ export async function loadFile(track: FileTrackId): Promise<ArrayBuffer> {
++  if (!FILES[track]) throw new Error(`music: no file track ${track}`);
+   const res = await fetch(FILES[track].file);
+   if (!res.ok) throw new Error(`music: HTTP ${res.status}`);
+   return res.arrayBuffer();
+diff --git a/src/app/audio/music-files.d.ts b/src/app/audio/music-files.d.ts
+new file mode 100644
+index 0000000..d68ec7f
+--- /dev/null
++++ b/src/app/audio/music-files.d.ts
+@@ -0,0 +1,5 @@
++// The track list the music-files build plugin makes from public/music/ (src/build/music-files.ts, FR-143).
++declare module 'virtual:music-files' {
++  const files: readonly { id: string; label: string; file: string }[];
++  export default files;
++}
+diff --git a/src/app/audio/track-names.ts b/src/app/audio/track-names.ts
+new file mode 100644
+index 0000000..65f49bc
+--- /dev/null
++++ b/src/app/audio/track-names.ts
+@@ -0,0 +1,22 @@
++// The names of the reserved tracks, data only (A-480, CH-02): strings.ts spreads them into the interface strings and
++// the music-files build plugin reads them as the reserved IDs and labels a folder file may not take (FR-142).
++export const TRACK_NAMES = {
++  vi: {
++    track_race_beat: 'Nhịp đua',
++    track_merry_christmas: 'Chúc mừng Giáng sinh',
++    track_jingle_bells: 'Chuông ngân vang',
++    track_deck_the_halls: 'Trang hoàng nhà cửa',
++    track_william_tell: 'Khúc dạo đầu William Tell (phần cuối)',
++    track_mountain_king: 'Trong cung điện vua núi',
++    track_north_pole_gp: 'North Pole GP', // Q-80: the track's title in both languages
++  },
++  en: {
++    track_race_beat: 'Race beat',
++    track_merry_christmas: 'We Wish You a Merry Christmas',
++    track_jingle_bells: 'Jingle Bells',
++    track_deck_the_halls: 'Deck the Halls',
++    track_william_tell: 'William Tell Overture (finale)',
++    track_mountain_king: 'In the Hall of the Mountain King',
++    track_north_pole_gp: 'North Pole GP',
++  },
++} as const;
+diff --git a/src/app/audio/tunes.test.ts b/src/app/audio/tunes.test.ts
+index c899d90..f5896c2 100644
+--- a/src/app/audio/tunes.test.ts
++++ b/src/app/audio/tunes.test.ts
+@@ -1,9 +1,13 @@
+ // AC-FE-01 (delta §3.1, NFR-52, A-403, A-404, A-411): the six tracks, tempos, whole bars of 8 to 24 s, and the note
+ // tables against references written here as note names and lengths, parsed independently of the table's encoding.
+ import { describe, expect, it } from 'vitest';
+-import { FILES, isFileTrack, SYNTH_TRACKS, TRACKS, TUNES, type Tune } from './tunes';
++import { listMusic, RESERVED, shipName } from '../../build/music-files';
++import { FILES, isFileTrack, isTrack, SYNTH_TRACKS, TRACKS, TUNES, type Tune } from './tunes';
+ import tunesSource from './tunes.ts?raw';
+ 
++/** The names directly in public/music/, read at test time (the plugin reads the same folder). */
++const FOLDER = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default' })).map((p) => p.slice('/public/music/'.length));
++
+ const NAMES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+ /** Lengths in quarter notes: w 4, h 2, q 1, e 1/2, s 1/4; a trailing dot adds half. */
+ const LENGTHS: Record<string, number> = { w: 4, h: 2, q: 1, e: 0.5, s: 0.25 };
+@@ -54,24 +58,36 @@ const REFERENCES: Record<string, string> = {
+ };
+ 
+ describe('tracks (AC-FE-01)', () => {
+-  it('(a) TRACKS lists the seven IDs of §1 in order; north-pole-gp is the one file track (v2)', () => {
+-    expect(TRACKS).toEqual(['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp']);
+-    expect(Object.keys(TUNES)).toEqual(TRACKS.slice(1, 6));
+-    expect(SYNTH_TRACKS).toEqual(TRACKS.slice(0, 6));
+-    expect(TRACKS.filter(isFileTrack)).toEqual(['north-pole-gp']);
++  it('WI-20261220-01 AC-FE-03 b: TRACKS is the six synthesised IDs, then the plugin\'s files in its order', () => {
++    expect(SYNTH_TRACKS).toEqual(['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king']);
++    expect(Object.keys(TUNES)).toEqual(SYNTH_TRACKS.slice(1));
++    // A-482: the expected files come from listMusic over the real folder, so adding a file needs no test edit
++    const listed = listMusic(FOLDER.map((name) => ({ name, bytes: 0, isFile: true })), RESERVED);
++    expect(listed.errors).toEqual([]);
++    expect(TRACKS).toEqual([...SYNTH_TRACKS, ...listed.tracks.map((t) => t.id)]);
++    expect(TRACKS.filter(isFileTrack)).toEqual(listed.tracks.map((t) => t.id));
++    expect(TRACKS.slice(6, 7)).toEqual(['north-pole-gp']); // FR-138: seventh while its file is present
++    // Task 8.b: with the three files of the delta §2, nine tracks (extra files would follow by label)
++    expect(TRACKS.filter((t) => ['north-pole-gp', 'werewolf-howl', 'werewolf-start'].includes(t))).toEqual(['north-pole-gp', 'werewolf-howl', 'werewolf-start']);
++    if (FOLDER.length === 3) expect(TRACKS).toHaveLength(9);
++  });
++
++  it('WI-20261220-01 AC-FE-03 c ship name: every file track plays at -8 dB, loops 0/0, from music/ + the encoded ship name', () => {
++    for (const id of TRACKS.filter(isFileTrack)) {
++      const f = FILES[id]!;
++      expect([f.gainDb, f.loopStart, f.loopEnd], id).toEqual([-8, 0, 0]);
++      const source = FOLDER.find((n) => n.normalize('NFC').replace(/\.mp3$/i, '') === id)!;
++      expect(f.file, id).toBe(`music/${encodeURIComponent(shipName(source))}`);
++    }
++    expect(FILES['north-pole-gp']).toMatchObject({ file: 'music/north-pole-gp.mp3', label: 'North Pole GP' });
++    expect(FILES['werewolf-howl']).toMatchObject({ file: 'music/werewolf-howl.mp3', label: 'Werewolf Howl' });
++    expect(FILES['werewolf-start']).toMatchObject({ file: 'music/werewolf-start.mp3', label: 'Werewolf Start' });
++    expect(Object.values(FILES).filter((f) => 'approval' in f)).toEqual([]); // Q-108: the approval note goes
+   });
+ 
+-  it('(a) the file track has its path under music/, a fixed gain, loop points and Virgo\'s approval with the date', () => {
+-    const f = FILES['north-pole-gp'];
+-    expect(f.file).toBe('music/north-pole-gp.mp3');
+-    expect(Number.isFinite(f.gainDb)).toBe(true);
+-    expect(f.gainDb).toBeLessThan(0);
+-    expect(f.loopStart).toBeGreaterThanOrEqual(0);
+-    expect(f.loopEnd === 0 || f.loopEnd > f.loopStart).toBe(true);
+-    expect(f.approval).toBe('approved by Virgo, 2026-12-16');
+-    // RV-fe-1-03: prepareFile fades the buffer's ends and the harness measures the seam at the buffer's end, which is
+-    // the loop only while the whole file loops. Real loop points need both moved first.
+-    expect([f.loopStart, f.loopEnd]).toEqual([0, 0]);
++  it('WI-20261220-01 AC-FE-03 d: isTrack accepts exactly the IDs in TRACKS', () => {
++    for (const id of TRACKS) expect(isTrack(id)).toBe(true);
++    for (const bad of ['North Pole GP', 'north-pole-gp.mp3', 'music/north-pole-gp.mp3', '', null, 7, 'constructor', '__proto__']) expect(isTrack(bad)).toBe(false);
+   });
+ 
+   it.each(SYNTH_TRACKS.slice(1))('(b) %s: 110 to 160 bpm, whole bars, 8 to 24 s, a whole number of samples at 44.1 and 48 kHz', (id) => {
+diff --git a/src/app/audio/tunes.ts b/src/app/audio/tunes.ts
+index f2ffacf..db4dc93 100644
+--- a/src/app/audio/tunes.ts
++++ b/src/app/audio/tunes.ts
+@@ -1,36 +1,39 @@
+ // The race-music tracks (delta §3.1 and §11, FR-120, FR-128, A-403, ADR-008). A track is one entry of the dropdown; a
+ // tune is one of the five public-domain melodies. Only each melody line is taken; the bass, drums, tempo and timbre are
+-// written new for this game in synth.ts. A file track plays a music file from public/music/ that Virgo approved by name
+-// (R-024). No text here calls a tune, an arrangement or a role official (BR-20, R-002).
++// written new for this game in synth.ts. A file track plays an .mp3 from public/music/, listed at build (R-024). No text
++// here calls a tune, an arrangement or a role official (BR-20, R-002).
+ 
+-/** The one track list: the dropdown, the session options and the audio module all read it, in this order. */
+-export const TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp'] as const;
+-export type TrackId = (typeof TRACKS)[number];
+-export const isTrack = (x: unknown): x is TrackId => (TRACKS as readonly unknown[]).includes(x);
++import MUSIC from 'virtual:music-files';
++
++/** The tracks rendered in code: race-beat and the five tunes. */
++export const SYNTH_TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king'] as const;
++export type SynthTrackId = (typeof SYNTH_TRACKS)[number];
++/** The one track list: the dropdown, the session options and the audio module all read it, in this order. The files of
++ * public/music/ follow the six synthesised tracks in the build plugin's order, North Pole GP first (FR-139, FR-143). */
++export const TRACKS: readonly string[] = [...SYNTH_TRACKS, ...MUSIC.map((m) => m.id)];
++/** Any listed ID; a file track's ID is its NFC file name without .mp3 (FR-137). */
++export type TrackId = string;
++export const isTrack = (x: unknown): x is TrackId => TRACKS.includes(x as string);
+ 
+ /** A file track (R-024): fetched only when picked, decoded by the browser, played as C4 at a fixed gain. */
+ export interface FileTrack {
+-  /** Under the app's base URL (A-453); the loader fetches exactly this path, with no query or body. */
++  /** Under the app's base URL (A-453): music/ and the percent-encoded ship name (FR-141 as amended, A-490); the loader
++   * fetches exactly this path, with no query or body. */
+   file: string;
+-  /** Fixed gain applied once to the decoded buffer, measured so the bed sits at −21 dBFS RMS (A-451, AC-FE-11). */
++  /** Fixed gain applied once to the decoded buffer: -8 dB for every file (FR-140, Q-107; North Pole GP's measured A-451). */
+   gainDb: number;
+   /** Loop points in seconds; end 0 is the end of the decoded buffer (Web Audio's default), so the whole file loops (A-452). */
+   loopStart: number;
+   loopEnd: number;
+-  /** R-024 (2): Virgo's approval, by name and date. */
+-  approval: string;
+ }
+ 
+-export const FILES = {
+-  // Virgo's own track, made or commissioned by him, may ship in a public web game (A-450). Measured in
+-  // docs/delivery/WI-20261216-01/spike/north-pole-gp.md.
+-  'north-pole-gp': { file: 'music/north-pole-gp.mp3', gainDb: -8, loopStart: 0, loopEnd: 0, approval: 'approved by Virgo, 2026-12-16' },
+-} as const satisfies Partial<Record<TrackId, FileTrack>>;
+-export type FileTrackId = keyof typeof FILES;
+-/** The tracks rendered in code: race-beat and the five tunes. */
+-export type SynthTrackId = Exclude<TrackId, FileTrackId>;
+-export const isFileTrack = (x: TrackId): x is FileTrackId => Object.hasOwn(FILES, x);
+-export const SYNTH_TRACKS = TRACKS.filter((t): t is SynthTrackId => !isFileTrack(t));
++/** Every file in public/music/, from the build plugin (FR-135 to FR-142); the label is the dropdown text in both languages.
++ * No approval note: R-024 (2) as amended (Q-108) approves every .mp3 Virgo adds; the build prints what ships (FR-144). */
++export const FILES: Readonly<Record<string, FileTrack & { label: string }>> = Object.fromEntries(
++  MUSIC.map((m) => [m.id, { file: m.file, label: m.label, gainDb: -8, loopStart: 0, loopEnd: 0 }]),
++);
++export type FileTrackId = string;
++export const isFileTrack = (x: TrackId): boolean => Object.hasOwn(FILES, x);
+ 
+ export interface Tune {
+   bpm: number;
+diff --git a/src/app/screens/setup.ts b/src/app/screens/setup.ts
+index 275abe7..e79946e 100644
+--- a/src/app/screens/setup.ts
++++ b/src/app/screens/setup.ts
+@@ -2,7 +2,7 @@
+ import type { Snapshot } from '../../engine';
+ import type { AppContext, Screen } from '../context';
+ import { button, el, fitStage, nameEl, Texts } from '../dom';
+-import { isFileTrack, TRACKS, type TrackId } from '../audio/tunes';
++import { FILES, isFileTrack, TRACKS, type TrackId } from '../audio/tunes';
+ import { DEFAULT_CLOCK, PRESETS } from '../options';
+ import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
+ import { fill, joinLines, type AppStrings, type Lang } from '../strings';
+@@ -76,7 +76,10 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+   musicLabel.htmlFor = music.id;
+   music.append(
+     ...TRACKS.map((id) => {
+-      const o = texts.bind(el('option'), `track_${id.replaceAll('-', '_')}` as keyof AppStrings);
++      // a folder file's name is its label, the same in both languages (FR-136); the seven reserved tracks are bound
++      const folder = isFileTrack(id) && id !== 'north-pole-gp';
++      const o = folder ? el('option') : texts.bind(el('option'), `track_${id.replaceAll('-', '_')}` as keyof AppStrings);
++      if (folder) o.textContent = FILES[id]!.label;
+       o.value = id;
+       return o;
+     }),
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+index 7cc54db..2d9aba5 100644
+--- a/src/app/seam.test.ts
++++ b/src/app/seam.test.ts
+@@ -1,6 +1,6 @@
+ // Source guards for src/app (this WI: AC-FE-27 b, c, d, AC-FE-25 e; the WI-03 ids each guard first came from in brackets), read as text.
+ import { describe, expect, it } from 'vitest';
+-import { FILES } from './audio/tunes';
++import { FILES, TRACKS } from './audio/tunes';
+ 
+ const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
+ const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
+@@ -107,7 +107,8 @@ describe('race-music track seams', () => {
+   });
+ });
+ 
+-// WI-20261216-01 AC-FE-09 c (R-024): the music loader's one request, and every file under public/music approved by name.
++// WI-20261216-01 AC-FE-09 c, WI-20261220-01 AC-FE-07 b (R-024 as amended, Q-108): the music loader's one request, and
++// every .mp3 under public/music/ a track. No approval note: the amended clause (2) no longer asks for one.
+ describe('music file seams', () => {
+   it('the loader fetches only the track\'s fixed path, with no other input', () => {
+     const loader = SOURCES['/src/app/audio/loader.ts'] as string;
+@@ -115,15 +116,18 @@ describe('music file seams', () => {
+     expect(calls).toEqual(['FILES[track].file']);
+   });
+ 
+-  it('every file under public/music/ is a file track in tunes.ts with Virgo\'s approval and the date', () => {
+-    // Listed by path only (`?url`); an empty folder or none (the mp3 is not committed without Virgo's go) lists nothing.
+-    const files = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default', eager: true })).map((p) => p.replace('/public/music/', ''));
+-    for (const f of files) {
+-      const entry = Object.values(FILES).find((x) => x.file === `music/${f}`);
+-      expect(entry, `public/music/${f} is listed`).toBeDefined();
+-      expect(entry!.approval, f).toMatch(/^approved by Virgo, \d{4}-\d{2}-\d{2}$/);
++  it('every .mp3 under public/music/ is a track, matched by ID (a non-ASCII name ships under its ASCII name)', () => {
++    const files = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default' })).map((p) => p.replace('/public/music/', ''));
++    const mp3 = files.filter((f) => /\.mp3$/i.test(f));
++    expect(mp3).toContain('north-pole-gp.mp3');
++    for (const f of mp3) expect(TRACKS, `public/music/${f} is listed`).toContain(f.normalize('NFC').replace(/\.mp3$/i, ''));
++  });
++
++  it('every FILES.file is music/ and one encoded name ending .mp3 in any case', () => {
++    for (const x of Object.values(FILES)) {
++      expect(x.file).toMatch(/^music\/[^/?#]+$/);
++      expect(decodeURIComponent(x.file.slice('music/'.length))).toMatch(/\.mp3$/i);
+     }
+-    for (const x of Object.values(FILES)) expect(x.file).toMatch(/^music\/[\w-]+\.(mp3|ogg|m4a|wav)$/);
+   });
+ });
+ 
+diff --git a/src/app/strings.ts b/src/app/strings.ts
+index bdcba48..94ed57b 100644
+--- a/src/app/strings.ts
++++ b/src/app/strings.ts
+@@ -2,6 +2,7 @@
+ // `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-25 a).
+ // Placeholders in braces are filled with `fill` from the arena's strings module, re-exported here.
+ import { arenaStrings, type Lang } from '../arena';
++import { TRACK_NAMES } from './audio/track-names';
+ 
+ export type { Lang };
+ 
+@@ -14,13 +15,7 @@ const vi = {
+   clock_label: 'Đồng hồ cuộc đua',
+   // WI-20261216-01 FR-120, Q-62: the race-music dropdown; track names are option text only (Q-07)
+   music_label: 'Nhạc cuộc đua',
+-  track_race_beat: 'Nhịp đua',
+-  track_merry_christmas: 'Chúc mừng Giáng sinh',
+-  track_jingle_bells: 'Chuông ngân vang',
+-  track_deck_the_halls: 'Trang hoàng nhà cửa',
+-  track_william_tell: 'Khúc dạo đầu William Tell (phần cuối)',
+-  track_mountain_king: 'Trong cung điện vua núi',
+-  track_north_pole_gp: 'North Pole GP', // Q-80: the track's title in both languages
++  ...TRACK_NAMES.vi, // the reserved track names (A-480)
+   music_loading: 'Đang tải nhạc…',
+   music_failed: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.',
+   names_label: 'Người chạy, mỗi dòng một tên',
+@@ -99,13 +94,7 @@ const en: AppStrings = {
+   setup_title: 'Race setup',
+   clock_label: 'Race clock',
+   music_label: 'Race music',
+-  track_race_beat: 'Race beat',
+-  track_merry_christmas: 'We Wish You a Merry Christmas',
+-  track_jingle_bells: 'Jingle Bells',
+-  track_deck_the_halls: 'Deck the Halls',
+-  track_william_tell: 'William Tell Overture (finale)',
+-  track_mountain_king: 'In the Hall of the Mountain King',
+-  track_north_pole_gp: 'North Pole GP',
++  ...TRACK_NAMES.en,
+   music_loading: 'Loading music…',
+   music_failed: "Couldn't load the music; Race beat will play. Pick it again to retry.",
+   names_label: 'Runners, one name per line',
+diff --git a/src/build/music-files.test.ts b/src/build/music-files.test.ts
+new file mode 100644
+index 0000000..b36bac8
+--- /dev/null
++++ b/src/build/music-files.test.ts
+@@ -0,0 +1,124 @@
++// WI-20261220-01 T-FE-01: the folder rules of listMusic (FR-135 to FR-142, A-490 to A-493) over fixture entries,
++// and the module text the plugin emits (CH-05). Exact lists are pinned only here, over fixtures (A-482).
++import { describe, expect, it } from 'vitest';
++import { listMusic, moduleText, musicLine, RESERVED } from './music-files';
++
++const f = (name: string, bytes = 1000, isFile = true) => ({ name, bytes, isFile });
++const list = (...names: string[]) => listMusic(names.map((n) => f(n)), RESERVED);
++const ids = (...names: string[]) => list(...names).tracks.map((t) => t.id);
++const nfd = (s: string) => s.normalize('NFD');
++
++describe('listMusic', () => {
++  it('AC-FE-01: lists names ending .mp3 in any case; ignores other files, subfolders and dot names', () => {
++    const r = listMusic([f('wolf-run.mp3'), f('LOUD.MP3'), f('notes.txt'), f('.DS_Store'), f('.hidden.mp3'), f('old.mp3', 0, false), f('x.mp3.bak')], RESERVED);
++    expect(r.errors).toEqual([]);
++    expect(r.tracks.map((t) => t.source)).toEqual(['LOUD.MP3', 'wolf-run.mp3']);
++    expect(r.tracks[0]).toEqual({ id: 'LOUD', label: 'LOUD', file: 'music/LOUD.MP3', source: 'LOUD.MP3', bytes: 1000 });
++  });
++
++  it('AC-FE-10: the worked labels and IDs of the delta', () => {
++    const r = list('wolf-run.mp3', 'werewolf_howl.MP3', 'DJ-mix-2.mp3', 'đêm trăng--máu.mp3');
++    expect(r.errors).toEqual([]);
++    const by = Object.fromEntries(r.tracks.map((t) => [t.source, [t.label, t.id]]));
++    expect(by).toEqual({
++      'wolf-run.mp3': ['Wolf Run', 'wolf-run'],
++      'werewolf_howl.MP3': ['Werewolf Howl', 'werewolf_howl'],
++      'DJ-mix-2.mp3': ['DJ Mix 2', 'DJ-mix-2'],
++      'đêm trăng--máu.mp3': ['Đêm Trăng Máu', 'đêm trăng--máu'],
++    });
++  });
++
++  it('AC-FE-10: spaces collapse and trim; a label over 40 code points is 39 plus "…"; the ID is the NFC name', () => {
++    expect(list(' a__b  c .mp3').tracks[0]!.label).toBe('A B C');
++    const long = 'ừ'.repeat(10) + '-' + 'b'.repeat(40) + '.mp3';
++    const label = list(nfd(long)).tracks[0]!.label;
++    expect([...label]).toHaveLength(40);
++    expect(label).toBe('Ừ' + 'ừ'.repeat(9) + ' ' + 'B' + 'b'.repeat(27) + '…');
++    expect(list(nfd('Sói Chạy Đêm.mp3')).tracks[0]!.id).toBe('Sói Chạy Đêm');
++  });
++
++  it('AC-FE-10: an all-ASCII name ships unchanged; any other name, NFC or NFD, ships as its fold; the label keeps the accents', () => {
++    const cases: [string, string][] = [
++      ['Sói Chạy Đêm.mp3', 'soi-chay-dem.mp3'],
++      ['đêm trăng--máu.mp3', 'dem-trang-mau.mp3'],
++      ['ĐÊM_Mưa.MP3', 'dem-mua.mp3'],
++      ['My Song #1 (50%)?.MP3', 'My Song #1 (50%)?.MP3'],
++    ];
++    for (const [name, ship] of cases) {
++      for (const spelt of [name, nfd(name)]) {
++        const [t] = list(spelt).tracks;
++        expect(t!.file, spelt).toBe(`music/${encodeURIComponent(ship)}`);
++        expect(t!.source).toBe(spelt);
++      }
++    }
++    expect(list('Sói Chạy Đêm.mp3').tracks[0]!.label).toBe('Sói Chạy Đêm');
++  });
++
++  it('AC-FE-11: North Pole GP first with its reserved ID and label; absent, not listed; alone, the one file', () => {
++    expect(list('north-pole-gp.mp3').tracks).toEqual([{ id: 'north-pole-gp', label: 'North Pole GP', file: 'music/north-pole-gp.mp3', source: 'north-pole-gp.mp3', bytes: 1000 }]);
++    expect(list('north-pole-gp.mp3').errors).toEqual([]);
++    expect(ids('aardvark.mp3', 'north-pole-gp.mp3')).toEqual(['north-pole-gp', 'aardvark']);
++    expect(ids('aardvark.mp3')).toEqual(['aardvark']);
++    expect(list().tracks).toEqual([]);
++  });
++
++  it('AC-FE-11: other files by full label in vi collation, numbers by value; ties by file name in code-point order', () => {
++    expect(ids('Track 10.mp3', 'zebra.mp3', 'track-2.mp3', 'Ăn.mp3', 'bò.mp3', 'north-pole-gp.mp3')).toEqual(['north-pole-gp', 'Ăn', 'bò', 'track-2', 'Track 10', 'zebra']);
++    // "Đêm 1" and "Dem 1" are equal at base strength: the file name decides, 'D' (U+0044) before 'Đ' (U+0110)
++    expect(ids('Đêm 1.mp3', 'Dem 1.mp3')).toEqual(['Dem 1', 'Đêm 1']);
++    expect(ids('Dem 1.mp3', 'Đêm 1.mp3')).toEqual(['Dem 1', 'Đêm 1']);
++  });
++});
++
++describe('listMusic rule breaks', () => {
++  const one = (r: { errors: string[] }, ...parts: (string | RegExp)[]) => {
++    expect(r.errors).toHaveLength(1);
++    for (const p of parts) expect(r.errors[0]).toMatch(p);
++  };
++
++  it('AC-FE-12: a file over 4 MiB; 4,194,304 B passes', () => {
++    one(listMusic([f('long-mix.mp3', 4_194_305)], RESERVED), 'long-mix.mp3', '4194305 B', '4 MiB');
++    expect(listMusic([f('long-mix.mp3', 4_194_304)], RESERVED).errors).toEqual([]);
++  });
++
++  it('AC-FE-12: two names with the same NFC ID', () => {
++    one(list('Sói.mp3', nfd('Sói.mp3')), 'Sói.mp3', nfd('Sói.mp3'), /same ID/);
++  });
++
++  it('AC-FE-12: a label equal ignoring case to another file\'s or to a reserved name', () => {
++    one(list('Wolf-Run.mp3', 'wolf_run.mp3'), 'Wolf-Run.mp3', 'wolf_run.mp3', /same label/);
++    one(list('jingle bells.mp3'), 'jingle bells.mp3', /label/, /reserved/);
++    one(list('nhịp đua.mp3'), 'nhịp đua.mp3', /label/, /reserved/);
++    one(list('North Pole GP.mp3'), 'North Pole GP.mp3', /reserved/);
++  });
++
++  it('AC-FE-12: an ID equal to a reserved ID', () => {
++    one(list('race-beat.mp3'), 'race-beat.mp3', /ID/, /reserved/);
++  });
++
++  it('AC-FE-12 v2: two ship names equal ignoring case; an ASCII name is compared as it ships', () => {
++    one(list('Sói.mp3', 'soi.mp3'), 'Sói.mp3', 'soi.mp3', /ship/);
++    one(list('Sói.mp3', 'Sôi.mp3'), 'Sói.mp3', 'Sôi.mp3', /ship/);
++    expect(list('soi chay dem.mp3', 'Sói Chạy Đêm.mp3').errors).toEqual([]);
++  });
++
++  it('AC-FE-12 v2: a non-ASCII name whose fold is empty (A-493); a name that is not NFC is not an error', () => {
++    one(list('日本.mp3'), '日本.mp3', /ASCII/);
++    expect(list(nfd('Sói Chạy Đêm.mp3')).errors).toEqual([]);
++  });
++});
++
++describe('the emitted module and the print', () => {
++  it('AC-FE-13: export default plus one JSON array that parses with the name as data', () => {
++    const name = "a'};alert(1);//.mp3";
++    const text = moduleText(list(name).tracks);
++    expect(text.startsWith('export default ')).toBe(true);
++    const data = JSON.parse(text.slice('export default '.length)) as unknown;
++    expect(data).toEqual([{ id: "a'};alert(1);//", label: "A'};alert(1);//", file: `music/${encodeURIComponent(name)}` }]);
++  });
++
++  it('A-483: one line, music: <label> · <ship name> · <bytes> B', () => {
++    const [t] = listMusic([f('Sói Chạy Đêm.mp3', 3_073_329)], RESERVED).tracks;
++    expect(musicLine(t!)).toBe('music: Sói Chạy Đêm · soi-chay-dem.mp3 · 3073329 B');
++  });
++});
+diff --git a/src/build/music-files.ts b/src/build/music-files.ts
+new file mode 100644
+index 0000000..68e996e
+--- /dev/null
++++ b/src/build/music-files.ts
+@@ -0,0 +1,149 @@
++// WI-20261220-01 (ADR: OPT-2 of SB-WI-20261220-01): every .mp3 directly in public/music/ is a race-music track, listed
++// when the app is built (FR-135 to FR-144, A-490 to A-493). listMusic holds every rule and is pure; the plugin below
++// only reads the folder, prints the ship list and serves the result as `virtual:music-files`. Runs in Node, never shipped.
++import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
++import type { Plugin } from 'vite';
++import { TRACK_NAMES } from '../app/audio/track-names';
++
++export interface MusicEntry {
++  name: string;
++  bytes: number;
++  isFile: boolean;
++}
++export interface MusicFile {
++  id: string;
++  label: string;
++  file: string;
++}
++export type ListedMusic = MusicFile & { source: string; bytes: number };
++
++export const MAX_BYTES = 4 * 1024 * 1024; // FR-142: 4 MiB per file
++const NORTH_POLE_GP = 'north-pole-gp';
++
++/** The reserved tracks: the six synthesised tracks and North Pole GP, with both languages' names (A-480). */
++export const RESERVED = {
++  ids: Object.keys(TRACK_NAMES.en).map((k) => k.slice('track_'.length).replaceAll('_', '-')),
++  labels: [...Object.values(TRACK_NAMES.vi), ...Object.values(TRACK_NAMES.en)] as string[],
++};
++
++const stem = (name: string) => name.normalize('NFC').replace(/\.mp3$/i, '');
++
++/** FR-136: separators to spaces, collapsed and trimmed, each word's first letter capitalised, the rest as typed. */
++const fullLabel = (id: string) =>
++  id
++    .replace(/[-_]/g, ' ')
++    .split(' ')
++    .filter(Boolean)
++    .map((w) => w.replace(/^./u, (c) => c.toUpperCase()))
++    .join(' ');
++
++const cut = (label: string) => ([...label].length > 40 ? [...label].slice(0, 39).join('') + '…' : label);
++
++const isAscii = (s: string) => /^[\x00-\x7f]*$/.test(s);
++
++/** A-490: an all-ASCII name ships unchanged; any other ships as its fold (AC-FE-10 steps 1 to 7); '' when nothing is left. */
++export function shipName(name: string): string {
++  if (isAscii(name)) return name;
++  const fold = stem(name)
++    .normalize('NFD')
++    .replace(/\p{M}/gu, '')
++    .replace(/[đĐ]/g, 'd')
++    .toLowerCase()
++    .replace(/[^a-z0-9]/g, '-')
++    .replace(/-+/g, '-')
++    .replace(/^-|-$/g, '');
++  return fold && `${fold}.mp3`;
++}
++
++const byCodePoint = (a: string, b: string) => {
++  const x = [...a];
++  const y = [...b];
++  for (let i = 0; i < Math.min(x.length, y.length); i++) {
++    const d = x[i]!.codePointAt(0)! - y[i]!.codePointAt(0)!;
++    if (d) return d;
++  }
++  return x.length - y.length;
++};
++
++/** FR-135 to FR-142 over the folder's entries. Never throws: one error string per broken rule, naming the file. */
++export function listMusic(entries: readonly MusicEntry[], reserved: { ids: readonly string[]; labels: readonly string[] }): { tracks: ListedMusic[]; errors: string[] } {
++  const errors: string[] = [];
++  const lower = (s: string) => s.toLowerCase();
++  const reservedLabels = new Set(reserved.labels.map(lower));
++  const files = entries
++    .filter((e) => e.isFile && !e.name.startsWith('.') && /\.mp3$/i.test(e.name))
++    .map((e) => {
++      const id = stem(e.name);
++      const npg = id === NORTH_POLE_GP;
++      return { e, id, npg, full: npg ? TRACK_NAMES.en.track_north_pole_gp : fullLabel(id), ship: shipName(e.name) };
++    });
++
++  for (const x of files) {
++    if (x.e.bytes > MAX_BYTES) errors.push(`music: ${x.e.name} is ${x.e.bytes} B, over the 4 MiB limit (${MAX_BYTES} B)`);
++    if (!x.ship) errors.push(`music: ${x.e.name} has no Latin letter or digit to make an ASCII ship name from; rename it`);
++    if (x.npg) continue; // north-pole-gp.mp3 takes its reserved entry (FR-138)
++    if (reserved.ids.includes(x.id)) errors.push(`music: ${x.e.name} has the ID "${x.id}" of a reserved track`);
++    else if (reservedLabels.has(lower(x.full))) errors.push(`music: ${x.e.name} has the label "${x.full}" of a reserved track`);
++  }
++  for (const [i, a] of files.entries()) {
++    for (const b of files.slice(i + 1)) {
++      const both = `${a.e.name} and ${b.e.name}`;
++      if (a.id === b.id) errors.push(`music: ${both} have the same ID "${a.id}"`);
++      else if (lower(a.full) === lower(b.full)) errors.push(`music: ${both} have the same label "${a.full}", ignoring case`);
++      else if (a.ship && lower(a.ship) === lower(b.ship)) errors.push(`music: ${both} have the same ship name "${a.ship}", ignoring case`);
++    }
++  }
++
++  const collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
++  files.sort((a, b) => Number(b.npg) - Number(a.npg) || collator.compare(a.full, b.full) || byCodePoint(a.e.name, b.e.name));
++  const tracks = files.map((x) => ({ id: x.id, label: cut(x.full), file: `music/${encodeURIComponent(x.ship)}`, source: x.e.name, bytes: x.e.bytes }));
++  return { tracks, errors };
++}
++
++/** CH-05: the module is JSON.stringify output only, so a file name stays data. */
++export const moduleText = (tracks: readonly MusicFile[]) => 'export default ' + JSON.stringify(tracks.map(({ id, label, file }) => ({ id, label, file })));
++
++/** FR-144, A-483: the ship list line. */
++export const musicLine = (t: ListedMusic) => `music: ${t.label} · ${decodeURIComponent(t.file.slice('music/'.length))} · ${t.bytes} B`;
++
++const VIRTUAL = 'virtual:music-files';
++
++/** FR-142 to FR-144, A-490 to A-492: lists `<publicDir>/music` at each build, dev start and test run. */
++export function musicFiles(): Plugin {
++  let dir = '';
++  let outDir = '';
++  let tracks: ListedMusic[] = [];
++  /** The tracks shipped under a name other than their own: the non-ASCII ones (A-490). */
++  const renamed = () => tracks.filter((t) => t.file !== `music/${encodeURIComponent(t.source)}`);
++  return {
++    name: 'music-files',
++    configResolved(config) {
++      dir = config.publicDir && `${config.publicDir}/music`; // Vite's resolved publicDir, never the process cwd
++      outDir = config.build.outDir.startsWith('/') ? config.build.outDir : `${config.root}/${config.build.outDir}`;
++    },
++    buildStart() {
++      const entries = dir && existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: d.isFile() ? statSync(`${dir}/${d.name}`).size : 0 })) : [];
++      const r = listMusic(entries, RESERVED);
++      if (r.errors.length) this.error(r.errors.join('\n'));
++      tracks = r.tracks;
++      for (const t of tracks) console.log(musicLine(t)); // plain console.log, so a line starts with "music: " (Q-12)
++    },
++    resolveId: (id) => (id === VIRTUAL ? `\0${VIRTUAL}` : null),
++    load: (id) => (id === `\0${VIRTUAL}` ? moduleText(tracks) : null),
++    generateBundle() {
++      for (const t of renamed()) this.emitFile({ type: 'asset', fileName: t.file, source: readFileSync(`${dir}/${t.source}`) });
++    },
++    writeBundle() {
++      // Vite copied public/ at renderStart, before this hook: drop the copy under the non-ASCII name (A-491)
++      for (const p of renamed().map((t) => `${outDir}/music/${t.source}`)) if (existsSync(p)) rmSync(p); // absent with copyPublicDir off
++    },
++    configureServer(server) {
++      server.middlewares.use((req, res, next) => {
++        const t = renamed().find((x) => (req as { url?: string }).url?.split('?')[0] === `/${x.file}`);
++        if (!t) return next();
++        res.setHeader('Content-Type', 'audio/mpeg');
++        res.end(readFileSync(`${dir}/${t.source}`));
++      });
++    },
++  };
++}
+diff --git a/src/build/node-fs.d.ts b/src/build/node-fs.d.ts
+new file mode 100644
+index 0000000..cc3c5fe
+--- /dev/null
++++ b/src/build/node-fs.d.ts
+@@ -0,0 +1,12 @@
++// A-481, Q-07: the project has no @types/node; this declares only the node:fs calls the music-files plugin makes.
++declare module 'node:fs' {
++  interface Dirent {
++    name: string;
++    isFile(): boolean;
++  }
++  export function existsSync(path: string): boolean;
++  export function readdirSync(path: string, options: { withFileTypes: true }): Dirent[];
++  export function statSync(path: string): { size: number };
++  export function readFileSync(path: string): Uint8Array;
++  export function rmSync(path: string): void;
++}
+diff --git a/vite.config.ts b/vite.config.ts
+index c330ba5..8514407 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,6 +1,8 @@
+ import { defineConfig } from 'vitest/config';
++import { musicFiles } from './src/build/music-files';
+ 
+ export default defineConfig({
++  plugins: [musicFiles()], // WI-20261220-01: public/music/*.mp3 become race-music tracks, for build, dev and vitest
+   base: './', // relative asset paths, so dist/ works under a GitHub Pages project path (CH-04)
+   build: {
+     manifest: true, // AC-FE-06 c: the audio budget spec reads dist/.vite/manifest.json, never a guessed file name

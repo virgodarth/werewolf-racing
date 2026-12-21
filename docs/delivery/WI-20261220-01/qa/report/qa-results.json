@@ -1,0 +1,188 @@
+{
+ "run": {
+  "title": "WI-20261220-01 QA non-browser cases",
+  "environment": "d06c358, macOS, local build"
+ },
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "Folder rules on fixture entries",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest music-files.test.ts -t AC-FE-01/10/11/12/13",
+     "expected": "each filter runs >=1 test, all pass",
+     "actual": "each filter runs >=1 test, all pass",
+     "status": "pass",
+     "evidence": [
+      "qa-TC01.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-02",
+   "title": "Build ship list, oversize stop, ASCII ship name",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-02 command + size/4 MiB greps",
+     "expected": "exit 0, 3 music: lines, long-mix named with size and 4 MiB",
+     "actual": "exit 0, 3 music: lines, long-mix named with size and 4 MiB",
+     "status": "pass",
+     "evidence": [
+      "qa-FE02.log"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "AC-FE-14 command",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass",
+     "evidence": [
+      "qa-FE14.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-06",
+   "title": "Budget and levels",
+   "steps": [
+    {
+     "n": 1,
+     "action": "journey-budget, audio-budget, audio-levels specs",
+     "expected": "pass; +154 B JS vs 1,024 B; audio 5,615 B; howl master peak -2.65 dBFS",
+     "actual": "pass; +154 B JS vs 1,024 B; audio 5,615 B; howl master peak -2.65 dBFS",
+     "status": "pass",
+     "evidence": [
+      "qa-affected.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-07",
+   "title": "Race identical with any track",
+   "steps": [
+    {
+     "n": 1,
+     "action": "inv1 + seam tests and engine grep",
+     "expected": "exit 0, grep empty",
+     "actual": "exit 0, grep empty",
+     "status": "pass",
+     "evidence": [
+      "qa-TC07.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q06",
+   "title": "4 MiB boundary at build",
+   "steps": [
+    {
+     "n": 1,
+     "action": "build with 4,194,304 B edge.mp3",
+     "expected": "exit 0, music line with 4194304 B",
+     "actual": "exit 0, music line with 4194304 B",
+     "status": "pass",
+     "evidence": [
+      "qa-Q06a.log"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "build with 4,194,305 B",
+     "expected": "non-zero, names edge.mp3",
+     "actual": "non-zero, names edge.mp3",
+     "status": "pass",
+     "evidence": [
+      "qa-Q06b.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q07",
+   "title": "No-Latin name stops build",
+   "steps": [
+    {
+     "n": 1,
+     "action": "build with 日本.mp3",
+     "expected": "non-zero, names 日本.mp3",
+     "actual": "non-zero, names 日本.mp3",
+     "status": "pass",
+     "evidence": [
+      "qa-Q07.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q08",
+   "title": "Ship-name clash at build",
+   "steps": [
+    {
+     "n": 1,
+     "action": "build with Sói.mp3 and Sôi.mp3",
+     "expected": "non-zero, names both",
+     "actual": "non-zero, names both",
+     "status": "pass",
+     "evidence": [
+      "qa-Q08.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q10",
+   "title": "Unknown tune refused",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest options.test.ts",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass",
+     "evidence": [
+      "qa-FE03.log"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q04",
+   "title": "Empty state: no extra file, seven tracks",
+   "steps": [
+    {
+     "n": 1,
+     "action": "rebuild with files removed, preview",
+     "expected": "7 / 6 options",
+     "actual": "",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "status": "not-run"
+  },
+  {
+   "id": "TC-Q05",
+   "title": "Empty state: no North Pole GP, six tracks",
+   "steps": [
+    {
+     "n": 1,
+     "action": "rebuild with files removed, preview",
+     "expected": "7 / 6 options",
+     "actual": "",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "status": "not-run"
+  }
+ ],
+ "suite": "WI-20261220-01 QA non-browser cases",
+ "environment": "d06c358, macOS, local build"
+}

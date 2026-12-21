@@ -1,0 +1,187 @@
+{
+ "suite": "WI-20261221-01 test cases not automated in the browser",
+ "environment": "clean worktree at 8a334a2, macOS, Node 26.14.0, pnpm 12.6.0, three files in public/music/",
+ "executed_by": "Claude (QA lane, shell)",
+ "date": "2026-12-21",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "Only files are tracks; an empty folder stops the build",
+   "priority": "high",
+   "preconditions": "three files in public/music/",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-01 command",
+     "expected": "exit 0",
+     "actual": "exit 0; tunes and options tests 8 passed; git grep for race-beat, SYNTH_TRACKS, TUNES, track_race_beat finds nothing",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/ac01.log"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "AC-FE-02 command",
+     "expected": "exit 0; build log names public/music and asks for at least one .mp3; files restored",
+     "actual": "exit 0; 2 tests matched -t AC-FE-02; log: 'music: public/music/ has no .mp3 file; the game needs at least one .mp3 in public/music/'; 3 files back, git status clean",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/ac02.log"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-08",
+   "title": "The race is the same with any track",
+   "priority": "high",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "pnpm exec vitest run src/app/audio/inv1.test.ts",
+     "expected": "exit 0; 100 seeds with track seed mod TRACKS.length, 10 failing-fetch seeds",
+     "actual": "exit 0, 2 passed; the test loops seed 1..100 and adds file-failing for seed <= 10 (inv1.test.ts:103-109)",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/inv1.log"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-09",
+   "title": "The whole suite and the documents",
+   "priority": "high",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "git diff --exit-code main -- package.json pnpm-lock.yaml src/engine src/arena; pnpm install --frozen-lockfile; pnpm typecheck; pnpm test",
+     "expected": "exit 0 each",
+     "actual": "exit 0 each; 59 files, 585 tests passed",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/frozen.log",
+      "qa21-logs/a8/unit.log"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "AC-DC-01 command",
+     "expected": "exit 0",
+     "actual": "exit 0; doc_audit 0 error, 0 warning, 45 info",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/dc01.log"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "AC-DC-02 command",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/dc02.log"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "build and the whole e2e suite (run_suite.py)",
+     "expected": "exit 0",
+     "actual": "run_suite.py exit 1: one pass of 243 tests, 238 passed, 4 timed out, 1 skipped; the 4 (arena-race-reset:25, journey-chrome:123, journey-chrome:176 vi and en) passed on rerun with --retries=0. Machine load average 22-26 and disk near full during the run; on 955d6d8 the same 4 passed in the first pass",
+     "status": "fail",
+     "evidence": [
+      "qa21-logs/a8/run-report.md"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "e2e step fails on timeouts classified as environment (load), not product: all 4 pass alone; needs one clean single-pass run"
+  },
+  {
+   "id": "TC-Q15",
+   "title": "Unit-only branches (locked drop; status order)",
+   "priority": "medium",
+   "preconditions": "",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest file.test.ts -t AC-FE-04",
+     "expected": "exit 0, at least 1 test",
+     "actual": "exit 0, 3 passed",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/u-AC-FE-04.log"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "vitest file.test.ts -t AC-FE-05",
+     "expected": "exit 0, at least 1 test",
+     "actual": "exit 0, 12 passed",
+     "status": "pass",
+     "evidence": [
+      "qa21-logs/a8/u-AC-FE-05.log"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q14",
+   "title": "Empty-state variants (one file; no north-pole-gp.mp3)",
+   "priority": "medium",
+   "preconditions": "files moved to test-results/hold and back",
+   "steps": [
+    {
+     "n": 1,
+     "action": "build with only north-pole-gp.mp3",
+     "expected": "one track North Pole GP",
+     "actual": "not run: the disk filled (139 MiB free, ENOSPC) after the suite; no room for two more builds",
+     "status": "blocked",
+     "evidence": [
+      "qa21-logs/a8/q14a.log"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "build without north-pole-gp.mp3",
+     "expected": "Werewolf Howl, Werewolf Start; Werewolf Howl first",
+     "actual": "not run: the disk filled (139 MiB free, ENOSPC) after the suite; no room for two more builds",
+     "status": "blocked",
+     "evidence": [
+      "qa21-logs/a8/q14b.log"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "Checked at build level (the plugin's music: lines and their order, which is TRACKS order; TRACKS[0] is the default per AC-FE-01 unit). The dropdown was not opened in a browser for these builds."
+  },
+  {
+   "id": "TC-Q16",
+   "title": "Task 8.c listening check",
+   "priority": "high",
+   "preconditions": "Virgo, after merge",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Virgo runs a 60 s race with the default and one with sound toggled",
+     "expected": "he hears only his music",
+     "actual": "not run: Virgo's launch check L3 (ruling G-6)",
+     "status": "not-run",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  }
+ ]
+}

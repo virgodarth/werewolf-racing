@@ -144,3 +144,18 @@
 | 2026-12-16T15:48Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.1, Story 8.2, Story 8.3 |
 | 2026-12-16T15:48Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
 | 2026-12-16T16:33Z | P2 approval | PASS | - | approved by Virgo ("Accept as recommended", typed in the WI-20261216-01 session; requirements amendment 1, Epic-8 Story 8.3) |
+| 2026-12-20T13:54Z | P2 | FAIL | requirements-delta.md | Stage reached is missing; the package must reach stage 5 (PO recommendation); D8 absent (write 'D8: not applicable - <reason>' if it does not apply); D9 absent (write 'D9: not applicable - <reason>' if it does not apply); D10 absent (write 'D10: not applicable - <reason>' if it does not apply); D14  |
+| 2026-12-20T13:54Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.4 |
+| 2026-12-20T13:57Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.4 |
+| 2026-12-20T13:59Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.4 |
+| 2026-12-20T13:59Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-20T14:11Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-21T02:48Z | P2 | FAIL | requirements-delta.md | not in EARS (no SHALL): FR-71, FR-76, FR-120, FR-121, FR-123, FR-125, FR-128, FR-130, FR-131, FR-138, FR-139, FR-141, FR-142; rewrite as 'WHEN <trigger>, THE SYSTEM SHALL <response>' or another EARS pattern |
+| 2026-12-21T02:49Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.5 |
+| 2026-12-21T02:51Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.5 |
+| 2026-12-21T02:51Z | P2 observer | FAIL | requirements-delta.observer.md | observer: fix then ship, 2 Critical: apply the findings and re-run the observer |
+| 2026-12-21T02:54Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.5 |
+| 2026-12-21T02:54Z | P2 observer | FAIL | requirements-delta.observer.r2.md | observer: fix then ship, 1 Critical: apply the findings and re-run the observer |
+| 2026-12-21T02:55Z | P2 observer | PASS | requirements-delta.observer.r2v.md | observer: ship, 0 Critical |
+| 2026-12-21T03:03Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-21T03:03Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.5 |

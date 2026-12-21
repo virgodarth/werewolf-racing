@@ -654,3 +654,39 @@ Virgo, in the WI-20261211-01 session, on FE-7: "Accept 21 of 50". AC-FE-17 (d) i
 ## WI-20261211-01: review-round answers, 2026-12-18
 
 Virgo, in the WI-20261211-01 session, on four questions from the wave-3 reviews, each the recommended option: reduced-motion blend is a cut at once ("Cut at once"); a runner picked on the start line stays followed through "Đếm lại" ("Keep the follow"); the follow status goes to 20 px at 1080p with the outcome in the signal colour, sub-lines and the bar count to 14 px, role line unchanged ("Enlarge follow status"); following the leader shows "[triangle] {n}" while running ("Show triangle and name"). Brief v6, decisions 36 to 39.
+
+## WI-20261220-01: Virgo's own music files in the picker, 2026-12-20
+
+Virgo's request, in his words: "I will provide the .mp3 in assets, I want to select the audio to listen when racing." It extends the WI-20261216-01 race-music picker.
+
+His answers in this session, 2026-12-20:
+- Folder: `public/music/`, the folder rule R-024 already names. No `assets/` folder.
+- A new file appears in the picker on its own (found at build time), labelled from its file name. No per-file entry.
+- `werewolf-howl.mp3` and `werewolf-start.mp3` in the repo root are race music: they join the picker.
+- "Yes, I approve all I add": putting a file in `public/music/` is his approval for it to ship in the public web game. This reads R-024's per-file approval as given by the act of adding the file.
+
+Not yet decided: P2 for the delta, G0 for the Brief.
+
+Virgo's decisions in this session, 2026-12-20, each the recommended option:
+- P2: "Accept the delta" (requirements version 9 delta, `wi-20261220-01/requirements-delta.md`).
+- Q-107: fixed −8 dB gain for every new file; Werewolf Howl plays 2.1 dB under the level window.
+- Q-108: R-024's new clause (2) wording, as in the delta §9, is approved.
+- Q-109: a file that breaks a build rule stops the build.
+
+G0, 2026-12-20: Virgo typed "Accept, NFC rule on" in this session. SB-WI-20261220-01-v1 and ADR-009 are accepted, A-479 is confirmed (a file name not in Unicode NFC stops the build), and A-480 to A-489 are accepted with the Brief.
+
+After G0, 2026-12-20, Virgo in this session: "auto convert to ascii", and on the follow-up question "Label keeps accents". A non-ASCII file name no longer stops the build: the build ships the file under an ASCII name and the label keeps its accents; the source file is not renamed. This replaces A-479 and amends FR-141, so the Brief goes to v2 and the build waits for its acceptance. Wave 1 was rendered but not spawned.
+
+G0 for v2, 2026-12-20: Virgo typed "Accept v2" in this session. SB-WI-20261220-01-v2 is accepted, with A-490 to A-493 (A-493: a name with no Latin letter or digit stops the build).
+
+## Virgo's new request during the WI-20261220-01 build, 2026-12-21
+
+In his words: "remove the noise, audio only play the mp3 file". On the follow-up questions he chose "Both: mp3 music only" (the picker lists only the mp3 files in `public/music/`, and no code-made sound effects play: countdown, crowd, chimes, podium) and, for the default track, "First in the list". This removes the six synthesised tracks and the synthesised cues, so it changes ADR-006, ADR-008, R-024 ("code-generated sound stays the default") and the WI-20261216-01 requirements. Not yet shaped; the sequencing against WI-20261220-01 is open.
+
+Sequencing, Virgo 2026-12-21: "Merge first, then new item". WI-20261220-01 finishes as reviewed; "mp3 only" becomes WI-20261221-01 with its own delta and Brief.
+
+WI-20261221-01 P2, Virgo in this session, 2026-12-21: "Accept delta and R-024" (requirements version 10 delta and the R-024 wording of §9, Q-114). His answers: Q-111 "Keep playing on podium" (not the recommended stop: the music continues through the podium screen); Q-112 "Start when ready"; Q-113 "Stop the build". The delta is amended for Q-111 before the Brief.
+
+WI-20261221-01 G0, Virgo in this session, 2026-12-21: "Accept, four parts". SB-WI-20261221-01-v1 and ADR-010 accepted; review in four parts; A-507 to A-517 accepted. The build starts after WI-20261220-01 merges.
+
+WI-20261221-01 merged into main as 9212cd0, 2026-12-21, Virgo "Merge, unread" (trunk files not read; recorded). Full test pass waived by Virgo ("smoke test no need full"). Not launched; launch.md has 8 open checks.

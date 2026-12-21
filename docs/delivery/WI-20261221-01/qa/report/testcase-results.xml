@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261221-01 test cases not automated in the browser" tests="6" failures="1" errors="1" skipped="1">
+  <testsuite name="WI-20261221-01 test cases not automated in the browser" tests="6" failures="1" errors="1" skipped="1" timestamp="2026-12-21">
+    <properties><property name="environment" value="clean worktree at 8a334a2, macOS, Node 26.14.0, pnpm 12.6.0, three files in public/music/"/></properties>
+    <testcase classname="WI-20261221-01 test cases not automated in the browser" name="TC-01 Only files are tracks; an empty folder stops the build">
+      <system-out>[[ATTACHMENT|qa21-logs/a8/ac01.log]]
+[[ATTACHMENT|qa21-logs/a8/ac02.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261221-01 test cases not automated in the browser" name="TC-08 The race is the same with any track">
+      <system-out>[[ATTACHMENT|qa21-logs/a8/inv1.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261221-01 test cases not automated in the browser" name="TC-09 The whole suite and the documents">
+      <failure message="Step 4: expected 'exit 0', got 'run_suite.py exit 1: one pass of 243 tests, 238 passed, 4 timed out, 1 skipped; the 4 (arena-race-reset:25, journey-chrome:123, journey-chrome:176 vi and en) passed on rerun with --retries=0. Machine load average 22-26 and disk near full during the run; on 955d6d8 the same 4 passed in the first pass'" type="AssertionFailure">1. git diff --exit-code main -- package.json pnpm-lock.yaml src/engine src/arena; pnpm install --frozen-lockfile; pnpm typecheck; pnpm test | expected: exit 0 each | actual: exit 0 each; 59 files, 585 tests passed | pass
+2. AC-DC-01 command | expected: exit 0 | actual: exit 0; doc_audit 0 error, 0 warning, 45 info | pass
+3. AC-DC-02 command | expected: exit 0 | actual: exit 0 | pass
+4. build and the whole e2e suite (run_suite.py) | expected: exit 0 | actual: run_suite.py exit 1: one pass of 243 tests, 238 passed, 4 timed out, 1 skipped; the 4 (arena-race-reset:25, journey-chrome:123, journey-chrome:176 vi and en) passed on rerun with --retries=0. Machine load average 22-26 and disk near full during the run; on 955d6d8 the same 4 passed in the first pass | fail</failure>
+      <system-out>[[ATTACHMENT|qa21-logs/a8/frozen.log]]
+[[ATTACHMENT|qa21-logs/a8/unit.log]]
+[[ATTACHMENT|qa21-logs/a8/dc01.log]]
+[[ATTACHMENT|qa21-logs/a8/dc02.log]]
+[[ATTACHMENT|qa21-logs/a8/run-report.md]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261221-01 test cases not automated in the browser" name="TC-Q15 Unit-only branches (locked drop; status order)">
+      <system-out>[[ATTACHMENT|qa21-logs/a8/u-AC-FE-04.log]]
+[[ATTACHMENT|qa21-logs/a8/u-AC-FE-05.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261221-01 test cases not automated in the browser" name="TC-Q14 Empty-state variants (one file; no north-pole-gp.mp3)">
+      <error message="blocked" type="Blocked">1. build with only north-pole-gp.mp3 | expected: one track North Pole GP | actual: not run: the disk filled (139 MiB free, ENOSPC) after the suite; no room for two more builds | blocked
+2. build without north-pole-gp.mp3 | expected: Werewolf Howl, Werewolf Start; Werewolf Howl first | actual: not run: the disk filled (139 MiB free, ENOSPC) after the suite; no room for two more builds | blocked</error>
+      <system-out>[[ATTACHMENT|qa21-logs/a8/q14a.log]]
+[[ATTACHMENT|qa21-logs/a8/q14b.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261221-01 test cases not automated in the browser" name="TC-Q16 Task 8.c listening check">
+      <skipped message="not run"/>
+    </testcase>
+  </testsuite>
+</testsuites>

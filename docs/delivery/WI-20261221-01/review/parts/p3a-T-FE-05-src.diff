@@ -1,0 +1,863 @@
+diff --git a/src/app/audio/cues.ts b/src/app/audio/cues.ts
+index f8e2e5c..7de38c0 100644
+--- a/src/app/audio/cues.ts
++++ b/src/app/audio/cues.ts
+@@ -1,5 +1,6 @@
+-// The cue map (FR-71, delta §2.1 C1 to C15): pure, from two views to start, stop or cut actions. Reads no time, draws
+-// nothing and sends no engine command (BR-11); the view holds counts and the flow only, never names or roles (Q-09).
++// The cue map (FR-147, FR-148, delta table below FR-153): pure, from two views to the music's start or cut. C4, the
++// race music, is the only cue. Reads no time, draws nothing and sends no engine command (BR-11); the view holds counts
++// and the flow only, never names or roles (Q-09).
+ import type { Snapshot } from '../../engine';
+ import type { Flow } from '../flow';
+ 
+@@ -15,14 +16,11 @@ export interface CueView {
+   command: Hint | null;
+ }
+ 
+-export type CueId = 'C1' | 'C2' | 'C3' | 'C4' | 'C5' | 'C6' | 'C7' | 'C9' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14' | 'C15';
++export type CueId = 'C4';
+ 
+-/** `note`: the countdown digit for C1, the crossing ordinal for C7. `offsetMs`: the planned chime stagger (A-368). */
+ export interface CueAction {
+   cue: CueId;
+-  action: 'start' | 'stop' | 'cut';
+-  offsetMs: number;
+-  note?: number;
++  action: 'start' | 'cut';
+ }
+ 
+ export const cueView = (snap: Snapshot, flow: Flow, digit: number | null, command: Hint | null): CueView => ({
+@@ -37,44 +35,12 @@ export const cueView = (snap: Snapshot, flow: Flow, digit: number | null, comman
+ const RACE: ReadonlySet<Flow> = new Set(['Racing', 'FinalStretch', 'Finishing']);
+ const AFTER: ReadonlySet<Flow> = new Set(['Podium', 'Results', 'Cancelled']);
+ const BEFORE: ReadonlySet<Flow> = new Set(['Ready', 'Rules', 'Assembly']);
+-export const CHIME_GAP_MS = 150; // A-307
+-
+-const act = (cue: CueId, action: CueAction['action'] = 'start', offsetMs = 0): CueAction => ({ cue, action, offsetMs });
+-const stopBeds = (): CueAction[] => [act('C4', 'stop'), act('C5', 'stop'), act('C6', 'stop')];
+ 
++/** Starts at GO; cut at a confirmed stop, or Race again or New race from the end screens (A-506). Nothing else ends it. */
+ export function cueActions(prev: CueView, next: CueView): CueAction[] {
+-  const p = prev.flow;
+-  const n = next.flow;
+-  const hint = next.command;
+-  // C15: Race again or New race from the end screens cuts everything.
+-  if (AFTER.has(p) && BEFORE.has(n) && (hint === 'raceAgain' || hint === 'newRace')) return [act('C15', 'cut')];
+-  // C13: a confirmed stop; the mixer cuts the beds before the tone.
+-  if (hint === 'stop' && n === 'Cancelled' && p !== 'Cancelled') return [act('C13')];
+-  // C2: Restart countdown; the next countdown ticks from 3 again through C1.
+-  if (hint === 'restartCountdown' && p === 'Countdown' && n === 'Ready') return [act('C2', 'cut')];
+-
+-  const out: CueAction[] = [];
+-  if (n === 'Countdown' && next.digit !== null && (p !== 'Countdown' || next.digit !== prev.digit)) out.push({ ...act('C1'), note: next.digit });
+-  if (p === 'Countdown' && RACE.has(n)) out.push(act('C3'), act(n === 'FinalStretch' ? 'C5' : 'C4'), act('C6'));
+-  else if (p === 'Racing' && n === 'FinalStretch') out.push(act('C5'));
+-
+-  if (RACE.has(n)) {
+-    const top = Math.min(next.finishedCount, 3, next.runners); // P = min(3, runners); crossings 4 to N are silent (C8)
+-    for (let k = prev.finishedCount + 1, i = 0; k <= top; k++, i++) out.push({ ...act('C7', 'start', i * CHIME_GAP_MS), note: k });
+-  }
+-  let bedsEnd = false;
+-  if (hint === 'skip') {
+-    out.push(act('C10'));
+-    bedsEnd = true;
+-  } else if (RACE.has(p) && prev.remainingMs > 0 && next.remainingMs <= 0 && next.finishedCount < next.runners && hint !== 'stop') {
+-    out.push(act('C9')); // A-367: once, at expiry; a random place has no crossing, so no chime
+-    bedsEnd = true;
+-  }
+-  if (RACE.has(n) && next.runners > 0 && prev.finishedCount < next.runners && next.finishedCount >= next.runners) bedsEnd = true;
+-  if (bedsEnd) out.push(...stopBeds());
+-
+-  if (n === 'Verification' && p !== 'Verification') out.push(act('C6', 'stop'), act('C11'));
+-  if (n === 'Podium' && p !== 'Podium') out.push(act('C11', 'stop'), act('C12'));
+-  if (n === 'Results' && p !== 'Results') out.push(act('C14'));
+-  return out;
++  const [p, n, hint] = [prev.flow, next.flow, next.command];
++  if (AFTER.has(p) && BEFORE.has(n) && (hint === 'raceAgain' || hint === 'newRace')) return [{ cue: 'C4', action: 'cut' }];
++  if (hint === 'stop' && n === 'Cancelled' && p !== 'Cancelled') return [{ cue: 'C4', action: 'cut' }];
++  if (p === 'Countdown' && RACE.has(n)) return [{ cue: 'C4', action: 'start' }];
++  return [];
+ }
+diff --git a/src/app/audio/file-voice.ts b/src/app/audio/file-voice.ts
+new file mode 100644
+index 0000000..44a364e
+--- /dev/null
++++ b/src/app/audio/file-voice.ts
+@@ -0,0 +1,45 @@
++// A file track's voice (R-024, A-513): the decoded buffer, gained and faded once, looped by a buffer source. Moved
++// unchanged from synth.ts when the synthesised cues went (WI-20261221-01).
++import type { Voice } from './mixer';
++import type { FileTrack } from './tunes';
++
++const dbToGain = (db: number) => 10 ** (db / 20);
++
++/** C4 from a decoded file track (R-024): the prepared buffer itself, never copied, looped between its loop points. */
++export const fileVoice = (ctx: BaseAudioContext, buf: AudioBuffer, f: FileTrack, out: AudioNode, at: number): Voice => bufferVoice(ctx, buf, true, out, at, f);
++
++/** Applies a file track's fixed gain and a 10 ms fade at both ends, once, to a freshly decoded buffer (AC-FE-11). */
++export function prepareFile(buf: AudioBuffer, f: FileTrack): AudioBuffer {
++  const k = dbToGain(f.gainDb);
++  const fade = Math.round(buf.sampleRate * 0.01);
++  for (let c = 0; c < buf.numberOfChannels; c++) {
++    const x = buf.getChannelData(c);
++    for (let i = 0; i < x.length; i++) x[i]! *= k * Math.min(1, i / fade, (x.length - 1 - i) / fade);
++  }
++  return buf;
++}
++
++function bufferVoice(ctx: BaseAudioContext, buf: AudioBuffer, loop: boolean, out: AudioNode, at: number, points?: FileTrack): Voice {
++  const src = ctx.createBufferSource();
++  src.buffer = buf;
++  src.loop = loop;
++  if (points) [src.loopStart, src.loopEnd] = [points.loopStart, points.loopEnd];
++  src.connect(out);
++  src.start(at);
++  const voice: Voice = {
++    duration: loop ? Infinity : buf.length / buf.sampleRate,
++    stop: (t) => {
++      try {
++        src.stop(t);
++      } catch {
++        // already stopped
++      }
++    },
++    onended: null,
++  };
++  src.onended = () => {
++    src.disconnect();
++    voice.onended?.();
++  };
++  return voice;
++}
+diff --git a/src/app/audio/harness.ts b/src/app/audio/harness.ts
+index 0ccb11a..5ded7e8 100644
+--- a/src/app/audio/harness.ts
++++ b/src/app/audio/harness.ts
+@@ -1,11 +1,10 @@
+-// AC-FE-06 a, NFR-26, A-301: renders each cue and the busiest permitted mix through the real mixer and recipes in an
+-// OfflineAudioContext, and publishes peak and RMS as window.__audioLevels. Not part of the app (its own build input).
+-// WI-20261216-01 AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4, its repeat, levels, duck and loop seam.
+-// WI-20261220-01 AC-FE-08 (NFR-64): every file track of public/music/, each at its stored gain.
+-import type { CueId } from './cues';
++// NFR-67 render part, A-301: renders each file track of public/music/ alone, at its stored gain with prepareFile's
++// 10 ms end fades, through the real mixer and file voice in an OfflineAudioContext, and publishes peak, RMS and the loop
++// seam as window.__audioLevels. Not part of the app (its own build input). WI-20261221-01: no synthesised cue, busiest
++// mix or duck is left to render.
++import { fileVoice, prepareFile } from './file-voice';
+ import { createMixer } from './mixer';
+ import { loadFile } from './loader';
+-import { fileVoice, prepareFile, synthVoice } from './synth';
+ import { FILES, TRACKS, type FileTrack } from './tunes';
+ 
+ const RATE = 48_000;
+@@ -17,52 +16,27 @@ const rms = (x: Float32Array, from = 0, to = x.length) => {
+ };
+ const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+ 
+-/** `track`, when given, is a prepared file buffer played as C4 with its file track's loop points `f` (WI-20261216-01 v2). */
+-async function render(seconds: number, plays: [CueId, number, number?][], track?: AudioBuffer, f?: FileTrack): Promise<Float32Array> {
++/** The prepared file played as C4 through the mixer from time 0, for `seconds`. */
++async function render(seconds: number, track: AudioBuffer, f: FileTrack): Promise<Float32Array> {
+   const ctx = new OfflineAudioContext(1, Math.round(RATE * seconds), RATE);
+-  const mixer = createMixer(ctx, (c, cue, out, at, note) => (track && cue === 'C4' ? fileVoice(c, track, f!, out, at) : synthVoice(c, cue, out, at, note)));
+-  for (const [cue, at, note] of plays) mixer.play(cue, at, note);
++  createMixer(ctx, (c, out, at) => fileVoice(c, track, f, out, at)).play(0);
+   return (await ctx.startRendering()).getChannelData(0);
+ }
+ 
+-const BEDS: [CueId, number][] = [['C4', 4], ['C5', 4], ['C6', 4], ['C11', 2.5]];
+-const SHOTS: [CueId, number, number?][] = [['C1', 0.12, 3], ['C1', 0.12, 1], ['C3', 1], ['C7', 1.6, 1], ['C7', 0.9, 2], ['C7', 0.9, 3], ['C9', 1.1], ['C10', 0.45], ['C12', 4], ['C13', 1.2], ['C14', 2]];
+-
+ async function run() {
+-  const cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }> = {};
+-  for (const [cue, s] of BEDS) {
+-    const x = await render(s, [[cue, 0]]);
+-    cues[cue] = { kind: 'bed', rmsDb: db(rms(x)), peakDb: db(peak(x)) };
+-  }
+-  for (const [cue, s, note] of SHOTS) {
+-    const x = await render(s, [[cue, 0, note]]);
+-    cues[note ? `${cue}.${note}` : cue] = { kind: 'one-shot', rmsDb: db(rms(x)), peakDb: db(peak(x)) };
+-  }
+-  // The busiest permitted mix (FR-76): one music bed, the swollen crowd and 4 one-shots at once.
+-  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C5', 0.5], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]]);
+-  // Ducking: the mix is linear, so (bed + C7) − (C7 alone) is the ducked bed; compare it with the bed alone.
+-  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]]), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]])]);
+-  const ducked = both.map((v, i) => v - shot[i]!);
+-  const at = (s: number) => Math.round(s * RATE);
+-  const duckDb = db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5)));
+-  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s', files: await fileTracks(at) };
++  const files: Record<string, object> = {};
++  for (const id of TRACKS) files[id] = await fileTrack(id); // one at a time: one decoded file held, as in the app (A-454)
++  const levels = { files };
+   (window as unknown as { __audioLevels: unknown }).__audioLevels = levels;
+   document.querySelector('[data-testid=audio-levels]')!.textContent = JSON.stringify(levels, null, 2);
+   document.querySelector('[data-testid=audio-status]')!.textContent = 'Rendered';
+ }
+ 
+-/** WI-20261220-01 AC-FE-08: every file track in list order, one at a time (one decoded file held, as in the app). */
+-async function fileTracks(at: (s: number) => number) {
+-  const out: Record<string, object> = {};
+-  for (const id of TRACKS) out[id] = await fileTrack(at, id);
+-  return out;
+-}
+-
+ /**
+- * T-FE-09, AC-FE-11: a file track, fetched through the app's own loader. `raw` measures the decoded file as it is
+- * (mono sum, as this mono render downmixes it); `bed` renders it prepared (stored gain, 10 ms end fades) as C4.
++ * A file track, fetched through the app's own loader. `raw` measures the decoded file as it is (mono sum, as this mono
++ * render downmixes it); the bed renders it prepared (stored gain, 10 ms end fades) as C4, one loop and one second more.
+  */
+-async function fileTrack(at: (s: number) => number, id: string) {
++async function fileTrack(id: string) {
+   const f = FILES[id]!;
+   const bytes = await loadFile(id);
+   const probe = new OfflineAudioContext(1, 1, RATE);
+@@ -78,12 +52,9 @@ async function fileTrack(at: (s: number) => number, id: string) {
+   const rawRmsDb = db(rms(mono));
+   const prepared = prepareFile(await probe.decodeAudioData(bytes.slice(0)), f);
+   const n = prepared.length;
+-  const x = await render(n / RATE + 1, [['C4', 0]], prepared, f);
++  const x = await render(n / RATE + 1, prepared, f);
+   let maxStep = 0;
+   for (let i = 1; i < n; i++) maxStep = Math.max(maxStep, Math.abs(x[i]! - x[i - 1]!));
+-  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]], prepared, f);
+-  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]], prepared, f), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]], prepared, f)]);
+-  const ducked = both.map((v, i) => v - shot[i]!);
+   return {
+     raw: {
+       bytes: bytes.byteLength,
+@@ -100,8 +71,7 @@ async function fileTrack(at: (s: number) => number, id: string) {
+     gainDb: f.gainDb,
+     samples: n,
+     rmsDb: db(rms(x, 0, n)),
+-    masterPeakDb: db(peak(busiest)),
+-    duckDb: db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5))),
++    masterPeakDb: db(peak(x)),
+     seamStep: Math.abs(x[n]! - x[n - 1]!),
+     maxStep,
+   };
+diff --git a/src/app/audio/index.ts b/src/app/audio/index.ts
+index 00a0bda..defe774 100644
+--- a/src/app/audio/index.ts
++++ b/src/app/audio/index.ts
+@@ -1,9 +1,10 @@
+-// The audio module (FR-71 to FR-76, A-231, A-237, A-315): loaded by dynamic import(); owns the context hand-over,
+-// the hidden tab, mute and the cue log. It reads views only and sends nothing back (BR-11, INV-1); nothing throws out.
++// The audio module (FR-147 to FR-153, A-231, A-315): loaded by dynamic import(); owns the context hand-over, the
++// hidden tab, mute, the picked file and the cue log. The only sound is the picked file as C4, from GO until a cut.
++// It reads views only and sends nothing back (BR-11, INV-1); nothing throws out.
+ import { cueActions, type CueAction, type CueId, type CueView } from './cues';
+-import { C13_CUT_S, createMixer, type Mixer } from './mixer';
++import { fileVoice, prepareFile } from './file-voice';
++import { createMixer, type Mixer } from './mixer';
+ import { loadFile } from './loader';
+-import { fileVoice, prepareFile, prewarm, synthVoice } from './synth';
+ import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
+ 
+ export { loadFile };
+@@ -12,6 +13,7 @@ export { loadFile };
+ export interface CueLogEntry {
+   seq: number;
+   cue: CueId;
++  /** Never `stop`: the music ends only by a cut (FR-147, Q-06); kept in the type for the log's shape. */
+   action: 'start' | 'stop' | 'cut' | 'drop';
+   event_at: number;
+   offset_ms: number;
+@@ -29,8 +31,7 @@ export type TrackStatus = 'loading' | 'fetched' | 'ready' | 'failed';
+ export interface AudioState {
+   context_state: 'none' | 'suspended' | 'running';
+   muted: boolean;
+-  bed: CueId | null;
+-  voices: number;
++  bed: 'C4' | null;
+   output_latency_ms: number | null;
+ }
+ 
+@@ -38,7 +39,7 @@ export interface Audio {
+   update(view: CueView): void;
+   attach(ctx: BaseAudioContext): void;
+   setMuted(on: boolean): void;
+-  /** The race music for the next C4 (A-413); idempotent, and a C4 already playing keeps its buffer. */
++  /** The race music (A-413); idempotent, and a C4 already playing keeps its buffer. */
+   setTune(track: TrackId): void;
+   /** `loading`, `fetched`, `ready` or `failed` (also when not picked). */
+   trackStatus(track: TrackId): TrackStatus;
+@@ -62,26 +63,8 @@ export interface AudioEnv {
+   load?: (track: FileTrackId) => Promise<ArrayBuffer>;
+ }
+ 
+-const RACE = new Set(['Racing', 'FinalStretch', 'Finishing']);
+-/** RV-B-04: the engine advances only in the countdown and the race, and never past the clock's end. */
+-const ADVANCING = new Set(['Countdown', ...RACE]);
+-const COUNTDOWN_MS = 3000;
+-/** NFR-27 counts from the event's frame, so the ramps leave room for the sync's own time: C2 80 ms of 100, C15 180 ms of 200. */
+-const CUT_SECONDS: Partial<Record<CueId, number>> = { C2: 0.08, C15: 0.18 };
+-const BEDS: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C6', 'C11']);
+-/** RV-B-03: cues that answer a host press (Skip, a confirmed stop, Final results); never part of a catch-up. */
+-const HOST_CUES: ReadonlySet<CueId> = new Set(['C10', 'C13', 'C14']);
+-/**
+- * RV-B-01, A-306: a hidden tab runs no frames, and on return the engine catches up at most 300 steps (5 s) per frame,
+- * so the catch-up spans ceil(lag / 5 s) views. The view carries no step count (remainingMs follows the wall clock),
+- * so the catch-up is held open for that many frames at 100 ms each. RV-B-04: the lag is what the engine had left to
+- * run when the tab hid (the countdown plus the clock, at most), 0 outside the countdown and the race, and the
+- * catch-up also ends once the flow leaves them.
+- * shortcut: assumes frames of at most 100 ms on return and drops any cue in that window; upgrade if the view ever
+- * carries the engine's step, and end the catch-up when the step stops jumping.
+- */
+-const catchUpWindowMs = (lagMs: number) => Math.ceil(lagMs / 5000) * 100;
+-const lagMs = (hiddenMs: number, atHide: CueView | null) => (atHide && ADVANCING.has(atHide.flow) ? Math.min(hiddenMs, atHide.remainingMs + COUNTDOWN_MS) : 0);
++/** NFR-27: a cut reaches −60 dB within 200 ms of the event's frame; 180 ms leaves room for the sync's own time. */
++const CUT_SECONDS = 0.18;
+ 
+ const defaultEnv = (): AudioEnv => ({
+   now: () => performance.now(),
+@@ -94,17 +77,6 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+   let mixer: Mixer | null = null;
+   let prev: CueView | null = null;
+   let hidden = env.doc?.visibilityState === 'hidden';
+-  /** From visible through the catch-up window; the first view after visible always counts (A-306). */
+-  let catchUp = false;
+-  let catchUpFirst = false;
+-  let hiddenAt = hidden ? env.now() : 0; // RV-B-04: a page loaded in a background tab is hidden from the start
+-  /** The last view before the tab hid: what the engine still had to run (RV-B-04). */
+-  let atHide: CueView | null = null;
+-  let catchUpUntil = 0;
+-  /** The race's beds have ended (C9, C10, C13, a cut or every runner stopped); cleared at GO. */
+-  let ended = true;
+-  /** C5 started in this race, so C4 never comes back (FR-76). */
+-  let stretch = false;
+   const log: CueLogEntry[] = [];
+   /** The picked track; unset until the shell's first setTune, which fetches the default (FR-149). */
+   let tune: TrackId | null = null;
+@@ -121,15 +93,18 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+   /** The picked file is decoded and held. Options are locked from GO, so the pick is the race's track (Q-02). */
+   const ready = () => tune !== null && file?.track === tune && file.buffer !== null;
+ 
+-  const entry = (cue: CueId, action: CueLogEntry['action'], eventAt: number, offset: number, extra: Partial<CueLogEntry> = {}) =>
+-    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? { tune: tune! } : {}) });
++  const entry = (action: CueLogEntry['action'], eventAt: number, extra: Partial<CueLogEntry> = {}) =>
++    log.push({ seq: log.length + 1, cue: 'C4', action, event_at: eventAt, offset_ms: 0, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(action === 'start' ? { tune: tune! } : {}) });
+ 
+-  /** FR-150: a C4 start after GO, once the file is decoded (`late`) or the tab is back (`catch-up`). */
+-  const startLate = (reason: 'late' | 'catch-up') => {
+-    if (!mixer || !ctx || !ready() || mixer.bed === 'C4') return;
+-    mixer.play('C4', ctx.currentTime);
+-    const t = env.now();
+-    entry('C4', 'start', t, 0, { start_at: t, reason });
++  /** Plays the decoded file from its start; the caller has checked mixer, ctx and ready(). */
++  const play = (eventAt: number, reason: CueLogEntry['reason']) => {
++    mixer!.play(ctx!.currentTime);
++    entry('start', eventAt, { start_at: env.now(), reason });
++  };
++
++  /** FR-150, A-509: after GO, once decoded (`late`) or back from a hidden tab (`catch-up`); never a stop. */
++  const startAfterGo = (reason: 'late' | 'catch-up') => {
++    if (wants && !hidden && mixer && ctx && ready() && !mixer.bed) play(env.now(), reason);
+   };
+ 
+   const notify = (t: FileTrackId, s: TrackStatus) => {
+@@ -152,7 +127,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+       if (!buffer) console.error('audio: music file unavailable', e);
+       [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
+       notify(t, me.status);
+-      if (buffer && wants && !hidden) startLate('late'); // Q-112: start when ready; a hidden tab waits for its return
++      if (buffer) startAfterGo('late'); // Q-112: start when ready, if GO has passed
+     };
+     load(t)
+       .then(async (bytes) => {
+@@ -165,16 +140,11 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+       .then((b) => settle(b), (e: unknown) => settle(null, e));
+   };
+ 
+-  /** C4 plays the decoded file, only ever started when ready(); every other cue as WI-05 built it (until T-FE-05). */
+-  const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) =>
+-    cue === 'C4' ? fileVoice(x, file!.buffer!, FILES[file!.track]!, out, at) : synthVoice(x, cue, out, at, note);
+-
+   const attach = (c: BaseAudioContext) => {
+     if (ctx) return;
+     ctx = c;
+     try {
+-      prewarm(c.sampleRate);
+-      mixer = createMixer(c, voice);
++      mixer = createMixer(c, (x, out, at) => fileVoice(x, file!.buffer!, FILES[file!.track]!, out, at));
+       if (muted) mixer.setMuted(true, c.currentTime);
+     } catch (e) {
+       mixer = null; // A-315: a failing context leaves the instance silent
+@@ -183,69 +153,24 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+     gotContext(c);
+   };
+ 
+-  const track = (a: CueAction) => {
+-    if (a.cue === 'C3') [ended, stretch] = [false, false];
+-    if (a.cue === 'C4' && a.action === 'start') [wants, decodedAtGo] = [true, ready()];
+-    if (a.action === 'cut' || a.cue === 'C13') wants = false; // A-506: a confirmed stop, Race again or New race
+-    if (a.cue === 'C5' && a.action === 'start') stretch = true;
+-    if ((a.action === 'start' && (a.cue === 'C9' || a.cue === 'C10' || a.cue === 'C13')) || a.action === 'cut' || (a.action === 'stop' && a.cue !== 'C11')) ended = true;
+-  };
+-
+-  /** A-306: after a hidden spell, run exactly the beds the current flow state has, nothing more. */
+-  const reconcile = (view: CueView, eventAt: number) => {
+-    if (!mixer || !ctx) return;
+-    const at = ctx.currentTime;
+-    const play = (cue: CueId) => {
+-      if (cue === 'C4') return startLate(decodedAtGo ? 'catch-up' : 'late'); // A-509
+-      mixer!.play(cue, at);
+-      entry(cue, 'start', eventAt, 0, { start_at: env.now() });
+-    };
+-    const stop = (cue: CueId) => mixer!.stop(cue, at) && entry(cue, 'stop', eventAt, 0, { start_at: env.now() });
+-    const racing = RACE.has(view.flow) && !ended;
+-    const music: CueId | null = view.flow === 'Verification' && mixer.bed === 'C11' ? 'C11' : racing ? (view.flow === 'Racing' && !stretch ? 'C4' : 'C5') : null;
+-    if (mixer.bed !== music) {
+-      if (mixer.bed) stop(mixer.bed);
+-      if (music) play(music);
+-    }
+-    if (racing && !mixer.crowd) play('C6');
+-    if (!racing && mixer.crowd) stop('C6');
+-  };
+-
+   const run = (a: CueAction, eventAt: number) => {
+-    if (!mixer || !ctx) return a.action !== 'stop' && entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'locked' });
+-    if (a.cue === 'C4' && a.action === 'start' && !ready()) return entry('C4', 'drop', eventAt, 0, { reason: 'not-ready' }); // FR-150
+-    const at = ctx.currentTime + a.offsetMs / 1000;
+-    if (a.action === 'stop') return mixer.stop(a.cue, at) && entry(a.cue, 'stop', eventAt, 0, { start_at: env.now() });
+     if (a.action === 'cut') {
+-      const s = CUT_SECONDS[a.cue] ?? 0.18;
+-      mixer.cut(s, at);
+-      const t = env.now();
+-      return entry(a.cue, 'cut', eventAt, 0, { start_at: t, ramp_end_at: t + s * 1000 });
++      wants = false; // A-506: a confirmed stop, Race again or New race
++      if (!mixer?.bed || !ctx) return;
++      mixer.cut(CUT_SECONDS, ctx.currentTime);
++      return entry('cut', eventAt, { start_at: env.now(), ramp_end_at: env.now() + CUT_SECONDS * 1000 });
+     }
+-    mixer.play(a.cue, at, a.note);
+-    const t = env.now();
+-    entry(a.cue, 'start', eventAt, a.offsetMs, { start_at: t + a.offsetMs, ramp_end_at: a.cue === 'C13' ? t + C13_CUT_S * 1000 : null });
++    [wants, decodedAtGo] = [true, ready()];
++    if (hidden) return entry('drop', eventAt, { reason: 'hidden' }); // A-509: starts on the tab's return
++    if (!mixer || !ctx) return entry('drop', eventAt, { reason: 'locked' });
++    if (!decodedAtGo) return entry('drop', eventAt, { reason: 'not-ready' }); // FR-150
++    play(eventAt, null);
+   };
+ 
+   const update = (view: CueView) => {
+     const eventAt = env.now();
+     const actions = prev ? cueActions(prev, view) : [];
+     prev = view;
+-    for (const a of actions) track(a);
+-    if (hidden) {
+-      for (const a of actions) if (a.action !== 'stop') entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'hidden' });
+-      return;
+-    }
+-    if (catchUp && !catchUpFirst && (eventAt > catchUpUntil || !ADVANCING.has(view.flow))) catchUp = false;
+-    if (catchUp) {
+-      catchUpFirst = false;
+-      for (const a of actions) {
+-        if (a.action === 'cut' || (a.action === 'start' && HOST_CUES.has(a.cue))) run(a, eventAt);
+-        else if (a.action === 'start' && !BEDS.has(a.cue)) entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'catch-up' });
+-      }
+-      reconcile(view, eventAt);
+-      return;
+-    }
+     for (const a of actions) run(a, eventAt);
+   };
+ 
+@@ -255,7 +180,6 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+       context_state: s === 'running' ? 'running' : s === 'suspended' ? 'suspended' : 'none',
+       muted,
+       bed: mixer?.bed ?? null,
+-      voices: mixer && ctx ? mixer.voices(ctx.currentTime) : 0,
+       output_latency_ms: ctx && 'outputLatency' in ctx ? (ctx as AudioContext).outputLatency * 1000 : null,
+     };
+   };
+@@ -264,14 +188,15 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+     const live = ctx as AudioContext | null;
+     if (env.doc!.visibilityState === 'hidden') {
+       hidden = true;
+-      hiddenAt = env.now();
+-      atHide = prev;
+       void live?.suspend?.().catch(() => {});
+     } else if (hidden) {
+       hidden = false;
+-      catchUp = catchUpFirst = true;
+-      catchUpUntil = env.now() + catchUpWindowMs(lagMs(env.now() - hiddenAt, atHide));
+       void live?.resume?.().catch(() => {});
++      try {
++        startAfterGo(decodedAtGo ? 'catch-up' : 'late'); // FR-153: only while FR-147 says it plays; nothing is stopped
++      } catch (e) {
++        console.error('audio: resume failed', e); // A-315
++      }
+     }
+   });
+ 
+diff --git a/src/app/audio/mixer.ts b/src/app/audio/mixer.ts
+index 176507d..e86b355 100644
+--- a/src/app/audio/mixer.ts
++++ b/src/app/audio/mixer.ts
+@@ -1,149 +1,54 @@
+-// The mixer (FR-76, NFR-26, A-236): one music bed plus the crowd, at most 4 one-shots, ducking and cuts. Every call
+-// takes an explicit context time, so the same code drives the live context, the fake sink and the offline render.
+-import type { CueId } from './cues';
++// The mixer (FR-147, FR-148, FR-153): one music bed, its cut and the mute, nothing else (no crowd, one-shots or duck).
++// Every call takes an explicit context time, so the same code drives the live context, the fake sink and the offline render.
+ 
+-/** A started recipe: `duration` in seconds (Infinity for a bed); `stop(at)` ends its sources at context time `at`. */
++/** A started buffer: `duration` in seconds (Infinity for a loop); `stop(at)` ends it at context time `at`. */
+ export interface Voice {
+   readonly duration: number;
+   stop(at: number): void;
+   onended: (() => void) | null;
+ }
+-export type VoiceFactory = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => Voice;
++export type VoiceFactory = (ctx: BaseAudioContext, out: AudioNode, at: number) => Voice;
+ 
+ export interface Mixer {
+-  play(cue: CueId, at: number, note?: number): void;
+-  /** Ends a bed or the voices of a cue; false when nothing of it was playing. */
+-  stop(cue: CueId, at: number): boolean;
+-  /** Every bed and voice to −60 dB within `seconds`, then stopped. */
++  /** Starts the music bed, replacing one already playing. */
++  play(at: number): void;
++  /** The bed to −60 dB within `seconds`, then stopped. */
+   cut(seconds: number, at: number): void;
+   setMuted(on: boolean, at: number): void;
+-  voices(at: number): number;
+-  readonly bed: CueId | null;
+-  readonly crowd: boolean;
++  readonly bed: 'C4' | null;
+ }
+ 
+-/** C13 cuts the beds in 180 ms, inside NFR-27's 200 ms from the event's frame. */
+-export const C13_CUT_S = 0.18;
+-const DUCK = 10 ** (-6 / 20);
+-const SWELL = 10 ** (3 / 20);
+-const MAX_VOICES = 4;
+-const MUSIC: ReadonlySet<CueId> = new Set(['C4', 'C5', 'C11']);
+-const DUCKERS: ReadonlySet<CueId> = new Set(['C3', 'C7', 'C9', 'C12', 'C13']);
+ /** τ so that a setTarget ramp from unity is below −60 dB after `seconds` (e^−7.5 < 0.001). */
+ const tauFor = (seconds: number) => seconds / 7.5;
+ 
+-interface Playing {
+-  cue: CueId;
+-  voice: Voice;
+-  gain: GainNode;
+-  end: number;
+-}
+-
+ export function createMixer(ctx: BaseAudioContext, make: VoiceFactory): Mixer {
+   const master = ctx.createGain();
+   master.connect(ctx.destination);
+-  const beds = ctx.createGain(); // the duck target
+-  beds.connect(master);
+-  const crowdBus = ctx.createGain();
+-  crowdBus.connect(beds);
+-  const shots = ctx.createGain();
+-  shots.connect(master);
+-
+-  let music: Playing | null = null;
+-  let crowd: Playing | null = null;
+-  let voices: Playing[] = [];
+-  let duckUntil = -Infinity;
+-
+-  const start = (cue: CueId, bus: AudioNode, at: number, note?: number): Playing => {
+-    const gain = ctx.createGain();
+-    gain.connect(bus);
+-    const voice = make(ctx, cue, gain, at, note);
+-    const p: Playing = { cue, voice, gain, end: at + voice.duration };
+-    voice.onended = () => gain.disconnect();
+-    return p;
+-  };
+-  const end = (p: Playing, at: number, seconds = 0.05) => {
+-    p.gain.gain.setTargetAtTime(0, at, tauFor(seconds));
+-    p.voice.stop(at + seconds);
+-    p.end = Math.min(p.end, at + seconds);
+-  };
+-  const live = (at: number) => (voices = voices.filter((v) => v.end > at));
+-
+-  const duck = (at: number, until: number) => {
+-    const g = beds.gain;
+-    g.cancelScheduledValues(at); // drops a pending return; a duck already under way keeps its earlier start
+-    if (at >= duckUntil) g.setTargetAtTime(DUCK, at, 0.01); // 5τ = 50 ms: within 0.1 dB of −6 dB
+-    duckUntil = Math.max(duckUntil, until);
+-    g.setTargetAtTime(1, duckUntil, 0.05);
+-  };
+-  const unduck = (at: number) => {
+-    beds.gain.cancelScheduledValues(at);
+-    beds.gain.setTargetAtTime(1, at, 0.01);
+-    duckUntil = at;
+-  };
++  let music: { voice: Voice; gain: GainNode } | null = null;
+ 
+   const cut = (seconds: number, at: number) => {
+-    for (const p of [music, crowd, ...live(at)]) if (p) end(p, at, seconds);
+-    music = crowd = null;
+-    voices = [];
+-    crowdBus.gain.setValueAtTime(1, at + seconds);
++    if (!music) return;
++    music.gain.gain.setTargetAtTime(0, at, tauFor(seconds));
++    music.voice.stop(at + seconds);
++    music = null;
+   };
+ 
+   return {
+-    play(cue, at, note) {
+-      if (MUSIC.has(cue)) {
+-        if (music) end(music, at);
+-        music = start(cue, beds, at, note);
+-        if (cue === 'C5') crowdBus.gain.setTargetAtTime(SWELL, at, 0.3);
+-        return;
+-      }
+-      if (cue === 'C6') {
+-        if (crowd) end(crowd, at);
+-        crowdBus.gain.setValueAtTime(music?.cue === 'C5' ? SWELL : 1, at); // RV1a-01: a crowd starting under C5 keeps the swell
+-        crowd = start(cue, crowdBus, at, note);
+-        return;
+-      }
+-      if (cue === 'C13') cut(C13_CUT_S, at); // every bed cut within 200 ms, then the stopped tone
+-      live(at);
+-      if (voices.length >= MAX_VOICES) end(voices.shift()!, at, 0.02);
+-      const p = start(cue, shots, at, note);
+-      voices.push(p);
+-      if (DUCKERS.has(cue)) duck(at, p.end);
+-    },
+-    stop(cue, at) {
+-      if (music?.cue === cue) {
+-        end(music, at);
+-        music = null;
+-        return true;
+-      }
+-      if (crowd?.cue === cue) {
+-        end(crowd, at);
+-        crowd = null;
+-        return true;
+-      }
+-      const hit = live(at).filter((v) => v.cue === cue);
+-      for (const v of hit) end(v, at);
+-      voices = voices.filter((v) => !hit.includes(v));
+-      return hit.length > 0;
++    play(at) {
++      cut(0.05, at);
++      const gain = ctx.createGain();
++      gain.connect(master);
++      const voice = make(ctx, gain, at);
++      voice.onended = () => gain.disconnect();
++      music = { voice, gain };
+     },
+     cut,
+     setMuted(on, at) {
+       master.gain.cancelScheduledValues(at);
+-      if (on) {
+-        master.gain.setTargetAtTime(0, at, tauFor(0.1));
+-        return;
+-      }
+-      for (const v of live(at)) v.voice.stop(at); // a one-shot from while muted is never heard late (Q-02)
+-      voices = [];
+-      unduck(at);
+-      master.gain.setTargetAtTime(1, at, 0.01);
++      master.gain.setTargetAtTime(on ? 0 : 1, at, on ? tauFor(0.1) : 0.01);
+     },
+-    voices: (at) => live(at).length,
+     get bed() {
+-      return music?.cue ?? null;
+-    },
+-    get crowd() {
+-      return crowd !== null;
++      return music ? 'C4' : null;
+     },
+   };
+ }
+diff --git a/src/app/audio/synth.ts b/src/app/audio/synth.ts
+deleted file mode 100644
+index 22af1ac..0000000
+--- a/src/app/audio/synth.ts
++++ /dev/null
+@@ -1,188 +0,0 @@
+-// Cue recipes (A-230, ADR-006, A-314). Provenance: every recipe here is original to this project, written as plain
+-// additive and noise synthesis from sines, harmonics and a fixed noise generator; no sample, file or third-party sound
+-// is copied or traced. Samples are computed once per sample rate and played from buffers, so a render is repeatable.
+-import type { CueId } from './cues';
+-import type { Voice } from './mixer';
+-import type { FileTrack } from './tunes';
+-
+-/** A-246: the fixed noise generator (mulberry32 on a constant seed); the module draws no randomness of its own. */
+-export function noise(seed: number): () => number {
+-  let a = seed >>> 0;
+-  return () => {
+-    a = (a + 0x6d2b79f5) >>> 0;
+-    let t = a;
+-    t = Math.imul(t ^ (t >>> 15), t | 1);
+-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+-    return (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
+-  };
+-}
+-
+-const TAU = Math.PI * 2;
+-const dbToGain = (db: number) => 10 ** (db / 20);
+-
+-function fill(rate: number, seconds: number, f: (t: number) => number): Float32Array {
+-  const out = new Float32Array(Math.round(rate * seconds));
+-  for (let i = 0; i < out.length; i++) out[i] = f(i / rate);
+-  return out;
+-}
+-const rms = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
+-const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+-/** Beds are levelled by RMS (NFR-26: −24 to −18 dBFS), one-shots by peak, so four at once stay under −1 dBFS. */
+-const toRms = (x: Float32Array, db: number) => scale(x, dbToGain(db) / (rms(x) || 1));
+-const toPeak = (x: Float32Array, db: number) => scale(x, dbToGain(db) / (peak(x) || 1));
+-function scale(x: Float32Array, k: number): Float32Array {
+-  for (let i = 0; i < x.length; i++) x[i]! *= k;
+-  return x;
+-}
+-const env = (t: number, attack: number, decay: number) => Math.min(1, t / attack) * Math.exp(-t / decay);
+-/** A one-pole low-pass over a noise source. */
+-function filteredNoise(seed: number, cutoff: (t: number) => number, rate: number) {
+-  const n = noise(seed);
+-  let y = 0;
+-  return (t: number) => {
+-    const a = 1 - Math.exp((-TAU * cutoff(t)) / rate);
+-    y += a * (n() - y);
+-    return y;
+-  };
+-}
+-const harm = (f: number, t: number, partials: number[]) => partials.reduce((s, g, k) => s + g * Math.sin(TAU * f * (k + 1) * t), 0);
+-
+-const ONE_SHOT_PEAK = -14.5;
+-const BED_RMS = -21;
+-const CROWD_RMS = -23;
+-
+-/** The recipe for a cue and note at a sample rate; `loop` for the running beds. */
+-function recipe(cue: CueId, note: number, rate: number): { data: Float32Array; loop: boolean } {
+-  switch (cue) {
+-    case 'C1': {
+-      const f = note === 1 ? 1568 : 1046; // the last tick is higher
+-      return { data: toPeak(fill(rate, 0.12, (t) => Math.sin(TAU * f * t) * env(t, 0.002, 0.025)), ONE_SHOT_PEAK), loop: false };
+-    }
+-    case 'C3':
+-      return { data: toPeak(fill(rate, 1, (t) => (harm(233, t, [1, 0.6, 0.4, 0.25, 0.15]) + harm(349, t, [0.8, 0.4, 0.2])) * Math.min(1, t / 0.03) * Math.min(1, (1 - t) / 0.2)), ONE_SHOT_PEAK), loop: false };
+-    case 'C4':
+-    case 'C5': {
+-      const bpm = cue === 'C4' ? 120 : 150;
+-      const beat = 60 / bpm;
+-      const len = beat * 8;
+-      const hat = filteredNoise(cue === 'C4' ? 11 : 12, () => 6000, rate);
+-      const bass = cue === 'C4' ? [55, 55, 65.4, 49] : [65.4, 73.4, 82.4, 73.4];
+-      const data = fill(rate, len, (t) => {
+-        const b = t % beat;
+-        const bar = Math.floor(t / (beat * 2)) % 4;
+-        const kick = Math.sin(TAU * (50 + 60 * Math.exp(-b / 0.03)) * b) * Math.exp(-b / 0.12);
+-        const off = (t + beat / 2) % beat;
+-        const hats = hat(t) * Math.exp(-off / 0.03) * (cue === 'C5' ? 0.6 : 0.4);
+-        const bs = Math.sin(TAU * bass[bar]! * t) * 0.5 * (1 - Math.exp(-b / 0.01));
+-        return kick + hats + bs;
+-      });
+-      return { data: toRms(data, BED_RMS), loop: true };
+-    }
+-    case 'C6': {
+-      const n = filteredNoise(6, () => 900, rate);
+-      return { data: toRms(fill(rate, 4, (t) => n(t) * (0.8 + 0.2 * Math.sin((TAU * t) / 4))), CROWD_RMS), loop: true };
+-    }
+-    case 'C7': {
+-      if (note === 1) {
+-        const cheer = filteredNoise(7, () => 1400, rate);
+-        return { data: toPeak(fill(rate, 1.6, (t) => harm(880, t, [1, 0, 0.5, 0, 0.3]) * env(t, 0.003, 0.5) + cheer(t) * env(t, 0.15, 0.6) * 1.5), ONE_SHOT_PEAK), loop: false };
+-      }
+-      const f = note === 2 ? 660 : 523;
+-      return { data: toPeak(fill(rate, 0.9, (t) => harm(f, t, [1, 0, 0.4]) * env(t, 0.003, 0.25)), ONE_SHOT_PEAK), loop: false };
+-    }
+-    case 'C9':
+-      return { data: toPeak(fill(rate, 1.1, (t) => harm(110, t, [1, 0, 0.33, 0, 0.2, 0, 0.14]) * Math.min(1, t / 0.01) * Math.min(1, (1.1 - t) / 0.05)), ONE_SHOT_PEAK), loop: false };
+-    case 'C10': {
+-      const n = filteredNoise(10, (t) => 300 + 5000 * (t / 0.45), rate);
+-      return { data: toPeak(fill(rate, 0.45, (t) => n(t) * Math.sin((Math.PI * t) / 0.45)), ONE_SHOT_PEAK), loop: false };
+-    }
+-    case 'C11': {
+-      const n = filteredNoise(11, () => 2500, rate);
+-      return { data: toRms(fill(rate, 2.5, (t) => n(t) * (0.5 + 0.5 * Math.exp(-(t % 0.05) / 0.012)) * (0.4 + 0.6 * (t / 2.5))), BED_RMS), loop: false };
+-    }
+-    case 'C12': {
+-      const notes = [523, 659, 784, 1046];
+-      return {
+-        data: toPeak(
+-          fill(rate, 4, (t) => {
+-            const k = Math.min(3, Math.floor(t / 0.3));
+-            const start = k * 0.3;
+-            const lt = t - start;
+-            const held = k === 3 ? Math.min(1, (4 - t) / 1) : Math.exp(-lt / 0.4);
+-            return harm(notes[k]!, t, [1, 0.5, 0.3, 0.2]) * Math.min(1, lt / 0.02) * held;
+-          }),
+-          ONE_SHOT_PEAK,
+-        ),
+-        loop: false,
+-      };
+-    }
+-    case 'C13': {
+-      let phase = 0;
+-      return { data: toPeak(fill(rate, 1.2, (t) => ((phase += (TAU * (300 - 180 * (t / 1.2))) / rate), Math.sin(phase) * Math.min(1, t / 0.02) * Math.min(1, (1.2 - t) / 0.3))), ONE_SHOT_PEAK), loop: false };
+-    }
+-    case 'C14':
+-      return { data: toPeak(fill(rate, 2, (t) => (Math.sin(TAU * 262 * t) + Math.sin(TAU * 330 * t) + Math.sin(TAU * 392 * t)) * env(t, 0.08, 0.8)), ONE_SHOT_PEAK), loop: false };
+-    case 'C2':
+-    case 'C15':
+-      return { data: new Float32Array(1), loop: false }; // cuts: no sound of their own
+-  }
+-}
+-
+-const cache = new Map<string, { data: Float32Array; loop: boolean }>();
+-function samples(cue: CueId, note: number, rate: number) {
+-  const key = `${cue}:${note}:${rate}`;
+-  let r = cache.get(key);
+-  if (!r) cache.set(key, (r = recipe(cue, note, rate)));
+-  return r;
+-}
+-
+-/** Every recipe the cue map can start, computed ahead so the first GO does not pay for it. */
+-export const SOUNDING: readonly [CueId, number][] = [['C1', 3], ['C1', 1], ['C3', 0], ['C4', 0], ['C5', 0], ['C6', 0], ['C7', 1], ['C7', 2], ['C7', 3], ['C9', 0], ['C10', 0], ['C11', 0], ['C12', 0], ['C13', 0], ['C14', 0]];
+-export const prewarm = (rate: number) => SOUNDING.forEach(([c, n]) => samples(c, n, rate));
+-
+-/** The VoiceFactory the mixer plays: one buffer source per cue into the mixer's voice gain. */
+-export const synthVoice = (ctx: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note = 0): Voice => {
+-  const { data, loop } = samples(cue, note === 1 || note === 2 || note === 3 ? note : 0, ctx.sampleRate);
+-  const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
+-  buf.getChannelData(0).set(data);
+-  return bufferVoice(ctx, buf, loop, out, at);
+-};
+-
+-/** C4 from a decoded file track (R-024): the prepared buffer itself, never copied, looped between its loop points. */
+-export const fileVoice = (ctx: BaseAudioContext, buf: AudioBuffer, f: FileTrack, out: AudioNode, at: number): Voice => bufferVoice(ctx, buf, true, out, at, f);
+-
+-/** Applies a file track's fixed gain and a 10 ms fade at both ends, once, to a freshly decoded buffer (AC-FE-11). */
+-export function prepareFile(buf: AudioBuffer, f: FileTrack): AudioBuffer {
+-  const k = dbToGain(f.gainDb);
+-  const fade = Math.round(buf.sampleRate * 0.01);
+-  for (let c = 0; c < buf.numberOfChannels; c++) {
+-    const x = buf.getChannelData(c);
+-    for (let i = 0; i < x.length; i++) x[i]! *= k * Math.min(1, i / fade, (x.length - 1 - i) / fade);
+-  }
+-  return buf;
+-}
+-
+-function bufferVoice(ctx: BaseAudioContext, buf: AudioBuffer, loop: boolean, out: AudioNode, at: number, points?: FileTrack): Voice {
+-  const src = ctx.createBufferSource();
+-  src.buffer = buf;
+-  src.loop = loop;
+-  if (points) [src.loopStart, src.loopEnd] = [points.loopStart, points.loopEnd];
+-  src.connect(out);
+-  src.start(at);
+-  const voice: Voice = {
+-    duration: loop ? Infinity : buf.length / buf.sampleRate,
+-    stop: (t) => {
+-      try {
+-        src.stop(t);
+-      } catch {
+-        // already stopped
+-      }
+-    },
+-    onended: null,
+-  };
+-  src.onended = () => {
+-    src.disconnect();
+-    voice.onended?.();
+-  };
+-  return voice;
+-}

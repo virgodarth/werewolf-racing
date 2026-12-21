@@ -1,0 +1,282 @@
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index 93ea235..77bdb53 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -2,6 +2,8 @@
+ import { expect, test } from '@playwright/test';
+ import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ import type { Page } from '@playwright/test';
++import { readdirSync, statSync } from 'node:fs';
++import { listMusic, RESERVED } from '../src/build/music-files';
+ 
+ const ROSTER = '**/role-roster-195-*.json';
+ const dealReason = (page: import('@playwright/test').Page) => page.locator('#setup-deal-reason');
+@@ -282,10 +284,17 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
+ });
+ 
+ // WI-20261216-01 AC-FE-05 (FR-120, FR-121, FR-126, NFR-56, A-407, A-414): the race-music dropdown.
+-const TRACK_IDS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp'];
++// WI-20261220-01 AC-FE-04 (FR-136, FR-139): today's seven, then each folder file's label, the same in both languages.
++// A-482: the file tracks come from listMusic over the real folder, so adding a file needs no test edit.
++const MUSIC_DIR = 'public/music';
++const FOLDER_TRACKS = listMusic(
++  readdirSync(MUSIC_DIR, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: d.isFile() ? statSync(`${MUSIC_DIR}/${d.name}`).size : 0 })),
++  RESERVED,
++).tracks.filter((t) => t.id !== 'north-pole-gp');
++const TRACK_IDS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp', ...FOLDER_TRACKS.map((t) => t.id)];
+ const TRACK_NAMES = {
+-  vi: ['Nhịp đua', 'Chúc mừng Giáng sinh', 'Chuông ngân vang', 'Trang hoàng nhà cửa', 'Khúc dạo đầu William Tell (phần cuối)', 'Trong cung điện vua núi', 'North Pole GP'],
+-  en: ['Race beat', 'We Wish You a Merry Christmas', 'Jingle Bells', 'Deck the Halls', 'William Tell Overture (finale)', 'In the Hall of the Mountain King', 'North Pole GP'],
++  vi: ['Nhịp đua', 'Chúc mừng Giáng sinh', 'Chuông ngân vang', 'Trang hoàng nhà cửa', 'Khúc dạo đầu William Tell (phần cuối)', 'Trong cung điện vua núi', 'North Pole GP', ...FOLDER_TRACKS.map((t) => t.label)],
++  en: ['Race beat', 'We Wish You a Merry Christmas', 'Jingle Bells', 'Deck the Halls', 'William Tell Overture (finale)', 'In the Hall of the Mountain King', 'North Pole GP', ...FOLDER_TRACKS.map((t) => t.label)],
+ };
+ const music = (page: Page) => page.locator('#setup-music');
+ /** WCAG relative-luminance contrast of two computed `rgb()` colours. */
+@@ -300,7 +309,7 @@ const contrast = (a: string, b: string) => {
+ const sky = (page: Page) => page.locator('.screen-setup .app-stage').evaluate((e) => getComputedStyle(e).backgroundColor);
+ 
+ test.describe('AC-FE-05: race music', () => {
+-  test('(a, g) music: one labelled select, six tracks in order, between the presets and the names in tab order, in the tokens', async ({ page }) => {
++  test('(a, g) music: one labelled select, today\'s seven tracks then the folder files in order, between the presets and the names in tab order, in the tokens', async ({ page }) => {
+     await openApp(page);
+     await expect(screen(page, 'setup').locator('select')).toHaveCount(1);
+     await expect(page.getByLabel('Nhạc cuộc đua')).toHaveAttribute('id', 'setup-music');
+@@ -441,8 +450,8 @@ test.describe('AC-FE-05: race music', () => {
+         expect(contrast(m.text[0]!, m.text[1]!), lang).toBeGreaterThanOrEqual(4.5);
+         expect(contrast(m.label, await sky(page)), lang).toBeGreaterThanOrEqual(4.5);
+         if (size.width === 1280) {
+-          // The native popup is drawn outside the page, so the list is shown in-page (size = 7) for the screenshot.
+-          await music(page).evaluate((e) => ((e as HTMLSelectElement).size = 7));
++          // The native popup is drawn outside the page, so the whole list is shown in-page for the screenshot.
++          await music(page).evaluate((e, n) => ((e as HTMLSelectElement).size = n), TRACK_IDS.length);
+           await evidence(page, `setup-music-open-${lang}`);
+           await music(page).evaluate((e) => ((e as HTMLSelectElement).size = 0));
+         }
+diff --git a/e2e/audio-budget.spec.ts b/e2e/audio-budget.spec.ts
+index 79146cc..f916d13 100644
+--- a/e2e/audio-budget.spec.ts
++++ b/e2e/audio-budget.spec.ts
+@@ -1,19 +1,18 @@
+-// AC-FE-06 b, c, TC-09, NFR-25, A-308, A-369: no audio files in dist/, and the audio payload (the dynamic entry plus
++// AC-FE-06 b, c, TC-09, NFR-25, A-308, A-369: the .mp3 files of dist/music/ are the listed tracks, and the audio payload (the dynamic entry plus
+ // every chunk reachable through its imports, less what index.html's own static imports already reach) is ≤ 30 KB gzipped.
+ // Node-side: reads dist/.vite/manifest.json from the build the web server made, never a guessed file name.
+ import { expect, test } from '@playwright/test';
+ import { accessSync, constants, readdirSync, readFileSync, statSync } from 'node:fs';
+-import { join, relative } from 'node:path';
++import { join } from 'node:path';
+ import { audioLoaded } from './audio-helpers';
+ import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
+ import { gzipSync } from 'node:zlib';
++import { listMusic, RESERVED } from '../src/build/music-files';
+ 
+ type Chunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean; imports?: string[]; dynamicImports?: string[] };
+ const DIST = join(process.cwd(), 'dist');
+ const AUDIO_ENTRY = 'src/app/audio/index.ts';
+ 
+-const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+-
+ /** Every manifest key reachable from `key` through static imports. */
+ function reach(m: Record<string, Chunk>, key: string, seen = new Set<string>()): Set<string> {
+   if (seen.has(key)) return seen;
+@@ -24,14 +23,22 @@ function reach(m: Record<string, Chunk>, key: string, seen = new Set<string>()):
+ 
+ const AUDIO_FILE = /\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)$/i;
+ 
+-// WI-20261216-01 v2 AC-FE-08 b (R-024, NFR-57): Virgo's one approved file, and nothing else.
+-test('TC-09 budget: dist/ holds exactly one audio file, music/north-pole-gp.mp3, at most 4 MB and readable', () => {
+-  const audio = walk(DIST).filter((f) => AUDIO_FILE.test(f));
+-  expect(audio.map((f) => relative(DIST, f))).toEqual(['music/north-pole-gp.mp3']);
+-  const st = statSync(audio[0]!);
+-  console.log(`MUSIC FILE ${st.size} B, mode ${(st.mode & 0o777).toString(8)}`);
+-  expect(st.size).toBeLessThanOrEqual(4 * 1024 * 1024);
+-  expect(() => accessSync(audio[0]!, constants.R_OK)).not.toThrow(); // Q-17
++// WI-20261220-01 AC-FE-06 b (FR-141, FR-142, A-490): the .mp3 files directly in dist/music/ are exactly the listed
++// tracks' ship names, all ASCII, each at most 4 MiB and readable. Subfolders and other types are copied, not checked (A-477).
++test('TC-09 budget: dist/music/ holds exactly the listed tracks\' ship names, ASCII, each ≤ 4 MiB and readable', () => {
++  const src = join(process.cwd(), 'public/music');
++  const listed = listMusic(readdirSync(src, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: d.isFile() ? statSync(join(src, d.name)).size : 0 })), RESERVED);
++  expect(listed.errors).toEqual([]);
++  const ships = listed.tracks.map((t) => decodeURIComponent(t.file.slice('music/'.length)));
++  const shipped = readdirSync(join(DIST, 'music'), { withFileTypes: true }).filter((d) => d.isFile() && /\.mp3$/i.test(d.name)).map((d) => d.name);
++  expect(shipped.sort()).toEqual([...ships].sort());
++  for (const f of shipped) {
++    const st = statSync(join(DIST, 'music', f));
++    console.log(`MUSIC FILE ${f} ${st.size} B, mode ${(st.mode & 0o777).toString(8)}`);
++    expect(f, f).toMatch(/^[ -~]+$/);
++    expect(st.size, f).toBeLessThanOrEqual(4 * 1024 * 1024);
++    expect(() => accessSync(join(DIST, 'music', f), constants.R_OK)).not.toThrow(); // Q-17
++  }
+ });
+ 
+ // WI-20261216-01 v2 AC-FE-08 a (NFR-54, DRV-03): 3,645 B at ac1c465, plus 8 KB for the tunes and 1 KB for the loader.
+diff --git a/e2e/audio-file.spec.ts b/e2e/audio-file.spec.ts
+index 1c00cb5..16f5bf5 100644
+--- a/e2e/audio-file.spec.ts
++++ b/e2e/audio-file.spec.ts
+@@ -1,6 +1,6 @@
+ // WI-20261216-01 v2 AC-FE-12 (FR-128 to FR-134, NFR-57, NFR-60, Story 8.3, TC-12): Virgo's "North Pole GP" file track
+ // in the app: fetched only when picked, one plain GET, played as C4 once decoded, and "Race beat" when it cannot load.
+-import { expect, test, type Browser, type Page, type Request } from '@playwright/test';
++import { expect, test, type Browser, type Page, type Request, type Route } from '@playwright/test';
+ import { evidence, flowIs, names, openApp, startButton, toReady } from './app-helpers';
+ import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, type CueLogEntry } from './audio-helpers';
+ 
+@@ -23,7 +23,7 @@ async function raceWith(page: Page, track: string, waitReady = true) {
+   await openApp(page, `?seed=${SEED}`);
+   await audioLoaded(page);
+   await music(page).selectOption(track);
+-  if (track === 'north-pole-gp' && waitReady) await expect(status(page)).toHaveText('', { timeout: 30_000 });
++  if (track !== 'race-beat' && waitReady) await expect(status(page)).toHaveText('', { timeout: 30_000 });
+   await toReady(page, names(8), 30);
+   await startButton(page).click();
+   await flowIs(page, 'FinalStretch', 60_000);
+@@ -93,3 +93,56 @@ test('music file (c): with the request aborted, the failure text shows and the r
+   expect(failed.podium.length).toBeGreaterThan(0);
+   expect(failed.podium).toEqual(beat.podium);
+ });
++
++// WI-20261220-01 AC-FE-05 (FR-140, FR-141, FR-129 to FR-134, Story 8.4 scenarios 1 and 3): a folder file, "Werewolf Howl",
++// behaves as North Pole GP does: one plain GET on the pick, C4 once decoded, "Race beat" when it cannot load or decode.
++const HOWL = '**/music/werewolf-howl.mp3';
++
++test('folder file (a): picking Werewolf Howl makes one GET to music/werewolf-howl.mp3 with no query and no body', async ({ page }) => {
++  const seen = musicRequests(page);
++  await openApp(page);
++  await audioLoaded(page);
++  await expect(music(page).locator('option[value="werewolf-howl"]')).toHaveText('Werewolf Howl');
++  expect(seen).toHaveLength(0);
++  await music(page).selectOption('werewolf-howl');
++  await expect(status(page)).toHaveText('Đang tải nhạc…', { timeout: 100 });
++  await evidence(page, 'setup-music-howl-loading');
++  await expect(status(page)).toHaveText('', { timeout: 30_000 });
++  await evidence(page, 'setup-music-howl-success');
++  expect(seen).toHaveLength(1);
++  const r = seen[0]!;
++  expect(new URL(r.url()).pathname).toMatch(/\/music\/werewolf-howl\.mp3$/);
++  expect(new URL(r.url()).search).toBe('');
++  expect(r.method()).toBe('GET');
++  expect(r.postData()).toBeNull();
++});
++
++test('folder file (b): the seed 4602 race at 30 s logs C4 start with tune werewolf-howl within 100 ms of GO', async ({ page }) => {
++  const { log } = await raceWith(page, 'werewolf-howl');
++  const c4 = log.filter((e) => e.cue === 'C4');
++  expect(c4).toEqual([expect.objectContaining({ action: 'start', tune: 'werewolf-howl' })]);
++  expect(c4[0]).not.toHaveProperty('fallback_from');
++  expect(c4[0]!.start_at! - c4[0]!.event_at).toBeLessThanOrEqual(100);
++  expectLatency(log);
++});
++
++for (const [name, answer] of [
++  ['(c) the request aborted', (route: Route) => route.abort()],
++  ['(c2) a 200 answer that is not audio', (route: Route) => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'this is not an mp3 file' })],
++] as const) {
++  test(`folder file ${name}: the failure line shows and C4 starts on time with race-beat, fallback_from werewolf-howl`, async ({ page }) => {
++    await page.route(HOWL, answer);
++    await openApp(page, `?seed=${SEED}`);
++    await audioLoaded(page);
++    await music(page).selectOption('werewolf-howl');
++    await expect(status(page)).toHaveText('Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', { timeout: 15_000 });
++    if (name.startsWith('(c)')) await evidence(page, 'setup-music-howl-error');
++    await toReady(page, names(8), 30);
++    await startButton(page).click();
++    await flowIs(page, 'Racing', 30_000);
++    await expect.poll(async () => (await audioLog(page)).some((e) => e.cue === 'C4'), { timeout: 15_000 }).toBe(true);
++    const c4 = ((await audioLog(page)) as Entry[]).filter((e) => e.cue === 'C4');
++    expect(c4).toEqual([expect.objectContaining({ action: 'start', tune: 'race-beat', fallback_from: 'werewolf-howl' })]);
++    expect(c4[0]!.start_at! - c4[0]!.event_at).toBeLessThanOrEqual(100);
++  });
++}
+diff --git a/e2e/audio-levels.spec.ts b/e2e/audio-levels.spec.ts
+index 75ccf9d..b72cba9 100644
+--- a/e2e/audio-levels.spec.ts
++++ b/e2e/audio-levels.spec.ts
+@@ -5,7 +5,7 @@ import { evidence } from './app-helpers';
+ 
+ type Track = { samples: number; rmsDb: number; peakDb: number; masterPeakDb: number; duckDb: number; repeatDiffs: number; seamStep: number; maxStep: number };
+ type FileLevels = Omit<Track, 'repeatDiffs' | 'peakDb'> & { gainDb: number; raw: Record<string, unknown> };
+-type Levels = { cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }>; masterPeakDb: number; duckDb: number; tracks: Record<string, Track>; file: FileLevels };
++type Levels = { cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }>; masterPeakDb: number; duckDb: number; tracks: Record<string, Track>; files: Record<string, FileLevels> };
+ const TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king'];
+ 
+ test('TC-09 levels: master peak ≤ −1 dBFS, beds −24 to −18 dBFS RMS, one-shots ≤ −12 dBFS RMS, duck 6 ± 1 dB within 50 ms', async ({ page }) => {
+@@ -48,7 +48,7 @@ test('AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4 repeats sample for
+ test('music file AC-FE-11 (NFR-58, TC-11): North Pole GP at its stored gain meets the bed levels and has no click at the loop seam', async ({ page }) => {
+   await page.goto('audio.html');
+   await expect(page.getByTestId('audio-status')).toHaveText('Rendered', { timeout: 110_000 });
+-  const f = ((await page.evaluate(() => (window as unknown as { __audioLevels: unknown }).__audioLevels)) as Levels).file;
++  const f = ((await page.evaluate(() => (window as unknown as { __audioLevels: unknown }).__audioLevels)) as Levels).files['north-pole-gp']!;
+   console.log(`FILE LEVELS ${JSON.stringify(f)}`);
+   mkdirSync('test-results', { recursive: true });
+   writeFileSync('test-results/north-pole-gp.measure.json', JSON.stringify(f, null, 2)); // transcribed into spike/north-pole-gp.md
+@@ -59,3 +59,25 @@ test('music file AC-FE-11 (NFR-58, TC-11): North Pole GP at its stored gain meet
+   expect(f.duckDb).toBeLessThanOrEqual(-5);
+   expect(f.seamStep, 'seam').toBeLessThanOrEqual(f.maxStep);
+ });
++
++// WI-20261220-01 AC-FE-08 (NFR-64, NFR-58, FR-140): every other file track of public/music/ at its stored gain with the
++// 10 ms end fades; its bed RMS is reported, not gated (RK-42); the master peak and the seam are gated.
++test('music files AC-FE-08 (NFR-64): every folder file reports its bed RMS, master peak ≤ −1 dBFS with the crowd and 4 one-shots, no click at the seam', async ({ page }) => {
++  const t0 = Date.now();
++  await page.goto('audio.html');
++  await expect(page.getByTestId('audio-status')).toHaveText('Rendered', { timeout: 110_000 });
++  const files = ((await page.evaluate(() => (window as unknown as { __audioLevels: unknown }).__audioLevels)) as Levels).files;
++  const renderMs = Date.now() - t0; // A-486: the lane records the time
++  const others = Object.fromEntries(Object.entries(files).filter(([id]) => id !== 'north-pole-gp'));
++  const report = Object.fromEntries(Object.entries(others).map(([id, f]) => [id, { gainDb: f.gainDb, rmsDb: f.rmsDb, masterPeakDb: f.masterPeakDb, seamStep: f.seamStep, maxStep: f.maxStep, raw: f.raw }]));
++  console.log(`MUSIC FILES ${JSON.stringify(report)} rendered in ${renderMs} ms`);
++  mkdirSync('test-results', { recursive: true });
++  writeFileSync('test-results/music-files.measure.json', JSON.stringify({ renderMs, files: report }, null, 2));
++  expect(Object.keys(files)[0]).toBe('north-pole-gp');
++  for (const [id, f] of Object.entries(others)) {
++    expect(f.gainDb, id).toBe(-8);
++    expect(Number.isFinite(f.rmsDb), `${id} bed RMS reported`).toBe(true);
++    expect(f.masterPeakDb, `${id} with the crowd and 4 one-shots`).toBeLessThanOrEqual(-1);
++    expect(f.seamStep, `${id} seam`).toBeLessThanOrEqual(f.maxStep);
++  }
++});
+diff --git a/e2e/journey-budget.spec.ts b/e2e/journey-budget.spec.ts
+index 66c56a4..fba5130 100644
+--- a/e2e/journey-budget.spec.ts
++++ b/e2e/journey-budget.spec.ts
+@@ -1,5 +1,6 @@
+-// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and, for WI-20261218-01 (Brief v2 Q-103,
+-// orchestrator ruling), at most 64,213 B of gzipped JavaScript over 8c2f911's recorded figure (spike/merge-base-js-8c2f911.json).
++// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and, for WI-20261220-01 AC-FE-06 a
++// (NFR-62, Q-102 (b)), at most 1,024 B of gzipped JavaScript over e629d2a's recorded 475,554 B with the three music files,
++// plus 100 B for each further .mp3 in dist/music/ (docs/delivery/WI-20261218-01/merge-base-js-e629d2a.json).
+ // Node-side: it reads the production build in dist/ that the e2e web server just built.
+ import { expect, test } from '@playwright/test';
+ import { execFileSync } from 'node:child_process';
+@@ -8,22 +9,22 @@ import { join } from 'node:path';
+ import { gzipSync } from 'node:zlib';
+ 
+ const ROOT = process.cwd(); // playwright runs from the repository root
+-const SPIKE = join(ROOT, 'docs/delivery/WI-20261211-01/spike');
+ const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+ 
+-test('budget: no image added under public/, added gzipped JavaScript ≤ 62.7 KB against 8c2f911', () => {
++test('budget: no image added under public/, added gzipped JavaScript ≤ 1,024 B + 100 B per file over three against e629d2a', () => {
+   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
+   const added = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/').split('\n').filter(Boolean);
+   expect(added.filter((f) => /\.(png|webp|jpe?g|gif|svg|avif)$/i.test(f))).toEqual([]);
+-  // SB-WI-20261218-01-v1 AC-FE-06 a (A-463): the JS base is the journey's recorded 8c2f911 figure, whatever the merge base.
+-  const recorded = join(SPIKE, 'merge-base-js-8c2f911.json');
+-  expect(existsSync(recorded), `${recorded}: the journey's recorded JS base`).toBe(true);
++  const recorded = join(ROOT, 'docs/delivery/WI-20261218-01/merge-base-js-e629d2a.json');
++  expect(existsSync(recorded), `${recorded}: the JS base Virgo set under Q-102 (b)`).toBe(true);
+   const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(recorded, 'utf8')) as { ref: string; gzipBytes: number };
+   const assets = join(ROOT, 'dist/assets');
+   const head = readdirSync(assets)
+     .filter((f) => f.endsWith('.js'))
+     .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
+-  console.log(`AC-FE-15 b: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${((head - baseBytes) / 1024).toFixed(1)} KB`);
+-  // SB-WI-20261218-01-v2 Q-103: for this item the bound is the measured growth at 0b1bff7, 64,213 B (62.7 KB), not 40 KB.
+-  expect(head - baseBytes).toBeLessThanOrEqual(64_213);
++  const n = readdirSync(join(ROOT, 'dist/music')).filter((f) => /\.mp3$/i.test(f)).length;
++  const bound = 1_024 + 100 * Math.max(0, n - 3);
++  console.log(`AC-FE-06 a: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${head - baseBytes} B, bound ${bound} B with ${n} music files`);
++  test.info().annotations.push({ type: 'added-gzip-js-bytes', description: String(head - baseBytes) });
++  expect(head - baseBytes).toBeLessThanOrEqual(bound);
+ });

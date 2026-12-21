@@ -1,0 +1,788 @@
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index 8635ea6..37e85b0 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -465,9 +465,44 @@ test.describe('AC-FE-05: race music', () => {
+ // WI-20261216-01 v2 AC-FE-12 a, b, c (FR-128 to FR-131, NFR-60): the file track's status line by the dropdown.
+ const musicStatus = (page: Page) => page.locator('#setup-music-status');
+ const LOADING = { vi: 'Đang tải nhạc…', en: 'Loading music…' };
+-const FAILED = { vi: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', en: "Couldn't load the music; Race beat will play. Pick it again to retry." };
++// WI-20261221-01 FR-151, word for word
++const FAILED = { vi: 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.', en: "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry." };
+ 
+ test.describe('AC-FE-12: race music file status', () => {
++  test('WI-20261221-01 AC-FE-04 (b) music status at load: Loading music shows while the default downloads and clears when the download ends, before any tap', async ({ page }) => {
++    let release!: () => void;
++    const held = new Promise<void>((r) => (release = r));
++    await page.route(fileOf(FIRST), async (route) => {
++      await held;
++      await route.continue();
++    });
++    await openApp(page, '', 'ok', 'keep'); // no tap: the Rules card stays, so the context is never unlocked
++    await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 15_000 });
++    await expect(musicStatus(page)).toHaveAttribute('role', 'status');
++    release();
++    await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 }); // fetched: no line, though decoding waits for the tap (A-508)
++    expect(await page.evaluate(() => (window as unknown as { __audioState: { context_state: string } }).__audioState.context_state)).toBe('none');
++    await continueRules(page);
++    await expect(music(page)).toHaveValue(FIRST);
++    await expect(musicStatus(page)).toHaveText('');
++  });
++
++  test('WI-20261221-01 AC-FE-04 (b) music status at load: a tap during the default\'s download keeps the line until the file is ready', async ({ page }) => {
++    let release!: () => void;
++    const held = new Promise<void>((r) => (release = r));
++    await page.route(fileOf(FIRST), async (route) => {
++      await held;
++      await route.continue();
++    });
++    await openApp(page); // the Continue tap unlocks while the download is held
++    await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 15_000 });
++    await evidence(page, 'setup-music-default-loading-vi');
++    release();
++    await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
++    await expect(music(page)).toHaveValue(FIRST);
++    await evidence(page, 'setup-music-default-success-vi');
++  });
++
+   test('(a, b) music status: a pick shows Loading music at once, a polite status, cleared when ready', async ({ page }) => {
+     let release!: () => void;
+     const held = new Promise<void>((r) => (release = r));
+diff --git a/e2e/audio-budget.spec.ts b/e2e/audio-budget.spec.ts
+index f916d13..6ad8403 100644
+--- a/e2e/audio-budget.spec.ts
++++ b/e2e/audio-budget.spec.ts
+@@ -63,14 +63,17 @@ test('TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzippe
+   for (const x of sizes) expect(readFileSync(join(DIST, m[x.key]!.file), 'utf8')).not.toMatch(/skipToResults|confirmSetup/); // A-369: engine types only
+ });
+ 
+-// WI-20261216-01 v2 AC-FE-08 c (R-024 (3), NFR-57, TC-12): no music byte before a pick.
+-test('TC-09 budget music: from page load to GO with Race beat, no request goes to music/', async ({ page }) => {
+-  const seen: string[] = [];
+-  page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r.url()));
++// WI-20261221-01 AC-FE-04 c (FR-149, NFR-66): from page load to GO, exactly one request to music/: a plain GET of the
++// first track's file, the default, with no query and no body.
++test('TC-09 budget music: from page load to GO, exactly one request to music/, a plain GET of the first track\'s file', async ({ page }) => {
++  const src = join(process.cwd(), 'public/music');
++  const [first] = listMusic(readdirSync(src, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: 0 })), RESERVED).tracks;
++  const seen: { url: string; method: string; body: string | null }[] = [];
++  page.on('request', (r) => /\/music\//.test(r.url()) && seen.push({ url: r.url(), method: r.method(), body: r.postData() }));
+   await openApp(page, '?seed=21');
+   await audioLoaded(page);
+   await toReady(page, names(3), 30);
+   await startButton(page).click();
+   await flowIs(page, 'Racing', 10_000);
+-  expect(seen).toEqual([]);
++  expect(seen).toEqual([{ url: new URL(first!.file, page.url()).href, method: 'GET', body: null }]);
+ });
+diff --git a/e2e/audio-file.spec.ts b/e2e/audio-file.spec.ts
+index 16f5bf5..07b2083 100644
+--- a/e2e/audio-file.spec.ts
++++ b/e2e/audio-file.spec.ts
+@@ -1,105 +1,29 @@
+-// WI-20261216-01 v2 AC-FE-12 (FR-128 to FR-134, NFR-57, NFR-60, Story 8.3, TC-12): Virgo's "North Pole GP" file track
+-// in the app: fetched only when picked, one plain GET, played as C4 once decoded, and "Race beat" when it cannot load.
+-import { expect, test, type Browser, type Page, type Request, type Route } from '@playwright/test';
++// WI-20261221-01 AC-FE-05 e, AC-FE-06 (FR-150, FR-151, Q-112): a file track in the app. A pick is one plain GET; a file
++// not decoded at GO joins the race late; a file that cannot load or decode leaves the race silent with FR-151's message.
++// WI-20261216-01 and WI-20261220-01 cases that expected the "Race beat" fallback are rewritten here: there is no fallback.
++import { expect, test, type Page, type Request, type Route } from '@playwright/test';
+ import { evidence, flowIs, names, openApp, startButton, toReady } from './app-helpers';
+-import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, type CueLogEntry } from './audio-helpers';
++import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, type CueLogEntry } from './audio-helpers';
+ 
+ test.use(AUTOPLAY_LAUNCH);
+ test.setTimeout(150_000);
+ 
+-const SEED = 4602; // WI-05 TC-01's race: its final stretch starts before the first crossing (Q-25)
+-const FILE = '**/music/north-pole-gp.mp3';
+-type Entry = CueLogEntry & { tune?: string; fallback_from?: string };
++const SEED = 4602;
++const DEFAULT = '**/music/north-pole-gp.mp3'; // the first track today (FR-145)
++const HOWL = '**/music/werewolf-howl.mp3';
++const FAILED_VI = 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.'; // FR-151, word for word
++type Entry = CueLogEntry & { tune?: string };
+ const music = (page: Page) => page.locator('#setup-music');
+ const status = (page: Page) => page.locator('#setup-music-status');
+-const musicRequests = (page: Page) => {
++const requestsTo = (page: Page, file: RegExp) => {
+   const seen: Request[] = [];
+-  page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r));
++  page.on('request', (r) => file.test(new URL(r.url()).pathname) && seen.push(r));
+   return seen;
+ };
++const c4Log = async (page: Page) => ((await audioLog(page)) as Entry[]).filter((e) => e.cue === 'C4');
+ 
+-/** The seed 4602 race at 30 s with `track` picked, run to the Podium with no Skip; the cue log and the podium names. */
+-async function raceWith(page: Page, track: string, waitReady = true) {
+-  await openApp(page, `?seed=${SEED}`);
+-  await audioLoaded(page);
+-  await music(page).selectOption(track);
+-  if (track !== 'race-beat' && waitReady) await expect(status(page)).toHaveText('', { timeout: 30_000 });
+-  await toReady(page, names(8), 30);
+-  await startButton(page).click();
+-  await flowIs(page, 'FinalStretch', 60_000);
+-  await expect.poll(async () => (await audioState(page))!.bed).toBe('C5');
+-  await flowIs(page, 'Podium', 90_000);
+-  return { log: (await audioLog(page)) as Entry[], podium: await page.locator('.podium-name').allTextContents() };
+-}
+-async function inContext<T>(browser: Browser, f: (page: Page) => Promise<T>): Promise<T> {
+-  const ctx = await browser.newContext();
+-  try {
+-    return await f(await ctx.newPage());
+-  } finally {
+-    await ctx.close();
+-  }
+-}
+-
+-test('music file (a, b, e): picking North Pole GP makes one plain GET to music/north-pole-gp.mp3; the status clears when it is ready', async ({ page }) => {
+-  const seen = musicRequests(page);
+-  await openApp(page);
+-  await audioLoaded(page);
+-  await expect(music(page).locator('option').nth(6)).toHaveText('North Pole GP');
+-  expect(seen).toHaveLength(0);
+-  await music(page).selectOption('north-pole-gp');
+-  await expect(status(page)).toHaveText('Đang tải nhạc…', { timeout: 100 });
+-  await expect(status(page)).toHaveText('', { timeout: 30_000 });
+-  expect(seen).toHaveLength(1);
+-  const r = seen[0]!;
+-  expect(new URL(r.url()).pathname).toMatch(/\/music\/north-pole-gp\.mp3$/);
+-  expect(new URL(r.url()).search).toBe('');
+-  expect(r.method()).toBe('GET');
+-  expect(r.postData()).toBeNull();
+-  await music(page).selectOption('race-beat');
+-  await music(page).selectOption('north-pole-gp'); // released on the pick-away, so fetched again (AC-FE-10 e)
+-  await expect(status(page)).toHaveText('', { timeout: 30_000 });
+-  expect(seen.length).toBeLessThanOrEqual(2);
+-});
+-
+-test('music file (d): decoded, it plays as C4 within 100 ms of GO and C5 replaces it at the final stretch', async ({ page }) => {
+-  const { log } = await raceWith(page, 'north-pole-gp');
+-  const c4 = log.filter((e) => e.cue === 'C4');
+-  expect(c4).toEqual([expect.objectContaining({ action: 'start', tune: 'north-pole-gp' })]);
+-  expect(c4[0]).not.toHaveProperty('fallback_from');
+-  expect(c4[0]!.start_at! - c4[0]!.event_at).toBeLessThanOrEqual(100);
+-  expect(log.find((e) => e.cue === 'C5' && e.action === 'start')!.seq).toBeGreaterThan(c4[0]!.seq);
+-  expect(log.filter((e) => e.action === 'drop')).toEqual([]);
+-  expectLatency(log);
+-  await evidence(page, 'audio-music-file-podium');
+-});
+-
+-test('music file (c): with the request aborted, the failure text shows and the race plays Race beat on time with the same places', async ({ browser }) => {
+-  const failed = await inContext(browser, async (page) => {
+-    await page.route(FILE, (route) => route.abort());
+-    await openApp(page, `?seed=${SEED}`);
+-    await audioLoaded(page);
+-    await music(page).selectOption('north-pole-gp');
+-    await expect(status(page)).toHaveText('Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', { timeout: 15_000 });
+-    await page.close();
+-    const again = await page.context().newPage();
+-    await again.route(FILE, (route) => route.abort());
+-    return raceWith(again, 'north-pole-gp', false);
+-  });
+-  const c4 = failed.log.filter((e) => e.cue === 'C4');
+-  expect(c4).toEqual([expect.objectContaining({ action: 'start', tune: 'race-beat', fallback_from: 'north-pole-gp' })]);
+-  expect(c4[0]!.start_at! - c4[0]!.event_at).toBeLessThanOrEqual(100);
+-  expectLatency(failed.log);
+-  const beat = await inContext(browser, (page) => raceWith(page, 'race-beat'));
+-  expect(failed.podium.length).toBeGreaterThan(0);
+-  expect(failed.podium).toEqual(beat.podium);
+-});
+-
+-// WI-20261220-01 AC-FE-05 (FR-140, FR-141, FR-129 to FR-134, Story 8.4 scenarios 1 and 3): a folder file, "Werewolf Howl",
+-// behaves as North Pole GP does: one plain GET on the pick, C4 once decoded, "Race beat" when it cannot load or decode.
+-const HOWL = '**/music/werewolf-howl.mp3';
+-
+-test('folder file (a): picking Werewolf Howl makes one GET to music/werewolf-howl.mp3 with no query and no body', async ({ page }) => {
+-  const seen = musicRequests(page);
++test('music file (a): picking Werewolf Howl makes one plain GET with no query and no body; the status clears when it is ready', async ({ page }) => {
++  const seen = requestsTo(page, /\/music\/werewolf-howl\.mp3$/);
+   await openApp(page);
+   await audioLoaded(page);
+   await expect(music(page).locator('option[value="werewolf-howl"]')).toHaveText('Werewolf Howl');
+@@ -111,38 +35,62 @@ test('folder file (a): picking Werewolf Howl makes one GET to music/werewolf-how
+   await evidence(page, 'setup-music-howl-success');
+   expect(seen).toHaveLength(1);
+   const r = seen[0]!;
+-  expect(new URL(r.url()).pathname).toMatch(/\/music\/werewolf-howl\.mp3$/);
+   expect(new URL(r.url()).search).toBe('');
+   expect(r.method()).toBe('GET');
+   expect(r.postData()).toBeNull();
+ });
+ 
+-test('folder file (b): the seed 4602 race at 30 s logs C4 start with tune werewolf-howl within 100 ms of GO', async ({ page }) => {
+-  const { log } = await raceWith(page, 'werewolf-howl');
+-  const c4 = log.filter((e) => e.cue === 'C4');
+-  expect(c4).toEqual([expect.objectContaining({ action: 'start', tune: 'werewolf-howl' })]);
+-  expect(c4[0]).not.toHaveProperty('fallback_from');
+-  expect(c4[0]!.start_at! - c4[0]!.event_at).toBeLessThanOrEqual(100);
+-  expectLatency(log);
+-});
+-
+ for (const [name, answer] of [
+-  ['(c) the request aborted', (route: Route) => route.abort()],
+-  ['(c2) a 200 answer that is not audio', (route: Route) => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'this is not an mp3 file' })],
++  ['the request aborted', (route: Route) => route.abort()],
++  ['a 200 answer that is not audio', (route: Route) => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'this is not an mp3 file' })],
+ ] as const) {
+-  test(`folder file ${name}: the failure line shows and C4 starts on time with race-beat, fallback_from werewolf-howl`, async ({ page }) => {
++  test(`AC-FE-06 failure, ${name}: FR-151's message shows, the race runs silent, the pick stays, and picking again makes one new GET`, async ({ page }) => {
++    const seen = requestsTo(page, /\/music\/werewolf-howl\.mp3$/);
+     await page.route(HOWL, answer);
+     await openApp(page, `?seed=${SEED}`);
+     await audioLoaded(page);
+     await music(page).selectOption('werewolf-howl');
+-    await expect(status(page)).toHaveText('Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', { timeout: 15_000 });
+-    if (name.startsWith('(c)')) await evidence(page, 'setup-music-howl-error');
++    await expect(status(page)).toHaveText(FAILED_VI, { timeout: 15_000 });
++    if (name.includes('aborted')) await evidence(page, 'setup-music-howl-error');
+     await toReady(page, names(8), 30);
+     await startButton(page).click();
+-    await flowIs(page, 'Racing', 30_000);
+-    await expect.poll(async () => (await audioLog(page)).some((e) => e.cue === 'C4'), { timeout: 15_000 }).toBe(true);
+-    const c4 = ((await audioLog(page)) as Entry[]).filter((e) => e.cue === 'C4');
+-    expect(c4).toEqual([expect.objectContaining({ action: 'start', tune: 'race-beat', fallback_from: 'werewolf-howl' })]);
+-    expect(c4[0]!.start_at! - c4[0]!.event_at).toBeLessThanOrEqual(100);
++    await flowIs(page, 'Podium', 90_000); // the whole race runs, on time, with no music
++    const c4 = await c4Log(page);
++    expect(c4.filter((e) => e.action === 'start')).toEqual([]);
++    expect(c4).toEqual([expect.objectContaining({ action: 'drop', reason: 'not-ready' })]);
++    expect(JSON.stringify(await audioLog(page))).not.toMatch(/fallback_from|race-beat/);
++    await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
++    await expect(music(page)).toHaveValue('werewolf-howl'); // the pick is kept
++    await expect(status(page)).toHaveText(FAILED_VI);
++    expect(seen).toHaveLength(1);
++    await music(page).selectOption('werewolf-start');
++    await music(page).selectOption('werewolf-howl');
++    await expect(status(page)).toHaveText(FAILED_VI, { timeout: 15_000 });
++    expect(seen).toHaveLength(2); // one new GET for the re-pick
+   });
+ }
++
++test('AC-FE-05 (e) late start: the default\'s response held past GO and released in Racing logs a not-ready drop, then a late start of north-pole-gp', async ({ page }) => {
++  let release!: () => void;
++  const held = new Promise<void>((r) => (release = r));
++  await page.route(DEFAULT, async (route) => {
++    await held;
++    await route.continue();
++  });
++  await openApp(page, `?seed=${SEED}`);
++  await audioLoaded(page);
++  await expect(music(page)).toHaveValue('north-pole-gp');
++  await expect(status(page)).toHaveText('Đang tải nhạc…');
++  await toReady(page, names(8), 60);
++  await startButton(page).click();
++  await flowIs(page, 'Racing', 30_000);
++  await expect.poll(async () => (await c4Log(page)).length, { timeout: 10_000 }).toBe(1);
++  release();
++  await expect.poll(async () => (await c4Log(page)).map((e) => [e.action, e.reason, e.tune ?? null]), { timeout: 30_000 }).toEqual([
++    ['drop', 'not-ready', null],
++    ['start', 'late', 'north-pole-gp'],
++  ]);
++  await evidence(page, 'audio-music-late-start');
++});
+diff --git a/src/app/audio/file.test.ts b/src/app/audio/file.test.ts
+index 050539b..ed1282c 100644
+--- a/src/app/audio/file.test.ts
++++ b/src/app/audio/file.test.ts
+@@ -3,6 +3,7 @@
+ import { describe, expect, it, vi } from 'vitest';
+ import { createAudio, type AudioEnv } from './index';
+ import { dB, FakeAudioContext, type FakeNode } from './test-support/fake-audio';
++import type { CueView } from './cues';
+ import { fakeDoc, gainToOut, sources, toGo, view } from './test-support/audio-env';
+ import { FILES, isFileTrack, TRACKS } from './tunes';
+ 
+@@ -29,6 +30,11 @@ function setup(ctx: FakeAudioContext | null = new FakeAudioContext()) {
+ const c4 = (ctx: FakeAudioContext) => sources(ctx).filter((s) => s.loop)[0]!; // C6, also looped, starts after it
+ const lastC4 = (ctx: FakeAudioContext, from: number) => sources(ctx).filter((s) => s.loop).slice(from)[0]!;
+ const c4Starts = (audio: ReturnType<typeof setup>['audio']) => audio.log.filter((e) => e.cue === 'C4' && e.action === 'start');
++const c4Log = (audio: ReturnType<typeof setup>['audio']) => audio.log.filter((e) => e.cue === 'C4').map((e) => [e.action, e.reason, e.tune]);
++/** The sources playing a decoded file (the fake decodes to stereo; nothing else is stereo). */
++const fileSources = (ctx: FakeAudioContext) => sources(ctx).filter((s) => (s.buffer as AudioBuffer | null)?.numberOfChannels === 2);
++/** The views from GO to Results, all eight runners crossing in Finishing. */
++const PAST_GO = [view(), view({ flow: 'FinalStretch' }), view({ flow: 'Finishing', finishedCount: 8 }), view({ flow: 'Verification', finishedCount: 8 }), view({ flow: 'Podium', finishedCount: 8 }), view({ flow: 'Results', finishedCount: 8 })];
+ /** A finished race, then the next countdown into GO (C3 resets the race's track). */
+ const nextRace = (audio: ReturnType<typeof setup>['audio']) => {
+   audio.update(view({ flow: 'Finishing', finishedCount: 8 }));
+@@ -36,6 +42,149 @@ const nextRace = (audio: ReturnType<typeof setup>['audio']) => {
+   for (const v of toGo) audio.update(v);
+ };
+ 
++describe('WI-20261221-01 AC-FE-04: the default fetched at load (FR-149, NFR-66, A-508)', () => {
++  it('AC-FE-04 (a): the first setTune(TRACKS[0]) loads once before any unlock: loading, fetched when the bytes arrive, ready after attach', async () => {
++    const { audio, l, statuses } = setup(null);
++    expect(l.load).not.toHaveBeenCalled();
++    audio.setTune(TRACKS[0]!); // the shell's first call, once the module has loaded
++    audio.setTune(TRACKS[0]!);
++    expect(l.load.mock.calls).toEqual([[TRACKS[0]]]);
++    expect(audio.trackStatus(TRACKS[0]!)).toBe('loading');
++    l.ok();
++    await settle();
++    expect(audio.trackStatus(TRACKS[0]!)).toBe('fetched');
++    const ctx = new FakeAudioContext();
++    audio.attach(ctx.asContext);
++    await settle();
++    expect(ctx.decoded).toBe(1);
++    expect(audio.trackStatus(TRACKS[0]!)).toBe('ready');
++    expect(statuses).toEqual([[TRACKS[0], 'loading'], [TRACKS[0], 'fetched'], [TRACKS[0], 'ready']]);
++  });
++
++  it('AC-FE-04 (b): a pick after the unlock goes from loading straight to ready; a pick before it behaves as the default', async () => {
++    const after = setup();
++    after.audio.setTune(TRACKS.at(-1)!);
++    after.l.ok();
++    await settle();
++    expect(after.statuses).toEqual([[TRACKS.at(-1), 'loading'], [TRACKS.at(-1), 'ready']]);
++    const before = setup(null);
++    before.audio.setTune(TRACKS.at(-1)!);
++    before.l.ok();
++    await settle();
++    before.audio.attach(new FakeAudioContext().asContext);
++    await settle();
++    expect(before.statuses).toEqual([[TRACKS.at(-1), 'loading'], [TRACKS.at(-1), 'fetched'], [TRACKS.at(-1), 'ready']]);
++  });
++
++  it('AC-FE-04: a failed fetch before the unlock is failed, never fetched', async () => {
++    const { audio, l, statuses } = setup(null);
++    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
++    audio.setTune(TRACKS[0]!);
++    l.fail();
++    await settle();
++    expect(statuses).toEqual([[TRACKS[0], 'loading'], [TRACKS[0], 'failed']]);
++    err.mockRestore();
++  });
++});
++
++describe('WI-20261221-01 AC-FE-05: late start (FR-150, Q-112)', () => {
++  it('AC-FE-05 (a): GO with the file undecoded logs a C4 drop, not-ready; with no context, locked; nothing plays', () => {
++    const { ctx, audio } = setup();
++    audio.setTune(NPG);
++    for (const v of toGo) audio.update(v);
++    expect(c4Log(audio)).toEqual([['drop', 'not-ready', undefined]]);
++    expect(fileSources(ctx!)).toEqual([]);
++    const locked = setup(null);
++    locked.audio.setTune(NPG);
++    for (const v of toGo) locked.audio.update(v);
++    expect(c4Log(locked.audio)).toEqual([['drop', 'locked', undefined]]);
++  });
++
++  it.each(PAST_GO.map((v, i) => [v.flow, i] as const))('AC-FE-05 (b): decoded during %s, the picked file starts late, from its start', async (_flow, i) => {
++    const { ctx, audio, l } = setup();
++    audio.setTune(NPG);
++    for (const v of [...toGo, ...PAST_GO.slice(1, i + 1)]) audio.update(v);
++    l.ok();
++    await settle();
++    expect(c4Log(audio).at(-1)).toEqual(['start', 'late', NPG]);
++    const src = fileSources(ctx!);
++    expect(src).toHaveLength(1);
++    expect(src[0]!.startedAt).toBe(ctx!.currentTime); // from its start, now
++  });
++
++  it('AC-FE-05 (b): the unlock after GO decodes and starts the music late', async () => {
++    const { audio, l } = setup(null);
++    audio.setTune(NPG);
++    l.ok();
++    await settle();
++    for (const v of toGo) audio.update(v);
++    audio.attach(new FakeAudioContext().asContext);
++    await settle();
++    expect(c4Log(audio)).toEqual([['drop', 'locked', undefined], ['start', 'late', NPG]]);
++  });
++
++  const cutters: [string, CueView[]][] = [
++    ['a confirmed stop', [view({ flow: 'Cancelled', command: 'stop' })]],
++    ['Race again', [view({ flow: 'Results', finishedCount: 8 }), view({ flow: 'Ready', command: 'raceAgain' })]],
++    ['New race', [view({ flow: 'Results', finishedCount: 8 }), view({ flow: 'Rules', command: 'newRace' })]],
++  ];
++  it.each(cutters)('AC-FE-05 (c): decoded after %s, nothing starts', async (_name, views) => {
++    const { ctx, audio, l } = setup();
++    audio.setTune(NPG);
++    for (const v of [...toGo, ...views]) audio.update(v);
++    l.ok();
++    await settle();
++    expect(c4Starts(audio)).toEqual([]);
++    expect(fileSources(ctx!)).toEqual([]);
++  });
++
++  it('AC-FE-05 (d): decoded while hidden, nothing starts until the tab returns; then it starts late', async () => {
++    const { audio, l, d } = setup();
++    audio.setTune(NPG);
++    for (const v of toGo) audio.update(v);
++    d.set('hidden');
++    l.ok();
++    await settle();
++    expect(c4Starts(audio)).toEqual([]);
++    d.set('visible');
++    audio.update(view());
++    expect(c4Log(audio).at(-1)).toEqual(['start', 'late', NPG]);
++  });
++});
++
++describe('WI-20261221-01 AC-FE-06: a failed file (FR-151)', () => {
++  it('AC-FE-06 (a), (c): a failed fetch or decode leaves the race silent: a not-ready drop, no C4 start, no fallback field', async () => {
++    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
++    for (const how of ['fetch', 'decode'] as const) {
++      const { ctx, audio, l } = setup();
++      if (how === 'decode') ctx!.decodeAudioData = () => Promise.reject(new Error('not audio'));
++      audio.setTune(NPG);
++      if (how === 'fetch') l.fail();
++      else l.ok();
++      await settle();
++      expect(audio.trackStatus(NPG), how).toBe('failed');
++      for (const v of [...toGo, ...PAST_GO.slice(1)]) audio.update(v);
++      expect(c4Starts(audio), how).toEqual([]);
++      expect(c4Log(audio), how).toEqual([['drop', 'not-ready', undefined]]);
++      expect(JSON.stringify(audio.log), how).not.toMatch(/fallback_from|race-beat/);
++      expect(fileSources(ctx!), how).toEqual([]);
++    }
++    err.mockRestore();
++  });
++
++  it('AC-FE-06 (b): the failed track picked again after another fetches once more', async () => {
++    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
++    const { audio, l } = setup();
++    audio.setTune(NPG);
++    l.fail();
++    await settle();
++    audio.setTune(OTHER);
++    audio.setTune(NPG);
++    expect(l.load.mock.calls.map(([t]) => t)).toEqual([NPG, OTHER, NPG]);
++    err.mockRestore();
++  });
++});
++
+ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
+   it('(a) setTune(north-pole-gp) fetches once per pick and decodes; no other track fetches', async () => {
+     const { ctx, audio, l } = setup();
+@@ -71,7 +220,7 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
+     expect(l.load).toHaveBeenCalledTimes(1);
+     l.ok();
+     await settle();
+-    expect(audio.trackStatus(NPG)).toBe('loading');
++    expect(audio.trackStatus(NPG)).toBe('fetched');
+     const ctx = new FakeAudioContext();
+     audio.attach(ctx.asContext);
+     await settle();
+@@ -79,26 +228,6 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
+     expect(audio.trackStatus(NPG)).toBe('ready');
+   });
+ 
+-  it('(c) not ready at the first C4: the internal C4 plays the whole race with fallback_from, even once the file is ready and after a hidden tab', async () => {
+-    const { ctx, audio, l, d } = setup();
+-    audio.setTune(NPG);
+-    for (const v of toGo) audio.update(v);
+-    expect((c4(ctx!).buffer as AudioBuffer).numberOfChannels).toBe(1);
+-    expect(c4Starts(audio)).toEqual([expect.objectContaining({ fallback_from: NPG })]);
+-    l.ok();
+-    await settle();
+-    expect(audio.trackStatus(NPG)).toBe('ready');
+-    // the tab hides and shows in the same race: the internal C4 keeps playing, and nothing switches to the file
+-    const playing = c4(ctx!);
+-    d.set('hidden');
+-    d.set('visible');
+-    audio.update(view());
+-    expect(playing.stoppedAt).toBeNull();
+-    expect(audio.state.bed).toBe('C4');
+-    expect(sources(ctx!).filter((s) => (s.buffer as AudioBuffer | null)?.numberOfChannels === 2)).toEqual([]);
+-    for (const e of c4Starts(audio)) expect(e).toMatchObject({ fallback_from: NPG });
+-  });
+-
+   it('(c) ready at the first C4: the race plays the decoded file at its fixed gain, looped, and logs its ID without fallback_from', async () => {
+     const { ctx, audio, l } = setup();
+     audio.setTune(NPG);
+@@ -114,22 +243,10 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
+     expect(buf.getChannelData(1)[0]).toBe(0); // the 10 ms fades at both ends
+     expect(buf.getChannelData(1).at(-1)).toBe(0);
+     const [entry] = c4Starts(audio);
+-    expect(entry).toMatchObject({ tune: NPG });
++    expect(entry).toMatchObject({ tune: NPG, reason: null });
+     expect(entry).not.toHaveProperty('fallback_from');
+   });
+ 
+-  it('(c) a race that fell back plays the file in the next race once it is ready', async () => {
+-    const { ctx, audio, l } = setup();
+-    audio.setTune(NPG);
+-    for (const v of toGo) audio.update(v);
+-    l.ok();
+-    await settle();
+-    const before = sources(ctx!).filter((s) => s.loop).length;
+-    nextRace(audio);
+-    expect((lastC4(ctx!, before).buffer as AudioBuffer).numberOfChannels).toBe(2);
+-    expect(c4Starts(audio).map((e) => [e.tune, e.fallback_from])).toEqual([[undefined, NPG], [NPG, undefined]]);
+-  });
+-
+   it('(d) after a failed fetch, another track then north-pole-gp fetches again; the same ID alone does not', async () => {
+     const { audio, l } = setup();
+     audio.setTune(NPG);
+diff --git a/src/app/audio/index.ts b/src/app/audio/index.ts
+index 3ab0b88..00a0bda 100644
+--- a/src/app/audio/index.ts
++++ b/src/app/audio/index.ts
+@@ -17,15 +17,14 @@ export interface CueLogEntry {
+   offset_ms: number;
+   start_at: number | null;
+   ramp_end_at: number | null;
+-  reason: 'locked' | 'hidden' | 'catch-up' | null;
+-  /** The track ID that played, on C4 start entries only (FR-127, A-412); never a display name. */
++  /** `not-ready`: GO came before the file was decoded; `late`: it started once decoded (FR-150, Q-06). */
++  reason: 'locked' | 'hidden' | 'catch-up' | 'not-ready' | 'late' | null;
++  /** The picked file track's ID, on C4 start entries only (FR-127 as restated); never a display name. */
+   tune?: TrackId;
+-  /** v2, Q-84: the picked file track that was not ready at the race's first C4; the internal C4 recipe plays instead (until T-FE-04). */
+-  fallback_from?: FileTrackId;
+ }
+ 
+-/** A file track's readiness (AC-FE-10 b); synthesised tracks are always ready. */
+-export type TrackStatus = 'loading' | 'ready' | 'failed';
++/** A file track's readiness (AC-FE-10 b). `fetched`: the bytes are in, the decode waits for the unlock (A-508). */
++export type TrackStatus = 'loading' | 'fetched' | 'ready' | 'failed';
+ 
+ export interface AudioState {
+   context_state: 'none' | 'suspended' | 'running';
+@@ -41,7 +40,7 @@ export interface Audio {
+   setMuted(on: boolean): void;
+   /** The race music for the next C4 (A-413); idempotent, and a C4 already playing keeps its buffer. */
+   setTune(track: TrackId): void;
+-  /** `ready` for a synthesised track; for a file track `loading`, `ready` or `failed` (also when not picked). */
++  /** `loading`, `fetched`, `ready` or `failed` (also when not picked). */
+   trackStatus(track: TrackId): TrackStatus;
+   /** Called on each status change of a file track; errors are logged (A-315). */
+   onTrackStatus: ((track: FileTrackId, status: TrackStatus) => void) | null;
+@@ -111,17 +110,27 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+   let tune: TrackId | null = null;
+   /** The one file track held (A-454): its fetch and decode, then its prepared buffer while it stays picked. */
+   let file: { track: FileTrackId; status: TrackStatus; buffer: AudioBuffer | null } | null = null;
+-  /** AC-FE-10 c: what this race's C4 plays, fixed at its first C4; cleared at GO (C3). */
+-  let race: { tune?: TrackId; fallback_from?: FileTrackId } | null = null;
++  /** FR-147: the music should be playing, from GO until a cut. */
++  let wants = false;
++  /** A-509: the file was decoded at GO, so a start on the tab's return is a catch-up, not late. */
++  let decodedAtGo = false;
+   let gotContext!: (c: BaseAudioContext) => void;
+   const context = new Promise<BaseAudioContext>((r) => (gotContext = r)); // Q-11: the decode waits for the unlock
+   const load = env.load ?? loadFile;
+ 
+-  const raceTrack = () =>
+-    (race ??= tune !== null && file?.track === tune && file.status === 'ready' ? { tune } : tune !== null ? { fallback_from: tune } : {});
++  /** The picked file is decoded and held. Options are locked from GO, so the pick is the race's track (Q-02). */
++  const ready = () => tune !== null && file?.track === tune && file.buffer !== null;
+ 
+   const entry = (cue: CueId, action: CueLogEntry['action'], eventAt: number, offset: number, extra: Partial<CueLogEntry> = {}) =>
+-    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? raceTrack() : {}) });
++    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? { tune: tune! } : {}) });
++
++  /** FR-150: a C4 start after GO, once the file is decoded (`late`) or the tab is back (`catch-up`). */
++  const startLate = (reason: 'late' | 'catch-up') => {
++    if (!mixer || !ctx || !ready() || mixer.bed === 'C4') return;
++    mixer.play('C4', ctx.currentTime);
++    const t = env.now();
++    entry('C4', 'start', t, 0, { start_at: t, reason });
++  };
+ 
+   const notify = (t: FileTrackId, s: TrackStatus) => {
+     try {
+@@ -143,9 +152,11 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+       if (!buffer) console.error('audio: music file unavailable', e);
+       [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
+       notify(t, me.status);
++      if (buffer && wants && !hidden) startLate('late'); // Q-112: start when ready; a hidden tab waits for its return
+     };
+     load(t)
+       .then(async (bytes) => {
++        if (!ctx && file === me) notify(t, (me.status = 'fetched')); // A-508: the download ended; decoding waits for the tap
+         const c = await context;
+         // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
+         if (file !== me || tune !== t) return null;
+@@ -154,13 +165,9 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+       .then((b) => settle(b), (e: unknown) => settle(null, e));
+   };
+ 
+-  /** C4 plays the race's track: the decoded file, or a synthesised recipe; every other cue as WI-05 built it. */
+-  const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => {
+-    if (cue !== 'C4') return synthVoice(x, cue, out, at, note);
+-    const r = raceTrack();
+-    if (r.tune !== undefined && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune]!, out, at);
+-    return synthVoice(x, cue, out, at, note);
+-  };
++  /** C4 plays the decoded file, only ever started when ready(); every other cue as WI-05 built it (until T-FE-05). */
++  const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) =>
++    cue === 'C4' ? fileVoice(x, file!.buffer!, FILES[file!.track]!, out, at) : synthVoice(x, cue, out, at, note);
+ 
+   const attach = (c: BaseAudioContext) => {
+     if (ctx) return;
+@@ -177,7 +184,9 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+   };
+ 
+   const track = (a: CueAction) => {
+-    if (a.cue === 'C3') [ended, stretch, race] = [false, false, null];
++    if (a.cue === 'C3') [ended, stretch] = [false, false];
++    if (a.cue === 'C4' && a.action === 'start') [wants, decodedAtGo] = [true, ready()];
++    if (a.action === 'cut' || a.cue === 'C13') wants = false; // A-506: a confirmed stop, Race again or New race
+     if (a.cue === 'C5' && a.action === 'start') stretch = true;
+     if ((a.action === 'start' && (a.cue === 'C9' || a.cue === 'C10' || a.cue === 'C13')) || a.action === 'cut' || (a.action === 'stop' && a.cue !== 'C11')) ended = true;
+   };
+@@ -187,6 +196,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+     if (!mixer || !ctx) return;
+     const at = ctx.currentTime;
+     const play = (cue: CueId) => {
++      if (cue === 'C4') return startLate(decodedAtGo ? 'catch-up' : 'late'); // A-509
+       mixer!.play(cue, at);
+       entry(cue, 'start', eventAt, 0, { start_at: env.now() });
+     };
+@@ -203,6 +213,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
+ 
+   const run = (a: CueAction, eventAt: number) => {
+     if (!mixer || !ctx) return a.action !== 'stop' && entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'locked' });
++    if (a.cue === 'C4' && a.action === 'start' && !ready()) return entry('C4', 'drop', eventAt, 0, { reason: 'not-ready' }); // FR-150
+     const at = ctx.currentTime + a.offsetMs / 1000;
+     if (a.action === 'stop') return mixer.stop(a.cue, at) && entry(a.cue, 'stop', eventAt, 0, { start_at: env.now() });
+     if (a.action === 'cut') {
+diff --git a/src/app/audio/inv1.test.ts b/src/app/audio/inv1.test.ts
+index 04b23bf..4ce6d3a 100644
+--- a/src/app/audio/inv1.test.ts
++++ b/src/app/audio/inv1.test.ts
+@@ -90,7 +90,7 @@ async function race(seed: number, mode: Mode) {
+     dnf: s.rankings?.filter((r) => r.dnf).map((r) => r.lane),
+     hash: h.get(),
+     cues: audio.log.filter((e) => e.action === 'start').length,
+-    c4: audio.log.filter((e) => e.cue === 'C4' && e.action === 'start').map((e) => [e.tune, e.fallback_from ?? null]),
++    c4: audio.log.filter((e) => e.cue === 'C4').map((e) => [e.action, e.reason, e.tune ?? null]),
+   };
+ }
+ 
+@@ -110,8 +110,8 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
+       for (const r of others) expect({ ...r, cues: 0, c4: [] }, `seed ${seed * 7919}`).toEqual({ ...first, cues: 0, c4: [] });
+       const tune = runs[4]!;
+       expect(tune.cues, 'the tune run really cued').toBeGreaterThan(6);
+-      for (const [t] of tune.c4) played.add(String(t));
+-      if (seed <= 10 && FAILING) expect(runs[5]!.c4[0], 'the failing file falls back').toEqual([undefined, FAILING]); // interim until T-FE-04: no fallback track ID
++      for (const [action, , t] of tune.c4) if (action === 'start') played.add(String(t));
++      if (seed <= 10 && FAILING) expect(runs[5]!.c4, 'the failing file leaves the race silent (FR-151)').toEqual([['drop', 'not-ready', null]]);
+     }
+     expect(cued).toBeGreaterThan(100 * 6); // the audio module really ran: ticks, GO and beds in every race
+     expect([...played].sort()).toEqual([...TRACKS].sort()); // every track, the decoded file included, really played as C4
+@@ -135,8 +135,8 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
+     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Ready', null, null));
+     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Countdown', 3, null));
+     expect(r.log.length).toBe(1);
+-    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`, and v2's `fallback_from` when it fell back
++    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`; WI-20261221-01: no fallback_from
+     const c4 = (e: (typeof r.log)[number]) => e.cue === 'C4' && e.action === 'start';
+-    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : []), ...(c4(e) && e.fallback_from ? ['fallback_from'] : [])].sort());
++    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : [])].sort());
+   });
+ });
+diff --git a/src/app/audio/unlock.test.ts b/src/app/audio/unlock.test.ts
+index 8321b6e..32033b3 100644
+--- a/src/app/audio/unlock.test.ts
++++ b/src/app/audio/unlock.test.ts
+@@ -4,11 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
+ import { createAudio } from './index';
+ import { FakeAudioContext } from './test-support/fake-audio';
+ import { fakeDoc, sources, toGo } from './test-support/audio-env';
++import { TRACKS } from './tunes';
+ 
+ vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
+ const { listenForUnlock } = await import('../shell');
+ 
+-const env = () => ({ now: () => 1000, doc: fakeDoc().doc, publish: false as const });
++const env = () => ({ now: () => 1000, doc: fakeDoc().doc, publish: false as const, load: () => Promise.resolve(new ArrayBuffer(8)) });
+ 
+ describe('createAudio unlock (AC-FE-03)', () => {
+   it('(b) before a context is attached every cue is dropped as locked, never queued', () => {
+@@ -28,9 +29,11 @@ describe('createAudio unlock (AC-FE-03)', () => {
+     expect(sources(ctx)).toEqual([]); // nothing replayed on attach
+   });
+ 
+-  it('(a) the gesture came first: the context is handed over at creation and cues play', () => {
++  it('(a) the gesture came first: the context is handed over at creation and cues play', async () => {
+     const ctx = new FakeAudioContext();
+     const audio = createAudio(ctx.asContext, false, env());
++    audio.setTune(TRACKS[0]!); // WI-20261221-01: C4 plays only a decoded file
++    await new Promise((r) => setTimeout(r, 0));
+     for (const v of toGo) audio.update(v);
+     expect(audio.log.filter((e) => e.action === 'start').map((e) => e.cue)).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6']);
+     expect(sources(ctx).length).toBe(6);
+diff --git a/src/app/audio/visibility.test.ts b/src/app/audio/visibility.test.ts
+index 3022917..3ad809d 100644
+--- a/src/app/audio/visibility.test.ts
++++ b/src/app/audio/visibility.test.ts
+@@ -7,6 +7,7 @@ import { cueView } from './cues';
+ import { createAudio } from './index';
+ import { FakeAudioContext } from './test-support/fake-audio';
+ import { fakeDoc, toGo, view } from './test-support/audio-env';
++import { TRACKS } from './tunes';
+ 
+ vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
+ const { createShell } = await import('../shell');
+@@ -145,7 +146,8 @@ describe('RV-B-04: the catch-up window only covers what the engine had to catch
+     const d = fakeDoc();
+     let t = 1000;
+     if (initiallyHidden) d.doc.visibilityState = 'hidden';
+-    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false });
++    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false, load: () => Promise.resolve(new ArrayBuffer(8)) });
++    audio.setTune(TRACKS[0]!); // WI-20261221-01: C4 plays only a decoded file
+     if (!initiallyHidden) {
+       audio.update(start);
+       d.set('hidden');
+@@ -156,8 +158,9 @@ describe('RV-B-04: the catch-up window only covers what the engine had to catch
+     return { audio, at: (ms: number) => (t = back + ms) };
+   }
+ 
+-  it('repro A: hidden 5 min on the Podium, then Race again at +1.5 s and Start: the countdown and GO play', () => {
++  it('repro A: hidden 5 min on the Podium, then Race again at +1.5 s and Start: the countdown and GO play', async () => {
+     const { audio, at } = hiddenFor(view({ flow: 'Podium', remainingMs: 4000, finishedCount: 8 }), 300_000);
++    await new Promise((r) => setTimeout(r, 0));
+     at(1500);
+     audio.update(view({ flow: 'Ready', command: 'raceAgain', remainingMs: 30_000 }));
+     for (const [ms, v] of [
+diff --git a/src/app/context.ts b/src/app/context.ts
+index 036e754..d37ae22 100644
+--- a/src/app/context.ts
++++ b/src/app/context.ts
+@@ -27,7 +27,7 @@ export interface AppContext {
+    * WI-20261216-01 v2 (AC-FE-12 b): the picked file track's state for the setup screen's status line. The setup screen
+    * sets `loading` on the pick; the shell then sets it from the audio module, or `failed` when there is no audio.
+    */
+-  musicStatus: 'idle' | 'loading' | 'ready' | 'failed';
++  musicStatus: 'idle' | 'loading' | 'fetched' | 'ready' | 'failed'; // no line for fetched (A-508)
+   /** The snapshot kept at a confirmed stop, for the standings (AC-FE-23 c); null otherwise. */
+   standings: Snapshot | null;
+   /** The flow state of the last sync, set before the screens are shown or updated. */
+diff --git a/src/app/screens/setup.ts b/src/app/screens/setup.ts
+index 7b5ec71..54e77ab 100644
+--- a/src/app/screens/setup.ts
++++ b/src/app/screens/setup.ts
+@@ -193,6 +193,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+       panel.append(list);
+     }
+ 
++    // A-508: no line for fetched, so a default fetched before the first tap clears when its download ends
+     const ms = ctx.musicStatus === 'loading' ? s.music_loading : ctx.musicStatus === 'failed' ? s.music_failed : '';
+     if (musicStatus.textContent !== ms) musicStatus.textContent = ms;
+ 
+diff --git a/src/app/strings.ts b/src/app/strings.ts
+index fb5abe9..ed7b068 100644
+--- a/src/app/strings.ts
++++ b/src/app/strings.ts
+@@ -15,7 +15,7 @@ const vi = {
+   // WI-20261216-01 FR-120, Q-62: the race-music dropdown; track names are option text only (Q-07)
+   music_label: 'Nhạc cuộc đua',
+   music_loading: 'Đang tải nhạc…',
+-  music_failed: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.',
++  music_failed: 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.', // FR-151
+   names_label: 'Người chạy, mỗi dòng một tên',
+   count: '{n} / 200',
+   names_help: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.',
+@@ -93,7 +93,7 @@ const en: AppStrings = {
+   clock_label: 'Race clock',
+   music_label: 'Race music',
+   music_loading: 'Loading music…',
+-  music_failed: "Couldn't load the music; Race beat will play. Pick it again to retry.",
++  music_failed: "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry.",
+   names_label: 'Runners, one name per line',
+   count: '{n} / 200',
+   names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',

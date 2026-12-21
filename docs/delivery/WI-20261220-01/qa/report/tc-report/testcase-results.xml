@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261220-01 QA non-browser cases" tests="10" failures="0" errors="0" skipped="2">
+  <testsuite name="WI-20261220-01 QA non-browser cases" tests="10" failures="0" errors="0" skipped="2" timestamp="2026-12-21">
+    <properties><property name="environment" value="d06c358, macOS, local build"/></properties>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-01 Folder rules on fixture entries">
+      <system-out>[[ATTACHMENT|qa-TC01.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-02 Build ship list, oversize stop, ASCII ship name">
+      <system-out>[[ATTACHMENT|qa-FE02.log]]
+[[ATTACHMENT|qa-FE14.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-06 Budget and levels">
+      <system-out>[[ATTACHMENT|qa-affected.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-07 Race identical with any track">
+      <system-out>[[ATTACHMENT|qa-TC07.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-Q06 4 MiB boundary at build">
+      <system-out>[[ATTACHMENT|qa-Q06a.log]]
+[[ATTACHMENT|qa-Q06b.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-Q07 No-Latin name stops build">
+      <system-out>[[ATTACHMENT|qa-Q07.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-Q08 Ship-name clash at build">
+      <system-out>[[ATTACHMENT|qa-Q08.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-Q10 Unknown tune refused">
+      <system-out>[[ATTACHMENT|qa-FE03.log]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-Q04 Empty state: no extra file, seven tracks">
+      <skipped message="not run"/>
+    </testcase>
+    <testcase classname="WI-20261220-01 QA non-browser cases" name="TC-Q05 Empty state: no North Pole GP, six tracks">
+      <skipped message="not run"/>
+    </testcase>
+  </testsuite>
+</testsuites>

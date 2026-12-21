@@ -1,0 +1,93 @@
+[WebServer] $ tsc --noEmit && vite build
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+Running 52 tests using 1 worker
+
+[1/52] e2e/app-setup.spec.ts:11:1 › TC-01: the roster loads at start and Setup is usable
+[2/52] e2e/app-setup.spec.ts:31:1 › Setup loading: usable at once while the roster check runs
+[3/52] e2e/app-setup.spec.ts:57:3 › TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled
+[4/52] e2e/app-setup.spec.ts:57:3 › TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled
+[5/52] e2e/app-setup.spec.ts:57:3 › TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled
+[6/52] e2e/app-setup.spec.ts:73:1 › TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_INVALID and its id
+[7/52] e2e/app-setup.spec.ts:93:3 › TC-03: Setup blocks an invalid list or clock › 201 names show "201 / 200"
+[8/52] e2e/app-setup.spec.ts:101:3 › TC-03: Setup blocks an invalid list or clock › "An" on line 2 and " an " on line 9 are both marked as duplicates
+[9/52] e2e/app-setup.spec.ts:114:3 › TC-03: Setup blocks an invalid list or clock › a 41-code-point name on line 4 is marked too long; more than 5 issues collapse
+[10/52] e2e/app-setup.spec.ts:129:3 › TC-03: Setup blocks an invalid list or clock › an empty list says so; activating the disabled button announces the reason and does nothing
+[11/52] e2e/app-setup.spec.ts:139:1 › TC-04: the credit names the roster as original and unofficial; no visible string calls a role official
+[12/52] e2e/app-setup.spec.ts:152:1 › TC-05: a reload forgets the session
+[13/52] e2e/app-setup.spec.ts:166:1 › TC-19: a name that looks like markup stays text, and no name leaves the page
+[14/52] e2e/app-setup.spec.ts:197:1 › TC-23: no fullscreen in this browser; the sound toggle only flips its state
+[15/52] e2e/app-setup.spec.ts:222:3 › AC-FE-18: Rules card and clock presets › (a) a load shows the Rules card: three statements, Tiếp tục focused, the credit line
+[16/52] e2e/app-setup.spec.ts:244:3 › AC-FE-18: Rules card and clock presets › (b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s
+[17/52] e2e/app-setup.spec.ts:261:3 › AC-FE-18: Rules card and clock presets › (e) no control for pacing or prize places; the fixed-rules line says so
+[18/52] e2e/app-setup.spec.ts:268:3 › AC-FE-18: Rules card and clock presets › (a, f) options kept across New race, Rules card off shows Setup directly; reset on reload
+[19/52] e2e/app-setup.spec.ts:312:3 › AC-FE-05: race music › (a, g) music: one labelled select, today's seven tracks then the folder files in order, between the presets and the names in tab order, in the tokens
+[20/52] e2e/app-setup.spec.ts:338:3 › AC-FE-05: race music › (c) music: Tab reaches it with a visible focus ring of at least 3:1; ArrowDown and ArrowUp change the pick
+[21/52] e2e/app-setup.spec.ts:359:3 › AC-FE-05: race music › (d) music: changing the language changes the label and the names and keeps the pick
+[22/52] e2e/app-setup.spec.ts:373:3 › AC-FE-05: race music › (e) music: the pick survives Race again and New race; a reload shows Race beat; nothing is stored
+[23/52] e2e/app-setup.spec.ts:393:3 › AC-FE-05: race music › (loading) music: shown with the session pick and usable like the presets while the roster loads
+[24/52] e2e/app-setup.spec.ts:415:5 › AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1280×720
+[25/52] e2e/app-setup.spec.ts:415:5 › AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1920×1080
+[26/52] e2e/app-setup.spec.ts:470:3 › AC-FE-12: race music file status › (a, b) music status: North Pole GP is seventh; the pick shows Loading music at once, a polite status, cleared when ready or by a synthesised pick
+e2e/app-setup.spec.ts:470:3 › AC-FE-12: race music file status › (a, b) music status: North Pole GP is seventh; the pick shows Loading music at once, a polite status, cleared when ready or by a synthesised pick
+music status shown in 13 ms (includes the round trip)
+
+[27/52] e2e/app-setup.spec.ts:494:3 › AC-FE-12: race music file status › (c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable
+[28/52] e2e/app-setup.spec.ts:535:3 › AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, chunk loaded before the pick: the failure text stays through Deal; no request
+[29/52] e2e/app-setup.spec.ts:551:3 › AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request
+[30/52] e2e/app-setup.spec.ts:570:3 › AC-FE-12: race music file status › (b) music status: the failure text too when the audio module cannot load
+[31/52] e2e/audio-budget.spec.ts:28:1 › TC-09 budget: dist/music/ holds exactly the listed tracks' ship names, ASCII, each ≤ 4 MiB and readable
+e2e/audio-budget.spec.ts:28:1 › TC-09 budget: dist/music/ holds exactly the listed tracks' ship names, ASCII, each ≤ 4 MiB and readable
+MUSIC FILE north-pole-gp.mp3 3073329 B, mode 644
+
+MUSIC FILE werewolf-howl.mp3 193976 B, mode 644
+
+MUSIC FILE werewolf-start.mp3 44555 B, mode 644
+
+[32/52] e2e/audio-budget.spec.ts:47:1 › TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzipped, music files excluded, with no engine runtime
+e2e/audio-budget.spec.ts:47:1 › TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzipped, music files excluded, with no engine runtime
+AUDIO PAYLOAD 5615 B gzipped: [{"key":"src/app/audio/index.ts","file":"assets/audio-CJh2pRW-.js","gzip":2060},{"key":"_tunes-XkFqSFTz.js","file":"assets/tunes-XkFqSFTz.js","gzip":723},{"key":"_synth-DgN_wR74.js","file":"assets/synth-DgN_wR74.js","gzip":2832}]
+
+[33/52] e2e/audio-budget.spec.ts:67:1 › TC-09 budget music: from page load to GO with Race beat, no request goes to music/
+[34/52] e2e/audio-levels.spec.ts:11:1 › TC-09 levels: master peak ≤ −1 dBFS, beds −24 to −18 dBFS RMS, one-shots ≤ −12 dBFS RMS, duck 6 ± 1 dB within 50 ms
+e2e/audio-levels.spec.ts:11:1 › TC-09 levels: master peak ≤ −1 dBFS, beds −24 to −18 dBFS RMS, one-shots ≤ −12 dBFS RMS, duck 6 ± 1 dB within 50 ms
+LEVELS {"cues":{"C4":{"kind":"bed","rmsDb":-20.999999998749423,"peakDb":-11.44856773572037},"C5":{"kind":"bed","rmsDb":-20.967053154082244,"peakDb":-11.975172985875918},"C6":{"kind":"bed","rmsDb":-23.000000001459426,"peakDb":-8.956594956275847},"C11":{"kind":"bed","rmsDb":-21.000000002227445,"peakDb":-5.699712917920662},"C1.3":{"kind":"one-shot","rmsDb":-27.0435433496162,"peakDb":-14.500000039186265},"C1.1":{"kind":"one-shot","rmsDb":-27.03278097544508,"peakDb":-14.500000039186265},"C3":{"kind":"one-shot","rmsDb":-23.429082832259986,"peakDb":-14.500000039186265},"C7.1":{"kind":"one-shot","rmsDb":-26.842467146135867,"peakDb":-14.500000039186265},"C7.2":{"kind":"one-shot","rmsDb":-25.33839161637202,"peakDb":-14.500000039186265},"C7.3":{"kind":"one-shot","rmsDb":-25.32673855973514,"peakDb":-14.500000039186265},"C9":{"kind":"one-shot","rmsDb":-16.326419172881657,"peakDb":-14.500000039186265},"C10":{"kind":"one-shot","rmsDb":-26.991205496694697,"peakDb":-14.500000039186265},"C12":{"kind":"one-shot","rmsDb":-20.927261418392803,"peakDb":-14.500000039186265},"C13":{"kind":"one-shot","rmsDb":-18.360431395117843,"peakDb":-14.500000039186265},"C14":{"kind":"one-shot","rmsDb":-28.14427295946116,"peakDb":-14.500000039186265}},"masterPeakDb":-1.8570371301279258,"duckDb":-5.9972689527457055,"duckWindow":"1.05 s to 1.5 s, the duck starts at 1.0 s","tracks":{"race-beat":{"samples":192000,"rmsDb":-20.999999998749423,"peakDb":-11.44856773572037,"masterPeakDb":-2.9313648501254894,"duckDb":-5.9972689527457055,"repeatDiffs":0,"seamStep":0.000699984679414456,"maxStep":0.0996838939790905},"merry-christmas":{"samples":480000,"rmsDb":-20.99999999998882,"peakDb":-9.908615820728002,"masterPeakDb":-3.252172672114366,"duckDb":-5.998942408785949,"repeatDiffs":0,"seamStep":0.00469569342021714,"maxStep":0.05064098536968231},"jingle-bells":{"samples":1152000,"rmsDb":-21.000000000108024,"peakDb":-9.88356972777926,"masterPeakDb":-3.1474740374267274,"duckDb":-5.998974572675575,"repeatDiffs":0,"seamStep":0.0077101974652578065,"maxStep":0.05320214480161667},"deck-the-halls":{"samples":1152000,"rmsDb":-20.999999999910038,"peakDb":-10.015034938562465,"masterPeakDb":-2.747440618791752,"duckDb":-5.999063925831041,"repeatDiffs":0,"seamStep":0.007550034000360029,"maxStep":0.049619585275650024},"william-tell":{"samples":384000,"rmsDb":-20.999999999830866,"peakDb":-10.07503312037241,"masterPeakDb":-3.2137035126267066,"duckDb":-5.998051354048188,"repeatDiffs":0,"seamStep":0.00013901721143838586,"maxStep":0.05071372725069523},"mountain-king":{"samples":384000,"rmsDb":-20.99999999990024,"peakDb":-9.773568501248024,"masterPeakDb":-3.2060004293161777,"duckDb":-5.997551810682635,"repeatDiffs":0,"seamStep":0.00004529642558281921,"maxStep":0.047854918986558914}},"files":{"north-pole-gp":{"raw":{"bytes":3073329,"seconds":128,"channels":2,"decodedRate":48000,"rmsDb":-13.002769477159386,"peakDb":-1.2479248020185687,"firstAboveMinus60s":0,"lastAboveMinus60s":127.99997916666666,"edges":[-0.01772407628595829,-0.02470977045595646],"gainForMinus21Db":-7.9972305228406135},"gainDb":-8,"samples":6144000,"rmsDb":-21.00310946389807,"masterPeakDb":-2.646304589199345,"duckDb":-5.99845634842517,"seamStep":0,"maxStep":0.3144935220479965},"werewolf-howl":{"raw":{"bytes":193976,"seconds":6,"channels":2,"decodedRate":48000,"rmsDb":-18.127101515330132,"peakDb":-2.2691308384839357,"firstAboveMinus60s":0.016625,"lastAboveMinus60s":5.789458333333333,"edges":[-0.00009598914766684175,-9.618601026772922e-9],"gainForMinus21Db":-2.872898484669868},"gainDb":-8,"samples":288000,"rmsDb":-26.127101530568297,"masterPeakDb":-2.6497639075293904,"duckDb":-5.998770970191289,"seamStep":0,"maxStep":0.021776258945465088},"werewolf-start":{"raw":{"bytes":44555,"seconds":1.8,"channels":1,"decodedRate":48000,"rmsDb":-9.798067942598832,"peakDb":-2.854790831283718,"firstAboveMinus60s":0.0002916666666666667,"lastAboveMinus60s":1.7984791666666666,"edges":[0.00004774938861373812,-0.000013513651538232807],"gainForMinus21Db":-11.201932057401168},"gainDb":-8,"samples":86400,"rmsDb":-17.798092280904626,"masterPeakDb":-3.115286159859789,"duckDb":-5.999141554501287,"seamStep":0,"maxStep":0.04158755764365196}}}
+
+[35/52] e2e/audio-levels.spec.ts:31:1 › AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4 repeats sample for sample, meets the bed levels and has no click at the seam
+e2e/audio-levels.spec.ts:31:1 › AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4 repeats sample for sample, meets the bed levels and has no click at the seam
+TRACK LEVELS {"race-beat":{"samples":192000,"rmsDb":-20.999999998749423,"peakDb":-11.44856773572037,"masterPeakDb":-2.9313648501254894,"duckDb":-5.9972689527457055,"repeatDiffs":0,"seamStep":0.000699984679414456,"maxStep":0.0996838939790905},"merry-christmas":{"samples":480000,"rmsDb":-20.99999999998882,"peakDb":-9.908615820728002,"masterPeakDb":-3.252172672114366,"duckDb":-5.998942408785949,"repeatDiffs":0,"seamStep":0.00469569342021714,"maxStep":0.05064098536968231},"jingle-bells":{"samples":1152000,"rmsDb":-21.000000000108024,"peakDb":-9.88356972777926,"masterPeakDb":-3.1474740374267274,"duckDb":-5.998974572675575,"repeatDiffs":0,"seamStep":0.0077101974652578065,"maxStep":0.05320214480161667},"deck-the-halls":{"samples":1152000,"rmsDb":-20.999999999910038,"peakDb":-10.015034938562465,"masterPeakDb":-2.747440618791752,"duckDb":-5.999063925831041,"repeatDiffs":0,"seamStep":0.007550034000360029,"maxStep":0.049619585275650024},"william-tell":{"samples":384000,"rmsDb":-20.999999999830866,"peakDb":-10.07503312037241,"masterPeakDb":-3.2137035126267066,"duckDb":-5.998051354048188,"repeatDiffs":0,"seamStep":0.00013901721143838586,"maxStep":0.05071372725069523},"mountain-king":{"samples":384000,"rmsDb":-20.99999999990024,"peakDb":-9.773568501248024,"masterPeakDb":-3.2060004293161777,"duckDb":-5.997551810682635,"repeatDiffs":0,"seamStep":0.00004529642558281921,"maxStep":0.047854918986558914}}
+
+[36/52] e2e/audio-levels.spec.ts:48:1 › music file AC-FE-11 (NFR-58, TC-11): North Pole GP at its stored gain meets the bed levels and has no click at the loop seam
+e2e/audio-levels.spec.ts:48:1 › music file AC-FE-11 (NFR-58, TC-11): North Pole GP at its stored gain meets the bed levels and has no click at the loop seam
+FILE LEVELS {"raw":{"bytes":3073329,"seconds":128,"channels":2,"decodedRate":48000,"rmsDb":-13.002769477159386,"peakDb":-1.2479248020185687,"firstAboveMinus60s":0,"lastAboveMinus60s":127.99997916666666,"edges":[-0.01772407628595829,-0.02470977045595646],"gainForMinus21Db":-7.9972305228406135},"gainDb":-8,"samples":6144000,"rmsDb":-21.00310946389807,"masterPeakDb":-2.646304589199345,"duckDb":-5.99845634842517,"seamStep":0,"maxStep":0.3144935220479965}
+
+[37/52] e2e/audio-levels.spec.ts:65:1 › music files AC-FE-08 (NFR-64): every folder file reports its bed RMS, master peak ≤ −1 dBFS with the crowd and 4 one-shots, no click at the seam
+e2e/audio-levels.spec.ts:65:1 › music files AC-FE-08 (NFR-64): every folder file reports its bed RMS, master peak ≤ −1 dBFS with the crowd and 4 one-shots, no click at the seam
+MUSIC FILES {"werewolf-howl":{"gainDb":-8,"rmsDb":-26.127101530568297,"masterPeakDb":-2.6497639075293904,"seamStep":0,"maxStep":0.021776258945465088,"raw":{"bytes":193976,"seconds":6,"channels":2,"decodedRate":48000,"rmsDb":-18.127101515330132,"peakDb":-2.2691308384839357,"firstAboveMinus60s":0.016625,"lastAboveMinus60s":5.789458333333333,"edges":[-0.00009598914766684175,-9.618601026772922e-9],"gainForMinus21Db":-2.872898484669868}},"werewolf-start":{"gainDb":-8,"rmsDb":-17.798092280904626,"masterPeakDb":-3.115285418790697,"seamStep":0,"maxStep":0.04158755764365196,"raw":{"bytes":44555,"seconds":1.8,"channels":1,"decodedRate":48000,"rmsDb":-9.798067942598832,"peakDb":-2.854790831283718,"firstAboveMinus60s":0.0002916666666666667,"lastAboveMinus60s":1.7984791666666666,"edges":[0.00004774938861373812,-0.000013513651538232807],"gainForMinus21Db":-11.201932057401168}}} rendered in 1436 ms
+
+[38/52] e2e/journey-budget.spec.ts:14:1 › budget: no image added under public/, added gzipped JavaScript ≤ 1,024 B + 100 B per file over three against e629d2a
+e2e/journey-budget.spec.ts:14:1 › budget: no image added under public/, added gzipped JavaScript ≤ 1,024 B + 100 B per file over three against e629d2a
+AC-FE-06 a: gzipped JS 475708 B at HEAD against 475554 B at e629d2a: +154 B, bound 1024 B with 3 music files
+
+[39/52] e2e/audio-file.spec.ts:43:1 › music file (a, b, e): picking North Pole GP makes one plain GET to music/north-pole-gp.mp3; the status clears when it is ready
+[40/52] e2e/audio-file.spec.ts:64:1 › music file (d): decoded, it plays as C4 within 100 ms of GO and C5 replaces it at the final stretch
+[41/52] e2e/audio-file.spec.ts:76:1 › music file (c): with the request aborted, the failure text shows and the race plays Race beat on time with the same places
+[42/52] e2e/audio-file.spec.ts:101:1 › folder file (a): picking Werewolf Howl makes one GET to music/werewolf-howl.mp3 with no query and no body
+[43/52] e2e/audio-file.spec.ts:120:1 › folder file (b): the seed 4602 race at 30 s logs C4 start with tune werewolf-howl within 100 ms of GO
+[44/52] e2e/audio-file.spec.ts:133:3 › folder file (c) the request aborted: the failure line shows and C4 starts on time with race-beat, fallback_from werewolf-howl
+[45/52] e2e/audio-file.spec.ts:133:3 › folder file (c2) a 200 answer that is not audio: the failure line shows and C4 starts on time with race-beat, fallback_from werewolf-howl
+[46/52] e2e/qa-music-folder.spec.ts:32:1 › TC-03 nine tracks: today seven, then the folder files, Race beat selected
+[47/52] e2e/qa-music-folder.spec.ts:41:1 › TC-04 a folder file: one plain GET, C4 tune werewolf-howl within 100 ms of GO
+[48/52] e2e/qa-music-folder.spec.ts:59:3 › TC-05 aborted: failure line, then Race beat on time with fallback_from
+[49/52] e2e/qa-music-folder.spec.ts:59:3 › TC-Q02 200 not audio: failure line, then Race beat on time with fallback_from
+[50/52] e2e/qa-music-folder.spec.ts:72:1 › TC-Q01 loading: status shows while the file is held, clears once decoded
+[51/52] e2e/qa-music-folder.spec.ts:83:1 › TC-Q03 language switch keeps a folder pick and its label
+[52/52] e2e/qa-music-folder.spec.ts:91:1 › TC-Q09 no music request until a folder track is picked
+  52 passed (7.8m)
+aff 0
