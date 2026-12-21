@@ -88,7 +88,10 @@ describe('tracks (AC-FE-01)', () => {
 
   it('WI-20261220-01 AC-FE-03 d: isTrack accepts exactly the IDs in TRACKS', () => {
     for (const id of TRACKS) expect(isTrack(id)).toBe(true);
-    for (const bad of ['North Pole GP', 'north-pole-gp.mp3', 'music/north-pole-gp.mp3', '', null, 7, 'constructor', '__proto__']) expect(isTrack(bad)).toBe(false);
+    // RV-cr-1-04: a folder file may be named like an Object property; such a name is a track only when it is listed
+    const odd = ['constructor', '__proto__', 'toString', 'hasOwnProperty'];
+    for (const bad of ['North Pole GP', 'north-pole-gp.mp3', 'music/north-pole-gp.mp3', '', null, 7, ...odd]) expect(isTrack(bad)).toBe(TRACKS.includes(bad as string));
+    for (const id of odd) expect(isFileTrack(id)).toBe(TRACKS.includes(id));
   });
 
   it.each(SYNTH_TRACKS.slice(1))('(b) %s: 110 to 160 bpm, whole bars, 8 to 24 s, a whole number of samples at 44.1 and 48 kHz', (id) => {
