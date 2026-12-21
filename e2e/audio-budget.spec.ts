@@ -41,10 +41,14 @@ test('TC-09 budget: dist/music/ holds exactly the listed tracks\' ship names, AS
   }
 });
 
-// WI-20261216-01 v2 AC-FE-08 a (NFR-54, DRV-03): 3,645 B at ac1c465, plus 8 KB for the tunes and 1 KB for the loader.
-const BUDGET = 12_861;
+// WI-20261221-01 AC-FE-12 b (NFR-65): the audio payload is no larger than at WI-20261220-01's merge, counted the same way,
+// from the one docs/delivery/WI-20261221-01/merge-base-js-*.json (T-FE-01).
+const BASE_DIR = join(process.cwd(), 'docs/delivery/WI-20261221-01');
 
-test('TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzipped, music files excluded, with no engine runtime', () => {
+test('TC-09 budget: the audio code is a dynamic entry no larger gzipped than the recorded base, music files excluded, with no engine runtime', () => {
+  const recorded = readdirSync(BASE_DIR).filter((f) => /^merge-base-js-.*\.json$/.test(f));
+  expect(recorded, `${BASE_DIR}: exactly one recorded base`).toHaveLength(1);
+  const { ref, audioPayloadGzipBytes: budget } = JSON.parse(readFileSync(join(BASE_DIR, recorded[0]!), 'utf8')) as { ref: string; audioPayloadGzipBytes: number };
   const m = JSON.parse(readFileSync(join(DIST, '.vite', 'manifest.json'), 'utf8')) as Record<string, Chunk>;
   expect(m[AUDIO_ENTRY], 'the audio module is in the manifest').toBeDefined();
   expect(m[AUDIO_ENTRY]!.isDynamicEntry).toBe(true);
@@ -57,9 +61,9 @@ test('TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzippe
   expect(payload.filter((k) => AUDIO_FILE.test(m[k]!.file))).toEqual([]); // .mp3 is never counted as code
   const sizes = payload.map((k) => ({ key: k, file: m[k]!.file, gzip: gzipSync(readFileSync(join(DIST, m[k]!.file))).length }));
   const total = sizes.reduce((s, x) => s + x.gzip, 0);
-  console.log(`AUDIO PAYLOAD ${total} B gzipped: ${JSON.stringify(sizes)}`);
+  console.log(`AUDIO PAYLOAD ${total} B gzipped against ${budget} B at ${ref}: ${JSON.stringify(sizes)}`);
   test.info().annotations.push({ type: 'audio-payload-gzip-bytes', description: String(total) });
-  expect(total).toBeLessThanOrEqual(BUDGET);
+  expect(total).toBeLessThanOrEqual(budget);
   for (const x of sizes) expect(readFileSync(join(DIST, m[x.key]!.file), 'utf8')).not.toMatch(/skipToResults|confirmSetup/); // A-369: engine types only
 });
 
