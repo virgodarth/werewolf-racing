@@ -7,6 +7,7 @@ import { cueView } from './cues';
 import { createAudio } from './index';
 import { FakeAudioContext } from './test-support/fake-audio';
 import { fakeDoc, toGo, view } from './test-support/audio-env';
+import { TRACKS } from './tunes';
 
 vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { createShell } = await import('../shell');
@@ -145,7 +146,8 @@ describe('RV-B-04: the catch-up window only covers what the engine had to catch 
     const d = fakeDoc();
     let t = 1000;
     if (initiallyHidden) d.doc.visibilityState = 'hidden';
-    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false });
+    const audio = createAudio(new FakeAudioContext().asContext, false, { now: () => t, doc: d.doc, publish: false, load: () => Promise.resolve(new ArrayBuffer(8)) });
+    audio.setTune(TRACKS[0]!); // WI-20261221-01: C4 plays only a decoded file
     if (!initiallyHidden) {
       audio.update(start);
       d.set('hidden');
@@ -156,8 +158,9 @@ describe('RV-B-04: the catch-up window only covers what the engine had to catch 
     return { audio, at: (ms: number) => (t = back + ms) };
   }
 
-  it('repro A: hidden 5 min on the Podium, then Race again at +1.5 s and Start: the countdown and GO play', () => {
+  it('repro A: hidden 5 min on the Podium, then Race again at +1.5 s and Start: the countdown and GO play', async () => {
     const { audio, at } = hiddenFor(view({ flow: 'Podium', remainingMs: 4000, finishedCount: 8 }), 300_000);
+    await new Promise((r) => setTimeout(r, 0));
     at(1500);
     audio.update(view({ flow: 'Ready', command: 'raceAgain', remainingMs: 30_000 }));
     for (const [ms, v] of [

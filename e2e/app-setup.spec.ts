@@ -465,7 +465,8 @@ test.describe('AC-FE-05: race music', () => {
 // WI-20261216-01 v2 AC-FE-12 a, b, c (FR-128 to FR-131, NFR-60): the file track's status line by the dropdown.
 const musicStatus = (page: Page) => page.locator('#setup-music-status');
 const LOADING = { vi: 'Đang tải nhạc…', en: 'Loading music…' };
-const FAILED = { vi: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', en: "Couldn't load the music; Race beat will play. Pick it again to retry." };
+// WI-20261221-01 FR-151, word for word
+const FAILED = { vi: 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.', en: "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry." };
 
 test.describe('AC-FE-12: race music file status', () => {
   test('WI-20261221-01 AC-FE-04 (b) music status at load: Loading music shows while the default downloads and clears when the download ends, before any tap', async ({ page }) => {

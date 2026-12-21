@@ -17,11 +17,10 @@ export interface CueLogEntry {
   offset_ms: number;
   start_at: number | null;
   ramp_end_at: number | null;
-  reason: 'locked' | 'hidden' | 'catch-up' | null;
-  /** The track ID that played, on C4 start entries only (FR-127, A-412); never a display name. */
+  /** `not-ready`: GO came before the file was decoded; `late`: it started once decoded (FR-150, Q-06). */
+  reason: 'locked' | 'hidden' | 'catch-up' | 'not-ready' | 'late' | null;
+  /** The picked file track's ID, on C4 start entries only (FR-127 as restated); never a display name. */
   tune?: TrackId;
-  /** v2, Q-84: the picked file track that was not ready at the race's first C4; the internal C4 recipe plays instead (until T-FE-04). */
-  fallback_from?: FileTrackId;
 }
 
 /** A file track's readiness (AC-FE-10 b). `fetched`: the bytes are in, the decode waits for the unlock (A-508). */
@@ -111,17 +110,27 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   let tune: TrackId | null = null;
   /** The one file track held (A-454): its fetch and decode, then its prepared buffer while it stays picked. */
   let file: { track: FileTrackId; status: TrackStatus; buffer: AudioBuffer | null } | null = null;
-  /** AC-FE-10 c: what this race's C4 plays, fixed at its first C4; cleared at GO (C3). */
-  let race: { tune?: TrackId; fallback_from?: FileTrackId } | null = null;
+  /** FR-147: the music should be playing, from GO until a cut. */
+  let wants = false;
+  /** A-509: the file was decoded at GO, so a start on the tab's return is a catch-up, not late. */
+  let decodedAtGo = false;
   let gotContext!: (c: BaseAudioContext) => void;
   const context = new Promise<BaseAudioContext>((r) => (gotContext = r)); // Q-11: the decode waits for the unlock
   const load = env.load ?? loadFile;
 
-  const raceTrack = () =>
-    (race ??= tune !== null && file?.track === tune && file.status === 'ready' ? { tune } : tune !== null ? { fallback_from: tune } : {});
+  /** The picked file is decoded and held. Options are locked from GO, so the pick is the race's track (Q-02). */
+  const ready = () => tune !== null && file?.track === tune && file.buffer !== null;
 
   const entry = (cue: CueId, action: CueLogEntry['action'], eventAt: number, offset: number, extra: Partial<CueLogEntry> = {}) =>
-    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? raceTrack() : {}) });
+    log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? { tune: tune! } : {}) });
+
+  /** FR-150: a C4 start after GO, once the file is decoded (`late`) or the tab is back (`catch-up`). */
+  const startLate = (reason: 'late' | 'catch-up') => {
+    if (!mixer || !ctx || !ready() || mixer.bed === 'C4') return;
+    mixer.play('C4', ctx.currentTime);
+    const t = env.now();
+    entry('C4', 'start', t, 0, { start_at: t, reason });
+  };
 
   const notify = (t: FileTrackId, s: TrackStatus) => {
     try {
@@ -143,6 +152,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       if (!buffer) console.error('audio: music file unavailable', e);
       [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
       notify(t, me.status);
+      if (buffer && wants && !hidden) startLate('late'); // Q-112: start when ready; a hidden tab waits for its return
     };
     load(t)
       .then(async (bytes) => {
@@ -155,13 +165,9 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       .then((b) => settle(b), (e: unknown) => settle(null, e));
   };
 
-  /** C4 plays the race's track: the decoded file, or a synthesised recipe; every other cue as WI-05 built it. */
-  const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => {
-    if (cue !== 'C4') return synthVoice(x, cue, out, at, note);
-    const r = raceTrack();
-    if (r.tune !== undefined && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune]!, out, at);
-    return synthVoice(x, cue, out, at, note);
-  };
+  /** C4 plays the decoded file, only ever started when ready(); every other cue as WI-05 built it (until T-FE-05). */
+  const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) =>
+    cue === 'C4' ? fileVoice(x, file!.buffer!, FILES[file!.track]!, out, at) : synthVoice(x, cue, out, at, note);
 
   const attach = (c: BaseAudioContext) => {
     if (ctx) return;
@@ -178,7 +184,9 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   };
 
   const track = (a: CueAction) => {
-    if (a.cue === 'C3') [ended, stretch, race] = [false, false, null];
+    if (a.cue === 'C3') [ended, stretch] = [false, false];
+    if (a.cue === 'C4' && a.action === 'start') [wants, decodedAtGo] = [true, ready()];
+    if (a.action === 'cut' || a.cue === 'C13') wants = false; // A-506: a confirmed stop, Race again or New race
     if (a.cue === 'C5' && a.action === 'start') stretch = true;
     if ((a.action === 'start' && (a.cue === 'C9' || a.cue === 'C10' || a.cue === 'C13')) || a.action === 'cut' || (a.action === 'stop' && a.cue !== 'C11')) ended = true;
   };
@@ -188,6 +196,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     if (!mixer || !ctx) return;
     const at = ctx.currentTime;
     const play = (cue: CueId) => {
+      if (cue === 'C4') return startLate(decodedAtGo ? 'catch-up' : 'late'); // A-509
       mixer!.play(cue, at);
       entry(cue, 'start', eventAt, 0, { start_at: env.now() });
     };
@@ -204,6 +213,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
 
   const run = (a: CueAction, eventAt: number) => {
     if (!mixer || !ctx) return a.action !== 'stop' && entry(a.cue, 'drop', eventAt, a.offsetMs, { reason: 'locked' });
+    if (a.cue === 'C4' && a.action === 'start' && !ready()) return entry('C4', 'drop', eventAt, 0, { reason: 'not-ready' }); // FR-150
     const at = ctx.currentTime + a.offsetMs / 1000;
     if (a.action === 'stop') return mixer.stop(a.cue, at) && entry(a.cue, 'stop', eventAt, 0, { start_at: env.now() });
     if (a.action === 'cut') {

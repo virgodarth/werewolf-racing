@@ -90,7 +90,7 @@ async function race(seed: number, mode: Mode) {
     dnf: s.rankings?.filter((r) => r.dnf).map((r) => r.lane),
     hash: h.get(),
     cues: audio.log.filter((e) => e.action === 'start').length,
-    c4: audio.log.filter((e) => e.cue === 'C4' && e.action === 'start').map((e) => [e.tune, e.fallback_from ?? null]),
+    c4: audio.log.filter((e) => e.cue === 'C4').map((e) => [e.action, e.reason, e.tune ?? null]),
   };
 }
 
@@ -110,8 +110,8 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
       for (const r of others) expect({ ...r, cues: 0, c4: [] }, `seed ${seed * 7919}`).toEqual({ ...first, cues: 0, c4: [] });
       const tune = runs[4]!;
       expect(tune.cues, 'the tune run really cued').toBeGreaterThan(6);
-      for (const [t] of tune.c4) played.add(String(t));
-      if (seed <= 10 && FAILING) expect(runs[5]!.c4[0], 'the failing file falls back').toEqual([undefined, FAILING]); // interim until T-FE-04: no fallback track ID
+      for (const [action, , t] of tune.c4) if (action === 'start') played.add(String(t));
+      if (seed <= 10 && FAILING) expect(runs[5]!.c4, 'the failing file leaves the race silent (FR-151)').toEqual([['drop', 'not-ready', null]]);
     }
     expect(cued).toBeGreaterThan(100 * 6); // the audio module really ran: ticks, GO and beds in every race
     expect([...played].sort()).toEqual([...TRACKS].sort()); // every track, the decoded file included, really played as C4
@@ -135,8 +135,8 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Ready', null, null));
     r.update(cueView({ remainingMs: 0, finishedCount: 0, participants: [] } as unknown as Snapshot, 'Countdown', 3, null));
     expect(r.log.length).toBe(1);
-    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`, and v2's `fallback_from` when it fell back
+    // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`; WI-20261221-01: no fallback_from
     const c4 = (e: (typeof r.log)[number]) => e.cue === 'C4' && e.action === 'start';
-    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : []), ...(c4(e) && e.fallback_from ? ['fallback_from'] : [])].sort());
+    for (const e of r.log) expect(Object.keys(e).sort()).toEqual(['action', 'cue', 'event_at', 'offset_ms', 'ramp_end_at', 'reason', 'seq', 'start_at', ...(c4(e) ? ['tune'] : [])].sort());
   });
 });

@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createAudio, type AudioEnv } from './index';
 import { dB, FakeAudioContext, type FakeNode } from './test-support/fake-audio';
+import type { CueView } from './cues';
 import { fakeDoc, gainToOut, sources, toGo, view } from './test-support/audio-env';
 import { FILES, isFileTrack, TRACKS } from './tunes';
 
@@ -29,6 +30,11 @@ function setup(ctx: FakeAudioContext | null = new FakeAudioContext()) {
 const c4 = (ctx: FakeAudioContext) => sources(ctx).filter((s) => s.loop)[0]!; // C6, also looped, starts after it
 const lastC4 = (ctx: FakeAudioContext, from: number) => sources(ctx).filter((s) => s.loop).slice(from)[0]!;
 const c4Starts = (audio: ReturnType<typeof setup>['audio']) => audio.log.filter((e) => e.cue === 'C4' && e.action === 'start');
+const c4Log = (audio: ReturnType<typeof setup>['audio']) => audio.log.filter((e) => e.cue === 'C4').map((e) => [e.action, e.reason, e.tune]);
+/** The sources playing a decoded file (the fake decodes to stereo; nothing else is stereo). */
+const fileSources = (ctx: FakeAudioContext) => sources(ctx).filter((s) => (s.buffer as AudioBuffer | null)?.numberOfChannels === 2);
+/** The views from GO to Results, all eight runners crossing in Finishing. */
+const PAST_GO = [view(), view({ flow: 'FinalStretch' }), view({ flow: 'Finishing', finishedCount: 8 }), view({ flow: 'Verification', finishedCount: 8 }), view({ flow: 'Podium', finishedCount: 8 }), view({ flow: 'Results', finishedCount: 8 })];
 /** A finished race, then the next countdown into GO (C3 resets the race's track). */
 const nextRace = (audio: ReturnType<typeof setup>['audio']) => {
   audio.update(view({ flow: 'Finishing', finishedCount: 8 }));
@@ -81,6 +87,104 @@ describe('WI-20261221-01 AC-FE-04: the default fetched at load (FR-149, NFR-66, 
   });
 });
 
+describe('WI-20261221-01 AC-FE-05: late start (FR-150, Q-112)', () => {
+  it('AC-FE-05 (a): GO with the file undecoded logs a C4 drop, not-ready; with no context, locked; nothing plays', () => {
+    const { ctx, audio } = setup();
+    audio.setTune(NPG);
+    for (const v of toGo) audio.update(v);
+    expect(c4Log(audio)).toEqual([['drop', 'not-ready', undefined]]);
+    expect(fileSources(ctx!)).toEqual([]);
+    const locked = setup(null);
+    locked.audio.setTune(NPG);
+    for (const v of toGo) locked.audio.update(v);
+    expect(c4Log(locked.audio)).toEqual([['drop', 'locked', undefined]]);
+  });
+
+  it.each(PAST_GO.map((v, i) => [v.flow, i] as const))('AC-FE-05 (b): decoded during %s, the picked file starts late, from its start', async (_flow, i) => {
+    const { ctx, audio, l } = setup();
+    audio.setTune(NPG);
+    for (const v of [...toGo, ...PAST_GO.slice(1, i + 1)]) audio.update(v);
+    l.ok();
+    await settle();
+    expect(c4Log(audio).at(-1)).toEqual(['start', 'late', NPG]);
+    const src = fileSources(ctx!);
+    expect(src).toHaveLength(1);
+    expect(src[0]!.startedAt).toBe(ctx!.currentTime); // from its start, now
+  });
+
+  it('AC-FE-05 (b): the unlock after GO decodes and starts the music late', async () => {
+    const { audio, l } = setup(null);
+    audio.setTune(NPG);
+    l.ok();
+    await settle();
+    for (const v of toGo) audio.update(v);
+    audio.attach(new FakeAudioContext().asContext);
+    await settle();
+    expect(c4Log(audio)).toEqual([['drop', 'locked', undefined], ['start', 'late', NPG]]);
+  });
+
+  const cutters: [string, CueView[]][] = [
+    ['a confirmed stop', [view({ flow: 'Cancelled', command: 'stop' })]],
+    ['Race again', [view({ flow: 'Results', finishedCount: 8 }), view({ flow: 'Ready', command: 'raceAgain' })]],
+    ['New race', [view({ flow: 'Results', finishedCount: 8 }), view({ flow: 'Rules', command: 'newRace' })]],
+  ];
+  it.each(cutters)('AC-FE-05 (c): decoded after %s, nothing starts', async (_name, views) => {
+    const { ctx, audio, l } = setup();
+    audio.setTune(NPG);
+    for (const v of [...toGo, ...views]) audio.update(v);
+    l.ok();
+    await settle();
+    expect(c4Starts(audio)).toEqual([]);
+    expect(fileSources(ctx!)).toEqual([]);
+  });
+
+  it('AC-FE-05 (d): decoded while hidden, nothing starts until the tab returns; then it starts late', async () => {
+    const { audio, l, d } = setup();
+    audio.setTune(NPG);
+    for (const v of toGo) audio.update(v);
+    d.set('hidden');
+    l.ok();
+    await settle();
+    expect(c4Starts(audio)).toEqual([]);
+    d.set('visible');
+    audio.update(view());
+    expect(c4Log(audio).at(-1)).toEqual(['start', 'late', NPG]);
+  });
+});
+
+describe('WI-20261221-01 AC-FE-06: a failed file (FR-151)', () => {
+  it('AC-FE-06 (a), (c): a failed fetch or decode leaves the race silent: a not-ready drop, no C4 start, no fallback field', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const how of ['fetch', 'decode'] as const) {
+      const { ctx, audio, l } = setup();
+      if (how === 'decode') ctx!.decodeAudioData = () => Promise.reject(new Error('not audio'));
+      audio.setTune(NPG);
+      if (how === 'fetch') l.fail();
+      else l.ok();
+      await settle();
+      expect(audio.trackStatus(NPG), how).toBe('failed');
+      for (const v of [...toGo, ...PAST_GO.slice(1)]) audio.update(v);
+      expect(c4Starts(audio), how).toEqual([]);
+      expect(c4Log(audio), how).toEqual([['drop', 'not-ready', undefined]]);
+      expect(JSON.stringify(audio.log), how).not.toMatch(/fallback_from|race-beat/);
+      expect(fileSources(ctx!), how).toEqual([]);
+    }
+    err.mockRestore();
+  });
+
+  it('AC-FE-06 (b): the failed track picked again after another fetches once more', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { audio, l } = setup();
+    audio.setTune(NPG);
+    l.fail();
+    await settle();
+    audio.setTune(OTHER);
+    audio.setTune(NPG);
+    expect(l.load.mock.calls.map(([t]) => t)).toEqual([NPG, OTHER, NPG]);
+    err.mockRestore();
+  });
+});
+
 describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
   it('(a) setTune(north-pole-gp) fetches once per pick and decodes; no other track fetches', async () => {
     const { ctx, audio, l } = setup();
@@ -124,26 +228,6 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
     expect(audio.trackStatus(NPG)).toBe('ready');
   });
 
-  it('(c) not ready at the first C4: the internal C4 plays the whole race with fallback_from, even once the file is ready and after a hidden tab', async () => {
-    const { ctx, audio, l, d } = setup();
-    audio.setTune(NPG);
-    for (const v of toGo) audio.update(v);
-    expect((c4(ctx!).buffer as AudioBuffer).numberOfChannels).toBe(1);
-    expect(c4Starts(audio)).toEqual([expect.objectContaining({ fallback_from: NPG })]);
-    l.ok();
-    await settle();
-    expect(audio.trackStatus(NPG)).toBe('ready');
-    // the tab hides and shows in the same race: the internal C4 keeps playing, and nothing switches to the file
-    const playing = c4(ctx!);
-    d.set('hidden');
-    d.set('visible');
-    audio.update(view());
-    expect(playing.stoppedAt).toBeNull();
-    expect(audio.state.bed).toBe('C4');
-    expect(sources(ctx!).filter((s) => (s.buffer as AudioBuffer | null)?.numberOfChannels === 2)).toEqual([]);
-    for (const e of c4Starts(audio)) expect(e).toMatchObject({ fallback_from: NPG });
-  });
-
   it('(c) ready at the first C4: the race plays the decoded file at its fixed gain, looped, and logs its ID without fallback_from', async () => {
     const { ctx, audio, l } = setup();
     audio.setTune(NPG);
@@ -159,20 +243,8 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
     expect(buf.getChannelData(1)[0]).toBe(0); // the 10 ms fades at both ends
     expect(buf.getChannelData(1).at(-1)).toBe(0);
     const [entry] = c4Starts(audio);
-    expect(entry).toMatchObject({ tune: NPG });
+    expect(entry).toMatchObject({ tune: NPG, reason: null });
     expect(entry).not.toHaveProperty('fallback_from');
-  });
-
-  it('(c) a race that fell back plays the file in the next race once it is ready', async () => {
-    const { ctx, audio, l } = setup();
-    audio.setTune(NPG);
-    for (const v of toGo) audio.update(v);
-    l.ok();
-    await settle();
-    const before = sources(ctx!).filter((s) => s.loop).length;
-    nextRace(audio);
-    expect((lastC4(ctx!, before).buffer as AudioBuffer).numberOfChannels).toBe(2);
-    expect(c4Starts(audio).map((e) => [e.tune, e.fallback_from])).toEqual([[undefined, NPG], [NPG, undefined]]);
   });
 
   it('(d) after a failed fetch, another track then north-pole-gp fetches again; the same ID alone does not', async () => {
