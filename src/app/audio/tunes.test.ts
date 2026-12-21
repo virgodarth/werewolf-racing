@@ -66,9 +66,11 @@ describe('tracks (AC-FE-01)', () => {
     expect(listed.errors).toEqual([]);
     expect(TRACKS).toEqual([...SYNTH_TRACKS, ...listed.tracks.map((t) => t.id)]);
     expect(TRACKS.filter(isFileTrack)).toEqual(listed.tracks.map((t) => t.id));
-    expect(TRACKS.slice(6, 7)).toEqual(['north-pole-gp']); // FR-138: seventh while its file is present
-    // Task 8.b: with the three files of the delta §2, nine tracks (extra files would follow by label)
-    expect(TRACKS.filter((t) => ['north-pole-gp', 'werewolf-howl', 'werewolf-start'].includes(t))).toEqual(['north-pole-gp', 'werewolf-howl', 'werewolf-start']);
+    // RV-fe-1-03: each pin holds only while its file is present, so deleting a file (the kill switch) keeps this green
+    if (FOLDER.includes('north-pole-gp.mp3')) expect(TRACKS.slice(6, 7)).toEqual(['north-pole-gp']); // FR-138: seventh
+    // Task 8.b: the three files of the delta §2 in this order, as far as they are present (extra files follow by label)
+    const DELTA = ['north-pole-gp', 'werewolf-howl', 'werewolf-start'];
+    expect(TRACKS.filter((t) => DELTA.includes(t))).toEqual(DELTA.filter((id) => FOLDER.includes(`${id}.mp3`)));
     if (FOLDER.length === 3) expect(TRACKS).toHaveLength(9);
   });
 
@@ -79,9 +81,8 @@ describe('tracks (AC-FE-01)', () => {
       const source = FOLDER.find((n) => n.normalize('NFC').replace(/\.mp3$/i, '') === id)!;
       expect(f.file, id).toBe(`music/${encodeURIComponent(shipName(source))}`);
     }
-    expect(FILES['north-pole-gp']).toMatchObject({ file: 'music/north-pole-gp.mp3', label: 'North Pole GP' });
-    expect(FILES['werewolf-howl']).toMatchObject({ file: 'music/werewolf-howl.mp3', label: 'Werewolf Howl' });
-    expect(FILES['werewolf-start']).toMatchObject({ file: 'music/werewolf-start.mp3', label: 'Werewolf Start' });
+    const pinned: [string, string][] = [['north-pole-gp', 'North Pole GP'], ['werewolf-howl', 'Werewolf Howl'], ['werewolf-start', 'Werewolf Start']];
+    for (const [id, label] of pinned.filter(([id]) => FOLDER.includes(`${id}.mp3`))) expect(FILES[id]).toMatchObject({ file: `music/${id}.mp3`, label });
     expect(Object.values(FILES).filter((f) => 'approval' in f)).toEqual([]); // Q-108: the approval note goes
   });
 

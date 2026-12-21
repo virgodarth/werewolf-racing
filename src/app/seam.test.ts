@@ -1,6 +1,6 @@
 // Source guards for src/app (this WI: AC-FE-27 b, c, d, AC-FE-25 e; the WI-03 ids each guard first came from in brackets), read as text.
 import { describe, expect, it } from 'vitest';
-import { FILES, TRACKS } from './audio/tunes';
+import { FILES, isFileTrack, TRACKS } from './audio/tunes';
 
 const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
 const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
@@ -119,7 +119,7 @@ describe('music file seams', () => {
   it('every .mp3 under public/music/ is a track, matched by ID (a non-ASCII name ships under its ASCII name)', () => {
     const files = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default' })).map((p) => p.replace('/public/music/', ''));
     const mp3 = files.filter((f) => /\.mp3$/i.test(f));
-    expect(mp3).toContain('north-pole-gp.mp3');
+    expect(TRACKS.filter(isFileTrack)).toHaveLength(mp3.length); // RV-fe-1-03: no file pinned, so the kill switch stays green
     for (const f of mp3) expect(TRACKS, `public/music/${f} is listed`).toContain(f.normalize('NFC').replace(/\.mp3$/i, ''));
   });
 

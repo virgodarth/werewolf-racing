@@ -8,7 +8,7 @@ import { cueView } from './cues';
 import { createAudio } from './index';
 import { FakeAudioContext } from './test-support/fake-audio';
 import { fakeDoc, sources, toGo, view } from './test-support/audio-env';
-import type { TrackId } from './tunes';
+import { isFileTrack, TRACKS, type TrackId } from './tunes';
 
 vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { createShell } = await import('../shell');
@@ -29,11 +29,14 @@ const c4Tunes = (a: ReturnType<typeof createAudio>) => a.log.filter((e) => e.cue
 /** Whether the looped source is the track's: the file track's decoded buffer is stereo, a synthesised C4 is mono. */
 const isFile = (ctx: FakeAudioContext, i: number) => (sources(ctx).filter((s) => s.loop)[i]!.buffer as AudioBuffer).numberOfChannels === 2;
 
-describe.each([['jingle-bells' as const], ['north-pole-gp' as const]])('catch-up with %s picked', (track) => {
+/** RV-fe-1-03: the first folder file (North Pole GP while present); left out when the folder has none. */
+const FILE = TRACKS.find(isFileTrack);
+
+describe.each([['jingle-bells'], ...(FILE ? [[FILE]] : [])])('catch-up with %s picked', (track) => {
   it('visibility (b, c): FinalStretch while hidden; the first view back plays only C5, the chimes are dropped', async () => {
     const { ctx, d, audio } = await picked(track);
     for (const v of toGo) audio.update(v);
-    expect(isFile(ctx, 0)).toBe(track === 'north-pole-gp');
+    expect(isFile(ctx, 0)).toBe(track === FILE);
     d.set('hidden');
     audio.update(view({ flow: 'FinalStretch' }));
     d.set('visible');
@@ -54,7 +57,7 @@ describe.each([['jingle-bells' as const], ['north-pole-gp' as const]])('catch-up
     d.set('visible');
     audio.update(view({ flow: 'Racing', finishedCount: 0 }));
     expect(audio.state.bed).toBe('C4');
-    expect(isFile(ctx, 0)).toBe(track === 'north-pole-gp');
+    expect(isFile(ctx, 0)).toBe(track === FILE);
     expect(c4Tunes(audio)).toEqual([[track, undefined]]);
     expect(audio.log.filter((e) => e.cue === 'C3').map((e) => e.reason)).toEqual(['hidden']);
   });
