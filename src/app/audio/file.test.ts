@@ -1,8 +1,9 @@
-// AC-FE-10, TC-10 (FR-129 to FR-134, BR-23, Q-84): the file track in the audio module, on the fake sink with an
-// injected loader: one fetch per pick, status, the race's track fixed at its first C4, fallback, release, mute and C5.
+// AC-FE-10, TC-10 (FR-129 to FR-134, BR-23), WI-20261221-01 AC-FE-04 to AC-FE-06: the file track in the audio module,
+// on the fake sink with an injected loader: one fetch per pick, status, the default at load, late start, failure,
+// release and mute.
 import { describe, expect, it, vi } from 'vitest';
 import { createAudio, type AudioEnv } from './index';
-import { dB, FakeAudioContext, type FakeNode } from './test-support/fake-audio';
+import { dB, FakeAudioContext } from './test-support/fake-audio';
 import type { CueView } from './cues';
 import { fakeDoc, gainToOut, sources, toGo, view } from './test-support/audio-env';
 import { FILES, isFileTrack, TRACKS } from './tunes';
@@ -27,21 +28,13 @@ function setup(ctx: FakeAudioContext | null = new FakeAudioContext()) {
   audio.onTrackStatus = (t, s) => statuses.push([t, s]);
   return { ctx, audio, l, d, statuses };
 }
-const c4 = (ctx: FakeAudioContext) => sources(ctx).filter((s) => s.loop)[0]!; // C6, also looped, starts after it
-const lastC4 = (ctx: FakeAudioContext, from: number) => sources(ctx).filter((s) => s.loop).slice(from)[0]!;
+const c4 = (ctx: FakeAudioContext) => sources(ctx).filter((s) => s.loop)[0]!;
 const c4Starts = (audio: ReturnType<typeof setup>['audio']) => audio.log.filter((e) => e.cue === 'C4' && e.action === 'start');
 const c4Log = (audio: ReturnType<typeof setup>['audio']) => audio.log.filter((e) => e.cue === 'C4').map((e) => [e.action, e.reason, e.tune]);
 /** The sources playing a decoded file (the fake decodes to stereo; nothing else is stereo). */
 const fileSources = (ctx: FakeAudioContext) => sources(ctx).filter((s) => (s.buffer as AudioBuffer | null)?.numberOfChannels === 2);
 /** The views from GO to Results, all eight runners crossing in Finishing. */
-const PAST_GO = [view(), view({ flow: 'FinalStretch' }), view({ flow: 'Finishing', finishedCount: 8 }), view({ flow: 'Verification', finishedCount: 8 }), view({ flow: 'Podium', finishedCount: 8 }), view({ flow: 'Results', finishedCount: 8 })];
-/** A finished race, then the next countdown into GO (C3 resets the race's track). */
-const nextRace = (audio: ReturnType<typeof setup>['audio']) => {
-  audio.update(view({ flow: 'Finishing', finishedCount: 8 }));
-  audio.update(view({ flow: 'Results', finishedCount: 8 }));
-  for (const v of toGo) audio.update(v);
-};
-
+const PAST_GO = [view(), view({ flow: 'FinalStretch' }), view({ flow: 'Finishing' }), view({ flow: 'Verification' }), view({ flow: 'Podium' }), view({ flow: 'Results' })];
 describe('WI-20261221-01 AC-FE-04: the default fetched at load (FR-149, NFR-66, A-508)', () => {
   it('AC-FE-04 (a): the first setTune(TRACKS[0]) loads once before any unlock: loading, fetched when the bytes arrive, ready after attach', async () => {
     const { audio, l, statuses } = setup(null);
@@ -125,8 +118,8 @@ describe('WI-20261221-01 AC-FE-05: late start (FR-150, Q-112)', () => {
 
   const cutters: [string, CueView[]][] = [
     ['a confirmed stop', [view({ flow: 'Cancelled', command: 'stop' })]],
-    ['Race again', [view({ flow: 'Results', finishedCount: 8 }), view({ flow: 'Ready', command: 'raceAgain' })]],
-    ['New race', [view({ flow: 'Results', finishedCount: 8 }), view({ flow: 'Rules', command: 'newRace' })]],
+    ['Race again', [view({ flow: 'Results' }), view({ flow: 'Ready', command: 'raceAgain' })]],
+    ['New race', [view({ flow: 'Results' }), view({ flow: 'Rules', command: 'newRace' })]],
   ];
   it.each(cutters)('AC-FE-05 (c): decoded after %s, nothing starts', async (_name, views) => {
     const { ctx, audio, l } = setup();

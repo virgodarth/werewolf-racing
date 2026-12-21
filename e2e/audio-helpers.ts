@@ -1,7 +1,7 @@
 // Helpers for the audio specs (WI-20261204-05): the cue log and state the audio module publishes read-only (Brief §6).
 import { expect, type Page } from '@playwright/test';
 
-export type CueLogEntry = { seq: number; cue: string; action: 'start' | 'stop' | 'cut' | 'drop'; event_at: number; offset_ms: number; start_at: number | null; ramp_end_at: number | null; reason: string | null; tune?: string };
+export type CueLogEntry = { seq: number; cue: string; action: 'start' | 'cut' | 'drop'; event_at: number; offset_ms: number; start_at: number | null; ramp_end_at: number | null; reason: string | null; tune?: string };
 export type AudioState = { context_state: 'none' | 'suspended' | 'running'; muted: boolean; bed: string | null; output_latency_ms: number | null };
 
 /** FAQ Q-24: a per-file launchOptions replaces the config's args, so the SwiftShader flags are listed again. */

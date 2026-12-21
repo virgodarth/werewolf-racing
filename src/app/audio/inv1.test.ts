@@ -4,7 +4,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import roster from '../../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Role, type Snapshot } from '../../engine';
-import { countdownDigit } from '../countdown';
 import { cueView } from './cues';
 import { createAudio } from './index';
 import { FakeAudioContext } from './test-support/fake-audio';
@@ -66,10 +65,10 @@ async function race(seed: number, mode: Mode) {
   let on = mode !== 'off';
   const page = { flow: null } as { flow: Parameters<typeof syncPage>[2]['flow'] };
   const root = { dataset: {} as DOMStringMap };
-  const play = (snap: Snapshot, flow: Parameters<typeof syncPage>[1]) => {
+  const play = (_snap: Snapshot, flow: Parameters<typeof syncPage>[1]) => {
     if (mode === 'throwing') throw new Error('audio failed');
     audio.setTune(trackFor(seed)); // before each update, as startApp calls it
-    audio.update(cueView(snap, flow, flow === 'Countdown' ? countdownDigit(0, t) : null, null));
+    audio.update(cueView(flow, null));
   };
   const shell = createShell({ game, screens: SCREENS, arena: null, onEvent: () => {}, now: () => t, onSync: (s, f) => syncPage(s, f, page, root, play) });
   shell.command((g) => g.confirmSetup({ names: NAMES, clockSeconds: 30, seed }));
@@ -127,12 +126,11 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
 
   it('(d) cue-log entries carry only the fields of Brief §6', async () => {
     const r = createAudio(new FakeAudioContext().asContext, false, { now: () => 0, doc: null, publish: false, load: () => Promise.resolve(new ArrayBuffer(8)) });
-    const snap = { remainingMs: 30_000, finishedCount: 0, participants: [] } as unknown as Snapshot;
-    r.update(cueView(snap, 'Countdown', 1, null));
-    r.update(cueView(snap, 'Racing', null, null)); // GO before the file: a drop
+    r.update(cueView('Countdown', null));
+    r.update(cueView('Racing', null)); // GO before the file: a drop
     r.setTune(TRACKS[0]!);
     await new Promise((res) => setTimeout(res, 0)); // decoded in Racing: a late start
-    r.update(cueView(snap, 'Cancelled', null, 'stop')); // a cut
+    r.update(cueView('Cancelled', 'stop')); // a cut
     expect(r.log.map((e) => e.action)).toEqual(['drop', 'start', 'cut']);
     // WI-20261216-01 A-412: a C4 start entry also carries the track ID as `tune`; WI-20261221-01: no fallback_from
     const c4 = (e: (typeof r.log)[number]) => e.cue === 'C4' && e.action === 'start';

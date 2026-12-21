@@ -1,7 +1,6 @@
 // The cue map (FR-147, FR-148, delta table below FR-153): pure, from two views to the music's start or cut. C4, the
-// race music, is the only cue. Reads no time, draws nothing and sends no engine command (BR-11); the view holds counts
-// and the flow only, never names or roles (Q-09).
-import type { Snapshot } from '../../engine';
+// race music, is the only cue. Reads no time, draws nothing and sends no engine command (BR-11); the view holds the
+// flow and the host command only, never names or roles (Q-09).
 import type { Flow } from '../flow';
 
 /** The host command that took effect in this sync (A-362); the shell sets it and the next view consumes it. */
@@ -9,10 +8,6 @@ export type Hint = 'restartCountdown' | 'stop' | 'skip' | 'raceAgain' | 'newRace
 
 export interface CueView {
   flow: Flow;
-  digit: number | null;
-  finishedCount: number;
-  remainingMs: number;
-  runners: number;
   command: Hint | null;
 }
 
@@ -23,14 +18,7 @@ export interface CueAction {
   action: 'start' | 'cut';
 }
 
-export const cueView = (snap: Snapshot, flow: Flow, digit: number | null, command: Hint | null): CueView => ({
-  flow,
-  digit,
-  finishedCount: snap.finishedCount,
-  remainingMs: snap.remainingMs,
-  runners: snap.participants.length,
-  command,
-});
+export const cueView = (flow: Flow, command: Hint | null): CueView => ({ flow, command });
 
 const RACE: ReadonlySet<Flow> = new Set(['Racing', 'FinalStretch', 'Finishing']);
 const AFTER: ReadonlySet<Flow> = new Set(['Podium', 'Results', 'Cancelled']);

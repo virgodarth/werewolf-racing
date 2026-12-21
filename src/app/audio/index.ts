@@ -13,8 +13,8 @@ export { loadFile };
 export interface CueLogEntry {
   seq: number;
   cue: CueId;
-  /** Never `stop`: the music ends only by a cut (FR-147, Q-06); kept in the type for the log's shape. */
-  action: 'start' | 'stop' | 'cut' | 'drop';
+  /** No `stop`: the music ends only by a cut (FR-147, Q-06). */
+  action: 'start' | 'cut' | 'drop';
   event_at: number;
   offset_ms: number;
   start_at: number | null;
@@ -122,8 +122,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     file = me;
     notify(t, 'loading');
     const settle = (buffer: AudioBuffer | null, e?: unknown) => {
-      if (file !== me) return;
-      if (tune !== t || (!buffer && e === undefined)) return void (file = null); // not picked any more: dropped
+      if (file !== me) return; // picked away: a later pick replaced `file`, so the result is dropped (Q-02)
       if (!buffer) console.error('audio: music file unavailable', e);
       [me.status, me.buffer] = buffer ? ['ready', buffer] : ['failed', null];
       notify(t, me.status);
@@ -134,7 +133,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
         if (!ctx && file === me) notify(t, (me.status = 'fetched')); // A-508: the download ended; decoding waits for the tap
         const c = await context;
         // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
-        if (file !== me || tune !== t) return null;
+        if (file !== me) return null;
         return prepareFile(await c.decodeAudioData(bytes), FILES[t]!);
       })
       .then((b) => settle(b), (e: unknown) => settle(null, e));

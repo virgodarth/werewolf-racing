@@ -3,7 +3,6 @@
 // race; the mixer has one bed; mute, the unlock and a hidden tab apply to that one bed. Replaces cues.test.ts,
 // mixer.test.ts and visibility.test.ts, whose kept behaviour is here.
 import { describe, expect, it } from 'vitest';
-import type { Snapshot } from '../../engine';
 import { cueActions, cueView, type CueView } from './cues';
 import { createAudio } from './index';
 import { createMixer } from './mixer';
@@ -37,19 +36,16 @@ const c4 = (a: A) => a.log.map((e) => [e.action, e.reason]);
 const run = (a: A, views: CueView[]) => views.forEach((v) => ((clock += 16), a.update(v)));
 const bed = (ctx: FakeAudioContext) => sources(ctx).at(-1)!;
 
-const end = (finishedCount: number, remainingMs = 0): CueView[] => [
-  view({ flow: 'Verification', finishedCount, remainingMs }),
-  view({ flow: 'Podium', finishedCount, remainingMs }),
-  view({ flow: 'Results', finishedCount, remainingMs }),
-];
-/** The three ways a race reaches the end screens without a host stop. */
+const end = (): CueView[] => [view({ flow: 'Verification' }), view({ flow: 'Podium' }), view({ flow: 'Results' })];
+/** The three ways a race reaches the end screens without a host stop. The view carries no counts (RV-fe-1-04), so they
+ * differ only in their flow path and Skip's command; inv1.test.ts runs real races that end each way. */
 const ENDINGS: [string, CueView[]][] = [
-  ['every runner stopped', [view({ finishedCount: 2 }), view({ flow: 'FinalStretch', finishedCount: 3, remainingMs: 9000 }), view({ flow: 'Finishing', finishedCount: 8, remainingMs: 4000 }), ...end(8, 4000)]],
-  ['the clock reached 0:00', [view({ finishedCount: 1, remainingMs: 1000 }), view({ flow: 'Finishing', finishedCount: 1, remainingMs: 0 }), ...end(1)]],
-  ['Skip', [view({ finishedCount: 1 }), view({ flow: 'Verification', finishedCount: 1, command: 'skip' }), ...end(1).slice(1)]],
+  ['every runner stopped', [view(), view({ flow: 'FinalStretch' }), view({ flow: 'Finishing' }), ...end()]],
+  ['the clock reached 0:00', [view(), view({ flow: 'Finishing' }), ...end()]],
+  ['Skip', [view(), view({ flow: 'Verification', command: 'skip' }), ...end().slice(1)]],
 ];
-const RACE_AGAIN = view({ flow: 'Ready', command: 'raceAgain', remainingMs: 30_000 });
-const NEW_RACE = view({ flow: 'Rules', command: 'newRace', remainingMs: 30_000 });
+const RACE_AGAIN = view({ flow: 'Ready', command: 'raceAgain' });
+const NEW_RACE = view({ flow: 'Rules', command: 'newRace' });
 
 describe('AC-FE-07: play-on and cuts (FR-147, Q-111, A-506)', () => {
   it.each(ENDINGS)('AC-FE-07 (a), (b), (e): one C4 start at GO and nothing more through %s, Verification, Podium and Results', async (_name, views) => {
@@ -63,7 +59,7 @@ describe('AC-FE-07: play-on and cuts (FR-147, Q-111, A-506)', () => {
 
   it.each([
     ['a confirmed stop in Racing', [view({ flow: 'Cancelled', command: 'stop' })]],
-    ['a confirmed stop in Finishing', [view({ flow: 'Finishing', finishedCount: 8 }), view({ flow: 'Cancelled', finishedCount: 8, command: 'stop' })]],
+    ['a confirmed stop in Finishing', [view({ flow: 'Finishing' }), view({ flow: 'Cancelled', command: 'stop' })]],
     ['Race again from Results', [...ENDINGS[0]![1], RACE_AGAIN]],
     ['New race from Results', [...ENDINGS[2]![1], NEW_RACE]],
     ['Race again from Podium', [...ENDINGS[1]![1].slice(0, -1), RACE_AGAIN]],
@@ -101,9 +97,8 @@ describe('AC-FE-07: play-on and cuts (FR-147, Q-111, A-506)', () => {
     expect([...seen].sort()).toEqual(['C4 cut', 'C4 start']);
   });
 
-  it('cueView carries counts and the flow only (Q-09)', () => {
-    const snap = { finishedCount: 2, remainingMs: 5000, participants: [{}, {}, {}] } as unknown as Snapshot;
-    expect(cueView(snap, 'Racing', null, 'skip')).toEqual({ flow: 'Racing', digit: null, finishedCount: 2, remainingMs: 5000, runners: 3, command: 'skip' });
+  it('RV-fe-1-04: cueView carries only what cueActions reads, the flow and the host command (Q-09)', () => {
+    expect(cueView('Racing', 'skip')).toEqual({ flow: 'Racing', command: 'skip' });
   });
 });
 
@@ -180,9 +175,9 @@ describe('AC-FE-09: toggle, unlock, hidden tab (FR-153, A-509)', () => {
     const src = bed(ctx!);
     d.set('hidden');
     expect(ctx!.calls).toEqual(['suspend']);
-    run(audio, [view({ flow: 'Finishing', finishedCount: 8 }), ...end(8)]);
+    run(audio, [view({ flow: 'Finishing' }), ...end()]);
     d.set('visible');
-    run(audio, [view({ flow: 'Results', finishedCount: 8 })]);
+    run(audio, [view({ flow: 'Results' })]);
     expect(ctx!.calls).toEqual(['suspend', 'resume']);
     expect(src.stoppedAt).toBeNull();
     expect(sources(ctx!)).toHaveLength(1);
@@ -213,7 +208,7 @@ describe('AC-FE-09: toggle, unlock, hidden tab (FR-153, A-509)', () => {
 
   it('AC-FE-09 (c): a hidden spell before GO changes nothing: the countdown into GO starts the music on time', async () => {
     const { audio, d } = await setup();
-    run(audio, [view({ flow: 'Results', finishedCount: 8 })]);
+    run(audio, [view({ flow: 'Results' })]);
     d.set('hidden');
     clock += 300_000;
     d.set('visible');
