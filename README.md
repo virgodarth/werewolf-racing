@@ -145,7 +145,7 @@ Each cue has a visible twin on screen (the digit, "Đang diễn ra", the winner 
 
 ### Race music
 
-The setup screen has a "Race music" dropdown ("Nhạc cuộc đua" in Vietnamese) that picks the track for the race music, the cue that plays from GO to the final stretch. The final-stretch music is not affected by the pick. It has seven tracks, in this order:
+The setup screen has a "Race music" dropdown ("Nhạc cuộc đua" in Vietnamese) that picks the track for the race music, the cue that plays from GO to the final stretch. The final-stretch music is not affected by the pick. It has the seven tracks below, then one track for each `.mp3` in `public/music/` ([Adding race music](#adding-race-music)), in this order:
 
 | Track | Basis |
 |---|---|
@@ -165,6 +165,26 @@ The five tunes are melody lines only. The project uses no arrangement, harmony o
 - On the 30 s clock the race music plays for 8 to 11 bars before the final-stretch music takes over, so a tune is heard only briefly.
 - The pick never reaches the engine: places, crossing times and the winner are the same with every track ([ADR-008](docs/architecture/adr/ADR-008-race-music-tune-as-c4-recipe-parameter.md)). The cue log records the track ID on each race-music start, and `fallback_from` when the file was not ready.
 
+### Adding race music
+
+Every `.mp3` you copy into `public/music/` becomes a race-music track. No code change is needed.
+
+1. Copy the file into `public/music/`. Its name is its label: drop `.mp3`, turn each `-` and `_` into a space and capitalise each word, so `wolf-run.mp3` shows as "Wolf Run". A label over 40 characters shows its first 39 followed by "…".
+2. Run `pnpm build`. The build prints one line per file track, `music: <label> · <file> · <bytes> B`. Check that each file you added appears with the size you expect.
+3. Commit the file, then deploy as in [Deploy the production build to GitHub Pages](#deploy-the-production-build-to-github-pages).
+
+Before you add a file, make sure you made it, commissioned it or hold its licence. Every `.mp3` in that folder ships in the public web game.
+
+Rules the build applies:
+
+- Only `.mp3` files directly in `public/music/` are listed, in any letter case. Other files, subfolders and names starting with `.` are ignored.
+- A file over 4 MiB (4,194,304 bytes) stops the build, and the message names the file.
+- Two files with the same ID, or with the same label ignoring case, stop the build, and the message names both. A file that repeats a built-in track's name, such as `North Pole GP.mp3`, stops the build too. `north-pole-gp.mp3` is the built-in North Pole GP track itself.
+- A name with accents ships under an ASCII name: `Sói Chạy Đêm.mp3` is fetched as `soi-chay-dem.mp3`, and its label keeps the accents. A name with no Latin letter or digit, such as `日本.mp3`, stops the build, so rename it.
+- Every file track plays at one fixed gain of −8 dB. The race is the same with any track: places, crossing times and the winner do not change.
+
+The track list is fixed when the app is built. A file you add or remove changes the dropdown only after the next build and deploy. If the dev server (`pnpm exec vite`) is running, restart it after adding a file. A page still open from the old deploy falls back to "Race beat" if its file is gone.
+
 ### First-tap unlock
 
 Browsers block audio until the page gets a gesture. The app listens for the first pointer or key press, creates the audio context then and loads the audio code. Cues that fall due before that tap are dropped, never played late. Sound is on at load and no screen shows a "locked" state. If the browser has no `AudioContext`, the app stays silent and the race runs as usual.
@@ -177,7 +197,7 @@ The speaker button in the top bar toggles between muted and unmuted, and the sou
 
 ### Synthesised, original cues
 
-Every cue, and every track except "North Pole GP", is generated in the browser with the Web Audio API. The build holds one audio file, `music/north-pole-gp.mp3` (Virgo's own track, approved by name under R-024), no stock sounds and no other recordings, and the audio code is about 5.5 KB gzipped with the tunes. The cue recipes are original to this project.
+Every cue, and every track except "North Pole GP", is generated in the browser with the Web Audio API. The build holds only the audio files in `public/music/`, each one approved by Virgo under R-024 (see [Adding race music](#adding-race-music)): `music/north-pole-gp.mp3` is Virgo's own track, approved by name. It holds no stock sounds. The audio code is about 5.5 KB gzipped with the tunes. The cue recipes are original to this project.
 
 ### Render the levels with `audio.html`
 
