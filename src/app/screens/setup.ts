@@ -193,6 +193,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       panel.append(list);
     }
 
+    // A-508: no line for fetched, so a default fetched before the first tap clears when its download ends
     const ms = ctx.musicStatus === 'loading' ? s.music_loading : ctx.musicStatus === 'failed' ? s.music_failed : '';
     if (musicStatus.textContent !== ms) musicStatus.textContent = ms;
 

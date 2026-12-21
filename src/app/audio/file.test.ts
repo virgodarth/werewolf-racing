@@ -36,6 +36,51 @@ const nextRace = (audio: ReturnType<typeof setup>['audio']) => {
   for (const v of toGo) audio.update(v);
 };
 
+describe('WI-20261221-01 AC-FE-04: the default fetched at load (FR-149, NFR-66, A-508)', () => {
+  it('AC-FE-04 (a): the first setTune(TRACKS[0]) loads once before any unlock: loading, fetched when the bytes arrive, ready after attach', async () => {
+    const { audio, l, statuses } = setup(null);
+    expect(l.load).not.toHaveBeenCalled();
+    audio.setTune(TRACKS[0]!); // the shell's first call, once the module has loaded
+    audio.setTune(TRACKS[0]!);
+    expect(l.load.mock.calls).toEqual([[TRACKS[0]]]);
+    expect(audio.trackStatus(TRACKS[0]!)).toBe('loading');
+    l.ok();
+    await settle();
+    expect(audio.trackStatus(TRACKS[0]!)).toBe('fetched');
+    const ctx = new FakeAudioContext();
+    audio.attach(ctx.asContext);
+    await settle();
+    expect(ctx.decoded).toBe(1);
+    expect(audio.trackStatus(TRACKS[0]!)).toBe('ready');
+    expect(statuses).toEqual([[TRACKS[0], 'loading'], [TRACKS[0], 'fetched'], [TRACKS[0], 'ready']]);
+  });
+
+  it('AC-FE-04 (b): a pick after the unlock goes from loading straight to ready; a pick before it behaves as the default', async () => {
+    const after = setup();
+    after.audio.setTune(TRACKS.at(-1)!);
+    after.l.ok();
+    await settle();
+    expect(after.statuses).toEqual([[TRACKS.at(-1), 'loading'], [TRACKS.at(-1), 'ready']]);
+    const before = setup(null);
+    before.audio.setTune(TRACKS.at(-1)!);
+    before.l.ok();
+    await settle();
+    before.audio.attach(new FakeAudioContext().asContext);
+    await settle();
+    expect(before.statuses).toEqual([[TRACKS.at(-1), 'loading'], [TRACKS.at(-1), 'fetched'], [TRACKS.at(-1), 'ready']]);
+  });
+
+  it('AC-FE-04: a failed fetch before the unlock is failed, never fetched', async () => {
+    const { audio, l, statuses } = setup(null);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    audio.setTune(TRACKS[0]!);
+    l.fail();
+    await settle();
+    expect(statuses).toEqual([[TRACKS[0], 'loading'], [TRACKS[0], 'failed']]);
+    err.mockRestore();
+  });
+});
+
 describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
   it('(a) setTune(north-pole-gp) fetches once per pick and decodes; no other track fetches', async () => {
     const { ctx, audio, l } = setup();
@@ -71,7 +116,7 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
     expect(l.load).toHaveBeenCalledTimes(1);
     l.ok();
     await settle();
-    expect(audio.trackStatus(NPG)).toBe('loading');
+    expect(audio.trackStatus(NPG)).toBe('fetched');
     const ctx = new FakeAudioContext();
     audio.attach(ctx.asContext);
     await settle();

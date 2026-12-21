@@ -27,7 +27,7 @@ export interface AppContext {
    * WI-20261216-01 v2 (AC-FE-12 b): the picked file track's state for the setup screen's status line. The setup screen
    * sets `loading` on the pick; the shell then sets it from the audio module, or `failed` when there is no audio.
    */
-  musicStatus: 'idle' | 'loading' | 'ready' | 'failed';
+  musicStatus: 'idle' | 'loading' | 'fetched' | 'ready' | 'failed'; // no line for fetched (A-508)
   /** The snapshot kept at a confirmed stop, for the standings (AC-FE-23 c); null otherwise. */
   standings: Snapshot | null;
   /** The flow state of the last sync, set before the screens are shown or updated. */

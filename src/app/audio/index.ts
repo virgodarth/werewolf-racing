@@ -24,8 +24,8 @@ export interface CueLogEntry {
   fallback_from?: FileTrackId;
 }
 
-/** A file track's readiness (AC-FE-10 b); synthesised tracks are always ready. */
-export type TrackStatus = 'loading' | 'ready' | 'failed';
+/** A file track's readiness (AC-FE-10 b). `fetched`: the bytes are in, the decode waits for the unlock (A-508). */
+export type TrackStatus = 'loading' | 'fetched' | 'ready' | 'failed';
 
 export interface AudioState {
   context_state: 'none' | 'suspended' | 'running';
@@ -41,7 +41,7 @@ export interface Audio {
   setMuted(on: boolean): void;
   /** The race music for the next C4 (A-413); idempotent, and a C4 already playing keeps its buffer. */
   setTune(track: TrackId): void;
-  /** `ready` for a synthesised track; for a file track `loading`, `ready` or `failed` (also when not picked). */
+  /** `loading`, `fetched`, `ready` or `failed` (also when not picked). */
   trackStatus(track: TrackId): TrackStatus;
   /** Called on each status change of a file track; errors are logged (A-315). */
   onTrackStatus: ((track: FileTrackId, status: TrackStatus) => void) | null;
@@ -146,6 +146,7 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     };
     load(t)
       .then(async (bytes) => {
+        if (!ctx && file === me) notify(t, (me.status = 'fetched')); // A-508: the download ended; decoding waits for the tap
         const c = await context;
         // RV-fe-2-03: picked away during the download: no decode (about 49 MB) for a result that would be dropped
         if (file !== me || tune !== t) return null;

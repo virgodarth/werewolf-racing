@@ -468,6 +468,40 @@ const LOADING = { vi: 'Đang tải nhạc…', en: 'Loading music…' };
 const FAILED = { vi: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.', en: "Couldn't load the music; Race beat will play. Pick it again to retry." };
 
 test.describe('AC-FE-12: race music file status', () => {
+  test('WI-20261221-01 AC-FE-04 (b) music status at load: Loading music shows while the default downloads and clears when the download ends, before any tap', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(fileOf(FIRST), async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openApp(page, '', 'ok', 'keep'); // no tap: the Rules card stays, so the context is never unlocked
+    await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 15_000 });
+    await expect(musicStatus(page)).toHaveAttribute('role', 'status');
+    release();
+    await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 }); // fetched: no line, though decoding waits for the tap (A-508)
+    expect(await page.evaluate(() => (window as unknown as { __audioState: { context_state: string } }).__audioState.context_state)).toBe('none');
+    await continueRules(page);
+    await expect(music(page)).toHaveValue(FIRST);
+    await expect(musicStatus(page)).toHaveText('');
+  });
+
+  test('WI-20261221-01 AC-FE-04 (b) music status at load: a tap during the default\'s download keeps the line until the file is ready', async ({ page }) => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(fileOf(FIRST), async (route) => {
+      await held;
+      await route.continue();
+    });
+    await openApp(page); // the Continue tap unlocks while the download is held
+    await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 15_000 });
+    await evidence(page, 'setup-music-default-loading-vi');
+    release();
+    await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
+    await expect(music(page)).toHaveValue(FIRST);
+    await evidence(page, 'setup-music-default-success-vi');
+  });
+
   test('(a, b) music status: a pick shows Loading music at once, a polite status, cleared when ready', async ({ page }) => {
     let release!: () => void;
     const held = new Promise<void>((r) => (release = r));

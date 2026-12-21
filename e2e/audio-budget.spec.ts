@@ -63,14 +63,17 @@ test('TC-09 budget: the audio code is a dynamic entry of at most 12,861 B gzippe
   for (const x of sizes) expect(readFileSync(join(DIST, m[x.key]!.file), 'utf8')).not.toMatch(/skipToResults|confirmSetup/); // A-369: engine types only
 });
 
-// WI-20261216-01 v2 AC-FE-08 c (R-024 (3), NFR-57, TC-12): no music byte before a pick.
-test('TC-09 budget music: from page load to GO with Race beat, no request goes to music/', async ({ page }) => {
-  const seen: string[] = [];
-  page.on('request', (r) => /\/music\//.test(r.url()) && seen.push(r.url()));
+// WI-20261221-01 AC-FE-04 c (FR-149, NFR-66): from page load to GO, exactly one request to music/: a plain GET of the
+// first track's file, the default, with no query and no body.
+test('TC-09 budget music: from page load to GO, exactly one request to music/, a plain GET of the first track\'s file', async ({ page }) => {
+  const src = join(process.cwd(), 'public/music');
+  const [first] = listMusic(readdirSync(src, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: 0 })), RESERVED).tracks;
+  const seen: { url: string; method: string; body: string | null }[] = [];
+  page.on('request', (r) => /\/music\//.test(r.url()) && seen.push({ url: r.url(), method: r.method(), body: r.postData() }));
   await openApp(page, '?seed=21');
   await audioLoaded(page);
   await toReady(page, names(3), 30);
   await startButton(page).click();
   await flowIs(page, 'Racing', 10_000);
-  expect(seen).toEqual([]);
+  expect(seen).toEqual([{ url: new URL(first!.file, page.url()).href, method: 'GET', body: null }]);
 });
