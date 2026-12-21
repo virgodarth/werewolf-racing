@@ -42,9 +42,12 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     }
     const last = TRACKS.at(-1)!;
     const synth = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king'].filter((x) => !TRACKS.includes(x));
-    for (const bad of [...synth, 'North Pole GP', 'random', '', null, 3, undefined]) o.set({ tune: bad as never });
+    // RV-fe-1-03 (A-482): only IDs no folder can list; a '/' cannot be in a file name, so NOT_LISTED is never a track
+    const NOT_LISTED = `${TRACKS.join('/')}/`;
+    for (const bad of [...synth, 'North Pole GP', 'random'].filter((x) => !TRACKS.includes(x)).concat(NOT_LISTED)) o.set({ tune: bad as never });
+    for (const bad of ['', null, 3, undefined]) o.set({ tune: bad as never });
     expect(o.get().tune).toBe(last);
-    o.set({ tune: 'race-beat' as never, clockSeconds: 90 }); // the whole patch is refused, as a non-preset clock is
+    o.set({ tune: NOT_LISTED as never, clockSeconds: 90 }); // the whole patch is refused, as a non-preset clock is
     expect(o.get().clockSeconds).toBe(60);
     o.set({ tune: TRACKS[0] });
     o.lock();

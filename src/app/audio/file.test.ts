@@ -172,7 +172,8 @@ describe('WI-20261221-01 AC-FE-06: a failed file (FR-151)', () => {
     err.mockRestore();
   });
 
-  it('AC-FE-06 (b): the failed track picked again after another fetches once more', async () => {
+  // RV-fe-1-03 (A-482): needs a second track; a one-file folder retries by reload only (FR-151)
+  it.skipIf(!TRACKS[1])('AC-FE-06 (b): the failed track picked again after another fetches once more', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { audio, l } = setup();
     audio.setTune(NPG);
