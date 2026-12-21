@@ -92,6 +92,12 @@ describe('listMusic rule breaks', () => {
     one(list('North Pole GP.mp3'), 'North Pole GP.mp3', /reserved/);
   });
 
+  it('AC-FE-12 RV-fe-1-01: two labels that differ only after the 40-character cut clash as shown', () => {
+    const a = 'Werewolf Night Chase Extended Remix Part 1.mp3';
+    const b = 'Werewolf Night Chase Extended Remix Part 2.mp3';
+    one(list(a, b), a, b, /same label/);
+  });
+
   it('AC-FE-12: an ID equal to a reserved ID', () => {
     one(list('race-beat.mp3'), 'race-beat.mp3', /ID/, /reserved/);
   });

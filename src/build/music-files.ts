@@ -75,7 +75,8 @@ export function listMusic(entries: readonly MusicEntry[], reserved: { ids: reado
     .map((e) => {
       const id = stem(e.name);
       const npg = id === NORTH_POLE_GP;
-      return { e, id, npg, full: npg ? TRACK_NAMES.en.track_north_pole_gp : fullLabel(id), ship: shipName(e.name) };
+      const full = npg ? TRACK_NAMES.en.track_north_pole_gp : fullLabel(id);
+      return { e, id, npg, full, label: cut(full), ship: shipName(e.name) };
     });
 
   for (const x of files) {
@@ -83,20 +84,21 @@ export function listMusic(entries: readonly MusicEntry[], reserved: { ids: reado
     if (!x.ship) errors.push(`music: ${x.e.name} has no Latin letter or digit to make an ASCII ship name from; rename it`);
     if (x.npg) continue; // north-pole-gp.mp3 takes its reserved entry (FR-138)
     if (reserved.ids.includes(x.id)) errors.push(`music: ${x.e.name} has the ID "${x.id}" of a reserved track`);
-    else if (reservedLabels.has(lower(x.full))) errors.push(`music: ${x.e.name} has the label "${x.full}" of a reserved track`);
+    else if (reservedLabels.has(lower(x.label))) errors.push(`music: ${x.e.name} has the label "${x.label}" of a reserved track`);
   }
   for (const [i, a] of files.entries()) {
     for (const b of files.slice(i + 1)) {
       const both = `${a.e.name} and ${b.e.name}`;
       if (a.id === b.id) errors.push(`music: ${both} have the same ID "${a.id}"`);
-      else if (lower(a.full) === lower(b.full)) errors.push(`music: ${both} have the same label "${a.full}", ignoring case`);
+      // RV-fe-1-01: compared as shown, after the 40-character cut, so two names the dropdown cannot tell apart stop the build
+      else if (lower(a.label) === lower(b.label)) errors.push(`music: ${both} have the same label "${a.label}", ignoring case`);
       else if (a.ship && lower(a.ship) === lower(b.ship)) errors.push(`music: ${both} have the same ship name "${a.ship}", ignoring case`);
     }
   }
 
   const collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true });
   files.sort((a, b) => Number(b.npg) - Number(a.npg) || collator.compare(a.full, b.full) || byCodePoint(a.e.name, b.e.name));
-  const tracks = files.map((x) => ({ id: x.id, label: cut(x.full), file: `music/${encodeURIComponent(x.ship)}`, source: x.e.name, bytes: x.e.bytes }));
+  const tracks = files.map((x) => ({ id: x.id, label: x.label, file: `music/${encodeURIComponent(x.ship)}`, source: x.e.name, bytes: x.e.bytes }));
   return { tracks, errors };
 }
 
