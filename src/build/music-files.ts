@@ -3,7 +3,7 @@
 // only reads the folder, prints the ship list and serves the result as `virtual:music-files`. Runs in Node, never shipped.
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import type { Plugin } from 'vite';
-import { TRACK_NAMES } from '../app/audio/track-names';
+import { TRACK_NAMES } from '../app/audio/track-names.ts';
 
 export interface MusicEntry {
   name: string;
