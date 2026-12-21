@@ -27,4 +27,4 @@ Before you deploy, run one 60 s race with the default track and one with sound t
 
 ## Notes
 
-- Only files you add, or ask to be added, ship. R-024 records your approval of 2026-12-21 ([ADR-010](../../architecture/adr/ADR-010-race-sound-only-picked-mp3.md)).
+- Only files you add, or ask to be added, ship. R-024 records two approvals: on 2026-12-20 you approved every `.mp3` you add, or ask to be added, to the folder ("Yes, I approve all I add"), and on 2026-12-21 you approved the new clauses (1) and (3), that the game's sound is only the race music and the default file loads with the page ([ADR-010](../../architecture/adr/ADR-010-race-sound-only-picked-mp3.md)).
