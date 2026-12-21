@@ -1,36 +1,39 @@
 // The race-music tracks (delta §3.1 and §11, FR-120, FR-128, A-403, ADR-008). A track is one entry of the dropdown; a
 // tune is one of the five public-domain melodies. Only each melody line is taken; the bass, drums, tempo and timbre are
-// written new for this game in synth.ts. A file track plays a music file from public/music/ that Virgo approved by name
-// (R-024). No text here calls a tune, an arrangement or a role official (BR-20, R-002).
+// written new for this game in synth.ts. A file track plays an .mp3 from public/music/, listed at build (R-024). No text
+// here calls a tune, an arrangement or a role official (BR-20, R-002).
 
-/** The one track list: the dropdown, the session options and the audio module all read it, in this order. */
-export const TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp'] as const;
-export type TrackId = (typeof TRACKS)[number];
-export const isTrack = (x: unknown): x is TrackId => (TRACKS as readonly unknown[]).includes(x);
+import MUSIC from 'virtual:music-files';
+
+/** The tracks rendered in code: race-beat and the five tunes. */
+export const SYNTH_TRACKS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king'] as const;
+export type SynthTrackId = (typeof SYNTH_TRACKS)[number];
+/** The one track list: the dropdown, the session options and the audio module all read it, in this order. The files of
+ * public/music/ follow the six synthesised tracks in the build plugin's order, North Pole GP first (FR-139, FR-143). */
+export const TRACKS: readonly string[] = [...SYNTH_TRACKS, ...MUSIC.map((m) => m.id)];
+/** Any listed ID; a file track's ID is its NFC file name without .mp3 (FR-137). */
+export type TrackId = string;
+export const isTrack = (x: unknown): x is TrackId => TRACKS.includes(x as string);
 
 /** A file track (R-024): fetched only when picked, decoded by the browser, played as C4 at a fixed gain. */
 export interface FileTrack {
-  /** Under the app's base URL (A-453); the loader fetches exactly this path, with no query or body. */
+  /** Under the app's base URL (A-453): music/ and the percent-encoded ship name (FR-141 as amended, A-490); the loader
+   * fetches exactly this path, with no query or body. */
   file: string;
-  /** Fixed gain applied once to the decoded buffer, measured so the bed sits at −21 dBFS RMS (A-451, AC-FE-11). */
+  /** Fixed gain applied once to the decoded buffer: -8 dB for every file (FR-140, Q-107; North Pole GP's measured A-451). */
   gainDb: number;
   /** Loop points in seconds; end 0 is the end of the decoded buffer (Web Audio's default), so the whole file loops (A-452). */
   loopStart: number;
   loopEnd: number;
-  /** R-024 (2): Virgo's approval, by name and date. */
-  approval: string;
 }
 
-export const FILES = {
-  // Virgo's own track, made or commissioned by him, may ship in a public web game (A-450). Measured in
-  // docs/delivery/WI-20261216-01/spike/north-pole-gp.md.
-  'north-pole-gp': { file: 'music/north-pole-gp.mp3', gainDb: -8, loopStart: 0, loopEnd: 0, approval: 'approved by Virgo, 2026-12-16' },
-} as const satisfies Partial<Record<TrackId, FileTrack>>;
-export type FileTrackId = keyof typeof FILES;
-/** The tracks rendered in code: race-beat and the five tunes. */
-export type SynthTrackId = Exclude<TrackId, FileTrackId>;
-export const isFileTrack = (x: TrackId): x is FileTrackId => Object.hasOwn(FILES, x);
-export const SYNTH_TRACKS = TRACKS.filter((t): t is SynthTrackId => !isFileTrack(t));
+/** Every file in public/music/, from the build plugin (FR-135 to FR-142); the label is the dropdown text in both languages.
+ * No approval note: R-024 (2) as amended (Q-108) approves every .mp3 Virgo adds; the build prints what ships (FR-144). */
+export const FILES: Readonly<Record<string, FileTrack & { label: string }>> = Object.fromEntries(
+  MUSIC.map((m) => [m.id, { file: m.file, label: m.label, gainDb: -8, loopStart: 0, loopEnd: 0 }]),
+);
+export type FileTrackId = string;
+export const isFileTrack = (x: TrackId): boolean => Object.hasOwn(FILES, x);
 
 export interface Tune {
   bpm: number;

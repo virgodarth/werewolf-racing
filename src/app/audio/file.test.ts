@@ -5,9 +5,10 @@ import { createAudio, type AudioEnv } from './index';
 import { renderTrack } from './synth';
 import { dB, FakeAudioContext, type FakeNode } from './test-support/fake-audio';
 import { fakeDoc, gainToOut, sources, toGo, view } from './test-support/audio-env';
-import { FILES } from './tunes';
+import { FILES, isFileTrack, TRACKS } from './tunes';
 
-const NPG = 'north-pole-gp';
+/** RV-fe-1-03: the first folder file (North Pole GP while present); with no file in the folder these cases are skipped. */
+const NPG = TRACKS.find(isFileTrack)!;
 /** A loader whose answers the test settles by hand. */
 function loader() {
   const calls: { resolve: (b: ArrayBuffer) => void; reject: (e: unknown) => void }[] = [];
@@ -36,7 +37,7 @@ const nextRace = (audio: ReturnType<typeof setup>['audio']) => {
   for (const v of toGo) audio.update(v);
 };
 
-describe('file track (AC-FE-10)', () => {
+describe.skipIf(!NPG)('file track (AC-FE-10)', () => {
   it('(a) setTune(north-pole-gp) fetches once per pick and decodes; no other track fetches', async () => {
     const { ctx, audio, l } = setup();
     for (const t of ['merry-christmas', 'race-beat', 'mountain-king'] as const) audio.setTune(t);
@@ -112,8 +113,8 @@ describe('file track (AC-FE-10)', () => {
     const buf = src.buffer as AudioBuffer;
     expect(buf.numberOfChannels).toBe(2);
     expect(src.loop).toBe(true);
-    expect([src.loopStart, src.loopEnd]).toEqual([FILES[NPG].loopStart, FILES[NPG].loopEnd]);
-    expect(buf.getChannelData(0)[48_000]).toBeCloseTo(0.5 * 10 ** (FILES[NPG].gainDb / 20), 6); // the stored gain
+    expect([src.loopStart, src.loopEnd]).toEqual([FILES[NPG]!.loopStart, FILES[NPG]!.loopEnd]);
+    expect(buf.getChannelData(0)[48_000]).toBeCloseTo(0.5 * 10 ** (FILES[NPG]!.gainDb / 20), 6); // the stored gain
     expect(buf.getChannelData(1)[0]).toBe(0); // the 10 ms fades at both ends
     expect(buf.getChannelData(1).at(-1)).toBe(0);
     const [entry] = c4Starts(audio);

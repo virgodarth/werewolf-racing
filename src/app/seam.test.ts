@@ -1,6 +1,6 @@
 // Source guards for src/app (this WI: AC-FE-27 b, c, d, AC-FE-25 e; the WI-03 ids each guard first came from in brackets), read as text.
 import { describe, expect, it } from 'vitest';
-import { FILES } from './audio/tunes';
+import { FILES, isFileTrack, TRACKS } from './audio/tunes';
 
 const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
 const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
@@ -107,7 +107,8 @@ describe('race-music track seams', () => {
   });
 });
 
-// WI-20261216-01 AC-FE-09 c (R-024): the music loader's one request, and every file under public/music approved by name.
+// WI-20261216-01 AC-FE-09 c, WI-20261220-01 AC-FE-07 b (R-024 as amended, Q-108): the music loader's one request, and
+// every .mp3 under public/music/ a track. No approval note: the amended clause (2) no longer asks for one.
 describe('music file seams', () => {
   it('the loader fetches only the track\'s fixed path, with no other input', () => {
     const loader = SOURCES['/src/app/audio/loader.ts'] as string;
@@ -115,15 +116,18 @@ describe('music file seams', () => {
     expect(calls).toEqual(['FILES[track].file']);
   });
 
-  it('every file under public/music/ is a file track in tunes.ts with Virgo\'s approval and the date', () => {
-    // Listed by path only (`?url`); an empty folder or none (the mp3 is not committed without Virgo's go) lists nothing.
-    const files = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default', eager: true })).map((p) => p.replace('/public/music/', ''));
-    for (const f of files) {
-      const entry = Object.values(FILES).find((x) => x.file === `music/${f}`);
-      expect(entry, `public/music/${f} is listed`).toBeDefined();
-      expect(entry!.approval, f).toMatch(/^approved by Virgo, \d{4}-\d{2}-\d{2}$/);
+  it('every .mp3 under public/music/ is a track, matched by ID (a non-ASCII name ships under its ASCII name)', () => {
+    const files = Object.keys(import.meta.glob('/public/music/*', { query: '?url', import: 'default' })).map((p) => p.replace('/public/music/', ''));
+    const mp3 = files.filter((f) => /\.mp3$/i.test(f));
+    expect(TRACKS.filter(isFileTrack)).toHaveLength(mp3.length); // RV-fe-1-03: no file pinned, so the kill switch stays green
+    for (const f of mp3) expect(TRACKS, `public/music/${f} is listed`).toContain(f.normalize('NFC').replace(/\.mp3$/i, ''));
+  });
+
+  it('every FILES.file is music/ and one encoded name ending .mp3 in any case', () => {
+    for (const x of Object.values(FILES)) {
+      expect(x.file).toMatch(/^music\/[^/?#]+$/);
+      expect(decodeURIComponent(x.file.slice('music/'.length))).toMatch(/\.mp3$/i);
     }
-    for (const x of Object.values(FILES)) expect(x.file).toMatch(/^music\/[\w-]+\.(mp3|ogg|m4a|wav)$/);
   });
 });
 

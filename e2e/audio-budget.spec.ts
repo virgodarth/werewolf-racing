@@ -1,18 +1,17 @@
-// AC-FE-06 b, c, TC-09, NFR-25, A-308, A-369: no audio files in dist/, and the audio payload (the dynamic entry plus
+// AC-FE-06 b, c, TC-09, NFR-25, A-308, A-369: the .mp3 files of dist/music/ are the listed tracks, and the audio payload (the dynamic entry plus
 // every chunk reachable through its imports, less what index.html's own static imports already reach) is ≤ 30 KB gzipped.
 // Node-side: reads dist/.vite/manifest.json from the build the web server made, never a guessed file name.
 import { expect, test } from '@playwright/test';
 import { accessSync, constants, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { audioLoaded } from './audio-helpers';
 import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
 import { gzipSync } from 'node:zlib';
+import { listMusic, RESERVED } from '../src/build/music-files';
 
 type Chunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean; imports?: string[]; dynamicImports?: string[] };
 const DIST = join(process.cwd(), 'dist');
 const AUDIO_ENTRY = 'src/app/audio/index.ts';
-
-const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
 /** Every manifest key reachable from `key` through static imports. */
 function reach(m: Record<string, Chunk>, key: string, seen = new Set<string>()): Set<string> {
@@ -24,14 +23,22 @@ function reach(m: Record<string, Chunk>, key: string, seen = new Set<string>()):
 
 const AUDIO_FILE = /\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)$/i;
 
-// WI-20261216-01 v2 AC-FE-08 b (R-024, NFR-57): Virgo's one approved file, and nothing else.
-test('TC-09 budget: dist/ holds exactly one audio file, music/north-pole-gp.mp3, at most 4 MB and readable', () => {
-  const audio = walk(DIST).filter((f) => AUDIO_FILE.test(f));
-  expect(audio.map((f) => relative(DIST, f))).toEqual(['music/north-pole-gp.mp3']);
-  const st = statSync(audio[0]!);
-  console.log(`MUSIC FILE ${st.size} B, mode ${(st.mode & 0o777).toString(8)}`);
-  expect(st.size).toBeLessThanOrEqual(4 * 1024 * 1024);
-  expect(() => accessSync(audio[0]!, constants.R_OK)).not.toThrow(); // Q-17
+// WI-20261220-01 AC-FE-06 b (FR-141, FR-142, A-490): the .mp3 files directly in dist/music/ are exactly the listed
+// tracks' ship names, all ASCII, each at most 4 MiB and readable. Subfolders and other types are copied, not checked (A-477).
+test('TC-09 budget: dist/music/ holds exactly the listed tracks\' ship names, ASCII, each ≤ 4 MiB and readable', () => {
+  const src = join(process.cwd(), 'public/music');
+  const listed = listMusic(readdirSync(src, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: d.isFile() ? statSync(join(src, d.name)).size : 0 })), RESERVED);
+  expect(listed.errors).toEqual([]);
+  const ships = listed.tracks.map((t) => decodeURIComponent(t.file.slice('music/'.length)));
+  const shipped = readdirSync(join(DIST, 'music'), { withFileTypes: true }).filter((d) => d.isFile() && /\.mp3$/i.test(d.name)).map((d) => d.name);
+  expect(shipped.sort()).toEqual([...ships].sort());
+  for (const f of shipped) {
+    const st = statSync(join(DIST, 'music', f));
+    console.log(`MUSIC FILE ${f} ${st.size} B, mode ${(st.mode & 0o777).toString(8)}`);
+    expect(f, f).toMatch(/^[ -~]+$/);
+    expect(st.size, f).toBeLessThanOrEqual(4 * 1024 * 1024);
+    expect(() => accessSync(join(DIST, 'music', f), constants.R_OK)).not.toThrow(); // Q-17
+  }
 });
 
 // WI-20261216-01 v2 AC-FE-08 a (NFR-54, DRV-03): 3,645 B at ac1c465, plus 8 KB for the tunes and 1 KB for the loader.

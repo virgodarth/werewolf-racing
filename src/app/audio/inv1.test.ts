@@ -8,7 +8,7 @@ import { cueView } from './cues';
 import { createAudio } from './index';
 import { noise } from './synth';
 import { FakeAudioContext } from './test-support/fake-audio';
-import { TRACKS } from './tunes';
+import { isFileTrack, TRACKS } from './tunes';
 
 vi.mock('../../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
 const { createShell, syncPage, screenFor } = await import('../shell');
@@ -38,8 +38,11 @@ function hasher() {
   };
 }
 
-/** WI-20261216-01 AC-FE-06 a, A-410: the track a seed plays: `seed mod 7`, or the file track with its fetch failing. */
-const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? 'north-pole-gp' : TRACKS[seed % 7]!);
+/** WI-20261216-01 AC-FE-06 a, A-410, WI-20261220-01 AC-FE-07 a (NFR-63): the track a seed plays: `seed mod TRACKS.length`,
+ * or the file track with its fetch failing. */
+const trackFor = (seed: number, mode: Mode) => (mode === 'file-failing' ? FAILING! : TRACKS[seed % TRACKS.length]!);
+/** RV-fe-1-03: the first file track in the folder, whichever it is; with no file at all the failing-file runs are skipped. */
+const FAILING = TRACKS.find(isFileTrack);
 
 async function race(seed: number, mode: Mode) {
   const game = createGame(ROLES);
@@ -92,13 +95,13 @@ async function race(seed: number, mode: Mode) {
 }
 
 describe('INV-1 (AC-FE-07 a, TC-08)', () => {
-  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod 7, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
+  it('100 seeds × sound on, off, toggled, a throwing audio module and track seed mod TRACKS.length, plus 10 seeds with the file failing: identical races, within 90 s', { timeout: 150_000 }, async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const t0 = performance.now();
     let cued = 0;
     const played = new Set<string>();
     for (let seed = 1; seed <= 100; seed++) {
-      const modes: Mode[] = ['on', 'off', 'toggled', 'throwing', 'tune', ...(seed <= 10 ? (['file-failing'] as const) : [])];
+      const modes: Mode[] = ['on', 'off', 'toggled', 'throwing', 'tune', ...(seed <= 10 && FAILING ? (['file-failing'] as const) : [])];
       const runs = [];
       for (const m of modes) runs.push(await race(seed * 7919, m));
       const [first, ...others] = runs;
@@ -108,7 +111,7 @@ describe('INV-1 (AC-FE-07 a, TC-08)', () => {
       const tune = runs[4]!;
       expect(tune.cues, 'the tune run really cued').toBeGreaterThan(6);
       for (const [t] of tune.c4) played.add(String(t));
-      if (seed <= 10) expect(runs[5]!.c4[0], 'the failing file falls back').toEqual(['race-beat', 'north-pole-gp']);
+      if (seed <= 10 && FAILING) expect(runs[5]!.c4[0], 'the failing file falls back').toEqual(['race-beat', FAILING]);
     }
     expect(cued).toBeGreaterThan(100 * 6); // the audio module really ran: ticks, GO and beds in every race
     expect([...played].sort()).toEqual([...TRACKS].sort()); // every track, the decoded file included, really played as C4

@@ -2,6 +2,8 @@
 import { expect, test } from '@playwright/test';
 import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 import type { Page } from '@playwright/test';
+import { readdirSync, statSync } from 'node:fs';
+import { listMusic, RESERVED } from '../src/build/music-files';
 
 const ROSTER = '**/role-roster-195-*.json';
 const dealReason = (page: import('@playwright/test').Page) => page.locator('#setup-deal-reason');
@@ -282,10 +284,17 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
 });
 
 // WI-20261216-01 AC-FE-05 (FR-120, FR-121, FR-126, NFR-56, A-407, A-414): the race-music dropdown.
-const TRACK_IDS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp'];
+// WI-20261220-01 AC-FE-04 (FR-136, FR-139): today's seven, then each folder file's label, the same in both languages.
+// A-482: the file tracks come from listMusic over the real folder, so adding a file needs no test edit.
+const MUSIC_DIR = 'public/music';
+const FOLDER_TRACKS = listMusic(
+  readdirSync(MUSIC_DIR, { withFileTypes: true }).map((d) => ({ name: d.name, isFile: d.isFile(), bytes: d.isFile() ? statSync(`${MUSIC_DIR}/${d.name}`).size : 0 })),
+  RESERVED,
+).tracks.filter((t) => t.id !== 'north-pole-gp');
+const TRACK_IDS = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king', 'north-pole-gp', ...FOLDER_TRACKS.map((t) => t.id)];
 const TRACK_NAMES = {
-  vi: ['Nhịp đua', 'Chúc mừng Giáng sinh', 'Chuông ngân vang', 'Trang hoàng nhà cửa', 'Khúc dạo đầu William Tell (phần cuối)', 'Trong cung điện vua núi', 'North Pole GP'],
-  en: ['Race beat', 'We Wish You a Merry Christmas', 'Jingle Bells', 'Deck the Halls', 'William Tell Overture (finale)', 'In the Hall of the Mountain King', 'North Pole GP'],
+  vi: ['Nhịp đua', 'Chúc mừng Giáng sinh', 'Chuông ngân vang', 'Trang hoàng nhà cửa', 'Khúc dạo đầu William Tell (phần cuối)', 'Trong cung điện vua núi', 'North Pole GP', ...FOLDER_TRACKS.map((t) => t.label)],
+  en: ['Race beat', 'We Wish You a Merry Christmas', 'Jingle Bells', 'Deck the Halls', 'William Tell Overture (finale)', 'In the Hall of the Mountain King', 'North Pole GP', ...FOLDER_TRACKS.map((t) => t.label)],
 };
 const music = (page: Page) => page.locator('#setup-music');
 /** WCAG relative-luminance contrast of two computed `rgb()` colours. */
@@ -300,7 +309,7 @@ const contrast = (a: string, b: string) => {
 const sky = (page: Page) => page.locator('.screen-setup .app-stage').evaluate((e) => getComputedStyle(e).backgroundColor);
 
 test.describe('AC-FE-05: race music', () => {
-  test('(a, g) music: one labelled select, six tracks in order, between the presets and the names in tab order, in the tokens', async ({ page }) => {
+  test('(a, g) music: one labelled select, today\'s seven tracks then the folder files in order, between the presets and the names in tab order, in the tokens', async ({ page }) => {
     await openApp(page);
     await expect(screen(page, 'setup').locator('select')).toHaveCount(1);
     await expect(page.getByLabel('Nhạc cuộc đua')).toHaveAttribute('id', 'setup-music');
@@ -441,8 +450,8 @@ test.describe('AC-FE-05: race music', () => {
         expect(contrast(m.text[0]!, m.text[1]!), lang).toBeGreaterThanOrEqual(4.5);
         expect(contrast(m.label, await sky(page)), lang).toBeGreaterThanOrEqual(4.5);
         if (size.width === 1280) {
-          // The native popup is drawn outside the page, so the list is shown in-page (size = 7) for the screenshot.
-          await music(page).evaluate((e) => ((e as HTMLSelectElement).size = 7));
+          // The native popup is drawn outside the page, so the whole list is shown in-page for the screenshot.
+          await music(page).evaluate((e, n) => ((e as HTMLSelectElement).size = n), TRACK_IDS.length);
           await evidence(page, `setup-music-open-${lang}`);
           await music(page).evaluate((e) => ((e as HTMLSelectElement).size = 0));
         }

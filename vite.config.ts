@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { musicFiles } from './src/build/music-files.ts';
 
 export default defineConfig({
+  plugins: [musicFiles()], // WI-20261220-01: public/music/*.mp3 become race-music tracks, for build, dev and vitest
   base: './', // relative asset paths, so dist/ works under a GitHub Pages project path (CH-04)
   build: {
     manifest: true, // AC-FE-06 c: the audio budget spec reads dist/.vite/manifest.json, never a guessed file name

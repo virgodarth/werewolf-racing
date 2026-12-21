@@ -2,6 +2,7 @@
 // `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-25 a).
 // Placeholders in braces are filled with `fill` from the arena's strings module, re-exported here.
 import { arenaStrings, type Lang } from '../arena';
+import { TRACK_NAMES } from './audio/track-names';
 
 export type { Lang };
 
@@ -14,13 +15,7 @@ const vi = {
   clock_label: 'Đồng hồ cuộc đua',
   // WI-20261216-01 FR-120, Q-62: the race-music dropdown; track names are option text only (Q-07)
   music_label: 'Nhạc cuộc đua',
-  track_race_beat: 'Nhịp đua',
-  track_merry_christmas: 'Chúc mừng Giáng sinh',
-  track_jingle_bells: 'Chuông ngân vang',
-  track_deck_the_halls: 'Trang hoàng nhà cửa',
-  track_william_tell: 'Khúc dạo đầu William Tell (phần cuối)',
-  track_mountain_king: 'Trong cung điện vua núi',
-  track_north_pole_gp: 'North Pole GP', // Q-80: the track's title in both languages
+  ...TRACK_NAMES.vi, // the reserved track names (A-480)
   music_loading: 'Đang tải nhạc…',
   music_failed: 'Không tải được nhạc, sẽ phát Nhịp đua. Chọn lại để thử lại.',
   names_label: 'Người chạy, mỗi dòng một tên',
@@ -99,13 +94,7 @@ const en: AppStrings = {
   setup_title: 'Race setup',
   clock_label: 'Race clock',
   music_label: 'Race music',
-  track_race_beat: 'Race beat',
-  track_merry_christmas: 'We Wish You a Merry Christmas',
-  track_jingle_bells: 'Jingle Bells',
-  track_deck_the_halls: 'Deck the Halls',
-  track_william_tell: 'William Tell Overture (finale)',
-  track_mountain_king: 'In the Hall of the Mountain King',
-  track_north_pole_gp: 'North Pole GP',
+  ...TRACK_NAMES.en,
   music_loading: 'Loading music…',
   music_failed: "Couldn't load the music; Race beat will play. Pick it again to retry.",
   names_label: 'Runners, one name per line',
