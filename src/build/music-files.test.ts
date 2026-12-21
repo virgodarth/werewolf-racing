@@ -1,7 +1,8 @@
 // WI-20261220-01 T-FE-01: the folder rules of listMusic (FR-135 to FR-142, A-490 to A-493) over fixture entries,
 // and the module text the plugin emits (CH-05). Exact lists are pinned only here, over fixtures (A-482).
-import { describe, expect, it } from 'vitest';
-import { listMusic, moduleText, musicLine, RESERVED } from './music-files';
+import MUSIC from 'virtual:music-files';
+import { describe, expect, it, vi } from 'vitest';
+import { listMusic, moduleText, musicFiles, musicLine, RESERVED } from './music-files';
 
 const f = (name: string, bytes = 1000, isFile = true) => ({ name, bytes, isFile });
 const list = (...names: string[]) => listMusic(names.map((n) => f(n)), RESERVED);
@@ -126,5 +127,27 @@ describe('the emitted module and the print', () => {
   it('A-483: one line, music: <label> · <ship name> · <bytes> B', () => {
     const [t] = listMusic([f('Sói Chạy Đêm.mp3', 3_073_329)], RESERVED).tracks;
     expect(musicLine(t!)).toBe('music: Sói Chạy Đêm · soi-chay-dem.mp3 · 3073329 B');
+  });
+});
+
+describe('the dev server', () => {
+  it('RV-cr-1-02: serves every listed file at its encoded path from the source, not only renamed ones', () => {
+    const p = musicFiles() as unknown as Record<string, (...a: unknown[]) => unknown>;
+    p.configResolved!({ publicDir: 'public', root: '.', build: { outDir: 'dist' } });
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    p.buildStart!.call({ error: (m: string) => { throw new Error(m); } });
+    log.mockRestore();
+    let mw: (req: unknown, res: unknown, next: () => void) => void = () => {};
+    p.configureServer!({ middlewares: { use: (f: typeof mw) => (mw = f) } });
+    const t = (MUSIC as readonly { file: string }[])[0];
+    if (!t) return; // an empty folder lists nothing to serve
+    const sent: { type?: string; bytes?: number } = {};
+    const next = vi.fn();
+    mw({ url: `/${t.file}?v=1` }, { setHeader: (_: string, v: string) => (sent.type = v), end: (b: Uint8Array) => (sent.bytes = b.byteLength) }, next);
+    expect(next).not.toHaveBeenCalled();
+    expect(sent.type).toBe('audio/mpeg');
+    expect(sent.bytes).toBeGreaterThan(0);
+    mw({ url: '/music/not-listed.mp3' }, {}, next);
+    expect(next).toHaveBeenCalledOnce();
   });
 });

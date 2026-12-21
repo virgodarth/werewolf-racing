@@ -141,7 +141,8 @@ export function musicFiles(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const t = renamed().find((x) => (req as { url?: string }).url?.split('?')[0] === `/${x.file}`);
+        // every listed file, by its encoded path: Vite's public handler misses a renamed file and a name with '#' (RV-cr-1-02)
+        const t = tracks.find((x) => (req as { url?: string }).url?.split('?')[0] === `/${x.file}`);
         if (!t) return next();
         res.setHeader('Content-Type', 'audio/mpeg');
         res.end(readFileSync(`${dir}/${t.source}`));
