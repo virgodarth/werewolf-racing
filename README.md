@@ -1,7 +1,7 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays synthesised race sound with a mute button (see "Sound", WI-20261204-05). `arena.html` stays as the arena's measuring harness.
+**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01). `arena.html` stays as the arena's measuring harness.
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
 **Not in scope:** Roster art (WI-20261204-04) and polish: effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
 
@@ -123,51 +123,23 @@ Add `?seed=` and a whole number from 0 to 4294967295 to the page address, for ex
 
 ## Sound
 
-The app plays a cue at each race moment. Sound never changes the race: the audio code in `src/app/audio/` reads the screen state and sends no command to the engine, so places, crossing times and the winner are the same with sound on, off or toggled ([ADR-006](docs/architecture/adr/ADR-006-race-sound-synthesised-web-audio.md)).
-
-### What plays when
-
-| Moment | Cue |
-|---|---|
-| Countdown digits 3, 2, 1 | Tick, one per digit |
-| GO | Start sound, then the race music and the crowd |
-| Final stretch | Faster music replaces the first music |
-| Runners 1 to 3 cross the line | One chime each, rising in pitch. Crossings 4 and later are silent |
-| Clock reaches 0:00 with runners still racing | One horn |
-| Skip to results | Short sweep, then the music and crowd stop |
-| Stop race, confirmed | Low tone, everything else cut |
-| Verification | Suspense bed for its 2.5 s |
-| Podium | Fanfare |
-| Final results | Closing sound |
-| Restart countdown, Race again, New race | Everything cut at once, no sound |
-
-Each cue has a visible twin on screen (the digit, "Đang diễn ra", the winner card, "Đã về đích n / N"), so a muted room misses nothing.
+The only sound in the game is the `.mp3` file that the host picks in the "Race music" dropdown ("Nhạc cuộc đua" in Vietnamese). The app makes no other sound: no countdown ticks, horn, crowd, chimes or fanfare. Each event keeps its visible twin on screen (the digit, "Đang diễn ra", the winner card, "Đã về đích n / N"), so a muted room misses nothing. Sound never changes the race: the audio code in `src/app/audio/` reads the screen state and sends no command to the engine, so places, crossing times and the winner are the same with sound on, off, toggled, with any track and when a file fails to load ([ADR-010](docs/architecture/adr/ADR-010-race-sound-only-picked-mp3.md)).
 
 ### Race music
 
-The setup screen has a "Race music" dropdown ("Nhạc cuộc đua" in Vietnamese) that picks the track for the race music, the cue that plays from GO to the final stretch. The final-stretch music is not affected by the pick. It has the seven tracks below, then one track for each `.mp3` in `public/music/` ([Adding race music](#adding-race-music)), in this order:
+The dropdown lists one track for each `.mp3` in `public/music/`, in the order the build prints them (by label). The first track is selected at every page load. With the folder as shipped it lists "North Pole GP", "Werewolf Howl" and "Werewolf Start". The tracks are Virgo's own files, which he made, commissioned or holds the licence for. The app names no performer and no recording.
 
-| Track | Basis |
-|---|---|
-| Race beat | The synthesised music of "What plays when". It is the default |
-| We Wish You a Merry Christmas | Synthesised: a melody line over a kick and bass written for this project. The melody has no known print before 1931 |
-| Jingle Bells | Synthesised in the same way: today's chorus melody |
-| Deck the Halls | Synthesised in the same way |
-| William Tell Overture (finale) | Synthesised in the same way: the galop's call |
-| In the Hall of the Mountain King | Synthesised in the same way, without the accelerando |
-| North Pole GP | A music file, `public/music/north-pole-gp.mp3`: Virgo's own track, which he made or commissioned. The app names no performer and no recording |
+- The default track's file is fetched once when the page opens, with a plain GET, and decoded in the browser after the first tap. A track you pick later is fetched when you pick it. The setup screen shows "Loading music…" meanwhile, and Start stays enabled.
+- The music starts at GO and plays on through the final stretch, Verification, the podium and the results. It stops only on a confirmed stop, "Race again" or "New race", and fades out within 200 ms.
+- If the file is not ready at GO, the race starts on time without it and the music joins when the file is ready.
+- If the file fails to load or decode, or the browser has no `AudioContext`, the race runs in silence and the setup screen shows "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry." ("Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại." in Vietnamese). Reload the page, or pick another track and then this one again, to retry.
+- The pick lasts for the session. It holds for every race until you reload the page, which starts at the first track again. "Race again" keeps it. "New race" returns to setup, where the dropdown is open again. It is locked while a race runs, and a pick takes effect at the next GO.
+- The cue log records the track ID on each music start.
 
-The five tunes are melody lines only. The project uses no arrangement, harmony or recording of them, and the tracks are this project's own versions, unrelated to any publisher. The Vietnamese names are translations, except "Chuông ngân vang", a common title.
-
-- The file loads only when picked. The app makes no request for it until the host picks "North Pole GP", then fetches it once with a plain GET and decodes it in the browser. The setup screen shows "Loading music…" meanwhile, and Start stays enabled.
-- If the file is not loaded when the race music starts, or fails to load, that race plays "Race beat" throughout and the race never waits. Pick another track and then "North Pole GP" again to retry.
-- The pick lasts for the session. It holds for every race until you reload the page, which starts at "Race beat". "Race again" keeps it. "New race" returns to setup, where the dropdown is open again. It is locked while a race runs, and a pick takes effect at the next GO.
-- On the 30 s clock the race music plays for 8 to 11 bars before the final-stretch music takes over, so a tune is heard only briefly.
-- The pick never reaches the engine: places, crossing times and the winner are the same with every track ([ADR-008](docs/architecture/adr/ADR-008-race-music-tune-as-c4-recipe-parameter.md)). The cue log records the track ID on each race-music start, and `fallback_from` when the file was not ready.
 
 ### Adding race music
 
-Every `.mp3` you copy into `public/music/` becomes a race-music track. No code change is needed.
+Every `.mp3` you copy into `public/music/` becomes a track in the dropdown. No code change is needed.
 
 1. Copy the file into `public/music/`. Its name is its label: drop `.mp3`, turn each `-` and `_` into a space and capitalise each word, so `wolf-run.mp3` shows as "Wolf Run". A label over 40 characters shows its first 39 followed by "…".
 2. Run `pnpm build`. The build prints one line per file track, `music: <label> · <file> · <bytes> B`. Check that each file you added appears with the size you expect.
@@ -177,31 +149,32 @@ Before you add a file, make sure you made it, commissioned it or hold its licenc
 
 Rules the build applies:
 
+- An empty folder stops the build: the game needs at least one `.mp3`.
 - Only `.mp3` files directly in `public/music/` are listed, in any letter case. Other files, subfolders and names starting with `.` are ignored.
 - A file over 4 MiB (4,194,304 bytes) stops the build, and the message names the file.
-- Two files with the same ID, or with the same label ignoring case, stop the build, and the message names both. A file that repeats a built-in track's name, such as `North Pole GP.mp3`, stops the build too. `north-pole-gp.mp3` is the built-in North Pole GP track itself.
+- Two files with the same ID, or with the same label ignoring case, stop the build, and the message names both. A file named like `north-pole-gp.mp3` with different letter case or spacing, such as `North Pole GP.mp3`, stops the build too.
 - A name with accents ships under an ASCII name: `Sói Chạy Đêm.mp3` is fetched as `soi-chay-dem.mp3`, and its label keeps the accents. A name with no Latin letter or digit, such as `日本.mp3`, stops the build, so rename it.
 - Every file track plays at one fixed gain of −8 dB. The race is the same with any track: places, crossing times and the winner do not change.
 
-The track list is fixed when the app is built. A file you add or remove changes the dropdown only after the next build and deploy. If the dev server (`pnpm exec vite`) is running, restart it after adding a file. A page still open from the old deploy falls back to "Race beat" if its file is gone.
+The track list is fixed when the app is built. A file you add or remove changes the dropdown only after the next build and deploy. If the dev server (`pnpm exec vite`) is running, restart it after adding a file. A page still open from the old deploy shows the failure message of "Sound" if its file is gone.
 
 ### First-tap unlock
 
-Browsers block audio until the page gets a gesture. The app listens for the first pointer or key press, creates the audio context then and loads the audio code. Cues that fall due before that tap are dropped, never played late. Sound is on at load and no screen shows a "locked" state. If the browser has no `AudioContext`, the app stays silent and the race runs as usual.
+Browsers block audio until the page gets a gesture. The app listens for the first pointer or key press, creates the audio context then and loads the audio code. If GO comes before that tap, the music starts after the tap, once the file is decoded. Sound is on at load and no screen shows a "locked" state.
 
-A hidden tab suspends the sound. When you show the tab again, the music and crowd that belong to the current screen resume. Race cues that fall due while the race catches up stay silent and are never replayed. Cues for the host's own presses (Skip, a confirmed stop, Final results) and the next race play normally.
+A hidden tab suspends the sound. When you show the tab again, the music resumes if the race screens still call for it, and nothing is replayed or stopped.
 
 ### Mute
 
-The speaker button in the top bar toggles between muted and unmuted, and the sound changes within 100 ms. It shows a speaker with waves when sound is on and a speaker with a cross when it is off, and sets `aria-pressed`. The state lives in memory only: a reload starts with sound on. There is no volume control.
+The speaker button in the top bar toggles between muted and unmuted, and the sound changes within 100 ms. It shows a speaker with waves when sound is on and a speaker with a cross when it is off, and sets `aria-pressed`. The state lives in memory only: a reload starts with sound on. There is no volume control. Muting does not stop the default file's download.
 
-### Synthesised, original cues
+### The files ship as approved
 
-Every cue, and every track except "North Pole GP", is generated in the browser with the Web Audio API. The build holds only the audio files in `public/music/`, each one approved by Virgo under R-024 (see [Adding race music](#adding-race-music)): `music/north-pole-gp.mp3` is Virgo's own track, approved by name. It holds no stock sounds. The audio code is about 5.5 KB gzipped with the tunes. The cue recipes are original to this project.
+The build holds only the audio files in `public/music/`, each one approved by Virgo under R-024 (see [Adding race music](#adding-race-music)). It holds no stock sounds and no sound made in code.
 
 ### Render the levels with `audio.html`
 
-`audio.html` is a build input beside `arena.html`. It renders each cue and the busiest mix offline through the real mixer and prints peak and RMS levels in dBFS. Run `pnpm exec vite`, open `http://localhost:5173/audio.html`, and wait for the status "Rendered". The JSON on the page, also in `window.__audioLevels`, holds the levels. The limits are a master peak of at most -1 dBFS, music beds between -24 and -18 dBFS RMS, one-shot cues at most -12 dBFS RMS, and a 6 dB duck under each chime. `pnpm exec playwright test e2e/audio-levels.spec.ts` checks them.
+`audio.html` is a build input beside `arena.html`. It renders each file track alone through the real mixer at the fixed gain and prints peak and RMS levels in dBFS. Run `pnpm exec vite`, open `http://localhost:5173/audio.html`, and wait for the status "Rendered". The JSON on the page, also in `window.__audioLevels`, holds the levels. The limits are a master peak of at most -1 dBFS and no click at the loop seam. North Pole GP keeps a bed RMS between -24 and -18 dBFS, and the other files report theirs. `pnpm exec playwright test e2e/audio-levels.spec.ts` checks them.
 
 ### Check the frame rate with sound on
 
@@ -209,7 +182,7 @@ Every cue, and every track except "North Pole GP", is generated in the browser w
 
 ### Read the cue log
 
-`window.__audioLog` lists every cue the app started, stopped, cut or dropped, with cue ID and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
+`window.__audioLog` lists every music start, cut and drop (cue C4, the only cue left), with the reason and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
 
 ## Deploy the production build to GitHub Pages
 
