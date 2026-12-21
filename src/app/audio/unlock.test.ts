@@ -12,18 +12,11 @@ const { listenForUnlock } = await import('../shell');
 const env = () => ({ now: () => 1000, doc: fakeDoc().doc, publish: false as const, load: () => Promise.resolve(new ArrayBuffer(8)) });
 
 describe('createAudio unlock (AC-FE-03)', () => {
-  it('(b) before a context is attached every cue is dropped as locked, never queued', () => {
+  it('(b) before a context is attached GO is dropped as locked, never queued', () => {
     const audio = createAudio(null, false, env());
     for (const v of toGo) audio.update(v);
     expect(audio.log.filter((e) => e.action === 'start')).toEqual([]);
-    expect(audio.log.filter((e) => e.action === 'drop').map((e) => [e.cue, e.reason])).toEqual([
-      ['C1', 'locked'],
-      ['C1', 'locked'],
-      ['C1', 'locked'],
-      ['C3', 'locked'],
-      ['C4', 'locked'],
-      ['C6', 'locked'],
-    ]);
+    expect(audio.log.filter((e) => e.action === 'drop').map((e) => [e.cue, e.reason])).toEqual([['C4', 'locked']]);
     const ctx = new FakeAudioContext();
     audio.attach(ctx.asContext);
     expect(sources(ctx)).toEqual([]); // nothing replayed on attach
@@ -35,18 +28,20 @@ describe('createAudio unlock (AC-FE-03)', () => {
     audio.setTune(TRACKS[0]!); // WI-20261221-01: C4 plays only a decoded file
     await new Promise((r) => setTimeout(r, 0));
     for (const v of toGo) audio.update(v);
-    expect(audio.log.filter((e) => e.action === 'start').map((e) => e.cue)).toEqual(['C1', 'C1', 'C1', 'C3', 'C4', 'C6']);
-    expect(sources(ctx).length).toBe(6);
+    expect(audio.log.filter((e) => e.action === 'start').map((e) => e.cue)).toEqual(['C4']);
+    expect(sources(ctx).length).toBe(1);
   });
 
-  it('(a) the chunk came first: attach(ctx) makes cues play from the next view; a second attach is ignored', () => {
+  it('(a) the chunk came first: attach(ctx) decodes the picked file and GO plays it; a second attach is ignored', async () => {
     const audio = createAudio(null, false, env());
+    audio.setTune(TRACKS[0]!);
     audio.update(toGo[0]!);
     const ctx = new FakeAudioContext();
     audio.attach(ctx.asContext);
     audio.attach(new FakeAudioContext().asContext);
-    audio.update(toGo[1]!);
-    expect(audio.log.at(-1)).toMatchObject({ cue: 'C1', action: 'start' });
+    await new Promise((r) => setTimeout(r, 0));
+    for (const v of toGo.slice(1)) audio.update(v);
+    expect(audio.log.at(-1)).toMatchObject({ cue: 'C4', action: 'start', reason: null });
     expect(sources(ctx).length).toBe(1);
   });
 

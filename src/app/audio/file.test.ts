@@ -283,7 +283,7 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
     expect(l.load).toHaveBeenCalledTimes(3);
   });
 
-  it('(f) mute ramps the file bed to −60 dB and keeps it running; C5 replaces it at the final stretch', async () => {
+  it('(f) mute ramps the file bed to −60 dB and keeps it running; it plays on through the final stretch (FR-147)', async () => {
     const { ctx, audio, l } = setup();
     audio.setTune(NPG);
     l.ok();
@@ -298,8 +298,8 @@ describe.skipIf(!NPG || !TRACKS[1])('file track (AC-FE-10)', () => {
     audio.setMuted(false);
     expect(dB(gainToOut(ctx!, bed, 2.6))).toBeGreaterThan(-1.5);
     audio.update(view({ flow: 'FinalStretch' }));
-    expect(audio.state.bed).toBe('C5');
-    expect(bed.stoppedAt).not.toBeNull();
+    expect(audio.state.bed).toBe('C4');
+    expect(bed.stoppedAt).toBeNull();
   });
 
   it('(f) hidden through GO with the file ready: the return in Racing starts the file afresh', async () => {

@@ -1,11 +1,10 @@
-// AC-FE-06 a, NFR-26, A-301: renders each cue and the busiest permitted mix through the real mixer and recipes in an
-// OfflineAudioContext, and publishes peak and RMS as window.__audioLevels. Not part of the app (its own build input).
-// WI-20261216-01 AC-FE-02 d, e, f (NFR-50): each of the six tracks as C4, its repeat, levels, duck and loop seam.
-// WI-20261220-01 AC-FE-08 (NFR-64): every file track of public/music/, each at its stored gain.
-import type { CueId } from './cues';
+// NFR-67 render part, A-301: renders each file track of public/music/ alone, at its stored gain with prepareFile's
+// 10 ms end fades, through the real mixer and file voice in an OfflineAudioContext, and publishes peak, RMS and the loop
+// seam as window.__audioLevels. Not part of the app (its own build input). WI-20261221-01: no synthesised cue, busiest
+// mix or duck is left to render.
+import { fileVoice, prepareFile } from './file-voice';
 import { createMixer } from './mixer';
 import { loadFile } from './loader';
-import { fileVoice, prepareFile, synthVoice } from './synth';
 import { FILES, TRACKS, type FileTrack } from './tunes';
 
 const RATE = 48_000;
@@ -17,52 +16,27 @@ const rms = (x: Float32Array, from = 0, to = x.length) => {
 };
 const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 
-/** `track`, when given, is a prepared file buffer played as C4 with its file track's loop points `f` (WI-20261216-01 v2). */
-async function render(seconds: number, plays: [CueId, number, number?][], track?: AudioBuffer, f?: FileTrack): Promise<Float32Array> {
+/** The prepared file played as C4 through the mixer from time 0, for `seconds`. */
+async function render(seconds: number, track: AudioBuffer, f: FileTrack): Promise<Float32Array> {
   const ctx = new OfflineAudioContext(1, Math.round(RATE * seconds), RATE);
-  const mixer = createMixer(ctx, (c, cue, out, at, note) => (track && cue === 'C4' ? fileVoice(c, track, f!, out, at) : synthVoice(c, cue, out, at, note)));
-  for (const [cue, at, note] of plays) mixer.play(cue, at, note);
+  createMixer(ctx, (c, out, at) => fileVoice(c, track, f, out, at)).play(0);
   return (await ctx.startRendering()).getChannelData(0);
 }
 
-const BEDS: [CueId, number][] = [['C4', 4], ['C5', 4], ['C6', 4], ['C11', 2.5]];
-const SHOTS: [CueId, number, number?][] = [['C1', 0.12, 3], ['C1', 0.12, 1], ['C3', 1], ['C7', 1.6, 1], ['C7', 0.9, 2], ['C7', 0.9, 3], ['C9', 1.1], ['C10', 0.45], ['C12', 4], ['C13', 1.2], ['C14', 2]];
-
 async function run() {
-  const cues: Record<string, { kind: 'bed' | 'one-shot'; rmsDb: number; peakDb: number }> = {};
-  for (const [cue, s] of BEDS) {
-    const x = await render(s, [[cue, 0]]);
-    cues[cue] = { kind: 'bed', rmsDb: db(rms(x)), peakDb: db(peak(x)) };
-  }
-  for (const [cue, s, note] of SHOTS) {
-    const x = await render(s, [[cue, 0, note]]);
-    cues[note ? `${cue}.${note}` : cue] = { kind: 'one-shot', rmsDb: db(rms(x)), peakDb: db(peak(x)) };
-  }
-  // The busiest permitted mix (FR-76): one music bed, the swollen crowd and 4 one-shots at once.
-  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C5', 0.5], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]]);
-  // Ducking: the mix is linear, so (bed + C7) − (C7 alone) is the ducked bed; compare it with the bed alone.
-  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]]), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]])]);
-  const ducked = both.map((v, i) => v - shot[i]!);
-  const at = (s: number) => Math.round(s * RATE);
-  const duckDb = db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5)));
-  const levels = { cues, masterPeakDb: db(peak(busiest)), duckDb, duckWindow: '1.05 s to 1.5 s, the duck starts at 1.0 s', files: await fileTracks(at) };
+  const files: Record<string, object> = {};
+  for (const id of TRACKS) files[id] = await fileTrack(id); // one at a time: one decoded file held, as in the app (A-454)
+  const levels = { files };
   (window as unknown as { __audioLevels: unknown }).__audioLevels = levels;
   document.querySelector('[data-testid=audio-levels]')!.textContent = JSON.stringify(levels, null, 2);
   document.querySelector('[data-testid=audio-status]')!.textContent = 'Rendered';
 }
 
-/** WI-20261220-01 AC-FE-08: every file track in list order, one at a time (one decoded file held, as in the app). */
-async function fileTracks(at: (s: number) => number) {
-  const out: Record<string, object> = {};
-  for (const id of TRACKS) out[id] = await fileTrack(at, id);
-  return out;
-}
-
 /**
- * T-FE-09, AC-FE-11: a file track, fetched through the app's own loader. `raw` measures the decoded file as it is
- * (mono sum, as this mono render downmixes it); `bed` renders it prepared (stored gain, 10 ms end fades) as C4.
+ * A file track, fetched through the app's own loader. `raw` measures the decoded file as it is (mono sum, as this mono
+ * render downmixes it); the bed renders it prepared (stored gain, 10 ms end fades) as C4, one loop and one second more.
  */
-async function fileTrack(at: (s: number) => number, id: string) {
+async function fileTrack(id: string) {
   const f = FILES[id]!;
   const bytes = await loadFile(id);
   const probe = new OfflineAudioContext(1, 1, RATE);
@@ -78,12 +52,9 @@ async function fileTrack(at: (s: number) => number, id: string) {
   const rawRmsDb = db(rms(mono));
   const prepared = prepareFile(await probe.decodeAudioData(bytes.slice(0)), f);
   const n = prepared.length;
-  const x = await render(n / RATE + 1, [['C4', 0]], prepared, f);
+  const x = await render(n / RATE + 1, prepared, f);
   let maxStep = 0;
   for (let i = 1; i < n; i++) maxStep = Math.max(maxStep, Math.abs(x[i]! - x[i - 1]!));
-  const busiest = await render(3, [['C4', 0], ['C6', 0], ['C3', 1], ['C7', 1, 1], ['C7', 1.15, 2], ['C7', 1.3, 3]], prepared, f);
-  const [both, shot, bed] = await Promise.all([render(2.5, [['C4', 0], ['C7', 1, 1]], prepared, f), render(2.5, [['C7', 1, 1]]), render(2.5, [['C4', 0]], prepared, f)]);
-  const ducked = both.map((v, i) => v - shot[i]!);
   return {
     raw: {
       bytes: bytes.byteLength,
@@ -100,8 +71,7 @@ async function fileTrack(at: (s: number) => number, id: string) {
     gainDb: f.gainDb,
     samples: n,
     rmsDb: db(rms(x, 0, n)),
-    masterPeakDb: db(peak(busiest)),
-    duckDb: db(rms(ducked, at(1.05), at(1.5)) / rms(bed, at(1.05), at(1.5))),
+    masterPeakDb: db(peak(x)),
     seamStep: Math.abs(x[n]! - x[n - 1]!),
     maxStep,
   };

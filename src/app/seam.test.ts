@@ -54,11 +54,23 @@ describe('src/app seams', () => {
 
   it('AC-FE-07 b, R-003, R-004, BR-11: the audio module draws no randomness or time of its own, sends no engine command and imports only src/engine/index.ts', () => {
     const audio = APP.filter((p) => p.startsWith('/src/app/audio/'));
-    for (const f of ['index.ts', 'cues.ts', 'mixer.ts', 'synth.ts']) expect(audio).toContain(`/src/app/audio/${f}`);
+    for (const f of ['index.ts', 'cues.ts', 'mixer.ts', 'file-voice.ts']) expect(audio).toContain(`/src/app/audio/${f}`);
     expect(hits(audio, /Math\.random|crypto|Date\.now|advance\(|restart\(|stopRace\(|skipToResults\(/)).toEqual([]);
     const engineImports = audio.flatMap((p) => [...(SOURCES[p] as string).matchAll(/from '([^']*engine[^']*)'/g)].map((m) => m[1]));
     expect(engineImports.every((m) => /^(\.\.\/)+engine(\/index)?$/.test(m!))).toBe(true);
     expect(hits(audio, /^import (?!type)[^;]*engine/m)).toEqual([]); // A-369: engine types only, no engine runtime in the audio chunk
+  });
+
+  it('WI-20261221-01 AC-FE-08 (a), (b) (NFR-67 source part, FR-148): no synthesised cue ID and no oscillator in the audio module; synth.ts is gone', () => {
+    const audio = Object.keys(SOURCES).filter((p) => p.startsWith('/src/app/audio/') && !p.endsWith('.test.ts') && !p.includes('/test-support/'));
+    expect(audio).toContain('/src/app/audio/index.ts');
+    expect(audio).not.toContain('/src/app/audio/synth.ts');
+    expect(hits(audio, /\bC([1-35-9]|1[0-5])\b/)).toEqual([]);
+    expect(hits(audio, /\bcreateOscillator\b/)).toEqual([]);
+    expect(SOURCES['/src/app/audio/file-voice.ts']).toMatch(/export function prepareFile\b/);
+    expect(SOURCES['/src/app/audio/file-voice.ts']).toMatch(/export const fileVoice\b/);
+    expect(/\bC([1-35-9]|1[0-5])\b/.test("cue === 'C13'")).toBe(true); // the guard catches a planted ID
+    expect(/\bC([1-35-9]|1[0-5])\b/.test("cue === 'C4'")).toBe(false);
   });
 
   it('AC-FE-06 c: the shell loads the audio module by dynamic import() only', () => {
