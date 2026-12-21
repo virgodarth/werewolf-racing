@@ -1,0 +1,7 @@
+{
+  "ref": "d06c358",
+  "gzipBytes": 475708,
+  "audioPayloadGzipBytes": 5615,
+  "musicFiles": 3,
+  "method": "vite build of d06c358 (feat/WI-20261220-01-int) in a clean worktree, Node v26.14.0, gzipSync at its default level summed over dist/assets/*.js as e2e/journey-budget.spec.ts does; audio payload as e2e/audio-budget.spec.ts counts it (audio entry 2,060 + tunes 723 + synth 2,832 B); measured 2026-12-21 by the strategist before any WI-20261221-01 code change"
+}
