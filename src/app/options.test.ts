@@ -7,7 +7,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
   it('defaults: 60 s and the Rules card on; six presets', () => {
     expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300]);
     expect(DEFAULT_CLOCK).toBe(60);
-    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: 'race-beat' });
+    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0] });
   });
 
   it('f: kept across races; locked from Start the race until the result or the standings', () => {
@@ -15,7 +15,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     o.set({ clockSeconds: 30, showRules: false });
     o.lock();
     o.set({ clockSeconds: 300 });
-    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: 'race-beat' });
+    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0] });
     expect(o.locked).toBe(true);
     o.unlock();
     o.set({ clockSeconds: 300 });
@@ -33,23 +33,25 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     expect(optionsSource).not.toMatch(/localStorage|sessionStorage|document\.cookie|location/);
   });
 
-  it('WI-20261216-01 AC-FE-04 a, b, c (FR-121, FR-122): the track defaults to race-beat, takes only an ID in TRACKS, and is ignored while locked', () => {
+  it('WI-20261221-01 AC-FE-01 (b), (c) (FR-146, FR-122): the track defaults to TRACKS[0], takes only an ID in TRACKS, refuses the synthesised IDs, and is ignored while locked', () => {
     const o = createOptions();
-    expect(o.get().tune).toBe('race-beat');
+    expect(o.get().tune).toBe(TRACKS[0]);
     for (const id of TRACKS) {
       o.set({ tune: id });
       expect(o.get().tune).toBe(id);
     }
-    o.set({ tune: 'jingle-bells' });
-    for (const bad of ['Jingle Bells', 'random', '', null, 3, undefined]) o.set({ tune: bad as never });
-    expect(o.get().tune).toBe('jingle-bells');
-    o.set({ tune: 'nope' as never, clockSeconds: 90 }); // the whole patch is refused, as a non-preset clock is
+    const last = TRACKS.at(-1)!;
+    const synth = ['race-beat', 'merry-christmas', 'jingle-bells', 'deck-the-halls', 'william-tell', 'mountain-king'].filter((x) => !TRACKS.includes(x));
+    for (const bad of [...synth, 'North Pole GP', 'random', '', null, 3, undefined]) o.set({ tune: bad as never });
+    expect(o.get().tune).toBe(last);
+    o.set({ tune: 'race-beat' as never, clockSeconds: 90 }); // the whole patch is refused, as a non-preset clock is
     expect(o.get().clockSeconds).toBe(60);
+    o.set({ tune: TRACKS[0] });
     o.lock();
-    o.set({ tune: 'mountain-king' });
-    expect(o.get().tune).toBe('jingle-bells');
+    o.set({ tune: last });
+    expect(o.get().tune).toBe(TRACKS[0]);
     o.unlock();
-    o.set({ tune: 'mountain-king' });
-    expect(o.get().tune).toBe('mountain-king');
+    o.set({ tune: last });
+    expect(o.get().tune).toBe(last);
   });
 });

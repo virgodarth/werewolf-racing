@@ -285,6 +285,7 @@ export function startApp(root: HTMLElement): void {
    * could never decode, so it is not handed over (no download) and its status stays failed.
    */
   const tellAudio = () => {
+    if (typeof AudioContext === 'undefined') noAudio = true; // Q-10, A-510: nothing could decode the default fetched at load
     if (noAudio && isFileTrack(picked())) return void (ctx.musicStatus === 'failed' || showMusic('failed'));
     audio?.setTune(picked());
   };

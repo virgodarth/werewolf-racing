@@ -3,8 +3,8 @@
 import { cueActions, type CueAction, type CueId, type CueView } from './cues';
 import { C13_CUT_S, createMixer, type Mixer } from './mixer';
 import { loadFile } from './loader';
-import { dropTunes, fileVoice, prepareFile, prewarm, renderTrack, synthVoice } from './synth';
-import { FILES, isFileTrack, type FileTrackId, type SynthTrackId, type TrackId } from './tunes';
+import { fileVoice, prepareFile, prewarm, synthVoice } from './synth';
+import { FILES, isFileTrack, type FileTrackId, type TrackId } from './tunes';
 
 export { loadFile };
 
@@ -20,7 +20,7 @@ export interface CueLogEntry {
   reason: 'locked' | 'hidden' | 'catch-up' | null;
   /** The track ID that played, on C4 start entries only (FR-127, A-412); never a display name. */
   tune?: TrackId;
-  /** v2, Q-84: the picked file track that was not ready at the race's first C4; `tune` is then race-beat. */
+  /** v2, Q-84: the picked file track that was not ready at the race's first C4; the internal C4 recipe plays instead (until T-FE-04). */
   fallback_from?: FileTrackId;
 }
 
@@ -107,17 +107,18 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   /** C5 started in this race, so C4 never comes back (FR-76). */
   let stretch = false;
   const log: CueLogEntry[] = [];
-  let tune: TrackId = 'race-beat';
+  /** The picked track; unset until the shell's first setTune, which fetches the default (FR-149). */
+  let tune: TrackId | null = null;
   /** The one file track held (A-454): its fetch and decode, then its prepared buffer while it stays picked. */
   let file: { track: FileTrackId; status: TrackStatus; buffer: AudioBuffer | null } | null = null;
   /** AC-FE-10 c: what this race's C4 plays, fixed at its first C4; cleared at GO (C3). */
-  let race: { tune: TrackId; fallback_from?: FileTrackId } | null = null;
+  let race: { tune?: TrackId; fallback_from?: FileTrackId } | null = null;
   let gotContext!: (c: BaseAudioContext) => void;
   const context = new Promise<BaseAudioContext>((r) => (gotContext = r)); // Q-11: the decode waits for the unlock
   const load = env.load ?? loadFile;
 
   const raceTrack = () =>
-    (race ??= !isFileTrack(tune) ? { tune } : file?.track === tune && file.status === 'ready' ? { tune } : { tune: 'race-beat', fallback_from: tune });
+    (race ??= tune !== null && file?.track === tune && file.status === 'ready' ? { tune } : tune !== null ? { fallback_from: tune } : {});
 
   const entry = (cue: CueId, action: CueLogEntry['action'], eventAt: number, offset: number, extra: Partial<CueLogEntry> = {}) =>
     log.push({ seq: log.length + 1, cue, action, event_at: eventAt, offset_ms: offset, start_at: null, ramp_end_at: null, reason: null, ...extra, ...(cue === 'C4' && action === 'start' ? raceTrack() : {}) });
@@ -157,8 +158,8 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
   const voice = (x: BaseAudioContext, cue: CueId, out: AudioNode, at: number, note?: number) => {
     if (cue !== 'C4') return synthVoice(x, cue, out, at, note);
     const r = raceTrack();
-    if (isFileTrack(r.tune) && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune]!, out, at);
-    return synthVoice(x, cue, out, at, note, isFileTrack(r.tune) ? 'race-beat' : (r.tune as SynthTrackId));
+    if (r.tune !== undefined && file?.track === r.tune && file.buffer) return fileVoice(x, file.buffer, FILES[r.tune]!, out, at);
+    return synthVoice(x, cue, out, at, note);
   };
 
   const attach = (c: BaseAudioContext) => {
@@ -166,7 +167,6 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
     ctx = c;
     try {
       prewarm(c.sampleRate);
-      if (!isFileTrack(tune)) renderTrack(tune as SynthTrackId, c.sampleRate); // a pick made before the unlock (Q-02)
       mixer = createMixer(c, voice);
       if (muted) mixer.setMuted(true, c.currentTime);
     } catch (e) {
@@ -291,17 +291,12 @@ export function createAudio(initial: BaseAudioContext | null, muted: boolean, en
       if (track === tune) return;
       tune = track;
       try {
-        if (isFileTrack(track)) {
-          dropTunes(); // RV-fe-1-02, Q-09: no synthesised tune's samples held beside the decoded file
-          return fetchFile(track); // R-024 (3): fetched only once picked
-        }
-        if (file && file.status !== 'loading') file = null; // AC-FE-10 e: release; a running fetch is kept for a re-pick
-        if (ctx) renderTrack(track as SynthTrackId, ctx.sampleRate); // rendered at the pick, never on the GO frame (FR-123, Q-09)
+        if (isFileTrack(track)) fetchFile(track); // FR-149: the default at load, any other once picked
       } catch (e) {
         console.error('audio: track change failed', e); // A-315
       }
     },
-    trackStatus: (track) => (!isFileTrack(track) ? 'ready' : file?.track === track ? file.status : 'failed'),
+    trackStatus: (track) => (file?.track === track ? file.status : 'failed'),
     onTrackStatus: null,
     log,
     get state() {

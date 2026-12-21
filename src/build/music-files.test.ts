@@ -60,7 +60,6 @@ describe('listMusic', () => {
     expect(list('north-pole-gp.mp3').errors).toEqual([]);
     expect(ids('aardvark.mp3', 'north-pole-gp.mp3')).toEqual(['north-pole-gp', 'aardvark']);
     expect(ids('aardvark.mp3')).toEqual(['aardvark']);
-    expect(list().tracks).toEqual([]);
   });
 
   it('AC-FE-11: other files by full label in vi collation, numbers by value; ties by file name in code-point order', () => {
@@ -88,8 +87,6 @@ describe('listMusic rule breaks', () => {
 
   it('AC-FE-12: a label equal ignoring case to another file\'s or to a reserved name', () => {
     one(list('Wolf-Run.mp3', 'wolf_run.mp3'), 'Wolf-Run.mp3', 'wolf_run.mp3', /same label/);
-    one(list('jingle bells.mp3'), 'jingle bells.mp3', /label/, /reserved/);
-    one(list('nhịp đua.mp3'), 'nhịp đua.mp3', /label/, /reserved/);
     one(list('North Pole GP.mp3'), 'North Pole GP.mp3', /reserved/);
   });
 
@@ -99,8 +96,18 @@ describe('listMusic rule breaks', () => {
     one(list(a, b), a, b, /same label/);
   });
 
-  it('AC-FE-12: an ID equal to a reserved ID', () => {
-    one(list('race-beat.mp3'), 'race-beat.mp3', /ID/, /reserved/);
+  it('WI-20261221-01 AC-FE-02 (a): no .mp3 entry is one error naming public/music/ and asking for at least one .mp3 (FR-152)', () => {
+    for (const r of [list(), listMusic([f('notes.txt'), f('.hidden.mp3'), f('old.mp3', 0, false)], RESERVED)]) {
+      expect(r.tracks).toEqual([]);
+      one(r, 'public/music/', /at least one \.mp3/);
+    }
+  });
+
+  it('WI-20261221-01 AC-FE-02 (b): the six synthesised names are plain tracks now; North Pole GP stays reserved (A-515)', () => {
+    expect(RESERVED).toEqual({ ids: ['north-pole-gp'], labels: ['North Pole GP', 'North Pole GP'] });
+    for (const name of ['race-beat.mp3', 'jingle bells.mp3', 'nhịp đua.mp3', 'Mountain-King.mp3']) expect(list(name).errors, name).toEqual([]);
+    expect(ids('race-beat.mp3', 'jingle bells.mp3')).toEqual(['jingle bells', 'race-beat']);
+    expect(list('north-pole-gp.mp3', 'North Pole GP.mp3').errors.join('\n')).toMatch(/North Pole GP\.mp3 has the label "North Pole GP" of a reserved track/);
   });
 
   it('AC-FE-12 v2: two ship names equal ignoring case; an ASCII name is compared as it ships', () => {
