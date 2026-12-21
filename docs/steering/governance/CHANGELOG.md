@@ -51,3 +51,5 @@
 | 2026-12-16 | R-023 | deprecated | Virgo | superseded by R-024 |
 | 2026-12-20 | R-024 | proposed amendment, clause (2) | governance agent | WI-20261220-01 requirements-delta.md §9; SB-WI-20261220-01-v2 (the wording names no file, so the ASCII ship-name rule needs no change) |
 | 2026-12-20 | R-024 | clause (2) amended, approved | Virgo | Q-108 "Approve wording"; BR-24; AC-DC-02; Virgo's message of 2026-12-20, "Yes, I approve all I add" |
+| 2026-12-21 | R-024 | proposed amendment, clauses (1) and (3); clause (2) loses "Exception:" | governance agent | WI-20261221-01 requirements-delta.md §9; SB-WI-20261221-01-v1; ADR-010 |
+| 2026-12-21 | R-024 | clauses (1) and (3) amended, approved | Virgo | Q-114 "Accept delta and R-024"; BR-25; AC-DC-02; Virgo's message of 2026-12-21, "remove the noise, audio only play the mp3 file" |

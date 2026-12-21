@@ -7,3 +7,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Added
 
 - Race music from files: every `.mp3` in `public/music/` becomes a race-music track, listed when the app is built. Its label comes from the file name. The build prints one `music:` line per track, stops on a file over 4 MiB or a name clash, and plays each file at −8 dB. See README, "Adding race music" (WI-20261220-01).
+- `pnpm build` also stops when `public/music/` holds no `.mp3` (WI-20261221-01).
+
+### Changed
+
+- **Breaking:** The race plays only the `.mp3` file picked in the "Race music" dropdown. The dropdown lists the files of `public/music/` only, and the first one is selected at every page load. "Race beat" and the five synthesised tunes are gone. See README, "Sound" (WI-20261221-01).
+- The default track's file downloads when the page opens. A file not ready at GO joins the race when ready. A file that fails leaves the race silent, with a message by the dropdown.
+- The music plays on through Verification, the podium and the results, and stops at a confirmed stop, "Race again" or "New race".
+- R-024 now reads: race sound is only the race music. Virgo approved it on 2026-12-21 (Q-114).
+
+### Removed
+
+- **Breaking:** The synthesised sounds: countdown ticks, start horn, final-stretch music, crowd, finish chimes, time-up horn, skip sweep, verification bed, fanfare, stop tone and closing chord, with the ducking under them. The cue log now holds only music (C4) entries.
