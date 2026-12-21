@@ -50,4 +50,4 @@
 | 2026-12-16 | R-024 | approved, active | Virgo |  |
 | 2026-12-16 | R-023 | deprecated | Virgo | superseded by R-024 |
 | 2026-12-20 | R-024 | proposed amendment, clause (2) | governance agent | WI-20261220-01 requirements-delta.md §9; SB-WI-20261220-01-v2 (the wording names no file, so the ASCII ship-name rule needs no change) |
-| 2026-12-20 | R-024 | clause (2) amended, approved | Virgo | Q-108 "Approve wording"; Virgo's message of 2026-12-20, "Yes, I approve all I add" |
+| 2026-12-20 | R-024 | clause (2) amended, approved | Virgo | Q-108 "Approve wording"; BR-24; AC-DC-02; Virgo's message of 2026-12-20, "Yes, I approve all I add" |
