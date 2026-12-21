@@ -481,10 +481,12 @@ test.describe('AC-FE-12: race music file status', () => {
     await expect(musicStatus(page)).toHaveAttribute('role', 'status');
     release();
     await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 }); // fetched: no line, though decoding waits for the tap (A-508)
+    await expect(musicStatus(page)).toHaveAttribute('data-status', 'fetched'); // RV-fe-1-01: the state stays readable
     expect(await page.evaluate(() => (window as unknown as { __audioState: { context_state: string } }).__audioState.context_state)).toBe('none');
     await continueRules(page);
     await expect(music(page)).toHaveValue(FIRST);
     await expect(musicStatus(page)).toHaveText('');
+    await expect(musicStatus(page)).toHaveAttribute('data-status', 'ready', { timeout: 30_000 }); // decoded after the tap
   });
 
   test('WI-20261221-01 AC-FE-04 (b) music status at load: a tap during the default\'s download keeps the line until the file is ready', async ({ page }) => {
@@ -497,8 +499,10 @@ test.describe('AC-FE-12: race music file status', () => {
     await openApp(page); // the Continue tap unlocks while the download is held
     await expect(musicStatus(page)).toHaveText(LOADING.vi, { timeout: 15_000 });
     await evidence(page, 'setup-music-default-loading-vi');
+    await expect(musicStatus(page)).toHaveAttribute('data-status', 'loading');
     release();
     await expect(musicStatus(page)).toHaveText('', { timeout: 30_000 });
+    await expect(musicStatus(page)).toHaveAttribute('data-status', 'ready');
     await expect(music(page)).toHaveValue(FIRST);
     await evidence(page, 'setup-music-default-success-vi');
   });

@@ -196,6 +196,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     // A-508: no line for fetched, so a default fetched before the first tap clears when its download ends
     const ms = ctx.musicStatus === 'loading' ? s.music_loading : ctx.musicStatus === 'failed' ? s.music_failed : '';
     if (musicStatus.textContent !== ms) musicStatus.textContent = ms;
+    musicStatus.dataset.status = ctx.musicStatus; // RV-fe-1-01: fetched and ready both show no line; tests tell them apart here
 
     const w = clockOk === null ? null : presetWindow(clockOk);
     const wt = w ? fill(s.window, { a: w.from, b: w.to }) : '';

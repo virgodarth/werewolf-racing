@@ -26,10 +26,9 @@ export function expectLatency(log: CueLogEntry[]): void {
   }
 }
 
-/** A-511: the picked track is decoded: the context runs and the status line is empty (no loading, no failure). */
+/** A-511, RV-fe-1-01: the picked track is decoded: the setup screen's status is `ready`, not `fetched` (both show no line). */
 export async function musicReady(page: Page): Promise<void> {
-  await expect.poll(async () => (await audioState(page))?.context_state, { timeout: 15_000 }).toBe('running');
-  await expect(page.locator('#setup-music-status')).toHaveText('', { timeout: 30_000 });
+  await expect(page.locator('#setup-music-status')).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
 }
 
 /** A-302: outputLatency goes to the run report, never asserted. */
