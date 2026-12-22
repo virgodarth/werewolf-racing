@@ -2,6 +2,8 @@
 // reaches the engine, through confirmSetup. Kept in memory only, so a reload starts from the defaults (FR-42, R-016).
 // WI-20261216-01: the race-music track (FR-121, FR-122); it reaches only the audio module, never the engine (BR-20).
 import { isTrack, TRACKS, type TrackId } from './audio/tunes';
+import { defaultTheme, THEMES, themeById } from '../styles/themes';
+import type { Lang } from './strings';
 
 export const PRESETS = [30, 60, 90, 120, 180, 300] as const;
 export const DEFAULT_CLOCK = 60;
@@ -10,18 +12,24 @@ export interface RuleOptions {
   clockSeconds: number;
   showRules: boolean;
   tune: TrackId;
+  /** WI-20261222-01 FR-170, FR-171: a theme id from THEMES; the list default on load, never stored. */
+  theme: string;
 }
 
+/** The picker's entries, built from THEMES alone (AC-FE-01 b). */
+export const themeOptions = (lang: Lang) => THEMES.map((t) => ({ id: t.id, label: t.label[lang] }));
+
 export function createOptions() {
-  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]! }; // FR-146: the first track
+  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]!, theme: defaultTheme().id }; // FR-146: the first track
   let locked = false;
   return {
     get: (): RuleOptions => ({ ...value }),
-    /** Ignored while locked (from Start the race until the result or the standings); a non-preset clock or a track not in TRACKS is refused. */
+    /** Ignored while locked (from Start the race until the result or the standings); a non-preset clock a track not in TRACKS or a theme not in THEMES is refused. */
     set(patch: Partial<RuleOptions>): void {
       if (locked) return;
       if (patch.clockSeconds !== undefined && !(PRESETS as readonly number[]).includes(patch.clockSeconds)) return;
       if ('tune' in patch && !isTrack(patch.tune)) return;
+      if ('theme' in patch && (typeof patch.theme !== 'string' || !themeById(patch.theme))) return;
       value = { ...value, ...patch };
     },
     lock(): void {

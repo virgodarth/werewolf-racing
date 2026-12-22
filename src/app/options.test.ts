@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { TRACKS } from './audio/tunes';
-import { createOptions, DEFAULT_CLOCK, PRESETS } from './options';
+import { createOptions, DEFAULT_CLOCK, PRESETS, themeOptions } from './options';
+import { stripUrl } from '../arena/assets';
+import { THEMES, type Theme } from '../styles/themes';
 import optionsSource from './options.ts?raw';
 
 describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
   it('defaults: 60 s and the Rules card on; six presets', () => {
     expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300]);
     expect(DEFAULT_CLOCK).toBe(60);
-    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0] });
+    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0], theme: 'christmas' });
   });
 
   it('f: kept across races; locked from Start the race until the result or the standings', () => {
@@ -15,7 +17,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     o.set({ clockSeconds: 30, showRules: false });
     o.lock();
     o.set({ clockSeconds: 300 });
-    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0] });
+    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0], theme: 'christmas' });
     expect(o.locked).toBe(true);
     o.unlock();
     o.set({ clockSeconds: 300 });
@@ -26,7 +28,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     const o = createOptions();
     o.set({ clockSeconds: 45 });
     expect(o.get().clockSeconds).toBe(60);
-    expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'showRules', 'tune']);
+    expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'showRules', 'theme', 'tune']);
   });
 
   it('f: reset on reload: nothing is stored (R-016)', () => {
@@ -56,5 +58,33 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     o.unlock();
     o.set({ tune: last });
     expect(o.get().tune).toBe(last);
+  });
+
+  it('WI-20261222-01 AC-FE-01 (FR-170, FR-171): theme defaults to the list default, takes only a listed id, is ignored while locked', () => {
+    const o = createOptions();
+    expect(o.get().theme).toBe('christmas');
+    o.set({ theme: 'normal' });
+    expect(o.get().theme).toBe('normal');
+    for (const bad of ['newyear', '', null, 3, undefined]) o.set({ theme: bad as never });
+    expect(o.get().theme).toBe('normal');
+    o.lock();
+    o.set({ theme: 'christmas' });
+    expect(o.get().theme).toBe('normal');
+  });
+
+  it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', () => {
+    expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }]);
+    expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas']);
+    const third: Theme = { ...THEMES[0]!, id: 'newyear', label: { en: 'New Year', vi: 'Tết' }, folder: 'art/themes/newyear', isDefault: false };
+    THEMES.push(third);
+    try {
+      expect(themeOptions('en').at(-1)).toEqual({ id: 'newyear', label: 'New Year' });
+      const o = createOptions();
+      o.set({ theme: 'newyear' });
+      expect(o.get().theme).toBe('newyear');
+      expect(stripUrl(third.folder, 'V001', 'run')).toMatch(/art\/themes\/newyear\/V001\/run\.webp$/);
+    } finally {
+      THEMES.pop();
+    }
   });
 });

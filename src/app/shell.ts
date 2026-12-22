@@ -409,6 +409,7 @@ export function startApp(root: HTMLElement): void {
       pickMusic: () => {
         tellAudio();
       },
+      pickTheme: () => {},
       newRace: () => {
         ctx.standings = null;
         toSetupBeats();

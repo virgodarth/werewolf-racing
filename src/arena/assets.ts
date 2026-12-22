@@ -6,9 +6,14 @@ const STRIP_W = 1024; // 8 frames of 128 (FR-49, CH-05)
 const STRIP_H = 128;
 const CONCURRENCY = 6;
 
-/** The only sprite path (FR-32); relative under `base: './'`, so it works under a GitHub Pages project path. */
+/** A strip in an art folder (FR-32, FR-172); relative under `base: './'`, so it works under a GitHub Pages project path. */
+export function stripUrl(folder: string, roleId: string, anim: Anim): string {
+  return `${import.meta.env.BASE_URL}${folder}/${roleId}/${anim}.webp`;
+}
+
+/** The strip from the folder the role's strips came from (AC-FE-03 c); the normal folder until a theme set loaded. */
 export function spriteUrl(roleId: string, anim: Anim): string {
-  return `${import.meta.env.BASE_URL}art/sprites/${roleId}/${anim}.webp`;
+  return stripUrl('art/sprites', roleId, anim);
 }
 
 /** The FR-31 placeholder set, outside the roster's sprite folder (A-109). */
