@@ -2,7 +2,8 @@
 """Gate checks for theme sets (WI-20261222-01 AC-FE-20 d, FR-180, FR-181, NFR-77).
 
 Usage:
-  theme_gates.py --check <theme dir> <gates.md>      folders = index.json ids = gate-row ids; quotes in handoff.md; byte caps
+  theme_gates.py --check <theme dir> <gates.md> [--handoff <handoff.md>]
+                                                     folders = index.json ids = gate-row ids; quotes in handoff.md; byte caps
   theme_gates.py --check-sheets <dir>                every outfit role's sheet_sha256 equals its concept sheet's sha256
   theme_gates.py --check-hats <dir>                  every hat role's rig: one santa-hat group, inside head; rig scale 0.90 to 1.00
   theme_gates.py --expect outfits|hats <dir>... [--gates <gates.md>]
@@ -237,13 +238,14 @@ def main(argv=None) -> int:
     ap.add_argument("--check-hats", type=Path)
     ap.add_argument("--expect", nargs="+", metavar="KIND DIR")
     ap.add_argument("--gates", type=Path, default=GATES)
+    ap.add_argument("--handoff", type=Path, default=HANDOFF, help="handoff.md holding the gate quotes (default: this checkout's)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
     lists = role_lists()
     if a.check:
-        errs = check(*a.check)
+        errs = check(*a.check, handoff=a.handoff)
     elif a.check_sheets:
         errs = check_sheets(a.check_sheets, lists["outfits"])
     elif a.check_hats:

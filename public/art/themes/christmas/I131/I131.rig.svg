@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c1424">
+  <!-- I131 Vampire Lord. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
+       Elder vampire noble: tall and gaunt, silver-white hair tied back, pale lavender skin, pointed ear,
+       violet and gold brocade frock coat with a high stiff collar and tails, no cape,
+       gold-capped black cane with a red gem held forward. Facing right.
+       Christmas copy (WI-20261222-01, from his approved concept sheet): crimson and gold frock coat with fur cuffs
+       and a fur hem on the tails, holly-green waistcoat, white jabot, red Santa cap set back on the silver hair. -->
+  <style>
+    .c-out{stroke:#1c1424;stroke-width:1}
+    .c-skin{fill:#cbb9de} .c-skin-sh{fill:#9d88b5}
+    .c-hair{fill:#9aa0b8} .c-hair-sh{fill:#646a82}
+    .c-coat{fill:#a8102a} .c-coat-sh{fill:#76091c}
+    .c-snow{fill:#f4f6f7} .c-green{fill:#1b4d3e} .c-red{fill:#c8102e}
+    .c-gold{fill:#d4ac3e} .c-pants{fill:#2b2233} .c-pants-sh{fill:#1e1826}
+    .c-shoe{fill:#141018} .c-cane{fill:#1c1424} .c-gem{fill:#d0283c}
+    .c-ink{fill:#1c1424}
+  </style>
+  <g id="root" data-pivot="32 61">
+    <g id="hips" data-pivot="32 35">
+      <g id="tails" data-pivot="29 33" data-z="8">
+        <path class="c-coat-sh c-out" d="M27 32 L33 32 L31 49 L26.5 47.5 L23.5 49 Z"/>
+        <rect data-z="9" class="c-snow c-out" x="23.5" y="46.5" width="8" height="2.2" rx="1"/>
+      </g>
+      <g id="thigh_b" data-pivot="31 35" data-z="10">
+        <rect class="c-pants-sh c-out" x="29" y="33.5" width="4" height="13.5" rx="1.75"/>
+        <g id="shin_b" data-pivot="31 46.5">
+          <rect class="c-pants-sh c-out" x="29.25" y="45.75" width="3.5" height="13.25" rx="1.5"/>
+          <g id="foot_b" data-pivot="31 59" data-z="11">
+            <rect class="c-shoe c-out" x="29" y="57.5" width="7.5" height="3.5" rx="1.25"/>
+          </g>
+        </g>
+      </g>
+      <g id="torso" data-pivot="32 35">
+        <g id="arm_b" data-pivot="31.5 20" data-z="5">
+          <rect class="c-coat-sh c-out" x="29.75" y="19" width="3.5" height="9.5" rx="1.75"/>
+          <g id="fore_b" data-pivot="31.5 28">
+            <rect class="c-coat-sh c-out" x="29.75" y="27.25" width="3.5" height="6.5" rx="1.75"/>
+            <rect class="c-skin-sh c-out" x="30" y="33.5" width="3" height="2.5" rx="1"/>
+            <rect class="c-snow c-out" x="29.3" y="31.6" width="4.4" height="2" rx="0.8"/>
+          </g>
+        </g>
+        <g id="ponytail" data-pivot="28 12" data-z="20">
+          <path class="c-hair-sh c-out" d="M28.5 11 C25 12 22.5 15 21.5 20 L23.5 19.5 C24.5 16.5 26.5 14.5 29 13.5 Z"/>
+        </g>
+        <path data-z="28" class="c-coat c-out" d="M27 11.5 L33 16 L30 21 L27.5 18 Z"/>
+        <rect data-z="30" class="c-coat c-out" x="28" y="18" width="9" height="18" rx="2.5"/>
+        <rect data-z="31" class="c-gold" x="35" y="19" width="1.5" height="16"/>
+        <rect data-z="31" class="c-green c-out" x="32.5" y="19.5" width="2.8" height="12"/>
+        <rect data-z="32" class="c-gold" x="33.5" y="23" width="0.9" height="0.9"/>
+        <rect data-z="32" class="c-gold" x="33.5" y="27" width="0.9" height="0.9"/>
+        <rect data-z="31" class="c-gold" x="29" y="30" width="3.5" height="1"/>
+        <rect data-z="46" class="c-snow c-out" x="34" y="17.5" width="2.6" height="3.2" rx="1"/>
+        <g id="head" data-pivot="33 18" data-z="40">
+          <path class="c-skin c-out" d="M29 12 C29 7 32 5 35 5.5 C38.5 6 39.8 8.5 39.5 11.5 L40.5 13.5 L39 14.5 C38.5 16.5 37 18 34.5 18 C31 18 29 15.5 29 12 Z"/>
+          <path data-z="41" class="c-hair c-out" d="M28.5 13.5 C28 7 31.5 4.5 35 4.8 C38.5 5.2 40 7.5 39.6 9 L33.5 8.5 L31 10.5 L31 14.5 Z"/>
+          <path data-z="42" class="c-skin c-out" d="M31 10.5 L29 7.5 L32.5 10.5 Z"/>
+          <rect data-z="43" class="c-gem" x="36.5" y="10.5" width="1.5" height="1.5"/>
+          <path data-z="44" class="c-red c-out" d="M29 9.2 C29 6.2 31 5 34 5.2 C36 5.4 37 6.6 37.2 8.6 Z"/>
+          <path data-z="44" class="c-red c-out" d="M30.5 5.8 C28.2 5.8 26.6 7.4 26.4 9.8 L27.8 9.8 C28 8.4 29 7.4 30.6 7.2 Z"/>
+          <circle data-z="45" class="c-snow c-out" cx="26.9" cy="10.6" r="1.4"/>
+          <rect data-z="45" class="c-snow c-out" x="28.6" y="8" width="9" height="2" rx="1"/>
+          <rect data-z="43" class="c-ink" x="37" y="15" width="2" height="0.8"/>
+        </g>
+        <path data-z="45" class="c-coat-sh c-out" d="M30 18.5 L30.5 12.5 L33 17 Z"/>
+        <g id="arm_f" data-pivot="34 20" data-z="60">
+          <rect class="c-coat c-out" x="32.25" y="19" width="3.5" height="9.5" rx="1.75"/>
+          <g id="fore_f" data-pivot="34 28">
+            <rect class="c-coat c-out" x="32.25" y="27.25" width="3.5" height="6.5" rx="1.75"/>
+            <rect data-z="61" class="c-snow c-out" x="31.8" y="31.6" width="4.4" height="2" rx="0.8"/>
+            <rect class="c-skin c-out" x="32.5" y="33.5" width="3" height="2.5" rx="1"/>
+            <g id="cane" data-pivot="34 35" data-z="64">
+              <rect class="c-cane" x="35.5" y="31.5" width="1.25" height="17"/>
+              <rect class="c-gold c-out" x="34.75" y="30" width="2.75" height="2.5" rx="1"/>
+              <rect data-z="65" class="c-gem" x="35.5" y="30.75" width="1.25" height="1.25"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g id="thigh_f" data-pivot="33 35" data-z="50">
+        <rect class="c-pants c-out" x="31" y="33.5" width="4" height="13.5" rx="1.75"/>
+        <g id="shin_f" data-pivot="33 46.5">
+          <rect class="c-pants c-out" x="31.25" y="45.75" width="3.5" height="13.25" rx="1.5"/>
+          <g id="foot_f" data-pivot="33 59" data-z="51">
+            <rect class="c-shoe c-out" x="31" y="57.5" width="7.5" height="3.5" rx="1.25"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
