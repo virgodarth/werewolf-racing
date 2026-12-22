@@ -2,7 +2,7 @@
 """Pack a codeart2d rig render into one role's set folder (WI-20261204-04 AC-FE-10).
 
 Usage:
-  code_pack.py <id> <render dir> --out <set dir>
+  code_pack.py <id> <render dir> --out <set dir> [--theme <id> --source-rig <rig> [--sheet <sheet.webp>]]
   code_pack.py --self-test
 
 Reads the render's clips.json and rig-report.json (from rig_animate.py --route pixel), packs each of the
@@ -10,6 +10,9 @@ four clips with pack_strips.py --scale 2, copies the rig and anim file beside th
 provenance.json: route code, model none, the disclosure, the tool, native canvas 64, scale 2, nearest
 sampling, spec and strip sha256 values, and plugin_qa as rig_animate reported it (A-99). Refuses an
 existing set folder.
+
+A theme set (WI-20261222-01 FR-178) adds three fields and changes no other: `theme`, `source_rig_sha256` (the
+normal rig it was copied from) and, for an outfit role, `sheet_sha256` (the concept sheet it followed).
 """
 from __future__ import annotations
 
@@ -33,7 +36,10 @@ def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def pack_role(rid: str, render: Path, out: Path) -> dict:
+def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, source_rig: Path | None = None,
+              sheet: Path | None = None) -> dict:
+    if (theme is None) != (source_rig is None) or (sheet is not None and theme is None):
+        raise ValueError("--theme needs --source-rig, and --sheet needs --theme")
     if out.exists():
         raise ValueError(f"{out} exists")
     clips = json.loads((render / "clips.json").read_text(encoding="utf-8"))
@@ -62,6 +68,11 @@ def pack_role(rid: str, render: Path, out: Path) -> dict:
             "prompts": [{"file": p.name, "sha256": sha(stage / p.name)} for p in specs],
             "strips": {f"{a}.{e}": sha(stage / f"{a}.{e}") for a in ANIMS for e in ("webp", "png")},
         }
+        if theme:
+            prov["theme"] = theme
+            prov["source_rig_sha256"] = sha(source_rig)
+            if sheet:
+                prov["sheet_sha256"] = sha(sheet)
         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
         stage.rename(out)
     except BaseException:
@@ -125,6 +136,21 @@ def self_test() -> int:
             expect("refuses another role's render folder", False)
         except ValueError as e:
             expect("refuses another role's render folder", "V098.rig.svg" in str(e))
+        sheet = t / "sheet.webp"
+        sheet.write_bytes(b"sheet")
+        th = pack_role("V099", render, t / "sets" / "th" / "V099", "christmas", t / "V099.rig.svg", sheet)
+        expect("theme set adds theme, source_rig_sha256 and sheet_sha256",
+               th["theme"] == "christmas" and th["source_rig_sha256"] == sha(t / "V099.rig.svg")
+               and th["sheet_sha256"] == sha(sheet))
+        expect("theme set leaves every other field unchanged",
+               {k: v for k, v in th.items() if k not in ("theme", "source_rig_sha256", "sheet_sha256")} == prov)
+        hat = pack_role("V099", render, t / "sets" / "hat" / "V099", "christmas", t / "V099.rig.svg")
+        expect("hat set has no sheet_sha256", "sheet_sha256" not in hat and hat["theme"] == "christmas")
+        try:
+            pack_role("V099", render, t / "sets" / "bad" / "V099", "christmas")
+            expect("refuses --theme without --source-rig", False)
+        except ValueError:
+            expect("refuses --theme without --source-rig", True)
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -134,6 +160,9 @@ def main(argv=None) -> int:
     ap.add_argument("id", nargs="?")
     ap.add_argument("render", nargs="?", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--theme")
+    ap.add_argument("--source-rig", type=Path)
+    ap.add_argument("--sheet", type=Path)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -142,7 +171,7 @@ def main(argv=None) -> int:
         ap.print_usage(sys.stderr)
         return 2
     try:
-        prov = pack_role(a.id, a.render, a.out)
+        prov = pack_role(a.id, a.render, a.out, a.theme, a.source_rig, a.sheet)
     except (ValueError, OSError, KeyError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
