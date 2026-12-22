@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
-import { candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
+import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FollowState, raceChange } from './find';
@@ -536,12 +536,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
-        if (d.lane === marked) {
-          const k = d.scale;
-          under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64 * k + 4, 16 * k + 3);
-          under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
-          under.fillStyle(road).fillEllipse(m.x, baseline, 50 * k, 8 * k); // CH-01: the theme's road
-        }
+        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
         const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
@@ -741,6 +736,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       road = hex(t.colors.road);
       residency.reset();
       root.dataset.sceneTheme = t.id;
+      root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
     },
     destroy() {
       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)

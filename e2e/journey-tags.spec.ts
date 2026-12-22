@@ -305,3 +305,40 @@ test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader fol
     }
   }
 });
+
+// WI-20261222-01 AC-FE-08 a (FR-188, G-05): under a theme with tagRim, tags, chips and find-list rows carry a 1 px
+// #C9C3EE outline at offset 0; under Normal none does.
+test('rim: Christmas puts a 1 px muted outline on tags, chips and find rows; Normal none', async ({ page }) => {
+  const outlines = () =>
+    page.evaluate(() => {
+      const sel = '[data-testid=name-tag]:not([hidden]), .ar-marker:not([hidden]), .ar-arch-chip:not([hidden]), .ar-find-option';
+      return [...document.querySelectorAll<HTMLElement>(sel)].map((e) => {
+        const c = getComputedStyle(e);
+        return `${e.className.split(' ')[0]} ${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor} ${c.outlineOffset}`;
+      });
+    });
+  for (const theme of ['christmas', 'normal']) {
+    await open(page, `n=40&seed=7&clock=60&lang=vi&hold=1&theme=${theme}`);
+    await page.getByTestId('find-input').fill('Người chạy 00');
+    await expect(page.locator('.ar-find-option').first()).toBeVisible();
+    const root = page.getByTestId('arena-root');
+    const got: string[] = [];
+    for (const c of [0.02, 0.1]) {
+      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
+      await waitFrames(page, 3);
+      got.push(...(await outlines()));
+    }
+    expect(got.some((x) => x.startsWith('ar-tag'))).toBe(true);
+    expect(got.some((x) => x.startsWith('ar-marker'))).toBe(true);
+    expect(got.some((x) => x.startsWith('ar-arch-chip'))).toBe(true);
+    expect(got.some((x) => x.startsWith('ar-find-option'))).toBe(true);
+    if (theme === 'christmas') {
+      await expect(root).toHaveAttribute('data-rim', '');
+      for (const x of got) expect(x).toMatch(/ solid 1px rgb\(201, 195, 238\) 0px$/);
+      await shot(page, 'tags-rim-christmas');
+    } else {
+      await expect(root).not.toHaveAttribute('data-rim');
+      for (const x of got) expect(x).not.toMatch(/rgb\(201, 195, 238\)/);
+    }
+  }
+});

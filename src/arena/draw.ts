@@ -1,5 +1,6 @@
 // Track rows, figure scale and who is drawn (FR-16, FR-17, A-169, A-170, A-186). Reads lanes, ranks and boxes only,
 // never a role or a participant's text, and writes nothing to the engine.
+import type Phaser from 'phaser';
 import type { GameState } from '../engine';
 
 /** Row 34 (Virgo, 2026-12-11): 5 track rows, more landscape around them. */
@@ -140,4 +141,16 @@ export function coverSpread(counts: ReadonlyMap<number, number>): { maxShare: nu
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
   if (total === 0) return { maxShare: 0, meanShare: 0, runners: 0 };
   return { maxShare: Math.max(...counts.values()) / total, meanShare: 1 / counts.size, runners: counts.size };
+}
+
+/**
+ * The followed runner's ring (FR-52, SC 1.4.1): a plate edge, a white ring and the theme's road at its centre (CH-01);
+ * with `rim` (a theme's tagRim, FR-188) a 1 px muted rim outside the plate edge. The ink is scenery-draw.ts COLOR, passed
+ * in because that file imports this one.
+ */
+export function drawRing(g: Phaser.GameObjects.Graphics, x: number, baseline: number, k: number, road: number, rim: boolean, COLOR: { plate: number; white: number; muted: number }): void {
+  if (rim) g.fillStyle(COLOR.muted).fillEllipse(x, baseline, 64 * k + 6, 16 * k + 5);
+  g.fillStyle(COLOR.plate).fillEllipse(x, baseline, 64 * k + 4, 16 * k + 3);
+  g.fillStyle(COLOR.white).fillEllipse(x, baseline, 60 * k + 4, 13 * k + 3);
+  g.fillStyle(road).fillEllipse(x, baseline, 50 * k, 8 * k);
 }

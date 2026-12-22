@@ -176,3 +176,21 @@ describe('WI-20261222-01 scenery by theme (FR-186, CH-01)', () => {
     expect(x).toContain(hex(XMAS.palettes[1].ground[0]));
   });
 });
+
+describe('WI-20261222-01 canvas rims (AC-FE-08 a, FR-188, A-566)', () => {
+  const XMAS = themeById('christmas')!;
+  const NORMAL = themeById('normal')!;
+  const rims = (t: typeof XMAS, center: number) => {
+    const { g, fills } = recorder();
+    drawScenery(g, { center, span: 0.05 }, true, 0, 'checker', 0, false, t);
+    return fills.filter((f) => f.c === COLOR.muted);
+  };
+  it('AC-FE-08: under Christmas the marker posts and the arch board plate get a 1 px muted rim; under Normal none', () => {
+    // a 10% marker post at 0.1, the start arch at 0.02, the finish arch at 0.99
+    const post = rims(XMAS, 0.1).filter((f) => f.y === TRACK_TOP - SCENERY_PX * 6 - 1);
+    expect(post.length).toBeGreaterThan(0);
+    for (const f of post) expect(f.w).toBeCloseTo(SCENERY_PX * 2 + 2, 6);
+    for (const c of [0.02, 0.99]) expect(rims(XMAS, c).some((f) => f.h === SCENERY_PX * 5 + 6), `arch at ${c}`).toBe(true);
+    for (const c of [0.02, 0.1, 0.5, 0.99]) expect(rims(NORMAL, c)).toEqual([]); // not S2: the egret's shade is the same lavender
+  });
+});

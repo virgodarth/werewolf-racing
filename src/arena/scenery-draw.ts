@@ -438,11 +438,12 @@ const ARCH_BOARD_W = (120 * H) / 1080;
  * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
  * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
  */
-function drawArch(g: G, x: number, finish: boolean): void {
+function drawArch(g: G, x: number, finish: boolean, rim: boolean): void {
   const post = hex(SCENE.landmark.post);
   const boardH = px * 5;
   const bw = ARCH_BOARD_W;
   g.fillStyle(post).fillRect(x - px, ARCH_TOP, px * 2, FENCE_TOP - ARCH_TOP + px * 5);
+  if (rim) g.fillStyle(COLOR.muted).fillRect(x - bw / 2 - 3, ARCH_TOP - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
   g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, ARCH_TOP - 2, bw + 4, boardH + 4);
   g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, ARCH_TOP - 1, bw + 2, boardH + 2);
   g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, ARCH_TOP, bw, boardH);
@@ -595,7 +596,9 @@ export function drawScenery(
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
     g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
-    if (m.pct !== 50) g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
+    if (m.pct === 50) continue;
+    if (theme.tagRim) g.fillStyle(COLOR.muted).fillRect(m.x - px - 1, TRACK_TOP - px * 6 - 1, px * 2 + 2, px * 6 + 1); // FR-188
+    g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
   }
   // RV-FE-S1-03: the landmarks are drawn while any part of them is on screen; plan.landmarks (centre in view) still
   // decides the chips, the label and the trace. The halfway bridge replaces the 50% post (FR-94), above the fence only.
@@ -606,7 +609,7 @@ export function drawScenery(
   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
     const ax = screenX(at, view, AREA.x0, AREA.w);
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
-      drawArch(g, ax, kind === 'finish');
+      drawArch(g, ax, kind === 'finish', theme.tagRim);
       if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }

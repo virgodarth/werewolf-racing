@@ -224,7 +224,7 @@ describe('part fallback (AC-FE-15, FR-187)', () => {
       expect(of(off, D.snow), `${c}`).toEqual([]);
       const parts = [...alone('trees', c), ...alone('lights', c), ...(c === 0.99 ? alone('arch', c) : []), ...of(off, D.star)];
       const sky = (f: Fill[]) => f.filter((_, i) => i < 1 || i > 3);
-      expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw(NORMAL, c))));
+      expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw({ ...NORMAL, tagRim: true }, c)))); // the rim is FR-188's, not a landscape part
     }
   });
 });
