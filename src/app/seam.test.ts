@@ -85,6 +85,25 @@ describe('src/app seams', () => {
 });
 
 // WI-20261216-01 AC-FE-06 b, c (BR-20, NFR-53): the race-music track never reaches the engine, the seed or the game.
+// WI-20261222-01 AC-FE-11 b (BR-29, NFR-82): the theme never reaches the engine or the deal.
+describe('theme seams', () => {
+  it('AC-FE-11 b: nothing in src/engine imports themes.ts or the options; no confirmSetup argument carries a theme', () => {
+    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
+    expect(engine.length).toBeGreaterThan(0);
+    expect(hits(engine, /from '[^']*(themes|options)[^']*'/)).toEqual([]);
+    const calls = Object.keys(SOURCES)
+      .filter(shipped)
+      .flatMap((p) => [...(SOURCES[p] as string).matchAll(/confirmSetup\(([^)]*)\)/g)].map((m) => `${p}: ${m[1]}`));
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.filter((c) => /theme/i.test(c))).toEqual([]);
+  });
+
+  it('the theme guard catches a planted reference', () => {
+    expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
+    expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
+  });
+});
+
 describe('race-music track seams', () => {
   it('(b) no TRACKS, TrackId, setTune or .tune in the engine or seed.ts', () => {
     const files = Object.keys(SOURCES).filter((p) => shipped(p) && (p.startsWith('/src/engine/') || p === '/src/app/seed.ts'));
