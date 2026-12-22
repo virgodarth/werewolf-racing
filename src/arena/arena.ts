@@ -19,6 +19,7 @@ import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
+import { normalTheme, type Theme } from '../styles/themes';
 import { shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, type TagKind } from './tags';
 import type { ArenaStrings, Lang } from './strings';
@@ -57,6 +58,8 @@ export interface ArenaHandle {
   setFlow(flow: ArenaFlow): void;
   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
   showStill(positions: readonly number[] | null): void;
+  /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
+  setTheme(theme: Theme): void;
   readonly controlsSlot: HTMLElement;
   destroy(): void;
 }
@@ -198,6 +201,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const root = document.createElement('div');
   root.className = 'ar-root';
   root.dataset.testid = 'arena-root';
+  let theme: Theme = normalTheme();
+  root.dataset.sceneTheme = theme.id; // AC-FE-03 f: the theme the scenery draws with
   const stage = document.createElement('div');
   stage.className = 'ar-stage';
   stage.dataset.testid = 'arena-stage';
@@ -727,6 +732,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // RV-UX-SB-04: Verification shows the still and the referee panel only: no name tags, no ranked list (A-179).
       if (still) root.dataset.still = '';
       else delete root.dataset.still;
+    },
+    setTheme(t) {
+      if (t.id === theme.id) return;
+      theme = t;
+      residency.reset();
+      root.dataset.sceneTheme = t.id;
     },
     destroy() {
       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)

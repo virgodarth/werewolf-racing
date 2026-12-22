@@ -83,7 +83,8 @@ describe('index surface (AC-FE-06 e)', () => {
     const runtime = [...indexSource.matchAll(/\bexport \{([^}]*)\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
     expect(runtime).toContain('foldName'); // a second export on one line is read too (RV-FE-S1-01)
     // WI-20261211-01 AC-FE-12 e (A-382): timeText, one function for Final results and the follow status
-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText'].includes(n))).toBe(true);
+    // WI-20261222-01 FR-173, FR-175: the shell switches the art theme (setArtTheme) and drops an old pick's load (artGeneration)
+    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText', 'setArtTheme', 'artGeneration'].includes(n))).toBe(true);
     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
   });
 });
