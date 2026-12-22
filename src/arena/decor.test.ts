@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex, SCENE } from '../styles/scene';
 import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
-import { dressArch, drawLights, drawStars, drawTrees } from './decor';
+import { dressArch, drawLights, drawStars, drawTrees, flakes } from './decor';
+import decorSource from './decor.ts?raw';
 import { AREA, BAND_Y, drawScenery, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
 import { planScenery } from './scenery';
 
@@ -224,6 +225,38 @@ describe('part fallback (AC-FE-15, FR-187)', () => {
       const parts = [...alone('trees', c), ...alone('lights', c), ...(c === 0.99 ? alone('arch', c) : []), ...of(off, D.star)];
       const sky = (f: Fill[]) => f.filter((_, i) => i < 1 || i > 3);
       expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw(NORMAL, c))));
+    }
+  });
+});
+
+describe('falling snow (AC-FE-07)', () => {
+  const view = { center: 0.3, span: 0.05 };
+  it('AC-FE-07: 180 to 220 flakes over the 1280x720 stage, a pure function of index, world position and phase', () => {
+    for (const ms of [0, 1000, 5000, 61_234]) {
+      const f = flakes(view, ms, false);
+      expect(f.length).toBeGreaterThanOrEqual(180);
+      expect(f.length).toBeLessThanOrEqual(220);
+      for (const x of f) expect(x.x >= 0 && x.x < W && x.y >= AREA.y0 && x.y + x.size <= BAND_Y && x.size > 0).toBe(true);
+      expect(flakes(view, ms, false)).toEqual(f);
+    }
+    expect(flakes(view, 1000, false)).not.toEqual(flakes(view, 0, false)); // they fall
+    expect(flakes({ center: 0.6, span: 0.05 }, 0, false)).not.toEqual(flakes(view, 0, false)); // by world position
+    expect(decorSource).not.toMatch(/Math\.random|Date\.now|performance\.now/);
+  });
+
+  it('AC-FE-07: under reduced motion the flakes do not change with phase', () => {
+    expect(flakes(view, 4321, true)).toEqual(flakes(view, 0, true));
+    const a = draw(FORCED, 0.3, 0, true);
+    expect(draw(FORCED, 0.3, 9999, true)).toEqual(a);
+  });
+
+  it('AC-FE-07: flakes are drawn last on the scenery graphics', () => {
+    for (const c of VIEWS) {
+      const f = draw(FORCED, c, 2500, false);
+      const n = flakes({ center: c, span: 0.05 }, 2500, false).length;
+      const tail = f.slice(-n);
+      expect(tail.every((x) => x.c === hex(D.snow))).toBe(true);
+      expect(sorted(tail)).toEqual(sorted(flakes({ center: c, span: 0.05 }, 2500, false).map((x) => ({ c: hex(D.snow), x: x.x, y: x.y, w: x.size, h: x.size }))));
     }
   });
 });

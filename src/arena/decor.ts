@@ -5,6 +5,7 @@
 import type Phaser from 'phaser';
 import { hex } from '../styles/scene';
 import type { DecorColors } from '../styles/themes';
+import type { View } from './camera';
 import { SCENERY_PX as px } from './scenery';
 
 type G = Phaser.GameObjects.Graphics;
@@ -18,6 +19,8 @@ export interface Geo {
   bottom: number;
 }
 
+/** The 1280x720 stage's race area (scenery-draw.ts AREA and BAND_Y), the default for flakes(). */
+const STAGE = { w: 1280, skyTop: 48, bottom: 656 };
 const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
 const mod = (v: number, m: number) => ((v % m) + m) % m;
 /** Cell k of a layer stands at `off + k * step`; fn runs for every cell whose x lies in [-pad, w + pad). */
@@ -67,4 +70,33 @@ export function dressArch(g: G, x: number, top: number, boardW: number, boardH: 
   const wy = top + boardH + px * 11;
   g.fillStyle(garland).fillCircle(x, wy, px * 3);
   g.fillStyle(hex(c.bow)).fillRect(x - px * 1.5, wy - px * 4, px * 3, px * 1.5).fillRect(x - px * 0.5, wy - px * 3, px, px * 2);
+}
+
+const FLAKES = 200;
+/** Flakes drift sideways with the camera at this many stage px per unit of course share (a far-ish layer). */
+const DRIFT = 4000;
+
+/**
+ * FR-185, AC-FE-07: about 200 flakes over the race area of the 1280x720 stage, from index, world position (the camera
+ * centre) and wall-clock phase; under reduced motion phase is held at 0, so they stand still in fixed places.
+ */
+export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<Geo, 'w' | 'skyTop' | 'bottom'> = STAGE): { x: number; y: number; size: number }[] {
+  const t = reduced ? 0 : phaseMs / 1000;
+  const span = geo.bottom - geo.skyTop;
+  const out: { x: number; y: number; size: number }[] = [];
+  for (let i = 0; i < FLAKES; i++) {
+    const h = hash(i, 4099);
+    const size = h % 5 === 0 ? px : px * 0.5;
+    const fall = 18 + (h % 23); // stage px per second
+    const x = mod((h >>> 3) % 4096 - view.center * DRIFT + Math.sin(t * 0.8 + i) * px * 2, geo.w);
+    const y = geo.skyTop + mod(((h >>> 12) % 1000) / 1000 * span + t * fall, span - size);
+    out.push({ x: Math.min(x, geo.w - size), y, size });
+  }
+  return out;
+}
+
+/** The flakes, drawn last on the scenery graphics: below the sprites, the HTML tags and the bottom band (Q-06). */
+export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean, geo: Geo, c: DecorColors): void {
+  g.fillStyle(hex(c.snow));
+  for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
 }

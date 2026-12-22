@@ -5,7 +5,7 @@
 import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { normalTheme, type Theme } from '../styles/themes';
-import { dressArch, drawLights, drawStars, drawTrees, type Geo } from './decor';
+import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -620,5 +620,6 @@ export function drawScenery(
       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
     }
   }
+  if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!); // FR-185: last, below the sprites and tags
   return { markers: p.markers, plan, arches };
 }

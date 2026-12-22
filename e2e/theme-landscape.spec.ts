@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { waitFrames } from './helpers';
-import { sceneHashes, VIEWS } from './scene-hash';
+import { captureView, distinctColours, openScene, sceneHashes, sha256, VIEWS } from './scene-hash';
 
 const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
 
@@ -36,4 +36,20 @@ test('gate: the landscape gate pack, 7 views under Christmas with and without re
       await page.screenshot({ path: join(dir, `christmas-${name}${reduced ? '-reduced' : ''}.png`) });
     }
   }
+});
+
+// AC-FE-10 (NFR-86): under Christmas with reduced motion, in READY on the start line, two frames 1 s apart are equal.
+test('reduced: under Christmas and reduced motion, the canvas holds still on the start line (no flake, star or light moves)', async ({ page }) => {
+  await openScene(page, '&theme=christmas');
+  expect((await page.evaluate(() => window.__arenaTest!.race())).state).toBe('READY');
+  const a = await captureView(page, null);
+  await page.waitForTimeout(1000);
+  const b = await captureView(page, null);
+  expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
+  expect(sha256(b)).toBe(sha256(a));
+  // and without reduced motion the snow does fall
+  await openScene(page, '&theme=christmas', false);
+  const c = await captureView(page, null);
+  await page.waitForTimeout(1000);
+  expect(sha256(await captureView(page, null))).not.toBe(sha256(c));
 });
