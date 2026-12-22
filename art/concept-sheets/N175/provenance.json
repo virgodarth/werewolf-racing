@@ -1,0 +1,18 @@
+{
+ "role_id": "N175",
+ "route": "codex-cli",
+ "model": "codex-image_gen",
+ "codex_cli_version": "codex-cli 0.165.0",
+ "reservation_id": "105eff92eeec46ac9abeb2162e2fe307",
+ "prompt_sha256": "365be1eadd909c3930c6891a19e7077e67adde4f91400ea21ac606c2bb1c0166",
+ "reference_sha256": {
+  "ref-rig.png": "e39815c33abc4989090ce9e54cac0e890d028d4682185a03500572c02597c63b",
+  "ref-idle.png": "9f3ef8ce9f3d8379e22a717eb286993768de7c96b554b2337a407d74d3579112"
+ },
+ "raw_sha256": "95231c7dd87ce021311be842014e16e8581d9d1e7c98cc861f7c56a785226b2a",
+ "file_sha256": "18fd93ae24a35419fff57676ad47a375d84d5361203915bf4abc52a381d4c845",
+ "take": "p1-t1",
+ "gate": "1",
+ "date": "2026-12-22T05:05Z",
+ "disclosure": "image model output"
+}

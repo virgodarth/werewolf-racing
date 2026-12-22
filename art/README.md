@@ -7,6 +7,8 @@
 **Target:** `check_sprites.py public/art/sprites --totals` reports N distinct characters plus M roles on the placeholder, with N + M = 195 and at most 124.8 MB of WebP.
 **Not in scope:** the asset manifest, the loader and the portrait mapping (WI-03), atlas pages and the arena memory budget (WI-02), generating portraits (they are Virgo's cards), and any image model.
 
+The "no image model" rules above and below cover the game's sprites. [Christmas concept sheets](#christmas-concept-sheets) are design references made by an image model, and the game never loads them.
+
 ## Route
 
 Every character is a hand-written SVG rig, rendered by the active Claude session with the codeart2d `rig_animate.py --route pixel` script of the agent-sprite-forge plugin. No image model runs (ADR-002, option OPT-1; Brief A-83).
@@ -147,3 +149,84 @@ These rules apply to every concept, rig and anim file (A-92):
 - Keep the 16 example characters out of git. Contact sheets and boards that show them stay in git-ignored `art/work/`.
 - Call no image model.
 - Keep the sheet's characters as style reference until Virgo rules otherwise. They do not ship as assets.
+
+## Christmas concept sheets
+
+One outfit reference sheet per role, in `art/concept-sheets/<id>/` as `sheet.webp` and `provenance.json` (WI-20261221-02). They are design references: the race never loads them, and nothing under `src/` or `public/` changes. An image model makes them, and each provenance file says `image model output`. 75 roles are approved. The other 120 are not made, by Virgo's decision. Numbers, names and known flaws are in the [closing report](../docs/delivery/WI-20261221-02/batches/closing-report.md).
+
+### Route and stop rule
+
+Every image call goes through the agent-sprite-forge route `codex-cli`, on Virgo's own Codex sign-in. Claude enters no key.
+
+- Exit 3 (`TOOL_UNAVAILABLE`): stop and ask Virgo. Never switch route.
+- A quota or rate limit: pause, and resume after the reset. The failed call counts toward the cap.
+
+### Make a take
+
+A take is one drawn picture of a role, a pass is a round of takes, and a gate is Virgo's answer on a board. A role gets at most 3 takes a pass, 2 passes and 6 calls. Failed calls count. The count comes from `.forge/ledger.jsonl`, so deleting take folders does not reset it.
+
+Replace `ID` with the role id, and `p1-t1` and `--pass 1 --take 1` with the pass and take. Run from the repository root.
+
+```bash
+FORGE=$HOME/.claude/plugins/cache/agent-sprite-forge/agent-sprite-forge/0.6.0/skills/generate2dmedia/scripts
+.venv-art/bin/python tools/art/check_sheets.py --preflight
+.venv-art/bin/python tools/art/sheet_prompt.py ID --pass 1 --take 1 --out art/work/concept-sheets/ID/p1-t1-in
+.venv-art/bin/python $FORGE/route_media.py image --route codex-cli --project-dir . \
+  --prompt-file art/work/concept-sheets/ID/p1-t1-in/prompt.txt \
+  --reference art/work/concept-sheets/ID/p1-t1-in/ref-rig.png \
+  --reference art/work/concept-sheets/ID/p1-t1-in/ref-idle.png \
+  --size 1536x1024 --purpose "WI-20261221-02 ID p1-t1" \
+  --out-dir art/work/concept-sheets/ID/p1-t1
+.venv-art/bin/python tools/art/check_sheets.py --fit art/work/concept-sheets/ID/p1-t1
+```
+
+- To change something, add `--change "TEXT"` to `sheet_prompt.py`: Virgo's words after a rejection, or a correction read off the sprite, reported as Claude's own. Never edit `prompt.txt` by hand.
+- A call that returned no picture keeps its take number. Retry `p1-t1` into `p1-t1-r1`, with the same `p1-t1-in` inputs.
+- Drop a take that is not 1536 x 1024, fails `--fit`, lacks a panel, the front or back view or the palette, or has a banned or garbled word drawn in it.
+
+### Board and gate
+
+List every role of the gate in `art/work/concept-sheets/boards/GATE-picks.json`, with one take each, or `null` for a role with no take (format: the docstring of `tools/art/sheet_board.py`). `GATE` is `pilot`, `1` to `8`, or `R` for the re-take round after gate 8. Then draw the board:
+
+```bash
+.venv-art/bin/python tools/art/sheet_board.py --gate GATE --picks art/work/concept-sheets/boards/GATE-picks.json --out art/work/concept-sheets/boards/GATE.png
+```
+
+`art/concept-sheets/gates.json` records Virgo's answer: gate, date, his quoted words, the `approved` ids, `rejected` (each id with the change he asked for) and the `missing` ids. All three are required, even when empty. Only the delivery orchestrator writes it, from Virgo's own message. A report that says "approved" is not a gate. When two entries name a role, the later one wins.
+
+After the gate, approve each role.
+
+```bash
+.venv-art/bin/python tools/art/check_sheets.py --approve ID --take art/work/concept-sheets/ID/p1-t1 --gate GATE
+```
+
+It writes the sheet and its provenance, keeps the raw picture as `art/work/concept-sheets/ID/approved.png` and deletes the role's take folders.
+
+### Checks
+
+```bash
+.venv-art/bin/python tools/art/check_sheets.py --ledger pilot
+.venv-art/bin/python tools/art/check_sheets.py art/concept-sheets --batch pilot
+.venv-art/bin/python tools/art/check_sheets.py art/concept-sheets --all
+.venv-art/bin/python tools/art/check_sheets.py --totals
+.venv-art/bin/python tools/art/check_sheets.py --guard 2af880c
+.venv-art/bin/python tools/art/sheet_prompt.py --self-test
+.venv-art/bin/python tools/art/sheet_board.py --self-test
+.venv-art/bin/python tools/art/check_sheets.py --self-test
+```
+
+Use the gate's name in place of `pilot`. `--guard` fails on any change since the given commit outside `art/`, `tools/art/` and `docs/`, so give it the start commit of the work you are checking.
+
+### Rights rules
+
+- The only references attached are the role's own shipped rig and idle frame.
+- Put no publisher image, art or wording in a prompt, and attach none of the reference sheet's characters.
+- No text calls a role official. The tools refuse the words listed in `BANNED` in `tools/art/sheet_prompt.py`.
+
+### Draw more roles
+
+1. Virgo asks, and names the roles or the number.
+2. The [Solution Brief](../docs/delivery/WI-20261221-02/solution-brief.md) gets a new version, which he accepts.
+3. The new sheets go through a board and his answer, recorded as a new entry in `gates.json`.
+
+Gate membership comes from `art/batches/batches.json`. Earlier calls still count toward a role's 6. The wording Claude prepared for batch 4, none of it Virgo's, is in [batch-4-wording.md](../docs/delivery/WI-20261221-02/batches/batch-4-wording.md).

@@ -159,3 +159,13 @@
 | 2026-12-21T02:55Z | P2 observer | PASS | requirements-delta.observer.r2v.md | observer: ship, 0 Critical |
 | 2026-12-21T03:03Z | P2 approval | PASS | - | approved by Virgo |
 | 2026-12-21T03:03Z | P2 | PASS | requirements-delta.md | backlog items: Epic-8, Story 8.5 |
+| 2026-12-21T15:31Z | P2 | FAIL | requirements-delta.md | D12 absent (write 'D12: not applicable - <reason>' if it does not apply); D13 absent (write 'D13: not applicable - <reason>' if it does not apply); D14 absent (write 'D14: not applicable - <reason>' if it does not apply); no number in NFR-75: an NFR needs a measurable target, not an adjective |
+| 2026-12-21T15:31Z | P2 | FAIL | requirements-delta.md | D12 absent (write 'D12: not applicable - <reason>' if it does not apply); D13 absent (write 'D13: not applicable - <reason>' if it does not apply); D14 absent (write 'D14: not applicable - <reason>' if it does not apply); no number in NFR-75: an NFR needs a measurable target, not an adjective |
+| 2026-12-21T15:31Z | P2 | PASS | requirements-delta.md | backlog items: Epic-9, Story 9.1, Story 9.2 |
+| 2026-12-21T15:33Z | P2 observer | PASS | requirements-delta.observer.md | observer: fix then ship, 0 Critical |
+| 2026-12-21T15:35Z | P2 | FAIL | requirements-delta.md | D2 absent (write 'D2: not applicable - <reason>' if it does not apply); D3 absent (write 'D3: not applicable - <reason>' if it does not apply); D4 absent (write 'D4: not applicable - <reason>' if it does not apply); D7 absent (write 'D7: not applicable - <reason>' if it does not apply); D8 absent (w |
+| 2026-12-21T15:35Z | P2 | FAIL | requirements-delta.md | D2 absent (write 'D2: not applicable - <reason>' if it does not apply); D3 absent (write 'D3: not applicable - <reason>' if it does not apply); D4 absent (write 'D4: not applicable - <reason>' if it does not apply); D7 absent (write 'D7: not applicable - <reason>' if it does not apply); D8 absent (w |
+| 2026-12-21T15:35Z | P2 | PASS | requirements-delta.md | backlog items: Epic-9, Story 9.1, Story 9.2 |
+| 2026-12-21T15:36Z | P2 | PASS | requirements-delta.md | backlog items: Epic-9, Story 9.1, Story 9.2 |
+| 2026-12-21T15:36Z | P2 observer | PASS | requirements-delta.observer.r2.md | observer: ship, 0 Critical |
+| 2026-12-21T15:46Z | P2 approval | PASS | - | approved by Virgo |

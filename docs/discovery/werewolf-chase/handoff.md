@@ -690,3 +690,35 @@ WI-20261221-01 P2, Virgo in this session, 2026-12-21: "Accept delta and R-024" (
 WI-20261221-01 G0, Virgo in this session, 2026-12-21: "Accept, four parts". SB-WI-20261221-01-v1 and ADR-010 accepted; review in four parts; A-507 to A-517 accepted. The build starts after WI-20261220-01 merges.
 
 WI-20261221-01 merged into main as 9212cd0, 2026-12-21, Virgo "Merge, unread" (trunk files not read; recorded). Full test pass waived by Virgo ("smoke test no need full"). Not launched; launch.md has 8 open checks.
+
+## WI-20261221-02 shape: Christmas outfit concept sheets, 2026-12-21
+
+Virgo's request: a "Christmas event outfit – component breakdown" concept sheet per character (winter game-UI frame; full-body front and back views on the left; boxed panels for headwear and hair accessories, upper body and outerwear, lower body and footwear, weapon and equipment, details and palette; palette Crimson Red #C8102E, Holly Green #1B4D3E, Gold #D4AF37, Snow White #F4F6F7; a tartan swatch; variants Classic Red, Frost Blue, Forest Green; crisp cel-shaded 2D anime/fantasy concept art with labels and callout arrows; keep each character's face, build and identity). His scoping answers, verbatim: "current 195 roles, design new for each chars as component"; "as your suggestion" (the sheets are design reference, later turned into pixel sprites); "agent-sprite-forge" (the image tool).
+
+A new work item, not a delta on WI-20261204-04: WI-04 is closed (merged and launched, code-drawn route, no image model) and its Brief names no concept sheets.
+
+Virgo's answers in this session, 2026-12-21, to the open points:
+- Component: "One sheet per role (Recommended)": each role gets its own breakdown sheet; bodies stay unique per role.
+- Skin: "Skin, sheets only now (Recommended)": the shipped 195 sprites stay the base; this item makes the concept sheets only; Christmas race sprites would be a later item.
+- Pilot: "4 roles, one per faction (Recommended)": V001, W076, I131, N172, shown to him before any further batch.
+- Image route: "Retry Codex sign-in": local Codex CLI on his subscription quota ($0 list cost), one verify call to check it.
+
+WI-20261221-02 P2, Virgo in this session, 2026-12-21: "Accept delta (Recommended)" (requirements version 11 delta, `wi-20261221-02/requirements-delta.md`, observer rounds 1 and 2, 0 Critical, 0 Major), with every recommended answer to Q-116 to Q-123. Q-124: "Outfit wins on garments (Recommended)". Q-117: "Commit WebP (Recommended)". Two Minor observer notes stay open for the Brief: m-14 (FR-160/FR-169 do not restate that a role whose second pass is all dropped is listed as missing; Q-123 settles it) and m-15 (D17/D18 named twice in §11; A-530 gap).
+
+WI-20261221-02 G0, Virgo in this session, 2026-12-22: "Accept Brief v1" (SB-WI-20261221-02-v1, with A-533 to A-540). Tier leaf, no flag.
+
+WI-20261221-02 pilot gate, Virgo in this session, 2026-12-22: "Approve all four" (V001 take p1-t1, W076 p1-t2, I131 p1-t1, N172 p2-t2, as shown on the pilot board with the differences listed in `docs/delivery/WI-20261221-02/pilot/pilot-report.md`).
+
+WI-20261221-02 batch 1 gate, Virgo in this session, 2026-12-22: "Approve, redo N171" (20 of 21 roles, with the picks shown on the batch 1 boards, W081 as take p1-t3; differences listed in `docs/delivery/WI-20261221-02/batches/batch-1-report.md`). The change for N171 is the one put to him in the question he answered: "fur on one arm only, in both views". It is re-taken with batch 2.
+
+WI-20261221-02 batch 2 gate, Virgo in this session, 2026-12-22: "Approve all 26" (the picks shown on the batch 2 boards; V008 as take p1-t3). The question he answered named the misspelled label "foutwear" on N171 (take p2-t3), so he accepts that sheet with the misspelling. Differences are listed in `docs/delivery/WI-20261221-02/batches/batch-2-report.md`.
+
+WI-20261221-02 image tool stop (FR-158, TOOL_UNAVAILABLE at 07:18 UTC), Virgo in this session, 2026-12-22: "Yes, keep testing", to the question "May I test Codex's image tool about once an hour and resume batch 3 when it works?"
+
+WI-20261221-02 batch 3 gate, Virgo in this session, 2026-12-22: "Approve, older V015", to the question "Do you approve all 25 batch 3 sheets, using the older Census Keeper sheet?" (all 25 roles, with the picks shown on the batch 3 boards, except V015, which is take p1-t2). Differences are listed in `docs/delivery/WI-20261221-02/batches/batch-3-report.md`.
+
+WI-20261221-02 scope, Virgo in this session, 2026-12-22, after batch 3 (75 sheets approved) and the Codex quota stop: "no need full 195 suite, can up to 50 suite is ok". Drawing stopped on these words. How to close (75 kept, 120 roles listed as not made; FR-162, G-09 and AC-FE-05 change) is put to him to confirm.
+
+WI-20261221-02 scope confirmed, Virgo in this session, 2026-12-22: "Yes, stop at 75", to the question "Stop at the 75 approved sheets and list the other 120 roles as not made?" The message told him that his yes approves changing the accepted plan from 195 sheets to 75 (Brief version 2), and that The Arbiter (N189), Guardian Angel (V020) and Soul Collector (I150), drawn in batch 4 but not approved, count among the 120.
+
+WI-20261221-02 commit (G4), Virgo in this session, 2026-12-22: "Yes, no push", to the question "May I commit this work to main on this Mac, without pushing?" The message named the missed time target (NFR-71, batches 1 and 2), the 12 minor review points left unfixed, and the two general likenesses (I135, N175).
