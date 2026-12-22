@@ -3,7 +3,7 @@
 // Task 7.a (AC-FE-04 a): S2, the S2-to-S3 blend, S3, the halfway bridge, the egret and the sampan. After Virgo's go
 // (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
 import type Phaser from 'phaser';
-import { hex, SCENE, type SettingPalette } from '../styles/scene';
+import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -32,15 +32,15 @@ export const COLOR = {
   hillFar: 0xd99a74,
   roof: 0xa8524a,
   wall: 0xf3d9b8,
-  treeDark: 0x3f7f56,
-  flower: 0xffd23f,
-  tree: 0x4f9a68,
-  fence: 0x8a5a3a,
-  field: 0x6dbe8b,
-  road: 0xc98b5a,
-  roadDark: 0xb87c4d,
-  speck: 0x9c6a42,
-  laneLine: 0xe8c39a,
+  treeDark: hex(SCENERY_COLORS.treeDark),
+  flower: hex(SCENERY_COLORS.flower),
+  tree: hex(SCENERY_COLORS.tree),
+  fence: hex(SCENERY_COLORS.fence),
+  field: hex(SCENERY_COLORS.field),
+  road: hex(SCENERY_COLORS.road),
+  roadDark: hex(SCENERY_COLORS.roadDark),
+  speck: hex(SCENERY_COLORS.speck),
+  laneLine: hex(SCENERY_COLORS.laneLine),
   density: 0x8f86d6,
   muted: 0xc9c3ee,
   signal: 0xffd23f,
