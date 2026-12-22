@@ -13,5 +13,7 @@ test('normal: the 7 views under Normal hash as at the merge base (reduced motion
     writeFileSync(RECORD, `${JSON.stringify(got, null, 2)}\n`);
     return;
   }
-  expect(got).toEqual(JSON.parse(readFileSync(RECORD, 'utf8')));
+  const want = JSON.parse(readFileSync(RECORD, 'utf8'));
+  expect(got).toEqual(want);
+  expect(await sceneHashes(page, '&theme=normal'), 'theme=normal picked explicitly').toEqual(want);
 });

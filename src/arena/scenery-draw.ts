@@ -4,6 +4,7 @@
 // (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
 import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
+import { normalTheme, type Theme } from '../styles/themes';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -66,7 +67,16 @@ interface Pal {
   fence: number;
 }
 const pal = (s: SettingPalette): Pal => ({ sky: s.sky, far: s.far.map(hex), ground: s.ground.map(hex), props: s.props.map(hex), fence: hex(s.fence) });
-const PAL: Record<Setting, Pal> = { 0: pal(SCENE.s1), 1: pal(SCENE.s2), 2: pal(SCENE.s3), 3: pal(SCENE.s4), 4: pal(SCENE.s5) };
+type Colors = Record<keyof Theme['colors'], number>;
+/** WI-20261222-01 FR-186: a theme's palettes and nine scenery colours as numbers, parsed once per theme. */
+const parsed = new WeakMap<Theme, { pal: Record<Setting, Pal>; c: Colors }>();
+function themed(t: Theme): { pal: Record<Setting, Pal>; c: Colors } {
+  let v = parsed.get(t);
+  if (!v) parsed.set(t, (v = { pal: t.palettes.map(pal) as unknown as Record<Setting, Pal>, c: Object.fromEntries(Object.entries(t.colors).map(([k, x]) => [k, hex(x)])) as Colors }));
+  return v;
+}
+/** The palettes of the theme being drawn: set at the top of drawScenery, read by the setting drawers below. */
+let PAL = themed(normalTheme()).pal;
 const SHIRTS = SCENE.shirts.map(hex);
 /** RV-UX-Sa-10: white confetti on the S5 sky is 1.49:1, so the finish leaves it out. */
 const CONFETTI = SCENE.confetti.filter((c) => c !== '#FFFFFF').map(hex);
@@ -476,7 +486,12 @@ export function drawScenery(
   phaseMs = 0,
   /** FR-96, A-374: a real crossing decided the race (winner method `finish`); never after a random pick or a stop. */
   confetti = false,
+  /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
+  theme: Theme = normalTheme(),
 ): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
+  const T = themed(theme);
+  PAL = T.pal;
+  const C = T.c;
   const p = planScenery(view, AREA, reduced, travel);
   const plan = planJourney(view, reduced);
   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
@@ -524,26 +539,26 @@ export function drawScenery(
   for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
-  g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
+  g.fillStyle(C.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
   for (let r = 0; r < ROWS; r++) {
     const y = baselineY(r, H);
-    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
-    if (r < ROWS - 1) g.fillStyle(COLOR.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
+    if (r % 2 === 1) g.fillStyle(C.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
+    if (r < ROWS - 1) g.fillStyle(C.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
   }
-  g.fillStyle(COLOR.speck);
+  g.fillStyle(C.speck);
   for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: TRACK_END - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
   // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers
-  g.fillStyle(COLOR.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
-  g.fillStyle(COLOR.fence).fillRect(0, TRACK_END + px, W, px);
+  g.fillStyle(C.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
+  g.fillStyle(C.fence).fillRect(0, TRACK_END + px, W, px);
   const foreShift = mod(p.fore, 200);
   for (let x = -200 + foreShift; x < W + 40; x += 200) {
-    g.fillStyle(COLOR.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
-    g.fillStyle(COLOR.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
-    g.fillStyle(COLOR.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
+    g.fillStyle(C.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
+    g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
+    g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
   }
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
-    g.fillStyle(COLOR.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
+    g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
     if (m.pct !== 50) g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
   }
   // RV-FE-S1-03: the landmarks are drawn while any part of them is on screen; plan.landmarks (centre in view) still
@@ -561,7 +576,7 @@ export function drawScenery(
     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
   }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
-  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.flower).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
+  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.signal).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
   else if (p.finishX !== null && finishLook === 'checker') {
     for (let y = TRACK_TOP, i = 0; y < TRACK_END; y += px, i++) {
       g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);

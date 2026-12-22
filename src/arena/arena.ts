@@ -20,6 +20,7 @@ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHos
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
+import { hex } from '../styles/scene';
 import { shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, type TagKind } from './tags';
 import type { ArenaStrings, Lang } from './strings';
@@ -202,6 +203,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   root.className = 'ar-root';
   root.dataset.testid = 'arena-root';
   let theme: Theme = normalTheme();
+  let road = hex(theme.colors.road);
   root.dataset.sceneTheme = theme.id; // AC-FE-03 f: the theme the scenery draws with
   const stage = document.createElement('div');
   stage.className = 'ar-stage';
@@ -483,7 +485,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
       const { markers, plan, arches } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti);
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme);
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
@@ -538,7 +540,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           const k = d.scale;
           under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64 * k + 4, 16 * k + 3);
           under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
-          under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50 * k, 8 * k);
+          under.fillStyle(road).fillEllipse(m.x, baseline, 50 * k, 8 * k); // CH-01: the theme's road
         }
         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
@@ -736,6 +738,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     setTheme(t) {
       if (t.id === theme.id) return;
       theme = t;
+      road = hex(t.colors.road);
       residency.reset();
       root.dataset.sceneTheme = t.id;
     },
