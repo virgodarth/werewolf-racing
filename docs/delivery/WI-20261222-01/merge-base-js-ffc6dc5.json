@@ -1,0 +1,5 @@
+{
+  "ref": "ffc6dc5",
+  "gzipBytes": 471193,
+  "method": "vite build (pnpm build) of ffc6dc5 (main) in a clean worktree before any WI-20261222-01 code change, Node v26.14.0, gzipSync at its default level summed over dist/assets/*.js as e2e/journey-budget.spec.ts does; measured 2026-12-22 by FE/code at T-FE-01"
+}
