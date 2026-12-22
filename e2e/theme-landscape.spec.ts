@@ -1,9 +1,10 @@
 // WI-20261222-01 landscape by theme. normal (AC-FE-04 b, A-559): under Normal the 7 views hash as at the merge base.
 // SCENE_HASH_RECORD=1 writes the record instead (T-FE-01, run once on the merge base's build).
 import { expect, test } from '@playwright/test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { sceneHashes } from './scene-hash';
+import { waitFrames } from './helpers';
+import { sceneHashes, VIEWS } from './scene-hash';
 
 const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
 
@@ -16,4 +17,23 @@ test('normal: the 7 views under Normal hash as at the merge base (reduced motion
   const want = JSON.parse(readFileSync(RECORD, 'utf8'));
   expect(got).toEqual(want);
   expect(await sceneHashes(page, '&theme=normal'), 'theme=normal picked explicitly').toEqual(want);
+});
+
+// AC-FE-14 (FR-187, Q-131): the landscape gate pack, 14 screenshots at 1920x1080 in git-ignored art/work/landscape-gate/:
+// S1 to S5, the bridge and the finish under Christmas, then the same 7 under reduced motion. Tags keep their overlay.
+test('gate: the landscape gate pack, 7 views under Christmas with and without reduced motion', async ({ page }) => {
+  test.setTimeout(120_000);
+  const dir = join(process.cwd(), 'art/work/landscape-gate');
+  mkdirSync(dir, { recursive: true });
+  for (const reduced of [false, true]) {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=christmas');
+    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    for (const [name, c] of Object.entries(VIEWS)) {
+      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
+      await waitFrames(page, 3);
+      await page.screenshot({ path: join(dir, `christmas-${name}${reduced ? '-reduced' : ''}.png`) });
+    }
+  }
 });

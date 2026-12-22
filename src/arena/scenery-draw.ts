@@ -5,6 +5,7 @@
 import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { normalTheme, type Theme } from '../styles/themes';
+import { dressArch, drawLights, drawStars, drawTrees, type Geo } from './decor';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -77,6 +78,16 @@ function themed(t: Theme): { pal: Record<Setting, Pal>; c: Colors } {
 }
 /** The palettes of the theme being drawn: set at the top of drawScenery, read by the setting drawers below. */
 let PAL = themed(normalTheme()).pal;
+/** FR-182: the snow-cap colour while the theme's `snowCaps` is on, else null (no call is made, so Normal draws as before). */
+let CAP: number | null = null;
+
+/** A snow cap one scenery px tall on top of a shape, clipped like it; the fill goes back to `restore` for the caller's loop. */
+function cap(g: G, x: number, y: number, w: number, xa: number, xb: number, restore?: number): void {
+  if (CAP === null) return;
+  g.fillStyle(CAP);
+  rect(g, x, y, w, px, xa, xb);
+  if (restore !== undefined) g.fillStyle(restore);
+}
 const SHIRTS = SCENE.shirts.map(hex);
 /** RV-UX-Sa-10: white confetti on the S5 sky is 1.49:1, so the finish leaves it out. */
 const CONFETTI = SCENE.confetti.filter((c) => c !== '#FFFFFF').map(hex);
@@ -133,6 +144,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
   cells(p.far, px * 5, xa, xb, 0, px * 5, (x, k) => {
     const h = 8 + mod(k * 7, 9);
     rect(g, x, SKY_END - h * px * 0.6, px * 5, h * px * 0.6, xa, xb);
+    cap(g, x, SKY_END - h * px * 0.6, px * 5, xa, xb, n(P.far[0]));
   });
   // the communal house (đình): a wide curved roof on the far layer, once per 360 px
   cells(p.far + 150, 360, xa, xb, px * 16, px * 16, (x) => {
@@ -142,6 +154,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     rect(g, x - px * 10, SKY_END - px * 10, px * 20, px * 3, xa, xb);
     rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
     rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
+    cap(g, x - px * 10, SKY_END - px * 10, px * 20, xa, xb);
   });
   const stripH = TRACK_TOP - SKY_END;
   g.fillStyle(n(P.ground[0]));
@@ -153,6 +166,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     rect(g, x, y, px * 16, px * 12, xa, xb);
     g.fillStyle(roof);
     rect(g, x - px, y - px * 3, px * 18, px * 3, xa, xb);
+    cap(g, x - px, y - px * 3, px * 18, xa, xb);
     for (let i = 0; i < 8; i++) {
       g.fillStyle(i % 2 ? awnB : awnA);
       rect(g, x + i * px * 2, y + px * 4, px * 2, px * 2, xa, xb);
@@ -169,6 +183,9 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     disc(g, x, SKY_END - px * 4, px * 9, xa, xb);
     disc(g, x - px * 8, SKY_END, px * 6, xa, xb);
     disc(g, x + px * 8, SKY_END, px * 6, xa, xb);
+    cap(g, x - px * 5, SKY_END - px * 13, px * 10, xa, xb);
+    cap(g, x - px * 11, SKY_END - px * 6, px * 6, xa, xb);
+    cap(g, x + px * 5, SKY_END - px * 6, px * 6, xa, xb);
   });
 }
 
@@ -181,6 +198,7 @@ function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
     cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
       const h = base + mod(k * 3, 5) * 1.5;
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
+      cap(g, x, SKY_END - h * px * 0.5, px * step, xa, xb, color);
     });
   }
   const stripH = TRACK_TOP - SKY_END;
@@ -202,6 +220,8 @@ function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
     rect(g, x + px * 2, top + px * 5, px * 3, px, xa, xb);
     g.fillStyle(node);
     for (let y = top + px * 6; y < FENCE_TOP; y += px * 12) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
+    cap(g, x - px * 3, top + px * 2 - px, px * 3, xa, xb);
+    cap(g, x, top - px, px * 2, xa, xb);
   });
 }
 
@@ -215,6 +235,7 @@ function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
       const h = base + mod(k * 5, 4) * 2;
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
       rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
+      cap(g, x + px, SKY_END - h * px * 0.5 - px * 2, px * (step - 2), xa, xb, color);
     });
   }
   const stripH = TRACK_TOP - SKY_END;
@@ -255,6 +276,7 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
     cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
       const h = base + mod(k * 5, 7) * 1.5;
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
+      cap(g, x, SKY_END - h * px * 0.5, px * step, xa, xb, color);
     });
   }
   const stripH = TRACK_TOP - SKY_END;
@@ -285,6 +307,7 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
     g.fillStyle(frond);
     rect(g, x - px * 2, SKY_END - px * 10, px * 5, px * 2, xa, xb);
     rect(g, x - px * 4, SKY_END - px * 8, px * 9, px * 2, xa, xb);
+    cap(g, x - px * 2, SKY_END - px * 11, px * 5, xa, xb, frond);
     rect(g, x - px * 6, SKY_END - px * 6, px * 3, px * 2, xa, xb);
     rect(g, x + px * 4, SKY_END - px * 6, px * 3, px * 2, xa, xb);
   });
@@ -305,6 +328,7 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
       rect(g, tx, SKY_END - h * 0.6, w, h * 0.6, xa, xb);
       rect(g, tx + px, SKY_END - h * 0.9, w - px * 2, h * 0.3, xa, xb);
       rect(g, tx + px * 2, SKY_END - h, w - px * 4, h * 0.1 + 1, xa, xb);
+      cap(g, tx + px * 2, SKY_END - h - px * 0.5, w - px * 4, xa, xb, color);
     });
   }
   const stripH = TRACK_TOP - SKY_END;
@@ -325,6 +349,7 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
     g.fillStyle(leaf);
     disc(g, x + px, SKY_END - px * 4, px * 7, xa, xb);
     disc(g, x + px * 6, SKY_END - px * 1, px * 5, xa, xb);
+    cap(g, x - px * 3, SKY_END - px * 11, px * 8, xa, xb);
   });
 }
 
@@ -406,6 +431,7 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
 }
 
 const ARCH_TOP = (112 * H) / 1080;
+const GEO: Geo = { w: W, skyTop: AREA.y0, skyEnd: SKY_END, fenceTop: FENCE_TOP, trackTop: TRACK_TOP, bottom: BAND_Y };
 const ARCH_BOARD_W = (120 * H) / 1080;
 
 /**
@@ -492,6 +518,9 @@ export function drawScenery(
   const T = themed(theme);
   PAL = T.pal;
   const C = T.c;
+  const D = theme.decorColors;
+  const on = (k: keyof Theme['decor']) => theme.decor[k] && D !== null;
+  CAP = on('snowCaps') ? hex(D!.snow) : null;
   const p = planScenery(view, AREA, reduced, travel);
   const plan = planJourney(view, reduced);
   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
@@ -504,6 +533,7 @@ export function drawScenery(
     g.fillStyle(lerp(PAL[plan.from].sky[b] as string, PAL[plan.to].sky[b] as string, w));
     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
   }
+  if (on('stars')) drawStars(g, p.far, GEO, D!);
   // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
   // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
   const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
@@ -532,11 +562,17 @@ export function drawScenery(
     }
   }
   drawDetails(g, plan, p, front, phaseMs);
+  if (on('trees')) drawTrees(g, p.near, GEO, D!);
   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
   const run = (8 * 720) / 1080;
   const fenceShift = mod(p.fence, 40);
   for (let x = 0; x < W; x += run) g.fillStyle(PAL[settingAt(worldAt(x + run / 2, view, AREA.x0, AREA.w))].fence).fillRect(x, TRACK_TOP - px * 3, run, px);
   for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
+  if (CAP !== null) {
+    g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
+    for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
+  }
+  if (on('lights')) drawLights(g, p.fence, GEO, D!);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
   g.fillStyle(C.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
@@ -571,6 +607,7 @@ export function drawScenery(
     const ax = screenX(at, view, AREA.x0, AREA.w);
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
       drawArch(g, ax, kind === 'finish');
+      if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }
     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
