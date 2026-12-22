@@ -1,4 +1,4 @@
-// WI-20261222-01 landscape decorations (FR-183 to FR-185): stars, Christmas trees, string lights, the finish arch's
+// WI-20261222-01 landscape decorations (FR-183 to FR-185): stars, fir trees, string lights, the finish arch's
 // garland, lights and wreath, and falling snow. Each is drawn only when its theme switch is on (FR-186, FR-187).
 // Pure functions of world position, the theme and (snow only) a wall-clock phase: no engine import, no randomness and
 // no clock of their own (BR-15, BR-16). Snow caps sit inside the setting drawers in scenery-draw.ts, on their shapes.
@@ -40,7 +40,7 @@ export function drawStars(g: G, far: number, geo: Geo, c: DecorColors): void {
   });
 }
 
-/** FR-184: Christmas trees on the strip, just behind the fence, every 240 px of the tall-prop layer (midway between S5's lantern poles). */
+/** FR-184: fir trees on the strip, just behind the fence, every 240 px of the tall-prop layer (midway between S5's lantern poles). */
 export function drawTrees(g: G, near: number, geo: Geo, c: DecorColors): void {
   const tree = hex(c.tree);
   const trunk = hex(c.trunk);
