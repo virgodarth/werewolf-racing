@@ -88,3 +88,20 @@
 | 2026-12-22T11:47Z | RUN-WI-20261221-02-20261222T0057 | QA | 2 | PASS | 0 | QA-2.md | valid |
 | 2026-12-22T11:47Z | RUN-WI-20261221-02-20261222T0057 | G4 | - | PASS (awaiting approval) | - | - | QA: PASS (attempt 2); DC: PASS (attempt 1) |
 | 2026-12-22T11:54Z | RUN-WI-20261221-02-20261222T0057 | G4 approval | - | PASS | - | - | approved by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L1 done by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L2 done by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L3 waived by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L4 done by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L5 done by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L6 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L7 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L8 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L9 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L10 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L11 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L12 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L13 n/a by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | Launch | - | - | - | launch.md | L14 done by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | G5 | - | PASS (awaiting approval) | - | - | 14 launch checks closed; waived: L3 |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | G5 approval | - | PASS | - | - | approved by Virgo |
+| 2026-12-22T13:32Z | RUN-WI-20261221-02-20261222T0057 | G5 | - | PASS | - | - | 14 launch checks closed; waived: L3 |

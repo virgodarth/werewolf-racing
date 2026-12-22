@@ -722,3 +722,12 @@ WI-20261221-02 scope, Virgo in this session, 2026-12-22, after batch 3 (75 sheet
 WI-20261221-02 scope confirmed, Virgo in this session, 2026-12-22: "Yes, stop at 75", to the question "Stop at the 75 approved sheets and list the other 120 roles as not made?" The message told him that his yes approves changing the accepted plan from 195 sheets to 75 (Brief version 2), and that The Arbiter (N189), Guardian Angel (V020) and Soul Collector (I150), drawn in batch 4 but not approved, count among the 120.
 
 WI-20261221-02 commit (G4), Virgo in this session, 2026-12-22: "Yes, no push", to the question "May I commit this work to main on this Mac, without pushing?" The message named the missed time target (NFR-71, batches 1 and 2), the 12 minor review points left unfixed, and the two general likenesses (I135, N175).
+
+WI-20261221-02 launch checklist (G5), Virgo in this session, 2026-12-22: "Yes, close it", to the question "May I close the launch checklist in your name, accepting the missed time target?" The message named the averages of batches 1 and 2 (8.3 and 9.7 minutes a role, target 8), said that rows which do not apply to drawings are marked "n/a", and that the minor review points are kept as work. The sheets are committed as 052418f, not pushed. Nothing is deployed: the game does not load them.
+
+### Backlog left by WI-20261221-02
+
+- **Before any further sheet is approved:** fix review findings RV-fe-1-01, 04 and 06; fix 07 before a commit of new sheets. Findings 02, 03, 05 and 08 to 12 go in the same item. Details: `docs/delivery/WI-20261221-02/review/` and `envelopes/RV-fe-1.md`.
+- **Not planned:** the 120 roles without a sheet. Restart steps: `docs/delivery/WI-20261221-02/batches/closing-report.md`.
+- **Not requested:** Christmas outfits in the race itself (NG-47).
+- **Dropped:** FE-1-01 (the QA script was repaired; 25 of 25 pass), DC-1-01 and DC-1-02 (the art guide cites requirements defined in other files), OB-02 (one word missing in the batch 1 report), QA-01 (time target, accepted by Virgo).

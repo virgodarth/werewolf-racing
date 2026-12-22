@@ -4,7 +4,7 @@
 
 **Outcome:** 75 roles have a Christmas concept sheet you approved. The other 120 were not made, by your decision: "no need full 195 suite, can up to 50 suite is ok", then "Yes, stop at 75".
 
-**Where they are:** `art/concept-sheets/<id>/sheet.webp`, one per role, with a `provenance.json` beside it that records how it was made. Together the 75 pictures take 26.2 MB. They are not committed yet.
+**Where they are:** `art/concept-sheets/<id>/sheet.webp`, one per role, with a `provenance.json` beside it that records how it was made. Together the 75 pictures take 26.2 MB. They are committed on `main` as 052418f, not pushed.
 
 **The game is unchanged:** nothing under `src/` or `public/` changed, and the game never loads these sheets.
 
@@ -13,7 +13,7 @@
 - No sheet was compared with the publisher's art, because we hold none. We recognised no copy of a published card or character. Two approved sheets have a general likeness, as the batch 1 report told you: Nosferatu (I135) recalls the classic film vampire, and The Thing (N175), a dark hooded face with glowing yellow eyes, is a common design in games and films. Look at both again before you use them in public.
 - Sampled skin, fur or hair differs a little from the sprite on many sheets, and clearly on a few. The batch reports list them.
 
-**Still to come:** code review of the three tools, the test run, the art guide (`art/README.md`), and your merge decision.
+**Closed on 2026-12-22:** code review, test run and art guide are done, and you closed the launch checklist ("Yes, close it").
 
 ## Gates and calls
 
