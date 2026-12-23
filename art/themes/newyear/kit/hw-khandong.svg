@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6" viewBox="-6 -5 12 6" data-codeart="part.v1">
+  <!-- New Year Tết kit part hw-khandong (WI-20261223-02, FR-216): khăn đóng, the round folded turban of the áo dài, in navy. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, on top of the head; the figure faces right.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hw-khandong">
+    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z"/>
+    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4"/>
+  </g>
+</svg>

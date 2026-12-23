@@ -13,8 +13,10 @@ existing set folder.
 
 A theme set (WI-20261222-01 FR-178) adds three fields and changes no other: `theme`, `source_rig_sha256` (the
 normal rig it was copied from) and, for an outfit role, `sheet_sha256` (the concept sheet it followed).
+A render with a `celebrate` clip (WI-20261223-02 FR-286) also packs `celebrate.webp`, WebP only, listed in `strips`.
 A New Year kit set (WI-20261223-02 FR-219) has no sheet and adds `kit_parts`, the four part ids (headwear, neck,
-held, pet; "none" for a part left out) that hat_rig.py recorded as data-kit-parts on the rig.
+held, pet; "none" for a part left out) that hat_rig.py recorded as data-kit-parts on the rig; a mounted set (hat_rig.py
+mount mode) adds `mount` and `rider_scale` instead.
 """
 from __future__ import annotations
 
@@ -51,12 +53,14 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
     specs = [render / i["path"] for i in report["qa"].get("inputs", [])]
     if sorted(p.name for p in specs) != sorted([f"{rid}.anim.json", f"{rid}.rig.svg"]) or not all(p.is_file() for p in specs):
         raise ValueError(f"{rid}: rig-report.json does not name {rid}.rig.svg and {rid}.anim.json")
-    kit = None
+    kit = mount = None
     if theme == "newyear" and sheet is None:
         rig = next(p for p in specs if p.name.endswith(".rig.svg"))
-        kit = (ET.parse(rig).getroot().get("data-kit-parts") or "").split()
-        if len(kit) != 4:
-            raise ValueError(f"{rig} names no four kit parts (data-kit-parts); a New Year set needs --sheet or a kit rig")
+        root = ET.parse(rig).getroot()
+        kit, mount = (root.get("data-kit-parts") or "").split(), root.get("data-mount")
+        if len(kit) != 4 and not mount:
+            raise ValueError(f"{rig} names no four kit parts and no mount; a New Year set needs --sheet, a kit or a mount rig")
+        rider = float(root.get("data-rider-scale")) if mount else None
     out.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))  # same volume, so the rename below cannot cross filesystems
     try:
@@ -66,6 +70,13 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
                 for i, n in enumerate(names):
                     shutil.copy(render / files.get(n, f"frames/{n}.png"), Path(td) / f"{i:02d}.png")
                 pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2)), stage, anim)
+        if "celebrate" in clips["clips"]:  # the fifth clip ships as WebP only (FR-286, A-802)
+            names = clips["clips"]["celebrate"]["frames"]
+            with tempfile.TemporaryDirectory() as td:
+                for i, n in enumerate(names):
+                    shutil.copy(render / files.get(n, f"frames/{n}.png"), Path(td) / f"{i:02d}.png")
+                pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2)), stage, "celebrate")
+            (stage / "celebrate.png").unlink()
         for p in specs:
             shutil.copy(p, stage / p.name)
         prov = {
@@ -75,15 +86,18 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
                           "not_passed": [{k: c.get(k) for k in ("id", "status", "value", "threshold")}
                                          for c in report["qa"]["checks"] if c["status"] not in ("pass", "skipped")]},
             "prompts": [{"file": p.name, "sha256": sha(stage / p.name)} for p in specs],
-            "strips": {f"{a}.{e}": sha(stage / f"{a}.{e}") for a in ANIMS for e in ("webp", "png")},
+            "strips": {f"{a}.{e}": sha(stage / f"{a}.{e}") for a in ANIMS for e in ("webp", "png")}
+            | ({"celebrate.webp": sha(stage / "celebrate.webp")} if (stage / "celebrate.webp").is_file() else {}),
         }
         if theme:
             prov["theme"] = theme
             prov["source_rig_sha256"] = sha(source_rig)
             if sheet:
                 prov["sheet_sha256"] = sha(sheet)
-            if kit:
+            if kit and len(kit) == 4:
                 prov["kit_parts"] = kit
+            if mount:
+                prov["mount"], prov["rider_scale"] = mount, rider
         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
         stage.rename(out)
     except BaseException:
@@ -174,6 +188,28 @@ def self_test() -> int:
                and "sheet_sha256" not in ny and ny["theme"] == "newyear")
         nys = pack_role("V099", render, t / "sets" / "ny-out" / "V099", "newyear", t / "V099.rig.svg", sheet)
         expect("New Year outfit set: sheet_sha256, no kit_parts", nys["sheet_sha256"] == sha(sheet) and "kit_parts" not in nys)
+        # the fifth clip (FR-286, A-802): celebrate.webp only, listed in strips
+        frames2 = list(json.loads((render / "clips.json").read_text())["frames"])
+        names = []
+        for i in range(8):
+            n = f"celebrate-{i:02d}"
+            big = cs.synth_figure(5, i)
+            Image.fromarray(big).resize((64, 64), Image.Resampling.NEAREST).save(render / f"frames/{n}.png")
+            frames2.append({"name": n, "file": f"frames/{n}.png"})
+            names.append(n)
+        cj = json.loads((render / "clips.json").read_text())
+        (render / "clips.json").write_text(json.dumps({"frames": frames2, "clips": {**cj["clips"], "celebrate": {"frames": names}}}))
+        cel = pack_role("V099", render, t / "sets" / "ny-cel" / "V099", "newyear", t / "V099.rig.svg")
+        cdir = t / "sets" / "ny-cel" / "V099"
+        expect("celebrate packs to celebrate.webp only, in provenance strips",
+               (cdir / "celebrate.webp").is_file() and not (cdir / "celebrate.png").exists()
+               and cel["strips"]["celebrate.webp"] == sha(cdir / "celebrate.webp") and "celebrate.png" not in cel["strips"])
+        expect("the four strips are unchanged by the fifth", {k: v for k, v in cel["strips"].items() if k != "celebrate.webp"}
+               == ny["strips"])
+        (t / "kit" / "V099.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-mount="mt-lan" data-rider-scale="0.75"/>')
+        mt = pack_role("V099", render, t / "sets" / "ny-mount" / "V099", "newyear", t / "V099.rig.svg")
+        expect("a mounted New Year set records its mount and rider scale, no kit_parts",
+               mt["mount"] == "mt-lan" and mt["rider_scale"] == 0.75 and "kit_parts" not in mt)
         (t / "kit" / "V099.rig.svg").write_text("<svg/>")
         try:
             pack_role("V099", render, t / "sets" / "ny-bad" / "V099", "newyear", t / "V099.rig.svg")

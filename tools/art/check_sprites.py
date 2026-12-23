@@ -35,6 +35,7 @@ BATCHES = REPO / "art/batches/batches.json"
 ANIMS = ("idle", "run", "victory", "defeat")
 CELL, FRAMES = 128, 8
 CODE_DISCLOSURE = "code-drawn, no image model"
+CELEBRATE_MAX = 4_000  # WI-20261223-02 A-802, NFR-104: the fifth clip, outside the four strips' bytes
 BANNED = ("ultimate deluxe", "official", "chính thức")
 ROLE_WARN_BYTES = 64_000            # A-88 per-role warning, Virgo 2026-12-08 at the pilot gate
 TOTAL_LIMIT_BYTES = 124_800_000     # A-88 hard limit for 195 roles
@@ -247,6 +248,13 @@ def check_role(folder: Path, concepts: dict, warn_bytes: int = ROLE_WARN_BYTES, 
         strips[anim] = p
     for anim, s in strips.items():
         check_strip(res, anim, s)
+    cel = folder / "celebrate.webp"  # the optional fifth clip (WI-20261223-02 FR-286): WebP only
+    if cel.is_file():
+        if not webp_lossless(cel):
+            res.fail("a", "celebrate.webp is not lossless WebP")
+        if (n := cel.stat().st_size) > CELEBRATE_MAX:
+            res.fail("a", f"celebrate.webp is {n} bytes, over {CELEBRATE_MAX}")
+        check_strip(res, "celebrate", load_rgba(cel))
     if res.webp_bytes > warn_bytes:
         res.warn("h", f"webp total {res.webp_bytes} bytes > {warn_bytes}")
     check_provenance(res, folder)
@@ -298,12 +306,10 @@ def check_provenance(res: Result, folder: Path):
         if not f.is_file() or sha256(f) != item.get("sha256"):
             res.fail("i", f"prompt {item.get('file')} missing or sha256 differs")
     strips = prov.get("strips") or {}
-    for anim in ANIMS:
-        for ext in ("webp", "png"):
-            name = f"{anim}.{ext}"
-            f = folder / name
-            if f.is_file() and strips.get(name) != sha256(f):
-                res.fail("i", f"strip {name} sha256 differs from provenance")
+    for name in [f"{a}.{e}" for a in ANIMS for e in ("webp", "png")] + ["celebrate.webp"]:
+        f = folder / name
+        if f.is_file() and strips.get(name) != sha256(f):
+            res.fail("i", f"strip {name} sha256 differs from provenance")
 
 
 # ---------- roots, batches, gates ----------
@@ -888,6 +894,38 @@ def self_test() -> int:
                    main([str(broot), "--report", str(rep_file)]) == 0)
             expect("--report keeps a --totals failure (exit 1)",
                    main([str(broot), "--report", str(rep_file), "--totals"]) == 1)
+        # the fifth clip (WI-20261223-02 FR-286, A-802): celebrate.webp is optional, checked when present
+        cel = t / "cel" / "V001"
+        write_set(cel, route="code", model="none", disclosure=CODE_DISCLOSURE)
+        jump = np.concatenate([synth_figure(5, i) for i in range(FRAMES)], axis=1)
+        Image.fromarray(jump, "RGBA").save(cel / "celebrate.webp", lossless=True, exact=True)
+        prov = json.loads((cel / "provenance.json").read_text())
+        prov["strips"]["celebrate.webp"] = sha256(cel / "celebrate.webp")
+        (cel / "provenance.json").write_text(json.dumps(prov))
+        r = check_role(cel, concepts)
+        expect(f"a good celebrate.webp passes {r.fails}", not r.fails)
+        prov["strips"]["celebrate.webp"] = "0" * 64
+        (cel / "provenance.json").write_text(json.dumps(prov))
+        expect("a celebrate.webp whose sha256 differs from provenance fails",
+               any("celebrate.webp" in f[1] for f in check_role(cel, concepts).fails))
+        prov["strips"]["celebrate.webp"] = sha256(cel / "celebrate.webp")
+        (cel / "provenance.json").write_text(json.dumps(prov))
+        high = jump.copy()
+        high[2, 10] = (200, 30, 40, 255)
+        Image.fromarray(high, "RGBA").save(cel / "celebrate.webp", lossless=True, exact=True)
+        prov["strips"]["celebrate.webp"] = sha256(cel / "celebrate.webp")
+        (cel / "provenance.json").write_text(json.dumps(prov))
+        expect("a celebrate frame on rows 0 to 7 fails", any("celebrate has pixels on rows 0-7" in f[1]
+                                                            for f in check_role(cel, concepts).fails))
+        noisy = np.zeros((CELL, CELL * FRAMES, 4), np.uint8)
+        rng = np.random.default_rng(1)
+        noisy[20:119, :, :3] = rng.integers(0, 255, (99, CELL * FRAMES, 3))
+        noisy[20:120, :, 3] = 255
+        Image.fromarray(noisy, "RGBA").save(cel / "celebrate.webp", lossless=True, exact=True)
+        prov["strips"]["celebrate.webp"] = sha256(cel / "celebrate.webp")
+        (cel / "provenance.json").write_text(json.dumps(prov))
+        expect(f"a celebrate.webp over {CELEBRATE_MAX} B fails", any("celebrate.webp" in f[1] and "bytes" in f[1]
+                                                                    for f in check_role(cel, concepts).fails))
         # --fallback (WI-20261204-02 AC-FE-03 b): PLACEHOLDER is no roster id and has no concept
         fb = t / "fallback"
         write_set(fb / "PLACEHOLDER", route="code", model="none", disclosure=CODE_DISCLOSURE)

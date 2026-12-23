@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="8" height="11" viewBox="-4 -10 8 11" data-codeart="part.v1">
-  <!-- New Year kit part pt-lantern (WI-20261223-02, FR-216): floating lantern pet with two eyes. Code-drawn, no image model. Origin (0 0) is the pet's ground point, beside the feet.
+  <!-- New Year Tết kit part pt-lantern (WI-20261223-02, FR-216): lantern companion, a floating lantern with two eyes. Code-drawn, no image model. Origin (0 0) is the pet's ground point, beside the feet.
        hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
   <g id="kit-pt-lantern">
     <ellipse class="c-out" fill="#d62839" cx="0" cy="-5" rx="3" ry="2.8"/>

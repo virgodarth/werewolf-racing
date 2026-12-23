@@ -10,7 +10,8 @@ Usage:
 their sheet in art/concept-sheets-newyear/; every other role is a kit role, listed with its four part ids.
 
 One row per role folder in <set dir>: the role id, kind (outfit or hat) and rig scale; its normal idle
-frame and its theme idle frame at 4x (256 px); the theme idle and run strips at 2x (128 px cells); and,
+frame and its theme idle frame at 4x (256 px); the theme idle and run strips at 2x (128 px cells), and for
+New Year also victory and, beside it, celebrate (FR-286); and,
 for an outfit role, its concept sheet. A rig scale below 1.00 is written in the row and listed under the
 sheet (FR-177). The output belongs in git-ignored art/work/ (A-98).
 """
@@ -30,6 +31,7 @@ import theme_gates  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 CELL, BIG, LABEL, ROW = 128, 256, 240, 288
+ROW_NY = 16 + 4 * CELL + 16  # New Year rows: idle, run, victory and celebrate (FR-286)
 SHEET_W = 384  # concept sheets are 3:2, shown 384 x 256
 BG, FG, PANEL = (88, 104, 132, 255), (245, 245, 245, 255), (70, 84, 108, 255)
 
@@ -57,37 +59,58 @@ def row_label(f: Path, kind: str) -> list[str]:
     return label
 
 
+def ny_kind(f: Path, outfits: list[str]) -> str:
+    """A New Year set's kind from its own files: a sheet makes an outfit, a mount 'mounted', else a kit."""
+    try:
+        prov = json.loads((f / "provenance.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        prov = {}
+    rig = f / f"{f.name}.rig.svg"
+    if prov.get("sheet_sha256") and f.name in outfits:
+        return "outfit"
+    if rig.is_file() and ET.parse(rig).getroot().get("data-mount"):
+        return "mounted"
+    return "kit"
+
+
 def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str], kind_other: str = "hat") -> list[str]:
     roles = theme_gates.folders(sets)
     if not roles:
         raise ValueError(f"no role folders in {sets}")
+    ny = kind_other == "kit"
+    row_h = ROW_NY if ny else ROW
     width = LABEL + 2 * BIG + 8 * CELL + SHEET_W + 5 * 8
-    im = Image.new("RGBA", (width, 32 + ROW * len(roles) + 24 * (len(roles) + 2)), BG)
+    im = Image.new("RGBA", (width, 32 + row_h * len(roles) + 24 * (len(roles) + 2)), BG)
     d = ImageDraw.Draw(im)
     x0 = [8, LABEL + 8, LABEL + BIG + 16, LABEL + 2 * BIG + 24, LABEL + 2 * BIG + 8 * CELL + 32]
-    for x, h in zip(x0, ("role", "normal idle 4x", "theme idle 4x", "theme idle and run 2x", "concept sheet")):
+    strips = "theme idle, run, victory, celebrate 2x" if ny else "theme idle and run 2x"
+    for x, h in zip(x0, ("role", "normal idle 4x", "theme idle 4x", strips, "concept sheet")):
         d.text((x, 10), h, fill=FG)
     notes = []
     for n, f in enumerate(roles):
-        y = 32 + n * ROW
-        kind = "outfit" if f.name in outfits else kind_other
+        y = 32 + n * row_h
+        kind = ny_kind(f, outfits) if kind_other == "kit" else ("outfit" if f.name in outfits else kind_other)
         s = rig_scale(f)
         label = row_label(f, kind)
         if s < 1.0:
             notes.append(f"{f.name} rig scale {s:.2f}")
-        d.rectangle((0, y, width, y + ROW - 8), fill=PANEL)
+        d.rectangle((0, y, width, y + row_h - 8), fill=PANEL)
         d.multiline_text((x0[0], y + 12), "\n".join(label), fill=FG, spacing=6)
         if (normal / f.name / "idle.png").is_file():
             im.alpha_composite(cell0(normal / f.name / "idle.png", BIG), (x0[1], y + 16))
         im.alpha_composite(cell0(f / "idle.png", BIG), (x0[2], y + 16))
-        for k, anim in enumerate(("idle", "run")):
-            im.alpha_composite(Image.open(f / f"{anim}.png").convert("RGBA"), (x0[3], y + 16 + k * CELL))
+        for k, anim in enumerate(("idle", "run", "victory", "celebrate") if ny else ("idle", "run")):
+            strip = next((f / f"{anim}.{e}" for e in ("png", "webp") if (f / f"{anim}.{e}").is_file()), None)
+            if strip is not None:
+                im.alpha_composite(Image.open(strip).convert("RGBA"), (x0[3], y + 16 + k * CELL))
+            elif anim == "celebrate":
+                d.text((x0[3] + 8, y + 16 + k * CELL + 56), "no celebrate clip: the podium plays victory", fill=FG)
         sheet = sheets / f.name / "sheet.webp"
         if kind == "outfit" and sheet.is_file():
             sh = Image.open(sheet).convert("RGBA")
             sh.thumbnail((SHEET_W, BIG))
             im.alpha_composite(sh, (x0[4], y + 16))
-    y = 32 + ROW * len(roles) + 8
+    y = 32 + row_h * len(roles) + 8
     d.text((8, y), "Rig scale below 1.00: " + (", ".join(notes) or "none"), fill=FG)
     d.text((8, y + 24), "Code-drawn, no image model. Concept sheets are design references, never loaded by the game.", fill=FG)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -128,10 +151,25 @@ def self_test() -> int:
           ["kit", "rig scale 0.92", "head hw-khanvan", "neck nk-coins", "held none", "pet pt-goat"])
         (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.75"/>')
         t("a mounted outfit row names its rider scale", "mounted, rider scale 0.75" in row_label(r / "sets" / "V001", "outfit"))
+        (r / "sets" / "V001" / "V001.rig.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.75" data-mount="mt-lan"/>')
+        t("a New Year set with a mount and no sheet is 'mounted', not an outfit, so no sheet is shown",
+          ny_kind(r / "sets" / "V001", ["V001"]) == "mounted")
+        (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        (r / "sets" / "V001" / "provenance.json").write_text(json.dumps({"sheet_sha256": "a" * 64}))
+        t("a New Year set with a sheet sha256 is an outfit", ny_kind(r / "sets" / "V001", ["V001"]) == "outfit")
         notes = build(r / "sets", r / "ny.png", r / "normal", r / "sheets", ["V001"], kind_other="kit")
         im = Image.open(r / "ny.png")
-        t("a New Year sheet keeps one row per role and the outfit's sheet", im.size[1] == 32 + 2 * ROW + 24 * 4
-          and abs(im.getpixel((LABEL + 2 * BIG + 8 * CELL + 32 + 10, 32 + 16 + 10))[0] - 200) < 8)
+        t("a New Year sheet has taller rows (idle, run, victory, celebrate) and the outfit's sheet",
+          im.size[1] == 32 + 2 * ROW_NY + 24 * 4 and abs(im.getpixel((LABEL + 2 * BIG + 8 * CELL + 32 + 10, 32 + 16 + 10))[0] - 200) < 8)
+        jump = Image.new("RGBA", (8 * CELL, CELL), (0, 0, 0, 0))
+        jump.paste((30, 200, 60, 255), (40, 40, 90, 119))
+        jump.save(r / "sets" / "V046" / "celebrate.webp", lossless=True)
+        build(r / "sets", r / "ny2.png", r / "normal", r / "sheets", ["V001"], kind_other="kit")
+        im = Image.open(r / "ny2.png").convert("RGB")
+        x3, y46 = LABEL + 2 * BIG + 24, 32 + ROW_NY  # V046 is the second row
+        t("the celebrate strip is drawn beside victory, in the fourth strip row", im.getpixel((x3 + 60, y46 + 16 + 3 * CELL + 80))
+          == (30, 200, 60))
         try:
             build(r / "empty", r / "x.png", r / "normal", r / "sheets", [])
             t("refuses an empty set dir", False)

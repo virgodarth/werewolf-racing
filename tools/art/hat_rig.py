@@ -5,7 +5,13 @@ Usage:
   hat_rig.py <normal rig.svg> --out <rig.svg> --at X Y [--hat-scale S] [--rotate DEG] [--rig-scale F]
   hat_rig.py <normal rig.svg> --out <rig.svg> --part BONE=PART.svg@TRANSFORM [--part ...] [--rig-scale F]
   hat_rig.py <normal rig.svg> --out <rig.svg> --kit ID [--kits art/themes/newyear/kits.md]
+  hat_rig.py <normal rig.svg> --out <rig.svg> --mount art/themes/newyear/mounts/mt-lan.svg --seat-y Y [--rider-scale S]
   hat_rig.py --self-test
+
+--mount (WI-20261223-02 Q-183, A-807): scales the whole rider by S (0.75 to 1.00, FR-218) so its hips land on the
+mount's seat at rig y Y, records data-rider-scale and data-mount, and moves every child of the mount part's one
+group into the root bone, where the mount's own bones (ln_*, kq_*) can be moved by the anim. The rider's clothes
+stay its own; code_anims.py --seated folds its legs.
 
 New Year kit (WI-20261223-02 FR-216): each part of art/themes/newyear/kit/ holds one `kit-<part id>` group and
 goes on one bone by its prefix: hw- headwear on head, nk- neck piece on torso, hd- held item on fore_f, pt- pet
@@ -33,6 +39,8 @@ SVG_NS = "http://www.w3.org/2000/svg"
 REPO = Path(__file__).resolve().parents[2]
 HAT = REPO / "art/themes/christmas/santa-hat.svg"
 KIT_DIR, KITS = REPO / "art/themes/newyear/kit", REPO / "art/themes/newyear/kits.md"
+MOUNT_DIR = REPO / "art/themes/newyear/mounts"
+MIN_RIDER = 0.75  # FR-218
 PART_BONE = {"hw": "head", "nk": "torso", "hd": "fore_f", "pt": "root"}
 PART_Z = {"head": "49", "torso": "62", "fore_f": "58", "root": "55"}  # headwear over the head slots; the neck piece over the front arm (60), so it shows in side view
 HAT_ID = "santa-hat"
@@ -116,8 +124,6 @@ def make_kit(src: Path, out: Path, parts: list[tuple[str, Path, str]], rig_scale
     svg = parse(src)
     if any((g.get("id") or "").startswith("kit-") for g in svg.iter(_q("g"))):
         raise ValueError(f"{src} already holds a kit part")
-    if rig_scale != 1.0:
-        scale_rig(svg, rig_scale)
     ids = {b: "none" for b in PART_Z}
     for bone, part, transform in parts:
         pid = part.stem
@@ -134,10 +140,39 @@ def make_kit(src: Path, out: Path, parts: list[tuple[str, Path, str]], rig_scale
         g.set("transform", transform)
         b.append(g)
         ids[bone] = pid
+    if rig_scale != 1.0:  # after the parts, so they shrink with the body about the feet
+        scale_rig(svg, rig_scale)
     svg.set("data-rig-scale", f"{rig_scale:.2f}")
     svg.set("data-kit-parts", " ".join(ids[b] for b in PART_Z))
     svg.insert(0, ET.Comment(f" New Year copy (WI-20261223-02): kit parts by tools/art/hat_rig.py, rig scale {rig_scale:.2f}."
                              " Code-drawn, no image model. "))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
+
+
+def make_mount(src: Path, out: Path, mount: Path, seat_y: float, rider_scale: float = MIN_RIDER) -> None:
+    if out.exists():
+        raise ValueError(f"{out} exists")
+    if not MIN_RIDER <= rider_scale <= 1.0:
+        raise ValueError(f"rider scale {rider_scale} outside {MIN_RIDER:.2f} to 1.00 (FR-218)")
+    svg = parse(src)
+    hips_y = float(bone_of(svg, "hips").get("data-pivot").split()[1])
+    ax = float(svg.get("data-anchor").split()[0])
+    anchor = svg.get("data-anchor")
+    if rider_scale != 1.0:  # scale about the point that maps the hips onto the seat
+        svg.set("data-anchor", f"{_fmt(ax)} {_fmt((seat_y - rider_scale * hips_y) / (1 - rider_scale))}")
+        scale_rig(svg, rider_scale)
+        svg.set("data-anchor", anchor)
+    group = [g for g in parse(mount).iter(_q("g")) if g.get("id") == mount.stem]
+    if len(group) != 1:
+        raise ValueError(f"{mount} holds {len(group)} {mount.stem} groups, want 1")
+    root = bone_of(svg, "root")
+    for child in list(group[0]):
+        root.append(child)
+    svg.set("data-rider-scale", f"{rider_scale:.2f}")
+    svg.set("data-mount", mount.stem)
+    svg.insert(0, ET.Comment(f" New Year copy (WI-20261223-02): rider at {rider_scale:.2f} on {mount.stem} by "
+                             f"tools/art/hat_rig.py, mount mode; the rider keeps its own clothes. Code-drawn, no image model. "))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
 
@@ -236,15 +271,20 @@ def self_test() -> int:
                    len(kinds[k]) >= n for k, n in (("hw", 4), ("nk", 3), ("hd", 6), ("pt", 3))))
         expect("every kit part holds one kit-<id> group", all(
             len([g for g in parse(p).iter(_q("g")) if g.get("id") == f"kit-{p.stem}"]) == 1 for p in lib))
-        parts = [("head", KIT_DIR / "hw-khanvan.svg", "translate(32 8)"), ("torso", KIT_DIR / "nk-coins.svg", "translate(33 21)"),
-                 ("fore_f", KIT_DIR / "hd-sparkler.svg", "translate(34 34)"), ("root", KIT_DIR / "pt-goat.svg", "translate(22 61)")]
+        parts = [("head", KIT_DIR / "hw-khanvan.svg", "translate(32 8)"), ("torso", KIT_DIR / "nk-collar-red.svg", "translate(33 21)"),
+                 ("fore_f", KIT_DIR / "hd-lixi.svg", "translate(34 34)"), ("root", KIT_DIR / "pt-goat.svg", "translate(22 61)")]
         make_kit(t / "k.svg", t / "k1.svg", parts, 1.0)
         k1 = parse(t / "k1.svg")
         got = {b: [g.get("id") for g in bone_of(k1, b) if g.tag == _q("g") and (g.get("id") or "").startswith("kit-")]
                for b in ("head", "torso", "fore_f", "root")}
-        expect(f"each part in its bone {got}", got == {"head": ["kit-hw-khanvan"], "torso": ["kit-nk-coins"],
-                                                       "fore_f": ["kit-hd-sparkler"], "root": ["kit-pt-goat"]})
-        expect("kit parts recorded on the rig", k1.get("data-kit-parts") == "hw-khanvan nk-coins hd-sparkler pt-goat")
+        expect(f"each part in its bone {got}", got == {"head": ["kit-hw-khanvan"], "torso": ["kit-nk-collar-red"],
+                                                       "fore_f": ["kit-hd-lixi"], "root": ["kit-pt-goat"]})
+        expect("kit parts recorded on the rig", k1.get("data-kit-parts") == "hw-khanvan nk-collar-red hd-lixi pt-goat")
+        make_kit(t / "k.svg", t / "k9.svg", parts, 0.9)
+        k9 = parse(t / "k9.svg")
+        hw = [g for g in k9.iter(_q("g")) if g.get("id") == "kit-hw-khanvan"][0]
+        wrapped = [g for g in k9.iter(_q("g")) if hw in list(g) and (g.get("transform") or "").startswith("translate(32 61) scale(0.9)")]
+        expect("at rig scale 0.90 the parts scale with the body (wrapped like every slot)", len(wrapped) == 1)
         make_kit(t / "k.svg", t / "k2.svg", parts, 1.0)
         expect("two builds of one row are byte-identical", (t / "k1.svg").read_bytes() == (t / "k2.svg").read_bytes())
         for name, args in (("refuses a missing bone", ([("tail", KIT_DIR / "pt-goat.svg", "translate(0 0)")], 1.0)),
@@ -266,15 +306,36 @@ def self_test() -> int:
                == "hw-khanvan none none pt-goat")
         km = t / "kits.md"
         km.write_text("| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale |\n|---|---|---|---|---|---|---|\n"
-                      "| V099 | hw-khanvan | nk-coins | hd-sparkler | pt-goat | head translate(32 8); torso translate(33 21); "
+                      "| V099 | hw-khanvan | nk-collar-red | hd-lixi | pt-goat | head translate(32 8); torso translate(33 21); "
                       "fore_f translate(34 34); root translate(22 61) | 1.00 |\n")
         row = kit_rows(km)["V099"]
-        expect("kits.md row parsed", row["parts"] == ["hw-khanvan", "nk-coins", "hd-sparkler", "pt-goat"] and row["scale"] == 1.0
+        expect("kits.md row parsed", row["parts"] == ["hw-khanvan", "nk-collar-red", "hd-lixi", "pt-goat"] and row["scale"] == 1.0
                and kit_parts(row) == parts)
         code = main([str(t / "k.svg"), "--out", str(t / "k3.svg"), *sum((["--part", f"{b}={p}@{tr}"] for b, p, tr in parts), [])])
         expect("--part repeated builds the same rig", code == 0 and (t / "k3.svg").read_bytes() == (t / "k1.svg").read_bytes())
         code = main([str(t / "k.svg"), "--out", str(t / "k4.svg"), "--kit", "V099", "--kits", str(km)])
         expect("--kit reads the kits.md row", code == 0 and (t / "k4.svg").read_bytes() == (t / "k1.svg").read_bytes())
+
+        # mounts (WI-20261223-02 Q-183, FR-218, A-807): the rider at 0.75, hips on the seat, the mount in root
+        for mount, seat_y in (("mt-lan", 41), ("mt-kieu", 44)):
+            out = t / f"{mount}.svg"
+            make_mount(t / "k.svg", out, MOUNT_DIR / f"{mount}.svg", seat_y)
+            m = parse(out)
+            hips = [g for g in m.iter(_q("g")) if g.get("id") == "hips"][0].get("data-pivot").split()
+            root = bone_of(m, "root")
+            kids = [g.get("id") for g in root if g.tag == _q("g") and g.get("data-pivot")]
+            expect(f"{mount}: hips on the seat y {seat_y}, rider scale and mount recorded",
+                   abs(float(hips[1]) - seat_y) < 1e-6 and m.get("data-rider-scale") == "0.75" and m.get("data-mount") == mount)
+            expect(f"{mount}: the mount's bones sit in root beside hips", "hips" in kids and any(k.startswith(("ln_", "kq_")) for k in kids))
+        try:
+            make_mount(t / "k.svg", t / "m2.svg", MOUNT_DIR / "mt-lan.svg", 41, rider_scale=0.7)
+            expect("refuses a rider under 0.75", False)
+        except ValueError:
+            expect("refuses a rider under 0.75", True)
+        code = main([str(t / "k.svg"), "--out", str(t / "m3.svg"), "--mount", str(MOUNT_DIR / "mt-kieu.svg"), "--seat-y", "44"])
+        expect("--mount writes the rig", code == 0 and parse(t / "m3.svg").get("data-mount") == "mt-kieu")
+        make_mount(t / "k.svg", t / "m4.svg", MOUNT_DIR / "mt-kieu.svg", 44)
+        expect("two builds of a mounted rig are byte-identical", (t / "m3.svg").read_bytes() == (t / "m4.svg").read_bytes())
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -290,15 +351,20 @@ def main(argv=None) -> int:
     ap.add_argument("--part", action="append", default=[], metavar="BONE=PART.svg@TRANSFORM")
     ap.add_argument("--kit", metavar="ID")
     ap.add_argument("--kits", type=Path, default=KITS)
+    ap.add_argument("--mount", type=Path)
+    ap.add_argument("--seat-y", type=float)
+    ap.add_argument("--rider-scale", type=float, default=MIN_RIDER)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not (a.rig and a.out) or sum(map(bool, (a.at, a.part, a.kit))) != 1:
+    if not (a.rig and a.out) or sum(map(bool, (a.at, a.part, a.kit, a.mount))) != 1 or (a.mount and a.seat_y is None):
         ap.print_usage(sys.stderr)
         return 2
     try:
-        if a.kit:
+        if a.mount:
+            make_mount(a.rig, a.out, a.mount, a.seat_y, a.rider_scale)
+        elif a.kit:
             row = kit_rows(a.kits).get(a.kit)
             if row is None:
                 raise ValueError(f"{a.kit} has no row in {a.kits}")

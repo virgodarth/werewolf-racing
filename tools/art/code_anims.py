@@ -11,11 +11,20 @@ with a data-pivot is a secondary bone that swings (scarf, tail, coat tails, prop
 uses its entry exactly (the pilot roles, so their sets re-render the same); any other role swings each
 secondary bone by DEFAULT_SWING degrees. Exit 1 names the role when the rig lacks a core bone.
 A role that is not a biped gets a hand-written anim file instead (A-100).
+
+New Year (WI-20261223-02):
+  code_anims.py --celebrate <anim.json> [--rise PX | --seated] --out <anim.json>
+adds the fifth clip, `celebrate` (FR-286, the design spec's table): 8 frames at 100 ms, crouch, rise, stretch, apex
+with arms up, cheer, fall, land, settle; the whole figure rises by PX cell pixels (0 to 12; rig units are half, the
+pack doubles them) and squashes toward its feet (root scale 0.94, 0.98). PX is min(12, headroom - 8) for the role,
+4 at least (A-768). --seated (a mounted role, A-807) also folds the rider's legs in idle, run and victory (no leg
+IK, fixed thigh and shin angles, not grounded) and makes `celebrate` arms only, so the mount stays planted.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import xml.etree.ElementTree as ET  # rigs are our own hand-written files; stdlib expat fetches no external entities
 from pathlib import Path
@@ -55,6 +64,72 @@ def legs(fx, bx, kind):
                 "leg_b": {**chain("b"), "gait": {"phase": 0.5625, "stance": 0.5, "lift": 4, "roll": 15, "x": bx + 0.5}}}
     return {"leg_f": {**chain("f"), "target": [[0, [fx + 2, 62]]]},
             "leg_b": {**chain("b"), "target": [[0, [bx - 2, 62]]]}}
+
+
+ARMS = ("arm_f", "arm_b", "fore_f", "fore_b", "head")
+CHEER = {  # one value per frame: crouch, rise, stretch, apex, cheer, fall, land, settle
+    "arm_f": [10, -30, -60, -75, -68, -50, -15, 0],  # the front hand often holds a prop: a forward wave, not overhead
+    "arm_b": [15, -30, -95, -120, -130, -85, -10, 5],
+    "fore_f": [0, -10, -20, -20, 10, -10, 0, -5],
+    "fore_b": [0, -10, -20, -10, -30, -10, 0, 5],
+    "head": [5, 0, -5, -10, -6, -3, 4, 2],
+}
+RISE = [0, 0.25, 0.75, 1, 1, 0.5, 0, 0]
+SEAT_THIGH, SEAT_SHIN = -80, 80  # thighs forward along the mount's back, shins hanging (A-807)
+UP = [[0, 0], [0.5, 0], [0.75, 30], [1, 0]]      # a leg pair lifts in the second half
+UP2 = [[0, 0], [0.25, 30], [0.5, 0], [1, 0]]     # the other pair in the first: one pair always stands
+MOUNT_TRACKS = {  # the mount's own bones (hat_rig.py mount mode); quarter-offset so run cells i and i+4 differ
+    "run": {"ln_l1": {"rotate": UP2}, "ln_l4": {"rotate": UP2}, "ln_l2": {"rotate": UP}, "ln_l3": {"rotate": UP},
+            "ln_tail": {"rotate": [[0, -25], [0.5, 25], [1, -25]]}, "ln_head": {"rotate": [[0, 0], [0.25, -6], [0.75, 4], [1, 0]]},
+            "kq_puff1": {"translate": [[0, [0, 0]], [0.375, [-8, 0]], [0.5, [-8, 0]], [0.875, [0, 0]], [1, [0, 0]]]},
+            "kq_puff2": {"translate": [[0, [5, -2]], [0.25, [5, -2]], [0.5, [0, 0]], [0.75, [0, 0]], [1, [5, -2]]]},
+            "kq_tassel": {"rotate": [[0, -30], [0.375, 30], [0.875, -30], [1, -30]]}},
+    "idle": {"ln_tail": {"rotate": [[0, -6], [0.5, 6], [1, -6]]}, "ln_head": {"rotate": [[0, 0], [0.5, -3], [1, 0]]},
+             "kq_tassel": {"rotate": [[0, -8], [0.5, 8], [1, -8]]}},
+    "victory": {"ln_head": {"rotate": [[0, 0], [0.25, -8], [0.5, 0], [0.75, -8], [1, 0]]},
+                "ln_tail": {"rotate": [[0, -15], [0.5, 15], [1, -15]]}, "kq_tassel": {"rotate": [[0, -15], [0.5, 15], [1, -15]]}},
+}
+
+
+def keys(values):
+    return [[round(i / 8, 3), v] for i, v in enumerate(values)] + [[1, values[0]]]
+
+
+CROUCH = [1.5, 0, 0, 0, 0, 0, 1.5, 0.5]  # rig units the hips sink with the knees bending: about the design's 0.94 squash
+
+
+def celebrate(rise_px: float, mounted: bool = False, idle_ik: dict | None = None, foot_ground: float = 58.5) -> dict:
+    """The jump moves the hips and the foot targets together, so the stance is idle's when grounded (feet on the
+    ground line, head at idle's height) and the whole figure rises by rise_px cell pixels at the apex."""
+    tracks = {b: {"rotate": keys(CHEER[b])} for b in ARMS}
+    clip = {"frames": 8, "loop": True, "duration_ms": 100, "ease": "linear", "tracks": tracks}
+    if mounted:
+        return clip
+    r = rise_px / 2  # rig units: the pack scales 64 px renders by 2
+    tracks["hips"] = {"translate": keys([[0, round(1.5 + c - r * f, 3)] for c, f in zip(CROUCH, RISE)])}
+    ik = json.loads(json.dumps(idle_ik or legs(33, 31, "target")))
+    for chain in ik.values():  # grounded frames keep idle's target (clamped to the ground); airborne ones sit above it
+        x, y = chain["target"][0][1]
+        chain["target"] = keys([[x, y if f == 0 else round(foot_ground - r * f, 3)] for f in RISE])
+    clip["ik"] = ik
+    clip["grounded"] = r == 0
+    return clip
+
+
+def seat(data: dict, rig_bones: dict | None = None) -> dict:
+    out = json.loads(json.dumps(data))
+    present = set(rig_bones or ())
+    fixed = {f"thigh_{s}": SEAT_THIGH for s in "fb"} | {f"shin_{s}": SEAT_SHIN for s in "fb"} | {f"foot_{s}": 0 for s in "fb"}
+    for k in ("idle", "run", "victory"):
+        clip = out["clips"][k]
+        clip.pop("ik", None)
+        clip["grounded"] = False
+        clip["tracks"].update({b: {"rotate": [[0, v], [1, v]]} for b, v in fixed.items()})
+        clip["tracks"].update({b: trk for b, trk in MOUNT_TRACKS.get(k, {}).items() if b in present})
+    if "celebrate" in out["clips"]:
+        out["clips"]["celebrate"]["tracks"].update(
+            {b: trk for b, trk in MOUNT_TRACKS["idle"].items() if b in present})
+    return out
 
 
 def anim(rid: str, rig: Path) -> dict:
@@ -148,6 +223,55 @@ def self_test() -> int:
         expect("main writes the file", main(["V099", "--rig", str(t / "X.rig.svg"), "--out", str(out)]) == 0
                and json.loads(out.read_text())["schema"] == "codeart2d.rig_anim.v1")
         expect("main exits 1 on a missing bone", main(["V098", "--rig", str(t / "Y.rig.svg"), "--out", str(out)]) == 1)
+        # New Year (WI-20261223-02 FR-286, A-768, A-807): celebrate and seated riders
+        cl = celebrate(4, idle_ik=a["clips"]["idle"]["ik"])
+        c = cl["tracks"]
+        lift = [round((1.5 + cr - v[1][1]) / 2, 3) for cr, v in zip(CROUCH, c["hips"]["translate"][:8])]
+        expect(f"celebrate: 8 frames, the rise follows the design table {lift}", cl["frames"] == 8
+               and lift == [0, 0.25, 0.75, 1, 1, 0.5, 0, 0])
+        tgt = [k[1][1] for k in cl["ik"]["leg_f"]["target"][:8]]
+        expect("celebrate: grounded frames keep idle's foot target; airborne ones rise from the foot's ground position",
+               tgt[0] == a["clips"]["idle"]["ik"]["leg_f"]["target"][0][1][1] and tgt[3] == 58.5 - 2 and tgt[6] == tgt[0])
+        expect("celebrate: the hips sink 1.5 units in the crouch and the landing (the squash)",
+               c["hips"]["translate"][0][1][1] - c["hips"]["translate"][2][1][1] > 1.5)
+        expect("celebrate: the back arm up at the apex, every frame's pose different",
+               c["arm_b"]["rotate"][3][1] <= -120 and len({json.dumps([c[b]["rotate"][i][1] for b in ARMS])
+                                                          for i in range(8)}) == 8)
+        m = celebrate(0, mounted=True)["tracks"]
+        expect("mounted celebrate: arms only, no root track (the mount stays planted)", "root" not in m
+               and m["arm_b"]["rotate"][3][1] <= -120)
+        sat = seat(a)
+        expect("seated: idle, run and victory have no leg IK and fixed folded legs",
+               all("ik" not in sat["clips"][k] and sat["clips"][k]["tracks"]["thigh_f"]["rotate"] == [[0, SEAT_THIGH], [1, SEAT_THIGH]]
+                   and sat["clips"][k]["tracks"]["shin_b"]["rotate"] == [[0, SEAT_SHIN], [1, SEAT_SHIN]]
+                   and sat["clips"][k]["grounded"] is False for k in ("idle", "run", "victory")))
+        expect("seated: the run keeps its arm and hip motion", sat["clips"]["run"]["tracks"]["arm_f"] == a["clips"]["run"]["tracks"]["arm_f"])
+        expect("seated: the input is not changed", "ik" in a["clips"]["run"])
+        anim_in = t / "in.anim.json"
+        anim_in.write_text(json.dumps(a))
+        code = main(["--celebrate", str(anim_in), "--rise", "8", "--out", str(t / "c.anim.json")])
+        cj = json.loads((t / "c.anim.json").read_text()) if code == 0 else {}
+        expect("--celebrate adds the fifth clip and keeps the four", code == 0 and sorted(cj["clips"]) ==
+               ["celebrate", "defeat", "idle", "run", "victory"] and cj["clips"]["run"] == a["clips"]["run"])
+        code = main(["--celebrate", str(anim_in), "--seated", "--out", str(t / "s.anim.json")])
+        sj = json.loads((t / "s.anim.json").read_text()) if code == 0 else {}
+        expect("--seated seats the rider and cheers from the mount", code == 0 and "ik" not in sj["clips"]["run"]
+               and "root" not in sj["clips"]["celebrate"]["tracks"])
+        mrig = t / "M.rig.svg"
+        mrig.write_text(rig_text(extra_bones=("ln_l1", "ln_l2", "ln_l3", "ln_l4", "ln_tail", "ln_head")))
+        mt = seat(a, bones(mrig))["clips"]
+        run_l1 = [k[1] for k in mt["run"]["tracks"]["ln_l1"]["rotate"]]
+        run_l2 = [k[1] for k in mt["run"]["tracks"]["ln_l2"]["rotate"]]
+        expect("seated on a lân: its legs trot in a quarter-offset diagonal, one pair always down",
+               run_l1 != run_l2 and "ln_tail" in mt["run"]["tracks"] and "ln_head" in mt["idle"]["tracks"])
+        samples = [[next(v for tt, v in reversed(trk) if tt <= i / 8) for trk in (mt["run"]["tracks"]["ln_l1"]["rotate"],
+                                                                              mt["run"]["tracks"]["ln_l2"]["rotate"])]
+                   for i in range(8)]
+        expect(f"at every run keyframe one leg pair stands (angle 0) {samples}", all(0 in pr for pr in samples))
+        code = main(["--celebrate", str(anim_in), "--seated", "--rig", str(mrig), "--out", str(t / "m.anim.json")])
+        expect("--seated --rig adds the mount's tracks", code == 0 and
+               "ln_l1" in json.loads((t / "m.anim.json").read_text())["clips"]["run"]["tracks"])
+        expect("--rise outside 0 to 12 is refused", main(["--celebrate", str(anim_in), "--rise", "13", "--out", str(t / "x.json")]) == 1)
         repo = Path(__file__).resolve().parents[2]
         for rid in ROLE_SWING:  # the approved pilot anim files, committed under public/, come out identical
             base = repo / f"public/art/sprites/{rid}"
@@ -163,10 +287,35 @@ def main(argv=None) -> int:
     ap.add_argument("id", nargs="?")
     ap.add_argument("--rig", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--celebrate", type=Path, metavar="ANIM_JSON")
+    ap.add_argument("--rise", type=float, default=4.0)
+    ap.add_argument("--seated", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    if a.celebrate and a.out:
+        if not 0 <= a.rise <= 12:
+            print(f"error: rise {a.rise} outside 0 to 12 px", file=sys.stderr)
+            return 1
+        data = json.loads(a.celebrate.read_text(encoding="utf-8"))
+        if a.seated:
+            data = seat(data, bones(a.rig) if a.rig else None)
+        ground = 58.5
+        if a.rig and not a.seated:  # the foot pivot's height when its lowest edge (plus the outline) rests on the ground
+            svg = ET.parse(a.rig).getroot()
+            foot = next((g for g in svg.iter() if g.get("id") == "foot_f" and g.get("data-pivot")), None)
+            if foot is not None:
+                ys = [float(r.get("y")) + float(r.get("height")) for r in foot.iter() if r.get("y") and r.get("height")]
+                gy = float(svg.get("data-ground") or (svg.get("data-anchor") or "32 61").split()[1])
+                if ys:
+                    ground = gy - (max(ys) - float(foot.get("data-pivot").split()[1])) - 0.5
+        data["clips"]["celebrate"] = celebrate(0 if a.seated else a.rise, mounted=a.seated,
+                                               idle_ik=data["clips"]["idle"].get("ik"), foot_ground=ground)
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        print(a.out)
+        return 0
     if not (a.id and a.rig and a.out):
         ap.print_usage(sys.stderr)
         return 2

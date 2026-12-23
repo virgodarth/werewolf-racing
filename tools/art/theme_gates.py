@@ -15,7 +15,8 @@ New Year (WI-20261223-02, --theme newyear before the mode):
   --check-sheets <dir>          against art/concept-sheets-newyear/
   --check-kits <dir> [--kits art/themes/newyear/kits.md]
                                 each kit set's kit_parts equal its kits.md row and its rig equals a rebuild of the row
-  --check-mounts <dir>          each mounted set's rig has data-rider-scale >= 0.75 and every strip cell's
+  --check-mounts <dir>          each mounted set's rider is seated (no leg IK, one angle per leg bone in idle, run
+                                and victory, A-807), its rig has data-rider-scale >= 0.75 and every strip cell's
                                 opaque pixels end on y = 120 (lowest row 119, as the normal sets' feet)
   --pilot-report <report.md> <dir>
                                 the report's set bytes and projection equal a recount of <dir>, a warning comes first
@@ -163,6 +164,19 @@ def check_mounts(d: Path, mounts: list[str]) -> list[str]:
             rider = None
         if rider is None or rider < 0.75:
             errs.append(f"{p.name} rider scale {rider}, want data-rider-scale >= 0.75 on the rig")
+        try:  # seated riders (A-807): no leg IK and fixed leg angles in idle, run and victory
+            clips = json.loads((p / f"{p.name}.anim.json").read_text(encoding="utf-8"))["clips"]
+        except (OSError, ValueError, KeyError) as e:
+            errs.append(f"{p.name} anim unreadable: {e}")
+            clips = {}
+        for k in ("idle", "run", "victory"):
+            clip = clips.get(k, {})
+            if clip.get("ik"):
+                errs.append(f"{p.name} {k} keeps leg IK; a seated rider has none (A-807)")
+            for b in ("thigh_f", "thigh_b", "shin_f", "shin_b"):
+                values = {json.dumps(v) for _, v in clip.get("tracks", {}).get(b, {}).get("rotate", [[0, None]])}
+                if len(values) != 1 or values == {"null"}:
+                    errs.append(f"{p.name} {k} {b}: the rider's legs move or are not set (A-807)")
         for a in ANIMS:
             im = Image.open(p / f"{a}.png").convert("RGBA")
             for c in range(im.width // 128):
@@ -442,16 +456,16 @@ def self_test() -> int:
         kd.mkdir(parents=True)
         km = r / "kits.md"
         km.write_text("| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale |\n|---|---|---|---|---|---|---|\n"
-                      f"| {rid} | hw-khanvan | nk-coins | hd-lantern | none | head translate(34 9.6); torso translate(36 21.5); "
+                      f"| {rid} | hw-khanvan | nk-collar-red | hd-lantern | none | head translate(34 9.6); torso translate(36 21.5); "
                       "fore_f translate(34 35) | 1.00 |\n")
         hat_rig.make_kit(NORMAL / rid / f"{rid}.rig.svg", kd / f"{rid}.rig.svg", hat_rig.kit_parts(hat_rig.kit_rows(km)[rid]), 1.0)
-        (kd / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-coins", "hd-lantern", "none"]}))
+        (kd / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-collar-red", "hd-lantern", "none"]}))
         for a in ANIMS:
             shutil.copy(NORMAL / rid / f"{a}.png", kd / f"{a}.png")
         t("--check-kits passes a set built from its row", check_kits(r / "kits", km, NORMAL, ny["kits"]) == [])
-        (kd / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-tophat", "nk-coins", "hd-lantern", "none"]}))
+        (kd / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-nonla", "nk-collar-red", "hd-lantern", "none"]}))
         t("--check-kits fails kit_parts that differ from the row", any("kit_parts" in e for e in check_kits(r / "kits", km, NORMAL, ny["kits"])))
-        (kd / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-coins", "hd-lantern", "none"]}))
+        (kd / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-collar-red", "hd-lantern", "none"]}))
         rig = (kd / f"{rid}.rig.svg").read_text()
         (kd / f"{rid}.rig.svg").write_text(rig.replace("translate(34 9.6)", "translate(34 9.7)"))
         t("--check-kits fails a rig that differs from a rebuild of the row", any("rebuild" in e for e in check_kits(r / "kits", km, NORMAL, ny["kits"])))
@@ -468,12 +482,26 @@ def self_test() -> int:
                 for y in range(60, bottom + 1):
                     im.putpixel((c * 128 + 60, y), (20, 120, 80, 255))
             return im
+        seated = {"clips": {k: {"tracks": {b: {"rotate": [[0, v], [1, v]]} for b, v in
+                                          (("thigh_f", -80), ("thigh_b", -80), ("shin_f", 80), ("shin_b", 80))}}
+                            for k in ("idle", "run", "victory")}}
+        (md / "I149.anim.json").write_text(json.dumps(seated))
         for a in ANIMS:
             mount_strip(119).save(md / f"{a}.png")
         t("--check-mounts passes rider 0.75 and every cell's bottom edge on y = 120", check_mounts(r / "mounts", ny["mounts"]) == [])
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.70"/>')
         t("--check-mounts fails rider scale 0.70", any("rider" in e for e in check_mounts(r / "mounts", ny["mounts"])))
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.80"/>')
+        moving = json.loads(json.dumps(seated))
+        moving["clips"]["run"]["tracks"]["thigh_f"]["rotate"] = [[0, -80], [0.5, -60], [1, -80]]
+        (md / "I149.anim.json").write_text(json.dumps(moving))
+        t("--check-mounts fails a rider whose legs move across run frames (A-807)",
+          any("legs" in e for e in check_mounts(r / "mounts", ny["mounts"])))
+        moving = json.loads(json.dumps(seated))
+        moving["clips"]["run"]["ik"] = {"leg_f": {}}
+        (md / "I149.anim.json").write_text(json.dumps(moving))
+        t("--check-mounts fails a rider whose run keeps leg IK", any("IK" in e for e in check_mounts(r / "mounts", ny["mounts"])))
+        (md / "I149.anim.json").write_text(json.dumps(seated))
         mount_strip(120).save(md / "run.png")
         t("--check-mounts fails a mount that reaches below y = 120", any("run.png" in e for e in check_mounts(r / "mounts", ny["mounts"])))
         # pilot report
