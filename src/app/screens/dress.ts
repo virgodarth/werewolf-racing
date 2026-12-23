@@ -1,7 +1,7 @@
 // WI-20261223-01 (FR-198 to FR-200, FR-202, FR-203, A-600, A-602): a theme's greeting line and screen décor on setup,
 // podium and results. Both exist in the DOM only while their part is on; each call first removes what the last one
 // added. The greeting is theme text set by textContent, never a participant name (R-016). The décor is design
-// direction A, Đêm làng (P3): the arena's Christmas Eve village drawn as static inline SVG in stage px on a 4 px grid,
+// direction A, Đêm làng (P3): the arena's holiday-eve village drawn as static inline SVG in stage px on a 4 px grid,
 // built element by element, never parsed from markup. No time or randomness anywhere here (NFR-88): flakes come from a hash.
 import type { DecorColors, Theme } from '../../styles/themes';
 import { el } from '../dom';
