@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIMS, failedRoles, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, failedRoles, preloadArt, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
+import { themeById } from '../styles/themes';
 
 type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
 
@@ -97,5 +98,95 @@ describe('assets (AC-FE-02)', () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
     expect(await preloadArt(['I132'])).toEqual({ loaded: 0, failed: ['I132'] });
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to FR-175, A-556)', () => {
+  const XMAS = themeById('christmas')!;
+  const NORMAL = themeById('normal')!;
+  let warn: ReturnType<typeof vi.spyOn>;
+  let info: ReturnType<typeof vi.spyOn>;
+  /** index: the index.json answer; bad: theme strips that 404, as 'ID/anim'; normalBad: normal strips that 404. */
+  function serve(index: unknown, bad: string[] = [], normalBad: string[] = [], hold?: Promise<void>) {
+    const fetchFn = vi.fn(async (url: string) => {
+      if (url.endsWith('art/themes/christmas/index.json')) {
+        if (index === 404) return new Response('no', { status: 404 });
+        return new Response(typeof index === 'string' ? index : JSON.stringify(index), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (hold) await hold;
+      const m = /art\/(sprites|themes\/christmas)\/([^/]+)\/(\w+)\.webp$/.exec(url)!;
+      const key = `${m[2]}/${m[3]}`;
+      if ((m[1] === 'sprites' ? normalBad : bad).includes(key)) return new Response('nope', { status: 404 });
+      return new Response(new Blob([m[1]!]), { status: 200, headers: { 'content-type': 'image/webp' } });
+    });
+    vi.stubGlobal('fetch', fetchFn);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 1024, height: 128, close: vi.fn() })));
+    return fetchFn;
+  }
+  const lines = () => [...warn.mock.calls, ...info.mock.calls].map((c) => String(c[0]));
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    info = vi.spyOn(console, 'info').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    setArtTheme(NORMAL);
+    vi.unstubAllGlobals();
+    warn.mockRestore();
+    info.mockRestore();
+  });
+
+  it('AC-FE-03 a, c: listed roles from the theme folder, unlisted from art/sprites; one line per role not on its theme set; index read once', async () => {
+    const fetchFn = serve(['V001', 'W076'], ['W076/run']);
+    setArtTheme(XMAS);
+    const r = await preloadArt(['V001', 'W076', 'I131']);
+    expect(r).toEqual({ loaded: 3, failed: [] });
+    expect(fetchFn.mock.calls.filter((c) => String(c[0]).endsWith('index.json'))).toHaveLength(1);
+    expect(await stripBlob('V001', 'run')!.text()).toBe('themes/christmas');
+    expect(await stripBlob('W076', 'idle')!.text()).toBe('sprites'); // G-08: one failed strip, the whole normal set
+    expect(await stripBlob('I131', 'run')!.text()).toBe('sprites');
+    expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/christmas\/V001\/run\.webp$/);
+    expect(spriteUrl('W076', 'run')).toMatch(/art\/sprites\/W076\/run\.webp$/);
+    expect(spriteUrl('I131', 'run')).toMatch(/art\/sprites\/I131\/run\.webp$/);
+    expect(lines().sort()).toEqual(['arena: role I131 theme christmas uses normal (unlisted)', 'arena: role W076 theme christmas uses normal (failed)']);
+    expect(fetchFn.mock.calls.length).toBeLessThanOrEqual(1 + 12 + 4); // NFR-78: 4 per role plus 4 per fallback role
+  });
+
+  it('AC-FE-03 a: a listed role whose normal set fails too gets the placeholder; a missing or bad index lists no role', async () => {
+    serve(['N172'], ['N172/idle'], ['N172/idle']);
+    setArtTheme(XMAS);
+    expect(await preloadArt(['N172'])).toEqual({ loaded: 0, failed: ['N172'] });
+    expect(failedRoles.has('N172')).toBe(true);
+    expect(lines()).toEqual(['arena: role N172 theme christmas uses placeholder (failed)']);
+    for (const index of [404, '{not json', { roles: ['V001'] }, [1, 2]]) {
+      setArtTheme(NORMAL);
+      serve(index);
+      setArtTheme(XMAS);
+      await preloadArt(['V001']);
+      expect(await stripBlob('V001', 'run')!.text(), String(index)).toBe('sprites');
+    }
+  });
+
+  it('AC-FE-03 b: a pick bumps the generation, clears the store and failed set, and drops late answers and progress of the earlier pick', async () => {
+    let release!: () => void;
+    serve(['V001'], [], [], new Promise<void>((r) => (release = r)));
+    const g1 = setArtTheme(XMAS);
+    const progress: number[] = [];
+    const old = preloadArt(['V001', 'W076'], (l) => progress.push(l));
+    const g2 = setArtTheme(NORMAL);
+    expect(g2).toBe(g1 + 1);
+    expect(setArtTheme(NORMAL)).toBe(g2); // the theme already picked: nothing happens
+    release();
+    await old;
+    expect(progress).toEqual([]);
+    expect(stripBlob('V001', 'run')).toBeUndefined();
+    await preloadArt(['V001']);
+    expect(await stripBlob('V001', 'run')!.text()).toBe('sprites');
+    serve([], [], ['V001/run']);
+    setArtTheme(XMAS);
+    await preloadArt(['V001']);
+    expect(failedRoles.has('V001')).toBe(true);
+    setArtTheme(NORMAL);
+    expect(failedRoles.has('V001')).toBe(false);
+    expect(stripBlob('V001', 'run')).toBeUndefined();
   });
 });

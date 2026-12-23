@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex, SCENE } from '../styles/scene';
-import { drawScenery, FENCE_TOP, TRACK_TOP, W } from './scenery-draw';
+import { COLOR, drawScenery, FENCE_TOP, TRACK_TOP, W } from './scenery-draw';
+import { themeById } from '../styles/themes';
+import arenaSource from './arena.ts?raw';
 import { SCENERY_PX } from './scenery';
 
 /** A Graphics stand-in that records every fill with its colour. */
@@ -143,5 +145,52 @@ describe('the blend front (RV-FE-S1-04, RV-UX-Sa-01, decision 36)', () => {
     }
     expect(draw(0.799, 0, true).some((f) => s4Far.includes(f.c))).toBe(true);
     expect(draw(0.801, 0, true).some((f) => s5Far.includes(f.c))).toBe(true);
+  });
+});
+
+describe('WI-20261222-01 scenery by theme (FR-186, CH-01)', () => {
+  const XMAS = themeById('christmas')!;
+  const NORMAL = themeById('normal')!;
+  it('AC-FE-09: the Verification finish line is signal yellow under every theme; the ring centre reads the theme road', () => {
+    for (const t of [NORMAL, XMAS]) {
+      const { g, fills } = recorder();
+      drawScenery(g, { center: 0.99, span: 0.05 }, true, 0, 'signal', 0, false, t);
+      const line = fills.filter((f) => f.y === TRACK_TOP && f.w === SCENERY_PX && f.c === COLOR.signal);
+      expect(line.length, t.id).toBe(1);
+    }
+    expect(arenaSource).not.toMatch(/COLOR\.road\b/);
+  });
+
+  it('AC-FE-09: the track, lane lines, dither and foreground take the theme colours; Normal draws as before', () => {
+    const fillsOf = (t?: typeof XMAS) => {
+      const { g, fills } = recorder();
+      drawScenery(g, { center: 0.3, span: 0.05 }, true, 0, 'checker', 0, false, t);
+      return fills;
+    };
+    expect(fillsOf(NORMAL)).toEqual(fillsOf());
+    const x = fillsOf(XMAS).map((f) => f.c);
+    for (const k of ['road', 'roadDark', 'laneLine', 'field', 'treeDark'] as const) {
+      expect(x, k).toContain(hex(XMAS.colors[k]));
+      expect(x, k).not.toContain(hex(NORMAL.colors[k]));
+    }
+    expect(x).toContain(hex(XMAS.palettes[1].ground[0]));
+  });
+});
+
+describe('WI-20261222-01 canvas rims (AC-FE-08 a, FR-188, A-566)', () => {
+  const XMAS = themeById('christmas')!;
+  const NORMAL = themeById('normal')!;
+  const rims = (t: typeof XMAS, center: number) => {
+    const { g, fills } = recorder();
+    drawScenery(g, { center, span: 0.05 }, true, 0, 'checker', 0, false, t);
+    return fills.filter((f) => f.c === COLOR.muted);
+  };
+  it('AC-FE-08: under Christmas the marker posts and the arch board plate get a 1 px muted rim; under Normal none', () => {
+    // a 10% marker post at 0.1, the start arch at 0.02, the finish arch at 0.99
+    const post = rims(XMAS, 0.1).filter((f) => f.y === TRACK_TOP - SCENERY_PX * 6 - 1);
+    expect(post.length).toBeGreaterThan(0);
+    for (const f of post) expect(f.w).toBeCloseTo(SCENERY_PX * 2 + 2, 6);
+    for (const c of [0.02, 0.99]) expect(rims(XMAS, c).some((f) => f.h === SCENERY_PX * 5 + 6), `arch at ${c}`).toBe(true);
+    for (const c of [0.02, 0.1, 0.5, 0.99]) expect(rims(NORMAL, c)).toEqual([]); // not S2: the egret's shade is the same lavender
   });
 });

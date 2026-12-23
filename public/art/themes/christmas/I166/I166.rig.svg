@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#12100a" data-rig-scale="1.00">
+  <!-- Christmas copy (WI-20261222-01): shared Santa hat by tools/art/hat_rig.py, rig scale 1.00. Code-drawn, no image model. --><!-- I166 Plague Carrier. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 6. Hunched peasant, grubby mustard tunic, cloth over nose and mouth, small cage with a rat. -->
+  <style>.c-out{stroke:#12100a;stroke-width:1} .c-skin{fill:#c8a080} .c-skin-sh{fill:#9a7a60} .c-hair{fill:#6a5a48} .c-tunic{fill:#c4a03a} .c-tunic-sh{fill:#94761e} .c-dirt{fill:#7a6a3a} .c-cloth{fill:#8a9a6a} .c-pants{fill:#6a5e50} .c-cage{fill:#4a4440} .c-rat{fill:#8a8680} .c-ink{fill:#12100a} .c-pink{fill:#e8a0a0}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="thigh_b" data-pivot="31 37" data-z="10"><rect class="c-pants c-out" x="29.25" y="35.5" width="4" height="12" rx="1.75" /><g id="shin_b" data-pivot="31 47"><rect class="c-pants c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5" /><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-dirt c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="arm_b" data-pivot="32 25" data-z="5"><rect class="c-tunic-sh c-out" x="30.25" y="24" width="3.5" height="6.5" rx="1.6" /><g id="fore_b" data-pivot="32 30"><rect class="c-skin-sh c-out" x="30.25" y="29.25" width="3.25" height="6.5" rx="1.6" /></g></g>
+      <path data-z="30" class="c-tunic c-out" d="M27 26 C27 23 29 22 32.5 22 C36 22 38 24 38 27 L37.5 38.5 L27.5 38.5 Z" /><rect data-z="31" class="c-dirt" x="29" y="30" width="2" height="1.6" /><rect data-z="31" class="c-dirt" x="34" y="34" width="2.2" height="1.4" /><rect data-z="31" class="c-tunic-sh" x="27.5" y="33" width="10" height="1" />
+      <g id="head" data-pivot="34 23" data-z="40"><circle class="c-skin c-out" cx="35.5" cy="18" r="5.5" />
+        <path data-z="41" class="c-hair c-out" d="M30 20 C29.5 14 32 12.3 35.5 12.3 C38.5 12.3 41 13.6 41 15.5 L35 15 L32.5 16.5 L32.2 20.5 Z" />
+        <path data-z="42" class="c-cloth c-out" d="M34.5 18.5 L41.5 18.2 C41.5 21.2 39.5 23 36.5 23 C35 22.5 34.5 20.5 34.5 18.5 Z" /><rect data-z="43" class="c-ink" x="38.4" y="16.4" width="1.4" height="1.3" /><g id="santa-hat" data-z="49" transform="translate(35.6 15) rotate(-4) scale(1)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="35 25" data-z="60"><rect class="c-tunic c-out" x="33.25" y="24" width="3.5" height="6.5" rx="1.6" /><g id="fore_f" data-pivot="35 30"><rect class="c-skin c-out" x="33.4" y="29.25" width="3.25" height="6.5" rx="1.6" />
+        <g id="cage" data-pivot="35 36" data-z="62"><path class="c-cage c-out" d="M35 35 L35.6 34 L36.2 35 Z" /><rect class="c-cage c-out" x="33.5" y="35.5" width="6" height="5" rx="1.4" /><rect data-z="63" class="c-tunic" x="34.3" y="36.4" width="4.4" height="3.3" /><ellipse data-z="64" class="c-rat" cx="36.5" cy="38.6" rx="1.6" ry="1" /><rect data-z="65" class="c-pink" x="37.9" y="38.2" width="0.8" height="0.6" /><rect data-z="66" class="c-cage" x="35.3" y="35.8" width="0.6" height="4.5" /><rect data-z="66" class="c-cage" x="37.3" y="35.8" width="0.6" height="4.5" /></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 37" data-z="50"><rect class="c-pants c-out" x="31" y="35.5" width="4" height="12" rx="1.75" /><g id="shin_f" data-pivot="33 47"><rect class="c-pants c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5" /><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-dirt c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+  </g></g></svg>

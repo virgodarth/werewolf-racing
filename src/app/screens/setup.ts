@@ -3,7 +3,7 @@ import type { Snapshot } from '../../engine';
 import type { AppContext, Screen } from '../context';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { FILES, TRACKS, type TrackId } from '../audio/tunes';
-import { DEFAULT_CLOCK, PRESETS } from '../options';
+import { DEFAULT_CLOCK, PRESETS, themeOptions } from '../options';
 import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
 import { fill, joinLines, type AppStrings, type Lang } from '../strings';
 
@@ -101,6 +101,19 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     music.dispatchEvent(new Event('change'));
   });
   musicRow.append(musicLabel, music);
+  // WI-20261222-01 FR-170, A-541: the theme, a native select on its own row after the music row; labels from the list.
+  const themeRow = el('div', 'music-row theme-row');
+  const themeLabel = texts.bind(el('label', 'field-label'), 'theme_label');
+  const theme = el('select', 'music-select');
+  theme.id = 'setup-theme';
+  themeLabel.htmlFor = theme.id;
+  const themeTexts = (lang: Lang) => theme.replaceChildren(...themeOptions(lang).map(({ id, label }) => Object.assign(el('option', undefined, label), { value: id })));
+  themeTexts(ctx.lang);
+  theme.addEventListener('change', () => {
+    ctx.options.set({ theme: theme.value }); // options.set refuses an unknown id
+    ctx.act.pickTheme();
+  });
+  themeRow.append(themeLabel, theme);
   // v2 FR-130, NFR-60: the file track's loading or failure line, a polite live region by the dropdown.
   const musicStatus = el('p', 'help music-status');
   musicStatus.id = 'setup-music-status';
@@ -128,7 +141,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   dealRow.append(deal, reason);
   const live = el('div', 'sr-only');
   live.setAttribute('aria-live', 'polite');
-  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
+  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, themeRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
 
   const preview = el('aside', 'preview');
   const previewTitle = texts.bind(el('h2'), 'preview_title');
@@ -294,6 +307,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       const kept = snap.lastSetup?.clockSeconds;
       showRules.checked = ctx.options.get().showRules;
       music.value = ctx.options.get().tune; // FR-146: the session's pick, the first track on a fresh load
+      theme.value = ctx.options.get().theme;
       choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
       root.hidden = false;
       onInput();
@@ -308,6 +322,8 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      themeTexts(lang);
+      theme.value = ctx.options.get().theme;
       render();
     },
   };

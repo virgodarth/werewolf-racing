@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140c">
+  <!-- Christmas copy (WI-20261222-01, from the approved concept sheet; outfit kit art/work/kit): Santa cap, crimson capelet, green scarf. Code-drawn, no image model. --><!-- W078 Dire Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Bulkiest wolf, spiked collar, broken chain. -->
+  <style>.c-out{stroke:#1e140c;stroke-width:1} .c-fur{fill:#6a4429} .c-fur-sh{fill:#482d1a} .c-muzzle{fill:#9a7350} .c-iron{fill:#6f757d} .c-iron-hi{fill:#a3aab3} .c-rust{fill:#8a4a24} .c-eye{fill:#f2d03a} .c-ink{fill:#1e140c}
+    .c-x0{fill:#c8102e} .c-x1{fill:#f4f6f7} .c-x2{fill:#1b4d3e} .c-x3{fill:#d4af37}
+  </style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 37">
+    <g id="tail" data-pivot="25 35" data-z="4"><path class="c-fur-sh c-out" d="M26 34 C20 35 16 33 14 29 C17 30 19.5 29.5 21 28.5 C22 31 24 32 26.5 32 Z" /></g>
+    <g id="thigh_b" data-pivot="29.5 37" data-z="10"><rect class="c-fur-sh c-out" x="26.5" y="35" width="6.5" height="13" rx="3" />
+      <g id="shin_b" data-pivot="29.5 48"><rect class="c-fur-sh c-out" x="27" y="47.25" width="5.5" height="11.75" rx="2.5" />
+        <g id="foot_b" data-pivot="29.5 59" data-z="11"><rect class="c-fur-sh c-out" x="26.5" y="57.5" width="9" height="3.5" rx="1.5" /></g><rect data-z="1" class="c-x1 c-out" x="26.6" y="53.5" width="6.3" height="1.9" rx="0.8" /></g></g>
+    <g id="torso" data-pivot="31 37">
+      <g id="arm_b" data-pivot="29 24" data-z="5"><rect class="c-fur-sh c-out" x="26.5" y="22.5" width="5.5" height="9" rx="2.7" />
+        <g id="fore_b" data-pivot="29 31"><rect class="c-fur-sh c-out" x="26.75" y="30.25" width="5" height="7.5" rx="2.5" /></g></g>
+      <path data-z="30" class="c-fur c-out" d="M23.5 25 C23.5 20 27.5 18.5 32 19 C37.5 19.5 40.5 22 40 27 L38.5 37.5 L25 37.5 Z" />
+      <path data-z="31" class="c-muzzle" d="M34 21 C37.5 21.5 39 23 38.8 26.5 L37.5 31 L34 31 Z" />
+      <g id="head" data-pivot="33 20" data-z="40">
+        <path class="c-fur c-out" d="M27 15 C27 10.5 30.5 8.5 34.5 9 C38 9.5 40 11.5 40.5 13 L46 14 C47.5 14.5 47.5 17.5 46 18 L40 19.5 C38.5 21 36 21.5 33 21.2 C29.5 20.8 27 18.5 27 15 Z" />
+        <path data-z="41" class="c-muzzle" d="M40 17 L46 16.6 L45.6 17.6 L40.4 18.8 Z" />
+        <path data-z="39" class="c-fur-sh c-out" d="M29 10.5 L30 6.5 L32.5 9.5 Z" /><path data-z="42" class="c-fur c-out" d="M32.5 9.2 L34.5 6 L36 9.6 Z" />
+        <rect data-z="44" class="c-eye" x="37.5" y="12.5" width="1.5" height="1.2" /><rect data-z="45" class="c-ink" x="46" y="14.5" width="1.5" height="1.5" /><g id="xmas-cap" data-z="47" transform="translate(33 11) scale(0.85)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <rect data-z="46" class="c-iron c-out" x="27.5" y="19" width="11" height="3" rx="1" />
+      <path data-z="47" class="c-iron-hi" d="M29 19 L30 17 L31 19 Z M33 19 L34 17 L35 19 Z M36.5 19 L37.5 17 L38.3 19 Z" />
+      <g id="chain" data-pivot="31 22" data-z="48"><rect class="c-iron c-out" x="30.5" y="22" width="1.5" height="2.5" /><rect class="c-iron c-out" x="30.5" y="25" width="1.5" height="2.5" /><rect class="c-rust c-out" x="30.5" y="28" width="1.5" height="2" /></g>
+      <g id="arm_f" data-pivot="33 24" data-z="60"><rect class="c-fur c-out" x="30.25" y="22.5" width="5.5" height="9" rx="2.7" />
+        <g id="fore_f" data-pivot="33 31"><rect class="c-fur c-out" x="30.5" y="30.25" width="5" height="7.5" rx="2.5" /></g></g>
+    <path data-z="33" class="c-x0 c-out" d="M27.5 21.5 L37 21.5 L39 28 L26 28 Z" /><rect data-z="34" class="c-x1 c-out" x="25.8" y="27.3" width="13.4" height="2" rx="0.9" /><rect data-z="34" class="c-x1 c-out" x="29" y="20.6" width="7" height="2" rx="0.9" /><rect data-z="35" class="c-x2 c-out" x="29.8" y="20.4" width="7.2" height="2.6" rx="1" /><path data-z="35" class="c-x2 c-out" d="M34.6 22.5 L36.6 22.5 L36.3 28.5 L34.8 28.5 Z" /><rect data-z="36" class="c-x3" x="34.9" y="27.4" width="1.4" height="0.7" /></g>
+    <g id="thigh_f" data-pivot="32 37" data-z="50"><rect class="c-fur c-out" x="29" y="35" width="6.5" height="13" rx="3" />
+      <g id="shin_f" data-pivot="32 48"><rect class="c-fur c-out" x="29.5" y="47.25" width="5.5" height="11.75" rx="2.5" />
+        <g id="foot_f" data-pivot="32 59" data-z="51"><rect class="c-fur c-out" x="29" y="57.5" width="9" height="3.5" rx="1.5" /></g><rect data-z="1" class="c-x1 c-out" x="29.1" y="53.5" width="6.3" height="1.9" rx="0.8" /></g></g>
+  </g></g></svg>

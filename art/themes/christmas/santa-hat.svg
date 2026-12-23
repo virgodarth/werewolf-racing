@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="10" viewBox="-9 -8 16 10" data-codeart="part.v1">
+  <!-- Shared Santa hat for the Christmas theme (WI-20261222-01, FR-177, A-545). Code-drawn, no image model.
+       Origin (0 0) is the bottom centre of the fur brim; the figure faces right, so the tip droops back (left).
+       hat_rig.py copies the one group below into a rig's head bone with a per-role transform.
+       It carries no role's identity colour, and its outline uses the rig's own c-out class. -->
+  <g id="santa-hat">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z"/>
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z"/>
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z"/>
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6"/>
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2"/>
+  </g>
+</svg>

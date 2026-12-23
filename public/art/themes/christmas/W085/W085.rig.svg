@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1a0e0c">
+  <!-- Christmas copy (WI-20261222-01, from the approved concept sheet; outfit kit art/work/kit): Santa cap, crimson coat with fur cuffs and hem. Code-drawn, no image model. --><!-- W085 Pack Regent. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Tawny wolf in a long burgundy regent coat, gold epaulettes, monocle, sealed decree scroll. -->
+  <style>.c-out{stroke:#1a0e0c;stroke-width:1} .c-fur{fill:#b88a52} .c-fur-sh{fill:#8a6236} .c-coat{fill:#a8102a} .c-coat-sh{fill:#76091c} .c-gold{fill:#e4b440} .c-paper{fill:#efe2c0} .c-seal{fill:#b82030} .c-glass{fill:#d8f0f8} .c-ink{fill:#1a0e0c}
+    .c-x0{fill:#f4f6f7} .c-x1{fill:#c8102e}
+  </style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 36">
+    <g id="thigh_b" data-pivot="30 36" data-z="10"><rect class="c-coat-sh c-out" x="27.75" y="34" width="4.5" height="13.5" rx="2" />
+      <g id="shin_b" data-pivot="30 47"><rect class="c-fur-sh c-out" x="28.25" y="46.25" width="3.5" height="12.75" rx="1.75" />
+        <g id="foot_b" data-pivot="30 59" data-z="11"><rect class="c-fur-sh c-out" x="27.75" y="57.5" width="7.5" height="3.5" rx="1.5" /></g></g></g>
+    <g id="torso" data-pivot="31 36">
+      <g id="coattail" data-pivot="28 34" data-z="8"><path class="c-coat-sh c-out" d="M26.5 33 L31 33 L30 48 L24.5 47 Z" /><rect data-z="9" class="c-x0 c-out" x="24.3" y="46.2" width="6.9" height="2.2" rx="0.9" /></g>
+      <g id="arm_b" data-pivot="30 23" data-z="5"><rect class="c-coat-sh c-out" x="28" y="21.5" width="4" height="9" rx="2" />
+        <g id="fore_b" data-pivot="30 30"><rect class="c-coat-sh c-out" x="28" y="29.25" width="4" height="7.5" rx="2" /><rect data-z="1" class="c-x0 c-out" x="27.6" y="34.35" width="4.8" height="1.9" rx="0.8" /></g></g>
+      <rect data-z="30" class="c-coat c-out" x="26.5" y="19.5" width="11" height="17" rx="2.5" /><rect data-z="31" class="c-gold" x="35.5" y="21" width="1" height="1" /><rect data-z="31" class="c-gold" x="35.5" y="25" width="1" height="1" /><rect data-z="31" class="c-gold" x="35.5" y="29" width="1" height="1" />
+      <g id="head" data-pivot="33 19" data-z="40">
+        <path class="c-fur c-out" d="M27.5 14.5 C27.5 9.5 31 7.5 34.5 8 C37.5 8.5 39 10.5 39.5 12 L45.5 13.5 C46.5 14 46.5 16 45.5 16.5 L39.5 18 C38 19.5 36 20.2 33 20 C29.5 19.5 27.5 17.5 27.5 14.5 Z" />
+        <path data-z="39" class="c-fur-sh c-out" d="M29 9.5 L29.7 5 L33 8 Z" /><path data-z="42" class="c-fur c-out" d="M32 8.5 L34 4.5 L36 8.5 Z" />
+        <circle data-z="44" class="c-glass c-out" cx="37.5" cy="12.5" r="1.6" /><rect data-z="45" class="c-ink" x="37" y="12" width="1" height="1" /><rect data-z="45" class="c-gold" x="36.5" y="14" width="0.6" height="3" /><rect data-z="45" class="c-ink" x="45" y="13.5" width="1.5" height="1.5" /><g id="xmas-cap" data-z="47" transform="translate(32 11) scale(0.85)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="33 23" data-z="60"><rect class="c-coat c-out" x="31" y="21.5" width="4" height="9" rx="2" /><rect data-z="61" class="c-gold c-out" x="29.5" y="19.5" width="6" height="2" rx="0.8" />
+        <g id="fore_f" data-pivot="33 30"><rect class="c-coat c-out" x="31" y="29.25" width="4" height="6" rx="2" /><rect class="c-fur c-out" x="31.25" y="34.5" width="3.5" height="2.5" rx="1" />
+          <g id="decree" data-pivot="33 35" data-z="62"><rect class="c-paper c-out" x="34" y="34" width="7" height="2.8" rx="1.2" /><circle data-z="63" class="c-seal c-out" cx="38" cy="37.5" r="1.2" /></g><rect data-z="1" class="c-x0 c-out" x="30.6" y="32.85" width="4.8" height="1.9" rx="0.8" /></g></g>
+    <rect data-z="36" class="c-x1 c-out" x="31.8" y="19.8" width="3.4" height="1.7" /></g>
+    <g id="thigh_f" data-pivot="32 36" data-z="50"><rect class="c-coat c-out" x="29.75" y="34" width="4.5" height="13.5" rx="2" />
+      <g id="shin_f" data-pivot="32 47"><rect class="c-fur c-out" x="30.25" y="46.25" width="3.5" height="12.75" rx="1.75" />
+        <g id="foot_f" data-pivot="32 59" data-z="51"><rect class="c-fur c-out" x="29.75" y="57.5" width="7.5" height="3.5" rx="1.5" /></g></g></g>
+  </g></g></svg>

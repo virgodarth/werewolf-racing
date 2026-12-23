@@ -3,6 +3,7 @@
 // (src/styles/scene.ts, scenery-draw.ts COLOR); the HTML marks' CSS in tokens.css and arena.css is checked against them below (RV-FE-S5-03).
 import { describe, expect, it } from 'vitest';
 import { SCENE } from '../styles/scene';
+import { THEMES, normalTheme, type Theme } from '../styles/themes';
 import { COLOR } from './scenery-draw';
 import tokensCss from '../styles/tokens.css?raw';
 import arenaCss from '../styles/arena.css?raw';
@@ -27,12 +28,15 @@ const PLATE = rgb(COLOR.plate);
 const WHITE = rgb(COLOR.white);
 const SIGNAL = rgb(COLOR.signal);
 const MUTED = rgb(COLOR.muted); // the bar bridge icon and the role line's muted lavender (tokens.css --color-muted-on-plate)
-const SETTINGS = [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5] as const;
-/** Every colour a setting draws behind the tags and marks, plus the track's. */
-const GROUNDS: RGB[] = [
-  ...SETTINGS.flatMap((s) => [...s.sky, ...s.far, ...s.ground, ...s.props, s.fence].map(rgb)),
-  ...[COLOR.road, COLOR.roadDark, COLOR.speck, COLOR.laneLine].map(rgb),
+/**
+ * Every colour a setting draws behind the tags and marks, plus the track's, for every theme (WI-20261222-01 NFR-85 a:
+ * today's thresholds hold under each theme; Normal's are today's SCENE and COLOR values).
+ */
+const groundsOf = (t: Theme): RGB[] => [
+  ...t.palettes.flatMap((s) => [...s.sky, ...s.far, ...s.ground, ...s.props, s.fence].map(rgb)),
+  ...[t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine].map(rgb),
 ];
+const GROUNDS: RGB[] = THEMES.flatMap(groundsOf);
 const plate92 = (g: RGB) => over(PLATE, 0.92, g);
 const worst = (f: (g: RGB) => number) => Math.min(...GROUNDS.map(f));
 
@@ -107,5 +111,36 @@ describe('the CSS the HTML marks use equals the colours computed above (RV-FE-S5
   it('RV-UX-Sb-03: the pointer has a 1 stage px (1.5 px at 1080p) plate edge on all four sides', () => {
     const f = arenaCss.match(/\.ar-tag\.ptr-down::after \{[^}]*filter:([^;]+);/)?.[1] ?? '';
     for (const off of ['1px 0 0', '-1px 0 0', '0 1px 0', '0 -1px 0']) expect(f).toContain(`drop-shadow(${off} var(--color-plate))`);
+  });
+});
+
+describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () => {
+  const N = normalTheme();
+  /** The colours a theme defines for itself: a slot equal to Normal's (a fallback, FR-187) is held to the Normal tests. */
+  const own = (t: Theme): string[] => {
+    const out: string[] = [];
+    t.palettes.forEach((p, i) => {
+      const q = N.palettes[i]!;
+      for (const k of ['sky', 'far', 'ground', 'props'] as const) p[k].forEach((c, j) => c !== q[k][j] && out.push(c));
+      if (p.fence !== q.fence) out.push(p.fence);
+    });
+    for (const [k, v] of Object.entries(t.colors)) if (v !== N.colors[k as keyof Theme['colors']]) out.push(v);
+    const d = t.decorColors;
+    if (d) out.push(d.snow, d.star, d.tree, d.trunk, ...d.lights, d.garland, d.bow);
+    return out;
+  };
+  it('AC-FE-08 b: for each theme with tagRim, the 92% plate or the muted rim reaches 3:1 against every colour it defines', () => {
+    const rimmed = THEMES.filter((t) => t.tagRim);
+    expect(rimmed.length).toBeGreaterThan(0);
+    for (const t of rimmed) {
+      for (const c of own(t)) {
+        const g = rgb(c);
+        expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), `${t.id} ${c}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+  it('AC-FE-08 b: Normal has no rim and defines nothing of its own', () => {
+    expect(N.tagRim).toBe(false);
+    expect(own(N)).toEqual([]);
   });
 });

@@ -90,6 +90,8 @@ export class Residency {
   private readonly pending = new Set<string>();
   private readonly broken = new Set<string>();
   private closed = false;
+  /** Bumped by reset: a create from an earlier generation is removed when it lands (WI-20261222-01 FR-175). */
+  private gen = 0;
 
   constructor(
     private readonly host: TextureHost,
@@ -125,16 +127,18 @@ export class Residency {
       while (this.used() + bytesOf(k) > CAP_BYTES) if (!this.evictOne(now)) { room = false; break; }
       if (!room) return;
       this.pending.add(k);
+      const gen = this.gen;
       this.host.create(k, blob).then(
         () => {
           this.pending.delete(k);
           if (this.closed) return; // destroyed while in flight (RV-FE-10)
+          if (gen !== this.gen) return this.host.remove(k); // made from the last theme's bytes
           this.resident.set(k, now);
           this.createdSinceFrame = true;
         },
         (e: unknown) => {
           this.pending.delete(k);
-          if (this.closed) return;
+          if (this.closed || gen !== this.gen) return;
           this.broken.add(k);
           console.warn(`arena: texture ${k} failed: ${e instanceof Error ? e.message : String(e)}`);
         },
@@ -191,6 +195,14 @@ export class Residency {
     this.peakTextureBytes = Math.max(this.peakTextureBytes, this.host.totalBytes());
     if (frameMs > 50 && this.createdSinceFrame) this.uploadLongFrames++;
     this.createdSinceFrame = false;
+  }
+
+  /** A theme pick (FR-175): drops every role strip, keeps the placeholder set, forgets broken strips; stays open. */
+  reset(): void {
+    this.gen++;
+    for (const k of this.resident.keys()) this.host.remove(k);
+    this.resident.clear();
+    this.broken.clear();
   }
 
   /** Removes every strip this residency created (destroy). */
