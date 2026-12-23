@@ -132,6 +132,7 @@ for (const lang of ['vi', 'en'] as const) {
     };
     await reach(page, 'setup', lang);
     await check('setup');
+    await evidence(page, `setup-dressed-empty-${lang}`);
     await toReady(page, names(12), 30);
     await raceToPodium(page);
     await check('podium');
@@ -140,6 +141,23 @@ for (const lang of ['vi', 'en'] as const) {
     await check('results');
   });
 }
+
+test('greeting: a failed theme index (CR-02) still gets the words, greeting and décor on setup and the podium (A-578)', async ({ page }) => {
+  test.skip(!XMAS.parts.greeting || !XMAS.parts.wording, 'shipped off');
+  test.setTimeout(180_000);
+  await page.route('**/art/themes/*/index.json', (r) => r.abort());
+  await reach(page, 'setup');
+  await expect(line(page, 'setup')).toHaveText(XMAS.greeting!.vi);
+  await expect(screen(page, 'setup').getByRole('heading', { level: 1 })).toHaveText(WORDS.vi.setup_title);
+  if (XMAS.parts.setupDecor) await expect(screen(page, 'setup').getByTestId('screen-decor')).toHaveCount(1);
+  await toReady(page, names(12), 30);
+  await raceToPodium(page);
+  const p = screen(page, 'podium');
+  await expect(p.getByRole('heading', { level: 1 })).toHaveText(WORDS.vi.podium);
+  await expect(line(page, 'podium')).toHaveText(XMAS.greeting!.vi);
+  if (XMAS.parts.podiumDecor) await expect(p.getByTestId('screen-decor')).toHaveCount(1);
+  await evidence(page, 'podium-dressed-error-vi');
+});
 
 test('greeting: the line switches with the interface language (AC-FE-16, Q-06)', async ({ page }) => {
   test.skip(!XMAS.parts.greeting, 'shipped off');
