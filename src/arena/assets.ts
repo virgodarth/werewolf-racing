@@ -89,16 +89,19 @@ const fetchSet = async (folder: string, roleId: string) => {
 
 /** The theme set if listed, else (or on failure) the normal set; logs once when the role is not on its theme set (FR-174). */
 async function loadRole(roleId: string, ids: ReadonlySet<string>): Promise<{ folder: string; blobs: Record<Anim, Blob> }> {
-  if (theme.folder === NORMAL_FOLDER) return fetchSet(NORMAL_FOLDER, roleId);
+  const t = theme; // RV-fe-1-03: the pick this load belongs to, even if the host picks again while it runs
+  const g = generation;
+  if (t.folder === NORMAL_FOLDER) return fetchSet(NORMAL_FOLDER, roleId);
   const why = ids.has(roleId) ? 'failed' : 'unlisted';
   if (why === 'failed') {
     try {
-      return await fetchSet(theme.folder, roleId);
+      return await fetchSet(t.folder, roleId);
     } catch {
-      // falls back to the normal set below
+      // falls back to the normal set below, unless a later pick has dropped this load
+      if (g !== generation) throw Object.assign(new Error('dropped'), { logged: true });
     }
   }
-  const tag = `arena: role ${roleId} theme ${theme.id} uses`;
+  const tag = `arena: role ${roleId} theme ${t.id} uses`;
   try {
     const set = await fetchSet(NORMAL_FOLDER, roleId);
     (why === 'failed' ? console.warn : console.info)(`${tag} normal (${why})`);
