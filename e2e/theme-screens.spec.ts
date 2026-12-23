@@ -291,7 +291,8 @@ for (const reduced of [false, true])
 const probe = (page: Page, kind: Kind) =>
   page.evaluate((k) =>
     [...document.querySelectorAll<HTMLElement>(`[data-screen=${k}] *`)]
-      .filter((e) => !e.closest('[data-testid=screen-decor]') && !e.closest('[data-testid=greeting-line]'))
+      // a results row's text depends on how far each runner got when the race was skipped, so only the row box counts
+      .filter((e) => !e.closest('[data-testid=screen-decor]') && !e.closest('[data-testid=greeting-line]') && !e.closest('.results-row > *'))
       .map((e) => {
         const r = e.getBoundingClientRect();
         const cs = getComputedStyle(e);
@@ -304,13 +305,24 @@ const decorHits = (page: Page, kind: Kind) =>
   page.evaluate((k) => {
     const root = document.querySelector(`[data-screen=${k}]`)!;
     const shapes = [...root.querySelectorAll('[data-testid=screen-decor] svg > *')].map((s) => s.getBoundingClientRect());
+    // the part of a box its scrolling ancestors show (a row scrolled out of the results list is not under the décor)
+    const visible = (e: Element): DOMRect => {
+      let r = e.getBoundingClientRect();
+      for (let a = e.parentElement; a; a = a.parentElement) {
+        if (getComputedStyle(a).overflowY === 'visible') continue;
+        const c = a.getBoundingClientRect();
+        const x = Math.max(r.left, c.left), y = Math.max(r.top, c.top);
+        r = new DOMRect(x, y, Math.max(0, Math.min(r.right, c.right) - x), Math.max(0, Math.min(r.bottom, c.bottom) - y));
+      }
+      return r;
+    };
     const own = (e: Element) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
     const boxes = [...root.querySelectorAll<HTMLElement>('*')]
       .filter((e) => !e.closest('[data-testid=screen-decor]') && e.offsetParent !== null)
       .filter((e) => own(e) || e.matches('button, input, select, textarea, canvas'))
-      .map((e) => ({ what: `${e.tagName}.${e.className} ${(e.textContent ?? '').slice(0, 30)}`, r: e.getBoundingClientRect() }));
+      .map((e) => ({ what: `${e.tagName}.${e.className} ${(e.textContent ?? '').slice(0, 30)}`, r: visible(e) }));
     const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    return boxes.filter((b) => shapes.some((s) => meet(s, b.r))).map((b) => b.what);
+    return boxes.filter((b) => b.r.width > 0 && b.r.height > 0 && shapes.some((s) => meet(s, b.r))).map((b) => b.what);
   }, kind);
 
 const DECOR = [

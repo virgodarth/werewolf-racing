@@ -106,16 +106,15 @@ function village(c: DecorColors, x0: number, base: number, o: { ground: boolean;
 }
 
 /** Design spec "Screens and states": setup inside the header band; podium and results low at the bottom right. */
-const SCENES: Partial<Record<DressKind, { h: number; draw: (c: DecorColors) => Shape[] }>> = {
+const SCENES: Record<DressKind, { h: number; draw: (c: DecorColors) => Shape[] }> = {
   setup: { h: 64, draw: (c) => [...moon(c, 1234, 30, 16), ...bright(c, 1180, 16), ...village(c, 904, 64, { ground: false, low: true, tiers: 3 }), ...flakes(c, 880, 4, 400, 56, 12, 9)] },
   podium: { h: 720, draw: (c) => [...moon(c, 1200, 590, 26), ...bright(c, 1092, 566), ...village(c, 836, 704, { ground: true, low: false, tiers: 5 }), ...flakes(c, 816, 540, 464, 160, 18, 3)] },
+  results: { h: 720, draw: (c) => [...moon(c, 1206, 648, 18), ...bright(c, 1120, 640), ...village(c, 836, 712, { ground: true, low: true, tiers: 4 }), ...flakes(c, 816, 628, 464, 84, 14, 5)] },
 };
 
 /** The décor layer for `kind`: one aria-hidden, pointer-events-free box (app.css) holding one SVG. */
-function decor(kind: DressKind, c: DecorColors): HTMLElement | null {
-  const scene = SCENES[kind];
-  if (!scene) return null;
-  const { h, draw } = scene;
+function decor(kind: DressKind, c: DecorColors): HTMLElement {
+  const { h, draw } = SCENES[kind];
   const layer = el('div', `screen-decor decor-${kind}`);
   layer.dataset.testid = 'screen-decor';
   layer.setAttribute('aria-hidden', 'true');
@@ -134,7 +133,7 @@ export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: La
   const c = theme.decorColors;
   if (theme.parts[PART[kind]] && c) {
     const layer = decor(kind, c);
-    if (layer) (kind === 'setup' ? host.querySelector('header') ?? host : host).prepend(layer);
+    (kind === 'setup' ? host.querySelector('header') ?? host : host).prepend(layer);
   }
   if (!theme.parts.greeting || !theme.greeting) return;
   const line = el('p', `greeting-line greeting-${kind}`, theme.greeting[lang]);
