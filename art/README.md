@@ -150,6 +150,72 @@ These rules apply to every concept, rig and anim file (A-92):
 - Call no image model.
 - Keep the sheet's characters as style reference until Virgo rules otherwise. They do not ship as assets.
 
+## Theme sets
+
+A theme set is a copy of one role's sprites in another look, at `public/art/themes/<theme>/<id>/` (WI-20261222-01, [ADR-011](../docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)). It holds the same files as a normal set, is made on the same code-drawn route and carries the same disclosure, `code-drawn, no image model`. Never edit `public/art/sprites/` to make one. Christmas has 195 sets: 75 outfits, which follow the role's [concept sheet](#christmas-concept-sheets), and 120 Santa hats.
+
+The role's anim file is the normal one, unchanged.
+
+### Draw the rig
+
+- **Outfit:** copy `public/art/sprites/ID/ID.rig.svg` to a folder under `art/work/`, keep its file name and edit the costume by hand from `art/concept-sheets/ID/sheet.webp`.
+- **Santa hat:** `tools/art/hat_rig.py` copies the normal rig and puts the shared `art/themes/christmas/santa-hat.svg` inside the `head` bone. `--rig-scale` shrinks the whole figure about its feet when there is no room above the head. The tool refuses a value below 0.90 or above 1.00.
+
+```bash
+.venv-art/bin/python tools/art/hat_rig.py public/art/sprites/ID/ID.rig.svg \
+  --out art/work/rigs/ID/ID.rig.svg --at X Y --hat-scale 1.0 --rotate 0 --rig-scale 1.0
+```
+
+### Pack and stage
+
+Render the rig with `rig_animate.py --route pixel` into a new folder under `art/work/render/christmas/`, then pack it. Outfits go to `art/work/staging/christmas/` and add `--sheet`. Hats go to `art/work/staging/christmas-hats/` and leave it out.
+
+```bash
+.venv-art/bin/python tools/art/code_pack.py ID RENDER_DIR --out art/work/staging/christmas/ID \
+  --theme christmas --source-rig public/art/sprites/ID/ID.rig.svg \
+  --sheet art/concept-sheets/ID/sheet.webp
+.venv-art/bin/python tools/art/check_sprites.py art/work/staging/christmas
+```
+
+`check_sprites.py` must exit 0. `--theme` adds `theme`, `source_rig_sha256` and, with `--sheet`, `sheet_sha256` to `provenance.json`.
+
+### Gate, then list in `index.json`
+
+1. Draw the contact sheet: `.venv-art/bin/python tools/art/theme_contact.py art/work/staging/christmas --out art/work/contact/christmas/GATE.png`.
+2. Get Virgo's answer on that sheet. A report that says "approved" is not a gate.
+3. Add one row to [`art/themes/christmas/gates.md`](themes/christmas/gates.md): gate, date, approved ids, dropped ids and his words, quoted from `docs/discovery/werewolf-chase/handoff.md`.
+4. Move the approved folders to `public/art/themes/christmas/`.
+5. Add their ids to `public/art/themes/christmas/index.json` by hand. The file is a JSON array of role ids, for example `["V001", "V002"]`.
+
+The game loads a role from the theme folder only when `index.json` lists it. An unlisted role, a listed role with a strip that fails, or a missing or bad `index.json` gives the normal set. To take a role out of the theme, delete its folder and its id, and record it under "Dropped ids".
+
+### Check the theme
+
+```bash
+D=public/art/themes/christmas
+.venv-art/bin/python tools/art/check_sprites.py $D
+.venv-art/bin/python tools/art/theme_gates.py --check $D art/themes/christmas/gates.md
+.venv-art/bin/python tools/art/theme_gates.py --check-sheets $D
+.venv-art/bin/python tools/art/theme_gates.py --check-hats $D
+.venv-art/bin/python tools/art/theme_gates.py --expect outfits $D
+.venv-art/bin/python tools/art/theme_gates.py --expect hats $D
+.venv-art/bin/python tools/art/code_pack.py --self-test
+.venv-art/bin/python tools/art/hat_rig.py --self-test
+.venv-art/bin/python tools/art/theme_contact.py --self-test
+.venv-art/bin/python tools/art/theme_gates.py --self-test
+```
+
+| Check | Fails when |
+|---|---|
+| `--check` | Set folders, `index.json` ids and `gates.md` ids differ, a quote is not in `handoff.md`, the theme folder exceeds 7,100,000 B, or one role's four WebP strips exceed 15,000 B |
+| `--check-sheets` | An outfit set's `sheet_sha256` differs from its concept sheet |
+| `--check-hats` | A hat rig does not hold exactly one `santa-hat` group inside `head`, or its rig scale is outside 0.90 to 1.00 |
+| `--expect` | A role on the outfit or hat list has no set in the given folders and no "Dropped ids" entry |
+
+`--check` reads this checkout's `handoff.md`. Pass `--handoff PATH` when the quotes are in another copy.
+
+These tools are partly Christmas-only. `hat_rig.py` places only the Santa hat, `theme_gates.py` takes its outfit and hat lists from the WI-20261221-02 closing report, and `--expect` reads the Christmas `gates.md` unless you pass `--gates`. Adding the theme to the game is in the [README](../README.md#themes).
+
 ## Christmas concept sheets
 
 One outfit reference sheet per role, in `art/concept-sheets/<id>/` as `sheet.webp` and `provenance.json` (WI-20261221-02). They are design references: the race never loads them, and nothing under `src/` or `public/` changes. An image model makes them, and each provenance file says `image model output`. 75 roles are approved. The other 120 are not made, by Virgo's decision. Numbers, names and known flaws are in the [closing report](../docs/delivery/WI-20261221-02/batches/closing-report.md).
