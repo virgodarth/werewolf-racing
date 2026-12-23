@@ -121,6 +121,39 @@ Every role shows the labelled placeholder portrait until Virgo's card files arri
 
 Add `?seed=` and a whole number from 0 to 4294967295 to the page address, for example `http://localhost:4173/?seed=12345`. The number seeds the first deal. Every later deal (Race again, or a new deal after New race or Stop race) uses `nextSeed` of the last seed. With the same names, clock and seed, the roles and the winner repeat. Without `?seed=`, each seed comes from `crypto.getRandomValues`. A value that is not digits, or is out of range, is ignored with one `console.warn`.
 
+### Themes
+
+Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal" and "Giáng Sinh" / "Christmas". This release opens on Christmas. Normal is the plain look: the sprites in `public/art/sprites/` and the scenery under "The race as a journey".
+
+| What changes under Christmas | Source |
+|---|---|
+| Runners wear an outfit (75 roles) or a Santa hat (120 roles), also in the find list and on the podium | `public/art/themes/christmas/` |
+| Snowy settings under a night sky, stars, trees, string lights, a dressed finish arch and falling snow | code-drawn, no image files |
+| Name tags and mark chips get a thin rim | `tagRim` |
+
+The host picks on Setup only. The pick holds for the session, "Race again" keeps it, and a reload returns to the default. Nothing is stored or put in the address. A theme changes appearance only, never places, times or the winner. With "reduce motion" on, the snow stands still; stars and lights never blink.
+
+A role with no theme set, or with a strip that fails to load, races in its normal look, and the browser console says which.
+
+#### Add a theme
+
+`src/styles/themes.ts` holds the list, and the picker is built from it ([ADR-011](docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)).
+
+1. Add a `Theme` entry to `THEMES`: `id`, `label` in both languages, `folder` (`art/themes/ID`), `isDefault: false`, five `palettes`, `colors`, the `decor` switches, `decorColors` and `tagRim`. Use no `#FFD23F`, which marks active and selected items.
+2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). Without `index.json` every role races in its normal look.
+3. Update the tests that name the two themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
+4. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
+
+The existing decorations are reused by switching them on and picking their colours. A new kind of decoration, such as fireworks, needs code.
+
+#### Make Normal the default
+
+1. In `src/styles/themes.ts`, set `isDefault: true` on `NORMAL` and `isDefault: false` on `CHRISTMAS`. Exactly one entry is the default.
+2. Update the tests that expect Christmas on a fresh load: `src/styles/themes.test.ts`, `src/app/options.test.ts`, `e2e/app-setup.spec.ts` and `e2e/theme-art.spec.ts`.
+3. Run `pnpm test` and `pnpm e2e`, then deploy.
+
+On the day of an event, the host can pick Normal on Setup with no deploy. A defect that also shows under Normal needs a revert and a redeploy, as in [Deploy the production build to GitHub Pages](#deploy-the-production-build-to-github-pages).
+
 ## Sound
 
 The only sound in the game is the `.mp3` file that the host picks in the "Race music" dropdown ("Nhạc cuộc đua" in Vietnamese). The app makes no other sound: no countdown ticks, horn, crowd, chimes or fanfare. Each event keeps its visible twin on screen (the digit, "Đang diễn ra", the winner card, "Đã về đích n / N"), so a muted room misses nothing. Sound never changes the race: the audio code in `src/app/audio/` reads the screen state and sends no command to the engine, so places, crossing times and the winner are the same with sound on, off, toggled, with any track and when a file fails to load ([ADR-010](docs/architecture/adr/ADR-010-race-sound-only-picked-mp3.md)).
@@ -254,6 +287,7 @@ Start it as in "Run locally", with the query parameters below.
 | `cycles` | 1 to 50 | none | Runs that many races on one arena; each stops 2 s after it reaches RACING |
 | `freeze` | `1` | off | Hands the arena deep-frozen snapshots, so any write to one throws (a check that the arena never writes to engine data) |
 | `device` | text | none | Label stored in the perf result |
+| `theme` | a theme id | `normal` | Draws the race in that theme. For tests; the app has no such parameter |
 
 With a missing or out-of-range `n`, `seed` or `clock`, or a bad `lang`, the page prints the allowed ranges and starts nothing. At the end of a race, `window.__arenaPerf` holds `device`, `medianFps`, `low1Fps`, `longFrames`, `uploadLongFrames`, `peakTextureBytes`, `artBytes`, `popInFrames`, `finishPlaceholderFrames` and `heapBytes`, and the page shows them in the perf panel.
 
@@ -263,8 +297,10 @@ Import only from `src/arena/index.ts`.
 
 | Export | Use |
 |---|---|
-| `preloadArt(roleIds, onProgress?)` | Fetches each role's four strips as bytes. Returns `Promise<{ loaded, failed }>` and never rejects. A failed role is drawn with a faction-tinted placeholder character |
-| `spriteUrl(roleId, anim)` | URL of `art/sprites/<id>/<anim>.webp`, with `anim` one of `idle`, `run`, `victory`, `defeat` |
+| `preloadArt(roleIds, onProgress?)` | Fetches each role's four strips, from the current theme, as bytes. Returns `Promise<{ loaded, failed }>` and never rejects. A failed role is drawn with a faction-tinted placeholder character |
+| `setArtTheme(theme)` | Picks the theme whose strips load next and clears the loaded ones. Call `preloadArt` again after it |
+| `handle.setTheme(theme)` | Draws the scenery in the theme from the next frame and drops the role textures |
+| `spriteUrl(roleId, anim)` | URL of `<folder>/<id>/<anim>.webp`, where `<folder>` is the one the role's strips came from (`art/sprites` or `art/themes/<theme>`), with `anim` one of `idle`, `run`, `victory`, `defeat` |
 | `createArena(parent, { game, roles, strings, lang, onEvents, onFinishShown })` | Mounts one arena per page and returns an `ArenaHandle`. Throws `ArenaError` with code `WEBGL_UNAVAILABLE` when WebGL cannot start |
 | `handle.setStrings(strings, lang)` | Switches the overlay language |
 | `handle.setActive(active)` | Pauses or resumes drawing. While inactive the arena still reads the snapshot and requests the strips it needs |
