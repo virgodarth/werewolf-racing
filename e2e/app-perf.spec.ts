@@ -10,6 +10,8 @@ import { audioLoaded, audioState } from './audio-helpers';
 const SEEDS = [1, 2, 3];
 // WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
 const REPORT = join(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
+/** The work item, AC and NFR the report answers: WI-20261222-01's when PERF_REPORT names its file, else WI-20261204-05's. */
+const [ITEM, AC, NFR] = process.env.PERF_REPORT ? ['WI-20261222-01', 'AC-FE-13', 'NFR-79'] : ['WI-20261204-05', 'AC-FE-18', 'NFR-01'];
 
 test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
 // A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
@@ -56,7 +58,7 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
   writeFileSync(
     REPORT,
     [
-      '# Frame rate with sound on, desktop (WI-20261204-05, AC-FE-18, NFR-01)',
+      `# Frame rate with sound on, desktop (${ITEM}, ${AC}, ${NFR})`,
       '',
       `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)}: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
       '',
@@ -66,7 +68,7 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
       '',
       'Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps.',
       '',
-      `NFR-01: ${pass ? 'PASS' : 'FAIL'}`,
+      `${NFR}: ${pass ? 'PASS' : 'FAIL'}`,
       '',
     ].join('\n'),
   );
