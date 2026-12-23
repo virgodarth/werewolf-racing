@@ -20,7 +20,8 @@ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHos
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
-import { planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
+import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
+import { marketFrame } from './market';
 import { layers } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
@@ -351,6 +352,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (const [bmp, key] of layerKeys) {
       if (bmp.width > 0) continue; // a closed (evicted) bitmap has no size: free its texture (NFR-131)
+      for (const t of tiles.values()) if (t.texture.key === key) t.setVisible(false).setTexture('__DEFAULT');
       if (scene.textures.exists(key)) scene.textures.remove(key);
       layerKeys.delete(bmp);
     }
@@ -371,7 +373,80 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       t.tilePositionX = -o.x / k;
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
-    return drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
+    const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
+    drawMarket(ops, travel, phaseMs, reduced);
+    return out;
+  };
+
+  // WI-20261223-02 FR-270 to FR-276: the market parts from the anim sheets (anim/parts.json keys below), drawn at the
+  // FR-262 depths between the layers; petals and sparkles code-drawn just above the track, below the runners.
+  const sprites = new Map<string, Phaser.GameObjects.Image[]>();
+  const sheetKeys = new Map<ImageBitmap, string>();
+  let dots: Phaser.GameObjects.Graphics | null = null;
+  /** FR-262 depths: the sun and clouds over the far sky (and the single far), under the far roofs; parts behind the fence. */
+  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6 } as const;
+  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4 };
+  const sheetKey = (bmp: ImageBitmap, frames: number): string => {
+    let key = sheetKeys.get(bmp);
+    if (key) return key;
+    key = `sheet-${layerTex++}`;
+    const src = bmp as unknown as HTMLImageElement;
+    if (frames > 1) scene.textures.addSpriteSheet(key, src, { frameWidth: bmp.width / frames, frameHeight: bmp.height });
+    else scene.textures.addImage(key, src);
+    sheetKeys.set(bmp, key);
+    return key;
+  };
+  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; frame?: number; angle?: number; alpha?: number }[]) => {
+    const files = layers.sheet(part);
+    const pool = sprites.get(part) ?? [];
+    sprites.set(part, pool);
+    let i = 0;
+    if (files && files.length > 0) {
+      for (const it of items) {
+        const bmp = files[it.k % files.length]!;
+        const key = sheetKey(bmp, FRAMES[part] ?? 1);
+        const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
+        img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(DEPTH[part]);
+        // lanterns swing from the cord top; the rest stand on their anchor
+        img.setOrigin(0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
+        i++;
+      }
+    }
+    for (; i < pool.length; i++) pool[i]!.setVisible(false);
+  };
+  const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean) => {
+    for (const [bmp, key] of sheetKeys) {
+      if (bmp.width > 0) continue; // a closed bitmap (another pick): free its texture
+      for (const pool of sprites.values()) for (const img of pool) if (img.texture.key === key) img.setVisible(false).setTexture('__DEFAULT');
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      sheetKeys.delete(bmp);
+    }
+    const mid = ops.find((o) => o.name === 'mid' && o.alpha >= 0.5) ?? ops.find((o) => o.name === 'mid');
+    const set = mid ? layers.layerSet(mid.setting) : null;
+    const f = theme.ornament
+      ? marketFrame({ anchors: set?.anchors ?? {}, mid: mid ? { x: mid.x, tileW: mid.tileW } : { x: 0, tileW: 0 }, scroll, phaseMs, still, parts: partsFor(theme, !layeredView), cutStep: theme.cutStep })
+      : null;
+    const on = layeredView && f !== null;
+    place('crowd', on ? f.crowd : []);
+    place('lanterns', on ? f.lanterns : []);
+    place('branches', on ? f.branches : []);
+    place('awnings', on ? f.awnings : []);
+    place('sun', on && f.sun ? [{ ...f.sun, k: 0 }] : []);
+    place('clouds', on ? f.clouds : []);
+    if (!f || !theme.ornament) {
+      dots?.clear();
+      return;
+    }
+    if (!dots) {
+      dots = scene.add.graphics();
+      scene.children.moveAbove(dots as never, scene.scenery as never); // above the track, below the runners (FR-262)
+    }
+    dots.clear();
+    const peach = hex(theme.ornament.peach);
+    const gold = hex(theme.ornament.gold);
+    for (const p of f.petals) dots.fillStyle(p.gold ? gold : peach).fillRect(p.x, p.y, p.size, p.size);
+    dots.fillStyle(gold);
+    for (const s of f.sparkles) dots.fillRect(s.x, s.y, 2, 2);
   };
 
   /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */

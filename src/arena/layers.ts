@@ -37,7 +37,8 @@ export interface LayerDeps {
 }
 const browserDeps = (): LayerDeps => ({
   fetch: (...a) => fetch(...a),
-  decode: (b) => createImageBitmap(b),
+  // WebGL ignores UNPACK_FLIP_Y for an ImageBitmap, and Phaser uploads expecting it: decode flipped so it draws upright
+  decode: (b) => createImageBitmap(b, { imageOrientation: 'flipY' }),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   warn: (m) => console.warn(m),
 });

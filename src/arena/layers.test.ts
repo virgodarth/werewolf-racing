@@ -175,7 +175,7 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
   });
 
   it('AC-FE-41: decode is createImageBitmap (off the main thread); nothing reads a clock or random', () => {
-    expect(layersSource).toMatch(/createImageBitmap\(b\)/);
+    expect(layersSource).toMatch(/createImageBitmap\(b, \{ imageOrientation: 'flipY' \}\)/);
     expect(layersSource).not.toMatch(/Math\.random|\bDate\b|performance\.now/);
   });
 });
