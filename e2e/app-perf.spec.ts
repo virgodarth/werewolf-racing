@@ -4,7 +4,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
-import { CUT_STEPS, themeById } from '../src/styles/themes';
 import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
 import { audioLoaded, audioState } from './audio-helpers';
 
@@ -65,12 +64,6 @@ const RUNS: Run[] = !PILOT_DIR
       { name: 'pilot strips, Normal landscape', theme: 'normal', setup: async (page) => routePilot(page, 'art/sprites', pilotSets()) },
       { name: 'Normal strips, New Year landscape', theme: 'newyear', setup: async (page) => indexOf(page, []) },
     ];
-/** Which FR-222 cut steps the New Year entry applies: step 1 is on when fireworksSparse is, steps 2 to 5 when their parts are off. */
-const cutSteps = (): string => {
-  const p = themeById('newyear')!.nightParts;
-  const on = CUT_STEPS.map((keys, i) => (i === 0 ? p.fireworksSparse : keys.every((k) => !p[k])) && `step ${i + 1}`).filter(Boolean);
-  return on.length ? on.join(', ') : 'none';
-};
 
 test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
 // A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
@@ -123,7 +116,7 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
       `# Frame rate with sound on, desktop (${ITEM}, ${AC}, ${NFR})`,
       '',
       `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)}: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
-      ...(ITEM === 'WI-20261223-02' ? ['', `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\`, served round-robin to the 195 roles (A-690)` : 'none (the shipped folder)'}. New Year cut steps applied (FR-222): ${cutSteps()}.`] : []),
+      ...(ITEM === 'WI-20261223-02' ? ['', `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\`, served round-robin to the 195 roles (A-690)` : 'none (the shipped folder)'}.`] : []),
       '',
       '| Run | Seed | Theme | Frames | Median fps | 1% low fps | Audio state at GO |',
       '|---|---|---|---|---|---|---|',

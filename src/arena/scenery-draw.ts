@@ -4,9 +4,8 @@
 // (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
 import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
-import { normalTheme, type Season, type Theme } from '../styles/themes';
+import { normalTheme, type Theme } from '../styles/themes';
 import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
-import { drawFenceTies, drawFinishNight, drawMist, drawNightProps, drawNightSky, drawPots } from './decor-night';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -516,8 +515,6 @@ export function drawScenery(
   confetti = false,
   /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
   theme: Theme = normalTheme(),
-  /** WI-20261223-02 A-699: the season row (FR-226 year sign, A-632 zodiac); none draws neither. */
-  season: Season | null = null,
 ): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
   const T = themed(theme);
   PAL = T.pal;
@@ -538,12 +535,6 @@ export function drawScenery(
     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
   }
   if (on('stars')) drawStars(g, p.far, GEO, D!);
-  const N = D?.night; // WI-20261223-02: the night parts, for a theme with night colours (FR-227)
-  const parts = theme.nightParts;
-  if (N) {
-    drawStars(g, p.far, GEO, D!); // the night sky's stars (design spec A), not the version 12 `stars` switch
-    drawNightSky(g, view, phaseMs, reduced, parts, N);
-  }
   // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
   // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
   const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
@@ -572,8 +563,6 @@ export function drawScenery(
     }
   }
   drawDetails(g, plan, p, front, phaseMs);
-  if (N) drawNightProps(g, p, GEO, parts, N, (x) => (x < front ? plan.from : plan.to));
-  if (N && parts.mist) drawMist(g, GEO, N, plan.from);
   if (on('trees')) drawTrees(g, p.near, GEO, D!);
   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
   const run = (8 * 720) / 1080;
@@ -584,7 +573,6 @@ export function drawScenery(
     g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
     for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
   }
-  if (N && parts.lanterns) drawFenceTies(g, fenceShift, GEO, N);
   if (on('lights')) drawLights(g, p.fence, GEO, D!);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
@@ -605,7 +593,6 @@ export function drawScenery(
     g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
     g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
   }
-  if (N && parts.blossoms) drawPots(g, p.fore, TRACK_END, BAND_Y, N);
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
     g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
@@ -624,7 +611,6 @@ export function drawScenery(
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
       drawArch(g, ax, kind === 'finish', theme.tagRim);
       if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
-      if (kind === 'finish' && N) drawFinishNight(g, ax, GEO, parts, N, season);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }
     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });

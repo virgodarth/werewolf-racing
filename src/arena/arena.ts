@@ -494,7 +494,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
       const { markers, plan, arches } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, options.scenePhase?.() ?? now, confetti, theme, season);
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, options.scenePhase?.() ?? now, confetti, theme);
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
