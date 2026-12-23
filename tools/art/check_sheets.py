@@ -6,7 +6,7 @@ Usage:
   check_sheets.py --fit <take dir>
   check_sheets.py [--theme ...] --ledger GATE
   check_sheets.py [--theme ...] --approve <id> --take <take dir> --gate GATE
-  check_sheets.py [--theme ...] <sheets dir> --ids A,B | --batch GATE | --all
+  check_sheets.py [--theme ...] [<sheets dir>] --ids A,B | --batch GATE | --all   (default: the theme's folder)
   check_sheets.py [--theme ...] --totals
   check_sheets.py --theme newyear --ledger-span <start line> --max <n> [--sheets-only]
   check_sheets.py --guard <start commit>
@@ -721,6 +721,7 @@ def self_test() -> int:
             expect(f"(ny) approve writes family and extra: {o.strip()[:80]}", code == 0 and prov.get("family") == "Eastern festival"
                    and prov.get("extra") == rows["V001"]["extra"])
             expect("(ny) --all passes", run("--theme", "newyear", SHEETS, "--all")[0] == 0)
+            expect("(ny) --all with no folder checks the theme's folder", run("--theme", "newyear", "--all")[0] == 0)
             good = (SHEETS / "V001/provenance.json").read_text()
             (SHEETS / "V001/provenance.json").write_text(json.dumps({**prov, "family": "Western gala"}))
             code, o = run("--theme", "newyear", SHEETS, "--all")
@@ -806,8 +807,8 @@ def main(argv=None) -> int:
             errs = totals()
         elif a.guard:
             errs = guard(a.guard)
-        elif a.sheets and (a.ids or a.batch or a.all):
-            errs = validate(a.sheets, a.ids.split(",") if a.ids else None, a.batch)
+        elif a.ids or a.batch or a.all:  # the sheets dir defaults to the theme's folder (AC-FE-31's command)
+            errs = validate(a.sheets or SHEETS, a.ids.split(",") if a.ids else None, a.batch)
         else:
             ap.print_usage(sys.stderr)
             return 2
