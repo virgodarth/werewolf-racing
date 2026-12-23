@@ -115,6 +115,11 @@ test('gate: S1 to S5, bridge, finish with tree and greeting, a banner, a sleigh 
     if (PARTS.sleigh) expect(s).not.toBeNull();
     await page.screenshot({ path: join(dir, `arena-sleigh${sfx}.png`) });
   }
+  // for comparison at the gate: the same banner view with the four arena parts switched off (version 12's look)
+  await openHeld(page, 'n=40&seed=7&clock=60&lang=vi&theme=christmas&parts=-sleigh,-eveSky,-greeting,-props');
+  await page.evaluate(() => window.__arenaTest!.viewAt(0.25));
+  await page.clock.runFor(100);
+  await page.screenshot({ path: join(dir, 'arena-parts-off.png') });
 });
 
 // AC-FE-14 b (NFR-96, A-612): 3 seeds, 200 runners, 60 s, sampled every 100 ms of RACING in the harness.
