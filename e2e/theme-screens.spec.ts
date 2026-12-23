@@ -1,13 +1,17 @@
 // WI-20261223-01 screens by theme. normal (AC-FE-11 screen half, NFR-87, A-611): under Normal the 8 screen views hash
 // as at the merge base. SCREEN_HASH_RECORD=1 writes the record instead (T-FE-01, run on the merge base's build).
 // wording, greeting, undress (AC-FE-15, AC-FE-16): the theme's words, greeting line and its removal on setup, podium
-// and results. An on-case skips when its part ships switched off (Brief §e2e on-cases).
+// and results. layout, contrast, still, gate (AC-FE-20, AC-FE-21 screen half): the screens under the default theme.
+// An on-case skips when its part ships switched off (Brief §e2e on-cases).
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strings } from '../src/app/strings';
 import { themeById } from '../src/styles/themes';
 import { buttonNamed, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
+import { waitFrames } from './helpers';
+import { sha256 } from './scene-hash';
 import { MASKS, screenHashes } from './screen-hash';
 
 type Lang = 'vi' | 'en';
@@ -188,3 +192,97 @@ test('undress: ?parts= never turns a part on under Normal and writes nothing (A-
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).toBe('{}{}');
   }
 });
+
+/** Every visible control's centre hits the control itself (NFR-95); returns the misses. */
+const controlMisses = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button, input:not([type=hidden]), select, textarea, a[href], [role=radio]')]
+      .filter((e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0)
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !(hit && (hit === e || e.contains(hit) || (e.tagName === 'INPUT' && hit.tagName === 'LABEL')));
+      })
+      .map((e) => {
+        const r = e.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return `${e.outerHTML.slice(0, 80)} under ${hit?.outerHTML.slice(0, 80) ?? 'nothing'}`;
+      }),
+  );
+const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+/** Walks setup (12 names), podium and results (or up to `until`) under the default theme, calling `at` on each. */
+async function eachScreen(page: Page, lang: Lang, at: (kind: Kind) => Promise<void>, query = '?seed=7', until: Kind = 'results'): Promise<void> {
+  // a screen shown this frame is fitted to the window by its ResizeObserver on the next one (fitStage)
+  const settled = async (kind: Kind) => {
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await waitFrames(page, 2);
+    await at(kind);
+  };
+  await reach(page, 'setup', lang, query);
+  await fillSetup(page, names(12), 30);
+  await settled('setup');
+  if (until === 'setup') return;
+  await toReady(page, names(12), 30);
+  await raceToPodium(page);
+  await settled('podium');
+  if (until === 'podium') return;
+  await buttonNamed(page, 'final').click();
+  await flowIs(page, 'Results');
+  await settled('results');
+}
+
+for (const [w, h] of [[1920, 1080], [375, 812]] as const)
+  for (const lang of ['vi', 'en'] as const)
+    test(`layout ${w}x${h} ${lang}: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95)`, async ({ page }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width: w, height: h });
+      await eachScreen(page, lang, async (kind) => {
+        expect(await controlMisses(page), `${kind}: controls not hit at their centre`).toEqual([]);
+        expect(await noSideScroll(page), `${kind}: sideways scroll`).toBe(true);
+        const d = screen(page, kind).getByTestId('screen-decor');
+        for (const e of await d.all()) {
+          await expect(e).toHaveAttribute('aria-hidden', 'true');
+          expect(await e.evaluate((x) => getComputedStyle(x).pointerEvents)).toBe('none');
+        }
+      });
+    });
+
+for (const lang of ['vi', 'en'] as const)
+  test(`contrast ${lang}: axe finds 0 color-contrast violations on setup, podium and results (AC-FE-20, NFR-92)`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // confetti still, so axe reads settled colours
+    await eachScreen(page, lang, async (kind) => {
+      const r = await new AxeBuilder({ page }).include(`[data-screen=${kind}]`).withRules(['color-contrast']).analyze();
+      expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))), `${kind} ${lang}`).toEqual([]);
+    });
+  });
+
+test('still: under reduced motion, setup, podium and results are equal in two screenshots 1 s apart (AC-FE-20, NFR-93)', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await eachScreen(page, 'vi', async (kind) => {
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await page.waitForTimeout(500); // the podium pose draws once per strip; let both strips land
+    const a = await page.screenshot({ caret: 'hide' });
+    await page.waitForTimeout(1000); // the case is "1 s apart" (NFR-93): the wait is the measurement
+    const b = await page.screenshot({ caret: 'hide' });
+    expect(sha256(b), kind).toBe(sha256(a));
+  });
+});
+
+const GATE = join(process.cwd(), 'art/work/suite-gate');
+for (const reduced of [false, true])
+  for (const lang of ['vi', 'en'] as const)
+    test(`gate ${lang}${reduced ? ' reduced' : ''}: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205)`, async ({ page }) => {
+      test.setTimeout(240_000);
+      mkdirSync(GATE, { recursive: true });
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      await eachScreen(page, lang, async (kind) => {
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        await page.screenshot({ path: join(GATE, `screen-${kind}-${lang}${reduced ? '-reduced' : ''}.png`), caret: 'hide' });
+      });
+    });
