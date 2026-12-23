@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import check_sheets as ch  # noqa: E402
 import sheet_prompt as sp  # noqa: E402
 
-GAP, PANEL, FOOTER = 24, 1120, 400
+GAP, PANEL, FOOTER = 24, 1120, 640
 BACK, INK = (236, 236, 232), (24, 24, 24)
 ARIAL = "/System/Library/Fonts/Supplemental/Arial.ttf"  # shortcut: macOS only; Pillow's own font has no en dash
 FONT, BIG = ImageFont.truetype(ARIAL, 24), ImageFont.truetype(ARIAL, 72)
@@ -194,6 +194,7 @@ def self_test() -> int:
             expect(f"(ny) gate 1 board exits 0 {err.getvalue().strip()}", code == 0)
             expect("(ny) row text names family and extra", "Eastern festival" in text and rows["V001"]["extra"] in text)
             mounts = mounts_text()
+            expect("(ny) the mounts list fits the footer", len(mounts.splitlines()) * (24 + 8) + GAP <= FOOTER)
             expect("(ny) the mounts list names every mounted role", all(i in mounts for i, r in rows.items() if r["kind"] == "mount")
                    and not any(i in mounts for i, r in rows.items() if r["kind"] != "mount"))
             im = Image.open(out).convert("RGB")
