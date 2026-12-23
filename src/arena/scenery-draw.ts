@@ -6,6 +6,7 @@ import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { normalTheme, type Season, type Theme } from '../styles/themes';
 import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
+import { drawMist, drawNightSky } from './decor-night';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -537,6 +538,12 @@ export function drawScenery(
     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
   }
   if (on('stars')) drawStars(g, p.far, GEO, D!);
+  const N = D?.night; // WI-20261223-02: the night parts, for a theme with night colours (FR-227)
+  const parts = theme.nightParts;
+  if (N) {
+    drawStars(g, p.far, GEO, D!); // the night sky's stars (design spec A), not the version 12 `stars` switch
+    drawNightSky(g, view, phaseMs, reduced, parts, N);
+  }
   // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
   // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
   const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
@@ -565,6 +572,7 @@ export function drawScenery(
     }
   }
   drawDetails(g, plan, p, front, phaseMs);
+  if (N && parts.mist) drawMist(g, GEO, N, plan.from);
   if (on('trees')) drawTrees(g, p.near, GEO, D!);
   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
   const run = (8 * 720) / 1080;
