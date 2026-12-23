@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#140c16">
+  <!-- Christmas copy (WI-20261222-01, from the approved concept sheet; outfit kit art/work/kit): Santa cap on the horned helm, green bow and bell, fur cuffs. Code-drawn, no image model. --><!-- I134 Blood Knight. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Violet plate, crimson tabard, horned helm, long sword; no shield, no cape. -->
+  <style>.c-out{stroke:#140c16;stroke-width:1} .c-plate{fill:#5a3f7e} .c-plate-sh{fill:#3c2858} .c-plate-hi{fill:#8a6fb0} .c-tabard{fill:#a01e32} .c-tabard-sh{fill:#6e1422} .c-horn{fill:#e6dcc4} .c-steel{fill:#c7ccd4} .c-hilt{fill:#2a1a22} .c-slit{fill:#ff4a5a}
+    .c-x0{fill:#1b4d3e} .c-x1{fill:#d4af37} .c-x2{fill:#f4f6f7}
+  </style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-plate-sh c-out" x="28.75" y="34.5" width="5" height="13" rx="2" />
+      <g id="shin_b" data-pivot="31 47"><rect class="c-plate-sh c-out" x="29" y="46.25" width="4.5" height="12.75" rx="1.75" />
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-plate-sh c-out" x="28.75" y="57.5" width="7.5" height="3.5" rx="1.25" /></g><rect data-z="1" class="c-x2 c-out" x="28.6" y="53.5" width="5.3" height="1.9" rx="0.8" /></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31 23" data-z="5"><rect class="c-plate-sh c-out" x="28.75" y="21.5" width="4.5" height="8.5" rx="2" />
+        <g id="fore_b" data-pivot="31 29.5"><rect class="c-plate-sh c-out" x="28.75" y="28.75" width="4.5" height="7" rx="2" /><rect data-z="1" class="c-x2 c-out" x="28.35" y="33.35" width="5.3" height="1.9" rx="0.8" /></g></g>
+      <rect data-z="30" class="c-plate c-out" x="27" y="20.5" width="11" height="16" rx="3" />
+      <path data-z="31" class="c-tabard c-out" d="M30 22 L36.5 22 L37 39 L33.3 42 L29.5 39 Z" />
+      <rect data-z="32" class="c-tabard-sh" x="30" y="33" width="7" height="1.5" />
+      <g id="head" data-pivot="33 21" data-z="40"><path class="c-plate c-out" d="M27.5 18 C27.5 11 30.5 8.5 34 8.5 C38 8.5 40.5 11.5 40.5 16 L40 20.5 L28 20.5 Z" />
+        <rect data-z="41" class="c-slit" x="34.5" y="14" width="6" height="1.3" /><rect data-z="41" class="c-plate-hi" x="30" y="10.5" width="6" height="1.2" />
+        <path data-z="42" class="c-horn c-out" d="M29 11 C26.5 9.5 26 7 27 5.5 C28 7.5 29.5 8.5 31 9 Z" /><g id="xmas-cap" data-z="47" transform="translate(30.5 11) scale(0.85)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-plate c-out" x="31.75" y="21.5" width="4.5" height="8.5" rx="2" /><rect data-z="61" class="c-plate-hi" x="32.5" y="22.5" width="3" height="1" />
+        <g id="fore_f" data-pivot="34 29.5"><rect class="c-plate c-out" x="31.75" y="28.75" width="4.5" height="7" rx="2" />
+          <g id="sword" data-pivot="34 34" data-z="62"><rect class="c-hilt c-out" x="33.5" y="33" width="2" height="4" /><rect class="c-hilt c-out" x="35.5" y="34" width="1.2" height="2" /><path class="c-steel c-out" d="M36.7 34.3 L47 34.3 L48.5 35 L47 35.7 L36.7 35.7 Z" /></g><rect data-z="1" class="c-x2 c-out" x="31.35" y="33.35" width="5.3" height="1.9" rx="0.8" /></g></g>
+    <rect data-z="36" class="c-x0 c-out" x="32.8" y="19.8" width="3.4" height="1.7" /><rect data-z="37" class="c-x1 c-out" x="33.8" y="21.4" width="1.5" height="1.5" /></g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-plate c-out" x="30.5" y="34.5" width="5" height="13" rx="2" />
+      <g id="shin_f" data-pivot="33 47"><rect class="c-plate c-out" x="30.75" y="46.25" width="4.5" height="12.75" rx="1.75" />
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-plate c-out" x="30.5" y="57.5" width="7.5" height="3.5" rx="1.25" /></g><rect data-z="1" class="c-x2 c-out" x="30.35" y="53.5" width="5.3" height="1.9" rx="0.8" /></g></g>
+  </g></g></svg>

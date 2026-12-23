@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a24">
+  <!-- Christmas copy (WI-20261222-01, from the approved concept sheet; outfit kit art/work/kit): Santa cap, crimson capelet with green bow. Code-drawn, no image model. --><!-- N186 Moon Child. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 3. Small child, pale yellow nightshirt, crescent-moon hair clip, barefoot, moon-shaped paper lantern on a stick. -->
+  <style>.c-out{stroke:#1e1a24;stroke-width:1} .c-skin{fill:#f0c8a2} .c-skin-sh{fill:#c09a7a} .c-hair{fill:#2a2a4a} .c-shirt{fill:#f6e8a8} .c-shirt-sh{fill:#d4c27e} .c-moon{fill:#fff2b8} .c-silver{fill:#e0e6f0} .c-blue{fill:#a8c4e8} .c-wood{fill:#8a6038} .c-ink{fill:#1e1a24}
+    .c-x0{fill:#c8102e} .c-x1{fill:#f4f6f7} .c-x2{fill:#1b4d3e}
+  </style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 40">
+    <g id="thigh_b" data-pivot="31 40" data-z="10"><rect class="c-skin-sh c-out" x="29.25" y="38.5" width="4" height="11" rx="1.75" /><g id="shin_b" data-pivot="31 49"><rect class="c-skin-sh c-out" x="29.5" y="48.25" width="3.5" height="10.75" rx="1.5" /><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-skin-sh c-out" x="29.25" y="57.5" width="6" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 40">
+      <g id="arm_b" data-pivot="31.5 29" data-z="5"><rect class="c-shirt-sh c-out" x="29.75" y="28" width="3.25" height="6.5" rx="1.6" /><g id="fore_b" data-pivot="31.5 34"><rect class="c-skin-sh c-out" x="29.75" y="33.25" width="3.25" height="6" rx="1.6" /></g></g>
+      <path data-z="30" class="c-shirt c-out" d="M28 27 L36.5 27 L37.5 44 L27 44 Z" /><rect data-z="31" class="c-blue" x="29" y="31" width="1.2" height="1.2" /><rect data-z="31" class="c-blue" x="33.5" y="36" width="1.2" height="1.2" /><rect data-z="31" class="c-blue" x="30" y="40" width="1.2" height="1.2" />
+      <g id="head" data-pivot="33 27" data-z="40"><circle class="c-skin c-out" cx="34" cy="21" r="6" />
+        <path data-z="41" class="c-hair c-out" d="M28 23 C27.5 16.5 30.5 14.5 34.5 14.5 C38 14.5 40.3 16.3 40.3 18.5 L35 18 L31.5 19.5 L31 24 Z" /><path data-z="42" class="c-silver c-out" d="M31 15.5 C29.5 16.5 29.5 18.5 31 19.5 C30.5 18.3 30.5 16.8 31 15.5 Z" />
+        <rect data-z="43" class="c-ink" x="37" y="20.5" width="1.5" height="1.6" /><g id="xmas-cap" data-z="47" transform="translate(33.5 17.5) scale(0.85)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 29" data-z="60"><rect class="c-shirt c-out" x="32.4" y="28" width="3.25" height="6.5" rx="1.6" /><g id="fore_f" data-pivot="34 34"><rect class="c-skin c-out" x="32.4" y="33.25" width="3.25" height="6" rx="1.6" />
+        <g id="lantern" data-pivot="34 38" data-z="62"><rect class="c-wood" x="35" y="28" width="1" height="11" /><rect class="c-wood" x="35.5" y="28" width="4" height="0.8" /><path class="c-moon c-out" d="M41.5 28.5 C38 28.8 37.2 33.5 40.5 34.8 C39 33 39 30.5 41.5 28.5 Z" /></g></g></g>
+    <path data-z="33" class="c-x0 c-out" d="M28.5 26.5 L38 26.5 L40 33 L27 33 Z" /><rect data-z="34" class="c-x1 c-out" x="26.8" y="32.3" width="13.4" height="2" rx="0.9" /><rect data-z="34" class="c-x1 c-out" x="30" y="25.6" width="7" height="2" rx="0.9" /><rect data-z="36" class="c-x2 c-out" x="32.8" y="25.8" width="3.4" height="1.7" /></g>
+    <g id="thigh_f" data-pivot="33 40" data-z="50"><rect class="c-skin c-out" x="31.25" y="38.5" width="4" height="11" rx="1.75" /><g id="shin_f" data-pivot="33 49"><rect class="c-skin c-out" x="31.5" y="48.25" width="3.5" height="10.75" rx="1.5" /><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-skin c-out" x="31.25" y="57.5" width="6" height="3.5" rx="1.25" /></g></g></g>
+  </g></g></svg>

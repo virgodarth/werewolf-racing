@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"
+     data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a12">
+  <!-- N172 Wild Child. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
+       Small, wiry, barefoot child: tangled dark hair with leaves, grey wolf-pelt hood with ears down the back,
+       patched moss and teal tunic, rope belt, a carved wooden figure doll in the near hand. Facing right.
+       Christmas copy (WI-20261222-01, from the approved concept sheet): red Santa hat with a holly sprig over the
+       tangled hair, crimson fur-trimmed capelet with a red bow and gold bell, white pompoms on the rope belt,
+       fur ankle cuffs with a red wrap. -->
+  <style>
+    .c-out{stroke:#1e1a12;stroke-width:1}
+    .c-skin{fill:#d9a679} .c-skin-sh{fill:#a8774f}
+    .c-hair{fill:#3a2a1e} .c-leaf{fill:#6aa84f}
+    .c-pelt{fill:#8a8a86} .c-pelt-sh{fill:#5e5e5a}
+    .c-tunic{fill:#5f7d3a} .c-patch{fill:#57969b} .c-tunic-sh{fill:#3f5526}
+    .c-rope{fill:#b59a62} .c-wood{fill:#9a6b3f} .c-wood-sh{fill:#6e4a29}
+    .c-ink{fill:#1e1a12}
+    .c-red{fill:#c8102e} .c-snow{fill:#f4f6f7} .c-gold{fill:#d4af37} .c-holly{fill:#2e7d32}
+  </style>
+  <g id="root" data-pivot="32 61">
+    <g id="hips" data-pivot="32 40">
+      <g id="thigh_b" data-pivot="31 40" data-z="10">
+        <rect class="c-skin-sh c-out" x="29.25" y="38.5" width="4" height="11" rx="1.75"/>
+        <g id="shin_b" data-pivot="31 49">
+          <rect class="c-skin-sh c-out" x="29.5" y="48.25" width="3.5" height="10.75" rx="1.5"/>
+          <rect data-z="12" class="c-snow c-out" x="29" y="54.5" width="4.5" height="2.2" rx="0.8"/>
+          <rect data-z="13" class="c-red" x="29.5" y="55.3" width="3.5" height="0.7"/>
+          <g id="foot_b" data-pivot="31 59" data-z="11">
+            <rect class="c-skin-sh c-out" x="29.25" y="57.5" width="6" height="3.5" rx="1.25"/>
+          </g>
+        </g>
+      </g>
+      <g id="torso" data-pivot="32 40">
+        <g id="arm_b" data-pivot="31.5 29" data-z="5">
+          <rect class="c-skin-sh c-out" x="29.75" y="28" width="3.25" height="6.5" rx="1.6"/>
+          <g id="fore_b" data-pivot="31.5 34">
+            <rect class="c-skin-sh c-out" x="29.75" y="33.25" width="3.25" height="6" rx="1.6"/>
+          </g>
+        </g>
+        <g id="hood" data-pivot="28 20" data-z="20">
+          <path class="c-pelt c-out" d="M29 18 C25 19 23 23 23.5 29 L26 28 L25.5 31 L28.5 28.5 L30 22 Z"/>
+          <path data-z="21" class="c-pelt-sh c-out" d="M24 24 L21 22.5 L23.5 27 Z"/>
+          <path data-z="21" class="c-pelt-sh c-out" d="M25 20.5 L22.5 18 L24 23 Z"/>
+        </g>
+        <rect data-z="30" class="c-tunic c-out" x="28" y="27" width="8.5" height="13" rx="2.5"/>
+        <rect data-z="31" class="c-patch" x="29" y="29" width="3" height="3"/>
+        <rect data-z="31" class="c-patch" x="33" y="34" width="2.5" height="2.5"/>
+        <rect data-z="32" class="c-rope c-out" x="28" y="36.5" width="8.5" height="1.75"/>
+        <circle data-z="33" class="c-snow c-out" cx="29.6" cy="39.6" r="1"/>
+        <path data-z="34" class="c-red c-out" d="M28 26.5 L36.8 26.5 L38 31.5 L27 31.5 Z"/>
+        <rect data-z="35" class="c-snow c-out" x="26.8" y="30.8" width="11.4" height="1.8" rx="0.8"/>
+        <rect data-z="35" class="c-snow" x="30" y="28.5" width="1" height="1"/>
+        <rect data-z="36" class="c-red c-out" x="33.5" y="25.8" width="3.2" height="1.6"/>
+        <rect data-z="37" class="c-gold" x="34.6" y="27.4" width="1.2" height="1.2"/>
+        <g id="head" data-pivot="33 27" data-z="40">
+          <circle class="c-skin c-out" cx="34" cy="21" r="6"/>
+          <path data-z="41" class="c-hair c-out" d="M27.5 22.5 L26 19 L28 17.5 L26.5 14.5 L30 15 L30.5 12 L33 14 L35 11.5 L36 14 L39.5 13.5 L38.5 16 L40.5 17.5 L37 18 L33.5 17 L31 19 L30.5 24 Z"/>
+          <rect data-z="42" class="c-leaf" x="29" y="14.5" width="2" height="1.5"/>
+          <rect data-z="42" class="c-leaf" x="36.5" y="15" width="1.5" height="1.5"/>
+          <rect data-z="43" class="c-ink" x="37" y="20.5" width="1.5" height="2"/>
+          <path data-z="44" class="c-red c-out" d="M28.6 15.6 C28.8 11.6 31.4 9.6 34.4 9.8 C37.2 10 39 12.4 39 15.6 Z"/>
+          <path data-z="44" class="c-red c-out" d="M32.6 10.2 C29.6 9.8 27.4 11.4 26.6 14.2 L28.2 14.4 C28.8 12.6 30.4 11.6 32.4 11.8 Z"/>
+          <circle data-z="45" class="c-snow c-out" cx="26.9" cy="15.2" r="1.5"/>
+          <rect data-z="45" class="c-snow c-out" x="27.8" y="14.6" width="12" height="2.4" rx="1.1"/>
+          <path data-z="46" class="c-holly c-out" d="M35 13.6 L38 12.4 L37.4 14.4 Z"/>
+          <rect data-z="47" class="c-red" x="36.4" y="13.6" width="1.2" height="1.2"/>
+        </g>
+        <g id="arm_f" data-pivot="34 29" data-z="60">
+          <rect class="c-skin c-out" x="32.4" y="28" width="3.25" height="6.5" rx="1.6"/>
+          <g id="fore_f" data-pivot="34 34">
+            <rect class="c-skin c-out" x="32.4" y="33.25" width="3.25" height="6" rx="1.6"/>
+            <g id="doll" data-pivot="34 39" data-z="62">
+              <rect class="c-wood c-out" x="34" y="36.5" width="3" height="5" rx="1"/>
+              <circle data-z="63" class="c-wood c-out" cx="35.5" cy="35" r="1.6"/>
+              <rect data-z="64" class="c-wood-sh" x="34.5" y="39" width="2" height="0.8"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g id="thigh_f" data-pivot="33 40" data-z="50">
+        <path class="c-tunic-sh c-out" d="M30.5 38.5 L36 38.5 L35.5 43 L31 43 Z"/>
+        <rect data-z="49" class="c-skin c-out" x="31.25" y="38.5" width="4" height="11" rx="1.75"/>
+        <g id="shin_f" data-pivot="33 49">
+          <rect class="c-skin c-out" x="31.5" y="48.25" width="3.5" height="10.75" rx="1.5"/>
+          <rect data-z="52" class="c-snow c-out" x="31" y="54.5" width="4.5" height="2.2" rx="0.8"/>
+          <rect data-z="53" class="c-red" x="31.5" y="55.3" width="3.5" height="0.7"/>
+          <rect data-z="53" class="c-gold" x="35" y="55.2" width="1" height="1"/>
+          <g id="foot_f" data-pivot="33 59" data-z="51">
+            <rect class="c-skin c-out" x="31.25" y="57.5" width="6" height="3.5" rx="1.25"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+{
+ "role_id": "W129",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 16,
+    "threshold": 10
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "W129.rig.svg",
+   "sha256": "c120ea69054c3bfad595fab153c59a474976d0183a5f2023bb778fbcd0eda55d"
+  },
+  {
+   "file": "W129.anim.json",
+   "sha256": "12830b02d2f7a41ee510f1c258adffda30c19d3412089e8961edd5391dce2e00"
+  }
+ ],
+ "strips": {
+  "idle.webp": "d0940dc46075d4a15817ec7f068073829b927c59fd537dea78c10d54bcce6332",
+  "idle.png": "d7d32e5f9e8bbd1e353b97b8259cf3e0e782e1369720779343f06d0485d91a50",
+  "run.webp": "38fd9f2e5f7ddac7f826232d72b93b75aff803224403f52e92ebd4d1680f3939",
+  "run.png": "646b04d66aab5a1a5cb769c46566b1a09d78d5782d92d7f927b141a66db54329",
+  "victory.webp": "6713ead28e651a0d3c7d3eddb0e0cb22c0dd67492dd994a7cbbe9c7e1c216f6d",
+  "victory.png": "305063c970e327f5d96b7070a3da5613cfc6921d23ca038c6deaa7157062b1cc",
+  "defeat.webp": "582a953bb138585848ee4eec20176cebb182f237bd520124c4036c2c89d3f885",
+  "defeat.png": "fafc79dc208ec79007a508c017f1161015c8a59e5390be123f22e98f2fe70876"
+ },
+ "theme": "christmas",
+ "source_rig_sha256": "d6933f221519be2187b5c8920bf0867cf34e652e0f0520bd2115cf9807751137"
+}

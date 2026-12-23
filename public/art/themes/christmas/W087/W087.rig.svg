@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140c">
+  <!-- Christmas copy (WI-20261222-01, from the approved concept sheet; outfit kit art/work/kit): Santa cap, crimson capelet with red bow. Code-drawn, no image model. --><!-- W087 Wolf Cub. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Small fuzzy brown cub on two legs, oversized paws and ears, short tail, chewing a bone. -->
+  <style>.c-out{stroke:#1e140c;stroke-width:1} .c-fur{fill:#8e6038} .c-fur-sh{fill:#664224} .c-cream{fill:#ecd2a6} .c-bone{fill:#f4eedc} .c-eye{fill:#1e140c}
+    .c-x0{fill:#c8102e} .c-x1{fill:#f4f6f7}
+  </style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 42">
+    <g id="tail" data-pivot="27 40" data-z="4"><path class="c-fur-sh c-out" d="M28 39.5 C24.5 40 22.5 38.5 22 36 C23.5 37 25 37 26 36.3 C26.5 38 27 38.5 28.5 38.3 Z" /></g>
+    <g id="thigh_b" data-pivot="30.5 42" data-z="10"><rect class="c-fur-sh c-out" x="28.25" y="40.5" width="4.5" height="9.5" rx="2.2" />
+      <g id="shin_b" data-pivot="30.5 50"><rect class="c-fur-sh c-out" x="28.75" y="49.25" width="3.5" height="9.75" rx="1.75" />
+        <g id="foot_b" data-pivot="30.5 59" data-z="11"><rect class="c-fur-sh c-out" x="28" y="57" width="8.5" height="4" rx="2" /></g><rect data-z="1" class="c-x1 c-out" x="28.35" y="53.5" width="4.3" height="1.9" rx="0.8" /></g></g>
+    <g id="torso" data-pivot="32 42">
+      <g id="arm_b" data-pivot="30.5 32" data-z="5"><rect class="c-fur-sh c-out" x="28.75" y="31" width="3.5" height="5.5" rx="1.75" />
+        <g id="fore_b" data-pivot="30.5 36"><rect class="c-fur-sh c-out" x="28.5" y="35.25" width="4" height="5" rx="2" /></g></g>
+      <ellipse data-z="30" class="c-fur c-out" cx="32.5" cy="36" rx="5.5" ry="6.5" /><ellipse data-z="31" class="c-cream" cx="34.5" cy="37" rx="2.5" ry="4" />
+      <g id="head" data-pivot="33 30" data-z="40">
+        <circle class="c-fur c-out" cx="33.5" cy="24" r="6.5" /><path data-z="41" class="c-fur c-out" d="M38 22.5 L43 24 C44 24.5 44 26.5 43 27 L38 27.5 Z" /><path data-z="42" class="c-cream" d="M38.5 25.5 L42.8 25.8 L42.6 26.7 L38.5 27 Z" />
+        <path data-z="39" class="c-fur-sh c-out" d="M28.5 20 L27.5 13 L32 18 Z" /><path data-z="42" class="c-fur c-out" d="M32 18 L33.5 12 L36.5 18.5 Z" />
+        <circle data-z="43" class="c-eye" cx="37" cy="22.5" r="1" /><rect data-z="43" class="c-eye" x="43" y="24" width="1.2" height="1.2" /><g id="xmas-cap" data-z="47" transform="translate(33 15) scale(0.85)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 32" data-z="60"><rect class="c-fur c-out" x="32.25" y="31" width="3.5" height="5.5" rx="1.75" />
+        <g id="fore_f" data-pivot="34 36"><rect class="c-fur c-out" x="32" y="35.25" width="4" height="5" rx="2" />
+          <g id="bone" data-pivot="34 39" data-z="62"><rect class="c-bone c-out" x="35" y="37" width="6" height="1.6" /><circle class="c-bone c-out" cx="41" cy="37" r="1" /><circle class="c-bone c-out" cx="41" cy="38.8" r="1" /></g></g></g>
+    <path data-z="33" class="c-x0 c-out" d="M28.5 29.5 L38 29.5 L40 36 L27 36 Z" /><rect data-z="34" class="c-x1 c-out" x="26.8" y="35.3" width="13.4" height="2" rx="0.9" /><rect data-z="34" class="c-x1 c-out" x="30" y="28.6" width="7" height="2" rx="0.9" /><rect data-z="36" class="c-x0 c-out" x="32.8" y="28.8" width="3.4" height="1.7" /></g>
+    <g id="thigh_f" data-pivot="33.5 42" data-z="50"><rect class="c-fur c-out" x="31.25" y="40.5" width="4.5" height="9.5" rx="2.2" />
+      <g id="shin_f" data-pivot="33.5 50"><rect class="c-fur c-out" x="31.75" y="49.25" width="3.5" height="9.75" rx="1.75" />
+        <g id="foot_f" data-pivot="33.5 59" data-z="51"><rect class="c-fur c-out" x="31" y="57" width="8.5" height="4" rx="2" /></g><rect data-z="1" class="c-x1 c-out" x="31.35" y="53.5" width="4.3" height="1.9" rx="0.8" /></g></g>
+  </g></g></svg>
