@@ -515,6 +515,11 @@ export function drawScenery(
   confetti = false,
   /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
   theme: Theme = normalTheme(),
+  /**
+   * WI-20261223-02 FR-263: image layers draw the sky, settings, fence and foreground (layer-draw.ts), so this draws
+   * only the track, lane lines, markers, bridge, arches and lines, in the theme's colours.
+   */
+  layered = false,
 ): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
   const T = themed(theme);
   PAL = T.pal;
@@ -528,52 +533,54 @@ export function drawScenery(
   const w = plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w;
   g.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
-  // sky: three bands, lerped by the blend weight
-  const bandH = (SKY_END - AREA.y0) / 3;
-  for (let b = 0; b < 3; b++) {
-    g.fillStyle(lerp(PAL[plan.from].sky[b] as string, PAL[plan.to].sky[b] as string, w));
-    g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
-  }
-  if (on('stars')) drawStars(g, p.far, GEO, D!);
-  // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
-  // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
-  const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
-  const lo = front - EDGE / 2;
-  const hi = front + EDGE / 2;
-  drawUpper(g, plan.from, p, 0, Math.min(lo, W));
-  drawUpper(g, plan.to, p, Math.max(hi, 0), W);
-  if (plan.from !== plan.to && hi > 0 && lo < W) {
-    // the dithered edge, world-fixed on the strip layer: each 2-scenery-px column draws one setting's far, strip and prop
-    // layers, chosen by a hash of the column (RV-UX-Sa-01); then the strip's 2 x 2 blocks switch by a hash of their cell
-    const layerX = -p.mid;
-    for (let x0 = lo - mod(lo + layerX, BLOCK); x0 < hi; x0 += BLOCK) {
-      const xa = Math.max(x0, lo, 0);
-      const xb = Math.min(x0 + BLOCK, hi, W);
-      if (xb <= xa) continue;
-      const col = Math.round((x0 + layerX) / BLOCK);
-      const t = (x0 + BLOCK / 2 - lo) / EDGE; // 0 at the from side, 1 at the to side
-      const colTo = (hash(col, 7919) % 1000) / 1000 < t;
-      drawUpper(g, colTo ? plan.to : plan.from, p, xa, xb);
-      for (let y = SKY_END; y < FENCE_TOP; y += BLOCK) {
-        const useTo = (hash(col, Math.floor(y / BLOCK)) % 1000) / 1000 < t;
-        if (useTo === colTo) continue; // already that setting's drawing
-        g.fillStyle(n(PAL[useTo ? plan.to : plan.from].ground[0]));
-        rect(g, x0, y, BLOCK, Math.min(BLOCK, FENCE_TOP - y), xa, xb);
+  if (!layered) {
+    // sky: three bands, lerped by the blend weight
+    const bandH = (SKY_END - AREA.y0) / 3;
+    for (let b = 0; b < 3; b++) {
+      g.fillStyle(lerp(PAL[plan.from].sky[b] as string, PAL[plan.to].sky[b] as string, w));
+      g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
+    }
+    if (on('stars')) drawStars(g, p.far, GEO, D!);
+    // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
+    // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
+    const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
+    const lo = front - EDGE / 2;
+    const hi = front + EDGE / 2;
+    drawUpper(g, plan.from, p, 0, Math.min(lo, W));
+    drawUpper(g, plan.to, p, Math.max(hi, 0), W);
+    if (plan.from !== plan.to && hi > 0 && lo < W) {
+      // the dithered edge, world-fixed on the strip layer: each 2-scenery-px column draws one setting's far, strip and prop
+      // layers, chosen by a hash of the column (RV-UX-Sa-01); then the strip's 2 x 2 blocks switch by a hash of their cell
+      const layerX = -p.mid;
+      for (let x0 = lo - mod(lo + layerX, BLOCK); x0 < hi; x0 += BLOCK) {
+        const xa = Math.max(x0, lo, 0);
+        const xb = Math.min(x0 + BLOCK, hi, W);
+        if (xb <= xa) continue;
+        const col = Math.round((x0 + layerX) / BLOCK);
+        const t = (x0 + BLOCK / 2 - lo) / EDGE; // 0 at the from side, 1 at the to side
+        const colTo = (hash(col, 7919) % 1000) / 1000 < t;
+        drawUpper(g, colTo ? plan.to : plan.from, p, xa, xb);
+        for (let y = SKY_END; y < FENCE_TOP; y += BLOCK) {
+          const useTo = (hash(col, Math.floor(y / BLOCK)) % 1000) / 1000 < t;
+          if (useTo === colTo) continue; // already that setting's drawing
+          g.fillStyle(n(PAL[useTo ? plan.to : plan.from].ground[0]));
+          rect(g, x0, y, BLOCK, Math.min(BLOCK, FENCE_TOP - y), xa, xb);
+        }
       }
     }
+    drawDetails(g, plan, p, front, phaseMs);
+    if (on('trees')) drawTrees(g, p.near, GEO, D!);
+    // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
+    const run = (8 * 720) / 1080;
+    const fenceShift = mod(p.fence, 40);
+    for (let x = 0; x < W; x += run) g.fillStyle(PAL[settingAt(worldAt(x + run / 2, view, AREA.x0, AREA.w))].fence).fillRect(x, TRACK_TOP - px * 3, run, px);
+    for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
+    if (CAP !== null) {
+      g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
+      for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
+    }
+    if (on('lights')) drawLights(g, p.fence, GEO, D!);
   }
-  drawDetails(g, plan, p, front, phaseMs);
-  if (on('trees')) drawTrees(g, p.near, GEO, D!);
-  // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
-  const run = (8 * 720) / 1080;
-  const fenceShift = mod(p.fence, 40);
-  for (let x = 0; x < W; x += run) g.fillStyle(PAL[settingAt(worldAt(x + run / 2, view, AREA.x0, AREA.w))].fence).fillRect(x, TRACK_TOP - px * 3, run, px);
-  for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
-  if (CAP !== null) {
-    g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
-    for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
-  }
-  if (on('lights')) drawLights(g, p.fence, GEO, D!);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
   g.fillStyle(C.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
@@ -584,14 +591,16 @@ export function drawScenery(
   }
   g.fillStyle(C.speck);
   for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: TRACK_END - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
-  // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers
-  g.fillStyle(C.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
-  g.fillStyle(C.fence).fillRect(0, TRACK_END + px, W, px);
-  const foreShift = mod(p.fore, 200);
-  for (let x = -200 + foreShift; x < W + 40; x += 200) {
-    g.fillStyle(C.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
-    g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
-    g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
+  // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers (the near layer when layered)
+  if (!layered) {
+    g.fillStyle(C.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
+    g.fillStyle(C.fence).fillRect(0, TRACK_END + px, W, px);
+    const foreShift = mod(p.fore, 200);
+    for (let x = -200 + foreShift; x < W + 40; x += 200) {
+      g.fillStyle(C.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
+      g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
+      g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
+    }
   }
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {

@@ -17,11 +17,13 @@ import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
-import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
+import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
+import { planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
+import { layers } from './layers';
 import { hex } from '../styles/scene';
-import { shownLabel, type JourneyPlan, type Setting } from './journey';
+import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, type TagKind } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
@@ -238,6 +240,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   }
   const follow = new FollowState();
   let lastSnap: Snapshot | null = null;
+  let text = { strings: options.strings, lang: options.lang };
   const overlay = new Overlay(stage, roles, options.strings, options.lang, {
     onPick(lane) {
       // Typing on after a single match finds the same runner again: that is not a new find.
@@ -330,6 +333,47 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   };
 
   let destroyed = false;
+  // WI-20261223-02 FR-262, FR-263, FR-267: a theme with ornaments draws image layers (layers.ts) as tile sprites around
+  // the code-drawn track; where none can draw, Normal's scenery with the theme's track. One tile sprite per slot and layer.
+  const tiles = new Map<string, Phaser.GameObjects.TileSprite>();
+  const layerKeys = new Map<ImageBitmap, string>();
+  let layerTex = 0;
+  let layeredView = false;
+  const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean) => {
+    const travel = trackScroll.at(view, AREA.w);
+    let ops: LayerOp[] = [];
+    layeredView = false;
+    if (theme.ornament) {
+      layers.setCurrent(settingKey(settingAt(view.center)));
+      const r = planLayers(planJourney(view, reduced), planScenery(view, AREA, reduced, travel).scroll, layers.layerSet);
+      ops = r.ops;
+      layeredView = !r.normal;
+    }
+    for (const [bmp, key] of layerKeys) {
+      if (bmp.width > 0) continue; // a closed (evicted) bitmap has no size: free its texture (NFR-131)
+      if (scene.textures.exists(key)) scene.textures.remove(key);
+      layerKeys.delete(bmp);
+    }
+    const used = new Set<string>();
+    for (const o of ops) {
+      const slot = `${o.from === ops[0]?.from ? 'a' : 'b'}:${o.name}`;
+      used.add(slot);
+      let key = layerKeys.get(o.bitmap);
+      if (!key) {
+        key = `layer-${layerTex++}`;
+        scene.textures.addImage(key, o.bitmap as unknown as HTMLImageElement);
+        layerKeys.set(o.bitmap, key);
+      }
+      let t = tiles.get(slot);
+      if (!t) tiles.set(slot, (t = scene.add.tileSprite(0, o.y, W, o.h, key).setOrigin(0, 0)));
+      const k = o.h / o.bitmap.height;
+      t.setTexture(key).setTileScale(k, k).setAlpha(o.alpha).setDepth(o.name === 'near' ? 2 : -10 + o.z).setVisible(true);
+      t.tilePositionX = -o.x / k;
+    }
+    for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
+    return drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
+  };
+
   /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */
   const loadPlaceholder = (delayMs: number): void => {
     residency
@@ -490,7 +534,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
       const { markers, plan, arches } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, options.scenePhase?.() ?? now, confetti, theme);
+        : drawSceneryAndLayers(view, reduced, look, options.scenePhase?.() ?? now, confetti);
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
@@ -717,7 +761,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const handle: ArenaHandle = {
     controlsSlot: overlay.controlsSlot,
     setStrings(strings, lang) {
-      overlay.setStrings(strings, lang);
+      text = { strings, lang };
+      overlay.setStrings(withLocNames(strings, theme, lang), lang); // FR-268: the theme's header names
     },
     setActive(on) {
       // Back from inactive: Motion was not stepped while hidden, so every lane starts afresh (RV-FE-23).
@@ -737,11 +782,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
     setTheme(t) {
       if (t.id === theme.id) return;
+      const names = !!(t.locNames || theme.locNames);
       theme = t;
       road = hex(t.colors.road);
       residency.reset();
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
+      if (names) overlay.setStrings(withLocNames(text.strings, t, text.lang), text.lang);
     },
     destroy() {
       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)

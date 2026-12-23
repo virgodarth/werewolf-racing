@@ -1,7 +1,7 @@
 // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
 // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
-import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
+import { artGeneration, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
 import { themeById } from '../styles/themes';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
@@ -530,6 +530,7 @@ export function startApp(root: HTMLElement): void {
     if (!t || !arena || t.id === artTheme) return;
     artTheme = t.id;
     setArtTheme(t);
+    void layers.load(t); // WI-20261223-02 FR-269: the theme's image layers fetch behind Setup; never awaited (FR-284)
     arena.setTheme(t);
     preload(rosterRoles);
   }

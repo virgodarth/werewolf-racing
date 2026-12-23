@@ -8,7 +8,7 @@
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
-import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
+import { arenaStrings, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
 import { forcedOn, themeById } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
@@ -145,10 +145,13 @@ async function main(): Promise<void> {
     return;
   }
   setArtTheme(theme);
+  // WI-20261223-02: the layers load beside the strips; the harness waits for them so its first frames are deterministic
+  const layersReady = layers.load(theme);
   const art = await preloadArt(
     roles.map((r) => r.id),
     (a, b) => status(fill(arenaStrings[lang].art_loading, { a, b })),
   );
+  await layersReady;
 
   const log: string[] = [];
   const logEl = page.querySelector('[data-testid=event-log]') as HTMLElement;
@@ -200,7 +203,8 @@ async function main(): Promise<void> {
     log: () => ({ calls: [...calls], hashes: [...hashes] }),
     events: log,
     stats: () => arenaStats(handle),
-    trace: () => arenaTrace(handle),
+    // ruling (1): each setting's layer state and whether it has decoded; AC-FE-41: resident layer and sheet bytes
+    trace: () => ({ ...(arenaTrace(handle) as object), layers: layers.trace().layers, layerBytes: layers.trace().residentBytes }),
     setLang(next: Lang) {
       lang = next;
       handle.setStrings(arenaStrings[next], next);
