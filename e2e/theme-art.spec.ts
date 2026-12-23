@@ -37,7 +37,7 @@ const sceneTheme = (page: Page) => page.getByTestId('arena-root').getAttribute('
 test('AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal', async ({ page }) => {
   await themeFolder(page);
   const seen = strips(page);
-  await openApp(page);
+  await openApp(page, { today: '2026-12-20' }); // WI-20261223-02 Q-08: the default case sets its own day
   await expect(page.getByTestId('arena-root')).toHaveAttribute('data-scene-theme', 'christmas', { timeout: 30_000 });
   await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
   for (const id of LISTED) expect(seen.filter((s) => s.startsWith(`themes/christmas/${id}/`))).toHaveLength(4);
@@ -54,7 +54,7 @@ test('AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Nor
 test('AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps', async ({ page }) => {
   test.setTimeout(120_000);
   await themeFolder(page);
-  await openApp(page);
+  await openApp(page, { today: '2026-12-20' });
   await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
   await throttle(page);
   const seen = strips(page);
@@ -78,7 +78,7 @@ test('AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 
   test.setTimeout(120_000);
   await themeFolder(page);
   await throttle(page);
-  await openApp(page);
+  await openApp(page, { today: '2026-12-20' });
   await page.waitForTimeout(30_000); // NFR-17: the host spends 30 s on Setup
   await fillSetup(page, names(200), 60);
   const t0 = Date.now();

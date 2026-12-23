@@ -86,7 +86,12 @@ export interface Theme {
   label: { en: string; vi: string };
   /** Under the site base: `art/sprites` for Normal (FR-172), `art/themes/<id>` otherwise. */
   folder: string;
-  isDefault: boolean;
+  /**
+   * WI-20261223-02 FR-211, A-705 (replaces the single default flag): the calendar windows in which this theme is the default, as
+   * MM-DD bounds, both inclusive; `to: 'tet'` ends on a season row's `tetEnd` (Rằm tháng Giêng), or on 01-01 when no
+   * row covers that season (FR-212).
+   */
+  windows: readonly { from: string; to: string }[];
   /** S1 to S5. */
   palettes: readonly [SettingPalette, SettingPalette, SettingPalette, SettingPalette, SettingPalette];
   colors: SceneryColors;
@@ -113,7 +118,7 @@ const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
   folder: NORMAL_FOLDER,
-  isDefault: false,
+  windows: [],
   palettes: [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5],
   colors: SCENERY_COLORS,
   decor: OFF,
@@ -127,7 +132,7 @@ const CHRISTMAS: Theme = {
   id: 'christmas',
   label: { en: 'Christmas', vi: 'Giáng Sinh' },
   folder: 'art/themes/christmas',
-  isDefault: true,
+  windows: [{ from: '12-01', to: '12-26' }],
   palettes: [
     { sky: ['#0A0F2C', '#101838', '#172045'], far: ['#4A5578', '#38425F'], ground: ['#DCE4F0', '#DCE4F0'], props: ['#B9A58C', '#6E2E2E', '#A83A34', '#EDE8E0', '#5E3A38', '#1E4A32', '#4A3222'], fence: '#5E3E2C' },
     { sky: ['#0B1230', '#111A3C', '#18234A'], far: ['#566488', '#424F70'], ground: ['#E2E9F3', '#D2DCEA'], props: ['#B4C0D4', '#2E4E6E', '#5A3A26', '#4A3A2A', '#1E4A32'], fence: '#5E4A30' },
@@ -161,7 +166,7 @@ const NEW_YEAR: Theme = {
   id: 'newyear',
   label: { en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' },
   folder: 'art/themes/newyear',
-  isDefault: false,
+  windows: [{ from: '12-27', to: 'tet' }],
   palettes: [
     { sky: NIGHT_SKY, far: NIGHT_FAR, ground: ['#3A4066', '#3A4066'], props: [NY.stone, NY.crimsonDeep, NY.crimson, NY.paper, NY.crimsonDeep, NY.jadeDeep, NY.wood], fence: '#4A3226' },
     { sky: NIGHT_SKY, far: NIGHT_FAR, ground: ['#3A4066', '#2B2F55'], props: ['#20244A', NY.pond, NY.wood, NY.wood, NY.jadeDeep], fence: '#4A3226' },
@@ -179,5 +184,50 @@ const NEW_YEAR: Theme = {
 export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS, NEW_YEAR];
 
 export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
-export const defaultTheme = (): Theme => THEMES.find((t) => t.isDefault)!;
 export const normalTheme = (): Theme => NORMAL;
+
+/** WI-20261223-02 FR-212, A-643: one row per New Year season; 2027-28 needs a new row (Flag cleanup). */
+export interface Season {
+  id: string;
+  /** YYYY-MM-DD, the first day of the New Year window. */
+  starts: string;
+  /** YYYY-MM-DD, Rằm tháng Giêng, the last day (A-620). */
+  tetEnd: string;
+  /** Drawn on the finish's year sign (FR-226); null draws no sign. */
+  yearSign: string | null;
+  /** The zodiac animal at the finish (A-632); null draws none. */
+  zodiac: 'goat' | null;
+}
+export const SEASONS: readonly Season[] = [{ id: '2026-27', starts: '2026-12-27', tetEnd: '2027-02-20', yearSign: '2027', zodiac: 'goat' }];
+export const seasonById = (id: string | null): Season | null => SEASONS.find((s) => s.id === id) ?? null;
+
+export interface Today {
+  y: number;
+  /** 1 to 12. */
+  m: number;
+  d: number;
+}
+const iso = (t: Today) => `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`;
+
+/**
+ * FR-211, FR-212, A-705: the default theme and season for a local calendar day; pure, the only rule. The first theme
+ * (in list order) whose window holds the day, else Normal. The season is the row holding the day; in a New Year window
+ * with no row, none; otherwise the next listed season, else the latest (Q-14). The engine never sees either (BR-40).
+ */
+export function pickDefault(today: Today): { theme: Theme; season: Season | null } {
+  const day = iso(today);
+  const md = day.slice(5);
+  const row = SEASONS.find((s) => s.starts <= day && day <= s.tetEnd) ?? null;
+  // a 'tet' window's season starts in December of y, or of y - 1 in January to March
+  const seasonYear = today.m === 12 ? today.y : today.y - 1;
+  const listed = SEASONS.some((s) => s.starts.startsWith(`${seasonYear}-`));
+  const inWindow = ({ from, to }: { from: string; to: string }): boolean => {
+    if (to !== 'tet') return from <= to ? from <= md && md <= to : md >= from || md <= to;
+    if (row) return true;
+    return !listed && (md >= from || md <= '01-01');
+  };
+  const theme = THEMES.find((t) => t.windows.some(inWindow)) ?? NORMAL;
+  if (row) return { theme, season: row };
+  if (theme.windows.some((w) => w.to === 'tet')) return { theme, season: null };
+  return { theme, season: SEASONS.find((s) => s.starts > day) ?? SEASONS.at(-1) ?? null };
+}

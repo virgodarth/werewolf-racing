@@ -19,7 +19,7 @@ import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
-import { normalTheme, type Theme } from '../styles/themes';
+import { normalTheme, type Season, type Theme } from '../styles/themes';
 import { hex } from '../styles/scene';
 import { shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, type TagKind } from './tags';
@@ -59,8 +59,11 @@ export interface ArenaHandle {
   setFlow(flow: ArenaFlow): void;
   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
   showStill(positions: readonly number[] | null): void;
-  /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
-  setTheme(theme: Theme): void;
+  /**
+   * WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame.
+   * WI-20261223-02 A-699: with the season row the date gave (year sign and zodiac at the finish), or none.
+   */
+  setTheme(theme: Theme, season?: Season | null): void;
   readonly controlsSlot: HTMLElement;
   destroy(): void;
 }
@@ -203,6 +206,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   root.className = 'ar-root';
   root.dataset.testid = 'arena-root';
   let theme: Theme = normalTheme();
+  let season: Season | null = null;
   let road = hex(theme.colors.road);
   root.dataset.sceneTheme = theme.id; // AC-FE-03 f: the theme the scenery draws with
   const stage = document.createElement('div');
@@ -485,7 +489,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
       const { markers, plan, arches } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme);
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme, season);
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
@@ -730,7 +734,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (still) root.dataset.still = '';
       else delete root.dataset.still;
     },
-    setTheme(t) {
+    setTheme(t, s = null) {
+      season = s; // the scenery only; strips and residency follow the theme alone
       if (t.id === theme.id) return;
       theme = t;
       road = hex(t.colors.road);

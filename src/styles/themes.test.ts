@@ -4,13 +4,14 @@ import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { deltaE2000 } from './ciede2000';
-import { CUT_STEPS, defaultTheme, NIGHT_PART_KEYS, THEMES, themeById, type Theme } from './themes';
+import { CUT_STEPS, NIGHT_PART_KEYS, pickDefault, SEASONS, THEMES, themeById, type Theme } from './themes';
+import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'nightParts'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'nightParts'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
-  it('AC-FE-01 a: normal and christmas with every FR-172/FR-186 field; exactly one default, christmas (Q-125)', () => {
+  it('AC-FE-01 a: every theme with every FR-172/FR-186 field (WI-20261223-02: windows replace isDefault)', () => {
     expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas', 'newyear']);
     for (const t of THEMES) {
       expect(Object.keys(t).sort()).toEqual([...FIELDS].sort());
@@ -19,8 +20,6 @@ describe('theme list (WI-20261222-01)', () => {
       expect(Object.keys(t.decor).sort()).toEqual(['arch', 'lights', 'snow', 'snowCaps', 'stars', 'trees']);
       expect(t.label.en && t.label.vi).toBeTruthy();
     }
-    expect(THEMES.filter((t) => t.isDefault).map((t) => t.id)).toEqual(['christmas']);
-    expect(defaultTheme().id).toBe('christmas');
     expect(themeById('normal')?.folder).toBe('art/sprites');
     expect(themeById('christmas')?.folder).toBe('art/themes/christmas');
     expect(themeById('nope')).toBeUndefined();
@@ -45,6 +44,46 @@ const coloursOf = (t: Theme): string[] =>
   JSON.stringify([t.palettes, t.colors, t.decorColors])
     .match(/#[0-9A-Fa-f]{6}/g)!
     .filter((c, i, a) => a.indexOf(c) === i);
+
+const days = (from: string, to: string): { y: number; m: number; d: number; iso: string }[] => {
+  const out = [];
+  for (let t = Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8)); ; t += 86_400_000) {
+    const d = new Date(t);
+    const iso = d.toISOString().slice(0, 10);
+    out.push({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), iso });
+    if (iso === to) return out;
+  }
+};
+const at = (iso: string) => pickDefault({ y: +iso.slice(0, 4), m: +iso.slice(5, 7), d: +iso.slice(8) });
+
+describe('date default (WI-20261223-02 AC-FE-03, FR-211, FR-212)', () => {
+  it('AC-FE-03: Christmas on 1 to 26 Dec, New Year on 27 Dec 2026 to 20 Feb 2027, Normal otherwise, every day 2026-11-25 to 2027-03-05', () => {
+    for (const day of days('2026-11-25', '2027-03-05')) {
+      const want = day.iso >= '2026-12-01' && day.iso <= '2026-12-26' ? 'christmas' : day.iso >= '2026-12-27' && day.iso <= '2027-02-20' ? 'newyear' : 'normal';
+      const got = pickDefault(day);
+      expect(got.theme.id, day.iso).toBe(want);
+      expect(got.season?.id, day.iso).toBe('2026-27'); // in the window its row; outside, the next listed, else the latest
+    }
+  });
+
+  it('AC-FE-03: the unlisted 2027-28 season: New Year on 2027-12-27 and 2028-01-01 with no row, Normal on 2028-01-02', () => {
+    expect(SEASONS.map((s) => s.id)).toEqual(['2026-27']);
+    expect([at('2027-12-27'), at('2028-01-01')].map((p) => [p.theme.id, p.season])).toEqual([['newyear', null], ['newyear', null]]);
+    expect(at('2028-01-02').theme.id).toBe('normal');
+    expect(at('2028-01-02').season?.id).toBe('2026-27'); // no later row: the latest
+    expect(at('2027-12-26').theme.id).toBe('christmas');
+  });
+
+  it('AC-FE-03: outside every window the next listed season (FR-212, Q-14); pure: the same day gives the same answer', () => {
+    expect(at('2026-06-01')).toEqual({ theme: themeById('normal'), season: SEASONS[0] });
+    expect(at('2027-01-10')).toEqual(at('2027-01-10'));
+  });
+
+  it('AC-FE-03: isDefault and defaultTheme are gone; themes.ts reads no clock', () => {
+    expect(themesSource).not.toMatch(/isDefault|defaultTheme|\bDate\b|performance\.now/);
+    for (const t of THEMES) expect('isDefault' in t, t.id).toBe(false);
+  });
+});
 
 describe('New Year entry (WI-20261223-02)', () => {
   const ny = themeById('newyear')!;

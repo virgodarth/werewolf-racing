@@ -1,4 +1,4 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&season=<id>|none].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
@@ -9,7 +9,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
-import { themeById } from '../styles/themes';
+import { SEASONS, seasonById, themeById } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -140,6 +140,9 @@ async function main(): Promise<void> {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
     return;
   }
+  // WI-20261223-02 A-699: season=<id> for tests only; absent or unknown gives the first row, `none` gives no row
+  const seasonParam = q.get('season');
+  const season = seasonParam === 'none' ? null : (seasonById(seasonParam) ?? SEASONS[0] ?? null);
   setArtTheme(theme);
   const art = await preloadArt(
     roles.map((r) => r.id),
@@ -184,7 +187,7 @@ async function main(): Promise<void> {
   try {
     created.arenas++;
     handle = createArena(host, arenaOptions);
-    handle.setTheme(theme);
+    handle.setTheme(theme, season);
   } catch (e) {
     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
     return;
@@ -213,7 +216,7 @@ async function main(): Promise<void> {
     remount: () => {
       created.arenas++;
       handle = createArena(host, arenaOptions);
-      handle.setTheme(theme);
+      handle.setTheme(theme, season);
     },
     newRace(list: string[]) {
       follow(game.stopRace(performance.now()));

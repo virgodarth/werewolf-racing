@@ -4,7 +4,7 @@
 // (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
 import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
-import { normalTheme, type Theme } from '../styles/themes';
+import { normalTheme, type Season, type Theme } from '../styles/themes';
 import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
@@ -515,6 +515,8 @@ export function drawScenery(
   confetti = false,
   /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
   theme: Theme = normalTheme(),
+  /** WI-20261223-02 A-699: the season row (FR-226 year sign, A-632 zodiac); none draws neither. */
+  season: Season | null = null,
 ): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
   const T = themed(theme);
   PAL = T.pal;
