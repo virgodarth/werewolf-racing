@@ -64,8 +64,8 @@ test('AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites st
   const ms = Date.now() - t0;
   console.log(`AC-FE-03 d: Normal strips ready ${ms} ms after the pick; ${seen.length} strip requests`);
   expect(ms).toBeLessThanOrEqual(10_000);
+  expect(seen.length).toBe(780); // RV-fe-1-02: 195 roles x 4 under Normal, none left in the store
   expect(seen.every((s) => s.startsWith('sprites/'))).toBe(true);
-  expect(seen.length).toBeLessThanOrEqual(780);
   // and back: Christmas again loads its listed roles from the theme folder, at most 780 plus 4 per fallback role
   seen.length = 0;
   await page.locator('#setup-theme').selectOption('christmas');

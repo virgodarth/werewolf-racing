@@ -31,6 +31,8 @@ describe('theme list (WI-20261222-01)', () => {
     const n = themeById('normal')!;
     expect(n.palettes).toEqual([SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5]);
     for (const k of NINE) expect(hex(n.colors[k]), k).toBe(COLOR[k]);
+    // RV-fe-1-04: the merge base's literals, so a changed SCENERY_COLORS value fails here, not only in the e2e hash
+    expect(Object.fromEntries(NINE.map((k) => [k, hex(n.colors[k])]))).toEqual({ treeDark: 0x3f7f56, tree: 0x4f9a68, flower: 0xffd23f, fence: 0x8a5a3a, field: 0x6dbe8b, road: 0xc98b5a, roadDark: 0xb87c4d, speck: 0x9c6a42, laneLine: 0xe8c39a });
     expect(Object.values(n.decor).some(Boolean)).toBe(false);
     expect(n.decorColors).toBeNull();
     expect(n.tagRim).toBe(false);

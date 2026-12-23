@@ -74,7 +74,7 @@ const CHRISTMAS: Theme = {
   tagRim: true,
 };
 
-export const THEMES: Theme[] = [NORMAL, CHRISTMAS];
+export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS];
 
 export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
 export const defaultTheme = (): Theme => THEMES.find((t) => t.isDefault)!;

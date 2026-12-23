@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TRACKS } from './audio/tunes';
 import { createOptions, DEFAULT_CLOCK, PRESETS, themeOptions } from './options';
-import { stripUrl } from '../arena/assets';
-import { THEMES, type Theme } from '../styles/themes';
+import { preloadArt, setArtTheme, spriteUrl } from '../arena/assets';
+import { normalTheme, THEMES, type Theme } from '../styles/themes';
 import optionsSource from './options.ts?raw';
 
 describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
@@ -72,19 +72,29 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     expect(o.get().theme).toBe('normal');
   });
 
-  it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', () => {
+  it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', async () => {
     expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }]);
     expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas']);
     const third: Theme = { ...THEMES[0]!, id: 'newyear', label: { en: 'New Year', vi: 'Tết' }, folder: 'art/themes/newyear', isDefault: false };
-    THEMES.push(third);
+    (THEMES as Theme[]).push(third);
+    vi.stubGlobal('fetch', async (url: string) =>
+      url.endsWith('art/themes/newyear/index.json')
+        ? new Response('["V001"]', { status: 200, headers: { 'content-type': 'application/json' } })
+        : new Response(new Blob(['x']), { status: 200, headers: { 'content-type': 'image/webp' } }),
+    );
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1024, height: 128, close: () => {} }));
     try {
       expect(themeOptions('en').at(-1)).toEqual({ id: 'newyear', label: 'New Year' });
       const o = createOptions();
       o.set({ theme: 'newyear' });
       expect(o.get().theme).toBe('newyear');
-      expect(stripUrl(third.folder, 'V001', 'run')).toMatch(/art\/themes\/newyear\/V001\/run\.webp$/);
+      setArtTheme(third);
+      await preloadArt(['V001']);
+      expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/newyear\/V001\/run\.webp$/);
     } finally {
-      THEMES.pop();
+      setArtTheme(normalTheme());
+      vi.unstubAllGlobals();
+      (THEMES as Theme[]).pop();
     }
   });
 });
