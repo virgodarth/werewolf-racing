@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="6" height="9" viewBox="-3 -1 6 9" data-codeart="part.v1">
-  <!-- New Year kit part nk-knot (WI-20261223-02, FR-216): red endless knot with a gold tassel. Code-drawn, no image model. Origin (0 0) is the front of the neck.
-       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
-  <g id="kit-nk-knot">
-    <path class="c-out" fill="#d62839" d="M0 0.4 L2 2.4 L0 4.4 L-2 2.4 Z"/>
-    <rect fill="#c9a227" x="-0.6" y="4.4" width="1.2" height="2.8"/>
-  </g>
-</svg>

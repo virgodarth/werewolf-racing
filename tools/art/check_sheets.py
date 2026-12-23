@@ -8,7 +8,7 @@ Usage:
   check_sheets.py [--theme ...] --approve <id> --take <take dir> --gate GATE
   check_sheets.py [--theme ...] [<sheets dir>] --ids A,B | --batch GATE | --all   (default: the theme's folder)
   check_sheets.py [--theme ...] --totals
-  check_sheets.py --theme newyear --ledger-span <start line> --max <n> [--sheets-only]
+  check_sheets.py --theme newyear --ledger-span <start line> --max <n> [--sheets-only] [--kinds sheet,layer,anim]
   check_sheets.py --guard <start commit>
   check_sheets.py --self-test
 
@@ -347,7 +347,22 @@ def check_ledger(gate: str) -> list[str]:
     return errs
 
 
-def ledger_span(start: int, cap: int, sheets_only: bool) -> list[str]:
+LEDGER_KINDS = {"layer": re.compile(r"art/work/layers-newyear/s[1-5]/[a-z-]+/t\d+(-r\d+)?"),
+                "anim": re.compile(r"art/work/anim-newyear/[a-z0-9-]+/t\d+(-r\d+)?")}
+
+
+def row_kind(row: dict, outfit: dict) -> str | None:
+    """sheet, layer or anim from the row's jobDir (A-800); None for anything else."""
+    job = row.get("jobDir", "")
+    if row.get("kind") != "image":
+        return None
+    sheet = re.fullmatch(rf"{re.escape(sp.THEMES['newyear'][0])}/([VWIN]\d{{3}})/{TAKE.pattern}", job)
+    if sheet:
+        return "sheet" if sheet.group(1) in outfit else None
+    return next((k for k, pat in LEDGER_KINDS.items() if pat.fullmatch(job)), None)
+
+
+def ledger_span(start: int, cap: int, sheets_only: bool, kinds: set[str] | None = None) -> list[str]:
     lines = sp.LEDGER.read_text(encoding="utf-8").splitlines() if sp.LEDGER.is_file() else []
     if start > len(lines):
         return [f"the ledger has {len(lines)} lines, fewer than the start line {start}"]
@@ -361,6 +376,17 @@ def ledger_span(start: int, cap: int, sheets_only: bool) -> list[str]:
         bad = {r["reservationId"]: r.get("jobDir") for r in rows
                if r.get("kind") != "image" or not (m := take.fullmatch(r.get("jobDir", ""))) or m.group(1) not in outfit}
         errs += [f"{res} {job} is not a New Year sheet take of an outfit role" for res, job in bad.items()]
+    if kinds is not None:
+        outfit, seen, counts = sp.outfit_rows(), {}, {k: 0 for k in sorted(kinds)}
+        for r in rows:
+            seen.setdefault(r["reservationId"], row_kind(r, outfit))
+        for res, k in seen.items():
+            if k in kinds:
+                counts[k] += 1
+            else:
+                job = next(r.get("jobDir") for r in rows if r["reservationId"] == res)
+                errs.append(f"{res} {job} is a {k or 'unknown'} call, not one of {', '.join(sorted(kinds))}")
+        print("calls by kind: " + ", ".join(f"{k} {n}" for k, n in counts.items()))
     return errs
 
 
@@ -752,6 +778,20 @@ def self_test() -> int:
                 expect(f"(span) without --sheets-only {name} only counts",
                        run("--theme", "newyear", "--ledger-span", 2, "--max", 240)[0] == 0)
             expect("(span) a start past the ledger's end fails", run("--theme", "newyear", "--ledger-span", 99, "--max", 240)[0] == 1)
+            # --kinds (A-800): the kind comes from jobDir; only the listed kinds may appear
+            span(*old, ok_rows[0], ("l1", "art/work/layers-newyear/s1/mid/t1", "image"),
+                 ("a1", "art/work/anim-newyear/crowd/t1", "image"))
+            code, o = run("--theme", "newyear", "--ledger-span", 2, "--max", 368, "--kinds", "sheet,layer,anim")
+            expect(f"(kinds) sheet, layer and anim calls pass and are counted: {o.strip()[-60:]}",
+                   code == 0 and "sheet 1" in o and "layer 1" in o and "anim 1" in o)
+            code, o = run("--theme", "newyear", "--ledger-span", 2, "--max", 368, "--kinds", "sheet")
+            expect("(kinds) a layer call fails when only sheets are allowed", code == 1 and "layer" in o)
+            span(*old, ("s", "art/work/newyear-sets/V001", "image"))
+            expect("(kinds) a call of no known kind fails",
+                   run("--theme", "newyear", "--ledger-span", 2, "--max", 368, "--kinds", "sheet,layer,anim")[0] == 1)
+            span(*old, ("k", f"{sp.THEMES['newyear'][0]}/V020/p1-t1", "image"))
+            expect("(kinds) a sheet take of a kit role fails",
+                   run("--theme", "newyear", "--ledger-span", 2, "--max", 368, "--kinds", "sheet,layer,anim")[0] == 1)
             set_theme("christmas")
             expect("(ny) no --theme is Christmas again", SHEETS == SHEETS_ROOT / "art/concept-sheets" and GATES[0] == "pilot"
                    and FIELDS[-1] == "disclosure")
@@ -782,6 +822,7 @@ def main(argv=None) -> int:
     ap.add_argument("--gate", choices=ALL_GATES)
     ap.add_argument("--max", type=int)
     ap.add_argument("--sheets-only", action="store_true")
+    ap.add_argument("--kinds", help="sheet,layer,anim: the kinds of call allowed in the span (A-800)")
     ap.add_argument("--theme", choices=tuple(sp.THEMES), default="christmas")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -802,7 +843,8 @@ def main(argv=None) -> int:
         elif a.approve and a.take and a.gate:
             print("deleted " + " ".join(approve(a.approve, a.take, a.gate)))
         elif a.ledger_span is not None and a.max is not None and a.theme == "newyear":
-            errs = ledger_span(a.ledger_span, a.max, a.sheets_only)
+            errs = ledger_span(a.ledger_span, a.max, a.sheets_only,
+                               set(a.kinds.split(",")) if a.kinds else None)
         elif a.totals:
             errs = totals()
         elif a.guard:

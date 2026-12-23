@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="-5 -5 10 6" data-codeart="part.v1">
-  <!-- New Year kit part hw-papercrown (WI-20261223-02, FR-216): gold paper crown with a red jewel. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, on top of the head; the figure faces right.
-       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
-  <g id="kit-hw-papercrown">
-    <path class="c-out" fill="#c9a227" d="M-4.6 0 L-4.6 -3.2 L-2.6 -1.8 L0 -4.4 L2.6 -1.8 L4.6 -3.2 L4.6 0 Z"/>
-    <circle fill="#b3122e" cx="0" cy="-1.4" r="0.8"/>
-  </g>
-</svg>
