@@ -57,3 +57,7 @@
 | 2026-12-23T05:39Z | RUN-WI-20261222-01-20261222T1640 | Trunk read | - | - | - | review/human-read.md | no: Virgo merged unread ("Merge, unread") |
 | 2026-12-23T05:39Z | RUN-WI-20261222-01-20261222T1640 | G4 approval | - | PASS | - | - | approved by Virgo |
 | 2026-12-23T05:43Z | RUN-WI-20261222-01-20261222T1640 | Ruling | - | - | - | - | Delivery report: round 2 observer Majors M-01 to M-03 and both Minors applied by the orchestrator without a third observer round / why: the observer protocol allows two rounds; the fixes are factual corrections named by the observer / cost if wrong: a wording slip in the report stays unobserved |
+| 2026-12-23T08:22Z | RUN-WI-20261222-01-20261222T1640 | Launch | - | - | - | launch.md | L3 done by Virgo |
+| 2026-12-23T08:22Z | RUN-WI-20261222-01-20261222T1640 | Launch | - | - | - | launch.md | L4 done by Virgo |
+| 2026-12-23T08:22Z | RUN-WI-20261222-01-20261222T1640 | Launch | - | - | - | launch.md | L5 done by Virgo |
+| 2026-12-23T08:22Z | RUN-WI-20261222-01-20261222T1640 | Launch | - | - | - | launch.md | L7 done by Virgo |
