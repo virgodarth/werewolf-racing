@@ -1,0 +1,20 @@
+{
+ "role_id": "N178",
+ "route": "codex-cli",
+ "model": "codex-image_gen",
+ "codex_cli_version": "codex-cli 0.165.0",
+ "reservation_id": "89a346be6aca4176b20681600ca2d238",
+ "prompt_sha256": "8a94bcadecbde4efaddd2fd3f7034454c68ce8d66d8add808f8c7b8c798e1e4f",
+ "reference_sha256": {
+  "ref-rig.png": "33685ac9a7a8571146f3cef94bf6f3d9e4c5b25c3a27fa2554bbfcdc2320fc4f",
+  "ref-idle.png": "c4f59f939c3bb3cc8a30c51757f60ff438daf1fff5fbe0b3a8c87a767a2bc6ab"
+ },
+ "raw_sha256": "760e0c3b65e3a7333701df2ef3db635d58e54281f8cbb11f98396430adb2c570",
+ "file_sha256": "f146ab4d3555dd0de619737ab9da8ede818bcc0afe1d033c57304a55f898ef1d",
+ "take": "p1-t1",
+ "gate": "1",
+ "date": "2026-12-23T14:19Z",
+ "disclosure": "image model output",
+ "family": "Eastern festival",
+ "extra": "rides a small cloud carriage of jade and gold"
+}
