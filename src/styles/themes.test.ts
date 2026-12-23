@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
+import suiteGate from '../../docs/delivery/WI-20261223-01/suite-gate.md?raw';
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { defaultTheme, THEMES, themeById, withoutParts, type Wording } from './themes';
@@ -137,5 +138,31 @@ describe('landscape gate record (AC-FE-26, FR-187)', () => {
   it('AC-FE-26: the guard catches a planted miss', () => {
     expect('… "Approve all 4 parts (Recommended)" …').toContain('"Approve all 4 parts (Recommended)"');
     expect('… "Approve 3 parts" …').not.toContain('"Approve all 4 parts (Recommended)"');
+  });
+});
+
+describe('suite gate record (WI-20261223-01 AC-FE-22, FR-205)', () => {
+  const rows = suiteGate
+    .split('\n')
+    .filter((l) => /^\| (?!Part|---)/.test(l))
+    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const xmas = themeById('christmas')!;
+  const closed = /^Status: closed$/m.test(suiteGate);
+
+  it('AC-FE-22: the record lists the 8 parts once each, approved with a quote, not approved, or pending', () => {
+    expect(rows.map((r) => r[1]).sort()).toEqual(Object.keys(xmas.parts).sort());
+    for (const [part, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : ['not approved', 'pending'].includes(status!), part).toBe(true);
+  });
+
+  it("AC-FE-22: an approved part's quote is verbatim in handoff.md; a part not approved has its switch off", () => {
+    const handoff = text(handoffPath());
+    for (const [part, key, status, quote] of rows) {
+      if (status === 'approved') expect(handoff, `${part}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
+      if (status === 'not approved') expect(xmas.parts[key as keyof typeof xmas.parts], `${part} off`).toBe(false);
+    }
+  });
+
+  it.runIf(closed)('AC-FE-22: once the gate is closed (T-FE-16) no row is pending', () => {
+    expect(rows.filter((r) => r[2] === 'pending').map((r) => r[0])).toEqual([]);
   });
 });
