@@ -33,6 +33,8 @@ test('toggles: absent on Rules, Setup and Reveal; shown from the start line to F
   await toLineButton(page).click();
   await flowIs(page, 'Ready');
   await shown(page, 'Ready');
+  // WI-20261223-02 FAQ Q-18: the still toggle is not rendered under Christmas (the pinned day's default) or Normal
+  await expect(page.getByTestId('still-toggle')).toBeHidden();
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true'); // (c) sound on, as built
   await evidence(page, 'toggles-start-line-vi');
   // (b) the language set on the start line, and a mute

@@ -74,7 +74,8 @@ export interface ArenaHandle {
   setFlow(flow: ArenaFlow): void;
   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
   showStill(positions: readonly number[] | null): void;
-
+  /** WI-20261223-02 A-790, FR-280: the still-scenery toggle; every New Year animation takes its still state from the next frame. */
+  setStill(on: boolean): void;
   /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
   setTheme(theme: Theme): void;
   readonly controlsSlot: HTMLElement;
@@ -291,6 +292,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let prevSeed: number | null = null;
   let racingSince: number | null = null;
   let raceNo = 0;
+  let stillScenery = false;
   const burstClock = new BurstClock();
   let panStart: { followed: number; at: number } | null = null;
   const stats = {
@@ -386,7 +388,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
     const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
-    drawMarket(ops, travel, phaseMs, reduced, race, screenX(1, view, AREA.x0, AREA.w), view);
+    // FR-280, A-790: still = reduced motion or the toggle; the race itself runs on
+    drawMarket(ops, travel, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
     return out;
   };
 
@@ -913,6 +916,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     setFlow(f) {
       flow = f;
       root.dataset.flow = f ?? ''; // CSS: the lead banner moves below the FinalStretch panel (RV-UX-SA-02)
+    },
+    setStill(on) {
+      stillScenery = on;
     },
     showStill(p) {
       still = p ? p.map(cap1) : null;

@@ -1,10 +1,11 @@
 // WI-20261223-02 the New Year theme. date (AC-FE-03, FR-211, FR-212, A-692): the browser's calendar day picks the
 // default theme on load; the host can still pick any theme. still (AC-FE-09, NFR-108) and flash (AC-FE-10, NFR-109).
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, openApp } from './app-helpers';
+import { evidence, flowIs, names, openApp, setLang, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
+import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { routeLayers } from './layer-fixture';
 
 const themeSel = (page: import('@playwright/test').Page) => page.locator('#setup-theme');
@@ -33,6 +34,91 @@ test.describe('date', () => {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     });
     expect(day).toBe(process.env.E2E_TODAY ?? '2026-12-20');
+  });
+});
+
+// AC-FE-09 (NFR-108, FR-280): the harness under New Year with every switch on (force=1): two canvas hashes 1 s apart
+// are equal in READY and in RACING with the camera held at the finish (a firework cell and the lion dance in view), with
+// reduced motion set, and again with reduced motion off and the still toggle on (still=1). The race area above the
+// bottom band is hashed in RACING: the band's progress marks move with the runners in every theme.
+test.describe('still', () => {
+  for (const [how, query, reduced] of [['reduced motion', '', true], ['the still toggle', '&still=1', false]] as const) {
+    test(`still: under New Year with ${how}, READY and RACING with the camera held at the finish: equal 1 s apart`, async ({ page }) => {
+      await routeLayers(page);
+      await openScene(page, `&theme=newyear&force=1${query}`, reduced);
+      const area = async (at: number | null) => {
+        await captureView(page, at);
+        const box = (await page.locator('#arena canvas').boundingBox())!;
+        return page.screenshot({ clip: { ...box, height: (box.height * 656) / 720 } });
+      };
+      expect((await page.evaluate(() => window.__arenaTest!.race())).state).toBe('READY');
+      const a = await area(0.99);
+      await page.waitForTimeout(1000);
+      const b = await area(null);
+      expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
+      expect(sha256(b), 'READY').toBe(sha256(a));
+      await page.evaluate(() => window.__arenaTest!.start!());
+      await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state).toBe('RACING');
+      const c = await area(0.99);
+      const market = await page.evaluate(() => (window.__arenaTest!.trace() as { market: { lion: { x: number } | null; still: boolean } }).market);
+      expect(market.still).toBe(true);
+      expect(market.lion!.x).toBeGreaterThan(-110); // the troupe stands in view, at finish - 520
+      await page.waitForTimeout(1000);
+      const d = await area(null);
+      expect(sha256(d), 'RACING').toBe(sha256(c));
+      const dir = process.env.EVIDENCE_DIR;
+      if (dir) writeFileSync(join(dir, `arena-newyear-finish-still-${reduced ? 'reduced' : 'toggle'}.png`), c);
+    });
+  }
+});
+
+// AC-FE-47 (WCAG 2.2.2, A-790, ruling 3): the still toggle in the race top bar under New Year only.
+test.describe('toggle', () => {
+  const still = (page: Page) => page.getByTestId('still-toggle');
+  test('toggle: under New Year beside VI/EN, sound and fullscreen, a 44 px aria-pressed button that stays for the next race and resets on reload; absent under Normal', async ({ page }) => {
+    test.setTimeout(120_000);
+    await routeLayers(page);
+    await openApp(page, { today: '2027-01-10', query: '?seed=8' });
+    await toReady(page, names(3), 30);
+    await expect(still(page)).toBeVisible();
+    await expect(still(page)).toHaveText('Cảnh tĩnh');
+    await expect(still(page)).toHaveAttribute('aria-pressed', 'false');
+    expect((await still(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const order = await page.locator('.ar-controls button:not([hidden])').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') ?? b.textContent));
+    expect(order.indexOf('Cảnh tĩnh')).toBeGreaterThan(order.indexOf('VI'));
+    await still(page).click();
+    await expect(still(page)).toHaveAttribute('aria-pressed', 'true');
+    await evidence(page, 'arena-newyear-still-toggle-on-vi');
+    await setLang(page, 'en');
+    await expect(still(page)).toHaveText('Still scenery');
+    await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+    await flowIs(page, /Rules|Assembly/, 10_000);
+    if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+    await toReady(page, names(3), 30);
+    await expect(still(page)).toHaveAttribute('aria-pressed', 'true'); // in memory for later races
+    await page.reload();
+    await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+    await toReady(page, names(3), 30);
+    await expect(still(page)).toHaveAttribute('aria-pressed', 'false'); // a reload resets it
+    // under Normal the toggle is not rendered
+    await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+    await flowIs(page, /Rules|Assembly/, 10_000);
+    if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+    await page.locator('#setup-theme').selectOption('normal');
+    await toReady(page, names(3), 30);
+    await expect(still(page)).toBeHidden();
+  });
+
+  test('toggle: under reduced motion it shows pressed and disabled, with the reason as its tooltip', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await routeLayers(page);
+    await openApp(page, { today: '2027-01-10' });
+    await toReady(page, names(3), 30);
+    await expect(still(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(still(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(still(page)).toHaveAttribute('title', /giảm chuyển động/);
+    await still(page).dispatchEvent('click'); // aria-disabled: Playwright will not click it, a press does nothing
+    await expect(still(page)).toHaveAttribute('aria-pressed', 'true');
   });
 });
 

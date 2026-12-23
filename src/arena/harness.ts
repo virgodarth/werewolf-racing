@@ -1,4 +1,4 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&phasestep=1].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&still=1][&phasestep=1].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
@@ -195,6 +195,7 @@ async function main(): Promise<void> {
     created.arenas++;
     handle = createArena(host, arenaOptions);
     handle.setTheme(theme);
+    handle.setStill(q.get('still') === '1'); // WI-20261223-02: the still toggle, test only
   } catch (e) {
     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
     return;

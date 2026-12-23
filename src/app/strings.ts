@@ -39,6 +39,9 @@ const vi = {
   roster_loading: 'Đang tải dữ liệu vai…',
   webgl_unavailable: 'Trình duyệt này không vẽ được cuộc đua vì không có WebGL. Chia vai bị tắt.',
   fullscreen_unavailable: 'Trình duyệt này không hỗ trợ toàn màn hình.',
+  // WI-20261223-02 A-790, ruling (3): the New Year still-scenery toggle and its reason when reduced motion holds it on
+  still_scenery: 'Cảnh tĩnh',
+  still_reduced: 'Máy đang bật giảm chuyển động: cảnh luôn tĩnh.',
   reveal_title: 'Vai đã chia',
   reveal_summary: '{n} người chạy, {r} vai',
   reshuffle: '{k} vai được chia hai lần',
@@ -118,6 +121,8 @@ const en: AppStrings = {
   roster_loading: 'Loading the role data…',
   webgl_unavailable: 'This browser cannot draw the race because WebGL is unavailable. Dealing is off.',
   fullscreen_unavailable: 'Fullscreen is not available in this browser.',
+  still_scenery: 'Still scenery',
+  still_reduced: 'Reduced motion is on: the scenery stays still.',
   reveal_title: 'The roles are dealt',
   reveal_summary: '{n} {n|runner|runners}, {r} {r|role|roles}',
   reshuffle: '{k} {k|role|roles} dealt twice',

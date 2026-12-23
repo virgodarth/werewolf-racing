@@ -9,6 +9,7 @@ import { Countdown } from '../countdown';
 import { button, el, focusLost, typing, fitStage, Texts } from '../dom';
 import { timeText } from '../results-text';
 import { fill, type AppStrings, type Lang } from '../strings';
+import { themeById } from '../../styles/themes';
 import { createStopDialog, type StopDialog } from './stop-dialog';
 
 export interface ArenaScreen extends Screen {
@@ -83,6 +84,35 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   cardRole.dataset.testid = 'winner-role';
   card.append(cardHead, cardName, cardRole);
 
+  // WI-20261223-02 A-790 (WCAG 2.2.2), ruling (3): "Cảnh tĩnh" / "Still scenery" beside the toggles, only under a theme
+  // with ornaments (New Year); pressed, every scenery animation stands still while the race runs on. In memory only:
+  // it stays for later races and resets on reload. Under reduced motion it shows pressed and disabled, with the reason.
+  let stillOn = false;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const still = texts.bind(
+    button('btn-outline bar-btn still-btn', () => {
+      if (reduced.matches) return; // aria-disabled: activation does nothing
+      stillOn = !stillOn;
+      renderStill();
+    }),
+    'still_scenery',
+  );
+  still.dataset.testid = 'still-toggle';
+  const renderStill = () => {
+    const on = stillOn || reduced.matches;
+    still.setAttribute('aria-pressed', String(on));
+    if (reduced.matches) {
+      still.setAttribute('aria-disabled', 'true');
+      still.title = ctx.strings.still_reduced;
+    } else {
+      still.removeAttribute('aria-disabled');
+      still.removeAttribute('title');
+    }
+    still.hidden = !themeById(ctx.options.get().theme)?.ornament;
+    handle?.setStill(stillOn);
+  };
+  reduced.addEventListener('change', renderStill);
+
   layer.append(stretch, card, countdown.root, dialog.root);
   parent.append(host);
   let handle: ArenaHandle | null = null;
@@ -155,7 +185,9 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
       if (handle) {
         handle.controlsSlot.append(actions);
         ctx.placeToggles(handle.controlsSlot);
+        handle.controlsSlot.append(still); // after VI/EN, sound and fullscreen (A-790)
       }
+      renderStill();
       place(s);
       if (s.state === 'START_COUNTDOWN' && ctx.startedAt !== null) countdown.start(ctx.startedAt);
       if (s.state === 'READY') start.focus(); // AC-FE-19 a
@@ -175,6 +207,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      renderStill(); // the reason's language
       if (snap) place(snap);
     },
   };
