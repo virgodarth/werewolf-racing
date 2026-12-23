@@ -3,14 +3,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { CUT_STEPS, themeById } from '../src/styles/themes';
 import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
 import { audioLoaded, audioState } from './audio-helpers';
 
 const SEEDS = [1, 2, 3];
 // WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
-const REPORT = join(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
+const REPORT = resolve(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
 /** The work item, AC and NFR the report answers, by the report file PERF_REPORT names. */
 const [ITEM, AC, NFR] = !process.env.PERF_REPORT
   ? ['WI-20261204-05', 'AC-FE-18', 'NFR-01']
