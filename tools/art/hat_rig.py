@@ -3,7 +3,16 @@
 
 Usage:
   hat_rig.py <normal rig.svg> --out <rig.svg> --at X Y [--hat-scale S] [--rotate DEG] [--rig-scale F]
+  hat_rig.py <normal rig.svg> --out <rig.svg> --part BONE=PART.svg@TRANSFORM [--part ...] [--rig-scale F]
+  hat_rig.py <normal rig.svg> --out <rig.svg> --kit ID [--kits art/themes/newyear/kits.md]
   hat_rig.py --self-test
+
+New Year kit (WI-20261223-02 FR-216): each part of art/themes/newyear/kit/ holds one `kit-<part id>` group and
+goes on one bone by its prefix: hw- headwear on head, nk- neck piece on torso, hd- held item on fore_f, pt- pet
+on root. --kit takes the role's row of kits.md (| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale |,
+"none" for a part left out, transforms as "head translate(X Y); torso ...; fore_f ...; root ..."). Refuses a
+missing bone, a part on another bone, a rig scale outside 0.90 to 1.00, and a held item on a hand that already
+holds a prop bone (the signature prop). The part ids are recorded as data-kit-parts on the root <svg>.
 
 Copies the rig, optionally scales the whole figure by F (0.90 to 1.00) about the rig's data-anchor, so the
 feet stay on the ground line (y = 120 in the packed cell, FR-49), then inserts the one `santa-hat` group of
@@ -21,7 +30,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SVG_NS = "http://www.w3.org/2000/svg"
-HAT = Path(__file__).resolve().parents[2] / "art/themes/christmas/santa-hat.svg"
+REPO = Path(__file__).resolve().parents[2]
+HAT = REPO / "art/themes/christmas/santa-hat.svg"
+KIT_DIR, KITS = REPO / "art/themes/newyear/kit", REPO / "art/themes/newyear/kits.md"
+PART_BONE = {"hw": "head", "nk": "torso", "hd": "fore_f", "pt": "root"}
+PART_Z = {"head": "49", "torso": "62", "fore_f": "58", "root": "55"}  # headwear over the head slots; the neck piece over the front arm (60), so it shows in side view
 HAT_ID = "santa-hat"
 HAT_Z = "49"  # above every head slot (head slots use 40 to 46), below the front arm (60)
 MIN_SCALE = 0.90
@@ -72,6 +85,61 @@ def head_of(svg: ET.Element) -> ET.Element:
     if len(heads) != 1:
         raise ValueError(f"rig has {len(heads)} head bones, want 1")
     return heads[0]
+
+
+def bone_of(svg: ET.Element, name: str) -> ET.Element:
+    bones = [g for g in svg.iter(_q("g")) if g.get("id") == name and g.get("data-pivot") is not None]
+    if len(bones) != 1:
+        raise ValueError(f"rig has {len(bones)} {name} bones, want 1")
+    return bones[0]
+
+
+def kit_rows(kits: Path = KITS) -> dict[str, dict]:
+    rows = {}
+    for line in kits.read_text(encoding="utf-8").splitlines():
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) == 7 and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
+            rows[c[0]] = {"parts": c[1:5], "transforms": dict(tuple(t.strip().split(" ", 1)) for t in c[5].split(";") if t.strip()),
+                          "scale": float(c[6])}
+    return rows
+
+
+def kit_parts(row: dict) -> list[tuple[str, Path, str]]:
+    return [(PART_BONE[p[:2]], KIT_DIR / f"{p}.svg", row["transforms"][PART_BONE[p[:2]]]) for p in row["parts"] if p != "none"]
+
+
+def make_kit(src: Path, out: Path, parts: list[tuple[str, Path, str]], rig_scale: float = 1.0) -> None:
+    if out.exists():
+        raise ValueError(f"{out} exists")
+    if not MIN_SCALE <= rig_scale <= 1.0:
+        raise ValueError(f"rig scale {rig_scale} outside {MIN_SCALE:.2f} to 1.00 (FR-216)")
+    svg = parse(src)
+    if any((g.get("id") or "").startswith("kit-") for g in svg.iter(_q("g"))):
+        raise ValueError(f"{src} already holds a kit part")
+    if rig_scale != 1.0:
+        scale_rig(svg, rig_scale)
+    ids = {b: "none" for b in PART_Z}
+    for bone, part, transform in parts:
+        pid = part.stem
+        if PART_BONE.get(pid[:2]) != bone:
+            raise ValueError(f"{pid} goes on {PART_BONE.get(pid[:2])}, not {bone}")
+        b = bone_of(svg, bone)
+        if bone == "fore_f" and (props := [g.get("id") for g in b.iter(_q("g")) if g is not b and g.get("data-pivot") is not None]):
+            raise ValueError(f"fore_f already holds the prop {', '.join(props)}; leave the held item out (FR-216)")
+        group = [g for g in parse(part).iter(_q("g")) if g.get("id") == f"kit-{pid}"]
+        if len(group) != 1:
+            raise ValueError(f"{part} holds {len(group)} kit-{pid} groups, want 1")
+        g = group[0]
+        g.set("data-z", PART_Z[bone])
+        g.set("transform", transform)
+        b.append(g)
+        ids[bone] = pid
+    svg.set("data-rig-scale", f"{rig_scale:.2f}")
+    svg.set("data-kit-parts", " ".join(ids[b] for b in PART_Z))
+    svg.insert(0, ET.Comment(f" New Year copy (WI-20261223-02): kit parts by tools/art/hat_rig.py, rig scale {rig_scale:.2f}."
+                             " Code-drawn, no image model. "))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
 
 
 def hat_groups(svg: ET.Element) -> list[ET.Element]:
@@ -155,6 +223,58 @@ def self_test() -> int:
             expect("refuses a rig with no head bone", False)
         except ValueError:
             expect("refuses a rig with no head bone", True)
+
+        # New Year kit (WI-20261223-02 FR-216, AC-FE-32)
+        kit_rig = rig.replace('<circle cx="32" cy="14" r="6"/></g>', '<circle cx="32" cy="14" r="6"/></g>'
+                              '<g id="torso" data-pivot="32 36"><g id="arm_f" data-pivot="34 23"><g id="fore_f" data-pivot="34 29">'
+                              '<rect x="33" y="29" width="2" height="5"/></g></g></g>')
+        (t / "k.svg").write_text(kit_rig)
+        lib = sorted(KIT_DIR.glob("*.svg"))
+        kinds = {k: [p.stem for p in lib if p.stem.startswith(k + "-")] for k in PART_BONE}
+        expect("kit library: at least 4 headwear, 3 neck, 6 held, 3 pets",
+               [len(kinds[k]) for k in ("hw", "nk", "hd", "pt")] >= [4, 3, 6, 3] and all(
+                   len(kinds[k]) >= n for k, n in (("hw", 4), ("nk", 3), ("hd", 6), ("pt", 3))))
+        expect("every kit part holds one kit-<id> group", all(
+            len([g for g in parse(p).iter(_q("g")) if g.get("id") == f"kit-{p.stem}"]) == 1 for p in lib))
+        parts = [("head", KIT_DIR / "hw-khanvan.svg", "translate(32 8)"), ("torso", KIT_DIR / "nk-coins.svg", "translate(33 21)"),
+                 ("fore_f", KIT_DIR / "hd-sparkler.svg", "translate(34 34)"), ("root", KIT_DIR / "pt-goat.svg", "translate(22 61)")]
+        make_kit(t / "k.svg", t / "k1.svg", parts, 1.0)
+        k1 = parse(t / "k1.svg")
+        got = {b: [g.get("id") for g in bone_of(k1, b) if g.tag == _q("g") and (g.get("id") or "").startswith("kit-")]
+               for b in ("head", "torso", "fore_f", "root")}
+        expect(f"each part in its bone {got}", got == {"head": ["kit-hw-khanvan"], "torso": ["kit-nk-coins"],
+                                                       "fore_f": ["kit-hd-sparkler"], "root": ["kit-pt-goat"]})
+        expect("kit parts recorded on the rig", k1.get("data-kit-parts") == "hw-khanvan nk-coins hd-sparkler pt-goat")
+        make_kit(t / "k.svg", t / "k2.svg", parts, 1.0)
+        expect("two builds of one row are byte-identical", (t / "k1.svg").read_bytes() == (t / "k2.svg").read_bytes())
+        for name, args in (("refuses a missing bone", ([("tail", KIT_DIR / "pt-goat.svg", "translate(0 0)")], 1.0)),
+                           ("refuses rig scale 0.89", (parts[:1], 0.89)),
+                           ("refuses a part on the wrong bone", ([("torso", KIT_DIR / "hw-khanvan.svg", "translate(0 0)")], 1.0))):
+            try:
+                make_kit(t / "k.svg", t / f"x-{name[-6:]}.svg", *args)
+                expect(name, False)
+            except ValueError:
+                expect(name, True)
+        (t / "p.svg").write_text(kit_rig.replace('height="5"/></g>', 'height="5"/><g id="spear" data-pivot="34 34"><rect/></g></g>'))
+        try:
+            make_kit(t / "p.svg", t / "p1.svg", parts[2:3], 1.0)
+            expect("refuses a held item on a signature-prop hand", False)
+        except ValueError as e:
+            expect("refuses a held item on a signature-prop hand", "spear" in str(e))
+        make_kit(t / "p.svg", t / "p2.svg", [parts[0], parts[3]], 1.0)
+        expect("the prop hand's role takes headwear and pet without a held item", parse(t / "p2.svg").get("data-kit-parts")
+               == "hw-khanvan none none pt-goat")
+        km = t / "kits.md"
+        km.write_text("| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale |\n|---|---|---|---|---|---|---|\n"
+                      "| V099 | hw-khanvan | nk-coins | hd-sparkler | pt-goat | head translate(32 8); torso translate(33 21); "
+                      "fore_f translate(34 34); root translate(22 61) | 1.00 |\n")
+        row = kit_rows(km)["V099"]
+        expect("kits.md row parsed", row["parts"] == ["hw-khanvan", "nk-coins", "hd-sparkler", "pt-goat"] and row["scale"] == 1.0
+               and kit_parts(row) == parts)
+        code = main([str(t / "k.svg"), "--out", str(t / "k3.svg"), *sum((["--part", f"{b}={p}@{tr}"] for b, p, tr in parts), [])])
+        expect("--part repeated builds the same rig", code == 0 and (t / "k3.svg").read_bytes() == (t / "k1.svg").read_bytes())
+        code = main([str(t / "k.svg"), "--out", str(t / "k4.svg"), "--kit", "V099", "--kits", str(km)])
+        expect("--kit reads the kits.md row", code == 0 and (t / "k4.svg").read_bytes() == (t / "k1.svg").read_bytes())
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -167,15 +287,31 @@ def main(argv=None) -> int:
     ap.add_argument("--hat-scale", type=float, default=1.0)
     ap.add_argument("--rotate", type=float, default=0.0)
     ap.add_argument("--rig-scale", type=float, default=1.0)
+    ap.add_argument("--part", action="append", default=[], metavar="BONE=PART.svg@TRANSFORM")
+    ap.add_argument("--kit", metavar="ID")
+    ap.add_argument("--kits", type=Path, default=KITS)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not (a.rig and a.out and a.at):
+    if not (a.rig and a.out) or sum(map(bool, (a.at, a.part, a.kit))) != 1:
         ap.print_usage(sys.stderr)
         return 2
     try:
-        make(a.rig, a.out, tuple(a.at), a.hat_scale, a.rotate, a.rig_scale)
+        if a.kit:
+            row = kit_rows(a.kits).get(a.kit)
+            if row is None:
+                raise ValueError(f"{a.kit} has no row in {a.kits}")
+            make_kit(a.rig, a.out, kit_parts(row), row["scale"])
+        elif a.part:
+            parts = []
+            for spec in a.part:
+                bone, rest = spec.split("=", 1)
+                path, transform = rest.split("@", 1)
+                parts.append((bone, Path(path), transform))
+            make_kit(a.rig, a.out, parts, a.rig_scale)
+        else:
+            make(a.rig, a.out, tuple(a.at), a.hat_scale, a.rotate, a.rig_scale)
     except (ValueError, OSError, ET.ParseError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

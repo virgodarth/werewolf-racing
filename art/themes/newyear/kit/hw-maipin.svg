@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6" viewBox="-4 -5 8 6" data-codeart="part.v1">
+  <!-- New Year kit part hw-maipin (WI-20261223-02, FR-216): mai blossom hairpin with two flowers. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, on top of the head; the figure faces right.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hw-maipin">
+    <rect fill="#9a7a1c" x="-3" y="-1.2" width="6" height="0.8"/>
+    <circle class="c-out" fill="#e0a526" cx="-1.4" cy="-2.6" r="1.4"/>
+    <circle class="c-out" fill="#e0a526" cx="1.6" cy="-3" r="1.2"/>
+    <circle fill="#b3122e" cx="-1.4" cy="-2.6" r="0.45"/>
+    <circle fill="#b3122e" cx="1.6" cy="-3" r="0.4"/>
+  </g>
+</svg>

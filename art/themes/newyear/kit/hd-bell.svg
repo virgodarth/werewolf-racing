@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6" height="7" viewBox="-3 -1 6 7" data-codeart="part.v1">
+  <!-- New Year kit part hd-bell (WI-20261223-02, FR-216): gold hand bell with a crimson ribbon. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-bell">
+    <rect fill="#2a1a1f" x="-0.4" y="0" width="0.8" height="1.6"/>
+    <path class="c-out" fill="#c9a227" d="M-2.2 4.6 C-2.2 2.4 -1.4 1.6 0 1.6 C1.4 1.6 2.2 2.4 2.2 4.6 Z"/>
+    <rect fill="#b3122e" x="-1" y="1.2" width="2" height="0.6"/>
+  </g>
+</svg>

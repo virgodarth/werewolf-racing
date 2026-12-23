@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6" height="5" viewBox="-3 -1 6 5" data-codeart="part.v1">
+  <!-- New Year kit part hd-envelope (WI-20261223-02, FR-216): red lucky envelope with a gold seal. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-envelope">
+    <rect class="c-out" fill="#d62839" x="-2" y="0" width="4" height="3.4"/>
+    <circle fill="#c9a227" cx="0" cy="1.4" r="0.7"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="9" viewBox="-5 -8 10 9" data-codeart="part.v1">
+  <!-- New Year kit part pt-carp (WI-20261223-02, FR-216): small gold-and-orange carp floating above the ground. Code-drawn, no image model. Origin (0 0) is the pet's ground point, beside the feet.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-pt-carp">
+    <ellipse class="c-out" fill="#e8742c" cx="0" cy="-4.6" rx="3" ry="1.8"/>
+    <path class="c-out" fill="#c9a227" d="M-2.8 -4.6 L-4.6 -6.2 L-4.6 -3 Z"/>
+    <rect fill="#2a1a1f" x="1.6" y="-5.2" width="0.6" height="0.6"/>
+    <rect fill="#c9a227" x="-0.3" y="-2.4" width="0.6" height="1.4"/>
+  </g>
+</svg>

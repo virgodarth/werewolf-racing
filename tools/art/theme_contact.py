@@ -3,7 +3,11 @@
 
 Usage:
   theme_contact.py <set dir> --out <sheet.png> [--normal public/art/sprites] [--sheets art/concept-sheets]
+  theme_contact.py --theme newyear <set dir> --out <sheet.png>
   theme_contact.py --self-test
+
+--theme newyear (WI-20261223-02 FR-220): outfit roles are the 75 of art/themes/newyear/extras.md, shown beside
+their sheet in art/concept-sheets-newyear/; every other role is a kit role, listed with its four part ids.
 
 One row per role folder in <set dir>: the role id, kind (outfit or hat) and rig scale; its normal idle
 frame and its theme idle frame at 4x (256 px); the theme idle and run strips at 2x (128 px cells); and,
@@ -13,6 +17,7 @@ sheet (FR-177). The output belongs in git-ignored art/work/ (A-98).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -37,7 +42,18 @@ def rig_scale(folder: Path) -> float:
     return (theme_gates.hat_report(rig)[2] or 1.0) if rig.is_file() else 1.0
 
 
-def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str]) -> list[str]:
+def row_label(f: Path, kind: str) -> list[str]:
+    label = [f.name, kind, f"rig scale {rig_scale(f):.2f}"]
+    if kind == "kit":
+        try:
+            parts = json.loads((f / "provenance.json").read_text(encoding="utf-8")).get("kit_parts") or []
+        except (OSError, ValueError):
+            parts = []
+        label += [f"{n} {p}" for n, p in zip(("head", "neck", "held", "pet"), parts)]
+    return label
+
+
+def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str], kind_other: str = "hat") -> list[str]:
     roles = theme_gates.folders(sets)
     if not roles:
         raise ValueError(f"no role folders in {sets}")
@@ -50,9 +66,9 @@ def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str])
     notes = []
     for n, f in enumerate(roles):
         y = 32 + n * ROW
-        kind = "outfit" if f.name in outfits else "hat"
+        kind = "outfit" if f.name in outfits else kind_other
         s = rig_scale(f)
-        label = [f.name, kind, f"rig scale {s:.2f}"]
+        label = row_label(f, kind)
         if s < 1.0:
             notes.append(f"{f.name} rig scale {s:.2f}")
         d.rectangle((0, y, width, y + ROW - 8), fill=PANEL)
@@ -101,6 +117,15 @@ def self_test() -> int:
         px = im.getpixel((LABEL + 2 * BIG + 8 * CELL + 32 + 10, 32 + 16 + 10))
         t("outfit row shows its concept sheet", abs(px[0] - 200) < 8 and px[1] < 50 and px[2] < 60)
         t("normal idle shown at 4x", im.getpixel((LABEL + 8 + 128, 32 + 16 + 100))[:3] != PANEL[:3])
+        # New Year (WI-20261223-02 FR-220): kit rows name their four part ids; outfits show their New Year sheet
+        import json
+        (r / "sets" / "V046" / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-coins", "none", "pt-goat"]}))
+        t("a New Year kit row names its four part ids", row_label(r / "sets" / "V046", "kit")[1:] ==
+          ["kit", "rig scale 0.92", "head hw-khanvan", "neck nk-coins", "held none", "pet pt-goat"])
+        notes = build(r / "sets", r / "ny.png", r / "normal", r / "sheets", ["V001"], kind_other="kit")
+        im = Image.open(r / "ny.png")
+        t("a New Year sheet keeps one row per role and the outfit's sheet", im.size[1] == 32 + 2 * ROW + 24 * 4
+          and abs(im.getpixel((LABEL + 2 * BIG + 8 * CELL + 32 + 10, 32 + 16 + 10))[0] - 200) < 8)
         try:
             build(r / "empty", r / "x.png", r / "normal", r / "sheets", [])
             t("refuses an empty set dir", False)
@@ -115,7 +140,8 @@ def main(argv=None) -> int:
     ap.add_argument("sets", nargs="?", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--normal", type=Path, default=REPO / "public/art/sprites")
-    ap.add_argument("--sheets", type=Path, default=REPO / "art/concept-sheets")
+    ap.add_argument("--sheets", type=Path)
+    ap.add_argument("--theme", choices=("christmas", "newyear"), default="christmas")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -124,7 +150,10 @@ def main(argv=None) -> int:
         ap.print_usage(sys.stderr)
         return 2
     try:
-        notes = build(a.sets, a.out, a.normal, a.sheets, theme_gates.role_lists()["outfits"])
+        if a.theme == "newyear":
+            notes = build(a.sets, a.out, a.normal, a.sheets or theme_gates.NY_SHEETS, theme_gates.ny_lists()["outfits"], "kit")
+        else:
+            notes = build(a.sets, a.out, a.normal, a.sheets or REPO / "art/concept-sheets", theme_gates.role_lists()["outfits"])
     except (ValueError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

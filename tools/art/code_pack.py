@@ -13,6 +13,8 @@ existing set folder.
 
 A theme set (WI-20261222-01 FR-178) adds three fields and changes no other: `theme`, `source_rig_sha256` (the
 normal rig it was copied from) and, for an outfit role, `sheet_sha256` (the concept sheet it followed).
+A New Year kit set (WI-20261223-02 FR-219) has no sheet and adds `kit_parts`, the four part ids (headwear, neck,
+held, pet; "none" for a part left out) that hat_rig.py recorded as data-kit-parts on the rig.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import json
 import shutil
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -48,6 +51,12 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
     specs = [render / i["path"] for i in report["qa"].get("inputs", [])]
     if sorted(p.name for p in specs) != sorted([f"{rid}.anim.json", f"{rid}.rig.svg"]) or not all(p.is_file() for p in specs):
         raise ValueError(f"{rid}: rig-report.json does not name {rid}.rig.svg and {rid}.anim.json")
+    kit = None
+    if theme == "newyear" and sheet is None:
+        rig = next(p for p in specs if p.name.endswith(".rig.svg"))
+        kit = (ET.parse(rig).getroot().get("data-kit-parts") or "").split()
+        if len(kit) != 4:
+            raise ValueError(f"{rig} names no four kit parts (data-kit-parts); a New Year set needs --sheet or a kit rig")
     out.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))  # same volume, so the rename below cannot cross filesystems
     try:
@@ -73,6 +82,8 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
             prov["source_rig_sha256"] = sha(source_rig)
             if sheet:
                 prov["sheet_sha256"] = sha(sheet)
+            if kit:
+                prov["kit_parts"] = kit
         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
         stage.rename(out)
     except BaseException:
@@ -151,6 +162,24 @@ def self_test() -> int:
             expect("refuses --theme without --source-rig", False)
         except ValueError:
             expect("refuses --theme without --source-rig", True)
+        # New Year (WI-20261223-02 FR-219): an outfit names its sheet, a kit role its four part ids from the rig
+        out_k = t / "sets" / "ny-kit" / "V099"
+        (t / "kit").mkdir()
+        (t / "kit" / "V099.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-kit-parts="hw-khanvan nk-coins none pt-goat"/>')
+        (t / "kit" / "V099.anim.json").write_text("{}")
+        (render / "rig-report.json").write_text(json.dumps({"qa": {"status": "pass", "checks": [], "inputs": [
+            {"path": "../kit/V099.rig.svg"}, {"path": "../kit/V099.anim.json"}]}}))
+        ny = pack_role("V099", render, out_k, "newyear", t / "V099.rig.svg")
+        expect("New Year kit set: kit_parts are the rig's four ids", ny["kit_parts"] == ["hw-khanvan", "nk-coins", "none", "pt-goat"]
+               and "sheet_sha256" not in ny and ny["theme"] == "newyear")
+        nys = pack_role("V099", render, t / "sets" / "ny-out" / "V099", "newyear", t / "V099.rig.svg", sheet)
+        expect("New Year outfit set: sheet_sha256, no kit_parts", nys["sheet_sha256"] == sha(sheet) and "kit_parts" not in nys)
+        (t / "kit" / "V099.rig.svg").write_text("<svg/>")
+        try:
+            pack_role("V099", render, t / "sets" / "ny-bad" / "V099", "newyear", t / "V099.rig.svg")
+            expect("refuses a New Year kit set whose rig names no kit parts", False)
+        except ValueError:
+            expect("refuses a New Year kit set whose rig names no kit parts", True)
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

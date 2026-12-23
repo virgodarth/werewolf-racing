@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="9" viewBox="-5 -8 10 9" data-codeart="part.v1">
+  <!-- New Year kit part hw-tophat (WI-20261223-02, FR-216): small gala top hat in midnight velvet with a crimson band. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, on top of the head; the figure faces right.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hw-tophat">
+    <rect class="c-out" fill="#2a1a1f" x="-2.8" y="-7" width="5.6" height="6.4"/>
+    <rect class="c-out" fill="#2a1a1f" x="-4.6" y="-1" width="9.2" height="1.2" rx="0.5"/>
+    <rect fill="#b3122e" x="-2.8" y="-2.4" width="5.6" height="1"/>
+  </g>
+</svg>

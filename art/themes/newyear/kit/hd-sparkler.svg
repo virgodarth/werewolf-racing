@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7" height="12" viewBox="-3 -10 7 12" data-codeart="part.v1">
+  <!-- New Year kit part hd-sparkler (WI-20261223-02, FR-216): sparkler wand with a white spark. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-sparkler">
+    <rect class="c-out" fill="#8c7a63" x="-0.4" y="-7" width="0.8" height="8"/>
+    <path fill="#fff1e0" d="M0 -9.6 L0.8 -7.8 L2.6 -7.6 L1 -6.6 L1.4 -4.8 L0 -5.8 L-1.4 -4.8 L-1 -6.6 L-2.6 -7.6 L-0.8 -7.8 Z"/>
+  </g>
+</svg>
