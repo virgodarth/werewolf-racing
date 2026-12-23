@@ -61,5 +61,22 @@ export const SCENE = {
   confetti: ['#D94A3A', '#F29A3A', '#5AA0D0', '#FFFFFF', '#8062A8'],
 } as const satisfies { s1: SettingPalette; s2: SettingPalette; s3: SettingPalette; s4: SettingPalette; s5: SettingPalette } & Record<string, unknown>;
 
+/**
+ * The nine scenery colours a theme may change (WI-20261222-01 FR-186); scenery-draw.ts COLOR reads these, and the Normal
+ * theme carries them as they are.
+ */
+export const SCENERY_COLORS = {
+  treeDark: '#3F7F56',
+  tree: '#4F9A68',
+  flower: '#FFD23F',
+  fence: '#8A5A3A',
+  field: '#6DBE8B',
+  road: '#C98B5A',
+  roadDark: '#B87C4D',
+  speck: '#9C6A42',
+  laneLine: '#E8C39A',
+} as const;
+export type SceneryColors = Record<keyof typeof SCENERY_COLORS, string>;
+
 /** '#RRGGBB' to the 0xRRGGBB number Phaser's graphics take. */
 export const hex = (c: string): number => parseInt(c.slice(1), 16);

@@ -129,7 +129,7 @@ test.describe('TC-08: Find a name on the Reveal', () => {
 
 test('TC-21: character art is slow, then missing', async ({ page }) => {
   test.setTimeout(120_000);
-  await page.route('**/art/sprites/**', async (route) => {
+  await page.route('**/art/{sprites,themes}/**', async (route) => { // WI-20261222-01 Q-08: the theme folder too
     await new Promise((r) => setTimeout(r, 5_000));
     await route.fulfill({ status: 404, body: 'missing' });
   });

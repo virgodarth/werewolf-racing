@@ -1,7 +1,7 @@
 // Public surface of the arena (A-104). WI-03 imports only this file.
 export { createArena } from './arena';
 export type { ArenaError, ArenaFlow, ArenaHandle, ArenaOptions } from './arena';
-export { preloadArt, spriteUrl } from './assets';
+export { artGeneration, preloadArt, setArtTheme, spriteUrl } from './assets';
 export type { Anim } from './assets';
 export { findRunners } from './find';
 export { timeText } from './follow-status';

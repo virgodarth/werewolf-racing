@@ -1,7 +1,8 @@
 // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
 // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
-import { createArena, preloadArt, type ArenaFlow, type ArenaHandle } from '../arena';
+import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
+import { themeById } from '../styles/themes';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
 import { cueView, type Hint } from './audio/cues';
@@ -409,6 +410,7 @@ export function startApp(root: HTMLElement): void {
       pickMusic: () => {
         tellAudio();
       },
+      pickTheme: () => applyTheme(),
       newRace: () => {
         ctx.standings = null;
         toSetupBeats();
@@ -446,6 +448,8 @@ export function startApp(root: HTMLElement): void {
     cancelled: createCancelledScreen(root, ctx),
   };
   let arena: ArenaHandle | null = null;
+  let rosterRoles: readonly Role[] = [];
+  let artTheme = '';
   let bootShown: ScreenName | null = null;
   const showBoot = () => {
     const want: ScreenName = bootRules ? 'rules' : 'setup';
@@ -500,7 +504,8 @@ export function startApp(root: HTMLElement): void {
           onSync: (snap, flow) => syncPage(snap, flow, ctx, root, playCues),
         });
         shell.beats.rules = bootRules;
-        preload(r.roles);
+        rosterRoles = r.roles;
+        applyTheme();
         const frame = () => {
           shell?.tick();
           requestAnimationFrame(frame);
@@ -516,8 +521,23 @@ export function startApp(root: HTMLElement): void {
     else showBoot();
   });
 
+  /**
+   * WI-20261222-01 FR-173, FR-175: the picked theme, at load (the list default) and on each pick: the strip caches and
+   * the arena's textures switch to it and its strips load behind Setup. The theme already shown: nothing happens.
+   */
+  function applyTheme(): void {
+    const t = themeById(options.get().theme);
+    if (!t || !arena || t.id === artTheme) return;
+    artTheme = t.id;
+    setArtTheme(t);
+    arena.setTheme(t);
+    preload(rosterRoles);
+  }
+
   /** Art loads behind Setup from page load (A-68, A-135); progress shows on Reveal while it runs. */
   function preload(roles: readonly Role[]): void {
+    const gen = artGeneration(); // Q-02: a later pick's load owns ctx.art; this one's progress and result are dropped
+    delete root.dataset.stripsReady;
     ctx.art = { loaded: 0, total: roles.length, running: true, failed: new Set() };
     const refresh = () => {
       if (shell?.current === 'reveal') shell.sync();
@@ -525,12 +545,15 @@ export function startApp(root: HTMLElement): void {
     void preloadArt(
       roles.map((x) => x.id),
       (a, b) => {
+        if (gen !== artGeneration()) return;
         ctx.art.loaded = a;
         ctx.art.total = b;
         refresh();
       },
     ).then((res) => {
+      if (gen !== artGeneration()) return;
       ctx.art = { loaded: res.loaded, total: roles.length, running: false, failed: new Set(res.failed) };
+      root.dataset.stripsReady = artTheme; // G-02: every strip of the picked theme loaded or fell back
       refresh();
     });
   }

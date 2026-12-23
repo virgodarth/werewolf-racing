@@ -257,3 +257,42 @@ describe('residency (AC-FE-07 b to f)', () => {
     expect(r.uploadLongFrames).toBe(1);
   });
 });
+
+describe('WI-20261222-01 AC-FE-03 b: reset on a theme pick (FR-175)', () => {
+  const blobFor = () => new Blob(['x']);
+  it('AC-FE-03 b: reset removes resident role strips, keeps the placeholder, stays open; strips load again after each of two switches', async () => {
+    const host = new FakeHost();
+    const r = new Residency(host, blobFor);
+    await r.loadPlaceholder(() => new Blob(['p']));
+    const want = [keyOf('V001', 'run'), keyOf('W076', 'idle')];
+    for (let i = 0; i < 2; i++) {
+      r.update(want);
+      await flush();
+      expect(want.every((k) => r.isReady(k))).toBe(true);
+      r.reset();
+      expect(r.residentCount).toBe(0);
+      expect(host.textures.has(keyOf('V001', 'run'))).toBe(false);
+      expect(host.textures.has(keyOf('PLACEHOLDER', 'run'))).toBe(true);
+    }
+    r.update(want);
+    await flush();
+    expect(want.every((k) => r.isReady(k))).toBe(true);
+  });
+
+  it('AC-FE-03 b: a create pending from before the reset is removed when it lands, then requested again', async () => {
+    const host = new FakeHost();
+    host.auto = false;
+    const r = new Residency(host, blobFor);
+    const k = keyOf('V001', 'run');
+    r.update([k]);
+    r.reset();
+    host.waiting.shift()!();
+    await flush();
+    expect(r.isReady(k)).toBe(false);
+    expect(host.textures.has(k)).toBe(false);
+    r.update([k]);
+    host.waiting.shift()!();
+    await flush();
+    expect(r.isReady(k)).toBe(true);
+  });
+});

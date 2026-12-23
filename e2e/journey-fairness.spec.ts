@@ -55,3 +55,24 @@ for (const seed of SEEDS) {
     }
   });
 }
+
+// WI-20261222-01 AC-FE-11 a (BR-29, NFR-82, DRV-06): the theme changes neither the arena's engine calls nor the races.
+for (const seed of [1, 2, 3]) {
+  test(`AC-FE-11 a: seed ${seed}: Normal and Christmas give one log (calls, places, step hashes)`, async ({ browser }) => {
+    test.setTimeout(600_000);
+    const logs: (Log & { places: unknown })[] = [];
+    for (const extra of ['&theme=normal', '&theme=christmas', '&theme=christmas']) {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      const page = await ctx.newPage();
+      const log = await run(page, seed, extra, extra === '&theme=christmas' && logs.length === 2);
+      logs.push({ ...log, places: await page.evaluate(() => window.__arenaTest!.race().places) });
+      await ctx.close();
+    }
+    expect(logs[0]!.calls.some((c) => c.startsWith('advance'))).toBe(true);
+    for (const log of logs.slice(1)) {
+      expect(log.calls).toEqual(logs[0]!.calls);
+      expect(log.hashes).toEqual(logs[0]!.hashes);
+      expect(log.places).toEqual(logs[0]!.places);
+    }
+  });
+}

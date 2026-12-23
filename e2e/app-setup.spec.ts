@@ -261,7 +261,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
   test('(e) no control for pacing or prize places; the fixed-rules line says so', async ({ page }) => {
     await openApp(page);
     await expect(page.getByText('Ba giải: nhất, nhì, ba. Tốc độ được canh theo đồng hồ, như nhau cho mọi người.')).toBeVisible();
-    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select:not(#setup-music)')).toHaveCount(0); // WI-20261216-01: the race-music select is the one select
+    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select:not(#setup-music):not(#setup-theme)')).toHaveCount(0); // WI-20261216-01, WI-20261222-01: the race-music and theme selects are the only selects
     await expect(screen(page, 'setup').getByRole('checkbox')).toHaveCount(1);
   });
 
@@ -312,7 +312,7 @@ test.describe('AC-FE-05: race music', () => {
   test('(a, g) music: one labelled select, the folder files in the plugin\'s order with the first selected, between the presets and the names in tab order, in the tokens', async ({ page }) => {
     expect(TRACK_IDS.length).toBeGreaterThanOrEqual(3);
     await openApp(page);
-    await expect(screen(page, 'setup').locator('select')).toHaveCount(1);
+    await expect(screen(page, 'setup').locator('select')).toHaveCount(2); // the music and (WI-20261222-01) the theme
     await expect(page.getByLabel('Nhạc cuộc đua')).toHaveAttribute('id', 'setup-music');
     await expect(page.locator('label[for=setup-music]')).toHaveText('Nhạc cuộc đua');
     await expect(music(page).locator('option')).toHaveText(TRACK_LABELS);
@@ -320,11 +320,11 @@ test.describe('AC-FE-05: race music', () => {
     await expect(music(page)).toHaveValue(FIRST);
     await presetRadio(page, 60).focus();
     const order: string[] = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => document.activeElement?.id ?? ''));
     }
-    expect(order).toEqual(['setup-music', 'setup-show-rules', 'setup-names']);
+    expect(order).toEqual(['setup-music', 'setup-theme', 'setup-show-rules', 'setup-names']);
     const st = await music(page).evaluate((e) => {
       const c = getComputedStyle(e);
       const p = getComputedStyle(document.querySelector('.preset')!);
@@ -611,4 +611,80 @@ test.describe('AC-FE-12: race music file status', () => {
     await music(page).selectOption(SECOND);
     await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 15_000 });
   });
+});
+
+// WI-20261222-01 AC-FE-02 (FR-170, FR-171, A-541, A-542): the theme picker, a native select on its own row after the music.
+const themeSel = (page: Page) => page.locator('#setup-theme');
+const THEME_LABELS = { vi: ['Thường', 'Giáng Sinh'], en: ['Normal', 'Christmas'] };
+
+test.describe('AC-FE-02: theme', () => {
+  test('theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language', async ({ page }) => {
+    await openApp(page);
+    await expect(page.locator('label[for=setup-theme]')).toHaveText('Chủ đề');
+    await expect(themeSel(page).locator('option')).toHaveText(THEME_LABELS.vi);
+    await expect(themeSel(page)).toHaveValue('christmas');
+    const below = await page.evaluate(() => document.querySelector('#setup-theme')!.getBoundingClientRect().top >= document.querySelector('#setup-music')!.getBoundingClientRect().bottom);
+    expect(below).toBe(true);
+    await evidence(page, 'setup-theme-success-vi');
+    await themeSel(page).selectOption('normal');
+    await page.reload();
+    await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+    await continueRules(page);
+    await expect(themeSel(page)).toHaveValue('christmas');
+    expect(page.url()).not.toMatch(/theme|christmas|normal/);
+    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).toBe('{}{}');
+  });
+
+  test('theme (e): the pick survives Race again and New race; English labels after the language switch', async ({ page }) => {
+    await openApp(page);
+    await themeSel(page).selectOption('normal');
+    await toReady(page, names(3), 30);
+    await raceToPodium(page);
+    await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+    await page.getByRole('button', { name: 'Đua lại' }).click();
+    await flowIs(page, 'Ready');
+    await setLang(page, 'en');
+    await page.getByRole('button', { name: 'New race' }).click();
+    await continueRules(page);
+    await expect(screen(page, 'setup')).toBeVisible();
+    await expect(themeSel(page)).toHaveValue('normal');
+    await expect(page.locator('label[for=setup-theme]')).toHaveText('Theme');
+    await expect(themeSel(page).locator('option')).toHaveText(THEME_LABELS.en);
+    await evidence(page, 'setup-theme-success-en');
+  });
+
+  for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
+    test(`theme (f): no clip and no overlap in both languages at ${size.width}×${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await openApp(page);
+      for (const lang of ['vi', 'en'] as const) {
+        if (lang === 'en') await langFromStartLine(page, 'en');
+        const m = await page.evaluate(() => {
+          const sel = document.querySelector<HTMLSelectElement>('#setup-theme')!;
+          const label = document.querySelector<HTMLElement>('label[for=setup-theme]')!;
+          const form = document.querySelector<HTMLElement>('.setup-form')!;
+          const keep = sel.value;
+          let clip = 0;
+          for (const o of sel.options) {
+            sel.value = o.value;
+            clip = Math.max(clip, sel.scrollWidth - sel.clientWidth);
+          }
+          sel.value = keep;
+          const box = (e: Element) => e.getBoundingClientRect();
+          const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const others = [...document.querySelectorAll('.screen-setup .preset, #setup-music, #setup-show-rules, .screen-setup .check-label, #setup-names, .screen-setup .window, .screen-setup .help')];
+          return {
+            clip,
+            labelClip: label.scrollWidth - label.clientWidth,
+            inForm: box(sel).right <= box(form).right && box(sel).bottom <= box(form).bottom + 1,
+            overlap: others.filter((o) => overlaps(box(o), box(sel)) || overlaps(box(o), box(label))).map((o) => o.className || o.id),
+          };
+        });
+        expect(m.clip, lang).toBeLessThanOrEqual(0);
+        expect(m.labelClip, lang).toBeLessThanOrEqual(0);
+        expect(m.inForm, lang).toBe(true);
+        expect(m.overlap, lang).toEqual([]);
+      }
+    });
+  }
 });

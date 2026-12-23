@@ -777,3 +777,10 @@
 .ar-root[data-still] .ar-arch-chip {
   visibility: hidden;
 }
+
+/* WI-20261222-01 FR-188, G-05: while the theme has tagRim, tags, chips and find-list rows get a 1 px muted rim, an
+   outline at offset 0 (the followed tag's box-shadow edge stays inside it). */
+[data-rim] :is(.ar-tag, .ar-marker, .ar-arch-chip, .ar-find-option) {
+  outline: 1px solid var(--color-muted-on-plate);
+  outline-offset: 0;
+}

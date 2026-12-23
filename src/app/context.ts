@@ -56,5 +56,7 @@ export interface AppContext {
     newRace(): void;
     /** WI-20261216-01 v2: hands the picked track to the audio module at once (a file track starts its fetch). */
     pickMusic(): void;
+    /** WI-20261222-01 FR-173: the picked theme's strips load behind Setup and the arena draws it. */
+    pickTheme(): void;
   };
 }
