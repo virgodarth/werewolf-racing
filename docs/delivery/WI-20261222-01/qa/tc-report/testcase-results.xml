@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261222-01 QA (non-browser and lane cases)" tests="11" failures="0" errors="0" skipped="0">
+  <testsuite name="WI-20261222-01 QA (non-browser and lane cases)" tests="11" failures="0" errors="0" skipped="0" timestamp="2026-12-23">
+    <properties><property name="environment" value="feat/WI-20261222-01-int @ 3142dbc, macOS M4 Pro, Chrome"/></properties>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-03 Normal draws exactly as before (AC-FE-04, AC-FE-09)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/run-report.md]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-04 Christmas landscape and part fallback (AC-FE-05, 06, 14, 15, 26)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/run-report.md]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-05 Snow: lane unit part (AC-FE-07)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-06 Tag rim: contrast and canvas rims (AC-FE-08 b, canvas a)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-07 Fairness seam (AC-FE-11 b)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-08 Frame rate under Christmas, reference M4 Pro (AC-FE-13)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/frame-rate-christmas-qa.md]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-09 Only gated sets ship; normal sets untouched (AC-FE-24, AC-FE-25)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/art.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/art.txt]]
+[[ATTACHMENT|art/themes/christmas/gates.md]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/landscape-gate.md]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-10 Art tools and shipped sets (AC-FE-20 to 24)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/art.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/art.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/staging.txt]]
+[[ATTACHMENT|art/themes/christmas/gates.md]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/art.txt]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-11 Whole suite and documents (AC-FE-16, AC-DC-01, AC-DC-02)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/art.txt]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/run-report.md]]
+[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/junit.xml]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-Q03u Options lock (unit part of TC-Q03)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261222-01 QA (non-browser and lane cases)" name="TC-Q17 Exactly one default (unit, AC-FE-01 a)">
+      <system-out>[[ATTACHMENT|docs/delivery/WI-20261222-01/qa/run-report/lane.txt]]</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

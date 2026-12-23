@@ -16,3 +16,5 @@ its Normal form. `src/styles/themes.test.ts` (AC-FE-26) reads the table below.
 | Night sky with stars | stars | approved | Approve all 4 parts (Recommended) |
 | Trees, lights and the dressed finish arch | trees, lights, arch | approved | Approve all 4 parts (Recommended) |
 | Falling snow | snow | approved | Approve all 4 parts (Recommended) |
+
+The 7 reduced-motion views (the same scenes with reduced motion on) were shown to Virgo on 2026-12-23 after QA-02 and approved with the same parts: "Approved, same parts" (quoted in `handoff.md`).

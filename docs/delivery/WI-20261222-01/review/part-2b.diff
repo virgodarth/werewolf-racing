@@ -1,0 +1,615 @@
+diff --git a/e2e/theme-landscape.spec.ts b/e2e/theme-landscape.spec.ts
+index 785ed89..5d134a8 100644
+--- a/e2e/theme-landscape.spec.ts
++++ b/e2e/theme-landscape.spec.ts
+@@ -1,9 +1,10 @@
+ // WI-20261222-01 landscape by theme. normal (AC-FE-04 b, A-559): under Normal the 7 views hash as at the merge base.
+ // SCENE_HASH_RECORD=1 writes the record instead (T-FE-01, run once on the merge base's build).
+ import { expect, test } from '@playwright/test';
+-import { readFileSync, writeFileSync } from 'node:fs';
++import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import { join } from 'node:path';
+-import { sceneHashes } from './scene-hash';
++import { waitFrames } from './helpers';
++import { captureView, distinctColours, openScene, sceneHashes, sha256, VIEWS } from './scene-hash';
+ 
+ const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
+ 
+@@ -17,3 +18,38 @@ test('normal: the 7 views under Normal hash as at the merge base (reduced motion
+   expect(got).toEqual(want);
+   expect(await sceneHashes(page, '&theme=normal'), 'theme=normal picked explicitly').toEqual(want);
+ });
++
++// AC-FE-14 (FR-187, Q-131): the landscape gate pack, 14 screenshots at 1920x1080 in git-ignored art/work/landscape-gate/:
++// S1 to S5, the bridge and the finish under Christmas, then the same 7 under reduced motion. Tags keep their overlay.
++test('gate: the landscape gate pack, 7 views under Christmas with and without reduced motion', async ({ page }) => {
++  test.setTimeout(120_000);
++  const dir = join(process.cwd(), 'art/work/landscape-gate');
++  mkdirSync(dir, { recursive: true });
++  for (const reduced of [false, true]) {
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++    await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=christmas');
++    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++    for (const [name, c] of Object.entries(VIEWS)) {
++      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
++      await waitFrames(page, 3);
++      await page.screenshot({ path: join(dir, `christmas-${name}${reduced ? '-reduced' : ''}.png`) });
++    }
++  }
++});
++
++// AC-FE-10 (NFR-86): under Christmas with reduced motion, in READY on the start line, two frames 1 s apart are equal.
++test('reduced: under Christmas and reduced motion, the canvas holds still on the start line (no flake, star or light moves)', async ({ page }) => {
++  await openScene(page, '&theme=christmas');
++  expect((await page.evaluate(() => window.__arenaTest!.race())).state).toBe('READY');
++  const a = await captureView(page, null);
++  await page.waitForTimeout(1000);
++  const b = await captureView(page, null);
++  expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
++  expect(sha256(b)).toBe(sha256(a));
++  // and without reduced motion the snow does fall
++  await openScene(page, '&theme=christmas', false);
++  const c = await captureView(page, null);
++  await page.waitForTimeout(1000);
++  expect(sha256(await captureView(page, null))).not.toBe(sha256(c));
++});
+diff --git a/src/arena/decor.test.ts b/src/arena/decor.test.ts
+new file mode 100644
+index 0000000..3e71e2d
+--- /dev/null
++++ b/src/arena/decor.test.ts
+@@ -0,0 +1,266 @@
++// WI-20261222-01 AC-FE-05, AC-FE-06, AC-FE-15 on a recording graphics stub: what each landscape part draws, where,
++// whether it holds still, and that each part falls back to Normal alone through the theme entry.
++import { describe, expect, it } from 'vitest';
++import type Phaser from 'phaser';
++import { hex, SCENE } from '../styles/scene';
++import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
++import { dressArch, drawLights, drawStars, drawTrees, flakes } from './decor';
++import decorSource from './decor.ts?raw';
++import { AREA, BAND_Y, drawScenery, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
++import { planScenery } from './scenery';
++
++interface Fill {
++  c: number;
++  x: number;
++  y: number;
++  w: number;
++  h: number;
++}
++function recorder() {
++  const fills: Fill[] = [];
++  let c = 0;
++  const g = {
++    clear: () => ((fills.length = 0), g),
++    fillStyle: (colour: number) => ((c = colour), g),
++    fillRect: (x: number, y: number, w: number, h: number) => (fills.push({ c, x, y, w, h }), g),
++    fillCircle: (x: number, y: number, r: number) => (fills.push({ c, x: x - r, y: y - r, w: r * 2, h: r * 2 }), g),
++  };
++  return { g: g as unknown as Phaser.GameObjects.Graphics, fills };
++}
++const NORMAL = themeById('normal')!;
++const SHIPPED = themeById('christmas')!;
++/** Night sky bands for a forced-on entry when the shipped one has fallen back to Normal's sky (AC-FE-05 sky clause). */
++const NIGHT: readonly [string, string, string] = ['#0A0F2C', '#101838', '#172045'];
++const ALL_ON: DecorSwitches = { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true };
++/** Christmas with every switch forced on, so a part switched off later (FAQ Q-13) leaves these tests passing. */
++const FORCED: Theme = {
++  ...SHIPPED,
++  decor: ALL_ON,
++  palettes: SHIPPED.palettes.map((p, i) => (SHIPPED.decor.stars ? p : { ...p, sky: NIGHT })) as unknown as Theme['palettes'],
++};
++const CENTER = [0.1, 0.3, 0.45, 0.7, 0.9];
++const VIEWS = [...CENTER, 0.5, 0.99];
++const draw = (t: Theme, center: number, phaseMs = 0, reduced = true) => {
++  const { g, fills } = recorder();
++  drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t);
++  return fills.slice();
++};
++const D = FORCED.decorColors!;
++const of = (fills: Fill[], colour: string) => fills.filter((f) => f.c === hex(colour));
++const lum = (c: string) => {
++  const l = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
++  const n = hex(c);
++  return 0.2126 * l((n >> 16) & 255) + 0.7152 * l((n >> 8) & 255) + 0.0722 * l(n & 255);
++};
++const key = (f: Fill) => `${f.c}|${f.x.toFixed(2)}|${f.y.toFixed(2)}|${f.w.toFixed(2)}|${f.h.toFixed(2)}`;
++/** Multiset difference a - b by key; throws if b holds a fill a lacks. */
++function minus(a: Fill[], b: Fill[]): string[] {
++  const m = new Map<string, number>();
++  for (const f of a) m.set(key(f), (m.get(key(f)) ?? 0) + 1);
++  for (const f of b) {
++    const n = m.get(key(f)) ?? 0;
++    if (n === 0) throw new Error(`not in a: ${key(f)}`);
++    m.set(key(f), n - 1);
++  }
++  return [...m].flatMap(([k, n]) => Array<string>(n).fill(k)).sort();
++}
++const sorted = (fills: Fill[]) => fills.map(key).sort();
++const GEO = { w: W, skyTop: AREA.y0, skyEnd: SKY_END, fenceTop: FENCE_TOP, trackTop: TRACK_TOP, bottom: BAND_Y };
++
++describe('snowy night settings (AC-FE-05)', () => {
++  it('AC-FE-05: each of S1 to S5 draws from the theme palette; caps on hills, roofs, trees and the fence; stars in the sky band only', () => {
++    CENTER.forEach((c, s) => {
++      const fills = draw(FORCED, c);
++      const P = FORCED.palettes[s]!;
++      for (const k of [P.far[0], P.ground[0], P.fence]) expect(of(fills, k).length, `S${s + 1} ${k}`).toBeGreaterThan(0);
++      const caps = of(fills, D.snow);
++      expect(caps.filter((f) => f.y < SKY_END).length, `S${s + 1} hill and roof caps`).toBeGreaterThan(5);
++      expect(caps.some((f) => f.y >= TRACK_TOP - SCENE_PX * 4 && f.y < TRACK_TOP), `S${s + 1} fence caps`).toBe(true);
++      const stars = of(fills, D.star);
++      expect(stars.length, `S${s + 1} stars`).toBeGreaterThan(10);
++      for (const f of stars) expect(f.y >= AREA.y0 && f.y + f.h <= SKY_END, `star at ${f.x},${f.y} ${f.w}x${f.h}`).toBe(true);
++    });
++    // roofs (S1 houses) and trees (S1 banyan, S3 tree): caps above the strip's top
++    expect(of(draw(FORCED, 0.1), D.snow).some((f) => f.y > SKY_END && f.y < FENCE_TOP)).toBe(true);
++  });
++
++  it('AC-FE-05: the same star and cap rectangles at two phases 5 s apart, with and without reduced motion', () => {
++    const still: Theme = { ...FORCED, decor: { ...ALL_ON, snow: false } };
++    for (const c of VIEWS) {
++      for (const reduced of [true, false]) {
++        const a = draw(still, c, 0, reduced);
++        const b = draw(still, c, 5000, reduced);
++        expect(sorted([...of(b, D.star), ...of(b, D.snow)])).toEqual(sorted([...of(a, D.star), ...of(a, D.snow)]));
++      }
++    }
++  });
++
++  it('AC-FE-05: under Normal no cap, star, tree, light or arch dressing is drawn', () => {
++    for (const c of VIEWS) {
++      const cs = new Set(draw(NORMAL, c).map((f) => f.c));
++      // a decoration colour Normal's own drawing also uses (white) is left out: it proves nothing either way
++      for (const k of [D.snow, D.star, D.tree, D.trunk, D.garland, D.bow, ...D.lights].filter((x) => !SCENE_NORMAL.has(hex(x)))) expect(cs.has(hex(k)), `${c} ${k}`).toBe(false);
++    }
++  });
++
++  it('AC-FE-05 sky clause (A-567): every sky band the shipped Christmas entry defines has luminance ≤ 0.05, or equals Normal when fallen back', () => {
++    SHIPPED.palettes.forEach((p, i) => {
++      if (SHIPPED.decor.stars) for (const b of p.sky) expect(lum(b), `S${i + 1} ${b}`).toBeLessThanOrEqual(0.05);
++      else expect(p.sky).toEqual(NORMAL.palettes[i]!.sky);
++    });
++  });
++});
++
++describe('trees, lights, arch (AC-FE-06)', () => {
++  it('AC-FE-06: trees and lights along the far side and the fence in every setting; trees between the S5 lantern poles; S5 lanterns stay', () => {
++    CENTER.forEach((c, s) => {
++      const fills = draw(FORCED, c);
++      const trees = of(fills, D.tree);
++      expect(trees.length, `S${s + 1} trees`).toBeGreaterThan(0);
++      for (const f of trees) expect(f.y + f.h <= FENCE_TOP + 0.01 && f.y > SKY_END - 40, `tree at ${f.y}`).toBe(true);
++      const lights = fills.filter((f) => D.lights.map(hex).includes(f.c) && f.y >= TRACK_TOP - SCENE_PX * 3 && f.y < TRACK_TOP);
++      expect(lights.length, `S${s + 1} lights`).toBeGreaterThan(50);
++    });
++    const s5 = draw(FORCED, 0.9);
++    const [pole, red, orange] = FORCED.palettes[4]!.props;
++    expect(of(s5, red!).length).toBeGreaterThan(0);
++    expect(of(s5, orange!).length).toBeGreaterThan(0);
++    const poles = of(s5, pole!).filter((f) => f.h > 100).map((f) => f.x).sort((a, b) => a - b);
++    const trees = [...new Set(of(s5, D.trunk).map((f) => f.x + SCENE_PX))];
++    const between = trees.filter((x) => poles.some((p, i) => i + 1 < poles.length && x > p && x < poles[i + 1]!));
++    expect(between.length).toBeGreaterThan(0);
++  });
++
++  it('AC-FE-06: the finish arch gets a garland, lights and a wreath; not the start arch', () => {
++    const fin = draw(FORCED, 0.99);
++    expect(of(fin, D.garland).length).toBeGreaterThanOrEqual(2);
++    expect(of(fin, D.bow).length).toBeGreaterThan(0);
++    expect(of(draw(FORCED, 0.02), D.bow)).toEqual([]);
++  });
++
++  it('AC-FE-06: lights draw the same at any two phases and under reduced motion', () => {
++    for (const c of VIEWS) {
++      // the fence string and the arch's lights (the S1 and S5 figures' white shirts move with phase)
++      const L = (f: Fill[]) => sorted(f.filter((x) => D.lights.map(hex).includes(x.c) && x.h === SCENE_PX && x.w === SCENE_PX));
++      expect(L(draw(FORCED, c, 0, false))).toEqual(L(draw(FORCED, c, 7300, false)));
++      expect(L(draw(FORCED, c, 0, true))).toEqual(L(draw(FORCED, c, 7300, true)));
++    }
++  });
++
++  it('AC-FE-06: no colour a theme other than Normal defines for itself is #FFD23F (R-019)', () => {
++    const own = (t: Theme) => {
++      const n = NORMAL;
++      const out: string[] = [];
++      t.palettes.forEach((p, i) => {
++        const q = n.palettes[i]!;
++        for (const k of ['sky', 'far', 'ground', 'props'] as const) p[k].forEach((c, j) => c !== q[k][j] && out.push(c));
++        if (p.fence !== q.fence) out.push(p.fence);
++      });
++      for (const [k, v] of Object.entries(t.colors)) if (v !== n.colors[k as keyof Theme['colors']]) out.push(v);
++      if (t.decorColors) out.push(...Object.values(t.decorColors).flat());
++      return out.map((c) => c.toUpperCase());
++    };
++    for (const t of [SHIPPED, FORCED]) expect(own(t)).not.toContain('#FFD23F');
++  });
++});
++
++describe('part fallback (AC-FE-15, FR-187)', () => {
++  const plan = (c: number) => planScenery({ center: c, span: 0.05 }, AREA, true, 0);
++  /** What one part draws on its own, by the same function drawScenery calls. */
++  const alone = (part: 'trees' | 'lights' | 'arch', c: number) => {
++    const { g, fills } = recorder();
++    const p = plan(c);
++    if (part === 'trees') drawTrees(g, p.near, GEO, D);
++    if (part === 'lights') drawLights(g, p.fence, GEO, D);
++    if (part === 'arch') {
++      const f = draw({ ...FORCED, decor: { ...ALL_ON, arch: false } }, c);
++      // the finish arch's dressing sits at its post: find it from the arch's board edge plate
++      const edge = f.find((x) => x.c === hex(SCENE.landmark.boardEdge));
++      if (edge) dressArch(g, edge.x + edge.w / 2, edge.y + 1, edge.w - 2, SCENE_PX * 5, D);
++    }
++    return fills;
++  };
++
++  for (const part of ['trees', 'lights', 'arch'] as const) {
++    it(`AC-FE-15: ${part} off: only that part's calls go (Normal draws none of them); the other parts unchanged`, () => {
++      for (const c of VIEWS) {
++        const full = draw(FORCED, c);
++        const off = draw({ ...FORCED, decor: { ...ALL_ON, [part]: false } }, c);
++        expect(minus(full, off), `${part} at ${c}`).toEqual(sorted(part === 'arch' && c !== 0.99 ? [] : alone(part, c)));
++      }
++    });
++  }
++
++  it('AC-FE-15: snow off: the flakes go and nothing else changes', () => {
++    for (const c of VIEWS) {
++      const full = draw(FORCED, c, 1234, false);
++      const off = draw({ ...FORCED, decor: { ...ALL_ON, snow: false } }, c, 1234, false);
++      const gone = minus(full, off);
++      for (const k of gone) expect(k.startsWith(`${hex(D.snow)}|`), k).toBe(true);
++    }
++  });
++
++  it("AC-FE-15: stars off with Normal's sky: no star, the sky bands are Normal's, the rest unchanged", () => {
++    const t: Theme = { ...FORCED, decor: { ...ALL_ON, stars: false }, palettes: FORCED.palettes.map((p, i) => ({ ...p, sky: NORMAL.palettes[i]!.sky })) as unknown as Theme['palettes'] };
++    CENTER.forEach((c, s) => {
++      const full = draw(FORCED, c);
++      const off = draw(t, c);
++      expect(of(off, D.star)).toEqual([]);
++      expect(off.slice(1, 4).map((f) => f.c)).toEqual(NORMAL.palettes[s]!.sky.map(hex));
++      const rest = (f: Fill[]) => f.filter((x, i) => i > 3 && x.c !== hex(D.star));
++      expect(sorted(rest(off))).toEqual(sorted(rest(full)));
++    });
++  });
++
++  it("AC-FE-15: snow caps off with Normal's palettes and scenery colours: the settings draw as Normal's, the other parts unchanged", () => {
++    const t: Theme = {
++      ...FORCED,
++      decor: { ...ALL_ON, snowCaps: false, snow: false },
++      colors: NORMAL.colors,
++      palettes: FORCED.palettes.map((p, i) => ({ ...NORMAL.palettes[i]!, sky: p.sky })) as unknown as Theme['palettes'],
++    };
++    for (const c of VIEWS) {
++      const off = draw(t, c);
++      expect(of(off, D.snow), `${c}`).toEqual([]);
++      const parts = [...alone('trees', c), ...alone('lights', c), ...(c === 0.99 ? alone('arch', c) : []), ...of(off, D.star)];
++      const sky = (f: Fill[]) => f.filter((_, i) => i < 1 || i > 3);
++      expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw(NORMAL, c))));
++    }
++  });
++});
++
++describe('falling snow (AC-FE-07)', () => {
++  const view = { center: 0.3, span: 0.05 };
++  it('AC-FE-07: 180 to 220 flakes over the 1280x720 stage, a pure function of index, world position and phase', () => {
++    for (const ms of [0, 1000, 5000, 61_234]) {
++      const f = flakes(view, ms, false);
++      expect(f.length).toBeGreaterThanOrEqual(180);
++      expect(f.length).toBeLessThanOrEqual(220);
++      for (const x of f) expect(x.x >= 0 && x.x < W && x.y >= AREA.y0 && x.y + x.size <= BAND_Y && x.size > 0).toBe(true);
++      expect(flakes(view, ms, false)).toEqual(f);
++    }
++    expect(flakes(view, 1000, false)).not.toEqual(flakes(view, 0, false)); // they fall
++    expect(flakes({ center: 0.6, span: 0.05 }, 0, false)).not.toEqual(flakes(view, 0, false)); // by world position
++    expect(decorSource).not.toMatch(/Math\.random|Date\.now|performance\.now/);
++  });
++
++  it('AC-FE-07: under reduced motion the flakes do not change with phase', () => {
++    expect(flakes(view, 4321, true)).toEqual(flakes(view, 0, true));
++    const a = draw(FORCED, 0.3, 0, true);
++    expect(draw(FORCED, 0.3, 9999, true)).toEqual(a);
++  });
++
++  it('AC-FE-07: flakes are drawn last on the scenery graphics', () => {
++    for (const c of VIEWS) {
++      const f = draw(FORCED, c, 2500, false);
++      const n = flakes({ center: c, span: 0.05 }, 2500, false).length;
++      const tail = f.slice(-n);
++      expect(tail.every((x) => x.c === hex(D.snow))).toBe(true);
++      expect(sorted(tail)).toEqual(sorted(flakes({ center: c, span: 0.05 }, 2500, false).map((x) => ({ c: hex(D.snow), x: x.x, y: x.y, w: x.size, h: x.size }))));
++    }
++  });
++});
++
++const SCENE_PX = (4 * 720) / 1080;
++/** Colours Normal's own drawing uses anywhere (a decoration colour may coincide with one, e.g. white). */
++const SCENE_NORMAL = new Set(VIEWS.flatMap((c) => draw(NORMAL, c).map((f) => f.c)));
+diff --git a/src/arena/decor.ts b/src/arena/decor.ts
+new file mode 100644
+index 0000000..5696bdd
+--- /dev/null
++++ b/src/arena/decor.ts
+@@ -0,0 +1,102 @@
++// WI-20261222-01 landscape decorations (FR-183 to FR-185): stars, Christmas trees, string lights, the finish arch's
++// garland, lights and wreath, and falling snow. Each is drawn only when its theme switch is on (FR-186, FR-187).
++// Pure functions of world position, the theme and (snow only) a wall-clock phase: no engine import, no randomness and
++// no clock of their own (BR-15, BR-16). Snow caps sit inside the setting drawers in scenery-draw.ts, on their shapes.
++import type Phaser from 'phaser';
++import { hex } from '../styles/scene';
++import type { DecorColors } from '../styles/themes';
++import type { View } from './camera';
++import { SCENERY_PX as px } from './scenery';
++
++type G = Phaser.GameObjects.Graphics;
++/** The stage lines the decorations sit on, passed in by scenery-draw.ts (which imports this file). */
++export interface Geo {
++  w: number;
++  skyTop: number;
++  skyEnd: number;
++  fenceTop: number;
++  trackTop: number;
++  bottom: number;
++}
++
++/** The 1280x720 stage's race area (scenery-draw.ts AREA and BAND_Y), the default for flakes(). */
++const STAGE = { w: 1280, skyTop: 48, bottom: 656 };
++const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
++const mod = (v: number, m: number) => ((v % m) + m) % m;
++/** Cell k of a layer stands at `off + k * step`; fn runs for every cell whose x lies in [-pad, w + pad). */
++function cells(off: number, step: number, w: number, pad: number, fn: (x: number, k: number) => void): void {
++  for (let k = Math.floor((-pad - off) / step); off + k * step < w + pad; k++) fn(off + k * step, k);
++}
++
++/** FR-183: stars in the sky band only, by a hash of their far-layer cell; never blinking (A-560). */
++export function drawStars(g: G, far: number, geo: Geo, c: DecorColors): void {
++  g.fillStyle(hex(c.star));
++  const band = geo.skyEnd - geo.skyTop - px * 2;
++  cells(far, 23, geo.w, 0, (x, k) => {
++    const h = hash(k, 311);
++    if (h % 3 === 0) return;
++    const s = h % 7 === 0 ? px : px * 0.5;
++    g.fillRect(x + ((h >>> 8) % 20), geo.skyTop + px * 0.5 + (((h >>> 4) % 1000) / 1000) * (band - s), s, s);
++  });
++}
++
++/** FR-184: Christmas trees on the strip, just behind the fence, every 240 px of the tall-prop layer (midway between S5's lantern poles). */
++export function drawTrees(g: G, near: number, geo: Geo, c: DecorColors): void {
++  const tree = hex(c.tree);
++  const trunk = hex(c.trunk);
++  cells(near + 60, 240, geo.w, px * 8, (x) => {
++    const base = geo.fenceTop;
++    g.fillStyle(trunk).fillRect(x - px, base - px * 2, px * 2, px * 2);
++    g.fillStyle(tree);
++    for (let i = 0; i < 4; i++) g.fillRect(x - px * (6 - i * 1.5), base - px * (5 + i * 3.5), px * (12 - i * 3), px * 3.5);
++  });
++}
++
++/** FR-184: string lights hung under the fence rail, one bulb per 10 px of the fence (at track speed), steady (A-560). */
++export function drawLights(g: G, fence: number, geo: Geo, c: DecorColors): void {
++  const n = c.lights.length;
++  cells(fence, 10, geo.w, 10, (x, k) => {
++    g.fillStyle(hex(c.lights[mod(k, n)] as string)).fillRect(x, geo.trackTop - px * 2, px, px);
++  });
++}
++
++/** FR-184: the finish arch's garland along the board's top, its lights, and a wreath with a bow on the post. */
++export function dressArch(g: G, x: number, top: number, boardW: number, boardH: number, c: DecorColors): void {
++  const garland = hex(c.garland);
++  g.fillStyle(garland).fillRect(x - boardW / 2 - px, top - px * 2 - 2, boardW + px * 2, px * 2);
++  for (let i = 0, lx = x - boardW / 2; lx < x + boardW / 2; i++, lx += px * 4) {
++    g.fillStyle(hex(c.lights[i % c.lights.length] as string)).fillRect(lx, top - px * 2 - 2, px, px);
++  }
++  const wy = top + boardH + px * 11;
++  g.fillStyle(garland).fillCircle(x, wy, px * 3);
++  g.fillStyle(hex(c.bow)).fillRect(x - px * 1.5, wy - px * 4, px * 3, px * 1.5).fillRect(x - px * 0.5, wy - px * 3, px, px * 2);
++}
++
++const FLAKES = 200;
++/** Flakes drift sideways with the camera at this many stage px per unit of course share (a far-ish layer). */
++const DRIFT = 4000;
++
++/**
++ * FR-185, AC-FE-07: about 200 flakes over the race area of the 1280x720 stage, from index, world position (the camera
++ * centre) and wall-clock phase; under reduced motion phase is held at 0, so they stand still in fixed places.
++ */
++export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<Geo, 'w' | 'skyTop' | 'bottom'> = STAGE): { x: number; y: number; size: number }[] {
++  const t = reduced ? 0 : phaseMs / 1000;
++  const span = geo.bottom - geo.skyTop;
++  const out: { x: number; y: number; size: number }[] = [];
++  for (let i = 0; i < FLAKES; i++) {
++    const h = hash(i, 4099);
++    const size = h % 5 === 0 ? px : px * 0.5;
++    const fall = 18 + (h % 23); // stage px per second
++    const x = mod((h >>> 3) % 4096 - view.center * DRIFT + Math.sin(t * 0.8 + i) * px * 2, geo.w);
++    const y = geo.skyTop + mod(((h >>> 12) % 1000) / 1000 * span + t * fall, span - size);
++    out.push({ x: Math.min(x, geo.w - size), y, size });
++  }
++  return out;
++}
++
++/** The flakes, drawn last on the scenery graphics: below the sprites, the HTML tags and the bottom band (Q-06). */
++export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean, geo: Geo, c: DecorColors): void {
++  g.fillStyle(hex(c.snow));
++  for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
++}
+diff --git a/src/arena/scenery-draw.ts b/src/arena/scenery-draw.ts
+index c9dfdac..9be91ba 100644
+--- a/src/arena/scenery-draw.ts
++++ b/src/arena/scenery-draw.ts
+@@ -5,6 +5,7 @@
+ import type Phaser from 'phaser';
+ import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
+ import { normalTheme, type Theme } from '../styles/themes';
++import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
+ import { ambientAt, anchorsIn, type Ambient } from './ambient';
+ import { baselineY, ROWS } from './draw';
+ import { screenX, worldAt, type View } from './camera';
+@@ -77,6 +78,16 @@ function themed(t: Theme): { pal: Record<Setting, Pal>; c: Colors } {
+ }
+ /** The palettes of the theme being drawn: set at the top of drawScenery, read by the setting drawers below. */
+ let PAL = themed(normalTheme()).pal;
++/** FR-182: the snow-cap colour while the theme's `snowCaps` is on, else null (no call is made, so Normal draws as before). */
++let CAP: number | null = null;
++
++/** A snow cap one scenery px tall on top of a shape, clipped like it; the fill goes back to `restore` for the caller's loop. */
++function cap(g: G, x: number, y: number, w: number, xa: number, xb: number, restore?: number): void {
++  if (CAP === null) return;
++  g.fillStyle(CAP);
++  rect(g, x, y, w, px, xa, xb);
++  if (restore !== undefined) g.fillStyle(restore);
++}
+ const SHIRTS = SCENE.shirts.map(hex);
+ /** RV-UX-Sa-10: white confetti on the S5 sky is 1.49:1, so the finish leaves it out. */
+ const CONFETTI = SCENE.confetti.filter((c) => c !== '#FFFFFF').map(hex);
+@@ -133,6 +144,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+   cells(p.far, px * 5, xa, xb, 0, px * 5, (x, k) => {
+     const h = 8 + mod(k * 7, 9);
+     rect(g, x, SKY_END - h * px * 0.6, px * 5, h * px * 0.6, xa, xb);
++    cap(g, x, SKY_END - h * px * 0.6, px * 5, xa, xb, n(P.far[0]));
+   });
+   // the communal house (đình): a wide curved roof on the far layer, once per 360 px
+   cells(p.far + 150, 360, xa, xb, px * 16, px * 16, (x) => {
+@@ -142,6 +154,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x - px * 10, SKY_END - px * 10, px * 20, px * 3, xa, xb);
+     rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
+     rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
++    cap(g, x - px * 10, SKY_END - px * 10, px * 20, xa, xb);
+   });
+   const stripH = TRACK_TOP - SKY_END;
+   g.fillStyle(n(P.ground[0]));
+@@ -153,6 +166,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x, y, px * 16, px * 12, xa, xb);
+     g.fillStyle(roof);
+     rect(g, x - px, y - px * 3, px * 18, px * 3, xa, xb);
++    cap(g, x - px, y - px * 3, px * 18, xa, xb);
+     for (let i = 0; i < 8; i++) {
+       g.fillStyle(i % 2 ? awnB : awnA);
+       rect(g, x + i * px * 2, y + px * 4, px * 2, px * 2, xa, xb);
+@@ -169,6 +183,9 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     disc(g, x, SKY_END - px * 4, px * 9, xa, xb);
+     disc(g, x - px * 8, SKY_END, px * 6, xa, xb);
+     disc(g, x + px * 8, SKY_END, px * 6, xa, xb);
++    cap(g, x - px * 5, SKY_END - px * 13, px * 10, xa, xb);
++    cap(g, x - px * 11, SKY_END - px * 6, px * 6, xa, xb);
++    cap(g, x + px * 5, SKY_END - px * 6, px * 6, xa, xb);
+   });
+ }
+ 
+@@ -181,6 +198,7 @@ function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
+       const h = base + mod(k * 3, 5) * 1.5;
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
++      cap(g, x, SKY_END - h * px * 0.5, px * step, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -202,6 +220,8 @@ function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x + px * 2, top + px * 5, px * 3, px, xa, xb);
+     g.fillStyle(node);
+     for (let y = top + px * 6; y < FENCE_TOP; y += px * 12) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
++    cap(g, x - px * 3, top + px * 2 - px, px * 3, xa, xb);
++    cap(g, x, top - px, px * 2, xa, xb);
+   });
+ }
+ 
+@@ -215,6 +235,7 @@ function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
+       const h = base + mod(k * 5, 4) * 2;
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
+       rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
++      cap(g, x + px, SKY_END - h * px * 0.5 - px * 2, px * (step - 2), xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -255,6 +276,7 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
+       const h = base + mod(k * 5, 7) * 1.5;
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
++      cap(g, x, SKY_END - h * px * 0.5, px * step, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -285,6 +307,7 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     g.fillStyle(frond);
+     rect(g, x - px * 2, SKY_END - px * 10, px * 5, px * 2, xa, xb);
+     rect(g, x - px * 4, SKY_END - px * 8, px * 9, px * 2, xa, xb);
++    cap(g, x - px * 2, SKY_END - px * 11, px * 5, xa, xb, frond);
+     rect(g, x - px * 6, SKY_END - px * 6, px * 3, px * 2, xa, xb);
+     rect(g, x + px * 4, SKY_END - px * 6, px * 3, px * 2, xa, xb);
+   });
+@@ -305,6 +328,7 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
+       rect(g, tx, SKY_END - h * 0.6, w, h * 0.6, xa, xb);
+       rect(g, tx + px, SKY_END - h * 0.9, w - px * 2, h * 0.3, xa, xb);
+       rect(g, tx + px * 2, SKY_END - h, w - px * 4, h * 0.1 + 1, xa, xb);
++      cap(g, tx + px * 2, SKY_END - h - px * 0.5, w - px * 4, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -325,6 +349,7 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     g.fillStyle(leaf);
+     disc(g, x + px, SKY_END - px * 4, px * 7, xa, xb);
+     disc(g, x + px * 6, SKY_END - px * 1, px * 5, xa, xb);
++    cap(g, x - px * 3, SKY_END - px * 11, px * 8, xa, xb);
+   });
+ }
+ 
+@@ -406,6 +431,7 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
+ }
+ 
+ const ARCH_TOP = (112 * H) / 1080;
++const GEO: Geo = { w: W, skyTop: AREA.y0, skyEnd: SKY_END, fenceTop: FENCE_TOP, trackTop: TRACK_TOP, bottom: BAND_Y };
+ const ARCH_BOARD_W = (120 * H) / 1080;
+ 
+ /**
+@@ -492,6 +518,9 @@ export function drawScenery(
+   const T = themed(theme);
+   PAL = T.pal;
+   const C = T.c;
++  const D = theme.decorColors;
++  const on = (k: keyof Theme['decor']) => theme.decor[k] && D !== null;
++  CAP = on('snowCaps') ? hex(D!.snow) : null;
+   const p = planScenery(view, AREA, reduced, travel);
+   const plan = planJourney(view, reduced);
+   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
+@@ -504,6 +533,7 @@ export function drawScenery(
+     g.fillStyle(lerp(PAL[plan.from].sky[b] as string, PAL[plan.to].sky[b] as string, w));
+     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
+   }
++  if (on('stars')) drawStars(g, p.far, GEO, D!);
+   // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
+   // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
+   const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
+@@ -532,11 +562,17 @@ export function drawScenery(
+     }
+   }
+   drawDetails(g, plan, p, front, phaseMs);
++  if (on('trees')) drawTrees(g, p.near, GEO, D!);
+   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
+   const run = (8 * 720) / 1080;
+   const fenceShift = mod(p.fence, 40);
+   for (let x = 0; x < W; x += run) g.fillStyle(PAL[settingAt(worldAt(x + run / 2, view, AREA.x0, AREA.w))].fence).fillRect(x, TRACK_TOP - px * 3, run, px);
+   for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
++  if (CAP !== null) {
++    g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
++    for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
++  }
++  if (on('lights')) drawLights(g, p.fence, GEO, D!);
+   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
+   // inside each row's band, centred on its baseline)
+   g.fillStyle(C.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
+@@ -571,6 +607,7 @@ export function drawScenery(
+     const ax = screenX(at, view, AREA.x0, AREA.w);
+     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
+       drawArch(g, ax, kind === 'finish');
++      if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
+       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
+     }
+     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
+@@ -583,5 +620,6 @@ export function drawScenery(
+       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
+     }
+   }
++  if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!); // FR-185: last, below the sprites and tags
+   return { markers: p.markers, plan, arches };
+ }

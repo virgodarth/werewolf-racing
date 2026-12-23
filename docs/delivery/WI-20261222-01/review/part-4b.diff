@@ -1,0 +1,345 @@
+diff --git a/public/art/themes/christmas/index.json b/public/art/themes/christmas/index.json
+new file mode 100644
+index 0000000..7808c7f
+--- /dev/null
++++ b/public/art/themes/christmas/index.json
+@@ -0,0 +1,197 @@
++[
++  "I131",
++  "I132",
++  "I133",
++  "I134",
++  "I135",
++  "I136",
++  "I137",
++  "I138",
++  "I139",
++  "I140",
++  "I141",
++  "I142",
++  "I143",
++  "I144",
++  "I145",
++  "I146",
++  "I147",
++  "I148",
++  "I149",
++  "I150",
++  "I151",
++  "I152",
++  "I153",
++  "I154",
++  "I155",
++  "I156",
++  "I157",
++  "I158",
++  "I159",
++  "I160",
++  "I161",
++  "I162",
++  "I163",
++  "I164",
++  "I165",
++  "I166",
++  "I167",
++  "I168",
++  "I169",
++  "I170",
++  "N171",
++  "N172",
++  "N173",
++  "N174",
++  "N175",
++  "N176",
++  "N177",
++  "N178",
++  "N179",
++  "N180",
++  "N181",
++  "N182",
++  "N183",
++  "N184",
++  "N185",
++  "N186",
++  "N187",
++  "N188",
++  "N189",
++  "N190",
++  "N191",
++  "N192",
++  "N193",
++  "N194",
++  "N195",
++  "V001",
++  "V002",
++  "V003",
++  "V004",
++  "V005",
++  "V006",
++  "V007",
++  "V008",
++  "V009",
++  "V010",
++  "V011",
++  "V012",
++  "V013",
++  "V014",
++  "V015",
++  "V016",
++  "V017",
++  "V018",
++  "V019",
++  "V020",
++  "V021",
++  "V022",
++  "V023",
++  "V024",
++  "V025",
++  "V026",
++  "V027",
++  "V028",
++  "V029",
++  "V030",
++  "V031",
++  "V032",
++  "V033",
++  "V034",
++  "V035",
++  "V036",
++  "V037",
++  "V038",
++  "V039",
++  "V040",
++  "V041",
++  "V042",
++  "V043",
++  "V044",
++  "V045",
++  "V046",
++  "V047",
++  "V048",
++  "V049",
++  "V050",
++  "V051",
++  "V052",
++  "V053",
++  "V054",
++  "V055",
++  "V056",
++  "V057",
++  "V058",
++  "V059",
++  "V060",
++  "V061",
++  "V062",
++  "V063",
++  "V064",
++  "V065",
++  "V066",
++  "V067",
++  "V068",
++  "V069",
++  "V070",
++  "V071",
++  "V072",
++  "V073",
++  "V074",
++  "V075",
++  "W076",
++  "W077",
++  "W078",
++  "W079",
++  "W080",
++  "W081",
++  "W082",
++  "W083",
++  "W084",
++  "W085",
++  "W086",
++  "W087",
++  "W088",
++  "W089",
++  "W090",
++  "W091",
++  "W092",
++  "W093",
++  "W094",
++  "W095",
++  "W096",
++  "W097",
++  "W098",
++  "W099",
++  "W100",
++  "W101",
++  "W102",
++  "W103",
++  "W104",
++  "W105",
++  "W106",
++  "W107",
++  "W108",
++  "W109",
++  "W110",
++  "W111",
++  "W112",
++  "W113",
++  "W114",
++  "W115",
++  "W116",
++  "W117",
++  "W118",
++  "W119",
++  "W120",
++  "W121",
++  "W122",
++  "W123",
++  "W124",
++  "W125",
++  "W126",
++  "W127",
++  "W128",
++  "W129",
++  "W130"
++]
+diff --git a/tools/art/theme_contact.py b/tools/art/theme_contact.py
+new file mode 100644
+index 0000000..12a5f17
+--- /dev/null
++++ b/tools/art/theme_contact.py
+@@ -0,0 +1,136 @@
++#!/usr/bin/env python3
++"""Contact sheet for theme sets (WI-20261222-01 FR-180, AC-FE-20 c).
++
++Usage:
++  theme_contact.py <set dir> --out <sheet.png> [--normal public/art/sprites] [--sheets art/concept-sheets]
++  theme_contact.py --self-test
++
++One row per role folder in <set dir>: the role id, kind (outfit or hat) and rig scale; its normal idle
++frame and its theme idle frame at 4x (256 px); the theme idle and run strips at 2x (128 px cells); and,
++for an outfit role, its concept sheet. A rig scale below 1.00 is written in the row and listed under the
++sheet (FR-177). The output belongs in git-ignored art/work/ (A-98).
++"""
++from __future__ import annotations
++
++import argparse
++import sys
++import tempfile
++from pathlib import Path
++
++from PIL import Image, ImageDraw
++
++sys.path.insert(0, str(Path(__file__).parent))
++import theme_gates  # noqa: E402
++
++REPO = Path(__file__).resolve().parents[2]
++CELL, BIG, LABEL, ROW = 128, 256, 240, 288
++SHEET_W = 384  # concept sheets are 3:2, shown 384 x 256
++BG, FG, PANEL = (88, 104, 132, 255), (245, 245, 245, 255), (70, 84, 108, 255)
++
++
++def cell0(strip: Path, size: int) -> Image.Image:
++    return Image.open(strip).convert("RGBA").crop((0, 0, CELL, CELL)).resize((size, size), Image.Resampling.NEAREST)
++
++
++def rig_scale(folder: Path) -> float:
++    rig = folder / f"{folder.name}.rig.svg"
++    return (theme_gates.hat_report(rig)[2] or 1.0) if rig.is_file() else 1.0
++
++
++def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str]) -> list[str]:
++    roles = theme_gates.folders(sets)
++    if not roles:
++        raise ValueError(f"no role folders in {sets}")
++    width = LABEL + 2 * BIG + 8 * CELL + SHEET_W + 5 * 8
++    im = Image.new("RGBA", (width, 32 + ROW * len(roles) + 24 * (len(roles) + 2)), BG)
++    d = ImageDraw.Draw(im)
++    x0 = [8, LABEL + 8, LABEL + BIG + 16, LABEL + 2 * BIG + 24, LABEL + 2 * BIG + 8 * CELL + 32]
++    for x, h in zip(x0, ("role", "normal idle 4x", "theme idle 4x", "theme idle and run 2x", "concept sheet")):
++        d.text((x, 10), h, fill=FG)
++    notes = []
++    for n, f in enumerate(roles):
++        y = 32 + n * ROW
++        kind = "outfit" if f.name in outfits else "hat"
++        s = rig_scale(f)
++        label = [f.name, kind, f"rig scale {s:.2f}"]
++        if s < 1.0:
++            notes.append(f"{f.name} rig scale {s:.2f}")
++        d.rectangle((0, y, width, y + ROW - 8), fill=PANEL)
++        d.multiline_text((x0[0], y + 12), "\n".join(label), fill=FG, spacing=6)
++        if (normal / f.name / "idle.png").is_file():
++            im.alpha_composite(cell0(normal / f.name / "idle.png", BIG), (x0[1], y + 16))
++        im.alpha_composite(cell0(f / "idle.png", BIG), (x0[2], y + 16))
++        for k, anim in enumerate(("idle", "run")):
++            im.alpha_composite(Image.open(f / f"{anim}.png").convert("RGBA"), (x0[3], y + 16 + k * CELL))
++        sheet = sheets / f.name / "sheet.webp"
++        if kind == "outfit" and sheet.is_file():
++            sh = Image.open(sheet).convert("RGBA")
++            sh.thumbnail((SHEET_W, BIG))
++            im.alpha_composite(sh, (x0[4], y + 16))
++    y = 32 + ROW * len(roles) + 8
++    d.text((8, y), "Rig scale below 1.00: " + (", ".join(notes) or "none"), fill=FG)
++    d.text((8, y + 24), "Code-drawn, no image model. Concept sheets are design references, never loaded by the game.", fill=FG)
++    out.parent.mkdir(parents=True, exist_ok=True)
++    im.convert("RGB").save(out)
++    return notes
++
++
++def self_test() -> int:
++    import check_sprites as cs
++
++    ok = True
++
++    def t(name, cond):
++        nonlocal ok
++        print(f"{'ok  ' if cond else 'FAIL'} {name}")
++        ok &= bool(cond)
++
++    with tempfile.TemporaryDirectory() as td:
++        r = Path(td)
++        for root in ("sets", "normal"):
++            for rid in ("V001", "V046"):
++                cs.write_set(r / root / rid, route="code")
++        (r / "sets" / "V046" / "V046.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rig-scale="0.92"/>')
++        (r / "sheets" / "V001").mkdir(parents=True)
++        Image.new("RGB", (1536, 1024), (200, 30, 40)).save(r / "sheets" / "V001" / "sheet.webp")
++        out = r / "contact.png"
++        notes = build(r / "sets", out, r / "normal", r / "sheets", ["V001"])
++        im = Image.open(out)
++        t("one row per role", im.size[1] == 32 + 2 * ROW + 24 * 4)
++        t("rig scale below 1.00 is noted", notes == ["V046 rig scale 0.92"])
++        px = im.getpixel((LABEL + 2 * BIG + 8 * CELL + 32 + 10, 32 + 16 + 10))
++        t("outfit row shows its concept sheet", abs(px[0] - 200) < 8 and px[1] < 50 and px[2] < 60)
++        t("normal idle shown at 4x", im.getpixel((LABEL + 8 + 128, 32 + 16 + 100))[:3] != PANEL[:3])
++        try:
++            build(r / "empty", r / "x.png", r / "normal", r / "sheets", [])
++            t("refuses an empty set dir", False)
++        except ValueError:
++            t("refuses an empty set dir", True)
++    print("self-test", "PASS" if ok else "FAIL")
++    return 0 if ok else 1
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("sets", nargs="?", type=Path)
++    ap.add_argument("--out", type=Path)
++    ap.add_argument("--normal", type=Path, default=REPO / "public/art/sprites")
++    ap.add_argument("--sheets", type=Path, default=REPO / "art/concept-sheets")
++    ap.add_argument("--self-test", action="store_true")
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    if not (a.sets and a.out):
++        ap.print_usage(sys.stderr)
++        return 2
++    try:
++        notes = build(a.sets, a.out, a.normal, a.sheets, theme_gates.role_lists()["outfits"])
++    except (ValueError, OSError) as e:
++        print(f"error: {e}", file=sys.stderr)
++        return 1
++    print(f"{a.out}: rig scale below 1.00: {', '.join(notes) or 'none'}")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

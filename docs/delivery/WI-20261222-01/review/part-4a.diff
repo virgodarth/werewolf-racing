@@ -1,0 +1,317 @@
+diff --git a/art/themes/christmas/gates.md b/art/themes/christmas/gates.md
+new file mode 100644
+index 0000000..9c2b30a
+--- /dev/null
++++ b/art/themes/christmas/gates.md
+@@ -0,0 +1,11 @@
++# Christmas theme gates
++
++**Work item:** WI-20261222-01 · **Theme folder:** `public/art/themes/christmas/` · **Checked by:** `tools/art/theme_gates.py --check public/art/themes/christmas art/themes/christmas/gates.md`
++
++One row per gate, added only after Virgo's own message approves that gate's contact sheet (R-007, FR-180). Approved ids are the roles moved under `public/` at that gate. Dropped ids are roles Virgo rejected with no redraw left; they race in their normal look (FR-181). The words are quoted verbatim from `docs/discovery/werewolf-chase/handoff.md`.
++
++| Gate | Date | Approved ids | Dropped ids | Virgo's words |
++|---|---|---|---|---|
++| 1 | 2026-12-22 | V001, W076, I131, N172, V046, V056, I150, I161 | - | "Approve all 8 (Recommended)" |
++| 2 | 2026-12-23 | I132, I133, I134, I135, I136, I137, I138, I139, I140, I141, I142, I143, I144, I145, I146, I147, I148, I149, N171, N173, N174, N175, N176, N177, N178, N179, N180, N181, N182, N183, N184, N185, N186, N187, N188, V002, V003, V004, V005, V006, V007, V008, V009, V010, V011, V012, V013, V014, V015, V016, V017, V018, V019, W077, W078, W079, W080, W081, W082, W083, W084, W085, W086, W087, W088, W089, W090, W091, W092, W093, W094 | - | "Approve all 71 (Recommended)" |
++| 3 | 2026-12-23 | I151, I152, I153, I154, I155, I156, I157, I158, I159, I160, I162, I163, I164, I165, I166, I167, I168, I169, I170, N189, N190, N191, N192, N193, N194, N195, V020, V021, V022, V023, V024, V025, V026, V027, V028, V029, V030, V031, V032, V033, V034, V035, V036, V037, V038, V039, V040, V041, V042, V043, V044, V045, V047, V048, V049, V050, V051, V052, V053, V054, V055, V057, V058, V059, V060, V061, V062, V063, V064, V065, V066, V067, V068, V069, V070, V071, V072, V073, V074, V075, W095, W096, W097, W098, W099, W100, W101, W102, W103, W104, W105, W106, W107, W108, W109, W110, W111, W112, W113, W114, W115, W116, W117, W118, W119, W120, W121, W122, W123, W124, W125, W126, W127, W128, W129, W130 | - | "Approve all 116 (Recommended)" |
+diff --git a/art/themes/christmas/santa-hat.svg b/art/themes/christmas/santa-hat.svg
+new file mode 100644
+index 0000000..e75e724
+--- /dev/null
++++ b/art/themes/christmas/santa-hat.svg
+@@ -0,0 +1,13 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="10" viewBox="-9 -8 16 10" data-codeart="part.v1">
++  <!-- Shared Santa hat for the Christmas theme (WI-20261222-01, FR-177, A-545). Code-drawn, no image model.
++       Origin (0 0) is the bottom centre of the fur brim; the figure faces right, so the tip droops back (left).
++       hat_rig.py copies the one group below into a rig's head bone with a per-role transform.
++       It carries no role's identity colour, and its outline uses the rig's own c-out class. -->
++  <g id="santa-hat">
++    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z"/>
++    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z"/>
++    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z"/>
++    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6"/>
++    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2"/>
++  </g>
++</svg>
+diff --git a/tools/art/code_pack.py b/tools/art/code_pack.py
+index cec3c80..fcde03f 100644
+--- a/tools/art/code_pack.py
++++ b/tools/art/code_pack.py
+@@ -2,7 +2,7 @@
+ """Pack a codeart2d rig render into one role's set folder (WI-20261204-04 AC-FE-10).
+ 
+ Usage:
+-  code_pack.py <id> <render dir> --out <set dir>
++  code_pack.py <id> <render dir> --out <set dir> [--theme <id> --source-rig <rig> [--sheet <sheet.webp>]]
+   code_pack.py --self-test
+ 
+ Reads the render's clips.json and rig-report.json (from rig_animate.py --route pixel), packs each of the
+@@ -10,6 +10,9 @@ four clips with pack_strips.py --scale 2, copies the rig and anim file beside th
+ provenance.json: route code, model none, the disclosure, the tool, native canvas 64, scale 2, nearest
+ sampling, spec and strip sha256 values, and plugin_qa as rig_animate reported it (A-99). Refuses an
+ existing set folder.
++
++A theme set (WI-20261222-01 FR-178) adds three fields and changes no other: `theme`, `source_rig_sha256` (the
++normal rig it was copied from) and, for an outfit role, `sheet_sha256` (the concept sheet it followed).
+ """
+ from __future__ import annotations
+ 
+@@ -33,7 +36,10 @@ def sha(p: Path) -> str:
+     return hashlib.sha256(p.read_bytes()).hexdigest()
+ 
+ 
+-def pack_role(rid: str, render: Path, out: Path) -> dict:
++def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, source_rig: Path | None = None,
++              sheet: Path | None = None) -> dict:
++    if (theme is None) != (source_rig is None) or (sheet is not None and theme is None):
++        raise ValueError("--theme needs --source-rig, and --sheet needs --theme")
+     if out.exists():
+         raise ValueError(f"{out} exists")
+     clips = json.loads((render / "clips.json").read_text(encoding="utf-8"))
+@@ -62,6 +68,11 @@ def pack_role(rid: str, render: Path, out: Path) -> dict:
+             "prompts": [{"file": p.name, "sha256": sha(stage / p.name)} for p in specs],
+             "strips": {f"{a}.{e}": sha(stage / f"{a}.{e}") for a in ANIMS for e in ("webp", "png")},
+         }
++        if theme:
++            prov["theme"] = theme
++            prov["source_rig_sha256"] = sha(source_rig)
++            if sheet:
++                prov["sheet_sha256"] = sha(sheet)
+         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
+         stage.rename(out)
+     except BaseException:
+@@ -125,6 +136,21 @@ def self_test() -> int:
+             expect("refuses another role's render folder", False)
+         except ValueError as e:
+             expect("refuses another role's render folder", "V098.rig.svg" in str(e))
++        sheet = t / "sheet.webp"
++        sheet.write_bytes(b"sheet")
++        th = pack_role("V099", render, t / "sets" / "th" / "V099", "christmas", t / "V099.rig.svg", sheet)
++        expect("theme set adds theme, source_rig_sha256 and sheet_sha256",
++               th["theme"] == "christmas" and th["source_rig_sha256"] == sha(t / "V099.rig.svg")
++               and th["sheet_sha256"] == sha(sheet))
++        expect("theme set leaves every other field unchanged",
++               {k: v for k, v in th.items() if k not in ("theme", "source_rig_sha256", "sheet_sha256")} == prov)
++        hat = pack_role("V099", render, t / "sets" / "hat" / "V099", "christmas", t / "V099.rig.svg")
++        expect("hat set has no sheet_sha256", "sheet_sha256" not in hat and hat["theme"] == "christmas")
++        try:
++            pack_role("V099", render, t / "sets" / "bad" / "V099", "christmas")
++            expect("refuses --theme without --source-rig", False)
++        except ValueError:
++            expect("refuses --theme without --source-rig", True)
+     print("self-test", "PASS" if ok else "FAIL")
+     return 0 if ok else 1
+ 
+@@ -134,6 +160,9 @@ def main(argv=None) -> int:
+     ap.add_argument("id", nargs="?")
+     ap.add_argument("render", nargs="?", type=Path)
+     ap.add_argument("--out", type=Path)
++    ap.add_argument("--theme")
++    ap.add_argument("--source-rig", type=Path)
++    ap.add_argument("--sheet", type=Path)
+     ap.add_argument("--self-test", action="store_true")
+     a = ap.parse_args(argv)
+     if a.self_test:
+@@ -142,7 +171,7 @@ def main(argv=None) -> int:
+         ap.print_usage(sys.stderr)
+         return 2
+     try:
+-        prov = pack_role(a.id, a.render, a.out)
++        prov = pack_role(a.id, a.render, a.out, a.theme, a.source_rig, a.sheet)
+     except (ValueError, OSError, KeyError) as e:
+         print(f"error: {e}", file=sys.stderr)
+         return 1
+diff --git a/tools/art/hat_rig.py b/tools/art/hat_rig.py
+new file mode 100644
+index 0000000..1e8a38c
+--- /dev/null
++++ b/tools/art/hat_rig.py
+@@ -0,0 +1,187 @@
++#!/usr/bin/env python3
++"""Put the shared Santa hat on a copy of a normal rig (WI-20261222-01 FR-177, AC-FE-20 b).
++
++Usage:
++  hat_rig.py <normal rig.svg> --out <rig.svg> --at X Y [--hat-scale S] [--rotate DEG] [--rig-scale F]
++  hat_rig.py --self-test
++
++Copies the rig, optionally scales the whole figure by F (0.90 to 1.00) about the rig's data-anchor, so the
++feet stay on the ground line (y = 120 in the packed cell, FR-49), then inserts the one `santa-hat` group of
++art/themes/christmas/santa-hat.svg as the last child of the `head` bone with
++transform="translate(X Y) rotate(DEG) scale(S)" in the output rig's coordinates. The rig scale is
++recorded as data-rig-scale on the root <svg>. Refuses F below 0.90 or above 1.00, a rig with no head bone,
++a rig that already holds a hat, and an existing output file.
++"""
++from __future__ import annotations
++
++import argparse
++import sys
++import tempfile
++import xml.etree.ElementTree as ET
++from pathlib import Path
++
++SVG_NS = "http://www.w3.org/2000/svg"
++HAT = Path(__file__).resolve().parents[2] / "art/themes/christmas/santa-hat.svg"
++HAT_ID = "santa-hat"
++HAT_Z = "49"  # above every head slot (head slots use 40 to 46), below the front arm (60)
++MIN_SCALE = 0.90
++ET.register_namespace("", SVG_NS)
++
++
++def _q(tag: str) -> str:
++    return f"{{{SVG_NS}}}{tag}"
++
++
++def parse(path: Path) -> ET.Element:
++    return ET.fromstring(path.read_text(encoding="utf-8"), parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
++
++
++def _fmt(v: float) -> str:
++    return f"{v:.3f}".rstrip("0").rstrip(".")
++
++
++def _has_bone(el: ET.Element) -> bool:
++    return any(n.get("data-pivot") is not None for n in el.iter())
++
++
++def scale_rig(svg: ET.Element, f: float) -> None:
++    """Scale every bone pivot and every slot about the anchor; bones keep no transform (rig_animate rule)."""
++    ax, ay = (float(v) for v in svg.get("data-anchor").split())
++    m = f"translate({_fmt(ax)} {_fmt(ay)}) scale({_fmt(f)}) translate({_fmt(-ax)} {_fmt(-ay)})"
++
++    def walk(el: ET.Element) -> None:
++        for i, child in enumerate(list(el)):
++            if not isinstance(child.tag, str) or child.tag in (_q("style"), _q("defs")):
++                continue
++            if child.tag == _q("g") and _has_bone(child):
++                if child.get("data-pivot") is not None:
++                    px, py = (float(v) for v in child.get("data-pivot").split())
++                    child.set("data-pivot", f"{_fmt(ax + f * (px - ax))} {_fmt(ay + f * (py - ay))}")
++                walk(child)
++            else:  # a slot or a plain group of slots: wrap it, z still inherits through the wrapper
++                wrap = ET.Element(_q("g"), {"transform": m})
++                el.remove(child)
++                wrap.append(child)
++                el.insert(i, wrap)
++
++    walk(svg)
++
++
++def head_of(svg: ET.Element) -> ET.Element:
++    heads = [g for g in svg.iter(_q("g")) if g.get("id") == "head" and g.get("data-pivot") is not None]
++    if len(heads) != 1:
++        raise ValueError(f"rig has {len(heads)} head bones, want 1")
++    return heads[0]
++
++
++def hat_groups(svg: ET.Element) -> list[ET.Element]:
++    return [g for g in svg.iter(_q("g")) if g.get("id") == HAT_ID]
++
++
++def make(src: Path, out: Path, at: tuple[float, float], hat_scale: float = 1.0, rotate: float = 0.0,
++         rig_scale: float = 1.0, hat: Path = HAT) -> None:
++    if out.exists():
++        raise ValueError(f"{out} exists")
++    if not MIN_SCALE <= rig_scale <= 1.0:
++        raise ValueError(f"rig scale {rig_scale} outside {MIN_SCALE:.2f} to 1.00 (FR-177)")
++    svg = parse(src)
++    head = head_of(svg)
++    if hat_groups(svg):
++        raise ValueError(f"{src} already holds a {HAT_ID} group")
++    if rig_scale != 1.0:
++        scale_rig(svg, rig_scale)
++    group = [g for g in parse(hat).iter(_q("g")) if g.get("id") == HAT_ID]
++    if len(group) != 1:
++        raise ValueError(f"{hat} holds {len(group)} {HAT_ID} groups, want 1")
++    g = group[0]
++    g.set("data-z", HAT_Z)
++    g.set("transform", f"translate({_fmt(at[0])} {_fmt(at[1])}) rotate({_fmt(rotate)}) scale({_fmt(hat_scale)})")
++    head.append(g)
++    svg.set("data-rig-scale", f"{rig_scale:.2f}")
++    svg.insert(0, ET.Comment(f" Christmas copy (WI-20261222-01): shared Santa hat by tools/art/hat_rig.py,"
++                             f" rig scale {rig_scale:.2f}. Code-drawn, no image model. "))
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
++
++
++def self_test() -> int:
++    ok = True
++
++    def expect(name, cond):
++        nonlocal ok
++        print(f"{'ok  ' if cond else 'FAIL'} {name}")
++        ok &= bool(cond)
++
++    rig = ('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" '
++           'data-anchor="32 61"><style>.c-out{stroke:#000;stroke-width:1}</style>'
++           '<g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36"><rect x="30" y="36" width="4" height="25"/>'
++           '<g id="head" data-pivot="32 20" data-z="40"><circle cx="32" cy="14" r="6"/></g></g></g></svg>')
++    with tempfile.TemporaryDirectory() as td:
++        t = Path(td)
++        (t / "r.svg").write_text(rig)
++        make(t / "r.svg", t / "a.svg", (33, 10), 0.9, -8)
++        a = parse(t / "a.svg")
++        head = head_of(a)
++        expect("one hat group, inside head", len(hat_groups(a)) == 1 and len(hat_groups(head)) == 1)
++        expect("hat transform per role", hat_groups(a)[0].get("transform") == "translate(33 10) rotate(-8) scale(0.9)")
++        expect("rig scale recorded 1.00", a.get("data-rig-scale") == "1.00")
++        make(t / "r.svg", t / "b.svg", (33, 12), rig_scale=0.9)
++        b = parse(t / "b.svg")
++        expect("head pivot scaled about the anchor", head_of(b).get("data-pivot") == "32 24.1")
++        expect("root pivot (on the ground) unchanged", b.find(f"{{{SVG_NS}}}g").get("data-pivot") == "32 61")
++        expect("bones carry no transform", all(g.get("transform") is None for g in b.iter(_q("g")) if g.get("data-pivot")))
++        expect("slots wrapped in the scale", b.text is None and
++               sum(1 for g in b.iter(_q("g")) if (g.get("transform") or "").startswith("translate(32 61) scale(0.9)")) == 2)
++        expect("rig scale recorded 0.90", b.get("data-rig-scale") == "0.90")
++        for name, kw in (("refuses rig scale 0.89", {"rig_scale": 0.89}), ("refuses rig scale 1.01", {"rig_scale": 1.01})):
++            try:
++                make(t / "r.svg", t / f"x{name[-4:]}.svg", (0, 0), **kw)
++                expect(name, False)
++            except ValueError:
++                expect(name, True)
++        try:
++            make(t / "a.svg", t / "c.svg", (0, 0))
++            expect("refuses a rig that already wears the hat", False)
++        except ValueError:
++            expect("refuses a rig that already wears the hat", True)
++        try:
++            make(t / "r.svg", t / "a.svg", (0, 0))
++            expect("refuses an existing output", False)
++        except ValueError:
++            expect("refuses an existing output", True)
++        (t / "n.svg").write_text(rig.replace('id="head"', 'id="skull"'))
++        try:
++            make(t / "n.svg", t / "d.svg", (0, 0))
++            expect("refuses a rig with no head bone", False)
++        except ValueError:
++            expect("refuses a rig with no head bone", True)
++    print("self-test", "PASS" if ok else "FAIL")
++    return 0 if ok else 1
++
++
++def main(argv=None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("rig", nargs="?", type=Path)
++    ap.add_argument("--out", type=Path)
++    ap.add_argument("--at", nargs=2, type=float, metavar=("X", "Y"))
++    ap.add_argument("--hat-scale", type=float, default=1.0)
++    ap.add_argument("--rotate", type=float, default=0.0)
++    ap.add_argument("--rig-scale", type=float, default=1.0)
++    ap.add_argument("--self-test", action="store_true")
++    a = ap.parse_args(argv)
++    if a.self_test:
++        return self_test()
++    if not (a.rig and a.out and a.at):
++        ap.print_usage(sys.stderr)
++        return 2
++    try:
++        make(a.rig, a.out, tuple(a.at), a.hat_scale, a.rotate, a.rig_scale)
++    except (ValueError, OSError, ET.ParseError) as e:
++        print(f"error: {e}", file=sys.stderr)
++        return 1
++    print(a.out)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

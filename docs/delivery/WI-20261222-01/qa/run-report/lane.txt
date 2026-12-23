@@ -1,0 +1,193 @@
+== AC-FE-01
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 8 skipped (12)
+   Start at  10:44:30
+   Duration  144ms (transform 79%, import 14%, tests 4%, worker 4%)
+
+EXIT AC-FE-01 0
+== AC-FE-03u
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed | 28 skipped (33)
+   Start at  10:44:30
+   Duration  129ms (transform 56%, tests 27%, import 14%, worker 4%)
+
+EXIT AC-FE-03u 0
+== AC-FE-04a
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  10:44:31
+   Duration  102ms (import 44%, transform 37%, worker 10%, tests 9%)
+
+EXIT AC-FE-04a 0
+== AC-FE-05
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 13 skipped (17)
+   Start at  10:44:31
+   Duration  143ms (transform 44%, tests 30%, import 23%, worker 3%)
+
+EXIT AC-FE-05 0
+== AC-FE-06
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  4 passed | 18 skipped (22)
+   Start at  10:44:32
+   Duration  120ms (tests 37%, import 37%, transform 19%, worker 7%)
+
+EXIT AC-FE-06 0
+== AC-FE-07
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 14 skipped (17)
+   Start at  10:44:32
+   Duration  114ms (tests 38%, import 35%, transform 21%, worker 5%)
+
+EXIT AC-FE-07 0
+== AC-FE-08u
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  10:44:32
+   Duration  118ms (transform 58%, import 24%, tests 13%, worker 5%)
+
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed | 9 skipped (11)
+   Start at  10:44:33
+   Duration  120ms (transform 61%, import 23%, tests 11%, worker 5%)
+
+EXIT AC-FE-08u 0
+== AC-FE-09
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Start at  10:44:33
+   Duration  104ms (import 36%, tests 28%, transform 28%, worker 8%)
+
+EXIT AC-FE-09 0
+== AC-FE-11b
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  10:44:34
+   Duration  304ms (transform 82%, import 14%, tests 3%, worker 1%)
+
+EXIT AC-FE-11b 0
+== AC-FE-15
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 11 skipped (17)
+   Start at  10:44:34
+   Duration  185ms (tests 83%, import 10%, transform 6%, worker 2%)
+
+EXIT AC-FE-15 0
+== AC-FE-26
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 2 skipped (5)
+   Start at  10:44:35
+   Duration  95ms (import 42%, transform 33%, tests 16%, worker 10%)
+
+EXIT AC-FE-26 0
+== Q03u
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  10:44:35
+   Duration  98ms (import 38%, transform 34%, tests 16%, worker 11%)
+
+EXIT Q03u 0

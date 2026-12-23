@@ -1,0 +1,5 @@
+{
+  "ref": "965105f",
+  "gzipBytes": 473936,
+  "method": "vite build (pnpm build) of 965105f (main, merge commit) in a detached worktree, Node v26.14.0, gzipSync at its default level summed over dist/assets/*.js as e2e/journey-budget.spec.ts does; measured 2026-12-23 for launch check L2 (checklist L4)"
+}

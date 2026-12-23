@@ -1,0 +1,527 @@
+diff --git a/e2e/app-perf.spec.ts b/e2e/app-perf.spec.ts
+index d10dd22..08c3c1d 100644
+--- a/e2e/app-perf.spec.ts
++++ b/e2e/app-perf.spec.ts
+@@ -8,7 +8,8 @@ import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
+ import { audioLoaded, audioState } from './audio-helpers';
+ 
+ const SEEDS = [1, 2, 3];
+-const REPORT = join(process.cwd(), 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
++// WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
++const REPORT = join(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
+ 
+ test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
+ // A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
+@@ -27,10 +28,11 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥
+     };
+     requestAnimationFrame(tick);
+   });
+-  const rows: { seed: number; frames: number; median: number; low1: number; sound: string }[] = [];
++  const rows: { seed: number; frames: number; median: number; low1: number; sound: string; theme: string }[] = [];
+   for (const seed of SEEDS) {
+     await openApp(page, `?seed=${seed}`);
+     await audioLoaded(page);
++    const theme = await page.locator('#setup-theme').inputValue();
+     await toReady(page, names(200), 60);
+     await startButton(page).click();
+     await flowIs(page, 'Racing', 15_000);
+@@ -47,7 +49,7 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥
+     const dts = ts.slice(1).map((t, i) => t - ts[i]!).sort((a, b) => a - b);
+     const median = 1000 / dts[Math.floor(dts.length / 2)]!;
+     const low1 = 1000 / dts[Math.min(dts.length - 1, Math.floor(dts.length * 0.99))]!;
+-    rows.push({ seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}` });
++    rows.push({ seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}`, theme });
+   }
+   const pass = rows.every((r) => r.median >= 55 && r.low1 >= 45);
+   mkdirSync(join(REPORT, '..'), { recursive: true });
+@@ -58,9 +60,9 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥
+       '',
+       `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)}: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
+       '',
+-      '| Seed | Frames | Median fps | 1% low fps | Audio state at GO |',
+-      '|---|---|---|---|---|',
+-      ...rows.map((r) => `| ${r.seed} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
++      '| Seed | Theme | Frames | Median fps | 1% low fps | Audio state at GO |',
++      '|---|---|---|---|---|---|',
++      ...rows.map((r) => `| ${r.seed} | ${r.theme} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
+       '',
+       'Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps.',
+       '',
+diff --git a/e2e/app-reveal.spec.ts b/e2e/app-reveal.spec.ts
+index f02d86d..b0f11f6 100644
+--- a/e2e/app-reveal.spec.ts
++++ b/e2e/app-reveal.spec.ts
+@@ -129,7 +129,7 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+ 
+ test('TC-21: character art is slow, then missing', async ({ page }) => {
+   test.setTimeout(120_000);
+-  await page.route('**/art/sprites/**', async (route) => {
++  await page.route('**/art/{sprites,themes}/**', async (route) => { // WI-20261222-01 Q-08: the theme folder too
+     await new Promise((r) => setTimeout(r, 5_000));
+     await route.fulfill({ status: 404, body: 'missing' });
+   });
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index 0e74390..9b6ccf7 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -261,7 +261,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
+   test('(e) no control for pacing or prize places; the fixed-rules line says so', async ({ page }) => {
+     await openApp(page);
+     await expect(page.getByText('Ba giải: nhất, nhì, ba. Tốc độ được canh theo đồng hồ, như nhau cho mọi người.')).toBeVisible();
+-    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select:not(#setup-music)')).toHaveCount(0); // WI-20261216-01: the race-music select is the one select
++    await expect(screen(page, 'setup').locator('input:not([type=checkbox]), select:not(#setup-music):not(#setup-theme)')).toHaveCount(0); // WI-20261216-01, WI-20261222-01: the race-music and theme selects are the only selects
+     await expect(screen(page, 'setup').getByRole('checkbox')).toHaveCount(1);
+   });
+ 
+@@ -312,7 +312,7 @@ test.describe('AC-FE-05: race music', () => {
+   test('(a, g) music: one labelled select, the folder files in the plugin\'s order with the first selected, between the presets and the names in tab order, in the tokens', async ({ page }) => {
+     expect(TRACK_IDS.length).toBeGreaterThanOrEqual(3);
+     await openApp(page);
+-    await expect(screen(page, 'setup').locator('select')).toHaveCount(1);
++    await expect(screen(page, 'setup').locator('select')).toHaveCount(2); // the music and (WI-20261222-01) the theme
+     await expect(page.getByLabel('Nhạc cuộc đua')).toHaveAttribute('id', 'setup-music');
+     await expect(page.locator('label[for=setup-music]')).toHaveText('Nhạc cuộc đua');
+     await expect(music(page).locator('option')).toHaveText(TRACK_LABELS);
+@@ -320,11 +320,11 @@ test.describe('AC-FE-05: race music', () => {
+     await expect(music(page)).toHaveValue(FIRST);
+     await presetRadio(page, 60).focus();
+     const order: string[] = [];
+-    for (let i = 0; i < 3; i++) {
++    for (let i = 0; i < 4; i++) {
+       await page.keyboard.press('Tab');
+       order.push(await page.evaluate(() => document.activeElement?.id ?? ''));
+     }
+-    expect(order).toEqual(['setup-music', 'setup-show-rules', 'setup-names']);
++    expect(order).toEqual(['setup-music', 'setup-theme', 'setup-show-rules', 'setup-names']);
+     const st = await music(page).evaluate((e) => {
+       const c = getComputedStyle(e);
+       const p = getComputedStyle(document.querySelector('.preset')!);
+@@ -612,3 +612,79 @@ test.describe('AC-FE-12: race music file status', () => {
+     await expect(musicStatus(page)).toHaveText(FAILED.vi, { timeout: 15_000 });
+   });
+ });
++
++// WI-20261222-01 AC-FE-02 (FR-170, FR-171, A-541, A-542): the theme picker, a native select on its own row after the music.
++const themeSel = (page: Page) => page.locator('#setup-theme');
++const THEME_LABELS = { vi: ['Thường', 'Giáng Sinh'], en: ['Normal', 'Christmas'] };
++
++test.describe('AC-FE-02: theme', () => {
++  test('theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language', async ({ page }) => {
++    await openApp(page);
++    await expect(page.locator('label[for=setup-theme]')).toHaveText('Chủ đề');
++    await expect(themeSel(page).locator('option')).toHaveText(THEME_LABELS.vi);
++    await expect(themeSel(page)).toHaveValue('christmas');
++    const below = await page.evaluate(() => document.querySelector('#setup-theme')!.getBoundingClientRect().top >= document.querySelector('#setup-music')!.getBoundingClientRect().bottom);
++    expect(below).toBe(true);
++    await evidence(page, 'setup-theme-success-vi');
++    await themeSel(page).selectOption('normal');
++    await page.reload();
++    await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
++    await continueRules(page);
++    await expect(themeSel(page)).toHaveValue('christmas');
++    expect(page.url()).not.toMatch(/theme|christmas|normal/);
++    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).toBe('{}{}');
++  });
++
++  test('theme (e): the pick survives Race again and New race; English labels after the language switch', async ({ page }) => {
++    await openApp(page);
++    await themeSel(page).selectOption('normal');
++    await toReady(page, names(3), 30);
++    await raceToPodium(page);
++    await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
++    await page.getByRole('button', { name: 'Đua lại' }).click();
++    await flowIs(page, 'Ready');
++    await setLang(page, 'en');
++    await page.getByRole('button', { name: 'New race' }).click();
++    await continueRules(page);
++    await expect(screen(page, 'setup')).toBeVisible();
++    await expect(themeSel(page)).toHaveValue('normal');
++    await expect(page.locator('label[for=setup-theme]')).toHaveText('Theme');
++    await expect(themeSel(page).locator('option')).toHaveText(THEME_LABELS.en);
++    await evidence(page, 'setup-theme-success-en');
++  });
++
++  for (const size of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
++    test(`theme (f): no clip and no overlap in both languages at ${size.width}×${size.height}`, async ({ page }) => {
++      await page.setViewportSize(size);
++      await openApp(page);
++      for (const lang of ['vi', 'en'] as const) {
++        if (lang === 'en') await langFromStartLine(page, 'en');
++        const m = await page.evaluate(() => {
++          const sel = document.querySelector<HTMLSelectElement>('#setup-theme')!;
++          const label = document.querySelector<HTMLElement>('label[for=setup-theme]')!;
++          const form = document.querySelector<HTMLElement>('.setup-form')!;
++          const keep = sel.value;
++          let clip = 0;
++          for (const o of sel.options) {
++            sel.value = o.value;
++            clip = Math.max(clip, sel.scrollWidth - sel.clientWidth);
++          }
++          sel.value = keep;
++          const box = (e: Element) => e.getBoundingClientRect();
++          const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
++          const others = [...document.querySelectorAll('.screen-setup .preset, #setup-music, #setup-show-rules, .screen-setup .check-label, #setup-names, .screen-setup .window, .screen-setup .help')];
++          return {
++            clip,
++            labelClip: label.scrollWidth - label.clientWidth,
++            inForm: box(sel).right <= box(form).right && box(sel).bottom <= box(form).bottom + 1,
++            overlap: others.filter((o) => overlaps(box(o), box(sel)) || overlaps(box(o), box(label))).map((o) => o.className || o.id),
++          };
++        });
++        expect(m.clip, lang).toBeLessThanOrEqual(0);
++        expect(m.labelClip, lang).toBeLessThanOrEqual(0);
++        expect(m.inForm, lang).toBe(true);
++        expect(m.overlap, lang).toEqual([]);
++      }
++    });
++  }
++});
+diff --git a/e2e/journey-budget.spec.ts b/e2e/journey-budget.spec.ts
+index 738dd9a..569ddb5 100644
+--- a/e2e/journey-budget.spec.ts
++++ b/e2e/journey-budget.spec.ts
+@@ -1,7 +1,8 @@
+-// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and, for WI-20261221-01 AC-FE-12 a
+-// (NFR-65, A-507), the gzipped JavaScript is no larger than at WI-20261220-01's merge, plus 100 B for each .mp3 in
+-// dist/music/ over three. The base is the one docs/delivery/WI-20261221-01/merge-base-js-*.json (T-FE-01).
+-// Node-side: it reads the production build in dist/ that the e2e web server just built.
++// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image. WI-20261222-01 AC-FE-12 (NFR-83, NFR-84, DRV-05):
++// the gzipped JavaScript is at most 10,240 B over this item's merge base, recorded in the one
++// docs/delivery/WI-20261222-01/merge-base-js-*.json (T-FE-01); an image added under public/ or src/ fails unless it lies
++// under public/art/themes/<theme>/<id>/ (the gated theme sets). Node-side: it reads the production build in dist/ that
++// the e2e web server just built.
+ import { expect, test } from '@playwright/test';
+ import { execFileSync } from 'node:child_process';
+ import { readdirSync, readFileSync } from 'node:fs';
+@@ -10,12 +11,24 @@ import { gzipSync } from 'node:zlib';
+ 
+ const ROOT = process.cwd(); // playwright runs from the repository root
+ const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+-const BASE_DIR = join(ROOT, 'docs/delivery/WI-20261221-01');
++const BASE_DIR = join(ROOT, 'docs/delivery/WI-20261222-01');
++const ALLOWANCE = 10_240;
++const IMAGE = /\.(png|webp|jpe?g|gif|svg|avif|bmp|ico)$/i;
++const THEME_SET = /^public\/art\/themes\/[a-z0-9-]+\/[A-Z][0-9]{3}\/[^/]+$/;
+ 
+-test('budget: no image added under public/, gzipped JavaScript ≤ the recorded base + 100 B per file over three (NFR-65)', () => {
++/** Added image files outside a theme set, committed or not. */
++const strayImages = (files: string[]) => files.filter((f) => IMAGE.test(f) && !THEME_SET.test(f));
++
++test('budget: images: none added under public/ or src/ outside public/art/themes/<theme>/<id>/ (NFR-84)', () => {
++  expect(strayImages(['public/art/themes/christmas/V001/run.webp', 'public/art/themes/christmas/index.json'])).toEqual([]);
++  expect(strayImages(['public/art/snow.png', 'src/arena/tree.svg', 'public/art/themes/christmas/sky.webp'])).toHaveLength(3);
+   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
+-  const added = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/').split('\n').filter(Boolean);
+-  expect(added.filter((f) => /\.(png|webp|jpe?g|gif|svg|avif)$/i.test(f))).toEqual([]);
++  const committed = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/', 'src/').split('\n');
++  const untracked = git('ls-files', '--others', '--exclude-standard', '--', 'public/', 'src/').split('\n');
++  expect(strayImages([...committed, ...untracked].filter(Boolean))).toEqual([]);
++});
++
++test('budget: gzipped JavaScript ≤ the recorded base + 10,240 B (NFR-83)', () => {
+   const recorded = readdirSync(BASE_DIR).filter((f) => /^merge-base-js-.*\.json$/.test(f));
+   expect(recorded, `${BASE_DIR}: exactly one recorded JS base`).toHaveLength(1);
+   const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(join(BASE_DIR, recorded[0]!), 'utf8')) as { ref: string; gzipBytes: number };
+@@ -23,9 +36,7 @@ test('budget: no image added under public/, gzipped JavaScript ≤ the recorded
+   const head = readdirSync(assets)
+     .filter((f) => f.endsWith('.js'))
+     .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
+-  const n = readdirSync(join(ROOT, 'dist/music')).filter((f) => /\.mp3$/i.test(f)).length;
+-  const bound = baseBytes + 100 * Math.max(0, n - 3);
+-  console.log(`AC-FE-12 a: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: ${head - baseBytes} B, bound ${bound} B with ${n} music files`);
++  console.log(`AC-FE-12: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${head - baseBytes} B of ${ALLOWANCE} B`);
+   test.info().annotations.push({ type: 'gzip-js-bytes', description: String(head) });
+-  expect(head).toBeLessThanOrEqual(bound);
++  expect(head).toBeLessThanOrEqual(baseBytes + ALLOWANCE);
+ });
+diff --git a/e2e/journey-fairness.spec.ts b/e2e/journey-fairness.spec.ts
+index e49e749..80f3727 100644
+--- a/e2e/journey-fairness.spec.ts
++++ b/e2e/journey-fairness.spec.ts
+@@ -55,3 +55,24 @@ for (const seed of SEEDS) {
+     }
+   });
+ }
++
++// WI-20261222-01 AC-FE-11 a (BR-29, NFR-82, DRV-06): the theme changes neither the arena's engine calls nor the races.
++for (const seed of [1, 2, 3]) {
++  test(`AC-FE-11 a: seed ${seed}: Normal and Christmas give one log (calls, places, step hashes)`, async ({ browser }) => {
++    test.setTimeout(600_000);
++    const logs: (Log & { places: unknown })[] = [];
++    for (const extra of ['&theme=normal', '&theme=christmas', '&theme=christmas']) {
++      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
++      const page = await ctx.newPage();
++      const log = await run(page, seed, extra, extra === '&theme=christmas' && logs.length === 2);
++      logs.push({ ...log, places: await page.evaluate(() => window.__arenaTest!.race().places) });
++      await ctx.close();
++    }
++    expect(logs[0]!.calls.some((c) => c.startsWith('advance'))).toBe(true);
++    for (const log of logs.slice(1)) {
++      expect(log.calls).toEqual(logs[0]!.calls);
++      expect(log.hashes).toEqual(logs[0]!.hashes);
++      expect(log.places).toEqual(logs[0]!.places);
++    }
++  });
++}
+diff --git a/e2e/journey-tags.spec.ts b/e2e/journey-tags.spec.ts
+index 66aa11d..eae469f 100644
+--- a/e2e/journey-tags.spec.ts
++++ b/e2e/journey-tags.spec.ts
+@@ -305,3 +305,40 @@ test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader fol
+     }
+   }
+ });
++
++// WI-20261222-01 AC-FE-08 a (FR-188, G-05): under a theme with tagRim, tags, chips and find-list rows carry a 1 px
++// #C9C3EE outline at offset 0; under Normal none does.
++test('rim: Christmas puts a 1 px muted outline on tags, chips and find rows; Normal none', async ({ page }) => {
++  const outlines = () =>
++    page.evaluate(() => {
++      const sel = '[data-testid=name-tag]:not([hidden]), .ar-marker:not([hidden]), .ar-arch-chip:not([hidden]), .ar-find-option';
++      return [...document.querySelectorAll<HTMLElement>(sel)].map((e) => {
++        const c = getComputedStyle(e);
++        return `${e.className.split(' ')[0]} ${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor} ${c.outlineOffset}`;
++      });
++    });
++  for (const theme of ['christmas', 'normal']) {
++    await open(page, `n=40&seed=7&clock=60&lang=vi&hold=1&theme=${theme}`);
++    await page.getByTestId('find-input').fill('Người chạy 00');
++    await expect(page.locator('.ar-find-option').first()).toBeVisible();
++    const root = page.getByTestId('arena-root');
++    const got: string[] = [];
++    for (const c of [0.02, 0.1]) {
++      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
++      await waitFrames(page, 3);
++      got.push(...(await outlines()));
++    }
++    expect(got.some((x) => x.startsWith('ar-tag'))).toBe(true);
++    expect(got.some((x) => x.startsWith('ar-marker'))).toBe(true);
++    expect(got.some((x) => x.startsWith('ar-arch-chip'))).toBe(true);
++    expect(got.some((x) => x.startsWith('ar-find-option'))).toBe(true);
++    if (theme === 'christmas') {
++      await expect(root).toHaveAttribute('data-rim', '');
++      for (const x of got) expect(x).toMatch(/ solid 1px rgb\(201, 195, 238\) 0px$/);
++      await shot(page, 'tags-rim-christmas');
++    } else {
++      await expect(root).not.toHaveAttribute('data-rim');
++      for (const x of got) expect(x).not.toMatch(/rgb\(201, 195, 238\)/);
++    }
++  }
++});
+diff --git a/e2e/scene-hash.ts b/e2e/scene-hash.ts
+new file mode 100644
+index 0000000..725ddc0
+--- /dev/null
++++ b/e2e/scene-hash.ts
+@@ -0,0 +1,55 @@
++// WI-20261222-01 FAQ Q-09 (AC-FE-04 b, A-559): the canvas box's sha256 at 7 course views, harness, reduced motion,
++// 1920x1080, HTML overlay hidden. A Playwright screenshot, not canvas.toDataURL(): the arena is WebGL without
++// preserveDrawingBuffer, so toDataURL would read a cleared buffer. Works at the merge base (no theme parameter: Normal).
++import { expect, type Page } from '@playwright/test';
++import { createHash } from 'node:crypto';
++import { waitFrames } from './helpers';
++
++/** S1 to S5, the bridge and the finish, as journey-scenery.spec.ts places them. */
++export const VIEWS = { s1: 0.1, s2: 0.3, s3: 0.45, bridge: 0.5, s4: 0.7, s5: 0.9, finish: 0.99 } as const;
++export type ViewName = keyof typeof VIEWS;
++
++export async function openScene(page: Page, query = '', reduced = true): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++  await page.goto(`arena.html?n=40&seed=7&clock=60&lang=vi&hold=1${query}`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++  await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
++}
++
++/** The canvas box's PNG at one course share. */
++export async function captureView(page: Page, center: number | null): Promise<Buffer> {
++  if (center !== null) await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
++  await waitFrames(page, 3);
++  const box = (await page.locator('#arena canvas').boundingBox())!;
++  return page.screenshot({ clip: box });
++}
++
++export const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
++
++/** Distinct RGB colours in a PNG, decoded in the page (a cleared buffer has one). */
++export async function distinctColours(page: Page, png: Buffer): Promise<number> {
++  return page.evaluate(async (b64) => {
++    const img = new Image();
++    img.src = `data:image/png;base64,${b64}`;
++    await img.decode();
++    const c = new OffscreenCanvas(img.width, img.height);
++    const g = c.getContext('2d')!;
++    g.drawImage(img, 0, 0);
++    const d = g.getImageData(0, 0, img.width, img.height).data;
++    const set = new Set<number>();
++    for (let i = 0; i < d.length && set.size < 64; i += 4) set.add((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!);
++    return set.size;
++  }, png.toString('base64'));
++}
++
++export async function sceneHashes(page: Page, query = ''): Promise<Record<ViewName, string>> {
++  await openScene(page, query);
++  const out = {} as Record<ViewName, string>;
++  for (const [name, c] of Object.entries(VIEWS) as [ViewName, number][]) {
++    const png = await captureView(page, c);
++    expect(await distinctColours(page, png), `${name}: not a cleared buffer`).toBeGreaterThanOrEqual(8);
++    out[name] = sha256(png);
++  }
++  return out;
++}
+diff --git a/e2e/theme-art.spec.ts b/e2e/theme-art.spec.ts
+new file mode 100644
+index 0000000..6eedc71
+--- /dev/null
++++ b/e2e/theme-art.spec.ts
+@@ -0,0 +1,89 @@
++// WI-20261222-01 AC-FE-03 d, e, f (FR-173 to FR-175, NFR-78, DRV-03; rulings G-02, G-03): the app's theme strips.
++// The theme index is routed to list V001 and V002 and their theme strips are served from their normal files, so the
++// specs see a theme folder at work before FE/art's sets are merged. Throttle: 50 Mbps down, 20 Mbps up, 20 ms (G-03).
++import { expect, test, type Page } from '@playwright/test';
++import { readFileSync } from 'node:fs';
++import { app, dealButton, evidence, fillSetup, names, openApp, stateIs } from './app-helpers';
++
++const LISTED = ['V001', 'V002'];
++const STRIP = /\/art\/(sprites|themes\/[^/]+)\/([A-Z0-9]+)\/(idle|run|victory|defeat)\.webp$/;
++
++async function themeFolder(page: Page): Promise<void> {
++  await page.route('**/art/themes/christmas/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(LISTED) }));
++  await page.route('**/art/themes/christmas/*/*.webp', (r) => {
++    const m = STRIP.exec(new URL(r.request().url()).pathname)!;
++    return r.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(`public/art/sprites/${m[2]}/${m[3]}.webp`) });
++  });
++}
++
++async function throttle(page: Page): Promise<void> {
++  const cdp = await page.context().newCDPSession(page);
++  await cdp.send('Network.enable');
++  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: (50e6 / 8), uploadThroughput: (20e6 / 8) });
++}
++
++/** Strip requests from now on, as folder/role/anim. */
++function strips(page: Page): string[] {
++  const seen: string[] = [];
++  page.on('request', (r) => {
++    const m = STRIP.exec(new URL(r.url()).pathname);
++    if (m) seen.push(`${m[1]}/${m[2]}/${m[3]}`);
++  });
++  return seen;
++}
++
++const sceneTheme = (page: Page) => page.getByTestId('arena-root').getAttribute('data-scene-theme');
++
++test('AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal', async ({ page }) => {
++  await themeFolder(page);
++  const seen = strips(page);
++  await openApp(page);
++  await expect(page.getByTestId('arena-root')).toHaveAttribute('data-scene-theme', 'christmas', { timeout: 30_000 });
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
++  for (const id of LISTED) expect(seen.filter((s) => s.startsWith(`themes/christmas/${id}/`))).toHaveLength(4);
++  expect(seen.filter((s) => s.startsWith('sprites/V001/'))).toEqual([]);
++  await page.locator('#setup-theme').selectOption('normal');
++  await expect(app(page)).not.toHaveAttribute('data-strips-ready', 'christmas');
++  await fillSetup(page, names(3), 30);
++  await dealButton(page).click();
++  await stateIs(page, 'READY', 10_000);
++  expect(await sceneTheme(page)).toBe('normal');
++  await evidence(page, 'theme-art-normal-after-pick');
++});
++
++test('AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps', async ({ page }) => {
++  test.setTimeout(120_000);
++  await themeFolder(page);
++  await openApp(page);
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
++  await throttle(page);
++  const seen = strips(page);
++  const t0 = Date.now();
++  await page.locator('#setup-theme').selectOption('normal');
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'normal', { timeout: 10_000 });
++  const ms = Date.now() - t0;
++  console.log(`AC-FE-03 d: Normal strips ready ${ms} ms after the pick; ${seen.length} strip requests`);
++  expect(ms).toBeLessThanOrEqual(10_000);
++  expect(seen.every((s) => s.startsWith('sprites/'))).toBe(true);
++  expect(seen.length).toBeLessThanOrEqual(780);
++  // and back: Christmas again loads its listed roles from the theme folder, at most 780 plus 4 per fallback role
++  seen.length = 0;
++  await page.locator('#setup-theme').selectOption('christmas');
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 10_000 });
++  expect(seen.filter((s) => s.startsWith('themes/'))).toHaveLength(LISTED.length * 4);
++  expect(seen.length).toBeLessThanOrEqual(780);
++});
++
++test('AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 30 s on Setup: every strip ready within 10 s', async ({ page }) => {
++  test.setTimeout(120_000);
++  await themeFolder(page);
++  await throttle(page);
++  await openApp(page);
++  await page.waitForTimeout(30_000); // NFR-17: the host spends 30 s on Setup
++  await fillSetup(page, names(200), 60);
++  const t0 = Date.now();
++  await dealButton(page).click();
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 10_000 });
++  console.log(`AC-FE-03 e: Christmas strips ready ${Date.now() - t0} ms after Deal the roles`);
++  expect(Date.now() - t0).toBeLessThanOrEqual(10_000);
++});
+diff --git a/e2e/theme-landscape.spec.ts b/e2e/theme-landscape.spec.ts
+new file mode 100644
+index 0000000..5d134a8
+--- /dev/null
++++ b/e2e/theme-landscape.spec.ts
+@@ -0,0 +1,55 @@
++// WI-20261222-01 landscape by theme. normal (AC-FE-04 b, A-559): under Normal the 7 views hash as at the merge base.
++// SCENE_HASH_RECORD=1 writes the record instead (T-FE-01, run once on the merge base's build).
++import { expect, test } from '@playwright/test';
++import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { waitFrames } from './helpers';
++import { captureView, distinctColours, openScene, sceneHashes, sha256, VIEWS } from './scene-hash';
++
++const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
++
++test('normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080)', async ({ page }) => {
++  const got = await sceneHashes(page);
++  if (process.env.SCENE_HASH_RECORD) {
++    writeFileSync(RECORD, `${JSON.stringify(got, null, 2)}\n`);
++    return;
++  }
++  const want = JSON.parse(readFileSync(RECORD, 'utf8'));
++  expect(got).toEqual(want);
++  expect(await sceneHashes(page, '&theme=normal'), 'theme=normal picked explicitly').toEqual(want);
++});
++
++// AC-FE-14 (FR-187, Q-131): the landscape gate pack, 14 screenshots at 1920x1080 in git-ignored art/work/landscape-gate/:
++// S1 to S5, the bridge and the finish under Christmas, then the same 7 under reduced motion. Tags keep their overlay.
++test('gate: the landscape gate pack, 7 views under Christmas with and without reduced motion', async ({ page }) => {
++  test.setTimeout(120_000);
++  const dir = join(process.cwd(), 'art/work/landscape-gate');
++  mkdirSync(dir, { recursive: true });
++  for (const reduced of [false, true]) {
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++    await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=christmas');
++    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++    for (const [name, c] of Object.entries(VIEWS)) {
++      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
++      await waitFrames(page, 3);
++      await page.screenshot({ path: join(dir, `christmas-${name}${reduced ? '-reduced' : ''}.png`) });
++    }
++  }
++});
++
++// AC-FE-10 (NFR-86): under Christmas with reduced motion, in READY on the start line, two frames 1 s apart are equal.
++test('reduced: under Christmas and reduced motion, the canvas holds still on the start line (no flake, star or light moves)', async ({ page }) => {
++  await openScene(page, '&theme=christmas');
++  expect((await page.evaluate(() => window.__arenaTest!.race())).state).toBe('READY');
++  const a = await captureView(page, null);
++  await page.waitForTimeout(1000);
++  const b = await captureView(page, null);
++  expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
++  expect(sha256(b)).toBe(sha256(a));
++  // and without reduced motion the snow does fall
++  await openScene(page, '&theme=christmas', false);
++  const c = await captureView(page, null);
++  await page.waitForTimeout(1000);
++  expect(sha256(await captureView(page, null))).not.toBe(sha256(c));
++});

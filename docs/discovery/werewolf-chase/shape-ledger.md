@@ -169,3 +169,16 @@
 | 2026-12-21T15:36Z | P2 | PASS | requirements-delta.md | backlog items: Epic-9, Story 9.1, Story 9.2 |
 | 2026-12-21T15:36Z | P2 observer | PASS | requirements-delta.observer.r2.md | observer: ship, 0 Critical |
 | 2026-12-21T15:46Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-22T13:42Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3 |
+| 2026-12-22T13:44Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3 |
+| 2026-12-22T13:46Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3 |
+| 2026-12-22T14:09Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:12Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:14Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:16Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:19Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:19Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:21Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:23Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
+| 2026-12-22T14:23Z | P2 observer | PASS | requirements-delta.observer.r8.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-22T15:39Z | P2 approval | PASS | - | approved by Virgo |

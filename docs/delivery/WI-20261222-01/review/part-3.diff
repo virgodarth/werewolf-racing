@@ -1,0 +1,561 @@
+diff --git a/e2e/app-perf.spec.ts b/e2e/app-perf.spec.ts
+index d10dd22..08c3c1d 100644
+--- a/e2e/app-perf.spec.ts
++++ b/e2e/app-perf.spec.ts
+@@ -8,7 +8,8 @@ import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
+ import { audioLoaded, audioState } from './audio-helpers';
+ 
+ const SEEDS = [1, 2, 3];
+-const REPORT = join(process.cwd(), 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
++// WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
++const REPORT = join(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
+ 
+ test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
+ // A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
+@@ -27,10 +28,11 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥
+     };
+     requestAnimationFrame(tick);
+   });
+-  const rows: { seed: number; frames: number; median: number; low1: number; sound: string }[] = [];
++  const rows: { seed: number; frames: number; median: number; low1: number; sound: string; theme: string }[] = [];
+   for (const seed of SEEDS) {
+     await openApp(page, `?seed=${seed}`);
+     await audioLoaded(page);
++    const theme = await page.locator('#setup-theme').inputValue();
+     await toReady(page, names(200), 60);
+     await startButton(page).click();
+     await flowIs(page, 'Racing', 15_000);
+@@ -47,7 +49,7 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥
+     const dts = ts.slice(1).map((t, i) => t - ts[i]!).sort((a, b) => a - b);
+     const median = 1000 / dts[Math.floor(dts.length / 2)]!;
+     const low1 = 1000 / dts[Math.min(dts.length - 1, Math.floor(dts.length * 0.99))]!;
+-    rows.push({ seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}` });
++    rows.push({ seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}`, theme });
+   }
+   const pass = rows.every((r) => r.median >= 55 && r.low1 >= 45);
+   mkdirSync(join(REPORT, '..'), { recursive: true });
+@@ -58,9 +60,9 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥
+       '',
+       `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)}: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
+       '',
+-      '| Seed | Frames | Median fps | 1% low fps | Audio state at GO |',
+-      '|---|---|---|---|---|',
+-      ...rows.map((r) => `| ${r.seed} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
++      '| Seed | Theme | Frames | Median fps | 1% low fps | Audio state at GO |',
++      '|---|---|---|---|---|---|',
++      ...rows.map((r) => `| ${r.seed} | ${r.theme} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
+       '',
+       'Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps.',
+       '',
+diff --git a/e2e/journey-budget.spec.ts b/e2e/journey-budget.spec.ts
+index 738dd9a..569ddb5 100644
+--- a/e2e/journey-budget.spec.ts
++++ b/e2e/journey-budget.spec.ts
+@@ -1,7 +1,8 @@
+-// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image under public/ and, for WI-20261221-01 AC-FE-12 a
+-// (NFR-65, A-507), the gzipped JavaScript is no larger than at WI-20261220-01's merge, plus 100 B for each .mp3 in
+-// dist/music/ over three. The base is the one docs/delivery/WI-20261221-01/merge-base-js-*.json (T-FE-01).
+-// Node-side: it reads the production build in dist/ that the e2e web server just built.
++// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image. WI-20261222-01 AC-FE-12 (NFR-83, NFR-84, DRV-05):
++// the gzipped JavaScript is at most 10,240 B over this item's merge base, recorded in the one
++// docs/delivery/WI-20261222-01/merge-base-js-*.json (T-FE-01); an image added under public/ or src/ fails unless it lies
++// under public/art/themes/<theme>/<id>/ (the gated theme sets). Node-side: it reads the production build in dist/ that
++// the e2e web server just built.
+ import { expect, test } from '@playwright/test';
+ import { execFileSync } from 'node:child_process';
+ import { readdirSync, readFileSync } from 'node:fs';
+@@ -10,12 +11,24 @@ import { gzipSync } from 'node:zlib';
+ 
+ const ROOT = process.cwd(); // playwright runs from the repository root
+ const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+-const BASE_DIR = join(ROOT, 'docs/delivery/WI-20261221-01');
++const BASE_DIR = join(ROOT, 'docs/delivery/WI-20261222-01');
++const ALLOWANCE = 10_240;
++const IMAGE = /\.(png|webp|jpe?g|gif|svg|avif|bmp|ico)$/i;
++const THEME_SET = /^public\/art\/themes\/[a-z0-9-]+\/[A-Z][0-9]{3}\/[^/]+$/;
+ 
+-test('budget: no image added under public/, gzipped JavaScript ≤ the recorded base + 100 B per file over three (NFR-65)', () => {
++/** Added image files outside a theme set, committed or not. */
++const strayImages = (files: string[]) => files.filter((f) => IMAGE.test(f) && !THEME_SET.test(f));
++
++test('budget: images: none added under public/ or src/ outside public/art/themes/<theme>/<id>/ (NFR-84)', () => {
++  expect(strayImages(['public/art/themes/christmas/V001/run.webp', 'public/art/themes/christmas/index.json'])).toEqual([]);
++  expect(strayImages(['public/art/snow.png', 'src/arena/tree.svg', 'public/art/themes/christmas/sky.webp'])).toHaveLength(3);
+   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
+-  const added = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/').split('\n').filter(Boolean);
+-  expect(added.filter((f) => /\.(png|webp|jpe?g|gif|svg|avif)$/i.test(f))).toEqual([]);
++  const committed = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/', 'src/').split('\n');
++  const untracked = git('ls-files', '--others', '--exclude-standard', '--', 'public/', 'src/').split('\n');
++  expect(strayImages([...committed, ...untracked].filter(Boolean))).toEqual([]);
++});
++
++test('budget: gzipped JavaScript ≤ the recorded base + 10,240 B (NFR-83)', () => {
+   const recorded = readdirSync(BASE_DIR).filter((f) => /^merge-base-js-.*\.json$/.test(f));
+   expect(recorded, `${BASE_DIR}: exactly one recorded JS base`).toHaveLength(1);
+   const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(join(BASE_DIR, recorded[0]!), 'utf8')) as { ref: string; gzipBytes: number };
+@@ -23,9 +36,7 @@ test('budget: no image added under public/, gzipped JavaScript ≤ the recorded
+   const head = readdirSync(assets)
+     .filter((f) => f.endsWith('.js'))
+     .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
+-  const n = readdirSync(join(ROOT, 'dist/music')).filter((f) => /\.mp3$/i.test(f)).length;
+-  const bound = baseBytes + 100 * Math.max(0, n - 3);
+-  console.log(`AC-FE-12 a: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: ${head - baseBytes} B, bound ${bound} B with ${n} music files`);
++  console.log(`AC-FE-12: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${head - baseBytes} B of ${ALLOWANCE} B`);
+   test.info().annotations.push({ type: 'gzip-js-bytes', description: String(head) });
+-  expect(head).toBeLessThanOrEqual(bound);
++  expect(head).toBeLessThanOrEqual(baseBytes + ALLOWANCE);
+ });
+diff --git a/e2e/journey-fairness.spec.ts b/e2e/journey-fairness.spec.ts
+index e49e749..80f3727 100644
+--- a/e2e/journey-fairness.spec.ts
++++ b/e2e/journey-fairness.spec.ts
+@@ -55,3 +55,24 @@ for (const seed of SEEDS) {
+     }
+   });
+ }
++
++// WI-20261222-01 AC-FE-11 a (BR-29, NFR-82, DRV-06): the theme changes neither the arena's engine calls nor the races.
++for (const seed of [1, 2, 3]) {
++  test(`AC-FE-11 a: seed ${seed}: Normal and Christmas give one log (calls, places, step hashes)`, async ({ browser }) => {
++    test.setTimeout(600_000);
++    const logs: (Log & { places: unknown })[] = [];
++    for (const extra of ['&theme=normal', '&theme=christmas', '&theme=christmas']) {
++      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
++      const page = await ctx.newPage();
++      const log = await run(page, seed, extra, extra === '&theme=christmas' && logs.length === 2);
++      logs.push({ ...log, places: await page.evaluate(() => window.__arenaTest!.race().places) });
++      await ctx.close();
++    }
++    expect(logs[0]!.calls.some((c) => c.startsWith('advance'))).toBe(true);
++    for (const log of logs.slice(1)) {
++      expect(log.calls).toEqual(logs[0]!.calls);
++      expect(log.hashes).toEqual(logs[0]!.hashes);
++      expect(log.places).toEqual(logs[0]!.places);
++    }
++  });
++}
+diff --git a/e2e/journey-tags.spec.ts b/e2e/journey-tags.spec.ts
+index 66aa11d..eae469f 100644
+--- a/e2e/journey-tags.spec.ts
++++ b/e2e/journey-tags.spec.ts
+@@ -305,3 +305,40 @@ test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader fol
+     }
+   }
+ });
++
++// WI-20261222-01 AC-FE-08 a (FR-188, G-05): under a theme with tagRim, tags, chips and find-list rows carry a 1 px
++// #C9C3EE outline at offset 0; under Normal none does.
++test('rim: Christmas puts a 1 px muted outline on tags, chips and find rows; Normal none', async ({ page }) => {
++  const outlines = () =>
++    page.evaluate(() => {
++      const sel = '[data-testid=name-tag]:not([hidden]), .ar-marker:not([hidden]), .ar-arch-chip:not([hidden]), .ar-find-option';
++      return [...document.querySelectorAll<HTMLElement>(sel)].map((e) => {
++        const c = getComputedStyle(e);
++        return `${e.className.split(' ')[0]} ${c.outlineStyle} ${c.outlineWidth} ${c.outlineColor} ${c.outlineOffset}`;
++      });
++    });
++  for (const theme of ['christmas', 'normal']) {
++    await open(page, `n=40&seed=7&clock=60&lang=vi&hold=1&theme=${theme}`);
++    await page.getByTestId('find-input').fill('Người chạy 00');
++    await expect(page.locator('.ar-find-option').first()).toBeVisible();
++    const root = page.getByTestId('arena-root');
++    const got: string[] = [];
++    for (const c of [0.02, 0.1]) {
++      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
++      await waitFrames(page, 3);
++      got.push(...(await outlines()));
++    }
++    expect(got.some((x) => x.startsWith('ar-tag'))).toBe(true);
++    expect(got.some((x) => x.startsWith('ar-marker'))).toBe(true);
++    expect(got.some((x) => x.startsWith('ar-arch-chip'))).toBe(true);
++    expect(got.some((x) => x.startsWith('ar-find-option'))).toBe(true);
++    if (theme === 'christmas') {
++      await expect(root).toHaveAttribute('data-rim', '');
++      for (const x of got) expect(x).toMatch(/ solid 1px rgb\(201, 195, 238\) 0px$/);
++      await shot(page, 'tags-rim-christmas');
++    } else {
++      await expect(root).not.toHaveAttribute('data-rim');
++      for (const x of got) expect(x).not.toMatch(/rgb\(201, 195, 238\)/);
++    }
++  }
++});
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+index 1f03a6e..c0e1384 100644
+--- a/src/app/seam.test.ts
++++ b/src/app/seam.test.ts
+@@ -85,6 +85,25 @@ describe('src/app seams', () => {
+ });
+ 
+ // WI-20261216-01 AC-FE-06 b, c (BR-20, NFR-53): the race-music track never reaches the engine, the seed or the game.
++// WI-20261222-01 AC-FE-11 b (BR-29, NFR-82): the theme never reaches the engine or the deal.
++describe('theme seams', () => {
++  it('AC-FE-11 b: nothing in src/engine imports themes.ts or the options; no confirmSetup argument carries a theme', () => {
++    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
++    expect(engine.length).toBeGreaterThan(0);
++    expect(hits(engine, /from '[^']*(themes|options)[^']*'/)).toEqual([]);
++    const calls = Object.keys(SOURCES)
++      .filter(shipped)
++      .flatMap((p) => [...(SOURCES[p] as string).matchAll(/confirmSetup\(([^)]*)\)/g)].map((m) => `${p}: ${m[1]}`));
++    expect(calls.length).toBeGreaterThan(0);
++    expect(calls.filter((c) => /theme/i.test(c))).toEqual([]);
++  });
++
++  it('the theme guard catches a planted reference', () => {
++    expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
++    expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
++  });
++});
++
+ describe('race-music track seams', () => {
+   it('(b) no TRACKS, TrackId, setTune or .tune in the engine or seed.ts', () => {
+     const files = Object.keys(SOURCES).filter((p) => shipped(p) && (p.startsWith('/src/engine/') || p === '/src/app/seed.ts'));
+diff --git a/src/arena/arena-ring.test.ts b/src/arena/arena-ring.test.ts
+new file mode 100644
+index 0000000..a84c43a
+--- /dev/null
++++ b/src/arena/arena-ring.test.ts
+@@ -0,0 +1,33 @@
++// WI-20261222-01 AC-FE-08 a (FR-188, CH-07): the followed runner's ring, moved out of the frame loop into draw.ts, gets
++// a 1 px muted rim around its plate edge only while the theme has tagRim.
++import { describe, expect, it } from 'vitest';
++import type Phaser from 'phaser';
++import { drawRing } from './draw';
++import { COLOR } from './scenery-draw';
++import arenaSource from './arena.ts?raw';
++
++function recorder() {
++  const calls: { c: number; w: number; h: number }[] = [];
++  let c = 0;
++  const g = {
++    fillStyle: (colour: number) => ((c = colour), g),
++    fillEllipse: (_x: number, _y: number, w: number, h: number) => (calls.push({ c, w, h }), g),
++  };
++  return { g: g as unknown as Phaser.GameObjects.Graphics, calls };
++}
++
++describe('the followed runner ring (AC-FE-08)', () => {
++  it('AC-FE-08: plate edge, white ring and the theme road centre; a muted rim 1 px outside the plate only with tagRim', () => {
++    for (const k of [0.5, 1]) {
++      const plain = recorder();
++      drawRing(plain.g, 100, 200, k, 0x123456, false, COLOR);
++      expect(plain.calls.map((x) => x.c)).toEqual([COLOR.plate, COLOR.white, 0x123456]);
++      const rim = recorder();
++      drawRing(rim.g, 100, 200, k, 0x123456, true, COLOR);
++      expect(rim.calls.map((x) => x.c)).toEqual([COLOR.muted, COLOR.plate, COLOR.white, 0x123456]);
++      const [r, p] = rim.calls as unknown as [{ w: number; h: number }, { w: number; h: number }];
++      expect([r.w - p.w, r.h - p.h]).toEqual([2, 2]);
++    }
++    expect(arenaSource).toMatch(/drawRing\(under, m\.x, baseline, d\.scale, road, theme\.tagRim, COLOR\)/);
++  });
++});
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index 72b18d8..856c05c 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
+ import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
+ import { boardRows, LeadAnnouncer } from './board';
+ import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
+-import { candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
++import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
+ import { FrameLoop } from './loop';
+ import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
+ import { FollowState, raceChange } from './find';
+@@ -536,12 +536,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
+         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
+         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
+-        if (d.lane === marked) {
+-          const k = d.scale;
+-          under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64 * k + 4, 16 * k + 3);
+-          under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
+-          under.fillStyle(road).fillEllipse(m.x, baseline, 50 * k, 8 * k); // CH-01: the theme's road
+-        }
++        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
+         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
+         const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
+@@ -741,6 +736,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       road = hex(t.colors.road);
+       residency.reset();
+       root.dataset.sceneTheme = t.id;
++      root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
+     },
+     destroy() {
+       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
+diff --git a/src/arena/decor.test.ts b/src/arena/decor.test.ts
+index 3e71e2d..fef2ad5 100644
+--- a/src/arena/decor.test.ts
++++ b/src/arena/decor.test.ts
+@@ -224,7 +224,7 @@ describe('part fallback (AC-FE-15, FR-187)', () => {
+       expect(of(off, D.snow), `${c}`).toEqual([]);
+       const parts = [...alone('trees', c), ...alone('lights', c), ...(c === 0.99 ? alone('arch', c) : []), ...of(off, D.star)];
+       const sky = (f: Fill[]) => f.filter((_, i) => i < 1 || i > 3);
+-      expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw(NORMAL, c))));
++      expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw({ ...NORMAL, tagRim: true }, c)))); // the rim is FR-188's, not a landscape part
+     }
+   });
+ });
+diff --git a/src/arena/decor.ts b/src/arena/decor.ts
+index 5696bdd..8acd15d 100644
+--- a/src/arena/decor.ts
++++ b/src/arena/decor.ts
+@@ -1,4 +1,4 @@
+-// WI-20261222-01 landscape decorations (FR-183 to FR-185): stars, Christmas trees, string lights, the finish arch's
++// WI-20261222-01 landscape decorations (FR-183 to FR-185): stars, fir trees, string lights, the finish arch's
+ // garland, lights and wreath, and falling snow. Each is drawn only when its theme switch is on (FR-186, FR-187).
+ // Pure functions of world position, the theme and (snow only) a wall-clock phase: no engine import, no randomness and
+ // no clock of their own (BR-15, BR-16). Snow caps sit inside the setting drawers in scenery-draw.ts, on their shapes.
+@@ -40,7 +40,7 @@ export function drawStars(g: G, far: number, geo: Geo, c: DecorColors): void {
+   });
+ }
+ 
+-/** FR-184: Christmas trees on the strip, just behind the fence, every 240 px of the tall-prop layer (midway between S5's lantern poles). */
++/** FR-184: fir trees on the strip, just behind the fence, every 240 px of the tall-prop layer (midway between S5's lantern poles). */
+ export function drawTrees(g: G, near: number, geo: Geo, c: DecorColors): void {
+   const tree = hex(c.tree);
+   const trunk = hex(c.trunk);
+diff --git a/src/arena/draw.ts b/src/arena/draw.ts
+index c60d350..cbb3d57 100644
+--- a/src/arena/draw.ts
++++ b/src/arena/draw.ts
+@@ -1,5 +1,6 @@
+ // Track rows, figure scale and who is drawn (FR-16, FR-17, A-169, A-170, A-186). Reads lanes, ranks and boxes only,
+ // never a role or a participant's text, and writes nothing to the engine.
++import type Phaser from 'phaser';
+ import type { GameState } from '../engine';
+ 
+ /** Row 34 (Virgo, 2026-12-11): 5 track rows, more landscape around them. */
+@@ -141,3 +142,15 @@ export function coverSpread(counts: ReadonlyMap<number, number>): { maxShare: nu
+   if (total === 0) return { maxShare: 0, meanShare: 0, runners: 0 };
+   return { maxShare: Math.max(...counts.values()) / total, meanShare: 1 / counts.size, runners: counts.size };
+ }
++
++/**
++ * The followed runner's ring (FR-52, SC 1.4.1): a plate edge, a white ring and the theme's road at its centre (CH-01);
++ * with `rim` (a theme's tagRim, FR-188) a 1 px muted rim outside the plate edge. The ink is scenery-draw.ts COLOR, passed
++ * in because that file imports this one.
++ */
++export function drawRing(g: Phaser.GameObjects.Graphics, x: number, baseline: number, k: number, road: number, rim: boolean, COLOR: { plate: number; white: number; muted: number }): void {
++  if (rim) g.fillStyle(COLOR.muted).fillEllipse(x, baseline, 64 * k + 6, 16 * k + 5);
++  g.fillStyle(COLOR.plate).fillEllipse(x, baseline, 64 * k + 4, 16 * k + 3);
++  g.fillStyle(COLOR.white).fillEllipse(x, baseline, 60 * k + 4, 13 * k + 3);
++  g.fillStyle(road).fillEllipse(x, baseline, 50 * k, 8 * k);
++}
+diff --git a/src/arena/journey-contrast.test.ts b/src/arena/journey-contrast.test.ts
+index bae3d3d..533d17e 100644
+--- a/src/arena/journey-contrast.test.ts
++++ b/src/arena/journey-contrast.test.ts
+@@ -3,6 +3,7 @@
+ // (src/styles/scene.ts, scenery-draw.ts COLOR); the HTML marks' CSS in tokens.css and arena.css is checked against them below (RV-FE-S5-03).
+ import { describe, expect, it } from 'vitest';
+ import { SCENE } from '../styles/scene';
++import { THEMES, normalTheme, type Theme } from '../styles/themes';
+ import { COLOR } from './scenery-draw';
+ import tokensCss from '../styles/tokens.css?raw';
+ import arenaCss from '../styles/arena.css?raw';
+@@ -27,12 +28,15 @@ const PLATE = rgb(COLOR.plate);
+ const WHITE = rgb(COLOR.white);
+ const SIGNAL = rgb(COLOR.signal);
+ const MUTED = rgb(COLOR.muted); // the bar bridge icon and the role line's muted lavender (tokens.css --color-muted-on-plate)
+-const SETTINGS = [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5] as const;
+-/** Every colour a setting draws behind the tags and marks, plus the track's. */
+-const GROUNDS: RGB[] = [
+-  ...SETTINGS.flatMap((s) => [...s.sky, ...s.far, ...s.ground, ...s.props, s.fence].map(rgb)),
+-  ...[COLOR.road, COLOR.roadDark, COLOR.speck, COLOR.laneLine].map(rgb),
++/**
++ * Every colour a setting draws behind the tags and marks, plus the track's, for every theme (WI-20261222-01 NFR-85 a:
++ * today's thresholds hold under each theme; Normal's are today's SCENE and COLOR values).
++ */
++const groundsOf = (t: Theme): RGB[] => [
++  ...t.palettes.flatMap((s) => [...s.sky, ...s.far, ...s.ground, ...s.props, s.fence].map(rgb)),
++  ...[t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine].map(rgb),
+ ];
++const GROUNDS: RGB[] = THEMES.flatMap(groundsOf);
+ const plate92 = (g: RGB) => over(PLATE, 0.92, g);
+ const worst = (f: (g: RGB) => number) => Math.min(...GROUNDS.map(f));
+ 
+@@ -109,3 +113,34 @@ describe('the CSS the HTML marks use equals the colours computed above (RV-FE-S5
+     for (const off of ['1px 0 0', '-1px 0 0', '0 1px 0', '0 -1px 0']) expect(f).toContain(`drop-shadow(${off} var(--color-plate))`);
+   });
+ });
++
++describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () => {
++  const N = normalTheme();
++  /** The colours a theme defines for itself: a slot equal to Normal's (a fallback, FR-187) is held to the Normal tests. */
++  const own = (t: Theme): string[] => {
++    const out: string[] = [];
++    t.palettes.forEach((p, i) => {
++      const q = N.palettes[i]!;
++      for (const k of ['sky', 'far', 'ground', 'props'] as const) p[k].forEach((c, j) => c !== q[k][j] && out.push(c));
++      if (p.fence !== q.fence) out.push(p.fence);
++    });
++    for (const [k, v] of Object.entries(t.colors)) if (v !== N.colors[k as keyof Theme['colors']]) out.push(v);
++    const d = t.decorColors;
++    if (d) out.push(d.snow, d.star, d.tree, d.trunk, ...d.lights, d.garland, d.bow);
++    return out;
++  };
++  it('AC-FE-08 b: for each theme with tagRim, the 92% plate or the muted rim reaches 3:1 against every colour it defines', () => {
++    const rimmed = THEMES.filter((t) => t.tagRim);
++    expect(rimmed.length).toBeGreaterThan(0);
++    for (const t of rimmed) {
++      for (const c of own(t)) {
++        const g = rgb(c);
++        expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), `${t.id} ${c}`).toBeGreaterThanOrEqual(3);
++      }
++    }
++  });
++  it('AC-FE-08 b: Normal has no rim and defines nothing of its own', () => {
++    expect(N.tagRim).toBe(false);
++    expect(own(N)).toEqual([]);
++  });
++});
+diff --git a/src/arena/scenery-draw.test.ts b/src/arena/scenery-draw.test.ts
+index 7d0722b..8dd1c7e 100644
+--- a/src/arena/scenery-draw.test.ts
++++ b/src/arena/scenery-draw.test.ts
+@@ -176,3 +176,21 @@ describe('WI-20261222-01 scenery by theme (FR-186, CH-01)', () => {
+     expect(x).toContain(hex(XMAS.palettes[1].ground[0]));
+   });
+ });
++
++describe('WI-20261222-01 canvas rims (AC-FE-08 a, FR-188, A-566)', () => {
++  const XMAS = themeById('christmas')!;
++  const NORMAL = themeById('normal')!;
++  const rims = (t: typeof XMAS, center: number) => {
++    const { g, fills } = recorder();
++    drawScenery(g, { center, span: 0.05 }, true, 0, 'checker', 0, false, t);
++    return fills.filter((f) => f.c === COLOR.muted);
++  };
++  it('AC-FE-08: under Christmas the marker posts and the arch board plate get a 1 px muted rim; under Normal none', () => {
++    // a 10% marker post at 0.1, the start arch at 0.02, the finish arch at 0.99
++    const post = rims(XMAS, 0.1).filter((f) => f.y === TRACK_TOP - SCENERY_PX * 6 - 1);
++    expect(post.length).toBeGreaterThan(0);
++    for (const f of post) expect(f.w).toBeCloseTo(SCENERY_PX * 2 + 2, 6);
++    for (const c of [0.02, 0.99]) expect(rims(XMAS, c).some((f) => f.h === SCENERY_PX * 5 + 6), `arch at ${c}`).toBe(true);
++    for (const c of [0.02, 0.1, 0.5, 0.99]) expect(rims(NORMAL, c)).toEqual([]); // not S2: the egret's shade is the same lavender
++  });
++});
+diff --git a/src/arena/scenery-draw.ts b/src/arena/scenery-draw.ts
+index 9be91ba..342c2b7 100644
+--- a/src/arena/scenery-draw.ts
++++ b/src/arena/scenery-draw.ts
+@@ -438,11 +438,12 @@ const ARCH_BOARD_W = (120 * H) / 1080;
+  * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
+  * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
+  */
+-function drawArch(g: G, x: number, finish: boolean): void {
++function drawArch(g: G, x: number, finish: boolean, rim: boolean): void {
+   const post = hex(SCENE.landmark.post);
+   const boardH = px * 5;
+   const bw = ARCH_BOARD_W;
+   g.fillStyle(post).fillRect(x - px, ARCH_TOP, px * 2, FENCE_TOP - ARCH_TOP + px * 5);
++  if (rim) g.fillStyle(COLOR.muted).fillRect(x - bw / 2 - 3, ARCH_TOP - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
+   g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, ARCH_TOP - 2, bw + 4, boardH + 4);
+   g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, ARCH_TOP - 1, bw + 2, boardH + 2);
+   g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, ARCH_TOP, bw, boardH);
+@@ -595,7 +596,9 @@ export function drawScenery(
+   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
+   for (const m of p.markers) {
+     g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
+-    if (m.pct !== 50) g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
++    if (m.pct === 50) continue;
++    if (theme.tagRim) g.fillStyle(COLOR.muted).fillRect(m.x - px - 1, TRACK_TOP - px * 6 - 1, px * 2 + 2, px * 6 + 1); // FR-188
++    g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
+   }
+   // RV-FE-S1-03: the landmarks are drawn while any part of them is on screen; plan.landmarks (centre in view) still
+   // decides the chips, the label and the trace. The halfway bridge replaces the 50% post (FR-94), above the fence only.
+@@ -606,7 +609,7 @@ export function drawScenery(
+   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
+     const ax = screenX(at, view, AREA.x0, AREA.w);
+     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
+-      drawArch(g, ax, kind === 'finish');
++      drawArch(g, ax, kind === 'finish', theme.tagRim);
+       if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
+       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
+     }
+diff --git a/src/styles/arena.css b/src/styles/arena.css
+index 2cbe516..a15dc82 100644
+--- a/src/styles/arena.css
++++ b/src/styles/arena.css
+@@ -777,3 +777,10 @@
+ .ar-root[data-still] .ar-arch-chip {
+   visibility: hidden;
+ }
++
++/* WI-20261222-01 FR-188, G-05: while the theme has tagRim, tags, chips and find-list rows get a 1 px muted rim, an
++   outline at offset 0 (the followed tag's box-shadow edge stays inside it). */
++[data-rim] :is(.ar-tag, .ar-marker, .ar-arch-chip, .ar-find-option) {
++  outline: 1px solid var(--color-muted-on-plate);
++  outline-offset: 0;
++}
+diff --git a/src/styles/themes.test.ts b/src/styles/themes.test.ts
+index ff7fae4..2ede8a1 100644
+--- a/src/styles/themes.test.ts
++++ b/src/styles/themes.test.ts
+@@ -1,4 +1,6 @@
+ import { describe, expect, it } from 'vitest';
++import { existsSync, readFileSync } from 'node:fs';
++import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
+ import { COLOR } from '../arena/scenery-draw';
+ import { SCENE, hex } from './scene';
+ import { defaultTheme, THEMES, themeById } from './themes';
+@@ -34,3 +36,58 @@ describe('theme list (WI-20261222-01)', () => {
+     expect(n.tagRim).toBe(false);
+   });
+ });
++
++declare const process: { env: Record<string, string | undefined> };
++const text = (p: string) => new TextDecoder().decode(readFileSync(p));
++/**
++ * handoff.md as Virgo's gates are recorded: HANDOFF=<path> if given, else the main checkout's copy (found through a
++ * worktree's .git file, as A-562 reads the forge ledger), else this checkout's.
++ */
++function handoffPath(): string {
++  const rel = 'docs/discovery/werewolf-chase/handoff.md';
++  if (process.env.HANDOFF) return process.env.HANDOFF;
++  let dotGit = '';
++  try {
++    dotGit = text('.git'); // a worktree: "gitdir: <main>/.git/worktrees/<name>"
++  } catch {
++    return rel; // the main checkout: .git is a directory
++  }
++  const main = /^gitdir:\s*(.+?)\/\.git\/worktrees\//m.exec(dotGit)?.[1];
++  return main && existsSync(`${main}/${rel}`) ? `${main}/${rel}` : rel;
++}
++
++describe('landscape gate record (AC-FE-26, FR-187)', () => {
++  const rows = gateRecord
++    .split('\n')
++    .filter((l) => /^\| (?!Part|---)/.test(l))
++    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
++  const xmas = themeById('christmas')!;
++  const normal = themeById('normal')!;
++
++  it('AC-FE-26: the record lists the 4 parts, each approved with a quote or not approved', () => {
++    expect(rows.map((r) => r[0])).toEqual(['Snowy settings', 'Night sky with stars', 'Trees, lights and the dressed finish arch', 'Falling snow']);
++    for (const [, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : status === 'not approved').toBe(true);
++  });
++
++  it("AC-FE-26: an approved part's quote is verbatim in handoff.md; a part not approved has its switches off and Normal's values", () => {
++    const handoff = text(handoffPath());
++    for (const [part, switches, status, quote] of rows) {
++      const keys = switches!.split(',').map((k) => k.trim()) as (keyof typeof xmas.decor)[];
++      if (status === 'approved') {
++        expect(handoff, `${part}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
++        continue;
++      }
++      for (const k of keys) expect(xmas.decor[k], `${part}: ${k} off`).toBe(false);
++      if (keys.includes('stars')) xmas.palettes.forEach((p, i) => expect(p.sky).toEqual(normal.palettes[i]!.sky));
++      if (keys.includes('snowCaps')) {
++        expect(xmas.colors).toEqual(normal.colors);
++        xmas.palettes.forEach((p, i) => expect({ ...p, sky: null }).toEqual({ ...normal.palettes[i]!, sky: null }));
++      }
++    }
++  });
++
++  it('AC-FE-26: the guard catches a planted miss', () => {
++    expect('… "Approve all 4 parts (Recommended)" …').toContain('"Approve all 4 parts (Recommended)"');
++    expect('… "Approve 3 parts" …').not.toContain('"Approve all 4 parts (Recommended)"');
++  });
++});

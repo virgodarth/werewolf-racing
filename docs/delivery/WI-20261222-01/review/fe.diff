@@ -1,0 +1,1886 @@
+diff --git a/src/app/context.ts b/src/app/context.ts
+index d37ae22..8796b29 100644
+--- a/src/app/context.ts
++++ b/src/app/context.ts
+@@ -56,5 +56,7 @@ export interface AppContext {
+     newRace(): void;
+     /** WI-20261216-01 v2: hands the picked track to the audio module at once (a file track starts its fetch). */
+     pickMusic(): void;
++    /** WI-20261222-01 FR-173: the picked theme's strips load behind Setup and the arena draws it. */
++    pickTheme(): void;
+   };
+ }
+diff --git a/src/app/options.test.ts b/src/app/options.test.ts
+index 8d67d5f..3d52bf0 100644
+--- a/src/app/options.test.ts
++++ b/src/app/options.test.ts
+@@ -1,13 +1,15 @@
+ import { describe, expect, it } from 'vitest';
+ import { TRACKS } from './audio/tunes';
+-import { createOptions, DEFAULT_CLOCK, PRESETS } from './options';
++import { createOptions, DEFAULT_CLOCK, PRESETS, themeOptions } from './options';
++import { stripUrl } from '../arena/assets';
++import { THEMES, type Theme } from '../styles/themes';
+ import optionsSource from './options.ts?raw';
+ 
+ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
+   it('defaults: 60 s and the Rules card on; six presets', () => {
+     expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300]);
+     expect(DEFAULT_CLOCK).toBe(60);
+-    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0] });
++    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0], theme: 'christmas' });
+   });
+ 
+   it('f: kept across races; locked from Start the race until the result or the standings', () => {
+@@ -15,7 +17,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
+     o.set({ clockSeconds: 30, showRules: false });
+     o.lock();
+     o.set({ clockSeconds: 300 });
+-    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0] });
++    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0], theme: 'christmas' });
+     expect(o.locked).toBe(true);
+     o.unlock();
+     o.set({ clockSeconds: 300 });
+@@ -26,7 +28,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
+     const o = createOptions();
+     o.set({ clockSeconds: 45 });
+     expect(o.get().clockSeconds).toBe(60);
+-    expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'showRules', 'tune']);
++    expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'showRules', 'theme', 'tune']);
+   });
+ 
+   it('f: reset on reload: nothing is stored (R-016)', () => {
+@@ -57,4 +59,32 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
+     o.set({ tune: last });
+     expect(o.get().tune).toBe(last);
+   });
++
++  it('WI-20261222-01 AC-FE-01 (FR-170, FR-171): theme defaults to the list default, takes only a listed id, is ignored while locked', () => {
++    const o = createOptions();
++    expect(o.get().theme).toBe('christmas');
++    o.set({ theme: 'normal' });
++    expect(o.get().theme).toBe('normal');
++    for (const bad of ['newyear', '', null, 3, undefined]) o.set({ theme: bad as never });
++    expect(o.get().theme).toBe('normal');
++    o.lock();
++    o.set({ theme: 'christmas' });
++    expect(o.get().theme).toBe('normal');
++  });
++
++  it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', () => {
++    expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }]);
++    expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas']);
++    const third: Theme = { ...THEMES[0]!, id: 'newyear', label: { en: 'New Year', vi: 'Tết' }, folder: 'art/themes/newyear', isDefault: false };
++    THEMES.push(third);
++    try {
++      expect(themeOptions('en').at(-1)).toEqual({ id: 'newyear', label: 'New Year' });
++      const o = createOptions();
++      o.set({ theme: 'newyear' });
++      expect(o.get().theme).toBe('newyear');
++      expect(stripUrl(third.folder, 'V001', 'run')).toMatch(/art\/themes\/newyear\/V001\/run\.webp$/);
++    } finally {
++      THEMES.pop();
++    }
++  });
+ });
+diff --git a/src/app/options.ts b/src/app/options.ts
+index bd63030..3bd6236 100644
+--- a/src/app/options.ts
++++ b/src/app/options.ts
+@@ -2,6 +2,8 @@
+ // reaches the engine, through confirmSetup. Kept in memory only, so a reload starts from the defaults (FR-42, R-016).
+ // WI-20261216-01: the race-music track (FR-121, FR-122); it reaches only the audio module, never the engine (BR-20).
+ import { isTrack, TRACKS, type TrackId } from './audio/tunes';
++import { defaultTheme, THEMES, themeById } from '../styles/themes';
++import type { Lang } from './strings';
+ 
+ export const PRESETS = [30, 60, 90, 120, 180, 300] as const;
+ export const DEFAULT_CLOCK = 60;
+@@ -10,18 +12,24 @@ export interface RuleOptions {
+   clockSeconds: number;
+   showRules: boolean;
+   tune: TrackId;
++  /** WI-20261222-01 FR-170, FR-171: a theme id from THEMES; the list default on load, never stored. */
++  theme: string;
+ }
+ 
++/** The picker's entries, built from THEMES alone (AC-FE-01 b). */
++export const themeOptions = (lang: Lang) => THEMES.map((t) => ({ id: t.id, label: t.label[lang] }));
++
+ export function createOptions() {
+-  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]! }; // FR-146: the first track
++  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]!, theme: defaultTheme().id }; // FR-146: the first track
+   let locked = false;
+   return {
+     get: (): RuleOptions => ({ ...value }),
+-    /** Ignored while locked (from Start the race until the result or the standings); a non-preset clock or a track not in TRACKS is refused. */
++    /** Ignored while locked (from Start the race until the result or the standings); a non-preset clock a track not in TRACKS or a theme not in THEMES is refused. */
+     set(patch: Partial<RuleOptions>): void {
+       if (locked) return;
+       if (patch.clockSeconds !== undefined && !(PRESETS as readonly number[]).includes(patch.clockSeconds)) return;
+       if ('tune' in patch && !isTrack(patch.tune)) return;
++      if ('theme' in patch && (typeof patch.theme !== 'string' || !themeById(patch.theme))) return;
+       value = { ...value, ...patch };
+     },
+     lock(): void {
+diff --git a/src/app/screens/setup.ts b/src/app/screens/setup.ts
+index f1af4ba..76d4e45 100644
+--- a/src/app/screens/setup.ts
++++ b/src/app/screens/setup.ts
+@@ -3,7 +3,7 @@ import type { Snapshot } from '../../engine';
+ import type { AppContext, Screen } from '../context';
+ import { button, el, fitStage, nameEl, Texts } from '../dom';
+ import { FILES, TRACKS, type TrackId } from '../audio/tunes';
+-import { DEFAULT_CLOCK, PRESETS } from '../options';
++import { DEFAULT_CLOCK, PRESETS, themeOptions } from '../options';
+ import { checkPreset, MAX_NAMES, parseNames, presetWindow, type ParsedNames } from '../setup-parse';
+ import { fill, joinLines, type AppStrings, type Lang } from '../strings';
+ 
+@@ -101,6 +101,19 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+     music.dispatchEvent(new Event('change'));
+   });
+   musicRow.append(musicLabel, music);
++  // WI-20261222-01 FR-170, A-541: the theme, a native select on its own row after the music row; labels from the list.
++  const themeRow = el('div', 'music-row theme-row');
++  const themeLabel = texts.bind(el('label', 'field-label'), 'theme_label');
++  const theme = el('select', 'music-select');
++  theme.id = 'setup-theme';
++  themeLabel.htmlFor = theme.id;
++  const themeTexts = (lang: Lang) => theme.replaceChildren(...themeOptions(lang).map(({ id, label }) => Object.assign(el('option', undefined, label), { value: id })));
++  themeTexts(ctx.lang);
++  theme.addEventListener('change', () => {
++    ctx.options.set({ theme: theme.value }); // options.set refuses an unknown id
++    ctx.act.pickTheme();
++  });
++  themeRow.append(themeLabel, theme);
+   // v2 FR-130, NFR-60: the file track's loading or failure line, a polite live region by the dropdown.
+   const musicStatus = el('p', 'help music-status');
+   musicStatus.id = 'setup-music-status';
+@@ -128,7 +141,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+   dealRow.append(deal, reason);
+   const live = el('div', 'sr-only');
+   live.setAttribute('aria-live', 'polite');
+-  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
++  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, themeRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
+ 
+   const preview = el('aside', 'preview');
+   const previewTitle = texts.bind(el('h2'), 'preview_title');
+@@ -294,6 +307,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+       const kept = snap.lastSetup?.clockSeconds;
+       showRules.checked = ctx.options.get().showRules;
+       music.value = ctx.options.get().tune; // FR-146: the session's pick, the first track on a fresh load
++      theme.value = ctx.options.get().theme;
+       choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
+       root.hidden = false;
+       onInput();
+@@ -308,6 +322,8 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+     },
+     setLang(s: AppStrings, lang: Lang) {
+       texts.setLang(s, lang);
++      themeTexts(lang);
++      theme.value = ctx.options.get().theme;
+       render();
+     },
+   };
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+index 1f03a6e..c0e1384 100644
+--- a/src/app/seam.test.ts
++++ b/src/app/seam.test.ts
+@@ -85,6 +85,25 @@ describe('src/app seams', () => {
+ });
+ 
+ // WI-20261216-01 AC-FE-06 b, c (BR-20, NFR-53): the race-music track never reaches the engine, the seed or the game.
++// WI-20261222-01 AC-FE-11 b (BR-29, NFR-82): the theme never reaches the engine or the deal.
++describe('theme seams', () => {
++  it('AC-FE-11 b: nothing in src/engine imports themes.ts or the options; no confirmSetup argument carries a theme', () => {
++    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
++    expect(engine.length).toBeGreaterThan(0);
++    expect(hits(engine, /from '[^']*(themes|options)[^']*'/)).toEqual([]);
++    const calls = Object.keys(SOURCES)
++      .filter(shipped)
++      .flatMap((p) => [...(SOURCES[p] as string).matchAll(/confirmSetup\(([^)]*)\)/g)].map((m) => `${p}: ${m[1]}`));
++    expect(calls.length).toBeGreaterThan(0);
++    expect(calls.filter((c) => /theme/i.test(c))).toEqual([]);
++  });
++
++  it('the theme guard catches a planted reference', () => {
++    expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
++    expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
++  });
++});
++
+ describe('race-music track seams', () => {
+   it('(b) no TRACKS, TrackId, setTune or .tune in the engine or seed.ts', () => {
+     const files = Object.keys(SOURCES).filter((p) => shipped(p) && (p.startsWith('/src/engine/') || p === '/src/app/seed.ts'));
+diff --git a/src/app/shell.ts b/src/app/shell.ts
+index d5565a2..91b6177 100644
+--- a/src/app/shell.ts
++++ b/src/app/shell.ts
+@@ -1,7 +1,8 @@
+ // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
+ // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
+ import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
+-import { createArena, preloadArt, type ArenaFlow, type ArenaHandle } from '../arena';
++import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
++import { themeById } from '../styles/themes';
+ import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
+ import type { Audio } from './audio';
+ import { cueView, type Hint } from './audio/cues';
+@@ -409,6 +410,7 @@ export function startApp(root: HTMLElement): void {
+       pickMusic: () => {
+         tellAudio();
+       },
++      pickTheme: () => applyTheme(),
+       newRace: () => {
+         ctx.standings = null;
+         toSetupBeats();
+@@ -446,6 +448,8 @@ export function startApp(root: HTMLElement): void {
+     cancelled: createCancelledScreen(root, ctx),
+   };
+   let arena: ArenaHandle | null = null;
++  let rosterRoles: readonly Role[] = [];
++  let artTheme = '';
+   let bootShown: ScreenName | null = null;
+   const showBoot = () => {
+     const want: ScreenName = bootRules ? 'rules' : 'setup';
+@@ -500,7 +504,8 @@ export function startApp(root: HTMLElement): void {
+           onSync: (snap, flow) => syncPage(snap, flow, ctx, root, playCues),
+         });
+         shell.beats.rules = bootRules;
+-        preload(r.roles);
++        rosterRoles = r.roles;
++        applyTheme();
+         const frame = () => {
+           shell?.tick();
+           requestAnimationFrame(frame);
+@@ -516,8 +521,23 @@ export function startApp(root: HTMLElement): void {
+     else showBoot();
+   });
+ 
++  /**
++   * WI-20261222-01 FR-173, FR-175: the picked theme, at load (the list default) and on each pick: the strip caches and
++   * the arena's textures switch to it and its strips load behind Setup. The theme already shown: nothing happens.
++   */
++  function applyTheme(): void {
++    const t = themeById(options.get().theme);
++    if (!t || !arena || t.id === artTheme) return;
++    artTheme = t.id;
++    setArtTheme(t);
++    arena.setTheme(t);
++    preload(rosterRoles);
++  }
++
+   /** Art loads behind Setup from page load (A-68, A-135); progress shows on Reveal while it runs. */
+   function preload(roles: readonly Role[]): void {
++    const gen = artGeneration(); // Q-02: a later pick's load owns ctx.art; this one's progress and result are dropped
++    delete root.dataset.stripsReady;
+     ctx.art = { loaded: 0, total: roles.length, running: true, failed: new Set() };
+     const refresh = () => {
+       if (shell?.current === 'reveal') shell.sync();
+@@ -525,12 +545,15 @@ export function startApp(root: HTMLElement): void {
+     void preloadArt(
+       roles.map((x) => x.id),
+       (a, b) => {
++        if (gen !== artGeneration()) return;
+         ctx.art.loaded = a;
+         ctx.art.total = b;
+         refresh();
+       },
+     ).then((res) => {
++      if (gen !== artGeneration()) return;
+       ctx.art = { loaded: res.loaded, total: roles.length, running: false, failed: new Set(res.failed) };
++      root.dataset.stripsReady = artTheme; // G-02: every strip of the picked theme loaded or fell back
+       refresh();
+     });
+   }
+diff --git a/src/app/strings.ts b/src/app/strings.ts
+index ed7b068..e216269 100644
+--- a/src/app/strings.ts
++++ b/src/app/strings.ts
+@@ -16,6 +16,7 @@ const vi = {
+   music_label: 'Nhạc cuộc đua',
+   music_loading: 'Đang tải nhạc…',
+   music_failed: 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.', // FR-151
++  theme_label: 'Chủ đề', // WI-20261222-01 FR-170: theme names come from the theme list
+   names_label: 'Người chạy, mỗi dòng một tên',
+   count: '{n} / 200',
+   names_help: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.',
+@@ -94,6 +95,7 @@ const en: AppStrings = {
+   music_label: 'Race music',
+   music_loading: 'Loading music…',
+   music_failed: "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry.",
++  theme_label: 'Theme',
+   names_label: 'Runners, one name per line',
+   count: '{n} / 200',
+   names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',
+diff --git a/src/arena/arena-ring.test.ts b/src/arena/arena-ring.test.ts
+new file mode 100644
+index 0000000..a84c43a
+--- /dev/null
++++ b/src/arena/arena-ring.test.ts
+@@ -0,0 +1,33 @@
++// WI-20261222-01 AC-FE-08 a (FR-188, CH-07): the followed runner's ring, moved out of the frame loop into draw.ts, gets
++// a 1 px muted rim around its plate edge only while the theme has tagRim.
++import { describe, expect, it } from 'vitest';
++import type Phaser from 'phaser';
++import { drawRing } from './draw';
++import { COLOR } from './scenery-draw';
++import arenaSource from './arena.ts?raw';
++
++function recorder() {
++  const calls: { c: number; w: number; h: number }[] = [];
++  let c = 0;
++  const g = {
++    fillStyle: (colour: number) => ((c = colour), g),
++    fillEllipse: (_x: number, _y: number, w: number, h: number) => (calls.push({ c, w, h }), g),
++  };
++  return { g: g as unknown as Phaser.GameObjects.Graphics, calls };
++}
++
++describe('the followed runner ring (AC-FE-08)', () => {
++  it('AC-FE-08: plate edge, white ring and the theme road centre; a muted rim 1 px outside the plate only with tagRim', () => {
++    for (const k of [0.5, 1]) {
++      const plain = recorder();
++      drawRing(plain.g, 100, 200, k, 0x123456, false, COLOR);
++      expect(plain.calls.map((x) => x.c)).toEqual([COLOR.plate, COLOR.white, 0x123456]);
++      const rim = recorder();
++      drawRing(rim.g, 100, 200, k, 0x123456, true, COLOR);
++      expect(rim.calls.map((x) => x.c)).toEqual([COLOR.muted, COLOR.plate, COLOR.white, 0x123456]);
++      const [r, p] = rim.calls as unknown as [{ w: number; h: number }, { w: number; h: number }];
++      expect([r.w - p.w, r.h - p.h]).toEqual([2, 2]);
++    }
++    expect(arenaSource).toMatch(/drawRing\(under, m\.x, baseline, d\.scale, road, theme\.tagRim, COLOR\)/);
++  });
++});
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index 3dd590d..856c05c 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
+ import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
+ import { boardRows, LeadAnnouncer } from './board';
+ import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
+-import { candidates, coverSpread, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
++import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
+ import { FrameLoop } from './loop';
+ import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
+ import { FollowState, raceChange } from './find';
+@@ -19,6 +19,8 @@ import { planProgress } from './progress';
+ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
+ import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
+ import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
++import { normalTheme, type Theme } from '../styles/themes';
++import { hex } from '../styles/scene';
+ import { shownLabel, type JourneyPlan, type Setting } from './journey';
+ import { layoutTags, type TagKind } from './tags';
+ import type { ArenaStrings, Lang } from './strings';
+@@ -57,6 +59,8 @@ export interface ArenaHandle {
+   setFlow(flow: ArenaFlow): void;
+   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
+   showStill(positions: readonly number[] | null): void;
++  /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
++  setTheme(theme: Theme): void;
+   readonly controlsSlot: HTMLElement;
+   destroy(): void;
+ }
+@@ -198,6 +202,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   const root = document.createElement('div');
+   root.className = 'ar-root';
+   root.dataset.testid = 'arena-root';
++  let theme: Theme = normalTheme();
++  let road = hex(theme.colors.road);
++  root.dataset.sceneTheme = theme.id; // AC-FE-03 f: the theme the scenery draws with
+   const stage = document.createElement('div');
+   stage.className = 'ar-stage';
+   stage.dataset.testid = 'arena-stage';
+@@ -478,7 +485,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
+       const { markers, plan, arches } = options.scenery === false
+         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
+-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti);
++        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme);
+       trace.journey = plan;
+       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
+       // Motion in rank order; sprites by row, back rows first.
+@@ -529,12 +536,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
+         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
+         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
+-        if (d.lane === marked) {
+-          const k = d.scale;
+-          under.fillStyle(COLOR.plate).fillEllipse(m.x, baseline, 64 * k + 4, 16 * k + 3);
+-          under.fillStyle(COLOR.white).fillEllipse(m.x, baseline, 60 * k + 4, 13 * k + 3);
+-          under.fillStyle(COLOR.road).fillEllipse(m.x, baseline, 50 * k, 8 * k);
+-        }
++        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
+         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
+         const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
+@@ -728,6 +730,14 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       if (still) root.dataset.still = '';
+       else delete root.dataset.still;
+     },
++    setTheme(t) {
++      if (t.id === theme.id) return;
++      theme = t;
++      road = hex(t.colors.road);
++      residency.reset();
++      root.dataset.sceneTheme = t.id;
++      root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
++    },
+     destroy() {
+       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
+       destroyed = true;
+diff --git a/src/arena/assets.test.ts b/src/arena/assets.test.ts
+index 701f2a1..94dcdde 100644
+--- a/src/arena/assets.test.ts
++++ b/src/arena/assets.test.ts
+@@ -1,5 +1,6 @@
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+-import { ANIMS, failedRoles, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
++import { ANIMS, failedRoles, preloadArt, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
++import { themeById } from '../styles/themes';
+ 
+ type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
+ 
+@@ -99,3 +100,93 @@ describe('assets (AC-FE-02)', () => {
+     expect(warn).toHaveBeenCalledTimes(2);
+   });
+ });
++
++describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to FR-175, A-556)', () => {
++  const XMAS = themeById('christmas')!;
++  const NORMAL = themeById('normal')!;
++  let warn: ReturnType<typeof vi.spyOn>;
++  let info: ReturnType<typeof vi.spyOn>;
++  /** index: the index.json answer; bad: theme strips that 404, as 'ID/anim'; normalBad: normal strips that 404. */
++  function serve(index: unknown, bad: string[] = [], normalBad: string[] = [], hold?: Promise<void>) {
++    const fetchFn = vi.fn(async (url: string) => {
++      if (url.endsWith('art/themes/christmas/index.json')) {
++        if (index === 404) return new Response('no', { status: 404 });
++        return new Response(typeof index === 'string' ? index : JSON.stringify(index), { status: 200, headers: { 'content-type': 'application/json' } });
++      }
++      if (hold) await hold;
++      const m = /art\/(sprites|themes\/christmas)\/([^/]+)\/(\w+)\.webp$/.exec(url)!;
++      const key = `${m[2]}/${m[3]}`;
++      if ((m[1] === 'sprites' ? normalBad : bad).includes(key)) return new Response('nope', { status: 404 });
++      return new Response(new Blob([m[1]!]), { status: 200, headers: { 'content-type': 'image/webp' } });
++    });
++    vi.stubGlobal('fetch', fetchFn);
++    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 1024, height: 128, close: vi.fn() })));
++    return fetchFn;
++  }
++  const lines = () => [...warn.mock.calls, ...info.mock.calls].map((c) => String(c[0]));
++  beforeEach(() => {
++    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
++    info = vi.spyOn(console, 'info').mockImplementation(() => {});
++  });
++  afterEach(() => {
++    setArtTheme(NORMAL);
++    vi.unstubAllGlobals();
++    warn.mockRestore();
++    info.mockRestore();
++  });
++
++  it('AC-FE-03 a, c: listed roles from the theme folder, unlisted from art/sprites; one line per role not on its theme set; index read once', async () => {
++    const fetchFn = serve(['V001', 'W076'], ['W076/run']);
++    setArtTheme(XMAS);
++    const r = await preloadArt(['V001', 'W076', 'I131']);
++    expect(r).toEqual({ loaded: 3, failed: [] });
++    expect(fetchFn.mock.calls.filter((c) => String(c[0]).endsWith('index.json'))).toHaveLength(1);
++    expect(await stripBlob('V001', 'run')!.text()).toBe('themes/christmas');
++    expect(await stripBlob('W076', 'idle')!.text()).toBe('sprites'); // G-08: one failed strip, the whole normal set
++    expect(await stripBlob('I131', 'run')!.text()).toBe('sprites');
++    expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/christmas\/V001\/run\.webp$/);
++    expect(spriteUrl('W076', 'run')).toMatch(/art\/sprites\/W076\/run\.webp$/);
++    expect(spriteUrl('I131', 'run')).toMatch(/art\/sprites\/I131\/run\.webp$/);
++    expect(lines().sort()).toEqual(['arena: role I131 theme christmas uses normal (unlisted)', 'arena: role W076 theme christmas uses normal (failed)']);
++    expect(fetchFn.mock.calls.length).toBeLessThanOrEqual(1 + 12 + 4); // NFR-78: 4 per role plus 4 per fallback role
++  });
++
++  it('AC-FE-03 a: a listed role whose normal set fails too gets the placeholder; a missing or bad index lists no role', async () => {
++    serve(['N172'], ['N172/idle'], ['N172/idle']);
++    setArtTheme(XMAS);
++    expect(await preloadArt(['N172'])).toEqual({ loaded: 0, failed: ['N172'] });
++    expect(failedRoles.has('N172')).toBe(true);
++    expect(lines()).toEqual(['arena: role N172 theme christmas uses placeholder (failed)']);
++    for (const index of [404, '{not json', { roles: ['V001'] }, [1, 2]]) {
++      setArtTheme(NORMAL);
++      serve(index);
++      setArtTheme(XMAS);
++      await preloadArt(['V001']);
++      expect(await stripBlob('V001', 'run')!.text(), String(index)).toBe('sprites');
++    }
++  });
++
++  it('AC-FE-03 b: a pick bumps the generation, clears the store and failed set, and drops late answers and progress of the earlier pick', async () => {
++    let release!: () => void;
++    serve(['V001'], [], [], new Promise<void>((r) => (release = r)));
++    const g1 = setArtTheme(XMAS);
++    const progress: number[] = [];
++    const old = preloadArt(['V001', 'W076'], (l) => progress.push(l));
++    const g2 = setArtTheme(NORMAL);
++    expect(g2).toBe(g1 + 1);
++    expect(setArtTheme(NORMAL)).toBe(g2); // the theme already picked: nothing happens
++    release();
++    await old;
++    expect(progress).toEqual([]);
++    expect(stripBlob('V001', 'run')).toBeUndefined();
++    await preloadArt(['V001']);
++    expect(await stripBlob('V001', 'run')!.text()).toBe('sprites');
++    serve([], [], ['V001/run']);
++    setArtTheme(XMAS);
++    await preloadArt(['V001']);
++    expect(failedRoles.has('V001')).toBe(true);
++    setArtTheme(NORMAL);
++    expect(failedRoles.has('V001')).toBe(false);
++    expect(stripBlob('V001', 'run')).toBeUndefined();
++  });
++});
+diff --git a/src/arena/assets.ts b/src/arena/assets.ts
+index 5b95e8e..4a66f02 100644
+--- a/src/arena/assets.ts
++++ b/src/arena/assets.ts
+@@ -1,4 +1,7 @@
+ // Sprite strips (A-87, A-106): fetched once into memory as bytes; textures are made on demand by residency.ts.
++// WI-20261222-01 (FR-173 to FR-175, A-556): one theme at a time; a theme other than Normal lists its drawn roles in
++// <folder>/index.json, every other role loads its normal set. A pick bumps a generation and drops older answers.
++import { NORMAL_FOLDER, normalTheme, type Theme } from '../styles/themes';
+ export const ANIMS = ['idle', 'run', 'victory', 'defeat'] as const;
+ export type Anim = (typeof ANIMS)[number];
+ 
+@@ -6,9 +9,17 @@ const STRIP_W = 1024; // 8 frames of 128 (FR-49, CH-05)
+ const STRIP_H = 128;
+ const CONCURRENCY = 6;
+ 
+-/** The only sprite path (FR-32); relative under `base: './'`, so it works under a GitHub Pages project path. */
++/** A strip in an art folder (FR-32, FR-172); relative under `base: './'`, so it works under a GitHub Pages project path. */
++export function stripUrl(folder: string, roleId: string, anim: Anim): string {
++  return `${import.meta.env.BASE_URL}${folder}/${roleId}/${anim}.webp`;
++}
++
++// Role id -> the folder its stored strips came from (AC-FE-03 c).
++const source = new Map<string, string>();
++
++/** The strip from the folder the role's strips came from (AC-FE-03 c); the normal folder until a theme set loaded. */
+ export function spriteUrl(roleId: string, anim: Anim): string {
+-  return `${import.meta.env.BASE_URL}art/sprites/${roleId}/${anim}.webp`;
++  return stripUrl(source.get(roleId) ?? NORMAL_FOLDER, roleId, anim);
+ }
+ 
+ /** The FR-31 placeholder set, outside the roster's sprite folder (A-109). */
+@@ -41,10 +52,61 @@ export async function fetchStrip(url: string): Promise<Blob> {
+   return blob;
+ }
+ 
+-async function loadRole(roleId: string): Promise<void> {
+-  const blobs = await Promise.all(ANIMS.map((a) => fetchStrip(spriteUrl(roleId, a))));
+-  failedSet.delete(roleId);
+-  store.set(roleId, { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob>);
++let theme: Theme = normalTheme();
++let generation = 0;
++let index: Promise<ReadonlySet<string>> | null = null;
++
++/** FR-175: switches the art theme; clears both caches' bytes here (the arena resets its textures). Same theme: no-op. */
++export function setArtTheme(next: Theme): number {
++  if (next.id === theme.id) return generation;
++  theme = next;
++  generation++;
++  store.clear();
++  failedSet.clear();
++  source.clear();
++  index = null;
++  return generation;
++}
++
++/** The current pick's generation: the shell drops a preload's result from an earlier one (Q-02). */
++export const artGeneration = (): number => generation;
++
++/** The theme's index, read once per pick; a missing or bad file lists no role (A-556). */
++function listed(): Promise<ReadonlySet<string>> {
++  if (theme.folder === NORMAL_FOLDER) return Promise.resolve(new Set());
++  index ??= fetch(`${import.meta.env.BASE_URL}${theme.folder}/index.json`)
++    .then((r) => (r.ok ? r.json() : []))
++    .then((ids: unknown) => new Set(Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : []))
++    .catch(() => new Set<string>());
++  return index;
++}
++
++/** The four strips from one folder; any one failing fails the set (G-08). */
++const fetchSet = async (folder: string, roleId: string) => {
++  const blobs = await Promise.all(ANIMS.map((a) => fetchStrip(stripUrl(folder, roleId, a))));
++  return { folder, blobs: { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob> };
++};
++
++/** The theme set if listed, else (or on failure) the normal set; logs once when the role is not on its theme set (FR-174). */
++async function loadRole(roleId: string, ids: ReadonlySet<string>): Promise<{ folder: string; blobs: Record<Anim, Blob> }> {
++  if (theme.folder === NORMAL_FOLDER) return fetchSet(NORMAL_FOLDER, roleId);
++  const why = ids.has(roleId) ? 'failed' : 'unlisted';
++  if (why === 'failed') {
++    try {
++      return await fetchSet(theme.folder, roleId);
++    } catch {
++      // falls back to the normal set below
++    }
++  }
++  const tag = `arena: role ${roleId} theme ${theme.id} uses`;
++  try {
++    const set = await fetchSet(NORMAL_FOLDER, roleId);
++    (why === 'failed' ? console.warn : console.info)(`${tag} normal (${why})`);
++    return set;
++  } catch (e) {
++    console.warn(`${tag} placeholder (${why})`);
++    throw Object.assign(e instanceof Error ? e : new Error(String(e)), { logged: true });
++  }
+ }
+ 
+ /** Fetches every role's four strips once. Never rejects: a failed role is listed, warned once and drawn with the placeholder. */
+@@ -56,16 +118,23 @@ export async function preloadArt(
+   const failed: string[] = [];
+   let done = 0;
+   let next = 0;
++  const gen = generation;
++  const list = await listed();
+   const worker = async () => {
+-    while (next < ids.length) {
++    while (next < ids.length && gen === generation) {
+       const id = ids[next++] as string;
+       if (!store.has(id)) {
+         try {
+-          await loadRole(id);
++          const set = await loadRole(id, list);
++          if (gen !== generation) return; // a later pick: drop this answer (Q-02)
++          failedSet.delete(id);
++          source.set(id, set.folder);
++          store.set(id, set.blobs);
+         } catch (e) {
++          if (gen !== generation) return;
+           failed.push(id);
+           failedSet.add(id);
+-          console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
++          if (!(e as { logged?: boolean }).logged) console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
+         }
+       }
+       try {
+diff --git a/src/arena/decor.test.ts b/src/arena/decor.test.ts
+new file mode 100644
+index 0000000..fef2ad5
+--- /dev/null
++++ b/src/arena/decor.test.ts
+@@ -0,0 +1,266 @@
++// WI-20261222-01 AC-FE-05, AC-FE-06, AC-FE-15 on a recording graphics stub: what each landscape part draws, where,
++// whether it holds still, and that each part falls back to Normal alone through the theme entry.
++import { describe, expect, it } from 'vitest';
++import type Phaser from 'phaser';
++import { hex, SCENE } from '../styles/scene';
++import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
++import { dressArch, drawLights, drawStars, drawTrees, flakes } from './decor';
++import decorSource from './decor.ts?raw';
++import { AREA, BAND_Y, drawScenery, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
++import { planScenery } from './scenery';
++
++interface Fill {
++  c: number;
++  x: number;
++  y: number;
++  w: number;
++  h: number;
++}
++function recorder() {
++  const fills: Fill[] = [];
++  let c = 0;
++  const g = {
++    clear: () => ((fills.length = 0), g),
++    fillStyle: (colour: number) => ((c = colour), g),
++    fillRect: (x: number, y: number, w: number, h: number) => (fills.push({ c, x, y, w, h }), g),
++    fillCircle: (x: number, y: number, r: number) => (fills.push({ c, x: x - r, y: y - r, w: r * 2, h: r * 2 }), g),
++  };
++  return { g: g as unknown as Phaser.GameObjects.Graphics, fills };
++}
++const NORMAL = themeById('normal')!;
++const SHIPPED = themeById('christmas')!;
++/** Night sky bands for a forced-on entry when the shipped one has fallen back to Normal's sky (AC-FE-05 sky clause). */
++const NIGHT: readonly [string, string, string] = ['#0A0F2C', '#101838', '#172045'];
++const ALL_ON: DecorSwitches = { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true };
++/** Christmas with every switch forced on, so a part switched off later (FAQ Q-13) leaves these tests passing. */
++const FORCED: Theme = {
++  ...SHIPPED,
++  decor: ALL_ON,
++  palettes: SHIPPED.palettes.map((p, i) => (SHIPPED.decor.stars ? p : { ...p, sky: NIGHT })) as unknown as Theme['palettes'],
++};
++const CENTER = [0.1, 0.3, 0.45, 0.7, 0.9];
++const VIEWS = [...CENTER, 0.5, 0.99];
++const draw = (t: Theme, center: number, phaseMs = 0, reduced = true) => {
++  const { g, fills } = recorder();
++  drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t);
++  return fills.slice();
++};
++const D = FORCED.decorColors!;
++const of = (fills: Fill[], colour: string) => fills.filter((f) => f.c === hex(colour));
++const lum = (c: string) => {
++  const l = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
++  const n = hex(c);
++  return 0.2126 * l((n >> 16) & 255) + 0.7152 * l((n >> 8) & 255) + 0.0722 * l(n & 255);
++};
++const key = (f: Fill) => `${f.c}|${f.x.toFixed(2)}|${f.y.toFixed(2)}|${f.w.toFixed(2)}|${f.h.toFixed(2)}`;
++/** Multiset difference a - b by key; throws if b holds a fill a lacks. */
++function minus(a: Fill[], b: Fill[]): string[] {
++  const m = new Map<string, number>();
++  for (const f of a) m.set(key(f), (m.get(key(f)) ?? 0) + 1);
++  for (const f of b) {
++    const n = m.get(key(f)) ?? 0;
++    if (n === 0) throw new Error(`not in a: ${key(f)}`);
++    m.set(key(f), n - 1);
++  }
++  return [...m].flatMap(([k, n]) => Array<string>(n).fill(k)).sort();
++}
++const sorted = (fills: Fill[]) => fills.map(key).sort();
++const GEO = { w: W, skyTop: AREA.y0, skyEnd: SKY_END, fenceTop: FENCE_TOP, trackTop: TRACK_TOP, bottom: BAND_Y };
++
++describe('snowy night settings (AC-FE-05)', () => {
++  it('AC-FE-05: each of S1 to S5 draws from the theme palette; caps on hills, roofs, trees and the fence; stars in the sky band only', () => {
++    CENTER.forEach((c, s) => {
++      const fills = draw(FORCED, c);
++      const P = FORCED.palettes[s]!;
++      for (const k of [P.far[0], P.ground[0], P.fence]) expect(of(fills, k).length, `S${s + 1} ${k}`).toBeGreaterThan(0);
++      const caps = of(fills, D.snow);
++      expect(caps.filter((f) => f.y < SKY_END).length, `S${s + 1} hill and roof caps`).toBeGreaterThan(5);
++      expect(caps.some((f) => f.y >= TRACK_TOP - SCENE_PX * 4 && f.y < TRACK_TOP), `S${s + 1} fence caps`).toBe(true);
++      const stars = of(fills, D.star);
++      expect(stars.length, `S${s + 1} stars`).toBeGreaterThan(10);
++      for (const f of stars) expect(f.y >= AREA.y0 && f.y + f.h <= SKY_END, `star at ${f.x},${f.y} ${f.w}x${f.h}`).toBe(true);
++    });
++    // roofs (S1 houses) and trees (S1 banyan, S3 tree): caps above the strip's top
++    expect(of(draw(FORCED, 0.1), D.snow).some((f) => f.y > SKY_END && f.y < FENCE_TOP)).toBe(true);
++  });
++
++  it('AC-FE-05: the same star and cap rectangles at two phases 5 s apart, with and without reduced motion', () => {
++    const still: Theme = { ...FORCED, decor: { ...ALL_ON, snow: false } };
++    for (const c of VIEWS) {
++      for (const reduced of [true, false]) {
++        const a = draw(still, c, 0, reduced);
++        const b = draw(still, c, 5000, reduced);
++        expect(sorted([...of(b, D.star), ...of(b, D.snow)])).toEqual(sorted([...of(a, D.star), ...of(a, D.snow)]));
++      }
++    }
++  });
++
++  it('AC-FE-05: under Normal no cap, star, tree, light or arch dressing is drawn', () => {
++    for (const c of VIEWS) {
++      const cs = new Set(draw(NORMAL, c).map((f) => f.c));
++      // a decoration colour Normal's own drawing also uses (white) is left out: it proves nothing either way
++      for (const k of [D.snow, D.star, D.tree, D.trunk, D.garland, D.bow, ...D.lights].filter((x) => !SCENE_NORMAL.has(hex(x)))) expect(cs.has(hex(k)), `${c} ${k}`).toBe(false);
++    }
++  });
++
++  it('AC-FE-05 sky clause (A-567): every sky band the shipped Christmas entry defines has luminance ≤ 0.05, or equals Normal when fallen back', () => {
++    SHIPPED.palettes.forEach((p, i) => {
++      if (SHIPPED.decor.stars) for (const b of p.sky) expect(lum(b), `S${i + 1} ${b}`).toBeLessThanOrEqual(0.05);
++      else expect(p.sky).toEqual(NORMAL.palettes[i]!.sky);
++    });
++  });
++});
++
++describe('trees, lights, arch (AC-FE-06)', () => {
++  it('AC-FE-06: trees and lights along the far side and the fence in every setting; trees between the S5 lantern poles; S5 lanterns stay', () => {
++    CENTER.forEach((c, s) => {
++      const fills = draw(FORCED, c);
++      const trees = of(fills, D.tree);
++      expect(trees.length, `S${s + 1} trees`).toBeGreaterThan(0);
++      for (const f of trees) expect(f.y + f.h <= FENCE_TOP + 0.01 && f.y > SKY_END - 40, `tree at ${f.y}`).toBe(true);
++      const lights = fills.filter((f) => D.lights.map(hex).includes(f.c) && f.y >= TRACK_TOP - SCENE_PX * 3 && f.y < TRACK_TOP);
++      expect(lights.length, `S${s + 1} lights`).toBeGreaterThan(50);
++    });
++    const s5 = draw(FORCED, 0.9);
++    const [pole, red, orange] = FORCED.palettes[4]!.props;
++    expect(of(s5, red!).length).toBeGreaterThan(0);
++    expect(of(s5, orange!).length).toBeGreaterThan(0);
++    const poles = of(s5, pole!).filter((f) => f.h > 100).map((f) => f.x).sort((a, b) => a - b);
++    const trees = [...new Set(of(s5, D.trunk).map((f) => f.x + SCENE_PX))];
++    const between = trees.filter((x) => poles.some((p, i) => i + 1 < poles.length && x > p && x < poles[i + 1]!));
++    expect(between.length).toBeGreaterThan(0);
++  });
++
++  it('AC-FE-06: the finish arch gets a garland, lights and a wreath; not the start arch', () => {
++    const fin = draw(FORCED, 0.99);
++    expect(of(fin, D.garland).length).toBeGreaterThanOrEqual(2);
++    expect(of(fin, D.bow).length).toBeGreaterThan(0);
++    expect(of(draw(FORCED, 0.02), D.bow)).toEqual([]);
++  });
++
++  it('AC-FE-06: lights draw the same at any two phases and under reduced motion', () => {
++    for (const c of VIEWS) {
++      // the fence string and the arch's lights (the S1 and S5 figures' white shirts move with phase)
++      const L = (f: Fill[]) => sorted(f.filter((x) => D.lights.map(hex).includes(x.c) && x.h === SCENE_PX && x.w === SCENE_PX));
++      expect(L(draw(FORCED, c, 0, false))).toEqual(L(draw(FORCED, c, 7300, false)));
++      expect(L(draw(FORCED, c, 0, true))).toEqual(L(draw(FORCED, c, 7300, true)));
++    }
++  });
++
++  it('AC-FE-06: no colour a theme other than Normal defines for itself is #FFD23F (R-019)', () => {
++    const own = (t: Theme) => {
++      const n = NORMAL;
++      const out: string[] = [];
++      t.palettes.forEach((p, i) => {
++        const q = n.palettes[i]!;
++        for (const k of ['sky', 'far', 'ground', 'props'] as const) p[k].forEach((c, j) => c !== q[k][j] && out.push(c));
++        if (p.fence !== q.fence) out.push(p.fence);
++      });
++      for (const [k, v] of Object.entries(t.colors)) if (v !== n.colors[k as keyof Theme['colors']]) out.push(v);
++      if (t.decorColors) out.push(...Object.values(t.decorColors).flat());
++      return out.map((c) => c.toUpperCase());
++    };
++    for (const t of [SHIPPED, FORCED]) expect(own(t)).not.toContain('#FFD23F');
++  });
++});
++
++describe('part fallback (AC-FE-15, FR-187)', () => {
++  const plan = (c: number) => planScenery({ center: c, span: 0.05 }, AREA, true, 0);
++  /** What one part draws on its own, by the same function drawScenery calls. */
++  const alone = (part: 'trees' | 'lights' | 'arch', c: number) => {
++    const { g, fills } = recorder();
++    const p = plan(c);
++    if (part === 'trees') drawTrees(g, p.near, GEO, D);
++    if (part === 'lights') drawLights(g, p.fence, GEO, D);
++    if (part === 'arch') {
++      const f = draw({ ...FORCED, decor: { ...ALL_ON, arch: false } }, c);
++      // the finish arch's dressing sits at its post: find it from the arch's board edge plate
++      const edge = f.find((x) => x.c === hex(SCENE.landmark.boardEdge));
++      if (edge) dressArch(g, edge.x + edge.w / 2, edge.y + 1, edge.w - 2, SCENE_PX * 5, D);
++    }
++    return fills;
++  };
++
++  for (const part of ['trees', 'lights', 'arch'] as const) {
++    it(`AC-FE-15: ${part} off: only that part's calls go (Normal draws none of them); the other parts unchanged`, () => {
++      for (const c of VIEWS) {
++        const full = draw(FORCED, c);
++        const off = draw({ ...FORCED, decor: { ...ALL_ON, [part]: false } }, c);
++        expect(minus(full, off), `${part} at ${c}`).toEqual(sorted(part === 'arch' && c !== 0.99 ? [] : alone(part, c)));
++      }
++    });
++  }
++
++  it('AC-FE-15: snow off: the flakes go and nothing else changes', () => {
++    for (const c of VIEWS) {
++      const full = draw(FORCED, c, 1234, false);
++      const off = draw({ ...FORCED, decor: { ...ALL_ON, snow: false } }, c, 1234, false);
++      const gone = minus(full, off);
++      for (const k of gone) expect(k.startsWith(`${hex(D.snow)}|`), k).toBe(true);
++    }
++  });
++
++  it("AC-FE-15: stars off with Normal's sky: no star, the sky bands are Normal's, the rest unchanged", () => {
++    const t: Theme = { ...FORCED, decor: { ...ALL_ON, stars: false }, palettes: FORCED.palettes.map((p, i) => ({ ...p, sky: NORMAL.palettes[i]!.sky })) as unknown as Theme['palettes'] };
++    CENTER.forEach((c, s) => {
++      const full = draw(FORCED, c);
++      const off = draw(t, c);
++      expect(of(off, D.star)).toEqual([]);
++      expect(off.slice(1, 4).map((f) => f.c)).toEqual(NORMAL.palettes[s]!.sky.map(hex));
++      const rest = (f: Fill[]) => f.filter((x, i) => i > 3 && x.c !== hex(D.star));
++      expect(sorted(rest(off))).toEqual(sorted(rest(full)));
++    });
++  });
++
++  it("AC-FE-15: snow caps off with Normal's palettes and scenery colours: the settings draw as Normal's, the other parts unchanged", () => {
++    const t: Theme = {
++      ...FORCED,
++      decor: { ...ALL_ON, snowCaps: false, snow: false },
++      colors: NORMAL.colors,
++      palettes: FORCED.palettes.map((p, i) => ({ ...NORMAL.palettes[i]!, sky: p.sky })) as unknown as Theme['palettes'],
++    };
++    for (const c of VIEWS) {
++      const off = draw(t, c);
++      expect(of(off, D.snow), `${c}`).toEqual([]);
++      const parts = [...alone('trees', c), ...alone('lights', c), ...(c === 0.99 ? alone('arch', c) : []), ...of(off, D.star)];
++      const sky = (f: Fill[]) => f.filter((_, i) => i < 1 || i > 3);
++      expect(minus(sky(off), parts), `${c}`).toEqual(sorted(sky(draw({ ...NORMAL, tagRim: true }, c)))); // the rim is FR-188's, not a landscape part
++    }
++  });
++});
++
++describe('falling snow (AC-FE-07)', () => {
++  const view = { center: 0.3, span: 0.05 };
++  it('AC-FE-07: 180 to 220 flakes over the 1280x720 stage, a pure function of index, world position and phase', () => {
++    for (const ms of [0, 1000, 5000, 61_234]) {
++      const f = flakes(view, ms, false);
++      expect(f.length).toBeGreaterThanOrEqual(180);
++      expect(f.length).toBeLessThanOrEqual(220);
++      for (const x of f) expect(x.x >= 0 && x.x < W && x.y >= AREA.y0 && x.y + x.size <= BAND_Y && x.size > 0).toBe(true);
++      expect(flakes(view, ms, false)).toEqual(f);
++    }
++    expect(flakes(view, 1000, false)).not.toEqual(flakes(view, 0, false)); // they fall
++    expect(flakes({ center: 0.6, span: 0.05 }, 0, false)).not.toEqual(flakes(view, 0, false)); // by world position
++    expect(decorSource).not.toMatch(/Math\.random|Date\.now|performance\.now/);
++  });
++
++  it('AC-FE-07: under reduced motion the flakes do not change with phase', () => {
++    expect(flakes(view, 4321, true)).toEqual(flakes(view, 0, true));
++    const a = draw(FORCED, 0.3, 0, true);
++    expect(draw(FORCED, 0.3, 9999, true)).toEqual(a);
++  });
++
++  it('AC-FE-07: flakes are drawn last on the scenery graphics', () => {
++    for (const c of VIEWS) {
++      const f = draw(FORCED, c, 2500, false);
++      const n = flakes({ center: c, span: 0.05 }, 2500, false).length;
++      const tail = f.slice(-n);
++      expect(tail.every((x) => x.c === hex(D.snow))).toBe(true);
++      expect(sorted(tail)).toEqual(sorted(flakes({ center: c, span: 0.05 }, 2500, false).map((x) => ({ c: hex(D.snow), x: x.x, y: x.y, w: x.size, h: x.size }))));
++    }
++  });
++});
++
++const SCENE_PX = (4 * 720) / 1080;
++/** Colours Normal's own drawing uses anywhere (a decoration colour may coincide with one, e.g. white). */
++const SCENE_NORMAL = new Set(VIEWS.flatMap((c) => draw(NORMAL, c).map((f) => f.c)));
+diff --git a/src/arena/decor.ts b/src/arena/decor.ts
+new file mode 100644
+index 0000000..8acd15d
+--- /dev/null
++++ b/src/arena/decor.ts
+@@ -0,0 +1,102 @@
++// WI-20261222-01 landscape decorations (FR-183 to FR-185): stars, fir trees, string lights, the finish arch's
++// garland, lights and wreath, and falling snow. Each is drawn only when its theme switch is on (FR-186, FR-187).
++// Pure functions of world position, the theme and (snow only) a wall-clock phase: no engine import, no randomness and
++// no clock of their own (BR-15, BR-16). Snow caps sit inside the setting drawers in scenery-draw.ts, on their shapes.
++import type Phaser from 'phaser';
++import { hex } from '../styles/scene';
++import type { DecorColors } from '../styles/themes';
++import type { View } from './camera';
++import { SCENERY_PX as px } from './scenery';
++
++type G = Phaser.GameObjects.Graphics;
++/** The stage lines the decorations sit on, passed in by scenery-draw.ts (which imports this file). */
++export interface Geo {
++  w: number;
++  skyTop: number;
++  skyEnd: number;
++  fenceTop: number;
++  trackTop: number;
++  bottom: number;
++}
++
++/** The 1280x720 stage's race area (scenery-draw.ts AREA and BAND_Y), the default for flakes(). */
++const STAGE = { w: 1280, skyTop: 48, bottom: 656 };
++const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
++const mod = (v: number, m: number) => ((v % m) + m) % m;
++/** Cell k of a layer stands at `off + k * step`; fn runs for every cell whose x lies in [-pad, w + pad). */
++function cells(off: number, step: number, w: number, pad: number, fn: (x: number, k: number) => void): void {
++  for (let k = Math.floor((-pad - off) / step); off + k * step < w + pad; k++) fn(off + k * step, k);
++}
++
++/** FR-183: stars in the sky band only, by a hash of their far-layer cell; never blinking (A-560). */
++export function drawStars(g: G, far: number, geo: Geo, c: DecorColors): void {
++  g.fillStyle(hex(c.star));
++  const band = geo.skyEnd - geo.skyTop - px * 2;
++  cells(far, 23, geo.w, 0, (x, k) => {
++    const h = hash(k, 311);
++    if (h % 3 === 0) return;
++    const s = h % 7 === 0 ? px : px * 0.5;
++    g.fillRect(x + ((h >>> 8) % 20), geo.skyTop + px * 0.5 + (((h >>> 4) % 1000) / 1000) * (band - s), s, s);
++  });
++}
++
++/** FR-184: fir trees on the strip, just behind the fence, every 240 px of the tall-prop layer (midway between S5's lantern poles). */
++export function drawTrees(g: G, near: number, geo: Geo, c: DecorColors): void {
++  const tree = hex(c.tree);
++  const trunk = hex(c.trunk);
++  cells(near + 60, 240, geo.w, px * 8, (x) => {
++    const base = geo.fenceTop;
++    g.fillStyle(trunk).fillRect(x - px, base - px * 2, px * 2, px * 2);
++    g.fillStyle(tree);
++    for (let i = 0; i < 4; i++) g.fillRect(x - px * (6 - i * 1.5), base - px * (5 + i * 3.5), px * (12 - i * 3), px * 3.5);
++  });
++}
++
++/** FR-184: string lights hung under the fence rail, one bulb per 10 px of the fence (at track speed), steady (A-560). */
++export function drawLights(g: G, fence: number, geo: Geo, c: DecorColors): void {
++  const n = c.lights.length;
++  cells(fence, 10, geo.w, 10, (x, k) => {
++    g.fillStyle(hex(c.lights[mod(k, n)] as string)).fillRect(x, geo.trackTop - px * 2, px, px);
++  });
++}
++
++/** FR-184: the finish arch's garland along the board's top, its lights, and a wreath with a bow on the post. */
++export function dressArch(g: G, x: number, top: number, boardW: number, boardH: number, c: DecorColors): void {
++  const garland = hex(c.garland);
++  g.fillStyle(garland).fillRect(x - boardW / 2 - px, top - px * 2 - 2, boardW + px * 2, px * 2);
++  for (let i = 0, lx = x - boardW / 2; lx < x + boardW / 2; i++, lx += px * 4) {
++    g.fillStyle(hex(c.lights[i % c.lights.length] as string)).fillRect(lx, top - px * 2 - 2, px, px);
++  }
++  const wy = top + boardH + px * 11;
++  g.fillStyle(garland).fillCircle(x, wy, px * 3);
++  g.fillStyle(hex(c.bow)).fillRect(x - px * 1.5, wy - px * 4, px * 3, px * 1.5).fillRect(x - px * 0.5, wy - px * 3, px, px * 2);
++}
++
++const FLAKES = 200;
++/** Flakes drift sideways with the camera at this many stage px per unit of course share (a far-ish layer). */
++const DRIFT = 4000;
++
++/**
++ * FR-185, AC-FE-07: about 200 flakes over the race area of the 1280x720 stage, from index, world position (the camera
++ * centre) and wall-clock phase; under reduced motion phase is held at 0, so they stand still in fixed places.
++ */
++export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<Geo, 'w' | 'skyTop' | 'bottom'> = STAGE): { x: number; y: number; size: number }[] {
++  const t = reduced ? 0 : phaseMs / 1000;
++  const span = geo.bottom - geo.skyTop;
++  const out: { x: number; y: number; size: number }[] = [];
++  for (let i = 0; i < FLAKES; i++) {
++    const h = hash(i, 4099);
++    const size = h % 5 === 0 ? px : px * 0.5;
++    const fall = 18 + (h % 23); // stage px per second
++    const x = mod((h >>> 3) % 4096 - view.center * DRIFT + Math.sin(t * 0.8 + i) * px * 2, geo.w);
++    const y = geo.skyTop + mod(((h >>> 12) % 1000) / 1000 * span + t * fall, span - size);
++    out.push({ x: Math.min(x, geo.w - size), y, size });
++  }
++  return out;
++}
++
++/** The flakes, drawn last on the scenery graphics: below the sprites, the HTML tags and the bottom band (Q-06). */
++export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean, geo: Geo, c: DecorColors): void {
++  g.fillStyle(hex(c.snow));
++  for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
++}
+diff --git a/src/arena/draw.ts b/src/arena/draw.ts
+index c60d350..cbb3d57 100644
+--- a/src/arena/draw.ts
++++ b/src/arena/draw.ts
+@@ -1,5 +1,6 @@
+ // Track rows, figure scale and who is drawn (FR-16, FR-17, A-169, A-170, A-186). Reads lanes, ranks and boxes only,
+ // never a role or a participant's text, and writes nothing to the engine.
++import type Phaser from 'phaser';
+ import type { GameState } from '../engine';
+ 
+ /** Row 34 (Virgo, 2026-12-11): 5 track rows, more landscape around them. */
+@@ -141,3 +142,15 @@ export function coverSpread(counts: ReadonlyMap<number, number>): { maxShare: nu
+   if (total === 0) return { maxShare: 0, meanShare: 0, runners: 0 };
+   return { maxShare: Math.max(...counts.values()) / total, meanShare: 1 / counts.size, runners: counts.size };
+ }
++
++/**
++ * The followed runner's ring (FR-52, SC 1.4.1): a plate edge, a white ring and the theme's road at its centre (CH-01);
++ * with `rim` (a theme's tagRim, FR-188) a 1 px muted rim outside the plate edge. The ink is scenery-draw.ts COLOR, passed
++ * in because that file imports this one.
++ */
++export function drawRing(g: Phaser.GameObjects.Graphics, x: number, baseline: number, k: number, road: number, rim: boolean, COLOR: { plate: number; white: number; muted: number }): void {
++  if (rim) g.fillStyle(COLOR.muted).fillEllipse(x, baseline, 64 * k + 6, 16 * k + 5);
++  g.fillStyle(COLOR.plate).fillEllipse(x, baseline, 64 * k + 4, 16 * k + 3);
++  g.fillStyle(COLOR.white).fillEllipse(x, baseline, 60 * k + 4, 13 * k + 3);
++  g.fillStyle(road).fillEllipse(x, baseline, 50 * k, 8 * k);
++}
+diff --git a/src/arena/harness.ts b/src/arena/harness.ts
+index 5ff19fa..651d0bb 100644
+--- a/src/arena/harness.ts
++++ b/src/arena/harness.ts
+@@ -1,4 +1,4 @@
+-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1].
++// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=].
+ // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
+ // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
+ // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
+@@ -8,7 +8,8 @@
+ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+ import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
+ import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
+-import { arenaStrings, createArena, preloadArt, type ArenaFlow, type Lang } from './index';
++import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
++import { themeById } from '../styles/themes';
+ import { rankOrder } from './draw';
+ import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
+ import { fill } from './strings';
+@@ -133,6 +134,13 @@ async function main(): Promise<void> {
+   game.confirmSetup({ names: runners, clockSeconds: clock, seed });
+   game.revealDone();
+ 
++  // WI-20261222-01: theme=<id> for tests only (Q-03); Normal when absent, so existing harness specs draw as today
++  const theme = themeById(q.get('theme') ?? 'normal');
++  if (!theme) {
++    status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
++    return;
++  }
++  setArtTheme(theme);
+   const art = await preloadArt(
+     roles.map((r) => r.id),
+     (a, b) => status(fill(arenaStrings[lang].art_loading, { a, b })),
+@@ -176,6 +184,7 @@ async function main(): Promise<void> {
+   try {
+     created.arenas++;
+     handle = createArena(host, arenaOptions);
++    handle.setTheme(theme);
+   } catch (e) {
+     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
+     return;
+@@ -204,6 +213,7 @@ async function main(): Promise<void> {
+     remount: () => {
+       created.arenas++;
+       handle = createArena(host, arenaOptions);
++      handle.setTheme(theme);
+     },
+     newRace(list: string[]) {
+       follow(game.stopRace(performance.now()));
+diff --git a/src/arena/index.ts b/src/arena/index.ts
+index 45911a8..30a59a8 100644
+--- a/src/arena/index.ts
++++ b/src/arena/index.ts
+@@ -1,7 +1,7 @@
+ // Public surface of the arena (A-104). WI-03 imports only this file.
+ export { createArena } from './arena';
+ export type { ArenaError, ArenaFlow, ArenaHandle, ArenaOptions } from './arena';
+-export { preloadArt, spriteUrl } from './assets';
++export { artGeneration, preloadArt, setArtTheme, spriteUrl } from './assets';
+ export type { Anim } from './assets';
+ export { findRunners } from './find';
+ export { timeText } from './follow-status';
+diff --git a/src/arena/journey-contrast.test.ts b/src/arena/journey-contrast.test.ts
+index bae3d3d..533d17e 100644
+--- a/src/arena/journey-contrast.test.ts
++++ b/src/arena/journey-contrast.test.ts
+@@ -3,6 +3,7 @@
+ // (src/styles/scene.ts, scenery-draw.ts COLOR); the HTML marks' CSS in tokens.css and arena.css is checked against them below (RV-FE-S5-03).
+ import { describe, expect, it } from 'vitest';
+ import { SCENE } from '../styles/scene';
++import { THEMES, normalTheme, type Theme } from '../styles/themes';
+ import { COLOR } from './scenery-draw';
+ import tokensCss from '../styles/tokens.css?raw';
+ import arenaCss from '../styles/arena.css?raw';
+@@ -27,12 +28,15 @@ const PLATE = rgb(COLOR.plate);
+ const WHITE = rgb(COLOR.white);
+ const SIGNAL = rgb(COLOR.signal);
+ const MUTED = rgb(COLOR.muted); // the bar bridge icon and the role line's muted lavender (tokens.css --color-muted-on-plate)
+-const SETTINGS = [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5] as const;
+-/** Every colour a setting draws behind the tags and marks, plus the track's. */
+-const GROUNDS: RGB[] = [
+-  ...SETTINGS.flatMap((s) => [...s.sky, ...s.far, ...s.ground, ...s.props, s.fence].map(rgb)),
+-  ...[COLOR.road, COLOR.roadDark, COLOR.speck, COLOR.laneLine].map(rgb),
++/**
++ * Every colour a setting draws behind the tags and marks, plus the track's, for every theme (WI-20261222-01 NFR-85 a:
++ * today's thresholds hold under each theme; Normal's are today's SCENE and COLOR values).
++ */
++const groundsOf = (t: Theme): RGB[] => [
++  ...t.palettes.flatMap((s) => [...s.sky, ...s.far, ...s.ground, ...s.props, s.fence].map(rgb)),
++  ...[t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine].map(rgb),
+ ];
++const GROUNDS: RGB[] = THEMES.flatMap(groundsOf);
+ const plate92 = (g: RGB) => over(PLATE, 0.92, g);
+ const worst = (f: (g: RGB) => number) => Math.min(...GROUNDS.map(f));
+ 
+@@ -109,3 +113,34 @@ describe('the CSS the HTML marks use equals the colours computed above (RV-FE-S5
+     for (const off of ['1px 0 0', '-1px 0 0', '0 1px 0', '0 -1px 0']) expect(f).toContain(`drop-shadow(${off} var(--color-plate))`);
+   });
+ });
++
++describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () => {
++  const N = normalTheme();
++  /** The colours a theme defines for itself: a slot equal to Normal's (a fallback, FR-187) is held to the Normal tests. */
++  const own = (t: Theme): string[] => {
++    const out: string[] = [];
++    t.palettes.forEach((p, i) => {
++      const q = N.palettes[i]!;
++      for (const k of ['sky', 'far', 'ground', 'props'] as const) p[k].forEach((c, j) => c !== q[k][j] && out.push(c));
++      if (p.fence !== q.fence) out.push(p.fence);
++    });
++    for (const [k, v] of Object.entries(t.colors)) if (v !== N.colors[k as keyof Theme['colors']]) out.push(v);
++    const d = t.decorColors;
++    if (d) out.push(d.snow, d.star, d.tree, d.trunk, ...d.lights, d.garland, d.bow);
++    return out;
++  };
++  it('AC-FE-08 b: for each theme with tagRim, the 92% plate or the muted rim reaches 3:1 against every colour it defines', () => {
++    const rimmed = THEMES.filter((t) => t.tagRim);
++    expect(rimmed.length).toBeGreaterThan(0);
++    for (const t of rimmed) {
++      for (const c of own(t)) {
++        const g = rgb(c);
++        expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), `${t.id} ${c}`).toBeGreaterThanOrEqual(3);
++      }
++    }
++  });
++  it('AC-FE-08 b: Normal has no rim and defines nothing of its own', () => {
++    expect(N.tagRim).toBe(false);
++    expect(own(N)).toEqual([]);
++  });
++});
+diff --git a/src/arena/loop.test.ts b/src/arena/loop.test.ts
+index 1b8b336..217e0c1 100644
+--- a/src/arena/loop.test.ts
++++ b/src/arena/loop.test.ts
+@@ -83,7 +83,8 @@ describe('index surface (AC-FE-06 e)', () => {
+     const runtime = [...indexSource.matchAll(/\bexport \{([^}]*)\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
+     expect(runtime).toContain('foldName'); // a second export on one line is read too (RV-FE-S1-01)
+     // WI-20261211-01 AC-FE-12 e (A-382): timeText, one function for Final results and the follow status
+-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText'].includes(n))).toBe(true);
++    // WI-20261222-01 FR-173, FR-175: the shell switches the art theme (setArtTheme) and drops an old pick's load (artGeneration)
++    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText', 'setArtTheme', 'artGeneration'].includes(n))).toBe(true);
+     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
+   });
+ });
+diff --git a/src/arena/residency.test.ts b/src/arena/residency.test.ts
+index 55c7f92..2fa7ccc 100644
+--- a/src/arena/residency.test.ts
++++ b/src/arena/residency.test.ts
+@@ -257,3 +257,42 @@ describe('residency (AC-FE-07 b to f)', () => {
+     expect(r.uploadLongFrames).toBe(1);
+   });
+ });
++
++describe('WI-20261222-01 AC-FE-03 b: reset on a theme pick (FR-175)', () => {
++  const blobFor = () => new Blob(['x']);
++  it('AC-FE-03 b: reset removes resident role strips, keeps the placeholder, stays open; strips load again after each of two switches', async () => {
++    const host = new FakeHost();
++    const r = new Residency(host, blobFor);
++    await r.loadPlaceholder(() => new Blob(['p']));
++    const want = [keyOf('V001', 'run'), keyOf('W076', 'idle')];
++    for (let i = 0; i < 2; i++) {
++      r.update(want);
++      await flush();
++      expect(want.every((k) => r.isReady(k))).toBe(true);
++      r.reset();
++      expect(r.residentCount).toBe(0);
++      expect(host.textures.has(keyOf('V001', 'run'))).toBe(false);
++      expect(host.textures.has(keyOf('PLACEHOLDER', 'run'))).toBe(true);
++    }
++    r.update(want);
++    await flush();
++    expect(want.every((k) => r.isReady(k))).toBe(true);
++  });
++
++  it('AC-FE-03 b: a create pending from before the reset is removed when it lands, then requested again', async () => {
++    const host = new FakeHost();
++    host.auto = false;
++    const r = new Residency(host, blobFor);
++    const k = keyOf('V001', 'run');
++    r.update([k]);
++    r.reset();
++    host.waiting.shift()!();
++    await flush();
++    expect(r.isReady(k)).toBe(false);
++    expect(host.textures.has(k)).toBe(false);
++    r.update([k]);
++    host.waiting.shift()!();
++    await flush();
++    expect(r.isReady(k)).toBe(true);
++  });
++});
+diff --git a/src/arena/residency.ts b/src/arena/residency.ts
+index 570d1aa..124992c 100644
+--- a/src/arena/residency.ts
++++ b/src/arena/residency.ts
+@@ -90,6 +90,8 @@ export class Residency {
+   private readonly pending = new Set<string>();
+   private readonly broken = new Set<string>();
+   private closed = false;
++  /** Bumped by reset: a create from an earlier generation is removed when it lands (WI-20261222-01 FR-175). */
++  private gen = 0;
+ 
+   constructor(
+     private readonly host: TextureHost,
+@@ -125,16 +127,18 @@ export class Residency {
+       while (this.used() + bytesOf(k) > CAP_BYTES) if (!this.evictOne(now)) { room = false; break; }
+       if (!room) return;
+       this.pending.add(k);
++      const gen = this.gen;
+       this.host.create(k, blob).then(
+         () => {
+           this.pending.delete(k);
+           if (this.closed) return; // destroyed while in flight (RV-FE-10)
++          if (gen !== this.gen) return this.host.remove(k); // made from the last theme's bytes
+           this.resident.set(k, now);
+           this.createdSinceFrame = true;
+         },
+         (e: unknown) => {
+           this.pending.delete(k);
+-          if (this.closed) return;
++          if (this.closed || gen !== this.gen) return;
+           this.broken.add(k);
+           console.warn(`arena: texture ${k} failed: ${e instanceof Error ? e.message : String(e)}`);
+         },
+@@ -193,6 +197,14 @@ export class Residency {
+     this.createdSinceFrame = false;
+   }
+ 
++  /** A theme pick (FR-175): drops every role strip, keeps the placeholder set, forgets broken strips; stays open. */
++  reset(): void {
++    this.gen++;
++    for (const k of this.resident.keys()) this.host.remove(k);
++    this.resident.clear();
++    this.broken.clear();
++  }
++
+   /** Removes every strip this residency created (destroy). */
+   clear(): void {
+     this.closed = true;
+diff --git a/src/arena/scenery-draw.test.ts b/src/arena/scenery-draw.test.ts
+index e7e2464..8dd1c7e 100644
+--- a/src/arena/scenery-draw.test.ts
++++ b/src/arena/scenery-draw.test.ts
+@@ -1,7 +1,9 @@
+ import { describe, expect, it } from 'vitest';
+ import type Phaser from 'phaser';
+ import { hex, SCENE } from '../styles/scene';
+-import { drawScenery, FENCE_TOP, TRACK_TOP, W } from './scenery-draw';
++import { COLOR, drawScenery, FENCE_TOP, TRACK_TOP, W } from './scenery-draw';
++import { themeById } from '../styles/themes';
++import arenaSource from './arena.ts?raw';
+ import { SCENERY_PX } from './scenery';
+ 
+ /** A Graphics stand-in that records every fill with its colour. */
+@@ -145,3 +147,50 @@ describe('the blend front (RV-FE-S1-04, RV-UX-Sa-01, decision 36)', () => {
+     expect(draw(0.801, 0, true).some((f) => s5Far.includes(f.c))).toBe(true);
+   });
+ });
++
++describe('WI-20261222-01 scenery by theme (FR-186, CH-01)', () => {
++  const XMAS = themeById('christmas')!;
++  const NORMAL = themeById('normal')!;
++  it('AC-FE-09: the Verification finish line is signal yellow under every theme; the ring centre reads the theme road', () => {
++    for (const t of [NORMAL, XMAS]) {
++      const { g, fills } = recorder();
++      drawScenery(g, { center: 0.99, span: 0.05 }, true, 0, 'signal', 0, false, t);
++      const line = fills.filter((f) => f.y === TRACK_TOP && f.w === SCENERY_PX && f.c === COLOR.signal);
++      expect(line.length, t.id).toBe(1);
++    }
++    expect(arenaSource).not.toMatch(/COLOR\.road\b/);
++  });
++
++  it('AC-FE-09: the track, lane lines, dither and foreground take the theme colours; Normal draws as before', () => {
++    const fillsOf = (t?: typeof XMAS) => {
++      const { g, fills } = recorder();
++      drawScenery(g, { center: 0.3, span: 0.05 }, true, 0, 'checker', 0, false, t);
++      return fills;
++    };
++    expect(fillsOf(NORMAL)).toEqual(fillsOf());
++    const x = fillsOf(XMAS).map((f) => f.c);
++    for (const k of ['road', 'roadDark', 'laneLine', 'field', 'treeDark'] as const) {
++      expect(x, k).toContain(hex(XMAS.colors[k]));
++      expect(x, k).not.toContain(hex(NORMAL.colors[k]));
++    }
++    expect(x).toContain(hex(XMAS.palettes[1].ground[0]));
++  });
++});
++
++describe('WI-20261222-01 canvas rims (AC-FE-08 a, FR-188, A-566)', () => {
++  const XMAS = themeById('christmas')!;
++  const NORMAL = themeById('normal')!;
++  const rims = (t: typeof XMAS, center: number) => {
++    const { g, fills } = recorder();
++    drawScenery(g, { center, span: 0.05 }, true, 0, 'checker', 0, false, t);
++    return fills.filter((f) => f.c === COLOR.muted);
++  };
++  it('AC-FE-08: under Christmas the marker posts and the arch board plate get a 1 px muted rim; under Normal none', () => {
++    // a 10% marker post at 0.1, the start arch at 0.02, the finish arch at 0.99
++    const post = rims(XMAS, 0.1).filter((f) => f.y === TRACK_TOP - SCENERY_PX * 6 - 1);
++    expect(post.length).toBeGreaterThan(0);
++    for (const f of post) expect(f.w).toBeCloseTo(SCENERY_PX * 2 + 2, 6);
++    for (const c of [0.02, 0.99]) expect(rims(XMAS, c).some((f) => f.h === SCENERY_PX * 5 + 6), `arch at ${c}`).toBe(true);
++    for (const c of [0.02, 0.1, 0.5, 0.99]) expect(rims(NORMAL, c)).toEqual([]); // not S2: the egret's shade is the same lavender
++  });
++});
+diff --git a/src/arena/scenery-draw.ts b/src/arena/scenery-draw.ts
+index 9c562b1..342c2b7 100644
+--- a/src/arena/scenery-draw.ts
++++ b/src/arena/scenery-draw.ts
+@@ -3,7 +3,9 @@
+ // Task 7.a (AC-FE-04 a): S2, the S2-to-S3 blend, S3, the halfway bridge, the egret and the sampan. After Virgo's go
+ // (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
+ import type Phaser from 'phaser';
+-import { hex, SCENE, type SettingPalette } from '../styles/scene';
++import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
++import { normalTheme, type Theme } from '../styles/themes';
++import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
+ import { ambientAt, anchorsIn, type Ambient } from './ambient';
+ import { baselineY, ROWS } from './draw';
+ import { screenX, worldAt, type View } from './camera';
+@@ -32,15 +34,15 @@ export const COLOR = {
+   hillFar: 0xd99a74,
+   roof: 0xa8524a,
+   wall: 0xf3d9b8,
+-  treeDark: 0x3f7f56,
+-  flower: 0xffd23f,
+-  tree: 0x4f9a68,
+-  fence: 0x8a5a3a,
+-  field: 0x6dbe8b,
+-  road: 0xc98b5a,
+-  roadDark: 0xb87c4d,
+-  speck: 0x9c6a42,
+-  laneLine: 0xe8c39a,
++  treeDark: hex(SCENERY_COLORS.treeDark),
++  flower: hex(SCENERY_COLORS.flower),
++  tree: hex(SCENERY_COLORS.tree),
++  fence: hex(SCENERY_COLORS.fence),
++  field: hex(SCENERY_COLORS.field),
++  road: hex(SCENERY_COLORS.road),
++  roadDark: hex(SCENERY_COLORS.roadDark),
++  speck: hex(SCENERY_COLORS.speck),
++  laneLine: hex(SCENERY_COLORS.laneLine),
+   density: 0x8f86d6,
+   muted: 0xc9c3ee,
+   signal: 0xffd23f,
+@@ -66,7 +68,26 @@ interface Pal {
+   fence: number;
+ }
+ const pal = (s: SettingPalette): Pal => ({ sky: s.sky, far: s.far.map(hex), ground: s.ground.map(hex), props: s.props.map(hex), fence: hex(s.fence) });
+-const PAL: Record<Setting, Pal> = { 0: pal(SCENE.s1), 1: pal(SCENE.s2), 2: pal(SCENE.s3), 3: pal(SCENE.s4), 4: pal(SCENE.s5) };
++type Colors = Record<keyof Theme['colors'], number>;
++/** WI-20261222-01 FR-186: a theme's palettes and nine scenery colours as numbers, parsed once per theme. */
++const parsed = new WeakMap<Theme, { pal: Record<Setting, Pal>; c: Colors }>();
++function themed(t: Theme): { pal: Record<Setting, Pal>; c: Colors } {
++  let v = parsed.get(t);
++  if (!v) parsed.set(t, (v = { pal: t.palettes.map(pal) as unknown as Record<Setting, Pal>, c: Object.fromEntries(Object.entries(t.colors).map(([k, x]) => [k, hex(x)])) as Colors }));
++  return v;
++}
++/** The palettes of the theme being drawn: set at the top of drawScenery, read by the setting drawers below. */
++let PAL = themed(normalTheme()).pal;
++/** FR-182: the snow-cap colour while the theme's `snowCaps` is on, else null (no call is made, so Normal draws as before). */
++let CAP: number | null = null;
++
++/** A snow cap one scenery px tall on top of a shape, clipped like it; the fill goes back to `restore` for the caller's loop. */
++function cap(g: G, x: number, y: number, w: number, xa: number, xb: number, restore?: number): void {
++  if (CAP === null) return;
++  g.fillStyle(CAP);
++  rect(g, x, y, w, px, xa, xb);
++  if (restore !== undefined) g.fillStyle(restore);
++}
+ const SHIRTS = SCENE.shirts.map(hex);
+ /** RV-UX-Sa-10: white confetti on the S5 sky is 1.49:1, so the finish leaves it out. */
+ const CONFETTI = SCENE.confetti.filter((c) => c !== '#FFFFFF').map(hex);
+@@ -123,6 +144,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+   cells(p.far, px * 5, xa, xb, 0, px * 5, (x, k) => {
+     const h = 8 + mod(k * 7, 9);
+     rect(g, x, SKY_END - h * px * 0.6, px * 5, h * px * 0.6, xa, xb);
++    cap(g, x, SKY_END - h * px * 0.6, px * 5, xa, xb, n(P.far[0]));
+   });
+   // the communal house (đình): a wide curved roof on the far layer, once per 360 px
+   cells(p.far + 150, 360, xa, xb, px * 16, px * 16, (x) => {
+@@ -132,6 +154,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x - px * 10, SKY_END - px * 10, px * 20, px * 3, xa, xb);
+     rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
+     rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
++    cap(g, x - px * 10, SKY_END - px * 10, px * 20, xa, xb);
+   });
+   const stripH = TRACK_TOP - SKY_END;
+   g.fillStyle(n(P.ground[0]));
+@@ -143,6 +166,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x, y, px * 16, px * 12, xa, xb);
+     g.fillStyle(roof);
+     rect(g, x - px, y - px * 3, px * 18, px * 3, xa, xb);
++    cap(g, x - px, y - px * 3, px * 18, xa, xb);
+     for (let i = 0; i < 8; i++) {
+       g.fillStyle(i % 2 ? awnB : awnA);
+       rect(g, x + i * px * 2, y + px * 4, px * 2, px * 2, xa, xb);
+@@ -159,6 +183,9 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     disc(g, x, SKY_END - px * 4, px * 9, xa, xb);
+     disc(g, x - px * 8, SKY_END, px * 6, xa, xb);
+     disc(g, x + px * 8, SKY_END, px * 6, xa, xb);
++    cap(g, x - px * 5, SKY_END - px * 13, px * 10, xa, xb);
++    cap(g, x - px * 11, SKY_END - px * 6, px * 6, xa, xb);
++    cap(g, x + px * 5, SKY_END - px * 6, px * 6, xa, xb);
+   });
+ }
+ 
+@@ -171,6 +198,7 @@ function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
+       const h = base + mod(k * 3, 5) * 1.5;
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
++      cap(g, x, SKY_END - h * px * 0.5, px * step, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -192,6 +220,8 @@ function drawS4(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x + px * 2, top + px * 5, px * 3, px, xa, xb);
+     g.fillStyle(node);
+     for (let y = top + px * 6; y < FENCE_TOP; y += px * 12) rect(g, x, y, px * 2, px * 0.5 + 1, xa, xb);
++    cap(g, x - px * 3, top + px * 2 - px, px * 3, xa, xb);
++    cap(g, x, top - px, px * 2, xa, xb);
+   });
+ }
+ 
+@@ -205,6 +235,7 @@ function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
+       const h = base + mod(k * 5, 4) * 2;
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
+       rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
++      cap(g, x + px, SKY_END - h * px * 0.5 - px * 2, px * (step - 2), xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -245,6 +276,7 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     cells(p.far, px * step, xa, xb, 0, px * step, (x, k) => {
+       const h = base + mod(k * 5, 7) * 1.5;
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
++      cap(g, x, SKY_END - h * px * 0.5, px * step, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -275,6 +307,7 @@ function drawS2(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     g.fillStyle(frond);
+     rect(g, x - px * 2, SKY_END - px * 10, px * 5, px * 2, xa, xb);
+     rect(g, x - px * 4, SKY_END - px * 8, px * 9, px * 2, xa, xb);
++    cap(g, x - px * 2, SKY_END - px * 11, px * 5, xa, xb, frond);
+     rect(g, x - px * 6, SKY_END - px * 6, px * 3, px * 2, xa, xb);
+     rect(g, x + px * 4, SKY_END - px * 6, px * 3, px * 2, xa, xb);
+   });
+@@ -295,6 +328,7 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
+       rect(g, tx, SKY_END - h * 0.6, w, h * 0.6, xa, xb);
+       rect(g, tx + px, SKY_END - h * 0.9, w - px * 2, h * 0.3, xa, xb);
+       rect(g, tx + px * 2, SKY_END - h, w - px * 4, h * 0.1 + 1, xa, xb);
++      cap(g, tx + px * 2, SKY_END - h - px * 0.5, w - px * 4, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -315,6 +349,7 @@ function drawS3(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     g.fillStyle(leaf);
+     disc(g, x + px, SKY_END - px * 4, px * 7, xa, xb);
+     disc(g, x + px * 6, SKY_END - px * 1, px * 5, xa, xb);
++    cap(g, x - px * 3, SKY_END - px * 11, px * 8, xa, xb);
+   });
+ }
+ 
+@@ -396,17 +431,19 @@ function drawDetails(g: G, plan: JourneyPlan, p: SceneryPlan, front: number, pha
+ }
+ 
+ const ARCH_TOP = (112 * H) / 1080;
++const GEO: Geo = { w: W, skyTop: AREA.y0, skyEnd: SKY_END, fenceTop: FENCE_TOP, trackTop: TRACK_TOP, bottom: BAND_Y };
+ const ARCH_BOARD_W = (120 * H) / 1080;
+ 
+ /**
+  * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
+  * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
+  */
+-function drawArch(g: G, x: number, finish: boolean): void {
++function drawArch(g: G, x: number, finish: boolean, rim: boolean): void {
+   const post = hex(SCENE.landmark.post);
+   const boardH = px * 5;
+   const bw = ARCH_BOARD_W;
+   g.fillStyle(post).fillRect(x - px, ARCH_TOP, px * 2, FENCE_TOP - ARCH_TOP + px * 5);
++  if (rim) g.fillStyle(COLOR.muted).fillRect(x - bw / 2 - 3, ARCH_TOP - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
+   g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, ARCH_TOP - 2, bw + 4, boardH + 4);
+   g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, ARCH_TOP - 1, bw + 2, boardH + 2);
+   g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, ARCH_TOP, bw, boardH);
+@@ -476,7 +513,15 @@ export function drawScenery(
+   phaseMs = 0,
+   /** FR-96, A-374: a real crossing decided the race (winner method `finish`); never after a random pick or a stop. */
+   confetti = false,
++  /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
++  theme: Theme = normalTheme(),
+ ): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
++  const T = themed(theme);
++  PAL = T.pal;
++  const C = T.c;
++  const D = theme.decorColors;
++  const on = (k: keyof Theme['decor']) => theme.decor[k] && D !== null;
++  CAP = on('snowCaps') ? hex(D!.snow) : null;
+   const p = planScenery(view, AREA, reduced, travel);
+   const plan = planJourney(view, reduced);
+   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
+@@ -489,6 +534,7 @@ export function drawScenery(
+     g.fillStyle(lerp(PAL[plan.from].sky[b] as string, PAL[plan.to].sky[b] as string, w));
+     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
+   }
++  if (on('stars')) drawStars(g, p.far, GEO, D!);
+   // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
+   // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
+   const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
+@@ -517,34 +563,42 @@ export function drawScenery(
+     }
+   }
+   drawDetails(g, plan, p, front, phaseMs);
++  if (on('trees')) drawTrees(g, p.near, GEO, D!);
+   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
+   const run = (8 * 720) / 1080;
+   const fenceShift = mod(p.fence, 40);
+   for (let x = 0; x < W; x += run) g.fillStyle(PAL[settingAt(worldAt(x + run / 2, view, AREA.x0, AREA.w))].fence).fillRect(x, TRACK_TOP - px * 3, run, px);
+   for (let x = -40 + fenceShift; x < W; x += 40) g.fillStyle(PAL[settingAt(worldAt(x, view, AREA.x0, AREA.w))].fence).fillRect(x, FENCE_TOP, px, px * 5);
++  if (CAP !== null) {
++    g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
++    for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
++  }
++  if (on('lights')) drawLights(g, p.fence, GEO, D!);
+   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
+   // inside each row's band, centred on its baseline)
+-  g.fillStyle(COLOR.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
++  g.fillStyle(C.road).fillRect(0, TRACK_TOP, W, TRACK_END - TRACK_TOP);
+   for (let r = 0; r < ROWS; r++) {
+     const y = baselineY(r, H);
+-    if (r % 2 === 1) g.fillStyle(COLOR.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
+-    if (r < ROWS - 1) g.fillStyle(COLOR.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
++    if (r % 2 === 1) g.fillStyle(C.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
++    if (r < ROWS - 1) g.fillStyle(C.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
+   }
+-  g.fillStyle(COLOR.speck);
++  g.fillStyle(C.speck);
+   for (const s of ditherSpecks(p.scroll, { x0: 0, y0: TRACK_TOP, w: W, h: TRACK_END - TRACK_TOP }, ROWS)) g.fillRect(s.x, s.y, px, px);
+   // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers
+-  g.fillStyle(COLOR.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
+-  g.fillStyle(COLOR.fence).fillRect(0, TRACK_END + px, W, px);
++  g.fillStyle(C.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
++  g.fillStyle(C.fence).fillRect(0, TRACK_END + px, W, px);
+   const foreShift = mod(p.fore, 200);
+   for (let x = -200 + foreShift; x < W + 40; x += 200) {
+-    g.fillStyle(COLOR.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
+-    g.fillStyle(COLOR.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
+-    g.fillStyle(COLOR.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
++    g.fillStyle(C.treeDark).fillCircle(x, BAND_Y - px * 2, px * 5).fillCircle(x + px * 6, BAND_Y - px, px * 4);
++    g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
++    g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
+   }
+   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
+   for (const m of p.markers) {
+-    g.fillStyle(COLOR.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
+-    if (m.pct !== 50) g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
++    g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
++    if (m.pct === 50) continue;
++    if (theme.tagRim) g.fillStyle(COLOR.muted).fillRect(m.x - px - 1, TRACK_TOP - px * 6 - 1, px * 2 + 2, px * 6 + 1); // FR-188
++    g.fillStyle(COLOR.plate).fillRect(m.x - px, TRACK_TOP - px * 6, px * 2, px * 6);
+   }
+   // RV-FE-S1-03: the landmarks are drawn while any part of them is on screen; plan.landmarks (centre in view) still
+   // decides the chips, the label and the trace. The halfway bridge replaces the 50% post (FR-94), above the fence only.
+@@ -555,18 +609,20 @@ export function drawScenery(
+   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
+     const ax = screenX(at, view, AREA.x0, AREA.w);
+     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
+-      drawArch(g, ax, kind === 'finish');
++      drawArch(g, ax, kind === 'finish', theme.tagRim);
++      if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
+       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
+     }
+     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
+   }
+   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
+-  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.flower).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
++  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.signal).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
+   else if (p.finishX !== null && finishLook === 'checker') {
+     for (let y = TRACK_TOP, i = 0; y < TRACK_END; y += px, i++) {
+       g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);
+       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
+     }
+   }
++  if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!); // FR-185: last, below the sprites and tags
+   return { markers: p.markers, plan, arches };
+ }
+diff --git a/src/styles/arena.css b/src/styles/arena.css
+index 2cbe516..a15dc82 100644
+--- a/src/styles/arena.css
++++ b/src/styles/arena.css
+@@ -777,3 +777,10 @@
+ .ar-root[data-still] .ar-arch-chip {
+   visibility: hidden;
+ }
++
++/* WI-20261222-01 FR-188, G-05: while the theme has tagRim, tags, chips and find-list rows get a 1 px muted rim, an
++   outline at offset 0 (the followed tag's box-shadow edge stays inside it). */
++[data-rim] :is(.ar-tag, .ar-marker, .ar-arch-chip, .ar-find-option) {
++  outline: 1px solid var(--color-muted-on-plate);
++  outline-offset: 0;
++}
+diff --git a/src/styles/scene.ts b/src/styles/scene.ts
+index 192ddd2..260c6bc 100644
+--- a/src/styles/scene.ts
++++ b/src/styles/scene.ts
+@@ -61,5 +61,22 @@ export const SCENE = {
+   confetti: ['#D94A3A', '#F29A3A', '#5AA0D0', '#FFFFFF', '#8062A8'],
+ } as const satisfies { s1: SettingPalette; s2: SettingPalette; s3: SettingPalette; s4: SettingPalette; s5: SettingPalette } & Record<string, unknown>;
+ 
++/**
++ * The nine scenery colours a theme may change (WI-20261222-01 FR-186); scenery-draw.ts COLOR reads these, and the Normal
++ * theme carries them as they are.
++ */
++export const SCENERY_COLORS = {
++  treeDark: '#3F7F56',
++  tree: '#4F9A68',
++  flower: '#FFD23F',
++  fence: '#8A5A3A',
++  field: '#6DBE8B',
++  road: '#C98B5A',
++  roadDark: '#B87C4D',
++  speck: '#9C6A42',
++  laneLine: '#E8C39A',
++} as const;
++export type SceneryColors = Record<keyof typeof SCENERY_COLORS, string>;
++
+ /** '#RRGGBB' to the 0xRRGGBB number Phaser's graphics take. */
+ export const hex = (c: string): number => parseInt(c.slice(1), 16);
+diff --git a/src/styles/themes.test.ts b/src/styles/themes.test.ts
+new file mode 100644
+index 0000000..2ede8a1
+--- /dev/null
++++ b/src/styles/themes.test.ts
+@@ -0,0 +1,93 @@
++import { describe, expect, it } from 'vitest';
++import { existsSync, readFileSync } from 'node:fs';
++import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
++import { COLOR } from '../arena/scenery-draw';
++import { SCENE, hex } from './scene';
++import { defaultTheme, THEMES, themeById } from './themes';
++
++const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim'];
++const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
++
++describe('theme list (WI-20261222-01)', () => {
++  it('AC-FE-01 a: normal and christmas with every FR-172/FR-186 field; exactly one default, christmas (Q-125)', () => {
++    expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas']);
++    for (const t of THEMES) {
++      expect(Object.keys(t).sort()).toEqual([...FIELDS].sort());
++      expect(t.palettes).toHaveLength(5);
++      expect(Object.keys(t.colors).sort()).toEqual([...NINE].sort());
++      expect(Object.keys(t.decor).sort()).toEqual(['arch', 'lights', 'snow', 'snowCaps', 'stars', 'trees']);
++      expect(t.label.en && t.label.vi).toBeTruthy();
++    }
++    expect(THEMES.filter((t) => t.isDefault).map((t) => t.id)).toEqual(['christmas']);
++    expect(defaultTheme().id).toBe('christmas');
++    expect(themeById('normal')?.folder).toBe('art/sprites');
++    expect(themeById('christmas')?.folder).toBe('art/themes/christmas');
++    expect(themeById('nope')).toBeUndefined();
++    expect(themeById('normal')?.label).toEqual({ en: 'Normal', vi: 'Thường' });
++    expect(themeById('christmas')?.label).toEqual({ en: 'Christmas', vi: 'Giáng Sinh' });
++  });
++
++  it("AC-FE-04 a: Normal's palettes deep-equal SCENE.s1 to s5, its nine colours equal COLOR; no decoration, no rim", () => {
++    const n = themeById('normal')!;
++    expect(n.palettes).toEqual([SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5]);
++    for (const k of NINE) expect(hex(n.colors[k]), k).toBe(COLOR[k]);
++    expect(Object.values(n.decor).some(Boolean)).toBe(false);
++    expect(n.decorColors).toBeNull();
++    expect(n.tagRim).toBe(false);
++  });
++});
++
++declare const process: { env: Record<string, string | undefined> };
++const text = (p: string) => new TextDecoder().decode(readFileSync(p));
++/**
++ * handoff.md as Virgo's gates are recorded: HANDOFF=<path> if given, else the main checkout's copy (found through a
++ * worktree's .git file, as A-562 reads the forge ledger), else this checkout's.
++ */
++function handoffPath(): string {
++  const rel = 'docs/discovery/werewolf-chase/handoff.md';
++  if (process.env.HANDOFF) return process.env.HANDOFF;
++  let dotGit = '';
++  try {
++    dotGit = text('.git'); // a worktree: "gitdir: <main>/.git/worktrees/<name>"
++  } catch {
++    return rel; // the main checkout: .git is a directory
++  }
++  const main = /^gitdir:\s*(.+?)\/\.git\/worktrees\//m.exec(dotGit)?.[1];
++  return main && existsSync(`${main}/${rel}`) ? `${main}/${rel}` : rel;
++}
++
++describe('landscape gate record (AC-FE-26, FR-187)', () => {
++  const rows = gateRecord
++    .split('\n')
++    .filter((l) => /^\| (?!Part|---)/.test(l))
++    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
++  const xmas = themeById('christmas')!;
++  const normal = themeById('normal')!;
++
++  it('AC-FE-26: the record lists the 4 parts, each approved with a quote or not approved', () => {
++    expect(rows.map((r) => r[0])).toEqual(['Snowy settings', 'Night sky with stars', 'Trees, lights and the dressed finish arch', 'Falling snow']);
++    for (const [, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : status === 'not approved').toBe(true);
++  });
++
++  it("AC-FE-26: an approved part's quote is verbatim in handoff.md; a part not approved has its switches off and Normal's values", () => {
++    const handoff = text(handoffPath());
++    for (const [part, switches, status, quote] of rows) {
++      const keys = switches!.split(',').map((k) => k.trim()) as (keyof typeof xmas.decor)[];
++      if (status === 'approved') {
++        expect(handoff, `${part}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
++        continue;
++      }
++      for (const k of keys) expect(xmas.decor[k], `${part}: ${k} off`).toBe(false);
++      if (keys.includes('stars')) xmas.palettes.forEach((p, i) => expect(p.sky).toEqual(normal.palettes[i]!.sky));
++      if (keys.includes('snowCaps')) {
++        expect(xmas.colors).toEqual(normal.colors);
++        xmas.palettes.forEach((p, i) => expect({ ...p, sky: null }).toEqual({ ...normal.palettes[i]!, sky: null }));
++      }
++    }
++  });
++
++  it('AC-FE-26: the guard catches a planted miss', () => {
++    expect('… "Approve all 4 parts (Recommended)" …').toContain('"Approve all 4 parts (Recommended)"');
++    expect('… "Approve 3 parts" …').not.toContain('"Approve all 4 parts (Recommended)"');
++  });
++});
+diff --git a/src/styles/themes.ts b/src/styles/themes.ts
+new file mode 100644
+index 0000000..812c5e1
+--- /dev/null
++++ b/src/styles/themes.ts
+@@ -0,0 +1,81 @@
++// The theme list (WI-20261222-01 FR-172, FR-186, NFR-80): every theme the setup picker offers, as data. A theme that
++// reuses the existing decorations needs only a new entry here and its art folder; a new decoration kind needs new code.
++// The only file in src/ (tests aside) that names a theme other than Normal (AC-FE-01 c).
++import { SCENE, SCENERY_COLORS, type SceneryColors, type SettingPalette } from './scene';
++
++/** The landscape parts a theme may switch on (FR-186); each falls back to Normal alone (FR-187, AC-FE-15). */
++export interface DecorSwitches {
++  snowCaps: boolean;
++  stars: boolean;
++  trees: boolean;
++  lights: boolean;
++  arch: boolean;
++  snow: boolean;
++}
++
++/** The decorations' own colours: caps and flakes, stars, trees, string lights and the arch's garland, wreath and bow. */
++export interface DecorColors {
++  snow: string;
++  star: string;
++  tree: string;
++  trunk: string;
++  lights: readonly string[];
++  garland: string;
++  bow: string;
++}
++
++export interface Theme {
++  id: string;
++  label: { en: string; vi: string };
++  /** Under the site base: `art/sprites` for Normal (FR-172), `art/themes/<id>` otherwise. */
++  folder: string;
++  isDefault: boolean;
++  /** S1 to S5. */
++  palettes: readonly [SettingPalette, SettingPalette, SettingPalette, SettingPalette, SettingPalette];
++  colors: SceneryColors;
++  decor: DecorSwitches;
++  /** Null when the theme has no decoration (Normal). */
++  decorColors: DecorColors | null;
++  /** FR-188: a 1 px #C9C3EE rim on tags, chips and mark plates. */
++  tagRim: boolean;
++}
++
++export const NORMAL_FOLDER = 'art/sprites';
++const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
++
++const NORMAL: Theme = {
++  id: 'normal',
++  label: { en: 'Normal', vi: 'Thường' },
++  folder: NORMAL_FOLDER,
++  isDefault: false,
++  palettes: [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5],
++  colors: SCENERY_COLORS,
++  decor: OFF,
++  decorColors: null,
++  tagRim: false,
++};
++
++/** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */
++const CHRISTMAS: Theme = {
++  id: 'christmas',
++  label: { en: 'Christmas', vi: 'Giáng Sinh' },
++  folder: 'art/themes/christmas',
++  isDefault: true,
++  palettes: [
++    { sky: ['#0A0F2C', '#101838', '#172045'], far: ['#4A5578', '#38425F'], ground: ['#DCE4F0', '#DCE4F0'], props: ['#B9A58C', '#6E2E2E', '#A83A34', '#EDE8E0', '#5E3A38', '#1E4A32', '#4A3222'], fence: '#5E3E2C' },
++    { sky: ['#0B1230', '#111A3C', '#18234A'], far: ['#566488', '#424F70'], ground: ['#E2E9F3', '#D2DCEA'], props: ['#B4C0D4', '#2E4E6E', '#5A3A26', '#4A3A2A', '#1E4A32'], fence: '#5E4A30' },
++    { sky: ['#0A1232', '#0F1A40', '#16234E'], far: ['#5C6A8A', '#465473'], ground: ['#D6E0EE', '#E4EAF4'], props: ['#2A4A70', '#8FB8D6', '#1E4A32', '#4A3222'], fence: '#5A3A2A' },
++    { sky: ['#0C1428', '#121C34', '#182440'], far: ['#4E6070', '#3C4C5C'], ground: ['#D8E2EC', '#C8D6E2'], props: ['#1E3A1A', '#24502C'], fence: '#4E5A30' },
++    { sky: ['#160C2C', '#1E1238', '#281A44'], far: ['#5A3A50', '#48304A'], ground: ['#D8D0DC', '#D8D0DC'], props: ['#3A261C', '#D94A3A', '#F29A3A'], fence: '#5A3A2A' },
++  ],
++  colors: { treeDark: '#1E4A32', tree: '#24563A', flower: '#E8404A', fence: '#5E3E2C', field: '#E6ECF4', road: '#AEB8C8', roadDark: '#9EA9BB', speck: '#8693A8', laneLine: '#E4EAF2' },
++  decor: { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true },
++  decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A' },
++  tagRim: true,
++};
++
++export const THEMES: Theme[] = [NORMAL, CHRISTMAS];
++
++export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
++export const defaultTheme = (): Theme => THEMES.find((t) => t.isDefault)!;
++export const normalTheme = (): Theme => NORMAL;

@@ -1,0 +1,927 @@
+<testsuites id="" name="" tests="267" failures="0" skipped="1" errors="0" time="2823.194534">
+<testsuite name="app-cycles.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="932.641" errors="0">
+<testcase name="TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Final results and from the start line" classname="app-cycles.spec.ts" time="756.611">
+<system-out>
+<![CDATA[TC-13 Race again to the start line ms: 12 6 6 5 6 10 5 15 6 5 5 10 5 5 5 14 5 6 5 5
+TC-13 heap by cycle: 67744832 67902360 68345271 68354642 68073313 67859818 67369836 68017252 68287725 67481853 68348881 68329988 68161572 67770532 67948072 68188445 67684792 67759916 68048045 67856117; cycle 20 / cycle 10 = 1.006
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-20, AC-FE-24 c: twenty stops in a row" classname="app-cycles.spec.ts" time="176.03">
+<system-out>
+<![CDATA[TC-20 stop to Cancelled ms: 4 3 3 3 3 3 3 3 3 3 4 3 3 3 3 4 3 4 3 3
+TC-20 heap by cycle: 65483302 65803734 66130338 66216378 66268750 66318562 66338554 66386970 66475350 66479934 66538730 66561210 66570794 66585962 66602430 66619238 66620682 66634686 66602382 66637742; cycle 20 / cycle 10 = 1.002
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="app-finish.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="104.36" errors="0">
+<testcase name="(a, b, c) the winner card and the finished count rise with each crossing; Dừng đua goes; Xem kết quả is the focused primary" classname="app-finish.spec.ts" time="35.655">
+</testcase>
+<testcase name="RV-FE-S4-02: a host typing in the find box keeps focus when Xem kết quả appears; a space typed there does not skip" classname="app-finish.spec.ts" time="33.466">
+</testcase>
+<testcase name="RV-FE-S4-04, RV-UX-SB-02: when the winner withdraws a focused Dừng đua, focus moves on; in Verification it rests on the referee panel" classname="app-finish.spec.ts" time="35.239">
+</testcase>
+</testsuite>
+<testsuite name="app-language.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="90.344" errors="0">
+<testcase name="TC-15: switch the language on every screen at 1280x720" classname="app-language.spec.ts" time="46.204">
+</testcase>
+<testcase name="TC-15: switch the language on every screen at 1920x1080" classname="app-language.spec.ts" time="44.14">
+</testcase>
+</testsuite>
+<testsuite name="app-perf.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="1" failures="0" skipped="1" time="0" errors="0">
+<testcase name="TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 55 fps and 1% low ≥ 45 fps each" classname="app-perf.spec.ts">
+<properties>
+<property name="skip" value="PERF=1 only: headed Chrome with the GPU on the reference Mac">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="app-qa.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="13" failures="0" skipped="0" time="121.792" errors="0">
+<testcase name="WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ" classname="app-qa.spec.ts" time="0.415">
+</testcase>
+<testcase name="WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names" classname="app-qa.spec.ts" time="0.59">
+</testcase>
+<testcase name="WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners" classname="app-qa.spec.ts" time="3.251">
+</testcase>
+<testcase name="WI-03 TC-Q09: 30 matches list at most 10" classname="app-qa.spec.ts" time="3.263">
+</testcase>
+<testcase name="WI-03 TC-Q10: the keyboard alone goes from paste to RACING" classname="app-qa.spec.ts" time="6.571">
+</testcase>
+<testcase name="WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 are used (same seed twice gives the same deal)" classname="app-qa.spec.ts" time="12.707">
+</testcase>
+<testcase name="WI-03 TC-Q17: a 500 and a network failure both show role data unavailable" classname="app-qa.spec.ts" time="0.462">
+</testcase>
+<testcase name="WI-03 TC-Q18: a reload returns to Vietnamese (G-05)" classname="app-qa.spec.ts" time="3.508">
+</testcase>
+<testcase name="WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars" classname="app-qa.spec.ts" time="0.582">
+</testcase>
+<testcase name="WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on the race screen, Stop race before them" classname="app-qa.spec.ts" time="6.717">
+</testcase>
+<testcase name="WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view" classname="app-qa.spec.ts" time="38.492">
+</testcase>
+<testcase name="WI-03 TC-Q30: V065 reads &quot;Blacksmith Apprentice&quot; in English, role names carry their language" classname="app-qa.spec.ts" time="6.611">
+</testcase>
+<testcase name="WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request" classname="app-qa.spec.ts" time="38.623">
+</testcase>
+</testsuite>
+<testsuite name="app-race.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="38.099" errors="0">
+<testcase name="(a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING" classname="app-race.spec.ts" time="7.517">
+</testcase>
+<testcase name="(c) FinalStretch hides the top-bar clock and shows &quot;Nước rút&quot; with the clock at 120 px" classname="app-race.spec.ts" time="23.851">
+</testcase>
+<testcase name="(d) find works in RACING; Follow the leader is aria-pressed and returns at once" classname="app-race.spec.ts" time="6.731">
+</testcase>
+</testsuite>
+<testsuite name="app-results.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="117.778" errors="0">
+<testcase name="(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last" classname="app-results.spec.ts" time="38.471">
+</testcase>
+<testcase name="(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say &quot;Chọn ngẫu nhiên&quot;" classname="app-results.spec.ts" time="40.695">
+</testcase>
+<testcase name="(c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05)" classname="app-results.spec.ts" time="38.612">
+</testcase>
+</testsuite>
+<testsuite name="app-reveal.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="7" failures="0" skipped="0" time="79.425" errors="0">
+<testcase name="TC-07 a: the Reveal of 200 runners at 1920x1080" classname="app-reveal.spec.ts" time="6.916">
+</testcase>
+<testcase name="TC-07 b: the reshuffle line shows only when the runners outnumber the roles" classname="app-reveal.spec.ts" time="3.53">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › &quot;thu ha&quot; scrolls to and highlights the card of &quot;Thu Hà&quot; for 3 s" classname="app-reveal.spec.ts" time="9.688">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › &quot;Linh&quot; lists three names to choose from" classname="app-reveal.spec.ts" time="6.34">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01)" classname="app-reveal.spec.ts" time="8.055">
+</testcase>
+<testcase name="TC-08: Find a name on the Reveal › &quot;Quang&quot; is not found, in the active language" classname="app-reveal.spec.ts" time="6.294">
+</testcase>
+<testcase name="TC-21: character art is slow, then missing" classname="app-reveal.spec.ts" time="38.602">
+</testcase>
+</testsuite>
+<testsuite name="app-setup.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="36" failures="0" skipped="0" time="183.193" errors="0">
+<testcase name="TC-01: the roster loads at start and Setup is usable" classname="app-setup.spec.ts" time="3.386">
+</testcase>
+<testcase name="Setup loading: usable at once while the roster check runs" classname="app-setup.spec.ts" time="0.35">
+</testcase>
+<testcase name="TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled" classname="app-setup.spec.ts" time="0.344">
+</testcase>
+<testcase name="TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled" classname="app-setup.spec.ts" time="0.346">
+</testcase>
+<testcase name="TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled" classname="app-setup.spec.ts" time="0.331">
+</testcase>
+<testcase name="TC-02: a role with faction &quot;village&quot; stops the game with REGISTRY_FACTION_INVALID and its id" classname="app-setup.spec.ts" time="0.344">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › 201 names show &quot;201 / 200&quot;" classname="app-setup.spec.ts" time="0.576">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › &quot;An&quot; on line 2 and &quot; an &quot; on line 9 are both marked as duplicates" classname="app-setup.spec.ts" time="0.414">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › a 41-code-point name on line 4 is marked too long; more than 5 issues collapse" classname="app-setup.spec.ts" time="3.445">
+</testcase>
+<testcase name="TC-03: Setup blocks an invalid list or clock › an empty list says so; activating the disabled button announces the reason and does nothing" classname="app-setup.spec.ts" time="0.373">
+</testcase>
+<testcase name="TC-04: the credit names the roster as original and unofficial; no visible string calls a role official" classname="app-setup.spec.ts" time="3.404">
+</testcase>
+<testcase name="TC-05: a reload forgets the session" classname="app-setup.spec.ts" time="6.838">
+</testcase>
+<testcase name="TC-19: a name that looks like markup stays text, and no name leaves the page" classname="app-setup.spec.ts" time="38.556">
+</testcase>
+<testcase name="TC-23: no fullscreen in this browser; the sound toggle only flips its state" classname="app-setup.spec.ts" time="3.346">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (a) a load shows the Rules card: three statements, Tiếp tục focused, the credit line" classname="app-setup.spec.ts" time="3.409">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s" classname="app-setup.spec.ts" time="0.401">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (e) no control for pacing or prize places; the fixed-rules line says so" classname="app-setup.spec.ts" time="0.366">
+</testcase>
+<testcase name="AC-FE-18: Rules card and clock presets › (a, f) options kept across New race, Rules card off shows Setup directly; reset on reload" classname="app-setup.spec.ts" time="3.514">
+</testcase>
+<testcase name="AC-FE-05: race music › (a, g) music: one labelled select, the folder files in the plugin&apos;s order with the first selected, between the presets and the names in tab order, in the tokens" classname="app-setup.spec.ts" time="0.372">
+</testcase>
+<testcase name="AC-FE-05: race music › (c) music: Tab reaches it with a visible focus ring of at least 3:1; ArrowDown and ArrowUp change the pick" classname="app-setup.spec.ts" time="0.38">
+</testcase>
+<testcase name="AC-FE-05: race music › (d) music: changing the language changes the label, keeps the names (the same in both languages) and keeps the pick" classname="app-setup.spec.ts" time="6.529">
+</testcase>
+<testcase name="AC-FE-05: race music › (e) music: the pick survives Race again and New race; a reload selects the first track; nothing is stored" classname="app-setup.spec.ts" time="38.526">
+</testcase>
+<testcase name="AC-FE-05: race music › (loading) music: shown with the session pick and usable like the presets while the roster loads" classname="app-setup.spec.ts" time="0.374">
+</testcase>
+<testcase name="AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1280×720" classname="app-setup.spec.ts" time="3.428">
+</testcase>
+<testcase name="AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1920×1080" classname="app-setup.spec.ts" time="3.439">
+</testcase>
+<testcase name="AC-FE-12: race music file status › WI-20261221-01 AC-FE-04 (b) music status at load: Loading music shows while the default downloads and clears when the download ends, before any tap" classname="app-setup.spec.ts" time="0.462">
+</testcase>
+<testcase name="AC-FE-12: race music file status › WI-20261221-01 AC-FE-04 (b) music status at load: a tap during the default&apos;s download keeps the line until the file is ready" classname="app-setup.spec.ts" time="0.508">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (a, b) music status: a pick shows Loading music at once, a polite status, cleared when ready" classname="app-setup.spec.ts" time="0.558">
+<system-out>
+<![CDATA[music status shown in 15 ms (includes the round trip)
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-12: race music file status › (c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable" classname="app-setup.spec.ts" time="3.653">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, chunk loaded: the failure text shows at load and stays through a pick and Deal; no request" classname="app-setup.spec.ts" time="6.165">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request" classname="app-setup.spec.ts" time="3.483">
+</testcase>
+<testcase name="AC-FE-12: race music file status › (b) music status: the failure text too when the audio module cannot load" classname="app-setup.spec.ts" time="0.348">
+</testcase>
+<testcase name="AC-FE-02: theme › theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language" classname="app-setup.spec.ts" time="0.501">
+</testcase>
+<testcase name="AC-FE-02: theme › theme (e): the pick survives Race again and New race; English labels after the language switch" classname="app-setup.spec.ts" time="37.896">
+</testcase>
+<testcase name="AC-FE-02: theme › theme (f): no clip and no overlap in both languages at 1280×720" classname="app-setup.spec.ts" time="3.395">
+</testcase>
+<testcase name="AC-FE-02: theme › theme (f): no clip and no overlap in both languages at 1920×1080" classname="app-setup.spec.ts" time="3.433">
+</testcase>
+</testsuite>
+<testsuite name="app-start.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="7" failures="0" skipped="0" time="73.499" errors="0">
+<testcase name="AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting" classname="app-start.spec.ts" time="6.707">
+</testcase>
+<testcase name="TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown" classname="app-start.spec.ts" time="6.681">
+</testcase>
+<testcase name="TC-22: reduced motion" classname="app-start.spec.ts" time="36.16">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › (a) after the flips Ra vạch xuất phát is focused; the start line shows runners, ticks at 0, the preset clock and Bắt đầu đua focused" classname="app-start.spec.ts" time="3.411">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › (b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice" classname="app-start.spec.ts" time="3.385">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › FR-14: a double click or Enter twice on Bắt đầu đua starts one countdown and nothing else" classname="app-start.spec.ts" time="7.703">
+</testcase>
+<testcase name="AC-FE-19: the start line and Đếm lại › (d) at race time 0 Đếm lại is withdrawn" classname="app-start.spec.ts" time="9.452">
+</testcase>
+</testsuite>
+<testsuite name="app-stop.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="47.166" errors="0">
+<testcase name="TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the standings, then New race with names and clock kept" classname="app-stop.spec.ts" time="10.059">
+</testcase>
+<testcase name="TC-11: a finish beats an open stop dialog" classname="app-stop.spec.ts" time="37.107">
+</testcase>
+</testsuite>
+<testsuite name="app-subpath.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="38.933" errors="0">
+<testcase name="TC-17: no WebGL blocks the game with a panel on Setup" classname="app-subpath.spec.ts" time="0.343">
+</testcase>
+<testcase name="TC-18: the build works from a project path" classname="app-subpath.spec.ts" time="38.59">
+<system-out>
+<![CDATA[TC-18 initial download without character art: 3670053 B
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="arena-cycles.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="4" failures="0" skipped="0" time="122.49" errors="0">
+<testcase name="a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame" classname="arena-cycles.spec.ts" time="4.261">
+</testcase>
+<testcase name="b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10" classname="arena-cycles.spec.ts" time="109.944">
+<system-out>
+<![CDATA[heap by cycle: 18339335 18780058 18997732 19072191 19057174 19114864 19159120 19170780 19221358 19235994 19254714 19273886 19352626 19314324 19338422 19377145 19352326 19384295 19387357 19393222; resident strips: 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390
+heap after cycle 1: 18339335 B; after cycle 20: 19385210 B; ratio 1.057
+heap after cycle 10: 19235994 B; ratio of cycle 20 to cycle 10 1.008
+]]>
+</system-out>
+</testcase>
+<testcase name="d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless" classname="arena-cycles.spec.ts" time="4.365">
+</testcase>
+<testcase name="AC-FE-04 c: a host onblur/onfocus pair set before mount is the same after destroy, and after a second mount and destroy" classname="arena-cycles.spec.ts" time="3.92">
+</testcase>
+</testsuite>
+<testsuite name="arena-find.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="8" failures="0" skipped="0" time="22.959" errors="0">
+<testcase name="e: find and Follow leader are disabled in the countdown; typing there lists nothing" classname="arena-find.spec.ts" time="0.537">
+</testcase>
+<testcase name="b: on the start line the rows show the sprite, the name and &quot;Người chạy {n}&quot; with no rank" classname="arena-find.spec.ts" time="0.561">
+</testcase>
+<testcase name="a, b, c: several matches: number first, then names by rank; rows of ≥ 44 px with sprite, name, number and rank (vi)" classname="arena-find.spec.ts" time="3.571">
+</testcase>
+<testcase name="c: no match says not found with role=&quot;status&quot;; an out-of-range number gives the same line (vi)" classname="arena-find.spec.ts" time="3.553">
+</testcase>
+<testcase name="a, b, c: several matches: number first, then names by rank; rows of ≥ 44 px with sprite, name, number and rank (en)" classname="arena-find.spec.ts" time="3.577">
+</testcase>
+<testcase name="c: no match says not found with role=&quot;status&quot;; an out-of-range number gives the same line (en)" classname="arena-find.spec.ts" time="4.067">
+</testcase>
+<testcase name="a: twelve matches list exactly ten" classname="arena-find.spec.ts" time="3.561">
+</testcase>
+<testcase name="d: names reach the rows only through textContent (R-016)" classname="arena-find.spec.ts" time="3.532">
+</testcase>
+</testsuite>
+<testsuite name="arena-finish.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="67.423" errors="0">
+<testcase name="a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED" classname="arena-finish.spec.ts" time="35.2">
+</testcase>
+<testcase name="d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut" classname="arena-finish.spec.ts" time="32.223">
+</testcase>
+</testsuite>
+<testsuite name="arena-language.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="1" failures="0" skipped="0" time="3.713" errors="0">
+<testcase name="vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged" classname="arena-language.spec.ts" time="3.713">
+</testcase>
+</testsuite>
+<testsuite name="arena-overlay.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="12" failures="0" skipped="0" time="257.488" errors="0">
+<testcase name="overlay 1280x720 vi: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.685">
+</testcase>
+<testcase name="overlay 1280x720 en: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.787">
+</testcase>
+<testcase name="overlay 1920x1080 vi: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.7">
+</testcase>
+<testcase name="overlay 1920x1080 en: legible, never cut, contrast, lang" classname="arena-overlay.spec.ts" time="6.856">
+</testcase>
+<testcase name="clock: shows the engine time left and changes once a second while racing (NFR-03)" classname="arena-overlay.spec.ts" time="6.101">
+</testcase>
+<testcase name="status chip reads &quot;Đã về đích&quot; at the finish" classname="arena-overlay.spec.ts" time="59.911">
+</testcase>
+<testcase name="harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page" classname="arena-overlay.spec.ts" time="0.433">
+</testcase>
+<testcase name="WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text" classname="arena-overlay.spec.ts" time="0.467">
+</testcase>
+<testcase name="AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same" classname="arena-overlay.spec.ts" time="60.345">
+</testcase>
+<testcase name="AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error" classname="arena-overlay.spec.ts" time="60.572">
+</testcase>
+<testcase name="AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s" classname="arena-overlay.spec.ts" time="5.517">
+</testcase>
+<testcase name="AC-FE-12 c (amended, row 41 &quot;Fixed rows, crossfade&quot;, V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion" classname="arena-overlay.spec.ts" time="37.114">
+</testcase>
+</testsuite>
+<testsuite name="arena-race-reset.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="5" failures="0" skipped="0" time="75.149" errors="0">
+<testcase name="RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names" classname="arena-race-reset.spec.ts" time="0.572">
+</testcase>
+<testcase name="RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement" classname="arena-race-reset.spec.ts" time="61.171">
+</testcase>
+<testcase name="RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing" classname="arena-race-reset.spec.ts" time="4.595">
+</testcase>
+<testcase name="AC-FE-02 (CH-05): hide, show, blur and focus reach Phaser; our loop keeps ticking and Phaser runs none of its own" classname="arena-race-reset.spec.ts" time="5.28">
+</testcase>
+<testcase name="AC-FE-05 b (Q-90): the progress-bar Graphics reaches Phaser with miterLimit 1; the other Graphics keep the default" classname="arena-race-reset.spec.ts" time="3.531">
+</testcase>
+</testsuite>
+<testsuite name="audio-budget.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="6.651" errors="0">
+<testcase name="TC-09 budget: dist/music/ holds exactly the listed tracks&apos; ship names, ASCII, each ≤ 4 MiB and readable" classname="audio-budget.spec.ts" time="0.002">
+<system-out>
+<![CDATA[MUSIC FILE nastelbom-jingle-bells-647253.mp3 2427507 B, mode 644
+MUSIC FILE north-pole-gp.mp3 3073329 B, mode 644
+MUSIC FILE werewolf-howl.mp3 193976 B, mode 644
+MUSIC FILE werewolf-start.mp3 44555 B, mode 644
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-09 budget: the audio code is a dynamic entry no larger gzipped than the recorded base, music files excluded, with no engine runtime" classname="audio-budget.spec.ts" time="0.004">
+<properties>
+<property name="audio-payload-gzip-bytes" value="2396">
+</property>
+</properties>
+<system-out>
+<![CDATA[AUDIO PAYLOAD 2396 B gzipped against 5615 B at d06c358: [{"key":"src/app/audio/index.ts","file":"assets/audio-BP5QVedC.js","gzip":1386},{"key":"_tunes-CtP2-0Ja.js","file":"assets/tunes-CtP2-0Ja.js","gzip":303},{"key":"_loader-BuPMDnPY.js","file":"assets/loader-BuPMDnPY.js","gzip":707}]
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-09 budget music: from page load to GO, exactly one request to music/, a plain GET of the first track&apos;s file" classname="audio-budget.spec.ts" time="6.645">
+</testcase>
+</testsuite>
+<testsuite name="audio-file.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="4" failures="0" skipped="0" time="88.823" errors="0">
+<testcase name="music file (a): picking Werewolf Howl makes one plain GET with no query and no body; the status clears when it is ready" classname="audio-file.spec.ts" time="0.628">
+</testcase>
+<testcase name="AC-FE-06 failure, the request aborted: FR-151&apos;s message shows, the race runs silent, the pick stays, and picking again makes one new GET" classname="audio-file.spec.ts" time="40.583">
+</testcase>
+<testcase name="AC-FE-06 failure, a 200 answer that is not audio: FR-151&apos;s message shows, the race runs silent, the pick stays, and picking again makes one new GET" classname="audio-file.spec.ts" time="40.602">
+</testcase>
+<testcase name="AC-FE-05 (e) late start: the default&apos;s response held past GO and released in Racing logs a not-ready drop, then a late start of north-pole-gp" classname="audio-file.spec.ts" time="7.01">
+</testcase>
+</testsuite>
+<testsuite name="audio-levels.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="1" failures="0" skipped="0" time="1.633" errors="0">
+<testcase name="music files AC-FE-11 (NFR-67): each file alone at −8 dB: master peak ≤ −1 dBFS, no click at the seam, bed RMS reported; North Pole GP −24 to −18 dBFS" classname="audio-levels.spec.ts" time="1.633">
+<system-out>
+<![CDATA[MUSIC FILES {"north-pole-gp":{"gainDb":-8,"rmsDb":-21.00310946389807,"masterPeakDb":-9.274276891213571,"seamStep":0,"maxStep":0.3144935220479965,"raw":{"bytes":3073329,"seconds":128,"channels":2,"decodedRate":48000,"rmsDb":-13.002769477159386,"peakDb":-1.2479248020185687,"firstAboveMinus60s":0,"lastAboveMinus60s":127.99997916666666,"edges":[-0.01772407628595829,-0.02470977045595646],"gainForMinus21Db":-7.9972305228406135}},"nastelbom-jingle-bells-647253":{"gainDb":-8,"rmsDb":-28.034892037752567,"masterPeakDb":-11.989537311993011,"seamStep":0,"maxStep":0.0507807657122612,"raw":{"bytes":2427507,"seconds":75.85958333333333,"channels":2,"decodedRate":48000,"rmsDb":-20.034892037493876,"peakDb":-0.6210186677364259,"firstAboveMinus60s":0.025291666666666667,"lastAboveMinus60s":75.04245833333333,"edges":[1.3948260949026015e-15,5.152004689534806e-8],"gainForMinus21Db":-0.9651079625061243}},"werewolf-howl":{"gainDb":-8,"rmsDb":-26.127101530568297,"masterPeakDb":-11.817773060731545,"seamStep":0,"maxStep":0.021776258945465088,"raw":{"bytes":193976,"seconds":6,"channels":2,"decodedRate":48000,"rmsDb":-18.127101515330132,"peakDb":-2.2691308384839357,"firstAboveMinus60s":0.016625,"lastAboveMinus60s":5.789458333333333,"edges":[-0.00009598914766684175,-9.618601026772922e-9],"gainForMinus21Db":-2.872898484669868}},"werewolf-start":{"gainDb":-8,"rmsDb":-17.798092280904626,"masterPeakDb":-10.854790791937706,"seamStep":0,"maxStep":0.04158755764365196,"raw":{"bytes":44555,"seconds":1.8,"channels":1,"decodedRate":48000,"rmsDb":-9.798067942598832,"peakDb":-2.854790831283718,"firstAboveMinus60s":0.0002916666666666667,"lastAboveMinus60s":1.7984791666666666,"edges":[0.00004774938861373812,-0.000013513651538232807],"gainForMinus21Db":-11.201932057401168}}} rendered in 1502 ms
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="audio-music.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="6" failures="0" skipped="0" time="176.057" errors="0">
+<testcase name="AC-FE-10: with Werewolf Howl decoded, the seed 4602 race at 60 s starts C4 within 100 ms of GO, plays on through Verification, the Podium and Results, and Race again cuts it within 200 ms" classname="audio-music.spec.ts" time="69.237">
+<properties>
+<property name="outputLatency" value="32 ms">
+</property>
+</properties>
+<system-out>
+<![CDATA[outputLatency: 32 ms
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-07 (c) in Chrome: a confirmed stop cuts the music within 200 ms and logs one C4 cut" classname="audio-music.spec.ts" time="6.8">
+</testcase>
+<testcase name="AC-FE-09 (c) in Chrome: a hidden tab suspends the context; on return it runs again and the music was never stopped or restarted" classname="audio-music.spec.ts" time="7.826">
+</testcase>
+<testcase name="TC-07 mute: off at −60 dB, aria-pressed false and the crossed speaker; reduced motion does not mute; a reload starts on" classname="audio-music.spec.ts" time="4.348">
+</testcase>
+<testcase name="TC-10 visual twins: with sound muted every flow event shows its visual state, exactly as with sound on" classname="audio-music.spec.ts" time="81.09">
+</testcase>
+<testcase name="TC-10 visual twin of a stop with sound muted: the Cancelled notice with role=&quot;alert&quot;" classname="audio-music.spec.ts" time="6.756">
+</testcase>
+</testsuite>
+<testsuite name="audio-unlock.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="14.676" errors="0">
+<testcase name="TC-02 unlock: the context is not running before a gesture and is running before GO after Continue on the Rules card" classname="audio-unlock.spec.ts" time="7.437">
+</testcase>
+<testcase name="TC-02 (b) no AudioContext in the browser: the toggle still works, nothing plays and nothing throws" classname="audio-unlock.spec.ts" time="7.239">
+</testcase>
+</testsuite>
+<testsuite name="journey-budget.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="0.111" errors="0">
+<testcase name="budget: images: none added under public/ or src/ outside public/art/themes/&lt;theme&gt;/&lt;id&gt;/ (NFR-84)" classname="journey-budget.spec.ts" time="0.08">
+</testcase>
+<testcase name="budget: gzipped JavaScript ≤ the recorded base + 10,240 B (NFR-83)" classname="journey-budget.spec.ts" time="0.031">
+<properties>
+<property name="gzip-js-bytes" value="473913">
+</property>
+</properties>
+<system-out>
+<![CDATA[AC-FE-12: gzipped JS 473913 B at HEAD against 471193 B at ffc6dc5: +2720 B of 10240 B
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="journey-chrome.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="12" failures="0" skipped="0" time="263.443" errors="0">
+<testcase name="label: the top bar names the setting by course position, ≥ 18 px, with a hidden prefix and no live region (vi)" classname="journey-chrome.spec.ts" time="0.785">
+</testcase>
+<testcase name="label: the top bar names the setting by course position, ≥ 18 px, with a hidden prefix and no live region (en)" classname="journey-chrome.spec.ts" time="0.892">
+</testcase>
+<testcase name="label: absent on Verification and after; back on the next start line" classname="journey-chrome.spec.ts" time="0.884">
+</testcase>
+<testcase name="label: a language switch rewrites it on the next frame" classname="journey-chrome.spec.ts" time="0.657">
+</testcase>
+<testcase name="bar a, d: the leader followed: one combined label above, &quot;[crown][triangle] {n} · {p}%&quot;, none below; the bar&apos;s name (vi)" classname="journey-chrome.spec.ts" time="5.092">
+</testcase>
+<testcase name="bar a, b, c: a found runner: crown label above, &quot;[triangle] {n}&quot; below, neither over the other or the count (vi)" classname="journey-chrome.spec.ts" time="9.18">
+</testcase>
+<testcase name="bar a, d: the leader followed: one combined label above, &quot;[crown][triangle] {n} · {p}%&quot;, none below; the bar&apos;s name (en)" classname="journey-chrome.spec.ts" time="5.128">
+</testcase>
+<testcase name="bar a, b, c: a found runner: crown label above, &quot;[triangle] {n}&quot; below, neither over the other or the count (en)" classname="journey-chrome.spec.ts" time="9.747">
+</testcase>
+<testcase name="fit b: 1280x720 vi: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px" classname="journey-chrome.spec.ts" time="57.728">
+</testcase>
+<testcase name="fit b: 1280x720 en: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px" classname="journey-chrome.spec.ts" time="57.768">
+</testcase>
+<testcase name="fit b: 1920x1080 vi: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px" classname="journey-chrome.spec.ts" time="57.805">
+</testcase>
+<testcase name="fit b: 1920x1080 en: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px" classname="journey-chrome.spec.ts" time="57.777">
+</testcase>
+</testsuite>
+<testsuite name="journey-fairness.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="13" failures="0" skipped="0" time="163.212" errors="0">
+<testcase name="AC-FE-03 a, d: seed 1: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.602">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 2: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.688">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 3: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.712">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 4: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.499">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 5: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.875">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 6: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.391">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 7: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.858">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 8: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.179">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 9: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.264">
+</testcase>
+<testcase name="AC-FE-03 a, d: seed 10: scenery on and off, reduced motion on and off, role lines on and off give one log" classname="journey-fairness.spec.ts" time="13.213">
+</testcase>
+<testcase name="AC-FE-11 a: seed 1: Normal and Christmas give one log (calls, places, step hashes)" classname="journey-fairness.spec.ts" time="9.164">
+</testcase>
+<testcase name="AC-FE-11 a: seed 2: Normal and Christmas give one log (calls, places, step hashes)" classname="journey-fairness.spec.ts" time="10.01">
+</testcase>
+<testcase name="AC-FE-11 a: seed 3: Normal and Christmas give one log (calls, places, step hashes)" classname="journey-fairness.spec.ts" time="8.757">
+</testcase>
+</testsuite>
+<testsuite name="journey-follow.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="9" failures="0" skipped="0" time="250.691" errors="0">
+<testcase name="follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends ≤ 400 ms after it starts, at 35-45% (vi)" classname="journey-follow.spec.ts" time="6.373">
+</testcase>
+<testcase name="follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends ≤ 400 ms after it starts, at 35-45% (en)" classname="journey-follow.spec.ts" time="6.382">
+</testcase>
+<testcase name="follow b, c: the runner stays followed 30 s later; Follow leader then follows whoever is first, pressed" classname="journey-follow.spec.ts" time="38.874">
+</testcase>
+<testcase name="follow d: the follow is kept through FINISHED until Verification; a new race clears it" classname="journey-follow.spec.ts" time="37.483">
+</testcase>
+<testcase name="follow e: selecting sends no engine command; a run with selections gives the same calls, places and crossing times" classname="journey-follow.spec.ts" time="6.932">
+</testcase>
+<testcase name="finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (vi)" classname="journey-follow.spec.ts" time="32.629">
+</testcase>
+<testcase name="finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (en)" classname="journey-follow.spec.ts" time="32.6">
+</testcase>
+<testcase name="finish c: the race ends before the runner crosses: &quot;Chưa về đích&quot; from the FINISHED frame (Xem kết quả after places 1 to 3)" classname="journey-follow.spec.ts" time="58.162">
+</testcase>
+<testcase name="finish: in follow-leader mode the status opens with the triangle and the number once the leader crosses" classname="journey-follow.spec.ts" time="31.256">
+</testcase>
+</testsuite>
+<testsuite name="journey-scenery.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="11" failures="0" skipped="0" time="93.859" errors="0">
+<testcase name="7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (vi)" classname="journey-scenery.spec.ts" time="0.801">
+</testcase>
+<testcase name="7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (en)" classname="journey-scenery.spec.ts" time="0.795">
+</testcase>
+<testcase name="7a: the egret and the sampan move on wall-clock phase, and hold their still poses under reduced motion" classname="journey-scenery.spec.ts" time="4.757">
+</testcase>
+<testcase name="s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (vi)" classname="journey-scenery.spec.ts" time="0.655">
+</testcase>
+<testcase name="s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (vi)" classname="journey-scenery.spec.ts" time="0.812">
+</testcase>
+<testcase name="s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (en)" classname="journey-scenery.spec.ts" time="0.643">
+</testcase>
+<testcase name="s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (en)" classname="journey-scenery.spec.ts" time="0.803">
+</testcase>
+<testcase name="arch c: nothing new on the running surface: below the fence line only the built road, lines, dither and finish cells" classname="journey-scenery.spec.ts" time="15.499">
+</testcase>
+<testcase name="arch d: a landmark chip under a panel (the ranked list) is not shown" classname="journey-scenery.spec.ts" time="2.721">
+</testcase>
+<testcase name="confetti: plays at the finish arch from the first frame whose winner crossed; none before" classname="journey-scenery.spec.ts" time="30.868">
+</testcase>
+<testcase name="confetti reduced: under reduced motion no confetti, the S4 leaves and the wolf drawn still, S1 villagers and the S5 crowd still" classname="journey-scenery.spec.ts" time="35.505">
+</testcase>
+</testsuite>
+<testsuite name="journey-tags.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="20" failures="0" skipped="0" time="441.533" errors="0">
+<testcase name="marks: on the start line there is no crown and no triangle; tags are name-only" classname="journey-tags.spec.ts" time="0.61">
+</testcase>
+<testcase name="marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (vi)" classname="journey-tags.spec.ts" time="5.062">
+</testcase>
+<testcase name="marks: a found runner followed: its tag has the triangle and its number; the leader&apos;s the crown, plate on gold (vi)" classname="journey-tags.spec.ts" time="6.074">
+</testcase>
+<testcase name="marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (en)" classname="journey-tags.spec.ts" time="5.517">
+</testcase>
+<testcase name="marks: a found runner followed: its tag has the triangle and its number; the leader&apos;s the crown, plate on gold (en)" classname="journey-tags.spec.ts" time="6.052">
+</testcase>
+<testcase name="role: on the start line the first 10 names listed carry their registry role in the UI language (vi)" classname="journey-tags.spec.ts" time="0.694">
+</testcase>
+<testcase name="role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (vi)" classname="journey-tags.spec.ts" time="8.601">
+</testcase>
+<testcase name="role: on the start line the first 10 names listed carry their registry role in the UI language (en)" classname="journey-tags.spec.ts" time="0.713">
+</testcase>
+<testcase name="role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (en)" classname="journey-tags.spec.ts" time="8.609">
+</testcase>
+<testcase name="role c: a language switch while racing rewrites every role line from the second frame; names stay" classname="journey-tags.spec.ts" time="4.894">
+</testcase>
+<testcase name="role: rolelines=0 renders name-only tags (harness, AC-FE-03 d)" classname="journey-tags.spec.ts" time="0.701">
+</testcase>
+<testcase name="role g (BR-22): on the start line each role line equals the role the Reveal card showed for that runner" classname="journey-tags.spec.ts" time="3.521">
+</testcase>
+<testcase name="role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest role names: 0 overlapping tags; tags shown reported" classname="journey-tags.spec.ts" time="19.058">
+<properties>
+<property name="AC-FE-17 d (NEEDS-DECISION)" value="21 of 50 tags shown (target 48), drawn 76">
+</property>
+</properties>
+<system-out>
+<![CDATA[AC-FE-17 d dense frame (cap 22): center 0.300 drawn 76 shown 21 with role 6 small 1 overlaps 0
+]]>
+</system-out>
+</testcase>
+<testcase name="seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded leader seed 1: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms" classname="journey-tags.spec.ts" time="61.612">
+<system-out>
+<![CDATA[AC-FE-13/17 seed 1 leader: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 20.79387106100029 (Task 6.a 21.8, 95.4%) visibleTagsMax 34 roleLineShare 0.339 followedXShare 0.982653389013813 longestPanMs 383.5 racingFrames 3459
+]]>
+</system-out>
+</testcase>
+<testcase name="seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded leader seed 2: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms" classname="journey-tags.spec.ts" time="62.11">
+<system-out>
+<![CDATA[AC-FE-13/17 seed 2 leader: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 20.337370242214533 (Task 6.a 21.6, 94.2%) visibleTagsMax 28 roleLineShare 0.319 followedXShare 0.9773162939297124 longestPanMs 383.80000001192093 racingFrames 3468
+]]>
+</system-out>
+</testcase>
+<testcase name="seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded leader seed 3: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms" classname="journey-tags.spec.ts" time="61.64">
+<system-out>
+<![CDATA[AC-FE-13/17 seed 3 leader: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 19.46106914584544 (Task 6.a 20.9, 93.1%) visibleTagsMax 31 roleLineShare 0.365 followedXShare 0.961947758787488 longestPanMs 383.4000000357628 racingFrames 3442
+]]>
+</system-out>
+</testcase>
+<testcase name="seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded found seed 1: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms" classname="journey-tags.spec.ts" time="61.64">
+<system-out>
+<![CDATA[AC-FE-13/17 seed 1 found: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 23.735396182764603 (Task 6.a 24.6, 96.5%) visibleTagsMax 31 roleLineShare 0.326 followedXShare 0.9993840468124423 longestPanMs 383.10000002384186 racingFrames 3458
+]]>
+</system-out>
+</testcase>
+<testcase name="seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded found seed 2: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms" classname="journey-tags.spec.ts" time="61.617">
+<system-out>
+<![CDATA[AC-FE-13/17 seed 2 found: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 21.311130334486737 (Task 6.a 23.4, 91.1%) visibleTagsMax 30 roleLineShare 0.321 followedXShare 1 longestPanMs 383.2000000476837 racingFrames 3468
+]]>
+</system-out>
+</testcase>
+<testcase name="seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded found seed 3: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms" classname="journey-tags.spec.ts" time="61.622">
+<system-out>
+<![CDATA[AC-FE-13/17 seed 3 found: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 23.238524113887276 (Task 6.a 24.1, 96.4%) visibleTagsMax 31 roleLineShare 0.337 followedXShare 1 longestPanMs 383.39999997615814 racingFrames 3442
+]]>
+</system-out>
+</testcase>
+<testcase name="rim: Christmas puts a 1 px muted outline on tags, chips and find rows; Normal none" classname="journey-tags.spec.ts" time="1.186">
+</testcase>
+</testsuite>
+<testsuite name="lead-frames.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="186.436" errors="0">
+<testcase name="AC-FE-20 b lead-change frames, seed 1 (reported, not asserted)" classname="lead-frames.spec.ts" time="62.468">
+<properties>
+<property name="lead-frames" value="seed 1: 12 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)">
+</property>
+<property name="lead-window" value="seed 1 banner 1 at 5557 ms: worst 9.0 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 2 at 8557 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 3 at 12574 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 4 at 15574 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 5 at 20020 ms: worst 9.1 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 6 at 33952 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 7 at 38057 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 8 at 41065 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 9 at 44065 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 10 at 47065 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 11 at 50890 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 1 banner 12 at 53890 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+</properties>
+<system-out>
+<![CDATA[seed 1: 12 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)
+seed 1 banner 1 at 5557 ms: worst 9.0 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 2 at 8557 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 3 at 12574 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 4 at 15574 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 5 at 20020 ms: worst 9.1 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 6 at 33952 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 7 at 38057 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 8 at 41065 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 9 at 44065 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 10 at 47065 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 11 at 50890 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 12 at 53890 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-20 b lead-change frames, seed 2 (reported, not asserted)" classname="lead-frames.spec.ts" time="62.538">
+<properties>
+<property name="lead-frames" value="seed 2: 15 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)">
+</property>
+<property name="lead-window" value="seed 2 banner 1 at 5632 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 2 at 8640 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 3 at 12240 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 4 at 15290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 5 at 18290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 6 at 21290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 7 at 24290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 8 at 27290 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 9 at 30290 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 10 at 39390 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 11 at 42390 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 12 at 45399 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 13 at 51240 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 14 at 54424 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 2 banner 15 at 57424 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+</properties>
+<system-out>
+<![CDATA[seed 2: 15 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)
+seed 2 banner 1 at 5632 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 2 at 8640 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 3 at 12240 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 4 at 15290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 5 at 18290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 6 at 21290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 7 at 24290 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 8 at 27290 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 9 at 30290 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 10 at 39390 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 11 at 42390 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 12 at 45399 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 13 at 51240 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 14 at 54424 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 15 at 57424 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-20 b lead-change frames, seed 3 (reported, not asserted)" classname="lead-frames.spec.ts" time="61.43">
+<properties>
+<property name="lead-frames" value="seed 3: 15 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)">
+</property>
+<property name="lead-window" value="seed 3 banner 1 at 5459 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 2 at 8467 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 3 at 11467 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 4 at 17951 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 5 at 20959 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 6 at 23959 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 7 at 26959 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 8 at 30866 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 9 at 33867 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 10 at 36867 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 11 at 42117 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 12 at 45126 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 13 at 51001 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 14 at 54009 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+<property name="lead-window" value="seed 3 banner 15 at 57017 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames">
+</property>
+</properties>
+<system-out>
+<![CDATA[seed 3: 15 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)
+seed 3 banner 1 at 5459 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 2 at 8467 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 3 at 11467 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 4 at 17951 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 3 banner 5 at 20959 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 3 banner 6 at 23959 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 7 at 26959 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 3 banner 8 at 30866 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 3 banner 9 at 33867 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 10 at 36867 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 11 at 42117 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 12 at 45126 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 13 at 51001 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 14 at 54009 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 15 at 57017 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="qa-find-200.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="8" failures="0" skipped="0" time="28.803" errors="0">
+<testcase name="TC-10: &quot;148&quot; lists runner 148 first" classname="qa-find-200.spec.ts" time="3.611">
+</testcase>
+<testcase name="TC-10: &quot;Người chạy 148&quot; lists runner 148 first" classname="qa-find-200.spec.ts" time="3.594">
+</testcase>
+<testcase name="TC-10: &quot;nguoi chay 148&quot; lists runner 148 first" classname="qa-find-200.spec.ts" time="3.602">
+</testcase>
+<testcase name="TC-10: &quot;Runner 148&quot; lists runner 148 first" classname="qa-find-200.spec.ts" time="3.608">
+</testcase>
+<testcase name="TC-10: &quot;lan a&quot; includes runner 148 among the name matches" classname="qa-find-200.spec.ts" time="3.602">
+</testcase>
+<testcase name="TC-10: &quot;201&quot; gives name matches or none, never a runner 201" classname="qa-find-200.spec.ts" time="3.574">
+</testcase>
+<testcase name="TC-Q14: runner 148 and the runner named &quot;148&quot; both list, number match first, at most 10 rows" classname="qa-find-200.spec.ts" time="3.602">
+</testcase>
+<testcase name="TC-Q14: &quot;007&quot; and &quot;Runner  7&quot; are runner 7; &quot;0&quot; gives no number match" classname="qa-find-200.spec.ts" time="3.61">
+</testcase>
+</testsuite>
+<testsuite name="qa-handlers.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="1" failures="0" skipped="0" time="3.579" errors="0">
+<testcase name="TC-04: host onblur/onfocus survive destroy, and a second mount and destroy" classname="qa-handlers.spec.ts" time="3.579">
+</testcase>
+</testsuite>
+<testsuite name="qa-harness.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="9" failures="0" skipped="0" time="299.889" errors="0">
+<testcase name="TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080" classname="qa-harness.spec.ts" time="61.733">
+<system-out>
+<![CDATA[PERF seed 1: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":27214573,"drawnMean":82.1015037593985,"drawnMin":13,"visibleTagsMean":20.83718912666281,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9979757085020243,"over50OtherFrames":3334,"leaderFollowed50Share":0,"followedXShare":0.9829746225505943,"longestPanMs":383.80000001192093,"sceneryTextureBytes":0,"racingFrames":3458,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.037916063675832126,"mostCoveredMeanShare":0.007246376811594203,"mostCoveredRunners":138,"visibleTagsMax":34,"leadChanges":37,"leadBanners":12,"packSpreadMean":0.009229337487914269,"packSpreadAt90":0.015728795901287174,"leadWindows":[{"atMs":5359.1,"frames":[16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.600000000000364,16.599999999999454,16.800000000000182,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.599999999999454,16.700000000000728,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818],"worstMs":16.800000000000182,"over33":0,"longestRun33":0},{"atMs":8359,"frames":[16.600000000000364,16.700000000000728,16.599999999998545,16.80000000000109,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":12375.5,"frames":[16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.599999999998545,16.80000000000109,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":15392.1,"frames":[16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.69999999999891,16.600000000000364,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":19825.3,"frames":[16.799999999999272,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.599999999998545,16.799999999999272,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.599999999998545,16.799999999999272,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.799999999999272,16.600000000002183],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":33758,"frames":[16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.700000000004366,16.599999999998545,16.69999999999709],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":37857.8,"frames":[16.700000000004366,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366,16.799999999995634,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":40874.4,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.799999999995634],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":43891,"frames":[16.69999999999709,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.80000000000291,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":46890.8,"frames":[16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.80000000000291,16.5,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":50690.6,"frames":[16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.599999999998545,16.80000000000291,16.5,16.69999999999709,16.80000000000291,16.599999999998545,16.599999999998545,16.700000000004366],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":53690.6,"frames":[16.69999999999709,16.700000000004366,16.5,16.69999999999709,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.5,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0}]}
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080" classname="qa-harness.spec.ts" time="61.777">
+<system-out>
+<![CDATA[PERF seed 2: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":2,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":32001082,"drawnMean":89.55767012687429,"drawnMin":17,"visibleTagsMean":20.391003460207614,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":1,"over50OtherFrames":3459,"leaderFollowed50Share":0,"followedXShare":0.9770041520281061,"longestPanMs":383.5,"sceneryTextureBytes":0,"racingFrames":3468,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.052191464821222604,"mostCoveredMeanShare":0.00684931506849315,"mostCoveredRunners":146,"visibleTagsMax":28,"leadChanges":33,"leadBanners":15,"packSpreadMean":0.009254265788196665,"packSpreadAt90":0.01361801645709304,"leadWindows":[{"atMs":5335.3,"frames":[16.699999999999818,16.599999999999454,16.700000000000728,16.599999999999454,16.699999999999818,16.700000000000728,16.599999999999454,16.699999999999818,16.700000000000728,16.599999999999454,16.800000000000182,16.699999999999818,16.600000000000364,16.699999999999818,16.600000000000364,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.599999999999454],"worstMs":16.800000000000182,"over33":0,"longestRun33":0},{"atMs":8351.9,"frames":[16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000000364,16.80000000000109,16.599999999998545,16.600000000000364,16.80000000000109,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":11951.7,"frames":[16.700000000000728,16.599999999998545,16.80000000000109,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.80000000000109,16.5,16.799999999999272,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":15001.6,"frames":[16.700000000000728,16.69999999999891,16.600000000000364,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.799999999999272,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":18018.1,"frames":[16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":21018,"frames":[16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.80000000000291,16.599999999998545,16.599999999998545],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":24034.5,"frames":[16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.799999999999272,16.5,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.5,16.700000000000728,16.700000000000728,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":27051.1,"frames":[16.599999999998545,16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.599999999998545,16.700000000000728,16.799999999999272,16.599999999998545,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.599999999998545,16.799999999999272,16.600000000002183,16.599999999998545,16.799999999999272,16.600000000002183,16.69999999999709,16.600000000002183],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":30050.9,"frames":[16.600000000002183,16.799999999999272,16.599999999998545,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.599999999998545,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":39100.6,"frames":[16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.80000000000291,16.5,16.80000000000291,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":42117.1,"frames":[16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":45133.7,"frames":[16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366],"worstMs":16.700000000004366,"over33":0,"longestRun33":0},{"atMs":50950.1,"frames":[16.69999999999709,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.599999999998545,16.69999999999709,16.599999999998545],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":54133.3,"frames":[16.700000000004366,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":57133.2,"frames":[16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.799999999995634,16.700000000004366,16.599999999998545,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366],"worstMs":16.799999999995634,"over33":0,"longestRun33":0}]}
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080" classname="qa-harness.spec.ts" time="61.751">
+<system-out>
+<![CDATA[PERF seed 3: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":2,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":21978404,"drawnMean":79.6296834156259,"drawnMin":11,"visibleTagsMean":19.49375544583212,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9933197792622713,"over50OtherFrames":3325,"leaderFollowed50Share":0,"followedXShare":0.9622702354079329,"longestPanMs":383.69999998807907,"sceneryTextureBytes":0,"racingFrames":3443,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.046471100784199824,"mostCoveredMeanShare":0.0070921985815602835,"mostCoveredRunners":141,"visibleTagsMax":31,"leadChanges":46,"leadBanners":15,"packSpreadMean":0.010450139264369461,"packSpreadAt90":0.017966594552508486,"leadWindows":[{"atMs":5339.8,"frames":[16.600000000000364,16.699999999999818,16.600000000000364,16.799999999999272,16.600000000000364,16.699999999999818,16.600000000000364,16.800000000000182,16.599999999999454,16.600000000000364,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.799999999999272,16.600000000000364,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.600000000000364,16.600000000000364,16.699999999999818,16.699999999999818],"worstMs":16.800000000000182,"over33":0,"longestRun33":0},{"atMs":8339.7,"frames":[16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.69999999999891,16.5,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":11339.6,"frames":[16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.799999999999272,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":17822.6,"frames":[16.599999999998545,16.80000000000291,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":20839.3,"frames":[16.799999999999272,16.5,16.700000000000728,16.799999999999272,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.599999999998545,16.799999999999272,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.5,16.799999999999272,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.5,16.799999999999272,16.600000000002183,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.799999999999272,16.600000000002183,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":23839.1,"frames":[16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":26855.6,"frames":[16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.700000000000728,16.5,16.69999999999709,16.80000000000291,16.599999999998545,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":30738.8,"frames":[16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":33755.3,"frames":[16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.80000000000291,16.5,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.799999999995634,16.5,16.80000000000291,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":36755.2,"frames":[16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":41988.4,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.799999999995634,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":45004.9,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709],"worstMs":16.700000000004366,"over33":0,"longestRun33":0},{"atMs":50871.3,"frames":[16.60000000000582,16.69999999999709,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":53887.9,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":56887.8,"frames":[16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.599999999998545,16.69999999999709,16.599999999998545,16.80000000000291,16.69999999999709,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0}]}
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused" classname="qa-harness.spec.ts" time="1.085">
+</testcase>
+<testcase name="TC-Q13 one runner: one name tag, one row, wins" classname="qa-harness.spec.ts" time="31.418">
+</testcase>
+<testcase name="TC-Q14 never more than 50 name tags (row 36) over a 200-runner race" classname="qa-harness.spec.ts" time="21.076">
+</testcase>
+<testcase name="TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127)" classname="qa-harness.spec.ts" time="0.257">
+</testcase>
+<testcase name="TC-Q11 every strip fails: race runs on the placeholder, one warning per role" classname="qa-harness.spec.ts" time="60.277">
+</testcase>
+<testcase name="TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once" classname="qa-harness.spec.ts" time="0.515">
+</testcase>
+</testsuite>
+<testsuite name="qa-hide-show.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="1" failures="0" skipped="0" time="5.258" errors="0">
+<testcase name="TC-02: hide, show, blur, focus reach Phaser; its loop stays stopped; the arena keeps stepping" classname="qa-hide-show.spec.ts" time="5.258">
+</testcase>
+</testsuite>
+<testsuite name="qa-theme-art.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="12" failures="0" skipped="0" time="258.079" errors="0">
+<testcase name="TC-02, TC-Q19: listed, failed and unlisted roles; then Normal uses only art/sprites" classname="qa-theme-art.spec.ts" time="76.236">
+</testcase>
+<testcase name="TC-Q05, TC-Q06: index.json 404 lists no role; every role loads its normal set" classname="qa-theme-art.spec.ts" time="0.689">
+</testcase>
+<testcase name="TC-Q05, TC-Q06: index.json an object lists no role; every role loads its normal set" classname="qa-theme-art.spec.ts" time="0.695">
+</testcase>
+<testcase name="TC-Q05, TC-Q06: index.json not JSON lists no role; every role loads its normal set" classname="qa-theme-art.spec.ts" time="0.667">
+</testcase>
+<testcase name="TC-Q05, TC-Q06: index.json an array of numbers lists no role; every role loads its normal set" classname="qa-theme-art.spec.ts" time="0.665">
+</testcase>
+<testcase name="TC-Q07: a listed role whose theme and normal strips both fail gets the placeholder, logged once" classname="qa-theme-art.spec.ts" time="0.351">
+</testcase>
+<testcase name="TC-Q08: picks during a load drop the older answers; the same pick twice requests nothing" classname="qa-theme-art.spec.ts" time="55.531">
+</testcase>
+<testcase name="TC-Q09: the find list and the podium follow the theme folder" classname="qa-theme-art.spec.ts" time="38.513">
+</testcase>
+<testcase name="TC-Q10: data-scene-theme names christmas at load, then normal after a pick and a deal" classname="qa-theme-art.spec.ts" time="6.294">
+</testcase>
+<testcase name="TC-Q11: at 50 Mbps, strips ready within 10 s of a deal after 30 s, and of a pick; ≤ 780 + 4 per fallback" classname="qa-theme-art.spec.ts" time="36.88">
+<system-out>
+<![CDATA[TC-Q11 e: ready 41 ms after the deal
+TC-Q11: 780 role strips and 4 placeholder strips at load
+TC-Q11 d: ready 3348 ms after the pick
+]]>
+</system-out>
+</testcase>
+<testcase name="TC-Q14: a Christmas race requests no concept sheet and nothing from art/work" classname="qa-theme-art.spec.ts" time="38.202">
+</testcase>
+<testcase name="TC-Q15: after a pick of Normal, no request goes to art/themes" classname="qa-theme-art.spec.ts" time="3.356">
+</testcase>
+</testsuite>
+<testsuite name="qa-theme-fairness.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="4" failures="0" skipped="0" time="94.675" errors="0">
+<testcase name="TC-07: seed 1: Normal and Christmas give one call log and one hash log" classname="qa-theme-fairness.spec.ts" time="5.995">
+</testcase>
+<testcase name="TC-07: seed 2: Normal and Christmas give one call log and one hash log" classname="qa-theme-fairness.spec.ts" time="6.031">
+</testcase>
+<testcase name="TC-07: seed 3: Normal and Christmas give one call log and one hash log" classname="qa-theme-fairness.spec.ts" time="6.121">
+</testcase>
+<testcase name="TC-Q20: in the app, the same seed and names give the same finishers in the same places under Normal and Christmas" classname="qa-theme-fairness.spec.ts" time="76.528">
+</testcase>
+</testsuite>
+<testsuite name="qa-theme-landscape.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="8.306" errors="0">
+<testcase name="TC-04: the app draws Christmas by default and Normal after a pick; the two start lines differ" classname="qa-theme-landscape.spec.ts" time="1.349">
+</testcase>
+<testcase name="TC-05: Christmas at the start line, two captures 1 s apart differ (snow falls)" classname="qa-theme-landscape.spec.ts" time="4.87">
+</testcase>
+<testcase name="TC-05: Christmas at the start line, two captures 1 s apart are equal under reduced motion" classname="qa-theme-landscape.spec.ts" time="2.087">
+</testcase>
+</testsuite>
+<testsuite name="qa-theme-picker.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="8" failures="0" skipped="0" time="125.438" errors="0">
+<testcase name="TC-01: Christmas is picked on a fresh load; labels follow the interface language" classname="qa-theme-picker.spec.ts" time="3.43">
+</testcase>
+<testcase name="TC-Q01: a reload picks Christmas again; nothing is stored or put in the URL" classname="qa-theme-picker.spec.ts" time="0.477">
+</testcase>
+<testcase name="TC-Q02: the pick survives Race again and New race" classname="qa-theme-picker.spec.ts" time="73.738">
+</testcase>
+<testcase name="TC-Q03: the picker is not reachable while racing, and the pick holds after the race" classname="qa-theme-picker.spec.ts" time="37.256">
+</testcase>
+<testcase name="TC-Q04: own row after the music row, nothing clipped, VI and EN at 1280x720" classname="qa-theme-picker.spec.ts" time="3.393">
+</testcase>
+<testcase name="TC-Q04: own row after the music row, nothing clipped, VI and EN at 1920x1080" classname="qa-theme-picker.spec.ts" time="3.465">
+</testcase>
+<testcase name="TC-Q16: the app has no theme URL parameter" classname="qa-theme-picker.spec.ts" time="3.294">
+</testcase>
+<testcase name="TC-Q18: Tab from the music select lands on the picker, which has an accessible name" classname="qa-theme-picker.spec.ts" time="0.385">
+</testcase>
+</testsuite>
+<testsuite name="qa-theme-tags.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="13.407" errors="0">
+<testcase name="TC-06: under Christmas the arena root has data-rim; tags and find rows carry a 1 px #C9C3EE rim" classname="qa-theme-tags.spec.ts" time="6.7">
+</testcase>
+<testcase name="TC-Q12: under Normal there is no data-rim and no rim" classname="qa-theme-tags.spec.ts" time="6.707">
+</testcase>
+</testsuite>
+<testsuite name="race-layout.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="12" failures="0" skipped="0" time="460.454" errors="0">
+<testcase name="(a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1280x720, one ranked list" classname="race-layout.spec.ts" time="33.486">
+<system-out>
+<![CDATA[AC-FE-26 a 1280x720: {"Ready":{"race":0.8406944444444444,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+]]>
+</system-out>
+</testcase>
+<testcase name="(a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1920x1080, one ranked list" classname="race-layout.spec.ts" time="33.541">
+<system-out>
+<![CDATA[AC-FE-26 a 1920x1080: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101 (leader followed)" classname="race-layout.spec.ts" time="61.61">
+<system-out>
+<![CDATA[AC-FE-26 seed 101: over20Share 1 over50OtherFrames 3370 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.97536 longestPanMs 383.30000001192093 drawnMean 92.74804969661947 racingFrames 3461
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202 (leader followed)" classname="race-layout.spec.ts" time="62.617">
+<system-out>
+<![CDATA[AC-FE-26 seed 202: over20Share 0.9942676984809401 over50OtherFrames 3257 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9826142949130715 longestPanMs 384 drawnMean 79.32416165090284 racingFrames 3489
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303 (leader followed)" classname="race-layout.spec.ts" time="61.647">
+<system-out>
+<![CDATA[AC-FE-26 seed 303: over20Share 1 over50OtherFrames 3474 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9710238248551192 longestPanMs 383.80000001192093 drawnMean 96.28066647515082 racingFrames 3481
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101&amp;find=5" classname="race-layout.spec.ts" time="61.628">
+<system-out>
+<![CDATA[AC-FE-26 seed 101&find=5: over20Share 1 over50OtherFrames 3460 leaderFollowed50Share 0.05632115038945476 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.69999998807907 drawnMean 189.0543352601156 racingFrames 3460
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202&amp;find=5" classname="race-layout.spec.ts" time="62.627">
+<system-out>
+<![CDATA[AC-FE-26 seed 202&find=5: over20Share 1 over50OtherFrames 3489 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9972170686456401 longestPanMs 383.19999998807907 drawnMean 198.8750358268845 racingFrames 3489
+]]>
+</system-out>
+</testcase>
+<testcase name="(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303&amp;find=5" classname="race-layout.spec.ts" time="61.609">
+<system-out>
+<![CDATA[AC-FE-26 seed 303&find=5: over20Share 1 over50OtherFrames 3481 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.19999998807907 drawnMean 190.53634013214594 racingFrames 3481
+]]>
+</system-out>
+</testcase>
+<testcase name="V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1920x1080" classname="race-layout.spec.ts" time="4.069">
+</testcase>
+<testcase name="V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1280x720" classname="race-layout.spec.ts" time="3.582">
+</testcase>
+<testcase name="V-02 on the app: the bottom band&apos;s texts sit inside the band at 1920x1080" classname="race-layout.spec.ts" time="7.012">
+</testcase>
+<testcase name="V-02 on the app: the bottom band&apos;s texts sit inside the band at 1280x720" classname="race-layout.spec.ts" time="7.026">
+</testcase>
+</testsuite>
+<testsuite name="theme-art.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="41.567" errors="0">
+<testcase name="AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal" classname="theme-art.spec.ts" time="3.482">
+</testcase>
+<testcase name="AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps" classname="theme-art.spec.ts" time="7.254">
+<system-out>
+<![CDATA[AC-FE-03 d: Normal strips ready 3304 ms after the pick; 780 strip requests
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 30 s on Setup: every strip ready within 10 s" classname="theme-art.spec.ts" time="30.831">
+<system-out>
+<![CDATA[AC-FE-03 e: Christmas strips ready 133 ms after Deal the roles
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="theme-landscape.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="3" failures="0" skipped="0" time="8.042" errors="0">
+<testcase name="normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080)" classname="theme-landscape.spec.ts" time="2.446">
+</testcase>
+<testcase name="gate: the landscape gate pack, 7 views under Christmas with and without reduced motion" classname="theme-landscape.spec.ts" time="2.259">
+</testcase>
+<testcase name="reduced: under Christmas and reduced motion, the canvas holds still on the start line (no flake, star or light moves)" classname="theme-landscape.spec.ts" time="3.337">
+</testcase>
+</testsuite>
+<testsuite name="toggles-race-only.spec.ts" timestamp="2026-12-23T03:57:17.633Z" hostname="" tests="2" failures="0" skipped="0" time="45.347" errors="0">
+<testcase name="toggles: absent on Rules, Setup and Reveal; shown from the start line to Finishing; absent on Verification, the Podium and Results" classname="toggles-race-only.spec.ts" time="38.632">
+</testcase>
+<testcase name="toggles: absent on Cancelled; the stop path keeps the language" classname="toggles-race-only.spec.ts" time="6.715">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,278 @@
+diff --git a/e2e/scene-hash.ts b/e2e/scene-hash.ts
+new file mode 100644
+index 0000000..725ddc0
+--- /dev/null
++++ b/e2e/scene-hash.ts
+@@ -0,0 +1,55 @@
++// WI-20261222-01 FAQ Q-09 (AC-FE-04 b, A-559): the canvas box's sha256 at 7 course views, harness, reduced motion,
++// 1920x1080, HTML overlay hidden. A Playwright screenshot, not canvas.toDataURL(): the arena is WebGL without
++// preserveDrawingBuffer, so toDataURL would read a cleared buffer. Works at the merge base (no theme parameter: Normal).
++import { expect, type Page } from '@playwright/test';
++import { createHash } from 'node:crypto';
++import { waitFrames } from './helpers';
++
++/** S1 to S5, the bridge and the finish, as journey-scenery.spec.ts places them. */
++export const VIEWS = { s1: 0.1, s2: 0.3, s3: 0.45, bridge: 0.5, s4: 0.7, s5: 0.9, finish: 0.99 } as const;
++export type ViewName = keyof typeof VIEWS;
++
++export async function openScene(page: Page, query = '', reduced = true): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++  await page.goto(`arena.html?n=40&seed=7&clock=60&lang=vi&hold=1${query}`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++  await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
++}
++
++/** The canvas box's PNG at one course share. */
++export async function captureView(page: Page, center: number | null): Promise<Buffer> {
++  if (center !== null) await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
++  await waitFrames(page, 3);
++  const box = (await page.locator('#arena canvas').boundingBox())!;
++  return page.screenshot({ clip: box });
++}
++
++export const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
++
++/** Distinct RGB colours in a PNG, decoded in the page (a cleared buffer has one). */
++export async function distinctColours(page: Page, png: Buffer): Promise<number> {
++  return page.evaluate(async (b64) => {
++    const img = new Image();
++    img.src = `data:image/png;base64,${b64}`;
++    await img.decode();
++    const c = new OffscreenCanvas(img.width, img.height);
++    const g = c.getContext('2d')!;
++    g.drawImage(img, 0, 0);
++    const d = g.getImageData(0, 0, img.width, img.height).data;
++    const set = new Set<number>();
++    for (let i = 0; i < d.length && set.size < 64; i += 4) set.add((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!);
++    return set.size;
++  }, png.toString('base64'));
++}
++
++export async function sceneHashes(page: Page, query = ''): Promise<Record<ViewName, string>> {
++  await openScene(page, query);
++  const out = {} as Record<ViewName, string>;
++  for (const [name, c] of Object.entries(VIEWS) as [ViewName, number][]) {
++    const png = await captureView(page, c);
++    expect(await distinctColours(page, png), `${name}: not a cleared buffer`).toBeGreaterThanOrEqual(8);
++    out[name] = sha256(png);
++  }
++  return out;
++}
+diff --git a/e2e/theme-landscape.spec.ts b/e2e/theme-landscape.spec.ts
+new file mode 100644
+index 0000000..307711a
+--- /dev/null
++++ b/e2e/theme-landscape.spec.ts
+@@ -0,0 +1,17 @@
++// WI-20261222-01 landscape by theme. normal (AC-FE-04 b, A-559): under Normal the 7 views hash as at the merge base.
++// SCENE_HASH_RECORD=1 writes the record instead (T-FE-01, run once on the merge base's build).
++import { expect, test } from '@playwright/test';
++import { readFileSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { sceneHashes } from './scene-hash';
++
++const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
++
++test('normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080)', async ({ page }) => {
++  const got = await sceneHashes(page);
++  if (process.env.SCENE_HASH_RECORD) {
++    writeFileSync(RECORD, `${JSON.stringify(got, null, 2)}\n`);
++    return;
++  }
++  expect(got).toEqual(JSON.parse(readFileSync(RECORD, 'utf8')));
++});
+diff --git a/src/arena/scenery-draw.ts b/src/arena/scenery-draw.ts
+index 9c562b1..8428c2b 100644
+--- a/src/arena/scenery-draw.ts
++++ b/src/arena/scenery-draw.ts
+@@ -3,7 +3,7 @@
+ // Task 7.a (AC-FE-04 a): S2, the S2-to-S3 blend, S3, the halfway bridge, the egret and the sampan. After Virgo's go
+ // (2026-12-17): S1, S4 and S5, the arches, their details and the finish confetti (T-FE-06 to T-FE-08).
+ import type Phaser from 'phaser';
+-import { hex, SCENE, type SettingPalette } from '../styles/scene';
++import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
+ import { ambientAt, anchorsIn, type Ambient } from './ambient';
+ import { baselineY, ROWS } from './draw';
+ import { screenX, worldAt, type View } from './camera';
+@@ -32,15 +32,15 @@ export const COLOR = {
+   hillFar: 0xd99a74,
+   roof: 0xa8524a,
+   wall: 0xf3d9b8,
+-  treeDark: 0x3f7f56,
+-  flower: 0xffd23f,
+-  tree: 0x4f9a68,
+-  fence: 0x8a5a3a,
+-  field: 0x6dbe8b,
+-  road: 0xc98b5a,
+-  roadDark: 0xb87c4d,
+-  speck: 0x9c6a42,
+-  laneLine: 0xe8c39a,
++  treeDark: hex(SCENERY_COLORS.treeDark),
++  flower: hex(SCENERY_COLORS.flower),
++  tree: hex(SCENERY_COLORS.tree),
++  fence: hex(SCENERY_COLORS.fence),
++  field: hex(SCENERY_COLORS.field),
++  road: hex(SCENERY_COLORS.road),
++  roadDark: hex(SCENERY_COLORS.roadDark),
++  speck: hex(SCENERY_COLORS.speck),
++  laneLine: hex(SCENERY_COLORS.laneLine),
+   density: 0x8f86d6,
+   muted: 0xc9c3ee,
+   signal: 0xffd23f,
+diff --git a/src/styles/scene.ts b/src/styles/scene.ts
+index 192ddd2..260c6bc 100644
+--- a/src/styles/scene.ts
++++ b/src/styles/scene.ts
+@@ -61,5 +61,22 @@ export const SCENE = {
+   confetti: ['#D94A3A', '#F29A3A', '#5AA0D0', '#FFFFFF', '#8062A8'],
+ } as const satisfies { s1: SettingPalette; s2: SettingPalette; s3: SettingPalette; s4: SettingPalette; s5: SettingPalette } & Record<string, unknown>;
+ 
++/**
++ * The nine scenery colours a theme may change (WI-20261222-01 FR-186); scenery-draw.ts COLOR reads these, and the Normal
++ * theme carries them as they are.
++ */
++export const SCENERY_COLORS = {
++  treeDark: '#3F7F56',
++  tree: '#4F9A68',
++  flower: '#FFD23F',
++  fence: '#8A5A3A',
++  field: '#6DBE8B',
++  road: '#C98B5A',
++  roadDark: '#B87C4D',
++  speck: '#9C6A42',
++  laneLine: '#E8C39A',
++} as const;
++export type SceneryColors = Record<keyof typeof SCENERY_COLORS, string>;
++
+ /** '#RRGGBB' to the 0xRRGGBB number Phaser's graphics take. */
+ export const hex = (c: string): number => parseInt(c.slice(1), 16);
+diff --git a/src/styles/themes.test.ts b/src/styles/themes.test.ts
+new file mode 100644
+index 0000000..ff7fae4
+--- /dev/null
++++ b/src/styles/themes.test.ts
+@@ -0,0 +1,36 @@
++import { describe, expect, it } from 'vitest';
++import { COLOR } from '../arena/scenery-draw';
++import { SCENE, hex } from './scene';
++import { defaultTheme, THEMES, themeById } from './themes';
++
++const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim'];
++const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
++
++describe('theme list (WI-20261222-01)', () => {
++  it('AC-FE-01 a: normal and christmas with every FR-172/FR-186 field; exactly one default, christmas (Q-125)', () => {
++    expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas']);
++    for (const t of THEMES) {
++      expect(Object.keys(t).sort()).toEqual([...FIELDS].sort());
++      expect(t.palettes).toHaveLength(5);
++      expect(Object.keys(t.colors).sort()).toEqual([...NINE].sort());
++      expect(Object.keys(t.decor).sort()).toEqual(['arch', 'lights', 'snow', 'snowCaps', 'stars', 'trees']);
++      expect(t.label.en && t.label.vi).toBeTruthy();
++    }
++    expect(THEMES.filter((t) => t.isDefault).map((t) => t.id)).toEqual(['christmas']);
++    expect(defaultTheme().id).toBe('christmas');
++    expect(themeById('normal')?.folder).toBe('art/sprites');
++    expect(themeById('christmas')?.folder).toBe('art/themes/christmas');
++    expect(themeById('nope')).toBeUndefined();
++    expect(themeById('normal')?.label).toEqual({ en: 'Normal', vi: 'Thường' });
++    expect(themeById('christmas')?.label).toEqual({ en: 'Christmas', vi: 'Giáng Sinh' });
++  });
++
++  it("AC-FE-04 a: Normal's palettes deep-equal SCENE.s1 to s5, its nine colours equal COLOR; no decoration, no rim", () => {
++    const n = themeById('normal')!;
++    expect(n.palettes).toEqual([SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5]);
++    for (const k of NINE) expect(hex(n.colors[k]), k).toBe(COLOR[k]);
++    expect(Object.values(n.decor).some(Boolean)).toBe(false);
++    expect(n.decorColors).toBeNull();
++    expect(n.tagRim).toBe(false);
++  });
++});
+diff --git a/src/styles/themes.ts b/src/styles/themes.ts
+new file mode 100644
+index 0000000..812c5e1
+--- /dev/null
++++ b/src/styles/themes.ts
+@@ -0,0 +1,81 @@
++// The theme list (WI-20261222-01 FR-172, FR-186, NFR-80): every theme the setup picker offers, as data. A theme that
++// reuses the existing decorations needs only a new entry here and its art folder; a new decoration kind needs new code.
++// The only file in src/ (tests aside) that names a theme other than Normal (AC-FE-01 c).
++import { SCENE, SCENERY_COLORS, type SceneryColors, type SettingPalette } from './scene';
++
++/** The landscape parts a theme may switch on (FR-186); each falls back to Normal alone (FR-187, AC-FE-15). */
++export interface DecorSwitches {
++  snowCaps: boolean;
++  stars: boolean;
++  trees: boolean;
++  lights: boolean;
++  arch: boolean;
++  snow: boolean;
++}
++
++/** The decorations' own colours: caps and flakes, stars, trees, string lights and the arch's garland, wreath and bow. */
++export interface DecorColors {
++  snow: string;
++  star: string;
++  tree: string;
++  trunk: string;
++  lights: readonly string[];
++  garland: string;
++  bow: string;
++}
++
++export interface Theme {
++  id: string;
++  label: { en: string; vi: string };
++  /** Under the site base: `art/sprites` for Normal (FR-172), `art/themes/<id>` otherwise. */
++  folder: string;
++  isDefault: boolean;
++  /** S1 to S5. */
++  palettes: readonly [SettingPalette, SettingPalette, SettingPalette, SettingPalette, SettingPalette];
++  colors: SceneryColors;
++  decor: DecorSwitches;
++  /** Null when the theme has no decoration (Normal). */
++  decorColors: DecorColors | null;
++  /** FR-188: a 1 px #C9C3EE rim on tags, chips and mark plates. */
++  tagRim: boolean;
++}
++
++export const NORMAL_FOLDER = 'art/sprites';
++const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
++
++const NORMAL: Theme = {
++  id: 'normal',
++  label: { en: 'Normal', vi: 'Thường' },
++  folder: NORMAL_FOLDER,
++  isDefault: false,
++  palettes: [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5],
++  colors: SCENERY_COLORS,
++  decor: OFF,
++  decorColors: null,
++  tagRim: false,
++};
++
++/** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */
++const CHRISTMAS: Theme = {
++  id: 'christmas',
++  label: { en: 'Christmas', vi: 'Giáng Sinh' },
++  folder: 'art/themes/christmas',
++  isDefault: true,
++  palettes: [
++    { sky: ['#0A0F2C', '#101838', '#172045'], far: ['#4A5578', '#38425F'], ground: ['#DCE4F0', '#DCE4F0'], props: ['#B9A58C', '#6E2E2E', '#A83A34', '#EDE8E0', '#5E3A38', '#1E4A32', '#4A3222'], fence: '#5E3E2C' },
++    { sky: ['#0B1230', '#111A3C', '#18234A'], far: ['#566488', '#424F70'], ground: ['#E2E9F3', '#D2DCEA'], props: ['#B4C0D4', '#2E4E6E', '#5A3A26', '#4A3A2A', '#1E4A32'], fence: '#5E4A30' },
++    { sky: ['#0A1232', '#0F1A40', '#16234E'], far: ['#5C6A8A', '#465473'], ground: ['#D6E0EE', '#E4EAF4'], props: ['#2A4A70', '#8FB8D6', '#1E4A32', '#4A3222'], fence: '#5A3A2A' },
++    { sky: ['#0C1428', '#121C34', '#182440'], far: ['#4E6070', '#3C4C5C'], ground: ['#D8E2EC', '#C8D6E2'], props: ['#1E3A1A', '#24502C'], fence: '#4E5A30' },
++    { sky: ['#160C2C', '#1E1238', '#281A44'], far: ['#5A3A50', '#48304A'], ground: ['#D8D0DC', '#D8D0DC'], props: ['#3A261C', '#D94A3A', '#F29A3A'], fence: '#5A3A2A' },
++  ],
++  colors: { treeDark: '#1E4A32', tree: '#24563A', flower: '#E8404A', fence: '#5E3E2C', field: '#E6ECF4', road: '#AEB8C8', roadDark: '#9EA9BB', speck: '#8693A8', laneLine: '#E4EAF2' },
++  decor: { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true },
++  decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A' },
++  tagRim: true,
++};
++
++export const THEMES: Theme[] = [NORMAL, CHRISTMAS];
++
++export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
++export const defaultTheme = (): Theme => THEMES.find((t) => t.isDefault)!;
++export const normalTheme = (): Theme => NORMAL;

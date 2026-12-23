@@ -1,0 +1,15 @@
+== check_sprites.py /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a54ae9d969326a250/art/work/staging/christmas
+/Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a54ae9d969326a250/art/work/staging/christmas: 0 role folders checked
+EXIT 0
+== theme_gates.py --check-sheets /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a54ae9d969326a250/art/work/staging/christmas
+PASS
+EXIT 0
+== theme_gates.py --check-hats /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a54ae9d969326a250/art/work/staging/christmas
+PASS
+EXIT 0
+== theme_gates.py --expect outfits /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a54ae9d969326a250/art/work/staging/christmas public/art/themes/christmas
+PASS
+EXIT 0
+== theme_gates.py --expect hats /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a54ae9d969326a250/art/work/staging/christmas public/art/themes/christmas
+PASS
+EXIT 0

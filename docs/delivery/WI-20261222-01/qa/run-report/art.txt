@@ -1,0 +1,80 @@
+== AC-FE-20
+ok   four strips written
+ok   rig and anim copied beside the strips
+ok   provenance: route code, model none, disclosure
+ok   plugin_qa keeps only the failed check
+ok   checker clauses (b) to (g) and (i) pass: []
+ok   refuses an existing set folder
+ok   no stage folder left behind
+ok   refuses another role's render folder
+ok   theme set adds theme, source_rig_sha256 and sheet_sha256
+ok   theme set leaves every other field unchanged
+ok   hat set has no sheet_sha256
+ok   refuses --theme without --source-rig
+self-test PASS
+ok   one hat group, inside head
+ok   hat transform per role
+ok   rig scale recorded 1.00
+ok   head pivot scaled about the anchor
+ok   root pivot (on the ground) unchanged
+ok   bones carry no transform
+ok   slots wrapped in the scale
+ok   rig scale recorded 0.90
+ok   refuses rig scale 0.89
+ok   refuses rig scale 1.01
+ok   refuses a rig that already wears the hat
+ok   refuses an existing output
+ok   refuses a rig with no head bone
+self-test PASS
+ok   one row per role
+ok   rig scale below 1.00 is noted
+ok   outfit row shows its concept sheet
+ok   normal idle shown at 4x
+ok   refuses an empty set dir
+self-test PASS
+ok   closing report gives 75 outfit and 120 hat roles, disjoint, 195 in all
+ok   the 75 are the roles with a concept sheet
+ok   --check passes when folders, index.json and gate rows agree
+ok   --check fails a gate row whose quote is not in handoff.md
+ok   --check fails a folder not in index.json
+ok   --check fails a folder with no gate row
+ok   --check fails a role over 15,000 B of WebP
+ok   --check fails a folder over 7,100,000 B
+ok   --check-sheets passes a matching sheet_sha256
+ok   --check-sheets fails a wrong sheet_sha256
+ok   --check-hats passes one hat inside head at scale 0.92
+ok   --check-hats fails a second hat outside head
+ok   --check-hats fails a hat outside head
+ok   --check-hats fails rig scale 0.85
+ok   --expect fails a missing role
+ok   --expect excuses a dropped role
+ok   --expect fails at 0 sets
+self-test PASS
+EXIT AC-FE-20 0
+== AC-FE-24
+public/art/themes/christmas: 195 role folders checked
+PASS
+PASS
+PASS
+public/art/themes/christmas: 195 role folders checked
+N=195 distinct characters passing every clause
+M=0 placeholder roles by ruling: -
+N+M=195 of 195
+webp total 1108972 bytes, run strips 301464 bytes, 0.2 s at 6.25 MB/s
+EXIT AC-FE-24 0
+== expect-outfits
+PASS
+EXIT expect-outfits 0
+== expect-hats
+PASS
+EXIT expect-hats 0
+== folder-bytes
+11392	public/art/themes/christmas
+7053724 B
+     195
+EXIT folder-bytes 0
+== AC-FE-25
+ledger      352 recorded 352
+EXIT AC-FE-25 0
+== AC-FE-16-frozen
+EXIT AC-FE-16-frozen 0

@@ -1,0 +1,247 @@
+== pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 4d ago)
+Lockfile is up to date, resolution step is skipped
+Done in 9ms using pnpm v12.6.0
+EXIT 0
+== pnpm typecheck
+$ tsc --noEmit
+EXIT 0
+== pnpm test
+$ vitest run
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  62 passed (62)
+      Tests  622 passed (622)
+   Start at  11:46:46
+   Duration  57.32s (tests 98%, transform 1%, import 1%)
+
+EXIT 0
+== pnpm build
+$ tsc --noEmit && vite build
+vite v8.4.1 building client environment for production...
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+transforming...
+✓ 81 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                        0.76 kB │ gzip:   0.36 kB
+dist/audio.html                                                        0.82 kB │ gzip:   0.48 kB
+dist/arena.html                                                        1.02 kB │ gzip:   0.55 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-CNlPk46_.woff       6.07 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DhIzd8Tb.woff       6.09 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-BZxKbt5V.woff       6.18 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff         6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff         6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff         6.89 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DYeBwlKR.woff2      7.63 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-A5AYRdjN.woff2      7.69 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-CpjukuLw.woff2      7.80 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2       11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2       12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2       12.46 kB
+dist/.vite/manifest.json                                              12.69 kB │ gzip:   1.17 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff             16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff             16.90 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff             17.01 kB
+dist/assets/barlow-condensed-latin-800-normal-e9GbPXiK.woff           18.72 kB
+dist/assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff           18.82 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff           18.89 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2            21.16 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2            22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2            22.15 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2          22.30 kB
+dist/assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2          22.44 kB
+dist/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2          22.46 kB
+dist/assets/role-roster-195-DrD0SzOE.json                             40.89 kB │ gzip:   8.17 kB
+dist/assets/engine-B1cGqzZH.css                                       16.39 kB │ gzip:   3.79 kB
+dist/assets/index-CTi8GJhw.css                                        20.24 kB │ gzip:   4.48 kB
+dist/assets/tunes-CtP2-0Ja.js                                          0.55 kB │ gzip:   0.30 kB
+dist/assets/modulepreload-polyfill-P2Xu9kJm.js                         0.67 kB │ gzip:   0.38 kB
+dist/assets/loader-BuPMDnPY.js                                         1.21 kB │ gzip:   0.70 kB
+dist/assets/audio-CmCvD5Pq.js                                          1.77 kB │ gzip:   0.93 kB
+dist/assets/audio-moTM-3Ub.js                                          2.82 kB │ gzip:   1.39 kB
+dist/assets/arena-CwFB8qKf.js                                         39.75 kB │ gzip:  11.89 kB
+dist/assets/index-BbbMeOkT.js                                         50.36 kB │ gzip:  18.51 kB
+dist/assets/engine-DYys1s0D.js                                     1,632.21 kB │ gzip: 444.53 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.73s
+EXIT 0
+== pnpm exec vitest run src/styles/themes.test.ts -t AC-FE-04
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+   Start at  11:47:46
+   Duration  108ms (import 41%, transform 39%, worker 11%, tests 9%)
+
+EXIT 0
+== pnpm exec vitest run src/arena/scenery-draw.test.ts -t AC-FE-09
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Start at  11:47:47
+   Duration  115ms (import 35%, transform 30%, tests 27%, worker 7%)
+
+EXIT 0
+== pnpm exec vitest run src/arena/assets.test.ts src/arena/residency.test.ts -t AC-FE-03
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed | 28 skipped (33)
+   Start at  11:47:47
+   Duration  108ms (tests 53%, import 24%, transform 15%, worker 7%)
+
+EXIT 0
+== pnpm exec playwright test e2e/theme-art.spec.ts --workers=2 --trace=off --reporter=list
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 3 tests using 1 worker
+
+  ✓  1 e2e/theme-art.spec.ts:37:1 › AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal (3.8s)
+AC-FE-03 d: Normal strips ready 3300 ms after the pick; 780 strip requests
+  ✓  2 e2e/theme-art.spec.ts:54:1 › AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps (7.8s)
+AC-FE-03 e: Christmas strips ready 42 ms after Deal the roles
+  ✓  3 e2e/theme-art.spec.ts:77:1 › AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 30 s on Setup: every strip ready within 10 s (30.8s)
+
+  3 passed (45.3s)
+EXIT 0
+== pnpm exec playwright test e2e/theme-landscape.spec.ts -g normal --workers=2 --trace=off --reporter=list
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/theme-landscape.spec.ts:11:1 › normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080) (2.5s)
+
+  1 passed (6.3s)
+EXIT 0
+== pnpm exec playwright test e2e/qa-theme-art.spec.ts -g 'TC-02|TC-Q09|TC-Q11|TC-Q15' --workers=2 --trace=off --reporter=list
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/qa-theme-art.spec.ts:17:1 › TC-02, TC-Q19: listed, failed and unlisted roles; then Normal uses only art/sprites (1.3m)
+  ✘  2 e2e/qa-theme-art.spec.ts:114:1 › TC-Q09: the find list and the podium follow the theme folder (8.6s)
+TC-Q11 e: ready 152 ms after the deal
+TC-Q11: 780 role strips and 4 placeholder strips at load
+TC-Q11 d: ready 3353 ms after the pick
+  ✓  3 e2e/qa-theme-art.spec.ts:143:1 › TC-Q11: at 50 Mbps, strips ready within 10 s of a deal after 30 s, and of a pick; ≤ 780 + 4 per fallback (37.1s)
+  ✓  4 e2e/qa-theme-art.spec.ts:181:1 › TC-Q15: after a pick of Normal, no request goes to art/themes (3.3s)
+
+
+  1) e2e/qa-theme-art.spec.ts:114:1 › TC-Q09: the find list and the podium follow the theme folder ─
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByTestId('find-result').first().locator('.ar-find-sprite')
+    Expected pattern: /art\/themes\/christmas\//
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('find-result').first().locator('.ar-find-sprite') with timeout 5000ms
+      - waiting for getByTestId('find-result').first().locator('.ar-find-sprite')
+
+
+      123 |   await page.getByTestId('find-input').fill('Người chạy 00');
+      124 |   const sprite = page.getByTestId('find-result').first().locator('.ar-find-sprite');
+    > 125 |   await expect(sprite).toHaveAttribute('style', /art\/themes\/christmas\//);
+          |                        ^
+      126 |   const mark = strips.length;
+      127 |   await raceToPodium(page);
+      128 |   await expect(screen(page, 'podium').locator('canvas.victory')).toHaveAttribute('data-source', 'role');
+        at /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/wi-20261222-01-int/e2e/qa-theme-art.spec.ts:125:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/qa-theme-art-TC-Q09-the-fi-e8ac4-ium-follow-the-theme-folder/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/qa-theme-art-TC-Q09-the-fi-e8ac4-ium-follow-the-theme-folder/error-context.md
+
+  1 failed
+    e2e/qa-theme-art.spec.ts:114:1 › TC-Q09: the find list and the podium follow the theme folder ──
+  3 passed (2.1m)
+EXIT 1
+== pnpm exec playwright test e2e/qa-theme-art.spec.ts -g TC-Q09 --repeat-each 3 --workers=2 --trace=off
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 3 tests using 2 workers
+
+  ✓  2 e2e/qa-theme-art.spec.ts:114:1 › TC-Q09: the find list and the podium follow the theme folder (39.5s)
+  ✓  1 e2e/qa-theme-art.spec.ts:114:1 › TC-Q09: the find list and the podium follow the theme folder (39.5s)
+  ✓  3 e2e/qa-theme-art.spec.ts:114:1 › TC-Q09: the find list and the podium follow the theme folder (38.8s)
+
+  3 passed (1.4m)
+EXIT 0
+== (after fix) pnpm exec playwright test e2e/qa-theme-art.spec.ts -g 'TC-02|TC-Q09|TC-Q11|TC-Q15' --workers=2 --trace=off
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/qa-theme-art.spec.ts:18:1 › TC-02, TC-Q19: listed, failed and unlisted roles; then Normal uses only art/sprites (1.3m)
+  ✓  2 e2e/qa-theme-art.spec.ts:115:1 › TC-Q09: the find list and the podium follow the theme folder (38.0s)
+TC-Q11 e: ready 50 ms after the deal
+TC-Q11: 780 role strips and 4 placeholder strips at load
+TC-Q11 d: ready 3351 ms after the pick
+  ✓  3 e2e/qa-theme-art.spec.ts:145:1 › TC-Q11: at 50 Mbps, strips ready within 10 s of a deal after 30 s, and of a pick; ≤ 780 + 4 per fallback (36.9s)
+  ✓  4 e2e/qa-theme-art.spec.ts:183:1 › TC-Q15: after a pick of Normal, no request goes to art/themes (3.4s)
+
+  4 passed (2.7m)
+EXIT 0

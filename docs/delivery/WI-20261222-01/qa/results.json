@@ -1,0 +1,337 @@
+{
+ "suite": "WI-20261222-01 QA (non-browser and lane cases)",
+ "environment": "feat/WI-20261222-01-int @ 3142dbc, macOS M4 Pro, Chrome",
+ "executed_by": "Claude (QA lane)",
+ "date": "2026-12-23",
+ "cases": [
+  {
+   "id": "TC-03",
+   "title": "Normal draws exactly as before (AC-FE-04, AC-FE-09)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest themes.test.ts -t AC-FE-04",
+     "expected": "exit 0",
+     "actual": "exit 0, 1 passed",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "grep COLOR.road arena.ts; vitest scenery-draw.test.ts -t AC-FE-09",
+     "expected": "no match; exit 0",
+     "actual": "exit 0, 2 passed",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "playwright theme-landscape.spec.ts -g normal (in the whole suite)",
+     "expected": "7 hashes equal merge base, >= 8 colours",
+     "actual": "passed in the 266-test run",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/run-report.md"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-04",
+   "title": "Christmas landscape and part fallback (AC-FE-05, 06, 14, 15, 26)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest decor.test.ts -t AC-FE-05 / -t AC-FE-06 / -t AC-FE-15; themes.test.ts -t AC-FE-26",
+     "expected": "exit 0 each",
+     "actual": "exit 0 each",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "theme-landscape.spec.ts -g gate; count art/work/landscape-gate/*.png",
+     "expected": "passes; 14 files",
+     "actual": "passed; 14 files",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/run-report.md"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "Look of the scene judged by Virgo at the landscape gate: all 4 parts approved (landscape-gate.md)."
+  },
+  {
+   "id": "TC-05",
+   "title": "Snow: lane unit part (AC-FE-07)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest decor.test.ts -t AC-FE-07; grep Math.random|Date.now|performance.now decor.ts",
+     "expected": "exit 0; no match",
+     "actual": "exit 0; no match",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-06",
+   "title": "Tag rim: contrast and canvas rims (AC-FE-08 b, canvas a)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest journey-contrast.test.ts; scenery-draw/arena-ring -t AC-FE-08",
+     "expected": "exit 0",
+     "actual": "exit 0 (13 + 2 passed)",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-07",
+   "title": "Fairness seam (AC-FE-11 b)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest src/app/seam.test.ts",
+     "expected": "exit 0",
+     "actual": "exit 0, 22 passed",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-08",
+   "title": "Frame rate under Christmas, reference M4 Pro (AC-FE-13)",
+   "priority": "high",
+   "preconditions": "headed Chrome with GPU, PERF=1, load average about 8",
+   "steps": [
+    {
+     "n": 1,
+     "action": "PERF=1 PERF_REPORT=<qa>/frame-rate-christmas-qa.md playwright test e2e/app-perf.spec.ts",
+     "expected": "3 seeds, median >= 55, 1% low >= 45",
+     "actual": "seeds 1-3: median 120.5, 1% low 106.4 fps; exit 0",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/frame-rate-christmas-qa.md"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-09",
+   "title": "Only gated sets ship; normal sets untouched (AC-FE-24, AC-FE-25)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-24 chain with --handoff <main handoff.md>",
+     "expected": "exit 0",
+     "actual": "exit 0; folder 7,053,724 B under the 7,100,000 B cap of Brief v2",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/art.txt"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "AC-FE-25 chain",
+     "expected": "exit 0",
+     "actual": "exit 0; ledger 352 = recorded 352",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/art.txt"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "Read gates.md quotes against Virgo's answers",
+     "expected": "quotes are Virgo's own answers",
+     "actual": "3 role gate quotes and the landscape quote match the answers recorded in handoff.md",
+     "status": "pass",
+     "evidence": [
+      "art/themes/christmas/gates.md",
+      "docs/delivery/WI-20261222-01/landscape-gate.md"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-10",
+   "title": "Art tools and shipped sets (AC-FE-20 to 24)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "four --self-test runs",
+     "expected": "exit 0",
+     "actual": "exit 0, theme_gates self-test includes absent-quote row",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/art.txt"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "theme_gates.py --expect outfits / --expect hats public/art/themes/christmas",
+     "expected": "exit 0",
+     "actual": "exit 0 each",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/art.txt"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "AC-FE-22 and AC-FE-23 commands over the FE/art worktree's art/work/staging/christmas (agent-a54ae9d969326a250) plus public/",
+     "expected": "exit 0 each",
+     "actual": "exit 0 each (5 commands); staging is empty because every set has moved to public/, so --expect is met by public/ alone",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/staging.txt"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "AC-FE-21: the 8 pilot sets passed check_sprites and gate 1",
+     "expected": "8 sets checked and approved",
+     "actual": "the staging count (>= 8) can't be re-run after the move; gates.md's gate 1 row quotes 'Approve all 8 (Recommended)', and those sets now pass check_sprites.py over public/ (AC-FE-24 exit 0)",
+     "status": "pass",
+     "evidence": [
+      "art/themes/christmas/gates.md",
+      "docs/delivery/WI-20261222-01/qa/run-report/art.txt"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": "AC-FE-21's command counts dirs in staging; it holds only before the move, so it was checked through its gate record and public/."
+  },
+  {
+   "id": "TC-11",
+   "title": "Whole suite and documents (AC-FE-16, AC-DC-01, AC-DC-02)",
+   "priority": "high",
+   "preconditions": "HANDOFF=<main handoff.md>, --workers=2 --trace=off, load average 8 to 15",
+   "steps": [
+    {
+     "n": 1,
+     "action": "git diff merge-base -- package.json pnpm-lock.yaml src/engine",
+     "expected": "no diff",
+     "actual": "exit 0",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/art.txt"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "pnpm install --frozen-lockfile; typecheck; test; build",
+     "expected": "exit 0 each",
+     "actual": "exit 0 each; 622 unit tests",
+     "status": "pass",
+     "evidence": []
+    },
+    {
+     "n": 3,
+     "action": "run_suite.py . --rerun-failed 1 -- --workers=2 --trace=off",
+     "expected": "exit 0",
+     "actual": "exit 0: 266 passed, 0 failed, 0 flaky, 1 skipped (app-perf, run as TC-08)",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/run-report.md",
+      "docs/delivery/WI-20261222-01/qa/run-report/junit.xml"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "doc_audit.py art/README.md + greps; doc_audit.py README.md + greps",
+     "expected": "exit 0",
+     "actual": "exit 0 both (info findings only)",
+     "status": "pass",
+     "evidence": []
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q03u",
+   "title": "Options lock (unit part of TC-Q03)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest src/app/options.test.ts",
+     "expected": "exit 0",
+     "actual": "exit 0, 7 passed",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  },
+  {
+   "id": "TC-Q17",
+   "title": "Exactly one default (unit, AC-FE-01 a)",
+   "priority": "high",
+   "preconditions": "worktree feat/WI-20261222-01-int at 3142dbc, pnpm install --frozen-lockfile done",
+   "steps": [
+    {
+     "n": 1,
+     "action": "vitest themes.test.ts options.test.ts -t AC-FE-01 and git grep christmas",
+     "expected": "exit 0",
+     "actual": "exit 0",
+     "status": "pass",
+     "evidence": [
+      "docs/delivery/WI-20261222-01/qa/run-report/lane.txt"
+     ]
+    }
+   ],
+   "defects": [],
+   "notes": ""
+  }
+ ]
+}

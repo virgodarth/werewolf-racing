@@ -731,3 +731,38 @@ WI-20261221-02 launch checklist (G5), Virgo in this session, 2026-12-22: "Yes, c
 - **Not planned:** the 120 roles without a sheet. Restart steps: `docs/delivery/WI-20261221-02/batches/closing-report.md`.
 - **Not requested:** Christmas outfits in the race itself (NG-47).
 - **Dropped:** FE-1-01 (the QA script was repaired; 25 of 25 pass), DC-1-01 and DC-1-02 (the art guide cites requirements defined in other files), OB-02 (one word missing in the batch 1 report), QA-01 (time target, accepted by Virgo).
+
+## WI-20261222-01 shape: Christmas outfits in the race, 2026-12-22
+
+Virgo's request, relayed by the parent session: "apply the outfit for chars when racing". A new work item: WI-20261221-02 is closed and listed this as not requested (NG-47).
+
+Virgo's answers in this session, 2026-12-22, to three scope questions:
+- Art route: "Outfit in rig (Recommended)": edit each of the 75 approved roles' code-drawn rigs to wear its concept sheet's outfit and re-render idle, run, victory and defeat in code. No image model, no Codex quota.
+- The 120 roles without a sheet: "Shared Santa hat (Recommended)": one code-drawn Santa hat added to each of the 120 rigs' heads and re-rendered.
+- Always on or a toggle: "select as theme, I will has more style list, the next is new year concept". A theme selector, not an on/off toggle: Christmas now, more themes later, New Year next.
+
+Second request, relayed by the parent session on 2026-12-22: "enhance the landscape with Christmas concept". Folded into WI-20261222-01. Virgo's answers in this session, 2026-12-22:
+- Landscape scope (multiple choice): "Snowy settings (Recommended)", "Trees, lights, arch (Recommended)", "Falling snow (Recommended)" and "Night sky with stars". The question named the night sky as the riskiest for 24 Dec, because name-tag and header contrast were tuned for a light sky.
+- Theme link: "One theme, both (Recommended)": picking Christmas dresses the runners and the landscape; Normal restores both.
+- Work items: "One work item (Recommended)": landscape and outfits share one Brief, one review and one merge.
+
+WI-20261222-01 P2, Virgo in this session, 2026-12-22: "Accept delta (Recommended)" (requirements version 12 delta, `wi-20261222-01/requirements-delta.md`, observer rounds 1 to 8; round 8 PASS, 0 Critical, 0 Major, 3 Minor left for the Brief). The question named Q-130's recommendation: one merge on or before 2026-12-24, and anything not approved by then ships in its Normal look and is named in the report. His answers, verbatim:
+- Q-125: "Christmas, not remembered (Recommended)".
+- Q-128 and Q-129: "3 gates, hat on head bone (Recommended)": pilot of 4 outfits and 4 hats, with landscape screenshots; then the other 71 outfits; then the other 116 hats. Hat on each rig's head bone, sized per role; a role with no room may be lowered or shrunk to 90%.
+- Q-131: "Night in all 5, rim on tags (Recommended)": lanterns stay, with string lights between the poles.
+
+WI-20261222-01 G0, Virgo in this session, 2026-12-22: "Accept Brief v1 (Recommended)" (SB-WI-20261222-01-v1, with A-556 to A-567). The question named the tier trunk and the 7 files he reads before the merge, the rollout with no flag (Normal on Setup turns Christmas off; a defect in Normal needs a revert and redeploy), the four gates and the merge by 2026-12-24, and that the Brief's observer ran 5 rounds and the last 2 Major fixes (AC-FE-26 landscape gate check, set counts in AC-FE-22 and AC-FE-23) were not re-read by an observer. His choice records that as his call.
+
+WI-20261222-01 gate 1 (sprite pilot), Virgo in this session, 2026-12-22: "Approve all 8 (Recommended)", to the question that showed the contact sheet `art/work/contact/christmas/gate-1-pilot.png` (outfits V001, W076, I131, N172; hats V046 at 0.92, V056 at 0.90, I150 at 0.92 with the hat over its top hat, I161 at 1.00 as the stand-in for a four-legged role, since all 120 hat rigs are bipeds) and named the two checks judged by eye only (identity kept, nothing copied from publisher art). The landscape screenshots were not ready and go to him as their own gate (orchestrator ruling).
+
+WI-20261222-01 gate 2 (71 outfits), Virgo in this session, 2026-12-23: "Approve all 71 (Recommended)", to the question showing contact sheets `gate-2-outfits-a/b/c.png` and naming the 13 caps set back on the head, I145's covered horns, V008's crimson spyglass and the small change on N181 and N187.
+
+WI-20261222-01 gate 3 (116 hats), Virgo in this session, 2026-12-23: "Approve all 116 (Recommended)", to the question showing contact sheets `gate-3-hats-1..5.png` and naming the 16 roles whose own hat or hood shows under the Santa hat (worst I163, N195), the hidden halo of V020 and leaf crown of W117, the covered ears on the 36 werewolves and the rig scales of 0.90 to 0.97.
+
+WI-20261222-01 landscape gate, Virgo in this session, 2026-12-23: "Approve all 4 parts (Recommended)", to the question showing the 7 landscape screenshots (S1 to S5, bridge, finish) and naming the parts: snowy settings, night sky with stars, trees, lights and the dressed finish arch, and falling snow.
+
+WI-20261222-01 size cap, Virgo in this session, 2026-12-23: "Raise cap to 7.1 MB (Recommended)", to the question saying the Christmas folder is 7,053,724 B against NFR-77's 7,000,000 B cap, that players download only the 1.1 MB of WebP strips, and that his yes changes the requirement, the Brief (version 2) and the checker to 7,100,000 B with no art change.
+
+WI-20261222-01 reduced-motion landscape views, Virgo in this session, 2026-12-23: "Approved, same parts", to the question that sent the 7 reduced-motion screenshots (QA-02) and asked whether they need his approval too.
+
+WI-20261222-01 merge (G4), Virgo in this session, 2026-12-23: "Merge, unread", to the question "May I merge Christmas outfits and landscape (branch feat/WI-20261222-01-int, head 9d57037) into main on this Mac, without pushing, and commit this work item's documents with it". The question named the 7 trunk files to read (he merges them unread), the evidence (25 of 25 tasks, both reviewers PASS, 266 passed e2e, 120.5 fps, +2,720 B JS, 7.05 MB of 7.1 MB), the open low findings CR-02 and QA-03, and that deploying to gh-pages stays his step.

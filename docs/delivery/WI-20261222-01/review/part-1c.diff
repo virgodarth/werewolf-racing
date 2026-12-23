@@ -1,0 +1,630 @@
+diff --git a/e2e/app-reveal.spec.ts b/e2e/app-reveal.spec.ts
+index f02d86d..b0f11f6 100644
+--- a/e2e/app-reveal.spec.ts
++++ b/e2e/app-reveal.spec.ts
+@@ -129,7 +129,7 @@ test.describe('TC-08: Find a name on the Reveal', () => {
+ 
+ test('TC-21: character art is slow, then missing', async ({ page }) => {
+   test.setTimeout(120_000);
+-  await page.route('**/art/sprites/**', async (route) => {
++  await page.route('**/art/{sprites,themes}/**', async (route) => { // WI-20261222-01 Q-08: the theme folder too
+     await new Promise((r) => setTimeout(r, 5_000));
+     await route.fulfill({ status: 404, body: 'missing' });
+   });
+diff --git a/e2e/theme-art.spec.ts b/e2e/theme-art.spec.ts
+new file mode 100644
+index 0000000..6eedc71
+--- /dev/null
++++ b/e2e/theme-art.spec.ts
+@@ -0,0 +1,89 @@
++// WI-20261222-01 AC-FE-03 d, e, f (FR-173 to FR-175, NFR-78, DRV-03; rulings G-02, G-03): the app's theme strips.
++// The theme index is routed to list V001 and V002 and their theme strips are served from their normal files, so the
++// specs see a theme folder at work before FE/art's sets are merged. Throttle: 50 Mbps down, 20 Mbps up, 20 ms (G-03).
++import { expect, test, type Page } from '@playwright/test';
++import { readFileSync } from 'node:fs';
++import { app, dealButton, evidence, fillSetup, names, openApp, stateIs } from './app-helpers';
++
++const LISTED = ['V001', 'V002'];
++const STRIP = /\/art\/(sprites|themes\/[^/]+)\/([A-Z0-9]+)\/(idle|run|victory|defeat)\.webp$/;
++
++async function themeFolder(page: Page): Promise<void> {
++  await page.route('**/art/themes/christmas/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(LISTED) }));
++  await page.route('**/art/themes/christmas/*/*.webp', (r) => {
++    const m = STRIP.exec(new URL(r.request().url()).pathname)!;
++    return r.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(`public/art/sprites/${m[2]}/${m[3]}.webp`) });
++  });
++}
++
++async function throttle(page: Page): Promise<void> {
++  const cdp = await page.context().newCDPSession(page);
++  await cdp.send('Network.enable');
++  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: (50e6 / 8), uploadThroughput: (20e6 / 8) });
++}
++
++/** Strip requests from now on, as folder/role/anim. */
++function strips(page: Page): string[] {
++  const seen: string[] = [];
++  page.on('request', (r) => {
++    const m = STRIP.exec(new URL(r.url()).pathname);
++    if (m) seen.push(`${m[1]}/${m[2]}/${m[3]}`);
++  });
++  return seen;
++}
++
++const sceneTheme = (page: Page) => page.getByTestId('arena-root').getAttribute('data-scene-theme');
++
++test('AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal', async ({ page }) => {
++  await themeFolder(page);
++  const seen = strips(page);
++  await openApp(page);
++  await expect(page.getByTestId('arena-root')).toHaveAttribute('data-scene-theme', 'christmas', { timeout: 30_000 });
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
++  for (const id of LISTED) expect(seen.filter((s) => s.startsWith(`themes/christmas/${id}/`))).toHaveLength(4);
++  expect(seen.filter((s) => s.startsWith('sprites/V001/'))).toEqual([]);
++  await page.locator('#setup-theme').selectOption('normal');
++  await expect(app(page)).not.toHaveAttribute('data-strips-ready', 'christmas');
++  await fillSetup(page, names(3), 30);
++  await dealButton(page).click();
++  await stateIs(page, 'READY', 10_000);
++  expect(await sceneTheme(page)).toBe('normal');
++  await evidence(page, 'theme-art-normal-after-pick');
++});
++
++test('AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps', async ({ page }) => {
++  test.setTimeout(120_000);
++  await themeFolder(page);
++  await openApp(page);
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
++  await throttle(page);
++  const seen = strips(page);
++  const t0 = Date.now();
++  await page.locator('#setup-theme').selectOption('normal');
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'normal', { timeout: 10_000 });
++  const ms = Date.now() - t0;
++  console.log(`AC-FE-03 d: Normal strips ready ${ms} ms after the pick; ${seen.length} strip requests`);
++  expect(ms).toBeLessThanOrEqual(10_000);
++  expect(seen.every((s) => s.startsWith('sprites/'))).toBe(true);
++  expect(seen.length).toBeLessThanOrEqual(780);
++  // and back: Christmas again loads its listed roles from the theme folder, at most 780 plus 4 per fallback role
++  seen.length = 0;
++  await page.locator('#setup-theme').selectOption('christmas');
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 10_000 });
++  expect(seen.filter((s) => s.startsWith('themes/'))).toHaveLength(LISTED.length * 4);
++  expect(seen.length).toBeLessThanOrEqual(780);
++});
++
++test('AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 30 s on Setup: every strip ready within 10 s', async ({ page }) => {
++  test.setTimeout(120_000);
++  await themeFolder(page);
++  await throttle(page);
++  await openApp(page);
++  await page.waitForTimeout(30_000); // NFR-17: the host spends 30 s on Setup
++  await fillSetup(page, names(200), 60);
++  const t0 = Date.now();
++  await dealButton(page).click();
++  await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 10_000 });
++  console.log(`AC-FE-03 e: Christmas strips ready ${Date.now() - t0} ms after Deal the roles`);
++  expect(Date.now() - t0).toBeLessThanOrEqual(10_000);
++});
+diff --git a/src/app/shell.ts b/src/app/shell.ts
+index 4922830..91b6177 100644
+--- a/src/app/shell.ts
++++ b/src/app/shell.ts
+@@ -1,7 +1,8 @@
+ // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
+ // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
+ import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
+-import { createArena, preloadArt, type ArenaFlow, type ArenaHandle } from '../arena';
++import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
++import { themeById } from '../styles/themes';
+ import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
+ import type { Audio } from './audio';
+ import { cueView, type Hint } from './audio/cues';
+@@ -409,7 +410,7 @@ export function startApp(root: HTMLElement): void {
+       pickMusic: () => {
+         tellAudio();
+       },
+-      pickTheme: () => {},
++      pickTheme: () => applyTheme(),
+       newRace: () => {
+         ctx.standings = null;
+         toSetupBeats();
+@@ -447,6 +448,8 @@ export function startApp(root: HTMLElement): void {
+     cancelled: createCancelledScreen(root, ctx),
+   };
+   let arena: ArenaHandle | null = null;
++  let rosterRoles: readonly Role[] = [];
++  let artTheme = '';
+   let bootShown: ScreenName | null = null;
+   const showBoot = () => {
+     const want: ScreenName = bootRules ? 'rules' : 'setup';
+@@ -501,7 +504,8 @@ export function startApp(root: HTMLElement): void {
+           onSync: (snap, flow) => syncPage(snap, flow, ctx, root, playCues),
+         });
+         shell.beats.rules = bootRules;
+-        preload(r.roles);
++        rosterRoles = r.roles;
++        applyTheme();
+         const frame = () => {
+           shell?.tick();
+           requestAnimationFrame(frame);
+@@ -517,8 +521,23 @@ export function startApp(root: HTMLElement): void {
+     else showBoot();
+   });
+ 
++  /**
++   * WI-20261222-01 FR-173, FR-175: the picked theme, at load (the list default) and on each pick: the strip caches and
++   * the arena's textures switch to it and its strips load behind Setup. The theme already shown: nothing happens.
++   */
++  function applyTheme(): void {
++    const t = themeById(options.get().theme);
++    if (!t || !arena || t.id === artTheme) return;
++    artTheme = t.id;
++    setArtTheme(t);
++    arena.setTheme(t);
++    preload(rosterRoles);
++  }
++
+   /** Art loads behind Setup from page load (A-68, A-135); progress shows on Reveal while it runs. */
+   function preload(roles: readonly Role[]): void {
++    const gen = artGeneration(); // Q-02: a later pick's load owns ctx.art; this one's progress and result are dropped
++    delete root.dataset.stripsReady;
+     ctx.art = { loaded: 0, total: roles.length, running: true, failed: new Set() };
+     const refresh = () => {
+       if (shell?.current === 'reveal') shell.sync();
+@@ -526,12 +545,15 @@ export function startApp(root: HTMLElement): void {
+     void preloadArt(
+       roles.map((x) => x.id),
+       (a, b) => {
++        if (gen !== artGeneration()) return;
+         ctx.art.loaded = a;
+         ctx.art.total = b;
+         refresh();
+       },
+     ).then((res) => {
++      if (gen !== artGeneration()) return;
+       ctx.art = { loaded: res.loaded, total: roles.length, running: false, failed: new Set(res.failed) };
++      root.dataset.stripsReady = artTheme; // G-02: every strip of the picked theme loaded or fell back
+       refresh();
+     });
+   }
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index 3dd590d..a98a692 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -19,6 +19,7 @@ import { planProgress } from './progress';
+ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
+ import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
+ import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
++import { normalTheme, type Theme } from '../styles/themes';
+ import { shownLabel, type JourneyPlan, type Setting } from './journey';
+ import { layoutTags, type TagKind } from './tags';
+ import type { ArenaStrings, Lang } from './strings';
+@@ -57,6 +58,8 @@ export interface ArenaHandle {
+   setFlow(flow: ArenaFlow): void;
+   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
+   showStill(positions: readonly number[] | null): void;
++  /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
++  setTheme(theme: Theme): void;
+   readonly controlsSlot: HTMLElement;
+   destroy(): void;
+ }
+@@ -198,6 +201,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+   const root = document.createElement('div');
+   root.className = 'ar-root';
+   root.dataset.testid = 'arena-root';
++  let theme: Theme = normalTheme();
++  root.dataset.sceneTheme = theme.id; // AC-FE-03 f: the theme the scenery draws with
+   const stage = document.createElement('div');
+   stage.className = 'ar-stage';
+   stage.dataset.testid = 'arena-stage';
+@@ -728,6 +733,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       if (still) root.dataset.still = '';
+       else delete root.dataset.still;
+     },
++    setTheme(t) {
++      if (t.id === theme.id) return;
++      theme = t;
++      residency.reset();
++      root.dataset.sceneTheme = t.id;
++    },
+     destroy() {
+       if (destroyed) return; // a second unmount is a no-op (RV-FE-10)
+       destroyed = true;
+diff --git a/src/arena/assets.test.ts b/src/arena/assets.test.ts
+index 701f2a1..94dcdde 100644
+--- a/src/arena/assets.test.ts
++++ b/src/arena/assets.test.ts
+@@ -1,5 +1,6 @@
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+-import { ANIMS, failedRoles, preloadArt, spriteUrl, stripBlob, type Anim } from './assets';
++import { ANIMS, failedRoles, preloadArt, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
++import { themeById } from '../styles/themes';
+ 
+ type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
+ 
+@@ -99,3 +100,93 @@ describe('assets (AC-FE-02)', () => {
+     expect(warn).toHaveBeenCalledTimes(2);
+   });
+ });
++
++describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to FR-175, A-556)', () => {
++  const XMAS = themeById('christmas')!;
++  const NORMAL = themeById('normal')!;
++  let warn: ReturnType<typeof vi.spyOn>;
++  let info: ReturnType<typeof vi.spyOn>;
++  /** index: the index.json answer; bad: theme strips that 404, as 'ID/anim'; normalBad: normal strips that 404. */
++  function serve(index: unknown, bad: string[] = [], normalBad: string[] = [], hold?: Promise<void>) {
++    const fetchFn = vi.fn(async (url: string) => {
++      if (url.endsWith('art/themes/christmas/index.json')) {
++        if (index === 404) return new Response('no', { status: 404 });
++        return new Response(typeof index === 'string' ? index : JSON.stringify(index), { status: 200, headers: { 'content-type': 'application/json' } });
++      }
++      if (hold) await hold;
++      const m = /art\/(sprites|themes\/christmas)\/([^/]+)\/(\w+)\.webp$/.exec(url)!;
++      const key = `${m[2]}/${m[3]}`;
++      if ((m[1] === 'sprites' ? normalBad : bad).includes(key)) return new Response('nope', { status: 404 });
++      return new Response(new Blob([m[1]!]), { status: 200, headers: { 'content-type': 'image/webp' } });
++    });
++    vi.stubGlobal('fetch', fetchFn);
++    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 1024, height: 128, close: vi.fn() })));
++    return fetchFn;
++  }
++  const lines = () => [...warn.mock.calls, ...info.mock.calls].map((c) => String(c[0]));
++  beforeEach(() => {
++    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
++    info = vi.spyOn(console, 'info').mockImplementation(() => {});
++  });
++  afterEach(() => {
++    setArtTheme(NORMAL);
++    vi.unstubAllGlobals();
++    warn.mockRestore();
++    info.mockRestore();
++  });
++
++  it('AC-FE-03 a, c: listed roles from the theme folder, unlisted from art/sprites; one line per role not on its theme set; index read once', async () => {
++    const fetchFn = serve(['V001', 'W076'], ['W076/run']);
++    setArtTheme(XMAS);
++    const r = await preloadArt(['V001', 'W076', 'I131']);
++    expect(r).toEqual({ loaded: 3, failed: [] });
++    expect(fetchFn.mock.calls.filter((c) => String(c[0]).endsWith('index.json'))).toHaveLength(1);
++    expect(await stripBlob('V001', 'run')!.text()).toBe('themes/christmas');
++    expect(await stripBlob('W076', 'idle')!.text()).toBe('sprites'); // G-08: one failed strip, the whole normal set
++    expect(await stripBlob('I131', 'run')!.text()).toBe('sprites');
++    expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/christmas\/V001\/run\.webp$/);
++    expect(spriteUrl('W076', 'run')).toMatch(/art\/sprites\/W076\/run\.webp$/);
++    expect(spriteUrl('I131', 'run')).toMatch(/art\/sprites\/I131\/run\.webp$/);
++    expect(lines().sort()).toEqual(['arena: role I131 theme christmas uses normal (unlisted)', 'arena: role W076 theme christmas uses normal (failed)']);
++    expect(fetchFn.mock.calls.length).toBeLessThanOrEqual(1 + 12 + 4); // NFR-78: 4 per role plus 4 per fallback role
++  });
++
++  it('AC-FE-03 a: a listed role whose normal set fails too gets the placeholder; a missing or bad index lists no role', async () => {
++    serve(['N172'], ['N172/idle'], ['N172/idle']);
++    setArtTheme(XMAS);
++    expect(await preloadArt(['N172'])).toEqual({ loaded: 0, failed: ['N172'] });
++    expect(failedRoles.has('N172')).toBe(true);
++    expect(lines()).toEqual(['arena: role N172 theme christmas uses placeholder (failed)']);
++    for (const index of [404, '{not json', { roles: ['V001'] }, [1, 2]]) {
++      setArtTheme(NORMAL);
++      serve(index);
++      setArtTheme(XMAS);
++      await preloadArt(['V001']);
++      expect(await stripBlob('V001', 'run')!.text(), String(index)).toBe('sprites');
++    }
++  });
++
++  it('AC-FE-03 b: a pick bumps the generation, clears the store and failed set, and drops late answers and progress of the earlier pick', async () => {
++    let release!: () => void;
++    serve(['V001'], [], [], new Promise<void>((r) => (release = r)));
++    const g1 = setArtTheme(XMAS);
++    const progress: number[] = [];
++    const old = preloadArt(['V001', 'W076'], (l) => progress.push(l));
++    const g2 = setArtTheme(NORMAL);
++    expect(g2).toBe(g1 + 1);
++    expect(setArtTheme(NORMAL)).toBe(g2); // the theme already picked: nothing happens
++    release();
++    await old;
++    expect(progress).toEqual([]);
++    expect(stripBlob('V001', 'run')).toBeUndefined();
++    await preloadArt(['V001']);
++    expect(await stripBlob('V001', 'run')!.text()).toBe('sprites');
++    serve([], [], ['V001/run']);
++    setArtTheme(XMAS);
++    await preloadArt(['V001']);
++    expect(failedRoles.has('V001')).toBe(true);
++    setArtTheme(NORMAL);
++    expect(failedRoles.has('V001')).toBe(false);
++    expect(stripBlob('V001', 'run')).toBeUndefined();
++  });
++});
+diff --git a/src/arena/assets.ts b/src/arena/assets.ts
+index c091d9d..4a66f02 100644
+--- a/src/arena/assets.ts
++++ b/src/arena/assets.ts
+@@ -1,4 +1,7 @@
+ // Sprite strips (A-87, A-106): fetched once into memory as bytes; textures are made on demand by residency.ts.
++// WI-20261222-01 (FR-173 to FR-175, A-556): one theme at a time; a theme other than Normal lists its drawn roles in
++// <folder>/index.json, every other role loads its normal set. A pick bumps a generation and drops older answers.
++import { NORMAL_FOLDER, normalTheme, type Theme } from '../styles/themes';
+ export const ANIMS = ['idle', 'run', 'victory', 'defeat'] as const;
+ export type Anim = (typeof ANIMS)[number];
+ 
+@@ -11,9 +14,12 @@ export function stripUrl(folder: string, roleId: string, anim: Anim): string {
+   return `${import.meta.env.BASE_URL}${folder}/${roleId}/${anim}.webp`;
+ }
+ 
++// Role id -> the folder its stored strips came from (AC-FE-03 c).
++const source = new Map<string, string>();
++
+ /** The strip from the folder the role's strips came from (AC-FE-03 c); the normal folder until a theme set loaded. */
+ export function spriteUrl(roleId: string, anim: Anim): string {
+-  return stripUrl('art/sprites', roleId, anim);
++  return stripUrl(source.get(roleId) ?? NORMAL_FOLDER, roleId, anim);
+ }
+ 
+ /** The FR-31 placeholder set, outside the roster's sprite folder (A-109). */
+@@ -46,10 +52,61 @@ export async function fetchStrip(url: string): Promise<Blob> {
+   return blob;
+ }
+ 
+-async function loadRole(roleId: string): Promise<void> {
+-  const blobs = await Promise.all(ANIMS.map((a) => fetchStrip(spriteUrl(roleId, a))));
+-  failedSet.delete(roleId);
+-  store.set(roleId, { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob>);
++let theme: Theme = normalTheme();
++let generation = 0;
++let index: Promise<ReadonlySet<string>> | null = null;
++
++/** FR-175: switches the art theme; clears both caches' bytes here (the arena resets its textures). Same theme: no-op. */
++export function setArtTheme(next: Theme): number {
++  if (next.id === theme.id) return generation;
++  theme = next;
++  generation++;
++  store.clear();
++  failedSet.clear();
++  source.clear();
++  index = null;
++  return generation;
++}
++
++/** The current pick's generation: the shell drops a preload's result from an earlier one (Q-02). */
++export const artGeneration = (): number => generation;
++
++/** The theme's index, read once per pick; a missing or bad file lists no role (A-556). */
++function listed(): Promise<ReadonlySet<string>> {
++  if (theme.folder === NORMAL_FOLDER) return Promise.resolve(new Set());
++  index ??= fetch(`${import.meta.env.BASE_URL}${theme.folder}/index.json`)
++    .then((r) => (r.ok ? r.json() : []))
++    .then((ids: unknown) => new Set(Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : []))
++    .catch(() => new Set<string>());
++  return index;
++}
++
++/** The four strips from one folder; any one failing fails the set (G-08). */
++const fetchSet = async (folder: string, roleId: string) => {
++  const blobs = await Promise.all(ANIMS.map((a) => fetchStrip(stripUrl(folder, roleId, a))));
++  return { folder, blobs: { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob> };
++};
++
++/** The theme set if listed, else (or on failure) the normal set; logs once when the role is not on its theme set (FR-174). */
++async function loadRole(roleId: string, ids: ReadonlySet<string>): Promise<{ folder: string; blobs: Record<Anim, Blob> }> {
++  if (theme.folder === NORMAL_FOLDER) return fetchSet(NORMAL_FOLDER, roleId);
++  const why = ids.has(roleId) ? 'failed' : 'unlisted';
++  if (why === 'failed') {
++    try {
++      return await fetchSet(theme.folder, roleId);
++    } catch {
++      // falls back to the normal set below
++    }
++  }
++  const tag = `arena: role ${roleId} theme ${theme.id} uses`;
++  try {
++    const set = await fetchSet(NORMAL_FOLDER, roleId);
++    (why === 'failed' ? console.warn : console.info)(`${tag} normal (${why})`);
++    return set;
++  } catch (e) {
++    console.warn(`${tag} placeholder (${why})`);
++    throw Object.assign(e instanceof Error ? e : new Error(String(e)), { logged: true });
++  }
+ }
+ 
+ /** Fetches every role's four strips once. Never rejects: a failed role is listed, warned once and drawn with the placeholder. */
+@@ -61,16 +118,23 @@ export async function preloadArt(
+   const failed: string[] = [];
+   let done = 0;
+   let next = 0;
++  const gen = generation;
++  const list = await listed();
+   const worker = async () => {
+-    while (next < ids.length) {
++    while (next < ids.length && gen === generation) {
+       const id = ids[next++] as string;
+       if (!store.has(id)) {
+         try {
+-          await loadRole(id);
++          const set = await loadRole(id, list);
++          if (gen !== generation) return; // a later pick: drop this answer (Q-02)
++          failedSet.delete(id);
++          source.set(id, set.folder);
++          store.set(id, set.blobs);
+         } catch (e) {
++          if (gen !== generation) return;
+           failed.push(id);
+           failedSet.add(id);
+-          console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
++          if (!(e as { logged?: boolean }).logged) console.warn(`arena: role ${id} uses the placeholder: ${e instanceof Error ? e.message : String(e)}`);
+         }
+       }
+       try {
+diff --git a/src/arena/harness.ts b/src/arena/harness.ts
+index 5ff19fa..651d0bb 100644
+--- a/src/arena/harness.ts
++++ b/src/arena/harness.ts
+@@ -1,4 +1,4 @@
+-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1].
++// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=].
+ // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
+ // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
+ // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
+@@ -8,7 +8,8 @@
+ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+ import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
+ import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
+-import { arenaStrings, createArena, preloadArt, type ArenaFlow, type Lang } from './index';
++import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
++import { themeById } from '../styles/themes';
+ import { rankOrder } from './draw';
+ import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
+ import { fill } from './strings';
+@@ -133,6 +134,13 @@ async function main(): Promise<void> {
+   game.confirmSetup({ names: runners, clockSeconds: clock, seed });
+   game.revealDone();
+ 
++  // WI-20261222-01: theme=<id> for tests only (Q-03); Normal when absent, so existing harness specs draw as today
++  const theme = themeById(q.get('theme') ?? 'normal');
++  if (!theme) {
++    status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
++    return;
++  }
++  setArtTheme(theme);
+   const art = await preloadArt(
+     roles.map((r) => r.id),
+     (a, b) => status(fill(arenaStrings[lang].art_loading, { a, b })),
+@@ -176,6 +184,7 @@ async function main(): Promise<void> {
+   try {
+     created.arenas++;
+     handle = createArena(host, arenaOptions);
++    handle.setTheme(theme);
+   } catch (e) {
+     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
+     return;
+@@ -204,6 +213,7 @@ async function main(): Promise<void> {
+     remount: () => {
+       created.arenas++;
+       handle = createArena(host, arenaOptions);
++      handle.setTheme(theme);
+     },
+     newRace(list: string[]) {
+       follow(game.stopRace(performance.now()));
+diff --git a/src/arena/index.ts b/src/arena/index.ts
+index 45911a8..30a59a8 100644
+--- a/src/arena/index.ts
++++ b/src/arena/index.ts
+@@ -1,7 +1,7 @@
+ // Public surface of the arena (A-104). WI-03 imports only this file.
+ export { createArena } from './arena';
+ export type { ArenaError, ArenaFlow, ArenaHandle, ArenaOptions } from './arena';
+-export { preloadArt, spriteUrl } from './assets';
++export { artGeneration, preloadArt, setArtTheme, spriteUrl } from './assets';
+ export type { Anim } from './assets';
+ export { findRunners } from './find';
+ export { timeText } from './follow-status';
+diff --git a/src/arena/loop.test.ts b/src/arena/loop.test.ts
+index 1b8b336..217e0c1 100644
+--- a/src/arena/loop.test.ts
++++ b/src/arena/loop.test.ts
+@@ -83,7 +83,8 @@ describe('index surface (AC-FE-06 e)', () => {
+     const runtime = [...indexSource.matchAll(/\bexport \{([^}]*)\}/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()));
+     expect(runtime).toContain('foldName'); // a second export on one line is read too (RV-FE-S1-01)
+     // WI-20261211-01 AC-FE-12 e (A-382): timeText, one function for Final results and the follow status
+-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText'].includes(n))).toBe(true);
++    // WI-20261222-01 FR-173, FR-175: the shell switches the art theme (setArtTheme) and drops an old pick's load (artGeneration)
++    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText', 'setArtTheme', 'artGeneration'].includes(n))).toBe(true);
+     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
+   });
+ });
+diff --git a/src/arena/residency.test.ts b/src/arena/residency.test.ts
+index 55c7f92..2fa7ccc 100644
+--- a/src/arena/residency.test.ts
++++ b/src/arena/residency.test.ts
+@@ -257,3 +257,42 @@ describe('residency (AC-FE-07 b to f)', () => {
+     expect(r.uploadLongFrames).toBe(1);
+   });
+ });
++
++describe('WI-20261222-01 AC-FE-03 b: reset on a theme pick (FR-175)', () => {
++  const blobFor = () => new Blob(['x']);
++  it('AC-FE-03 b: reset removes resident role strips, keeps the placeholder, stays open; strips load again after each of two switches', async () => {
++    const host = new FakeHost();
++    const r = new Residency(host, blobFor);
++    await r.loadPlaceholder(() => new Blob(['p']));
++    const want = [keyOf('V001', 'run'), keyOf('W076', 'idle')];
++    for (let i = 0; i < 2; i++) {
++      r.update(want);
++      await flush();
++      expect(want.every((k) => r.isReady(k))).toBe(true);
++      r.reset();
++      expect(r.residentCount).toBe(0);
++      expect(host.textures.has(keyOf('V001', 'run'))).toBe(false);
++      expect(host.textures.has(keyOf('PLACEHOLDER', 'run'))).toBe(true);
++    }
++    r.update(want);
++    await flush();
++    expect(want.every((k) => r.isReady(k))).toBe(true);
++  });
++
++  it('AC-FE-03 b: a create pending from before the reset is removed when it lands, then requested again', async () => {
++    const host = new FakeHost();
++    host.auto = false;
++    const r = new Residency(host, blobFor);
++    const k = keyOf('V001', 'run');
++    r.update([k]);
++    r.reset();
++    host.waiting.shift()!();
++    await flush();
++    expect(r.isReady(k)).toBe(false);
++    expect(host.textures.has(k)).toBe(false);
++    r.update([k]);
++    host.waiting.shift()!();
++    await flush();
++    expect(r.isReady(k)).toBe(true);
++  });
++});
+diff --git a/src/arena/residency.ts b/src/arena/residency.ts
+index 570d1aa..124992c 100644
+--- a/src/arena/residency.ts
++++ b/src/arena/residency.ts
+@@ -90,6 +90,8 @@ export class Residency {
+   private readonly pending = new Set<string>();
+   private readonly broken = new Set<string>();
+   private closed = false;
++  /** Bumped by reset: a create from an earlier generation is removed when it lands (WI-20261222-01 FR-175). */
++  private gen = 0;
+ 
+   constructor(
+     private readonly host: TextureHost,
+@@ -125,16 +127,18 @@ export class Residency {
+       while (this.used() + bytesOf(k) > CAP_BYTES) if (!this.evictOne(now)) { room = false; break; }
+       if (!room) return;
+       this.pending.add(k);
++      const gen = this.gen;
+       this.host.create(k, blob).then(
+         () => {
+           this.pending.delete(k);
+           if (this.closed) return; // destroyed while in flight (RV-FE-10)
++          if (gen !== this.gen) return this.host.remove(k); // made from the last theme's bytes
+           this.resident.set(k, now);
+           this.createdSinceFrame = true;
+         },
+         (e: unknown) => {
+           this.pending.delete(k);
+-          if (this.closed) return;
++          if (this.closed || gen !== this.gen) return;
+           this.broken.add(k);
+           console.warn(`arena: texture ${k} failed: ${e instanceof Error ? e.message : String(e)}`);
+         },
+@@ -193,6 +197,14 @@ export class Residency {
+     this.createdSinceFrame = false;
+   }
+ 
++  /** A theme pick (FR-175): drops every role strip, keeps the placeholder set, forgets broken strips; stays open. */
++  reset(): void {
++    this.gen++;
++    for (const k of this.resident.keys()) this.host.remove(k);
++    this.resident.clear();
++    this.broken.clear();
++  }
++
+   /** Removes every strip this residency created (destroy). */
+   clear(): void {
+     this.closed = true;
