@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#0c1020">
+  <!-- Christmas copy (WI-20261222-01, from the approved concept sheet; outfit kit art/work/kit): Santa cap, crimson capelet, fur hem on the starry robe. Code-drawn, no image model. --><!-- N180 Moon Oracle. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Pale teal-skinned woman, long white hair, starry midnight robe, glowing full-moon orb above the palm. -->
+  <style>.c-out{stroke:#0c1020;stroke-width:1} .c-skin{fill:#a8d8d4} .c-skin-sh{fill:#78aaa6} .c-hair{fill:#f4f6fa} .c-hair-sh{fill:#c4ccd8} .c-robe{fill:#1e2a5a} .c-robe-sh{fill:#141c3e} .c-star{fill:#f4e4a0} .c-moon{fill:#fff6d0} .c-ink{fill:#0c1020}
+    .c-x0{fill:#c8102e} .c-x1{fill:#f4f6f7}
+  </style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-robe-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2" />
+      <g id="shin_b" data-pivot="31 47"><rect class="c-robe-sh c-out" x="29.25" y="46.25" width="3.75" height="12.75" rx="1.75" />
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-skin-sh c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="hair" data-pivot="29 12" data-z="20"><path class="c-hair-sh c-out" d="M30 10 C26 11 24 16 24.5 28 L27 27 L27.5 30 L29.5 24 L30.5 13 Z" /></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-robe-sh c-out" x="29.5" y="22" width="4" height="8" rx="2" />
+        <g id="fore_b" data-pivot="31.5 29.5"><rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75" /></g></g>
+      <rect data-z="30" class="c-robe c-out" x="27.5" y="21" width="10" height="16" rx="3" /><rect data-z="31" class="c-star" x="29" y="24" width="1" height="1" /><rect data-z="31" class="c-star" x="34" y="27" width="1" height="1" /><rect data-z="31" class="c-star" x="30.5" y="31" width="1" height="1" />
+      <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="6" />
+        <path data-z="41" class="c-hair c-out" d="M27.5 18 C27 10 30.5 7.8 34.5 8 C38 8.2 40.5 10 40.5 12.5 L35 11.5 L31.5 13 L31 19 Z" />
+        <rect data-z="42" class="c-ink" x="37" y="14" width="1.5" height="1.6" /><g id="xmas-cap" data-z="47" transform="translate(33 10.8) scale(0.85)">
+    <path class="c-out" fill="#c8202a" d="M-5 -2 C-4.8 -5.8 -2.2 -8 0.8 -7.8 C3.4 -7.6 5 -5 5 -2 Z" />
+    <path class="c-out" fill="#c8202a" d="M-0.5 -7.6 C-3.5 -8.2 -6 -7 -7 -4.6 L-5.4 -4.2 C-4.6 -5.6 -3 -6.2 -1 -5.8 Z" />
+    <path fill="#8e1018" d="M1.5 -6.6 C3 -6.2 4 -4.6 4 -2.6 L2.8 -2.6 C2.8 -4.2 2.2 -5.4 1.5 -5.8 Z" />
+    <circle class="c-out" fill="#f4f1ea" cx="-7" cy="-3.8" r="1.6" />
+    <rect class="c-out" fill="#f4f1ea" x="-5.9" y="-2.6" width="11.8" height="2.6" rx="1.2" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-robe c-out" x="32" y="22" width="4" height="8" rx="2" />
+        <g id="fore_f" data-pivot="34 29.5"><rect class="c-skin c-out" x="32.25" y="28.75" width="3.5" height="6.5" rx="1.75" />
+          <g id="moon" data-pivot="34 35" data-z="62"><circle class="c-moon c-out" cx="37" cy="31" r="2.8" /><rect data-z="63" class="c-star" x="36" y="30" width="1.2" height="1.2" /></g></g></g>
+    <path data-z="33" class="c-x0 c-out" d="M28.5 20.5 L38 20.5 L40 27 L27 27 Z" /><rect data-z="34" class="c-x1 c-out" x="26.8" y="26.3" width="13.4" height="2" rx="0.9" /><rect data-z="34" class="c-x1 c-out" x="30" y="19.6" width="7" height="2" rx="0.9" /><rect data-z="36" class="c-x0 c-out" x="32.8" y="19.8" width="3.4" height="1.7" /></g>
+    <g id="robe" data-pivot="32 36" data-z="55"><path class="c-robe c-out" d="M27.5 34 L37.5 34 L39.5 51 L25.5 51 Z" /><rect data-z="56" class="c-star" x="29" y="40" width="1" height="1" /><rect data-z="56" class="c-star" x="35" y="45" width="1" height="1" /><rect data-z="56" class="c-star" x="31" y="48" width="1" height="1" /><rect data-z="57" class="c-x1 c-out" x="25.3" y="49.2" width="14.4" height="2.2" rx="0.9" /></g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-robe c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2" />
+      <g id="shin_f" data-pivot="33 47"><rect class="c-robe c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.75" />
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-skin c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+  </g></g></svg>
