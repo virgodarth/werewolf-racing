@@ -33,7 +33,7 @@ Chosen option: "OPT-1", because it is the only one that gives a picker (Virgo: "
 - Good, because `spriteUrl` stays the only path (FR-32): the find list and podium follow the theme with no change of their own.
 - Good, because the Normal entry is today's values, and a hash check proves it.
 - Bad, because `assets.ts`, `scenery-draw.ts`, `arena.ts`, `shell.ts` and `options.ts` are trunk files every race runs.
-- Bad, because the Christmas folder adds up to 7 MB to the site (NFR-77) and a switch loads about 1 MB of strips.
+- Bad, because the Christmas folder adds up to 7,100,000 B to the site (NFR-77, Brief v2, raised by Virgo on 2026-12-23) and a switch loads about 1 MB of strips.
 - Neutral: a new decoration kind (fireworks) still needs code (NG-60).
 
 ### Confirmation

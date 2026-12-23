@@ -1,7 +1,7 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01). `arena.html` stays as the arena's measuring harness.
+**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01). `arena.html` stays as the arena's measuring harness. The app opens on the Christmas theme (see "Themes").
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
 **Not in scope:** Roster art (WI-20261204-04) and polish: effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
 
