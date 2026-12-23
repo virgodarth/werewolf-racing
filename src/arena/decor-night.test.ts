@@ -166,7 +166,7 @@ function partFills(on: Fill[], off: Fill[]): Fill[] {
 const IN_SETTING = [[0.03, 0.08, 0.13], [0.23, 0.28, 0.33], [0.43, 0.46, 0.53], [0.63, 0.68, 0.73], [0.83, 0.88, 0.93]];
 const TRAVELS = [0, 137, 411, 977, 1555, 2333, 3001];
 /** The road parts drawn in each setting, design spec course table (FR-225; lanterns and blossoms also on the fence and curb everywhere). */
-const ROAD: Record<string, number[]> = { lanterns: [0, 4], marketStalls: [0], blossoms: [0, 2, 4], koiPond: [2], pines: [1, 3] };
+const ROAD: Record<string, number[]> = { lanterns: [0, 4], marketStalls: [0], blossoms: [0, 2, 4], koiPond: [2], pines: [1, 3], braziers: [1], wishTree: [1], drumStage: [3], mortarCrates: [3, 4] };
 const EVERYWHERE = new Set(['lanterns', 'blossoms']); // fence ties and the foreground pots
 
 describe('road props (AC-FE-05, FR-225, FR-227, FR-229)', () => {

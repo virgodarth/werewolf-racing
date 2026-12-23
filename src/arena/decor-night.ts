@@ -215,6 +215,47 @@ function koiBridge(g: G, c: NightColors, x: number, base: number): void {
   }
 }
 
+/** A sky-lantern brazier on the dikes: bronze bowl, gold rim, fire, a paper lantern about to rise. */
+function brazier(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 6, base - 8, 12, 8, c.bronze);
+  R(g, x - 8, base - 10, 16, 2, c.gold);
+  R(g, x - 3, base - 14, 6, 4, c.glow);
+  R(g, x - 4, base - 26, 8, 8, c.paper, 0.9);
+  R(g, x - 3, base - 22, 6, 3, c.glow, 0.8);
+}
+
+/** The wish tree: a round crown hung with crimson and paper tags. */
+function wishTree(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 2, base - 30, 4, 30, c.wood);
+  g.fillStyle(hex(c.jadeDeep)).fillCircle(x, base - 38, 16);
+  for (let i = 0; i < 9; i++) {
+    const q = hash(i, 77);
+    R(g, x - 13 + (q % 26), base - 46 + ((q >>> 5) % 18), 2, 5, i % 2 ? c.crimson : c.paper);
+  }
+}
+
+/** Firework mortar crates: three wooden crates with crimson bands, a gold seal and fuse holes. */
+function crates(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 14, base - 10, 12, 10, c.wood);
+  R(g, x, base - 10, 12, 10, c.wood);
+  R(g, x - 7, base - 19, 12, 9, c.wood);
+  R(g, x - 12, base - 6, 8, 2, c.crimson);
+  R(g, x + 2, base - 6, 8, 2, c.crimson);
+  R(g, x - 5, base - 15, 8, 2, c.gold);
+  R(g, x - 10, base - 13, 2, 3, c.ink);
+  R(g, x + 4, base - 13, 2, 3, c.ink);
+}
+
+/** The drum stage: a low platform, a crimson drum with a gold band and a paper top, a drumstick. */
+function drumStage(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 22, base - 6, 44, 6, c.wood);
+  R(g, x - 22, base - 7, 44, 1.5, c.gold);
+  g.fillStyle(hex(c.crimson)).fillCircle(x, base - 16, 10);
+  R(g, x - 11, base - 17, 22, 2, c.gold);
+  R(g, x - 9, base - 27, 18, 2, c.paper);
+  R(g, x + 12, base - 20, 1.5, 12, c.wood);
+}
+
 /** Each setting's tall-prop kinds, one per 240 px cell by a hash of the cell (A-651); `null` cells stay empty. */
 type PropKind = 'stall' | 'dao' | 'mai' | 'pine' | 'brazier' | 'wishTree' | 'drum' | 'crates';
 const PROPS: readonly (readonly PropKind[])[] = [['stall', 'dao'], ['brazier', 'pine', 'wishTree'], ['mai'], ['drum', 'crates', 'pine'], ['mai', 'dao', 'crates']];
@@ -225,11 +266,15 @@ export const propKind = (setting: number, k: number): PropKind => {
   return list[hash(k, 61) % list.length] as PropKind;
 };
 
-const PROP_DRAW: Partial<Record<PropKind, (g: G, c: NightColors, x: number, base: number, k: number) => void>> = {
+const PROP_DRAW: Record<PropKind, (g: G, c: NightColors, x: number, base: number, k: number) => void> = {
   stall: (g, c, x, base) => stall(g, c, x, base),
   dao: (g, c, x, base, k) => blossomTree(g, c, x, base, 'dao', k),
   mai: (g, c, x, base, k) => blossomTree(g, c, x, base, 'mai', k),
   pine: (g, c, x, base) => pine(g, c, x, base),
+  brazier: (g, c, x, base) => brazier(g, c, x, base),
+  wishTree: (g, c, x, base) => wishTree(g, c, x, base),
+  drum: (g, c, x, base) => drumStage(g, c, x, base),
+  crates: (g, c, x, base) => crates(g, c, x, base),
 };
 
 /**
@@ -253,7 +298,7 @@ export function drawNightProps(g: G, L: Layers, geo: Geo, parts: NightParts, c: 
   if (parts.koiPond) cells(L.near + 640, 1280, geo.w, 48, (x) => settingOf(x) === 2 && koiBridge(g, c, x, base));
   cells(L.near + 180, 240, geo.w, 32, (x, k) => {
     const kind = propKind(settingOf(x), k);
-    if (parts[SWITCH[kind]]) PROP_DRAW[kind]?.(g, c, x, base, k);
+    if (parts[SWITCH[kind]]) PROP_DRAW[kind](g, c, x, base, k);
   });
 }
 
