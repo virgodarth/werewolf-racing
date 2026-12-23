@@ -6,7 +6,7 @@ import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { normalTheme, type Season, type Theme } from '../styles/themes';
 import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
-import { drawFenceTies, drawMist, drawNightProps, drawNightSky, drawPots } from './decor-night';
+import { drawFenceTies, drawFinishNight, drawMist, drawNightProps, drawNightSky, drawPots } from './decor-night';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -624,6 +624,7 @@ export function drawScenery(
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
       drawArch(g, ax, kind === 'finish', theme.tagRim);
       if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
+      if (kind === 'finish' && N) drawFinishNight(g, ax, GEO, parts, N, season);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }
     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });

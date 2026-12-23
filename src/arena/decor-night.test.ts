@@ -214,3 +214,78 @@ describe('road props (AC-FE-05, FR-225, FR-227, FR-229)', () => {
     expect(nightSource).not.toMatch(/from '[^']*engine|addEventListener|pointer|keydown|snapshot\(/);
   });
 });
+
+describe('finish (AC-FE-06, FR-224 arch dressing, FR-225, FR-226)', () => {
+  const VIEW = 0.99;
+  const ax = screenX(1, { center: VIEW, span: 0.05 }, 0, 1280);
+  const part = (k: keyof NightParts, base: Partial<NightParts> = {}, season: Season | null = SEASONS[0]!) =>
+    partFills(draw(forced(base), VIEW, 0, true, season), draw(forced({ ...base, [k]: false }), VIEW, 0, true, season));
+  const span = (fills: Fill[]) => ({ x0: Math.min(...fills.map((f) => f.x)), x1: Math.max(...fills.map((f) => f.x + f.w)), y0: Math.min(...fills.map((f) => f.y)), y1: Math.max(...fills.map((f) => f.y + f.h)) });
+
+  it('AC-FE-06: the cổng chào (provisional greeting switch): crimson pillars at arch x ± 43, a crimson-deep board edged in gold, two lanterns', () => {
+    const f = part('greeting');
+    const pillars = f.filter((x) => x.c === hex(N.crimson) && x.h >= 150);
+    expect(pillars.map((p) => p.x + p.w / 2 - ax).sort((a, b) => a - b)).toEqual([-43, 43]);
+    const board = f.filter((x) => x.c === hex(N.crimsonDeep));
+    expect(span(board).x1 - span(board).x0).toBeCloseTo(108, 0);
+    expect(f.some((x) => x.c === hex(N.gold) && Math.abs(x.y - 66.67) < 0.5 && x.w >= 110)).toBe(true);
+    for (const p of pillars) expect(p.y + p.h).toBeLessThanOrEqual(TRACK_TOP);
+  });
+
+  it('AC-FE-06: the clocktower at arch x + 125; its box clears the greeting chip (arch x + 56.2) by ≥ 50 px', () => {
+    const f = part('clocktower', { midnightClock: false }); // A-666: with the tower off the dial moves to its post
+    const b = span(f);
+    expect((b.x0 + b.x1) / 2 - ax).toBeCloseTo(125, 0);
+    expect(b.x0 - (ax + 56.2)).toBeGreaterThanOrEqual(50);
+    expect(b.y1).toBeLessThanOrEqual(TRACK_TOP);
+  });
+
+  const dial = (f: Fill[]) => f.filter((x) => x.circle && x.c === hex(N.paper));
+  it('AC-FE-06: the midnight dial with both hands on 12 and no digits; the year sign from the season row', () => {
+    const f = part('midnightClock');
+    const [d] = dial(f);
+    expect(d).toBeDefined();
+    const cx = d!.x + d!.w / 2;
+    const cy = d!.y + d!.h / 2;
+    expect(cx - ax).toBeCloseTo(125, 0);
+    const hands = f.filter((x) => x.c === hex(N.ink) && x.h >= 6 && Math.abs(x.x + x.w / 2 - cx) < 0.01);
+    expect(hands).toHaveLength(2);
+    for (const h of hands) expect(h.y + h.h).toBeLessThanOrEqual(cy + 0.01); // both point up, to 12
+    const sign = f.filter((x) => x.c === hex(N.crimsonDeep) && x.w === 34 && x.h === 12);
+    expect(sign).toHaveLength(1);
+    expect(f.filter((x) => x.c === hex(N.paper) && !x.circle && x.y >= sign[0]!.y && x.y + x.h <= sign[0]!.y + 12).length).toBeGreaterThan(8); // "2027" in pixel glyphs
+    const none = part('midnightClock', {}, null);
+    expect(none.filter((x) => x.c === hex(N.crimsonDeep) && x.w === 34)).toEqual([]);
+    expect(dial(none)).toHaveLength(1); // the clock stays without a season row
+  });
+
+  it('AC-FE-06: the champagne table at arch x + 76, bottles clear of the right pillar (+ 46)', () => {
+    const f = part('midnightClock');
+    const table = f.filter((x) => x.c === hex(N.crimson) && x.w === 32);
+    expect(table.map((t) => t.x + 16 - ax)).toEqual([76]);
+    const bottles = f.filter((x) => x.c === hex(N.jadeDeep));
+    expect(span(bottles).x0 - ax).toBeGreaterThanOrEqual(52);
+    expect(span(bottles).x1 - ax).toBeLessThanOrEqual(102);
+  });
+
+  it('AC-FE-06: with the clocktower off the dial stands on a post beside the champagne, top at y 192', () => {
+    const f = part('midnightClock', { clocktower: false });
+    const [d] = dial(f);
+    expect(d!.y - 2).toBeCloseTo(192, 5); // the gold ring's top
+    expect(d!.x + d!.w / 2 - ax).toBeGreaterThan(102);
+    expect(f.some((x) => x.w === 2 && x.c === hex(N.wood) && x.y + x.h >= 247)).toBe(true);
+  });
+
+  it('AC-FE-06: the Goat at arch x - 173 from the season row, absent with none', () => {
+    const f = part('goat');
+    const b = span(f);
+    expect(b.x0 - ax).toBeCloseTo(-173, 0);
+    expect(b.x1 - b.x0).toBeLessThanOrEqual(26);
+    expect(b.y1 - b.y0).toBeLessThanOrEqual(26);
+    expect(part('goat', {}, null)).toEqual([]);
+  });
+
+  it('AC-FE-06: no brand text: the draw code writes no text at all (A-698)', () => {
+    expect(nightSource).not.toMatch(/\.text\(|fillText|add\.text/);
+  });
+});

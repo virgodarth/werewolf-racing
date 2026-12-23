@@ -321,3 +321,115 @@ export function drawPots(g: G, fore: number, top: number, bottom: number, c: Nig
     }
   });
 }
+
+// ---------- the finish, where both New Years meet (FR-224 arch dressing, FR-225, FR-226; design spec "Arena layout") ----------
+
+/** 3 x 5 numerals for the year sign (no letters, so no word or brand can be drawn, A-698). */
+const DIGITS: Record<string, string> = {
+  '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
+  '5': '111100111001111', '6': '111100111101111', '7': '111001001001001', '8': '111101111101111', '9': '111101111001111',
+};
+
+/** The "2027" sign (34 x 12): paper numerals on crimson deep with a gold top line; the year from the season row. */
+function yearSign(g: G, c: NightColors, cx: number, y: number, year: string): void {
+  R(g, cx - 17, y, 34, 12, c.crimsonDeep);
+  R(g, cx - 17, y, 34, 1, c.gold);
+  const chars = [...year].filter((ch) => ch in DIGITS);
+  const x0 = cx - (chars.length * 8 - 2) / 2;
+  g.fillStyle(hex(c.paper));
+  chars.forEach((ch, i) => {
+    [...(DIGITS[ch] as string)].forEach((bit, j) => bit === '1' && g.fillRect(x0 + i * 8 + (j % 3) * 2, y + 1 + Math.floor(j / 3) * 2, 2, 2));
+  });
+}
+
+/** A-636, A-666: the midnight dial, r 11 with a 2 px gold ring, 12 ticks, both hands on 12, a crimson hub; no digits run. */
+function dial(g: G, c: NightColors, cx: number, cy: number): void {
+  const r = 11;
+  g.fillStyle(hex(c.gold)).fillCircle(cx, cy, r + 2);
+  g.fillStyle(hex(c.paper)).fillCircle(cx, cy, r);
+  g.fillStyle(hex(c.ink));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.fillRect(cx + Math.sin(a) * (r - 3) - 0.75, cy - Math.cos(a) * (r - 3) - 0.75, 1.5, 1.5);
+  }
+  g.fillRect(cx - 1, cy - r + 3, 2, r - 3).fillRect(cx - 1.5, cy - r * 0.6, 3, r * 0.6);
+  R(g, cx - 1.5, cy - 1.5, 3, 3, c.crimson);
+}
+
+/** The clocktower body: stone shaft, eaves, a stepped crimson-deep roof to the apex at `top`, a gold spire, lit slits. */
+function clocktower(g: G, c: NightColors, x: number, top: number, base: number): void {
+  const w = 34;
+  R(g, x - w / 2, top + 26, w, base - top - 26, c.stone);
+  R(g, x - w / 2 - 1, top + 22, w + 2, 4, c.ink);
+  for (let i = 0; i < 11; i++) {
+    const rw = ((w + 2) * (i + 1)) / 11;
+    R(g, x - rw / 2, top + i * 2, rw, 2, c.crimsonDeep);
+  }
+  R(g, x - 1, top - 8, 2, 8, c.gold);
+  for (let y = top + 72; y < base - 8; y += 14) R(g, x - 4, y, 8, 6, c.glow);
+}
+
+/** A coupe tower on a draped table, two bottles with gold foil and plain labels. */
+function champagne(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 16, base - 10, 32, 10, c.crimson);
+  R(g, x - 16, base - 11, 32, 2, c.paper);
+  R(g, x - 14, base - 2, 28, 2, c.gold);
+  for (const [gx, gy] of [[-9, -15], [-3, -15], [3, -15], [9, -15], [-6, -19], [0, -19], [6, -19], [-3, -23], [3, -23], [0, -27]] as const) {
+    R(g, x + gx - 3, base + gy, 6, 2, c.gold);
+    R(g, x + gx - 0.5, base + gy + 2, 1, 2, c.paper);
+  }
+  for (const bx of [-24, 22]) {
+    R(g, x + bx, base - 16, 4, 16, c.jadeDeep);
+    R(g, x + bx + 1, base - 20, 2, 4, c.jadeDeep);
+    R(g, x + bx, base - 21, 4, 2, c.gold);
+    R(g, x + bx, base - 10, 4, 3, c.paper);
+  }
+}
+
+/** Đinh Mùi (A-632): a sitting goat, 26 x 26, cream with gold horns and a crimson scarf; not a runner, behind the fence. */
+function goat(g: G, c: NightColors, x: number, base: number): void {
+  const u = 2;
+  const y = base - 24;
+  const cellsOf = (colour: string, list: readonly (readonly [number, number, number, number])[]) => list.forEach(([a, b, w, h]) => R(g, x + a * u, y + b * u, w * u, h * u, colour));
+  cellsOf(c.goat, [[2, 4, 8, 5], [9, 1, 4, 4], [1, 9, 2, 3], [8, 9, 2, 3], [0, 5, 2, 2]]);
+  cellsOf(c.gold, [[10, -1, 3, 1], [12, 0, 1, 2], [9, -1, 1, 1]]);
+  cellsOf(c.crimson, [[8, 5, 3, 1]]);
+  cellsOf(c.ink, [[12, 2, 1, 1], [11, 5, 1, 2]]);
+}
+
+/** The cổng chào's board top (design spec: 112 x 20 from y 66.7, 1080p 100). */
+const GATE_TOP = 100 * (720 / 1080);
+/** The clocktower's roof apex and centre offset from the arch (design spec). */
+const TOWER_TOP = 84;
+const TOWER_DX = 125;
+
+/**
+ * The finish dressing at arch x `ax` (version 12's garland is off under this theme): the cổng chào (`greeting`, A-672),
+ * the clocktower (`clocktower`), the midnight dial, year sign and champagne (`midnightClock`; with the tower off the dial
+ * and sign stand on a post beside the champagne, A-666) and the Goat (`goat`); the sign and the Goat only when the
+ * season row holds them (FR-226, A-643).
+ */
+export function drawFinishNight(g: G, ax: number, geo: Geo, parts: NightParts, c: NightColors, season: { yearSign: string | null; zodiac: string | null } | null): void {
+  const base = geo.fenceTop;
+  if (parts.greeting) {
+    for (const dx of [-43, 43]) {
+      R(g, ax + dx - 3, base - 180, 6, 180, c.crimson);
+      R(g, ax + dx - 5, GATE_TOP + 20, 10, 4, c.gold);
+    }
+    R(g, ax - 56, GATE_TOP, 112, 20, c.gold);
+    R(g, ax - 54, GATE_TOP + 2, 108, 16, c.crimsonDeep);
+    lantern(g, c, ax - 36, 98, 1.3);
+    lantern(g, c, ax + 36, 98, 1.3);
+  }
+  if (parts.goat && season?.zodiac === 'goat') goat(g, c, ax - 173, base);
+  if (parts.clocktower) clocktower(g, c, ax + TOWER_DX, TOWER_TOP, base);
+  if (parts.midnightClock) {
+    champagne(g, c, ax + 76, base);
+    const onTower = parts.clocktower;
+    const cx = ax + (onTower ? TOWER_DX : 118);
+    const cy = onTower ? TOWER_TOP + 38 : 192 + 13;
+    if (!onTower) R(g, cx - 1, cy + 13, 2, base - cy - 13, c.wood);
+    dial(g, c, cx, cy);
+    if (season?.yearSign) yearSign(g, c, cx, cy + 16, season.yearSign);
+  }
+}
