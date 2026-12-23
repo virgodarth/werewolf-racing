@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { SCENE } from '../styles/scene';
 import { THEMES, normalTheme, type Theme } from '../styles/themes';
 import { COLOR } from './scenery-draw';
+import { deltaE2000 } from '../styles/ciede2000';
 import tokensCss from '../styles/tokens.css?raw';
 import arenaCss from '../styles/arena.css?raw';
 
@@ -142,5 +143,43 @@ describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () =>
   it('AC-FE-08 b: Normal has no rim and defines nothing of its own', () => {
     expect(N.tagRim).toBe(false);
     expect(own(N)).toEqual([]);
+  });
+});
+
+describe('WI-20261223-02 New Year scene contrast (AC-FE-08, NFR-107, A-659)', () => {
+  const ny = THEMES.find((t) => t.nightParts.fireworks || t.decorColors?.night)!;
+  const N = ny.decorColors!.night!;
+  /** Every scene, decoration and burst colour the New Year entry draws. */
+  const colours = [
+    ...new Set(
+      JSON.stringify([ny.palettes, ny.colors, ny.decorColors])
+        .match(/#[0-9A-Fa-f]{6}/g)!
+        .map((c) => c.toUpperCase()),
+    ),
+  ];
+  const ARCH_CHIP = rgb(SCENE.landmark.chip);
+  const GREET_CHIP = rgb(N.chip);
+
+  it('AC-FE-08: the entry draws night colours, bursts included', () => {
+    for (const c of [...N.burst, N.mist, N.moon, N.gold, N.crimson]) expect(colours).toContain(c.toUpperCase());
+    expect(colours.length).toBeGreaterThan(30);
+  });
+
+  it('AC-FE-08: each tag plate at 92%, the arch chip and the greeting chip, or the 1 px rim, reach 3:1 against every colour', () => {
+    for (const c of colours) {
+      const g = rgb(c);
+      for (const [name, plate] of [['tag plate 92%', plate92(g)], ['arch chip', ARCH_CHIP], ['greeting chip', GREET_CHIP]] as const) {
+        expect(Math.max(ratio(plate, g), ratio(MUTED, g)), `${c} vs ${name} or rim`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('AC-FE-08: white on the greeting chip ≥ 4.5:1 (design 8.83:1)', () => {
+    expect(ratio(WHITE, GREET_CHIP)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(WHITE, GREET_CHIP)).toBeCloseTo(8.83, 1);
+  });
+
+  it('AC-FE-08: every New Year colour is at least CIEDE2000 10 from #FFD23F', () => {
+    for (const c of colours) expect(deltaE2000(c, '#FFD23F'), c).toBeGreaterThanOrEqual(10);
   });
 });

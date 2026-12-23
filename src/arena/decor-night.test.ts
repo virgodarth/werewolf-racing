@@ -289,3 +289,44 @@ describe('finish (AC-FE-06, FR-224 arch dressing, FR-225, FR-226)', () => {
     expect(nightSource).not.toMatch(/\.text\(|fillText|add\.text/);
   });
 });
+
+describe('switches and cut order (AC-FE-07, FR-222, FR-227, A-704)', () => {
+  const VIEWS7 = [0.03, 0.1, 0.23, 0.3, 0.41, 0.46, 0.5, 0.63, 0.7, 0.83, 0.9, 0.97, 0.99];
+  it('AC-FE-07: each of the 14 switches turned off alone leaves every other part\'s draw calls unchanged', () => {
+    for (const k of NIGHT_PART_KEYS) {
+      // A-666: the clocktower off moves the midnight dial to its post, so the tower is checked with the clock part off
+      const base: Partial<NightParts> = k === 'clocktower' ? { midnightClock: false } : {};
+      const none = Object.fromEntries(NIGHT_PART_KEYS.map((j) => [j, false])) as Partial<NightParts>;
+      let removed = 0;
+      for (const c of VIEWS7) {
+        for (const [reduced, tr, ph] of [[true, 0, 0], [false, 977, 700]] as const) {
+          const at = (p: Partial<NightParts>) => draw(forced(p), c, ph, reduced, SEASONS[0]!, tr);
+          const mine = partFills(at(base), at({ ...base, [k]: false })); // throws if any other call changed
+          // the same calls as the part draws alone, so its drawing depends on no other switch and no other on it
+          // A-666: the dial stands on the tower when it is on, so the clock part alone is drawn with the tower on
+          const rest = k === 'midnightClock' ? { ...none, clocktower: true } : none;
+          const alone = partFills(at({ ...rest, [k]: true }), at(rest));
+          expect(mine.map(fkey), `${k} at ${c}`).toEqual(alone.map(fkey));
+          removed += mine.length;
+        }
+      }
+      expect(removed, `${k} draws something`).toBeGreaterThan(0);
+    }
+  });
+
+  it('AC-FE-07: with the clock part on, the clocktower off changes only the tower and the dial\'s place (A-666)', () => {
+    const on = draw(forced(), 0.99);
+    const off = draw(forced({ clocktower: false }), 0.99);
+    const offOnly = draw(forced({ clocktower: false, midnightClock: false }), 0.99);
+    expect(() => partFills(off, offOnly)).not.toThrow();
+    expect(() => partFills(on, draw(forced({ midnightClock: false }), 0.99))).not.toThrow();
+  });
+
+  it('AC-FE-07: cut step 1 sets fireworksSparse: the bursts thin to even cells and nothing else changes', () => {
+    for (const c of VIEWS7) {
+      const full = draw(forced(), c, 0, true);
+      const sparse = draw(forced({ fireworksSparse: true }), c, 0, true);
+      expect(() => partFills(full, sparse)).not.toThrow();
+    }
+  });
+});
