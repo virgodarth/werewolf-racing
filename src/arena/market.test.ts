@@ -1,8 +1,9 @@
 // WI-20261223-02 the market parts (AC-FE-43). Each part's tests force it on, so they pass whatever ships.
 import { describe, expect, it } from 'vitest';
 import { forcedOn, PART_KEYS, themeById, type ThemeParts } from '../styles/themes';
-import { awningFrame, branchAngle, BurstClock, burstAt, crowdFrame, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
+import { awningFrame, branchAngle, BurstClock, burstAt, crowdFrame, dusk, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
 import marketSource from './market.ts?raw';
+import { planJourney, settingAt } from './journey';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
 /** A dense fixture: more anchors of each kind than §4a allows, on a 900 px tile. */
@@ -185,5 +186,53 @@ describe('finish burst (AC-FE-45, FR-279, A-775)', () => {
     expect(b.at(5000, 3, 'r1')).toBe(3000); // the caller draws nothing past 1.5 s
     expect(b.at(6000, 0, 'r2')).toBeNull(); // Race again: a new race, nothing until its own first finish
     expect(b.at(9000, 2, 'r2')).toBe(0); // finishedCount jumping from 0 to 2 fires once
+  });
+});
+
+describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-764)', () => {
+  const sweep = (fn: (center: number, ph: number) => void) => {
+    for (let c = 0.005; c < 1.02; c += 0.0125) for (const ph of [0, 250, 700, 1400, 2600, 3900]) fn(c, ph);
+  };
+  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, centres y 70 to 104, r 14 to 20, the four colours', () => {
+    let seen = 0;
+    sweep((center, ph) => {
+      for (const still of [false, true]) {
+        const b = fireworks({ center, span: 0.05 }, ph, still, 0);
+        if (settingAt(center) !== 4) expect(b, `${center}`).toEqual([]);
+        expect(b.length).toBeLessThanOrEqual(4);
+        seen = Math.max(seen, b.length);
+        for (const x of b) {
+          expect(x.y >= 70 && x.y <= 104).toBe(true);
+          expect(x.r >= 14 && x.r <= 20).toBe(true);
+          expect(x.y - x.r).toBeGreaterThanOrEqual(48);
+          expect(['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5']).toContain(x.colour);
+        }
+      }
+    });
+    expect(seen).toBeGreaterThanOrEqual(3);
+  });
+
+  it('AC-FE-46: open and still under still; ring, open and fade on a 4 s cycle otherwise; cut step 10 turns them off', () => {
+    const stages = new Set<string>();
+    sweep((center, ph) => {
+      const s = fireworks({ center, span: 0.05 }, ph, true, 0);
+      expect(s.every((x) => x.stage === 'open')).toBe(true);
+      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0));
+      expect(fireworks({ center, span: 0.05 }, ph, false, 10)).toEqual([]);
+    });
+    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0).forEach((x) => stages.add(x.stage));
+    expect([...stages].sort()).toEqual(['fade', 'open', 'ring']);
+  });
+
+  it('AC-FE-46: the dusk tint is at most 40% at the top of the far sky, 15% at its bottom, and fades in across the blend into the last setting', () => {
+    expect(dusk(planJourney({ center: 0.9, span: 0.05 }, false))).toEqual({ top: 0.4, bottom: 0.15 });
+    expect(dusk(planJourney({ center: 0.5, span: 0.05 }, false))).toBeNull();
+    const mid = dusk(planJourney({ center: 0.8, span: 0.05 }, false))!;
+    expect(mid.top).toBeGreaterThan(0);
+    expect(mid.top).toBeLessThan(0.4);
+  });
+
+  it('AC-FE-46: pure: the same output for the same inputs', () => {
+    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0)).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0)));
   });
 });

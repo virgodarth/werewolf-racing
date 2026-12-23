@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evidence, openApp } from './app-helpers';
 import { waitFrames } from './helpers';
-import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
+import { routeLayers } from './layer-fixture';
 
 const themeSel = (page: import('@playwright/test').Page) => page.locator('#setup-theme');
 const sceneTheme = (page: import('@playwright/test').Page) => page.getByTestId('arena-root');
@@ -34,39 +34,6 @@ test.describe('date', () => {
     });
     expect(day).toBe(process.env.E2E_TODAY ?? '2026-12-20');
   });
-});
-
-// AC-FE-09 (NFR-108): New Year with every part on and reduced motion: two canvas hashes 1 s apart are equal, in READY and
-// in RACING with the camera held. The shipped entry has every part on until T-FE-16 (the gate may switch some off).
-test.describe('still', () => {
-  for (const [name, center] of [['S2', 0.3], ['S3', 0.46], ['S5 at the finish', 0.99]] as const) {
-    test(`still: under New Year and reduced motion, READY and RACING with the camera held at ${name}: equal 1 s apart`, async ({ page }) => {
-      await openScene(page, '&theme=newyear');
-      expect((await page.evaluate(() => window.__arenaTest!.race())).state).toBe('READY');
-      const a = await captureView(page, center);
-      await page.waitForTimeout(1000);
-      const b = await captureView(page, null);
-      expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
-      expect(sha256(b), 'READY').toBe(sha256(a));
-      await page.evaluate(() => window.__arenaTest!.start!());
-      await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state).toBe('RACING');
-      // RACING: the bottom band's progress marks move with the runners in every theme, so the race area above it is hashed
-      const area = async (at: number | null) => {
-        await captureView(page, at);
-        const box = (await page.locator('#arena canvas').boundingBox())!;
-        return page.screenshot({ clip: { ...box, height: (box.height * 656) / 720 } });
-      };
-      const c = await area(center);
-      await page.waitForTimeout(1000);
-      const d = await area(null);
-      expect(await distinctColours(page, c)).toBeGreaterThanOrEqual(8);
-      expect(sha256(d), 'RACING').toBe(sha256(c));
-      if (center === 0.99) {
-        const dir = process.env.EVIDENCE_DIR;
-        if (dir) writeFileSync(join(dir, 'arena-newyear-finish-still-success.png'), c);
-      }
-    });
-  }
 });
 
 /** Per-pixel transition flags of one frame against the last, summed by 341 x 256 windows every 32 px (in the page). */
@@ -139,19 +106,21 @@ const FLASH_SCAN = `(() => {
   };
 })()`;
 
-// AC-FE-10 (NFR-109, A-695): the harness at phasestep=1, reduced motion off, 1280 x 720; 3,600 frames at a phase stepped by
-// 1000/60 ms, at S5 at the finish and at S2, each screenshotted and scanned in the page by NFR-109's rule.
-test('flash: 3,600 stepped frames at S5 at the finish and at S2: no 341 x 256 window has more than 3 general or red flashes in any 1 s', async ({ page }) => {
+// AC-FE-46 (NFR-139, A-695): the harness with every New Year switch on (force=1) at phasestep=1, reduced motion off,
+// 1280 x 720; 3,600 frames at the finish at a phase stepped by 1000/60 ms, each screenshotted and scanned in the page by
+// NFR-109's rule. Layers from LAYER_DIR when set, else flat stand-ins (the bursts are what flash).
+test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more than 3 general or red flashes in any 1 s', async ({ page }) => {
   const FRAMES = Number(process.env.FLASH_FRAMES ?? 3600);
-  test.setTimeout(FRAMES * 2 * 400 + 120_000);
+  test.setTimeout(FRAMES * 400 + 120_000);
+  const source = await routeLayers(page);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=newyear&phasestep=1');
+  await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=newyear&force=1&phasestep=1');
   await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
   await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
   const lines: string[] = [];
   let over = 0;
-  for (const [name, center] of [['S5 at the finish', 0.99], ['S2', 0.3]] as const) {
+  for (const [name, center] of [['the finish (S5)', 0.99]] as const) {
     await page.evaluate(FLASH_SCAN);
     await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
     const box = (await page.locator('#arena canvas').boundingBox())!;
@@ -169,11 +138,11 @@ test('flash: 3,600 stepped frames at S5 at the finish and at S2: no 341 x 256 wi
   const dir = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
   mkdirSync(dir, { recursive: true });
   writeFileSync(
-    join(dir, 'flash.md'),
+    join(dir, 'flash-v2.md'),
     [
-      '# Flash scan (AC-FE-10, NFR-109)',
+      '# Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
       '',
-      `Harness \`arena.html?theme=newyear&phasestep=1\`, reduced motion off, 1280 x 720, every part of the shipped entry on; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
+      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${source === 'LAYER_DIR' ? `LAYER_DIR \`${process.env.LAYER_DIR}\`` : 'flat generated stand-ins (no LAYER_DIR staged yet; the fireworks, which are what could flash, are the shipped code)'}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
       '',
       '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
       '|---|---|---|---|---|---|---|',

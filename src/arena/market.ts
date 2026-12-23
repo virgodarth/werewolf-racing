@@ -5,7 +5,10 @@
 // lanterns upright, sun and clouds fixed); sparkles switched off are not drawn. Still (reduced motion or the toggle)
 // draws every part at rest. arena.ts draws the result below the sprites, tags, chips and panels.
 import type { ThemeParts } from '../styles/themes';
+import type { View } from './camera';
+import { settingAt, type JourneyPlan } from './journey';
 import type { Anchors } from './layers';
+import { planScenery } from './scenery';
 
 const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
 const mod = (v: number, m: number) => ((v % m) + m) % m;
@@ -217,4 +220,46 @@ export class BurstClock {
     if (this.firstAt === null && finishedCount >= 1) this.firstAt = nowMs;
     return this.firstAt === null ? null : nowMs - this.firstAt;
   }
+}
+
+// ---------- finish fireworks and dusk (FR-285, NFR-139, A-755, A-763, A-764) ----------
+
+const FW = { cell: 336, rMin: 14, rMax: 20, yMin: 70, yMax: 104, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
+const FW_COLOURS = ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'] as const;
+export interface Firework {
+  x: number;
+  y: number;
+  r: number;
+  colour: string;
+  stage: 'ring' | 'open' | 'fade';
+}
+
+/**
+ * FR-285: bursts in the last setting only, on cells every 336 px of the far layer (parallax 0.25), so at most 4 in the
+ * 1,328 px view; centres at y 70 to 104, r 14 to 20; each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
+ * offset by a hash of the cell. Under still every burst stands fully open in place. Cut step 10 turns them off.
+ */
+export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: number): Firework[] {
+  if (cutStep >= 10 || settingAt(view.center) !== 4) return [];
+  const far = -planScenery(view, { x0: 0, y0: 48, w: W, h: 608 }, still).scroll * 0.25;
+  const out: Firework[] = [];
+  for (let k = Math.ceil((-FW.rMax - far - FW.cell / 2) / FW.cell); far + FW.cell / 2 + k * FW.cell < W + FW.rMax; k++) {
+    const h = hash(k, 285);
+    const x = far + FW.cell / 2 + k * FW.cell;
+    const r = FW.rMin + (h % (FW.rMax - FW.rMin + 1));
+    const y = FW.yMin + ((h >>> 5) % (FW.yMax - FW.yMin + 1));
+    const t = mod(phaseMs + ((h >>> 11) % FW.cycle), FW.cycle);
+    const stage = still ? 'open' : t < FW.ring ? 'ring' : t < FW.open ? 'open' : t < FW.fade ? 'fade' : null;
+    if (stage) out.push({ x, y, r, colour: FW_COLOURS[(h >>> 3) % 4]!, stage });
+  }
+  return out;
+}
+
+/**
+ * A-764: the dusk tint over the last setting's far sky, 40% at its top to 15% at its bottom, faded in by the blend
+ * weight into the last setting; null elsewhere.
+ */
+export function dusk(plan: JourneyPlan): { top: number; bottom: number } | null {
+  const w = plan.to === 4 && plan.from !== 4 ? (plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w) : plan.from === 4 ? 1 : 0;
+  return w > 0 ? { top: 0.4 * w, bottom: 0.15 * w } : null;
 }

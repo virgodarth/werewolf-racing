@@ -21,7 +21,7 @@ import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type Finis
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
 import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
-import { BurstClock, burstAt, LION, lionAt, marketFrame } from './market';
+import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
 import { layers } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
@@ -74,6 +74,7 @@ export interface ArenaHandle {
   setFlow(flow: ArenaFlow): void;
   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
   showStill(positions: readonly number[] | null): void;
+
   /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
   setTheme(theme: Theme): void;
   readonly controlsSlot: HTMLElement;
@@ -385,7 +386,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
     const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
-    drawMarket(ops, travel, phaseMs, reduced, race, screenX(1, view, AREA.x0, AREA.w));
+    drawMarket(ops, travel, phaseMs, reduced, race, screenX(1, view, AREA.x0, AREA.w), view);
     return out;
   };
 
@@ -425,7 +426,35 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (; i < pool.length; i++) pool[i]!.setVisible(false);
   };
-  const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean, race: RaceClock, finishX: number) => {
+  // FR-285, A-764: in the last setting, the dusk tint over the far sky (under the sun) and the fireworks between the far
+  // sky and the far roofs; off on the Normal-scenery fallback (partsFor) and at cut step 10.
+  let skyG: { dusk: Phaser.GameObjects.Graphics; bursts: Phaser.GameObjects.Graphics } | null = null;
+  const drawSky = (view: View | null, phaseMs: number, still: boolean) => {
+    if (!view) return void (skyG?.dusk.clear(), skyG?.bursts.clear());
+    skyG ??= { dusk: scene.add.graphics().setDepth(-9.5), bursts: scene.add.graphics().setDepth(-8.3) };
+    const { dusk: d, bursts: g } = skyG;
+    d.clear();
+    g.clear();
+    const tint = dusk(planJourney(view, still));
+    const o = theme.ornament!;
+    if (tint) {
+      for (let y = 48; y < 196; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 148).fillRect(0, y, W, 4);
+    }
+    for (const b of fireworks(view, phaseMs, still, theme.cutStep)) {
+      const n = b.stage === 'ring' ? 2 : 3;
+      const rr = b.stage === 'ring' ? b.r * 0.6 : b.r;
+      const a = b.stage === 'fade' ? 0.45 : 1;
+      g.fillStyle(0xffffff, a).fillRect(b.x - 1.5, b.y - 1.5, 3, 3);
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        for (let j = 1; j <= n; j++) {
+          const r = (rr * j) / n;
+          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 2, 2);
+        }
+      }
+    }
+  };
+  const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean, race: RaceClock, finishX: number, view: View) => {
     for (const [bmp, key] of sheetKeys) {
       if (bmp.width > 0) continue; // a closed bitmap (another pick): free its texture
       for (const pool of sprites.values()) for (const img of pool) if (img.texture.key === key) img.setVisible(false).setTexture('__DEFAULT');
@@ -450,6 +479,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const lionX = lion ? (lion.world ? finishX + lion.x : lion.x) : 0;
     place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : []);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still };
+    drawSky(on && parts.fireworks ? view : null, phaseMs, still);
     if (!f || !theme.ornament) {
       dots?.clear();
       return;
