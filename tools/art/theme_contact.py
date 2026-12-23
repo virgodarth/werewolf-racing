@@ -20,6 +20,7 @@ import argparse
 import json
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -44,6 +45,9 @@ def rig_scale(folder: Path) -> float:
 
 def row_label(f: Path, kind: str) -> list[str]:
     label = [f.name, kind, f"rig scale {rig_scale(f):.2f}"]
+    rig = f / f"{f.name}.rig.svg"
+    if rig.is_file() and (rider := ET.parse(rig).getroot().get("data-rider-scale")):
+        label.append(f"mounted, rider scale {rider}")  # FR-218
     if kind == "kit":
         try:
             parts = json.loads((f / "provenance.json").read_text(encoding="utf-8")).get("kit_parts") or []
@@ -122,6 +126,8 @@ def self_test() -> int:
         (r / "sets" / "V046" / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-coins", "none", "pt-goat"]}))
         t("a New Year kit row names its four part ids", row_label(r / "sets" / "V046", "kit")[1:] ==
           ["kit", "rig scale 0.92", "head hw-khanvan", "neck nk-coins", "held none", "pet pt-goat"])
+        (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.75"/>')
+        t("a mounted outfit row names its rider scale", "mounted, rider scale 0.75" in row_label(r / "sets" / "V001", "outfit"))
         notes = build(r / "sets", r / "ny.png", r / "normal", r / "sheets", ["V001"], kind_other="kit")
         im = Image.open(r / "ny.png")
         t("a New Year sheet keeps one row per role and the outfit's sheet", im.size[1] == 32 + 2 * ROW + 24 * 4

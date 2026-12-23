@@ -12,6 +12,6 @@ The first four rows are the sprite pilot (A-703). This repository has no four-le
 | Role | Headwear | Neck | Held | Pet | Transforms | Rig scale |
 |---|---|---|---|---|---|---|
 | V020 | hw-khanvan | nk-coins | none | pt-lantern | head translate(34 10.8) scale(0.8); torso translate(36.5 21.5); root translate(21 61) | 1.00 |
-| W095 | hw-papercrown | nk-scarf | hd-firecrackers | pt-goat | head translate(34.5 8.8) scale(0.8); torso translate(38 21); fore_f translate(33 37.5); root translate(19 61) | 1.00 |
-| I156 | hw-papercrown | nk-knot | hd-sparkler | none | head translate(33.5 9.6) scale(0.7); torso translate(36 21.5); fore_f translate(35.5 35) scale(1.2) | 1.00 |
+| W095 | hw-papercrown | nk-scarf | hd-firecrackers | pt-goat | head translate(34.5 8.8) scale(0.8); torso translate(36.5 22); fore_f translate(33 37.5); root translate(19 61) | 1.00 |
+| I156 | hw-papercrown | nk-knot | hd-sparkler | none | head translate(33.5 9.6) scale(0.7); torso translate(36 21.5); fore_f translate(35.5 35) rotate(55) scale(1.2) | 1.00 |
 | V028 | hw-khanvan | nk-coins | hd-lantern | none | head translate(34 9.6) scale(0.95); torso translate(36 21.5); fore_f translate(34 35) | 1.00 |

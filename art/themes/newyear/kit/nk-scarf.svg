@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="10" height="8" viewBox="-5 -1 10 8" data-codeart="part.v1">
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="8" viewBox="-6 -1 12 11" data-codeart="part.v1">
   <!-- New Year kit part nk-scarf (WI-20261223-02, FR-216): crimson silk scarf with a hanging tail. Code-drawn, no image model. Origin (0 0) is the front of the neck.
        hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
   <g id="kit-nk-scarf">
-    <path class="c-out" fill="#b3122e" d="M-4 0 C-3 2 3 2 4 0 L4 1.6 C3 3.4 -3 3.4 -4 1.6 Z"/>
-    <path class="c-out" fill="#7e0e22" d="M1.5 2.4 L3.2 6.2 L1.2 6 L0.6 2.8 Z"/>
+    <path class="c-out" fill="#d62839" d="M-5 0 C-3.5 2.4 3.5 2.4 5 0 L5 2.4 C3.5 4.4 -3.5 4.4 -5 2.4 Z"/>
+    <path class="c-out" fill="#b3122e" d="M1.5 3.2 L4.2 9 L1.4 8.6 L0.4 3.6 Z"/>
+    <rect fill="#c9a227" x="-4.4" y="2.6" width="8.8" height="0.7"/>
   </g>
 </svg>

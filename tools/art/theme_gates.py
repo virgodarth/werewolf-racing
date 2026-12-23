@@ -15,8 +15,8 @@ New Year (WI-20261223-02, --theme newyear before the mode):
   --check-sheets <dir>          against art/concept-sheets-newyear/
   --check-kits <dir> [--kits art/themes/newyear/kits.md]
                                 each kit set's kit_parts equal its kits.md row and its rig equals a rebuild of the row
-  --check-mounts <dir>          each mounted set's rig has data-rider-scale >= 0.75 and every strip cell's lowest
-                                opaque row is y = 120
+  --check-mounts <dir>          each mounted set's rig has data-rider-scale >= 0.75 and every strip cell's
+                                opaque pixels end on y = 120 (lowest row 119, as the normal sets' feet)
   --pilot-report <report.md> <dir>
                                 the report's set bytes and projection equal a recount of <dir>, a warning comes first
                                 when the projection is over 10,000,000 B, and it links frame-rate-pilot.md
@@ -167,8 +167,8 @@ def check_mounts(d: Path, mounts: list[str]) -> list[str]:
             im = Image.open(p / f"{a}.png").convert("RGBA")
             for c in range(im.width // 128):
                 box = im.crop((c * 128, 0, c * 128 + 128, 128)).getchannel("A").getbbox()
-                if not box or box[3] - 1 != 120:
-                    errs.append(f"{p.name} {a}.png cell {c} lowest opaque row {box[3] - 1 if box else None}, want 120")
+                if not box or box[3] != 120:  # feet on y = 120: the lowest opaque row is 119, as in every normal set
+                    errs.append(f"{p.name} {a}.png cell {c} bottom edge {box[3] if box else None}, want 120 (FR-218)")
     print(f"{n} mounted sets checked")
     return errs
 
@@ -469,13 +469,13 @@ def self_test() -> int:
                     im.putpixel((c * 128 + 60, y), (20, 120, 80, 255))
             return im
         for a in ANIMS:
-            mount_strip(120).save(md / f"{a}.png")
-        t("--check-mounts passes rider 0.75 and every cell's lowest row on 120", check_mounts(r / "mounts", ny["mounts"]) == [])
+            mount_strip(119).save(md / f"{a}.png")
+        t("--check-mounts passes rider 0.75 and every cell's bottom edge on y = 120", check_mounts(r / "mounts", ny["mounts"]) == [])
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.70"/>')
         t("--check-mounts fails rider scale 0.70", any("rider" in e for e in check_mounts(r / "mounts", ny["mounts"])))
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.80"/>')
-        mount_strip(118).save(md / "run.png")
-        t("--check-mounts fails a mount whose lowest row is not 120", any("run.png" in e for e in check_mounts(r / "mounts", ny["mounts"])))
+        mount_strip(120).save(md / "run.png")
+        t("--check-mounts fails a mount that reaches below y = 120", any("run.png" in e for e in check_mounts(r / "mounts", ny["mounts"])))
         # pilot report
         pd = r / "pilot"
         for rid_, n in (("V001", 100), ("I149", 300), ("V020", 50), ("V028", 70)):

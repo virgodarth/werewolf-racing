@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="part.v1">
+  <!-- New Year mount: traditional kirin (WI-20261223-02 FR-218; Virgo at sheet gate 1: "More traditional kirin"):
+       scaled jade body, lion-like head with a gold mane and one horn, flames at the hooves, crimson saddle cloth.
+       Rig coordinates, hooves on the ground line (y 61), facing right. Every child of the group below goes into
+       the rider's root bone: mk_* groups are bones the role's anim moves (legs trot, tail sways).
+       Code-drawn, no image model. -->
+  <g id="mt-kirin">
+    <g id="mk_tail" data-pivot="20 43" data-z="53"><path class="c-out" fill="#c9a227" d="M20 44 C15 43 13 38 15 34 C16 37 18 38.5 20.5 39 C19.5 41 19.5 42 21 43 Z"/></g>
+    <g id="mk_l1" data-pivot="23.5 48" data-z="54"><rect class="c-out" fill="#136640" x="22" y="48" width="3" height="10.5" rx="1"/><rect class="c-out" fill="#c9a227" x="21.5" y="58.5" width="4" height="2.5"/><path fill="#d62839" d="M21.8 58.4 L23.5 56.6 L25.2 58.4 Z"/></g>
+    <g id="mk_l3" data-pivot="38.5 48" data-z="54"><rect class="c-out" fill="#136640" x="37" y="48" width="3" height="10.5" rx="1"/><rect class="c-out" fill="#c9a227" x="36.5" y="58.5" width="4" height="2.5"/><path fill="#d62839" d="M36.8 58.4 L38.5 56.6 L40.2 58.4 Z"/></g>
+    <path data-z="57" class="c-out" fill="#1f8a5b" d="M20 46 C20 41 25 40 31 40 C37 40 42 41 42 46 C42 50 38 51 31 51 C24 51 20 50 20 46 Z"/>
+    <path data-z="57" fill="none" stroke="#136640" stroke-width="0.8" d="M23 44 C24 43 25 43 26 44 M27 47 C28 46 29 46 30 47 M33 44 C34 43 35 43 36 44 M31 49 C32 48 33 48 34 49 M37 47 C38 46 39 46 40 47"/>
+    <g id="mk_l2" data-pivot="26.5 48" data-z="58"><rect class="c-out" fill="#1f8a5b" x="25" y="48" width="3" height="10.5" rx="1"/><rect class="c-out" fill="#c9a227" x="24.5" y="58.5" width="4" height="2.5"/><path fill="#d62839" d="M24.8 58.4 L26.5 56.6 L28.2 58.4 Z"/></g>
+    <g id="mk_l4" data-pivot="40.5 48" data-z="58"><rect class="c-out" fill="#1f8a5b" x="39" y="48" width="3" height="10.5" rx="1"/><rect class="c-out" fill="#c9a227" x="38.5" y="58.5" width="4" height="2.5"/><path fill="#d62839" d="M38.8 58.4 L40.5 56.6 L42.2 58.4 Z"/></g>
+    <path data-z="57" class="c-out" fill="#1f8a5b" d="M39 43 L42 35 L46 34 L48 37 L45 40 L43 45 Z"/>
+    <path data-z="58" class="c-out" fill="#c9a227" d="M38.5 39 C37 35 39 30.5 43 30 C42.5 32 43.5 33.5 45 33.5 C42.5 34.5 41.5 37 41.5 40 Z"/>
+    <path data-z="57" class="c-out" fill="#1f8a5b" d="M42 32.5 C42 29.5 45 28.5 48 29.5 C50.5 30.2 51.5 31.5 51.5 33.5 C51.5 35.5 49.5 36.5 47 36.5 C44 36.5 42 35 42 32.5 Z"/>
+    <path data-z="59" class="c-out" fill="#c9a227" d="M43.5 30 L45.5 24.5 L46.8 29.6 Z"/>
+    <rect data-z="59" fill="#1c1622" x="47" y="31.5" width="1.2" height="1.2"/>
+    <rect data-z="59" fill="#d62839" x="49.2" y="34.2" width="2.2" height="0.9"/>
+    <path data-z="59" fill="#f2e6c9" d="M50.5 33.6 L51.6 33.6 L51.6 34.2 L50.5 34.2 Z"/>
+    <path data-z="58" class="c-out" fill="#b3122e" d="M26 40 L36 40 L37 46 L25 46 Z"/>
+    <rect data-z="58" fill="#c9a227" x="25" y="45" width="12" height="1"/>
+  </g>
+</svg>
