@@ -1,7 +1,8 @@
 # WI-20261222-01 landscape gate (FR-187, AC-FE-26)
 
-Virgo saw the 14 landscape screenshots (S1 to S5, the bridge and the finish under Christmas, with and without reduced
-motion) and answered on 2026-12-23. His answer is recorded in `docs/discovery/werewolf-chase/handoff.md` on the line
+Virgo was shown 7 landscape screenshots (S1 to S5, the bridge and the finish under Christmas, without reduced motion)
+and answered on 2026-12-23. The gate spec captured 14; the other 7, the same views under reduced motion, were not part
+of the question. His answer is recorded in `docs/discovery/werewolf-chase/handoff.md` on the line
 that begins "WI-20261222-01 landscape gate". That line, copied here:
 
 > WI-20261222-01 landscape gate, Virgo in this session, 2026-12-23: "Approve all 4 parts (Recommended)", to the question showing the 7 landscape screenshots (S1 to S5, bridge, finish) and naming the parts: snowy settings, night sky with stars, trees, lights and the dressed finish arch, and falling snow.
