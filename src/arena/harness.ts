@@ -1,4 +1,4 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&season=<id>|none].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&season=<id>|none][&phasestep=1].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
@@ -46,6 +46,8 @@ declare global {
       showStill(positions: readonly number[] | null): void;
       /** hold=1 only: leaves the start line (startRace). */
       start?: () => void;
+      /** phasestep=1 only (WI-20261223-02 A-695): sets the scenery phase in ms; it stays until set again. */
+      setPhase?: (ms: number) => void;
       created: { arenas: number };
       cycle: number;
       /** Cycles in which the state reached RACING before the stop (RV-FE-03). */
@@ -163,6 +165,7 @@ async function main(): Promise<void> {
     for (const e of events) if (e.type === 'state') state = e.state;
   };
   let raceSeed = seed;
+  let scenePhase = 0;
   let handle: ArenaHandle;
   const created = { arenas: 0 };
   const arenaOptions: Parameters<typeof createArena>[1] = {
@@ -170,6 +173,8 @@ async function main(): Promise<void> {
     measure: true,
     scenery: q.get('scenery') !== '0',
     roleLines: q.get('rolelines') !== '0',
+    // phasestep=1 (A-695, test only): the scenery phase is the test's, set through __arenaTest.setPhase
+    scenePhase: q.get('phasestep') === '1' ? () => scenePhase : undefined,
     // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
     // dense frame's worst case; the engine deals the real roles, so the race is unchanged
     roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
@@ -232,6 +237,7 @@ async function main(): Promise<void> {
     },
     /** Set only with hold=1. */
     start: undefined as (() => void) | undefined,
+    setPhase: q.get('phasestep') === '1' ? (ms: number) => void (scenePhase = ms) : undefined,
     created,
     cycle: 0,
     racedCycles: 0,

@@ -38,6 +38,11 @@ export interface ArenaOptions {
   scenery?: boolean;
   /** Harness only (AC-FE-03 d, A-425, `rolelines=0`): false renders name-only tags. */
   roleLines?: boolean;
+  /**
+   * Harness only (WI-20261223-02 A-695, `phasestep=1`): the scenery's wall-clock phase from the test instead of
+   * performance.now(), so the flash capture steps it by 1000/60 ms a frame.
+   */
+  scenePhase?: () => number;
 }
 
 /** The shell's flow state (D19, R-017); the arena reads it for the camera and chrome only. */
@@ -489,7 +494,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
       const { markers, plan, arches } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme, season);
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, options.scenePhase?.() ?? now, confetti, theme, season);
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.

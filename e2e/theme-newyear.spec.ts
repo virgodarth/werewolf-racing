@@ -1,7 +1,11 @@
 // WI-20261223-02 the New Year theme. date (AC-FE-03, FR-211, FR-212, A-692): the browser's calendar day picks the
-// default theme on load; the host can still pick any theme.
+// default theme on load; the host can still pick any theme. still (AC-FE-09, NFR-108) and flash (AC-FE-10, NFR-109).
 import { expect, test } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { evidence, openApp } from './app-helpers';
+import { waitFrames } from './helpers';
+import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 
 const themeSel = (page: import('@playwright/test').Page) => page.locator('#setup-theme');
 const sceneTheme = (page: import('@playwright/test').Page) => page.getByTestId('arena-root');
@@ -30,4 +34,154 @@ test.describe('date', () => {
     });
     expect(day).toBe(process.env.E2E_TODAY ?? '2026-12-20');
   });
+});
+
+// AC-FE-09 (NFR-108): New Year with every part on and reduced motion: two canvas hashes 1 s apart are equal, in READY and
+// in RACING with the camera held. The shipped entry has every part on until T-FE-16 (the gate may switch some off).
+test.describe('still', () => {
+  for (const [name, center] of [['S2', 0.3], ['S3', 0.46], ['S5 at the finish', 0.99]] as const) {
+    test(`still: under New Year and reduced motion, READY and RACING with the camera held at ${name}: equal 1 s apart`, async ({ page }) => {
+      await openScene(page, '&theme=newyear');
+      expect((await page.evaluate(() => window.__arenaTest!.race())).state).toBe('READY');
+      const a = await captureView(page, center);
+      await page.waitForTimeout(1000);
+      const b = await captureView(page, null);
+      expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
+      expect(sha256(b), 'READY').toBe(sha256(a));
+      await page.evaluate(() => window.__arenaTest!.start!());
+      await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state).toBe('RACING');
+      // RACING: the bottom band's progress marks move with the runners in every theme, so the race area above it is hashed
+      const area = async (at: number | null) => {
+        await captureView(page, at);
+        const box = (await page.locator('#arena canvas').boundingBox())!;
+        return page.screenshot({ clip: { ...box, height: (box.height * 656) / 720 } });
+      };
+      const c = await area(center);
+      await page.waitForTimeout(1000);
+      const d = await area(null);
+      expect(await distinctColours(page, c)).toBeGreaterThanOrEqual(8);
+      expect(sha256(d), 'RACING').toBe(sha256(c));
+      if (center === 0.99) {
+        const dir = process.env.EVIDENCE_DIR;
+        if (dir) writeFileSync(join(dir, 'arena-newyear-finish-still-success.png'), c);
+      }
+    });
+  }
+});
+
+/** Per-pixel transition flags of one frame against the last, summed by 341 x 256 windows every 32 px (in the page). */
+const FLASH_SCAN = `(() => {
+  const W = 1280, H = 720, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const LUT = new Float32Array(256).map((_, i) => lin(i));
+  const wins = [];
+  for (let y = 0; y + WH <= H; y += STEP) for (let x = 0; x + WW <= W; x += STEP) wins.push([x, y]);
+  let prev = null;
+  const hist = wins.map(() => []);
+  const maxPerSecond = wins.map(() => ({ general: 0, red: 0 }));
+  let frames = 0;
+  const sums = (flags) => {
+    const I = new Int32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += flags[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+    return (x, y) => I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
+  };
+  window.__flash = {
+    async push(b64) {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+      const cv = new OffscreenCanvas(W, H);
+      const g = cv.getContext('2d');
+      g.drawImage(bmp, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data;
+      const lum = new Float32Array(W * H);
+      const red = new Float32Array(W * H);
+      const sat = new Uint8Array(W * H);
+      for (let i = 0, p = 0; p < W * H; i += 4, p++) {
+        const r = LUT[d[i]], gg = LUT[d[i + 1]], b = LUT[d[i + 2]];
+        lum[p] = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+        const s = d[i] + d[i + 1] + d[i + 2];
+        sat[p] = s > 0 && d[i] / s >= 0.8 ? 1 : 0;
+        red[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
+      }
+      if (prev) {
+        const up = new Uint8Array(W * H), dn = new Uint8Array(W * H), rUp = new Uint8Array(W * H), rDn = new Uint8Array(W * H);
+        for (let p = 0; p < W * H; p++) {
+          const a = prev.lum[p], b = lum[p];
+          if (Math.min(a, b) < 0.8 && Math.abs(b - a) >= 0.1) (b > a ? up : dn)[p] = 1;
+          if ((sat[p] || prev.sat[p]) && Math.abs(red[p] - prev.red[p]) > 20) (red[p] > prev.red[p] ? rUp : rDn)[p] = 1;
+        }
+        const [U, D, RU, RD] = [up, dn, rUp, rDn].map(sums);
+        wins.forEach(([x, y], w) => {
+          const h = hist[w];
+          if (U(x, y) >= AREA) h.push([frames, 'g', 1]);
+          if (D(x, y) >= AREA) h.push([frames, 'g', -1]);
+          if (RU(x, y) >= AREA) h.push([frames, 'r', 1]);
+          if (RD(x, y) >= AREA) h.push([frames, 'r', -1]);
+          while (h.length && h[0][0] <= frames - 60) h.shift();
+          for (const kind of ['g', 'r']) {
+            let flips = 0, last = 0;
+            for (const [, k, dir] of h) if (k === kind) { if (last !== 0 && dir !== last) flips++; last = dir; }
+            const flashes = Math.ceil(flips / 2);
+            const m = maxPerSecond[w];
+            if (kind === 'g') m.general = Math.max(m.general, flashes); else m.red = Math.max(m.red, flashes);
+          }
+        });
+      }
+      prev = { lum, red, sat };
+      frames++;
+      bmp.close();
+    },
+    result() {
+      const over = maxPerSecond.filter((m) => m.general > 3 || m.red > 3).length;
+      const max = maxPerSecond.reduce((a, m) => ({ general: Math.max(a.general, m.general), red: Math.max(a.red, m.red) }), { general: 0, red: 0 });
+      return { frames, windows: wins.length, over, max };
+    },
+  };
+})()`;
+
+// AC-FE-10 (NFR-109, A-695): the harness at phasestep=1, reduced motion off, 1280 x 720; 3,600 frames at a phase stepped by
+// 1000/60 ms, at S5 at the finish and at S2, each screenshotted and scanned in the page by NFR-109's rule.
+test('flash: 3,600 stepped frames at S5 at the finish and at S2: no 341 x 256 window has more than 3 general or red flashes in any 1 s', async ({ page }) => {
+  const FRAMES = Number(process.env.FLASH_FRAMES ?? 3600);
+  test.setTimeout(FRAMES * 2 * 400 + 120_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=newyear&phasestep=1');
+  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+  await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
+  const lines: string[] = [];
+  let over = 0;
+  for (const [name, center] of [['S5 at the finish', 0.99], ['S2', 0.3]] as const) {
+    await page.evaluate(FLASH_SCAN);
+    await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
+    const box = (await page.locator('#arena canvas').boundingBox())!;
+    for (let f = 0; f < FRAMES; f++) {
+      await page.evaluate((ms) => window.__arenaTest!.setPhase!(ms), (f * 1000) / 60);
+      await waitFrames(page, 2);
+      const png = await page.screenshot({ clip: box });
+      await page.evaluate((b64) => (window as unknown as { __flash: { push(b: string): Promise<void> } }).__flash.push(b64), png.toString('base64'));
+    }
+    const r = await page.evaluate(() => (window as unknown as { __flash: { result(): { frames: number; windows: number; over: number; max: { general: number; red: number } } } }).__flash.result());
+    expect(r.frames).toBe(FRAMES);
+    over += r.over;
+    lines.push(`| ${name} | ${center} | ${r.frames} | ${r.windows} | ${r.max.general} | ${r.max.red} | ${r.over} |`);
+  }
+  const dir = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, 'flash.md'),
+    [
+      '# Flash scan (AC-FE-10, NFR-109)',
+      '',
+      `Harness \`arena.html?theme=newyear&phasestep=1\`, reduced motion off, 1280 x 720, every part of the shipped entry on; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
+      '',
+      '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
+      '|---|---|---|---|---|---|---|',
+      ...lines,
+      '',
+      `windows over 3: ${over}`,
+      '',
+    ].join('\n'),
+  );
+  expect(over).toBe(0);
 });
