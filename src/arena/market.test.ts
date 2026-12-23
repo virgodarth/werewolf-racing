@@ -1,7 +1,7 @@
 // WI-20261223-02 the market parts (AC-FE-43). Each part's tests force it on, so they pass whatever ships.
 import { describe, expect, it } from 'vitest';
 import { forcedOn, PART_KEYS, themeById, type ThemeParts } from '../styles/themes';
-import { awningFrame, branchAngle, crowdFrame, lanternAngle, marketFrame, MAX, SUN, type MarketInput } from './market';
+import { awningFrame, branchAngle, BurstClock, burstAt, crowdFrame, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
 import marketSource from './market.ts?raw';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
@@ -101,5 +101,89 @@ describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
     for (const t of PHASES) expect(marketFrame(input({ phaseMs: t }))).toEqual(marketFrame(input({ phaseMs: t })));
     expect(marketSource).not.toMatch(/Math\.random|\bDate\b|performance\.now|from '[^']*engine/);
     expect(PART_KEYS).toContain('sunClouds');
+  });
+});
+
+describe('lion dance (AC-FE-44, FR-277, NFR-138, BR-50, A-774)', () => {
+  it('AC-FE-44: the same stage position on 1,000 calls; passes start only at 8 + 40k s and end within the clock', () => {
+    const a = lionAt(23_456, 60, false);
+    for (let i = 0; i < 1000; i++) expect(lionAt(23_456, 60, false)).toEqual(a);
+    const passes = (clock: number) => {
+      const starts = new Set<number>();
+      for (let e = 0; e <= clock * 1000; e += 50) {
+        const l = lionAt(e, clock, false);
+        if (l) starts.add(l.start);
+      }
+      return [...starts];
+    };
+    expect([30, 60, 180, 600].map((c) => passes(c).length)).toEqual([1, 2, 5, 15]);
+    for (const c of [30, 60, 180, 600]) for (const s of passes(c)) {
+      expect((s - 8000) % 40_000).toBe(0);
+      expect(s + 10_000).toBeLessThanOrEqual(c * 1000);
+    }
+  });
+
+  it('AC-FE-44: x = -110 + 1,390 (e - s) / 10 s on the stage, ignoring the camera; an 8-frame loop at 100 ms', () => {
+    expect(lionAt(8000, 60, false)).toMatchObject({ x: -110, frame: 0, world: false });
+    expect(lionAt(13_000, 60, false)!.x).toBeCloseTo(-110 + 695, 6);
+    expect(lionAt(8250, 60, false)!.frame).toBe(2);
+    expect(lionAt(8850, 60, false)!.frame).toBe(0);
+    expect(lionAt(7999, 60, false)).toBeNull();
+    expect(lionAt(18_001, 60, false)).toBeNull();
+    expect(lionAt.length).toBe(3); // elapsed, clock and still: no view, no snapshot
+  });
+
+  it('AC-FE-44: under still at world x finish - 520 on frame 0, at any elapsed time', () => {
+    for (const e of [0, 9000, 50_000]) expect(lionAt(e, 60, true)).toEqual({ x: LION_STILL_FROM_FINISH, frame: 0, world: true, start: 0 });
+    expect(LION_STILL_FROM_FINISH).toBe(-520);
+    expect(LION.feetY).toBe(258);
+  });
+});
+
+describe('finish burst (AC-FE-45, FR-279, A-775)', () => {
+  it('AC-FE-45: ≤ 60 pieces (40 lì xì, 20 petals) for 1.5 s from the arch at y 250, then none', () => {
+    const p = burstAt(0, false, 900)!;
+    expect(p).toHaveLength(60);
+    expect(p.filter((x) => x.lixi)).toHaveLength(40);
+    for (const x of p) expect([x.x, x.y]).toEqual([900, 250]);
+    expect(burstAt(1499, false, 900)!.length).toBe(60);
+    expect(burstAt(1500, false, 900)).toBeNull();
+    expect(burstAt(-1, false, 900)).toBeNull();
+  });
+
+  it('AC-FE-45: pieces fly 60 to 160 px/s at 27° to 153° upward under 220 px/s² gravity; fade over the last 0.3 s; lì xì flip', () => {
+    const t = 500;
+    for (const x of burstAt(t, false, 0)!) {
+      const s = t / 1000;
+      const vx = x.x / s;
+      const vy = (x.y - 250 - 110 * s * s) / s;
+      const speed = Math.hypot(vx, vy);
+      expect(speed).toBeGreaterThanOrEqual(60 - 1e-6);
+      expect(speed).toBeLessThanOrEqual(160 + 1e-6);
+      const ang = (Math.atan2(-vy, vx) * 180) / Math.PI;
+      expect(ang).toBeGreaterThanOrEqual(27 - 1e-6);
+      expect(ang).toBeLessThanOrEqual(153 + 1e-6);
+      expect(x.alpha).toBe(1);
+    }
+    expect(burstAt(1350, false, 0)!.every((x) => x.alpha > 0 && x.alpha < 1)).toBe(true);
+    expect(new Set(burstAt(0, false, 0)!.filter((x) => x.lixi).map((x) => x.flip)).size).toBe(1);
+    expect(new Set(burstAt(100, false, 0)!.filter((x) => x.lixi).map((x) => x.flip)).size).toBeLessThanOrEqual(2);
+  });
+
+  it('AC-FE-45: under still a fixed scatter (positions at 0.6 s) for 1.5 s', () => {
+    const a = burstAt(0, true, 700)!;
+    expect(a).toEqual(burstAt(1400, true, 700));
+    expect(a).toEqual(burstAt(600, false, 700)!.map((x) => ({ ...x, flip: 0, alpha: 1 })));
+    expect(burstAt(1500, true, 700)).toBeNull();
+  });
+
+  it('AC-FE-45: fires once per race at the first frame with finishedCount ≥ 1; not again on Race again until a new first finish', () => {
+    const b = new BurstClock();
+    expect(b.at(1000, 0, 'r1')).toBeNull();
+    expect(b.at(2000, 1, 'r1')).toBe(0);
+    expect(b.at(2600, 3, 'r1')).toBe(600);
+    expect(b.at(5000, 3, 'r1')).toBe(3000); // the caller draws nothing past 1.5 s
+    expect(b.at(6000, 0, 'r2')).toBeNull(); // Race again: a new race, nothing until its own first finish
+    expect(b.at(9000, 2, 'r2')).toBe(0); // finishedCount jumping from 0 to 2 fires once
   });
 });

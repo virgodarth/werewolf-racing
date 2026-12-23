@@ -141,3 +141,80 @@ export function marketFrame(m: MarketInput): MarketFrame {
     ...sunClouds(m.anchors, m.scroll, t, scMove),
   };
 }
+
+// ---------- the lion dance (FR-277, NFR-138, A-774) ----------
+
+/** The troupe: 110 x 55 stage px, feet at y 258 behind the fence, in front of the crowd. */
+export const LION = { w: 110, h: 55, feetY: 258, frames: 8, frameMs: 100, passMs: 10_000, first: 8000, every: 40_000 } as const;
+/** Under still: the troupe stands this far (stage px) before the finish line, on frame 0. */
+export const LION_STILL_FROM_FINISH = -520;
+
+/**
+ * FR-277: where the troupe is, from the race's elapsed time and its clock only (BR-50): a pass starts at 8 + 40k s if
+ * it ends within the clock, crossing the stage from x -110 to 1,280 in 10 s whatever the camera does. Null between
+ * passes. Under still it stands at the finish - 520 (`world`: an offset from the finish's screen x) on frame 0.
+ */
+export function lionAt(elapsedMs: number, clockSeconds: number, still: boolean): { x: number; frame: number; world: boolean; start: number } | null {
+  if (still) return { x: LION_STILL_FROM_FINISH, frame: 0, world: true, start: 0 };
+  if (elapsedMs < LION.first) return null;
+  const k = Math.floor((elapsedMs - LION.first) / LION.every);
+  const start = LION.first + k * LION.every;
+  const into = elapsedMs - start;
+  if (into > LION.passMs || start + LION.passMs > clockSeconds * 1000) return null;
+  return { x: -LION.w + ((W + LION.w) * into) / LION.passMs, frame: Math.floor(into / LION.frameMs) % LION.frames, world: false, start };
+}
+
+// ---------- the finish burst (FR-279, A-775) ----------
+
+export const BURST_MS = 1500;
+const BURST_Y = 250;
+const GRAVITY = 220;
+export interface BurstPiece {
+  x: number;
+  y: number;
+  /** A lì xì (6 x 8, red with a gold band) or a petal (3 px). */
+  lixi: boolean;
+  /** The lì xì's 2-frame flip. */
+  flip: 0 | 1;
+  alpha: number;
+}
+
+/**
+ * FR-279: 40 lì xì and 20 petals from the finish arch's x at y 250, 60 to 160 px/s at 27° to 153° upward under
+ * 220 px/s², fading over the last 0.3 s of 1.5 s. Under still a fixed scatter, the positions at 0.6 s, for 1.5 s.
+ * Null before the first finish and after 1.5 s.
+ */
+export function burstAt(msSinceFirstFinish: number, still: boolean, archX: number): BurstPiece[] | null {
+  const t = msSinceFirstFinish;
+  if (t < 0 || t >= BURST_MS) return null;
+  const s = (still ? 600 : t) / 1000;
+  const alpha = still || t < BURST_MS - 300 ? 1 : (BURST_MS - t) / 300;
+  const flip = (still ? 0 : Math.floor(t / 100) % 2) as 0 | 1;
+  return Array.from({ length: 60 }, (_, i) => {
+    const h = hash(i, 279);
+    const speed = 60 + (h % 101);
+    const ang = ((27 + ((h >>> 8) % 127)) * Math.PI) / 180;
+    return { x: archX + Math.cos(ang) * speed * s, y: BURST_Y - Math.sin(ang) * speed * s + (GRAVITY / 2) * s * s, lixi: i < 40, flip, alpha };
+  });
+}
+
+/** FR-279, FAQ Q-06: the burst's clock: the first frame of a race with finishedCount ≥ 1 starts it, once per race. */
+export class BurstClock {
+  private race: unknown = null;
+  private firstAt: number | null = null;
+
+  /** The frame time the current race's burst fired at, or null (the harness trace, ruling 1). */
+  get firedAt(): number | null {
+    return this.firstAt;
+  }
+
+  /** Ms since this race's first finish, or null before it. `race` changes with each new race (Race again included). */
+  at(nowMs: number, finishedCount: number, race: unknown): number | null {
+    if (race !== this.race) {
+      this.race = race;
+      this.firstAt = null;
+    }
+    if (this.firstAt === null && finishedCount >= 1) this.firstAt = nowMs;
+    return this.firstAt === null ? null : nowMs - this.firstAt;
+  }
+}

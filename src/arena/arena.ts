@@ -21,12 +21,19 @@ import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type Finis
 import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
 import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
-import { marketFrame } from './market';
+import { BurstClock, burstAt, LION, lionAt, marketFrame } from './market';
 import { layers } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, type TagKind } from './tags';
 import type { ArenaStrings, Lang } from './strings';
+
+/** What the market reads of the race (BR-50): elapsed time, the clock and the time since the first finish. */
+interface RaceClock {
+  elapsedMs: number | null;
+  clockSeconds: number;
+  sinceFirstFinish: number | null;
+}
 
 export interface ArenaOptions {
   game: Game;
@@ -282,6 +289,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let prevState = '';
   let prevSeed: number | null = null;
   let racingSince: number | null = null;
+  let raceNo = 0;
+  const burstClock = new BurstClock();
   let panStart: { followed: number; at: number } | null = null;
   const stats = {
     racingFrames: 0,
@@ -313,6 +322,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const trace = {
     finishedAt: null as number | null,
     finishShownAt: [] as number[],
+    /** Ruling (1): the lion dance's place, the finish burst's start (ms since the race's first finish began) and still. */
+    market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false },
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
@@ -340,7 +351,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const layerKeys = new Map<ImageBitmap, string>();
   let layerTex = 0;
   let layeredView = false;
-  const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean) => {
+  const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean, race: RaceClock) => {
     const travel = trackScroll.at(view, AREA.w);
     let ops: LayerOp[] = [];
     layeredView = false;
@@ -374,7 +385,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
     const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
-    drawMarket(ops, travel, phaseMs, reduced);
+    drawMarket(ops, travel, phaseMs, reduced, race, screenX(1, view, AREA.x0, AREA.w));
     return out;
   };
 
@@ -384,8 +395,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const sheetKeys = new Map<ImageBitmap, string>();
   let dots: Phaser.GameObjects.Graphics | null = null;
   /** FR-262 depths: the sun and clouds over the far sky (and the single far), under the far roofs; parts behind the fence. */
-  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6 } as const;
-  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4 };
+  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5 } as const;
+  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames };
   const sheetKey = (bmp: ImageBitmap, frames: number): string => {
     let key = sheetKeys.get(bmp);
     if (key) return key;
@@ -408,13 +419,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
         img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(DEPTH[part]);
         // lanterns swing from the cord top; the rest stand on their anchor
-        img.setOrigin(0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
+        img.setOrigin(part === 'lion' ? 0 : 0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
         i++;
       }
     }
     for (; i < pool.length; i++) pool[i]!.setVisible(false);
   };
-  const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean) => {
+  const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean, race: RaceClock, finishX: number) => {
     for (const [bmp, key] of sheetKeys) {
       if (bmp.width > 0) continue; // a closed bitmap (another pick): free its texture
       for (const pool of sprites.values()) for (const img of pool) if (img.texture.key === key) img.setVisible(false).setTexture('__DEFAULT');
@@ -433,6 +444,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     place('awnings', on ? f.awnings : []);
     place('sun', on && f.sun ? [{ ...f.sun, k: 0 }] : []);
     place('clouds', on ? f.clouds : []);
+    const parts = partsFor(theme, !layeredView);
+    // FR-277: the lion dance from the race clock only; FR-283 step 8 stops it (a gate decision)
+    const lion = theme.ornament && parts.lionDance && theme.cutStep < 8 && race.elapsedMs !== null ? lionAt(race.elapsedMs, race.clockSeconds, still) : null;
+    const lionX = lion ? (lion.world ? finishX + lion.x : lion.x) : 0;
+    place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : []);
+    trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still };
     if (!f || !theme.ornament) {
       dots?.clear();
       return;
@@ -447,6 +464,18 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     for (const p of f.petals) dots.fillStyle(p.gold ? gold : peach).fillRect(p.x, p.y, p.size, p.size);
     dots.fillStyle(gold);
     for (const s of f.sparkles) dots.fillRect(s.x, s.y, 2, 2);
+    // FR-279: the finish burst, below the sprites and tags; lì xì 6 x 8 in red with a gold band (4 x 8 while flipped)
+    const burst = parts.finishBurst && race.sinceFirstFinish !== null ? burstAt(race.sinceFirstFinish, still, finishX) : null;
+    const red = hex(theme.ornament.red);
+    for (const b of burst ?? []) {
+      if (!b.lixi) {
+        dots.fillStyle(peach, b.alpha).fillRect(b.x, b.y, 3, 3);
+        continue;
+      }
+      const w = b.flip ? 4 : 6;
+      dots.fillStyle(red, b.alpha).fillRect(b.x - w / 2, b.y - 4, w, 8);
+      dots.fillStyle(gold, b.alpha).fillRect(b.x - w / 2, b.y - 1, w, 2);
+    }
   };
 
   /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */
@@ -510,6 +539,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       measuredLeader = null;
       hold = null;
       racingSince = null;
+      raceNo++; // FR-279: a new race's finish burst fires again at its own first finish
       panStart = null;
       label = 0;
       labelCenter = 0;
@@ -609,7 +639,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
       const { markers, plan, arches } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawSceneryAndLayers(view, reduced, look, options.scenePhase?.() ?? now, confetti);
+        : drawSceneryAndLayers(view, reduced, look, options.scenePhase?.() ?? now, confetti, {
+            // BR-50, FAQ Q-05: the market reads only these three snapshot fields
+            elapsedMs: state === 'RACING' && snap.clockSeconds ? snap.clockSeconds * 1000 - snap.remainingMs : null,
+            clockSeconds: snap.clockSeconds ?? 0,
+            sinceFirstFinish: burstClock.at(now, snap.finishedCount, raceNo),
+          });
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
