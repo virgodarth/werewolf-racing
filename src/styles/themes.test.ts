@@ -3,14 +3,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
-import { defaultTheme, THEMES, themeById } from './themes';
+import { deltaE2000 } from './ciede2000';
+import { CUT_STEPS, defaultTheme, NIGHT_PART_KEYS, THEMES, themeById, type Theme } from './themes';
 
-const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim'];
+const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'nightParts'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
   it('AC-FE-01 a: normal and christmas with every FR-172/FR-186 field; exactly one default, christmas (Q-125)', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas']);
+    expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas', 'newyear']);
     for (const t of THEMES) {
       expect(Object.keys(t).sort()).toEqual([...FIELDS].sort());
       expect(t.palettes).toHaveLength(5);
@@ -36,6 +37,57 @@ describe('theme list (WI-20261222-01)', () => {
     expect(Object.values(n.decor).some(Boolean)).toBe(false);
     expect(n.decorColors).toBeNull();
     expect(n.tagRim).toBe(false);
+  });
+});
+
+/** Every colour a theme entry holds, palettes, nine colours and decoration colours with the night tokens. */
+const coloursOf = (t: Theme): string[] =>
+  JSON.stringify([t.palettes, t.colors, t.decorColors])
+    .match(/#[0-9A-Fa-f]{6}/g)!
+    .filter((c, i, a) => a.indexOf(c) === i);
+
+describe('New Year entry (WI-20261223-02)', () => {
+  const ny = themeById('newyear')!;
+
+  it('AC-FE-02: newyear third, its labels and folder, tagRim on, the 6 version 12 switches off, the design spec night tokens', () => {
+    expect(THEMES[2]).toBe(ny);
+    expect(ny.label).toEqual({ en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' });
+    expect(ny.folder).toBe('art/themes/newyear');
+    expect(ny.tagRim).toBe(true);
+    expect(Object.values(ny.decor).some(Boolean)).toBe(false);
+    for (const p of ny.palettes) {
+      expect(p.sky).toEqual(['#0B0E2A', '#10143A', '#171C4A']);
+      expect(p.far).toEqual(['#2B2F55', '#20244A']);
+      expect(p.fence).toBe('#4A3226');
+    }
+    expect(ny.colors).toMatchObject({ road: '#A6AEC6', roadDark: '#A0A8C0', laneLine: '#B9C2D8', speck: '#C8D0E4', field: '#5A6286', fence: '#4A3226' });
+    expect(ny.decorColors!.night).toEqual({
+      star: '#E9E6F5', moon: '#F1EBD4', moonShade: '#D6CFB4', mist: '#C9CCE6', crimson: '#C8323A', crimsonDeep: '#8E1F2A', gold: '#E0A548', jade: '#4FCB95', jadeDeep: '#1E6B52', glow: '#F2A54A',
+      dao: '#F2A0B8', mai: '#F0A33A', bronze: '#7A5226', wood: '#6A4430', stone: '#545B80', paper: '#EFE6D2', ink: '#16121E', goat: '#E8E2D2', pond: '#1A2244', frost: '#C8D0E4',
+      burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], chip: '#8E1F2A', greet: '#F1EBD4',
+    });
+  });
+
+  it('AC-FE-02: the 14 keys of FR-227 are false in Normal and Christmas and true in New Year; fireworksSparse off', () => {
+    expect(NIGHT_PART_KEYS).toHaveLength(14);
+    for (const t of THEMES) expect(Object.keys(t.nightParts).sort()).toEqual([...NIGHT_PART_KEYS, 'fireworksSparse', 'greeting'].sort());
+    for (const id of ['normal', 'christmas']) expect(Object.values(themeById(id)!.nightParts).some(Boolean), id).toBe(false);
+    for (const k of NIGHT_PART_KEYS) expect(ny.nightParts[k], k).toBe(true);
+    expect(ny.nightParts.fireworksSparse).toBe(false);
+  });
+
+  it('AC-FE-02: no New Year colour within CIEDE2000 10 of #FFD23F (NFR-107); the measure matches the design report', () => {
+    expect(deltaE2000('#E0A548', '#FFD23F')).toBeCloseTo(13.6, 1);
+    expect(deltaE2000('#EBA94A', '#FFD23F')).toBeCloseTo(13.5, 1);
+    expect(deltaE2000('#C8323A', '#FFD23F')).toBeCloseTo(53.8, 1);
+    expect(deltaE2000('#FFD23F', '#FFD23F')).toBe(0);
+    const near = coloursOf(ny).filter((c) => deltaE2000(c, '#FFD23F') < 10);
+    expect(near).toEqual([]);
+  });
+
+  it('AC-FE-07: the five cut steps of FR-222 map to switches', () => {
+    expect(CUT_STEPS).toEqual([['fireworksSparse'], ['mist'], ['drumStage', 'mortarCrates', 'braziers', 'wishTree'], ['marketStalls', 'koiPond'], ['clocktower']]);
+    for (const k of CUT_STEPS.flat()) expect(k in ny.nightParts, k).toBe(true);
   });
 });
 

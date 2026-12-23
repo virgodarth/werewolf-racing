@@ -65,7 +65,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     expect(o.get().theme).toBe('christmas');
     o.set({ theme: 'normal' });
     expect(o.get().theme).toBe('normal');
-    for (const bad of ['newyear', '', null, 3, undefined]) o.set({ theme: bad as never });
+    for (const bad of ['easter', '', null, 3, undefined]) o.set({ theme: bad as never });
     expect(o.get().theme).toBe('normal');
     o.lock();
     o.set({ theme: 'christmas' });
@@ -73,24 +73,25 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
   });
 
   it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', async () => {
-    expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }]);
-    expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas']);
-    const third: Theme = { ...THEMES[0]!, id: 'newyear', label: { en: 'New Year', vi: 'Tết' }, folder: 'art/themes/newyear', isDefault: false };
+    // WI-20261223-02: New Year is the third shipped entry, so the planted one is a fourth
+    expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }, { id: 'newyear', label: 'Chúc Mừng Năm Mới' }]);
+    expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas', 'Happy New Year']);
+    const third: Theme = { ...THEMES[0]!, id: 'easter', label: { en: 'Easter', vi: 'Phục Sinh' }, folder: 'art/themes/easter', isDefault: false };
     (THEMES as Theme[]).push(third);
     vi.stubGlobal('fetch', async (url: string) =>
-      url.endsWith('art/themes/newyear/index.json')
+      url.endsWith('art/themes/easter/index.json')
         ? new Response('["V001"]', { status: 200, headers: { 'content-type': 'application/json' } })
         : new Response(new Blob(['x']), { status: 200, headers: { 'content-type': 'image/webp' } }),
     );
     vi.stubGlobal('createImageBitmap', async () => ({ width: 1024, height: 128, close: () => {} }));
     try {
-      expect(themeOptions('en').at(-1)).toEqual({ id: 'newyear', label: 'New Year' });
+      expect(themeOptions('en').at(-1)).toEqual({ id: 'easter', label: 'Easter' });
       const o = createOptions();
-      o.set({ theme: 'newyear' });
-      expect(o.get().theme).toBe('newyear');
+      o.set({ theme: 'easter' });
+      expect(o.get().theme).toBe('easter');
       setArtTheme(third);
       await preloadArt(['V001']);
-      expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/newyear\/V001\/run\.webp$/);
+      expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/easter\/V001\/run\.webp$/);
     } finally {
       setArtTheme(normalTheme());
       vi.unstubAllGlobals();
