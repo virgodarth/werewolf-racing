@@ -98,6 +98,13 @@ describe('theme seams', () => {
     expect(calls.filter((c) => /theme/i.test(c))).toEqual([]);
   });
 
+  it('WI-20261223-01 AC-FE-12 b (BR-31): nothing in src/engine imports themes.ts, decor.ts or dress.ts', () => {
+    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
+    expect(engine.length).toBeGreaterThan(0);
+    expect(hits(engine, /from '[^']*(themes|decor|dress)[^']*'/)).toEqual([]);
+    expect(/from '[^']*(themes|decor|dress)[^']*'/.test("import { sleighAt } from '../arena/decor';")).toBe(true);
+  });
+
   it('the theme guard catches a planted reference', () => {
     expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
     expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
