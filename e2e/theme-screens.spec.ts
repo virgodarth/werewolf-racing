@@ -12,7 +12,7 @@ import { themeById } from '../src/styles/themes';
 import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { sha256 } from './scene-hash';
-import { MASKS, screenHashes } from './screen-hash';
+import { MASKS, screenHashes, STABLE_RASTER } from './screen-hash';
 
 type Lang = 'vi' | 'en';
 type Kind = 'setup' | 'podium' | 'results';
@@ -49,9 +49,9 @@ const RECORD = join(process.cwd(), 'docs/delivery/WI-20261223-01/normal-screen-h
  * FE-A-01: the byte-exact Normal hashes flaked by a few anti-aliased pixels (rounded corners) between runs of one build.
  * Partial raster re-rasters only invalidated rects, so a screen's pixels depended on its paint history (a theme picked
  * then unpicked left 2-level differences on the preset buttons' corners). Full software raster of every tile, no LCD
- * text and a fixed sRGB profile make them depend on the DOM alone. Worker-scoped, so it holds for the whole file.
+ * text and a fixed sRGB profile make them depend on the DOM alone; round 2 adds no scrollbars and a settled capture state
+ * (screen-hash.ts). Worker-scoped, so it holds for the whole file.
  */
-const STABLE_RASTER = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization', '--disable-partial-raster', '--disable-lcd-text', '--force-color-profile=srgb'];
 test.use({ launchOptions: { args: STABLE_RASTER } });
 
 test('normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080)', async ({ page }) => {

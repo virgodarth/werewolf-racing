@@ -10,8 +10,19 @@ export type ScreenKey = `${(typeof SCREENS)[number]}-${'vi' | 'en'}`;
 /** A-611: regions that change on their own are masked here and named in the record; none so far. */
 export const MASKS: readonly string[] = [];
 
+/**
+ * FE-A-01: Chrome flags that make a screen's pixels depend on the DOM alone (full software raster, no partial raster, no
+ * LCD text, sRGB, no scrollbars), for the baseline and the head alike. theme-screens.spec.ts launches with these.
+ */
+export const STABLE_RASTER = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization', '--disable-partial-raster', '--disable-lcd-text', '--force-color-profile=srgb', '--hide-scrollbars'];
+
 async function capture(page: Page, name: string): Promise<string> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // FE-A-01 round 2: settle the capture state: no focus (ring, caret) and every textarea scrolled to its top
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (const t of document.querySelectorAll('textarea')) t.scrollTop = 0;
+  });
   let prev = '';
   for (let i = 0; i < 20; i++) {
     const h = sha256(await page.screenshot({ animations: 'disabled', caret: 'hide', mask: MASKS.map((m) => page.locator(m)) }));
