@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strings } from '../src/app/strings';
 import { themeById } from '../src/styles/themes';
-import { buttonNamed, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
+import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { sha256 } from './scene-hash';
 import { MASKS, screenHashes } from './screen-hash';
@@ -286,3 +286,97 @@ for (const reduced of [false, true])
         await page.screenshot({ path: join(GATE, `screen-${kind}-${lang}${reduced ? '-reduced' : ''}.png`), caret: 'hide' });
       });
     });
+
+/** Every box of the screen outside the décor and the greeting line, with its computed look (A-602: on and off equal). */
+const probe = (page: Page, kind: Kind) =>
+  page.evaluate((k) =>
+    [...document.querySelectorAll<HTMLElement>(`[data-screen=${k}] *`)]
+      .filter((e) => !e.closest('[data-testid=screen-decor]') && !e.closest('[data-testid=greeting-line]'))
+      .map((e) => {
+        const r = e.getBoundingClientRect();
+        const cs = getComputedStyle(e);
+        return `${e.tagName}.${e.className}|${r.x},${r.y},${r.width},${r.height}|${cs.color}|${cs.backgroundColor}|${cs.transform}|${cs.zIndex}|${cs.opacity}`;
+      }),
+  kind);
+
+/** Décor shapes that meet a control or a text box on the screen (FR-202: covers none). */
+const decorHits = (page: Page, kind: Kind) =>
+  page.evaluate((k) => {
+    const root = document.querySelector(`[data-screen=${k}]`)!;
+    const shapes = [...root.querySelectorAll('[data-testid=screen-decor] svg > *')].map((s) => s.getBoundingClientRect());
+    const own = (e: Element) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
+    const boxes = [...root.querySelectorAll<HTMLElement>('*')]
+      .filter((e) => !e.closest('[data-testid=screen-decor]') && e.offsetParent !== null)
+      .filter((e) => own(e) || e.matches('button, input, select, textarea, canvas'))
+      .map((e) => ({ what: `${e.tagName}.${e.className} ${(e.textContent ?? '').slice(0, 30)}`, r: e.getBoundingClientRect() }));
+    const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    return boxes.filter((b) => shapes.some((s) => meet(s, b.r))).map((b) => b.what);
+  }, kind);
+
+const DECOR = [
+  ['setup', 'setupDecor'],
+  ['podium', 'podiumDecor'],
+  ['results', 'resultsDecor'],
+] as const;
+
+for (const [kind, part] of DECOR) {
+  const slug = `${kind}-decor`;
+  test(`${slug}: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-${kind === 'setup' ? 198 : kind === 'podium' ? 199 : 200}, FR-202, FR-203)`, async ({ page }) => {
+    test.skip(!XMAS.parts[part], 'shipped off');
+    test.setTimeout(480_000);
+    page.setDefaultTimeout(30_000);
+    for (const [w, h] of [[1920, 1080], [375, 812]] as const)
+      for (const lang of ['vi', 'en'] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await eachScreen(page, lang, async (at) => {
+          if (at !== kind) return;
+          const d = screen(page, kind).getByTestId('screen-decor');
+          await expect(d).toHaveCount(1);
+          await expect(d).toHaveAttribute('aria-hidden', 'true');
+          expect(await d.evaluate((e) => [getComputedStyle(e).pointerEvents, e.querySelectorAll('svg > *').length > 20, e.getAnimations({ subtree: true }).length, e.querySelector('[tabindex], a, button') === null])).toEqual(['none', true, 0, true]);
+          expect(await decorHits(page, kind), `${kind} ${lang} ${w}x${h}`).toEqual([]);
+          if (w === 1920) await evidence(page, `${kind}-decor-success-${lang}`);
+        }, '?seed=7', kind);
+      }
+  });
+
+  test(`${slug}: ?parts=-${part} and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614)`, async ({ page }) => {
+    test.skip(!XMAS.parts[part], 'shipped off');
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    let on: string[] = [];
+    await eachScreen(page, 'vi', async (at) => {
+      if (at === kind) on = await probe(page, kind);
+    }, '?seed=7', kind);
+    await eachScreen(page, 'vi', async (at) => {
+      if (at !== kind) return;
+      await expect(screen(page, kind).getByTestId('screen-decor')).toHaveCount(0);
+      if (XMAS.parts.greeting) await expect(line(page, kind)).toHaveText(XMAS.greeting!.vi);
+      expect(await probe(page, kind)).toEqual(on);
+      await evidence(page, `${kind}-decor-off-vi`);
+    }, `?seed=7&parts=-${part}`, kind);
+    if (kind === 'setup') {
+      await openApp(page); // no ?parts=: the pick alone removes it
+      await expect(screen(page, 'setup').getByTestId('screen-decor')).toHaveCount(1);
+      await page.locator('#setup-theme').selectOption('normal');
+      await expect(page.getByTestId('screen-decor')).toHaveCount(0);
+      await page.locator('#setup-theme').selectOption('christmas');
+      await expect(screen(page, 'setup').getByTestId('screen-decor')).toHaveCount(1);
+    }
+  });
+}
+
+test('results-decor: with 200 names the results list still scrolls above the décor (FR-200)', async ({ page }) => {
+  test.skip(!XMAS.parts.resultsDecor, 'shipped off');
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await reach(page, 'results', 'vi', '?seed=7', names(200));
+  await expect(screen(page, 'results').getByTestId('screen-decor')).toHaveCount(1);
+  const list = page.getByTestId('results-rest');
+  await list.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => list.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+  expect(await decorHits(page, 'results')).toEqual([]);
+});

@@ -1367,3 +1367,20 @@ input[type='search']::-webkit-search-cancel-button {
   top: 22px;
   right: 32px;
 }
+
+/* WI-20261223-01 FR-198 to FR-200, FR-203 (direction A, Đêm làng): the screen décor, one still layer that takes no
+   pointer events. Podium and results: under every other part of the stage (the stage's transform makes it a stacking
+   context, so -1 sits above the stage's own plate). Setup: inside the header band, clipped to it. */
+.screen-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.screen-decor svg {
+  display: block;
+}
+.app-top > .screen-decor {
+  z-index: auto;
+}
