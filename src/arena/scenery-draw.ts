@@ -6,7 +6,7 @@ import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { normalTheme, type Season, type Theme } from '../styles/themes';
 import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
-import { drawMist, drawNightSky } from './decor-night';
+import { drawFenceTies, drawMist, drawNightProps, drawNightSky, drawPots } from './decor-night';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -572,6 +572,7 @@ export function drawScenery(
     }
   }
   drawDetails(g, plan, p, front, phaseMs);
+  if (N) drawNightProps(g, p, GEO, parts, N, (x) => (x < front ? plan.from : plan.to));
   if (N && parts.mist) drawMist(g, GEO, N, plan.from);
   if (on('trees')) drawTrees(g, p.near, GEO, D!);
   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
@@ -583,6 +584,7 @@ export function drawScenery(
     g.fillStyle(CAP).fillRect(0, TRACK_TOP - px * 3.5, W, px * 0.5);
     for (let x = -40 + fenceShift; x < W; x += 40) g.fillRect(x, FENCE_TOP - px * 0.5, px, px * 0.5);
   }
+  if (N && parts.lanterns) drawFenceTies(g, fenceShift, GEO, N);
   if (on('lights')) drawLights(g, p.fence, GEO, D!);
   // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
   // inside each row's band, centred on its baseline)
@@ -603,6 +605,7 @@ export function drawScenery(
     g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
     g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
   }
+  if (N && parts.blossoms) drawPots(g, p.fore, TRACK_END, BAND_Y, N);
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
     g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);

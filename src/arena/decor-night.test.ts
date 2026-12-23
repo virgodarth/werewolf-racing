@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex } from '../styles/scene';
 import { NIGHT_PART_KEYS, SEASONS, themeById, type NightParts, type Season, type Theme } from '../styles/themes';
-import { ARCH_KEEP, BURST_BOTTOM, BURST_TOP, bursts, MIST_BOTTOM, MIST_TOP, MOON } from './decor-night';
+import { ARCH_KEEP, BURST_BOTTOM, BURST_TOP, bursts, MIST_BOTTOM, MIST_TOP, MOON, propKind } from './decor-night';
 import nightSource from './decor-night.ts?raw';
 import { settingAt } from './journey';
 import { drawScenery, TRACK_END, TRACK_TOP } from './scenery-draw';
@@ -35,9 +35,9 @@ const SHIPPED = themeById('newyear')!;
 const ALL_ON: NightParts = { ...SHIPPED.nightParts, ...Object.fromEntries(NIGHT_PART_KEYS.map((k) => [k, true])), fireworksSparse: false, greeting: true };
 const forced = (parts: Partial<NightParts> = {}): Theme => ({ ...SHIPPED, nightParts: { ...ALL_ON, ...parts } });
 const N = SHIPPED.decorColors!.night!;
-const draw = (t: Theme, center: number, phaseMs = 0, reduced = true, season: Season | null = SEASONS[0]!) => {
+const draw = (t: Theme, center: number, phaseMs = 0, reduced = true, season: Season | null = SEASONS[0]!, travel = 0) => {
   const { g, fills } = recorder();
-  drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t, season);
+  drawScenery(g, { center, span: 0.05 }, reduced, travel, 'checker', phaseMs, false, t, season);
   return fills.slice();
 };
 const of = (fills: Fill[], colour: string) => fills.filter((f) => f.c === hex(colour));
@@ -144,5 +144,73 @@ describe('sky, fireworks, mist (AC-FE-04, FR-223, FR-229)', () => {
       expect(of(draw(forced({ mist: false }), c), N.mist)).toEqual([]);
     }
     expect(TRACK_END).toBeGreaterThan(TRACK_TOP);
+  });
+});
+
+const fkey = (f: Fill) => `${f.c}|${f.a}|${f.x.toFixed(2)}|${f.y.toFixed(2)}|${f.w.toFixed(2)}|${f.h.toFixed(2)}`;
+/**
+ * The fills a part adds: `on` with `off`'s fills taken out in order. Throws unless `off` is `on` with some fills removed
+ * and nothing else changed (AC-FE-07: a switch off leaves every other call as it was).
+ */
+function partFills(on: Fill[], off: Fill[]): Fill[] {
+  const out: Fill[] = [];
+  let j = 0;
+  for (const f of on) {
+    if (j < off.length && fkey(off[j]!) === fkey(f)) j++;
+    else out.push(f);
+  }
+  if (j !== off.length) throw new Error(`switch-off changed other calls at ${j}: ${fkey(off[j]!)}`);
+  return out;
+}
+/** Settings by course share: S1 to S5 centres, away from the blends. */
+const IN_SETTING = [[0.03, 0.08, 0.13], [0.23, 0.28, 0.33], [0.43, 0.46, 0.53], [0.63, 0.68, 0.73], [0.83, 0.88, 0.93]];
+const TRAVELS = [0, 137, 411, 977, 1555, 2333, 3001];
+/** The road parts drawn in each setting, design spec course table (FR-225; lanterns and blossoms also on the fence and curb everywhere). */
+const ROAD: Record<string, number[]> = { lanterns: [0, 4], marketStalls: [0], blossoms: [0, 2, 4], koiPond: [2], pines: [1, 3] };
+const EVERYWHERE = new Set(['lanterns', 'blossoms']); // fence ties and the foreground pots
+
+describe('road props (AC-FE-05, FR-225, FR-227, FR-229)', () => {
+  const partIn = (k: keyof NightParts, s: number, phase = 0) =>
+    IN_SETTING[s]!.flatMap((c) => TRAVELS.flatMap((tr) => partFills(draw(forced(), c, phase, false, SEASONS[0]!, tr), draw(forced({ [k]: false }), c, phase, false, SEASONS[0]!, tr))));
+  const behindFence = (f: Fill) => f.y + f.h <= TRACK_TOP + 1e-6;
+
+  for (const [k, settings] of Object.entries(ROAD)) {
+    it(`AC-FE-05: ${k} stands in ${settings.map((s) => `S${s + 1}`).join(', ')} only, never in the track rows; tops at y ≥ 192 except lantern strings`, () => {
+      for (let s = 0; s < 5; s++) {
+        const fills = partIn(k as keyof NightParts, s);
+        const road = fills.filter(behindFence);
+        if (settings.includes(s)) expect(road.length, `${k} in S${s + 1}`).toBeGreaterThan(0);
+        else if (!EVERYWHERE.has(k)) expect(fills, `${k} not in S${s + 1}`).toEqual([]);
+        for (const f of fills) expect(behindFence(f) || f.y >= TRACK_END, `${k} S${s + 1} ${fkey(f)} outside the track rows`).toBe(true);
+        if (k !== 'lanterns') for (const f of road) expect(f.y, `${k} S${s + 1} top`).toBeGreaterThanOrEqual(192);
+      }
+    });
+  }
+
+  it('AC-FE-05: one prop per 240 px cell at offset 180, its kind from a hash of the cell over the setting list', () => {
+    const LISTS = [['stall', 'dao'], ['brazier', 'pine', 'wishTree'], ['mai'], ['drum', 'crates', 'pine'], ['mai', 'dao', 'crates']];
+    for (let s = 0; s < 5; s++) {
+      const kinds = new Set(Array.from({ length: 60 }, (_, k) => propKind(s, k)));
+      expect([...kinds].sort(), `S${s + 1}`).toEqual([...LISTS[s]!].sort());
+      for (let k = -5; k < 60; k++) expect(propKind(s, k)).toBe(propKind(s, k));
+    }
+  });
+
+  it('AC-FE-05: the koi pond with its bridge once per 1,280 px of the tall-prop layer', () => {
+    const fills = partIn('koiPond', 2).filter((f) => f.c === hex(N.pond));
+    expect(fills.length).toBeGreaterThan(0);
+    for (const c of [0.43, 0.46]) {
+      const one = partFills(draw(forced(), c, 0, true), draw(forced({ koiPond: false }), c, 0, true));
+      const xs = one.filter((f) => f.c === hex(N.pond)).map((f) => f.x + f.w / 2);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(1); // one pond in view
+    }
+  });
+
+  it('AC-FE-05: the same calls at two phases (props hold no clock); nothing reacts to runners or input', () => {
+    // the shipped ambient details move with the phase, so each road part's own calls are compared
+    for (const k of Object.keys(ROAD) as (keyof NightParts)[]) {
+      for (let s = 0; s < 5; s++) expect(partIn(k, s, 0), `${k} S${s + 1}`).toEqual(partIn(k, s, 2345));
+    }
+    expect(nightSource).not.toMatch(/from '[^']*engine|addEventListener|pointer|keydown|snapshot\(/);
   });
 });

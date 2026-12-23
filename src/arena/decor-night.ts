@@ -125,3 +125,154 @@ export function drawNightSky(g: G, view: View, phaseMs: number, reduced: boolean
   if (!parts.fireworks) return;
   for (const b of bursts(view, phaseMs, reduced, parts.fireworksSparse, c.burst)) drawBurst(g, b);
 }
+
+// ---------- road props (FR-225, A-651; design spec "Course placement") ----------
+
+/** A rect in colour `c` (and alpha), for the prop drawers below. */
+const R = (g: G, x: number, y: number, w: number, h: number, c: string, a = 1) => g.fillStyle(hex(c), a).fillRect(x, y, w, h);
+/** Which setting the drawing at screen x belongs to, as the setting layers decide it (from or to the blend front). */
+export type SettingOf = (x: number) => number;
+/** The props layer's offsets (scenery.ts planScenery): mid, near (the tall-prop layer) and fore. */
+export interface Layers {
+  mid: number;
+  near: number;
+  fore: number;
+}
+/** Cell k of a layer at `off + k * step`, for every cell whose x lies in [-pad, w + pad). */
+function cells(off: number, step: number, w: number, pad: number, fn: (x: number, k: number) => void): void {
+  for (let k = Math.ceil((-pad - off) / step); off + k * step < w + pad; k++) fn(off + k * step, k);
+}
+
+/** A round red lantern on a cord with gold caps and a glow; `s` scales it. */
+function lantern(g: G, c: NightColors, x: number, y: number, s = 1): void {
+  R(g, x - 0.5, y - 6 * s, 1, 6 * s, c.ink);
+  R(g, x - 3 * s, y, 6 * s, 1.5 * s, c.gold);
+  R(g, x - 4 * s, y + 1.5 * s, 8 * s, 6 * s, c.crimson);
+  R(g, x - 3 * s, y + 7.5 * s, 6 * s, 1.5 * s, c.gold);
+  R(g, x - 0.5, y + 9 * s, 1, 3 * s, c.crimson);
+  R(g, x - 2 * s, y + 3 * s, 1.5 * s, 3 * s, c.glow, 0.7);
+}
+
+/** A sagging cord from x0 to x1 at y with small lanterns every `step` px (S5 poles). */
+function lanternString(g: G, c: NightColors, x0: number, x1: number, y: number, step = 26): void {
+  for (let x = x0; x < x1; x += 4) R(g, x, y + Math.sin((Math.PI * (x - x0)) / (x1 - x0)) * 8, 4, 1, c.ink);
+  for (let x = x0 + step / 2; x < x1; x += step) lantern(g, c, x, y + 8.8 * Math.sin((Math.PI * (x - x0)) / (x1 - x0)) + 2, 0.8);
+}
+
+/** Hoa đào (pink) or hoa mai (amber) on a trunk, with three red envelopes (lì xì). */
+function blossomTree(g: G, c: NightColors, x: number, base: number, kind: 'dao' | 'mai', k: number): void {
+  R(g, x - 2, base - 26, 4, 26, c.wood);
+  R(g, x - 10, base - 22, 9, 2, c.wood);
+  R(g, x + 2, base - 18, 9, 2, c.wood);
+  g.fillStyle(hex(kind === 'dao' ? c.dao : c.mai));
+  for (let i = 0; i < 26; i++) {
+    const q = hash(i, k);
+    g.fillRect(x - 18 + (q % 36), base - 44 + ((q >>> 7) % 24), 3, 3);
+  }
+  for (const [dx, dy] of [[-12, -22], [8, -26], [-3, -34]] as const) {
+    R(g, x + dx, base + dy, 4, 5, c.crimson);
+    R(g, x + dx + 1, base + dy + 1.5, 2, 1, c.gold);
+  }
+}
+
+/** A market booth: red banner with a gold edge, posts, a counter, glowing jars and a hanging scroll. */
+function stall(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 20, base - 30, 40, 4, c.crimson);
+  R(g, x - 20, base - 26, 40, 2, c.gold);
+  R(g, x - 18, base - 26, 2, 26, c.wood);
+  R(g, x + 16, base - 26, 2, 26, c.wood);
+  R(g, x - 16, base - 10, 32, 10, c.wood);
+  R(g, x - 12, base - 15, 4, 5, c.glow);
+  R(g, x - 4, base - 15, 4, 5, c.jade);
+  R(g, x + 4, base - 15, 4, 5, c.glow);
+  R(g, x - 6, base - 25, 4, 10, c.paper);
+  R(g, x - 5, base - 23, 2, 1, c.ink);
+  R(g, x - 5, base - 20, 2, 1, c.ink);
+}
+
+/** A frosted pine: four tiers with frost on each. */
+function pine(g: G, c: NightColors, x: number, base: number): void {
+  R(g, x - 1.5, base - 4, 3, 4, c.wood);
+  for (let i = 0; i < 4; i++) {
+    const w = 22 - i * 5;
+    R(g, x - w / 2, base - 11 - i * 7, w, 7, c.jadeDeep);
+    R(g, x - w / 2, base - 11 - i * 7, w, 1.5, c.frost);
+  }
+}
+
+/** The koi pond (rows of an ellipse) with two koi and an arched stone bridge over it. */
+function koiBridge(g: G, c: NightColors, x: number, base: number): void {
+  for (let dy = -10; dy < 0; dy += 2) {
+    const half = 44 * Math.sqrt(1 - ((dy + 5) / 6) ** 2 || 0);
+    R(g, x - half, base + dy, half * 2, 2, c.pond);
+  }
+  R(g, x - 20, base - 6, 4, 2, c.glow);
+  R(g, x + 14, base - 4, 4, 2, c.crimson);
+  for (let dx = -40; dx < 40; dx += 2) {
+    const y = base - 2 - Math.cos((dx / 40) * (Math.PI / 2)) * 28;
+    R(g, x + dx, y - 3, 2, 6, c.stone);
+    R(g, x + dx, y - 4, 2, 1, c.frost);
+  }
+}
+
+/** Each setting's tall-prop kinds, one per 240 px cell by a hash of the cell (A-651); `null` cells stay empty. */
+type PropKind = 'stall' | 'dao' | 'mai' | 'pine' | 'brazier' | 'wishTree' | 'drum' | 'crates';
+const PROPS: readonly (readonly PropKind[])[] = [['stall', 'dao'], ['brazier', 'pine', 'wishTree'], ['mai'], ['drum', 'crates', 'pine'], ['mai', 'dao', 'crates']];
+const SWITCH: Record<PropKind, keyof NightParts> = { stall: 'marketStalls', dao: 'blossoms', mai: 'blossoms', pine: 'pines', brazier: 'braziers', wishTree: 'wishTree', drum: 'drumStage', crates: 'mortarCrates' };
+/** The kind standing in tall-prop cell k of a setting; it depends on no switch, so a part off never moves another. */
+export const propKind = (setting: number, k: number): PropKind => {
+  const list = PROPS[setting] as readonly PropKind[];
+  return list[hash(k, 61) % list.length] as PropKind;
+};
+
+const PROP_DRAW: Partial<Record<PropKind, (g: G, c: NightColors, x: number, base: number, k: number) => void>> = {
+  stall: (g, c, x, base) => stall(g, c, x, base),
+  dao: (g, c, x, base, k) => blossomTree(g, c, x, base, 'dao', k),
+  mai: (g, c, x, base, k) => blossomTree(g, c, x, base, 'mai', k),
+  pine: (g, c, x, base) => pine(g, c, x, base),
+};
+
+/**
+ * FR-225, FR-229: the road props behind the fence, base on the fence line: one per 240 px cell at offset 180 of the
+ * tall-prop layer; the S1 eave lanterns (houses of the mid layer), the S5 lantern strings between the shipped poles and
+ * the S3 koi pond with its bridge once per 1,280 px. Nothing reaches the track rows; they react to nothing.
+ */
+export function drawNightProps(g: G, L: Layers, geo: Geo, parts: NightParts, c: NightColors, settingOf: SettingOf): void {
+  const base = geo.fenceTop;
+  if (parts.lanterns) {
+    const eave = geo.skyEnd + (geo.trackTop - geo.skyEnd) * 0.25; // the S1 houses' roof line (scenery-draw drawS1)
+    cells(L.mid + 40, 140, geo.w, px * 18, (x) => {
+      if (settingOf(x) !== 0) return;
+      lantern(g, c, x + px * 2, eave + 6, 0.7);
+      lantern(g, c, x + px * 14, eave + 6, 0.7);
+    });
+    cells(L.near, 120, geo.w, 120, (x) => {
+      if (settingOf(x) === 4) lanternString(g, c, x + px * 30, x + 120, geo.skyTop + px * 10);
+    });
+  }
+  if (parts.koiPond) cells(L.near + 640, 1280, geo.w, 48, (x) => settingOf(x) === 2 && koiBridge(g, c, x, base));
+  cells(L.near + 180, 240, geo.w, 32, (x, k) => {
+    const kind = propKind(settingOf(x), k);
+    if (parts[SWITCH[kind]]) PROP_DRAW[kind]?.(g, c, x, base, k);
+  });
+}
+
+/** A-672: crimson and gold ties on the fence posts (the `lanterns` part), at the posts' 40 px pitch. */
+export function drawFenceTies(g: G, fenceShift: number, geo: Geo, c: NightColors): void {
+  for (let x = -40 + fenceShift, i = 0; x < geo.w; x += 40, i++) R(g, x, geo.fenceTop + px, px, px * 1.5, i % 2 ? c.crimson : c.gold);
+}
+
+/** A-672: potted hoa mai and hoa đào on the foreground curb every 150 px (the blossom trees part). */
+export function drawPots(g: G, fore: number, top: number, bottom: number, c: NightColors): void {
+  cells(fore + 75, 150, 1280, 16, (x, k) => {
+    const y = bottom - 10;
+    R(g, x - 5, y, 10, 8, c.crimson);
+    R(g, x - 6, y - 1, 12, 2, c.gold);
+    R(g, x - 0.5, y - 7, 1, 6, c.wood);
+    g.fillStyle(hex(k % 2 ? c.dao : c.mai));
+    for (let i = 0; i < 7; i++) {
+      const q = hash(i, k);
+      g.fillRect(x - 7 + (q % 13), Math.max(top + 2, y - 14 + ((q >>> 6) % 7)), 2, 2);
+    }
+  });
+}
