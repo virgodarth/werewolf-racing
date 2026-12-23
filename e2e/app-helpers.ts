@@ -15,10 +15,24 @@ export const flowIs = (page: Page, flow: string | RegExp, timeout = 30_000) => e
 export const E2E_TODAY = process.env.E2E_TODAY ?? '2026-12-20';
 
 /**
- * A-692, A-711: fakes Date only (timers and performance.now run as before), at local noon of `day`, before the page
- * loads, so the date default (FR-211) sees that day. Stays across reloads of the page.
+ * A-692, A-711: fakes Date only, at local noon of `day`, before the page loads, so the date default (FR-211) sees that
+ * day; stays across reloads. Not page.clock: installing it replaces `performance` with a fake whose `memory` is a
+ * function, so heapAfterGc read null and app-cycles TC-13 and TC-20 failed (measured at cccbaff).
  */
-export const pinToday = (page: Page, day: string) => page.clock.setFixedTime(new Date(`${day}T12:00:00`));
+export const pinToday = (page: Page, day: string) =>
+  page.addInitScript((at: number) => {
+    const Real = Date;
+    class Pinned extends Real {
+      constructor(...a: unknown[]) {
+        if (a.length === 0) super(at);
+        else super(...(a as [number]));
+      }
+      static override now(): number {
+        return at;
+      }
+    }
+    (globalThis as { Date: DateConstructor }).Date = Pinned as unknown as DateConstructor;
+  }, new Date(`${day}T12:00:00`).getTime());
 
 export interface OpenOptions {
   query?: string;
