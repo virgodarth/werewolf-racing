@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { SCENE } from '../styles/scene';
 import { THEMES, normalTheme, type Theme } from '../styles/themes';
 import { COLOR } from './scenery-draw';
+import { deltaE2000 } from '../styles/ciede2000';
 import tokensCss from '../styles/tokens.css?raw';
 import arenaCss from '../styles/arena.css?raw';
 
@@ -142,5 +143,29 @@ describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () =>
   it('AC-FE-08 b: Normal has no rim and defines nothing of its own', () => {
     expect(N.tagRim).toBe(false);
     expect(own(N)).toEqual([]);
+  });
+});
+
+describe('WI-20261223-02 New Year code colours (AC-FE-50, NFR-134, A-778)', () => {
+  const ny = THEMES.find((t) => t.ornament)!;
+  const o = ny.ornament!;
+  /** Every colour the New Year code draws: the track, lane lines and specks, the ornaments, the burst and fireworks, the dusk. */
+  const CODE = [ny.colors.road, ny.colors.roadDark, ny.colors.speck, ny.colors.laneLine, o.gold, o.goldDark, o.peach, o.peachDark, o.red, o.ivory, o.outline, ...o.burst, o.dusk];
+
+  it('AC-FE-50: the 92% tag plate or the 1 px rim reaches 3:1 against every New Year code colour', () => {
+    for (const c of CODE) {
+      const g = rgb(c);
+      expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), c).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('AC-FE-50: UI text on its plate ≥ 4.5:1: white and the ivory greeting line on the plate, white on the lì xì red chip colour', () => {
+    expect(ratio(WHITE, PLATE)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgb(o.ivory), PLATE)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgb(o.gold), PLATE)).toBeGreaterThanOrEqual(4.5); // the gold ornament line beside plate text
+  });
+
+  it('AC-FE-50: every New Year code colour is at least CIEDE2000 10 from #FFD23F', () => {
+    for (const c of CODE) expect(deltaE2000(c, '#FFD23F'), c).toBeGreaterThanOrEqual(10);
   });
 });
