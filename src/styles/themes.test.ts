@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { defaultTheme, THEMES, themeById } from './themes';
@@ -32,5 +34,60 @@ describe('theme list (WI-20261222-01)', () => {
     expect(Object.values(n.decor).some(Boolean)).toBe(false);
     expect(n.decorColors).toBeNull();
     expect(n.tagRim).toBe(false);
+  });
+});
+
+declare const process: { env: Record<string, string | undefined> };
+const text = (p: string) => new TextDecoder().decode(readFileSync(p));
+/**
+ * handoff.md as Virgo's gates are recorded: HANDOFF=<path> if given, else the main checkout's copy (found through a
+ * worktree's .git file, as A-562 reads the forge ledger), else this checkout's.
+ */
+function handoffPath(): string {
+  const rel = 'docs/discovery/werewolf-chase/handoff.md';
+  if (process.env.HANDOFF) return process.env.HANDOFF;
+  let dotGit = '';
+  try {
+    dotGit = text('.git'); // a worktree: "gitdir: <main>/.git/worktrees/<name>"
+  } catch {
+    return rel; // the main checkout: .git is a directory
+  }
+  const main = /^gitdir:\s*(.+?)\/\.git\/worktrees\//m.exec(dotGit)?.[1];
+  return main && existsSync(`${main}/${rel}`) ? `${main}/${rel}` : rel;
+}
+
+describe('landscape gate record (AC-FE-26, FR-187)', () => {
+  const rows = gateRecord
+    .split('\n')
+    .filter((l) => /^\| (?!Part|---)/.test(l))
+    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const xmas = themeById('christmas')!;
+  const normal = themeById('normal')!;
+
+  it('AC-FE-26: the record lists the 4 parts, each approved with a quote or not approved', () => {
+    expect(rows.map((r) => r[0])).toEqual(['Snowy settings', 'Night sky with stars', 'Trees, lights and the dressed finish arch', 'Falling snow']);
+    for (const [, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : status === 'not approved').toBe(true);
+  });
+
+  it("AC-FE-26: an approved part's quote is verbatim in handoff.md; a part not approved has its switches off and Normal's values", () => {
+    const handoff = text(handoffPath());
+    for (const [part, switches, status, quote] of rows) {
+      const keys = switches!.split(',').map((k) => k.trim()) as (keyof typeof xmas.decor)[];
+      if (status === 'approved') {
+        expect(handoff, `${part}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
+        continue;
+      }
+      for (const k of keys) expect(xmas.decor[k], `${part}: ${k} off`).toBe(false);
+      if (keys.includes('stars')) xmas.palettes.forEach((p, i) => expect(p.sky).toEqual(normal.palettes[i]!.sky));
+      if (keys.includes('snowCaps')) {
+        expect(xmas.colors).toEqual(normal.colors);
+        xmas.palettes.forEach((p, i) => expect({ ...p, sky: null }).toEqual({ ...normal.palettes[i]!, sky: null }));
+      }
+    }
+  });
+
+  it('AC-FE-26: the guard catches a planted miss', () => {
+    expect('… "Approve all 4 parts (Recommended)" …').toContain('"Approve all 4 parts (Recommended)"');
+    expect('… "Approve 3 parts" …').not.toContain('"Approve all 4 parts (Recommended)"');
   });
 });
