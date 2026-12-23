@@ -1,6 +1,6 @@
 // Stop race, Cancelled and the standings at stop (WI-20261210-01 AC-FE-23; WI-03 TC-10, TC-11).
 import { expect, test } from '@playwright/test';
-import { continueRules, evidence, flowIs, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
+import { continueRules, evidence, flowIs, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toReady, buttonNamed } from './app-helpers';
 
 const stopButton = (page: import('@playwright/test').Page) => page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ });
 
@@ -61,7 +61,7 @@ test('TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the s
   expect(pcts.every((p, i) => /^\d+$/.test(String(p)) && (i === 0 || pcts[i - 1]! >= p))).toBe(true);
   expect(pcts[0]).toBeGreaterThan(0);
   await expect(standings.locator('.rank-pos')).toHaveCount(0);
-  const again = page.getByRole('button', { name: 'Cuộc đua mới' });
+  const again = buttonNamed(page, 'new_race');
   await expect(again).toBeFocused();
   await evidence(page, 'standings-success-vi');
   // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: Cancelled has no VI/EN

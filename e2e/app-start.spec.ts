@@ -1,6 +1,6 @@
 // Start line, countdown and Đếm lại (WI-20261210-01 AC-FE-19, AC-FE-27 a; WI-03 TC-06, TC-09, TC-22).
 import { expect, test, type Page } from '@playwright/test';
-import { app, dealButton, evidence, flowIs, names, openApp, screen, skipWhenOffered, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import { app, dealButton, evidence, flowIs, names, openApp, screen, skipWhenOffered, setLang, startButton, stateIs, toLineButton, toReady, toReveal, buttonNamed } from './app-helpers';
 
 const restartButton = (page: Page) => page.getByRole('button', { name: /^(Đếm lại|Restart countdown)$/ });
 const arenaRoot = (page: Page) => page.getByTestId('arena-root');
@@ -130,7 +130,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
     await flowIs(page, 'Ready');
     await expect(screen(page, 'arena')).toBeVisible();
     await expect(startButton(page)).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Cuộc đua mới' })).toBeVisible();
+    await expect(buttonNamed(page, 'new_race')).toBeVisible();
     await expect(page.getByTestId('find-input')).toBeVisible();
     await expect(page.getByRole('timer').first()).toHaveText('1:30');
     await expect(page.locator('.ar-board h2')).toHaveText('Vạch xuất phát');

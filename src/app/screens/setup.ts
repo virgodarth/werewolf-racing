@@ -1,6 +1,8 @@
 // Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
 import type { Snapshot } from '../../engine';
+import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
+import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { FILES, TRACKS, type TrackId } from '../audio/tunes';
 import { DEFAULT_CLOCK, PRESETS, themeOptions } from '../options';
@@ -154,6 +156,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   parent.append(root);
   fitStage(root, stage);
 
+  let dressed: Theme | null = null;
   let parsed: ParsedNames = parseNames('');
   let clockOk: number | null = DEFAULT_CLOCK;
 
@@ -324,7 +327,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       texts.setLang(s, lang);
       themeTexts(lang);
       theme.value = ctx.options.get().theme;
+      if (dressed) dress(stage, 'setup', dressed, lang);
       render();
+    },
+    setTheme(t: Theme) {
+      dressed = t;
+      dress(stage, 'setup', t, ctx.lang);
     },
   };
 }

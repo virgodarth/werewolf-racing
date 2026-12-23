@@ -1,7 +1,9 @@
 // Final results (FR-60, A-163, A-183, design v3 "Final results"): titled "Kết quả chung cuộc"; places, then finishers
 // by time, then DNF by distance with "Chưa về đích" and no time. At 200 runners the list scrolls with the top 3 pinned.
 import type { Snapshot } from '../../engine';
+import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
+import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { resultRows, type ResultRow } from '../results-text';
 import type { AppStrings, Lang } from '../strings';
@@ -34,6 +36,7 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
   parent.append(root);
   fitStage(root, stage);
   let snap: Snapshot | null = null;
+  let dressed: Theme | null = null;
 
   const row = (r: ResultRow) => {
     const li = el('li', `results-row ${r.kind}`);
@@ -74,7 +77,12 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      if (dressed) dress(stage, 'results', dressed, lang);
       render();
+    },
+    setTheme(t: Theme) {
+      dressed = t;
+      dress(stage, 'results', t, ctx.lang);
     },
   };
 }
