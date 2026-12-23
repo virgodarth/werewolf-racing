@@ -32,7 +32,7 @@ SHEETS = REPO / "art/concept-sheets"
 HANDOFF = REPO / "docs/discovery/werewolf-chase/handoff.md"
 GATES = REPO / "art/themes/christmas/gates.md"
 SVG = "{http://www.w3.org/2000/svg}"
-FOLDER_CAP = 7_000_000   # NFR-77
+FOLDER_CAP = 7_100_000   # NFR-77, raised by Virgo 2026-12-23 (SB-WI-20261222-01-v2)
 ROLE_WEBP_CAP = 15_000   # NFR-77, the four WebP strips of one role
 ANIMS = ("idle", "run", "victory", "defeat")
 ID = re.compile(r"\b[VWIN]\d{3}\b")
@@ -201,7 +201,7 @@ def self_test() -> int:
         t("--check fails a role over 15,000 B of WebP", any("V046 webp strips" in e for e in check(theme, g, handoff)))
         (theme / "V046" / "run.webp").write_bytes(b"x" * 100)
         (theme / "big.bin").write_bytes(b"\0" * (FOLDER_CAP + 1))
-        t("--check fails a folder over 7,000,000 B", any("over 7000000" in e for e in check(theme, g, handoff)))
+        t("--check fails a folder over 7,100,000 B", any("over 7100000" in e for e in check(theme, g, handoff)))
         (theme / "big.bin").unlink()
         # sheets
         sheets = r / "sheets"
