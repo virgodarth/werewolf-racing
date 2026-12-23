@@ -4,10 +4,10 @@ import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { deltaE2000 } from './ciede2000';
-import { pickDefault, SEASONS, THEMES, themeById, type Theme } from './themes';
+import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, type Theme } from './themes';
 import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'cutStep', 'locNames', 'ornament'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
@@ -39,9 +39,9 @@ describe('theme list (WI-20261222-01)', () => {
   });
 });
 
-/** Every colour a theme entry holds, palettes, nine colours and decoration colours with the night tokens. */
-const coloursOf = (t: Theme): string[] =>
-  JSON.stringify([t.palettes, t.colors, t.decorColors])
+/** Every colour a theme entry holds of its own: its track colours and its ornament colours. */
+const ownColours = (t: Theme): string[] =>
+  JSON.stringify([t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine, t.ornament])
     .match(/#[0-9A-Fa-f]{6}/g)!
     .filter((c, i, a) => a.indexOf(c) === i);
 
@@ -56,44 +56,66 @@ const days = (from: string, to: string): { y: number; m: number; d: number; iso:
 };
 const at = (iso: string) => pickDefault({ y: +iso.slice(0, 4), m: +iso.slice(5, 7), d: +iso.slice(8) });
 
-describe('date default (WI-20261223-02 AC-FE-03, FR-211, FR-212)', () => {
+describe('date default (WI-20261223-02 AC-FE-03, FR-211, FR-212 changed)', () => {
   it('AC-FE-03: Christmas on 1 to 26 Dec, New Year on 27 Dec 2026 to 20 Feb 2027, Normal otherwise, every day 2026-11-25 to 2027-03-05', () => {
     for (const day of days('2026-11-25', '2027-03-05')) {
       const want = day.iso >= '2026-12-01' && day.iso <= '2026-12-26' ? 'christmas' : day.iso >= '2026-12-27' && day.iso <= '2027-02-20' ? 'newyear' : 'normal';
-      const got = pickDefault(day);
-      expect(got.theme.id, day.iso).toBe(want);
-      expect(got.season?.id, day.iso).toBe('2026-27'); // in the window its row; outside, the next listed, else the latest
+      expect(pickDefault(day).id, day.iso).toBe(want);
     }
   });
 
-  it('AC-FE-03: the unlisted 2027-28 season: New Year on 2027-12-27 and 2028-01-01 with no row, Normal on 2028-01-02', () => {
-    expect(SEASONS.map((s) => s.id)).toEqual(['2026-27']);
-    expect([at('2027-12-27'), at('2028-01-01')].map((p) => [p.theme.id, p.season])).toEqual([['newyear', null], ['newyear', null]]);
-    expect(at('2028-01-02').theme.id).toBe('normal');
-    expect(at('2028-01-02').season?.id).toBe('2026-27'); // no later row: the latest
-    expect(at('2027-12-26').theme.id).toBe('christmas');
+  it('AC-FE-03: SEASONS keeps only tetEnd; a season with no row ends on 01-01 (2027-28: New Year on 2027-12-27 and 2028-01-01, Normal on 2028-01-02)', () => {
+    expect(SEASONS).toEqual([{ tetEnd: '2027-02-20' }]);
+    expect(['2027-12-26', '2027-12-27', '2028-01-01', '2028-01-02'].map((d) => at(d).id)).toEqual(['christmas', 'newyear', 'newyear', 'normal']);
   });
 
-  it('AC-FE-03: outside every window the next listed season (FR-212, Q-14); pure: the same day gives the same answer', () => {
-    expect(at('2026-06-01')).toEqual({ theme: themeById('normal'), season: SEASONS[0] });
-    expect(at('2027-01-10')).toEqual(at('2027-01-10'));
-  });
-
-  it('AC-FE-03: isDefault and defaultTheme are gone; themes.ts reads no clock', () => {
-    expect(themesSource).not.toMatch(/isDefault|defaultTheme|\bDate\b|performance\.now/);
-    for (const t of THEMES) expect('isDefault' in t, t.id).toBe(false);
+  it('AC-FE-03: pickDefault returns a theme only and is pure; themes.ts reads no clock and holds no season row', () => {
+    expect(at('2027-01-10')).toBe(themeById('newyear'));
+    expect(at('2026-06-01')).toBe(themeById('normal'));
+    expect(themesSource).not.toMatch(/isDefault|defaultTheme|\bDate\b|performance\.now|zodiac/);
   });
 });
 
-describe('New Year entry (WI-20261223-02)', () => {
+describe('New Year entry (WI-20261223-02 v2)', () => {
   const ny = themeById('newyear')!;
+  const DEFAULT_PARTS = { crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true };
 
-  it('AC-FE-02: newyear third, its labels and folder, tagRim on, the version 12 switches off', () => {
+  it('AC-FE-02: newyear third, its labels and folder, the Tết track colours, tagRim on, every version 12 switch off', () => {
     expect(THEMES[2]).toBe(ny);
     expect(ny.label).toEqual({ en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' });
     expect(ny.folder).toBe('art/themes/newyear');
+    expect(ny.colors).toMatchObject({ road: '#C8704F', roadDark: '#C06A4A', speck: '#B5603F', laneLine: '#FFF2D5' });
     expect(ny.tagRim).toBe(true);
     expect(Object.values(ny.decor).some(Boolean)).toBe(false);
+  });
+
+  it('AC-FE-02: the 11 switches and cutStep equal the background gate record; before any gate seven on, sparkles, branches and awnings off, cutStep 0', () => {
+    expect([...PART_KEYS]).toEqual(['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks']);
+    // shortcut: no background-gate.md exists before background gate 1, so the record is the pre-gate default; T-FE-16 reads the record
+    expect(existsSync('docs/delivery/WI-20261223-02/background-gate.md')).toBe(false);
+    expect(ny.parts).toEqual(DEFAULT_PARTS);
+    expect(ny.cutStep).toBe(0);
+  });
+
+  it('AC-FE-02: the location names of A-744 and the UI ornament colours; none under Normal and Christmas', () => {
+    expect(ny.locNames).toEqual({ en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'], vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'] });
+    expect(ny.ornament).toEqual({ gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], dusk: '#2A1A5E' });
+    for (const id of ['normal', 'christmas']) {
+      const t = themeById(id)!;
+      expect(Object.values(t.parts).some(Boolean), id).toBe(false);
+      expect([t.cutStep, t.locNames, t.ornament], id).toEqual([0, null, null]);
+    }
+  });
+
+  it('AC-FE-02: forcedOn (harness ?force=1) turns every New Year switch on and leaves Normal and Christmas as they are', () => {
+    expect(Object.values(forcedOn(ny).parts).every(Boolean)).toBe(true);
+    expect(ny.parts.sparkles).toBe(false); // the entry itself is untouched
+    for (const id of ['normal', 'christmas']) expect(forcedOn(themeById(id)!)).toBe(themeById(id));
+  });
+
+  it('AC-FE-02: no New Year colour of its own within CIEDE2000 10 of #FFD23F', () => {
+    expect(ownColours(ny).filter((c) => deltaE2000(c, '#FFD23F') < 10)).toEqual([]);
+    expect(deltaE2000('#F4A93A', '#FFD23F')).toBeCloseTo(13.4, 0);
   });
 });
 

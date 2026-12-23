@@ -24,6 +24,40 @@ export interface DecorColors {
   bow: string;
 }
 
+/**
+ * WI-20261223-02 FR-270 to FR-279, FR-285: the Tết market's animation switches (design spec "Animations"). False in
+ * Normal and Christmas. Version 13's `parts` gains these keys at T-FE-12.
+ */
+export interface ThemeParts {
+  crowd: boolean;
+  lanterns: boolean;
+  petals: boolean;
+  sparkles: boolean;
+  branches: boolean;
+  awnings: boolean;
+  sunClouds: boolean;
+  lionDance: boolean;
+  uiIn: boolean;
+  finishBurst: boolean;
+  fireworks: boolean;
+}
+export const PART_KEYS = ['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks'] as const satisfies readonly (keyof ThemeParts)[];
+
+/** WI-20261223-02 design spec "Tokens": the UI ornaments, petals, lì xì, fireworks and dusk colours. */
+export interface Ornament {
+  gold: string;
+  goldDark: string;
+  peach: string;
+  peachDark: string;
+  red: string;
+  ivory: string;
+  outline: string;
+  /** Gold, crimson, jade, silver (A-763). */
+  burst: readonly [string, string, string, string];
+  /** The tint over the last setting's far sky, 40% to 15% (A-764). */
+  dusk: string;
+}
+
 export interface Theme {
   id: string;
   label: { en: string; vi: string };
@@ -43,10 +77,20 @@ export interface Theme {
   decorColors: DecorColors | null;
   /** FR-188: a 1 px #C9C3EE rim on tags, chips and mark plates. */
   tagRim: boolean;
+  /** WI-20261223-02: the animation switches (all false outside New Year). */
+  parts: ThemeParts;
+  /** FR-283, A-805: the cut step applied, 0 to 12; steps 6 to 12 only with Virgo's quoted approval (AC-FE-20). */
+  cutStep: number;
+  /** FR-268, A-744: the five settings' header names; null keeps the shipped names. */
+  locNames: { en: readonly string[]; vi: readonly string[] } | null;
+  /** A-796: set by the shell as CSS variables; null under a theme with no ornaments (Normal, Christmas). */
+  ornament: Ornament | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
 const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
+const PARTS_OFF = Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts;
+const NONE = { parts: PARTS_OFF, cutStep: 0, locNames: null, ornament: null } as const;
 const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
@@ -57,6 +101,7 @@ const NORMAL: Theme = {
   decor: OFF,
   decorColors: null,
   tagRim: false,
+  ...NONE,
 };
 
 /** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */
@@ -76,19 +121,37 @@ const CHRISTMAS: Theme = {
   decor: { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true },
   decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A' },
   tagRim: true,
+  ...NONE,
 };
 
-/** WI-20261223-02 FR-210: New Year. Brief v2 builds its look from T-FE-19; until then Normal's scenery with the tag rim. */
+/**
+ * WI-20261223-02 FR-210, FR-280, FR-268, FR-282 (design spec revision 2, Chợ Tết): the scenery comes from image layers
+ * (layers.ts); where a setting has none it falls back to Normal's scenery with this track (FR-267), so the palettes and
+ * the other scenery colours are Normal's. Track `#C8704F` / `#C06A4A` (A-741), every colour ΔE ≥ 10 from #FFD23F.
+ * The switches and `cutStep` equal `background-gate.md` (AC-FE-02): before any gate, seven on, sparkles, branches and
+ * awnings off (Q-180), fireworks on (FR-285).
+ */
 const NEW_YEAR: Theme = {
   id: 'newyear',
   label: { en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' },
   folder: 'art/themes/newyear',
   windows: [{ from: '12-27', to: 'tet' }],
   palettes: [SCENE.s1, SCENE.s2, SCENE.s3, SCENE.s4, SCENE.s5],
-  colors: SCENERY_COLORS,
+  colors: { ...SCENERY_COLORS, road: '#C8704F', roadDark: '#C06A4A', speck: '#B5603F', laneLine: '#FFF2D5' },
   decor: OFF,
   decorColors: null,
   tagRim: true,
+  parts: { crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true },
+  cutStep: 0,
+  locNames: {
+    en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'],
+    vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'],
+  },
+  ornament: {
+    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32',
+    burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'],
+    dusk: '#2A1A5E',
+  },
 };
 
 export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS, NEW_YEAR];
@@ -96,20 +159,14 @@ export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS, NEW_YEAR];
 export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
 export const normalTheme = (): Theme => NORMAL;
 
-/** WI-20261223-02 FR-212, A-643: one row per New Year season; 2027-28 needs a new row (Flag cleanup). */
-export interface Season {
-  id: string;
-  /** YYYY-MM-DD, the first day of the New Year window. */
-  starts: string;
-  /** YYYY-MM-DD, Rằm tháng Giêng, the last day (A-620). */
-  tetEnd: string;
-  /** Drawn on the finish's year sign (FR-226); null draws no sign. */
-  yearSign: string | null;
-  /** The zodiac animal at the finish (A-632); null draws none. */
-  zodiac: 'goat' | null;
-}
-export const SEASONS: readonly Season[] = [{ id: '2026-27', starts: '2026-12-27', tetEnd: '2027-02-20', yearSign: '2027', zodiac: 'goat' }];
-export const seasonById = (id: string | null): Season | null => SEASONS.find((s) => s.id === id) ?? null;
+/**
+ * WI-20261223-02 FR-212 (changed): the last day of each listed New Year window, Rằm tháng Giêng (A-620); one per season.
+ * A season with no row ends its window on 01-01. 2027-28 needs a new row (Flag cleanup).
+ */
+export const SEASONS: readonly { tetEnd: string }[] = [{ tetEnd: '2027-02-20' }];
+
+/** WI-20261223-02 FAQ Q-04: every switch on, for the harness page's `?force=1` only; a theme with no ornaments is returned as is. */
+export const forcedOn = (t: Theme): Theme => (t.ornament ? { ...t, parts: Object.fromEntries(PART_KEYS.map((k) => [k, true])) as unknown as ThemeParts, cutStep: 0 } : t);
 
 export interface Today {
   y: number;
@@ -120,24 +177,19 @@ export interface Today {
 const iso = (t: Today) => `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`;
 
 /**
- * FR-211, FR-212, A-705: the default theme and season for a local calendar day; pure, the only rule. The first theme
- * (in list order) whose window holds the day, else Normal. The season is the row holding the day; in a New Year window
- * with no row, none; otherwise the next listed season, else the latest (Q-14). The engine never sees either (BR-40).
+ * FR-211, FR-212, A-705: the default theme for a local calendar day; pure, the only rule. The first theme (in list
+ * order) whose window holds the day, else Normal. A `tet` window runs from its MM-DD start in December of year Y to the
+ * listed `tetEnd` in Y + 1, or to 01-01 when none is listed. The engine never sees it (BR-40).
  */
-export function pickDefault(today: Today): { theme: Theme; season: Season | null } {
+export function pickDefault(today: Today): Theme {
   const day = iso(today);
   const md = day.slice(5);
-  const row = SEASONS.find((s) => s.starts <= day && day <= s.tetEnd) ?? null;
-  // a 'tet' window's season starts in December of y, or of y - 1 in January to March
-  const seasonYear = today.m === 12 ? today.y : today.y - 1;
-  const listed = SEASONS.some((s) => s.starts.startsWith(`${seasonYear}-`));
+  // the season holding a January to March day began the December before
+  const seasonYear = today.m >= 6 ? today.y : today.y - 1;
+  const end = SEASONS.find((s) => s.tetEnd.startsWith(`${seasonYear + 1}-`))?.tetEnd ?? `${seasonYear + 1}-01-01`;
   const inWindow = ({ from, to }: { from: string; to: string }): boolean => {
     if (to !== 'tet') return from <= to ? from <= md && md <= to : md >= from || md <= to;
-    if (row) return true;
-    return !listed && (md >= from || md <= '01-01');
+    return `${seasonYear}-${from}` <= day && day <= end;
   };
-  const theme = THEMES.find((t) => t.windows.some(inWindow)) ?? NORMAL;
-  if (row) return { theme, season: row };
-  if (theme.windows.some((w) => w.to === 'tet')) return { theme, season: null };
-  return { theme, season: SEASONS.find((s) => s.starts > day) ?? SEASONS.at(-1) ?? null };
+  return THEMES.find((t) => t.windows.some(inWindow)) ?? NORMAL;
 }

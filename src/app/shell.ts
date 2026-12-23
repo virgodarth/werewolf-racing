@@ -2,7 +2,7 @@
 // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
 import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
-import { seasonById, themeById } from '../styles/themes';
+import { themeById } from '../styles/themes';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
 import { cueView, type Hint } from './audio/cues';
@@ -530,7 +530,7 @@ export function startApp(root: HTMLElement): void {
     if (!t || !arena || t.id === artTheme) return;
     artTheme = t.id;
     setArtTheme(t);
-    arena.setTheme(t, seasonById(options.get().season)); // A-699: the date's season row reaches the scenery only
+    arena.setTheme(t);
     preload(rosterRoles);
   }
 
