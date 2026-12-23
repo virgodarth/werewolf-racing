@@ -3,6 +3,8 @@
 import { expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { strings, type AppStrings } from '../src/app/strings';
+import { THEMES } from '../src/styles/themes';
 
 export const app = (page: Page) => page.locator('#app');
 export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
@@ -31,7 +33,18 @@ export async function fillSetup(page: Page, list: string[], clock?: number): Pro
   await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(list.join('\n'));
 }
 
-export const dealButton = (page: Page) => page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ });
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * WI-20261223-01 A-604: a key's every name, exactly: VI and EN from strings.ts plus every theme's wording of it, so a
+ * spec passes with a theme's words on or off.
+ */
+export const named = (key: keyof AppStrings): RegExp => {
+  const all = (['vi', 'en'] as const).flatMap((l) => [strings[l][key], ...THEMES.map((t) => (t.wording?.[l] as Partial<AppStrings> | undefined)?.[key])]);
+  return new RegExp(`^(${[...new Set(all.filter((x): x is string => !!x))].map(escape).join('|')})$`);
+};
+export const buttonNamed = (page: Page, key: keyof AppStrings) => page.getByRole('button', { name: named(key) });
+
+export const dealButton = (page: Page) => buttonNamed(page, 'deal');
 export const startButton = (page: Page) => page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ });
 export const toLineButton = (page: Page) => page.getByRole('button', { name: /^(Ra vạch xuất phát|To the start line)$/ });
 export const skipButton = (page: Page) => page.getByRole('button', { name: /^(Xem kết quả|Skip to results)$/ });
@@ -79,7 +92,7 @@ export async function langFromStartLine(page: Page, lang: 'vi' | 'en'): Promise<
     await flowIs(page, 'Ready', 10_000);
   } else await toReady(page, names(2), 30);
   await setLang(page, lang);
-  await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+  await buttonNamed(page, 'new_race').click();
   await flowIs(page, /Rules|Assembly/, 10_000);
   if ((await app(page).getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
   await flowIs(page, 'Assembly', 10_000);

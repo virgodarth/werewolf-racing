@@ -1,7 +1,7 @@
 // Rounds in a row (WI-20261210-01 AC-FE-24; WI-03 TC-13, TC-20): 30 s preset with Xem kết quả (A-209).
 // Heap after a forced GC, cycle 20 against cycle 10 (A-25).
 import { expect, test } from '@playwright/test';
-import { dealButton, flowIs, heapAfterGc, names, openApp, presetRadio, screen, skipWhenOffered, startButton, stateIs, toLineButton, toReady } from './app-helpers';
+import { dealButton, flowIs, heapAfterGc, names, openApp, presetRadio, screen, skipWhenOffered, startButton, stateIs, toLineButton, toReady, buttonNamed } from './app-helpers';
 
 test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] } });
 
@@ -16,7 +16,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
   const heap: (number | null)[] = [];
   const readyMs: number[] = [];
   for (let c = 1; c <= 20; c++) {
-    const again = await page.getByRole('button', { name: 'Đua lại', exact: true }).elementHandle();
+    const again = await buttonNamed(page, 'race_again').elementHandle();
     const t0 = await again!.evaluate((b: HTMLButtonElement) => {
       const t = performance.now(); // time from the press, not from locator resolution
       b.click();
@@ -40,7 +40,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
   // New race from Final results: the Rules card (option on), then Setup prefilled
   await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
   await flowIs(page, 'Results');
-  await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+  await buttonNamed(page, 'new_race').click();
   await flowIs(page, 'Rules', 1_000);
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await expect(page.getByTestId('setup-names')).toHaveValue(list.join('\n'));
@@ -50,7 +50,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
   await stateIs(page, 'READY', 10_000);
   await toLineButton(page).click();
   await flowIs(page, 'Ready');
-  await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+  await buttonNamed(page, 'new_race').click();
   await flowIs(page, 'Rules', 1_000);
 });
 
@@ -80,7 +80,7 @@ test('TC-20, AC-FE-24 c: twenty stops in a row', async ({ page }) => {
     await expect(page.getByTestId('cancel-notice')).toBeVisible({ timeout: 1_000 });
     stopMs.push((await page.evaluate(() => performance.now())) - t0);
     await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+    await buttonNamed(page, 'new_race').click();
     await expect(screen(page, 'setup')).toBeVisible();
     await expect(page.getByTestId('setup-names')).toHaveValue(list.join('\n'));
     heap.push(await heapAfterGc(page));

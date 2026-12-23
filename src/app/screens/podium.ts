@@ -2,7 +2,9 @@
 // the winner's victory pose at 2.0x on a signal block and confetti (static under reduced motion). Kết quả chung cuộc focused.
 import { placeholderUrl, spriteUrl } from '../../arena';
 import type { Role, Snapshot } from '../../engine';
+import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
+import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { placeRows } from '../results-text';
 import type { AppStrings, Lang } from '../strings';
@@ -72,6 +74,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
   fitStage(root, stage);
 
   let snap: Snapshot | null = null;
+  let dressed: Theme | null = null;
   const rafs = new Set<number>();
   let token = 0;
 
@@ -193,7 +196,12 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      if (dressed) dress(stage, 'podium', dressed, lang);
       render();
+    },
+    setTheme(t: Theme) {
+      dressed = t;
+      dress(stage, 'podium', t, ctx.lang);
     },
   };
 }
