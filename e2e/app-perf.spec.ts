@@ -4,7 +4,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
+import { execSync } from 'node:child_process';
 import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
+import { routeLayers } from './layer-fixture';
 import { audioLoaded, audioState } from './audio-helpers';
 
 const SEEDS = [1, 2, 3];
@@ -66,10 +68,89 @@ const RUNS: Run[] = !PILOT_DIR
     ];
 
 test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
-// A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
-test.use({ headless: false, viewport: { width: 1920, height: 1080 }, launchOptions: { args: [] } });
+/**
+ * A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
+ * WI-20261223-02 A-793: the floor runs keep the display rate; PERF_UNCAPPED=1 (the cost runs) lifts vsync and the cap.
+ */
+const UNCAPPED = !!process.env.PERF_UNCAPPED;
+test.use({ headless: false, viewport: { width: 1920, height: 1080 }, launchOptions: { args: UNCAPPED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [] } });
+/** WI-20261223-02 AC-FE-11: PERF_FORCE drives the harness page with every New Year switch on instead of the app page. */
+const FORCE = !!process.env.PERF_FORCE;
+
+/** The display's rate: the median requestAnimationFrame interval over 1 s on a blank page, in Hz. */
+async function displayHz(page: Page): Promise<number> {
+  await page.goto('about:blank');
+  return page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        const ts: number[] = [];
+        const tick = (t: number) => {
+          ts.push(t);
+          if (ts.length < 61) requestAnimationFrame(tick);
+          else {
+            const d = ts.slice(1).map((v, i) => v - ts[i]!).sort((a, b) => a - b);
+            done(1000 / d[d.length >> 1]!);
+          }
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+/**
+ * AC-FE-11 (FR-221, FR-283, A-793, A-806): the harness page `arena.html?n=200&theme=newyear&force=1`, layers and sheets from
+ * LAYER_DIR (FE/art's staged S1 drafts; stand-ins without it, named in the report), the 8 pilot sets round-robin: the
+ * full run, New Year strips over the Normal scenery (bg/index.json routed to []), Normal strips over the New Year layers.
+ */
+test('AC-FE-11 pilot v2: 3 seeded 200-runner 60 s races per run on the harness page, median ≥ 55 fps and 1% low ≥ 45 fps each', async ({ page }) => {
+  test.skip(!FORCE, 'PERF_FORCE=1 only');
+  test.setTimeout(3 * 3 * 180_000);
+  const hz = await displayHz(page);
+  const runs: { name: string; setup(p: Page): Promise<string> }[] = [
+    { name: 'full: pilot strips, New Year layers', setup: async (p) => (PILOT_DIR && (await indexOf(p, ROLE_IDS), await routePilot(p, 'art/themes/newyear', pilotSets())), routeLayers(p)) },
+    { name: 'pilot strips, Normal scenery', setup: async (p) => (PILOT_DIR && (await indexOf(p, ROLE_IDS), await routePilot(p, 'art/themes/newyear', pilotSets())), await p.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })), 'none') },
+    { name: 'Normal strips, New Year layers', setup: async (p) => (await indexOf(p, []), routeLayers(p)) },
+  ];
+  const rows: { run: string; seed: number; median: number; low1: number; textures: number; layers: string }[] = [];
+  for (const run of runs) for (const seed of SEEDS) {
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    const layers = await run.setup(page);
+    await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=newyear&force=1`);
+    await page.waitForFunction(() => !!(window as unknown as { __arenaPerf?: unknown }).__arenaPerf, null, { timeout: 150_000, polling: 1000 });
+    const r = await page.evaluate(() => (window as unknown as { __arenaPerf: { medianFps: number; low1Fps: number; peakTextureBytes: number } }).__arenaPerf);
+    rows.push({ run: run.name, seed, median: r.medianFps, low1: r.low1Fps, textures: r.peakTextureBytes, layers });
+  }
+  const pass = rows.every((r) => r.median >= 55 && r.low1 >= 45);
+  const sha = execSync('git rev-parse --short HEAD').toString().trim();
+  const dirty = execSync('git status --porcelain -- src').toString().trim() ? ' (with uncommitted src changes)' : '';
+  mkdirSync(join(REPORT, '..'), { recursive: true });
+  writeFileSync(
+    REPORT,
+    [
+      '# Pilot frame rate, v2 (WI-20261223-02, AC-FE-11, NFR-102)',
+      '',
+      `Written by \`e2e/app-perf.spec.ts\` (PERF=1 PERF_FORCE=1) on ${new Date().toISOString().slice(0, 10)} at commit \`${sha}\`${dirty}: headed Chrome, GPU on, 1920 x 1080, ${UNCAPPED ? 'uncapped (--disable-gpu-vsync --disable-frame-rate-limit)' : 'at the display rate'}; the harness page with every New Year switch on (\`force=1\`), 200 runners, the 60 s clock. Display rate measured: ${hz.toFixed(1)} Hz. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames recorded by the harness from RACING to FINISHED.`,
+      '',
+      `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\`, served round-robin to the 195 roles (A-690)` : 'none (Normal strips)'}. Layers: ${process.env.LAYER_DIR ? `\`${process.env.LAYER_DIR}\`` : 'none staged'} (the Layers column says what each run drew: LAYER_DIR, stand-ins or none). Cut step applied (FR-283): 0.`,
+      '',
+      '| Run | Seed | Layers | Median fps | 1% low fps | Peak textures (MB) |',
+      '|---|---|---|---|---|---|',
+      ...rows.map((r) => `| ${r.run} | ${r.seed} | ${r.layers} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${(r.textures / 1e6).toFixed(1)} |`),
+      '',
+      'Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps. If the strips-only run misses it, nothing is cut and the pilot stops at the gate (FR-283).',
+      '',
+      `NFR-102: ${pass ? 'PASS' : 'FAIL'}`,
+      '',
+    ].join('\n'),
+  );
+  for (const r of rows) {
+    expect(r.median, `${r.run} seed ${r.seed} median`).toBeGreaterThanOrEqual(55);
+    expect(r.low1, `${r.run} seed ${r.seed} 1% low`).toBeGreaterThanOrEqual(45);
+  }
+});
 
 test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 55 fps and 1% low ≥ 45 fps each', async ({ page }) => {
+  test.skip(FORCE, 'PERF_FORCE=1 runs the harness page instead');
   // Test-only rAF counter (A-366): frame times while __sampling is on.
   await page.addInitScript(() => {
     const w = window as unknown as { __frames: number[]; __sampling: boolean };
