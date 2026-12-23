@@ -45,6 +45,15 @@ async function namesDistinct(page: Page, kind: Kind): Promise<void> {
 
 const RECORD = join(process.cwd(), 'docs/delivery/WI-20261223-01/normal-screen-hashes.json');
 
+/**
+ * FE-A-01: the byte-exact Normal hashes flaked by a few anti-aliased pixels (rounded corners) between runs of one build.
+ * Partial raster re-rasters only invalidated rects, so a screen's pixels depended on its paint history (a theme picked
+ * then unpicked left 2-level differences on the preset buttons' corners). Full software raster of every tile, no LCD
+ * text and a fixed sRGB profile make them depend on the DOM alone. Worker-scoped, so it holds for the whole file.
+ */
+const STABLE_RASTER = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization', '--disable-partial-raster', '--disable-lcd-text', '--force-color-profile=srgb'];
+test.use({ launchOptions: { args: STABLE_RASTER } });
+
 test('normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080)', async ({ page }) => {
   test.setTimeout(900_000);
   const got = { ...(await screenHashes(page, 'vi')), ...(await screenHashes(page, 'en')) };
