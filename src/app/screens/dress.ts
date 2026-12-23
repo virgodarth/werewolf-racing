@@ -2,7 +2,7 @@
 // podium and results. Both exist in the DOM only while their part is on; each call first removes what the last one
 // added. The greeting is theme text set by textContent, never a participant name (R-016). The décor is design
 // direction A, Đêm làng (P3): the arena's Christmas Eve village drawn as static inline SVG in stage px on a 4 px grid,
-// built element by element (no innerHTML). No time or randomness anywhere here (NFR-88): flakes come from a hash.
+// built element by element, never parsed from markup. No time or randomness anywhere here (NFR-88): flakes come from a hash.
 import type { DecorColors, Theme } from '../../styles/themes';
 import { el } from '../dom';
 import type { Lang } from '../strings';
