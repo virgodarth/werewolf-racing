@@ -10,8 +10,12 @@ import { audioLoaded, audioState } from './audio-helpers';
 const SEEDS = [1, 2, 3];
 // WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
 const REPORT = join(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
-/** The work item, AC and NFR the report answers: WI-20261222-01's when PERF_REPORT names its file, else WI-20261204-05's. */
-const [ITEM, AC, NFR] = process.env.PERF_REPORT ? ['WI-20261222-01', 'AC-FE-13', 'NFR-79'] : ['WI-20261204-05', 'AC-FE-18', 'NFR-01'];
+/** The work item, AC and NFR the report answers, read from the PERF_REPORT path; WI-20261204-05's without one. */
+const [ITEM, AC, NFR] = process.env.PERF_REPORT?.includes('WI-20261223-01')
+  ? ['WI-20261223-01', 'AC-FE-14 a', 'NFR-89'] // Christmas, the default, with every part its entry has on
+  : process.env.PERF_REPORT
+    ? ['WI-20261222-01', 'AC-FE-13', 'NFR-79']
+    : ['WI-20261204-05', 'AC-FE-18', 'NFR-01'];
 
 test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
 // A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
