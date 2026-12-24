@@ -722,6 +722,9 @@ export class Overlay {
       if (t.className !== cls) t.className = cls;
       t.style.transform = `translate(${Math.round(tag.x)}px, ${Math.round(tag.y)}px)`;
       t.dataset.lane = String(tag.lane);
+      // WI-20261223-02 ruling V3-2: QA reads which tag is the leader's and which the followed runner's
+      t.toggleAttribute('data-leader', tag.kind === 'leader' || tag.kind === 'both');
+      t.toggleAttribute('data-followed', tag.kind === 'followed' || tag.kind === 'both');
       t.hidden = false;
     });
   }

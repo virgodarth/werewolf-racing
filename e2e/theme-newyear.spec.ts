@@ -374,6 +374,8 @@ test.describe('race-ui', () => {
     await toReady(page, names(8), 30);
     await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
     await flowIs(page, 'FinalStretch', 40_000);
+    // measured at rest: the 300 ms animate-in scales the box while it runs
+    await page.locator('.stretch-panel').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
     const p = await panel(page);
     expect(p.labelText).toBe('NƯỚC RÚT');
     expect(p.box.top).toBeCloseTo(52, 0);
@@ -437,4 +439,14 @@ test.describe('distinct', () => {
       expect(runs.size).toBe(195);
     });
   }
+});
+
+// Ruling V3-2: the leader's and the followed runner's tags carry data-leader and data-followed, in every theme.
+test('tag-attrs: exactly one tag carries data-leader and one data-followed in a race; plain tags carry neither', async ({ page }) => {
+  await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&theme=newyear');
+  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+  await page.waitForFunction(() => Math.max(...window.__arenaTest!.race().positions) >= 0.05, null, { timeout: 60_000 });
+  await expect(page.locator('[data-testid=name-tag][data-leader]:not([hidden])')).toHaveCount(1);
+  await expect(page.locator('[data-testid=name-tag][data-followed]:not([hidden])')).toHaveCount(1);
+  expect(await page.locator('[data-testid=name-tag].plain[data-leader], [data-testid=name-tag].plain[data-followed]').count()).toBe(0);
 });
