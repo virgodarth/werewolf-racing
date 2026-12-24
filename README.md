@@ -1,9 +1,14 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01). `arena.html` stays as the arena's measuring harness. The app opens on the Christmas theme (see "Themes").
+**What:** This repository holds three parts:
+
+- The race engine (WI-20261204-01).
+- The arena that draws the race (WI-20261204-02). `arena.html` is its measuring harness.
+- The app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. It plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01) and opens on the Christmas theme (see "Themes").
+
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
-**Not in scope:** Roster art (WI-20261204-04) and polish: effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
+**Not in scope:** Roster art (WI-20261204-04) and the polish not yet built: further effects such as fireworks, and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
 
@@ -148,8 +153,11 @@ Christmas has 8 parts, each with its own switch. Normal has none of them on ([AD
 To switch one part off:
 
 1. In the `CHRISTMAS` entry of `src/styles/themes.ts`, set its key in `parts` to `false`.
-2. In [the suite gate record](docs/delivery/WI-20261223-01/suite-gate.md), change that part's status from `approved` to `not approved`. `themes.test.ts` fails while the two disagree.
-3. Run `pnpm test` and `pnpm build`, then [deploy](#deploy-the-production-build-to-github-pages).
+2. In [the suite gate record](docs/delivery/WI-20261223-01/suite-gate.md), change that part's status from `approved` to `not approved`. `themes.test.ts` (AC-FE-22) fails only when a part marked `not approved` is still on. It does not catch a part set to `false` while its row still says `approved`.
+3. For `sleigh` or `wording`, update the tests that expect the part on:
+   - `sleigh`: in `src/styles/themes.test.ts`, the test "AC-FE-02 (A-614): ?parts=-key switches listed parts off on a copy; it never switches one on". Change `expect(xmas.parts.sleigh).toBe(true)` to `toBe(false)`.
+   - `wording`: in `src/app/shell.test.ts`, the tests "AC-FE-15: under a theme with wording on, exactly the 5 keys change, in the interface language; final and field labels stay" and "AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words". In their `describe` block, replace `const xmas = themeById('christmas')!;` with `const on = themeById('christmas')!;` and `const xmas = { ...on, parts: { ...on.parts, wording: true } };`.
+4. Run `pnpm test` and `pnpm build`, then [deploy](#deploy-the-production-build-to-github-pages).
 
 To hide the whole look on the day of an event, pick Normal on Setup. To try a build with parts off and no edit, add `?parts=-sleigh,-props` to the address; it can only switch parts off.
 
@@ -434,7 +442,7 @@ Persistent follow: a runner you pick stays followed until you pick another or pr
 
 Reduced motion: with the system setting "reduce motion" on, parallax and moving details stand still and there is no confetti. A change from one place to the next is a cut in one frame, not a sweep. The label still follows position.
 
-Scenery never changes the race. It reads the camera view and wall-clock animation phase only, never the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
+Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with one exception: the Christmas sleigh also reads the race clock and the elapsed race time (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
 
 ## Further reading
 
