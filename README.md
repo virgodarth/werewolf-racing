@@ -130,6 +130,28 @@ Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal
 | Runners wear an outfit (75 roles) or a Santa hat (120 roles), also in the find list and on the podium | `public/art/themes/christmas/` |
 | Snowy settings under a night sky, stars, trees, string lights, a dressed finish arch and falling snow | code-drawn, no image files |
 | Name tags and mark chips get a thin rim | `tagRim` |
+| The 8 parts below | `parts` |
+
+Christmas has 8 parts, each with its own switch. Normal has none of them on ([ADR-012](docs/architecture/adr/ADR-012-christmas-parts-as-theme-switches-sleigh-on-race-clock.md)).
+
+| Part | What it draws |
+|---|---|
+| `sleigh` | Santa in his sleigh with four reindeer, crossing the sky during the race. A pass lasts 8 s: the first starts at 6 s, then one every 24 s (every 12 s on a clock of 30 s or less). With "reduce motion" on, the sleigh stands still for the whole race |
+| `eveSky` | A full moon, one bright star and lit windows in the buildings |
+| `greeting` | "Merry Christmas" / "Giáng Sinh an lành" on track banners at 25% and 75% and at the finish arch, and under the title on Setup, Podium and Final results |
+| `props` | Reindeer, snowmen and bell posts at the fence, presents and candy canes in the foreground, and a big tree by the finish arch |
+| `setupDecor` | A small night village with a moon in the Setup header |
+| `podiumDecor` | A night village at the bottom right of the podium |
+| `resultsDecor` | A night village at the bottom right of Final results |
+| `wording` | Christmas words for the Setup title, "Deal the roles", the podium title, "Race again" and "New race" on Setup, Podium and Final results |
+
+To switch one part off:
+
+1. In the `CHRISTMAS` entry of `src/styles/themes.ts`, set its key in `parts` to `false`.
+2. In [the suite gate record](docs/delivery/WI-20261223-01/suite-gate.md), change that part's status from `approved` to `not approved`. `themes.test.ts` fails while the two disagree.
+3. Run `pnpm test` and `pnpm build`, then [deploy](#deploy-the-production-build-to-github-pages).
+
+To hide the whole look on the day of an event, pick Normal on Setup. To try a build with parts off and no edit, add `?parts=-sleigh,-props` to the address; it can only switch parts off.
 
 The host picks on Setup only. The pick holds for the session, "Race again" keeps it, and a reload returns to the default. Nothing is stored or put in the address. A theme changes appearance only, never places, times or the winner. With "reduce motion" on, the snow stands still; stars and lights never blink.
 
@@ -139,7 +161,7 @@ A role with no theme set, or with a strip that fails to load, races in its norma
 
 `src/styles/themes.ts` holds the list, and the picker is built from it ([ADR-011](docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)).
 
-1. Add a `Theme` entry to `THEMES`: `id`, `label` in both languages, `folder` (`art/themes/ID`), `isDefault: false`, five `palettes`, `colors`, the `decor` switches, `decorColors` and `tagRim`. Use no `#FFD23F`, which marks active and selected items.
+1. Add a `Theme` entry to `THEMES`: `id`, `label` in both languages, `folder` (`art/themes/ID`), `isDefault: false`, five `palettes`, `colors`, the `decor` switches, `decorColors`, `tagRim`, the 8 `parts` switches, `greeting` and `wording` (both `null` if the theme has no words). Use no `#FFD23F`, which marks active and selected items.
 2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). Without `index.json` every role races in its normal look.
 3. Update the tests that name the two themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
 4. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
