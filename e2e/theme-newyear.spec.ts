@@ -576,7 +576,8 @@ test.describe('greeting', () => {
     await page.evaluate(() => window.__arenaTest!.viewAt(0.99));
     await waitFrames(page, 3);
     const fin = (await nyGreetings(page)).find((x) => x.which === 'finish')!;
-    expect(fin.box.y).toBe(87); // design spec 2.1: y 86.7 to 104.7
+    expect(fin.box.y).toBe(95); // 2 px below the FINISH chip at ARCH_TOP 74.67 (18 px tall)
+    expect(fin.hidden).toBe(false);
     expect(fin.box.height).toBe(18);
     const plate = await chips.filter({ visible: true }).first().evaluate((e) => getComputedStyle(e).backgroundColor);
     expect(plate).toBe('rgb(142, 31, 42)'); // ny.chip #8E1F2A

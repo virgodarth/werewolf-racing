@@ -88,8 +88,11 @@ const meets = (a: StageBox, b: StageBox) => a.x < b.x + b.width && b.x < a.x + a
 export const greetingHidden = (box: StageBox, obstacles: readonly StageBox[]): boolean => obstacles.some((o) => meets(box, o));
 /** Design spec A-587: the finish greeting on the arch post at y 128 to 146, below FINISH, its lanterns and wreath. */
 const FINISH_GREETING_TOP = 128;
-/** WI-20261223-02 design spec 2.1 (FR-224): over the lowered horizon, directly below the FINISH chip, y 86.7 to 104.7. */
-const LOW_FINISH_GREETING_TOP = (130 * 720) / 1080;
+/**
+ * WI-20261223-02 design spec 2.1 (FR-224): over the lowered horizon, directly below the FINISH chip (18 px tall) with a
+ * 2 px gap. The spec's y 86.7 assumes the FINISH chip at 66.7; it sits at ARCH_TOP 74.7, so the chip is at 94.7 to 112.7.
+ */
+const BELOW_FINISH_CHIP = 18 + 2;
 /** Half the banner board with its rim (A-590) and half the finish arch board with its rim (scenery-draw.ts). */
 const BOARD_HALF = { b25: 64 + 3, b75: 64 + 3, finish: (120 * 720) / 1080 / 2 + 3 };
 
@@ -827,7 +830,7 @@ export class Overlay {
     if (this.greeting) {
       for (const b of frame.banners) at.set(b.pct === 25 ? 'b25' : 'b75', b);
       const fin = frame.arches.find((a) => a.kind === 'finish');
-      if (fin) at.set('finish', { x: fin.x, y: isLoweredTrack() ? LOW_FINISH_GREETING_TOP : FINISH_GREETING_TOP });
+      if (fin) at.set('finish', { x: fin.x, y: isLoweredTrack() ? fin.y + BELOW_FINISH_CHIP : FINISH_GREETING_TOP });
     }
     this.greetings = [];
     // a chip not placed this frame is hidden and loses its place, so no stale position reads as one (RV-fe-1-02)
