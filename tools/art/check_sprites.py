@@ -323,7 +323,8 @@ def load_concepts() -> dict:
 
 
 def role_folders(root: Path) -> list[Path]:
-    return sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    """Every folder except a theme's layer folders bg/ and anim/ (WI-20261223-02), which hold no role set."""
+    return sorted(p for p in root.iterdir() if p.is_dir() and p.name not in ("bg", "anim")) if root.is_dir() else []
 
 
 def batch_of(batches: dict) -> dict[str, int]:
@@ -783,6 +784,12 @@ def self_test() -> int:
         pub = t / "pub"
         write_set(pub / ids[0])
         expect("TC-10 gated batch 1 role passes (l)", not check_gates(role_folders(pub), b, text))
+        (pub / "bg" / "s1").mkdir(parents=True)
+        (pub / "anim").mkdir()
+        (pub / "X999").mkdir()
+        expect("a theme's bg/ and anim/ layer folders are not role folders; any other folder still is",
+               [f.name for f in role_folders(pub)] == [ids[0], "X999"])
+        (pub / "X999").rmdir()
         write_set(pub / ids[30])
         e = check_gates(role_folders(pub), b, text)
         expect("TC-10 batch 2 role without gate 2 fails (l)", any(x.startswith(f"{ids[30]} l") for x in e))

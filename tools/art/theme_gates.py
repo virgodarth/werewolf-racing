@@ -530,7 +530,8 @@ def role_lists(closing: Path = CLOSING) -> dict[str, list[str]]:
 
 
 def folders(d: Path) -> list[Path]:
-    return sorted(p for p in d.iterdir() if p.is_dir() and not p.name.startswith(".")) if d.is_dir() else []
+    """Role folders only: a theme's bg/ and anim/ hold layers, outside the role checks and the character cap."""
+    return sorted(p for p in d.iterdir() if p.is_dir() and ID.fullmatch(p.name)) if d.is_dir() else []
 
 
 def gate_rows(gates: Path) -> list[dict]:
@@ -572,7 +573,7 @@ def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = Fal
     for r in rows:
         if not r["quote"] or r["quote"] not in text:
             errs.append(f"gate {r['gate']} quote not found in {handoff.name}: {r['quote']!r}")
-    total = sum(f.stat().st_size for f in theme.rglob("*") if f.is_file())
+    total = sum(f.stat().st_size for f in theme.rglob("*") if f.is_file() and f.relative_to(theme).parts[0] not in ("bg", "anim"))
     if total > folder_cap:
         errs.append(f"folder {total} bytes over {folder_cap}")
     for p in folders(theme):
@@ -751,6 +752,12 @@ def self_test() -> int:
         gy.write_text(head + '| cap | 2026-12-26 | folder 10 | - | "Approve all eight" |\n')
         (nyt / "x.bin").write_bytes(b"x" * 11)
         t("--check of New Year uses the cap row's folder cap", any("over 10" in e for e in check(nyt, gy, handoff, newyear=True)))
+        (nyt / "x.bin").unlink()
+        (nyt / "bg" / "s1").mkdir(parents=True)
+        (nyt / "bg" / "index.json").write_text("[]")
+        (nyt / "bg" / "s1" / "far.webp").write_bytes(b"x" * 11)
+        t("--check of New Year: bg/ is not a role folder and its layers are outside the character cap",
+          check(nyt, gy, handoff, newyear=True) == [])
         # revision 3: every role is a kit role; leaders ride, Q-200 (a)'s 21 roles carry the aura
         import hat_rig
         t("New Year lists v3: 195 kit roles, the 15 leaders, the 21 aura roles of Q-200 (a)",
@@ -847,6 +854,8 @@ def self_test() -> int:
         t("--celebrate-list --verify passes an up-to-date file", celebrate_list(cg, cd, True) == [])
         (cd / "celebrate.json").write_text('["V001"]')
         t("--celebrate-list --verify fails a file that differs from the gate rows", celebrate_list(cg, cd, True) != [])
+        t("AC-FE-36's argument order '--celebrate-list --verify DIR' runs the check",
+          main(["--theme", "newyear", "--celebrate-list", "--verify", str(cd), "--gates", str(cg)]) == 1)
         # expect
         gk = r / "gk.md"
         gk.write_text(head)
@@ -925,6 +934,10 @@ def main(argv=None) -> int:
     ap.add_argument("--gates", type=Path)
     ap.add_argument("--handoff", type=Path, default=HANDOFF, help="handoff.md holding the gate quotes (default: this checkout's)")
     ap.add_argument("--self-test", action="store_true")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    for i in range(len(argv) - 1):  # AC-FE-36 writes "--celebrate-list --verify DIR"; --verify takes no value
+        if argv[i] == "--celebrate-list" and argv[i + 1] == "--verify":
+            argv[i], argv[i + 1] = argv[i + 1], argv[i]
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
