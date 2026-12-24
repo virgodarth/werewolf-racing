@@ -1,7 +1,7 @@
 // AC-FE-18, TC-17, NFR-01 (A-316, A-319, A-366): desktop frame rate with sound on, in the app page. Runs only with
 // PERF=1, headed with the GPU on the reference MacBook Pro M4 Pro, so `pnpm e2e` stays device-independent.
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execSync } from 'node:child_process';
@@ -9,7 +9,8 @@ import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
 import { routeLayers } from './layer-fixture';
 import { audioLoaded, audioState } from './audio-helpers';
 
-const SEEDS = [1, 2, 3];
+/** PERF_SEEDS=1,2 narrows the seeds for a smoke run; the evidence runs use 1 to 3. */
+const SEEDS = (process.env.PERF_SEEDS ?? '1,2,3').split(',').map(Number);
 // WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
 const REPORT = resolve(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
 /** The work item, AC and NFR the report answers, by the report file PERF_REPORT names. */
@@ -28,23 +29,28 @@ const PILOT_DIR = process.env.PILOT_DIR;
 const ROLE_IDS = (JSON.parse(readFileSync('docs/discovery/werewolf-chase/role-roster-195.json', 'utf8')) as { roles: { id: string }[] }).roles.map((r) => r.id);
 const STRIP = /\/art\/(sprites|themes\/[^/]+)\/([A-Z0-9]+)\/(idle|run|victory|defeat)\.webp$/;
 
-/** The 8 pilot sets, sorted by folder name; refuses a staging folder that does not hold exactly 8. */
+/** The staged sets, sorted by folder name (each a role id holding the four strips). */
 function pilotSets(): string[] {
-  const sets = readdirSync(PILOT_DIR!, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
+  return readdirSync(PILOT_DIR!, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(PILOT_DIR!, d.name, 'run.webp')))
     .map((d) => d.name)
     .sort();
-  if (sets.length !== 8) throw new Error(`PILOT_DIR ${PILOT_DIR} holds ${sets.length} sets, not 8 (A-690)`);
-  return sets;
 }
 
-/** Serves every strip under `folder` (a URL glob) from the pilot set of its role, round-robin (A-690). */
-async function routePilot(page: Page, folder: string, sets: string[]): Promise<void> {
+/**
+ * A-690: with exactly 8 staged sets every role is served from set `i mod 8`, round-robin (the pilot). With more (a kit
+ * gate's staging), each role with its own staged set is served from it and the others keep their normal strips (the
+ * ruling that dropped PILOT_FILL: placed kit and mount sets, normal sprites for the rest).
+ */
+async function routePilot(page: Page, folder: string, sets: string[]): Promise<string[]> {
+  const own = sets.length !== 8;
   await page.route(`**/${folder}/*/*.webp`, (r) => {
     const m = STRIP.exec(new URL(r.request().url()).pathname)!;
-    const set = sets[Math.max(0, ROLE_IDS.indexOf(m[2]!)) % sets.length]!;
+    if (own && !sets.includes(m[2]!)) return r.continue(); // no staged set: its own strips
+    const set = own ? m[2]! : sets[Math.max(0, ROLE_IDS.indexOf(m[2]!)) % sets.length]!;
     return r.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(join(PILOT_DIR!, set, `${m[3]}.webp`)) });
   });
+  return own ? sets : ROLE_IDS;
 }
 
 const indexOf = (page: Page, ids: string[]) =>
@@ -62,8 +68,8 @@ interface Run {
 const RUNS: Run[] = !PILOT_DIR
   ? [{ name: 'as shipped', theme: PERF_THEME, setup: async () => {} }]
   : [
-      { name: 'pilot strips, New Year landscape', theme: 'newyear', setup: async (page) => (await indexOf(page, ROLE_IDS), await routePilot(page, 'art/themes/newyear', pilotSets())) },
-      { name: 'pilot strips, Normal landscape', theme: 'normal', setup: async (page) => routePilot(page, 'art/sprites', pilotSets()) },
+      { name: 'pilot strips, New Year landscape', theme: 'newyear', setup: async (page) => { await indexOf(page, await routePilot(page, 'art/themes/newyear', pilotSets())); } },
+      { name: 'pilot strips, Normal landscape', theme: 'normal', setup: async (page) => { await routePilot(page, 'art/sprites', pilotSets()); } },
       { name: 'Normal strips, New Year landscape', theme: 'newyear', setup: async (page) => indexOf(page, []) },
     ];
 
@@ -73,7 +79,8 @@ test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the ref
  * WI-20261223-02 A-793: the floor runs keep the display rate; PERF_UNCAPPED=1 (the cost runs) lifts vsync and the cap.
  */
 const UNCAPPED = !!process.env.PERF_UNCAPPED;
-test.use({ headless: false, viewport: { width: 1920, height: 1080 }, launchOptions: { args: UNCAPPED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [] } });
+// PERF_HEADLESS=1 is for a smoke run of the code paths only (no GPU, not evidence)
+test.use({ headless: !!process.env.PERF_HEADLESS, viewport: { width: 1920, height: 1080 }, launchOptions: { args: UNCAPPED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : process.env.PERF_HEADLESS ? ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [] } });
 /** WI-20261223-02 AC-FE-11: PERF_FORCE drives the harness page with every New Year switch on instead of the app page. */
 const FORCE = !!process.env.PERF_FORCE;
 
@@ -107,8 +114,8 @@ test('AC-FE-11 pilot v2: 3 seeded 200-runner 60 s races per run on the harness p
   test.setTimeout(3 * 3 * 180_000);
   const hz = await displayHz(page);
   const runs: { name: string; setup(p: Page): Promise<string> }[] = [
-    { name: 'full: pilot strips, New Year layers', setup: async (p) => (PILOT_DIR && (await indexOf(p, ROLE_IDS), await routePilot(p, 'art/themes/newyear', pilotSets())), routeLayers(p)) },
-    { name: 'pilot strips, Normal scenery', setup: async (p) => (PILOT_DIR && (await indexOf(p, ROLE_IDS), await routePilot(p, 'art/themes/newyear', pilotSets())), await p.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })), 'none') },
+    { name: 'full: pilot strips, New Year layers', setup: async (p) => (PILOT_DIR && (await indexOf(p, await routePilot(p, 'art/themes/newyear', pilotSets()))), routeLayers(p)) },
+    { name: 'pilot strips, Normal scenery', setup: async (p) => (PILOT_DIR && (await indexOf(p, await routePilot(p, 'art/themes/newyear', pilotSets()))), await p.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })), 'none') },
     { name: 'Normal strips, New Year layers', setup: async (p) => (await indexOf(p, []), routeLayers(p)) },
   ];
   const rows: { run: string; seed: number; median: number; low1: number; textures: number; layers: string }[] = [];
@@ -131,7 +138,7 @@ test('AC-FE-11 pilot v2: 3 seeded 200-runner 60 s races per run on the harness p
       '',
       `Written by \`e2e/app-perf.spec.ts\` (PERF=1 PERF_FORCE=1) on ${new Date().toISOString().slice(0, 10)} at commit \`${sha}\`${dirty}: headed Chrome, GPU on, 1920 x 1080, ${UNCAPPED ? 'uncapped (--disable-gpu-vsync --disable-frame-rate-limit)' : 'at the display rate'}; the harness page with every New Year switch on (\`force=1\`), 200 runners, the 60 s clock. Display rate measured: ${hz.toFixed(1)} Hz. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames recorded by the harness from RACING to FINISHED.`,
       '',
-      `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\`, served round-robin to the 195 roles (A-690)` : 'none (Normal strips)'}. Layers: ${process.env.LAYER_DIR ? `\`${process.env.LAYER_DIR}\`` : 'none staged'} (the Layers column says what each run drew: LAYER_DIR, stand-ins or none). Cut step applied (FR-283): 0.`,
+      `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\` (${pilotSets().length} sets: ${pilotSets().length === 8 ? 'round-robin to the 195 roles, A-690' : 'each role with a staged set from it, normal strips for the rest'})` : 'none (Normal strips)'}. Layers: ${process.env.LAYER_DIR ? `\`${process.env.LAYER_DIR}\`` : 'none staged'} (the Layers column says what each run drew: LAYER_DIR, stand-ins or none). Cut step applied (FR-283): 0.`,
       '',
       '| Run | Seed | Layers | Median fps | 1% low fps | Peak textures (MB) |',
       '|---|---|---|---|---|---|',
@@ -213,4 +220,169 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
     expect(r.median, `${r.run} seed ${r.seed} median`).toBeGreaterThanOrEqual(55);
     expect(r.low1, `${r.run} seed ${r.seed} 1% low`).toBeGreaterThanOrEqual(45);
   }
+});
+
+// ---------- AC-FE-51 (NFR-135, NFR-131, NFR-132, FR-283): animation cost, decode long tasks, texture memory ----------
+
+/** Replaces this test's own section of the report (between its heading and the next), keeping the others. */
+function writeSection(title: string, body: string[]): void {
+  const before = existsSync(REPORT) ? readFileSync(REPORT, 'utf8') : '# Animation cost, decode and memory (WI-20261223-02, AC-FE-51)\n';
+  const head = `## ${title}`;
+  const parts = before.split(/\n(?=## )/);
+  const kept = parts.filter((p) => !p.startsWith(head));
+  mkdirSync(join(REPORT, '..'), { recursive: true });
+  writeFileSync(REPORT, `${[...kept, [head, '', ...body].join('\n')].join('\n').trimEnd()}\n`);
+}
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[s.length >> 1]! : NaN;
+};
+interface Frame {
+  dt: number;
+  e: number;
+  lion: boolean;
+  burst: number | null;
+  fw: number;
+}
+/** One harness race with every frame's time, race elapsed time and the market's state, RACING to FINISHED. */
+async function sampledRace(page: Page, query: string, clock: number): Promise<Frame[]> {
+  await page.goto(`arena.html?n=200&clock=${clock}&lang=vi&theme=newyear&force=1${query}`);
+  await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
+  return page.evaluate(
+    (ms) =>
+      new Promise<Frame[]>((done) => {
+        const out: Frame[] = [];
+        let last = 0;
+        const tick = (t: number) => {
+          const r = window.__arenaTest!.race();
+          const m = (window.__arenaTest!.trace() as { market: { lion: unknown; burstFiredAtMs: number | null; fireworks: number } }).market;
+          if (last) out.push({ dt: t - last, e: ms - r.remainingMs, lion: m.lion !== null, burst: m.burstFiredAtMs === null ? null : t - m.burstFiredAtMs, fw: m.fireworks });
+          last = t;
+          if (r.state === 'RACING') requestAnimationFrame(tick);
+          else done(out);
+        };
+        requestAnimationFrame(tick);
+      }),
+    clock * 1000,
+  );
+}
+async function routeAll(page: Page): Promise<string> {
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  if (PILOT_DIR) await indexOf(page, await routePilot(page, 'art/themes/newyear', pilotSets()));
+  return routeLayers(page);
+}
+/** §4a's frame-cost lines (ms) and their FR-283 cut steps. */
+const BUDGET: Record<string, number> = { crowd: 0.6, lanterns: 0.3, petals: 0.4, sparkles: 0.2, branches: 0.3, awnings: 0.2, sunClouds: 0.2, lionDance: 0.3, uiIn: 0.1, finishBurst: 0.3, fireworks: 0.4 };
+const WINDOWED = new Set(['lionDance', 'finishBurst', 'fireworks']);
+
+test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the burst and the fireworks); total all on minus all off ≤ 3.8 ms', async ({ page }) => {
+  test.skip(!FORCE || !UNCAPPED, 'PERF=1 PERF_FORCE=1 PERF_UNCAPPED=1 only');
+  const reps = Number(process.env.PERF_REPS ?? 10);
+  test.setTimeout(6 * 60 * 60_000);
+  const layers = await routeAll(page);
+  const rows: string[] = [];
+  const cost: Record<string, number[]> = {};
+  let total: number[] = [];
+  for (const seed of SEEDS) {
+    // every frame of a 60 s race: all on, all off, and each switch off alone
+    const on = await sampledRace(page, `&seed=${seed}`, 60);
+    const none = await sampledRace(page, `&seed=${seed}&only=`, 60);
+    total.push(median(on.map((f) => f.dt)) - median(none.map((f) => f.dt)));
+    for (const k of Object.keys(BUDGET).filter((x) => !WINDOWED.has(x))) {
+      const off = await sampledRace(page, `&seed=${seed}&off=${k}`, 60);
+      (cost[k] ??= []).push(median(on.map((f) => f.dt)) - median(off.map((f) => f.dt)));
+    }
+    // the windowed parts over `reps` 30 s races: their window in the on race, the same race time with the switch off
+    for (let i = 0; i < reps; i++) {
+      const s = `&seed=${seed + 1000 * i}`;
+      const on30 = await sampledRace(page, s, 30);
+      const lionE = on30.filter((f) => f.lion).map((f) => f.e);
+      const burstE = on30.filter((f) => f.burst !== null && f.burst < 1500).map((f) => f.e);
+      const fwE = on30.filter((f) => f.fw > 0).map((f) => f.e);
+      for (const [k, es] of [['lionDance', lionE], ['finishBurst', burstE], ['fireworks', fwE]] as const) {
+        if (!es.length) continue;
+        const [lo, hi] = [Math.min(...es), Math.max(...es)];
+        const off = (await sampledRace(page, `${s}&off=${k}`, 30)).filter((f) => f.e >= lo && f.e <= hi);
+        const onW = on30.filter((f) => (k === 'lionDance' ? f.lion : k === 'finishBurst' ? f.burst !== null && f.burst < 1500 : f.fw > 0));
+        if (off.length && onW.length) (cost[k] ??= []).push(median(onW.map((f) => f.dt)) - median(off.map((f) => f.dt)));
+      }
+    }
+  }
+  const t = median(total);
+  for (const k of Object.keys(BUDGET)) {
+    const c = cost[k] ? median(cost[k]) : NaN;
+    const flag = c > BUDGET[k]! + 0.3 ? 'FLAG: over its line by more than 0.3 ms' : '';
+    rows.push(`| ${k} | ${Number.isNaN(c) ? 'not measured' : c.toFixed(3)} | ${BUDGET[k]} | ${cost[k]?.length ?? 0} | ${flag} |`);
+  }
+  const sha = execSync('git rev-parse --short HEAD').toString().trim();
+  writeSection('Cost (NFR-135)', [
+    `Commit \`${sha}\`, ${new Date().toISOString().slice(0, 10)}, headed Chrome uncapped (--disable-gpu-vsync --disable-frame-rate-limit), 1920 x 1080, the harness page, 200 runners, every New Year switch on (force=1). Machine: ${cpus()[0]?.model ?? 'unknown'}. Layers: ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}. Pilot sets: ${PILOT_DIR ?? 'none'}. Per part: the median frame time with every switch on minus the same seed with that switch off (60 s races, seeds 1 to 3); the lion dance, the burst and the fireworks over their active windows in ${reps} 30 s races per seed. uiIn is CSS on the app page and draws nothing in the harness, so its line reads near 0 here.`,
+    '',
+    '| Part | Median cost (ms) | Line (ms) | Samples | Flag |',
+    '|---|---|---|---|---|',
+    ...rows,
+    '',
+    `total on minus off: ${t.toFixed(3)} ms (gate ≤ 3.8 ms) per seed ${total.map((x) => x.toFixed(3)).join(', ')}`,
+    '',
+    'Cut steps applied (FR-283): 0.',
+  ]);
+  expect(t).toBeLessThanOrEqual(3.8);
+});
+
+test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and a 600 s race', async ({ page }) => {
+  test.skip(!FORCE, 'PERF=1 PERF_FORCE=1 only');
+  test.setTimeout(30 * 60_000);
+  const layers = await routeAll(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __long: { start: number; duration: number }[] };
+    w.__long = [];
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) w.__long.push({ start: e.startTime, duration: e.duration });
+    }).observe({ type: 'longtask', buffered: true });
+  });
+  const rows: string[] = [];
+  let worst = 0;
+  for (const clock of [60, 600]) {
+    await page.goto(`arena.html?n=200&seed=1&clock=${clock}&lang=vi&theme=newyear&force=1`);
+    await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
+    const t0 = await page.evaluate(() => performance.now());
+    await page.waitForFunction(() => window.__arenaTest!.race().state !== 'RACING', null, { timeout: (clock + 60) * 1000, polling: 1000 });
+    const long = await page.evaluate((from) => (window as unknown as { __long: { start: number; duration: number }[] }).__long.filter((e) => e.start >= from && e.duration >= 50), t0);
+    worst = Math.max(worst, long.length);
+    rows.push(`| ${clock} s | ${long.length} | ${long.map((e) => e.duration.toFixed(0)).join(', ') || '-'} |`);
+  }
+  writeSection('Decode and upload long tasks (NFR-132)', [
+    `Commit \`${execSync('git rev-parse --short HEAD').toString().trim()}\`; the harness page, 200 runners, every switch on, layers ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}; every main-thread long task of 50 ms or more during RACING is counted (a long task cannot be attributed to decode alone, so this is the stricter count).`,
+    '',
+    '| Race | Long tasks ≥ 50 ms | Durations (ms) |',
+    '|---|---|---|',
+    ...rows,
+  ]);
+  expect(worst).toBe(0);
+});
+
+test('AC-FE-51 memory: resident layer and sheet texture bytes at the bridge and the finish ≤ 64 MB; the total with strips reported', async ({ page }) => {
+  test.skip(!FORCE, 'PERF=1 PERF_FORCE=1 only');
+  test.setTimeout(10 * 60_000);
+  const layers = await routeAll(page);
+  const rows: string[] = [];
+  let worst = 0;
+  for (const seed of SEEDS) {
+    await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=newyear&force=1`);
+    for (const [name, at] of [['bridge', 0.5], ['finish', 0.99]] as const) {
+      await page.waitForFunction((p) => Math.max(...(window.__arenaTest?.race().positions ?? [0])) >= p, at, { timeout: 120_000, polling: 'raf' });
+      const t = await page.evaluate(() => window.__arenaTest!.trace() as { layerBytes: number });
+      const stats = await page.evaluate(() => window.__arenaTest!.stats() as { peakTextureBytes: number });
+      worst = Math.max(worst, t.layerBytes);
+      rows.push(`| ${seed} | ${name} | ${(t.layerBytes / 1e6).toFixed(1)} | ${(stats.peakTextureBytes / 1e6).toFixed(1)} |`);
+    }
+  }
+  writeSection('Texture memory (NFR-131)', [
+    `Commit \`${execSync('git rev-parse --short HEAD').toString().trim()}\`; layers ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}; pilot sets ${PILOT_DIR ?? 'none'}. Layer and sheet bytes: decoded bitmaps resident (width x height x 4). Peak textures: every GPU texture so far, strips included (the ruling of 24 Dec: reported for Virgo, no total limit).`,
+    '',
+    '| Seed | Where | Layers and sheets (MB) | Peak textures, all (MB) |',
+    '|---|---|---|---|',
+    ...rows,
+  ]);
+  expect(worst).toBeLessThanOrEqual(64e6);
 });
