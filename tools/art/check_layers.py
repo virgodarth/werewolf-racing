@@ -49,9 +49,8 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 import sheet_prompt as sp  # noqa: E402
 
-REF = next((r / "docs/delivery/WI-20261223-02/design/reference" for r in (sp.REPO, sp.MAIN)
-            if (r / "docs/delivery/WI-20261223-02/design/reference").is_dir()),
-           sp.REPO / "docs/delivery/WI-20261223-02/design/reference")
+# the plate and mockup as committed in 383bac2 (ruling: never the untracked docs/delivery copy)
+REF = sp.REPO / "docs/discovery/werewolf-chase/design/wi-20261223-02/reference"
 REFERENCES = ("virgo-tet-market-plate.webp", "virgo-tet-market-mockup.webp")
 # 1080p bands at the lowered horizon (FR-262, FR-300, design spec 2.1): far 72 to 210, mid 108 to 272 (its art reaches the
 # track behind the fence, run-ledger fence-gap ruling), fence 208 to 272 (64 px, ruling on OQ-1), near 928 to 984
