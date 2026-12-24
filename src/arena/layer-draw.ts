@@ -68,7 +68,7 @@ export function planLayers(plan: JourneyPlan, scroll: number, layerSet: (s: Sett
       const bitmap = set.layers[name];
       if (!bitmap || bitmap.height === 0) continue;
       const d = depthOf(name);
-      const { top, bottom } = BANDS[d];
+      const { top, bottom } = set.bands?.[d] ?? BANDS[d];
       const h = bottom - top;
       const tileW = (bitmap.width * h) / bitmap.height;
       // ADR-014, A-795: the offset is the scroll taken modulo the tile, so tiling holds at any course length

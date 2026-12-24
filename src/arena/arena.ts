@@ -357,6 +357,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const layerKeys = new Map<ImageBitmap, string>();
   let layerTex = 0;
   let layeredView = false;
+  let standinBox: HTMLDivElement | null = null;
   const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean, race: RaceClock) => {
     const travel = trackScroll.at(view, AREA.w);
     let ops: LayerOp[] = [];
@@ -391,6 +392,15 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
     const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView, theme.ornament ? scene.land : null);
+    if (import.meta.env.DEV) {
+      // FR-302: the dev-only stand-in's label, a dashed box at the race area's bottom left, while the plate draws
+      const label = layeredView ? layers.standinLabel() : null;
+      standinBox ??= Object.assign(document.createElement('div'), { className: 'ar-standin' });
+      if (!standinBox.isConnected) stage.append(standinBox);
+      standinBox.hidden = !label;
+      const textNow = label?.[text.lang] ?? '';
+      if (standinBox.textContent !== textNow) standinBox.textContent = textNow;
+    }
     // FR-280, A-790: still = reduced motion or the toggle; the race itself runs on
     drawMarket(ops, travel, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
     return out;

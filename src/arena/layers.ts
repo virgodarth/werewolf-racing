@@ -5,6 +5,7 @@
 // plus the current and the next setting stay decoded. A failure is retried once after 2 s, then logged and reported;
 // nothing here throws to the caller. A pick bumps the generation; late answers of an older pick are closed and dropped.
 import type { Theme } from '../styles/themes';
+import { BAND_Y, LOW_TRACK_TOP, TRACK_END } from './scenery-draw';
 
 export type SettingKey = 's1' | 's2' | 's3' | 's4' | 's5';
 export const SETTINGS: readonly SettingKey[] = ['s1', 's2', 's3', 's4', 's5'];
@@ -23,6 +24,10 @@ export interface LayerSet {
   from: SettingKey;
   layers: Readonly<Record<string, ImageBitmap>>;
   anchors: Anchors;
+  /** Bands that replace layer-draw.ts BANDS for this set (the dev stand-in's crop, FR-302). */
+  bands?: Readonly<Partial<Record<'far' | 'mid' | 'fence' | 'near', { top: number; bottom: number }>>>;
+  /** The dev-only plate stand-in (FR-302): never in a production build. */
+  standin?: boolean;
 }
 /** Ruling (1): `approved` draws its own layers; `fallback` draws S1's; `normal` draws the Normal scenery (FR-267). */
 export type SettingState = 'approved' | 'fallback' | 'normal';
@@ -61,6 +66,8 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
   let failedFiles: string[] = [];
   let ready: Promise<void> = Promise.resolve();
   let current: SettingKey = 's1';
+  /** FR-302: the dev-only plate stand-in and its label, loaded only under import.meta.env.DEV. */
+  let standin: { set: LayerSet; label: { en: string; vi: string } } | null = null;
 
   /** One attempt and, after RETRY_MS, one more (FR-284); null after the second failure, logged and reported. */
   async function twice<T>(file: string, g: number, fn: () => Promise<T>): Promise<T | null> {
@@ -176,7 +183,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
     const own = settings.get(s);
     if (own?.listed && own.bitmaps && own.anchors) return { from: s, layers: own.bitmaps, anchors: own.anchors };
     const s1 = settings.get('s1');
-    return s1?.bitmaps && s1.anchors ? { from: 's1', layers: s1.bitmaps, anchors: s1.anchors } : null;
+    return s1?.bitmaps && s1.anchors ? { from: 's1', layers: s1.bitmaps, anchors: s1.anchors } : (standin?.set ?? null);
   }
 
   return {
@@ -190,6 +197,8 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
       sheets = new Map();
       failedFiles = [];
       current = 's1';
+      for (const b of Object.values(standin?.set.layers ?? {})) b.close();
+      standin = null;
       if (!folder) return (ready = Promise.resolve());
       ready = (async () => {
         const index = await twice('bg/index.json', g, () => get('bg/index.json', 'json'));
@@ -199,6 +208,12 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
         await Promise.all([fetchSheets(g), ...listed.map((s) => fetchSetting(s, g))]);
         if (g !== gen) return;
         await Promise.all([decodeSetting('s1'), decodeSetting('s2')]);
+        // FR-302, AC-FE-58: on the dev server only, while no S1 layer is placed, the reference plate stands in
+        if (import.meta.env.DEV && !settings.get('s1')!.bitmaps) {
+          const m = await import('./standin');
+          const set = await m.loadStandin(base, LOW_TRACK_TOP, { top: TRACK_END, bottom: BAND_Y }, deps.fetch);
+          if (g === gen && set) standin = { set, label: m.LABEL };
+        }
       })();
       return ready;
     },
@@ -220,6 +235,8 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
     layerSet,
     /** An animation part's frames, or null when its sheet is missing or failed (that animation stays off). */
     sheet: (part: string): readonly ImageBitmap[] | null => sheets.get(part) ?? null,
+    /** FR-302: the stand-in's label while it draws (dev server only), else null. */
+    standinLabel: () => standin?.label ?? null,
     /** Files that failed their retry, for the scenery notice (FR-284). */
     failed: (): readonly string[] => [...failedFiles],
     /** Ruling (1) and AC-FE-41: each setting's state and whether what it draws is decoded; resident texture bytes. */
@@ -228,7 +245,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
       for (const st of settings.values()) for (const b of Object.values(st.bitmaps ?? {})) bytes += b.width * b.height * 4;
       for (const list of sheets.values()) for (const b of list ?? []) bytes += b.width * b.height * 4;
       const layers = Object.fromEntries(SETTINGS.map((s) => [s, { state: state(s), decoded: layerSet(s)?.from === (state(s) === 'approved' ? s : 's1') }]));
-      return { layers, residentBytes: bytes, current, failed: [...failedFiles] };
+      return { layers, residentBytes: bytes, current, failed: [...failedFiles], standin: !!standin };
     },
   };
 }
