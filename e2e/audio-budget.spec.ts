@@ -10,7 +10,7 @@ import { gzipSync } from 'node:zlib';
 import { listMusic, RESERVED } from '../src/build/music-files';
 
 type Chunk = { file: string; isEntry?: boolean; isDynamicEntry?: boolean; imports?: string[]; dynamicImports?: string[] };
-const DIST = join(process.cwd(), 'dist');
+const DIST = join(process.cwd(), process.env.BUDGET_DIST ?? 'dist'); // BUDGET_DIST: a run built to its own outDir
 const AUDIO_ENTRY = 'src/app/audio/index.ts';
 
 /** Every manifest key reachable from `key` through static imports. */
