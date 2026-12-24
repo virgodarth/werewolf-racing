@@ -8,7 +8,7 @@
 - The app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. It plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01) and opens on the Christmas theme (see "Themes").
 
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
-**Not in scope:** Roster art (WI-20261204-04) and the polish not yet built: further effects such as fireworks, and 360 px layouts (WI-20261204-05).
+**Not in scope:** The polish not yet built: further effects such as fireworks, and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
 
