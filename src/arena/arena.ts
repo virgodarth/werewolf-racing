@@ -25,7 +25,7 @@ import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from 
 import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
-import { layoutTags, type TagKind } from './tags';
+import { layoutTags, type PlacedTag, type TagKind } from './tags';
 import type { ArenaStrings, Lang } from './strings';
 
 /** What the market reads of the race (BR-50): elapsed time, the clock and the time since the first finish. */
@@ -350,6 +350,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     sleigh: null as StageBox | null,
     /** AC-FE-07: per greeting chip its box, whether its board is on screen and clear of panels, and whether it hid. */
     greetings: [] as GreetingTrace[],
+    /** WI-20261223-02 AC-FE-57: the last frame's placed tags. */
+    tags: [] as readonly PlacedTag[],
     /** CH-05: Phaser's HIDDEN, VISIBLE, BLUR and FOCUS events received (AC-FE-02 b). */
     phaserHidden: 0,
     phaserVisible: 0,
@@ -794,7 +796,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         roleLines,
         area: AREA_BOX,
         avoid: board ? [board] : [],
+        rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: New Year only
       });
+      trace.tags = tags;
 
       const progress = planProgress(snap, tagFollowed, view);
       drawBar(scene.bar, progress);

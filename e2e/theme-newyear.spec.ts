@@ -882,3 +882,90 @@ test.describe('celebrate', () => {
     });
   }
 });
+
+// AC-FE-57 (T-FE-51, FR-301, FR-52, NFR-151): the New Year tag rule sampled every frame from GO to 5 s after the leader
+// passes 10%, 200 runners, the AC-FE-56 runs; the share of drawn runners with a visible tag at 10% beside Normal's.
+type TraceTag = { lane: number; x: number; y: number; w: number; h: number; kind: string; hidden: boolean; nudge?: number };
+test('tags: 0 overlapping visible tags, holds of 500 ms, key tags always shown, at least the share of tags of Normal, into perf/tag-rule.md', async ({ page }) => {
+  test.setTimeout(6 * 120_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await routeLayers(page);
+  const share: Record<string, number> = {};
+  const rows: string[] = [];
+  for (const theme of ['normal', 'newyear'] as const) {
+    for (const seed of [1, 2, 3]) {
+      await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=${theme}`);
+      await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      const got = await page.evaluate(async () => {
+        const T = window.__arenaTest!;
+        const frames: { now: number; tags: TraceTag[] }[] = [];
+        const at10: number[] = [];
+        let since: number | null = null;
+        for (;;) {
+          const now = await new Promise<number>((r) => requestAnimationFrame(r));
+          const race = T.race();
+          if (race.state !== 'RACING') {
+            if (frames.length) break;
+            continue;
+          }
+          const t = T.trace() as unknown as { at: number; tags: TraceTag[]; shown: unknown[] };
+          if (frames.at(-1)?.now === t.at) continue; // no new arena frame
+          frames.push({ now: t.at, // the arena's own frame time, the clock the rule holds by
+            tags: t.tags.map(({ lane, x, y, w, h, kind, hidden, nudge }) => ({ lane, x: Math.round(x), y: Math.round(y), w, h, kind, hidden, nudge })) });
+          if (Math.max(...race.positions) >= 0.1) {
+            since ??= now;
+            if (at10.length < 10) at10.push(t.tags.filter((g) => !g.hidden).length / t.shown.length);
+            if (now - since > 5_000) break;
+          }
+        }
+        return { frames, share: at10.reduce((a, b) => a + b, 0) / at10.length };
+      });
+      share[`${theme}${seed}`] = got.share;
+      if (theme === 'normal') continue;
+      const hit = (a: TraceTag, b: TraceTag, dy = 0) => a.x < b.x + b.w && b.x < a.x + a.w && a.y + dy < b.y + b.h && b.y < a.y + dy + a.h;
+      let overlaps = 0;
+      let keyMissing = 0;
+      let early = 0;
+      let unclear = 0;
+      let short = 0;
+      let reshows = 0;
+      let nudges = 0;
+      const lanes = new Map<number, { hidden: boolean; dy: number; since: number; seen: number; clear: boolean[]; started: boolean }>();
+      got.frames.forEach(({ now, tags }, i) => {
+        const vis = tags.filter((t) => !t.hidden);
+        vis.forEach((a, j) => vis.slice(j + 1).forEach((b) => {
+          if (hit(a, b) && (a.kind === 'plain' || b.kind === 'plain')) overlaps++;
+        }));
+        if (tags.some((t) => t.kind !== 'plain' && t.hidden)) keyMissing++;
+        tags.forEach((t, k) => {
+          if (t.kind !== 'plain') return void lanes.delete(t.lane);
+          const dy = t.nudge ?? 0;
+          const was = lanes.get(t.lane);
+          // clear at some allowed offset of the higher-ranked visible tags this frame
+          const higher = tags.slice(0, k).filter((h) => !h.hidden);
+          const clear = !t.hidden || Array.from({ length: 17 }, (_, d) => d - 8).some((d) => !higher.some((h) => hit(t, h, d)));
+          const fresh = !was || was.seen !== i - 1;
+          if (!fresh && was.hidden && !t.hidden) {
+            reshows++;
+            if (now - was.since < 500) early++;
+            if (was.clear.slice(-20).some((c) => !c)) unclear++;
+          }
+          if (!fresh && !was.hidden && was.dy !== 0 && dy !== was.dy && !t.hidden && was.started && now - was.since < 500) short++;
+          const same = !fresh && was.hidden === t.hidden && was.dy === dy;
+          if (dy !== 0 && !same) nudges++;
+          lanes.set(t.lane, { hidden: t.hidden, dy, since: same ? was.since : now, seen: i, started: same ? was.started : !fresh, // a nudge's start is known only if the lane was there the frame before
+            clear: same && t.hidden ? [...was.clear.slice(-40), clear] : [clear] });
+        });
+      });
+      rows.push(`| ${seed} | ${got.frames.length} | ${overlaps} | ${keyMissing} | ${nudges} | ${short} | ${reshows} | ${early} | ${unclear} | ${(share[`normal${seed}`]! * 100).toFixed(1)}% | ${(got.share * 100).toFixed(1)}% |`);
+      expect(got.frames.length, `seed ${seed}: frames sampled`).toBeGreaterThan(100);
+      expect.soft([overlaps, keyMissing, short, early, unclear], `seed ${seed}: overlaps, key tags hidden, short nudges, early re-shows, re-shows without a clear spot`).toEqual([0, 0, 0, 0, 0]);
+      expect.soft(got.share, `seed ${seed}: share of drawn runners with a visible tag at 10%`).toBeGreaterThanOrEqual(share[`normal${seed}`]!);
+    }
+  }
+  const sha = execSync('git rev-parse --short HEAD').toString().trim();
+  writeFileSync(
+    join(process.cwd(), 'docs/delivery/WI-20261223-02/perf/tag-rule.md'),
+    `# The New Year tag rule (AC-FE-57, FR-301)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`tags\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader, every animation frame from GO to 5 s after the leader passes 10%. Overlaps count pairs of visible tags with at least one plain tag, at the whole stage px the overlay draws. Tag share: drawn runners with a visible tag, 10 frames from 10% on, averaged.\n\n| Seed | Frames | Overlaps | Key tag hidden | Nudges | Nudges under 500 ms (not ended by a hide) | Re-shows | Re-shows under 500 ms | Re-shows without a clear spot | Tag share, Normal | Tag share, New Year |\n|---|---|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+  );
+});

@@ -10,7 +10,7 @@ import { failedRoles, placeholderUrl, spriteUrl } from './assets';
 import { MARKERS_TOP, type StageBox } from './scenery-draw';
 import { nyMark } from './layers';
 import { isLoweredTrack } from './draw';
-import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
+import { roleCoverage, RoleLineHold, roleText, TAG_CAP, TagRule, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
 /** What the find controls show this frame; arena.ts owns the FollowState. */
@@ -181,6 +181,8 @@ export class Overlay {
   private readonly tagProbe = el('div', 'ar-tag ar-tag-probe');
   /** A-426: the 2 s hold of rank-driven role lines, presentation state only. */
   private readonly roleHold = new RoleLineHold();
+  /** WI-20261223-02 FR-301: the New Year tag rule's holds, reset with the role lines. */
+  private readonly rule = new TagRule();
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
   private readonly markerEls: HTMLElement[] = [];
@@ -748,9 +750,15 @@ export class Overlay {
     return this.roleHold.frame(roleCoverage(atStart, top10, runners), now);
   }
 
+  /** WI-20261223-02 FR-301: the New Year tag rule at this frame's time. */
+  tagRule(now: number): TagRule {
+    return this.rule.frame(now);
+  }
+
   /** A new race: no role line holds over (Q-01). */
   resetTags(): void {
     this.roleHold.reset();
+    this.rule.reset();
   }
 
   /** A tag's size in stage px, the icons and number included (AC-FE-08 e); layout is read once per new content. */
