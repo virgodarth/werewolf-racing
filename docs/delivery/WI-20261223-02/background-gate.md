@@ -15,20 +15,25 @@ Every quote below appears verbatim in `docs/discovery/werewolf-chase/handoff.md`
 
 Revision 1 was rejected at the same gate: "Redraw richer (Recommended)". None of its files were placed.
 
-## Scene sprites (A-841)
+## Scene sprites and motion (A-841, FR-270 to FR-279, FR-285)
 
-The approval covers the still layers and sprites as shown on the gate boards (`art/work/newyear-bg-gate/s1-art/`: `s1-vs-plate.png`, `s1-gate-board.png`). The boards showed each animated part at a single frame. **Motion has not been approved.** The 10 s captures of each animation and of the finish fireworks come from FE/code's harness (AC-FE-12, T-FE-14), which needs these files. Virgo sees them at a later gate.
+There were two approvals at this gate, both quoted in handoff.md:
+- **Still art:** the layers and sprites as shown on the gate boards (`art/work/newyear-bg-gate/s1-art/`): "Approve as is (Recommended)".
+- **Motion:** FE/code's harness captures (AC-FE-12) of each animation that is on and of the finish fireworks: "Approve all (Recommended)".
 
-| Part (`anim/parts.json` key) | Files | Still art | Motion (capture) | Virgo's words |
-|---|---|---|---|---|
-| crowd | crowd.webp, crowd-2.webp, crowd-3.webp | approved | not yet shown | "Approve as is (Recommended)" |
-| lanterns | lantern.webp | approved | not yet shown | "Approve as is (Recommended)" |
-| branches | branch-peach.webp, branch-mai.webp, branch-kumquat.webp | approved | not yet shown (the switch ships off, Q-180) | "Approve as is (Recommended)" |
-| awnings | awning.webp | approved | not yet shown (the switch ships off, Q-180) | "Approve as is (Recommended)" |
-| sun | sun.webp | approved | not yet shown | "Approve as is (Recommended)" |
-| clouds | cloud-1.webp, cloud-2.webp, cloud-3.webp | approved | not yet shown | "Approve as is (Recommended)" |
-| lion | lion.webp | approved | not yet shown | "Approve as is (Recommended)" |
-| finish fireworks (code-drawn) | - | - | not yet shown | - |
+| Part | Files (`anim/parts.json` key) | Switch | Still art | Motion | Virgo's words |
+|---|---|---|---|---|---|
+| Crowd (FR-270) | crowd.webp, crowd-2.webp, crowd-3.webp (`crowd`) | on | approved | approved | "Approve as is (Recommended)"; "Approve all (Recommended)" |
+| Lanterns (FR-271) | lantern.webp (`lanterns`) | on | approved | approved | "Approve as is (Recommended)"; "Approve all (Recommended)" |
+| Petals (FR-272) | code-drawn (A-822) | on | - | approved | "Approve all (Recommended)" |
+| Sun and clouds (FR-276) | sun.webp (`sun`), cloud-1.webp, cloud-2.webp, cloud-3.webp (`clouds`) | on | approved | approved | "Approve as is (Recommended)"; "Approve all (Recommended)" |
+| Lion dance (FR-277) | lion.webp (`lion`) | on | approved | approved | "Approve as is (Recommended)"; "Approve all (Recommended)" |
+| UI animate-in (FR-278) | code | on | - | approved | "Approve all (Recommended)" |
+| Finish burst (FR-279) | code-drawn (A-822) | on | - | approved | "Approve all (Recommended)" |
+| Finish fireworks (FR-285) | code-drawn | on | - | approved | "Approve all (Recommended)" |
+| Sparkles (FR-273) | code-drawn | off (Q-180) | - | not shown; stays off | - |
+| Branches (FR-274) | branch-peach.webp, branch-mai.webp, branch-kumquat.webp (`branches`) | off (Q-180) | approved, drawn upright at rest | not shown; stays off | "Approve as is (Recommended)" |
+| Awnings (FR-275) | awning.webp (`awnings`) | off (Q-180) | approved, drawn on frame 0 at rest | not shown; stays off | "Approve as is (Recommended)" |
 
 ## Cut steps (FR-283, Q-193)
 
