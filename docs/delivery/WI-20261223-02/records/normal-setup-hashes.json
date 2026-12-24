@@ -1,0 +1,11 @@
+{
+  "ref": "4ed27424",
+  "masks": "#setup-theme",
+  "takes": 2,
+  "hashes": {
+    "setup-empty-vi": "061aa3e3df687b59befea4f693d02e7fa3a94d55f5aa3f2013c0a6904a8df504",
+    "setup-12-vi": "dba969e694bc6e7cab7b7b3b2f2cb0c4a68fad9cb39d7c7a261cd888b2639eb0",
+    "setup-empty-en": "0fd4b250f3d3ffee1766e73598ce5f87d4e0ab1950c057f5c91e9ec755acba6b",
+    "setup-12-en": "e63164785552ba41de159aa894f42397079bff309b89b7b4114a37b51065b5a3"
+  }
+}

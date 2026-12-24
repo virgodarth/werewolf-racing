@@ -2,7 +2,7 @@
 // results, in VI and EN, under Normal picked in #setup-theme, ?seed=7, the 60 s clock, reduced motion, fonts loaded,
 // 1920x1080. Each screen is captured until two captures in a row agree (the podium pose settles); masks are named.
 import { expect, type Page } from '@playwright/test';
-import { dealButton, flowIs, langFromStartLine, names, openApp, presetRadio, screen, startButton, stateIs, toLineButton } from './app-helpers';
+import { app, continueRules, dealButton, flowIs, langFromStartLine, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toLineButton, toReady } from './app-helpers';
 import { sha256 } from './scene-hash';
 
 export const SCREENS = ['setup-empty', 'setup-12', 'podium', 'results'] as const;
@@ -16,7 +16,7 @@ export const MASKS: readonly string[] = [];
  */
 export const STABLE_RASTER = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization', '--disable-partial-raster', '--disable-lcd-text', '--force-color-profile=srgb', '--hide-scrollbars'];
 
-async function capture(page: Page, name: string): Promise<string> {
+async function capture(page: Page, name: string, masks: readonly string[] = MASKS): Promise<string> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // FE-A-01 round 2: settle the capture state: no focus (ring, caret) and every textarea scrolled to its top
   await page.evaluate(() => {
@@ -25,7 +25,7 @@ async function capture(page: Page, name: string): Promise<string> {
   });
   let prev = '';
   for (let i = 0; i < 20; i++) {
-    const h = sha256(await page.screenshot({ animations: 'disabled', caret: 'hide', mask: MASKS.map((m) => page.locator(m)) }));
+    const h = sha256(await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks.map((m) => page.locator(m)) }));
     if (h === prev) return h;
     prev = h;
     await page.waitForTimeout(250);
@@ -42,13 +42,20 @@ export async function openNormal(page: Page, lang: 'vi' | 'en', query = '?seed=7
   await page.locator('#setup-theme').selectOption(theme);
 }
 
-export async function screenHashes(page: Page, lang: 'vi' | 'en', query?: string, theme?: string): Promise<Record<string, string>> {
+/**
+ * WI-20261223-02 T-FE-11 (AC-FE-01, A-611): the setup captures can mask regions a later theme changes by design, named in
+ * the record: the theme select, whose option list (and so its own box) gains New Year.
+ */
+export const SETUP_MASKS: readonly string[] = ['#setup-theme'];
+
+export async function screenHashes(page: Page, lang: 'vi' | 'en', query?: string, theme?: string, setupOnly = false, setupMasks: readonly string[] = MASKS): Promise<Record<string, string>> {
   await openNormal(page, lang, query, theme);
   const out: Record<string, string> = {};
-  out[`setup-empty-${lang}`] = await capture(page, 'setup-empty');
+  out[`setup-empty-${lang}`] = await capture(page, 'setup-empty', setupMasks);
   await presetRadio(page, 60).click();
   await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(names(12).join('\n'));
-  out[`setup-12-${lang}`] = await capture(page, 'setup-12');
+  out[`setup-12-${lang}`] = await capture(page, 'setup-12', setupMasks);
+  if (setupOnly) return out;
   await dealButton(page).click();
   await stateIs(page, 'READY', 10_000);
   await toLineButton(page).click();
@@ -62,5 +69,46 @@ export async function screenHashes(page: Page, lang: 'vi' | 'en', query?: string
   await flowIs(page, 'Results');
   await expect(screen(page, 'results')).toBeVisible();
   out[`results-${lang}`] = await capture(page, 'results');
+  return out;
+}
+
+/**
+ * WI-20261223-02 T-FE-11 (AC-FE-01, NFR-136, A-863): the race UI under a theme, deterministic: Playwright's clock is
+ * paused at the start and stepped 100 ms at a time, so the FinalStretch panel, the lead-change banner and the Top 10 are
+ * captured at the same race moment every run (seed 7, 12 runners, the 30 s clock, reduced motion, 1920x1080). The
+ * banner at the first step it shows; the panel and the Top 10 22.5 s after Start. The canvas is hidden.
+ */
+/** 3 s countdown plus 19.5 s of a 30 s race: 10.5 s left, inside FinalStretch (from 13 s left). */
+const FINAL_AT_MS = 22_500;
+export async function raceUiHashes(page: Page, theme: string, lang: 'vi' | 'en'): Promise<Record<string, string>> {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: new Date('2026-12-20T12:00:00') });
+  await page.goto('./?seed=7');
+  await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
+  await continueRules(page);
+  await page.locator('#setup-theme').selectOption(theme);
+  await toReady(page, names(12), 30);
+  if (lang === 'en') await setLang(page, 'en');
+  await page.clock.pauseAt(new Date('2026-12-20T13:00:00'));
+  // the panels are translucent over the WebGL canvas, whose runner strips arrive on the network's time: hide it, so
+  // only the HTML race UI is hashed
+  await page.addStyleTag({ content: '#arena canvas { visibility: hidden !important; }' });
+  await startButton(page).click();
+  const shot = async (testid: string) => {
+    const el = page.getByTestId(testid);
+    await expect(el, testid).toBeVisible();
+    return sha256(await el.screenshot({ animations: 'disabled', caret: 'hide' }));
+  };
+  const out: Record<string, string> = {};
+  // a fixed race moment, not the first step FinalStretch is seen: the flow attribute can follow a step late
+  for (let ms = 100; ms <= FINAL_AT_MS; ms += 100) {
+    await page.clock.runFor(100);
+    if (!out[`banner-${lang}`] && (await page.getByTestId('lead-banner').isVisible())) out[`banner-${lang}`] = await shot('lead-banner');
+  }
+  await flowIs(page, 'FinalStretch', 5_000);
+  out[`panel-${lang}`] = await shot('final-stretch');
+  out[`top10-${lang}`] = await shot('leaderboard-list');
+  expect(Object.keys(out).sort(), `${theme} ${lang}: banner, panel and Top 10 captured`).toEqual([`banner-${lang}`, `panel-${lang}`, `top10-${lang}`]);
   return out;
 }
