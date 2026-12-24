@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#141210" data-rig-scale="1.00" data-kit-parts="hw-khandong nk-collar-pink none none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- W100 Mimic Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Wolf with patchwork fur in mismatched colours, grey, brown, teal and white, a different-coloured ear each side. -->
+  <style>.c-out{stroke:#141210;stroke-width:1} .c-grey{fill:#8a8c90} .c-grey-sh{fill:#62646a} .c-brown{fill:#8a5e3a} .c-teal{fill:#3a9a92} .c-white{fill:#f0eee8} .c-eye{fill:#ffcc30}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 36">
+    <g id="tail" data-pivot="26 34" data-z="4"><path class="c-teal c-out" d="M27 33 C21 33.5 17.5 31 16 26.5 C18.5 28 20.5 28 22 27 C23 30 25 31 27.5 31 Z" /><path data-z="5" class="c-white" d="M16.6 27 C18 28.2 19 28.5 20 28.2 L19.8 29 C18.6 29.2 17.4 28.6 16.6 27 Z" /></g>
+    <g id="thigh_b" data-pivot="30 36" data-z="10"><rect class="c-grey-sh c-out" x="28" y="34" width="4" height="13.5" rx="2" /><g id="shin_b" data-pivot="30 47"><rect class="c-brown c-out" x="28.5" y="46.25" width="3" height="12.75" rx="1.5" /><g id="foot_b" data-pivot="30 59" data-z="11"><rect class="c-grey-sh c-out" x="28" y="57.5" width="7.5" height="3.5" rx="1.5" /></g></g></g>
+    <g id="torso" data-pivot="31 36">
+      <g id="arm_b" data-pivot="30 23" data-z="5"><rect class="c-brown c-out" x="28.25" y="22" width="3.5" height="8.5" rx="1.75" /><g id="fore_b" data-pivot="30 30"><rect class="c-grey-sh c-out" x="28.25" y="29.25" width="3.5" height="7" rx="1.75" /></g></g>
+      <path data-z="30" class="c-grey c-out" d="M27 23 C27 20 29.5 19 32.5 19.5 C36 20 37.5 22 37 25.5 L36 36.5 L27.5 36.5 Z" /><path data-z="31" class="c-teal" d="M28 24 L32 23 L32.5 28 L28 29 Z" /><path data-z="31" class="c-brown" d="M32.5 29 L36.5 28 L36 34 L32 34.5 Z" /><path data-z="31" class="c-white" d="M33 20.5 L36.5 22 L36 25 L33 24.5 Z" />
+      <g id="head" data-pivot="33 19" data-z="40">
+        <path class="c-grey c-out" d="M28 14.5 C28 10 31 8.5 34 9 C37 9.5 38.5 11 39 12.5 L45.5 14 C46.5 14.5 46.5 16.3 45.5 16.8 L39 18 C37.5 19.5 35.5 20 33 19.8 C30 19.5 28 17.5 28 14.5 Z" /><path data-z="41" class="c-brown" d="M39.5 13 L45.5 14.3 L45.3 15.5 L39.5 15 Z" /><path data-z="41" class="c-white" d="M29 15 L33 14.5 L33.5 18.5 L30 18 Z" />
+        <path data-z="39" class="c-teal c-out" d="M29.5 9.5 L30 5.5 L33 8.5 Z" /><path data-z="42" class="c-brown c-out" d="M32.5 9 L34.2 5 L36 9 Z" /><rect data-z="44" class="c-eye" x="37" y="12" width="2" height="1.4" /><g id="kit-hw-khandong" data-z="49" transform="translate(32.5 9.7) scale(0.85)">
+    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z" />
+    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="33 23" data-z="60"><rect class="c-teal c-out" x="31.25" y="22" width="3.5" height="8.5" rx="1.75" /><g id="fore_f" data-pivot="33 30"><rect class="c-white c-out" x="31.25" y="29.25" width="3.5" height="7" rx="1.75" /></g></g>
+    <g id="kit-nk-collar-pink" data-z="38" transform="translate(35 19.5)">
+    <rect class="c-out" fill="#ef8fb0" x="-3" y="0" width="6" height="2.2" rx="0.8" />
+    <path class="c-out" fill="#ef8fb0" d="M0.6 2 L3 2 L2.4 4 L1 4 Z" />
+    <rect fill="#c9a227" x="1.4" y="2.4" width="1" height="1" />
+  </g>
+</g>
+    <g id="thigh_f" data-pivot="32 36" data-z="50"><rect class="c-brown c-out" x="30" y="34" width="4" height="13.5" rx="2" /><g id="shin_f" data-pivot="32 47"><rect class="c-grey c-out" x="30.5" y="46.25" width="3" height="12.75" rx="1.5" /><g id="foot_f" data-pivot="32 59" data-z="51"><rect class="c-teal c-out" x="30" y="57.5" width="7.5" height="3.5" rx="1.5" /></g></g></g>
+  </g></g></svg>

@@ -1,0 +1,59 @@
+{
+ "role_id": "V071",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 17,
+    "threshold": 10
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.4808,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V071.rig.svg",
+   "sha256": "4b26cdf4b3766f080a83cbed6c25c167f5ec703a61640011e6023409ab85e005"
+  },
+  {
+   "file": "V071.anim.json",
+   "sha256": "10b214fd946bd0ece94c951b2600c9f720a4239d4a1a846cdf733f365e68d3d3"
+  }
+ ],
+ "strips": {
+  "idle.webp": "711b2fdaa237da532a6c836833f256b1e0677a5379809d00149e5920d7b6ab85",
+  "idle.png": "207fc5a7e175f59eea1c9ec94a3de6413830b2542fa4f7f7b2eec9f91522ead8",
+  "run.webp": "1a922d2deb02de8c2075372b01945c5a46e4055f27238189a38274e6dbef06da",
+  "run.png": "b3dee4ce9081ae2e753d0030052578c57f849195cbb5966158432d6e30f2f669",
+  "victory.webp": "5099a8e4e82dfbfbaf585cf1f07b87ce4482a3de0cf6b07f8e6b564af7df86c6",
+  "victory.png": "57dfdc6865b240f19b29b197423649519e2742cb86495695644ffa2745cb8978",
+  "defeat.webp": "98e2a5a1f1e1c992ef169f9692713d5f870598b919eeda4e9e06466bec647b78",
+  "defeat.png": "782577602ebac8d487f4ae14e5588c5717c594407701cdc11989259fad643194",
+  "celebrate.webp": "62a6d6b8c2609a6aaeb530f06b40fc3072c3426d36def78f657c1953a971b018"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "c4e5df174a66fe37727ab499e10ac76ce4b5255c94da6cccb0d932fff11c757c",
+ "kit_parts": [
+  "hw-nonla",
+  "none",
+  "hd-scroll",
+  "none"
+ ]
+}
