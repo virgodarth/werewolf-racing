@@ -36,7 +36,7 @@
  "prompts": [
   {
    "file": "W084.rig.svg",
-   "sha256": "c93519d9463c6cd56fbe1c1a8d0d0aed3ff5c77e4adfbaecc3dbb308558451cc"
+   "sha256": "a6e961717b2ecf610a9906944f92c3a1d7e8321fc06df247aedead4dc015ef56"
   },
   {
    "file": "W084.anim.json",
@@ -44,15 +44,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "15e1ef2bb41bd003f1ddeca5f356009b93c8d47f3afa685d656fb11cf78da425",
-  "idle.png": "4b393189b1f2af1118148bccb6691d682279d78ea62e35bd032f124686d1b8ec",
-  "run.webp": "c339d223b089eb388c3c9f969a0113ffc537ceb004a8d38c6aebf354a3ca6f12",
-  "run.png": "d0970dfee73828b31155cd0c463f8a00bee0fc3394959b41b0ebfea3fe67ec7a",
-  "victory.webp": "2a87c0d2af1530bc2e4c3f86d5a187a9399f006f49c49582f1fb841c5d086fc1",
-  "victory.png": "dd8dc327d0430e80fc9ae520bd47e57281d27d097021144f8909e6d5e7ada54e",
-  "defeat.webp": "bb7fe5901a17cc7cc78180df3671f3234c5c49fa6bc3a245813044c05d4ac15b",
-  "defeat.png": "f730fa2165a6633848da00cab4b60a45685a26edd1818ae21f5e3d556cb768d6",
-  "celebrate.webp": "3e3cad66906fa197cb0d911fd086aa51e6d49c9391ee71df8d9c138505c32af9"
+  "idle.webp": "e2db8a4b70ce99e38177f2418ba34066ccdc29a89a60ed2c228f86ab21c7ad26",
+  "idle.png": "01ff094ad167dbbab0601f281589346b41545162549316f067f9b02d1b32cd54",
+  "run.webp": "491b6a67aee57cc7d738983951f396406f029e1423c6310e850f462d741c472c",
+  "run.png": "8e3ac1804fdb4dc70ba9eb9edd2d89e5e2e3c710b6988d0355b26570158ab977",
+  "victory.webp": "77c311db7dc2da6e03d67bf24e97d8773e82bf2e79e7366506325786d104df7e",
+  "victory.png": "b53a317f4987159c16b59611383171acd56d44022f66a21f8ff82c5e0e8147c9",
+  "defeat.webp": "a8e60d55fca27e9897cf131a0c155b21943d7a34a88e719c688e6a1bc868acf0",
+  "defeat.png": "5dc8e1ad0d9ef29eefc0e449281afae41cf05a130cb0c2353f2ee3451f608ca6",
+  "celebrate.webp": "c455901074ae6c5e122c9de624dde7ecea245a5a82f0450e9c057e200070520c"
  },
  "theme": "newyear",
  "source_rig_sha256": "c9c2ab6a235bf85af8c8690ff6c4c18972ab33913a59dd8fabf3ce759b48bfa4",
@@ -64,5 +64,5 @@
  ],
  "mount": "mt-lan",
  "rider_scale": 0.75,
- "kit_item": "hd-lantern"
+ "kit_item": "hd-lantern + pt-lantern@float"
 }

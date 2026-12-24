@@ -13,7 +13,7 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 19,
+    "value": 20,
     "threshold": 10
    },
    {
@@ -45,7 +45,7 @@
  "prompts": [
   {
    "file": "N195.rig.svg",
-   "sha256": "c031ccf2bdeeee4a7e51544f05a61b70cffae678c0ec74bdc6c19bb63cf057da"
+   "sha256": "be09323282c86eaa92df9acc2c3bf7a05d9cd361d1022d43a88ce6bb615abc42"
   },
   {
    "file": "N195.anim.json",
@@ -53,15 +53,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "a870a81aaa095752c916db17b02830bd0f3b8b115dee529ca1fe78fb938dbd83",
-  "idle.png": "f6e153b273547ba9610f9e684d4611578c4bda193987437bf0d54bd701e1eef4",
-  "run.webp": "4670d02bec49825bcc42bf6487547d8e25b82df55ea1125e4ca67090afbd2027",
-  "run.png": "4a9e811a103964c188156ac78d397a7f37cd9cd5323ef2de8242bc0ecc3e323d",
-  "victory.webp": "731b9ed91a3212f89492b4cd494cfefc1253b5fe432d3e364490d8b63efae2bf",
-  "victory.png": "d2c0d2743a47914b5d8bed6693a819c609a005a71c37a879de3d41330b53ea7c",
-  "defeat.webp": "61cafba0d1130bb7e0aa42997f6d6905801c987d727ba9d8539e7a52fa273aeb",
-  "defeat.png": "764b12e4f55d3bc78b7eb96b64d009c9488efea765d4b426db8aa3968fe023f6",
-  "celebrate.webp": "f04a432959ea14ad291ec86374a18dd49d7a127d9193b64d2f082d2297246f70"
+  "idle.webp": "b183bb2dff9b2eec55f9e78cfc63349f75fc23d4e52d548dcfb3aa1b547ae040",
+  "idle.png": "dc928e6428215487987bf8f6e8954167611930697959d5ff4664bc5257a59ba2",
+  "run.webp": "13c6c1512dfa9c1c1a4f8c50ca39d132e852c2c66a0f52477b1f1f0cbb4c0e92",
+  "run.png": "b19f2174110e10d39fb0640c92308fb39d790b277016d7fafa830363bddceebc",
+  "victory.webp": "2f99a3630d9d106590fd46f4a049cb59bed563c4c9f018f0df1c6df644178a66",
+  "victory.png": "70eed871da494b2b9b499408031267683c1448729920d4de4c66c8805351fd27",
+  "defeat.webp": "3e085678549bc7dd40509a87abf80a3e6b4a3caa80f21ec875f4f64c83496a26",
+  "defeat.png": "2cade255bf9ce6acce87d17e1a7ad5dac5a1704656c165fb4e434e32cbb254b2",
+  "celebrate.webp": "c5b01d258ca2f2aa1f3bb8e79df6c0a84c569fc3c3bafa3d9da7420f048806f9"
  },
  "theme": "newyear",
  "source_rig_sha256": "c5fd7a711dd919c37c7ef5ff4a6035067a373a8d9deee918c1dcff3f24720667",
@@ -71,5 +71,5 @@
   "none",
   "pt-goat"
  ],
- "kit_item": "hd-lantern"
+ "kit_item": "hd-lantern + pt-lantern@float"
 }

@@ -13,7 +13,7 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 20,
+    "value": 21,
     "threshold": 10
    },
    {
@@ -45,7 +45,7 @@
  "prompts": [
   {
    "file": "I137.rig.svg",
-   "sha256": "a891cf9533c2cce178617d0ef5017e4415309af2d0a86ffcb636dc26c8905662"
+   "sha256": "d640467ac4fd00bd581d94873d5664cf215b03e59313e3af39dc22cfe90e6a63"
   },
   {
    "file": "I137.anim.json",
@@ -53,15 +53,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "8c7c6f71414a28a6d1b521ba69ca3076305f443fb2148099489cac0c82a35252",
-  "idle.png": "a418feeee7044513fb7afeeba9bd4f5cb7eb5c8ff445639369be80a15868dd99",
-  "run.webp": "e6dbfaa3a9da82a28a0b16627dd6bec48546c5b6e6b8365d31481961fbb44e12",
-  "run.png": "14f55000255124d0e3937b396bcce5fcc65e8d5c179e32f0d663b1c025a815c9",
-  "victory.webp": "16620437541305536690041bb80135d521720c72de67b34747e73194be09e863",
-  "victory.png": "361489168cf96507601395b3194a49caa5b38d5d590d4124f01cdf5f97cc7b77",
-  "defeat.webp": "3259b536be0f0293df691278f6eb330f07040ce0260139b6edd1055cb4fc8714",
-  "defeat.png": "8a1658f3ef3c5f0fec834517bef9d4ce4d7acb6c300832fa06bd63467e18dc4d",
-  "celebrate.webp": "e946f76e163e2b22b0c23e158d3fa692905e477ecb0f612273f93afa83fbc4ea"
+  "idle.webp": "d6fc9256b043870f4a754c9cf5b94a90cba5142052173526111f4e7756207178",
+  "idle.png": "e689a7765e44f8b17afdebdda5c5560c01349262b0c82852707201bfe354643c",
+  "run.webp": "96d3a6ab766b2374182066acb882fcf703cd0180eea5cbdd9e234003e82d91ab",
+  "run.png": "60d36c46eb5c5637ec6b8564b53fc1980c9b85b4f8330f87ad94345367beb364",
+  "victory.webp": "c94a3e5b6ab923248267c196323638ec0d09f17194df8aeb44f281c80616b441",
+  "victory.png": "6b5ed71f4cb1daba6dea0839554b1f67e2c7550339a203b1edcf77c15323e260",
+  "defeat.webp": "4e495d13f2afc22ccf6115c261500d23e647f537c829bb6fe1ad6796e626ef4a",
+  "defeat.png": "505b24ebaeb0875af543a0136c02a301b29e57f59111d843257ad2b9efc7ae3f",
+  "celebrate.webp": "21c2a838bb49a83ab9d3594204ad331d22574c422a1a17a775ca2f71a3f45852"
  },
  "theme": "newyear",
  "source_rig_sha256": "46a536d6651bf46c131929f66214b48fac17632c2d5aff446024ebc0074b107c",
@@ -71,5 +71,5 @@
   "none",
   "pt-goat"
  ],
- "kit_item": "hd-lixi"
+ "kit_item": "hd-lixi + pt-lantern@float"
 }

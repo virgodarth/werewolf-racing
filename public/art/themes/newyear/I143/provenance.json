@@ -45,7 +45,7 @@
  "prompts": [
   {
    "file": "I143.rig.svg",
-   "sha256": "4fcecb93964abb8b2c81ba1891371ee45d3d81c7e2fc3ceb3dc1c264e149fccd"
+   "sha256": "7ae7e110f197ced66781cf4e2ba831cc383111ffce3d060f93793d3436717397"
   },
   {
    "file": "I143.anim.json",
@@ -53,15 +53,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "5b53a9023c76f8f2d9ad59c7d0da0307faa2ecc84be76d7651ccebc551ded98c",
-  "idle.png": "25c838f32ce7b8020249ca574cbf84cfcda2b5d1cccd6f8b6aabb4ebd1b75f42",
-  "run.webp": "9ec9530fab44f9205e9056d2f63aca2b418effa30581102c431b9d4ed197c9b0",
-  "run.png": "9ace7837d4c3ee9ff5b0ae936a837eb91af09687283764966d0f245aa119879b",
-  "victory.webp": "5cba56df7c480ced3c668876407ee14071e317067cda7fe1d659da659fed892b",
-  "victory.png": "a3e7ca39ea6c0edfaeb2eb7f728791dced73dab0c1d96f9a261e62b66a66e100",
-  "defeat.webp": "35684d6ea23cb9d1cb8ddf11901917dbf68a9ed152f99a8ee60b8a7f7773d373",
-  "defeat.png": "6333d9676ff4caac306cdcfcd284f8cd830804ddf5e52a6175fa772ff548590e",
-  "celebrate.webp": "15a8f729e5d52a263fcad8022f8604554db6f5dc5ed9228661d9208cefaf094a"
+  "idle.webp": "db59a7eb0341c48c42253385ec86ad2444e819f0616ce2a71103c61cb609ebaa",
+  "idle.png": "07c7c0da697e4f14ecc232779079d28408f56ccaeea2d5501d8954140e09a096",
+  "run.webp": "6f3ab77249067cf499d454b8ed594f36169026a252b3d3c5a0f6dc1c6ad9acf9",
+  "run.png": "e71fd69aa476363c1b279096c7f9a752abacb6085b28bc65fbdf9fa7c14364dc",
+  "victory.webp": "c6671b874da2752255e6e70e595030e46335c11115ebca243deacd733f68c2c8",
+  "victory.png": "b54cb7f4cfe5c54cc9347ace4260ef9943a5174787472678c48665eca4f65e4f",
+  "defeat.webp": "51dbaaaf2e779b81f15065a7c013ed72d5ee0fb29a132da2bd52a7dd0aaee76d",
+  "defeat.png": "0ae6eb58a6a11ff1bc38e8d9024bac0da133b93f4849a1fc8550a2c673f855d7",
+  "celebrate.webp": "e73798977fbfa2ad3515f3f3e8e8cfda29a90d22efe7b03bd460506f267acc24"
  },
  "theme": "newyear",
  "source_rig_sha256": "2f180a897d52d600d91e284d54663eb3af348e49e1297fec25d1a314479b826b",
@@ -71,5 +71,5 @@
   "none",
   "pt-goat"
  ],
- "kit_item": "hd-lantern"
+ "kit_item": "hd-lantern + pt-lantern@float"
 }
