@@ -221,6 +221,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
   await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
   const lines: string[] = [];
   let over = 0;
+  let burstFrames = 0;
   for (const [name, center] of [['the finish (S5)', 0.99]] as const) {
     await page.evaluate(FLASH_SCAN);
     await page.evaluate((c) => window.__arenaTest!.viewAt(c), center);
@@ -230,7 +231,9 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
       await waitFrames(page, 2);
       const png = await page.screenshot({ clip: box });
       await page.evaluate((b64) => (window as unknown as { __flash: { push(b: string): Promise<void> } }).__flash.push(b64), png.toString('base64'));
+      burstFrames += (await page.evaluate(() => (window.__arenaTest!.trace() as { market: { fireworks: number } }).market.fireworks)) > 0 ? 1 : 0;
     }
+    expect(burstFrames, 'bursts were drawn in the scanned frames').toBeGreaterThan(0);
     const r = await page.evaluate(() => (window as unknown as { __flash: { result(): { frames: number; windows: number; over: number; max: { general: number; red: number } } } }).__flash.result());
     expect(r.frames).toBe(FRAMES);
     over += r.over;
@@ -248,6 +251,8 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
       '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
       '|---|---|---|---|---|---|---|',
       ...lines,
+      '',
+      `Frames with at least one burst drawn: ${burstFrames} of ${FRAMES}.`,
       '',
       `windows over 3: ${over}`,
       '',

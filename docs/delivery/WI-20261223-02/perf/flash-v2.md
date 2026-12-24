@@ -6,4 +6,6 @@ Harness `arena.html?theme=newyear&force=1&phasestep=1` (every New Year switch on
 |---|---|---|---|---|---|---|
 | the finish (S5) | 0.99 | 3600 | 450 | 0 | 0 | 0 |
 
+Frames with at least one burst drawn: 2820 of 3600.
+
 windows over 3: 0

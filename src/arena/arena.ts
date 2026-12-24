@@ -329,7 +329,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     finishedAt: null as number | null,
     finishShownAt: [] as number[],
     /** Ruling (1): the lion dance's place, the finish burst's start (ms since the race's first finish began) and still. */
-    market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false },
+    market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false, fireworks: 0 },
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
@@ -444,9 +444,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const tint = dusk(planJourney(view, still));
     const o = theme.ornament!;
     if (tint) {
-      for (let y = 48; y < 196; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 148).fillRect(0, y, W, 4);
+      for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
     }
-    for (const b of fireworks(view, phaseMs, still, theme.cutStep)) {
+    const shown = fireworks(view, phaseMs, still, theme.cutStep);
+    trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
+    for (const b of shown) {
       const n = b.stage === 'ring' ? 2 : 3;
       const rr = b.stage === 'ring' ? b.r * 0.6 : b.r;
       const a = b.stage === 'fade' ? 0.45 : 1;
@@ -484,7 +486,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const lion = theme.ornament && parts.lionDance && theme.cutStep < 8 && race.elapsedMs !== null ? lionAt(race.elapsedMs, race.clockSeconds, still) : null;
     const lionX = lion ? (lion.world ? finishX + lion.x : lion.x) : 0;
     place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : []);
-    trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still };
+    trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
     drawSky(on && parts.fireworks ? view : null, phaseMs, still);
     if (!f || !theme.ornament) {
       dots?.clear();

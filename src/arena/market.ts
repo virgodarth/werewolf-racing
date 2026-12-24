@@ -14,10 +14,16 @@ const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul
 const mod = (v: number, m: number) => ((v % m) + m) % m;
 const W = 1280;
 
-/** §4a: the most of each part on screen. */
-export const MAX = { crowd: 24, lanterns: 30, petals: 120, sparkles: 40, branches: 12, awnings: 8, clouds: 6 } as const;
-/** The sun, fixed on the stage above the far roofline (design spec "Composition"). */
-export const SUN = { x: 640, y: 84, r: 22 } as const;
+/** §4a and design spec 2.1: the most of each part on screen. */
+export const MAX = { crowd: 23, lanterns: 30, petals: 120, sparkles: 40, branches: 12, awnings: 8, clouds: 6 } as const;
+/** Design spec 2.1 at the lowered horizon: the sun between the panel and the Top 10, above the far roofline. */
+export const SUN = { x: 920, y: 76, r: 18 } as const;
+/**
+ * Design spec 2.1's bands at the lowered horizon (stage px): crowd feet just behind the rail, lantern pivots, awnings,
+ * clouds, sparkles and the petals' fall. An anchor's y is held inside its band.
+ */
+export const BANDS2 = { crowdFeet: 166, lantern: [78, 110], awning: [100, 112], cloud: [52, 72], sparkle: [52, 108], petal: [48, 610] } as const;
+const clampY = (y: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, y));
 
 /** Where a layer's tiles sit on screen: the leftmost tile's left edge and the tile width (layer-draw.ts LayerOp). */
 export interface Tiling {
@@ -88,7 +94,8 @@ export function petals(t: number, move: boolean, count: number): MarketFrame['pe
   for (let i = 0; i < count; i++) {
     const h = hash(i, 272);
     const fall = 14 + (h % 17);
-    const y = 48 + mod(((h >>> 5) % 592) + s * fall, 592);
+    const span = BANDS2.petal[1] - BANDS2.petal[0];
+    const y = BANDS2.petal[0] + mod(((h >>> 5) % span) + s * fall, span);
     const x = mod((h >>> 13) % W + 6 * Math.sin((2 * Math.PI * s) / 3 + i), W);
     out.push({ x, y, size: h % 2 ? 3 : 2, gold: i % 3 === 2 });
   }
@@ -100,7 +107,8 @@ export function sparkles(t: number, move: boolean): MarketFrame['sparkles'] {
   const s = move ? t / 1000 : 0;
   return Array.from({ length: MAX.sparkles }, (_, i) => {
     const h = hash(i, 273);
-    return { x: (h >>> 7) % W, y: 52 + mod((h % 76) - s * 4, 76) };
+    const span = BANDS2.sparkle[1] - BANDS2.sparkle[0];
+    return { x: (h >>> 7) % W, y: BANDS2.sparkle[0] + mod((h % span) - s * 4, span) };
   });
 }
 
@@ -111,7 +119,7 @@ export function sunClouds(anchors: Anchors, scroll: number, t: number, move: boo
   const span = W + 400;
   const clouds = (anchors.cloud ?? []).slice(0, MAX.clouds).map((a, k) => {
     const speed = 4 + (hash(k, 276) % 5);
-    return { x: mod(a.x + s * speed - (move ? scroll * 0.1 : 0) + 200, span) - 200, y: Math.min(84, Math.max(52, a.y)), k };
+    return { x: mod(a.x + s * speed - (move ? scroll * 0.1 : 0) + 200, span) - 200, y: clampY(a.y, BANDS2.cloud), k };
   });
   return { sun: { x: SUN.x, y: SUN.y, alpha }, clouds };
 }
@@ -134,10 +142,10 @@ export function marketFrame(m: MarketInput): MarketFrame {
   const scMove = moving(p.sunClouds, 4);
   const petalCount = !p.petals || c >= 6 ? 0 : c >= 5 ? MAX.petals / 2 : MAX.petals;
   return {
-    crowd: placed(m.anchors.crowd, m.mid, pad, MAX.crowd).map((a) => ({ ...a, frame: crowdFrame(a.k, t, crowdMove) })),
-    lanterns: placed(m.anchors.lantern, m.mid, pad, MAX.lanterns).map((a) => ({ ...a, angle: lanternAngle(a.k, t, lanternMove) })),
+    crowd: placed(m.anchors.crowd, m.mid, pad, MAX.crowd).map((a) => ({ ...a, y: BANDS2.crowdFeet, frame: crowdFrame(a.k, t, crowdMove) })),
+    lanterns: placed(m.anchors.lantern, m.mid, pad, MAX.lanterns).map((a) => ({ ...a, y: clampY(a.y, BANDS2.lantern), angle: lanternAngle(a.k, t, lanternMove) })),
     branches: placed(m.anchors.branch, m.mid, pad, MAX.branches).map((a) => ({ ...a, angle: branchAngle(a.k, t, branchMove) })),
-    awnings: placed(m.anchors.awning, m.mid, pad, MAX.awnings).map((a) => ({ ...a, frame: awningFrame(a.k, t, awningMove) })),
+    awnings: placed(m.anchors.awning, m.mid, pad, MAX.awnings).map((a) => ({ ...a, y: clampY(a.y, BANDS2.awning), frame: awningFrame(a.k, t, awningMove) })),
     // petals hold still under still; switched off they are not drawn (they have no rest place on the scenery)
     petals: petals(t, !m.still, petalCount),
     sparkles: p.sparkles && c < 1 ? sparkles(t, !m.still) : [],
@@ -147,14 +155,14 @@ export function marketFrame(m: MarketInput): MarketFrame {
 
 // ---------- the lion dance (FR-277, NFR-138, A-774) ----------
 
-/** The troupe: 110 x 55 stage px, feet at y 258 behind the fence, in front of the crowd. */
-export const LION = { w: 110, h: 55, feetY: 258, frames: 8, frameMs: 100, passMs: 10_000, first: 8000, every: 40_000 } as const;
+/** Design spec 2.1: the troupe 80 x 40 stage px, feet at y 170 behind the fence (rail 168), in front of the crowd. */
+export const LION = { w: 80, h: 40, feetY: 170, frames: 8, frameMs: 100, passMs: 10_000, first: 8000, every: 40_000 } as const;
 /** Under still: the troupe stands this far (stage px) before the finish line, on frame 0. */
 export const LION_STILL_FROM_FINISH = -520;
 
 /**
  * FR-277: where the troupe is, from the race's elapsed time and its clock only (BR-50): a pass starts at 8 + 40k s if
- * it ends within the clock, crossing the stage from x -110 to 1,280 in 10 s whatever the camera does. Null between
+ * it ends within the clock, crossing the stage from x -80 to 1,280 in 10 s whatever the camera does. Null between
  * passes. Under still it stands at the finish - 520 (`world`: an offset from the finish's screen x) on frame 0.
  */
 export function lionAt(elapsedMs: number, clockSeconds: number, still: boolean): { x: number; frame: number; world: boolean; start: number } | null {
@@ -170,7 +178,8 @@ export function lionAt(elapsedMs: number, clockSeconds: number, still: boolean):
 // ---------- the finish burst (FR-279, A-775) ----------
 
 export const BURST_MS = 1500;
-const BURST_Y = 250;
+/** Design spec 2.1: the fence line at the lowered horizon. */
+const BURST_Y = 175;
 const GRAVITY = 220;
 export interface BurstPiece {
   x: number;
@@ -183,7 +192,7 @@ export interface BurstPiece {
 }
 
 /**
- * FR-279: 40 lì xì and 20 petals from the finish arch's x at y 250, 60 to 160 px/s at 27° to 153° upward under
+ * FR-279: 40 lì xì and 20 petals from the finish arch's x at y 175, 60 to 160 px/s at 27° to 153° upward under
  * 220 px/s², fading over the last 0.3 s of 1.5 s. Under still a fixed scatter, the positions at 0.6 s, for 1.5 s.
  * Null before the first finish and after 1.5 s.
  */
@@ -224,7 +233,15 @@ export class BurstClock {
 
 // ---------- finish fireworks and dusk (FR-285, NFR-139, A-755, A-763, A-764) ----------
 
-const FW = { cell: 336, rMin: 14, rMax: 20, yMin: 70, yMax: 104, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
+const FW = { cell: 336, rMin: 12, rMax: 20, top: 50, roofline: 113, gap: 8, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
+/**
+ * A-763, A-788 at the lowered horizon: the boxes a burst keeps 8 px clear of, so bursts sit left and right of the
+ * FinalStretch panel (its widest, English, box) and off the Top 10 (stage px).
+ */
+export const FW_KEEP_OUT = [
+  { x0: 491, y0: 52, x1: 789, y1: 116 },
+  { x0: 1053, y0: 56, x1: 1269, y1: 300 },
+] as const;
 const FW_COLOURS = ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'] as const;
 export interface Firework {
   x: number;
@@ -235,8 +252,9 @@ export interface Firework {
 }
 
 /**
- * FR-285: bursts in the last setting only, on cells every 336 px of the far layer (parallax 0.25), so at most 4 in the
- * 1,328 px view; centres at y 70 to 104, r 14 to 20; each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
+ * FR-285, design spec 2.1: bursts in the last setting only, on cells every 336 px of the far layer (parallax 0.25), so
+ * at most 4 in the 1,328 px view; r 12 to 20, the circle within y 50 to the roofline (113); a cell bursts only if its
+ * circle stays 8 px clear of the panel and Top 10 boxes (FW_KEEP_OUT); each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
  * offset by a hash of the cell. Under still every burst stands fully open in place. Cut step 10 turns them off.
  */
 export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: number): Firework[] {
@@ -247,7 +265,9 @@ export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: 
     const h = hash(k, 285);
     const x = far + FW.cell / 2 + k * FW.cell;
     const r = FW.rMin + (h % (FW.rMax - FW.rMin + 1));
-    const y = FW.yMin + ((h >>> 5) % (FW.yMax - FW.yMin + 1));
+    const y = FW.top + r + ((h >>> 5) % (FW.roofline - FW.top - 2 * r + 1));
+    const near = (b: (typeof FW_KEEP_OUT)[number]) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r + FW.gap;
+    if (FW_KEEP_OUT.some(near)) continue;
     const t = mod(phaseMs + ((h >>> 11) % FW.cycle), FW.cycle);
     const stage = still ? 'open' : t < FW.ring ? 'ring' : t < FW.open ? 'open' : t < FW.fade ? 'fade' : null;
     if (stage) out.push({ x, y, r, colour: FW_COLOURS[(h >>> 3) % 4]!, stage });

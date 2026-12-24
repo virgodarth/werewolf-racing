@@ -1,15 +1,15 @@
 // WI-20261223-02 the market parts (AC-FE-43). Each part's tests force it on, so they pass whatever ships.
 import { describe, expect, it } from 'vitest';
 import { forcedOn, PART_KEYS, themeById, type ThemeParts } from '../styles/themes';
-import { awningFrame, branchAngle, BurstClock, burstAt, crowdFrame, dusk, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
+import { awningFrame, BANDS2, branchAngle, BurstClock, burstAt, crowdFrame, dusk, FW_KEEP_OUT, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
 import marketSource from './market.ts?raw';
 import { planJourney, settingAt } from './journey';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
 /** A dense fixture: more anchors of each kind than §4a allows, on a 900 px tile. */
 const anchors = {
-  crowd: Array.from({ length: 20 }, (_, i) => ({ x: i * 45, y: 246 })),
-  lantern: Array.from({ length: 30 }, (_, i) => ({ x: i * 30, y: 112 + (i % 4) * 10 })),
+  crowd: Array.from({ length: 20 }, (_, i) => ({ x: i * 45, y: 166 })),
+  lantern: Array.from({ length: 30 }, (_, i) => ({ x: i * 30, y: 70 + (i % 5) * 10 })),
   branch: Array.from({ length: 12 }, (_, i) => ({ x: i * 75, y: 150 })),
   awning: Array.from({ length: 8 }, (_, i) => ({ x: i * 110, y: 150 })),
   cloud: Array.from({ length: 9 }, (_, i) => ({ x: i * 150, y: 40 + i * 6 })),
@@ -18,7 +18,7 @@ const input = (o: Partial<MarketInput> = {}): MarketInput => ({ anchors, mid: { 
 const PHASES = [0, 125, 500, 1999, 3000, 6100, 12_345];
 
 describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
-  it('AC-FE-43: on-screen counts within §4a: crowd ≤ 24 at 3 phases, lanterns ≤ 30, petals ≤ 120, sparkles ≤ 40, branches ≤ 12, awnings ≤ 8, clouds ≤ 6', () => {
+  it('AC-FE-43: on-screen counts within §4a and 2.1: crowd ≤ 23 at 3 phases, lanterns ≤ 30, petals ≤ 120, sparkles ≤ 40, branches ≤ 12, awnings ≤ 8, clouds ≤ 6', () => {
     for (const phaseMs of PHASES) {
       const f = marketFrame(input({ phaseMs }));
       expect(f.crowd.length).toBeLessThanOrEqual(MAX.crowd);
@@ -33,7 +33,9 @@ describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
     }
   });
 
-  it('AC-FE-43: motion bounds: lanterns ±6°, branches ±3°, crowd 6 frames and awnings 4, sun alpha 0.85 to 1.0, clouds at y 52 to 84 and ≤ 8 px/s', () => {
+  it('AC-FE-43: motion bounds: lanterns ±6°, branches ±3°, crowd 6 frames and awnings 4, sun at (920, 76) r 18 with alpha 0.85 to 1.0, clouds at y 52 to 72 and ≤ 8 px/s', () => {
+    expect(SUN).toEqual({ x: 920, y: 76, r: 18 });
+    expect(BANDS2.crowdFeet).toBe(166);
     for (let t = 0; t < 20_000; t += 37) {
       for (let k = 0; k < 30; k++) {
         expect(Math.abs(lanternAngle(k, t, true))).toBeLessThanOrEqual(6);
@@ -46,9 +48,13 @@ describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
       expect(f.sun!.alpha).toBeGreaterThanOrEqual(0.85);
       expect(f.sun!.alpha).toBeLessThanOrEqual(1);
       expect([f.sun!.x, f.sun!.y]).toEqual([SUN.x, SUN.y]);
-      for (const c of f.clouds) expect(c.y >= 52 && c.y <= 84).toBe(true);
-      for (const p of f.petals) expect(p.y >= 48 && p.y < 640 && (p.size === 2 || p.size === 3)).toBe(true);
-      for (const s of f.sparkles) expect(s.y >= 52 && s.y < 128).toBe(true);
+      for (const c of f.clouds) expect(c.y >= 52 && c.y <= 72).toBe(true);
+      for (const p of f.petals) expect(p.y >= 48 && p.y < 610 && (p.size === 2 || p.size === 3)).toBe(true);
+      for (const s of f.sparkles) expect(s.y >= 52 && s.y < 108).toBe(true);
+      // design spec 2.1 positions under the lowered horizon
+      for (const c of f.crowd) expect(c.y).toBe(166);
+      for (const l of f.lanterns) expect(l.y >= 78 && l.y <= 110).toBe(true);
+      for (const a of f.awnings) expect(a.y >= 100 && a.y <= 112).toBe(true);
     }
     // a cloud drifts at most 8 px/s plus parallax 0.1 of the scroll, held fixed here
     const a = marketFrame(input({ phaseMs: 10_000 })).clouds;
@@ -124,9 +130,10 @@ describe('lion dance (AC-FE-44, FR-277, NFR-138, BR-50, A-774)', () => {
     }
   });
 
-  it('AC-FE-44: x = -110 + 1,390 (e - s) / 10 s on the stage, ignoring the camera; an 8-frame loop at 100 ms', () => {
-    expect(lionAt(8000, 60, false)).toMatchObject({ x: -110, frame: 0, world: false });
-    expect(lionAt(13_000, 60, false)!.x).toBeCloseTo(-110 + 695, 6);
+  it('AC-FE-44: x = -80 + 1,360 (e - s) / 10 s on the stage, ignoring the camera; an 8-frame loop at 100 ms', () => {
+    expect(lionAt(8000, 60, false)).toMatchObject({ x: -80, frame: 0, world: false });
+    expect(lionAt(13_000, 60, false)!.x).toBeCloseTo(-80 + 680, 6);
+    expect(lionAt(18_000, 60, false)!.x).toBeCloseTo(1280, 6);
     expect(lionAt(8250, 60, false)!.frame).toBe(2);
     expect(lionAt(8850, 60, false)!.frame).toBe(0);
     expect(lionAt(7999, 60, false)).toBeNull();
@@ -137,16 +144,16 @@ describe('lion dance (AC-FE-44, FR-277, NFR-138, BR-50, A-774)', () => {
   it('AC-FE-44: under still at world x finish - 520 on frame 0, at any elapsed time', () => {
     for (const e of [0, 9000, 50_000]) expect(lionAt(e, 60, true)).toEqual({ x: LION_STILL_FROM_FINISH, frame: 0, world: true, start: 0 });
     expect(LION_STILL_FROM_FINISH).toBe(-520);
-    expect(LION.feetY).toBe(258);
+    expect([LION.w, LION.h, LION.feetY]).toEqual([80, 40, 170]);
   });
 });
 
 describe('finish burst (AC-FE-45, FR-279, A-775)', () => {
-  it('AC-FE-45: ≤ 60 pieces (40 lì xì, 20 petals) for 1.5 s from the arch at y 250, then none', () => {
+  it('AC-FE-45: ≤ 60 pieces (40 lì xì, 20 petals) for 1.5 s from the arch at y 175, then none', () => {
     const p = burstAt(0, false, 900)!;
     expect(p).toHaveLength(60);
     expect(p.filter((x) => x.lixi)).toHaveLength(40);
-    for (const x of p) expect([x.x, x.y]).toEqual([900, 250]);
+    for (const x of p) expect([x.x, x.y]).toEqual([900, 175]);
     expect(burstAt(1499, false, 900)!.length).toBe(60);
     expect(burstAt(1500, false, 900)).toBeNull();
     expect(burstAt(-1, false, 900)).toBeNull();
@@ -157,7 +164,7 @@ describe('finish burst (AC-FE-45, FR-279, A-775)', () => {
     for (const x of burstAt(t, false, 0)!) {
       const s = t / 1000;
       const vx = x.x / s;
-      const vy = (x.y - 250 - 110 * s * s) / s;
+      const vy = (x.y - 175 - 110 * s * s) / s;
       const speed = Math.hypot(vx, vy);
       expect(speed).toBeGreaterThanOrEqual(60 - 1e-6);
       expect(speed).toBeLessThanOrEqual(160 + 1e-6);
@@ -193,7 +200,7 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   const sweep = (fn: (center: number, ph: number) => void) => {
     for (let c = 0.005; c < 1.02; c += 0.0125) for (const ph of [0, 250, 700, 1400, 2600, 3900]) fn(c, ph);
   };
-  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, centres y 70 to 104, r 14 to 20, the four colours', () => {
+  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, r 12 to 20 inside y 50 to the roofline 113, 8 px clear of the panel and Top 10, the four colours', () => {
     let seen = 0;
     sweep((center, ph) => {
       for (const still of [false, true]) {
@@ -202,14 +209,15 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
         expect(b.length).toBeLessThanOrEqual(4);
         seen = Math.max(seen, b.length);
         for (const x of b) {
-          expect(x.y >= 70 && x.y <= 104).toBe(true);
-          expect(x.r >= 14 && x.r <= 20).toBe(true);
-          expect(x.y - x.r).toBeGreaterThanOrEqual(48);
+          expect(x.y - x.r).toBeGreaterThanOrEqual(50);
+          expect(x.y + x.r).toBeLessThanOrEqual(113);
+          expect(x.r >= 12 && x.r <= 20).toBe(true);
+          for (const k of FW_KEEP_OUT) expect(Math.hypot(Math.max(k.x0 - x.x, 0, x.x - k.x1), Math.max(k.y0 - x.y, 0, x.y - k.y1))).toBeGreaterThanOrEqual(x.r + 8);
           expect(['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5']).toContain(x.colour);
         }
       }
     });
-    expect(seen).toBeGreaterThanOrEqual(3);
+    expect(seen).toBeGreaterThanOrEqual(2); // the panel and Top 10 keep-outs leave 2 or 3 at 1280 px (design spec 2.1)
   });
 
   it('AC-FE-46: open and still under still; ring, open and fade on a 4 s cycle otherwise; cut step 10 turns them off', () => {

@@ -53,9 +53,9 @@ const layer = (name: string): Buffer => {
   return (STAND_IN[name] ??= png(w, h, f));
 };
 const ANCHORS = {
-  crowd: [0, 150, 300, 450, 600, 750, 900, 1050].map((x) => ({ x, y: 246 })),
-  lantern: [60, 260, 460, 660, 860, 1060].map((x) => ({ x, y: 120 })),
-  cloud: [{ x: 100, y: 60 }, { x: 700, y: 70 }],
+  crowd: [0, 150, 300, 450, 600, 750, 900, 1050].map((x) => ({ x, y: 166 })),
+  lantern: [60, 260, 460, 660, 860, 1060].map((x) => ({ x, y: 90 })),
+  cloud: [{ x: 100, y: 58 }, { x: 700, y: 66 }],
 };
 
 /** Routes the theme's `bg/` and `anim/` to LAYER_DIR, else to the stand-ins listing `listed`. Returns which was used. */
