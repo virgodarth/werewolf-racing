@@ -643,7 +643,53 @@
  */
 .ar-root[data-ui-ornament] .ar-banner,
 .ar-root[data-ui-ornament][data-flow='FinalStretch'] .ar-banner {
-  top: 121px;
+  top: 122px;
+}
+/*
+ * WI-20261223-02 T-FE-28, FR-281, FR-282 (design spec 2.1 "Race UI", A-787): the banner restyle, 18 px, padding 4 14,
+ * a 2 px gold border, ends at 155; the Top 10 keeps its place and width, adds a 2 px gold border inside the box, 26 px
+ * bottom padding and two blossom sprays (CSS shapes, so nothing for assistive tech to read): peach outside the top-left,
+ * mai over the empty top-right of the title row. Same data, text and timing as Normal. Colours from the entry's CSS
+ * variables, set on .ar-root by the arena.
+ */
+.ar-root[data-ui-ornament] .ar-banner {
+  font-size: 18px;
+  padding: 4px 14px;
+  border-color: var(--orn-gold);
+}
+.ar-root[data-ui-ornament] .ar-board {
+  border: 2px solid var(--orn-gold);
+  padding-bottom: 26px;
+}
+.ar-root[data-ui-ornament] .ar-board::before,
+.ar-root[data-ui-ornament] .ar-board::after {
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 32px;
+  pointer-events: none;
+}
+.ar-root[data-ui-ornament] .ar-board::before {
+  left: -30px;
+  top: -6px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--orn-gold) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 22%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 44%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 66% 78%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 34% 78%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 44%, var(--orn-peach) 0 7px, transparent 7.5px);
+}
+.ar-root[data-ui-ornament] .ar-board::after {
+  right: -8px;
+  top: -8px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--orn-gold-dark) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 22%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 44%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 66% 78%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 34% 78%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 44%, var(--orn-gold) 0 7px, transparent 7.5px);
 }
 /* WI-20261211-01 FR-94: the halfway bridge's "50%" banner chip (22 px display at 1080p), hung from the crossbar */
 .ar-marker.bridge {

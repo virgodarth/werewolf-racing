@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, names, openApp, setLang, skipWhenOffered, toReady } from './app-helpers';
+import { evidence, flowIs, LONG_NAME, names, openApp, setLang, skipWhenOffered, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { routeLayers } from './layer-fixture';
@@ -413,6 +413,67 @@ test.describe('race-ui', () => {
     expect(p.animation).toBe('none 0s');
     expect(p.corners).toEqual(['none', 'none']);
   });
+
+  // T-FE-28's overlay part (AC-FE-48, design spec 2.1 "Race UI", A-787): the banner and the Top 10 restyle
+  const uiBoxes = (page: Page) =>
+    page.evaluate(() => {
+      const stage = document.querySelector('.ar-stage')!.getBoundingClientRect();
+      const k = 720 / stage.height;
+      const box = (e: Element) => {
+        const r = e.getBoundingClientRect();
+        return { top: (r.top - stage.top) * k, bottom: (r.bottom - stage.top) * k, left: (r.left - stage.left) * k, right: (r.right - stage.left) * k };
+      };
+      const b = document.querySelector('.ar-banner') as HTMLElement;
+      const t = document.querySelector('.ar-board') as HTMLElement;
+      const cs = (e: Element, pseudo?: string) => getComputedStyle(e, pseudo);
+      return {
+        banner: { ...box(b), font: cs(b).fontSize, border: `${cs(b).borderTopWidth} ${cs(b).borderTopColor}`, lines: Math.round(b.clientHeight / parseFloat(cs(b).lineHeight || '20')), overflow: b.scrollWidth > b.clientWidth },
+        board: { ...box(t), border: `${cs(t).borderTopWidth} ${cs(t).borderTopColor}`, padBottom: cs(t).paddingBottom, corners: [cs(t, '::before').content, cs(t, '::after').content] },
+        text: { banner: b.textContent, rows: [...t.querySelectorAll('.ar-row')].map((r) => (r as HTMLElement).innerText) },
+      };
+    });
+  for (const [theme, day] of [['newyear', '2027-01-10'], ['normal', '2027-02-21']] as const) {
+    test(`race-ui: ${theme}: the lead-change banner and the Top 10 (gold border, blossom corners under New Year; as shipped under Normal)`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await openApp(page, { today: day, query: '?seed=3' });
+      await toReady(page, names(12), 30);
+      await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+      await expect(page.locator('.ar-banner')).toBeVisible({ timeout: 20_000 });
+      await page.locator('.ar-banner').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+      const u = await uiBoxes(page);
+      if (theme === 'newyear') {
+        expect(u.banner.font).toBe('18px');
+        expect(u.banner.border).toBe('2px rgb(244, 169, 58)');
+        expect(u.banner.top).toBeCloseTo(122, 0);
+        expect(u.banner.bottom).toBeLessThanOrEqual(160);
+        expect(u.board.border).toBe('2px rgb(244, 169, 58)');
+        expect(u.board.padBottom).toBe('26px');
+        expect(u.board.corners).toEqual(['""', '""']);
+        await evidence(page, 'arena-newyear-banner-top10-vi');
+      } else {
+        expect(u.banner.font).toBe('20px');
+        expect(u.board.border.startsWith('0px')).toBe(true);
+        expect(u.board.corners).toEqual(['none', 'none']);
+      }
+      // the Top 10 keeps today's place and width (x 1053 to 1269, from y 56)
+      expect(u.board.left).toBeCloseTo(1053, 0);
+      expect(u.board.right).toBeCloseTo(1269, 0);
+      expect(u.board.top).toBeCloseTo(56, 0);
+      expect(u.text.rows.length).toBeGreaterThan(0);
+      if (theme !== 'newyear') return;
+      // a 40-code-point name fits the banner on one line, ending above y 160, at 1920 x 1080 and 375 x 812, EN and VI
+      for (const [w, h] of [[1920, 1080], [375, 812]] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const tail of [' vươn lên dẫn đầu', ' takes the lead']) {
+          await page.locator('.ar-banner').evaluate((b, t) => ((b as HTMLElement).hidden = false, (b.textContent = t)), `${LONG_NAME}${tail}`);
+          const f = (await uiBoxes(page)).banner;
+          expect(f.overflow, `${w}: ${tail}`).toBe(false);
+          expect(f.bottom, `${w}: ${tail}`).toBeLessThanOrEqual(160);
+        }
+      }
+    });
+  }
 });
 
 // AC-FE-60 (NFR-154, Q-211): a plain New Year race on the app page, no routing, 200 runners, seeds 1 to 3: at least 195

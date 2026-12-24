@@ -978,6 +978,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
       root.toggleAttribute('data-ui-ornament', !!t.ornament); // FR-300, A-796: the banner's lowered-horizon place (arena.css)
+      // T-FE-28, A-796: the banner and Top 10 ornament colours from the entry, on the arena's own root (harness too)
+      for (const [k, v] of [['--orn-gold', t.ornament?.gold], ['--orn-gold-dark', t.ornament?.goldDark], ['--orn-peach', t.ornament?.peach]] as const) {
+        if (v) root.style.setProperty(k, v);
+        else root.style.removeProperty(k);
+      }
       if (names) overlay.setStrings(withLocNames(text.strings, t, text.lang), text.lang);
     },
     destroy() {
