@@ -136,7 +136,7 @@ test('AC-FE-11 pilot v2: 3 seeded 200-runner 60 s races per run on the harness p
     [
       '# Pilot frame rate, v2 (WI-20261223-02, AC-FE-11, NFR-102)',
       '',
-      `Written by \`e2e/app-perf.spec.ts\` (PERF=1 PERF_FORCE=1) on ${new Date().toISOString().slice(0, 10)} at commit \`${sha}\`${dirty}: headed Chrome, GPU on, 1920 x 1080, ${UNCAPPED ? 'uncapped (--disable-gpu-vsync --disable-frame-rate-limit)' : 'at the display rate'}; the harness page with every New Year switch on (\`force=1\`), 200 runners, the 60 s clock. Display rate measured: ${hz.toFixed(1)} Hz. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames recorded by the harness from RACING to FINISHED.`,
+      `Written by \`e2e/app-perf.spec.ts\` (PERF=1 PERF_FORCE=1) on ${new Date().toISOString().slice(0, 10)} at commit \`${sha}\`${dirty}: ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome, GPU on'}, 1920 x 1080, ${UNCAPPED ? 'uncapped (--disable-gpu-vsync --disable-frame-rate-limit)' : 'at the display rate'}; the harness page with every New Year switch on (\`force=1\`), 200 runners, the 60 s clock. Display rate measured: ${hz.toFixed(1)} Hz. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames recorded by the harness from RACING to FINISHED.`,
       '',
       `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\` (${pilotSets().length} sets: ${pilotSets().length === 8 ? 'round-robin to the 195 roles, A-690' : 'each role with a staged set from it, normal strips for the rest'})` : 'none (Normal strips)'}. Layers: ${process.env.LAYER_DIR ? `\`${process.env.LAYER_DIR}\`` : 'none staged'} (the Layers column says what each run drew: LAYER_DIR, stand-ins or none). Cut step applied (FR-283): 0.`,
       '',
@@ -316,7 +316,7 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
   }
   const sha = execSync('git rev-parse --short HEAD').toString().trim();
   writeSection('Cost (NFR-135)', [
-    `Commit \`${sha}\`, ${new Date().toISOString().slice(0, 10)}, headed Chrome uncapped (--disable-gpu-vsync --disable-frame-rate-limit), 1920 x 1080, the harness page, 200 runners, every New Year switch on (force=1). Machine: ${cpus()[0]?.model ?? 'unknown'}. Layers: ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}. Pilot sets: ${PILOT_DIR ?? 'none'}. Per part: the median frame time with every switch on minus the same seed with that switch off (60 s races, seeds 1 to 3); the lion dance, the burst and the fireworks over their active windows in ${reps} 30 s races per seed. uiIn is CSS on the app page and draws nothing in the harness, so its line reads near 0 here.`,
+    `Commit \`${sha}\`, ${new Date().toISOString().slice(0, 10)}, ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome'} uncapped (--disable-gpu-vsync --disable-frame-rate-limit), 1920 x 1080, the harness page, 200 runners, every New Year switch on (force=1). Machine: ${cpus()[0]?.model ?? 'unknown'}. Layers: ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}. Pilot sets: ${PILOT_DIR ?? 'none'}. Per part: the median frame time with every switch on minus the same seed with that switch off (60 s races, seeds 1 to 3); the lion dance, the burst and the fireworks over their active windows in ${reps} 30 s races per seed. uiIn is CSS on the app page and draws nothing in the harness, so its line reads near 0 here.`,
     '',
     '| Part | Median cost (ms) | Line (ms) | Samples | Flag |',
     '|---|---|---|---|---|',
