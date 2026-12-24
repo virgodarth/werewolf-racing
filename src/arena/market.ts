@@ -44,8 +44,10 @@ export interface MarketInput {
 export interface Placed {
   x: number;
   y: number;
-  /** The anchor's index in its kind's list: picks the file and the phase offset. */
+  /** The anchor's index in its kind's list: the phase offset, and the file when the anchor names none. */
   k: number;
+  /** The anchor's own file in its part's list (a crowd `variant`, a branch `kind`), when it names one. */
+  file?: number;
 }
 export interface MarketFrame {
   crowd: (Placed & { frame: number })[];
@@ -59,13 +61,16 @@ export interface MarketFrame {
 }
 
 /** Each anchor of a kind, repeated across the tiles in view (x within [-pad, W + pad)), at most `max`. */
+/** anim/parts.json's branch files in order (peach, mai, kumquat), for an anchor's `kind`. */
+const BRANCH_KINDS = ['peach', 'mai', 'kumquat'];
 function placed(list: Anchors[string] | undefined, t: Tiling, pad: number, max: number): Placed[] {
   const out: Placed[] = [];
-  if (!list || t.tileW <= 0) return out;
+  if (!Array.isArray(list) || t.tileW <= 0) return out;
   for (let tile = t.x; tile < W + pad; tile += t.tileW) {
     list.forEach((a, k) => {
       const x = tile + a.x;
-      if (x >= -pad && x < W + pad && out.length < max) out.push({ x, y: a.y, k });
+      const file = a.variant ?? (a.kind !== undefined && BRANCH_KINDS.includes(a.kind) ? BRANCH_KINDS.indexOf(a.kind) : undefined);
+      if (x >= -pad && x < W + pad && out.length < max) out.push(file === undefined ? { x, y: a.y, k } : { x, y: a.y, k, file });
     });
   }
   return out;
@@ -117,7 +122,8 @@ export function sunClouds(anchors: Anchors, scroll: number, t: number, move: boo
   const s = move ? t / 1000 : 0;
   const alpha = move ? 0.925 + 0.075 * Math.sin((2 * Math.PI * s) / 6) : 1;
   const span = W + 400;
-  const clouds = (anchors.cloud ?? []).slice(0, MAX.clouds).map((a, k) => {
+  const list = Array.isArray(anchors.cloud) ? anchors.cloud : [];
+  const clouds = list.slice(0, MAX.clouds).map((a, k) => {
     const speed = 4 + (hash(k, 276) % 5);
     return { x: mod(a.x + s * speed - (move ? scroll * 0.1 : 0) + 200, span) - 200, y: clampY(a.y, BANDS2.cloud), k };
   });

@@ -424,14 +424,14 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     sheetKeys.set(bmp, key);
     return key;
   };
-  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; frame?: number; angle?: number; alpha?: number }[]) => {
+  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[]) => {
     const files = layers.sheet(part);
     const pool = sprites.get(part) ?? [];
     sprites.set(part, pool);
     let i = 0;
     if (files && files.length > 0) {
       for (const it of items) {
-        const bmp = files[it.k % files.length]!;
+        const bmp = files[(it.file ?? it.k) % files.length]!; // the anchor's own variant or kind, else by index
         const key = sheetKey(bmp, FRAMES[part] ?? 1);
         const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
         img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(DEPTH[part]);

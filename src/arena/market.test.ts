@@ -244,3 +244,13 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
     sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0)).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0)));
   });
 });
+
+describe('anchors.json fields (FE/art contract, background gate 1)', () => {
+  it('a crowd anchor`s variant and a branch anchor`s kind pick the part`s file; numbers in anchors.json (tileWidth) are ignored', () => {
+    const f = marketFrame(input({
+      anchors: { tileWidth: 900, crowd: [{ x: 100, y: 166, variant: 2 }, { x: 200, y: 166 }], branch: [{ x: 300, y: 100, kind: 'kumquat' }, { x: 400, y: 100, kind: 'peach' }] },
+    }));
+    expect(f.crowd.slice(0, 2).map((c) => c.file)).toEqual([2, undefined]);
+    expect(f.branches.slice(0, 2).map((b) => b.file)).toEqual([2, 0]);
+  });
+});

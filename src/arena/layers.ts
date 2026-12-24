@@ -18,7 +18,15 @@ export const LAYER_FILES: Record<SettingKey, readonly string[]> = {
   s5: ['far-sky', 'far-roofs', 'mid', 'fence', 'near'],
 };
 /** FAQ Q-13: one array of stage positions per kind, within the setting's tile. */
-export type Anchors = Record<string, readonly { x: number; y: number }[]>;
+/** One anchor: a stage position in the tile; crowd groups name a sheet `variant`, branches their `kind` (FE/art's anchors.json). */
+export interface AnchorPoint {
+  x: number;
+  y: number;
+  variant?: number;
+  kind?: string;
+}
+/** FAQ Q-13: a list per kind; anchors.json may also carry numbers (its tileWidth), which no kind reads. */
+export type Anchors = Record<string, readonly AnchorPoint[] | number>;
 export interface LayerSet {
   /** The setting whose files these are: the asked one, or S1 standing in for it (FR-267). */
   from: SettingKey;
