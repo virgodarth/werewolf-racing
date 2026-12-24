@@ -1,0 +1,75 @@
+{
+ "role_id": "I137",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 20,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.5328,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6365,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 35,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I137.rig.svg",
+   "sha256": "a891cf9533c2cce178617d0ef5017e4415309af2d0a86ffcb636dc26c8905662"
+  },
+  {
+   "file": "I137.anim.json",
+   "sha256": "5b6b5df7475546ff30d7b862a684bc067c632637c6f016faf02d9eaf1486db4c"
+  }
+ ],
+ "strips": {
+  "idle.webp": "8c7c6f71414a28a6d1b521ba69ca3076305f443fb2148099489cac0c82a35252",
+  "idle.png": "a418feeee7044513fb7afeeba9bd4f5cb7eb5c8ff445639369be80a15868dd99",
+  "run.webp": "e6dbfaa3a9da82a28a0b16627dd6bec48546c5b6e6b8365d31481961fbb44e12",
+  "run.png": "14f55000255124d0e3937b396bcce5fcc65e8d5c179e32f0d663b1c025a815c9",
+  "victory.webp": "16620437541305536690041bb80135d521720c72de67b34747e73194be09e863",
+  "victory.png": "361489168cf96507601395b3194a49caa5b38d5d590d4124f01cdf5f97cc7b77",
+  "defeat.webp": "3259b536be0f0293df691278f6eb330f07040ce0260139b6edd1055cb4fc8714",
+  "defeat.png": "8a1658f3ef3c5f0fec834517bef9d4ce4d7acb6c300832fa06bd63467e18dc4d",
+  "celebrate.webp": "e946f76e163e2b22b0c23e158d3fa692905e477ecb0f612273f93afa83fbc4ea"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "46a536d6651bf46c131929f66214b48fac17632c2d5aff446024ebc0074b107c",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hd-lixi"
+}

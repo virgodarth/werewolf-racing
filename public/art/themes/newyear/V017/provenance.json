@@ -1,0 +1,73 @@
+{
+ "role_id": "V017",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 24,
+    "threshold": 10
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.3204,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 8,
+    "threshold": 0
+   },
+   {
+    "id": "margins",
+    "status": "fail",
+    "value": 2,
+    "threshold": 1
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V017.rig.svg",
+   "sha256": "2287001ed6fee9ce2d72bdd9fa0ff0606c560d391c3b2622a2db05aa8cd68e3f"
+  },
+  {
+   "file": "V017.anim.json",
+   "sha256": "8a60a5a1f40497712047aec377232d53da2db54f7bccd58bca494171c7ee3d52"
+  }
+ ],
+ "strips": {
+  "idle.webp": "25f2ac8b5f79b1d9e2a5eb3e27e47fce9aeab98b0322ea3e016871936df9cc61",
+  "idle.png": "f647b0f6872ef53043db4c410b0f5292bea84c82048e5787d1ccceae52dae669",
+  "run.webp": "f1550aa6b4104d96c00d694c80a997ce339290c12f7a409b068788ed029aa309",
+  "run.png": "36ad659afa0216b35dc38c434373acf264d5b9034eb731352485dc44d2d92664",
+  "victory.webp": "30fd7fa4292d92d1dd7ee5f24fe0276e3499f14b264274f45b280ed8c2c64c2b",
+  "victory.png": "c2eeae45c670b5d9301f8ea1f0bd8cf025c7a1c123b1f8ce9cad4198a131bba5",
+  "defeat.webp": "82f7dfd52cfbcd6030a2997838f234b4c82933884947150648889fbb15d29cef",
+  "defeat.png": "e267627ffca1d202ae4180e0d32a78649084a014aa08a588ed9ccdb984341bde",
+  "celebrate.webp": "fdda2fcdba2e9b2a7a3699888a2e3cc01ffec97c2ab591906fbb0b3ed415bab7"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "a521c14965d49c9364fa898b38b92cd31edd8907648d4ea776ae730822503c10",
+ "kit_parts": [
+  "hw-khanvan",
+  "none",
+  "none",
+  "none"
+ ],
+ "mount": "mt-kieu",
+ "rider_scale": 0.75
+}

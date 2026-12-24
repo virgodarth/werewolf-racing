@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#141a2a" data-kit-item="hd-lantern" data-rig-scale="1.00" data-kit-parts="none none none none" data-rider-scale="0.75" data-mount="mt-kieu">
+  <!-- New Year copy (WI-20261223-02): Tết kit, on mt-kieu by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- V004 Oracle. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Blindfolded elder, deep blue hooded robe, grey braid, crescent staff. -->
+  <style>.c-out{stroke:#141a2a;stroke-width:1} .c-skin{fill:#d9b08e} .c-skin-sh{fill:#a8805f} .c-robe{fill:#2e4a8a} .c-robe-sh{fill:#1f3262} .c-trim{fill:#c8d0dc} .c-cloth{fill:#f3f1ea} .c-grey{fill:#9c9ca4} .c-wood{fill:#6e4a2a} .c-moon{fill:#e6ebf2}</style>
+  <g id="root" data-pivot="32 62.75"><g id="hips" data-pivot="32 44">
+    <g id="thigh_b" data-pivot="31.25 44" data-z="10"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-robe-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2" />
+      </g><g id="shin_b" data-pivot="31.25 52.25"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-robe-sh c-out" x="29.25" y="46.25" width="3.75" height="12.75" rx="1.75" />
+        </g><g id="foot_b" data-pivot="31.25 61.25" data-z="11"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-skin-sh c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+    <g id="torso" data-pivot="32 44">
+      <g id="braid" data-pivot="29 30.5" data-z="20"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-grey c-out" x="26.5" y="17.5" width="2.5" height="13" rx="1.2" /></g></g>
+      <g id="arm_b" data-pivot="31.625 34.25" data-z="5"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-robe-sh c-out" x="29.5" y="22" width="4" height="8" rx="2" />
+        </g><g id="fore_b" data-pivot="31.625 39.125"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75" /></g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><g id="kit-hd-lantern" data-z="6" transform="translate(31.5 34.75)">
+    <rect fill="#8c7a63" x="-0.3" y="0" width="0.6" height="2" />
+    <ellipse class="c-out" fill="#d62839" cx="0" cy="4" rx="2.2" ry="2.1" />
+    <rect fill="#c9a227" x="-1.2" y="1.7" width="2.4" height="0.6" />
+    <rect fill="#c9a227" x="-0.3" y="6" width="0.6" height="1.2" />
+  </g>
+</g></g></g>
+      <g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect data-z="30" class="c-robe c-out" x="27.5" y="21" width="10" height="16" rx="3" />
+      </g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect data-z="31" class="c-trim" x="35" y="22" width="1.5" height="14" />
+      </g><g id="head" data-pivot="32.75 32.75" data-z="40"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><circle class="c-skin c-out" cx="34" cy="15" r="6" />
+        </g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect data-z="41" class="c-cloth c-out" x="31" y="12.5" width="10" height="2.5" />
+        </g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><path data-z="42" class="c-robe c-out" d="M26.5 19 C26 10 29.5 7 34 7.3 C38.5 7.6 41 10 41 12.5 L36 11.8 L32 12.5 L30.5 20 Z" />
+        </g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect data-z="43" class="c-trim" x="33" y="8.2" width="6" height="1" /></g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect data-z="43" class="c-skin-sh" x="37.5" y="18" width="2" height="0.8" /></g></g>
+      <g id="arm_f" data-pivot="33.5 34.25" data-z="60"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-robe c-out" x="32" y="22" width="4" height="8" rx="2" />
+        </g><g id="fore_f" data-pivot="33.5 39.125"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-skin c-out" x="32.25" y="28.75" width="3.5" height="6.5" rx="1.75" />
+          </g><g id="staff" data-pivot="33.5 42.5" data-z="58"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-wood c-out" x="36" y="16" width="1.5" height="30" /></g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><path class="c-moon c-out" d="M38.5 9 C34 9.5 33.5 15.5 37.5 16.5 C35.8 14.5 35.8 11 38.5 9 Z" /></g></g></g></g>
+    </g>
+    <g id="robe" data-pivot="32 44" data-z="55"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><path class="c-robe c-out" d="M27.5 34 L37.5 34 L39.5 54 L25.5 54 Z" /></g><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect data-z="56" class="c-trim" x="26" y="51.5" width="13" height="1.5" /></g></g>
+    <g id="thigh_f" data-pivot="32.75 44" data-z="50"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-robe c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2" />
+      </g><g id="shin_f" data-pivot="32.75 52.25"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-robe c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.75" />
+        </g><g id="foot_f" data-pivot="32.75 61.25" data-z="51"><g transform="translate(32 68) scale(0.75) translate(-32 -68)"><rect class="c-skin c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+  </g><g id="kq_puff1" data-pivot="13 57" data-z="54" data-part="mount"><path class="c-out" fill="#f2e6c9" d="M9 59 C8 56 11 54 13 55.5 C15 54 18 55.5 17.5 58 C18 59.5 17 61 15.5 61 L10.5 61 C9 61 8.5 60 9 59 Z" /></g>
+    <g id="kq_puff2" data-pivot="8 55" data-z="54" data-part="mount"><path class="c-out" fill="#f2e6c9" d="M6 56 C5.5 54 7.5 52.5 9 53.5 C10.5 53 12 54.5 11.3 56 C11.5 57.4 10.3 58 9 57.8 L7 57.8 C6 57.6 5.7 56.8 6 56 Z" /></g>
+    <rect data-z="56" class="c-out" fill="#7e0e22" x="23" y="23" width="1.4" height="21" data-part="mount" />
+    <rect data-z="56" class="c-out" fill="#7e0e22" x="42.6" y="23" width="1.4" height="21" data-part="mount" />
+    <path data-z="58" class="c-out" fill="#c9a227" d="M19 24 C22 23 24 20 33.5 19.5 C43 20 45 23 48 24 L46.5 25.5 L20.5 25.5 Z" data-part="mount" />
+    <path data-z="58" class="c-out" fill="#b3122e" d="M28 19.8 L39 19.8 L37.5 17.6 L29.5 17.6 Z" data-part="mount" />
+    <g id="kq_tassel" data-pivot="47 25" data-z="58" data-part="mount"><rect fill="#c9a227" x="46.7" y="25" width="0.6" height="2" /><rect class="c-out" fill="#d62839" x="46.2" y="27" width="1.6" height="2.4" /></g>
+    <rect data-z="57" class="c-out" fill="#10101a" x="11" y="46" width="45" height="1.6" rx="0.6" data-part="mount" />
+    <path data-z="57" class="c-out" fill="#c8202e" d="M22 43 L45 43 L44 53 L23 53 Z" data-part="mount" />
+    <rect data-z="57" fill="#c9a227" x="22" y="43" width="23" height="1.2" data-part="mount" />
+    <rect data-z="57" fill="#c9a227" x="23" y="51.6" width="21" height="1" data-part="mount" />
+    <path data-z="57" fill="none" stroke="#c9a227" stroke-width="0.6" d="M27 46.5 L31 46.5 M36 46.5 L40 46.5 M29 49 L38 49" data-part="mount" />
+    <path data-z="57" class="c-out" fill="#f2e6c9" d="M17 58 C15 55 18 52.5 21 53.5 C22 52 26 52 27 53.5 C29 52 33 52 35 53.5 C37 52 41 52 42 53.5 C45 52.5 48 54 47 57 C49 58 48 61 46 61 L18 61 C16 61 15 59 17 58 Z" data-part="mount" />
+    <path data-z="57" fill="none" stroke="#c9a227" stroke-width="0.8" d="M20 57.5 C21 55.5 23 55.5 24 57.5 M30 56.5 C31 54.5 33 54.5 34 56.5 M40 57.5 C41 55.5 43 55.5 44 57.5" data-part="mount" />
+  </g></svg>

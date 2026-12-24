@@ -1,0 +1,78 @@
+{
+ "role_id": "V011",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 28,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.3744,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:run",
+    "status": "fail",
+    "value": 0.7661,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6657,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V011.rig.svg",
+   "sha256": "f04d789e10fe42c95d5d59c0b76f685d2091eb3836964af95706d30e9638c9c9"
+  },
+  {
+   "file": "V011.anim.json",
+   "sha256": "065be5d7838f8a6745006a52158e569c5018820460633dc94762dadd224fac6a"
+  }
+ ],
+ "strips": {
+  "idle.webp": "c29dfd3e71c580d3b14952f5345d70808e2793252d089f4aabea3a633f6bca0a",
+  "idle.png": "b5ca901419a86e841880016d38cbd1e1e4970e203d9f01e9a9ea1ee4a07024f8",
+  "run.webp": "8695dcbfd693b5360c6c5cf2df216e9b3bc6ed12cf495c28c0d85b79c0040d78",
+  "run.png": "0053cea9d0a8c784061c7f9c8b88f5cd9e83485d425cf651630f81e6186bdc23",
+  "victory.webp": "27731ac37375507f462da427a0398bb3a30f6a0bcf64492c422fd48e0bc95a06",
+  "victory.png": "c8c655fd8b246b4a17c5ac9901f5543a9155a03ea574de4b21cc76046ded755e",
+  "defeat.webp": "15f45430750dded6bd70eda8b4a00f7cd9bd202a8ffa825c6b51e36599c21fdc",
+  "defeat.png": "e635933ad770d33bd1e449cfcc6f1c9e1b7be1faeab19a72c5be125c93e5c08b",
+  "celebrate.webp": "66e9b39eac0811a1695f5bd2164ce1f2a15dc9511a481c44ce4fb5ef58279384"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "e7438bb4913038ae60e2d2b5a490507681fa508873449ffcddc9a155518997b4",
+ "kit_parts": [
+  "none",
+  "nk-collar-navy",
+  "none",
+  "none"
+ ],
+ "aura": "au-swirl"
+}

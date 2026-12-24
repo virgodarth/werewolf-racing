@@ -1,0 +1,84 @@
+{
+ "role_id": "I138",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 15,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.5028,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:victory",
+    "status": "fail",
+    "value": 1.256,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.5944,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I138.rig.svg",
+   "sha256": "ee47c5f9be991e738e25f7afb6c3168c3da3d389f7385c26f26373438a3f7791"
+  },
+  {
+   "file": "I138.anim.json",
+   "sha256": "2e0543ff1ef7bf19e538801a753582f0e75286f83cf964ee3644d112003535f0"
+  }
+ ],
+ "strips": {
+  "idle.webp": "29fc89d58f46a05d304945e57affa557482f58e876186e2f59cd79e526053205",
+  "idle.png": "c2af83b6d16b04c4331bf0b0d6eca762b40d31566bda780d3b94d688fdfd9048",
+  "run.webp": "428184ad99797243de0886f717e2ab8ff213fa5313e2753b1b244cbcec383c9c",
+  "run.png": "c107e0633902abab7289b194750d8f2f88323bd67353ffeee7e806315353bc10",
+  "victory.webp": "7b11a8d515e844b326b239be86e0bd8858252c5012665ab8fffc4f35d59e0a06",
+  "victory.png": "92f8f8d97be1c81f08e8e771eb155aed485f375d7c7821a7a5125e8475c82cb2",
+  "defeat.webp": "b63c1939a1c3fcf1021114b7c1055639cf40e6c56a07d468200b4dbe91af9c16",
+  "defeat.png": "b55184ade87ac984c3cf05532ff6e4c8c8d7a5c5ecd3f6f7d05cbcb38a4c50dc",
+  "celebrate.webp": "5eec3749e4b62898d3987d720c36e448308c76d99836b5bf89e069881eb56dfd"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "0d3acd7b0acc0f8e8b0e7ebdf3502e384fc2a597fbfab73c80f104b366840f4f",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hd-lixi"
+}

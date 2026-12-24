@@ -1,0 +1,75 @@
+{
+ "role_id": "I163",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 17,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.623,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6873,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 35,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I163.rig.svg",
+   "sha256": "31519f8bd4e6cb0b697ad9b1cf8d210564be5d7797035c169eaa51b0e108334f"
+  },
+  {
+   "file": "I163.anim.json",
+   "sha256": "8338d64207599f7f816992e9888e6bcb908d9ae7b2ad009e89a8d544ed52a00a"
+  }
+ ],
+ "strips": {
+  "idle.webp": "64418b86141166195ccf9279350e7d9b45829130ce7534ff0cc15c8f4153bbae",
+  "idle.png": "95a2671cd2b1e35d3258d8223e1cb21ad19ba5bc144705dcd41158e888dcd3df",
+  "run.webp": "9b13b459f3467f265f9992341840ab83013d132784e5712caf295c2f6e730fc2",
+  "run.png": "7585c00b2288f9114ace510d43765d18e8c9b7dc7f59f46b53166a399e5b9d2c",
+  "victory.webp": "c3367344288a9132d134699e205ab2f7b8112d23ac09268ab402282f868f09d1",
+  "victory.png": "73e568d837e08e5b9d2b2bc955f04eac574207bd97973ab22717c0ab26255e47",
+  "defeat.webp": "0d057c06116f9ce5dd39dc73a735008b46197ad3f346a50838d9c23e9f3c81f4",
+  "defeat.png": "e132e162258f8488572ea57581d9f2c8f5f256fe56e8d96795cfc2f7dc3d734b",
+  "celebrate.webp": "643e09d786560f5c15a3069b46f8e247dc8fde7dfba273b4d70f5bb1b8282acc"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "70c00cfc9b7b1e06d8dd699ad813b73581af9468db2fafa7dd52548c4f258a36",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hd-lantern"
+}

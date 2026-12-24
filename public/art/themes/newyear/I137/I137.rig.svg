@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#120a10" data-kit-item="hd-lixi" data-rig-scale="0.98" data-kit-parts="none none none pt-goat">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- I137 Night Bride. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Black lace wedding gown, long black veil, dark red roses. -->
+  <style>.c-out{stroke:#120a10;stroke-width:1} .c-skin{fill:#f0e6ea} .c-skin-sh{fill:#c4b2ba} .c-gown{fill:#2a2230} .c-gown-sh{fill:#1a141e} .c-lace{fill:#5a4a62} .c-veil{fill:#3a3044} .c-rose{fill:#9a1428} .c-leaf{fill:#2e5a2a} .c-eye{fill:#d0283c} .c-hair{fill:#1a1418}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36.5">
+    <g id="thigh_b" data-pivot="31.02 36.5" data-z="10"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75" />
+      </g><g id="shin_b" data-pivot="31.02 47.28"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5" />
+        </g><g id="foot_b" data-pivot="31.02 59.04" data-z="11"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+    <g id="torso" data-pivot="32 36.5">
+      <g id="veil" data-pivot="29.06 12" data-z="3"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-veil c-out" d="M30 9 L24 14 L21 30 L24.5 28 L25 33 L28 26 L30.5 13 Z" /></g></g>
+      <g id="arm_b" data-pivot="31.51 23.76" data-z="5"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6" />
+        </g><g id="fore_b" data-pivot="31.51 29.15"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-hd-lixi" data-z="6" transform="translate(31.38 34.25)">
+    <rect class="c-out" fill="#d62839" x="-2.2" y="0" width="4.4" height="4.6" />
+    <rect fill="#c9a227" x="-2.2" y="1.6" width="4.4" height="0.9" />
+  </g>
+</g></g></g>
+      <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="30" class="c-gown c-out" d="M28.5 21 L36.5 21 L36 36 L29 36 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="31" class="c-lace" x="29" y="22" width="7" height="1.5" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="31" class="c-lace" x="29.5" y="27" width="6" height="1" />
+      </g><g id="head" data-pivot="32.98 21.8" data-z="40"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle class="c-skin c-out" cx="34" cy="14.5" r="6" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="41" class="c-hair c-out" d="M28 17 C27.5 10 30.5 8 34.5 8 C38 8 40.3 10 40.3 12 L35 11.5 L31.5 13 L31 18 Z" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="42" class="c-veil c-out" d="M29 8.5 C31 6.5 36 6.5 38 8.5 L36 9.5 L30.5 10 Z" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="43" class="c-eye" x="37" y="13.5" width="1.5" height="2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="43" class="c-rose" x="37.5" y="17.5" width="2" height="0.9" /></g></g>
+      <g id="arm_f" data-pivot="33.96 23.76" data-z="60"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6" />
+        </g><g id="fore_f" data-pivot="33.96 29.15"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6" />
+          </g><g id="roses" data-pivot="33.96 34.54" data-z="62"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-leaf c-out" d="M34 34 L35 38.5 L36 34.5 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle class="c-rose c-out" cx="35" cy="32.5" r="1.4" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle class="c-rose c-out" cx="37.3" cy="33.3" r="1.4" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle class="c-rose c-out" cx="35.8" cy="30.4" r="1.3" /></g></g></g></g>
+    </g>
+    <g id="gown" data-pivot="32 36.5" data-z="55"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-gown c-out" d="M28.5 34 L36.5 34 L40.5 51 L24 51 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="56" class="c-lace" d="M24.5 48.5 L40 48.5 L40.3 50 L24.2 50 Z" /></g></g>
+    <g id="thigh_f" data-pivot="32.98 36.5" data-z="50"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown c-out" x="31" y="34.5" width="4" height="13" rx="1.75" />
+      </g><g id="shin_f" data-pivot="32.98 47.28"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5" />
+        </g><g id="foot_f" data-pivot="32.98 59.04" data-z="51"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-gown c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+  </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g></g></svg>

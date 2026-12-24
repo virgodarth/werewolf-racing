@@ -28,7 +28,7 @@
    {
     "id": "ground_row",
     "status": "fail",
-    "value": 16,
+    "value": 8,
     "threshold": 0
    },
    {
@@ -46,7 +46,7 @@
   },
   {
    "file": "N178.anim.json",
-   "sha256": "f558bb2209f7b12f5893fa5c99be58e1260222c34203508d234968a94912f234"
+   "sha256": "5cc3e857489abf76d467d78947792eb8758c045adf5032e893ed5a13f39139cd"
   }
  ],
  "strips": {
@@ -56,8 +56,8 @@
   "run.png": "24bcba80d1d1c8e3c3a08b489d21ac292932fd19e9c7d13f085ee1ff2796ceb5",
   "victory.webp": "85f2d192fc77c335207387bb93d9785676bf0774bbbed7f58cc73f33bd7809d2",
   "victory.png": "930b9f8d43cfa7183e553a7b35410f9e017965e13e099ae6e16e316587177816",
-  "defeat.webp": "4fb00370bb58d55707d624c231a11d5f32cbe48cf37dd3997ba43db3b4b04ef3",
-  "defeat.png": "771b397989f7ade09d54c5fcb1b8eec12ba836328fb681b74fcae443a4542d71",
+  "defeat.webp": "e09bcc083097881f49e4ec29b7c8a1b0dd619ffe64546ed7eb3a2e8366466360",
+  "defeat.png": "c21fac7b3f656574dd049c22490cfd12e7832f61ae9f103b056e547b8e0f52cb",
   "celebrate.webp": "daead90f1b1df5d1aad8c6ac8ec493c77a611736256ec8ad3033989dbe919ed9"
  },
  "theme": "newyear",

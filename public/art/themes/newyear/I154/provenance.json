@@ -1,0 +1,66 @@
+{
+ "role_id": "I154",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 19,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.5364,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I154.rig.svg",
+   "sha256": "603b1ceebd445f1a1dc34aceb718d9721f9e47123d82091adcce439a59e88027"
+  },
+  {
+   "file": "I154.anim.json",
+   "sha256": "33e58c7350e17d13d4d60232a197023d5dc86eacbc2e29867fe328bbac0205c1"
+  }
+ ],
+ "strips": {
+  "idle.webp": "ccc9bf2a05d841888231a06e3e36a759acdb26feb776e706293fffb3f7557684",
+  "idle.png": "14c0ca2abce14728d335eeb98a3257d741442f8abb26c96bf2bdb701282b5c66",
+  "run.webp": "141562a168b84721ccd383e8f7473e20af4d43d3cad5dc48d38f4af9a2f3b630",
+  "run.png": "7d3163a93d60aeb4efc730691adf18b0317aebfeffbe90b4a10c119409c343c0",
+  "victory.webp": "3d17a33eb9780bc89af39f7537ad5c27f709144b44419a543a9d74d3ce258259",
+  "victory.png": "87912c7626cbf32cb01dfa3699d491c40fc8eac11824ec19c10593176be2536e",
+  "defeat.webp": "c097f54736d826f6d47ac4f5eece9336cd512f15af893d4f79e9ab25ac1a4a5f",
+  "defeat.png": "b7d2aaca169138fb531c2ce6c944001ff4a8bfbe37b7c03e8c74626cce07a552",
+  "celebrate.webp": "6c297c53bf291ede053b4d578d107b846b21d1a9b6e130500eb57e7e8f7aabf5"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "3685c3d225fc9d26dba9e9c1d0c466ecced5883dac5e5e89050977028b803875",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hw-blossompin"
+}

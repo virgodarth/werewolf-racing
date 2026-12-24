@@ -880,24 +880,6 @@
    "duration_ms": 120,
    "ease": "out",
    "tracks": {
-    "hips": {
-     "translate": [
-      [
-       0,
-       [
-        0,
-        1.5
-       ]
-      ],
-      [
-       1,
-       [
-        0,
-        8
-       ]
-      ]
-     ]
-    },
     "torso": {
      "rotate": [
       [
@@ -969,50 +951,81 @@
        6
       ]
      ]
-    }
-   },
-   "ik": {
-    "leg_f": {
-     "bones": [
-      "thigh_f",
-      "shin_f"
-     ],
-     "end": "foot_f",
-     "pole": [
-      1,
-      0
-     ],
-     "target": [
+    },
+    "thigh_f": {
+     "rotate": [
       [
        0,
-       [
-        35,
-        62
-       ]
+       -80
+      ],
+      [
+       1,
+       -80
       ]
      ]
     },
-    "leg_b": {
-     "bones": [
-      "thigh_b",
-      "shin_b"
-     ],
-     "end": "foot_b",
-     "pole": [
-      1,
-      0
-     ],
-     "target": [
+    "thigh_b": {
+     "rotate": [
       [
        0,
-       [
-        29,
-        62
-       ]
+       -80
+      ],
+      [
+       1,
+       -80
+      ]
+     ]
+    },
+    "shin_f": {
+     "rotate": [
+      [
+       0,
+       80
+      ],
+      [
+       1,
+       80
+      ]
+     ]
+    },
+    "shin_b": {
+     "rotate": [
+      [
+       0,
+       80
+      ],
+      [
+       1,
+       80
+      ]
+     ]
+    },
+    "foot_f": {
+     "rotate": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    },
+    "foot_b": {
+     "rotate": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
       ]
      ]
     }
-   }
+   },
+   "grounded": false
   },
   "celebrate": {
    "frames": 8,
