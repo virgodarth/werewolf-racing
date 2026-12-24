@@ -1,6 +1,6 @@
 // Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15. WI-20261211-01 AC-FE-19: the toggles on the race screen only.
 import { expect, test, type Page } from '@playwright/test';
-import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
+import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton, buttonNamed } from './app-helpers';
 
 /** The visible part of the page this check owns: the shown screen, plus the shell's layer and controls on the arena. */
 const OWNED = '[data-screen]:not([hidden]) .app-stage, [data-screen=arena]:not([hidden]) .arena-layer, .toggles, .race-actions';
@@ -119,7 +119,7 @@ for (const size of [
     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
     await noTogglesCheck(page, 'Final results', 'vi');
     // The stop path: Cancelled, then the standings
-    await page.getByRole('button', { name: 'Đua lại' }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready');
     await startButton(page).click();
     await stateIs(page, 'RACING', 5_000);

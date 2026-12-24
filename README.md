@@ -1,9 +1,14 @@
 # MA SÓI RACE
 
 **Why:** The race needs one fair winner from up to 200 names, and a host needs a way to paste the names, deal the roles, run the race and go again without touching code.
-**What:** This repository holds the race engine (WI-20261204-01), the arena that draws the race (WI-20261204-02) and the app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. The app also plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01). `arena.html` stays as the arena's measuring harness. The app opens on the Christmas theme (see "Themes").
+**What:** This repository holds three parts:
+
+- The race engine (WI-20261204-01).
+- The arena that draws the race (WI-20261204-02). `arena.html` is its measuring harness.
+- The app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. It plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01) and opens on the Christmas theme (see "Themes").
+
 **Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
-**Not in scope:** Roster art (WI-20261204-04) and polish: effects beyond one confetti burst, pace-to-clock and 360 px layouts (WI-20261204-05).
+**Not in scope:** The polish not yet built: further effects such as fireworks, and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
 
@@ -130,6 +135,31 @@ Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal
 | Runners wear an outfit (75 roles) or a Santa hat (120 roles), also in the find list and on the podium | `public/art/themes/christmas/` |
 | Snowy settings under a night sky, stars, trees, string lights, a dressed finish arch and falling snow | code-drawn, no image files |
 | Name tags and mark chips get a thin rim | `tagRim` |
+| The 8 parts below | `parts` |
+
+Christmas has 8 parts, each with its own switch. Normal has none of them on ([ADR-012](docs/architecture/adr/ADR-012-christmas-parts-as-theme-switches-sleigh-on-race-clock.md)).
+
+| Part | What it draws |
+|---|---|
+| `sleigh` | Santa in his sleigh with four reindeer, crossing the sky during the race. A pass lasts 8 s: the first starts at 6 s, then one every 24 s (every 12 s on a clock of 30 s or less). With "reduce motion" on, the sleigh stands still for the whole race |
+| `eveSky` | A full moon, one bright star and lit windows in the buildings |
+| `greeting` | "Merry Christmas" / "Giáng Sinh an lành" on track banners at 25% and 75% and at the finish arch, and under the title on Setup, Podium and Final results |
+| `props` | Reindeer, snowmen and bell posts at the fence, presents and candy canes in the foreground, and a big tree by the finish arch |
+| `setupDecor` | A small night village with a moon in the Setup header |
+| `podiumDecor` | A night village at the bottom right of the podium |
+| `resultsDecor` | A night village at the bottom right of Final results |
+| `wording` | Christmas words on Setup, Podium and Final results. Setup title: "Christmas race setup" / "Thiết lập cuộc đua Giáng Sinh". Podium title: "Christmas podium" / "Bục trao giải Giáng Sinh". Buttons: "Deal the Christmas roles" / "Chia vai Giáng Sinh", "Race again for Christmas" / "Đua lại mừng Giáng Sinh", "New Christmas race" / "Cuộc đua Giáng Sinh mới" |
+
+To switch one part off:
+
+1. In the `CHRISTMAS` entry of `src/styles/themes.ts`, set its key in `parts` to `false`.
+2. In [the suite gate record](docs/delivery/WI-20261223-01/suite-gate.md), change that part's status from `approved` to `not approved`. `themes.test.ts` (AC-FE-22) fails only when a part marked `not approved` is still on. It does not catch a part set to `false` while its row still says `approved`.
+3. For `sleigh` or `wording`, update the tests that expect the part on:
+   - `sleigh`: in `src/styles/themes.test.ts`, the test "AC-FE-02 (A-614): ?parts=-key switches listed parts off on a copy; it never switches one on". Change `expect(xmas.parts.sleigh).toBe(true)` to `toBe(false)`.
+   - `wording`: in `src/app/shell.test.ts`, the tests "AC-FE-15: under a theme with wording on, exactly the 5 keys change, in the interface language; final and field labels stay" and "AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words". In their `describe` block, replace `const xmas = themeById('christmas')!;` with `const on = themeById('christmas')!;` and `const xmas = { ...on, parts: { ...on.parts, wording: true } };`.
+4. Run `pnpm test` and `pnpm build`, then [deploy](#deploy-the-production-build-to-github-pages).
+
+To hide the whole look on the day of an event, pick Normal on Setup. To try a build with parts off and no edit, add `?parts=-sleigh,-props` to the address; it can only switch parts off.
 
 The host picks on Setup only. The pick holds for the session, "Race again" keeps it, and a reload returns to the default. Nothing is stored or put in the address. A theme changes appearance only, never places, times or the winner. With "reduce motion" on, the snow stands still; stars and lights never blink.
 
@@ -139,7 +169,7 @@ A role with no theme set, or with a strip that fails to load, races in its norma
 
 `src/styles/themes.ts` holds the list, and the picker is built from it ([ADR-011](docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)).
 
-1. Add a `Theme` entry to `THEMES`: `id`, `label` in both languages, `folder` (`art/themes/ID`), `isDefault: false`, five `palettes`, `colors`, the `decor` switches, `decorColors` and `tagRim`. Use no `#FFD23F`, which marks active and selected items.
+1. Add a `Theme` entry to `THEMES`: `id`, `label` in both languages, `folder` (`art/themes/ID`), `isDefault: false`, five `palettes`, `colors`, the `decor` switches, `decorColors`, `tagRim`, the 8 `parts` switches, `greeting` and `wording` (both `null` if the theme has no words). Use no `#FFD23F`, which marks active and selected items.
 2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). Without `index.json` every role races in its normal look.
 3. Update the tests that name the two themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
 4. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
@@ -160,7 +190,7 @@ The only sound in the game is the `.mp3` file that the host picks in the "Race m
 
 ### Race music
 
-The dropdown lists one track for each `.mp3` in `public/music/`, in the order the build prints them (by label). The first track is selected at every page load. With the folder as shipped it lists "North Pole GP", "Werewolf Howl" and "Werewolf Start". The tracks are Virgo's own files, which he made, commissioned or holds the licence for. The app names no performer and no recording.
+The dropdown lists one track for each `.mp3` in `public/music/`, in the order the build prints them: "North Pole GP" first, then the others by label. The first track is selected at every page load. With the folder as shipped it lists "North Pole GP", "Nastelbom Jingle Bells 647253", "Werewolf Howl" and "Werewolf Start". The tracks are Virgo's own files, which he made, commissioned or holds the licence for. Each label comes from its file name, so "Nastelbom Jingle Bells 647253" keeps the source's name from its file name.
 
 - The default track's file is fetched once when the page opens, with a plain GET, and decoded in the browser after the first tap. A track you pick later is fetched when you pick it. The setup screen shows "Loading music…" meanwhile, and Start stays enabled.
 - The music starts at GO and plays on through the final stretch, Verification, the podium and the results. It stops only on a confirmed stop, "Race again" or "New race", and fades out within 200 ms.
@@ -349,7 +379,7 @@ The roster is original and unofficial. A role decides appearance only. The resul
 
 ## Race flow
 
-Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing".
+Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing". The Christmas theme words some buttons on Setup, Podium and Final results differently; see "Themes".
 
 1. **Rules**: three statements. **Tiếp tục** / **Continue** moves on. A load always shows it.
 2. **Setup**: names and clock preset as under "App". **Chia vai** / **Deal the roles** moves on.
@@ -412,7 +442,7 @@ Persistent follow: a runner you pick stays followed until you pick another or pr
 
 Reduced motion: with the system setting "reduce motion" on, parallax and moving details stand still and there is no confetti. A change from one place to the next is a cut in one frame, not a sweep. The label still follows position.
 
-Scenery never changes the race. It reads the camera view and wall-clock animation phase only, never the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
+Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with one exception: the Christmas sleigh also reads the race clock and the elapsed race time (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
 
 ## Further reading
 
