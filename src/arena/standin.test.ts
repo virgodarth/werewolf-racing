@@ -37,7 +37,7 @@ describe('dev-only plate stand-in (AC-FE-58, FR-302)', () => {
 
   it('AC-FE-58: the labels in both languages; the module is reached only inside import.meta.env.DEV branches; strings.ts does not hold them', () => {
     expect(LABEL).toEqual({ en: "Stand-in: Virgo's reference plate, not shipped", vi: 'Ảnh tạm: ảnh tham khảo của Virgo, không phát hành' });
-    expect(PLATE_PATH).toBe('docs/delivery/WI-20261223-02/design/reference/virgo-tet-market-plate.webp');
+    expect(PLATE_PATH).toBe('docs/discovery/werewolf-chase/design/wi-20261223-02/reference/virgo-tet-market-plate.webp'); // committed on main at 383bac2
     for (const src of [layersSource, arenaSource]) {
       expect(src).not.toMatch(/^import .*standin/m); // never a static import
       for (const m of src.matchAll(/standin(?:Label)?\(|import\('\.\/standin'\)/g)) {

@@ -10,7 +10,7 @@ import { LABEL, PLATE_PATH } from '../arena/standin';
 const join = (...p: string[]) => p.join('/');
 const text = (p: string) => new TextDecoder().decode(readFileSync(p));
 
-const REF = 'docs/delivery/WI-20261223-02/design/reference';
+const REF = 'docs/discovery/werewolf-chase/design/wi-20261223-02/reference'; // committed on main at 383bac2
 const NAMES = ['virgo-tet-market-plate.webp', 'virgo-tet-market-mockup.webp'];
 /** The reference files: this checkout's, else the main checkout's (a worktree's .git file names it). */
 function refFile(name: string): string | null {

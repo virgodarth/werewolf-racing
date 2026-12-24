@@ -12,3 +12,5 @@ Written by `e2e/theme-newyear.spec.ts` (`pack`) at commit `6a74040`: the harness
 | newyear | 3 | 160.9 | 53.6% | 524 | 0.034 |
 
 New Year / Normal: seed 1 82.0%, seed 2 85.9%, seed 3 92.1%. Target: at most 90% on each seed (Q-210); a miss goes to Virgo at the kit pilot gate and nothing else changes to meet it (A-850).
+
+**Decision (2026-12-24):** Virgo accepted the measured result at the kit pilot gate: "Accept the measured result (Recommended)" (`docs/discovery/werewolf-chase/handoff.md`, "WI-20261223-02 background gate 1 (S1 revision 2), pack overlap, plate in git"). Seed 3's 92.1% stands; nothing else changes to meet the 90% target (A-850).

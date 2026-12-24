@@ -5,7 +5,7 @@
 import type { LayerSet } from './layers';
 
 /** The plate under the project root, served by the dev server from `docs/`; never copied under `public/`. */
-export const PLATE_PATH = 'docs/delivery/WI-20261223-02/design/reference/virgo-tet-market-plate.webp';
+export const PLATE_PATH = 'docs/discovery/werewolf-chase/design/wi-20261223-02/reference/virgo-tet-market-plate.webp';
 export const LABEL = {
   en: "Stand-in: Virgo's reference plate, not shipped",
   vi: 'Ảnh tạm: ảnh tham khảo của Virgo, không phát hành',
