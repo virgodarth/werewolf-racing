@@ -20,7 +20,8 @@ For each id (comma-separated): hat_rig.build_row from the normal rig, code_anims
 highest rise of min(12, headroom - 8) down to 4 cell px (A-768) whose frames fit cell rows 8 to 119 together; renders the
 five clips with rig_animate.py --route pixel and packs the set with code_pack.py into <stage>/<id>. A role whose
 celebrate does not fit at 4 px is not packed: its row's rig scale must come down (0.90 floor). Prints one line per
-role: id, rise, and "packed" or the reason. Work files go to <work>/rigs/<id>/ and <work>/render/<id>/ (git-ignored).
+role: id, rise, and "packed" or the reason. A mounted row (a leader) gets the seated clips (code_anims.py --seated) and
+a celebrate of arms only, rise 0. Work files go to <work>/rigs/<id>/ and <work>/render/<id>/ (git-ignored).
 """
 from __future__ import annotations
 
@@ -79,14 +80,24 @@ def write_anim(rid: str, rig: Path, out: Path, rise: float) -> None:
 
 
 def build(rid: str, row: dict, work: Path, stage: Path | None) -> tuple[float | None, str]:
-    if row.get("mount"):
-        raise ValueError("a mounted row needs the seated clips (code_anims.py --seated): built by hand at kit gate 3")
     rigs = work / "rigs" / rid
     if rigs.exists():
         shutil.rmtree(rigs)
     rigs.mkdir(parents=True)
     rig, anim = rigs / f"{rid}.rig.svg", rigs / f"{rid}.anim.json"
     hat_rig.build_row(NORMAL / rid / f"{rid}.rig.svg", rig, row, hat_rig.faction_of(rid))
+    if row.get("mount"):  # a seated leader (A-807, A-811): no jump, the rider cheers with its arms and the mount stays planted
+        anim.write_text(json.dumps(code_anims.anim(rid, NORMAL / rid / f"{rid}.rig.svg"), indent=1) + "\n", encoding="utf-8")
+        if code_anims.main(["--celebrate", str(anim), "--seated", "--rig", str(rig), "--out", str(anim)]) != 0:
+            raise ValueError(f"{rid}: code_anims.py --celebrate --seated failed")
+        out = render(rig, anim, work / "render" / rid)
+        if max(span(out, c) for c in ("idle", "run", "victory", "defeat", "celebrate")) > SPAN:
+            return None, f"a clip spans over {SPAN} rows: move the seat or the parts"
+        if stage is not None:
+            if (stage / rid).exists():
+                shutil.rmtree(stage / rid)
+            code_pack.pack_role(rid, out, stage / rid, "newyear", NORMAL / rid / f"{rid}.rig.svg")
+        return 0, "packed" if stage is not None else "rendered"
     write_anim(rid, rig, anim, 4)
     out = render(rig, anim, work / "render" / rid, "idle,run,victory,defeat")
     spans = {c: span(out, c) for c in ("idle", "run", "victory", "defeat")}
@@ -192,6 +203,9 @@ NKS = ("nk-collar-red", "nk-collar-pink", "nk-collar-navy")
 HDS = ("hd-lixi", "hd-lantern", "hd-maibranch", "hd-fan", "hd-banhchung", "hd-scroll")
 
 
+SEAT = {"mt-lan": 41.0, "mt-kieu": 44.0}  # rig y of the hips on each mount, as the pilot's I149 and N178
+
+
 def propose(rid: str, g: dict) -> dict:
     """The first row: every part the leave-out rule allows, chosen by the role number."""
     n = int(rid[1:])
@@ -209,7 +223,12 @@ def propose(rid: str, g: dict) -> dict:
         tr["fore_f"] = f"translate({_f(g['hand_f'][0])} {_f(g['hand_f'][1] - 0.5)})"
     if pt != "none":
         tr["root"] = "translate(20 61)"
-    return {"parts": [hw, nk, hd, pt], "transforms": tr, "scale": 1.0, "mount": None, "seat": None, "aura": None,
+    mount = (("mt-lan" if theme_gates.LEADERS.index(rid) < 11 else "mt-kieu") if rid in theme_gates.LEADERS else None)  # delta §2
+    if mount and pt != "none":  # a rider keeps no pet at its feet: the mount is its visible item
+        pt = "none"
+        tr.pop("root", None)
+    return {"parts": [hw, nk, hd, pt], "transforms": tr, "scale": 1.0, "mount": mount, "seat": SEAT.get(mount),
+            "aura": "au-swirl" if rid in theme_gates.AURA_ROLES else None,
             "eye": g["eye"], "prop": (g["prop_f"] or g["prop_b"] or [None])[0], "item": None}
 
 
@@ -218,7 +237,7 @@ def item_options(rid: str, row: dict, g: dict) -> list[tuple[str, str]]:
     n, (cx, top, x0, _) = int(rid[1:]), g["skull"]
     used = set(row["parts"])
     out = []
-    if row["parts"][3] == "none":
+    if row["parts"][3] == "none" and not row.get("mount"):
         out += [(p, "translate(20 61)") for p in (("pt-goat", "pt-lantern") if n % 2 == 0 else ("pt-lantern", "pt-goat"))]
     if not g["prop_b"]:
         out += [(p, f"translate({_f(g['hand_b'][0])} {_f(g['hand_b'][1] - 0.5)})") for p in ("hd-lantern", "hd-lixi") if p not in used]
@@ -230,7 +249,8 @@ def item_options(rid: str, row: dict, g: dict) -> list[tuple[str, str]]:
 def row_line(rid: str, row: dict) -> str:
     keys = ("head", "torso", "fore_f", "root", "item")
     tr = "; ".join(f"{k} {row['transforms'][k]}" for k in keys if k in row["transforms"])
-    return (f"| {rid} | {' | '.join(row['parts'])} | {tr} | {row['scale']:.2f} | none | - | none | {_f(row['eye'])} | "
+    m, seat, aura = row.get("mount") or "none", _f(row["seat"]) if row.get("seat") else "-", row.get("aura") or "none"
+    return (f"| {rid} | {' | '.join(row['parts'])} | {tr} | {row['scale']:.2f} | {m} | {seat} | {aura} | {_f(row['eye'])} | "
             f"{row['prop'] or 'none'} | {row['item'] or 'none'} |")
 
 
@@ -284,7 +304,7 @@ def make(rid: str, work: Path) -> tuple[dict | None, str]:
                     continue
                 log.append(f"left out {row['parts'][fixed]} (occlusion)")
                 row = _drop(row, fixed)
-                if all(x == "none" for x in row["parts"]):  # FR-216: every role keeps a part; the pet is the last one
+                if all(x == "none" for x in row["parts"]) and not row.get("mount"):  # FR-216: every role keeps a part; the pet is the last one
                     pet = row["item"] if (row["item"] or "").startswith("pt-") else "pt-goat"
                     row["parts"][3], row["transforms"]["root"] = pet, "translate(20 61)"
                     if row["item"] == pet:
@@ -341,6 +361,10 @@ def self_test() -> int:
         t(f"V047 gets headwear, neck and held item, headwear above the eye line {p047['transforms']}",
           all(x != "none" for x in p047["parts"][:3]) and p047["parts"][3] == "none" and p047["transforms"]["head"].startswith("translate(34 ")
           and float(p047["transforms"]["head"].split()[1].rstrip(")")) <= gs["V047"]["eye"] - 0.5)
+        pl, pk, pa = (propose(i, geometry(i)) for i in ("I131", "V004", "I132"))
+        t("leaders ride (lân for delta §2's first 11, kiệu for the last 4) with no pet; Q-200 (a) roles carry the aura",
+          (pl["mount"], pl["seat"], pk["mount"], pk["seat"], pa["aura"], pl["aura"]) == ("mt-lan", 41.0, "mt-kieu", 44.0, "au-swirl", None)
+          and pl["parts"][3] == "none" and "| mt-lan | 41 | none |" in row_line("I131", pl))
         km0 = r / "k0.md"
         km0.write_text(row_line("V047", p047) + "\n")
         back = hat_rig.kit_rows(km0)["V047"]
@@ -365,6 +389,13 @@ def self_test() -> int:
               and prov["kit_parts"] == ["hw-khandong", "none", "none", "none"])
             cel = np.array(Image.open(r / "stage" / "V028" / "celebrate.webp").convert("RGBA"))[..., 3]
             t("the packed celebrate strip leaves cell rows 0 to 7 empty", not cel[:8].any() and cel.any())
+            for rid in ("I149", "N178"):  # mounted leaders: seated in all five clips, base on y = 120, same rig as placed
+                build(rid, hat_rig.kit_rows()[rid], r / "work", r / "mnt")
+                pub = theme_gates.REPO / "public/art/themes/newyear" / rid
+                t(f"--build makes a seated {rid} that passes --check-mounts, its rig as placed",
+                  (pub / f"{rid}.rig.svg").read_bytes() == (r / "mnt" / rid / f"{rid}.rig.svg").read_bytes())
+            t(f"--check-mounts passes the rebuilt leaders {theme_gates.check_mounts(r / 'mnt', list(theme_gates.LEADERS))}",
+              theme_gates.check_mounts(r / "mnt", list(theme_gates.LEADERS)) == [])
             rise2, _ = build("V028", hat_rig.kit_rows(km)["V028"], r / "work", r / "stage2")
             t("two builds of one row are byte-identical", rise2 == rise and all(
                 (r / "stage" / "V028" / f.name).read_bytes() == f.read_bytes() for f in (r / "stage2" / "V028").iterdir()))

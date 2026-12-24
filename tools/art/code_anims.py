@@ -18,7 +18,7 @@ adds the fifth clip, `celebrate` (FR-286, the design spec's table): 8 frames at 
 with arms up, cheer, fall, land, settle; the whole figure rises by PX cell pixels (0 to 12; rig units are half, the
 pack doubles them) and squashes toward its feet (root scale 0.94, 0.98). PX is min(12, headroom - 8) for the role,
 4 at least (A-768); where 4 px does not fit, the kits.md row's rig scale comes down (0.90 floor; rig_animate refuses a
-root scale under leg IK, so the clip cannot shrink alone). --seated (a mounted role, A-807) also folds the rider's legs in idle, run and victory (no leg
+root scale under leg IK, so the clip cannot shrink alone). --seated (a mounted role, A-807) also folds the rider's legs in idle, run, victory and defeat (no leg
 IK, fixed thigh and shin angles, not grounded) and makes `celebrate` arms only, so the mount stays planted.
 """
 from __future__ import annotations
@@ -138,11 +138,12 @@ def seat(data: dict, rig_bones: dict | None = None) -> dict:
     out = json.loads(json.dumps(data))
     present = set(rig_bones or ())
     fixed = {f"thigh_{s}": SEAT_THIGH for s in "fb"} | {f"shin_{s}": SEAT_SHIN for s in "fb"} | {f"foot_{s}": 0 for s in "fb"}
-    for k in ("idle", "run", "victory"):
+    for k in ("idle", "run", "victory", "defeat"):  # FR-218: seated in all five clips (celebrate: arms only)
         clip = out["clips"][k]
         clip.pop("ik", None)
         clip["grounded"] = False
         clip["tracks"].update({b: {"rotate": [[0, v], [1, v]]} for b, v in fixed.items()})
+    out["clips"]["defeat"]["tracks"].pop("hips", None)  # a seated rider slumps in the seat; it does not sink through it
     animate_extras(out, present)
     return out
 
@@ -260,6 +261,9 @@ def self_test() -> int:
                all("ik" not in sat["clips"][k] and sat["clips"][k]["tracks"]["thigh_f"]["rotate"] == [[0, SEAT_THIGH], [1, SEAT_THIGH]]
                    and sat["clips"][k]["tracks"]["shin_b"]["rotate"] == [[0, SEAT_SHIN], [1, SEAT_SHIN]]
                    and sat["clips"][k]["grounded"] is False for k in ("idle", "run", "victory")))
+        expect("seated: defeat is seated too (FR-218, all five clips): no leg IK, folded legs, no hip drop through the seat",
+               "ik" not in sat["clips"]["defeat"] and sat["clips"]["defeat"]["tracks"]["thigh_f"]["rotate"] == [[0, SEAT_THIGH], [1, SEAT_THIGH]]
+               and "hips" not in sat["clips"]["defeat"]["tracks"] and sat["clips"]["defeat"]["tracks"]["torso"] == a["clips"]["defeat"]["tracks"]["torso"])
         expect("seated: the run keeps its arm and hip motion", sat["clips"]["run"]["tracks"]["arm_f"] == a["clips"]["run"]["tracks"]["arm_f"])
         expect("seated: the input is not changed", "ik" in a["clips"]["run"])
         anim_in = t / "in.anim.json"

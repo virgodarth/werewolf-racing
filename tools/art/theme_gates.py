@@ -208,7 +208,7 @@ def check_mounts(d: Path, mounts: list[str]) -> list[str]:
         except (OSError, ValueError, KeyError) as e:
             errs.append(f"{p.name} anim unreadable: {e}")
             clips = {}
-        for k in ("idle", "run", "victory", "celebrate"):
+        for k in ("idle", "run", "victory", "defeat", "celebrate"):  # FR-218: seated in all five clips
             clip = clips.get(k, {})
             if clip.get("ik"):
                 errs.append(f"{p.name} {k} keeps leg IK; a seated rider has none (A-807)")
@@ -886,7 +886,7 @@ def self_test() -> int:
             return im
         seated = {"clips": {k: {"tracks": {b: {"rotate": [[0, v], [1, v]]} for b, v in
                                           (("thigh_f", -80), ("thigh_b", -80), ("shin_f", 80), ("shin_b", 80))}}
-                            for k in ("idle", "run", "victory", "celebrate")}}
+                            for k in ("idle", "run", "victory", "defeat", "celebrate")}}
         (md / "I149.anim.json").write_text(json.dumps(seated))
         for a in ANIMS:
             mount_strip(119).save(md / f"{a}.png")
@@ -894,7 +894,7 @@ def self_test() -> int:
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.70" data-mount="mt-lan"/>')
         t("--check-mounts fails rider scale 0.70", any("rider" in e for e in check_mounts(r / "mounts", ny["mounts"])))
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.80" data-mount="mt-lan"/>')
-        for clip in ("run", "celebrate"):
+        for clip in ("run", "defeat", "celebrate"):
             moving = json.loads(json.dumps(seated))
             moving["clips"][clip]["tracks"]["thigh_f"]["rotate"] = [[0, -80], [0.5, -60], [1, -80]]
             (md / "I149.anim.json").write_text(json.dumps(moving))
