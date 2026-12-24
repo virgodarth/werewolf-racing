@@ -41,7 +41,7 @@ const vi = {
   fullscreen_unavailable: 'Trình duyệt này không hỗ trợ toàn màn hình.',
   // WI-20261223-02 A-790, ruling (3): the New Year still-scenery toggle and its reason when reduced motion holds it on
   still_scenery: 'Cảnh tĩnh',
-  still_reduced: 'Máy đang bật giảm chuyển động: cảnh luôn tĩnh.',
+  still_reduced: 'Thiết bị đang bật giảm chuyển động',
   reveal_title: 'Vai đã chia',
   reveal_summary: '{n} người chạy, {r} vai',
   reshuffle: '{k} vai được chia hai lần',
@@ -122,7 +122,7 @@ const en: AppStrings = {
   webgl_unavailable: 'This browser cannot draw the race because WebGL is unavailable. Dealing is off.',
   fullscreen_unavailable: 'Fullscreen is not available in this browser.',
   still_scenery: 'Still scenery',
-  still_reduced: 'Reduced motion is on: the scenery stays still.',
+  still_reduced: 'Reduced motion is on in your device settings',
   reveal_title: 'The roles are dealt',
   reveal_summary: '{n} {n|runner|runners}, {r} {r|role|roles}',
   reshuffle: '{k} {k|role|roles} dealt twice',

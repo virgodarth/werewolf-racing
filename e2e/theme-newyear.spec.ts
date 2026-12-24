@@ -37,6 +37,13 @@ test.describe('date', () => {
     });
     expect(day).toBe(process.env.E2E_TODAY ?? '2026-12-20');
   });
+
+  test('date: a load at 23:59:58 on 26 Dec keeps Christmas after the pinned clock passes midnight (Q-06, ruling V3-1)', async ({ page }) => {
+    await openApp(page, { today: '2026-12-26T23:59:58' });
+    await expect(themeSel(page)).toHaveValue('christmas');
+    await expect.poll(() => page.evaluate(() => new Date().getDate()), { timeout: 10_000 }).toBe(27); // the pinned clock advances
+    await expect(themeSel(page)).toHaveValue('christmas');
+  });
 });
 
 // AC-FE-09 (NFR-108, FR-280): the harness under New Year with every switch on (force=1): two canvas hashes 1 s apart
@@ -74,35 +81,38 @@ test.describe('still', () => {
   }
 });
 
-// AC-FE-47 (WCAG 2.2.2, A-790, ruling 3): the still toggle in the race top bar under New Year only.
+// AC-FE-47 (WCAG 2.2.2, FR-293, design spec 2.1; rulings V2-N04, V3-4, V3-5): the still switch in the race top bar
+// under New Year only.
 test.describe('toggle', () => {
   const still = (page: Page) => page.getByTestId('still-toggle');
-  test('toggle: under New Year beside VI/EN, sound and fullscreen, a 44 px aria-pressed button that stays for the next race and resets on reload; absent under Normal', async ({ page }) => {
+  test('toggle: under New Year a role=switch between the race actions and VI/EN, 44 x 44 or more, aria-checked, held for the session; absent under Normal', async ({ page }) => {
     test.setTimeout(120_000);
     await routeLayers(page);
     await openApp(page, { today: '2027-01-10', query: '?seed=8' });
     await toReady(page, names(3), 30);
-    await expect(still(page)).toBeVisible();
-    await expect(still(page)).toHaveText('Cảnh tĩnh');
-    await expect(still(page)).toHaveAttribute('aria-pressed', 'false');
-    expect((await still(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    const order = await page.locator('.ar-controls button:not([hidden])').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') ?? b.textContent));
-    expect(order.indexOf('Cảnh tĩnh')).toBeGreaterThan(order.indexOf('VI'));
-    await still(page).click();
-    await expect(still(page)).toHaveAttribute('aria-pressed', 'true');
-    await evidence(page, 'arena-newyear-still-toggle-on-vi');
+    const sw = page.getByRole('switch', { name: 'Cảnh tĩnh' });
+    await expect(sw).toBeVisible();
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
+    const box = (await sw.boundingBox())!;
+    const k = 720 / (await page.viewportSize())!.height; // stage px per CSS px of the fitted stage
+    expect(Math.min(box.width, box.height) * k).toBeGreaterThanOrEqual(44 - 0.5);
+    // DOM order in the top bar: the race actions (Stop race among them), the switch, then VI/EN
+    const order = await page.locator('.ar-controls').evaluate((slot) => [...slot.querySelectorAll('.race-actions, [role=switch], button[lang]')].map((e) => (e.classList.contains('race-actions') ? 'actions' : e.getAttribute('role') === 'switch' ? 'switch' : e.textContent)));
+    expect(order.slice(0, 3)).toEqual(['actions', 'switch', 'VI']);
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', 'true');
+    await evidence(page, 'arena-newyear-still-switch-on-vi');
     await setLang(page, 'en');
-    await expect(still(page)).toHaveText('Still scenery');
+    await expect(page.getByRole('switch', { name: 'Still scenery' })).toBeVisible();
     await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
     await flowIs(page, /Rules|Assembly/, 10_000);
     if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await toReady(page, names(3), 30);
-    await expect(still(page)).toHaveAttribute('aria-pressed', 'true'); // in memory for later races
+    await expect(still(page)).toHaveAttribute('aria-checked', 'true'); // held for the session
     await page.reload();
     await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await toReady(page, names(3), 30);
-    await expect(still(page)).toHaveAttribute('aria-pressed', 'false'); // a reload resets it
-    // under Normal the toggle is not rendered
+    await expect(still(page)).toHaveAttribute('aria-checked', 'false'); // a reload resets it
     await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
     await flowIs(page, /Rules|Assembly/, 10_000);
     if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
@@ -111,16 +121,19 @@ test.describe('toggle', () => {
     await expect(still(page)).toBeHidden();
   });
 
-  test('toggle: under reduced motion it shows pressed and disabled, with the reason as its tooltip', async ({ page }) => {
+  test('toggle: under reduced motion it shows on and disabled, with the device note in both languages', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await routeLayers(page);
     await openApp(page, { today: '2027-01-10' });
     await toReady(page, names(3), 30);
-    await expect(still(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(still(page)).toHaveAttribute('aria-checked', 'true');
     await expect(still(page)).toHaveAttribute('aria-disabled', 'true');
-    await expect(still(page)).toHaveAttribute('title', /giảm chuyển động/);
+    await expect(still(page)).toHaveAttribute('title', 'Thiết bị đang bật giảm chuyển động');
+    await expect(still(page)).toHaveAccessibleDescription('Thiết bị đang bật giảm chuyển động');
     await still(page).dispatchEvent('click'); // aria-disabled: Playwright will not click it, a press does nothing
-    await expect(still(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(still(page)).toHaveAttribute('aria-checked', 'true');
+    await setLang(page, 'en');
+    await expect(still(page)).toHaveAttribute('title', 'Reduced motion is on in your device settings');
   });
 });
 

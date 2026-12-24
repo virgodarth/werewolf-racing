@@ -15,30 +15,32 @@ export const flowIs = (page: Page, flow: string | RegExp, timeout = 30_000) => e
 export const E2E_TODAY = process.env.E2E_TODAY ?? '2026-12-20';
 
 /**
- * A-692, A-711: fakes Date only, at local noon of `day`, before the page loads, so the date default (FR-211) sees that
- * day; stays across reloads. Not page.clock: installing it replaces `performance` with a fake whose `memory` is a
- * function, so heapAfterGc read null and app-cycles TC-13 and TC-20 failed (measured at cccbaff).
+ * A-692, ruling V3-1: fakes Date only, from `day` (YYYY-MM-DD at local noon, or a local YYYY-MM-DDTHH:MM:SS) and
+ * advancing with real elapsed time, before the page loads, so the date default (FR-211) sees that day; stays across
+ * reloads. Not page.clock: installing it replaces `performance` with a fake whose `memory` is a function, so
+ * heapAfterGc read null and app-cycles TC-13 and TC-20 failed (measured at cccbaff).
  */
 export const pinToday = (page: Page, day: string) =>
   page.addInitScript((at: number) => {
     const Real = Date;
+    const offset = at - Real.now();
     class Pinned extends Real {
       constructor(...a: unknown[]) {
-        if (a.length === 0) super(at);
+        if (a.length === 0) super(Real.now() + offset);
         else super(...(a as [number]));
       }
       static override now(): number {
-        return at;
+        return Real.now() + offset;
       }
     }
     (globalThis as { Date: DateConstructor }).Date = Pinned as unknown as DateConstructor;
-  }, new Date(`${day}T12:00:00`).getTime());
+  }, new Date(day.includes('T') ? day : `${day}T12:00:00`).getTime());
 
 export interface OpenOptions {
   query?: string;
   roster?: string;
   rules?: 'continue' | 'keep';
-  /** Overrides the E2E_TODAY pin (a case that asserts the default sets its own day). */
+  /** Overrides the E2E_TODAY pin (a case that asserts the default sets its own day); YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS. */
   today?: string;
 }
 

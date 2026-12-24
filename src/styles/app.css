@@ -831,6 +831,14 @@ button {
   padding: 0 14px;
   white-space: nowrap;
 }
+/* WI-20261223-02 FR-293: the still switch, at least 44 x 44 (ruling V3-4); on shows as pressed */
+.still-btn {
+  min-width: var(--size-target);
+}
+.still-btn[aria-checked='true'] {
+  background: var(--color-plate-2);
+  color: #fff;
+}
 .finished-chip {
   padding: 4px 10px;
   border-radius: var(--radius-plate);

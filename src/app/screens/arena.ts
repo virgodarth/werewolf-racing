@@ -84,9 +84,9 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   cardRole.dataset.testid = 'winner-role';
   card.append(cardHead, cardName, cardRole);
 
-  // WI-20261223-02 A-790 (WCAG 2.2.2), ruling (3): "Cảnh tĩnh" / "Still scenery" beside the toggles, only under a theme
-  // with ornaments (New Year); pressed, every scenery animation stands still while the race runs on. In memory only:
-  // it stays for later races and resets on reload. Under reduced motion it shows pressed and disabled, with the reason.
+  // WI-20261223-02 FR-293, AC-FE-47 (WCAG 2.2.2; design spec 2.1): "Cảnh tĩnh" / "Still scenery", a switch in the top bar
+  // between Stop race and VI/EN, only under a theme with ornaments (New Year); on, every scenery animation stands still
+  // while the race runs on. Session only. Under reduced motion it shows on and disabled, with the device note (V2-N04).
   let stillOn = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const still = texts.bind(
@@ -97,18 +97,21 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     }),
     'still_scenery',
   );
+  still.setAttribute('role', 'switch');
   still.dataset.testid = 'still-toggle';
+  const stillNote = el('span', 'sr-only');
+  stillNote.id = 'still-reduced-note';
   const renderStill = () => {
-    const on = stillOn || reduced.matches;
-    still.setAttribute('aria-pressed', String(on));
+    still.setAttribute('aria-checked', String(stillOn || reduced.matches));
     if (reduced.matches) {
       still.setAttribute('aria-disabled', 'true');
-      still.title = ctx.strings.still_reduced;
+      still.title = stillNote.textContent = ctx.strings.still_reduced;
+      still.setAttribute('aria-describedby', stillNote.id);
     } else {
-      still.removeAttribute('aria-disabled');
-      still.removeAttribute('title');
+      for (const a of ['aria-disabled', 'title', 'aria-describedby']) still.removeAttribute(a);
+      stillNote.textContent = '';
     }
-    still.hidden = !themeById(ctx.options.get().theme)?.ornament;
+    still.hidden = stillNote.hidden = !themeById(ctx.options.get().theme)?.ornament;
     handle?.setStill(stillOn);
   };
   reduced.addEventListener('change', renderStill);
@@ -183,9 +186,8 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
       host.hidden = false;
       // The race actions sit before the toggles in the arena's controls slot (Q-15).
       if (handle) {
-        handle.controlsSlot.append(actions);
+        handle.controlsSlot.append(actions, still, stillNote); // between Stop race and VI/EN (design spec 2.1)
         ctx.placeToggles(handle.controlsSlot);
-        handle.controlsSlot.append(still); // after VI/EN, sound and fullscreen (A-790)
       }
       renderStill();
       place(s);
