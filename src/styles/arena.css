@@ -636,6 +636,15 @@
 .ar-root[data-flow='FinalStretch'] .ar-banner {
   top: 188px;
 }
+/*
+ * WI-20261223-02 T-FE-57, FR-300 (design spec 2.1 A-786, ruling N-16): under a theme with UI ornaments the lead-change
+ * banner sits under the compact panel's place and ends at or above stage y 160, whether or not the panel shows. Position
+ * only: no restyle here.
+ */
+.ar-root[data-ui-ornament] .ar-banner,
+.ar-root[data-ui-ornament][data-flow='FinalStretch'] .ar-banner {
+  top: 121px;
+}
 /* WI-20261211-01 FR-94: the halfway bridge's "50%" banner chip (22 px display at 1080p), hung from the crossbar */
 .ar-marker.bridge {
   top: -18px;

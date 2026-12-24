@@ -311,3 +311,35 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
   );
   for (const r of rows) expect(r.drawn, `${r.theme} seed ${r.seed} drew runners`).toBeGreaterThan(10);
 });
+
+// AC-FE-48 (T-FE-57, FR-300, design spec 2.1 A-786, ruling N-16): under New Year the lead-change banner ends at or above
+// stage y 160 whether or not the FinalStretch panel shows; under Normal it stays where it was (top 56).
+test.describe('banner-place', () => {
+  /** The banner's box in stage px. */
+  const bannerBox = (page: Page) =>
+    page.evaluate(() => {
+      const stage = document.querySelector('.ar-stage')!.getBoundingClientRect();
+      const b = document.querySelector('.ar-banner')!.getBoundingClientRect();
+      const k = 720 / stage.height;
+      return { top: (b.top - stage.top) * k, bottom: (b.bottom - stage.top) * k };
+    });
+  for (const [theme, day] of [['newyear', '2027-01-10'], ['normal', '2027-02-21']] as const) {
+    test(`banner-place: ${theme}: the lead-change banner's place, in a race and in the final stretch`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await openApp(page, { today: day, query: '?seed=3' });
+      await toReady(page, names(8), 30);
+      await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+      await expect(page.locator('.ar-banner')).toBeVisible({ timeout: 20_000 });
+      const racing = await bannerBox(page);
+      if (theme === 'newyear') {
+        expect(racing.bottom).toBeLessThanOrEqual(160.5);
+        expect(racing.top).toBeGreaterThan(116); // under the compact panel's place
+      } else expect(racing.top).toBeCloseTo(56, 0);
+      // in the final stretch a banner shows only on a lead change, so its CSS place is read: the same height, its top
+      await flowIs(page, 'FinalStretch', 40_000);
+      const top = await page.locator('.ar-banner').evaluate((b) => parseFloat(getComputedStyle(b).top));
+      if (theme === 'newyear') expect(top + (racing.bottom - racing.top)).toBeLessThanOrEqual(160.5);
+      else expect(top).toBeCloseTo(188, 0);
+    });
+  }
+});

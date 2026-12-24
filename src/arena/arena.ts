@@ -941,6 +941,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       residency.reset();
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
+      root.toggleAttribute('data-ui-ornament', !!t.ornament); // FR-300, A-796: the banner's lowered-horizon place (arena.css)
       if (names) overlay.setStrings(withLocNames(text.strings, t, text.lang), text.lang);
     },
     destroy() {
