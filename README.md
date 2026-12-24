@@ -190,7 +190,7 @@ The only sound in the game is the `.mp3` file that the host picks in the "Race m
 
 ### Race music
 
-The dropdown lists one track for each `.mp3` in `public/music/`, in the order the build prints them (by label). The first track is selected at every page load. With the folder as shipped it lists "North Pole GP", "Werewolf Howl" and "Werewolf Start". The tracks are Virgo's own files, which he made, commissioned or holds the licence for. The app names no performer and no recording.
+The dropdown lists one track for each `.mp3` in `public/music/`, in the order the build prints them: "North Pole GP" first, then the others by label. The first track is selected at every page load. With the folder as shipped it lists "North Pole GP", "Nastelbom Jingle Bells 647253", "Werewolf Howl" and "Werewolf Start". The tracks are Virgo's own files, which he made, commissioned or holds the licence for. The app names no performer and no recording.
 
 - The default track's file is fetched once when the page opens, with a plain GET, and decoded in the browser after the first tap. A track you pick later is fetched when you pick it. The setup screen shows "Loading music…" meanwhile, and Start stays enabled.
 - The music starts at GO and plays on through the final stretch, Verification, the podium and the results. It stops only on a confirmed stop, "Race again" or "New race", and fades out within 200 ms.
