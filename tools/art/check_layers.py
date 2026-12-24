@@ -2,7 +2,7 @@
 """Check the New Year market layers and animation sheets (WI-20261223-02 AC-FE-38, AC-FE-39).
 
 Usage:
-  check_layers.py <bg dir> <anim dir> [--tag-band 0.99] [--max-layer N] [--max-layers N] [--max-sheets N] [--max-all N]
+  check_layers.py <bg dir> <anim dir> [--tag-band 0.99] [--exports DIR] [--max-layer N] [--max-layers N] [--max-sheets N] [--max-all N]
   check_layers.py --self-test
 
 <bg dir> holds index.json (a JSON array of the listed settings, e.g. ["s1"]) and one folder per listed setting:
@@ -13,14 +13,16 @@ files, parts.json and provenance.json. Files are at 1080p: 1.5 x the design spec
 anchors.json (FAQ Q-13), stage px, x within the setting's tile, y on the stage:
   {"tileWidth": W, "sun": [{"x", "y"}], "cloud": [...], "lantern": [...], "branch": [{"x", "y", "kind"}],
    "awning": [...], "crowd": [{"x", "y", "variant"}], "lionLane": [{"y"}]}
-with sun at y 84, clouds y 52 to 84, lanterns 112 to 150, branches 96 to 248 (kind peach, mai or kumquat),
-awnings 150 to 166, crowd feet on y 246 and the lion lane on y 258.
+with the sun at y 76, clouds y 52 to 72, lanterns 78 to 110, branches 72 to 168 (kind peach, mai or kumquat),
+awnings 100 to 112, crowd feet on y 166 and the lion lane on y 170 (design spec 2.1, the lowered horizon).
 
-anim/parts.json: {"crowd": ["crowd.webp"], "lion": [...], "awnings": [...], "lanterns": [...], "branches": [...],
-"sunClouds": [...], "petals": [...], "sparkles": [...], "lixi": [...]}; every .webp of the folder is in one part.
+anim/parts.json under the run-ledger keys crowd, lanterns, branches, awnings, sun, clouds, lion; every .webp of the
+folder is in one part (petals, sparkles and lì xì are code-drawn, A-822).
 
-provenance.json: {"files": [{"file", "model", "prompt_sha256", "date", "file_sha256", "plate", ...}]}, one entry per
-.webp, "plate" saying the plate was a style reference only (FR-264, BR-52).
+provenance.json: {"files": [{"file", "route", "artboard", "export_sha256", "date", "file_sha256", "plate", ...}]}, one
+entry per .webp (FR-264 revision 3.1): route the Claude Design route, the artboard id, the exported PNG's sha256 (checked
+against the PNG under --exports DIR/<setting or anim>/<name>.png), the date, and "plate" saying the plate was a style
+reference only and not traced (BR-52). layer_export.py writes these entries.
 
 Fails: a layer over 4,096 px wide, not its band height, or over 250,000 B; layers over 2,500,000 B, sheets over
 1,000,000 B, all over 3,500,000 B (the --max figures when the gate changes them); a part over its §4a byte line;
@@ -51,14 +53,20 @@ REF = next((r / "docs/delivery/WI-20261223-02/design/reference" for r in (sp.REP
             if (r / "docs/delivery/WI-20261223-02/design/reference").is_dir()),
            sp.REPO / "docs/delivery/WI-20261223-02/design/reference")
 REFERENCES = ("virgo-tet-market-plate.webp", "virgo-tet-market-mockup.webp")
-HEIGHTS = {"far-sky": 222, "far-roofs": 222, "far": 222, "mid": 228, "fence": 64, "near": 56}
+# 1080p bands at the lowered horizon (FR-262, FR-300, design spec 2.1): far 72 to 210, mid 108 to 272 (its art reaches the
+# track behind the fence, run-ledger fence-gap ruling), fence 208 to 272 (64 px, ruling on OQ-1), near 928 to 984
+HEIGHTS = {"far-sky": 138, "far-roofs": 138, "far": 138, "mid": 164, "fence": 64, "near": 56}
+MID_OPAQUE_FROM = 144  # mid rows 144 to 163 (1080p y 252 to 272, behind the fence below its rail) are opaque
+ROOF_CLEAR_ROWS = 98   # far-roofs rows 0 to 97: stage y 48 to 113, the sky band kept clear over 60% of the width (A-762)
+TAG_BAND = (100, 181.3)  # stage y where tags sit over the scenery at the lowered horizon (design spec 2.1)
 PAIR, SINGLE = ("far-sky", "far-roofs", "mid", "fence", "near"), ("far", "mid", "fence", "near")
 MAX_W, MAX_LAYER, MAX_LAYERS, MAX_SHEETS, MAX_ALL = 4096, 250_000, 2_500_000, 1_000_000, 3_500_000  # NFR-130, NFR-131
-PART_MAX = {"crowd": 300_000, "lanterns": 40_000, "petals": 10_000, "sparkles": 5_000, "branches": 150_000,
-            "awnings": 60_000, "sunClouds": 60_000, "lion": 150_000, "lixi": 20_000}  # §4a
-BANDS = {"sun": (84, 84), "cloud": (52, 84), "lantern": (112, 150), "branch": (96, 248), "awning": (150, 166),
-         "crowd": (246, 246), "lionLane": (258, 258)}
-PROV_FIELDS = ("model", "prompt_sha256", "date", "file_sha256", "plate")
+PART_MAX = {"crowd": 300_000, "lanterns": 40_000, "branches": 150_000, "awnings": 60_000, "sun": 60_000, "clouds": 60_000,
+            "lion": 150_000}  # §4a; run-ledger keys; petals, sparkles and lì xì are code-drawn (A-822)
+SUN_CLOUDS_MAX = 60_000  # sun and clouds share one line
+BANDS = {"sun": (76, 76), "cloud": (52, 72), "lantern": (78, 110), "branch": (72, 168), "awning": (100, 112),
+         "crowd": (166, 166), "lionLane": (170, 170)}  # design spec 2.1, stage px
+PROV_FIELDS = ("route", "artboard", "export_sha256", "date", "file_sha256", "plate")  # FR-264 revision 3.1
 TILE_STEP = 40      # mean absolute RGBA step between the last and first column, out of 255
 CLEAR_SHARE = 0.60  # A-762
 HASH_MIN = 10       # A-797
@@ -84,7 +92,7 @@ def ref_hashes() -> dict[str, int]:
     return {n: dhash(Image.open(REF / n)) for n in REFERENCES if (REF / n).is_file()}
 
 
-def check_provenance(folder: Path) -> list[str]:
+def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
     pf = folder / "provenance.json"
     try:
         entries = {e.get("file"): e for e in json.loads(pf.read_text(encoding="utf-8"))["files"]}
@@ -99,8 +107,14 @@ def check_provenance(folder: Path) -> list[str]:
         errs += [f"{folder.name}/{f.name} provenance lacks {k}" for k in PROV_FIELDS if not e.get(k)]
         if e.get("file_sha256") and e["file_sha256"] != sha(f):
             errs.append(f"{folder.name}/{f.name} file_sha256 differs")
-        if "style reference only" not in str(e.get("plate", "")):
-            errs.append(f"{folder.name}/{f.name} provenance does not say the plate was a style reference only")
+        if not all(w in str(e.get("plate", "")) for w in ("style reference only", "not traced")):
+            errs.append(f"{folder.name}/{f.name} provenance does not say the plate was a style reference only and not traced")
+        if "Claude Design" not in str(e.get("route", "")):
+            errs.append(f"{folder.name}/{f.name} provenance route is not Claude Design (A-840)")
+        if exports is not None:
+            png = exports / folder.name / f"{f.stem}.png"
+            if not png.is_file() or sha(png) != e.get("export_sha256"):
+                errs.append(f"{folder.name}/{f.name} export_sha256 does not match {png}")
     return errs
 
 
@@ -129,8 +143,8 @@ def check_anchors(folder: Path, tile_stage: float) -> list[str]:
 
 
 def tag_share(mid: Image.Image, fence: Image.Image) -> float:
-    """Share of opaque tag-band pixels (stage y 196 to 261) outside the luminance band that defeats the rim."""
-    band = mid.convert("RGBA").crop((0, round((196 - 96) * 1.5), mid.width, mid.height))
+    """Share of opaque tag-band pixels (TAG_BAND) outside the luminance band that defeats the rim."""
+    band = mid.convert("RGBA").crop((0, round((TAG_BAND[0] - 72) * 1.5), mid.width, mid.height))
     px = [p for img in (band, fence.convert("RGBA")) for p in img.get_flattened_data() if p[3] >= 128]
     if not px:
         return 1.0
@@ -138,7 +152,7 @@ def tag_share(mid: Image.Image, fence: Image.Image) -> float:
     return 1 - bad / len(px)
 
 
-def check(bg: Path, anim: Path, tag_band: float | None, caps: dict) -> list[str]:
+def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Path | None = None) -> list[str]:
     errs, refs = [], ref_hashes()
     try:
         listed = json.loads((bg / "index.json").read_text(encoding="utf-8"))
@@ -173,18 +187,22 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict) -> list[str]
             for rn, h in refs.items():
                 if (d := bin(dhash(im) ^ h).count("1")) < HASH_MIN:
                     errs.append(f"{s}/{n}.webp is {d} bits from {rn} (A-797)")
+        if (mid := ims.get("mid")) is not None and mid.height == HEIGHTS["mid"]:
+            band = mid.getchannel("A").crop((0, MID_OPAQUE_FROM, mid.width, mid.height))
+            if band.getextrema()[0] < 255:
+                errs.append(f"{s}/mid.webp is not opaque in rows {MID_OPAQUE_FROM} to {mid.height - 1} behind the fence (run-ledger ruling)")
         if (fence := ims.get("fence")) is not None:
             box = fence.getchannel("A").getbbox()
             if not box or box[3] != fence.height:
                 errs.append(f"{s}/fence.webp bottom edge is off the track line (lowest opaque row {box[3] - 1 if box else None})")
         if (roofs := ims.get("far-roofs")) is not None:
-            a = roofs.getchannel("A").crop((0, 0, roofs.width, round(64 * 1.5)))
+            a = roofs.getchannel("A").crop((0, 0, roofs.width, ROOF_CLEAR_ROWS))
             cols = [max(a.crop((x, 0, x + 1, a.height)).get_flattened_data()) == 0 for x in range(a.width)]
             if (share := sum(cols) / len(cols)) < CLEAR_SHARE:
-                errs.append(f"{s}/far-roofs.webp clear over {share:.0%} of its width in y 48 to 112, under 60% (A-762)")
+                errs.append(f"{s}/far-roofs.webp clear over {share:.0%} of its width in y 48 to 113, under 60% (A-762)")
         widths = {im.width for im in ims.values()}
         errs += check_anchors(folder, max(widths) / 1.5 if widths else 0)
-        errs += check_provenance(folder)
+        errs += check_provenance(folder, exports)
         if "mid" in ims and "fence" in ims:
             share = tag_share(ims["mid"], ims["fence"])
             print(f"{s} tag-band share {share:.2%}")
@@ -213,8 +231,11 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict) -> list[str]
         n = sum((anim / f).stat().st_size for f in files if (anim / f).is_file())
         if n > PART_MAX[part]:
             errs.append(f"anim part {part} is {n} B, over its line {PART_MAX[part]}")
+    sc = sum((anim / f).stat().st_size for k in ("sun", "clouds") for f in parts.get(k, ()) if (anim / f).is_file())
+    if sc > SUN_CLOUDS_MAX:
+        errs.append(f"anim parts sun and clouds are {sc} B together, over {SUN_CLOUDS_MAX}")
     if anim.is_dir():
-        errs += check_provenance(anim)
+        errs += check_provenance(anim, exports / "anim" if exports else None)
     print(f"layers {layer_total} B, sheets {sheet_total} B, all {layer_total + sheet_total} B")
     for label, n, cap in (("layers", layer_total, caps["layers"]), ("sheets", sheet_total, caps["sheets"]),
                           ("all", layer_total + sheet_total, caps["all"])):
@@ -232,7 +253,7 @@ def self_test() -> int:
         ok &= bool(cond)
 
     caps = {"layer": MAX_LAYER, "layers": MAX_LAYERS, "sheets": MAX_SHEETS, "all": MAX_ALL}
-    plate_note = "the plate was attached as a style reference only (A-751)"
+    plate_note = "the plate sat on a separate reference artboard: a style reference only, not traced (FR-265)"
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         bg, anim = t / "bg", t / "anim"
@@ -246,10 +267,13 @@ def self_test() -> int:
             h = HEIGHTS[name]
             if im is None:
                 im = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+                top = ROOF_CLEAR_ROWS + 2 if name == "far-roofs" else h // 2
                 for x in range(0, W, 40):  # a pattern that repeats every 40 px, so the tile is seamless
-                    im.paste((150 + x % 80, 90, 60, 255), (x + 10, h // 2, x + 30, h))
+                    im.paste((150 + x % 80, 90, 60, 255), (x + 10, top, x + 30, h))
                 if name in ("far-sky", "near", "far"):
                     im.paste((230, 170, 150, 255), (0, 0, W, h // 2))
+                if name == "mid":  # the house fronts reach the track, opaque behind the fence
+                    im.paste((150, 100, 70, 255), (0, MID_OPAQUE_FROM - 30, W, h))
             im.save(s1 / f"{name}.webp", lossless=True)
 
         for n in PAIR:
@@ -257,12 +281,13 @@ def self_test() -> int:
 
         def provenance(folder):
             (folder / "provenance.json").write_text(json.dumps({"files": [
-                {"file": f.name, "model": "codex-image_gen", "prompt_sha256": "a" * 64, "date": "2026-12-23",
-                 "file_sha256": sha(f), "plate": plate_note} for f in sorted(folder.glob("*.webp"))]}))
+                {"file": f.name, "route": "Claude Design (ui-ux-designer-agent)", "artboard": f"s1-{f.stem}",
+                 "export_sha256": "a" * 64, "date": "2026-12-24", "file_sha256": sha(f), "plate": plate_note}
+                for f in sorted(folder.glob("*.webp"))]}))
 
-        anchors = {"tileWidth": W / 1.5, "sun": [{"x": 400, "y": 84}], "cloud": [{"x": 100, "y": 60}],
-                   "lantern": [{"x": 50, "y": 120}], "branch": [{"x": 300, "y": 180, "kind": "mai"}],
-                   "awning": [{"x": 200, "y": 160}], "crowd": [{"x": 120, "y": 246, "variant": 0}], "lionLane": [{"y": 258}]}
+        anchors = {"tileWidth": W / 1.5, "sun": [{"x": 400, "y": 76}], "cloud": [{"x": 100, "y": 60}],
+                   "lantern": [{"x": 50, "y": 90}], "branch": [{"x": 300, "y": 120, "kind": "mai"}],
+                   "awning": [{"x": 200, "y": 105}], "crowd": [{"x": 120, "y": 166, "variant": 0}], "lionLane": [{"y": 170}]}
         (s1 / "anchors.json").write_text(json.dumps(anchors))
         provenance(s1)
         Image.new("RGBA", (96 * 6, 72), (200, 40, 40, 255)).save(anim / "crowd.webp", lossless=True)
@@ -270,11 +295,11 @@ def self_test() -> int:
         (anim / "parts.json").write_text(json.dumps({"crowd": ["crowd.webp"], "lanterns": ["lantern.webp"]}))
         provenance(anim)
 
-        def errs(tag=None, c=caps):
+        def errs(tag=None, c=caps, exports=None):
             import contextlib
             import io
             with contextlib.redirect_stdout(io.StringIO()):
-                return check(bg, anim, tag, c)
+                return check(bg, anim, tag, c, exports)
 
         expect(f"a good S1 and two sheets pass {errs()}", errs() == [])
 
@@ -295,18 +320,27 @@ def self_test() -> int:
         seam = Image.new("RGBA", (W, 56), (40, 140, 60, 255))
         seam.paste((240, 200, 220, 255), (W - 30, 0, W, 56))
         case("edges that do not tile", "do not tile", lambda: (layer("near", seam), provenance(s1)), restore)
-        roofs = Image.new("RGBA", (W, 222), (150, 70, 50, 255))
+        roofs = Image.new("RGBA", (W, HEIGHTS["far-roofs"]), (150, 70, 50, 255))
         case("far roofs filling the sky", "under 60%", lambda: (layer("far-roofs", roofs), provenance(s1)), restore)
         keep_a = (s1 / "anchors.json").read_text()
         case("anchors missing a kind", "has no lionLane", lambda: (s1 / "anchors.json").write_text(json.dumps(
             {k: v for k, v in anchors.items() if k != "lionLane"})), lambda: (s1 / "anchors.json").write_text(keep_a))
         case("an anchor out of band", "lantern[0] y 200", lambda: (s1 / "anchors.json").write_text(json.dumps(
             {**anchors, "lantern": [{"x": 50, "y": 200}]})), lambda: (s1 / "anchors.json").write_text(keep_a))
+        gap = Image.new("RGBA", (W, HEIGHTS["mid"]), (150, 100, 70, 255))
+        gap.paste((0, 0, 0, 0), (0, MID_OPAQUE_FROM + 4, 40, MID_OPAQUE_FROM + 8))
+        case("a mid layer with a hole behind the fence", "not opaque", lambda: (layer("mid", gap), provenance(s1)), restore)
+        case("provenance from another route", "not Claude Design", lambda: (s1 / "provenance.json").write_text(
+            (s1 / "provenance.json").read_text().replace("Claude Design (ui-ux-designer-agent)", "codex-cli")),
+             lambda: provenance(s1))
+        ex = t / "exports"
+        (ex / "s1").mkdir(parents=True)
+        case("an export whose sha256 differs from provenance", "export_sha256", lambda: None, lambda: None, exports=ex)
         keep_p = (s1 / "provenance.json").read_text()
         case("provenance without the plate note", "style reference only", lambda: (s1 / "provenance.json").write_text(
-            keep_p.replace("style reference only", "used")), lambda: (s1 / "provenance.json").write_text(keep_p))
+            keep_p.replace("not traced", "used")), lambda: (s1 / "provenance.json").write_text(keep_p))
         case("provenance without a date", "lacks date", lambda: (s1 / "provenance.json").write_text(
-            keep_p.replace('"date": "2026-12-23"', '"date": ""')), lambda: (s1 / "provenance.json").write_text(keep_p))
+            keep_p.replace('"date": "2026-12-24"', '"date": ""')), lambda: (s1 / "provenance.json").write_text(keep_p))
         keep_parts = (anim / "parts.json").read_text()
         case("a sheet in no part", "in no part", lambda: (anim / "parts.json").write_text('{"crowd": ["crowd.webp"]}'),
              lambda: (anim / "parts.json").write_text(keep_parts))
@@ -315,12 +349,12 @@ def self_test() -> int:
         Image.new("RGBA", (24, 33), (210, 40, 50, 255)).save(anim / "lantern.webp", lossless=True)
         provenance(anim)
         case("totals over the gate's figure", "layers", lambda: None, lambda: None, c={**caps, "layers": 10})
-        grey = Image.new("RGBA", (W, 228), (0, 0, 0, 0))
-        grey.paste((112, 112, 112, 255), (0, 150, W, 228))  # luminance 0.162: in the band the rim cannot beat
+        grey = Image.new("RGBA", (W, HEIGHTS["mid"]), (0, 0, 0, 0))
+        grey.paste((112, 112, 112, 255), (0, 42, W, HEIGHTS["mid"]))  # luminance 0.162: in the band the rim cannot beat
         case("a tag band under 99%", "tag-band share", lambda: (layer("mid", grey), provenance(s1)), restore, tag=0.99)
         expect("the plate hash rule finds the plate itself", (REF / REFERENCES[0]).is_file()
                and bin(dhash(Image.open(REF / REFERENCES[0])) ^ ref_hashes()[REFERENCES[0]]).count("1") == 0)
-        plate = Image.open(REF / REFERENCES[0]).convert("RGBA").resize((W, 222))
+        plate = Image.open(REF / REFERENCES[0]).convert("RGBA").resize((W, HEIGHTS["far-sky"]))
         case("a layer that is the plate resized", "bits from virgo-tet-market-plate", lambda: (layer("far-sky", plate),
                                                                                          provenance(s1)), restore)
         (bg / "index.json").write_text('["s9"]')
@@ -334,6 +368,7 @@ def main(argv=None) -> int:
     ap.add_argument("bg", nargs="?", type=Path)
     ap.add_argument("anim", nargs="?", type=Path)
     ap.add_argument("--tag-band", type=float)
+    ap.add_argument("--exports", type=Path)
     ap.add_argument("--max-layer", type=int, default=MAX_LAYER)
     ap.add_argument("--max-layers", type=int, default=MAX_LAYERS)
     ap.add_argument("--max-sheets", type=int, default=MAX_SHEETS)
@@ -346,7 +381,7 @@ def main(argv=None) -> int:
         ap.print_usage(sys.stderr)
         return 2
     errs = check(a.bg, a.anim, a.tag_band,
-                 {"layer": a.max_layer, "layers": a.max_layers, "sheets": a.max_sheets, "all": a.max_all})
+                 {"layer": a.max_layer, "layers": a.max_layers, "sheets": a.max_sheets, "all": a.max_all}, a.exports)
     for e in errs:
         print(e)
     print("PASS" if not errs else f"FAIL {len(errs)}")
