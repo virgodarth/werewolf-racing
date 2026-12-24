@@ -247,7 +247,7 @@ def item_options(rid: str, row: dict, g: dict) -> list[tuple[str, str]]:
 
 
 def row_line(rid: str, row: dict) -> str:
-    keys = ("head", "torso", "fore_f", "root", "item")
+    keys = ("head", "torso", "fore_f", "root", "item", "item2")
     tr = "; ".join(f"{k} {row['transforms'][k]}" for k in keys if k in row["transforms"])
     m, seat, aura = row.get("mount") or "none", _f(row["seat"]) if row.get("seat") else "-", row.get("aura") or "none"
     return (f"| {rid} | {' | '.join(row['parts'])} | {tr} | {row['scale']:.2f} | {m} | {seat} | {aura} | {_f(row['eye'])} | "

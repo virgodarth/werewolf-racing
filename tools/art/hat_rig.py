@@ -22,7 +22,9 @@ holds a prop bone (the signature prop). The part ids are recorded as data-kit-pa
 Visible item (run-ledger ruling 2026-12-24): a 13th column, Item, adds one non-covering item where the leave-out rule
 leaves fewer than 2 parts or only small ones: hd-lixi or hd-lantern in the back hand (fore_b, behind the body),
 pt-goat or pt-lantern on root (only when Pet is none), or hw-blossompin behind the head; its transform is
-"item translate(...)" in Transforms; recorded as data-kit-item. theme_gates.py --check-visible measures it.
+"item translate(...)" in Transforms; recorded as data-kit-item. "Try harder" (Virgo, kit gate 3): up to 2 items,
+"A + B", the second's transform "item2 translate(...)"; `hd-lixi@waist` or `hd-lantern@waist` hangs at the waist
+(hips, z 32), and `pt-lantern@float` is the lantern companion floating beside a pet. theme_gates.py --check-visible measures it.
 
 Copies the rig, optionally scales the whole figure by F (0.90 to 1.00) about the rig's data-anchor, so the
 feet stay on the ground line (y = 120 in the packed cell, FR-49), then inserts the one `santa-hat` group of
@@ -53,7 +55,11 @@ PART_Z = {"head": "49", "torso": "38", "fore_f": "58", "root": "55"}  # neck pie
 # visible item (run-ledger ruling 2026-12-24): one non-covering Tết item where the leave-out rule leaves too little
 ITEM_PARTS = ("hd-lixi", "hd-lantern", "pt-goat", "pt-lantern", "hw-blossompin")
 ITEM_BONE = {"hd": "fore_b", "pt": "root", "hw": "head"}
-ITEM_Z = {"fore_b": "6", "root": "55", "head": "39"}  # back hand over the back arm (5), under the body (30); pin under the head (40)
+ITEM_Z = {"fore_b": "6", "root": "55", "head": "39", "hips": "32"}  # back hand over the back arm (5), under the body (30);
+# pin under the head (40); waist over the body's slots (30, 31), under the head, the front leg (50) and the front arm (60)
+ITEM_SLOT = {"back": "fore_b", "pet": "root", "pin": "head", "waist": "hips", "float": "root"}
+SLOT_PARTS = {"waist": ("hd-lixi", "hd-lantern"), "float": ("pt-lantern",)}  # float: the lantern companion beside a pet  # "Try harder" (kit gate 3): @waist, 2 items
+MAX_ITEMS = 2
 HAT_ID = "santa-hat"
 HAT_Z = "49"  # above every head slot (head slots use 40 to 46), below the front arm (60)
 MIN_SCALE = 0.90
@@ -159,14 +165,16 @@ def _write(svg: ET.Element, out: Path, comment: str) -> None:
     out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
 
 
-def _add_item(svg: ET.Element, pid: str, transform: str) -> None:
-    """The ruling's visible item: a lì xì or lantern in the back hand, a Goat or lantern pet, or a blossom pin behind
-    the head. Refuses another item, a second pet, and a back hand that holds a prop."""
-    if pid not in ITEM_PARTS:
-        raise ValueError(f"item {pid} is not one of {', '.join(ITEM_PARTS)}")
-    bone = ITEM_BONE[pid[:2]]
+def _add_item(svg: ET.Element, entry: str, transform: str) -> None:
+    """The ruling's visible item: a lì xì or lantern in the back hand (or, as `@waist`, hung at the waist), a Goat or
+    lantern pet, or a blossom pin behind the head. Refuses a second pet, a back hand that holds a prop, a part twice."""
+    pid, _, slot = entry.partition("@")
+    if pid not in ITEM_PARTS or (slot and pid not in SLOT_PARTS.get(slot, ())):
+        raise ValueError(f"item {entry} is not one of {', '.join(ITEM_PARTS)} (@waist: {SLOT_PARTS['waist']}, "
+                         f"@float: {SLOT_PARTS['float']})")
+    bone = ITEM_SLOT[slot] if slot else ITEM_BONE[pid[:2]]
     b = bone_of(svg, bone)
-    if bone == "root" and any((g.get("id") or "").startswith("kit-pt-") for g in b):
+    if bone == "root" and slot != "float" and any((g.get("id") or "").startswith("kit-pt-") for g in b):
         raise ValueError(f"the row already has a pet; {pid} cannot be its item")
     if bone == "fore_b" and (props := [g.get("id") for g in b.iter(_q("g")) if g is not b and g.get("data-pivot") is not None]):
         raise ValueError(f"fore_b holds the prop {', '.join(props)}; the item cannot go in the back hand")
@@ -176,11 +184,10 @@ def _add_item(svg: ET.Element, pid: str, transform: str) -> None:
     g.set("data-z", ITEM_Z[bone])
     g.set("transform", transform)
     b.append(g)
-    svg.set("data-kit-item", pid)
 
 
 def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: float, src: Path,
-             item: tuple[str, str] | None = None) -> None:
+             item: list[tuple[str, str]] | None = None) -> None:
     if not MIN_SCALE <= rig_scale <= 1.0:
         raise ValueError(f"rig scale {rig_scale} outside {MIN_SCALE:.2f} to 1.00 (FR-216)")
     if any((g.get("id") or "").startswith("kit-") for g in svg.iter(_q("g"))):
@@ -201,8 +208,10 @@ def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: flo
         g.set("transform", transform)
         b.append(g)
         ids[bone] = pid
-    if item is not None:
-        _add_item(svg, *item)
+    for entry, transform in item or []:
+        _add_item(svg, entry, transform)
+    if item:
+        svg.set("data-kit-item", " + ".join(e for e, _ in item))
     if rig_scale != 1.0:  # after the parts, so they shrink with the body about the feet
         scale_rig(svg, rig_scale)
     svg.set("data-rig-scale", f"{rig_scale:.2f}")
@@ -256,9 +265,13 @@ def build_row(src: Path, out: Path, row: dict, faction: str) -> None:
     if out.exists():
         raise ValueError(f"{out} exists")
     svg = parse(src)
-    if row.get("item") and "item" not in row["transforms"]:
-        raise ValueError(f"item {row['item']} has no 'item translate(...)' in the Transforms cell")
-    item = (row["item"], row["transforms"]["item"]) if row.get("item") else None
+    entries = [e.strip() for e in row["item"].split("+")] if row.get("item") else []
+    if len(entries) > MAX_ITEMS:
+        raise ValueError(f"{len(entries)} items; at most {MAX_ITEMS}")
+    keys = ["item", "item2"][:len(entries)]
+    if any(k not in row["transforms"] for k in keys):
+        raise ValueError(f"item {row['item']} needs {' and '.join(keys)} transforms in the Transforms cell")
+    item = [(e, row["transforms"][k]) for e, k in zip(entries, keys)]
     _add_kit(svg, kit_parts(row), row["scale"], src, item)
     if row.get("aura"):
         _add_aura(svg, row["aura"], faction)
@@ -472,6 +485,40 @@ def self_test() -> int:
             (t / "km5.md").write_text(hdr + line + "\n")
             try:
                 build_row(t / "k.svg", t / f"x{len(name)}.svg", kit_rows(t / "km5.md")["V096"], "VILLAGE")
+                expect(name, False)
+            except ValueError:
+                expect(name, True)
+        # "Try harder" (Virgo, kit gate 3): a second item, and a lì xì or lantern hung at the waist
+        km6 = t / "kits6.md"
+        km6.write_text(hdr + "| V095 | none | none | none | pt-goat | root translate(20 61); item translate(32 34); item2 translate(35 33) | "
+                       "1.00 | none | - | none | 13 | none | hd-lantern + hd-lixi@waist |\n"
+                       "| V094 | none | none | none | pt-goat | root translate(20 61); item translate(32 34); item2 translate(35 33); "
+                       "item3 translate(29 9) | 1.00 | none | - | none | 13 | none | hd-lantern + hd-lixi@waist + hw-blossompin |\n"
+                       "| V093 | none | none | none | pt-goat | root translate(20 61); item translate(32 34); item2 translate(35 33) | "
+                       "1.00 | none | - | none | 13 | none | hd-lantern + hd-lantern@waist |\n")
+        r6 = kit_rows(km6)
+        build_row(t / "kb.svg", t / "w1.svg", r6["V095"], "VILLAGE")
+        w1 = parse(t / "w1.svg")
+        waist = [g for g in bone_of(w1, "hips") if g.get("id") == "kit-hd-lixi"]
+        expect("a second item at the waist goes on hips in front of the body (z 32), both recorded in data-kit-item",
+               len(waist) == 1 and waist[0].get("data-z") == "32" and waist[0].get("transform") == "translate(35 33)"
+               and w1.get("data-kit-item") == "hd-lantern + hd-lixi@waist"
+               and len([g for g in bone_of(w1, "fore_b") if g.get("id") == "kit-hd-lantern"]) == 1)
+        (t / "km7.md").write_text(hdr + "| V092 | none | none | none | pt-goat | root translate(20 61); item translate(32 34); item2 translate(18 44) | "
+                                  "1.00 | none | - | none | 13 | none | hd-lixi + pt-lantern@float |\n"
+                                  "| V091 | none | none | none | pt-lantern | root translate(20 61); item translate(18 44) | "
+                                  "1.00 | none | - | none | 13 | none | pt-goat@float |\n")
+        build_row(t / "kb.svg", t / "f1.svg", kit_rows(t / "km7.md")["V092"], "VILLAGE")
+        fl = [g for g in bone_of(parse(t / "f1.svg"), "root") if g.get("id") == "kit-pt-lantern"]
+        expect("the lantern companion floats beside a Goat pet (@float, on root)", len(fl) == 1 and fl[0].get("transform") == "translate(18 44)")
+        try:
+            build_row(t / "kb.svg", t / "f2.svg", kit_rows(t / "km7.md")["V091"], "VILLAGE")
+            expect("refuses a floating Goat", False)
+        except ValueError:
+            expect("refuses a floating Goat", True)
+        for rid_, name in (("V094", "refuses a third item"), ("V093", "refuses the same part twice")):
+            try:
+                build_row(t / "kb.svg", t / f"w{rid_}.svg", r6[rid_], "VILLAGE")
                 expect(name, False)
             except ValueError:
                 expect(name, True)
