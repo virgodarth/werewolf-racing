@@ -7,7 +7,7 @@
 **Requirements:** `docs/discovery/werewolf-chase/wi-20261223-01/requirements-delta.md` (version 13 delta, accepted by Virgo on 2026-12-23)
 **Extends:** ADR-011 (themes as data) and ADR-007 (scenery by course position), with one exception to ADR-007 for the sleigh. Neither is superseded.
 
-> In the context of Virgo's Christmas "full suite", facing one working day and a Normal look that must stay pixel-identical, we decided for eight part switches in the theme entry, a sleigh placed by elapsed race time from the snapshot, HTML greeting chips, and words and décor handed to three screens only. We neglected a page-wide theme class, an all-canvas build and deferring, to get parts that ship or switch off one by one, accepting another trunk change and one scenery part that moves with race time.
+> In the context of Virgo's Christmas "full suite", facing one working day and a Normal look that must stay pixel-identical, we decided for eight part switches in the theme entry, a sleigh placed by elapsed race time from the snapshot, HTML greeting chips, and words and décor handed to three screens only. We neglected a page-wide theme class, an all-canvas build and deferring, to get parts that ship or switch off one by one, accepting another change to trunk (shared code every race runs) and one scenery part that moves with race time.
 
 ## Context and problem statement
 
