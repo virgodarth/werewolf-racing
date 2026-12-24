@@ -329,7 +329,7 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
   expect(t).toBeLessThanOrEqual(3.8);
 });
 
-test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and a 600 s race', async ({ page }) => {
+test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and the longest preset race (600 s once version 15 adds it)', async ({ page }) => {
   test.skip(!FORCE, 'PERF=1 PERF_FORCE=1 only');
   test.setTimeout(30 * 60_000);
   const layers = await routeAll(page);
@@ -342,7 +342,9 @@ test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and a 600 s race'
   });
   const rows: string[] = [];
   let worst = 0;
-  for (const clock of [60, 600]) {
+  // NFR-132 asks for a 600 s race; this branch's clock presets end at 300 s until version 15 (ADR-014) adds 600 s
+  const LONGEST = Number(process.env.PERF_LONG_CLOCK ?? 300);
+  for (const clock of [60, LONGEST]) {
     await page.goto(`arena.html?n=200&seed=1&clock=${clock}&lang=vi&theme=newyear&force=1`);
     await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
     const t0 = await page.evaluate(() => performance.now());
