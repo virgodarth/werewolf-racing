@@ -55,6 +55,7 @@ export async function fetchStrip(url: string): Promise<Blob> {
 let theme: Theme = normalTheme();
 let generation = 0;
 let index: Promise<ReadonlySet<string>> | null = null;
+let celebrate: Promise<ReadonlySet<string>> | null = null;
 
 /** FR-175: switches the art theme; clears both caches' bytes here (the arena resets its textures). Same theme: no-op. */
 export function setArtTheme(next: Theme): number {
@@ -65,6 +66,7 @@ export function setArtTheme(next: Theme): number {
   failedSet.clear();
   source.clear();
   index = null;
+  celebrate = null;
   return generation;
 }
 
@@ -97,6 +99,7 @@ async function readIndex(folder: string): Promise<ReadonlySet<string>> {
  */
 function listed(): Promise<ReadonlySet<string>> {
   if (theme.folder === NORMAL_FOLDER) return Promise.resolve(new Set());
+  void celebrateListed(); // AC-FE-49: read with index.json at the pick
   const { folder } = theme;
   const g = generation;
   index ??= readIndex(folder)
@@ -107,6 +110,22 @@ function listed(): Promise<ReadonlySet<string>> {
     );
   return index;
 }
+
+/**
+ * WI-20261223-02 FR-286, AC-FE-49: the theme folder's celebrate.json, the roles whose podium celebrate clip passed its
+ * gate; read once per pick. A missing or bad file lists none, with no notice. Only a theme with UI ornaments has the clip
+ * (so the other themes' podiums make no extra request).
+ */
+export function celebrateListed(): Promise<ReadonlySet<string>> {
+  if (theme.folder === NORMAL_FOLDER || !theme.ornament) return Promise.resolve(new Set());
+  celebrate ??= fetch(`${import.meta.env.BASE_URL}${theme.folder}/celebrate.json`)
+    .then((r) => (r.ok ? r.json() : []))
+    .then((ids: unknown) => new Set(Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : []))
+    .catch(() => new Set<string>());
+  return celebrate;
+}
+/** A listed role's celebrate strip in the current theme's folder (8 frames of 128, like victory). */
+export const celebrateUrl = (roleId: string): string => `${import.meta.env.BASE_URL}${theme.folder}/${roleId}/celebrate.webp`;
 
 /**
  * FR-232, ruling G-04: Try again: exactly one more read of the current theme's index. On success the strips start over

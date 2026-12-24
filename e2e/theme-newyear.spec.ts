@@ -3,10 +3,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, LONG_NAME, names, openApp, setLang, skipWhenOffered, toReady } from './app-helpers';
+import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
-import { routeLayers } from './layer-fixture';
+import { png, routeLayers } from './layer-fixture';
 import { execSync } from 'node:child_process';
 import { figureBox, footY, overlapShare, setLoweredTrack } from '../src/arena/draw';
 
@@ -815,4 +815,70 @@ test.describe('scenery-notice', () => {
     expect(await namesHeight(page)).toBe('85px');
     await evidence(page, 'setup-newyear-both-notices-vi');
   });
+});
+
+// AC-FE-49 (T-FE-29, FR-286, A-783): the podium winner plays `celebrate` where it plays victory today, for a role listed in
+// the theme folder's celebrate.json; the art is FE/art's, so the list and the strip are routed.
+test.describe('celebrate', () => {
+  const strip = png(1024, 128, (x) => [200, 30 * ((x / 128) | 0), 40, 255]);
+  /** Routes the list and the strips; returns the celebrate requests. `hold` delays the strip. */
+  const routeCelebrate = async (page: Page, list: unknown, o: { status?: number; hold?: Promise<void> } = {}) => {
+    const asked: string[] = [];
+    page.on('request', (r) => {
+      if (/celebrate\.(json|webp)$/.test(r.url())) asked.push(r.url().split('/').slice(-2).join('/'));
+    });
+    await routeLayers(page);
+    await page.route('**/art/themes/newyear/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    await page.route('**/celebrate.json', (r) => (list === null ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(list) })));
+    await page.route('**/celebrate.webp', async (r) => {
+      await o.hold;
+      return o.status ? r.fulfill({ status: o.status, body: '' }) : r.fulfill({ status: 200, contentType: 'image/png', body: strip });
+    });
+    return asked;
+  };
+  const roles = (JSON.parse(readFileSync('docs/discovery/werewolf-chase/role-roster-195.json', 'utf8')) as { roles: { id: string }[] }).roles.map((r) => r.id);
+  const pose = (page: Page) => page.getByTestId('victory-pose');
+  const toPodium = async (page: Page, today: string) => {
+    await openApp(page, { today, query: '?seed=3' });
+    await toReady(page, names(8), 30);
+    await raceToPodium(page);
+  };
+
+  test('celebrate: a listed winner plays victory until its strip is ready, then celebrate from frame 0; at most 3 requests, places 2 and 3 idle', async ({ page }) => {
+    let release!: () => void;
+    const asked = await routeCelebrate(page, roles, { hold: new Promise<void>((r) => (release = r)) });
+    await toPodium(page, '2027-01-10');
+    await expect(pose(page)).toHaveAttribute('data-source', 'role');
+    await expect(pose(page)).toHaveAttribute('data-clip', 'victory');
+    release();
+    await expect(pose(page)).toHaveAttribute('data-clip', 'celebrate');
+    await expect(pose(page)).toHaveAttribute('data-frame', /[1-7]/); // it animates
+    expect(await pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
+    expect(await page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'idle', 'idle']);
+    expect(asked.filter((a) => a.endsWith('.webp')).length).toBeLessThanOrEqual(3);
+    expect(asked.filter((a) => a.endsWith('.json'))).toHaveLength(1);
+    await evidence(page, 'podium-newyear-celebrate-vi');
+  });
+
+  for (const [what, list, status] of [['the strip fails', roles, 404], ['the role is not listed', [], undefined], ['celebrate.json is missing', null, undefined]] as const) {
+    test(`celebrate: ${what}: victory stays, no notice`, async ({ page }) => {
+      const asked = await routeCelebrate(page, list, { status });
+      await toPodium(page, '2027-01-10');
+      await expect(pose(page)).toHaveAttribute('data-source', 'role');
+      await page.waitForTimeout(1_000);
+      await expect(pose(page)).toHaveAttribute('data-clip', 'victory');
+      expect(asked.filter((a) => a.endsWith('.webp')).length).toBe(status ? 1 : 0);
+      await expect(page.getByTestId('theme-notice')).toHaveCount(0);
+    });
+  }
+
+  for (const [theme, today] of [['Normal', '2027-02-21'], ['Christmas', '2026-12-20']] as const) {
+    test(`celebrate: under ${theme} the podium plays victory and nothing asks for celebrate`, async ({ page }) => {
+      const asked = await routeCelebrate(page, roles);
+      await toPodium(page, today);
+      await expect(pose(page)).toHaveAttribute('data-source', 'role');
+      await expect(pose(page)).toHaveAttribute('data-clip', 'victory');
+      expect(asked).toEqual([]);
+    });
+  }
 });

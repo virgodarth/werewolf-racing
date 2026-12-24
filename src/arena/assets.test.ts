@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIMS, artGeneration, failedRoles, INDEX_RETRY_MS, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, artGeneration, celebrateListed, celebrateUrl, failedRoles, INDEX_RETRY_MS, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
 import { themeById } from '../styles/themes';
 
 type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
@@ -259,5 +259,47 @@ describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to 
     setArtTheme(NORMAL);
     expect(failedRoles.has('V001')).toBe(false);
     expect(stripBlob('V001', 'run')).toBeUndefined();
+  });
+});
+
+describe('WI-20261223-02 AC-FE-49: celebrate.json (FR-286)', () => {
+  const NY = themeById('newyear')!;
+  const NORMAL = themeById('normal')!;
+  const serveCelebrate = (answer: unknown) => {
+    const f = vi.fn(async (url: string) => {
+      if (url.endsWith('newyear/celebrate.json')) return answer === 404 ? new Response('no', { status: 404 }) : new Response(typeof answer === 'string' ? answer : JSON.stringify(answer), { status: 200 });
+      return new Response('[]', { status: 200 });
+    });
+    vi.stubGlobal('fetch', f);
+    return () => f.mock.calls.filter((c) => String(c[0]).endsWith('celebrate.json')).length;
+  };
+  afterEach(() => {
+    setArtTheme(NORMAL);
+    vi.unstubAllGlobals();
+  });
+
+  it('AC-FE-49: the listed role ids, read once per pick; the strip is in the theme folder', async () => {
+    const reads = serveCelebrate(['V001', 3, 'W080']);
+    setArtTheme(NY);
+    expect([...(await celebrateListed())]).toEqual(['V001', 'W080']);
+    await celebrateListed();
+    expect(reads()).toBe(1);
+    expect(celebrateUrl('V001')).toMatch(/art\/themes\/newyear\/V001\/celebrate\.webp$/);
+  });
+
+  it('AC-FE-49: a missing or bad file lists none; themes without UI ornaments never read it', async () => {
+    for (const answer of [404, '{bad', { roles: ['V001'] }]) {
+      setArtTheme(NORMAL);
+      serveCelebrate(answer);
+      setArtTheme(NY);
+      expect((await celebrateListed()).size, String(answer)).toBe(0);
+    }
+    for (const id of ['normal', 'christmas']) {
+      setArtTheme(NORMAL);
+      const reads = serveCelebrate(['V001']);
+      setArtTheme(themeById(id)!);
+      expect((await celebrateListed()).size).toBe(0);
+      expect(reads(), id).toBe(0);
+    }
   });
 });
