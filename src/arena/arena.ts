@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
-import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, type Box } from './draw';
+import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FollowState, raceChange } from './find';
@@ -18,7 +18,7 @@ import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
-import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
+import { AREA, BAND_Y, COLOR, drawScenery, H, LANDSCAPE_SQUASH, W } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
 import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
 import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
@@ -195,11 +195,14 @@ class ArenaScene extends Phaser.Scene {
   /** Sprites ever made: the pool is made once and reused race after race (AC-FE-14 b, QA-07). */
   created = 0;
   scenery!: Phaser.GameObjects.Graphics;
+  /** WI-20261223-02 FR-300: the code-drawn landscape under the lowered horizon, squashed to end at the lowered track top. */
+  land!: Phaser.GameObjects.Graphics;
   under!: Phaser.GameObjects.Graphics;
   bar!: Phaser.GameObjects.Graphics;
 
   create(): void {
     this.scenery = this.add.graphics().setDepth(0);
+    this.land = this.add.graphics().setDepth(-0.5).setScale(1, LANDSCAPE_SQUASH).setY(AREA.y0 * (1 - LANDSCAPE_SQUASH));
     this.under = this.add.graphics().setDepth(1);
     // Q-90 (b), A-465: kept as Virgo accepted it; inert in 4.3.0 while sdfShapes is false, and strokeRect draws four lines with no joins
     this.bar = this.add.graphics({ miterLimit: 1 }).setDepth(100);
@@ -383,11 +386,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       let t = tiles.get(slot);
       if (!t) tiles.set(slot, (t = scene.add.tileSprite(0, o.y, W, o.h, key).setOrigin(0, 0)));
       const k = o.h / o.bitmap.height;
-      t.setTexture(key).setTileScale(k, k).setAlpha(o.alpha).setDepth(o.name === 'near' ? 2 : -10 + o.z).setVisible(true);
+      t.setTexture(key).setTileScale(k, k).setAlpha(o.alpha).setDepth(o.name === 'near' ? 12 : -10 + o.z).setVisible(true);
       t.tilePositionX = -o.x / k;
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
-    const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView);
+    const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, layeredView, theme.ornament ? scene.land : null);
     // FR-280, A-790: still = reduced motion or the toggle; the race itself runs on
     drawMarket(ops, travel, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
     return out;
@@ -929,7 +932,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     setTheme(t) {
       if (t.id === theme.id) return;
       const names = !!(t.locNames || theme.locNames);
+      if (theme.ornament && !t.ornament) scene.land.clear();
       theme = t;
+      setLoweredTrack(!!t.ornament); // FR-300: the lowered horizon's feet bands, drawing only (BR-60)
       road = hex(t.colors.road);
       residency.reset();
       root.dataset.sceneTheme = t.id;

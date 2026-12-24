@@ -7,6 +7,8 @@ import { evidence, flowIs, names, openApp, setLang, toReady } from './app-helper
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { routeLayers } from './layer-fixture';
+import { execSync } from 'node:child_process';
+import { figureBox, footY, overlapShare, setLoweredTrack } from '../src/arena/draw';
 
 const themeSel = (page: import('@playwright/test').Page) => page.locator('#setup-theme');
 const sceneTheme = (page: import('@playwright/test').Page) => page.getByTestId('arena-root');
@@ -239,4 +241,55 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
     ].join('\n'),
   );
   expect(over).toBe(0);
+});
+
+// AC-FE-56 (FR-300, Q-210, A-850, A-851): the pack's overlap at 10% progress, 1920 x 1080, the camera on the leader,
+// 200 runners, 60 s, seeds 1 to 3, under Normal and New Year: the share of drawn runners whose body box overlaps another
+// drawn runner's by more than 50%, from the harness trace (drawn lanes and x) and the feet the arena uses (draw.ts).
+test('pack: the overlap share at 10% progress under Normal and New Year, into perf/pack-overlap.md', async ({ page }) => {
+  test.setTimeout(6 * 120_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const rows: { theme: string; seed: number; drawn: number; share: number; spanPx: number; spread: number }[] = [];
+  for (const theme of ['normal', 'newyear'] as const) {
+    for (const seed of [1, 2, 3]) {
+      await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=${theme}`);
+      await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      await page.waitForFunction(() => Math.max(...window.__arenaTest!.race().positions) >= 0.1, null, { timeout: 60_000, polling: 'raf' });
+      // ten consecutive frames from 10% on, averaged
+      const samples: { drawn: number; share: number; spanPx: number; spread: number }[] = [];
+      for (let i = 0; i < 10; i++) {
+        await waitFrames(page, 1);
+        const t = await page.evaluate(() => ({ shown: (window.__arenaTest!.trace() as { shown: { lane: number; x: number; scale: number }[] }).shown, positions: window.__arenaTest!.race().positions }));
+        setLoweredTrack(theme === 'newyear');
+        const boxes = t.shown.map((s) => figureBox(s.x, footY(s.lane, 720), s.scale));
+        setLoweredTrack(false);
+        const packed = boxes.filter((b, i) => boxes.some((o, j) => j !== i && overlapShare(b, o) > 0.5)).length;
+        const xs = t.shown.map((s) => s.x);
+        samples.push({ drawn: boxes.length, share: boxes.length ? packed / boxes.length : 0, spanPx: Math.max(...xs) - Math.min(...xs), spread: Math.max(...t.positions) - Math.min(...t.positions) });
+      }
+      const mean = (k: keyof (typeof samples)[number]) => samples.reduce((a, s) => a + s[k], 0) / samples.length;
+      rows.push({ theme, seed, drawn: mean('drawn'), share: mean('share'), spanPx: mean('spanPx'), spread: mean('spread') });
+    }
+  }
+  const sha = execSync('git rev-parse --short HEAD').toString().trim();
+  const share = (theme: string, seed: number) => rows.find((r) => r.theme === theme && r.seed === seed)!.share;
+  const ratio = [1, 2, 3].map((s) => share('newyear', s) / share('normal', s));
+  const dir = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, 'pack-overlap.md'),
+    [
+      '# Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
+      '',
+      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the arena's feet) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
+      '',
+      '| Theme | Seed | Drawn | Overlap share | Span (stage px) | Field spread |',
+      '|---|---|---|---|---|---|',
+      ...rows.map((r) => `| ${r.theme} | ${r.seed} | ${r.drawn.toFixed(1)} | ${(r.share * 100).toFixed(1)}% | ${r.spanPx.toFixed(0)} | ${r.spread.toFixed(3)} |`),
+      '',
+      `New Year / Normal: ${ratio.map((x, i) => `seed ${i + 1} ${(x * 100).toFixed(1)}%`).join(', ')}. Target: at most 90% on each seed (Q-210); a miss goes to Virgo at the kit pilot gate and nothing else changes to meet it (A-850).`,
+      '',
+    ].join('\n'),
+  );
+  for (const r of rows) expect(r.drawn, `${r.theme} seed ${r.seed} drew runners`).toBeGreaterThan(10);
 });

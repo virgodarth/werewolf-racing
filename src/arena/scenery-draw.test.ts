@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex, SCENE } from '../styles/scene';
-import { COLOR, drawScenery, FENCE_TOP, TRACK_TOP, W } from './scenery-draw';
+import { COLOR, drawScenery, FENCE_TOP, LANDSCAPE_SQUASH, LOW_TRACK_TOP, TRACK_TOP, W } from './scenery-draw';
 import { themeById } from '../styles/themes';
 import arenaSource from './arena.ts?raw';
 import { SCENERY_PX } from './scenery';
@@ -192,5 +192,45 @@ describe('WI-20261222-01 canvas rims (AC-FE-08 a, FR-188, A-566)', () => {
     for (const f of post) expect(f.w).toBeCloseTo(SCENERY_PX * 2 + 2, 6);
     for (const c of [0.02, 0.99]) expect(rims(XMAS, c).some((f) => f.h === SCENERY_PX * 5 + 6), `arch at ${c}`).toBe(true);
     for (const c of [0.02, 0.1, 0.5, 0.99]) expect(rims(NORMAL, c)).toEqual([]); // not S2: the egret's shade is the same lavender
+  });
+});
+
+describe('lowered horizon track (WI-20261223-02 AC-FE-56, FR-300, FR-263)', () => {
+  const ny = themeById('newyear')!;
+  const drawNy = (layered: boolean) => {
+    const a = recorder();
+    const b = recorder();
+    drawScenery(a.g, { center: 0.1, span: 0.05 }, true, 0, 'checker', 0, false, ny, layered, b.g);
+    return { g: a.fills.slice(), land: b.fills.slice() };
+  };
+  it('AC-FE-56: the track starts at the lowered top 181.3 (272 at 1080p); 2 px lane lines at the 4 inner band edges', () => {
+    expect(LOW_TRACK_TOP).toBeCloseTo(181.333, 3);
+    const { g } = drawNy(true);
+    const road = g.find((f) => f.c === hex(ny.colors.road) && f.w === W)!;
+    expect(road.y).toBeCloseTo(LOW_TRACK_TOP, 6);
+    const lines = g.filter((f) => f.c === hex(ny.colors.laneLine) && f.w === W && f.h === 2).map((f) => f.y + 1);
+    expect(lines.map((y) => Math.round(y * 10) / 10)).toEqual([296, 375.3, 454.7, 534]);
+    expect(g.filter((f) => f.w === W && f.y < LOW_TRACK_TOP && f.y >= 48 && f.h > 2)).toEqual([]); // nothing of the old landscape on the track graphics
+  });
+
+  it('AC-FE-56: the Normal fallback landscape goes to the squashed graphics, scaled to end at the lowered track top', () => {
+    const { g, land } = drawNy(false);
+    expect(land.length).toBeGreaterThan(50);
+    expect(LANDSCAPE_SQUASH).toBeCloseTo((LOW_TRACK_TOP - 48) / (TRACK_TOP - 48), 9);
+    // the landscape's own bottom (the fence rail) lands on the lowered top once squashed about y 48
+    const bottom = Math.max(...land.filter((f) => f.y < TRACK_TOP).map((f) => f.y + f.h));
+    expect(48 + (bottom - 48) * LANDSCAPE_SQUASH).toBeLessThanOrEqual(LOW_TRACK_TOP + 0.01);
+    expect(g.some((f) => f.c === hex(ny.colors.road))).toBe(true);
+  });
+
+  it('AC-FE-56: Normal and Christmas draw the same calls as before (no land graphics, shipped rows)', () => {
+    for (const id of ['normal', 'christmas']) {
+      const a = recorder();
+      const b = recorder();
+      drawScenery(a.g, { center: 0.3, span: 0.05 }, true, 0, 'checker', 0, false, themeById(id)!);
+      drawScenery(b.g, { center: 0.3, span: 0.05 }, true, 0, 'checker', 0, false, themeById(id)!, false, null);
+      expect(b.fills).toEqual(a.fills);
+      expect(a.fills.find((f) => f.c === hex(themeById(id)!.colors.road) && f.w === W)!.y).toBeCloseTo(TRACK_TOP, 9);
+    }
   });
 });
