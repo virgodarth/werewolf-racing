@@ -53,11 +53,11 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
     specs = [render / i["path"] for i in report["qa"].get("inputs", [])]
     if sorted(p.name for p in specs) != sorted([f"{rid}.anim.json", f"{rid}.rig.svg"]) or not all(p.is_file() for p in specs):
         raise ValueError(f"{rid}: rig-report.json does not name {rid}.rig.svg and {rid}.anim.json")
-    kit = mount = None
+    kit = mount = aura = None
     if theme == "newyear" and sheet is None:
         rig = next(p for p in specs if p.name.endswith(".rig.svg"))
         root = ET.parse(rig).getroot()
-        kit, mount = (root.get("data-kit-parts") or "").split(), root.get("data-mount")
+        kit, mount, aura = (root.get("data-kit-parts") or "").split(), root.get("data-mount"), root.get("data-aura")
         if len(kit) != 4 and not mount:
             raise ValueError(f"{rig} names no four kit parts and no mount; a New Year set needs --sheet, a kit or a mount rig")
         rider = float(root.get("data-rider-scale")) if mount else None
@@ -98,6 +98,8 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
                 prov["kit_parts"] = kit
             if mount:
                 prov["mount"], prov["rider_scale"] = mount, rider
+            if aura:
+                prov["aura"] = aura
         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
         stage.rename(out)
     except BaseException:
@@ -210,6 +212,9 @@ def self_test() -> int:
         mt = pack_role("V099", render, t / "sets" / "ny-mount" / "V099", "newyear", t / "V099.rig.svg")
         expect("a mounted New Year set records its mount and rider scale, no kit_parts",
                mt["mount"] == "mt-lan" and mt["rider_scale"] == 0.75 and "kit_parts" not in mt)
+        (t / "kit" / "V099.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-kit-parts="none nk-collar-red none none" data-aura="au-swirl"/>')
+        au = pack_role("V099", render, t / "sets" / "ny-aura" / "V099", "newyear", t / "V099.rig.svg")
+        expect("an aura set records the aura id beside its kit parts", au["aura"] == "au-swirl" and au["kit_parts"][1] == "nk-collar-red")
         (t / "kit" / "V099.rig.svg").write_text("<svg/>")
         try:
             pack_role("V099", render, t / "sets" / "ny-bad" / "V099", "newyear", t / "V099.rig.svg")

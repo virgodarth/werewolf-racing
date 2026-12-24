@@ -17,7 +17,8 @@ New Year (WI-20261223-02):
 adds the fifth clip, `celebrate` (FR-286, the design spec's table): 8 frames at 100 ms, crouch, rise, stretch, apex
 with arms up, cheer, fall, land, settle; the whole figure rises by PX cell pixels (0 to 12; rig units are half, the
 pack doubles them) and squashes toward its feet (root scale 0.94, 0.98). PX is min(12, headroom - 8) for the role,
-4 at least (A-768). --seated (a mounted role, A-807) also folds the rider's legs in idle, run and victory (no leg
+4 at least (A-768); where 4 px does not fit, the kits.md row's rig scale comes down (0.90 floor; rig_animate refuses a
+root scale under leg IK, so the clip cannot shrink alone). --seated (a mounted role, A-807) also folds the rider's legs in idle, run and victory (no leg
 IK, fixed thigh and shin angles, not grounded) and makes `celebrate` arms only, so the mount stays planted.
 """
 from __future__ import annotations
@@ -91,6 +92,23 @@ MOUNT_TRACKS = {  # the mount's own bones (hat_rig.py mount mode); quarter-offse
 }
 
 
+AURA_TRACKS = {  # hat_rig.py's aura swirl: the back ring turns, the front pieces rock a little and stay low (FR-291)
+    "idle": {"au_back": {"rotate": [[0, -6], [0.5, 6], [1, -6]]}, "au_front": {"rotate": [[0, -3], [0.5, 3], [1, -3]]}},
+    "run": {"au_back": {"rotate": [[0, -12], [0.375, 12], [0.875, -12], [1, -12]]},
+            "au_front": {"rotate": [[0, -6], [0.5, 6], [1, -6]]}},
+    "victory": {"au_back": {"rotate": [[0, -10], [0.5, 10], [1, -10]]}, "au_front": {"rotate": [[0, -4], [0.5, 4], [1, -4]]}},
+    "celebrate": {"au_back": {"rotate": [[0, -14], [0.5, 14], [1, -14]]}, "au_front": {"rotate": [[0, -5], [0.5, 5], [1, -5]]}},
+}
+
+
+def animate_extras(data: dict, present: set) -> None:
+    """Tracks for the mount and aura bones the rig holds (hat_rig.py), in every clip that has a table."""
+    for table in (MOUNT_TRACKS, AURA_TRACKS):
+        for clip, tracks in table.items():
+            if clip in data["clips"]:
+                data["clips"][clip]["tracks"].update({b: trk for b, trk in tracks.items() if b in present})
+
+
 def keys(values):
     return [[round(i / 8, 3), v] for i, v in enumerate(values)] + [[1, values[0]]]
 
@@ -112,7 +130,7 @@ def celebrate(rise_px: float, mounted: bool = False, idle_ik: dict | None = None
         x, y = chain["target"][0][1]
         chain["target"] = keys([[x, y if f == 0 else round(foot_ground - r * f, 3)] for f in RISE])
     clip["ik"] = ik
-    clip["grounded"] = r == 0
+    clip["grounded"] = True  # the ground alignment of the IK clips; the airborne frames lift the foot targets
     return clip
 
 
@@ -125,10 +143,7 @@ def seat(data: dict, rig_bones: dict | None = None) -> dict:
         clip.pop("ik", None)
         clip["grounded"] = False
         clip["tracks"].update({b: {"rotate": [[0, v], [1, v]]} for b, v in fixed.items()})
-        clip["tracks"].update({b: trk for b, trk in MOUNT_TRACKS.get(k, {}).items() if b in present})
-    if "celebrate" in out["clips"]:
-        out["clips"]["celebrate"]["tracks"].update(
-            {b: trk for b, trk in MOUNT_TRACKS["idle"].items() if b in present})
+    animate_extras(out, present)
     return out
 
 
@@ -257,6 +272,9 @@ def self_test() -> int:
         sj = json.loads((t / "s.anim.json").read_text()) if code == 0 else {}
         expect("--seated seats the rider and cheers from the mount", code == 0 and "ik" not in sj["clips"]["run"]
                and "root" not in sj["clips"]["celebrate"]["tracks"])
+        expect("--seated keeps the legs folded in celebrate too (A-811)",
+               sj["clips"]["celebrate"]["tracks"]["thigh_f"]["rotate"] == [[0, SEAT_THIGH], [1, SEAT_THIGH]]
+               and "ik" not in sj["clips"]["celebrate"])
         mrig = t / "M.rig.svg"
         mrig.write_text(rig_text(extra_bones=("ln_l1", "ln_l2", "ln_l3", "ln_l4", "ln_tail", "ln_head")))
         mt = seat(a, bones(mrig))["clips"]
@@ -271,6 +289,14 @@ def self_test() -> int:
         code = main(["--celebrate", str(anim_in), "--seated", "--rig", str(mrig), "--out", str(t / "m.anim.json")])
         expect("--seated --rig adds the mount's tracks", code == 0 and
                "ln_l1" in json.loads((t / "m.anim.json").read_text())["clips"]["run"]["tracks"])
+        arig = t / "A.rig.svg"
+        arig.write_text(rig_text(extra_bones=("au_back", "au_front")))
+        code = main(["--celebrate", str(anim_in), "--rise", "4", "--rig", str(arig), "--out", str(t / "au.anim.json")])
+        aj = json.loads((t / "au.anim.json").read_text()) if code == 0 else {"clips": {}}
+        expect("an aura rig gets its swirl turning in idle, run, victory and celebrate",
+               all("au_back" in aj["clips"].get(k, {}).get("tracks", {}) for k in ("idle", "run", "victory", "celebrate")))
+        expect("the front swirl turns at most 6 degrees, so its pieces stay low", max(
+            abs(v) for _, v in aj["clips"]["run"]["tracks"]["au_front"]["rotate"]) <= 6)
         expect("--rise outside 0 to 12 is refused", main(["--celebrate", str(anim_in), "--rise", "13", "--out", str(t / "x.json")]) == 1)
         repo = Path(__file__).resolve().parents[2]
         for rid in ROLE_SWING:  # the approved pilot anim files, committed under public/, come out identical
@@ -312,6 +338,11 @@ def main(argv=None) -> int:
                     ground = gy - (max(ys) - float(foot.get("data-pivot").split()[1])) - 0.5
         data["clips"]["celebrate"] = celebrate(0 if a.seated else a.rise, mounted=a.seated,
                                                idle_ik=data["clips"]["idle"].get("ik"), foot_ground=ground)
+        if a.seated:  # the rider stays seated while it cheers (A-811)
+            data["clips"]["celebrate"]["tracks"].update(
+                {b: trk for b, trk in data["clips"]["idle"]["tracks"].items() if b.startswith(("thigh_", "shin_", "foot_"))})
+        if a.rig:
+            animate_extras(data, set(bones(a.rig)))
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         print(a.out)

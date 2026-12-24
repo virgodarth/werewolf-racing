@@ -40,9 +40,12 @@ REPO = Path(__file__).resolve().parents[2]
 HAT = REPO / "art/themes/christmas/santa-hat.svg"
 KIT_DIR, KITS = REPO / "art/themes/newyear/kit", REPO / "art/themes/newyear/kits.md"
 MOUNT_DIR = REPO / "art/themes/newyear/mounts"
+AURA_DIR = REPO / "art/themes/newyear/aura"
+AURA_TOKEN = "#F2A7BC"  # the swirl's petal colour in au-swirl.svg, replaced per faction (A-814)
+FACTION_PETAL = {"VILLAGE": "#F2A7BC", "WEREWOLF": "#D8574A", "INDEPENDENT": "#A887D6", "SPECIAL": "#57C28E"}
 MIN_RIDER = 0.75  # FR-218
 PART_BONE = {"hw": "head", "nk": "torso", "hd": "fore_f", "pt": "root"}
-PART_Z = {"head": "49", "torso": "62", "fore_f": "58", "root": "55"}  # headwear over the head slots; the neck piece over the front arm (60), so it shows in side view
+PART_Z = {"head": "49", "torso": "38", "fore_f": "58", "root": "55"}  # neck piece under the head (40), so a tilting chin covers it (NFR-152)
 HAT_ID = "santa-hat"
 HAT_Z = "49"  # above every head slot (head slots use 40 to 46), below the front arm (60)
 MIN_SCALE = 0.90
@@ -103,13 +106,28 @@ def bone_of(svg: ET.Element, name: str) -> ET.Element:
 
 
 def kit_rows(kits: Path = KITS) -> dict[str, dict]:
+    """| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop |
+    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop)."""
     rows = {}
     for line in kits.read_text(encoding="utf-8").splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
-        if len(c) == 7 and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
+        if len(c) in (7, 12) and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
+            c += ["none", "-", "none", "-", "none"] * (len(c) == 7)
+            none = lambda v: None if v in ("none", "-", "") else v  # noqa: E731
             rows[c[0]] = {"parts": c[1:5], "transforms": dict(tuple(t.strip().split(" ", 1)) for t in c[5].split(";") if t.strip()),
-                          "scale": float(c[6])}
+                          "scale": float(c[6]), "mount": none(c[7]), "seat": float(c[8]) if none(c[8]) else None,
+                          "aura": none(c[9]), "eye": float(c[10]) if none(c[10]) else None, "prop": none(c[11])}
     return rows
+
+
+def hat_groups_kit(svg: ET.Element) -> list[ET.Element]:
+    return [g for g in svg.iter(_q("g")) if (g.get("id") or "").startswith("kit-")]
+
+
+def faction_of(rid: str) -> str:
+    import json
+    roster = REPO / "docs/discovery/werewolf-chase/role-roster-195.json"
+    return next((r["faction"] for r in json.loads(roster.read_text(encoding="utf-8"))["roles"] if r["id"] == rid), "VILLAGE")
 
 
 def kit_parts(row: dict) -> list[tuple[str, Path, str]]:
@@ -119,9 +137,21 @@ def kit_parts(row: dict) -> list[tuple[str, Path, str]]:
 def make_kit(src: Path, out: Path, parts: list[tuple[str, Path, str]], rig_scale: float = 1.0) -> None:
     if out.exists():
         raise ValueError(f"{out} exists")
+    svg = parse(src)
+    _add_kit(svg, parts, rig_scale, src)
+    _write(svg, out, f" New Year copy (WI-20261223-02): kit parts by tools/art/hat_rig.py, rig scale {rig_scale:.2f}."
+                     " Code-drawn, no image model. ")
+
+
+def _write(svg: ET.Element, out: Path, comment: str) -> None:
+    svg.insert(0, ET.Comment(comment))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
+
+
+def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: float, src: Path) -> None:
     if not MIN_SCALE <= rig_scale <= 1.0:
         raise ValueError(f"rig scale {rig_scale} outside {MIN_SCALE:.2f} to 1.00 (FR-216)")
-    svg = parse(src)
     if any((g.get("id") or "").startswith("kit-") for g in svg.iter(_q("g"))):
         raise ValueError(f"{src} already holds a kit part")
     ids = {b: "none" for b in PART_Z}
@@ -144,18 +174,20 @@ def make_kit(src: Path, out: Path, parts: list[tuple[str, Path, str]], rig_scale
         scale_rig(svg, rig_scale)
     svg.set("data-rig-scale", f"{rig_scale:.2f}")
     svg.set("data-kit-parts", " ".join(ids[b] for b in PART_Z))
-    svg.insert(0, ET.Comment(f" New Year copy (WI-20261223-02): kit parts by tools/art/hat_rig.py, rig scale {rig_scale:.2f}."
-                             " Code-drawn, no image model. "))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
 
 
 def make_mount(src: Path, out: Path, mount: Path, seat_y: float, rider_scale: float = MIN_RIDER) -> None:
     if out.exists():
         raise ValueError(f"{out} exists")
+    svg = parse(src)
+    _add_mount(svg, mount, seat_y, rider_scale)
+    _write(svg, out, f" New Year copy (WI-20261223-02): rider at {rider_scale:.2f} on {mount.stem} by "
+                     f"tools/art/hat_rig.py, mount mode; the rider keeps its own clothes. Code-drawn, no image model. ")
+
+
+def _add_mount(svg: ET.Element, mount: Path, seat_y: float, rider_scale: float = MIN_RIDER) -> None:
     if not MIN_RIDER <= rider_scale <= 1.0:
         raise ValueError(f"rider scale {rider_scale} outside {MIN_RIDER:.2f} to 1.00 (FR-218)")
-    svg = parse(src)
     hips_y = float(bone_of(svg, "hips").get("data-pivot").split()[1])
     ax = float(svg.get("data-anchor").split()[0])
     anchor = svg.get("data-anchor")
@@ -168,13 +200,37 @@ def make_mount(src: Path, out: Path, mount: Path, seat_y: float, rider_scale: fl
         raise ValueError(f"{mount} holds {len(group)} {mount.stem} groups, want 1")
     root = bone_of(svg, "root")
     for child in list(group[0]):
+        child.set("data-part", "mount")  # so --check-unchanged can take every mount piece out again
         root.append(child)
     svg.set("data-rider-scale", f"{rider_scale:.2f}")
     svg.set("data-mount", mount.stem)
-    svg.insert(0, ET.Comment(f" New Year copy (WI-20261223-02): rider at {rider_scale:.2f} on {mount.stem} by "
-                             f"tools/art/hat_rig.py, mount mode; the rider keeps its own clothes. Code-drawn, no image model. "))
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
+
+
+def _add_aura(svg: ET.Element, aura: str, faction: str) -> None:
+    text = (AURA_DIR / f"{aura}.svg").read_text(encoding="utf-8").replace(AURA_TOKEN, FACTION_PETAL[faction])
+    group = [g for g in ET.fromstring(text).iter(_q("g")) if g.get("id") == aura]
+    if len(group) != 1:
+        raise ValueError(f"{aura}.svg holds {len(group)} {aura} groups, want 1")
+    root = bone_of(svg, "root")
+    for child in list(group[0]):
+        child.set("data-part", "aura")
+        root.append(child)
+    svg.set("data-aura", aura)
+
+
+def build_row(src: Path, out: Path, row: dict, faction: str) -> None:
+    """A role's New Year rig from its kits.md row: kit parts, the rig scale, an aura, then a mount (revision 3)."""
+    if out.exists():
+        raise ValueError(f"{out} exists")
+    svg = parse(src)
+    _add_kit(svg, kit_parts(row), row["scale"], src)
+    if row.get("aura"):
+        _add_aura(svg, row["aura"], faction)
+    if row.get("mount"):
+        _add_mount(svg, MOUNT_DIR / f"{row['mount']}.svg", row["seat"])
+    _write(svg, out, f" New Year copy (WI-20261223-02): Tết kit{', ' + row['aura'] if row.get('aura') else ''}"
+                     f"{', on ' + row['mount'] if row.get('mount') else ''} by tools/art/hat_rig.py; the role keeps its own "
+                     "body and clothes. Code-drawn, no image model. ")
 
 
 def hat_groups(svg: ET.Element) -> list[ET.Element]:
@@ -314,8 +370,34 @@ def self_test() -> int:
         code = main([str(t / "k.svg"), "--out", str(t / "k3.svg"), *sum((["--part", f"{b}={p}@{tr}"] for b, p, tr in parts), [])])
         expect("--part repeated builds the same rig", code == 0 and (t / "k3.svg").read_bytes() == (t / "k1.svg").read_bytes())
         code = main([str(t / "k.svg"), "--out", str(t / "k4.svg"), "--kit", "V099", "--kits", str(km)])
-        expect("--kit reads the kits.md row", code == 0 and (t / "k4.svg").read_bytes() == (t / "k1.svg").read_bytes())
+        build_row(t / "k.svg", t / "k5.svg", kit_rows(km)["V099"], "VILLAGE")
+        expect("--kit builds the kits.md row", code == 0 and (t / "k4.svg").read_bytes() == (t / "k5.svg").read_bytes())
 
+        # revision 3 rows: kit, mount and aura from one kits.md row (AC-FE-32), parts tagged for --check-unchanged
+        km3 = t / "kits3.md"
+        km3.write_text("| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop |\n"
+                       "|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+                       "| V099 | none | nk-collar-red | none | none | torso translate(33 21) | 1.00 | none | - | au-swirl | 13.5 | none |\n"
+                       "| W098 | none | nk-collar-red | none | none | torso translate(33 21) | 1.00 | mt-lan | 41 | none | 13 | none |\n")
+        rows3 = kit_rows(km3)
+        expect("12-column rows parse mount, seat, aura, eye line and prop", rows3["W098"]["mount"] == "mt-lan"
+               and rows3["W098"]["seat"] == 41 and rows3["V099"]["aura"] == "au-swirl" and rows3["V099"]["eye"] == 13.5
+               and rows3["V099"]["prop"] is None)
+        build_row(t / "k.svg", t / "a1.svg", rows3["V099"], "VILLAGE")
+        a1 = parse(t / "a1.svg")
+        aura = [g for g in a1.iter(_q("g")) if g.get("data-part") == "aura"]
+        expect("an aura row adds the two swirl bones to root, tagged aura, recoloured for the faction",
+               sorted(g.get("id") for g in aura) == ["au_back", "au_front"] and a1.get("data-aura") == "au-swirl"
+               and FACTION_PETAL["VILLAGE"] in ET.tostring(a1, encoding="unicode"))
+        build_row(t / "k.svg", t / "a2.svg", rows3["V099"], "WEREWOLF")
+        expect("the swirl is recoloured per faction", FACTION_PETAL["WEREWOLF"] in (t / "a2.svg").read_text()
+               and FACTION_PETAL["VILLAGE"] not in (t / "a2.svg").read_text())
+        build_row(t / "k.svg", t / "a3.svg", rows3["W098"], "INDEPENDENT")
+        a3 = parse(t / "a3.svg")
+        expect("a mount row seats the rider and tags every mount piece", a3.get("data-mount") == "mt-lan"
+               and all(c.get("data-part") == "mount" for c in bone_of(a3, "root") if c.get("id", "").startswith("ln_"))
+               and any(c.get("data-part") == "mount" and not c.get("id") for c in bone_of(a3, "root")))
+        expect("the kit part on a mounted rider is kept, inside torso", len(hat_groups_kit(a3)) == 1)
         # mounts (WI-20261223-02 Q-183, FR-218, A-807): the rider at 0.75, hips on the seat, the mount in root
         for mount, seat_y in (("mt-lan", 41), ("mt-kieu", 44)):
             out = t / f"{mount}.svg"
@@ -368,7 +450,7 @@ def main(argv=None) -> int:
             row = kit_rows(a.kits).get(a.kit)
             if row is None:
                 raise ValueError(f"{a.kit} has no row in {a.kits}")
-            make_kit(a.rig, a.out, kit_parts(row), row["scale"])
+            build_row(a.rig, a.out, row, faction_of(a.kit))
         elif a.part:
             parts = []
             for spec in a.part:

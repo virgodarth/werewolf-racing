@@ -1,18 +1,23 @@
-# New Year kit table (Tết parts)
+# New Year kit table (Tết equipment, revision 3)
 
-One row per kit role (FR-216, A-706): the 120 roles without a New Year outfit (`extras.md` lists the 75 with one). Each row is one fixed combination of parts from `art/themes/newyear/kit/`, the same on every render. `tools/art/hat_rig.py --kit ID` builds the role's rig from its row, and `tools/art/theme_gates.py --theme newyear --check-kits` rebuilds it and compares.
+One row per role, for all 195 (FR-216, FR-290): every role keeps its own body and clothes and wears one fixed combination of Tết parts from `art/themes/newyear/kit/`; the 15 leaders also sit on a lân or a kiệu (FR-218, `mounts/`), and the 21 roles of Q-200 (a) carry the aura swirl (FR-291, `aura/`). `tools/art/hat_rig.py --kit ID` builds the role's rig from its row; `theme_gates.py --theme newyear --check-kits` rebuilds it and compares.
 
-- The parts are FR-216's Tết minimums: headwear khăn đóng, khăn vấn, nón lá and blossom hairpins; áo dài collars in red, pink and navy; held lì xì, lantern, mai branch, paper fan, bánh chưng and a blank calligraphy scroll; pets Goat kid, small lân and lantern companion. Revision 1's gala parts are gone (A-799).
-- **Headwear** (`hw-`) goes on `head`, **neck** (`nk-`) on `torso`, **held** (`hd-`) on `fore_f`, **pet** (`pt-`) on `root`. `none` leaves a part out.
-- A role whose `fore_f` already holds its signature prop gets no held item (FR-216).
-- **Transforms** are in the rig's own 64 px coordinates, one per bone used. **Rig scale** is 0.90 to 1.00, feet on y = 120 (FR-177).
-- FE/art proposes each row, avoiding the role's identity colours (A-630); Virgo approves it on the contact sheet.
+- **Parts.** Headwear (`hw-`) on `head`: khăn đóng, khăn vấn, nón lá, blossom hairpins. Neck (`nk-`) on `torso`: áo dài collars in red, pink, navy. Held (`hd-`) on `fore_f`: lì xì, lantern, mai branch, paper fan, bánh chưng, a blank scroll. Pet (`pt-`) on `root`: Goat kid, small lân, lantern companion. `none` leaves a part out.
+- **Leave-out rule (FR-216).** No part covers the face, the role's own headwear, hood or crown, an identifying detail at the neck, or its signature prop: the headwear is left out where the role already wears one, the neck piece where a collar, ruff or face-framing detail sits, the held item where the hand holds the prop. Every role keeps at least one part; if all others are left out it gets the pet.
+- **Transforms** are in the normal rig's 64 px coordinates, one per bone used; parts scale with the rig. **Rig scale** is 0.90 to 1.00.
+- **Mount** (`mt-lan` or `mt-kieu`) and **Seat y** (rig y of the hips on the mount) for leaders only; the rider is at 0.75 and seated (A-811). **Aura** is `au-swirl`, recoloured by faction.
+- **Eye line** (rig y of the eyes' top) and **Prop** (the signature-prop bone, or `none`) are read once from the rig for `--check-occlusion` (A-852, NFR-152).
+- FE/art proposes each row (A-815); Virgo approves it on the contact sheet of its kit gate.
 
-The first four rows are the sprite pilot (FR-221: two with a Goat pet). This repository has no four-legged rig (every role has the two-legged bones of A-629), so W095 Siege Wolf, a heavy beast with a tail, stands in for "a four-legged kit role".
+The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a four-legged role (ruling).
 
-| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale |
-|---|---|---|---|---|---|---|
-| V020 | hw-blossompin | nk-collar-pink | none | pt-goat | head translate(30 14) rotate(-20); torso translate(35.5 21); root translate(20 61) | 0.96 |
-| W095 | hw-khanvan | nk-collar-red | hd-banhchung | pt-goat | head translate(34.5 9.2) scale(0.8); torso translate(36.5 21.5); fore_f translate(33 37.5); root translate(19 61) | 1.00 |
-| I156 | hw-khandong | nk-collar-navy | hd-lixi | pt-lan | head translate(33.5 9.8) scale(0.7); torso translate(35.5 21); fore_f translate(34 35.5); root translate(20 61) | 1.00 |
-| V028 | hw-nonla | nk-collar-red | hd-maibranch | pt-lantern | head translate(34 9.8) scale(0.9); torso translate(35.5 21); fore_f translate(34 35); root translate(21 61) | 0.94 |
+| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| V001 | none | nk-collar-red | none | none | torso translate(35 21.5) | 1.00 | none | - | au-swirl | 13.5 | lantern |
+| W080 | hw-khandong | none | none | none | head translate(33.5 10.2) scale(0.85) | 1.00 | none | - | au-swirl | 15.5 | staff |
+| I149 | none | nk-collar-navy | none | none | torso translate(35.5 20) | 1.00 | mt-lan | 41 | none | 13 | sceptre |
+| N178 | none | nk-collar-red | none | none | torso translate(35.5 21.5) | 1.00 | mt-kieu | 44 | none | 14.5 | crown |
+| V020 | none | none | none | pt-goat | root translate(20 61) | 0.94 | none | - | none | 14 | spear |
+| W095 | none | none | none | pt-goat | root translate(19 61) | 1.00 | none | - | none | 14.5 | ram |
+| W076 | none | none | hd-lixi | none | fore_f translate(33 37) | 0.96 | none | - | none | 11.5 | none |
+| I156 | none | none | hd-lixi | pt-lan | fore_f translate(34 35.5); root translate(20 61) | 0.96 | none | - | none | 15 | none |

@@ -50,12 +50,13 @@ def row_label(f: Path, kind: str) -> list[str]:
     rig = f / f"{f.name}.rig.svg"
     if rig.is_file() and (rider := ET.parse(rig).getroot().get("data-rider-scale")):
         label.append(f"mounted, rider scale {rider}")  # FR-218
-    if kind == "kit":
+    if kind in ("kit", "mounted", "aura"):
         try:
-            parts = json.loads((f / "provenance.json").read_text(encoding="utf-8")).get("kit_parts") or []
+            prov = json.loads((f / "provenance.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            parts = []
-        label += [f"{n} {p}" for n, p in zip(("head", "neck", "held", "pet"), parts)]
+            prov = {}
+        label += [f"{n} {p}" for n, p in zip(("head", "neck", "held", "pet"), prov.get("kit_parts") or [])]
+        label += [f"{k} {prov[k]}" for k in ("mount", "aura") if prov.get(k)]
     return label
 
 
@@ -68,9 +69,10 @@ def ny_kind(f: Path, outfits: list[str]) -> str:
     rig = f / f"{f.name}.rig.svg"
     if prov.get("sheet_sha256") and f.name in outfits:
         return "outfit"
-    if rig.is_file() and ET.parse(rig).getroot().get("data-mount"):
+    root = ET.parse(rig).getroot() if rig.is_file() else None
+    if root is not None and root.get("data-mount"):
         return "mounted"
-    return "kit"
+    return "aura" if root is not None and root.get("data-aura") else "kit"
 
 
 def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str], kind_other: str = "hat") -> list[str]:
@@ -158,6 +160,14 @@ def self_test() -> int:
         (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
         (r / "sets" / "V001" / "provenance.json").write_text(json.dumps({"sheet_sha256": "a" * 64}))
         t("a New Year set with a sheet sha256 is an outfit", ny_kind(r / "sets" / "V001", ["V001"]) == "outfit")
+        (r / "sets" / "V001" / "provenance.json").write_text(json.dumps({"kit_parts": ["none", "nk-collar-red", "none", "none"],
+                                                                         "aura": "au-swirl"}))
+        (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-aura="au-swirl"/>')
+        lab = row_label(r / "sets" / "V001", ny_kind(r / "sets" / "V001", []))
+        t(f"an aura set is kind 'aura' and lists its kit parts and its aura {lab}", lab[1] == "aura"
+          and "neck nk-collar-red" in lab and "aura au-swirl" in lab)
+        (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+        (r / "sets" / "V001" / "provenance.json").write_text(json.dumps({"sheet_sha256": "a" * 64}))
         notes = build(r / "sets", r / "ny.png", r / "normal", r / "sheets", ["V001"], kind_other="kit")
         im = Image.open(r / "ny.png")
         t("a New Year sheet has taller rows (idle, run, victory, celebrate) and the outfit's sheet",
