@@ -38,7 +38,7 @@ for (const kind of ['js', 'css'] as const) {
     const recorded = readdirSync(BASE_DIR).filter((f) => new RegExp(`^merge-base-${kind}-.*\\.json$`).test(f));
     expect(recorded, `${BASE_DIR}: exactly one recorded ${kind} base`).toHaveLength(1);
     const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(join(BASE_DIR, recorded[0]!), 'utf8')) as { ref: string; gzipBytes: number };
-    const assets = join(ROOT, 'dist/assets');
+    const assets = join(ROOT, process.env.BUDGET_DIST ?? 'dist', 'assets'); // BUDGET_DIST: a run built to its own outDir
     const head = readdirSync(assets)
       .filter((f) => f.endsWith(`.${kind}`))
       .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);

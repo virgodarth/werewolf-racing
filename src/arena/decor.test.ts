@@ -266,7 +266,7 @@ describe('falling snow (AC-FE-07)', () => {
 
 const SCENE_PX = (4 * 720) / 1080;
 /** RV-fe-1-03: version 12's scenery calls, recorded at 8f6256a (see the fixture's `params`), as hashes per view. */
-const V12 = v12Fixture as { ref: string; views: Record<'normal' | 'christmas', Record<string, { n: number; hash: string }>> };
+const V12 = v12Fixture as { ref: string; views: Record<'normal' | 'themed', Record<string, { n: number; hash: string }>> };
 const v12Hash = (fills: Fill[]) => {
   const text = fills.map((f) => key(f)).join('\n');
   let h = 0x811c9dc5;
@@ -388,7 +388,7 @@ describe('Christmas Eve sky (AC-FE-05)', () => {
     for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
   });
   it('AC-FE-05: with eveSky off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
-    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.christmas[String(c)]);
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
   });
 });
 
@@ -438,7 +438,7 @@ describe('props (AC-FE-08)', () => {
     for (const [c] of tree) expect(c).not.toBe(0xffd23f);
   });
   it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
-    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.christmas[String(c)]);
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
   });
 });
 
@@ -447,11 +447,11 @@ describe('each part switch removes exactly its own draw calls (RV-fe-1-03)', () 
     expect(V12.ref).toBe('8f6256a');
     for (const c of VIEWS) {
       expect(v12Hash(drawAt(NORMAL, c, null).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
-      expect(v12Hash(drawAt(FORCED, c, null).fills), `christmas ${c}`).toEqual(V12.views.christmas[String(c)]);
+      expect(v12Hash(drawAt(FORCED, c, null).fills), `themed ${c}`).toEqual(V12.views.themed[String(c)]);
     }
     // a planted change is caught: one extra call alters the record
     const extra = [...drawAt(FORCED, 0.3, null).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
-    expect(v12Hash(extra)).not.toEqual(V12.views.christmas['0.3']);
+    expect(v12Hash(extra)).not.toEqual(V12.views.themed['0.3']);
   });
   for (const k of ['sleigh', 'eveSky', 'greeting', 'props'] as const) {
     it(`all on minus ${k}: the calls removed are exactly the ones ${k} alone adds to version 12, at every view`, () => {

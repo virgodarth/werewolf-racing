@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { FILES, isFileTrack, TRACKS } from './audio/tunes';
 
 const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
+/** WI-20261223-01 AC-FE-02 (e): every .ts, .json and .css file under src/, as text. */
+const TEXT = import.meta.glob<string>('/src/**/*.{ts,json,css}', { query: '?raw', import: 'default', eager: true });
 const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
 const APP = Object.keys(SOURCES).filter((p) => p.startsWith('/src/app/') && shipped(p));
 const hits = (files: string[], re: RegExp) => files.filter((p) => re.test(SOURCES[p] as string));
@@ -106,9 +108,11 @@ describe('theme seams', () => {
   });
 
   it('WI-20261223-01 AC-FE-02 (e) (RV-fe-1-01): no shipped file in src/ outside themes.ts names "christmas", comments included', () => {
-    const shippedAll = Object.keys(SOURCES).filter((p) => shipped(p) && p !== '/src/styles/themes.ts');
-    expect(shippedAll.length).toBeGreaterThan(20);
-    expect(hits(shippedAll, /christmas/i)).toEqual([]);
+    // every tracked text file the AC's git grep reads: .ts, .json and .css (RV-cr-2-01: a fixture key slipped past a .ts-only glob)
+    const named = Object.entries(TEXT).filter(([p, t]) => shipped(p) && p !== '/src/styles/themes.ts' && /christmas/i.test(t)).map(([p]) => p);
+    expect(Object.keys(TEXT).filter((p) => p.endsWith('.json')).length).toBeGreaterThan(0);
+    expect(Object.keys(TEXT).length).toBeGreaterThan(20);
+    expect(named).toEqual([]);
     expect(/christmas/i.test('// A generic Father Christmas')).toBe(true);
   });
 
