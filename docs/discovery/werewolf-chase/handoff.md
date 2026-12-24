@@ -766,3 +766,48 @@ WI-20261222-01 size cap, Virgo in this session, 2026-12-23: "Raise cap to 7.1 MB
 WI-20261222-01 reduced-motion landscape views, Virgo in this session, 2026-12-23: "Approved, same parts", to the question that sent the 7 reduced-motion screenshots (QA-02) and asked whether they need his approval too.
 
 WI-20261222-01 merge (G4), Virgo in this session, 2026-12-23: "Merge, unread", to the question "May I merge Christmas outfits and landscape (branch feat/WI-20261222-01-int, head 9d57037) into main on this Mac, without pushing, and commit this work item's documents with it". The question named the 7 trunk files to read (he merges them unread), the evidence (25 of 25 tasks, both reviewers PASS, 266 passed e2e, 120.5 fps, +2,720 B JS, 7.05 MB of 7.1 MB), the open low findings CR-02 and QA-03, and that deploying to gh-pages stays his step.
+## WI-20261223-01 shape: Christmas full suite, 2026-12-23
+
+Virgo's request, relayed by the parent session: "update with full suite, missing santa, reindeer, christmas eve, christmas ửods, etc" ("ửods" is "words" typed on a Vietnamese Telex keyboard). A new work item on top of WI-20261222-01 (merged on main at 8f6256a, not launched).
+
+Virgo's answers in this session, 2026-12-23:
+- Scope (multiple choice), all four: "Santa sleigh + reindeer" (Santa on a sleigh pulled by reindeer flies across the night sky during the race, decoration only); "Christmas Eve sky" (full moon, a bright star, glowing village windows, replacing the plain starry sky in the Christmas theme); "Greeting words" ("Merry Christmas" / "Giáng Sinh an lành" on a banner over the track and the finish arch, plus a greeting line on the setup, podium and results screens); "Track-side props" (reindeer, snowmen, presents, candy canes, bells and a big Christmas tree by the finish).
+- Full suite (multiple choice): he ticked "Podium + results décor", "Setup screen décor", "Christmas button words" and "Arena only". Asked which he meant, he answered "All three screen changes": Christmas dressing on setup, podium and results, plus Christmas wording on buttons and labels in English and Vietnamese, while the Christmas theme is on. Normal theme screens stay as they are.
+- Art method: "Code-drawn (Recommended)": drawn in code like the current landscape, no image model, no new image files, the 7.1 MB art cap untouched.
+- Sleigh timing: "A few passes per race (Recommended)": the sleigh crosses the sky every 20 to 30 s or so, on a fixed pattern from the race clock, using no race randomness.
+
+WI-20261223-01 review loop, Virgo in this session, 2026-12-23: "One more fix round (Recommended)", to the question saying the delta had passed two orchestrator review rounds with one Critical left (track greeting chips under the ranked list could not meet NFR-96's 90% floor).
+
+WI-20261223-01 P2, Virgo in this session, 2026-12-23: "Accept delta (Recommended)" (requirements version 13 delta, `wi-20261223-01/requirements-delta.md`, observer round 5 PASS, 0 Critical, 0 Major, 2 Minor left for the design check). The question named the 8 switched parts, that a track greeting hides behind the ranked list (about 70 to 80% shown, computed, not measured) and the sleigh pass counts (2 on 30 and 60 s, 4 on 90 s, 12 on 300 s). His answers, verbatim:
+- Q-132: "5 keys as proposed (Recommended)": setup_title, deal, podium, race_again, new_race; `final` and field labels unchanged; the design step may polish.
+- Q-133: "Interface language (Recommended)".
+- Q-134: "Yes, ship what's ready (Recommended)": merge by 2026-12-24 with any part not ready or not approved switched off and named in the report.
+
+
+WI-20261223-01 P3, Virgo in this session, 2026-12-23: "A, Đêm làng (Recommended)" (design spec `design/wi-20261223-01/design-spec.md`, observer round 2 PASS; the question named that its last Minor fix, S5 windows on the front roof row, was not re-checked, and that B and C overlapped the results list).
+
+WI-20261223-01 G0, Virgo in this session, 2026-12-23: "Accept Brief v1 (Recommended)" (SB-WI-20261223-01-v1, ADR-012, A-600 to A-614). The question named the tier trunk and the 8 files he reads before the merge, the rollout with no flag (8 part switches in the Christmas entry, Normal has none on; a defect needs a switch change or a revert and a redeploy), about 1,800 lines and 2 days so the screen décor likely ships off on 24 Dec, A-612 (NFR-96 measured in the arena test page), and that the Brief's last review fixes were not re-checked. Also:
+- Q-150: "Add axe dev dependency (Recommended)".
+- Q-151: "Second gate by 18:00 (Recommended)".
+
+
+WI-20261223-01 suite gate, arena half, Virgo in this session, 2026-12-23: he ticked all four of "Sleigh + reindeer", "Christmas Eve sky", "Greetings in the race" and "Track-side props", to the question showing six of the 24 gate shots (`art/work/suite-gate/` on feat/WI-20261223-01-arena at 88e18a3: sleigh mid-pass, banner at 25%, finish, S5, sleigh reduced, parts off) and naming the measured 120.5 fps median (display-capped at 120 Hz), greeting visibility 0 overlaps and 100% of clear samples, contrast PASS, and the three points only he can judge (reads as Christmas Eve, props not mistaken for runners, art original). Screen décor and wording go to a later gate (by 24 Dec 18:00, Q-151).
+
+### WI-20261223-01 suite gate, screen half, 2026-12-23
+
+Virgo was shown six 1920×1080 screenshots from the screens branch (c8e09a3): setup, podium and results, in Vietnamese and English. He answered the question "which Christmas screen parts may ship switched on?" with: "Setup décor,Podium + results décor,Greeting line,Christmas button words". All four screen parts are approved to ship switched on. With the arena half approved earlier, every part of the suite gate is approved.
+
+### WI-20261223-01 review split, 2026-12-24
+
+review-prep flagged SPLIT: 1,068 changed lines of code and 821 of tests, against the 500-line limit for a trunk work item. Virgo was asked how the change should be reviewed and chose: "Two reviewers (Recommended)". RV-fe-arena reviews `review/fe-arena.diff`: 16 files, 427 lines of production code. RV-fe-screens reviews `review/fe-screens.diff`: 21 files, 240 lines of production code. A third, lighter pass reviews the test lines. Before the merge, Virgo reads the 8 trunk files in `review/human-read.md` (371 changed lines).
+- Pack spread after observer r17 (taller band alone gives about 3 points): "Lower the horizon (Recommended)"
+- Q-210 overlap target: "Horizon only (Recommended)"
+
+### WI-20261223-01 DC third observer failure, 2026-12-24
+Virgo in this session: "Delete the phrase (Recommended)". The finding is OB-DC4-01: README line 11 still says roster art is out of scope. The fix is one docs-only edit, followed by one more observer check.
+
+### WI-20261223-01 DC fourth observer failure, 2026-12-24
+Virgo in this session: "Fix it, scope to this WI (Recommended)". The finding is OB-DC5-01: README "Race music" names 3 tracks, but public/music/ has 4. Fix that sentence. The last observer check covers only this work item's README changes; older stale lines go to a README clean-up follow-up.
+
+### WI-20261223-01 music label, 2026-12-24
+Virgo in this session: "Fix README, rename later (Recommended)". Finding OB-DC6-01: the label "Nastelbom Jingle Bells 647253" contradicts the README sentence "The app names no performer and no recording". The README now says labels come from file names. Renaming the file to a clean label is a follow-up.

@@ -1,0 +1,19 @@
+**Observer report: Requirements version 13 delta (WI-20261223-01), Gate 2** · 10 findings: 0 Critical, 2 Major, 8 Minor · Verdict: fix then ship
+
+| ID | Severity | Location | Check | Problem | Fix |
+|---|---|---|---|---|---|
+| M-01 | Major | § 1 "their titles and buttons get Christmas wording"; § 8 Q-132 | F3 | The results screen's title is the string "Final results" (`results.ts:17`, key `final`, shared with the podium button). Q-132 says "Final results keeps its words" and offers no other results title, so results gets no title wording. Virgo would accept Q-132 expecting three reworded titles. | Say in § 1 and Q-132 that the results title stays, or give the results title its own wording. |
+| M-02 | Major | FR-193, FR-194, NFR-96; § 6 scenario "The greeting is on the track and the finish arch" | R5 | Greeting chips hide on any overlap with a figure, tag, chip, mark or panel, and nothing requires them ever to show. NFR-96 passes with every chip hidden in every frame. The chips sit just above the track top while the camera follows the lead pack, and runners gather at the finish, so hiding may be the usual case (not measured). The scenario requires the text to show with no such condition. | Add a minimum visibility measure (frames or seconds per banner and at the finish), or place the chips where runners cannot reach. State the condition in the scenario. |
+| m-01 | Minor | § 7 A-569; FR-189 | S2 | A-569 says the timing fits "every 20 to 30 s or so" and "a few passes". A pass every 12 s on the 30 s clock is outside that cadence, and 12 passes on 300 s is hardly "a few". | Drop the claim for these two cases and state them as departures for Virgo to accept. |
+| m-02 | Minor | FR-195; A-577; § 9 RK-75 | R5 | The only placement limit that keeps props from reading as runners ("behind the fence line or in the foreground") is in a risk row. FR-195 says "along the course", which cannot be tested. | Move the placement limit into FR-195. |
+| m-03 | Minor | § 1 Cost "four arena parts (sleigh, sky, greeting, props)"; § 2 "Part" | R2 | `greeting` also covers the greeting lines on setup, podium and results, so it is not an arena part. Day one therefore touches all three screens, and rejecting the banner also removes the screen lines. | Call it what it is in the build order, or split the switch. |
+| m-04 | Minor | § 9 RK-70 "(L1, L2, L6, L8 open)" vs § 3 "L1, L2, L6, L8 to L10" | R4 | The two lists of open launch rows disagree. `launch.md` has L9 and L10 open too. | Use the § 3 list in RK-70. |
+| m-05 | Minor | § 1 "The ask", quote "christmas words" | D1 | `handoff.md` records "christmas ửods". The quote is silently corrected, and the reading is only explained in A-568. | Quote the original, or mark the change in the quote. |
+| m-06 | Minor | NFR-90 | R5 | The JS base names its file, but the CSS base "recorded before the first code change" has no path, so the budget test has no stated source. | Name the CSS base file. |
+| m-07 | Minor | § 10, § 3, FR-193 | R2 | AG-01, AG-03, AG-09, UC-01, UC-03, "Option B", AC-FE-05 d, MV-07, CR-02 and QA-03 are used with no definition or link to where they are defined (CR-02 and QA-03 get only a short gloss). | Link the documents that define them once. |
+| m-08 | Minor | § 11; § 5 NG-68; § 7 A-574, A-579 | S3, F4 | § 11 is mostly "not applicable" lines and a note about the P2 check. NG-68 repeats NG-57. These lengthen a 5,300-word delta for a reversible, decorative change. | Move the § 11 checklist to the run record and drop the repeats. |
+
+**Fix first:** M-02. As written, the greeting Virgo asked for over the track can ship invisible and still pass every requirement.
+**Open for the owner:** Virgo: should the results screen's title change under Christmas? Virgo: is a greeting that hides while runners pass it acceptable?
+
+VERDICT FAIL C=0 M=2 m=8
