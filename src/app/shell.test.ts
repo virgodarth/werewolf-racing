@@ -4,7 +4,9 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 
 vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
-const { createShell, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage } = await import('./shell');
+const { createShell, DRESSED, restartStep, screenFor, seedSequence, skipStep, stopStep, stringsFor, syncPage, worded } = await import('./shell');
+const { normalTheme, themeById, withoutParts } = await import('../styles/themes');
+const { strings } = await import('./strings');
 type ScreenName = ReturnType<typeof screenFor>;
 
 const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
@@ -341,5 +343,41 @@ describe('A-361, AC-FE-07 e: a throwing onSync or audio call never stops a sync'
     });
     expect([page.flow, root.dataset.state, root.dataset.flow]).toEqual(['FinalStretch', 'RACING', 'FinalStretch']);
     expect(error).toHaveBeenCalledWith('shell: audio update failed', expect.any(Error));
+  });
+});
+
+describe('worded (AC-FE-15, FR-201, BR-32, A-601)', () => {
+  const xmas = themeById('christmas')!;
+  const KEYS = ['setup_title', 'deal', 'podium', 'race_again', 'new_race'];
+  it('AC-FE-15: under a theme with wording on, exactly the 5 keys change, in the interface language; final and field labels stay', () => {
+    for (const lang of ['vi', 'en'] as const) {
+      const s = strings[lang];
+      const w = worded(s, xmas, lang);
+      const changed = Object.keys(s).filter((k) => w[k as keyof typeof s] !== s[k as keyof typeof s]);
+      expect(changed.sort()).toEqual([...KEYS].sort());
+      for (const k of KEYS) expect(w[k as keyof typeof s]).toBe(xmas.wording![lang][k as keyof NonNullable<typeof xmas.wording>["vi"]]);
+      expect(w.final).toBe(s.final);
+      expect(w.names_label).toBe(s.names_label);
+      expect(w.clock_label).toBe(s.clock_label);
+    }
+  });
+  it('AC-FE-15: Normal, and wording switched off, give the strings themselves', () => {
+    expect(worded(strings.vi, normalTheme(), 'vi')).toBe(strings.vi);
+    expect(worded(strings.en, withoutParts(xmas, '?parts=-wording'), 'en')).toBe(strings.en);
+  });
+  it('AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words', () => {
+    expect([...DRESSED]).toEqual(['setup', 'podium', 'results']);
+    // RV-cr-1-03: what each screen's setLang receives; worded strings sent to every screen would fail here
+    const all: ScreenName[] = ['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'];
+    for (const lang of ['vi', 'en'] as const) {
+      for (const name of all) {
+        const got = stringsFor(name, strings[lang], xmas, lang);
+        if ((DRESSED as readonly string[]).includes(name)) expect(got.new_race, `${name} ${lang}`).toBe(xmas.wording![lang].new_race);
+        else expect(got, `${name} ${lang}`).toBe(strings[lang]);
+      }
+    }
+    expect(stringsFor('reveal', strings.vi, xmas, 'vi').new_race).toBe('Cuộc đua mới');
+    expect(stringsFor('cancelled', strings.en, xmas, 'en').new_race).toBe('New race');
+    expect(worded(strings.vi, xmas, 'vi')).not.toBe(strings.vi); // the defect the loop catches: worded strings on Reveal
   });
 });

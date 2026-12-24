@@ -13,12 +13,12 @@ import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovere
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FollowState, raceChange } from './find';
-import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
+import { BAR_W, BAR_X, BAR_Y, Overlay, type GreetingTrace } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
-import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
+import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
 import { hex } from '../styles/scene';
 import { shownLabel, type JourneyPlan, type Setting } from './journey';
@@ -317,6 +317,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     journey: null as JourneyPlan | null,
     /** FR-96: confetti drawn this frame at the finish arch. */
     confetti: false,
+    /** WI-20261223-01 AC-FE-04: the sleigh's stage box drawn this frame, or null. */
+    sleigh: null as StageBox | null,
+    /** AC-FE-07: per greeting chip its box, whether its board is on screen and clear of panels, and whether it hid. */
+    greetings: [] as GreetingTrace[],
     /** CH-05: Phaser's HIDDEN, VISIBLE, BLUR and FOCUS events received (AC-FE-02 b). */
     phaserHidden: 0,
     phaserVisible: 0,
@@ -483,9 +487,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // FR-96, A-374, BR-17: confetti from the first snapshot whose winner crossed, until Verification; none after a
       // random pick or a stop. The snapshot is read for the winner's method only (Q-06).
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
-      const { markers, plan, arches } = options.scenery === false
-        ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme);
+      const { markers, plan, arches, banners, sleigh } = options.scenery === false
+        ? (scene.scenery.clear(), { markers: [], plan: null, arches: [], banners: [], sleigh: null })
+        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme, elapsedOf(snap), snap.clockSeconds ?? 0);
+      trace.sleigh = sleigh;
       trace.journey = plan;
       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
@@ -584,6 +589,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         tags,
         markers,
         arches,
+        banners,
+        // FR-193 hide rule: figures at their drawn scale, and the ring under the marked runner (a mark)
+        obstacles: figures.flatMap(({ lane, box: b }) => {
+          const fig = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
+          return lane === marked ? [fig, { x: b.x0 - 8, y: b.y1 - 8, width: b.x1 - b.x0 + 16, height: 16 }] : [fig];
+        }),
         progress,
         ranked,
         find: {
@@ -597,6 +608,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         location: still === null && !LABEL_GONE.has(flow) ? label : null,
         now,
       });
+      trace.greetings = overlay.greetings;
       // Option D (row 40), harness only: lead changes and banners before the winner, and how spread the top 10 is.
       if (options.measure && state === 'RACING' && !still && !snap.winner) {
         if (measuredLeader !== null && leader !== measuredLeader) stats.leadChanges++;
@@ -731,8 +743,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       else delete root.dataset.still;
     },
     setTheme(t) {
-      if (t.id === theme.id) return;
-      theme = t;
+      const sameArt = t.id === theme.id;
+      theme = t; // A-614: a copy with parts switched off keeps its art, so only the parts change
+      overlay.setGreeting(t.parts.greeting ? t.greeting : null, t.decorColors?.banner ?? null); // FR-193
+      if (sameArt) return;
       road = hex(t.colors.road);
       residency.reset();
       root.dataset.sceneTheme = t.id;

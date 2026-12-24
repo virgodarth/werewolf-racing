@@ -1,0 +1,6594 @@
+{
+  "meta": {
+    "project": "qa-4c2f8f9",
+    "date": "2026-12-24 06:16Z",
+    "command": "npx playwright test --add-reporter=json --trace=off",
+    "duration_s": 7463.208554029465,
+    "base_url": "http://127.0.0.1:4173/",
+    "playwright": null
+  },
+  "preflight": [],
+  "tests": [
+    {
+      "title": "TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Final results and from the start line",
+      "file": "app-cycles.spec.ts",
+      "line": 8,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 743069
+        }
+      ],
+      "duration_ms": 743069,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-20, AC-FE-24 c: twenty stops in a row",
+      "file": "app-cycles.spec.ts",
+      "line": 57,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 176835
+        }
+      ],
+      "duration_ms": 176835,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(a, b, c) the winner card and the finished count rise with each crossing; D\u1eebng \u0111ua goes; Xem k\u1ebft qu\u1ea3 is the focused primary",
+      "file": "app-finish.spec.ts",
+      "line": 8,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 35655
+        }
+      ],
+      "duration_ms": 35655,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-S4-02: a host typing in the find box keeps focus when Xem k\u1ebft qu\u1ea3 appears; a space typed there does not skip",
+      "file": "app-finish.spec.ts",
+      "line": 36,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 33575
+        }
+      ],
+      "duration_ms": 33575,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-S4-04, RV-UX-SB-02: when the winner withdraws a focused D\u1eebng \u0111ua, focus moves on; in Verification it rests on the referee panel",
+      "file": "app-finish.spec.ts",
+      "line": 51,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 35267
+        }
+      ],
+      "duration_ms": 35267,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-15: switch the language on every screen at 1280x720",
+      "file": "app-language.spec.ts",
+      "line": 88,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 44373
+        }
+      ],
+      "duration_ms": 44373,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-15: switch the language on every screen at 1920x1080",
+      "file": "app-language.spec.ts",
+      "line": 88,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 44293
+        }
+      ],
+      "duration_ms": 44293,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median \u2265 55 fps and 1% low \u2265 45 fps each",
+      "file": "app-perf.spec.ts",
+      "line": 24,
+      "project": "",
+      "outcome": "skipped",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "skipped",
+          "duration_ms": 0
+        }
+      ],
+      "duration_ms": 0,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "PERF=1 only: headed Chrome with the GPU on the reference Mac",
+          "location": {
+            "file": "/private/tmp/claude-502/s/131525403561/scratchpad/qa-4c2f8f9/e2e/app-perf.spec.ts",
+            "line": 20,
+            "column": 6
+          }
+        }
+      ]
+    },
+    {
+      "title": "WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and \u00c2n differ",
+      "file": "app-qa.spec.ts",
+      "line": 7,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 429
+        }
+      ],
+      "duration_ms": 429,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names",
+      "file": "app-qa.spec.ts",
+      "line": 21,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 560
+        }
+      ],
+      "duration_ms": 560,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q08: Reveal sorts by the fold (\u0111 read as d) and band counts sum to the runners",
+      "file": "app-qa.spec.ts",
+      "line": 34,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3213
+        }
+      ],
+      "duration_ms": 3213,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q09: 30 matches list at most 10",
+      "file": "app-qa.spec.ts",
+      "line": 46,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3253
+        }
+      ],
+      "duration_ms": 3253,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q10: the keyboard alone goes from paste to RACING",
+      "file": "app-qa.spec.ts",
+      "line": 55,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6587
+        }
+      ],
+      "duration_ms": 6587,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 are used (same seed twice gives the same deal)",
+      "file": "app-qa.spec.ts",
+      "line": 68,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 13043
+        }
+      ],
+      "duration_ms": 13043,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q17: a 500 and a network failure both show role data unavailable",
+      "file": "app-qa.spec.ts",
+      "line": 91,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 448
+        }
+      ],
+      "duration_ms": 448,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q18: a reload returns to Vietnamese (G-05)",
+      "file": "app-qa.spec.ts",
+      "line": 102,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3468
+        }
+      ],
+      "duration_ms": 3468,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars",
+      "file": "app-qa.spec.ts",
+      "line": 111,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 522
+        }
+      ],
+      "duration_ms": 522,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on the race screen, Stop race before them",
+      "file": "app-qa.spec.ts",
+      "line": 125,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6697
+        }
+      ],
+      "duration_ms": 6697,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view",
+      "file": "app-qa.spec.ts",
+      "line": 154,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38584
+        }
+      ],
+      "duration_ms": 38584,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q30: V065 reads \"Blacksmith Apprentice\" in English, role names carry their language",
+      "file": "app-qa.spec.ts",
+      "line": 167,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6643
+        }
+      ],
+      "duration_ms": 6643,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request",
+      "file": "app-qa.spec.ts",
+      "line": 177,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38785
+        }
+      ],
+      "duration_ms": 38785,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(a, b) the clock reads time left in m:ss at 76 px; D\u1eebng \u0111ua opens the v3 dialog in the countdown and in RACING",
+      "file": "app-race.spec.ts",
+      "line": 13,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7583
+        }
+      ],
+      "duration_ms": 7583,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(c) FinalStretch hides the top-bar clock and shows \"N\u01b0\u1edbc r\u00fat\" with the clock at 120 px",
+      "file": "app-race.spec.ts",
+      "line": 40,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 23934
+        }
+      ],
+      "duration_ms": 23934,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(d) find works in RACING; Follow the leader is aria-pressed and returns at once",
+      "file": "app-race.spec.ts",
+      "line": 64,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6780
+        }
+      ],
+      "duration_ms": 6780,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last",
+      "file": "app-results.spec.ts",
+      "line": 8,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38162
+        }
+      ],
+      "duration_ms": 38162,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say \"Ch\u1ecdn ng\u1eabu nhi\u00ean\"",
+      "file": "app-results.spec.ts",
+      "line": 79,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 40976
+        }
+      ],
+      "duration_ms": 40976,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05)",
+      "file": "app-results.spec.ts",
+      "line": 98,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38632
+        }
+      ],
+      "duration_ms": 38632,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-07 a: the Reveal of 200 runners at 1920x1080",
+      "file": "app-reveal.spec.ts",
+      "line": 7,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6986
+        }
+      ],
+      "duration_ms": 6986,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-07 b: the reshuffle line shows only when the runners outnumber the roles",
+      "file": "app-reveal.spec.ts",
+      "line": 59,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3537
+        }
+      ],
+      "duration_ms": 3537,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-21: character art is slow, then missing",
+      "file": "app-reveal.spec.ts",
+      "line": 130,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38738
+        }
+      ],
+      "duration_ms": 38738,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a \"thu ha\" scrolls to and highlights the card of \"Thu H\u00e0\" for 3 s",
+      "file": "app-reveal.spec.ts",
+      "line": 71,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 9685
+        }
+      ],
+      "duration_ms": 9685,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a \"Linh\" lists three names to choose from",
+      "file": "app-reveal.spec.ts",
+      "line": 92,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6385
+        }
+      ],
+      "duration_ms": 6385,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01)",
+      "file": "app-reveal.spec.ts",
+      "line": 108,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8042
+        }
+      ],
+      "duration_ms": 8042,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08: Find a name on the Reveal \u203a \"Quang\" is not found, in the active language",
+      "file": "app-reveal.spec.ts",
+      "line": 118,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6321
+        }
+      ],
+      "duration_ms": 6321,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-01: the roster loads at start and Setup is usable",
+      "file": "app-setup.spec.ts",
+      "line": 11,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3421
+        }
+      ],
+      "duration_ms": 3421,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "Setup loading: usable at once while the roster check runs",
+      "file": "app-setup.spec.ts",
+      "line": 31,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 345
+        }
+      ],
+      "duration_ms": 345,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled",
+      "file": "app-setup.spec.ts",
+      "line": 57,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 323
+        }
+      ],
+      "duration_ms": 323,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled",
+      "file": "app-setup.spec.ts",
+      "line": 57,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 330
+        }
+      ],
+      "duration_ms": 330,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled",
+      "file": "app-setup.spec.ts",
+      "line": 57,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 329
+        }
+      ],
+      "duration_ms": 329,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: a role with faction \"village\" stops the game with REGISTRY_FACTION_INVALID and its id",
+      "file": "app-setup.spec.ts",
+      "line": 73,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 346
+        }
+      ],
+      "duration_ms": 346,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04: the credit names the roster as original and unofficial; no visible string calls a role official",
+      "file": "app-setup.spec.ts",
+      "line": 139,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3413
+        }
+      ],
+      "duration_ms": 3413,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-05: a reload forgets the session",
+      "file": "app-setup.spec.ts",
+      "line": 152,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6907
+        }
+      ],
+      "duration_ms": 6907,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-19: a name that looks like markup stays text, and no name leaves the page",
+      "file": "app-setup.spec.ts",
+      "line": 166,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38656
+        }
+      ],
+      "duration_ms": 38656,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-23: no fullscreen in this browser; the sound toggle only flips its state",
+      "file": "app-setup.spec.ts",
+      "line": 197,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3361
+        }
+      ],
+      "duration_ms": 3361,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a 201 names show \"201 / 200\"",
+      "file": "app-setup.spec.ts",
+      "line": 93,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 554
+        }
+      ],
+      "duration_ms": 554,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a \"An\" on line 2 and \" an \" on line 9 are both marked as duplicates",
+      "file": "app-setup.spec.ts",
+      "line": 101,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 387
+        }
+      ],
+      "duration_ms": 387,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a a 41-code-point name on line 4 is marked too long; more than 5 issues collapse",
+      "file": "app-setup.spec.ts",
+      "line": 114,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3450
+        }
+      ],
+      "duration_ms": 3450,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03: Setup blocks an invalid list or clock \u203a an empty list says so; activating the disabled button announces the reason and does nothing",
+      "file": "app-setup.spec.ts",
+      "line": 129,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 368
+        }
+      ],
+      "duration_ms": 368,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-18: Rules card and clock presets \u203a (a) a load shows the Rules card: three statements, Ti\u1ebfp t\u1ee5c focused, the credit line",
+      "file": "app-setup.spec.ts",
+      "line": 222,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3460
+        }
+      ],
+      "duration_ms": 3460,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-18: Rules card and clock presets \u203a (b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s",
+      "file": "app-setup.spec.ts",
+      "line": 244,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 438
+        }
+      ],
+      "duration_ms": 438,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-18: Rules card and clock presets \u203a (e) no control for pacing or prize places; the fixed-rules line says so",
+      "file": "app-setup.spec.ts",
+      "line": 261,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 350
+        }
+      ],
+      "duration_ms": 350,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-18: Rules card and clock presets \u203a (a, f) options kept across New race, Rules card off shows Setup directly; reset on reload",
+      "file": "app-setup.spec.ts",
+      "line": 268,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3536
+        }
+      ],
+      "duration_ms": 3536,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (a, g) music: one labelled select, the folder files in the plugin's order with the first selected, between the presets and the names in tab order, in the tokens",
+      "file": "app-setup.spec.ts",
+      "line": 312,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 450
+        }
+      ],
+      "duration_ms": 450,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (c) music: Tab reaches it with a visible focus ring of at least 3:1; ArrowDown and ArrowUp change the pick",
+      "file": "app-setup.spec.ts",
+      "line": 339,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 379
+        }
+      ],
+      "duration_ms": 379,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (d) music: changing the language changes the label, keeps the names (the same in both languages) and keeps the pick",
+      "file": "app-setup.spec.ts",
+      "line": 360,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6570
+        }
+      ],
+      "duration_ms": 6570,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (e) music: the pick survives Race again and New race; a reload selects the first track; nothing is stored",
+      "file": "app-setup.spec.ts",
+      "line": 374,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38569
+        }
+      ],
+      "duration_ms": 38569,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (loading) music: shown with the session pick and usable like the presets while the roster loads",
+      "file": "app-setup.spec.ts",
+      "line": 395,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 384
+        }
+      ],
+      "duration_ms": 384,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (b, f) music: no clip, no overlap and text contrast \u2265 4.5:1 in both languages at 1280\u00d7720",
+      "file": "app-setup.spec.ts",
+      "line": 417,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3449
+        }
+      ],
+      "duration_ms": 3449,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05: race music \u203a (b, f) music: no clip, no overlap and text contrast \u2265 4.5:1 in both languages at 1920\u00d71080",
+      "file": "app-setup.spec.ts",
+      "line": 417,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3454
+        }
+      ],
+      "duration_ms": 3454,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a WI-20261221-01 AC-FE-04 (b) music status at load: Loading music shows while the default downloads and clears when the download ends, before any tap",
+      "file": "app-setup.spec.ts",
+      "line": 472,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 521
+        }
+      ],
+      "duration_ms": 521,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a WI-20261221-01 AC-FE-04 (b) music status at load: a tap during the default's download keeps the line until the file is ready",
+      "file": "app-setup.spec.ts",
+      "line": 492,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 558
+        }
+      ],
+      "duration_ms": 558,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a (a, b) music status: a pick shows Loading music at once, a polite status, cleared when ready",
+      "file": "app-setup.spec.ts",
+      "line": 510,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 534
+        }
+      ],
+      "duration_ms": 534,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a (c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable",
+      "file": "app-setup.spec.ts",
+      "line": 530,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3812
+        }
+      ],
+      "duration_ms": 3812,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a (b) music status RV-fe-2-01: no AudioContext, chunk loaded: the failure text shows at load and stays through a pick and Deal; no request",
+      "file": "app-setup.spec.ts",
+      "line": 571,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6194
+        }
+      ],
+      "duration_ms": 6194,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a (b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request",
+      "file": "app-setup.spec.ts",
+      "line": 588,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3430
+        }
+      ],
+      "duration_ms": 3430,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12: race music file status \u203a (b) music status: the failure text too when the audio module cannot load",
+      "file": "app-setup.spec.ts",
+      "line": 607,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 361
+        }
+      ],
+      "duration_ms": 361,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-02: theme \u203a theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language",
+      "file": "app-setup.spec.ts",
+      "line": 621,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 517
+        }
+      ],
+      "duration_ms": 517,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-02: theme \u203a theme (e): the pick survives Race again and New race; English labels after the language switch",
+      "file": "app-setup.spec.ts",
+      "line": 638,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38964
+        }
+      ],
+      "duration_ms": 38964,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-02: theme \u203a theme (f): no clip and no overlap in both languages at 1280\u00d7720",
+      "file": "app-setup.spec.ts",
+      "line": 657,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3421
+        }
+      ],
+      "duration_ms": 3421,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-02: theme \u203a theme (f): no clip and no overlap in both languages at 1920\u00d71080",
+      "file": "app-setup.spec.ts",
+      "line": 657,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3401
+        }
+      ],
+      "duration_ms": 3401,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting",
+      "file": "app-start.spec.ts",
+      "line": 27,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6735
+        }
+      ],
+      "duration_ms": 6735,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown",
+      "file": "app-start.spec.ts",
+      "line": 57,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6736
+        }
+      ],
+      "duration_ms": 6736,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-22: reduced motion",
+      "file": "app-start.spec.ts",
+      "line": 89,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 36194
+        }
+      ],
+      "duration_ms": 36194,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-19: the start line and \u0110\u1ebfm l\u1ea1i \u203a (a) after the flips Ra v\u1ea1ch xu\u1ea5t ph\u00e1t is focused; the start line shows runners, ticks at 0, the preset clock and B\u1eaft \u0111\u1ea7u \u0111ua focused",
+      "file": "app-start.spec.ts",
+      "line": 124,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3336
+        }
+      ],
+      "duration_ms": 3336,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-19: the start line and \u0110\u1ebfm l\u1ea1i \u203a (b, c) \u0110\u1ebfm l\u1ea1i before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice",
+      "file": "app-start.spec.ts",
+      "line": 147,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3414
+        }
+      ],
+      "duration_ms": 3414,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-19: the start line and \u0110\u1ebfm l\u1ea1i \u203a FR-14: a double click or Enter twice on B\u1eaft \u0111\u1ea7u \u0111ua starts one countdown and nothing else",
+      "file": "app-start.spec.ts",
+      "line": 171,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7775
+        }
+      ],
+      "duration_ms": 7775,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-19: the start line and \u0110\u1ebfm l\u1ea1i \u203a (d) at race time 0 \u0110\u1ebfm l\u1ea1i is withdrawn",
+      "file": "app-start.spec.ts",
+      "line": 195,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 9484
+        }
+      ],
+      "duration_ms": 9484,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the standings, then New race with names and clock kept",
+      "file": "app-stop.spec.ts",
+      "line": 7,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 10079
+        }
+      ],
+      "duration_ms": 10079,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-11: a finish beats an open stop dialog",
+      "file": "app-stop.spec.ts",
+      "line": 77,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 37290
+        }
+      ],
+      "duration_ms": 37290,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-17: no WebGL blocks the game with a panel on Setup",
+      "file": "app-subpath.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 334
+        }
+      ],
+      "duration_ms": 334,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-18: the build works from a project path",
+      "file": "app-subpath.spec.ts",
+      "line": 33,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38275
+        }
+      ],
+      "duration_ms": 38275,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame",
+      "file": "arena-cycles.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4254
+        }
+      ],
+      "duration_ms": 4254,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10",
+      "file": "arena-cycles.spec.ts",
+      "line": 31,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 109944
+        }
+      ],
+      "duration_ms": 109944,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless",
+      "file": "arena-cycles.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4353
+        }
+      ],
+      "duration_ms": 4353,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-04 c: a host onblur/onfocus pair set before mount is the same after destroy, and after a second mount and destroy",
+      "file": "arena-cycles.spec.ts",
+      "line": 91,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3899
+        }
+      ],
+      "duration_ms": 3899,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "e: find and Follow leader are disabled in the countdown; typing there lists nothing",
+      "file": "arena-find.spec.ts",
+      "line": 17,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 503
+        }
+      ],
+      "duration_ms": 503,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "b: on the start line the rows show the sprite, the name and \"Ng\u01b0\u1eddi ch\u1ea1y {n}\" with no rank",
+      "file": "arena-find.spec.ts",
+      "line": 28,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 506
+        }
+      ],
+      "duration_ms": 506,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, b, c: several matches: number first, then names by rank; rows of \u2265 44 px with sprite, name, number and rank (vi)",
+      "file": "arena-find.spec.ts",
+      "line": 39,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3567
+        }
+      ],
+      "duration_ms": 3567,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "c: no match says not found with role=\"status\"; an out-of-range number gives the same line (vi)",
+      "file": "arena-find.spec.ts",
+      "line": 75,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3556
+        }
+      ],
+      "duration_ms": 3556,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, b, c: several matches: number first, then names by rank; rows of \u2265 44 px with sprite, name, number and rank (en)",
+      "file": "arena-find.spec.ts",
+      "line": 39,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3584
+        }
+      ],
+      "duration_ms": 3584,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "c: no match says not found with role=\"status\"; an out-of-range number gives the same line (en)",
+      "file": "arena-find.spec.ts",
+      "line": 75,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3555
+        }
+      ],
+      "duration_ms": 3555,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a: twelve matches list exactly ten",
+      "file": "arena-find.spec.ts",
+      "line": 92,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3547
+        }
+      ],
+      "duration_ms": 3547,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "d: names reach the rows only through textContent (R-016)",
+      "file": "arena-find.spec.ts",
+      "line": 99,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3546
+        }
+      ],
+      "duration_ms": 3546,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED",
+      "file": "arena-finish.spec.ts",
+      "line": 39,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 35297
+        }
+      ],
+      "duration_ms": 35297,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut",
+      "file": "arena-finish.spec.ts",
+      "line": 99,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 32288
+        }
+      ],
+      "duration_ms": 32288,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged",
+      "file": "arena-language.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3563
+        }
+      ],
+      "duration_ms": 3563,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1280x720 vi: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 59,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6832
+        }
+      ],
+      "duration_ms": 6832,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1280x720 en: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 59,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6853
+        }
+      ],
+      "duration_ms": 6853,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1920x1080 vi: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 59,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6847
+        }
+      ],
+      "duration_ms": 6847,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "overlay 1920x1080 en: legible, never cut, contrast, lang",
+      "file": "arena-overlay.spec.ts",
+      "line": 59,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6850
+        }
+      ],
+      "duration_ms": 6850,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "clock: shows the engine time left and changes once a second while racing (NFR-03)",
+      "file": "arena-overlay.spec.ts",
+      "line": 99,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6077
+        }
+      ],
+      "duration_ms": 6077,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "status chip reads \"\u0110\u00e3 v\u1ec1 \u0111\u00edch\" at the finish",
+      "file": "arena-overlay.spec.ts",
+      "line": 122,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 59927
+        }
+      ],
+      "duration_ms": 59927,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page",
+      "file": "arena-overlay.spec.ts",
+      "line": 128,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 419
+        }
+      ],
+      "duration_ms": 419,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text",
+      "file": "arena-overlay.spec.ts",
+      "line": 138,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 457
+        }
+      ],
+      "duration_ms": 457,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same",
+      "file": "arena-overlay.spec.ts",
+      "line": 151,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 59732
+        }
+      ],
+      "duration_ms": 59732,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error",
+      "file": "arena-overlay.spec.ts",
+      "line": 170,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 60271
+        }
+      ],
+      "duration_ms": 60271,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s",
+      "file": "arena-overlay.spec.ts",
+      "line": 182,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5513
+        }
+      ],
+      "duration_ms": 5513,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-12 c (amended, row 41 \"Fixed rows, crossfade\", V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion",
+      "file": "arena-overlay.spec.ts",
+      "line": 237,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 37060
+        }
+      ],
+      "duration_ms": 37060,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names",
+      "file": "arena-race-reset.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 561
+        }
+      ],
+      "duration_ms": 561,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement",
+      "file": "arena-race-reset.spec.ts",
+      "line": 25,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 60875
+        }
+      ],
+      "duration_ms": 60875,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing",
+      "file": "arena-race-reset.spec.ts",
+      "line": 41,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4598
+        }
+      ],
+      "duration_ms": 4598,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-02 (CH-05): hide, show, blur and focus reach Phaser; our loop keeps ticking and Phaser runs none of its own",
+      "file": "arena-race-reset.spec.ts",
+      "line": 53,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5298
+        }
+      ],
+      "duration_ms": 5298,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05 b (Q-90): the progress-bar Graphics reaches Phaser with miterLimit 1; the other Graphics keep the default",
+      "file": "arena-race-reset.spec.ts",
+      "line": 89,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3530
+        }
+      ],
+      "duration_ms": 3530,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-09 budget: dist/music/ holds exactly the listed tracks' ship names, ASCII, each \u2264 4 MiB and readable",
+      "file": "audio-budget.spec.ts",
+      "line": 28,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4
+        }
+      ],
+      "duration_ms": 4,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-09 budget: the audio code is a dynamic entry no larger gzipped than the recorded base, music files excluded, with no engine runtime",
+      "file": "audio-budget.spec.ts",
+      "line": 48,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4
+        }
+      ],
+      "duration_ms": 4,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "audio-payload-gzip-bytes",
+          "description": "2394"
+        }
+      ]
+    },
+    {
+      "title": "TC-09 budget music: from page load to GO, exactly one request to music/, a plain GET of the first track's file",
+      "file": "audio-budget.spec.ts",
+      "line": 72,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6655
+        }
+      ],
+      "duration_ms": 6655,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "music file (a): picking Werewolf Howl makes one plain GET with no query and no body; the status clears when it is ready",
+      "file": "audio-file.spec.ts",
+      "line": 25,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 677
+        }
+      ],
+      "duration_ms": 677,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-06 failure, the request aborted: FR-151's message shows, the race runs silent, the pick stays, and picking again makes one new GET",
+      "file": "audio-file.spec.ts",
+      "line": 47,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41126
+        }
+      ],
+      "duration_ms": 41126,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-06 failure, a 200 answer that is not audio: FR-151's message shows, the race runs silent, the pick stays, and picking again makes one new GET",
+      "file": "audio-file.spec.ts",
+      "line": 47,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 40905
+        }
+      ],
+      "duration_ms": 40905,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-05 (e) late start: the default's response held past GO and released in Racing logs a not-ready drop, then a late start of north-pole-gp",
+      "file": "audio-file.spec.ts",
+      "line": 75,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7239
+        }
+      ],
+      "duration_ms": 7239,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "music files AC-FE-11 (NFR-67): each file alone at \u22128 dB: master peak \u2264 \u22121 dBFS, no click at the seam, bed RMS reported; North Pole GP \u221224 to \u221218 dBFS",
+      "file": "audio-levels.spec.ts",
+      "line": 12,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1638
+        }
+      ],
+      "duration_ms": 1638,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-10: with Werewolf Howl decoded, the seed 4602 race at 60 s starts C4 within 100 ms of GO, plays on through Verification, the Podium and Results, and Race again cuts it within 200 ms",
+      "file": "audio-music.spec.ts",
+      "line": 26,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 69546
+        }
+      ],
+      "duration_ms": 69546,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "outputLatency",
+          "description": "32 ms"
+        }
+      ]
+    },
+    {
+      "title": "AC-FE-07 (c) in Chrome: a confirmed stop cuts the music within 200 ms and logs one C4 cut",
+      "file": "audio-music.spec.ts",
+      "line": 56,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6884
+        }
+      ],
+      "duration_ms": 6884,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-09 (c) in Chrome: a hidden tab suspends the context; on return it runs again and the music was never stopped or restarted",
+      "file": "audio-music.spec.ts",
+      "line": 68,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7870
+        }
+      ],
+      "duration_ms": 7870,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-07 mute: off at \u221260 dB, aria-pressed false and the crossed speaker; reduced motion does not mute; a reload starts on",
+      "file": "audio-music.spec.ts",
+      "line": 81,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4404
+        }
+      ],
+      "duration_ms": 4404,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 visual twins: with sound muted every flow event shows its visual state, exactly as with sound on",
+      "file": "audio-music.spec.ts",
+      "line": 156,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 81223
+        }
+      ],
+      "duration_ms": 81223,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 visual twin of a stop with sound muted: the Cancelled notice with role=\"alert\"",
+      "file": "audio-music.spec.ts",
+      "line": 173,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6925
+        }
+      ],
+      "duration_ms": 6925,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02 unlock: the context is not running before a gesture and is running before GO after Continue on the Rules card",
+      "file": "audio-unlock.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7258
+        }
+      ],
+      "duration_ms": 7258,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02 (b) no AudioContext in the browser: the toggle still works, nothing plays and nothing throws",
+      "file": "audio-unlock.spec.ts",
+      "line": 26,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7264
+        }
+      ],
+      "duration_ms": 7264,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "budget: images: none added under public/ or src/ since the merge base, and no data:image/ in src/ (NFR-91)",
+      "file": "journey-budget.spec.ts",
+      "line": 20,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 89
+        }
+      ],
+      "duration_ms": 89,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "budget: gzipped JS \u2264 the recorded base + 10240 B (NFR-90)",
+      "file": "journey-budget.spec.ts",
+      "line": 37,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 29
+        }
+      ],
+      "duration_ms": 29,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "gzip-js-bytes",
+          "description": "478498"
+        }
+      ]
+    },
+    {
+      "title": "budget: gzipped CSS \u2264 the recorded base + 4096 B (NFR-90)",
+      "file": "journey-budget.spec.ts",
+      "line": 37,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1
+        }
+      ],
+      "duration_ms": 1,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "gzip-css-bytes",
+          "description": "8360"
+        }
+      ]
+    },
+    {
+      "title": "label: the top bar names the setting by course position, \u2265 18 px, with a hidden prefix and no live region (vi)",
+      "file": "journey-chrome.spec.ts",
+      "line": 34,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 741
+        }
+      ],
+      "duration_ms": 741,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "label: the top bar names the setting by course position, \u2265 18 px, with a hidden prefix and no live region (en)",
+      "file": "journey-chrome.spec.ts",
+      "line": 34,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 778
+        }
+      ],
+      "duration_ms": 778,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "label: absent on Verification and after; back on the next start line",
+      "file": "journey-chrome.spec.ts",
+      "line": 58,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 845
+        }
+      ],
+      "duration_ms": 845,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "label: a language switch rewrites it on the next frame",
+      "file": "journey-chrome.spec.ts",
+      "line": 86,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 600
+        }
+      ],
+      "duration_ms": 600,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "bar a, d: the leader followed: one combined label above, \"[crown][triangle] {n} \u00b7 {p}%\", none below; the bar's name (vi)",
+      "file": "journey-chrome.spec.ts",
+      "line": 106,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5123
+        }
+      ],
+      "duration_ms": 5123,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "bar a, b, c: a found runner: crown label above, \"[triangle] {n}\" below, neither over the other or the count (vi)",
+      "file": "journey-chrome.spec.ts",
+      "line": 123,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 9257
+        }
+      ],
+      "duration_ms": 9257,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "bar a, d: the leader followed: one combined label above, \"[crown][triangle] {n} \u00b7 {p}%\", none below; the bar's name (en)",
+      "file": "journey-chrome.spec.ts",
+      "line": 106,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5151
+        }
+      ],
+      "duration_ms": 5151,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "bar a, b, c: a found runner: crown label above, \"[triangle] {n}\" below, neither over the other or the count (en)",
+      "file": "journey-chrome.spec.ts",
+      "line": 123,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 9222
+        }
+      ],
+      "duration_ms": 9222,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "fit b: 1280x720 vi: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines \u2265 12 px, the header label \u2265 18 px",
+      "file": "journey-chrome.spec.ts",
+      "line": 176,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 57849
+        }
+      ],
+      "duration_ms": 57849,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "fit b: 1280x720 en: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines \u2265 12 px, the header label \u2265 18 px",
+      "file": "journey-chrome.spec.ts",
+      "line": 176,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 57896
+        }
+      ],
+      "duration_ms": 57896,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "fit b: 1920x1080 vi: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines \u2265 12 px, the header label \u2265 18 px",
+      "file": "journey-chrome.spec.ts",
+      "line": 176,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 57974
+        }
+      ],
+      "duration_ms": 57974,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "fit b: 1920x1080 en: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines \u2265 12 px, the header label \u2265 18 px",
+      "file": "journey-chrome.spec.ts",
+      "line": 176,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 57913
+        }
+      ],
+      "duration_ms": 57913,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 1: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12739
+        }
+      ],
+      "duration_ms": 12739,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 2: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12910
+        }
+      ],
+      "duration_ms": 12910,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 3: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12724
+        }
+      ],
+      "duration_ms": 12724,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 4: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12729
+        }
+      ],
+      "duration_ms": 12729,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 5: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12474
+        }
+      ],
+      "duration_ms": 12474,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 6: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12680
+        }
+      ],
+      "duration_ms": 12680,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 7: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 13146
+        }
+      ],
+      "duration_ms": 13146,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 8: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 13001
+        }
+      ],
+      "duration_ms": 13001,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 9: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12886
+        }
+      ],
+      "duration_ms": 12886,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 a, d: seed 10: scenery on and off, reduced motion on and off, role lines on and off give one log",
+      "file": "journey-fairness.spec.ts",
+      "line": 32,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 12728
+        }
+      ],
+      "duration_ms": 12728,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-11 a: seed 1: Normal and Christmas give one log (calls, places, step hashes)",
+      "file": "journey-fairness.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8612
+        }
+      ],
+      "duration_ms": 8612,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-11 a: seed 2: Normal and Christmas give one log (calls, places, step hashes)",
+      "file": "journey-fairness.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8665
+        }
+      ],
+      "duration_ms": 8665,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-11 a: seed 3: Normal and Christmas give one log (calls, places, step hashes)",
+      "file": "journey-fairness.spec.ts",
+      "line": 63,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8723
+        }
+      ],
+      "duration_ms": 8723,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends \u2264 400 ms after it starts, at 35-45% (vi)",
+      "file": "journey-follow.spec.ts",
+      "line": 30,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6520
+        }
+      ],
+      "duration_ms": 6520,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends \u2264 400 ms after it starts, at 35-45% (en)",
+      "file": "journey-follow.spec.ts",
+      "line": 30,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6089
+        }
+      ],
+      "duration_ms": 6089,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "follow b, c: the runner stays followed 30 s later; Follow leader then follows whoever is first, pressed",
+      "file": "journey-follow.spec.ts",
+      "line": 82,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38800
+        }
+      ],
+      "duration_ms": 38800,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "follow d: the follow is kept through FINISHED until Verification; a new race clears it",
+      "file": "journey-follow.spec.ts",
+      "line": 136,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 37560
+        }
+      ],
+      "duration_ms": 37560,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "follow e: selecting sends no engine command; a run with selections gives the same calls, places and crossing times",
+      "file": "journey-follow.spec.ts",
+      "line": 162,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6760
+        }
+      ],
+      "duration_ms": 6760,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (vi)",
+      "file": "journey-follow.spec.ts",
+      "line": 216,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 32565
+        }
+      ],
+      "duration_ms": 32565,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (en)",
+      "file": "journey-follow.spec.ts",
+      "line": 216,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 32601
+        }
+      ],
+      "duration_ms": 32601,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "finish c: the race ends before the runner crosses: \"Ch\u01b0a v\u1ec1 \u0111\u00edch\" from the FINISHED frame (Xem k\u1ebft qu\u1ea3 after places 1 to 3)",
+      "file": "journey-follow.spec.ts",
+      "line": 234,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 57929
+        }
+      ],
+      "duration_ms": 57929,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "finish: in follow-leader mode the status opens with the triangle and the number once the leader crosses",
+      "file": "journey-follow.spec.ts",
+      "line": 254,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 31328
+        }
+      ],
+      "duration_ms": 31328,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (vi)",
+      "file": "journey-scenery.spec.ts",
+      "line": 26,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 803
+        }
+      ],
+      "duration_ms": 803,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (en)",
+      "file": "journey-scenery.spec.ts",
+      "line": 26,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 803
+        }
+      ],
+      "duration_ms": 803,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "7a: the egret and the sampan move on wall-clock phase, and hold their still poses under reduced motion",
+      "file": "journey-scenery.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4736
+        }
+      ],
+      "duration_ms": 4736,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (vi)",
+      "file": "journey-scenery.spec.ts",
+      "line": 107,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 662
+        }
+      ],
+      "duration_ms": 662,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (vi)",
+      "file": "journey-scenery.spec.ts",
+      "line": 123,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 786
+        }
+      ],
+      "duration_ms": 786,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (en)",
+      "file": "journey-scenery.spec.ts",
+      "line": 107,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 632
+        }
+      ],
+      "duration_ms": 632,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (en)",
+      "file": "journey-scenery.spec.ts",
+      "line": 123,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 769
+        }
+      ],
+      "duration_ms": 769,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "arch c: nothing new on the running surface: below the fence line only the built road, lines, dither and finish cells",
+      "file": "journey-scenery.spec.ts",
+      "line": 139,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 15963
+        }
+      ],
+      "duration_ms": 15963,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "arch d: a landmark chip under a panel (the ranked list) is not shown",
+      "file": "journey-scenery.spec.ts",
+      "line": 148,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 2738
+        }
+      ],
+      "duration_ms": 2738,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "confetti: plays at the finish arch from the first frame whose winner crossed; none before",
+      "file": "journey-scenery.spec.ts",
+      "line": 171,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 30827
+        }
+      ],
+      "duration_ms": 30827,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "confetti reduced: under reduced motion no confetti, the S4 leaves and the wolf drawn still, S1 villagers and the S5 crowd still",
+      "file": "journey-scenery.spec.ts",
+      "line": 209,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 35424
+        }
+      ],
+      "duration_ms": 35424,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "marks: on the start line there is no crown and no triangle; tags are name-only",
+      "file": "journey-tags.spec.ts",
+      "line": 43,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 613
+        }
+      ],
+      "duration_ms": 613,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (vi)",
+      "file": "journey-tags.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5029
+        }
+      ],
+      "duration_ms": 5029,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "marks: a found runner followed: its tag has the triangle and its number; the leader's the crown, plate on gold (vi)",
+      "file": "journey-tags.spec.ts",
+      "line": 74,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6073
+        }
+      ],
+      "duration_ms": 6073,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (en)",
+      "file": "journey-tags.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5504
+        }
+      ],
+      "duration_ms": 5504,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "marks: a found runner followed: its tag has the triangle and its number; the leader's the crown, plate on gold (en)",
+      "file": "journey-tags.spec.ts",
+      "line": 74,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6089
+        }
+      ],
+      "duration_ms": 6089,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role: on the start line the first 10 names listed carry their registry role in the UI language (vi)",
+      "file": "journey-tags.spec.ts",
+      "line": 111,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 665
+        }
+      ],
+      "duration_ms": 665,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (vi)",
+      "file": "journey-tags.spec.ts",
+      "line": 130,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8568
+        }
+      ],
+      "duration_ms": 8568,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role: on the start line the first 10 names listed carry their registry role in the UI language (en)",
+      "file": "journey-tags.spec.ts",
+      "line": 111,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 663
+        }
+      ],
+      "duration_ms": 663,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (en)",
+      "file": "journey-tags.spec.ts",
+      "line": 130,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8095
+        }
+      ],
+      "duration_ms": 8095,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role c: a language switch while racing rewrites every role line from the second frame; names stay",
+      "file": "journey-tags.spec.ts",
+      "line": 154,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4562
+        }
+      ],
+      "duration_ms": 4562,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role: rolelines=0 renders name-only tags (harness, AC-FE-03 d)",
+      "file": "journey-tags.spec.ts",
+      "line": 185,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 659
+        }
+      ],
+      "duration_ms": 659,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role g (BR-22): on the start line each role line equals the role the Reveal card showed for that runner",
+      "file": "journey-tags.spec.ts",
+      "line": 193,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3382
+        }
+      ],
+      "duration_ms": 3382,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest role names: 0 overlapping tags; tags shown reported",
+      "file": "journey-tags.spec.ts",
+      "line": 211,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 19032
+        }
+      ],
+      "duration_ms": 19032,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "AC-FE-17 d (NEEDS-DECISION)",
+          "description": "21 of 50 tags shown (target 48), drawn 76"
+        }
+      ]
+    },
+    {
+      "title": "rim: Christmas puts a 1 px muted outline on tags, chips and find rows; Normal none",
+      "file": "journey-tags.spec.ts",
+      "line": 311,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1155
+        }
+      ],
+      "duration_ms": 1155,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search \u203a seeded leader seed 1: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans \u2264 400 ms",
+      "file": "journey-tags.spec.ts",
+      "line": 259,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61640
+        }
+      ],
+      "duration_ms": 61640,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search \u203a seeded leader seed 2: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans \u2264 400 ms",
+      "file": "journey-tags.spec.ts",
+      "line": 259,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61647
+        }
+      ],
+      "duration_ms": 61647,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search \u203a seeded leader seed 3: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans \u2264 400 ms",
+      "file": "journey-tags.spec.ts",
+      "line": 259,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61680
+        }
+      ],
+      "duration_ms": 61680,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search \u203a seeded found seed 1: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans \u2264 400 ms",
+      "file": "journey-tags.spec.ts",
+      "line": 259,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61651
+        }
+      ],
+      "duration_ms": 61651,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search \u203a seeded found seed 2: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans \u2264 400 ms",
+      "file": "journey-tags.spec.ts",
+      "line": 259,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61666
+        }
+      ],
+      "duration_ms": 61666,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search \u203a seeded found seed 3: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans \u2264 400 ms",
+      "file": "journey-tags.spec.ts",
+      "line": 259,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61646
+        }
+      ],
+      "duration_ms": 61646,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-20 b lead-change frames, seed 1 (reported, not asserted)",
+      "file": "lead-frames.spec.ts",
+      "line": 17,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61506
+        }
+      ],
+      "duration_ms": 61506,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "lead-frames",
+          "description": "seed 1: 12 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 1 at 5520 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 2 at 8528 ms: worst 8.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 3 at 12536 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 4 at 15536 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 5 at 19986 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 6 at 33920 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 7 at 38020 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 8 at 41028 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 9 at 44028 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 10 at 47028 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 11 at 50853 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 1 banner 12 at 53853 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        }
+      ]
+    },
+    {
+      "title": "AC-FE-20 b lead-change frames, seed 2 (reported, not asserted)",
+      "file": "lead-frames.spec.ts",
+      "line": 17,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62373
+        }
+      ],
+      "duration_ms": 62373,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "lead-frames",
+          "description": "seed 2: 15 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 1 at 5422 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 2 at 8430 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 3 at 12030 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 4 at 15080 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 5 at 18087 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 6 at 21088 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 7 at 24097 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 8 at 27105 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 9 at 30105 ms: worst 9.1 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 10 at 39180 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 11 at 42188 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 12 at 45188 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 13 at 51030 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 14 at 54213 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 2 banner 15 at 57222 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        }
+      ]
+    },
+    {
+      "title": "AC-FE-20 b lead-change frames, seed 3 (reported, not asserted)",
+      "file": "lead-frames.spec.ts",
+      "line": 17,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61406
+        }
+      ],
+      "duration_ms": 61406,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": [
+        {
+          "type": "lead-frames",
+          "description": "seed 3: 15 banners, worst 9.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 1 at 5363 ms: worst 9.2 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 2 at 8371 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 3 at 11379 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 4 at 17859 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 5 at 20859 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 6 at 23866 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 7 at 26867 ms: worst 9.3 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 8 at 30774 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 9 at 33775 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 10 at 36784 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 11 at 42025 ms: worst 9.1 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 12 at 45025 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 13 at 50908 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 14 at 53909 ms: worst 9.1 ms, 0 over 33 ms, longest run 0, 62 frames"
+        },
+        {
+          "type": "lead-window",
+          "description": "seed 3 banner 15 at 56917 ms: worst 9.4 ms, 0 over 33 ms, longest run 0, 61 frames"
+        }
+      ]
+    },
+    {
+      "title": "TC-Q01: no sleigh on the start line (READY)",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 43,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 568
+        }
+      ],
+      "duration_ms": 568,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q02: leaving RACING mid-pass cuts the sleigh from the next frame",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 52,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 2246
+        }
+      ],
+      "duration_ms": 2246,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q03: toggling reduced motion mid-pass jumps to the still and back",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 64,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1526
+        }
+      ],
+      "duration_ms": 1526,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q05: under Normal, no sleigh and no greetings mid-pass",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 77,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1428
+        }
+      ],
+      "duration_ms": 1428,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q07: ?parts=-sleigh turns the sleigh off alone",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 86,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1452
+        }
+      ],
+      "duration_ms": 1452,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q06: ?parts=-greeting leaves no chip and FINISH unchanged",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 130,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 586
+        }
+      ],
+      "duration_ms": 586,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q09: chip text follows the language both ways",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 141,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1105
+        }
+      ],
+      "duration_ms": 1105,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q10: FINISH / \u0110\u00cdCH chip text is the same with the greeting on and off",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 155,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1460
+        }
+      ],
+      "duration_ms": 1460,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02 step 6: each of the 7 views draws differently with eveSky and props on than off",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 167,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 2349
+        }
+      ],
+      "duration_ms": 2349,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04 step 3: reduced motion, RACING, camera held: two frames 1 s apart are equal",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 176,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6154
+        }
+      ],
+      "duration_ms": 6154,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-08 step 2: greeting visibility over 3 seeds, 200 runners, 60 s, sampled every 100 ms",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 194,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1664
+        }
+      ],
+      "duration_ms": 1664,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-01 sleigh follows the race clock only \u203a TC-01 step 4: seeds 1 and 2 give the same sleigh box at elapsed 10 s",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 10,
+      "project": "",
+      "outcome": "unexpected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "failed",
+          "duration_ms": 3026
+        }
+      ],
+      "duration_ms": 3026,
+      "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"height\": 44,\n    \"width\": 188,\n-   \"x\": 573.5250000000001,\n-   \"y\": 50.00693755926114,\n+   \"x\": 570.7724999999999,\n+   \"y\": 50.0056197317473,\n  }\n\n  18 |     }\n  19 |     expect(boxes[0]).not.toBeNull();\n> 20 |     expect(boxes[1]).toEqual(boxes[0]);\n     |                      ^\n  21 |   });\n  22 |\n  23 |   test('TC-01 step 5: no sleigh between passes (3 s, 20 s)', async ({ page }) => {\n    at /private/tmp/claude-502/s/131525403561/scratchpad/qa-4c2f8f9/e2e/qa-christmas-arena.spec.ts:20:22",
+      "category": "product-or-assertion",
+      "attachments": [
+        {
+          "name": "screenshot",
+          "retry": 0,
+          "path": "test-results/qa-christmas-arena-TC-01-s-fd912--sleigh-box-at-elapsed-10-s/test-failed-1.png"
+        },
+        {
+          "name": "screenshot",
+          "retry": 0,
+          "path": "test-results/qa-christmas-arena-TC-01-s-fd912--sleigh-box-at-elapsed-10-s/test-failed-2.png"
+        },
+        {
+          "name": "error-context",
+          "retry": 0,
+          "path": "test-results/qa-christmas-arena-TC-01-s-fd912--sleigh-box-at-elapsed-10-s/error-context.md"
+        }
+      ],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-01 sleigh follows the race clock only \u203a TC-01 step 5: no sleigh between passes (3 s, 20 s)",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 23,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 2427
+        }
+      ],
+      "duration_ms": 2427,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-01 sleigh follows the race clock only \u203a TC-01 step 6: reduced motion, the sleigh stands still at 5 s and 40 s, left of the moon (x < 220)",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 31,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3576
+        }
+      ],
+      "duration_ms": 3576,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03 greeting over the track and the finish \u203a TC-03 steps 3, 4, 6: banner chip and finish chip read the greeting in EN, then VI",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 97,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 623
+        }
+      ],
+      "duration_ms": 623,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-03 greeting over the track and the finish \u203a TC-03 step 5: a banner chip under the ranked list is hidden",
+      "file": "qa-christmas-arena.spec.ts",
+      "line": 113,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1158
+        }
+      ],
+      "duration_ms": 1158,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q11: EN words on setup, podium, results; \"Final results\" and field labels unchanged",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 73,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41425
+        }
+      ],
+      "duration_ms": 41425,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q12: Reveal and Cancelled keep Normal \"Cu\u1ed9c \u0111ua m\u1edbi\"",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 90,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5677
+        }
+      ],
+      "duration_ms": 5677,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q13: ?parts=-wording keeps Normal words, greeting still shown",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 105,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38789
+        }
+      ],
+      "duration_ms": 38789,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q14: setup with no names shows d\u00e9cor and greeting; worded Deal disabled with its reason",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 113,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 406
+        }
+      ],
+      "duration_ms": 406,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q15: over 200 names, the issue list is not covered by d\u00e9cor",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 121,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 574
+        }
+      ],
+      "duration_ms": 574,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q16: a failed Christmas index (CR-02) still gets d\u00e9cor and words",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 129,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38791
+        }
+      ],
+      "duration_ms": 38791,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q17: Normal then Christmas again: exactly one greeting line and one d\u00e9cor layer",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 137,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 392
+        }
+      ],
+      "duration_ms": 392,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q18 setup: the greeting line is a <p lang>, not live",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 148,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 432
+        }
+      ],
+      "duration_ms": 432,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q18 podium: the greeting line is a <p lang>, not live",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 148,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38796
+        }
+      ],
+      "duration_ms": 38796,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q18 results: the greeting line is a <p lang>, not live",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 148,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38853
+        }
+      ],
+      "duration_ms": 38853,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q19: under Normal no greeting or d\u00e9cor element exists on setup, podium, results",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 158,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38799
+        }
+      ],
+      "duration_ms": 38799,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q20: results with 200 names still scrolls under d\u00e9cor",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 173,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38865
+        }
+      ],
+      "duration_ms": 38865,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q21: Race again and New race keep the Christmas words and dress",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 181,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 73917
+        }
+      ],
+      "duration_ms": 73917,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q08 app: ?parts= can never turn a part on under Normal, and writes nothing",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 194,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 589
+        }
+      ],
+      "duration_ms": 589,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 1920x1080 vi: d\u00e9cor aria-hidden, no pointer events, controls hit, no side scroll",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 206,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 77526
+        }
+      ],
+      "duration_ms": 77526,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 1920x1080 en: d\u00e9cor aria-hidden, no pointer events, controls hit, no side scroll",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 206,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 85738
+        }
+      ],
+      "duration_ms": 85738,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 375x812 vi: d\u00e9cor aria-hidden, no pointer events, controls hit, no side scroll",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 206,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 77560
+        }
+      ],
+      "duration_ms": 77560,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 375x812 en: d\u00e9cor aria-hidden, no pointer events, controls hit, no side scroll",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 206,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 85935
+        }
+      ],
+      "duration_ms": 85935,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 step 4: podium signal block, poses and confetti equal with podiumDecor on and off",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 221,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 71645
+        }
+      ],
+      "duration_ms": 71645,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 step 5: ?parts=-setupDecor removes only the setup d\u00e9cor",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 240,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 466
+        }
+      ],
+      "duration_ms": 466,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 step 5: ?parts=-resultsDecor removes only the results d\u00e9cor",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 240,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38750
+        }
+      ],
+      "duration_ms": 38750,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04 step 2 vi: axe colour-contrast on setup, podium, results",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 248,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 78109
+        }
+      ],
+      "duration_ms": 78109,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04 step 2 en: axe colour-contrast on setup, podium, results",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 248,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 86319
+        }
+      ],
+      "duration_ms": 86319,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04 step 4: reduced motion, setup, podium and results hold still for 1 s",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 257,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 75165
+        }
+      ],
+      "duration_ms": 75165,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q23: 375x812, the worded Deal and the greeting line are not clipped",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 267,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 391
+        }
+      ],
+      "duration_ms": 391,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-09 Christmas words, Normal undresses \u203a TC-09 steps 1, 2: VI podium words, distinct names; the arena bar reads Normal \"Cu\u1ed9c \u0111ua m\u1edbi\"",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 50,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38951
+        }
+      ],
+      "duration_ms": 38951,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-09 Christmas words, Normal undresses \u203a TC-09 step 3: picking Normal on setup removes greeting and d\u00e9cor at once, words read Normal",
+      "file": "qa-christmas-screens.spec.ts",
+      "line": 61,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 395
+        }
+      ],
+      "duration_ms": 395,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: \"148\" lists runner 148 first",
+      "file": "qa-find-200.spec.ts",
+      "line": 14,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3579
+        }
+      ],
+      "duration_ms": 3579,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: \"Ng\u01b0\u1eddi ch\u1ea1y 148\" lists runner 148 first",
+      "file": "qa-find-200.spec.ts",
+      "line": 14,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3589
+        }
+      ],
+      "duration_ms": 3589,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: \"nguoi chay 148\" lists runner 148 first",
+      "file": "qa-find-200.spec.ts",
+      "line": 14,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3607
+        }
+      ],
+      "duration_ms": 3607,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: \"Runner 148\" lists runner 148 first",
+      "file": "qa-find-200.spec.ts",
+      "line": 14,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3623
+        }
+      ],
+      "duration_ms": 3623,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: \"lan a\" includes runner 148 among the name matches",
+      "file": "qa-find-200.spec.ts",
+      "line": 19,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3616
+        }
+      ],
+      "duration_ms": 3616,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10: \"201\" gives name matches or none, never a runner 201",
+      "file": "qa-find-200.spec.ts",
+      "line": 23,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3595
+        }
+      ],
+      "duration_ms": 3595,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q14: runner 148 and the runner named \"148\" both list, number match first, at most 10 rows",
+      "file": "qa-find-200.spec.ts",
+      "line": 27,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3627
+        }
+      ],
+      "duration_ms": 3627,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q14: \"007\" and \"Runner  7\" are runner 7; \"0\" gives no number match",
+      "file": "qa-find-200.spec.ts",
+      "line": 33,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3590
+        }
+      ],
+      "duration_ms": 3590,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-04: host onblur/onfocus survive destroy, and a second mount and destroy",
+      "file": "qa-handlers.spec.ts",
+      "line": 5,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3569
+        }
+      ],
+      "duration_ms": 3569,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080",
+      "file": "qa-harness.spec.ts",
+      "line": 13,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61755
+        }
+      ],
+      "duration_ms": 61755,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080",
+      "file": "qa-harness.spec.ts",
+      "line": 13,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62192
+        }
+      ],
+      "duration_ms": 62192,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080",
+      "file": "qa-harness.spec.ts",
+      "line": 13,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61277
+        }
+      ],
+      "duration_ms": 61277,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused",
+      "file": "qa-harness.spec.ts",
+      "line": 30,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1732
+        }
+      ],
+      "duration_ms": 1732,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q13 one runner: one name tag, one row, wins",
+      "file": "qa-harness.spec.ts",
+      "line": 42,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 31543
+        }
+      ],
+      "duration_ms": 31543,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q14 never more than 50 name tags (row 36) over a 200-runner race",
+      "file": "qa-harness.spec.ts",
+      "line": 50,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 21120
+        }
+      ],
+      "duration_ms": 21120,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127)",
+      "file": "qa-harness.spec.ts",
+      "line": 64,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 370
+        }
+      ],
+      "duration_ms": 370,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-Q11 every strip fails: race runs on the placeholder, one warning per role",
+      "file": "qa-harness.spec.ts",
+      "line": 72,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 60384
+        }
+      ],
+      "duration_ms": 60384,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once",
+      "file": "qa-harness.spec.ts",
+      "line": 85,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1128
+        }
+      ],
+      "duration_ms": 1128,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "TC-02: hide, show, blur, focus reach Phaser; its loop stays stopped; the arena keeps stepping",
+      "file": "qa-hide-show.spec.ts",
+      "line": 9,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 5863
+        }
+      ],
+      "duration_ms": 5863,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(a) race area \u2265 75% and bottom band \u2264 10% in every race flow state at 1280x720, one ranked list",
+      "file": "race-layout.spec.ts",
+      "line": 36,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 33672
+        }
+      ],
+      "duration_ms": 33672,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(a) race area \u2265 75% and bottom band \u2264 10% in every race flow state at 1920x1080, one ranked list",
+      "file": "race-layout.spec.ts",
+      "line": 36,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 33736
+        }
+      ],
+      "duration_ms": 33736,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1920x1080",
+      "file": "race-layout.spec.ts",
+      "line": 117,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4225
+        }
+      ],
+      "duration_ms": 4225,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1280x720",
+      "file": "race-layout.spec.ts",
+      "line": 117,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4332
+        }
+      ],
+      "duration_ms": 4332,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "V-02 on the app: the bottom band's texts sit inside the band at 1920x1080",
+      "file": "race-layout.spec.ts",
+      "line": 139,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7265
+        }
+      ],
+      "duration_ms": 7265,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "V-02 on the app: the bottom band's texts sit inside the band at 1280x720",
+      "file": "race-layout.spec.ts",
+      "line": 139,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 7064
+        }
+      ],
+      "duration_ms": 7064,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 \u203a seed 101 (leader followed)",
+      "file": "race-layout.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62229
+        }
+      ],
+      "duration_ms": 62229,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 \u203a seed 202 (leader followed)",
+      "file": "race-layout.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62238
+        }
+      ],
+      "duration_ms": 62238,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 \u203a seed 303 (leader followed)",
+      "file": "race-layout.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62093
+        }
+      ],
+      "duration_ms": 62093,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 \u203a seed 101&find=5",
+      "file": "race-layout.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 61626
+        }
+      ],
+      "duration_ms": 61626,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 \u203a seed 202&find=5",
+      "file": "race-layout.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62105
+        }
+      ],
+      "duration_ms": 62105,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "(b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 \u203a seed 303&find=5",
+      "file": "race-layout.spec.ts",
+      "line": 66,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 62170
+        }
+      ],
+      "duration_ms": 62170,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal",
+      "file": "theme-art.spec.ts",
+      "line": 37,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4345
+        }
+      ],
+      "duration_ms": 4345,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, \u2264 780, ready within 10 s at 50 Mbps",
+      "file": "theme-art.spec.ts",
+      "line": 54,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 8071
+        }
+      ],
+      "duration_ms": 8071,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 30 s on Setup: every strip ready within 10 s",
+      "file": "theme-art.spec.ts",
+      "line": 77,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 31104
+        }
+      ],
+      "duration_ms": 31104,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080)",
+      "file": "theme-landscape.spec.ts",
+      "line": 11,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3823
+        }
+      ],
+      "duration_ms": 3823,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "gate: the landscape gate pack, 7 views under Christmas with and without reduced motion",
+      "file": "theme-landscape.spec.ts",
+      "line": 24,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3579
+        }
+      ],
+      "duration_ms": 3579,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "reduced: under Christmas and reduced motion, the canvas holds still on the start line (no flake, star or light moves)",
+      "file": "theme-landscape.spec.ts",
+      "line": 42,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 4532
+        }
+      ],
+      "duration_ms": 4532,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080)",
+      "file": "theme-screens.spec.ts",
+      "line": 57,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 131702
+        }
+      ],
+      "duration_ms": 131702,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "wording vi: setup, podium and results show the 5 words; final and field labels unchanged; names distinct (AC-FE-15)",
+      "file": "theme-screens.spec.ts",
+      "line": 72,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38863
+        }
+      ],
+      "duration_ms": 38863,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "wording en: setup, podium and results show the 5 words; final and field labels unchanged; names distinct (AC-FE-15)",
+      "file": "theme-screens.spec.ts",
+      "line": 72,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41345
+        }
+      ],
+      "duration_ms": 41345,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "wording: Reveal and Cancelled keep Normal \"Cu\u1ed9c \u0111ua m\u1edbi\" (AC-FE-15, A-601)",
+      "file": "theme-screens.spec.ts",
+      "line": 102,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 9064
+        }
+      ],
+      "duration_ms": 9064,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "wording off: ?parts=-wording reads Normal on setup, podium and results; the greeting stays (AC-FE-15)",
+      "file": "theme-screens.spec.ts",
+      "line": 120,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38897
+        }
+      ],
+      "duration_ms": 38897,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "greeting vi: one <p lang> line on setup, podium and results, after the title, not live (AC-FE-16)",
+      "file": "theme-screens.spec.ts",
+      "line": 144,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38937
+        }
+      ],
+      "duration_ms": 38937,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "greeting en: one <p lang> line on setup, podium and results, after the title, not live (AC-FE-16)",
+      "file": "theme-screens.spec.ts",
+      "line": 144,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41415
+        }
+      ],
+      "duration_ms": 41415,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "greeting: a failed theme index (CR-02) still gets the words, greeting and d\u00e9cor on setup and the podium (A-578)",
+      "file": "theme-screens.spec.ts",
+      "line": 166,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38698
+        }
+      ],
+      "duration_ms": 38698,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "greeting: the line switches with the interface language (AC-FE-16, Q-06)",
+      "file": "theme-screens.spec.ts",
+      "line": 183,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 3521
+        }
+      ],
+      "duration_ms": 3521,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "undress: picking Normal on setup removes greeting and d\u00e9cor at once and the words read Normal; Christmas again gives exactly one line (AC-FE-16, FR-198)",
+      "file": "theme-screens.spec.ts",
+      "line": 192,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 391
+        }
+      ],
+      "duration_ms": 391,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "undress: under Normal no greeting or d\u00e9cor element is in the DOM on setup, podium or results (AC-FE-16, A-602)",
+      "file": "theme-screens.spec.ts",
+      "line": 212,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38681
+        }
+      ],
+      "duration_ms": 38681,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "undress: ?parts= never turns a part on under Normal and writes nothing (A-614)",
+      "file": "theme-screens.spec.ts",
+      "line": 226,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 578
+        }
+      ],
+      "duration_ms": 578,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "layout 1920x1080 vi: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95)",
+      "file": "theme-screens.spec.ts",
+      "line": 276,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38890
+        }
+      ],
+      "duration_ms": 38890,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "layout 1920x1080 en: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95)",
+      "file": "theme-screens.spec.ts",
+      "line": 276,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41423
+        }
+      ],
+      "duration_ms": 41423,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "layout 375x812 vi: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95)",
+      "file": "theme-screens.spec.ts",
+      "line": 276,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38944
+        }
+      ],
+      "duration_ms": 38944,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "layout 375x812 en: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95)",
+      "file": "theme-screens.spec.ts",
+      "line": 276,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41425
+        }
+      ],
+      "duration_ms": 41425,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "contrast vi: axe finds 0 color-contrast violations on setup, podium and results (AC-FE-20, NFR-92)",
+      "file": "theme-screens.spec.ts",
+      "line": 291,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 36724
+        }
+      ],
+      "duration_ms": 36724,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "contrast en: axe finds 0 color-contrast violations on setup, podium and results (AC-FE-20, NFR-92)",
+      "file": "theme-screens.spec.ts",
+      "line": 291,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 36415
+        }
+      ],
+      "duration_ms": 36415,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "still: under reduced motion, setup, podium and results are equal in two screenshots 1 s apart (AC-FE-20, NFR-93)",
+      "file": "theme-screens.spec.ts",
+      "line": 301,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 40886
+        }
+      ],
+      "duration_ms": 40886,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "gate vi: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205)",
+      "file": "theme-screens.spec.ts",
+      "line": 318,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 39095
+        }
+      ],
+      "duration_ms": 39095,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "gate en: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205)",
+      "file": "theme-screens.spec.ts",
+      "line": 318,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 41569
+        }
+      ],
+      "duration_ms": 41569,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "gate vi reduced: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205)",
+      "file": "theme-screens.spec.ts",
+      "line": 318,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 36306
+        }
+      ],
+      "duration_ms": 36306,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "gate en reduced: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205)",
+      "file": "theme-screens.spec.ts",
+      "line": 318,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 36108
+        }
+      ],
+      "duration_ms": 36108,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "setup-decor: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-198, FR-202, FR-203)",
+      "file": "theme-screens.spec.ts",
+      "line": 375,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 1761
+        }
+      ],
+      "duration_ms": 1761,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "setup-decor: ?parts=-setupDecor and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614)",
+      "file": "theme-screens.spec.ts",
+      "line": 395,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 803
+        }
+      ],
+      "duration_ms": 803,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "podium-decor: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-199, FR-202, FR-203)",
+      "file": "theme-screens.spec.ts",
+      "line": 375,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 143242
+        }
+      ],
+      "duration_ms": 143242,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "podium-decor: ?parts=-podiumDecor and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614)",
+      "file": "theme-screens.spec.ts",
+      "line": 395,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 72000
+        }
+      ],
+      "duration_ms": 72000,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "results-decor: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-200, FR-202, FR-203)",
+      "file": "theme-screens.spec.ts",
+      "line": 375,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 143818
+        }
+      ],
+      "duration_ms": 143818,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "results-decor: ?parts=-resultsDecor and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614)",
+      "file": "theme-screens.spec.ts",
+      "line": 395,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 72183
+        }
+      ],
+      "duration_ms": 72183,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "results-decor: with 200 names the results list still scrolls above the d\u00e9cor (FR-200)",
+      "file": "theme-screens.spec.ts",
+      "line": 422,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 39199
+        }
+      ],
+      "duration_ms": 39199,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "reduced: Christmas with every part on holds still in RACING with the camera held (sleigh beside the moon)",
+      "file": "theme-suite.spec.ts",
+      "line": 80,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6295
+        }
+      ],
+      "duration_ms": 6295,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "gate: S1 to S5, bridge, finish with tree and greeting, a banner, a sleigh mid-pass; the same under reduced motion",
+      "file": "theme-suite.spec.ts",
+      "line": 100,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6762
+        }
+      ],
+      "duration_ms": 6762,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "visibility: greeting chips never show over an obstacle and show in \u2265 90% of samples clear of panels",
+      "file": "theme-suite.spec.ts",
+      "line": 126,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 31934
+        }
+      ],
+      "duration_ms": 31934,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "app-panels: on the app page a greeting chip under the final-stretch panel is hidden",
+      "file": "theme-suite.spec.ts",
+      "line": 183,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 33806
+        }
+      ],
+      "duration_ms": 33806,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "greeting (AC-FE-06) \u203a greeting: banner and finish chips read the greeting in the interface language; FINISH unchanged; off leaves none",
+      "file": "theme-suite.spec.ts",
+      "line": 44,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 2358
+        }
+      ],
+      "duration_ms": 2358,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "toggles: absent on Rules, Setup and Reveal; shown from the start line to Finishing; absent on Verification, the Podium and Results",
+      "file": "toggles-race-only.spec.ts",
+      "line": 21,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 38647
+        }
+      ],
+      "duration_ms": 38647,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    },
+    {
+      "title": "toggles: absent on Cancelled; the stop path keeps the language",
+      "file": "toggles-race-only.spec.ts",
+      "line": 80,
+      "project": "",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "retry": 0,
+          "status": "passed",
+          "duration_ms": 6744
+        }
+      ],
+      "duration_ms": 6744,
+      "error": "",
+      "category": null,
+      "attachments": [],
+      "tags": [],
+      "annotations": []
+    }
+  ],
+  "rerun": {
+    "reruns": 1,
+    "passed_on_rerun": [],
+    "still_failing": [
+      "TC-01 sleigh follows the race clock only \u203a TC-01 step 4: seeds 1 and 2 give the same sleigh box at elapsed 10 s"
+    ]
+  }
+}

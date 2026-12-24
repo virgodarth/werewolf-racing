@@ -1,5 +1,6 @@
 // What the shell hands each screen. Type-only: the shell owns the values.
 import type { RegistryError, Role, Snapshot } from '../engine';
+import type { Theme } from '../styles/themes';
 import type { Flow } from './flow';
 import type { createOptions } from './options';
 import type { AppStrings, Lang } from './strings';
@@ -11,6 +12,8 @@ export interface Screen {
   update(snap: Snapshot): void;
   hide(): void;
   setLang(strings: AppStrings, lang: Lang): void;
+  /** WI-20261223-01 (setup, podium, results only): adds or removes the theme's greeting line and décor. */
+  setTheme?(theme: Theme): void;
 }
 
 export interface AppContext {

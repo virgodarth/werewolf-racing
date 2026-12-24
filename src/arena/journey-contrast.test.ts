@@ -144,3 +144,32 @@ describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () =>
     expect(own(N)).toEqual([]);
   });
 });
+
+describe('WI-20261223-01 Christmas Eve parts contrast (AC-FE-09, NFR-92)', () => {
+  const parted = THEMES.filter((t) => t.decorColors && Object.values(t.parts).some(Boolean));
+  /** Moon, star, windows, the sleigh group, reindeer, props and the banner board, as the draw code uses them. */
+  const partColours = (t: Theme): [string, string][] => {
+    const d = t.decorColors!;
+    return Object.entries({
+      moon: d.moon, moonShade: d.moonShade, brightStar: d.brightStar, window: d.window,
+      sleigh: d.sleigh, brass: d.brass, santa: d.santa, trim: d.trim, face: d.face, sack: d.sack,
+      reindeer: d.reindeer, antler: d.antler, harness: d.harness,
+      banner: d.banner, bannerEdge: d.bannerEdge, post: d.post,
+      carrot: d.carrot, coal: d.coal, cane: d.cane, ornament: d.ornament, bow: d.bow, tree: d.tree, trunk: d.trunk,
+      ...Object.fromEntries(d.presents.map((p, i) => [`present${i}`, p])),
+    });
+  };
+  it('AC-FE-09: every tag, chip and mark plate (92%) or its muted rim reaches 3:1 against each new arena colour', () => {
+    expect(parted.length).toBeGreaterThan(0);
+    for (const t of parted) {
+      expect(t.tagRim, `${t.id}: the parts rely on the rim`).toBe(true);
+      for (const [k, c] of partColours(t)) {
+        const g = rgb(c);
+        expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), `${t.id} ${k} ${c}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+  it('AC-FE-09: the greeting chips\' white text on their plate (the banner green) ≥ 4.5:1', () => {
+    for (const t of parted) expect(ratio(WHITE, rgb(t.decorColors!.banner)), t.id).toBeGreaterThanOrEqual(4.5);
+  });
+});

@@ -9,7 +9,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
-import { themeById } from '../styles/themes';
+import { themeById, withoutParts } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -135,11 +135,12 @@ async function main(): Promise<void> {
   game.revealDone();
 
   // WI-20261222-01: theme=<id> for tests only (Q-03); Normal when absent, so existing harness specs draw as today
-  const theme = themeById(q.get('theme') ?? 'normal');
-  if (!theme) {
+  const picked = themeById(q.get('theme') ?? 'normal');
+  if (!picked) {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
     return;
   }
+  const theme = withoutParts(picked, location.search); // A-614: ?parts=-<key>,… as the app reads it
   setArtTheme(theme);
   const art = await preloadArt(
     roles.map((r) => r.id),

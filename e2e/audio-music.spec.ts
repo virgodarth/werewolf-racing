@@ -3,7 +3,7 @@
 // confirmed stop; the cue log holds nothing but C4. Replaces audio-flow.spec.ts, music-qa.spec.ts and music-qa2.spec.ts;
 // their mute and visual-twin cases (FR-74, FR-75, FR-77) are kept here.
 import { expect, test, type Page } from '@playwright/test';
-import { app, continueRules, evidence, flowIs, names, openApp, screen, startButton, toReady } from './app-helpers';
+import { app, continueRules, evidence, flowIs, names, openApp, screen, startButton, toReady, buttonNamed } from './app-helpers';
 import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, musicReady, reportOutputLatency, setVisibility, soundButton } from './audio-helpers';
 
 test.use(AUTOPLAY_LAUNCH);
@@ -41,7 +41,7 @@ test('AC-FE-10: with Werewolf Howl decoded, the seed 4602 race at 60 s starts C4
   await page.waitForTimeout(500);
   expect((await audioState(page))!.bed).toBe('C4');
   expect(await audioLog(page)).toHaveLength(1);
-  await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+  await buttonNamed(page, 'race_again').click();
   await flowIs(page, 'Ready');
   await expect.poll(async () => (await audioLog(page)).length).toBe(2);
   const log = await audioLog(page);

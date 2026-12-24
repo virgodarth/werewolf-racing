@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex, SCENE } from '../styles/scene';
 import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
-import { dressArch, drawLights, drawStars, drawTrees, flakes } from './decor';
+import { dressArch, drawLights, drawStars, drawTrees, flakes, sleighAt, sleighPasses, SLEIGH_H, SLEIGH_W } from './decor';
 import decorSource from './decor.ts?raw';
-import { AREA, BAND_Y, drawScenery, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
+import v12Fixture from './v12-scenery.fixture.json';
+import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
+import arenaSource from './arena.ts?raw';
 import { planScenery } from './scenery';
 
 interface Fill {
@@ -36,6 +38,7 @@ const ALL_ON: DecorSwitches = { snowCaps: true, stars: true, trees: true, lights
 const FORCED: Theme = {
   ...SHIPPED,
   decor: ALL_ON,
+  parts: NORMAL.parts, // the version 12 look: WI-20261223-01's parts are tested on PARTS below
   palettes: SHIPPED.palettes.map((p, i) => (SHIPPED.decor.stars ? p : { ...p, sky: NIGHT })) as unknown as Theme['palettes'],
 };
 const CENTER = [0.1, 0.3, 0.45, 0.7, 0.9];
@@ -262,5 +265,205 @@ describe('falling snow (AC-FE-07)', () => {
 });
 
 const SCENE_PX = (4 * 720) / 1080;
+/** RV-fe-1-03: version 12's scenery calls, recorded at 8f6256a (see the fixture's `params`), as hashes per view. */
+const V12 = v12Fixture as { ref: string; views: Record<'normal' | 'themed', Record<string, { n: number; hash: string }>> };
+const v12Hash = (fills: Fill[]) => {
+  const text = fills.map((f) => key(f)).join('\n');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return { n: fills.length, hash: h.toString(16).padStart(8, '0') };
+};
 /** Colours Normal's own drawing uses anywhere (a decoration colour may coincide with one, e.g. white). */
 const SCENE_NORMAL = new Set(VIEWS.flatMap((c) => draw(NORMAL, c).map((f) => f.c)));
+
+// ---- WI-20261223-01: the Christmas Eve parts, on Christmas with every part forced on (Tasks rule: they pass whatever ships)
+const ALL_PARTS = { sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true };
+const PARTS: Theme = { ...FORCED, parts: ALL_PARTS };
+const only = (k: keyof Theme['parts']): Theme => ({ ...FORCED, parts: { ...NORMAL.parts, [k]: true } });
+const drawAt = (t: Theme, center: number, elapsedMs: number | null, clock = 60, reduced = false, phaseMs = 0) => {
+  const { g, fills } = recorder();
+  const out = drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t, elapsedMs, clock);
+  return { fills: fills.slice(), out };
+};
+
+describe('sleigh timing (AC-FE-03)', () => {
+  it('AC-FE-03: 8 s passes from 6 s, every 24 s (12 s on a 30 s clock), none past the clock: 2, 2, 4, 5, 7, 12', () => {
+    expect([30, 60, 90, 120, 180, 300].map((c) => sleighPasses(c).length)).toEqual([2, 2, 4, 5, 7, 12]);
+    expect(sleighPasses(60)).toEqual([6000, 30000]);
+    expect(sleighPasses(30)).toEqual([6000, 18000]);
+    expect(sleighAt(5999, 60, false)).toBeNull();
+    expect(sleighAt(6000, 60, false)).toEqual({ x: -SLEIGH_W, y: 54 });
+    expect(sleighAt(10000, 60, false)!.y).toBeCloseTo(50);
+    expect(sleighAt(14000, 60, false)).toBeNull();
+    expect(sleighAt(20000, 60, false)).toBeNull();
+    expect(sleighAt(54000, 60, false)).toBeNull(); // a third pass would end at 62 s
+    expect(sleighAt(null, 60, false)).toBeNull();
+    expect(sleighAt(null, 60, true)).toBeNull();
+  });
+  it('AC-FE-03: left to right; 1,000 calls at one input give one output; no clock or randomness of its own', () => {
+    const xs = Array.from({ length: 80 }, (_, i) => sleighAt(6000 + i * 100, 60, false)!.x);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]!).toBeGreaterThan(xs[i - 1]!);
+    const one = new Set(Array.from({ length: 1000 }, () => JSON.stringify(sleighAt(31234, 90, false))));
+    expect(one.size).toBe(1);
+    expect(sleighAt.length).toBe(3);
+    expect(decorSource).not.toMatch(/Math\.random|new Date|Date\.now|performance\.now/);
+  });
+  it('AC-FE-03: arena.ts passes elapsedOf(snap) while RACING, else null, and nothing else from the snapshot', () => {
+    expect(elapsedOf({ state: 'RACING', clockSeconds: 60, remainingMs: 50_000 })).toBe(10_000);
+    for (const state of ['READY', 'COUNTDOWN', 'FINISHED', 'WINNER_CELEBRATION']) expect(elapsedOf({ state, clockSeconds: 60, remainingMs: 50_000 })).toBeNull();
+    const call = /drawScenery\(scene\.scenery,[^;]*\)/.exec(arenaSource)![0];
+    expect(call).toContain('theme, elapsedOf(snap), snap.clockSeconds ?? 0)');
+    expect(call.match(/snap\./g)).toHaveLength(1); // besides elapsedOf(snap), the clock only
+  });
+});
+
+describe('sleigh draw and still (AC-FE-04)', () => {
+  const sleighColours = [D.sleigh, D.santa, D.reindeer, D.antler, D.harness, D.sack, D.face].map(hex);
+  const sleighFills = (fills: Fill[]) => fills.filter((f) => sleighColours.includes(f.c) && f.y < SKY_END);
+  it('AC-FE-04: Santa, sleigh and a reindeer team in the sky band, inside the traced box, before the flakes', () => {
+    const { fills, out } = drawAt(PARTS, 0.3, 10_000);
+    const box = out.sleigh!;
+    expect(box).toEqual({ x: sleighAt(10_000, 60, false)!.x, y: sleighAt(10_000, 60, false)!.y, width: SLEIGH_W, height: SLEIGH_H });
+    for (const c of [D.sleigh, D.santa, D.reindeer, D.antler, D.face]) expect(of(fills, c).length, c).toBeGreaterThan(0);
+    const mine = sleighFills(fills);
+    expect(of(fills, D.reindeer).length).toBeGreaterThanOrEqual(4 * 3);
+    for (const f of mine) {
+      expect(f.x >= box.x - 0.01 && f.x + f.w <= box.x + box.width + 0.01, `x ${f.x}`).toBe(true);
+      expect(f.y >= box.y - 0.01 && f.y + f.h <= box.y + box.height + 0.01 && f.y + f.h <= SKY_END, `y ${f.y}`).toBe(true);
+      expect(f.y).toBeGreaterThanOrEqual(AREA.y0);
+    }
+    // no red nose: the lead reindeer's nose cell is its body colour (BR-33, A-609)
+    expect(mine.some((f) => f.c === hex(D.santa) && f.x > box.x + 13 * 4)).toBe(false);
+  });
+  it('AC-FE-04: not drawn with parts.sleigh off, under Normal, or outside RACING', () => {
+    expect(drawAt({ ...PARTS, parts: { ...ALL_PARTS, sleigh: false } }, 0.3, 10_000).out.sleigh).toBeNull();
+    expect(drawAt(NORMAL, 0.3, 10_000).out.sleigh).toBeNull();
+    expect(drawAt(PARTS, 0.3, null).out.sleigh).toBeNull();
+    expect(drawAt(PARTS, 0.3, null, 60, true).out.sleigh).toBeNull();
+    expect(sleighFills(drawAt(NORMAL, 0.3, 10_000).fills).filter((f) => f.c === hex(D.reindeer))).toEqual([]);
+    // the sleigh part alone adds only sleigh fills to the version 12 drawing
+    const v12 = draw(FORCED, 0.3, 0, false);
+    const add = minus(drawAt(only('sleigh'), 0.3, 10_000).fills, v12);
+    expect(add.length).toBeGreaterThan(20);
+    expect(minus(drawAt(only('sleigh'), 0.3, 20_000).fills, v12)).toEqual([]);
+  });
+  it('AC-FE-04: under reduced motion it stands at the same place at every 100 ms of a 300 s clock, beside the moon', () => {
+    const at = new Set<string>();
+    for (let t = 0; t <= 300_000; t += 100) at.add(JSON.stringify(sleighAt(t, 300, true)));
+    expect([...at]).toEqual([JSON.stringify({ x: 8, y: 54 })]);
+    const { out } = drawAt(PARTS, 0.3, 40_000, 60, true);
+    expect(out.sleigh!.x + out.sleigh!.width).toBeLessThanOrEqual(220 - 20); // the moon's disc starts at x 220
+    expect(sorted(drawAt(PARTS, 0.3, 5_000, 60, true).fills.filter((f) => sleighColours.includes(f.c)))).toEqual(sorted(drawAt(PARTS, 0.3, 40_000, 60, true).fills.filter((f) => sleighColours.includes(f.c))));
+  });
+});
+
+describe('Christmas Eve sky (AC-FE-05)', () => {
+  const moonish = (fills: Fill[]) => fills.filter((f) => [D.moon, D.moonShade, D.brightStar].map(hex).includes(f.c) && f.y < SKY_END - 20);
+  it('AC-FE-05: every setting draws a full moon and one bright star, fixed on the stage, beside the version 12 stars', () => {
+    const ref = sorted(moonish(drawAt(only('eveSky'), 0.1, null).fills));
+    expect(ref.length).toBeGreaterThanOrEqual(6);
+    for (const c of [...CENTER, 0.5, 0.99]) {
+      for (const phase of [0, 4321]) {
+        const { fills } = drawAt(only('eveSky'), c, null, 60, false, phase);
+        expect(sorted(moonish(fills)), `view ${c} phase ${phase}`).toEqual(ref);
+        expect(of(fills, D.star).length, `v12 stars at ${c}`).toBeGreaterThan(10);
+      }
+    }
+    const disc = of(drawAt(only('eveSky'), 0.3, null).fills, D.moon).find((f) => f.w === 32)!;
+    expect(disc).toMatchObject({ x: 220, y: 60, w: 32, h: 32 }); // centre (236, 76), r 16
+    const star = of(drawAt(only('eveSky'), 0.3, null).fills, D.brightStar);
+    expect(star.length).toBe(3); // one plus with its core
+  });
+  it('AC-FE-05: lit windows on S1 houses and the communal house and on S5 roofs, warm and not #FFD23F, same at any phase', () => {
+    expect(hex(D.window)).not.toBe(0xffd23f);
+    for (const [c, setting] of [[0.1, 'S1'], [0.9, 'S5']] as const) {
+      const a = of(drawAt(only('eveSky'), c, null, 60, false, 0).fills, D.window);
+      expect(a.length, setting).toBeGreaterThan(3);
+      for (const f of a) expect(f.y >= SKY_END - 40 && f.y < FENCE_TOP, `${setting} window at ${f.y}`).toBe(true);
+      expect(sorted(of(drawAt(only('eveSky'), c, null, 60, false, 7777).fills, D.window))).toEqual(sorted(a));
+    }
+    // the communal house's openings sit under its far-layer roof, above the strip
+    expect(of(drawAt(only('eveSky'), 0.1, null).fills, D.window).some((f) => f.y < SKY_END)).toBe(true);
+    // S2 to S4 draw no buildings, so no windows
+    for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
+  });
+  it('AC-FE-05: with eveSky off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+  });
+});
+
+describe('props (AC-FE-08)', () => {
+  const propColours = [D.reindeer, D.antler, D.coal, D.carrot, D.brass, D.cane, ...D.presents, D.trim].map(hex);
+  it('AC-FE-08: reindeer, snowmen, bells behind the fence and presents, candy canes in the foreground, never on the track rows', () => {
+    const kinds = new Set<string>();
+    for (const c of [...VIEWS, 0.2, 0.6, 0.8]) {
+      const add = minus(drawAt(only('props'), c, null).fills, draw(FORCED, c, 0, false));
+      expect(add.length, `view ${c}`).toBeGreaterThan(0);
+      for (const k of add) {
+        const [col, x, y, w, h] = k.split('|').map(Number) as [number, number, number, number, number];
+        expect(y + h <= FENCE_TOP + 0.01 || y >= 619, `prop at ${x},${y} ${w}x${h} between the fence line and the foreground strip`).toBe(true);
+        expect(col).not.toBe(0xffd23f);
+        if (col === hex(D.reindeer)) kinds.add('reindeer');
+        if (col === hex(D.carrot)) kinds.add('snowman');
+        if (col === hex(D.brass)) kinds.add('bells');
+        if (D.presents.map(hex).includes(col)) kinds.add('present');
+        if (col === hex(D.cane) && y >= 619) kinds.add('cane');
+      }
+    }
+    expect([...kinds].sort()).toEqual(['bells', 'cane', 'present', 'reindeer', 'snowman']);
+  });
+  it('AC-FE-08: the same calls at two phases, and no reindeer has a red nose', () => {
+    const noSnow: Theme = { ...only('props'), decor: { ...ALL_ON, snow: false } }; // flakes share the props' white
+    for (const c of VIEWS) {
+      const a = drawAt(noSnow, c, null, 60, false, 0).fills.filter((f) => propColours.includes(f.c));
+      expect(sorted(drawAt(noSnow, c, null, 60, false, 6543).fills.filter((f) => propColours.includes(f.c))), `view ${c}`).toEqual(sorted(a));
+    }
+    // a red cell touching a reindeer prop's head would be a nose: the reindeer draw uses body and antler colours only
+    expect(decorSource).toMatch(/export function drawReindeer[\s\S]*?\n}/);
+    const body = /export function drawReindeer[\s\S]*?\n}/.exec(decorSource)![0];
+    expect(body).not.toMatch(/santa|bow|cane|sleigh|red/i);
+  });
+  it('AC-FE-08: one big tree beside the finish arch, clear of the arch board and its chips', () => {
+    const { fills, out } = drawAt(only('props'), 0.99, null);
+    const ax = out.arches.find((a) => a.kind === 'finish')!.x;
+    const v12 = draw(FORCED, 0.99, 0, false);
+    const tree = minus(fills, v12).map((k) => k.split('|').map(Number) as [number, number, number, number, number]).filter(([, x, y]) => x > ax - 140 && x < ax - 50 && y < FENCE_TOP);
+    expect(tree.length).toBeGreaterThan(10);
+    const x0 = Math.min(...tree.map(([, x]) => x));
+    const x1 = Math.max(...tree.map(([, x, , w]) => x + w));
+    const y0 = Math.min(...tree.map(([, , y]) => y));
+    expect(x1).toBeLessThanOrEqual(ax - 50 - 10); // the greeting chip spans about ± 50 of the arch (100 px VI)
+    expect(x0).toBeGreaterThanOrEqual(ax - 130);
+    expect(y0).toBeGreaterThan(92.67); // below the arch board and the FINISH chip's row
+    for (const [c] of tree) expect(c).not.toBe(0xffd23f);
+  });
+  it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+  });
+});
+
+describe('each part switch removes exactly its own draw calls (RV-fe-1-03)', () => {
+  it('the fixture guard: Normal and Christmas with every new part off draw exactly as at 8f6256a', () => {
+    expect(V12.ref).toBe('8f6256a');
+    for (const c of VIEWS) {
+      expect(v12Hash(drawAt(NORMAL, c, null).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
+      expect(v12Hash(drawAt(FORCED, c, null).fills), `themed ${c}`).toEqual(V12.views.themed[String(c)]);
+    }
+    // a planted change is caught: one extra call alters the record
+    const extra = [...drawAt(FORCED, 0.3, null).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
+    expect(v12Hash(extra)).not.toEqual(V12.views.themed['0.3']);
+  });
+  for (const k of ['sleigh', 'eveSky', 'greeting', 'props'] as const) {
+    it(`all on minus ${k}: the calls removed are exactly the ones ${k} alone adds to version 12, at every view`, () => {
+      let seen = 0;
+      for (const c of [...VIEWS, 0.25, 0.75]) {
+        const all = drawAt(PARTS, c, 10_000).fills; // RACING at 10 s: the sleigh is mid-pass
+        const removed = minus(all, drawAt({ ...PARTS, parts: { ...ALL_PARTS, [k]: false } }, c, 10_000).fills);
+        const own = minus(drawAt(only(k), c, 10_000).fills, drawAt(FORCED, c, 10_000).fills);
+        expect(removed, `${k} at ${c}`).toEqual(own);
+        seen += own.length;
+      }
+      expect(seen, `${k} draws somewhere`).toBeGreaterThan(0);
+    });
+  }
+});

@@ -7,7 +7,7 @@ import { followParts } from './follow-status';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
-import { MARKERS_TOP } from './scenery-draw';
+import { MARKERS_TOP, type StageBox } from './scenery-draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
@@ -52,6 +52,10 @@ export interface OverlayFrame {
   markers: readonly { pct: number; x: number }[];
   /** FR-94: the arches' banner boards in view, where their chips hang. */
   arches: readonly { kind: 'start' | 'finish'; x: number; y: number }[];
+  /** WI-20261223-01 FR-193: the track banners in view, where their greeting chips hang. */
+  banners: readonly { pct: 25 | 75; x: number; y: number }[];
+  /** FR-193 hide rule: runner figure boxes (found runners at their enlarged size) and marks, in stage px. */
+  obstacles: readonly StageBox[];
   progress: ProgressPlan;
   /** Every lane by rank (find ordering). */
   ranked: readonly number[];
@@ -62,6 +66,28 @@ export interface OverlayFrame {
   location: Setting | null;
   now: number;
 }
+
+/** WI-20261223-01 AC-FE-07, NFR-96: one greeting chip this frame, for the harness trace. */
+export interface GreetingTrace {
+  which: 'b25' | 'b75' | 'finish';
+  box: StageBox;
+  /** The chip's board is fully on the stage. */
+  boardOnScreen: boolean;
+  /** The chip's box meets no HTML panel. */
+  clearOfPanels: boolean;
+  hidden: boolean;
+}
+
+const meets = (a: StageBox, b: StageBox) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+/**
+ * FR-193, FR-194, A-607: a greeting chip is hidden in any frame where its box meets a runner figure box (found runners at
+ * their enlarged size), a tag, a chip, a mark or a panel. Pure: boxes in stage px; a shared edge is clear.
+ */
+export const greetingHidden = (box: StageBox, obstacles: readonly StageBox[]): boolean => obstacles.some((o) => meets(box, o));
+/** Design spec A-587: the finish greeting on the arch post at y 128 to 146, below FINISH, its lanterns and wreath. */
+const FINISH_GREETING_TOP = 128;
+/** Half the banner board with its rim (A-590) and half the finish arch board with its rim (scenery-draw.ts). */
+const BOARD_HALF = { b25: 64 + 3, b75: 64 + 3, finish: (120 * 720) / 1080 / 2 + 3 };
 
 /** What one tag shows (AC-FE-08): number for key tags only, the name, and the hidden text of a key tag. */
 interface TagContent {
@@ -153,6 +179,11 @@ export class Overlay {
   private readonly markerEls: HTMLElement[] = [];
   /** FR-94: "XUẤT PHÁT" / "START" and "ĐÍCH" / "FINISH" on the arches' boards. */
   private readonly archEls = { start: el('div', 'ar-arch-chip', 'arch-chip-start'), finish: el('div', 'ar-arch-chip', 'arch-chip-finish') };
+  /** WI-20261223-01 FR-193, FR-194: the greeting chips on the two track banners and the finish arch (A-573: HTML). */
+  private readonly greetEls = { b25: el('div', 'ar-arch-chip', 'greeting-chip'), b75: el('div', 'ar-arch-chip', 'greeting-chip'), finish: el('div', 'ar-arch-chip', 'greeting-chip') };
+  private greeting: { en: string; vi: string } | null = null;
+  /** The last frame's greeting chips (harness trace). */
+  greetings: GreetingTrace[] = [];
   private readonly progress = el('div', 'ar-progress', 'progress-bar');
   private readonly course = el('div', 'ar-course');
   private readonly leaderPct = el('div', 'ar-leader-pct', 'leader-pct');
@@ -272,6 +303,7 @@ export class Overlay {
     }
     this.markerLayer.append(...this.markerEls);
     this.archEls.start.hidden = this.archEls.finish.hidden = true;
+    for (const g of Object.values(this.greetEls)) g.hidden = true;
     this.markerLayer.style.top = `${MARKERS_TOP}px`;
     this.cameraWindow.setAttribute('aria-hidden', 'true'); // inside the bar's own img: presentational (RV-UX-Sc-09)
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
@@ -497,8 +529,24 @@ export class Overlay {
     this.locPrefix.textContent = s.loc_prefix;
     this.archEls.start.textContent = s.arch_start;
     this.archEls.finish.textContent = s.arch_finish;
+    for (const g of Object.values(this.greetEls)) g.textContent = this.greeting?.[this.lang] ?? '';
     this.findLabel.textContent = s.find_label;
     this.follow.textContent = s.follow;
+  }
+
+  /** WI-20261223-01 FR-193: the theme's greeting (null: none, so no chip exists) and its chip plate colour. */
+  setGreeting(greeting: { en: string; vi: string } | null, plate: string | null): void {
+    this.greeting = greeting;
+    const els = Object.values(this.greetEls);
+    for (const g of els) {
+      g.style.background = plate ?? '';
+      g.hidden = true;
+    }
+    // A-602: the chips are in the DOM only while the theme has a greeting
+    if (greeting) this.archEls.finish.after(...els);
+    else for (const g of els) g.remove();
+    this.greetings = [];
+    this.applyStatic();
   }
 
   /** FR-45: every string replaced in place; the find field, list and focus stay as they are. */
@@ -555,6 +603,7 @@ export class Overlay {
     this.renderTags(snap, frame.tags);
     this.renderMarkers(frame.markers);
     this.renderArches(frame.arches);
+    this.renderGreetings(frame);
     this.renderProgress(frame.progress);
   }
 
@@ -751,6 +800,55 @@ export class Overlay {
         return b.width > 0 && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
       });
       if (under) chip.hidden = true;
+    }
+  }
+
+  /** A shown element's box in stage px (the overlay root spans the 1280 x 720 stage). */
+  private stageBox(e: Element, r: DOMRect, k: number): StageBox {
+    const b = e.getBoundingClientRect();
+    return { x: (b.left - r.left) * k, y: (b.top - r.top) * k, width: b.width * k, height: b.height * k };
+  }
+
+  /**
+   * FR-193, FR-194, NFR-96: the greeting chips on the banners' boards (the arch chips' row) and on the finish arch's post
+   * below FINISH, centred and kept inside the stage like the arch chips; each hidden by greetingHidden. The drawing stays.
+   */
+  private renderGreetings(frame: OverlayFrame): void {
+    const els = this.greetEls;
+    const at = new Map<keyof typeof els, { x: number; y: number }>();
+    if (this.greeting) {
+      for (const b of frame.banners) at.set(b.pct === 25 ? 'b25' : 'b75', b);
+      const fin = frame.arches.find((a) => a.kind === 'finish');
+      if (fin) at.set('finish', { x: fin.x, y: FINISH_GREETING_TOP });
+    }
+    this.greetings = [];
+    // a chip not placed this frame is hidden and loses its place, so no stale position reads as one (RV-fe-1-02)
+    for (const k of Object.keys(els) as (keyof typeof els)[]) {
+      if (at.has(k) || (els[k].hidden && !els[k].style.transform)) continue;
+      els[k].hidden = true;
+      els[k].style.transform = '';
+    }
+    if (at.size === 0) return;
+    const r = this.root.getBoundingClientRect();
+    const k = r.width > 0 ? 1280 / r.width : 1;
+    const shown = (e: Element | null): e is HTMLElement => !!e && !(e as HTMLElement).hidden && (e as HTMLElement).offsetParent !== null;
+    const panels = [this.boardBox, this.banner, ...document.querySelectorAll<HTMLElement>('[data-testid=final-stretch], [data-testid=winner-card]')].filter(shown).map((p) => this.stageBox(p, r, k)).filter((b) => b.width > 0);
+    const chips = [...this.markerEls, this.archEls.start, this.archEls.finish].filter(shown).map((c) => this.stageBox(c, r, k));
+    const tags = frame.tags.filter((t) => !t.hidden).map((t) => ({ x: t.x, y: t.y, width: t.w, height: t.h }));
+    const placed: StageBox[] = [];
+    for (const [which, a] of at) {
+      const chip = els[which];
+      chip.hidden = false;
+      const w = this.labelWidth(chip);
+      const left = Math.min(1280 - w - 2, Math.max(2, a.x - w / 2));
+      chip.style.transform = `translate(${Math.round(left)}px, ${Math.round(a.y)}px)`;
+      const box = { x: Math.round(left), y: Math.round(a.y), width: w, height: 18 };
+      const clearOfPanels = !greetingHidden(box, panels);
+      const hidden = !clearOfPanels || greetingHidden(box, [...frame.obstacles, ...tags, ...chips, ...placed]);
+      chip.hidden = hidden;
+      if (!hidden) placed.push(box);
+      const half = BOARD_HALF[which];
+      this.greetings.push({ which, box, boardOnScreen: a.x - half >= 0 && a.x + half <= 1280, clearOfPanels, hidden });
     }
   }
 

@@ -1,0 +1,223 @@
+[
+ {
+  "shot": "A-setup-empty-1920-vi",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-empty-375-vi",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-12-1920-vi",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-12-375-vi",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "dir-A-podium-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "dir-B-podium-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "dir-C-podium-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-podium-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-podium-375-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "dir-B-results-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [
+   "SPAN:Người Giữ Sự Thật",
+   "SPAN:27,75 giây"
+  ],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "dir-C-results-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "LI:3Mai PhươngNgười Giữ Sự ",
+   "SPAN:Mai Phương",
+   "SPAN:Người Giữ Sự Thật",
+   "SPAN:27,75 giây",
+   "LI:9Lý Gia HânNgười Tử Vì Đ"
+  ],
+  "decorOverlaps": [
+   "SPAN:27,75 giây"
+  ],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-results-1920-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-results-375-vi",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-empty-1920-en",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-empty-375-en",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-12-1920-en",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-setup-12-375-en",
+  "controls": 11,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-podium-1920-en",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-podium-375-en",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [
+   "SPAN:",
+   "SPAN:"
+  ],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-results-1920-en",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ },
+ {
+  "shot": "A-results-375-en",
+  "controls": 3,
+  "missed": [],
+  "greetingOverlaps": [],
+  "decorOverlaps": [],
+  "duplicateButtonNames": [],
+  "scrollX": false
+ }
+]

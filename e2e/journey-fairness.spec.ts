@@ -57,6 +57,8 @@ for (const seed of SEEDS) {
 }
 
 // WI-20261222-01 AC-FE-11 a (BR-29, NFR-82, DRV-06): the theme changes neither the arena's engine calls nor the races.
+// WI-20261223-01 AC-FE-12 a (BR-31, NFR-88): the Christmas run draws every part the entry has on (all 8 while building,
+// A-613): the sleigh on elapsed race time, the sky, banners and greeting chips, the props.
 for (const seed of [1, 2, 3]) {
   test(`AC-FE-11 a: seed ${seed}: Normal and Christmas give one log (calls, places, step hashes)`, async ({ browser }) => {
     test.setTimeout(600_000);

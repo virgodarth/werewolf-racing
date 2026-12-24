@@ -1347,3 +1347,40 @@ input[type='search']::-webkit-search-cancel-button {
   height: 128px;
   image-rendering: pixelated;
 }
+
+/* WI-20261223-01 (A-600, design spec "Screens and states", type.greeting-line): a theme's greeting line, on the plate in
+   the setup header's right half and at the right of the podium and results title rows. Its colour comes from the theme. */
+.greeting-line {
+  position: absolute;
+  margin: 0;
+  font: 700 24px/1.15 var(--font-display);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  z-index: 1;
+}
+.greeting-setup {
+  top: 16px;
+  right: 404px;
+}
+.greeting-podium,
+.greeting-results {
+  top: 22px;
+  right: 32px;
+}
+
+/* WI-20261223-01 FR-198 to FR-200, FR-203 (direction A, Đêm làng): the screen décor, one still layer that takes no
+   pointer events. Podium and results: under every other part of the stage (the stage's transform makes it a stacking
+   context, so -1 sits above the stage's own plate). Setup: inside the header band, clipped to it. */
+.screen-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.screen-decor svg {
+  display: block;
+}
+.app-top > .screen-decor {
+  z-index: auto;
+}

@@ -1,6 +1,6 @@
 // Verification, the Podium and Final results (WI-20261210-01 AC-FE-22), 30 s preset with Xem kết quả (A-209).
 import { expect, test } from '@playwright/test';
-import { evidence, flowIs, names, openApp, screen, skipWhenOffered, startButton, toReady } from './app-helpers';
+import { evidence, flowIs, names, openApp, screen, skipWhenOffered, startButton, toReady, buttonNamed } from './app-helpers';
 
 test.setTimeout(120_000);
 test.use({ viewport: { width: 1920, height: 1080 } });
@@ -63,7 +63,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
   await expect(page.getByRole('heading', { name: 'Kết quả chung cuộc' })).toBeVisible();
   const res = page.getByTestId('results-row');
   await expect(res).toHaveCount(12);
-  await expect(page.getByRole('button', { name: 'Đua lại' })).toBeFocused();
+  await expect(buttonNamed(page, 'race_again')).toBeFocused();
   const details = await res.getByTestId('results-detail').allTextContents();
   const firstDnf = details.indexOf('Chưa về đích');
   expect(firstDnf).toBeGreaterThanOrEqual(3);
