@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, names, openApp, setLang, toReady } from './app-helpers';
+import { evidence, flowIs, names, openApp, setLang, skipWhenOffered, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { routeLayers } from './layer-fixture';
@@ -342,4 +342,70 @@ test.describe('banner-place', () => {
       else expect(top).toBeCloseTo(188, 0);
     });
   }
+});
+
+// AC-FE-48, T-FE-28's panel part (FR-278, FR-281, FR-300, design spec 2.1 A-785, A-767): under New Year the FinalStretch
+// panel is one row, label then clock, top 52 to 116 stage px, a 2 px gold border, two blossom corners; it animates in
+// over 300 ms (at rest under the still switch); under Normal it is as shipped.
+test.describe('race-ui', () => {
+  const panel = (page: Page) =>
+    page.evaluate(() => {
+      const stage = document.querySelector('.ar-stage')!.getBoundingClientRect();
+      const k = 720 / stage.height;
+      const p = document.querySelector('.stretch-panel') as HTMLElement;
+      const box = (e: Element) => {
+        const r = e.getBoundingClientRect();
+        return { top: (r.top - stage.top) * k, bottom: (r.bottom - stage.top) * k, left: (r.left - stage.left) * k, right: (r.right - stage.left) * k };
+      };
+      const cs = getComputedStyle(p);
+      return {
+        box: box(p),
+        label: box(p.querySelector('.stretch-label')!),
+        clock: box(p.querySelector('.stretch-clock')!),
+        labelText: (p.querySelector('.stretch-label') as HTMLElement).innerText,
+        border: `${cs.borderTopWidth} ${cs.borderTopColor}`,
+        animation: `${cs.animationName} ${cs.animationDuration}`,
+        corners: [getComputedStyle(p, '::before').content, getComputedStyle(p, '::after').content],
+      };
+    });
+  test('race-ui: New Year panel one row, 52 to 116, gold border, corners, animate-in 300 ms; at rest with the still switch; Normal as shipped', async ({ page }) => {
+    test.setTimeout(150_000);
+    await openApp(page, { today: '2027-01-10', query: '?seed=3' });
+    await toReady(page, names(8), 30);
+    await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+    await flowIs(page, 'FinalStretch', 40_000);
+    const p = await panel(page);
+    expect(p.labelText).toBe('NƯỚC RÚT');
+    expect(p.box.top).toBeCloseTo(52, 0);
+    expect(p.box.bottom).toBeLessThanOrEqual(116.5);
+    expect(p.label.right).toBeLessThanOrEqual(p.clock.left); // one row: label, then the clock
+    expect(Math.abs((p.label.top + p.label.bottom) / 2 - (p.clock.top + p.clock.bottom) / 2)).toBeLessThan(6);
+    expect(p.border).toBe('2px rgb(244, 169, 58)');
+    expect(p.corners).toEqual(['""', '""']);
+    expect(p.animation).toBe('orn-panel-in 0.3s');
+    await evidence(page, 'arena-newyear-final-stretch-panel-vi');
+    // the still switch holds the panel at rest (FR-280)
+    await skipWhenOffered(page);
+    await flowIs(page, /Verification|Podium/, 30_000);
+    await flowIs(page, 'Podium', 30_000);
+    await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+    await flowIs(page, 'Ready', 10_000);
+    await page.getByTestId('still-toggle').click();
+    await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+    await flowIs(page, 'FinalStretch', 40_000);
+    expect((await panel(page)).animation).toBe('none 0s');
+  });
+
+  test('race-ui: under Normal the panel is as shipped (stacked, no border, no animation)', async ({ page }) => {
+    test.setTimeout(90_000);
+    await openApp(page, { today: '2027-02-21', query: '?seed=3' });
+    await toReady(page, names(8), 30);
+    await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+    await flowIs(page, 'FinalStretch', 40_000);
+    const p = await panel(page);
+    expect(p.label.bottom).toBeLessThanOrEqual(p.clock.top + 1); // stacked
+    expect(p.border.startsWith('0px')).toBe(true);
+    expect(p.animation).toBe('none 0s');
+    expect(p.corners).toEqual(['none', 'none']);
+  });
 });

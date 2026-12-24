@@ -870,6 +870,73 @@ button {
   color: var(--color-signal);
   font-variant-numeric: tabular-nums;
 }
+/*
+ * WI-20261223-02 FR-281, FR-300 (design spec 2.1 A-785): under a theme with UI ornaments (data-ui-ornament, set from the
+ * entry, never a theme name, A-796) the FinalStretch panel is one row, label then clock, top 52 to 116, with a 2 px gold
+ * border and two blossom corners (CSS shapes, not read by assistive tech). Colours from the entry's CSS variables.
+ */
+.arena-host[data-ui-ornament] .stretch-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 24px;
+  border: 2px solid var(--orn-gold);
+  border-radius: 14px;
+}
+.arena-host[data-ui-ornament] .stretch-panel[hidden] {
+  display: none;
+}
+.arena-host[data-ui-ornament] .stretch-clock {
+  font-size: 56px; /* 84 px at 1080p */
+  line-height: 1;
+}
+.arena-host[data-ui-ornament] .stretch-panel::before,
+.arena-host[data-ui-ornament] .stretch-panel::after {
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 32px;
+  pointer-events: none;
+}
+/* a peach blossom over the top-left corner (14 px out, 4 px up) and a mai blossom over the bottom-right (14 px out, 4 px down) */
+.arena-host[data-ui-ornament] .stretch-panel::before {
+  left: -14px;
+  top: -6px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--orn-gold) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 22%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 44%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 66% 78%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 34% 78%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 44%, var(--orn-peach) 0 7px, transparent 7.5px);
+}
+.arena-host[data-ui-ornament] .stretch-panel::after {
+  right: -14px;
+  bottom: -6px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--orn-gold-dark) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 22%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 44%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 66% 78%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 34% 78%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 44%, var(--orn-gold) 0 7px, transparent 7.5px);
+}
+/* FR-278, A-767: the panel animates in over 300 ms when uiIn is on; at rest under reduced motion or the still switch */
+@keyframes orn-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arena-host[data-ui-ornament][data-ui-in]:not([data-still]) .stretch-panel {
+    animation: orn-panel-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
 .winner-card {
   position: absolute;
   right: 11px;

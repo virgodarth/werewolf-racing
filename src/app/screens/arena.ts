@@ -111,8 +111,19 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
       for (const a of ['aria-disabled', 'title', 'aria-describedby']) still.removeAttribute(a);
       stillNote.textContent = '';
     }
-    still.hidden = stillNote.hidden = !themeById(ctx.options.get().theme)?.ornament;
+    const t = themeById(ctx.options.get().theme);
+    still.hidden = stillNote.hidden = !t?.ornament;
     handle?.setStill(stillOn);
+    // FR-281, A-796: the panel's ornaments under an attribute and colours from the entry (never a theme name); FR-278
+    // animate-in while uiIn is on and FR-283 step 11 is not applied; data-still holds it at rest under the switch
+    const o = t?.ornament ?? null;
+    host.toggleAttribute('data-ui-ornament', !!o);
+    host.toggleAttribute('data-ui-in', !!o && t!.parts.uiIn && t!.cutStep < 11);
+    host.toggleAttribute('data-still', stillOn);
+    for (const [k, v] of [['--orn-gold', o?.gold], ['--orn-gold-dark', o?.goldDark], ['--orn-peach', o?.peach]] as const) {
+      if (v) host.style.setProperty(k, v);
+      else host.style.removeProperty(k);
+    }
   };
   reduced.addEventListener('change', renderStill);
 
