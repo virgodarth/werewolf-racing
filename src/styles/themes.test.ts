@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
 import suiteGate from '../../docs/delivery/WI-20261223-01/suite-gate.md?raw';
+import backgroundGate from '../../docs/delivery/WI-20261223-02/background-gate.md?raw';
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { deltaE2000 } from './ciede2000';
@@ -77,10 +78,14 @@ describe('date default (WI-20261223-02 AC-FE-03, FR-211, FR-212 changed)', () =>
   });
 });
 
+/** WI-20261223-02 AC-FE-20: background-gate.md's settings rows (s1 to s5) and part rows (one per switch). */
+const nyRows = backgroundGate.split('\n').filter((l) => /^\| (?!Setting|Part|---)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+const nySettings = nyRows.filter((r) => /^s[1-5]$/.test(r[0]!));
+const nyParts = nyRows.filter((r) => !/^s[1-5]$/.test(r[0]!));
+
 describe('New Year entry (WI-20261223-02 v2)', () => {
   const ny = themeById('newyear')!;
   const V13 = { sleigh: false, eveSky: false, greeting: true, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
-  const DEFAULT_PARTS = { ...V13, crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true };
 
   it('AC-FE-02: newyear third, its labels and folder, the Tết track colours, tagRim on, every version 12 switch off, version 13 ones off except greeting', () => {
     expect(THEMES[2]).toBe(ny);
@@ -91,12 +96,10 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
     expect(Object.values(ny.decor).some(Boolean)).toBe(false);
   });
 
-  it('AC-FE-02: the 11 switches and cutStep equal the background gate record; before any gate seven on, sparkles, branches and awnings off, cutStep 0', () => {
+  it('AC-FE-02, AC-FE-20: the 11 switches and cutStep equal background-gate.md: a switch is on only when its row is approved', () => {
     expect([...PART_KEYS]).toEqual(['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks']);
-    // shortcut: no background-gate.md exists before background gate 1, so the record is the pre-gate default; T-FE-16 reads the record
-    expect(existsSync('docs/delivery/WI-20261223-02/background-gate.md')).toBe(false);
-    expect(ny.parts).toEqual(DEFAULT_PARTS);
-    expect(ny.cutStep).toBe(0);
+    expect(ny.parts).toEqual({ ...V13, ...Object.fromEntries(nyParts.map((r) => [r[1], r[2] === 'approved'])) });
+    expect(ny.cutStep).toBe(Number(/^Cut step applied: (\d+)$/m.exec(backgroundGate)![1]));
   });
 
   it('AC-FE-02: the location names of A-744 and the UI ornament colours; none under Normal and Christmas', () => {
@@ -252,5 +255,46 @@ describe('suite gate record (WI-20261223-01 AC-FE-22, FR-205)', () => {
 
   it.runIf(closed)('AC-FE-22: once the gate is closed (T-FE-16) no row is pending', () => {
     expect(rows.filter((r) => r[2] === 'pending').map((r) => r[0])).toEqual([]);
+  });
+});
+
+describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-283, FR-285)', () => {
+  const ny = themeById('newyear')!;
+  /** Virgo's words in handoff.md's own sections for this gate, so a like quote about something else never counts. */
+  const gateWords = () => text(handoffPath()).split(/^### /m).filter((s) => s.startsWith('WI-20261223-02 background gate')).join('\n');
+  /** FR-283: the cut order's steps 4 and 5 need no approval (Q-193); every other applied step needs a quoted one. */
+  const CUT_NEEDS_QUOTE = [1, 2, 3, 6, 7, 8, 9, 10, 11, 12];
+
+  it('AC-FE-20: the record lists s1 to s5 with their layers and painted text, and the 11 switches, each with a known status', () => {
+    expect(nySettings.map((r) => r[0])).toEqual(['s1', 's2', 's3', 's4', 's5']);
+    expect(nyParts.map((r) => r[1])).toEqual([...PART_KEYS]);
+    for (const [setting, layers, painted, status, quote] of nySettings) {
+      expect(['approved', 'not approved'], setting).toContain(status);
+      if (status === 'approved') expect([layers, painted, quote].every((c) => c!.length > 0), setting).toBe(true);
+    }
+    for (const [part, , status, quote] of nyParts) expect(status === 'approved' ? quote!.length > 0 : ['off', 'not approved'].includes(status!), part).toBe(true);
+  });
+
+  it("AC-FE-20: every approved row's quote is verbatim in handoff.md's background gate sections", () => {
+    const words = gateWords();
+    expect(words.length).toBeGreaterThan(100);
+    for (const r of nyRows) {
+      const [status, quote] = r.slice(-2);
+      if (status === 'approved') expect(words, `${r[0]}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
+    }
+    expect(words).not.toContain('"Approve all 4 parts (Recommended)"'); // the guard catches a quote from another gate
+  });
+
+  it('AC-FE-20: no unapproved switch is on; a cut step other than 4 and 5 would need its own quoted approval', () => {
+    for (const [, key, status] of nyParts) if (status !== 'approved') expect(ny.parts[key as (typeof PART_KEYS)[number]], key).toBe(false);
+    for (const step of CUT_NEEDS_QUOTE.filter((n) => n <= ny.cutStep)) expect(backgroundGate, `cut step ${step}`).toMatch(new RegExp(`^\\| Cut step ${step} \\|.*\\| approved \\| .+ \\|$`, 'm'));
+  });
+
+  it("AC-FE-20: the theme's bg/index.json lists only approved settings", () => {
+    // the art branches hold the file; on this branch alone there is none, and nothing is listed
+    const index = `public/${ny.folder}/bg/index.json`;
+    const listed = existsSync(index) ? (JSON.parse(text(index)) as string[]) : [];
+    const approved = nySettings.filter((r) => r[3] === 'approved').map((r) => r[0]);
+    expect(listed.filter((s) => !approved.includes(s))).toEqual([]);
   });
 });
