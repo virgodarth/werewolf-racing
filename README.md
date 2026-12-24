@@ -148,7 +148,7 @@ Christmas has 8 parts, each with its own switch. Normal has none of them on ([AD
 | `setupDecor` | A small night village with a moon in the Setup header |
 | `podiumDecor` | A night village at the bottom right of the podium |
 | `resultsDecor` | A night village at the bottom right of Final results |
-| `wording` | Christmas words for the Setup title, "Deal the roles", the podium title, "Race again" and "New race" on Setup, Podium and Final results |
+| `wording` | Christmas words on Setup, Podium and Final results. Setup title: "Christmas race setup" / "Thiết lập cuộc đua Giáng Sinh". Podium title: "Christmas podium" / "Bục trao giải Giáng Sinh". Buttons: "Deal the Christmas roles" / "Chia vai Giáng Sinh", "Race again for Christmas" / "Đua lại mừng Giáng Sinh", "New Christmas race" / "Cuộc đua Giáng Sinh mới" |
 
 To switch one part off:
 
@@ -379,7 +379,7 @@ The roster is original and unofficial. A role decides appearance only. The resul
 
 ## Race flow
 
-Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing".
+Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing". The Christmas theme words some buttons on Setup, Podium and Final results differently; see "Themes".
 
 1. **Rules**: three statements. **Tiếp tục** / **Continue** moves on. A load always shows it.
 2. **Setup**: names and clock preset as under "App". **Chia vai** / **Deal the roles** moves on.

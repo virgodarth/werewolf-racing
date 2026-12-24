@@ -1,6 +1,6 @@
 # ADR-012: Christmas suite parts are theme-entry switches; the sleigh follows the race clock; wording reaches three screens only
 
-**Status:** proposed
+**Status:** accepted, 2026-12-23 (Virgo at G0: "Accept Brief v1 (Recommended)", SB-WI-20261223-01-v1, ADR-012)
 **Date:** 2026-12-23
 **Decision-makers:** Virgo (at G0) · **Consulted:** solution-strategist-agent · **Informed:** the FE lane (arena and screens), QA
 **Work item:** WI-20261223-01 · **Analysis record:** AR-WI-20261223-01 (§3 of `docs/delivery/WI-20261223-01/solution-brief.md`) · **Readiness:** RR-WI-20261223-01-r1 (READY-WITH-ASSUMPTIONS)
