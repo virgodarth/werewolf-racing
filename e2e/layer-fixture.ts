@@ -58,6 +58,15 @@ const ANCHORS = {
   cloud: [{ x: 100, y: 58 }, { x: 700, y: 66 }],
 };
 
+/**
+ * An empty New Year role index (every role on its normal strips) while this checkout has none, for specs that pause the
+ * clock: a missing index waits 2 s to read again (FR-232), which a paused clock never reaches.
+ */
+export async function routeRoleIndex(page: Page): Promise<void> {
+  if (existsSync('public/art/themes/newyear/index.json')) return;
+  await page.route('**/art/themes/newyear/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+}
+
 /** Routes the theme's `bg/` and `anim/` to LAYER_DIR, else to the stand-ins listing `listed`. Returns which was used. */
 export async function routeLayers(page: Page, listed: readonly string[] = ['s1', 's5']): Promise<'LAYER_DIR' | 'stand-ins'> {
   const dir = process.env.LAYER_DIR;

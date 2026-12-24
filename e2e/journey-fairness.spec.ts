@@ -3,6 +3,7 @@
 // 30 s preset under Playwright's paused clock with frozen snapshots, several ways; the arena's call-and-hash logs must
 // be identical. FAIR=100 runs 100 seeds (Task 7.b); the default is 10.
 import { expect, test, type Page } from '@playwright/test';
+import { routeLayers, routeRoleIndex } from './layer-fixture';
 
 const SEEDS = Array.from({ length: Number(process.env.FAIR ?? 10) }, (_, i) => i + 1);
 const STEP_MS = 2000;
@@ -59,13 +60,16 @@ for (const seed of SEEDS) {
 // WI-20261222-01 AC-FE-11 a (BR-29, NFR-82, DRV-06): the theme changes neither the arena's engine calls nor the races.
 // WI-20261223-01 AC-FE-12 a (BR-31, NFR-88): the Christmas run draws every part the entry has on (all 8 while building,
 // A-613): the sleigh on elapsed race time, the sky, banners and greeting chips, the props.
+// WI-20261223-02 AC-FE-16 (BR-40, BR-42, BR-50): so does New Year with every animation switch on (force=1) and its layers.
 for (const seed of [1, 2, 3]) {
-  test(`AC-FE-11 a: seed ${seed}: Normal and Christmas give one log (calls, places, step hashes)`, async ({ browser }) => {
+  test(`AC-FE-11 a: seed ${seed}: Normal, Christmas and New Year give one log (calls, places, step hashes)`, async ({ browser }) => {
     test.setTimeout(600_000);
     const logs: (Log & { places: unknown })[] = [];
-    for (const extra of ['&theme=normal', '&theme=christmas', '&theme=christmas']) {
+    for (const extra of ['&theme=normal', '&theme=christmas', '&theme=christmas', '&theme=newyear&force=1', '&theme=newyear&force=1&still=1']) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page = await ctx.newPage();
+      await routeLayers(page);
+      await routeRoleIndex(page);
       const log = await run(page, seed, extra, extra === '&theme=christmas' && logs.length === 2);
       logs.push({ ...log, places: await page.evaluate(() => window.__arenaTest!.race().places) });
       await ctx.close();

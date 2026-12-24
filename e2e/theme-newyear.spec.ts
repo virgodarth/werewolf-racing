@@ -1,12 +1,12 @@
 // WI-20261223-02 the New Year theme. date (AC-FE-03, FR-211, FR-212, A-692): the browser's calendar day picks the
 // default theme on load; the host can still pick any theme. still (AC-FE-09, NFR-108) and flash (AC-FE-10, NFR-109).
 import { expect, test, type Page } from '@playwright/test';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
-import { png, routeLayers } from './layer-fixture';
+import { png, routeLayers, routeRoleIndex } from './layer-fixture';
 import { execSync } from 'node:child_process';
 import { figureBox, footY, overlapShare, setLoweredTrack } from '../src/arena/draw';
 
@@ -671,6 +671,7 @@ test.describe('greeting', () => {
 test('visibility: New Year greeting chips never show over an obstacle and show in ≥ 90% of samples clear of panels', async ({ page }) => {
   test.setTimeout(1_200_000);
   await routeLayers(page);
+  await routeRoleIndex(page);
   const meets = (a: NyGreeting['box'], b: NyGreeting['box']) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   const rows: string[] = [];
   let overlapsTotal = 0;
@@ -881,6 +882,108 @@ test.describe('celebrate', () => {
       expect(asked).toEqual([]);
     });
   }
+});
+
+// AC-FE-15 (T-FE-15, NFR-100, NFR-101): under Normal and Christmas there is no still toggle and nothing asks for New
+// Year's layers, sheets or lists. The hashes are compared by theme-records, theme-landscape and theme-screens.spec.ts.
+for (const [theme, today] of [['normal', '2027-02-21'], ['christmas', '2026-12-20']] as const) {
+  test(`unchanged: under ${theme} no still toggle and no bg/, anim/ or celebrate request from load to the race`, async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    await openApp(page, { today, query: '?seed=3' });
+    await toReady(page, names(8), 30);
+    await expect(page.getByTestId('arena-root')).toHaveAttribute('data-scene-theme', theme);
+    await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+    await flowIs(page, 'Racing', 10_000);
+    await expect(page.getByTestId('still-toggle')).toBeHidden();
+    expect(asked.length).toBeGreaterThan(100);
+    expect(asked.filter((u) => /\/(bg|anim)\/|celebrate|themes\/newyear/.test(u))).toEqual([]);
+  });
+}
+
+// AC-FE-18 (T-FE-15, NFR-104, NFR-17, NFR-132): the New Year loads at 50 Mbps, on the placed art when this checkout has it
+// (the art branches merged in), else on the stand-ins, whose routed answers skip the network throttle.
+test.describe('loads', () => {
+  const PLACED = existsSync('public/art/themes/newyear/bg/index.json') && existsSync('public/art/themes/newyear/index.json');
+  const ready = async (page: Page) => {
+    if (!PLACED) {
+      await routeLayers(page);
+      await page.route('**/art/themes/newyear/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    }
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: 50e6 / 8, uploadThroughput: 20e6 / 8 });
+  };
+
+  test('loads: a pick of New Year asks at most 780 strips plus 4 per fallback role and every bg/ and anim/ file within 10 s; a pick of Normal then asks only art/sprites', async ({ page }) => {
+    test.setTimeout(120_000);
+    await openApp(page, { today: '2027-02-21' });
+    await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'normal', { timeout: 60_000 });
+    await ready(page);
+    const strips: string[] = [];
+    const scene = new Map<string, number | null>();
+    let t0 = 0;
+    page.on('request', (r) => {
+      const u = new URL(r.url()).pathname;
+      if (/\/(idle|run|victory|defeat)\.webp$/.test(u)) strips.push(u);
+      else if (/newyear\/(bg|anim)\//.test(u)) scene.set(u.split('/newyear/')[1]!, null);
+    });
+    page.on('requestfinished', (r) => {
+      const u = new URL(r.url()).pathname.split('/newyear/')[1];
+      if (u && scene.has(u)) scene.set(u, Date.now() - t0);
+    });
+    t0 = Date.now();
+    await page.locator('#setup-theme').selectOption('newyear');
+    await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear', { timeout: 20_000 });
+    const stripsMs = Date.now() - t0;
+    await expect.poll(() => scene.size > 6 && [...scene.values()].every((v) => v !== null), { timeout: 10_000 }).toBe(true);
+    const sceneMs = Math.max(...[...scene.values()].map((v) => v!));
+    const fallback = new Set(strips.filter((u) => u.includes('/sprites/')).map((u) => u.split('/').at(-2))).size;
+    console.log(`AC-FE-18 (${PLACED ? 'placed art' : 'stand-ins'}): ${strips.length} strip requests, ${fallback} roles on normal strips, strips ready ${stripsMs} ms, ${scene.size} bg/ and anim/ files in ${sceneMs} ms after the pick`);
+    expect(strips.length).toBeLessThanOrEqual(780 + 4 * fallback);
+    if (PLACED) {
+      const root = 'public/art/themes/newyear';
+      const settings = JSON.parse(readFileSync(`${root}/bg/index.json`, 'utf8')) as string[];
+      const want = [
+        ...settings.flatMap((s) => readdirSync(`${root}/bg/${s}`).filter((f) => f.endsWith('.webp') || f === 'anchors.json').map((f) => `bg/${s}/${f}`)),
+        ...(Object.values(JSON.parse(readFileSync(`${root}/anim/parts.json`, 'utf8')) as Record<string, unknown>).flat() as string[]).map((f) => `anim/${f}`),
+      ];
+      expect([...scene.keys()]).toEqual(expect.arrayContaining(want));
+      expect(fallback).toBe(0);
+    }
+    expect(sceneMs).toBeLessThanOrEqual(10_000);
+    strips.length = 0;
+    scene.clear();
+    await page.locator('#setup-theme').selectOption('normal');
+    await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'normal', { timeout: 20_000 });
+    expect(strips.length).toBe(780);
+    expect(strips.every((u) => u.includes('/art/sprites/'))).toBe(true);
+    expect([...scene.keys()]).toEqual([]);
+  });
+
+  test('loads: the animation sheets and the S1 and S2 layers are decoded within 10 s of the pick at 50 Mbps (harness trace)', async ({ page }) => {
+    await ready(page);
+    await page.addInitScript(() => {
+      // the pick in the harness is the layer loader's first request
+      const real = window.fetch;
+      window.fetch = (...a) => {
+        if (String(a[0]).includes('/bg/index.json')) (window as unknown as { pickAt: number }).pickAt ??= performance.now();
+        return real(...a);
+      };
+    });
+    await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=newyear');
+    await page.waitForFunction(
+      () => {
+        const t = window.__arenaTest?.trace() as unknown as { layers?: Record<string, { decoded: boolean }> } | undefined;
+        return !!t?.layers?.s1?.decoded && !!t.layers.s2?.decoded;
+      },
+      null,
+      { timeout: 30_000 },
+    );
+    const ms = await page.evaluate(() => performance.now() - (window as unknown as { pickAt: number }).pickAt);
+    console.log(`AC-FE-18 (${PLACED ? 'placed art' : 'stand-ins'}): S1, S2 decoded at most ${Math.round(ms)} ms after the pick`);
+    expect(ms).toBeLessThanOrEqual(10_000);
+  });
 });
 
 // AC-FE-57 (T-FE-51, FR-301, FR-52, NFR-151): the New Year tag rule sampled every frame from GO to 5 s after the leader
