@@ -9,6 +9,7 @@ import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
 import { MARKERS_TOP, type StageBox } from './scenery-draw';
 import { nyMark } from './layers';
+import { isLoweredTrack } from './draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
@@ -87,6 +88,8 @@ const meets = (a: StageBox, b: StageBox) => a.x < b.x + b.width && b.x < a.x + a
 export const greetingHidden = (box: StageBox, obstacles: readonly StageBox[]): boolean => obstacles.some((o) => meets(box, o));
 /** Design spec A-587: the finish greeting on the arch post at y 128 to 146, below FINISH, its lanterns and wreath. */
 const FINISH_GREETING_TOP = 128;
+/** WI-20261223-02 design spec 2.1 (FR-224): over the lowered horizon, directly below the FINISH chip, y 86.7 to 104.7. */
+const LOW_FINISH_GREETING_TOP = (130 * 720) / 1080;
 /** Half the banner board with its rim (A-590) and half the finish arch board with its rim (scenery-draw.ts). */
 const BOARD_HALF = { b25: 64 + 3, b75: 64 + 3, finish: (120 * 720) / 1080 / 2 + 3 };
 
@@ -824,7 +827,7 @@ export class Overlay {
     if (this.greeting) {
       for (const b of frame.banners) at.set(b.pct === 25 ? 'b25' : 'b75', b);
       const fin = frame.arches.find((a) => a.kind === 'finish');
-      if (fin) at.set('finish', { x: fin.x, y: FINISH_GREETING_TOP });
+      if (fin) at.set('finish', { x: fin.x, y: isLoweredTrack() ? LOW_FINISH_GREETING_TOP : FINISH_GREETING_TOP });
     }
     this.greetings = [];
     // a chip not placed this frame is hidden and loses its place, so no stale position reads as one (RV-fe-1-02)

@@ -551,3 +551,115 @@ test.describe('gate', () => {
     });
   }
 });
+
+// AC-FE-13 (FR-224, FR-193, A-639): on version 13's shape the New Year entry greets: banner chips on the arch chips' row,
+// the finish chip directly below FINISH (y 86.7 to 104.7) on ny.chip; the setup greeting line in ny.ivory, right edge at
+// x 1248; EN and VI; never a theme word (wording null).
+type NyGreeting = { which: 'b25' | 'b75' | 'finish'; box: { x: number; y: number; width: number; height: number }; boardOnScreen: boolean; clearOfPanels: boolean; hidden: boolean };
+const nyGreetings = (page: Page) => page.evaluate(() => (window.__arenaTest!.trace() as unknown as { greetings: NyGreeting[] }).greetings);
+
+test.describe('greeting', () => {
+  test('greeting: banner and finish chips read "Happy New Year" / "Chúc Mừng Năm Mới" on ny.chip; the finish chip below FINISH', async ({ page }) => {
+    await routeLayers(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('arena.html?n=40&seed=7&clock=60&lang=en&hold=1&theme=newyear');
+    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    const chips = page.getByTestId('greeting-chip');
+    for (const v of [0.25, 0.75]) {
+      await page.evaluate((c) => window.__arenaTest!.viewAt(c), v);
+      await waitFrames(page, 3);
+      await expect(chips.filter({ visible: true })).toHaveText(['Happy New Year']);
+      const g = await nyGreetings(page);
+      expect(g.map((x) => x.which)).toEqual([v === 0.25 ? 'b25' : 'b75']);
+      expect(g[0]!.box.y).toBeCloseTo(75, 0); // ARCH_TOP 74.67, as version 13
+    }
+    await page.evaluate(() => window.__arenaTest!.viewAt(0.99));
+    await waitFrames(page, 3);
+    const fin = (await nyGreetings(page)).find((x) => x.which === 'finish')!;
+    expect(fin.box.y).toBe(87); // design spec 2.1: y 86.7 to 104.7
+    expect(fin.box.height).toBe(18);
+    const plate = await chips.filter({ visible: true }).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(plate).toBe('rgb(142, 31, 42)'); // ny.chip #8E1F2A
+    await expect(page.getByTestId('arch-chip-finish')).toHaveText('FINISH');
+    await page.evaluate(() => window.__arenaTest!.setLang('vi'));
+    await waitFrames(page, 3);
+    for (const t of await chips.filter({ visible: true }).allTextContents()) expect(t).toBe('Chúc Mừng Năm Mới');
+  });
+
+  test('greeting: Setup under New Year shows the greeting line in ny.ivory with its right edge at x 1248 (VI), no theme words', async ({ page }) => {
+    await openApp(page, { today: '2027-01-10' });
+    const line = page.locator('[data-screen=setup]').getByTestId('greeting-line');
+    await expect(line).toHaveText('Chúc Mừng Năm Mới');
+    const m = await line.evaluate((e) => {
+      const el = e as HTMLElement;
+      const p = el.offsetParent as HTMLElement;
+      return { color: getComputedStyle(el).color, right: el.offsetLeft + el.offsetWidth, parent: p.offsetWidth };
+    });
+    expect(m.color).toBe('rgb(255, 242, 213)');
+    expect(m.parent).toBe(1280);
+    expect(m.right).toBe(1248);
+    // VI/EN sits in the race screen's top bar only (A-382); the EN chip text is checked in the arena case above
+    await expect(page.locator('[data-screen=setup]').getByRole('heading', { level: 1 })).not.toHaveText(/Năm Mới|New Year/); // wording null
+    await evidence(page, 'setup-newyear-greeting-vi');
+  });
+});
+
+// AC-FE-13 (NFR-96, A-612): version 13's greeting trace under New Year, 3 seeds, 200 runners, 60 s, sampled every 100 ms
+// of RACING in the harness: 0 samples with a chip shown over an obstacle, each chip shown in ≥ 90% of its clear samples.
+test('visibility: New Year greeting chips never show over an obstacle and show in ≥ 90% of samples clear of panels', async ({ page }) => {
+  test.setTimeout(1_200_000);
+  await routeLayers(page);
+  const meets = (a: NyGreeting['box'], b: NyGreeting['box']) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const rows: string[] = [];
+  let overlapsTotal = 0;
+  for (const seed of [1, 2, 3]) {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.goto(`arena.html?hold=1&n=200&clock=60&lang=en&theme=newyear&seed=${seed}`);
+    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    await page.evaluate(() => window.__arenaTest!.start!());
+    while ((await page.evaluate(() => window.__arenaTest!.race().state)) !== 'RACING') await page.clock.runFor(100);
+    const clear: Record<string, number> = { b25: 0, b75: 0, finish: 0 };
+    const shown: Record<string, number> = { b25: 0, b75: 0, finish: 0 };
+    let samples = 0;
+    let overShown = 0;
+    for (;;) {
+      await page.clock.runFor(100);
+      if ((await page.evaluate(() => window.__arenaTest!.race().state)) !== 'RACING') break;
+      samples++;
+      const greetings = await nyGreetings(page);
+      const dom = await page.evaluate(() => {
+        const root = document.querySelector('.arena-overlay')!.getBoundingClientRect();
+        const k = 1280 / root.width;
+        return [...document.querySelectorAll<HTMLElement>('.ar-tag:not(.ar-tag-probe), .ar-marker, .ar-arch-chip:not([data-testid=greeting-chip]), [data-testid=leaderboard-list], [data-testid=lead-banner]')]
+          .filter((e) => !e.hidden && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden')
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0)
+          .map((r) => ({ x: (r.left - root.left) * k, y: (r.top - root.top) * k, width: r.width * k, height: r.height * k }));
+      });
+      for (const g of greetings) {
+        if (!g.hidden && dom.some((o) => meets(g.box, o))) overShown++;
+        if (g.boardOnScreen && g.clearOfPanels) {
+          clear[g.which]!++;
+          if (!g.hidden) shown[g.which]!++;
+        }
+      }
+    }
+    expect(samples, `seed ${seed}: RACING sampled`).toBeGreaterThan(300);
+    overlapsTotal += overShown;
+    for (const w of ['b25', 'b75', 'finish']) {
+      const share = clear[w]! ? shown[w]! / clear[w]! : 1;
+      rows.push(`| ${seed} | ${w} | ${samples} | ${clear[w]} | ${shown[w]} | ${(share * 100).toFixed(1)}% | ${overShown} |`);
+      expect.soft(share, `seed ${seed} ${w}: ${shown[w]} of ${clear[w]}`).toBeGreaterThanOrEqual(0.9);
+    }
+    expect.soft(overShown, `seed ${seed}: samples with a chip shown over a DOM obstacle`).toBe(0);
+  }
+  const out = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
+  mkdirSync(out, { recursive: true });
+  const head = execSync('git rev-parse --short HEAD').toString().trim();
+  writeFileSync(
+    join(out, 'greeting-visibility.md'),
+    `# Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`) at commit \`${head}\`: harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (layers as routed by \`e2e/layer-fixture.ts\`) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. A chip whose board was never clear in a seed counts as 100%.\n`,
+  );
+});
