@@ -1,0 +1,5 @@
+{
+  "ref": "8f6256a",
+  "gzipBytes": 473936,
+  "method": "vite build (pnpm build, run by the Playwright web server) of 8f6256a (main) on feat/WI-20261223-01-arena before any WI-20261223-01 source change, Node v26.14.0, gzipSync at its default level summed over dist/assets/*.js as e2e/journey-budget.spec.ts does; equals 965105f's 473,936 B (A-606); measured 2026-12-23 by FE/arena at T-FE-01"
+}

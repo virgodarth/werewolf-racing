@@ -2,7 +2,7 @@
 // not decoded at GO joins the race late; a file that cannot load or decode leaves the race silent with FR-151's message.
 // WI-20261216-01 and WI-20261220-01 cases that expected the "Race beat" fallback are rewritten here: there is no fallback.
 import { expect, test, type Page, type Request, type Route } from '@playwright/test';
-import { evidence, flowIs, names, openApp, startButton, toReady } from './app-helpers';
+import { evidence, flowIs, names, openApp, startButton, toReady, buttonNamed } from './app-helpers';
 import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, type CueLogEntry } from './audio-helpers';
 
 test.use(AUTOPLAY_LAUNCH);
@@ -60,7 +60,7 @@ for (const [name, answer] of [
     expect(c4).toEqual([expect.objectContaining({ action: 'drop', reason: 'not-ready' })]);
     expect(JSON.stringify(await audioLog(page))).not.toMatch(/fallback_from|race-beat/);
     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+    await buttonNamed(page, 'new_race').click();
     await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await expect(music(page)).toHaveValue('werewolf-howl'); // the pick is kept
     await expect(status(page)).toHaveText(FAILED_VI);

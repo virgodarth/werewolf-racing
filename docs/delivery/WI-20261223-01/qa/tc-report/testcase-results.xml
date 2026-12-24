@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WI-20261223-01 Christmas full suite" tests="35" failures="0" errors="0" skipped="0">
+  <testsuite name="WI-20261223-01 Christmas full suite" tests="35" failures="0" errors="0" skipped="0" timestamp="2026-12-24">
+    <properties><property name="environment" value="clean detached worktree of feat/WI-20261223-01-int at 4c2f8f9 (envelope head 0104217: docs-only after 4c2f8f9), vite preview http://127.0.0.1:4173/ via the repo Playwright webServer, Chrome"/></properties>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-01 Sleigh follows the race clock only">
+      <system-out>[[ATTACHMENT|vitest decor.test.ts -t AC-FE-03 exit 0 (3 passed)]]
+[[ATTACHMENT|decor.test.ts AC-FE-03 (1,000-call case)]]
+[[ATTACHMENT|TC-Q04 scratch vitest exit 0]]
+[[ATTACHMENT|qa-christmas-arena TC-01 step 4: failed in the whole suite on 4c2f8f9 (seeds sampled ~15 ms apart; test compared raw boxes). Test fixed to check each box against the path at its own elapsed time; re-run 5/5 passed on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena TC-01 step 5]]
+[[ATTACHMENT|qa-christmas-arena TC-01 step 6]]
+[[ATTACHMENT|grep exit 0 on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-02 Christmas Eve sky and props">
+      <system-out>[[ATTACHMENT|vitest decor.test.ts -t AC-FE-05 exit 0 (7 passed)]]
+[[ATTACHMENT|AC-FE-05 cases]]
+[[ATTACHMENT|AC-FE-05/08 cases]]
+[[ATTACHMENT|vitest decor.test.ts -t AC-FE-08 exit 0 (4 passed)]]
+[[ATTACHMENT|AC-FE-08 cases]]
+[[ATTACHMENT|qa-christmas-arena TC-02 step 6]]
+[[ATTACHMENT|suite-gate.md: all 4 arena parts approved; quotes found in main checkout handoff.md (AC-FE-22 test exit 0). QA did not see Virgo's message itself]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-03 Greeting over the track and the finish">
+      <system-out>[[ATTACHMENT|vitest scenery-draw.test.ts -t AC-FE-06 exit 0]]
+[[ATTACHMENT|vitest overlay-greeting.test.ts -t AC-FE-07 exit 0 (6 passed)]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-04 Contrast and stillness">
+      <system-out>[[ATTACHMENT|vitest exit 0 (15 passed)]]
+[[ATTACHMENT|qa-christmas-screens TC-04 step 2 vi/en]]
+[[ATTACHMENT|qa-christmas-arena TC-04 step 3 (race area, progress bar excluded as in FE spec)]]
+[[ATTACHMENT|qa-christmas-screens TC-04 step 4]]
+[[ATTACHMENT|theme-landscape -g "reduced|normal" exit 0 (3 passed) on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-05 Normal looks exactly as before">
+      <system-out>[[ATTACHMENT|ls exit 0; 9 keys]]
+[[ATTACHMENT|theme-landscape -g "reduced|normal" exit 0 on 4c2f8f9]]
+[[ATTACHMENT|theme-screens -g "normal:" exit 0 (1 passed) on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-06 Decorations never change the winner">
+      <system-out>[[ATTACHMENT|exit 0 vs 8f6256a]]
+[[ATTACHMENT|vitest exit 0 (23 passed)]]
+[[ATTACHMENT|journey-fairness.spec.ts exit 0 (13 passed) on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-07 Budgets hold">
+      <system-out>[[ATTACHMENT|journey-budget + audio-budget exit 0 (6 passed) on 4c2f8f9]]
+[[ATTACHMENT|git diff --diff-filter=A grep: no match]]
+[[ATTACHMENT|git grep exit 1 (none)]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-08 200 runners under the full scene">
+      <system-out>[[ATTACHMENT|perf/frame-rate-suite.md re-measured by FE at 4d7d334 with all 8 parts on (4c2f8f9); not re-run by QA]]
+[[ATTACHMENT|qa-christmas-arena TC-08 step 2]]
+[[ATTACHMENT|theme-suite -g "app-panels|gate" exit 0 (2 passed) on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-09 Christmas words; Normal undresses">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|vitest exit 0 (3 passed)]]
+[[ATTACHMENT|grep dress.ts exit 0 on 4c2f8f9 (QA-F01 fixed)]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-10 Screen décor never gets in the way">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9 (rerun after test fixes); whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]
+[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-11 Each part ships or switches off alone">
+      <system-out>[[ATTACHMENT|typecheck 0, themes.test -t AC-FE-02 0 (5 passed), no "christmas" outside themes.ts on 4c2f8f9 (QA-F02 fixed)]]
+[[ATTACHMENT|31 PNGs in art/work/suite-gate/ after theme-suite and theme-screens gate tests on 4c2f8f9]]
+[[ATTACHMENT|vitest exit 0 (3 passed); reads main checkout handoff.md]]
+[[ATTACHMENT|orchestrator run-ledger ruling: suite-gate.md matches Virgo's own gate answers word for word, all 8 switches approved]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-12 Whole suite and the document">
+      <system-out>[[ATTACHMENT|install --frozen-lockfile 0, typecheck 0, pnpm test 0 (665 passed), build 0 (webServer), e2e: whole suite run_suite.py on 4c2f8f9: 315 passed, 1 failed (TC-01 step 4, test defect, fixed and re-passed 5/5), 1 skipped (app-perf, PERF=1 only)]]
+[[ATTACHMENT|doc_audit exit 0 (0 error, 0 warning, 53 info) on README at 0104217; ADR-012 and sleigh greps exit 0]]
+[[ATTACHMENT|whole suite run_suite.py on 4c2f8f9: 315 passed, 1 failed (TC-01 step 4, test defect, fixed and re-passed 5/5), 1 skipped (app-perf, PERF=1 only)]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q01 no sleigh in READY">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q02 leaving RACING cuts the sleigh (via newRace)">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q03 reduced motion toggled mid-pass">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q04 sleighAt boundary rows (scratch vitest)">
+      <system-out>[[ATTACHMENT|scratch vitest exit 0 (not committed)]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q05 Normal: no sleigh, no greetings">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q06 ?parts=-greeting">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q07 ?parts=-sleigh alone">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q08 ?parts= cannot turn a part on">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q09 chip text follows language">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q10 FINISH unchanged">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q11 EN words, final unchanged">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q12 Reveal/Cancelled keep Normal New race">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q13 ?parts=-wording">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q14 setup empty state">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q15 setup over-cap error state">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q16 CR-02 index failure keeps décor/words">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q17 re-pick: one line, one layer">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q18 greeting line &lt;p lang&gt;, not live">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q19 Normal: no greeting/décor in DOM">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q20 results scroll with 200 names">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q21 Race again/New race keep dress">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q23 375x812 Deal and greeting not clipped">
+      <system-out>[[ATTACHMENT|qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9]]</system-out>
+    </testcase>
+    <testcase classname="WI-20261223-01 Christmas full suite" name="TC-Q22 no 'official'/trademark text added">
+      <system-out>[[ATTACHMENT|grep exit 1 (no match) on 4c2f8f9]]</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

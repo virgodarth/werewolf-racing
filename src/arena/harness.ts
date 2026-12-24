@@ -10,7 +10,7 @@ import { createGame, type Game, type GameEvent, type GameState, type Role } from
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
 import { setMarks } from './layers';
-import { forcedOn, PART_KEYS, themeById } from '../styles/themes';
+import { forcedOn, PART_KEYS, themeById, withoutParts } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -145,14 +145,15 @@ async function main(): Promise<void> {
   // cost runs, AC-FE-12, AC-FE-51); harness only, like force
   const only = q.get('only')?.split(',');
   const offList = q.get('off')?.split(',') ?? [];
-  const theme =
+  const switched =
     forced && (only || offList.length)
-      ? { ...forced, parts: Object.fromEntries(PART_KEYS.map((k) => [k, (only ? only.includes(k) : forced.parts[k]) && !offList.includes(k)])) as unknown as typeof forced.parts }
+      ? { ...forced, parts: { ...forced.parts, ...Object.fromEntries(PART_KEYS.map((k) => [k, (only ? only.includes(k) : forced.parts[k]) && !offList.includes(k)])) } }
       : forced;
-  if (!theme) {
+  if (!switched) {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
     return;
   }
+  const theme = withoutParts(switched, location.search); // A-614: ?parts=-<key>,… as the app reads it
   setMarks(q.get('marks') === '1'); // FE-code-3-05: performance marks for the decode trace, test only
   setArtTheme(theme);
   // WI-20261223-02: the layers load beside the strips; the harness waits for them so its first frames are deterministic

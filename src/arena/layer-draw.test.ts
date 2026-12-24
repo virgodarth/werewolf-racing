@@ -97,7 +97,7 @@ describe('layer renderer (AC-FE-42, FR-262, FR-263, FR-267, A-740)', () => {
     let c = 0;
     const g = { clear: () => g, fillStyle: (x: number) => ((c = x), g), fillRect: (_x: number, y: number, _w: number, h: number) => (fills.push({ c, y, h }), g), fillCircle: () => g };
     const ny = themeById('newyear')!;
-    drawScenery(g as unknown as Phaser.GameObjects.Graphics, { center: 0.45, span: 0.05 }, true, 0, 'checker', 0, false, ny, true);
+    drawScenery(g as unknown as Phaser.GameObjects.Graphics, { center: 0.45, span: 0.05 }, true, 0, 'checker', 0, false, ny, null, 60, true);
     const colours = new Set(fills.map((f) => f.c));
     for (const k of ['road', 'roadDark', 'laneLine', 'speck'] as const) expect(colours.has(hex(ny.colors[k])), k).toBe(true);
     // no sky band, no setting ground, no fence rail and no foreground field: nothing fills y 48 to 196 across the stage

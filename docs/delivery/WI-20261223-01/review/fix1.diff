@@ -1,0 +1,458 @@
+diff --git a/docs/delivery/WI-20261223-01/perf/frame-rate-suite.md b/docs/delivery/WI-20261223-01/perf/frame-rate-suite.md
+index 0c138f7..0658792 100644
+--- a/docs/delivery/WI-20261223-01/perf/frame-rate-suite.md
++++ b/docs/delivery/WI-20261223-01/perf/frame-rate-suite.md
+@@ -1,12 +1,12 @@
+ # Frame rate with sound on, desktop (WI-20261223-01, AC-FE-14 a, NFR-89)
+ 
+-Written by `e2e/app-perf.spec.ts` (PERF=1) on 2026-12-23: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: Apple M4 Pro. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.
++Written by `e2e/app-perf.spec.ts` (PERF=1) on 2026-12-24: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: Apple M4 Pro. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.
+ 
+ | Seed | Theme | Frames | Median fps | 1% low fps | Audio state at GO |
+ |---|---|---|---|---|---|
+-| 1 | christmas | 6442 | 120.5 | 106.4 | running, muted false, bed C4 |
+-| 2 | christmas | 6503 | 120.5 | 106.4 | running, muted false, bed C4 |
+-| 3 | christmas | 6441 | 120.5 | 107.5 | running, muted false, bed C4 |
++| 1 | christmas | 6465 | 120.5 | 96.2 | running, muted false, bed C4 |
++| 2 | christmas | 6516 | 120.5 | 97.1 | running, muted false, bed C4 |
++| 3 | christmas | 6455 | 120.5 | 97.1 | running, muted false, bed C4 |
+ 
+ Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps.
+ 
+diff --git a/e2e/theme-screens.spec.ts b/e2e/theme-screens.spec.ts
+index bef5766..bc4c59e 100644
+--- a/e2e/theme-screens.spec.ts
++++ b/e2e/theme-screens.spec.ts
+@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import { join } from 'node:path';
+ import { strings } from '../src/app/strings';
+ import { themeById } from '../src/styles/themes';
+-import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
++import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+ import { waitFrames } from './helpers';
+ import { sha256 } from './scene-hash';
+ import { MASKS, screenHashes, STABLE_RASTER } from './screen-hash';
+@@ -102,7 +102,12 @@ for (const lang of ['vi', 'en'] as const) {
+ test('wording: Reveal and Cancelled keep Normal "Cuộc đua mới" (AC-FE-15, A-601)', async ({ page }) => {
+   test.skip(!XMAS.parts.wording, 'shipped off');
+   await openApp(page, '?seed=7');
+-  await toReady(page, names(12), 120);
++  // RV-cr-1-03 (1): the Reveal's own New race reads Normal's words
++  await toReveal(page, names(12), 120);
++  await expect(screen(page, 'reveal').getByRole('button', { name: exact(strings.vi.new_race) })).toBeVisible();
++  await expect(screen(page, 'reveal').getByRole('button', { name: /Giáng Sinh/ })).toHaveCount(0);
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready', 10_000);
+   await startButton(page).click();
+   await stateIs(page, 'RACING', 10_000);
+   await page.getByRole('button', { name: exact(strings.vi.stop) }).click();
+@@ -120,7 +125,14 @@ test('wording off: ?parts=-wording reads Normal on setup, podium and results; th
+   await expect(p.getByRole('heading', { level: 1 })).toHaveText(n.podium);
+   for (const k of ['race_again', 'new_race'] as const) await expect(p.getByRole('button', { name: exact(n[k]) })).toBeVisible();
+   if (XMAS.parts.greeting) await expect(line(page, 'podium')).toHaveText(XMAS.greeting!.vi);
+-  await p.getByRole('button', { name: exact(n.new_race) }).click();
++  // RV-cr-1-03 (2): results reads as Normal too
++  await p.getByRole('button', { name: exact(n.final) }).click();
++  await flowIs(page, 'Results');
++  const r = screen(page, 'results');
++  await expect(r.getByRole('heading', { level: 1 })).toHaveText(n.final);
++  for (const k of ['race_again', 'new_race'] as const) await expect(r.getByRole('button', { name: exact(n[k]) })).toBeVisible();
++  await expect(r.getByRole('button', { name: /Giáng Sinh/ })).toHaveCount(0);
++  await r.getByRole('button', { name: exact(n.new_race) }).click();
+   await flowIs(page, /Rules|Assembly/);
+   if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+   const s = screen(page, 'setup');
+diff --git a/e2e/theme-suite.spec.ts b/e2e/theme-suite.spec.ts
+index 25437bc..c2565b2 100644
+--- a/e2e/theme-suite.spec.ts
++++ b/e2e/theme-suite.spec.ts
+@@ -176,23 +176,52 @@ test('visibility: greeting chips never show over an obstacle and show in ≥ 90%
+   );
+ });
+ 
+-// AC-FE-14 c: on the app page the winner card is a panel; a finish greeting under it is hidden.
+-test('app-panels: on the app page no greeting chip shows over the winner card', async ({ page }) => {
++// AC-FE-14 c (RV-fe-1-02): on the app page, an app-only panel that reaches the chip rows hides the chip under it. The
++// final-stretch panel (top 52, centred) spans the arch chips' row (y 75) and the finish greeting's (y 128 to 146); the
++// winner card (bottom right, y about 540 to 650) never reaches them, so it cannot prove the rule. On a 30 s clock the
++// panel shows from 13 s left, while the leader runs in on the finish arch, so the arch's greeting passes under it.
++test('app-panels: on the app page a greeting chip under the final-stretch panel is hidden', async ({ page }) => {
+   test.skip(!PARTS.greeting, 'shipped off');
++  test.setTimeout(120_000);
+   await page.setViewportSize({ width: 1920, height: 1080 });
+   await openApp(page, '?seed=7');
+-  await toReady(page, names(2), 30);
++  await toReady(page, names(12), 30);
+   await startButton(page).click();
+-  const card = page.getByTestId('winner-card');
+-  await expect(card).toBeVisible({ timeout: 60_000 });
+-  await expect(page.getByTestId('arch-chip-finish')).toBeVisible();
++  await expect(page.locator('#app')).toHaveAttribute('data-flow', 'FinalStretch', { timeout: 60_000 });
+   await expect(chips(page)).toHaveCount(3);
+-  for (let i = 0; i < 10; i++) {
+-    const c = (await card.boundingBox())!;
+-    for (const chip of await chips(page).filter({ visible: true }).all()) {
+-      const b = (await chip.boundingBox())!;
+-      expect(meets(b, c), 'a shown greeting chip over the winner card').toBe(false);
++  let under = 0;
++  const shownUnder: string[] = [];
++  while ((await page.locator('#app').getAttribute('data-flow')) === 'FinalStretch') {
++    // stage boxes from the overlay's own transform (a hidden chip has no layout box) and the panel's rect
++    const s = await page.evaluate(() => {
++      const root = document.querySelector('.arena-overlay')!.getBoundingClientRect();
++      const k = 1280 / root.width;
++      const p = document.querySelector<HTMLElement>('[data-testid=final-stretch]');
++      if (!p || p.hidden || p.offsetParent === null) return null;
++      const r = p.getBoundingClientRect();
++      const panel = { x: (r.left - root.left) * k, y: (r.top - root.top) * k, width: r.width * k, height: r.height * k };
++      const chips = [...document.querySelectorAll<HTMLElement>('[data-testid=greeting-chip]')].map((c) => {
++        const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(c.style.transform);
++        if (!m) return null;
++        const probe = c.cloneNode(true) as HTMLElement; // measure the hidden chip's width as shown
++        probe.hidden = false;
++        probe.style.visibility = 'hidden';
++        c.parentElement!.append(probe);
++        const w = probe.offsetWidth;
++        probe.remove();
++        return { box: { x: Number(m[1]), y: Number(m[2]), width: w, height: 18 }, hidden: c.hidden, text: c.textContent };
++      });
++      return { panel, chips };
++    });
++    if (s) {
++      for (const c of s.chips) {
++        if (!c || !meets(c.box, s.panel)) continue;
++        under++;
++        if (!c.hidden) shownUnder.push(JSON.stringify(c));
++      }
+     }
+-    await page.waitForTimeout(100);
++    await page.waitForTimeout(50);
+   }
++  expect(under, 'a greeting chip box met the final-stretch panel during FinalStretch').toBeGreaterThan(0);
++  expect(shownUnder, 'chips shown while their box met the panel').toEqual([]);
+ });
+diff --git a/src/app/screens/dress.ts b/src/app/screens/dress.ts
+index aac0c1a..f425e9f 100644
+--- a/src/app/screens/dress.ts
++++ b/src/app/screens/dress.ts
+@@ -85,7 +85,7 @@ const bright = (c: DecorColors, x: number, y: number): Shape[] => [
+   rect(x - U * 1.5, y - U, U * 3, U * 2, c.brightStar, 0.5),
+ ];
+ 
+-/** `n` still flakes in the box, placed by a multiplicative hash of their index (never Math.random, NFR-88). */
++/** `n` still flakes in the box, placed by a multiplicative hash of their index (no random source, NFR-88). */
+ function flakes(c: DecorColors, x0: number, y0: number, w: number, h: number, n: number, seed: number): Shape[] {
+   return Array.from({ length: n }, (_, i) => {
+     const a = Math.imul(i + seed, 2654435761) >>> 0;
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+index 7cdc1cb..029f1ff 100644
+--- a/src/app/seam.test.ts
++++ b/src/app/seam.test.ts
+@@ -105,6 +105,19 @@ describe('theme seams', () => {
+     expect(/from '[^']*(themes|decor|dress)[^']*'/.test("import { sleighAt } from '../arena/decor';")).toBe(true);
+   });
+ 
++  it('WI-20261223-01 AC-FE-02 (e) (RV-fe-1-01): no shipped file in src/ outside themes.ts names "christmas", comments included', () => {
++    const shippedAll = Object.keys(SOURCES).filter((p) => shipped(p) && p !== '/src/styles/themes.ts');
++    expect(shippedAll.length).toBeGreaterThan(20);
++    expect(hits(shippedAll, /christmas/i)).toEqual([]);
++    expect(/christmas/i.test('// A generic Father Christmas')).toBe(true);
++  });
++
++  it('WI-20261223-01 AC-FE-03, AC-FE-16 (NFR-88, RV-cr-1-01): decor.ts and dress.ts name no random or time source, comments included', () => {
++    const files = ['/src/arena/decor.ts', '/src/app/screens/dress.ts'];
++    for (const f of files) expect(Object.keys(SOURCES)).toContain(f);
++    expect(hits(files, /Math\.random|performance\.now|new Date|Date\.now/)).toEqual([]);
++  });
++
+   it('the theme guard catches a planted reference', () => {
+     expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
+     expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
+diff --git a/src/app/shell.test.ts b/src/app/shell.test.ts
+index afc978c..77a0b8c 100644
+--- a/src/app/shell.test.ts
++++ b/src/app/shell.test.ts
+@@ -4,7 +4,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+ import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
+ 
+ vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
+-const { createShell, DRESSED, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage, worded } = await import('./shell');
++const { createShell, DRESSED, restartStep, screenFor, seedSequence, skipStep, stopStep, stringsFor, syncPage, worded } = await import('./shell');
+ const { normalTheme, themeById, withoutParts } = await import('../styles/themes');
+ const { strings } = await import('./strings');
+ type ScreenName = ReturnType<typeof screenFor>;
+@@ -367,5 +367,17 @@ describe('worded (AC-FE-15, FR-201, BR-32, A-601)', () => {
+   });
+   it('AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words', () => {
+     expect([...DRESSED]).toEqual(['setup', 'podium', 'results']);
++    // RV-cr-1-03: what each screen's setLang receives; worded strings sent to every screen would fail here
++    const all: ScreenName[] = ['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'];
++    for (const lang of ['vi', 'en'] as const) {
++      for (const name of all) {
++        const got = stringsFor(name, strings[lang], xmas, lang);
++        if ((DRESSED as readonly string[]).includes(name)) expect(got.new_race, `${name} ${lang}`).toBe(xmas.wording![lang].new_race);
++        else expect(got, `${name} ${lang}`).toBe(strings[lang]);
++      }
++    }
++    expect(stringsFor('reveal', strings.vi, xmas, 'vi').new_race).toBe('Cuộc đua mới');
++    expect(stringsFor('cancelled', strings.en, xmas, 'en').new_race).toBe('New race');
++    expect(worded(strings.vi, xmas, 'vi')).not.toBe(strings.vi); // the defect the loop catches: worded strings on Reveal
+   });
+ });
+diff --git a/src/app/shell.ts b/src/app/shell.ts
+index 9c28029..a5f9bce 100644
+--- a/src/app/shell.ts
++++ b/src/app/shell.ts
+@@ -57,6 +57,8 @@ export const DRESSED = ['setup', 'podium', 'results'] as const satisfies readonl
+ 
+ /** FR-201, BR-32: `s` with the theme's words in `lang` spread over it while its wording part is on, else `s` itself. */
+ export const worded = (s: AppStrings, theme: Theme, lang: Lang): AppStrings => (theme.parts.wording && theme.wording ? { ...s, ...theme.wording[lang] } : s);
++/** A-601: the strings one screen gets: worded on the dressed screens, `s` itself on every other (RV-cr-1-03). */
++export const stringsFor = (name: ScreenName, s: AppStrings, theme: Theme, lang: Lang): AppStrings => ((DRESSED as readonly string[]).includes(name) ? worded(s, theme, lang) : s);
+ 
+ /** Screens the shell refreshes every frame (the clock, the count, the timed beats); the others on a change only. */
+ const LIVE: ReadonlySet<ScreenName> = new Set(['arena', 'verification', 'cancelled']);
+@@ -435,7 +437,7 @@ export function startApp(root: HTMLElement): void {
+     ctx.strings = strings[next];
+     document.documentElement.lang = next;
+     toggles.setLang(next);
+-    for (const [name, s] of Object.entries(screens)) s.setLang((DRESSED as readonly string[]).includes(name) ? worded(ctx.strings, dressTheme, next) : ctx.strings, next);
++    for (const [name, s] of Object.entries(screens) as [ScreenName, Screen][]) s.setLang(stringsFor(name, ctx.strings, dressTheme, next), next);
+     arena?.setStrings(ctx.strings, next);
+   };
+   const toggles = createToggles(lang, setLang, (on) => {
+@@ -461,7 +463,7 @@ export function startApp(root: HTMLElement): void {
+     dressTheme = t;
+     for (const name of DRESSED) {
+       screens[name].setTheme?.(t);
+-      screens[name].setLang(worded(ctx.strings, t, ctx.lang), ctx.lang);
++      screens[name].setLang(stringsFor(name, ctx.strings, t, ctx.lang), ctx.lang);
+     }
+   };
+   let rosterRoles: readonly Role[] = [];
+diff --git a/src/arena/decor.test.ts b/src/arena/decor.test.ts
+index 0ad16c9..bc6ead0 100644
+--- a/src/arena/decor.test.ts
++++ b/src/arena/decor.test.ts
+@@ -6,6 +6,7 @@ import { hex, SCENE } from '../styles/scene';
+ import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
+ import { dressArch, drawLights, drawStars, drawTrees, flakes, sleighAt, sleighPasses, SLEIGH_H, SLEIGH_W } from './decor';
+ import decorSource from './decor.ts?raw';
++import v12Fixture from './v12-scenery.fixture.json';
+ import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
+ import arenaSource from './arena.ts?raw';
+ import { planScenery } from './scenery';
+@@ -264,6 +265,14 @@ describe('falling snow (AC-FE-07)', () => {
+ });
+ 
+ const SCENE_PX = (4 * 720) / 1080;
++/** RV-fe-1-03: version 12's scenery calls, recorded at 8f6256a (see the fixture's `params`), as hashes per view. */
++const V12 = v12Fixture as { ref: string; views: Record<'normal' | 'christmas', Record<string, { n: number; hash: string }>> };
++const v12Hash = (fills: Fill[]) => {
++  const text = fills.map((f) => key(f)).join('\n');
++  let h = 0x811c9dc5;
++  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
++  return { n: fills.length, hash: h.toString(16).padStart(8, '0') };
++};
+ /** Colours Normal's own drawing uses anywhere (a decoration colour may coincide with one, e.g. white). */
+ const SCENE_NORMAL = new Set(VIEWS.flatMap((c) => draw(NORMAL, c).map((f) => f.c)));
+ 
+@@ -378,8 +387,8 @@ describe('Christmas Eve sky (AC-FE-05)', () => {
+     // S2 to S4 draw no buildings, so no windows
+     for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
+   });
+-  it('AC-FE-05: with eveSky off the calls equal version 12 at every view', () => {
+-    for (const c of VIEWS) expect(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills).toEqual(draw(FORCED, c, 0, false));
++  it('AC-FE-05: with eveSky off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
++    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.christmas[String(c)]);
+   });
+ });
+ 
+@@ -428,7 +437,33 @@ describe('props (AC-FE-08)', () => {
+     expect(y0).toBeGreaterThan(92.67); // below the arch board and the FINISH chip's row
+     for (const [c] of tree) expect(c).not.toBe(0xffd23f);
+   });
+-  it('AC-FE-08: with props off the calls equal version 12 at every view', () => {
+-    for (const c of VIEWS) expect(drawAt({ ...FORCED, parts: { ...NORMAL.parts, eveSky: false } }, c, null).fills).toEqual(draw(FORCED, c, 0, false));
++  it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
++    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.christmas[String(c)]);
+   });
+ });
++
++describe('each part switch removes exactly its own draw calls (RV-fe-1-03)', () => {
++  it('the fixture guard: Normal and Christmas with every new part off draw exactly as at 8f6256a', () => {
++    expect(V12.ref).toBe('8f6256a');
++    for (const c of VIEWS) {
++      expect(v12Hash(drawAt(NORMAL, c, null).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
++      expect(v12Hash(drawAt(FORCED, c, null).fills), `christmas ${c}`).toEqual(V12.views.christmas[String(c)]);
++    }
++    // a planted change is caught: one extra call alters the record
++    const extra = [...drawAt(FORCED, 0.3, null).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
++    expect(v12Hash(extra)).not.toEqual(V12.views.christmas['0.3']);
++  });
++  for (const k of ['sleigh', 'eveSky', 'greeting', 'props'] as const) {
++    it(`all on minus ${k}: the calls removed are exactly the ones ${k} alone adds to version 12, at every view`, () => {
++      let seen = 0;
++      for (const c of [...VIEWS, 0.25, 0.75]) {
++        const all = drawAt(PARTS, c, 10_000).fills; // RACING at 10 s: the sleigh is mid-pass
++        const removed = minus(all, drawAt({ ...PARTS, parts: { ...ALL_PARTS, [k]: false } }, c, 10_000).fills);
++        const own = minus(drawAt(only(k), c, 10_000).fills, drawAt(FORCED, c, 10_000).fills);
++        expect(removed, `${k} at ${c}`).toEqual(own);
++        seen += own.length;
++      }
++      expect(seen, `${k} draws somewhere`).toBeGreaterThan(0);
++    });
++  }
++});
+diff --git a/src/arena/decor.ts b/src/arena/decor.ts
+index e6645f1..bf6d049 100644
+--- a/src/arena/decor.ts
++++ b/src/arena/decor.ts
+@@ -101,7 +101,7 @@ export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean,
+   for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
+ }
+ 
+-// WI-20261223-01: the Christmas Eve parts (design spec "Arena layout"). Each is drawn only while its theme part is on.
++// WI-20261223-01: the holiday-eve parts (design spec "Arena layout"). Each is drawn only while its theme part is on.
+ 
+ /** One sleigh pixel: 4 stage px (1.5 scenery px), so Santa reads from the back of a room (A-588). */
+ const SP = 4;
+@@ -151,7 +151,7 @@ export function drawReindeer(g: G, x: number, y: number, legs: number, c: DecorC
+ 
+ /**
+  * FR-196: Santa in a red sleigh with his sack, and a team of four reindeer on reins ahead, box top-left at `at`; legs
+- * alternate by `legs` (0 or 1). A generic Father Christmas, original code-drawn shapes (BR-33).
++ * alternate by `legs` (0 or 1). A generic Santa, original code-drawn shapes (BR-33).
+  */
+ export function drawSleigh(g: G, at: { x: number; y: number }, legs: number, c: DecorColors): void {
+   const x = at.x;
+diff --git a/src/arena/overlay.ts b/src/arena/overlay.ts
+index 4795463..a5beb6f 100644
+--- a/src/arena/overlay.ts
++++ b/src/arena/overlay.ts
+@@ -822,7 +822,12 @@ export class Overlay {
+       if (fin) at.set('finish', { x: fin.x, y: FINISH_GREETING_TOP });
+     }
+     this.greetings = [];
+-    for (const k of Object.keys(els) as (keyof typeof els)[]) if (!at.has(k) && !els[k].hidden) els[k].hidden = true;
++    // a chip not placed this frame is hidden and loses its place, so no stale position reads as one (RV-fe-1-02)
++    for (const k of Object.keys(els) as (keyof typeof els)[]) {
++      if (at.has(k) || (els[k].hidden && !els[k].style.transform)) continue;
++      els[k].hidden = true;
++      els[k].style.transform = '';
++    }
+     if (at.size === 0) return;
+     const r = this.root.getBoundingClientRect();
+     const k = r.width > 0 ? 1280 / r.width : 1;
+diff --git a/src/arena/v12-scenery.fixture.json b/src/arena/v12-scenery.fixture.json
+new file mode 100644
+index 0000000..ca80d80
+--- /dev/null
++++ b/src/arena/v12-scenery.fixture.json
+@@ -0,0 +1,66 @@
++{
++  "ref": "8f6256a",
++  "params": "drawScenery(g, { center, span: 0.05 }, false, 0, \"checker\", 0, false, theme); fills keyed colour|x|y|w|h (toFixed 2) in call order, FNV-1a over the keys joined by newlines",
++  "views": {
++    "normal": {
++      "0.1": {
++        "n": 673,
++        "hash": "91e17d48"
++      },
++      "0.3": {
++        "n": 691,
++        "hash": "c92952c8"
++      },
++      "0.45": {
++        "n": 568,
++        "hash": "fd33fb13"
++      },
++      "0.7": {
++        "n": 1195,
++        "hash": "baa764f6"
++      },
++      "0.9": {
++        "n": 1194,
++        "hash": "5ba2e7a0"
++      },
++      "0.5": {
++        "n": 695,
++        "hash": "7e89e7f2"
++      },
++      "0.99": {
++        "n": 1477,
++        "hash": "cc5e0f28"
++      }
++    },
++    "christmas": {
++      "0.1": {
++        "n": 1228,
++        "hash": "36232473"
++      },
++      "0.3": {
++        "n": 1337,
++        "hash": "d83a3a13"
++      },
++      "0.45": {
++        "n": 1038,
++        "hash": "7a1bee8e"
++      },
++      "0.7": {
++        "n": 1863,
++        "hash": "cef20a42"
++      },
++      "0.9": {
++        "n": 1773,
++        "hash": "75a26fbb"
++      },
++      "0.5": {
++        "n": 1165,
++        "hash": "6545fb99"
++      },
++      "0.99": {
++        "n": 2068,
++        "hash": "87d95ba1"
++      }
++    }
++  }
++}
+diff --git a/src/styles/themes.test.ts b/src/styles/themes.test.ts
+index 5224881..52ab17e 100644
+--- a/src/styles/themes.test.ts
++++ b/src/styles/themes.test.ts
+@@ -78,6 +78,12 @@ describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
+     expect(xmas.parts.sleigh).toBe(true);
+     expect(withoutParts(xmas, '?seed=7')).toBe(xmas);
+     expect(withoutParts(normal, '?parts=sleigh,+greeting').parts).toEqual(normal.parts);
++    // RV-fe-1-06: inherited names are not parts
++    for (const q of ['?parts=-toString', '?parts=-__proto__', '?parts=-constructor,-hasOwnProperty']) {
++      const t = withoutParts(xmas, q);
++      expect(t, q).toBe(xmas);
++      expect(Object.keys(t.parts).sort(), q).toEqual(Object.keys(xmas.parts).sort());
++    }
+   });
+   it('AC-FE-02 d: no new colour is the signal yellow #FFD23F (R-019)', () => {
+     const fresh = Object.entries(xmas.decorColors!).filter(([k]) => !V12.includes(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]) as string[]);
+diff --git a/src/styles/themes.ts b/src/styles/themes.ts
+index 9641ab8..361ead0 100644
+--- a/src/styles/themes.ts
++++ b/src/styles/themes.ts
+@@ -126,7 +126,8 @@ const CHRISTMAS: Theme = {
+     banner: '#1E5A36', bannerEdge: '#E8B04A', post: '#5E3A26',
+     carrot: '#A8521A', coal: '#2A2233', presents: ['#C0392B', '#2E7D4F', '#3A5BA0'], cane: '#C42B2B', ornament: '#6FC0FF' },
+   tagRim: true,
+-  // A-613: every part on while building, so each can be tested and shown at the gate; T-FE-16 sets them from the gate
++  // Kill switches (FR-204, ADR-012): the suite gate is closed and all 8 parts are approved (suite-gate.md); set one to
++  // false, with its suite-gate.md row, to ship that part off
+   parts: { sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true },
+   greeting: { en: 'Merry Christmas', vi: 'Giáng Sinh an lành' },
+   // Q-132 as polished by the design spec's wording table (A-585: word for word)
+@@ -148,7 +149,7 @@ export const normalTheme = (): Theme => NORMAL;
+  */
+ export function withoutParts(theme: Theme, search: string): Theme {
+   const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
+-  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof PartSwitches => k in theme.parts);
++  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof PartSwitches => Object.hasOwn(theme.parts, k));
+   if (keys.length === 0) return theme;
+   return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };
+ }

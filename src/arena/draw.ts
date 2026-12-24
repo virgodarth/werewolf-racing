@@ -27,7 +27,7 @@ export const rowOf = (lane: number): number => lane % ROWS;
 /**
  * WI-20261223-02 FR-300, AC-FE-56 (design spec 2.1 "Pack spread"): under New Year the horizon is lowered: feet span
  * y 325 to 920 at 1080p in 5 bands of 119 px, each lane at one of 16 fixed depths in its band. Set by the arena with
- * the theme; drawing only: nothing here reaches the engine (BR-60). Normal and Christmas keep the shipped rows.
+ * the theme; drawing only: nothing here reaches the engine (BR-60). A theme with no ornaments keeps the shipped rows.
  */
 let lowered = false;
 export const setLoweredTrack = (on: boolean): void => {

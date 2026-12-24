@@ -1,0 +1,1624 @@
+diff --git a/package.json b/package.json
+index fb6def4..baa5054 100644
+--- a/package.json
++++ b/package.json
+@@ -14,6 +14,7 @@
+     "e2e": "playwright test"
+   },
+   "devDependencies": {
++    "@axe-core/playwright": "4.14.1",
+     "@playwright/test": "1.65.2",
+     "typescript": "7.0.2",
+     "vite": "8.4.1",
+diff --git a/src/app/context.ts b/src/app/context.ts
+index 8796b29..dcdbd65 100644
+--- a/src/app/context.ts
++++ b/src/app/context.ts
+@@ -1,5 +1,6 @@
+ // What the shell hands each screen. Type-only: the shell owns the values.
+ import type { RegistryError, Role, Snapshot } from '../engine';
++import type { Theme } from '../styles/themes';
+ import type { Flow } from './flow';
+ import type { createOptions } from './options';
+ import type { AppStrings, Lang } from './strings';
+@@ -11,6 +12,8 @@ export interface Screen {
+   update(snap: Snapshot): void;
+   hide(): void;
+   setLang(strings: AppStrings, lang: Lang): void;
++  /** WI-20261223-01 (setup, podium, results only): adds or removes the theme's greeting line and décor. */
++  setTheme?(theme: Theme): void;
+ }
+ 
+ export interface AppContext {
+diff --git a/src/app/screens/dress.ts b/src/app/screens/dress.ts
+new file mode 100644
+index 0000000..aac0c1a
+--- /dev/null
++++ b/src/app/screens/dress.ts
+@@ -0,0 +1,144 @@
++// WI-20261223-01 (FR-198 to FR-200, FR-202, FR-203, A-600, A-602): a theme's greeting line and screen décor on setup,
++// podium and results. Both exist in the DOM only while their part is on; each call first removes what the last one
++// added. The greeting is theme text set by textContent, never a participant name (R-016). The décor is design
++// direction A, Đêm làng (P3): the arena's holiday-eve village drawn as static inline SVG in stage px on a 4 px grid,
++// built element by element, never parsed from markup. No time or randomness anywhere here (NFR-88): flakes come from a hash.
++import type { DecorColors, Theme } from '../../styles/themes';
++import { el } from '../dom';
++import type { Lang } from '../strings';
++
++export type DressKind = 'setup' | 'podium' | 'results';
++
++const PART = { setup: 'setupDecor', podium: 'podiumDecor', results: 'resultsDecor' } as const;
++const U = 4; // size.decor-grid
++// shortcut: the silhouette and unlit-opening colours (design token xmas.night) are not in the theme's decorColors, which
++// FE/arena owns in themes.ts; move them there if a second theme draws this village.
++const NIGHT = '#140E38';
++const UNLIT = '#2E2660';
++const SVG_NS = 'http://www.w3.org/2000/svg';
++
++type Shape = SVGElement;
++const svgEl = (tag: string, attrs: Record<string, string | number>): Shape => {
++  const e = document.createElementNS(SVG_NS, tag) as SVGElement;
++  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
++  return e;
++};
++const rect = (x: number, y: number, width: number, height: number, fill: string, opacity?: number): Shape =>
++  svgEl('rect', { x, y, width, height, fill, ...(opacity === undefined ? {} : { opacity }) });
++
++/** A house: wall, stepped roof with a snow cap per step, two windows (lit or not) and a door. */
++function house(c: DecorColors, x: number, base: number, w: number, h: number, lit: readonly [boolean, boolean] = [false, true]): Shape[] {
++  const s = [rect(x, base - h, w, h, NIGHT)];
++  const steps = Math.ceil(w / (2 * U));
++  for (let i = 0; i < steps; i++) s.push(rect(x - U + i * U, base - h - (i + 1) * U, w + 2 * U - 2 * i * U, U, NIGHT));
++  for (let i = 0; i < steps; i++) {
++    const y = base - h - (i + 1) * U - U / 2;
++    s.push(rect(x - U + i * U, y, U * 1.5, U / 2, c.snow), rect(x + w + U - (i + 1.5) * U, y, U * 1.5, U / 2, c.snow));
++  }
++  lit.forEach((on, i) => s.push(rect(x + U + i * (w - 3 * U), base - h + U * 2, U * 2, U * 2, on ? c.window : UNLIT)));
++  s.push(rect(x + w / 2 - U, base - U * 3, U * 2, U * 3, UNLIT));
++  return s;
++}
++
++/** The communal house (đình): a long low roof with upturned eaves, snow along it, three lit openings. */
++function dinh(c: DecorColors, x: number, base: number, w: number): Shape[] {
++  const s = [
++    rect(x, base - 5 * U, w, 5 * U, NIGHT),
++    rect(x - 2 * U, base - 8 * U, w + 4 * U, 3 * U, NIGHT),
++    rect(x - 3 * U, base - 10 * U, U, 2 * U, NIGHT),
++    rect(x + w + 2 * U, base - 10 * U, U, 2 * U, NIGHT),
++    rect(x - 2 * U, base - 8.5 * U, w + 4 * U, U / 2, c.snow),
++    rect(x + 2 * U, base - 11 * U, w - 4 * U, 3 * U, NIGHT),
++    rect(x + 2 * U, base - 11.5 * U, w - 4 * U, U / 2, c.snow),
++  ];
++  for (let i = 0; i < 3; i++) s.push(rect(x + U * 2 + i * ((w - 6 * U) / 2), base - 4 * U, U * 2, U * 2, c.window));
++  return s;
++}
++
++/** A decorated fir: trunk, `tiers` tiers, two ornaments per tier and the bright-star shape on top. */
++function tree(c: DecorColors, x: number, base: number, tiers: number): Shape[] {
++  const s = [rect(x - U, base - 2 * U, 2 * U, 2 * U, c.trunk)];
++  for (let i = 0; i < tiers; i++) s.push(rect(x - U * (tiers + 1 - i), base - U * (2 + (i + 1) * 3), U * 2 * (tiers + 1 - i), U * 3, c.tree));
++  const orn = [c.santa, c.snow, c.ornament];
++  for (let i = 0; i < tiers; i++)
++    s.push(rect(x - U * (tiers - i) + ((i * 5) % 3) * U, base - U * (3 + i * 3), U, U, orn[i % 3]!), rect(x + U * (tiers - 1 - i), base - U * (4 + i * 3), U, U, orn[(i + 1) % 3]!));
++  const ty = base - U * (2 + tiers * 3) - U * 2;
++  s.push(rect(x - U / 2, ty - U, U, U * 3, c.brightStar), rect(x - U * 1.5, ty, U * 3, U, c.brightStar));
++  return s;
++}
++
++/** The full moon with a 2-ring halo and 3 crater blocks. */
++function moon(c: DecorColors, cx: number, cy: number, r: number): Shape[] {
++  return [
++    svgEl('circle', { cx, cy, r: r * 1.6, fill: c.moon, opacity: 0.08 }),
++    svgEl('circle', { cx, cy, r: r * 1.25, fill: c.moon, opacity: 0.1 }),
++    svgEl('circle', { cx, cy, r, fill: c.moon }),
++    rect(cx - r * 0.45, cy - r * 0.3, U * 2, U * 2, c.moonShade),
++    rect(cx + r * 0.2, cy + r * 0.25, U * 3, U * 2, c.moonShade),
++    rect(cx - r * 0.1, cy + r * 0.5, U, U, c.moonShade),
++  ];
++}
++
++const bright = (c: DecorColors, x: number, y: number): Shape[] => [
++  rect(x - U / 2, y - U * 3, U, U * 7, c.brightStar),
++  rect(x - U * 3, y, U * 7, U, c.brightStar),
++  rect(x - U * 1.5, y - U, U * 3, U * 2, c.brightStar, 0.5),
++];
++
++/** `n` still flakes in the box, placed by a multiplicative hash of their index (never Math.random, NFR-88). */
++function flakes(c: DecorColors, x0: number, y0: number, w: number, h: number, n: number, seed: number): Shape[] {
++  return Array.from({ length: n }, (_, i) => {
++    const a = Math.imul(i + seed, 2654435761) >>> 0;
++    const big = (a & 7) === 0;
++    return rect(x0 + (a % w), y0 + ((a >>> 11) % h), big ? U : U / 2, big ? U : U / 2, c.snow, 0.85);
++  });
++}
++
++/** One low village band: a house, the đình, a fir and two or three more houses, on a night ground strip unless `ground` is false. */
++function village(c: DecorColors, x0: number, base: number, o: { ground: boolean; low: boolean; tiers: number }): Shape[] {
++  const s: Shape[] = [];
++  if (o.ground) s.push(rect(x0 - 20, base, 1300 - x0, 720 - base, NIGHT), rect(x0 - 20, base, 1300 - x0, U / 2, c.snow));
++  s.push(...house(c, x0 + 8, base, 36, o.low ? 16 : 22), ...dinh(c, x0 + 70, base, o.low ? 72 : 96));
++  const t = x0 + (o.low ? 188 : 212);
++  s.push(...tree(c, t, base, o.tiers), ...house(c, t + 38, base, 40, o.low ? 18 : 26), ...house(c, t + 106, base, 32, o.low ? 14 : 20, [true, true]));
++  if (!o.low) s.push(...house(c, t + 168, base, 36, 24));
++  return s;
++}
++
++/** Design spec "Screens and states": setup inside the header band; podium and results low at the bottom right. */
++const SCENES: Record<DressKind, { h: number; draw: (c: DecorColors) => Shape[] }> = {
++  setup: { h: 64, draw: (c) => [...moon(c, 1234, 30, 16), ...bright(c, 1180, 16), ...village(c, 904, 64, { ground: false, low: true, tiers: 3 }), ...flakes(c, 880, 4, 400, 56, 12, 9)] },
++  podium: { h: 720, draw: (c) => [...moon(c, 1200, 590, 26), ...bright(c, 1092, 566), ...village(c, 836, 704, { ground: true, low: false, tiers: 5 }), ...flakes(c, 816, 540, 464, 160, 18, 3)] },
++  results: { h: 720, draw: (c) => [...moon(c, 1206, 648, 18), ...bright(c, 1120, 640), ...village(c, 836, 712, { ground: true, low: true, tiers: 4 }), ...flakes(c, 816, 628, 464, 84, 14, 5)] },
++};
++
++/** The décor layer for `kind`: one aria-hidden, pointer-events-free box (app.css) holding one SVG. */
++function decor(kind: DressKind, c: DecorColors): HTMLElement {
++  const { h, draw } = SCENES[kind];
++  const layer = el('div', `screen-decor decor-${kind}`);
++  layer.dataset.testid = 'screen-decor';
++  layer.setAttribute('aria-hidden', 'true');
++  const svg = svgEl('svg', { width: 1280, height: h, viewBox: `0 0 1280 ${h}`, 'shape-rendering': 'crispEdges', focusable: 'false' });
++  svg.append(...draw(c));
++  layer.append(svg);
++  return layer;
++}
++
++/**
++ * Rewrites `host`'s greeting line (after its h1, read once: a plain `<p lang>`) and décor layer for `theme` in `lang`.
++ * The setup décor goes inside the header band (its ground); the others are the stage's first child, under everything.
++ */
++export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: Lang): void {
++  host.querySelectorAll('[data-testid=greeting-line], [data-testid=screen-decor]').forEach((e) => e.remove());
++  const c = theme.decorColors;
++  if (theme.parts[PART[kind]] && c) {
++    const layer = decor(kind, c);
++    (kind === 'setup' ? host.querySelector('header') ?? host : host).prepend(layer);
++  }
++  if (!theme.parts.greeting || !theme.greeting) return;
++  const line = el('p', `greeting-line greeting-${kind}`, theme.greeting[lang]);
++  line.dataset.testid = 'greeting-line';
++  line.lang = lang;
++  if (c) line.style.color = c.moon;
++  host.querySelector('h1')?.after(line);
++}
+diff --git a/src/app/screens/podium.ts b/src/app/screens/podium.ts
+index b04fb18..a0d3f01 100644
+--- a/src/app/screens/podium.ts
++++ b/src/app/screens/podium.ts
+@@ -2,7 +2,9 @@
+ // the winner's victory pose at 2.0x on a signal block and confetti (static under reduced motion). Kết quả chung cuộc focused.
+ import { placeholderUrl, spriteUrl } from '../../arena';
+ import type { Role, Snapshot } from '../../engine';
++import type { Theme } from '../../styles/themes';
+ import type { AppContext, Screen } from '../context';
++import { dress } from './dress';
+ import { button, el, fitStage, nameEl, Texts } from '../dom';
+ import { placeRows } from '../results-text';
+ import type { AppStrings, Lang } from '../strings';
+@@ -72,6 +74,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
+   fitStage(root, stage);
+ 
+   let snap: Snapshot | null = null;
++  let dressed: Theme | null = null;
+   const rafs = new Set<number>();
+   let token = 0;
+ 
+@@ -193,7 +196,12 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
+     },
+     setLang(s: AppStrings, lang: Lang) {
+       texts.setLang(s, lang);
++      if (dressed) dress(stage, 'podium', dressed, lang);
+       render();
+     },
++    setTheme(t: Theme) {
++      dressed = t;
++      dress(stage, 'podium', t, ctx.lang);
++    },
+   };
+ }
+diff --git a/src/app/screens/results.ts b/src/app/screens/results.ts
+index a469844..0dac395 100644
+--- a/src/app/screens/results.ts
++++ b/src/app/screens/results.ts
+@@ -1,7 +1,9 @@
+ // Final results (FR-60, A-163, A-183, design v3 "Final results"): titled "Kết quả chung cuộc"; places, then finishers
+ // by time, then DNF by distance with "Chưa về đích" and no time. At 200 runners the list scrolls with the top 3 pinned.
+ import type { Snapshot } from '../../engine';
++import type { Theme } from '../../styles/themes';
+ import type { AppContext, Screen } from '../context';
++import { dress } from './dress';
+ import { button, el, fitStage, nameEl, Texts } from '../dom';
+ import { resultRows, type ResultRow } from '../results-text';
+ import type { AppStrings, Lang } from '../strings';
+@@ -34,6 +36,7 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
+   parent.append(root);
+   fitStage(root, stage);
+   let snap: Snapshot | null = null;
++  let dressed: Theme | null = null;
+ 
+   const row = (r: ResultRow) => {
+     const li = el('li', `results-row ${r.kind}`);
+@@ -74,7 +77,12 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
+     },
+     setLang(s: AppStrings, lang: Lang) {
+       texts.setLang(s, lang);
++      if (dressed) dress(stage, 'results', dressed, lang);
+       render();
+     },
++    setTheme(t: Theme) {
++      dressed = t;
++      dress(stage, 'results', t, ctx.lang);
++    },
+   };
+ }
+diff --git a/src/app/screens/setup.ts b/src/app/screens/setup.ts
+index 76d4e45..05a0c57 100644
+--- a/src/app/screens/setup.ts
++++ b/src/app/screens/setup.ts
+@@ -1,6 +1,8 @@
+ // Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
+ import type { Snapshot } from '../../engine';
++import type { Theme } from '../../styles/themes';
+ import type { AppContext, Screen } from '../context';
++import { dress } from './dress';
+ import { button, el, fitStage, nameEl, Texts } from '../dom';
+ import { FILES, TRACKS, type TrackId } from '../audio/tunes';
+ import { DEFAULT_CLOCK, PRESETS, themeOptions } from '../options';
+@@ -154,6 +156,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+   parent.append(root);
+   fitStage(root, stage);
+ 
++  let dressed: Theme | null = null;
+   let parsed: ParsedNames = parseNames('');
+   let clockOk: number | null = DEFAULT_CLOCK;
+ 
+@@ -324,7 +327,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen
+       texts.setLang(s, lang);
+       themeTexts(lang);
+       theme.value = ctx.options.get().theme;
++      if (dressed) dress(stage, 'setup', dressed, lang);
+       render();
+     },
++    setTheme(t: Theme) {
++      dressed = t;
++      dress(stage, 'setup', t, ctx.lang);
++    },
+   };
+ }
+diff --git a/src/app/seam.test.ts b/src/app/seam.test.ts
+index c0e1384..7cdc1cb 100644
+--- a/src/app/seam.test.ts
++++ b/src/app/seam.test.ts
+@@ -98,6 +98,13 @@ describe('theme seams', () => {
+     expect(calls.filter((c) => /theme/i.test(c))).toEqual([]);
+   });
+ 
++  it('WI-20261223-01 AC-FE-12 b (BR-31): nothing in src/engine imports themes.ts, decor.ts or dress.ts', () => {
++    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
++    expect(engine.length).toBeGreaterThan(0);
++    expect(hits(engine, /from '[^']*(themes|decor|dress)[^']*'/)).toEqual([]);
++    expect(/from '[^']*(themes|decor|dress)[^']*'/.test("import { sleighAt } from '../arena/decor';")).toBe(true);
++  });
++
+   it('the theme guard catches a planted reference', () => {
+     expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
+     expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
+diff --git a/src/app/shell.test.ts b/src/app/shell.test.ts
+index 3a33c25..afc978c 100644
+--- a/src/app/shell.test.ts
++++ b/src/app/shell.test.ts
+@@ -4,7 +4,9 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+ import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
+ 
+ vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
+-const { createShell, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage } = await import('./shell');
++const { createShell, DRESSED, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage, worded } = await import('./shell');
++const { normalTheme, themeById, withoutParts } = await import('../styles/themes');
++const { strings } = await import('./strings');
+ type ScreenName = ReturnType<typeof screenFor>;
+ 
+ const snap = (state: GameState, extra: Partial<Snapshot> = {}): Snapshot =>
+@@ -343,3 +345,27 @@ describe('A-361, AC-FE-07 e: a throwing onSync or audio call never stops a sync'
+     expect(error).toHaveBeenCalledWith('shell: audio update failed', expect.any(Error));
+   });
+ });
++
++describe('worded (AC-FE-15, FR-201, BR-32, A-601)', () => {
++  const xmas = themeById('christmas')!;
++  const KEYS = ['setup_title', 'deal', 'podium', 'race_again', 'new_race'];
++  it('AC-FE-15: under a theme with wording on, exactly the 5 keys change, in the interface language; final and field labels stay', () => {
++    for (const lang of ['vi', 'en'] as const) {
++      const s = strings[lang];
++      const w = worded(s, xmas, lang);
++      const changed = Object.keys(s).filter((k) => w[k as keyof typeof s] !== s[k as keyof typeof s]);
++      expect(changed.sort()).toEqual([...KEYS].sort());
++      for (const k of KEYS) expect(w[k as keyof typeof s]).toBe(xmas.wording![lang][k as keyof NonNullable<typeof xmas.wording>["vi"]]);
++      expect(w.final).toBe(s.final);
++      expect(w.names_label).toBe(s.names_label);
++      expect(w.clock_label).toBe(s.clock_label);
++    }
++  });
++  it('AC-FE-15: Normal, and wording switched off, give the strings themselves', () => {
++    expect(worded(strings.vi, normalTheme(), 'vi')).toBe(strings.vi);
++    expect(worded(strings.en, withoutParts(xmas, '?parts=-wording'), 'en')).toBe(strings.en);
++  });
++  it('AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words', () => {
++    expect([...DRESSED]).toEqual(['setup', 'podium', 'results']);
++  });
++});
+diff --git a/src/app/shell.ts b/src/app/shell.ts
+index 91b6177..9c28029 100644
+--- a/src/app/shell.ts
++++ b/src/app/shell.ts
+@@ -2,7 +2,7 @@
+ // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
+ import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
+ import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
+-import { themeById } from '../styles/themes';
++import { normalTheme, themeById, withoutParts, type Theme } from '../styles/themes';
+ import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
+ import type { Audio } from './audio';
+ import { cueView, type Hint } from './audio/cues';
+@@ -20,7 +20,7 @@ import { createSetupScreen } from './screens/setup';
+ import { createVerificationScreen } from './screens/verification';
+ import { createOptions } from './options';
+ import { debugSeed, drawSeed, nextSeed } from './seed';
+-import { strings, type Lang } from './strings';
++import { strings, type AppStrings, type Lang } from './strings';
+ import { createToggles } from './toggles';
+ import '../styles/tokens.css';
+ import '../styles/fonts.css';
+@@ -52,6 +52,12 @@ export function screenFor(flow: Flow, state: GameState): ScreenName {
+   }
+ }
+ 
++/** A-601: the only screens that take a theme's words, greeting line and décor; every other screen keeps ctx.strings. */
++export const DRESSED = ['setup', 'podium', 'results'] as const satisfies readonly ScreenName[];
++
++/** FR-201, BR-32: `s` with the theme's words in `lang` spread over it while its wording part is on, else `s` itself. */
++export const worded = (s: AppStrings, theme: Theme, lang: Lang): AppStrings => (theme.parts.wording && theme.wording ? { ...s, ...theme.wording[lang] } : s);
++
+ /** Screens the shell refreshes every frame (the clock, the count, the timed beats); the others on a change only. */
+ const LIVE: ReadonlySet<ScreenName> = new Set(['arena', 'verification', 'cancelled']);
+ 
+@@ -429,7 +435,7 @@ export function startApp(root: HTMLElement): void {
+     ctx.strings = strings[next];
+     document.documentElement.lang = next;
+     toggles.setLang(next);
+-    for (const s of Object.values(screens)) s.setLang(ctx.strings, next);
++    for (const [name, s] of Object.entries(screens)) s.setLang((DRESSED as readonly string[]).includes(name) ? worded(ctx.strings, dressTheme, next) : ctx.strings, next);
+     arena?.setStrings(ctx.strings, next);
+   };
+   const toggles = createToggles(lang, setLang, (on) => {
+@@ -448,9 +454,20 @@ export function startApp(root: HTMLElement): void {
+     cancelled: createCancelledScreen(root, ctx),
+   };
+   let arena: ArenaHandle | null = null;
++  /** The picked theme less any `?parts=-<key>` (A-614), as the dressed screens and the arena get it. */
++  let dressTheme: Theme = normalTheme();
++  /** Q-05: words, greeting and décor follow the pick at once, with or without an arena (FR-198, A-578). */
++  const dressScreens = (t: Theme) => {
++    dressTheme = t;
++    for (const name of DRESSED) {
++      screens[name].setTheme?.(t);
++      screens[name].setLang(worded(ctx.strings, t, ctx.lang), ctx.lang);
++    }
++  };
+   let rosterRoles: readonly Role[] = [];
+   let artTheme = '';
+   let bootShown: ScreenName | null = null;
++  applyTheme(); // setup's first paint already wears the picked theme
+   const showBoot = () => {
+     const want: ScreenName = bootRules ? 'rules' : 'setup';
+     if (want === bootShown) return screens[want].update(BOOT);
+@@ -526,8 +543,11 @@ export function startApp(root: HTMLElement): void {
+    * the arena's textures switch to it and its strips load behind Setup. The theme already shown: nothing happens.
+    */
+   function applyTheme(): void {
+-    const t = themeById(options.get().theme);
+-    if (!t || !arena || t.id === artTheme) return;
++    const picked = themeById(options.get().theme);
++    if (!picked) return;
++    const t = withoutParts(picked, location.search);
++    dressScreens(t);
++    if (!arena || t.id === artTheme) return;
+     artTheme = t.id;
+     setArtTheme(t);
+     arena.setTheme(t);
+diff --git a/src/app/strings.ts b/src/app/strings.ts
+index e216269..73694be 100644
+--- a/src/app/strings.ts
++++ b/src/app/strings.ts
+@@ -1,7 +1,7 @@
+ // Every interface string, VI and EN (FR-46): the design spec v3 string table (AC-FE-25), spreading the arena's own table.
+ // `en` is typed by `vi`'s keys, so a key missing in either language fails `pnpm typecheck` (AC-FE-25 a).
+ // Placeholders in braces are filled with `fill` from the arena's strings module, re-exported here.
+-import { arenaStrings, type Lang } from '../arena';
++import { arenaStrings, type Lang } from '../arena/strings'; // the table alone, so e2e matchers can read it without Phaser (A-604)
+ 
+ export type { Lang };
+ 
+diff --git a/src/arena/arena.ts b/src/arena/arena.ts
+index 856c05c..7f12ffc 100644
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -13,12 +13,12 @@ import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovere
+ import { FrameLoop } from './loop';
+ import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
+ import { FollowState, raceChange } from './find';
+-import { BAR_W, BAR_X, BAR_Y, Overlay } from './overlay';
++import { BAR_W, BAR_X, BAR_Y, Overlay, type GreetingTrace } from './overlay';
+ import { spriteFor } from './placeholder';
+ import { planProgress } from './progress';
+ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
+ import { finishLook, TrackScroll, SCENERY_TEXTURE_BYTES } from './scenery';
+-import { AREA, BAND_Y, COLOR, drawScenery, H, W } from './scenery-draw';
++import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, W, type StageBox } from './scenery-draw';
+ import { normalTheme, type Theme } from '../styles/themes';
+ import { hex } from '../styles/scene';
+ import { shownLabel, type JourneyPlan, type Setting } from './journey';
+@@ -317,6 +317,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+     journey: null as JourneyPlan | null,
+     /** FR-96: confetti drawn this frame at the finish arch. */
+     confetti: false,
++    /** WI-20261223-01 AC-FE-04: the sleigh's stage box drawn this frame, or null. */
++    sleigh: null as StageBox | null,
++    /** AC-FE-07: per greeting chip its box, whether its board is on screen and clear of panels, and whether it hid. */
++    greetings: [] as GreetingTrace[],
+     /** CH-05: Phaser's HIDDEN, VISIBLE, BLUR and FOCUS events received (AC-FE-02 b). */
+     phaserHidden: 0,
+     phaserVisible: 0,
+@@ -483,9 +487,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       // FR-96, A-374, BR-17: confetti from the first snapshot whose winner crossed, until Verification; none after a
+       // random pick or a stop. The snapshot is read for the winner's method only (Q-06).
+       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
+-      const { markers, plan, arches } = options.scenery === false
+-        ? (scene.scenery.clear(), { markers: [], plan: null, arches: [] })
+-        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme);
++      const { markers, plan, arches, banners, sleigh } = options.scenery === false
++        ? (scene.scenery.clear(), { markers: [], plan: null, arches: [], banners: [], sleigh: null })
++        : drawScenery(scene.scenery, view, reduced, trackScroll.at(view, AREA.w), look, now, confetti, theme, elapsedOf(snap), snap.clockSeconds ?? 0);
++      trace.sleigh = sleigh;
+       trace.journey = plan;
+       trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
+       // Motion in rank order; sprites by row, back rows first.
+@@ -584,6 +589,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+         tags,
+         markers,
+         arches,
++        banners,
++        // FR-193 hide rule: figures at their drawn scale, and the ring under the marked runner (a mark)
++        obstacles: figures.flatMap(({ lane, box: b }) => {
++          const fig = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
++          return lane === marked ? [fig, { x: b.x0 - 8, y: b.y1 - 8, width: b.x1 - b.x0 + 16, height: 16 }] : [fig];
++        }),
+         progress,
+         ranked,
+         find: {
+@@ -597,6 +608,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+         location: still === null && !LABEL_GONE.has(flow) ? label : null,
+         now,
+       });
++      trace.greetings = overlay.greetings;
+       // Option D (row 40), harness only: lead changes and banners before the winner, and how spread the top 10 is.
+       if (options.measure && state === 'RACING' && !still && !snap.winner) {
+         if (measuredLeader !== null && leader !== measuredLeader) stats.leadChanges++;
+@@ -731,8 +743,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
+       else delete root.dataset.still;
+     },
+     setTheme(t) {
+-      if (t.id === theme.id) return;
+-      theme = t;
++      const sameArt = t.id === theme.id;
++      theme = t; // A-614: a copy with parts switched off keeps its art, so only the parts change
++      overlay.setGreeting(t.parts.greeting ? t.greeting : null, t.decorColors?.banner ?? null); // FR-193
++      if (sameArt) return;
+       road = hex(t.colors.road);
+       residency.reset();
+       root.dataset.sceneTheme = t.id;
+diff --git a/src/arena/decor.test.ts b/src/arena/decor.test.ts
+index fef2ad5..0ad16c9 100644
+--- a/src/arena/decor.test.ts
++++ b/src/arena/decor.test.ts
+@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest';
+ import type Phaser from 'phaser';
+ import { hex, SCENE } from '../styles/scene';
+ import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
+-import { dressArch, drawLights, drawStars, drawTrees, flakes } from './decor';
++import { dressArch, drawLights, drawStars, drawTrees, flakes, sleighAt, sleighPasses, SLEIGH_H, SLEIGH_W } from './decor';
+ import decorSource from './decor.ts?raw';
+-import { AREA, BAND_Y, drawScenery, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
++import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
++import arenaSource from './arena.ts?raw';
+ import { planScenery } from './scenery';
+ 
+ interface Fill {
+@@ -36,6 +37,7 @@ const ALL_ON: DecorSwitches = { snowCaps: true, stars: true, trees: true, lights
+ const FORCED: Theme = {
+   ...SHIPPED,
+   decor: ALL_ON,
++  parts: NORMAL.parts, // the version 12 look: WI-20261223-01's parts are tested on PARTS below
+   palettes: SHIPPED.palettes.map((p, i) => (SHIPPED.decor.stars ? p : { ...p, sky: NIGHT })) as unknown as Theme['palettes'],
+ };
+ const CENTER = [0.1, 0.3, 0.45, 0.7, 0.9];
+@@ -264,3 +266,169 @@ describe('falling snow (AC-FE-07)', () => {
+ const SCENE_PX = (4 * 720) / 1080;
+ /** Colours Normal's own drawing uses anywhere (a decoration colour may coincide with one, e.g. white). */
+ const SCENE_NORMAL = new Set(VIEWS.flatMap((c) => draw(NORMAL, c).map((f) => f.c)));
++
++// ---- WI-20261223-01: the Christmas Eve parts, on Christmas with every part forced on (Tasks rule: they pass whatever ships)
++const ALL_PARTS = { sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true };
++const PARTS: Theme = { ...FORCED, parts: ALL_PARTS };
++const only = (k: keyof Theme['parts']): Theme => ({ ...FORCED, parts: { ...NORMAL.parts, [k]: true } });
++const drawAt = (t: Theme, center: number, elapsedMs: number | null, clock = 60, reduced = false, phaseMs = 0) => {
++  const { g, fills } = recorder();
++  const out = drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t, elapsedMs, clock);
++  return { fills: fills.slice(), out };
++};
++
++describe('sleigh timing (AC-FE-03)', () => {
++  it('AC-FE-03: 8 s passes from 6 s, every 24 s (12 s on a 30 s clock), none past the clock: 2, 2, 4, 5, 7, 12', () => {
++    expect([30, 60, 90, 120, 180, 300].map((c) => sleighPasses(c).length)).toEqual([2, 2, 4, 5, 7, 12]);
++    expect(sleighPasses(60)).toEqual([6000, 30000]);
++    expect(sleighPasses(30)).toEqual([6000, 18000]);
++    expect(sleighAt(5999, 60, false)).toBeNull();
++    expect(sleighAt(6000, 60, false)).toEqual({ x: -SLEIGH_W, y: 54 });
++    expect(sleighAt(10000, 60, false)!.y).toBeCloseTo(50);
++    expect(sleighAt(14000, 60, false)).toBeNull();
++    expect(sleighAt(20000, 60, false)).toBeNull();
++    expect(sleighAt(54000, 60, false)).toBeNull(); // a third pass would end at 62 s
++    expect(sleighAt(null, 60, false)).toBeNull();
++    expect(sleighAt(null, 60, true)).toBeNull();
++  });
++  it('AC-FE-03: left to right; 1,000 calls at one input give one output; no clock or randomness of its own', () => {
++    const xs = Array.from({ length: 80 }, (_, i) => sleighAt(6000 + i * 100, 60, false)!.x);
++    for (let i = 1; i < xs.length; i++) expect(xs[i]!).toBeGreaterThan(xs[i - 1]!);
++    const one = new Set(Array.from({ length: 1000 }, () => JSON.stringify(sleighAt(31234, 90, false))));
++    expect(one.size).toBe(1);
++    expect(sleighAt.length).toBe(3);
++    expect(decorSource).not.toMatch(/Math\.random|new Date|Date\.now|performance\.now/);
++  });
++  it('AC-FE-03: arena.ts passes elapsedOf(snap) while RACING, else null, and nothing else from the snapshot', () => {
++    expect(elapsedOf({ state: 'RACING', clockSeconds: 60, remainingMs: 50_000 })).toBe(10_000);
++    for (const state of ['READY', 'COUNTDOWN', 'FINISHED', 'WINNER_CELEBRATION']) expect(elapsedOf({ state, clockSeconds: 60, remainingMs: 50_000 })).toBeNull();
++    const call = /drawScenery\(scene\.scenery,[^;]*\)/.exec(arenaSource)![0];
++    expect(call).toContain('theme, elapsedOf(snap), snap.clockSeconds ?? 0)');
++    expect(call.match(/snap\./g)).toHaveLength(1); // besides elapsedOf(snap), the clock only
++  });
++});
++
++describe('sleigh draw and still (AC-FE-04)', () => {
++  const sleighColours = [D.sleigh, D.santa, D.reindeer, D.antler, D.harness, D.sack, D.face].map(hex);
++  const sleighFills = (fills: Fill[]) => fills.filter((f) => sleighColours.includes(f.c) && f.y < SKY_END);
++  it('AC-FE-04: Santa, sleigh and a reindeer team in the sky band, inside the traced box, before the flakes', () => {
++    const { fills, out } = drawAt(PARTS, 0.3, 10_000);
++    const box = out.sleigh!;
++    expect(box).toEqual({ x: sleighAt(10_000, 60, false)!.x, y: sleighAt(10_000, 60, false)!.y, width: SLEIGH_W, height: SLEIGH_H });
++    for (const c of [D.sleigh, D.santa, D.reindeer, D.antler, D.face]) expect(of(fills, c).length, c).toBeGreaterThan(0);
++    const mine = sleighFills(fills);
++    expect(of(fills, D.reindeer).length).toBeGreaterThanOrEqual(4 * 3);
++    for (const f of mine) {
++      expect(f.x >= box.x - 0.01 && f.x + f.w <= box.x + box.width + 0.01, `x ${f.x}`).toBe(true);
++      expect(f.y >= box.y - 0.01 && f.y + f.h <= box.y + box.height + 0.01 && f.y + f.h <= SKY_END, `y ${f.y}`).toBe(true);
++      expect(f.y).toBeGreaterThanOrEqual(AREA.y0);
++    }
++    // no red nose: the lead reindeer's nose cell is its body colour (BR-33, A-609)
++    expect(mine.some((f) => f.c === hex(D.santa) && f.x > box.x + 13 * 4)).toBe(false);
++  });
++  it('AC-FE-04: not drawn with parts.sleigh off, under Normal, or outside RACING', () => {
++    expect(drawAt({ ...PARTS, parts: { ...ALL_PARTS, sleigh: false } }, 0.3, 10_000).out.sleigh).toBeNull();
++    expect(drawAt(NORMAL, 0.3, 10_000).out.sleigh).toBeNull();
++    expect(drawAt(PARTS, 0.3, null).out.sleigh).toBeNull();
++    expect(drawAt(PARTS, 0.3, null, 60, true).out.sleigh).toBeNull();
++    expect(sleighFills(drawAt(NORMAL, 0.3, 10_000).fills).filter((f) => f.c === hex(D.reindeer))).toEqual([]);
++    // the sleigh part alone adds only sleigh fills to the version 12 drawing
++    const v12 = draw(FORCED, 0.3, 0, false);
++    const add = minus(drawAt(only('sleigh'), 0.3, 10_000).fills, v12);
++    expect(add.length).toBeGreaterThan(20);
++    expect(minus(drawAt(only('sleigh'), 0.3, 20_000).fills, v12)).toEqual([]);
++  });
++  it('AC-FE-04: under reduced motion it stands at the same place at every 100 ms of a 300 s clock, beside the moon', () => {
++    const at = new Set<string>();
++    for (let t = 0; t <= 300_000; t += 100) at.add(JSON.stringify(sleighAt(t, 300, true)));
++    expect([...at]).toEqual([JSON.stringify({ x: 8, y: 54 })]);
++    const { out } = drawAt(PARTS, 0.3, 40_000, 60, true);
++    expect(out.sleigh!.x + out.sleigh!.width).toBeLessThanOrEqual(220 - 20); // the moon's disc starts at x 220
++    expect(sorted(drawAt(PARTS, 0.3, 5_000, 60, true).fills.filter((f) => sleighColours.includes(f.c)))).toEqual(sorted(drawAt(PARTS, 0.3, 40_000, 60, true).fills.filter((f) => sleighColours.includes(f.c))));
++  });
++});
++
++describe('Christmas Eve sky (AC-FE-05)', () => {
++  const moonish = (fills: Fill[]) => fills.filter((f) => [D.moon, D.moonShade, D.brightStar].map(hex).includes(f.c) && f.y < SKY_END - 20);
++  it('AC-FE-05: every setting draws a full moon and one bright star, fixed on the stage, beside the version 12 stars', () => {
++    const ref = sorted(moonish(drawAt(only('eveSky'), 0.1, null).fills));
++    expect(ref.length).toBeGreaterThanOrEqual(6);
++    for (const c of [...CENTER, 0.5, 0.99]) {
++      for (const phase of [0, 4321]) {
++        const { fills } = drawAt(only('eveSky'), c, null, 60, false, phase);
++        expect(sorted(moonish(fills)), `view ${c} phase ${phase}`).toEqual(ref);
++        expect(of(fills, D.star).length, `v12 stars at ${c}`).toBeGreaterThan(10);
++      }
++    }
++    const disc = of(drawAt(only('eveSky'), 0.3, null).fills, D.moon).find((f) => f.w === 32)!;
++    expect(disc).toMatchObject({ x: 220, y: 60, w: 32, h: 32 }); // centre (236, 76), r 16
++    const star = of(drawAt(only('eveSky'), 0.3, null).fills, D.brightStar);
++    expect(star.length).toBe(3); // one plus with its core
++  });
++  it('AC-FE-05: lit windows on S1 houses and the communal house and on S5 roofs, warm and not #FFD23F, same at any phase', () => {
++    expect(hex(D.window)).not.toBe(0xffd23f);
++    for (const [c, setting] of [[0.1, 'S1'], [0.9, 'S5']] as const) {
++      const a = of(drawAt(only('eveSky'), c, null, 60, false, 0).fills, D.window);
++      expect(a.length, setting).toBeGreaterThan(3);
++      for (const f of a) expect(f.y >= SKY_END - 40 && f.y < FENCE_TOP, `${setting} window at ${f.y}`).toBe(true);
++      expect(sorted(of(drawAt(only('eveSky'), c, null, 60, false, 7777).fills, D.window))).toEqual(sorted(a));
++    }
++    // the communal house's openings sit under its far-layer roof, above the strip
++    expect(of(drawAt(only('eveSky'), 0.1, null).fills, D.window).some((f) => f.y < SKY_END)).toBe(true);
++    // S2 to S4 draw no buildings, so no windows
++    for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
++  });
++  it('AC-FE-05: with eveSky off the calls equal version 12 at every view', () => {
++    for (const c of VIEWS) expect(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills).toEqual(draw(FORCED, c, 0, false));
++  });
++});
++
++describe('props (AC-FE-08)', () => {
++  const propColours = [D.reindeer, D.antler, D.coal, D.carrot, D.brass, D.cane, ...D.presents, D.trim].map(hex);
++  it('AC-FE-08: reindeer, snowmen, bells behind the fence and presents, candy canes in the foreground, never on the track rows', () => {
++    const kinds = new Set<string>();
++    for (const c of [...VIEWS, 0.2, 0.6, 0.8]) {
++      const add = minus(drawAt(only('props'), c, null).fills, draw(FORCED, c, 0, false));
++      expect(add.length, `view ${c}`).toBeGreaterThan(0);
++      for (const k of add) {
++        const [col, x, y, w, h] = k.split('|').map(Number) as [number, number, number, number, number];
++        expect(y + h <= FENCE_TOP + 0.01 || y >= 619, `prop at ${x},${y} ${w}x${h} between the fence line and the foreground strip`).toBe(true);
++        expect(col).not.toBe(0xffd23f);
++        if (col === hex(D.reindeer)) kinds.add('reindeer');
++        if (col === hex(D.carrot)) kinds.add('snowman');
++        if (col === hex(D.brass)) kinds.add('bells');
++        if (D.presents.map(hex).includes(col)) kinds.add('present');
++        if (col === hex(D.cane) && y >= 619) kinds.add('cane');
++      }
++    }
++    expect([...kinds].sort()).toEqual(['bells', 'cane', 'present', 'reindeer', 'snowman']);
++  });
++  it('AC-FE-08: the same calls at two phases, and no reindeer has a red nose', () => {
++    const noSnow: Theme = { ...only('props'), decor: { ...ALL_ON, snow: false } }; // flakes share the props' white
++    for (const c of VIEWS) {
++      const a = drawAt(noSnow, c, null, 60, false, 0).fills.filter((f) => propColours.includes(f.c));
++      expect(sorted(drawAt(noSnow, c, null, 60, false, 6543).fills.filter((f) => propColours.includes(f.c))), `view ${c}`).toEqual(sorted(a));
++    }
++    // a red cell touching a reindeer prop's head would be a nose: the reindeer draw uses body and antler colours only
++    expect(decorSource).toMatch(/export function drawReindeer[\s\S]*?\n}/);
++    const body = /export function drawReindeer[\s\S]*?\n}/.exec(decorSource)![0];
++    expect(body).not.toMatch(/santa|bow|cane|sleigh|red/i);
++  });
++  it('AC-FE-08: one big tree beside the finish arch, clear of the arch board and its chips', () => {
++    const { fills, out } = drawAt(only('props'), 0.99, null);
++    const ax = out.arches.find((a) => a.kind === 'finish')!.x;
++    const v12 = draw(FORCED, 0.99, 0, false);
++    const tree = minus(fills, v12).map((k) => k.split('|').map(Number) as [number, number, number, number, number]).filter(([, x, y]) => x > ax - 140 && x < ax - 50 && y < FENCE_TOP);
++    expect(tree.length).toBeGreaterThan(10);
++    const x0 = Math.min(...tree.map(([, x]) => x));
++    const x1 = Math.max(...tree.map(([, x, , w]) => x + w));
++    const y0 = Math.min(...tree.map(([, , y]) => y));
++    expect(x1).toBeLessThanOrEqual(ax - 50 - 10); // the greeting chip spans about ± 50 of the arch (100 px VI)
++    expect(x0).toBeGreaterThanOrEqual(ax - 130);
++    expect(y0).toBeGreaterThan(92.67); // below the arch board and the FINISH chip's row
++    for (const [c] of tree) expect(c).not.toBe(0xffd23f);
++  });
++  it('AC-FE-08: with props off the calls equal version 12 at every view', () => {
++    for (const c of VIEWS) expect(drawAt({ ...FORCED, parts: { ...NORMAL.parts, eveSky: false } }, c, null).fills).toEqual(draw(FORCED, c, 0, false));
++  });
++});
+diff --git a/src/arena/decor.ts b/src/arena/decor.ts
+index 8acd15d..e6645f1 100644
+--- a/src/arena/decor.ts
++++ b/src/arena/decor.ts
+@@ -100,3 +100,159 @@ export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean,
+   g.fillStyle(hex(c.snow));
+   for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
+ }
++
++// WI-20261223-01: the Christmas Eve parts (design spec "Arena layout"). Each is drawn only while its theme part is on.
++
++/** One sleigh pixel: 4 stage px (1.5 scenery px), so Santa reads from the back of a room (A-588). */
++const SP = 4;
++/** The sleigh group's box: 47 x 11 sleigh px; the drawing origin is 2 sleigh px below the box top (the hat). */
++export const SLEIGH_W = 47 * SP;
++export const SLEIGH_H = 11 * SP;
++const PASS_MS = 8000;
++const FIRST_MS = 6000;
++/** A-570: the reduced-motion still, just left of the moon (disc from x 220). */
++const SLEIGH_STILL = { x: 8, y: 54 };
++
++/** FR-189: the start times of the passes on a clock, each 8 s, none started that would end after the clock. */
++export function sleighPasses(clockSeconds: number): number[] {
++  const every = clockSeconds <= 30 ? 12_000 : 24_000;
++  const out: number[] = [];
++  for (let t = FIRST_MS; t + PASS_MS <= clockSeconds * 1000; t += every) out.push(t);
++  return out;
++}
++
++/**
++ * FR-189, FR-190, BR-31, A-569: the sleigh box's top-left on the stage at an elapsed race time, or null between passes and
++ * outside RACING (elapsedMs null). Left to right, x −188 to 1280, top 54 at the edges and 50 mid-pass. Its only inputs
++ * are these three; under reduced motion it stands still beside the moon for the whole of RACING (FR-197).
++ */
++export function sleighAt(elapsedMs: number | null, clockSeconds: number, reduced: boolean): { x: number; y: number } | null {
++  if (elapsedMs === null) return null;
++  if (reduced) return SLEIGH_STILL;
++  const t0 = sleighPasses(clockSeconds).find((t) => elapsedMs >= t && elapsedMs < t + PASS_MS);
++  if (t0 === undefined) return null;
++  const u = (elapsedMs - t0) / PASS_MS;
++  return { x: -SLEIGH_W + (1280 + SLEIGH_W) * u, y: 54 - 4 * Math.sin(Math.PI * u) };
++}
++
++type Cell = readonly [x: number, y: number, w?: number, h?: number];
++/** Pixel-art cells in units of u from (gx, gy). */
++function cellsAt(g: G, gx: number, gy: number, cs: readonly Cell[], colour: string, u: number): void {
++  g.fillStyle(hex(colour));
++  for (const [a, b, w = 1, h = 1] of cs) g.fillRect(gx + a * u, gy + b * u, w * u, h * u);
++}
++
++/** One reindeer side-on, facing right, 9 x 7 cells of u, legs by phase 0 or 1. No red nose and no name (BR-33, A-609). */
++export function drawReindeer(g: G, x: number, y: number, legs: number, c: DecorColors, u: number = px): void {
++  cellsAt(g, x, y, [[1, 2, 6, 2], [6, 1, 2, 1], [7, 0, 2, 2], [8, 2, 1, 1]], c.reindeer, u);
++  cellsAt(g, x, y, [[6, -2, 1, 2], [7, -3, 1, 1], [8, -2, 1, 1], [5, -3, 1, 1]], c.antler, u);
++  cellsAt(g, x, y, legs ? [[1, 4, 1, 2], [2, 4, 1, 1], [5, 4, 1, 2], [6, 4, 1, 1]] : [[0, 4, 1, 1], [2, 4, 1, 2], [4, 4, 1, 1], [6, 4, 1, 2]], c.reindeer, u);
++}
++
++/**
++ * FR-196: Santa in a red sleigh with his sack, and a team of four reindeer on reins ahead, box top-left at `at`; legs
++ * alternate by `legs` (0 or 1). A generic Father Christmas, original code-drawn shapes (BR-33).
++ */
++export function drawSleigh(g: G, at: { x: number; y: number }, legs: number, c: DecorColors): void {
++  const x = at.x;
++  const y = at.y + SP * 2;
++  cellsAt(g, x, y, [[0, 4, 1, 2], [1, 5, 10, 2], [10, 3, 1, 2], [9, 2, 2, 1]], c.sleigh, SP);
++  cellsAt(g, x, y, [[0, 8, 12, 1], [11, 7, 1, 1], [12, 6, 1, 1], [2, 7, 1, 1], [8, 7, 1, 1]], c.brass, SP);
++  cellsAt(g, x, y, [[3, 1, 4, 4], [4, -2, 3, 2], [7, -2, 1, 1]], c.santa, SP);
++  cellsAt(g, x, y, [[3, 0, 4, 1], [3, 4, 4, 1], [8, -1, 1, 1], [4, 0, 3, 1]], c.trim, SP);
++  cellsAt(g, x, y, [[6, 1, 1, 1]], c.face, SP);
++  cellsAt(g, x, y, [[1, 2, 2, 3]], c.sack, SP);
++  cellsAt(g, x, y, [[12, 5, 33, 0.5]], c.harness, SP);
++  for (let i = 0; i < 4; i++) drawReindeer(g, x + (14 + i * 8) * SP, y + (i % 2 ? 2 : 3) * SP, (i + legs) % 2, c, SP);
++}
++
++/** The bright star's plus with its core, centred at (x, y); also the big tree's top (A-591). */
++export function drawBrightStar(g: G, x: number, y: number, c: DecorColors): void {
++  g.fillStyle(hex(c.brightStar)).fillRect(x - px / 2, y - px * 3, px, px * 7).fillRect(x - px * 3, y, px * 7, px).fillRect(x - px, y - px / 2, px * 2, px * 2);
++}
++
++/**
++ * FR-191, A-589: a full moon at (236, 76), r 16, with a faint halo and three craters, and one bright star at (340, 58),
++ * fixed on the stage and steady; drawn after the version 12 stars and before the far layers (they pass in front).
++ */
++export function drawEveSky(g: G, c: DecorColors): void {
++  const [cx, cy] = [236, 76];
++  g.fillStyle(hex(c.moon), 0.08).fillCircle(cx, cy, 16 * 1.55);
++  g.fillStyle(hex(c.moon)).fillCircle(cx, cy, 16);
++  g.fillStyle(hex(c.moonShade)).fillRect(cx - 9, cy - 6, px * 2, px * 2).fillRect(cx + 3, cy + 4, px * 3, px * 2).fillRect(cx - 2, cy + 10, px, px);
++  drawBrightStar(g, 340, 58, c);
++}
++
++/** A-590: the track banner's board, 128 stage px wide, at the arch board's height. */
++export const BANNER_W = 128;
++/**
++ * FR-193, A-572: a track banner over the far side of the track, built like the arch board (rim, plate outline, gold
++ * edge) with a green board, on two posts at x ± 60 from the board down to the fence, a bow at each top corner.
++ */
++export function drawBanner(g: G, x: number, top: number, geo: Geo, rim: number | null, plate: number, c: DecorColors): void {
++  const h = px * 5;
++  const bw = BANNER_W;
++  g.fillStyle(hex(c.post)).fillRect(x - 60 - px, top, px * 2, geo.fenceTop - top + px * 5).fillRect(x + 60 - px, top, px * 2, geo.fenceTop - top + px * 5);
++  if (rim !== null) g.fillStyle(rim).fillRect(x - bw / 2 - 3, top - 3, bw + 6, h + 6);
++  g.fillStyle(plate).fillRect(x - bw / 2 - 2, top - 2, bw + 4, h + 4);
++  g.fillStyle(hex(c.bannerEdge)).fillRect(x - bw / 2 - 1, top - 1, bw + 2, h + 2);
++  g.fillStyle(hex(c.banner)).fillRect(x - bw / 2, top, bw, h);
++  for (const bx of [x - bw / 2 - px, x + bw / 2 - px * 2]) cellsAt(g, bx, top - px * 2, [[0, 0], [2, 0], [1, 0, 1, 2]], c.bow, px);
++}
++
++/** FR-195, A-592: behind the fence, one prop every 240 px of the tall-prop layer at offset 180 (between the fir trees). */
++function backProp(g: G, x: number, kind: number, base: number, c: DecorColors): void {
++  if (kind === 0) drawReindeer(g, x, base - px * 6, 0, c); // standing, legs to the fence line
++  else if (kind === 1) {
++    // a snowman: two snowballs, coal eyes, a carrot nose and a red scarf
++    cellsAt(g, x, base, [[0, -4, 4, 4], [0.5, -7, 3, 3]], c.trim, px);
++    cellsAt(g, x, base, [[1, -6], [2.5, -6]], c.coal, px);
++    cellsAt(g, x, base, [[3.5, -5.5, 1.5, 0.75]], c.carrot, px);
++    cellsAt(g, x, base, [[0.5, -4.25, 3, 0.75]], c.cane, px);
++  } else {
++    // a bell post: a pair of brass bells with a red bow on a 1 px post
++    cellsAt(g, x, base, [[1.5, -8, 1, 8]], c.post, px);
++    cellsAt(g, x, base, [[0, -7, 2, 2], [2, -7, 2, 2], [0.5, -5, 1, 0.75], [2.5, -5, 1, 0.75]], c.brass, px);
++    cellsAt(g, x, base, [[1, -8.5, 2, 1]], c.bow, px);
++  }
++}
++
++/**
++ * FR-195, BR-33: props by a hash of their world cell, so they never jump: reindeer, snowmen and bell posts standing on
++ * the fence line (tops at y 224 or lower), presents and candy canes in the foreground strip (tops below TRACK_END), never
++ * on a lane. Steady: no phase (BR-16).
++ */
++export function drawBackProps(g: G, near: number, geo: Geo, c: DecorColors): void {
++  cells(near + 180, 240, geo.w, px * 10, (x, k) => backProp(g, x, hash(k, 733) % 3, geo.fenceTop, c));
++}
++export function drawForeProps(g: G, fore: number, geo: Geo, c: DecorColors): void {
++  cells(fore + 150, 200, geo.w, px * 6, (x, k) => {
++    const h = hash(k, 977);
++    if (h % 2 === 0) {
++      cellsAt(g, x, geo.bottom, [[0, -5, 5, 4]], c.presents[(h >>> 4) % c.presents.length] as string, px);
++      cellsAt(g, x, geo.bottom, [[2, -5, 1, 4], [0, -3.5, 5, 0.75], [1, -6, 1, 1], [3, -6, 1, 1]], c.trim, px);
++    } else {
++      cellsAt(g, x, geo.bottom, [[1, -6, 1, 5], [1.5, -7, 1.5, 1], [2.5, -6.5, 0.75, 1.5]], c.trim, px);
++      cellsAt(g, x, geo.bottom, [[1, -5, 1, 0.75], [1, -3, 1, 0.75], [1.5, -7, 0.75, 1]], c.cane, px);
++    }
++  });
++}
++
++/**
++ * FR-195, A-591: the big tree left of the finish arch, centred at arch x − 96 on the fence line: a 4 x 3 px trunk, 6
++ * tiers 5 px tall from 24 down to 4 px wide, ornaments, and the bright star on top. Clear of the board and both chips.
++ */
++export function drawBigTree(g: G, archX: number, geo: Geo, c: DecorColors): void {
++  const x = archX - 96;
++  const base = geo.fenceTop;
++  g.fillStyle(hex(c.trunk)).fillRect(x - px * 2, base - px * 3, px * 4, px * 3);
++  g.fillStyle(hex(c.tree));
++  for (let i = 0; i < 6; i++) g.fillRect(x - px * (12 - i * 2), base - px * (3 + (i + 1) * 5), px * (24 - i * 4), px * 5);
++  const orn = [c.santa, c.trim, c.ornament, c.brass];
++  for (let i = 0; i < 6; i++) {
++    for (let k = 0; k < 3 - Math.floor(i / 2); k++) {
++      g.fillStyle(hex(orn[(i + k) % 4] as string)).fillRect(x - px * (10 - i * 2) + k * px * (7 - i), base - px * (4 + i * 5) - (k % 2) * px * 2, px, px);
++    }
++  }
++  drawBrightStar(g, x, base - px * 35, c);
++}
+diff --git a/src/arena/harness.ts b/src/arena/harness.ts
+index 651d0bb..27f4327 100644
+--- a/src/arena/harness.ts
++++ b/src/arena/harness.ts
+@@ -9,7 +9,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
+ import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
+ import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
+ import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
+-import { themeById } from '../styles/themes';
++import { themeById, withoutParts } from '../styles/themes';
+ import { rankOrder } from './draw';
+ import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
+ import { fill } from './strings';
+@@ -135,11 +135,12 @@ async function main(): Promise<void> {
+   game.revealDone();
+ 
+   // WI-20261222-01: theme=<id> for tests only (Q-03); Normal when absent, so existing harness specs draw as today
+-  const theme = themeById(q.get('theme') ?? 'normal');
+-  if (!theme) {
++  const picked = themeById(q.get('theme') ?? 'normal');
++  if (!picked) {
+     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
+     return;
+   }
++  const theme = withoutParts(picked, location.search); // A-614: ?parts=-<key>,… as the app reads it
+   setArtTheme(theme);
+   const art = await preloadArt(
+     roles.map((r) => r.id),
+diff --git a/src/arena/journey-contrast.test.ts b/src/arena/journey-contrast.test.ts
+index 533d17e..b47f672 100644
+--- a/src/arena/journey-contrast.test.ts
++++ b/src/arena/journey-contrast.test.ts
+@@ -144,3 +144,32 @@ describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () =>
+     expect(own(N)).toEqual([]);
+   });
+ });
++
++describe('WI-20261223-01 Christmas Eve parts contrast (AC-FE-09, NFR-92)', () => {
++  const parted = THEMES.filter((t) => t.decorColors && Object.values(t.parts).some(Boolean));
++  /** Moon, star, windows, the sleigh group, reindeer, props and the banner board, as the draw code uses them. */
++  const partColours = (t: Theme): [string, string][] => {
++    const d = t.decorColors!;
++    return Object.entries({
++      moon: d.moon, moonShade: d.moonShade, brightStar: d.brightStar, window: d.window,
++      sleigh: d.sleigh, brass: d.brass, santa: d.santa, trim: d.trim, face: d.face, sack: d.sack,
++      reindeer: d.reindeer, antler: d.antler, harness: d.harness,
++      banner: d.banner, bannerEdge: d.bannerEdge, post: d.post,
++      carrot: d.carrot, coal: d.coal, cane: d.cane, ornament: d.ornament, bow: d.bow, tree: d.tree, trunk: d.trunk,
++      ...Object.fromEntries(d.presents.map((p, i) => [`present${i}`, p])),
++    });
++  };
++  it('AC-FE-09: every tag, chip and mark plate (92%) or its muted rim reaches 3:1 against each new arena colour', () => {
++    expect(parted.length).toBeGreaterThan(0);
++    for (const t of parted) {
++      expect(t.tagRim, `${t.id}: the parts rely on the rim`).toBe(true);
++      for (const [k, c] of partColours(t)) {
++        const g = rgb(c);
++        expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), `${t.id} ${k} ${c}`).toBeGreaterThanOrEqual(3);
++      }
++    }
++  });
++  it('AC-FE-09: the greeting chips\' white text on their plate (the banner green) ≥ 4.5:1', () => {
++    for (const t of parted) expect(ratio(WHITE, rgb(t.decorColors!.banner)), t.id).toBeGreaterThanOrEqual(4.5);
++  });
++});
+diff --git a/src/arena/overlay-greeting.test.ts b/src/arena/overlay-greeting.test.ts
+new file mode 100644
+index 0000000..8f6f9fa
+--- /dev/null
++++ b/src/arena/overlay-greeting.test.ts
+@@ -0,0 +1,36 @@
++// WI-20261223-01 AC-FE-07 (FR-193, FR-194, NFR-96 a, A-607): the greeting chips' hide rule, a pure function of the chip
++// box and the frame's obstacle boxes, all in stage px. One case per obstacle kind and a clear case.
++import { describe, expect, it } from 'vitest';
++import { greetingHidden } from './overlay';
++import { figureBox } from './draw';
++
++const chip = { x: 400, y: 74.67, width: 100, height: 18 }; // a track banner's chip on the arch chips' row
++const at = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
++const fromBox = (b: { x0: number; y0: number; x1: number; y1: number }) => at(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
++
++describe('greeting hide rule (AC-FE-07)', () => {
++  it('AC-FE-07: clear of every obstacle, the chip shows', () => {
++    expect(greetingHidden(chip, [])).toBe(false);
++    expect(greetingHidden(chip, [at(0, 300, 1280, 300), at(1053, 56, 216, 300), at(400, 92.67, 100, 10)])).toBe(false); // touching an edge is clear
++  });
++  it('AC-FE-07: a runner figure box hides it, a found runner at its enlarged size included', () => {
++    expect(greetingHidden(chip, [fromBox(figureBox(450, 100, 1))])).toBe(true);
++    const small = fromBox(figureBox(450, 40, 0.5)); // a small figure that ends above the chip
++    expect(greetingHidden(chip, [small])).toBe(false);
++    expect(greetingHidden(chip, [fromBox(figureBox(450, 40 + small.height * 1.5, 2))])).toBe(true); // the same feet at 2x reach it
++  });
++  it('AC-FE-07: a name tag hides it', () => {
++    expect(greetingHidden(chip, [at(480, 80, 120, 18)])).toBe(true);
++  });
++  it('AC-FE-07: another chip (arch, marker or greeting) hides it', () => {
++    expect(greetingHidden(chip, [at(380, 74.67, 60, 18)])).toBe(true);
++  });
++  it('AC-FE-07: a mark (ring or pointer) hides it', () => {
++    expect(greetingHidden(chip, [at(495, 88, 12, 12)])).toBe(true);
++  });
++  it('AC-FE-07: a panel (ranked list, lead banner, final stretch, winner card) hides it', () => {
++    expect(greetingHidden({ ...chip, x: 1100 }, [at(1053, 56, 216, 300)])).toBe(true); // the ranked list
++    expect(greetingHidden(chip, [at(330, 56, 620, 28)])).toBe(true); // the widest lead banner
++    expect(greetingHidden(chip, [at(0, 0, 1280, 720)])).toBe(true); // the winner card over the stage
++  });
++});
+diff --git a/src/arena/overlay.ts b/src/arena/overlay.ts
+index 830e358..4795463 100644
+--- a/src/arena/overlay.ts
++++ b/src/arena/overlay.ts
+@@ -7,7 +7,7 @@ import { followParts } from './follow-status';
+ import { barLabelLefts, barName, type ProgressPlan } from './progress';
+ import type { Setting } from './journey';
+ import { failedRoles, placeholderUrl, spriteUrl } from './assets';
+-import { MARKERS_TOP } from './scenery-draw';
++import { MARKERS_TOP, type StageBox } from './scenery-draw';
+ import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
+ import { fill, type ArenaStrings, type Lang } from './strings';
+ 
+@@ -52,6 +52,10 @@ export interface OverlayFrame {
+   markers: readonly { pct: number; x: number }[];
+   /** FR-94: the arches' banner boards in view, where their chips hang. */
+   arches: readonly { kind: 'start' | 'finish'; x: number; y: number }[];
++  /** WI-20261223-01 FR-193: the track banners in view, where their greeting chips hang. */
++  banners: readonly { pct: 25 | 75; x: number; y: number }[];
++  /** FR-193 hide rule: runner figure boxes (found runners at their enlarged size) and marks, in stage px. */
++  obstacles: readonly StageBox[];
+   progress: ProgressPlan;
+   /** Every lane by rank (find ordering). */
+   ranked: readonly number[];
+@@ -63,6 +67,28 @@ export interface OverlayFrame {
+   now: number;
+ }
+ 
++/** WI-20261223-01 AC-FE-07, NFR-96: one greeting chip this frame, for the harness trace. */
++export interface GreetingTrace {
++  which: 'b25' | 'b75' | 'finish';
++  box: StageBox;
++  /** The chip's board is fully on the stage. */
++  boardOnScreen: boolean;
++  /** The chip's box meets no HTML panel. */
++  clearOfPanels: boolean;
++  hidden: boolean;
++}
++
++const meets = (a: StageBox, b: StageBox) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
++/**
++ * FR-193, FR-194, A-607: a greeting chip is hidden in any frame where its box meets a runner figure box (found runners at
++ * their enlarged size), a tag, a chip, a mark or a panel. Pure: boxes in stage px; a shared edge is clear.
++ */
++export const greetingHidden = (box: StageBox, obstacles: readonly StageBox[]): boolean => obstacles.some((o) => meets(box, o));
++/** Design spec A-587: the finish greeting on the arch post at y 128 to 146, below FINISH, its lanterns and wreath. */
++const FINISH_GREETING_TOP = 128;
++/** Half the banner board with its rim (A-590) and half the finish arch board with its rim (scenery-draw.ts). */
++const BOARD_HALF = { b25: 64 + 3, b75: 64 + 3, finish: (120 * 720) / 1080 / 2 + 3 };
++
+ /** What one tag shows (AC-FE-08): number for key tags only, the name, and the hidden text of a key tag. */
+ interface TagContent {
+   kind: TagKind;
+@@ -153,6 +179,11 @@ export class Overlay {
+   private readonly markerEls: HTMLElement[] = [];
+   /** FR-94: "XUẤT PHÁT" / "START" and "ĐÍCH" / "FINISH" on the arches' boards. */
+   private readonly archEls = { start: el('div', 'ar-arch-chip', 'arch-chip-start'), finish: el('div', 'ar-arch-chip', 'arch-chip-finish') };
++  /** WI-20261223-01 FR-193, FR-194: the greeting chips on the two track banners and the finish arch (A-573: HTML). */
++  private readonly greetEls = { b25: el('div', 'ar-arch-chip', 'greeting-chip'), b75: el('div', 'ar-arch-chip', 'greeting-chip'), finish: el('div', 'ar-arch-chip', 'greeting-chip') };
++  private greeting: { en: string; vi: string } | null = null;
++  /** The last frame's greeting chips (harness trace). */
++  greetings: GreetingTrace[] = [];
+   private readonly progress = el('div', 'ar-progress', 'progress-bar');
+   private readonly course = el('div', 'ar-course');
+   private readonly leaderPct = el('div', 'ar-leader-pct', 'leader-pct');
+@@ -272,6 +303,7 @@ export class Overlay {
+     }
+     this.markerLayer.append(...this.markerEls);
+     this.archEls.start.hidden = this.archEls.finish.hidden = true;
++    for (const g of Object.values(this.greetEls)) g.hidden = true;
+     this.markerLayer.style.top = `${MARKERS_TOP}px`;
+     this.cameraWindow.setAttribute('aria-hidden', 'true'); // inside the bar's own img: presentational (RV-UX-Sc-09)
+     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
+@@ -497,10 +529,26 @@ export class Overlay {
+     this.locPrefix.textContent = s.loc_prefix;
+     this.archEls.start.textContent = s.arch_start;
+     this.archEls.finish.textContent = s.arch_finish;
++    for (const g of Object.values(this.greetEls)) g.textContent = this.greeting?.[this.lang] ?? '';
+     this.findLabel.textContent = s.find_label;
+     this.follow.textContent = s.follow;
+   }
+ 
++  /** WI-20261223-01 FR-193: the theme's greeting (null: none, so no chip exists) and its chip plate colour. */
++  setGreeting(greeting: { en: string; vi: string } | null, plate: string | null): void {
++    this.greeting = greeting;
++    const els = Object.values(this.greetEls);
++    for (const g of els) {
++      g.style.background = plate ?? '';
++      g.hidden = true;
++    }
++    // A-602: the chips are in the DOM only while the theme has a greeting
++    if (greeting) this.archEls.finish.after(...els);
++    else for (const g of els) g.remove();
++    this.greetings = [];
++    this.applyStatic();
++  }
++
+   /** FR-45: every string replaced in place; the find field, list and focus stay as they are. */
+   setStrings(strings: ArenaStrings, lang: Lang): void {
+     this.strings = strings;
+@@ -555,6 +603,7 @@ export class Overlay {
+     this.renderTags(snap, frame.tags);
+     this.renderMarkers(frame.markers);
+     this.renderArches(frame.arches);
++    this.renderGreetings(frame);
+     this.renderProgress(frame.progress);
+   }
+ 
+@@ -754,6 +803,50 @@ export class Overlay {
+     }
+   }
+ 
++  /** A shown element's box in stage px (the overlay root spans the 1280 x 720 stage). */
++  private stageBox(e: Element, r: DOMRect, k: number): StageBox {
++    const b = e.getBoundingClientRect();
++    return { x: (b.left - r.left) * k, y: (b.top - r.top) * k, width: b.width * k, height: b.height * k };
++  }
++
++  /**
++   * FR-193, FR-194, NFR-96: the greeting chips on the banners' boards (the arch chips' row) and on the finish arch's post
++   * below FINISH, centred and kept inside the stage like the arch chips; each hidden by greetingHidden. The drawing stays.
++   */
++  private renderGreetings(frame: OverlayFrame): void {
++    const els = this.greetEls;
++    const at = new Map<keyof typeof els, { x: number; y: number }>();
++    if (this.greeting) {
++      for (const b of frame.banners) at.set(b.pct === 25 ? 'b25' : 'b75', b);
++      const fin = frame.arches.find((a) => a.kind === 'finish');
++      if (fin) at.set('finish', { x: fin.x, y: FINISH_GREETING_TOP });
++    }
++    this.greetings = [];
++    for (const k of Object.keys(els) as (keyof typeof els)[]) if (!at.has(k) && !els[k].hidden) els[k].hidden = true;
++    if (at.size === 0) return;
++    const r = this.root.getBoundingClientRect();
++    const k = r.width > 0 ? 1280 / r.width : 1;
++    const shown = (e: Element | null): e is HTMLElement => !!e && !(e as HTMLElement).hidden && (e as HTMLElement).offsetParent !== null;
++    const panels = [this.boardBox, this.banner, ...document.querySelectorAll<HTMLElement>('[data-testid=final-stretch], [data-testid=winner-card]')].filter(shown).map((p) => this.stageBox(p, r, k)).filter((b) => b.width > 0);
++    const chips = [...this.markerEls, this.archEls.start, this.archEls.finish].filter(shown).map((c) => this.stageBox(c, r, k));
++    const tags = frame.tags.filter((t) => !t.hidden).map((t) => ({ x: t.x, y: t.y, width: t.w, height: t.h }));
++    const placed: StageBox[] = [];
++    for (const [which, a] of at) {
++      const chip = els[which];
++      chip.hidden = false;
++      const w = this.labelWidth(chip);
++      const left = Math.min(1280 - w - 2, Math.max(2, a.x - w / 2));
++      chip.style.transform = `translate(${Math.round(left)}px, ${Math.round(a.y)}px)`;
++      const box = { x: Math.round(left), y: Math.round(a.y), width: w, height: 18 };
++      const clearOfPanels = !greetingHidden(box, panels);
++      const hidden = !clearOfPanels || greetingHidden(box, [...frame.obstacles, ...tags, ...chips, ...placed]);
++      chip.hidden = hidden;
++      if (!hidden) placed.push(box);
++      const half = BOARD_HALF[which];
++      this.greetings.push({ which, box, boardOnScreen: a.x - half >= 0 && a.x + half <= 1280, clearOfPanels, hidden });
++    }
++  }
++
+   /** Distance labels for the markers every 10% (A-182). */
+   private renderMarkers(markers: readonly { pct: number; x: number }[]): void {
+     this.markerEls.forEach((m, i) => {
+diff --git a/src/arena/scenery-draw.test.ts b/src/arena/scenery-draw.test.ts
+index 8dd1c7e..cc27c4f 100644
+--- a/src/arena/scenery-draw.test.ts
++++ b/src/arena/scenery-draw.test.ts
+@@ -194,3 +194,54 @@ describe('WI-20261222-01 canvas rims (AC-FE-08 a, FR-188, A-566)', () => {
+     for (const c of [0.02, 0.1, 0.5, 0.99]) expect(rims(NORMAL, c)).toEqual([]); // not S2: the egret's shade is the same lavender
+   });
+ });
++
++describe('the sleigh on the scenery graphics (WI-20261223-01 AC-FE-04)', () => {
++  it('AC-FE-04: drawn on the scenery graphics (depth 0, below the sprites at 10+), after the sky and before the fir trees', () => {
++    expect(arenaSource).toMatch(/this\.scenery = this\.add\.graphics\(\)\.setDepth\(0\)/);
++    expect(arenaSource).toMatch(/setDepth\(10 \+ i \/ POOL\)/);
++    const xmas = themeById('christmas')!;
++    const t = { ...xmas, parts: { ...xmas.parts, sleigh: true } };
++    const { g, fills } = recorder();
++    const out = drawScenery(g, { center: 0.3, span: 0.05 }, false, 0, 'checker', 0, false, t, 10_000, 60);
++    expect(out.sleigh).not.toBeNull();
++    const D = t.decorColors!;
++    const firstSleigh = fills.findIndex((f) => f.c === hex(D.santa));
++    const firstTree = fills.findIndex((f) => f.c === hex(D.tree) && f.y + f.h <= FENCE_TOP + 0.01 && f.y > 100);
++    const lastSky = fills.map((f) => f.y === 48 && f.w === W).lastIndexOf(true);
++    expect(firstSleigh).toBeGreaterThan(lastSky);
++    if (t.decor.trees) expect(firstSleigh).toBeLessThan(firstTree);
++  });
++});
++
++describe('track banners (WI-20261223-01 AC-FE-06)', () => {
++  const xmas = themeById('christmas')!;
++  const on = { ...xmas, parts: { ...xmas.parts, greeting: true } };
++  const off = { ...xmas, parts: { ...xmas.parts, greeting: false } };
++  const run = (t: typeof xmas, center: number) => {
++    const { g, fills } = recorder();
++    const out = drawScenery(g, { center, span: 0.05 }, true, 0, 'checker', 0, false, t);
++    return { fills: fills.slice(), out };
++  };
++  it('AC-FE-06: a board on two posts at 25% and at 75%, returned like the arches, on the arch chips\' row', () => {
++    for (const pct of [25, 75]) {
++      const { fills, out } = run(on, pct / 100);
++      expect(out.banners.map((b) => b.pct)).toEqual([pct]);
++      const b = out.banners[0]!;
++      expect(b.x).toBeCloseTo(W * 0.4, 0); // the camera keeps the view centre at 40% of the stage
++      expect(b.y).toBeCloseTo((112 * 720) / 1080);
++      const board = fills.filter((f) => f.c === hex(xmas.decorColors!.banner) && f.w === 128);
++      expect(board).toHaveLength(1);
++      expect(board[0]!.y).toBeCloseTo(b.y);
++      const posts = fills.filter((f) => f.c === hex(xmas.decorColors!.post) && f.y === b.y && f.y + f.h >= FENCE_TOP);
++      expect(posts.map((f) => Math.round(f.x + f.w / 2 - b.x)).sort((p, q) => p - q)).toEqual([-60, 60]);
++    }
++    expect(run(on, 0.5).out.banners).toEqual([]);
++  });
++  it('AC-FE-06: with greeting off no board is drawn and none is returned', () => {
++    for (const c of [0.25, 0.75]) {
++      const { fills, out } = run(off, c);
++      expect(out.banners).toEqual([]);
++      expect(fills.filter((f) => f.w === 128 && f.c === hex(xmas.decorColors!.banner))).toEqual([]);
++    }
++  });
++});
+diff --git a/src/arena/scenery-draw.ts b/src/arena/scenery-draw.ts
+index 342c2b7..3916e1b 100644
+--- a/src/arena/scenery-draw.ts
++++ b/src/arena/scenery-draw.ts
+@@ -5,7 +5,7 @@
+ import type Phaser from 'phaser';
+ import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
+ import { normalTheme, type Theme } from '../styles/themes';
+-import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
++import { BANNER_W, dressArch, drawBackProps, drawBanner, drawBigTree, drawEveSky, drawForeProps, drawFlakes, drawLights, drawSleigh, drawStars, drawTrees, sleighAt, SLEIGH_H, SLEIGH_W, type Geo } from './decor';
+ import { ambientAt, anchorsIn, type Ambient } from './ambient';
+ import { baselineY, ROWS } from './draw';
+ import { screenX, worldAt, type View } from './camera';
+@@ -80,6 +80,16 @@ function themed(t: Theme): { pal: Record<Setting, Pal>; c: Colors } {
+ let PAL = themed(normalTheme()).pal;
+ /** FR-182: the snow-cap colour while the theme's `snowCaps` is on, else null (no call is made, so Normal draws as before). */
+ let CAP: number | null = null;
++/** WI-20261223-01 FR-192: the lit-window colour while `eveSky` is on, else null (no call, so the drawing is version 12's). */
++let WIN: number | null = null;
++
++/** A lit window, clipped like the building it sits on; the fill goes back to `restore` for the caller's loop. */
++function lit(g: G, x: number, y: number, w: number, h: number, xa: number, xb: number, restore?: number): void {
++  if (WIN === null) return;
++  g.fillStyle(WIN);
++  rect(g, x, y, w, h, xa, xb);
++  if (restore !== undefined) g.fillStyle(restore);
++}
+ 
+ /** A snow cap one scenery px tall on top of a shape, clipped like it; the fill goes back to `restore` for the caller's loop. */
+ function cap(g: G, x: number, y: number, w: number, xa: number, xb: number, restore?: number): void {
+@@ -155,6 +165,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
+     rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
+     cap(g, x - px * 10, SKY_END - px * 10, px * 20, xa, xb);
++    for (const dx of [-8, -1, 6]) lit(g, x + px * dx, SKY_END - px * 6, px * 2, px, xa, xb); // three openings under the roof
+   });
+   const stripH = TRACK_TOP - SKY_END;
+   g.fillStyle(n(P.ground[0]));
+@@ -173,6 +184,8 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
+     }
+     g.fillStyle(bark);
+     rect(g, x + px * 6, y + px * 8, px * 3, px * 4, xa, xb);
++    lit(g, x + px * 2, y + px * 8, px * 2, px * 2, xa, xb); // two windows either side of the door
++    lit(g, x + px * 12, y + px * 8, px * 2, px * 2, xa, xb);
+   });
+   // the banyan (0.5): a wide crown on a thick trunk with aerial roots, rising above the fence line into the sky
+   cells(p.near + 260, 520, xa, xb, px * 14, px * 14, (x) => {
+@@ -236,6 +249,8 @@ function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
+       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
+       rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
+       cap(g, x + px, SKY_END - h * px * 0.5 - px * 2, px * (step - 2), xa, xb, color);
++      // the front roof row: one window per block, lit by its world cell so the pattern never jumps (design spec)
++      if (step === 6 && mod(k, 3) !== 0) lit(g, x + px * 2.5, SKY_END - h * px * 0.5 + px * 1.5, px, px, xa, xb, color);
+     });
+   }
+   const stripH = TRACK_TOP - SKY_END;
+@@ -499,6 +514,26 @@ function drawBridge(g: G, x: number): void {
+   g.fillRect(x - half - px, AREA.y0 + px * 6, half * 2 + px * 2, px * 2);
+ }
+ 
++/** WI-20261223-01 FAQ Q-07: the one number the sleigh reads from the snapshot, elapsed race ms while RACING (BR-31). */
++export const elapsedOf = (snap: { state: string; clockSeconds: number | null; remainingMs: number }): number | null =>
++  snap.state === 'RACING' && snap.clockSeconds !== null ? snap.clockSeconds * 1000 - snap.remainingMs : null;
++
++export interface StageBox {
++  x: number;
++  y: number;
++  width: number;
++  height: number;
++}
++export interface Scenery {
++  markers: { pct: number; x: number }[];
++  plan: JourneyPlan;
++  arches: { kind: 'start' | 'finish'; x: number; y: number }[];
++  /** WI-20261223-01 AC-FE-04: the sleigh's box this frame, or null. */
++  sleigh: StageBox | null;
++  /** AC-FE-06: the track banners whose centre is in view, where their greeting chips hang (like `arches`). */
++  banners: { pct: 25 | 75; x: number; y: number }[];
++}
++
+ /**
+  * FR-62, A-182, FR-90 to FR-95: the sky (lerped across a blend), the far, strip and tall-prop layers of the setting
+  * pair (the next one entering from the right with a hash-dithered edge), the ambient details, the fence at track speed in
+@@ -515,13 +550,19 @@ export function drawScenery(
+   confetti = false,
+   /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
+   theme: Theme = normalTheme(),
+-): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
++  /** WI-20261223-01 FR-190, FAQ Q-07: elapsed race ms while RACING, else null; the sleigh's only clock (BR-31). */
++  elapsedMs: number | null = null,
++  /** The race clock, so the sleigh knows its passes (A-569). */
++  clockSeconds = 60,
++): Scenery {
+   const T = themed(theme);
+   PAL = T.pal;
+   const C = T.c;
+   const D = theme.decorColors;
+   const on = (k: keyof Theme['decor']) => theme.decor[k] && D !== null;
+   CAP = on('snowCaps') ? hex(D!.snow) : null;
++  const part = (k: keyof Theme['parts']) => theme.parts[k] && D !== null;
++  WIN = part('eveSky') ? hex(D!.window) : null;
+   const p = planScenery(view, AREA, reduced, travel);
+   const plan = planJourney(view, reduced);
+   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
+@@ -535,6 +576,7 @@ export function drawScenery(
+     g.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
+   }
+   if (on('stars')) drawStars(g, p.far, GEO, D!);
++  if (part('eveSky')) drawEveSky(g, D!); // FR-191: fixed on the stage, behind the far layers
+   // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
+   // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
+   const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
+@@ -563,7 +605,15 @@ export function drawScenery(
+     }
+   }
+   drawDetails(g, plan, p, front, phaseMs);
++  // FR-196: in front of the far layers, behind the trees, boards and sprites (design spec draw order)
++  const sleighPos = part('sleigh') ? sleighAt(elapsedMs, clockSeconds, reduced) : null;
++  if (sleighPos) drawSleigh(g, sleighPos, reduced ? 0 : Math.floor((elapsedMs ?? 0) / 150) % 2, D!);
+   if (on('trees')) drawTrees(g, p.near, GEO, D!);
++  if (part('props')) {
++    drawBackProps(g, p.near, GEO, D!); // FR-195: on the fence line, behind the fence
++    const fx = screenX(1, view, AREA.x0, AREA.w);
++    if (fx > -CONFETTI_REACH && fx < W + CONFETTI_REACH) drawBigTree(g, fx, GEO, D!); // drawn whenever the arch is
++  }
+   // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
+   const run = (8 * 720) / 1080;
+   const fenceShift = mod(p.fence, 40);
+@@ -593,6 +643,7 @@ export function drawScenery(
+     g.fillStyle(C.flower).fillRect(x - px * 2, BAND_Y - px * 5, px, px).fillRect(x + px * 5, BAND_Y - px * 4, px, px);
+     g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
+   }
++  if (part('props')) drawForeProps(g, p.fore, GEO, D!); // presents and candy canes, below TRACK_END
+   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
+   for (const m of p.markers) {
+     g.fillStyle(C.laneLine, 0.7).fillRect(m.x, TRACK_TOP, 2, TRACK_END - TRACK_TOP);
+@@ -615,6 +666,15 @@ export function drawScenery(
+     }
+     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
+   }
++  // FR-193, A-572: the track banners at 25% and 75%, drawn while any part of them is on screen
++  const banners: Scenery['banners'] = [];
++  if (part('greeting')) {
++    for (const pct of [25, 75] as const) {
++      const bx = screenX(pct / 100, view, AREA.x0, AREA.w);
++      if (bx > -BANNER_W / 2 - 70 && bx < W + BANNER_W / 2 + 70) drawBanner(g, bx, ARCH_TOP, GEO, theme.tagRim ? COLOR.muted : null, COLOR.plate, D!);
++      if (bx >= 0 && bx <= W) banners.push({ pct, x: bx, y: ARCH_TOP });
++    }
++  }
+   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, TRACK_TOP, px * 2, TRACK_END - TRACK_TOP);
+   if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.signal).fillRect(p.finishX - px / 2, TRACK_TOP, px, TRACK_END - TRACK_TOP);
+   else if (p.finishX !== null && finishLook === 'checker') {
+@@ -624,5 +684,5 @@ export function drawScenery(
+     }
+   }
+   if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!); // FR-185: last, below the sprites and tags
+-  return { markers: p.markers, plan, arches };
++  return { markers: p.markers, plan, arches, banners, sleigh: sleighPos && { x: sleighPos.x, y: sleighPos.y, width: SLEIGH_W, height: SLEIGH_H } };
+ }
+diff --git a/src/styles/app.css b/src/styles/app.css
+index 626b548..c0fff47 100644
+--- a/src/styles/app.css
++++ b/src/styles/app.css
+@@ -1347,3 +1347,40 @@ input[type='search']::-webkit-search-cancel-button {
+   height: 128px;
+   image-rendering: pixelated;
+ }
++
++/* WI-20261223-01 (A-600, design spec "Screens and states", type.greeting-line): a theme's greeting line, on the plate in
++   the setup header's right half and at the right of the podium and results title rows. Its colour comes from the theme. */
++.greeting-line {
++  position: absolute;
++  margin: 0;
++  font: 700 24px/1.15 var(--font-display);
++  letter-spacing: 0.01em;
++  white-space: nowrap;
++  z-index: 1;
++}
++.greeting-setup {
++  top: 16px;
++  right: 404px;
++}
++.greeting-podium,
++.greeting-results {
++  top: 22px;
++  right: 32px;
++}
++
++/* WI-20261223-01 FR-198 to FR-200, FR-203 (direction A, Đêm làng): the screen décor, one still layer that takes no
++   pointer events. Podium and results: under every other part of the stage (the stage's transform makes it a stacking
++   context, so -1 sits above the stage's own plate). Setup: inside the header band, clipped to it. */
++.screen-decor {
++  position: absolute;
++  inset: 0;
++  overflow: hidden;
++  pointer-events: none;
++  z-index: -1;
++}
++.screen-decor svg {
++  display: block;
++}
++.app-top > .screen-decor {
++  z-index: auto;
++}
+diff --git a/src/styles/themes.test.ts b/src/styles/themes.test.ts
+index 08cac3c..5224881 100644
+--- a/src/styles/themes.test.ts
++++ b/src/styles/themes.test.ts
+@@ -1,11 +1,12 @@
+ import { describe, expect, it } from 'vitest';
+ import { existsSync, readFileSync } from 'node:fs';
+ import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
++import suiteGate from '../../docs/delivery/WI-20261223-01/suite-gate.md?raw';
+ import { COLOR } from '../arena/scenery-draw';
+ import { SCENE, hex } from './scene';
+-import { defaultTheme, THEMES, themeById } from './themes';
++import { defaultTheme, THEMES, themeById, withoutParts, type Wording } from './themes';
+ 
+-const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim'];
++const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording'];
+ const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
+ 
+ describe('theme list (WI-20261222-01)', () => {
+@@ -39,6 +40,52 @@ describe('theme list (WI-20261222-01)', () => {
+   });
+ });
+ 
++const PARTS = ['sleigh', 'eveSky', 'greeting', 'props', 'setupDecor', 'podiumDecor', 'resultsDecor', 'wording'];
++/** The version 12 decoration colours (WI-20261222-01); every other decorColors value is new in WI-20261223-01. */
++const V12 = ['snow', 'star', 'tree', 'trunk', 'lights', 'garland', 'bow'];
++const WORDS = ['new_race', 'deal', 'podium', 'race_again', 'setup_title'];
++
++describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
++  const xmas = themeById('christmas')!;
++  const normal = themeById('normal')!;
++  it('AC-FE-02 a: every theme has the 8 part switches, a greeting { en, vi } or null and wording or null', () => {
++    for (const t of THEMES) {
++      expect(Object.keys(t.parts).sort()).toEqual([...PARTS].sort());
++      if (t.greeting) expect(Object.keys(t.greeting).sort()).toEqual(['en', 'vi']);
++      if (t.wording) for (const l of ['en', 'vi'] as const) expect(Object.keys(t.wording[l]).sort()).toEqual([...WORDS].sort());
++    }
++    // a missing key in either language is a type error (checked by pnpm typecheck)
++    // @ts-expect-error deal missing in vi
++    const bad: Wording = { en: { setup_title: '', deal: '', podium: '', race_again: '', new_race: '' }, vi: { setup_title: '', podium: '', race_again: '', new_race: '' } };
++    expect(bad).toBeTruthy();
++  });
++  it('AC-FE-02 b: Normal has every part off and no greeting or wording', () => {
++    expect(Object.values(normal.parts).some(Boolean)).toBe(false);
++    expect(normal.greeting).toBeNull();
++    expect(normal.wording).toBeNull();
++  });
++  it('AC-FE-02 c: Christmas rewords exactly the 5 keys with the design spec words, and greets in EN and VI (Q-133)', () => {
++    expect(xmas.wording).toEqual({
++      en: { setup_title: 'Christmas race setup', deal: 'Deal the Christmas roles', podium: 'Christmas podium', race_again: 'Race again for Christmas', new_race: 'New Christmas race' },
++      vi: { setup_title: 'Thiết lập cuộc đua Giáng Sinh', deal: 'Chia vai Giáng Sinh', podium: 'Bục trao giải Giáng Sinh', race_again: 'Đua lại mừng Giáng Sinh', new_race: 'Cuộc đua Giáng Sinh mới' },
++    });
++    expect(xmas.greeting).toEqual({ en: 'Merry Christmas', vi: 'Giáng Sinh an lành' });
++  });
++  it('AC-FE-02 (A-614): ?parts=-key switches listed parts off on a copy; it never switches one on', () => {
++    const t = withoutParts(xmas, '?seed=7&parts=-sleigh,-props,greeting,-nope');
++    expect(t.parts).toEqual({ ...xmas.parts, sleigh: false, props: false });
++    expect(t).not.toBe(xmas);
++    expect(xmas.parts.sleigh).toBe(true);
++    expect(withoutParts(xmas, '?seed=7')).toBe(xmas);
++    expect(withoutParts(normal, '?parts=sleigh,+greeting').parts).toEqual(normal.parts);
++  });
++  it('AC-FE-02 d: no new colour is the signal yellow #FFD23F (R-019)', () => {
++    const fresh = Object.entries(xmas.decorColors!).filter(([k]) => !V12.includes(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]) as string[]);
++    expect(fresh.length).toBeGreaterThanOrEqual(20);
++    for (const c of fresh) expect(hex(c)).not.toBe(0xffd23f);
++  });
++});
++
+ declare const process: { env: Record<string, string | undefined> };
+ const text = (p: string) => new TextDecoder().decode(readFileSync(p));
+ /**
+@@ -93,3 +140,29 @@ describe('landscape gate record (AC-FE-26, FR-187)', () => {
+     expect('… "Approve 3 parts" …').not.toContain('"Approve all 4 parts (Recommended)"');
+   });
+ });
++
++describe('suite gate record (WI-20261223-01 AC-FE-22, FR-205)', () => {
++  const rows = suiteGate
++    .split('\n')
++    .filter((l) => /^\| (?!Part|---)/.test(l))
++    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
++  const xmas = themeById('christmas')!;
++  const closed = /^Status: closed$/m.test(suiteGate);
++
++  it('AC-FE-22: the record lists the 8 parts once each, approved with a quote, not approved, or pending', () => {
++    expect(rows.map((r) => r[1]).sort()).toEqual(Object.keys(xmas.parts).sort());
++    for (const [part, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : ['not approved', 'pending'].includes(status!), part).toBe(true);
++  });
++
++  it("AC-FE-22: an approved part's quote is verbatim in handoff.md; a part not approved has its switch off", () => {
++    const handoff = text(handoffPath());
++    for (const [part, key, status, quote] of rows) {
++      if (status === 'approved') expect(handoff, `${part}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
++      if (status === 'not approved') expect(xmas.parts[key as keyof typeof xmas.parts], `${part} off`).toBe(false);
++    }
++  });
++
++  it.runIf(closed)('AC-FE-22: once the gate is closed (T-FE-16) no row is pending', () => {
++    expect(rows.filter((r) => r[2] === 'pending').map((r) => r[0])).toEqual([]);
++  });
++});
+diff --git a/src/styles/themes.ts b/src/styles/themes.ts
+index 5dd6f82..9641ab8 100644
+--- a/src/styles/themes.ts
++++ b/src/styles/themes.ts
+@@ -22,8 +22,49 @@ export interface DecorColors {
+   lights: readonly string[];
+   garland: string;
+   bow: string;
++  /** WI-20261223-01 (design spec Tokens): the moon and its craters, the bright star, lit windows. */
++  moon: string;
++  moonShade: string;
++  brightStar: string;
++  window: string;
++  /** The sleigh group: body, runners and bells (brass), Santa's suit, trim, face and sack, the reindeer. */
++  sleigh: string;
++  brass: string;
++  santa: string;
++  trim: string;
++  face: string;
++  sack: string;
++  reindeer: string;
++  antler: string;
++  harness: string;
++  /** Track banners: the green board (and greeting chip plate), its gold edge and posts. */
++  banner: string;
++  bannerEdge: string;
++  post: string;
++  /** Props: snowman nose and eyes, present boxes, candy-cane and ornament colours. */
++  carrot: string;
++  coal: string;
++  presents: readonly string[];
++  cane: string;
++  ornament: string;
+ }
+ 
++/** WI-20261223-01 FR-204: the 8 parts, each switched on or off alone in the theme entry. */
++export interface PartSwitches {
++  sleigh: boolean;
++  eveSky: boolean;
++  greeting: boolean;
++  props: boolean;
++  setupDecor: boolean;
++  podiumDecor: boolean;
++  resultsDecor: boolean;
++  wording: boolean;
++}
++
++/** FR-201, Q-132: exactly these keys may be reworded by a theme; a missing key in either language fails typecheck. */
++export type WordKey = 'setup_title' | 'deal' | 'podium' | 'race_again' | 'new_race';
++export type Wording = Record<'en' | 'vi', Record<WordKey, string>>;
++
+ export interface Theme {
+   id: string;
+   label: { en: string; vi: string };
+@@ -38,9 +79,15 @@ export interface Theme {
+   decorColors: DecorColors | null;
+   /** FR-188: a 1 px #C9C3EE rim on tags, chips and mark plates. */
+   tagRim: boolean;
++  /** WI-20261223-01 FR-204: every part off for Normal. */
++  parts: PartSwitches;
++  /** Q-133: shown in the interface language; null when the theme has none. */
++  greeting: { en: string; vi: string } | null;
++  wording: Wording | null;
+ }
+ 
+ export const NORMAL_FOLDER = 'art/sprites';
++const PARTS_OFF: PartSwitches = { sleigh: false, eveSky: false, greeting: false, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
+ const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
+ 
+ const NORMAL: Theme = {
+@@ -53,6 +100,9 @@ const NORMAL: Theme = {
+   decor: OFF,
+   decorColors: null,
+   tagRim: false,
++  parts: PARTS_OFF,
++  greeting: null,
++  wording: null,
+ };
+ 
+ /** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */
+@@ -70,8 +120,20 @@ const CHRISTMAS: Theme = {
+   ],
+   colors: { treeDark: '#1E4A32', tree: '#24563A', flower: '#E8404A', fence: '#5E3E2C', field: '#E6ECF4', road: '#AEB8C8', roadDark: '#9EA9BB', speck: '#8693A8', laneLine: '#E4EAF2' },
+   decor: { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true },
+-  decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A' },
++  decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A',
++    moon: '#F4EFD8', moonShade: '#D9D2B4', brightStar: '#FFF6D6', window: '#F2A54A',
++    sleigh: '#B3262B', brass: '#C9A24A', santa: '#C42B2B', trim: '#F4F8FF', face: '#E8B89A', sack: '#5A3A26', reindeer: '#8A5A3C', antler: '#D8C3A0', harness: '#3A1E14',
++    banner: '#1E5A36', bannerEdge: '#E8B04A', post: '#5E3A26',
++    carrot: '#A8521A', coal: '#2A2233', presents: ['#C0392B', '#2E7D4F', '#3A5BA0'], cane: '#C42B2B', ornament: '#6FC0FF' },
+   tagRim: true,
++  // A-613: every part on while building, so each can be tested and shown at the gate; T-FE-16 sets them from the gate
++  parts: { sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true },
++  greeting: { en: 'Merry Christmas', vi: 'Giáng Sinh an lành' },
++  // Q-132 as polished by the design spec's wording table (A-585: word for word)
++  wording: {
++    en: { setup_title: 'Christmas race setup', deal: 'Deal the Christmas roles', podium: 'Christmas podium', race_again: 'Race again for Christmas', new_race: 'New Christmas race' },
++    vi: { setup_title: 'Thiết lập cuộc đua Giáng Sinh', deal: 'Chia vai Giáng Sinh', podium: 'Bục trao giải Giáng Sinh', race_again: 'Đua lại mừng Giáng Sinh', new_race: 'Cuộc đua Giáng Sinh mới' },
++  },
+ };
+ 
+ export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS];
+@@ -79,3 +141,14 @@ export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS];
+ export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
+ export const defaultTheme = (): Theme => THEMES.find((t) => t.isDefault)!;
+ export const normalTheme = (): Theme => NORMAL;
++
++/**
++ * A-614: the debug `?parts=-<key>,…` query for e2e off-cases, read like `?seed=`: each listed part is switched off on a
++ * copy of the theme. It can never switch a part on; anything else in the list is ignored (R-016: it writes nothing).
++ */
++export function withoutParts(theme: Theme, search: string): Theme {
++  const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
++  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof PartSwitches => k in theme.parts);
++  if (keys.length === 0) return theme;
++  return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };
++}

@@ -18,7 +18,9 @@ const [ITEM, AC, NFR] = !process.env.PERF_REPORT
   ? ['WI-20261204-05', 'AC-FE-18', 'NFR-01']
   : process.env.PERF_REPORT.includes('WI-20261223-02')
     ? ['WI-20261223-02', process.env.PILOT_FILL ? 'AC-FE-19' : 'AC-FE-11', 'NFR-102']
-    : ['WI-20261222-01', 'AC-FE-13', 'NFR-79'];
+    : process.env.PERF_REPORT.includes('WI-20261223-01')
+      ? ['WI-20261223-01', 'AC-FE-14 a', 'NFR-89'] // Christmas, the default, with every part its entry has on
+      : ['WI-20261222-01', 'AC-FE-13', 'NFR-79'];
 /** WI-20261223-02 FAQ Q-08: the theme picked on Setup before each race; unset keeps the date default. */
 const PERF_THEME = process.env.PERF_THEME;
 /**

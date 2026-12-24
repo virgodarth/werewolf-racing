@@ -210,7 +210,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
   }
 
   return {
-    /** FR-269: a pick. A theme with no ornaments (Normal, Christmas) loads nothing and every setting is `normal`. */
+    /** FR-269: a pick. A theme with no ornaments loads nothing and every setting is `normal`. */
     load(theme: Theme): Promise<void> {
       dropAll();
       gen++;

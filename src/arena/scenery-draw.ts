@@ -5,7 +5,7 @@
 import type Phaser from 'phaser';
 import { hex, SCENE, SCENERY_COLORS, type SettingPalette } from '../styles/scene';
 import { normalTheme, type Theme } from '../styles/themes';
-import { dressArch, drawFlakes, drawLights, drawStars, drawTrees, type Geo } from './decor';
+import { BANNER_W, dressArch, drawBackProps, drawBanner, drawBigTree, drawEveSky, drawForeProps, drawFlakes, drawLights, drawSleigh, drawStars, drawTrees, sleighAt, SLEIGH_H, SLEIGH_W, type Geo } from './decor';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, LOWERED, ROWS } from './draw';
 import { screenX, worldAt, type View } from './camera';
@@ -87,6 +87,16 @@ function themed(t: Theme): { pal: Record<Setting, Pal>; c: Colors } {
 let PAL = themed(normalTheme()).pal;
 /** FR-182: the snow-cap colour while the theme's `snowCaps` is on, else null (no call is made, so Normal draws as before). */
 let CAP: number | null = null;
+/** WI-20261223-01 FR-192: the lit-window colour while `eveSky` is on, else null (no call, so the drawing is version 12's). */
+let WIN: number | null = null;
+
+/** A lit window, clipped like the building it sits on; the fill goes back to `restore` for the caller's loop. */
+function lit(g: G, x: number, y: number, w: number, h: number, xa: number, xb: number, restore?: number): void {
+  if (WIN === null) return;
+  g.fillStyle(WIN);
+  rect(g, x, y, w, h, xa, xb);
+  if (restore !== undefined) g.fillStyle(restore);
+}
 
 /** A snow cap one scenery px tall on top of a shape, clipped like it; the fill goes back to `restore` for the caller's loop. */
 function cap(g: G, x: number, y: number, w: number, xa: number, xb: number, restore?: number): void {
@@ -162,6 +172,7 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     rect(g, x - px * 16, SKY_END - px * 8, px * 2, px, xa, xb);
     rect(g, x + px * 14, SKY_END - px * 8, px * 2, px, xa, xb);
     cap(g, x - px * 10, SKY_END - px * 10, px * 20, xa, xb);
+    for (const dx of [-8, -1, 6]) lit(g, x + px * dx, SKY_END - px * 6, px * 2, px, xa, xb); // three openings under the roof
   });
   const stripH = TRACK_TOP - SKY_END;
   g.fillStyle(n(P.ground[0]));
@@ -180,6 +191,8 @@ function drawS1(g: G, p: SceneryPlan, xa: number, xb: number): void {
     }
     g.fillStyle(bark);
     rect(g, x + px * 6, y + px * 8, px * 3, px * 4, xa, xb);
+    lit(g, x + px * 2, y + px * 8, px * 2, px * 2, xa, xb); // two windows either side of the door
+    lit(g, x + px * 12, y + px * 8, px * 2, px * 2, xa, xb);
   });
   // the banyan (0.5): a wide crown on a thick trunk with aerial roots, rising above the fence line into the sky
   cells(p.near + 260, 520, xa, xb, px * 14, px * 14, (x) => {
@@ -243,6 +256,8 @@ function drawS5(g: G, p: SceneryPlan, xa: number, xb: number): void {
       rect(g, x, SKY_END - h * px * 0.5, px * step, h * px * 0.5, xa, xb);
       rect(g, x + px, SKY_END - h * px * 0.5 - px, px * (step - 2), px, xa, xb);
       cap(g, x + px, SKY_END - h * px * 0.5 - px * 2, px * (step - 2), xa, xb, color);
+      // the front roof row: one window per block, lit by its world cell so the pattern never jumps (design spec)
+      if (step === 6 && mod(k, 3) !== 0) lit(g, x + px * 2.5, SKY_END - h * px * 0.5 + px * 1.5, px, px, xa, xb, color);
     });
   }
   const stripH = TRACK_TOP - SKY_END;
@@ -506,6 +521,26 @@ function drawBridge(g: G, x: number): void {
   g.fillRect(x - half - px, AREA.y0 + px * 6, half * 2 + px * 2, px * 2);
 }
 
+/** WI-20261223-01 FAQ Q-07: the one number the sleigh reads from the snapshot, elapsed race ms while RACING (BR-31). */
+export const elapsedOf = (snap: { state: string; clockSeconds: number | null; remainingMs: number }): number | null =>
+  snap.state === 'RACING' && snap.clockSeconds !== null ? snap.clockSeconds * 1000 - snap.remainingMs : null;
+
+export interface StageBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface Scenery {
+  markers: { pct: number; x: number }[];
+  plan: JourneyPlan;
+  arches: { kind: 'start' | 'finish'; x: number; y: number }[];
+  /** WI-20261223-01 AC-FE-04: the sleigh's box this frame, or null. */
+  sleigh: StageBox | null;
+  /** AC-FE-06: the track banners whose centre is in view, where their greeting chips hang (like `arches`). */
+  banners: { pct: 25 | 75; x: number; y: number }[];
+}
+
 /**
  * FR-62, A-182, FR-90 to FR-95: the sky (lerped across a blend), the far, strip and tall-prop layers of the setting
  * pair (the next one entering from the right with a hash-dithered edge), the ambient details, the fence at track speed in
@@ -522,6 +557,10 @@ export function drawScenery(
   confetti = false,
   /** WI-20261222-01 FR-186: the palettes and scenery colours (Normal: today's look). */
   theme: Theme = normalTheme(),
+  /** WI-20261223-01 FR-190, FAQ Q-07: elapsed race ms while RACING, else null; the sleigh's only clock (BR-31). */
+  elapsedMs: number | null = null,
+  /** The race clock, so the sleigh knows its passes (A-569). */
+  clockSeconds = 60,
   /**
    * WI-20261223-02 FR-263: image layers draw the sky, settings, fence and foreground (layer-draw.ts), so this draws
    * only the track, lane lines, markers, bridge, arches and lines, in the theme's colours.
@@ -532,13 +571,15 @@ export function drawScenery(
    * to; the arena squashes it by LANDSCAPE_SQUASH. Without it everything draws on `g`, as before.
    */
   land: G | null = null,
-): { markers: { pct: number; x: number }[]; plan: JourneyPlan; arches: { kind: 'start' | 'finish'; x: number; y: number }[] } {
+): Scenery {
   const T = themed(theme);
   PAL = T.pal;
   const C = T.c;
   const D = theme.decorColors;
   const on = (k: keyof Theme['decor']) => theme.decor[k] && D !== null;
   CAP = on('snowCaps') ? hex(D!.snow) : null;
+  const part = (k: keyof Theme['parts']) => theme.parts[k] && D !== null;
+  WIN = part('eveSky') ? hex(D!.window) : null;
   const p = planScenery(view, AREA, reduced, travel);
   const plan = planJourney(view, reduced);
   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
@@ -549,6 +590,8 @@ export function drawScenery(
   const Lg = low && land ? land : g;
   if (Lg !== g) Lg.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
+  // FR-196: in front of the far layers, behind the trees, boards and sprites (design spec draw order)
+  const sleighPos = !layered && part('sleigh') ? sleighAt(elapsedMs, clockSeconds, reduced) : null;
   if (!layered) {
     // sky: three bands, lerped by the blend weight
     const bandH = (SKY_END - AREA.y0) / 3;
@@ -557,6 +600,7 @@ export function drawScenery(
       Lg.fillRect(0, AREA.y0 + b * bandH, W, bandH + 1);
     }
     if (on('stars')) drawStars(Lg, p.far, GEO, D!);
+    if (part('eveSky')) drawEveSky(Lg, D!); // FR-191: fixed on the stage, behind the far layers
     // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
     // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
     const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
@@ -585,7 +629,13 @@ export function drawScenery(
       }
     }
     drawDetails(Lg, plan, p, front, phaseMs);
+    if (sleighPos) drawSleigh(Lg, sleighPos, reduced ? 0 : Math.floor((elapsedMs ?? 0) / 150) % 2, D!);
     if (on('trees')) drawTrees(Lg, p.near, GEO, D!);
+    if (part('props')) {
+      drawBackProps(Lg, p.near, GEO, D!); // FR-195: on the fence line, behind the fence
+      const fx = screenX(1, view, AREA.x0, AREA.w);
+      if (fx > -CONFETTI_REACH && fx < W + CONFETTI_REACH) drawBigTree(Lg, fx, GEO, D!); // drawn whenever the arch is
+    }
     // the fence at track speed (A-335): each 8-px run (1080p) takes its own world position's setting
     const run = (8 * 720) / 1080;
     const fenceShift = mod(p.fence, 40);
@@ -628,6 +678,7 @@ export function drawScenery(
       g.fillStyle(C.tree).fillRect(x + 100, TRACK_END + px * 4, px, px * 2).fillRect(x + 104, TRACK_END + px * 3, px, px * 3);
     }
   }
+  if (part('props')) drawForeProps(g, p.fore, GEO, D!); // presents and candy canes, below TRACK_END
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
     g.fillStyle(C.laneLine, 0.7).fillRect(m.x, top, 2, TRACK_END - top);
@@ -650,6 +701,18 @@ export function drawScenery(
     }
     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
   }
+  // FR-193, A-572: the track banners at 25% and 75%, drawn while any part of them is on screen; WI-20261223-02 FR-224:
+  // under New Year the board is ny.chip, edged in gold, its posts down to the lowered fence
+  const banners: Scenery['banners'] = [];
+  const bannerColors = D ?? (theme.ornament && { banner: theme.ornament.chip, bannerEdge: theme.ornament.gold, post: theme.ornament.outline, bow: theme.ornament.red });
+  if (theme.parts.greeting && bannerColors) {
+    const geo = low ? { ...GEO, fenceTop: top - px * 5 } : GEO;
+    for (const pct of [25, 75] as const) {
+      const bx = screenX(pct / 100, view, AREA.x0, AREA.w);
+      if (bx > -BANNER_W / 2 - 70 && bx < W + BANNER_W / 2 + 70) drawBanner(g, bx, ARCH_TOP, geo, theme.tagRim ? COLOR.muted : null, COLOR.plate, bannerColors);
+      if (bx >= 0 && bx <= W) banners.push({ pct, x: bx, y: ARCH_TOP });
+    }
+  }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, top, px * 2, TRACK_END - top);
   if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.signal).fillRect(p.finishX - px / 2, top, px, TRACK_END - top);
   else if (p.finishX !== null && finishLook === 'checker') {
@@ -659,5 +722,5 @@ export function drawScenery(
     }
   }
   if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!); // FR-185: last, below the sprites and tags
-  return { markers: p.markers, plan, arches };
+  return { markers: p.markers, plan, arches, banners, sleigh: sleighPos && { x: sleighPos.x, y: sleighPos.y, width: SLEIGH_W, height: SLEIGH_H } };
 }

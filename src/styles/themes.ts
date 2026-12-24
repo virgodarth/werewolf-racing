@@ -22,11 +22,36 @@ export interface DecorColors {
   lights: readonly string[];
   garland: string;
   bow: string;
+  /** WI-20261223-01 (design spec Tokens): the moon and its craters, the bright star, lit windows. */
+  moon: string;
+  moonShade: string;
+  brightStar: string;
+  window: string;
+  /** The sleigh group: body, runners and bells (brass), Santa's suit, trim, face and sack, the reindeer. */
+  sleigh: string;
+  brass: string;
+  santa: string;
+  trim: string;
+  face: string;
+  sack: string;
+  reindeer: string;
+  antler: string;
+  harness: string;
+  /** Track banners: the green board (and greeting chip plate), its gold edge and posts. */
+  banner: string;
+  bannerEdge: string;
+  post: string;
+  /** Props: snowman nose and eyes, present boxes, candy-cane and ornament colours. */
+  carrot: string;
+  coal: string;
+  presents: readonly string[];
+  cane: string;
+  ornament: string;
 }
 
 /**
  * WI-20261223-02 FR-270 to FR-279, FR-285: the Tết market's animation switches (design spec "Animations"). False in
- * Normal and Christmas. Version 13's `parts` gains these keys at T-FE-12.
+ * Normal and Christmas; joined to version 13's `parts` (T-FE-12).
  */
 export interface ThemeParts {
   crowd: boolean;
@@ -52,11 +77,29 @@ export interface Ornament {
   red: string;
   ivory: string;
   outline: string;
+  /** FR-224: the greeting chips' plate and the track banners' board (design token ny.chip). */
+  chip: string;
   /** Gold, crimson, jade, silver (A-763). */
   burst: readonly [string, string, string, string];
   /** The tint over the last setting's far sky, 40% to 15% (A-764). */
   dusk: string;
 }
+
+/** WI-20261223-01 FR-204: the 8 parts, each switched on or off alone in the theme entry. */
+export interface PartSwitches {
+  sleigh: boolean;
+  eveSky: boolean;
+  greeting: boolean;
+  props: boolean;
+  setupDecor: boolean;
+  podiumDecor: boolean;
+  resultsDecor: boolean;
+  wording: boolean;
+}
+
+/** FR-201, Q-132: exactly these keys may be reworded by a theme; a missing key in either language fails typecheck. */
+export type WordKey = 'setup_title' | 'deal' | 'podium' | 'race_again' | 'new_race';
+export type Wording = Record<'en' | 'vi', Record<WordKey, string>>;
 
 export interface Theme {
   id: string;
@@ -77,8 +120,11 @@ export interface Theme {
   decorColors: DecorColors | null;
   /** FR-188: a 1 px #C9C3EE rim on tags, chips and mark plates. */
   tagRim: boolean;
-  /** WI-20261223-02: the animation switches (all false outside New Year). */
-  parts: ThemeParts;
+  /** WI-20261223-01 FR-204 (8 parts, every one off for Normal) and WI-20261223-02's animation switches (all false outside New Year). */
+  parts: PartSwitches & ThemeParts;
+  /** Q-133: shown in the interface language; null when the theme has none. */
+  greeting: { en: string; vi: string } | null;
+  wording: Wording | null;
   /** FR-283, A-805: the cut step applied, 0 to 12; steps 6 to 12 only with Virgo's quoted approval (AC-FE-20). */
   cutStep: number;
   /** FR-268, A-744: the five settings' header names; null keeps the shipped names. */
@@ -88,9 +134,10 @@ export interface Theme {
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
+const V13_OFF: PartSwitches = { sleigh: false, eveSky: false, greeting: false, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
 const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
-const PARTS_OFF = Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts;
-const NONE = { parts: PARTS_OFF, cutStep: 0, locNames: null, ornament: null } as const;
+const PARTS_OFF = { ...V13_OFF, ...(Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts) };
+const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null } as const;
 const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
@@ -119,9 +166,22 @@ const CHRISTMAS: Theme = {
   ],
   colors: { treeDark: '#1E4A32', tree: '#24563A', flower: '#E8404A', fence: '#5E3E2C', field: '#E6ECF4', road: '#AEB8C8', roadDark: '#9EA9BB', speck: '#8693A8', laneLine: '#E4EAF2' },
   decor: { snowCaps: true, stars: true, trees: true, lights: true, arch: true, snow: true },
-  decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A' },
+  decorColors: { snow: '#F4F8FF', star: '#F4F1E0', tree: '#1E5A36', trunk: '#4A3222', lights: ['#FF4A4A', '#4AD06A', '#4AA8FF', '#FFFFFF'], garland: '#1E5A36', bow: '#D93A3A',
+    moon: '#F4EFD8', moonShade: '#D9D2B4', brightStar: '#FFF6D6', window: '#F2A54A',
+    sleigh: '#B3262B', brass: '#C9A24A', santa: '#C42B2B', trim: '#F4F8FF', face: '#E8B89A', sack: '#5A3A26', reindeer: '#8A5A3C', antler: '#D8C3A0', harness: '#3A1E14',
+    banner: '#1E5A36', bannerEdge: '#E8B04A', post: '#5E3A26',
+    carrot: '#A8521A', coal: '#2A2233', presents: ['#C0392B', '#2E7D4F', '#3A5BA0'], cane: '#C42B2B', ornament: '#6FC0FF' },
   tagRim: true,
   ...NONE,
+  // Kill switches (FR-204, ADR-012): the suite gate is closed and all 8 parts are approved (suite-gate.md); set one to
+  // false, with its suite-gate.md row, to ship that part off
+  parts: { ...NONE.parts, sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true },
+  greeting: { en: 'Merry Christmas', vi: 'Giáng Sinh an lành' },
+  // Q-132 as polished by the design spec's wording table (A-585: word for word)
+  wording: {
+    en: { setup_title: 'Christmas race setup', deal: 'Deal the Christmas roles', podium: 'Christmas podium', race_again: 'Race again for Christmas', new_race: 'New Christmas race' },
+    vi: { setup_title: 'Thiết lập cuộc đua Giáng Sinh', deal: 'Chia vai Giáng Sinh', podium: 'Bục trao giải Giáng Sinh', race_again: 'Đua lại mừng Giáng Sinh', new_race: 'Cuộc đua Giáng Sinh mới' },
+  },
 };
 
 /**
@@ -141,14 +201,17 @@ const NEW_YEAR: Theme = {
   decor: OFF,
   decorColors: null,
   tagRim: true,
-  parts: { crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true },
+  // version 13's switches: only the greeting (AC-FE-02, AC-FE-13); no theme words (wording null)
+  parts: { ...V13_OFF, greeting: true, crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true },
+  greeting: { en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' },
+  wording: null,
   cutStep: 0,
   locNames: {
     en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'],
     vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'],
   },
   ornament: {
-    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32',
+    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A',
     burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'],
     dusk: '#2A1A5E',
   },
@@ -165,8 +228,8 @@ export const normalTheme = (): Theme => NORMAL;
  */
 export const SEASONS: readonly { tetEnd: string }[] = [{ tetEnd: '2027-02-20' }];
 
-/** WI-20261223-02 FAQ Q-04: every switch on, for the harness page's `?force=1` only; a theme with no ornaments is returned as is. */
-export const forcedOn = (t: Theme): Theme => (t.ornament ? { ...t, parts: Object.fromEntries(PART_KEYS.map((k) => [k, true])) as unknown as ThemeParts, cutStep: 0 } : t);
+/** WI-20261223-02 FAQ Q-04: every animation switch on (version 13's as the entry has them), for the harness page's `?force=1` only; a theme with no ornaments is returned as is. */
+export const forcedOn = (t: Theme): Theme => (t.ornament ? { ...t, parts: { ...t.parts, ...Object.fromEntries(PART_KEYS.map((k) => [k, true])) }, cutStep: 0 } : t);
 
 export interface Today {
   y: number;
@@ -192,4 +255,15 @@ export function pickDefault(today: Today): Theme {
     return `${seasonYear}-${from}` <= day && day <= end;
   };
   return THEMES.find((t) => t.windows.some(inWindow)) ?? NORMAL;
+}
+
+/**
+ * A-614: the debug `?parts=-<key>,…` query for e2e off-cases, read like `?seed=`: each listed part is switched off on a
+ * copy of the theme. It can never switch a part on; anything else in the list is ignored (R-016: it writes nothing).
+ */
+export function withoutParts(theme: Theme, search: string): Theme {
+  const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
+  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof (PartSwitches & ThemeParts) => Object.hasOwn(theme.parts, k));
+  if (keys.length === 0) return theme;
+  return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };
 }
