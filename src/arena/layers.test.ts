@@ -116,7 +116,7 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
     expect((['s1', 's2', 's3', 's4', 's5'] as const).filter((s) => L.layerSet(s)?.from === s)).toEqual(['s1', 's2', 's3']);
   });
 
-  it('AC-FE-41: a failure is retried once after 2 s; a second failure falls back, is logged and reported', async () => {
+  it('AC-FE-41, AC-FE-14: a failure is retried once after 2 s; a second failure falls back, is logged and reported', async () => {
     const f = fixture(full(['s1', 's2'], { 'bg/s2/mid.webp': [{ status: 500 }, { status: 500 }], 'bg/s1/fence.webp': ['network', ok] }));
     const L = createLayerLoader(BASE, f.deps);
     await L.load(NY);
@@ -143,7 +143,7 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
     expect(M.trace().layers.s1).toEqual({ state: 'normal', decoded: false });
   });
 
-  it('AC-FE-41: a failed sheet leaves its animation off; a missing index lists nothing', async () => {
+  it('AC-FE-41, AC-FE-14: a failed sheet leaves its animation off; a missing index lists nothing', async () => {
     const f = fixture(full(['s1'], { 'anim/lion.webp': { status: 404 } }));
     const L = createLayerLoader(BASE, f.deps);
     await L.load(NY);

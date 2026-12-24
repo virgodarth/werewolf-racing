@@ -1,7 +1,7 @@
 // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
 // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
-import { artGeneration, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
+import { artGeneration, createArena, layers, onIndexState, preloadArt, retryArtTheme, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
 import { normalTheme, themeById, withoutParts, type Theme } from '../styles/themes';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
@@ -280,6 +280,12 @@ export function startApp(root: HTMLElement): void {
   const picked = () => options.get().tune;
   /** v2 AC-FE-12 b: no audio module or no context, so a file track can never load; its status line says so. */
   let noAudio = false;
+  /** WI-20261223-02 FR-232, FR-284: the Setup notices; the setup screen re-reads ctx. */
+  const showNotices = (patch: Partial<AppContext['notices']>) => {
+    Object.assign(ctx.notices, patch);
+    screens.setup.update(BOOT);
+  };
+  onIndexState((failed) => showNotices({ theme: failed ? 'shown' : 'none' }));
   const showMusic = (status: AppContext['musicStatus']) => {
     ctx.musicStatus = status;
     screens.setup.update(BOOT); // the setup screen re-reads ctx; it ignores the snapshot
@@ -343,6 +349,7 @@ export function startApp(root: HTMLElement): void {
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
     options,
     musicStatus: 'idle',
+    notices: { theme: 'none', scenery: false },
     standings: null,
     flow: null,
     startedAt: null,
@@ -419,6 +426,14 @@ export function startApp(root: HTMLElement): void {
         tellAudio();
       },
       pickTheme: () => applyTheme(),
+      retryTheme: () => {
+        showNotices({ theme: 'busy' });
+        void retryArtTheme().then((ok) => {
+          if (!ok) return; // onIndexState re-shows the notice (ruling G-04)
+          arena?.resetArt();
+          preload(rosterRoles);
+        });
+      },
       newRace: () => {
         ctx.standings = null;
         toSetupBeats();
@@ -556,7 +571,12 @@ export function startApp(root: HTMLElement): void {
     if (!arena || t.id === artTheme) return;
     artTheme = t.id;
     setArtTheme(t);
-    void layers.load(t); // WI-20261223-02 FR-269: the theme's image layers fetch behind Setup; never awaited (FR-284)
+    showNotices({ theme: 'none', scenery: false }); // a pick clears both; its own loads report again
+    // WI-20261223-02 FR-269: the theme's image layers fetch behind Setup, never awaited; a file that failed its retry
+    // shows the scenery notice (FR-284)
+    void layers.load(t).then(() => {
+      if (artTheme === t.id && layers.failed().length) showNotices({ scenery: true });
+    });
     arena.setTheme(t);
     preload(rosterRoles);
   }

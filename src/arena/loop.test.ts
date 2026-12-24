@@ -85,7 +85,7 @@ describe('index surface (AC-FE-06 e)', () => {
     // WI-20261211-01 AC-FE-12 e (A-382): timeText, one function for Final results and the follow status
     // WI-20261222-01 FR-173, FR-175: the shell switches the art theme (setArtTheme) and drops an old pick's load (artGeneration)
     // WI-20261223-02 FR-269: the shell starts the theme's image layers loading at each pick (layers)
-    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText', 'setArtTheme', 'artGeneration', 'layers'].includes(n))).toBe(true);
+    expect(runtime.every((n) => ['createArena', 'preloadArt', 'spriteUrl', 'arenaStrings', 'findRunners', 'placeholderUrl', 'foldName', 'timeText', 'setArtTheme', 'artGeneration', 'layers', 'onIndexState', 'retryArtTheme'].includes(n))).toBe(true);
     expect(indexSource).not.toMatch(/^export (const|function|class|default|\*)/m);
   });
 });

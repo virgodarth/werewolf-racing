@@ -664,3 +664,94 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
     `# Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`) at commit \`${head}\`: harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (layers as routed by \`e2e/layer-fixture.ts\`) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. A chip whose board was never clear in a seed counts as 100%.\n`,
   );
 });
+
+// AC-FE-14 (FR-232, FR-284, rulings G-01 to G-04): the CR-02 notice after the role index fails its 2 s retry, Try again
+// as one read per press, and the one-line scenery notice; names box 170 / 110 / 130 / 85; never under Normal.
+const namesHeight = (page: Page) => page.getByTestId('setup-names').evaluate((e) => getComputedStyle(e).height);
+const indexRoute = async (page: Page, answer: () => 'fail' | 'ok' | Promise<'fail' | 'ok'>) => {
+  let reads = 0;
+  await page.route('**/art/themes/newyear/index.json', async (r) => {
+    reads++;
+    return (await answer()) === 'ok' ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.fulfill({ status: 404, body: '' });
+  });
+  return () => reads;
+};
+
+test.describe('cr02', () => {
+  test('cr02: the index fails twice: the notice under the Theme row; Try again is one read, busy then back; success clears it and focuses the select', async ({ page }) => {
+    await routeLayers(page);
+    let answer: 'fail' | 'ok' = 'fail';
+    let gate: Promise<void> | null = null;
+    const reads = await indexRoute(page, async () => (gate && (await gate), answer));
+    await openApp(page, { today: '2027-01-10' });
+    const notice = page.getByTestId('theme-notice');
+    const retry = page.getByTestId('theme-notice-retry');
+    await expect(notice).toBeVisible({ timeout: 15_000 });
+    expect(reads()).toBe(2); // the first read and one after 2 s
+    await expect(notice).toHaveAttribute('role', 'alert');
+    await expect(notice).toContainText('Không tải được hình chủ đề: nhân vật hiện dáng thường.');
+    await expect(retry).toHaveText('Thử lại');
+    expect(await namesHeight(page)).toBe('110px');
+    expect(await notice.evaluate((n) => n.previousElementSibling === null && n.parentElement!.previousElementSibling!.classList.contains('theme-row'))).toBe(true);
+    await evidence(page, 'setup-newyear-cr02-error-vi');
+
+    let release!: () => void;
+    gate = new Promise<void>((r) => (release = r));
+    await retry.click();
+    await expect(retry).toHaveText('Đang thử lại…');
+    await expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await retry.dispatchEvent('click'); // a press while busy makes no read
+    release();
+    gate = null;
+    await expect(retry).toHaveText('Thử lại');
+    await expect(retry).toHaveAttribute('aria-disabled', 'false');
+    expect(reads()).toBe(3);
+
+    answer = 'ok';
+    await retry.focus();
+    await retry.press('Enter');
+    await expect(notice).toHaveCount(0);
+    expect(reads()).toBe(4);
+    await expect(page.locator('#setup-theme')).toBeFocused();
+    expect(await namesHeight(page)).toBe('170px');
+  });
+
+  test('cr02: never under Normal; a pick of Normal clears the notice', async ({ page }) => {
+    await routeLayers(page);
+    await indexRoute(page, () => 'fail');
+    await openApp(page, { today: '2027-01-10' });
+    await expect(page.getByTestId('theme-notice')).toBeVisible({ timeout: 15_000 });
+    await page.locator('#setup-theme').selectOption('normal');
+    await expect(page.getByTestId('theme-notice')).toHaveCount(0);
+    await page.waitForTimeout(3_000);
+    await expect(page.getByTestId('theme-notice')).toHaveCount(0);
+    await expect(page.getByTestId('scenery-notice')).toHaveCount(0);
+    expect(await namesHeight(page)).toBe('170px');
+  });
+});
+
+test.describe('scenery-notice', () => {
+  test('scenery-notice: a layer that fails its retry shows the one-line notice under the Theme row (130 px names box; 85 with CR-02)', async ({ page }) => {
+    await routeLayers(page);
+    await page.route('**/art/themes/newyear/bg/s1/mid.webp', (r) => r.fulfill({ status: 404, body: '' }));
+    let answer: 'fail' | 'ok' = 'ok';
+    await indexRoute(page, () => answer);
+    await openApp(page, { today: '2027-01-10' });
+    const line = page.getByTestId('scenery-notice');
+    await expect(line).toBeVisible({ timeout: 15_000 });
+    await expect(line).toHaveAttribute('role', 'alert');
+    await expect(line).toHaveText('Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.');
+    await expect(line.locator('button')).toHaveCount(0);
+    expect(await namesHeight(page)).toBe('130px');
+    expect((await line.boundingBox())!.height).toBeGreaterThan(0);
+    await evidence(page, 'setup-newyear-scenery-notice-vi');
+
+    answer = 'fail';
+    await openApp(page, { today: '2027-01-10' });
+    await expect(page.getByTestId('theme-notice')).toBeVisible({ timeout: 15_000 });
+    await expect(line).toBeVisible({ timeout: 15_000 });
+    expect(await page.locator('.theme-notices > *').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid))).toEqual(['theme-notice', 'scenery-notice']);
+    expect(await namesHeight(page)).toBe('85px');
+    await evidence(page, 'setup-newyear-both-notices-vi');
+  });
+});

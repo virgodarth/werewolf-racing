@@ -1391,6 +1391,48 @@ button {
 .music-status {
   margin-top: 4px; /* RV-fe-2-02: rendered even when empty, so the live region exists before its text changes */
 }
+/* WI-20261223-02 FR-232, FR-284 (design spec 2.1 Setup): the CR-02 notice with Try again and the one-line scenery
+   notice under the Theme row; the names box gives up their height: 170, 110 with CR-02, 130 with scenery, 85 with both */
+.theme-notices:empty {
+  display: none;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-card);
+  background: var(--color-error-bg);
+  border: 2px solid var(--color-error);
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.scenery-notice {
+  min-height: 38px;
+  box-sizing: border-box;
+}
+.notice-text {
+  flex: 1;
+}
+.notice-retry {
+  flex: none;
+  min-height: 44px;
+}
+.notice-retry[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.setup-form[data-notices='theme'] .names-input {
+  height: 110px;
+}
+.setup-form[data-notices='scenery'] .names-input {
+  height: 130px;
+}
+.setup-form[data-notices='both'] .names-input {
+  height: 85px;
+}
 .check-row {
   display: flex;
   align-items: center;

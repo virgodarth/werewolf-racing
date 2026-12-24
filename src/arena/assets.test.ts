@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIMS, failedRoles, preloadArt, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, artGeneration, failedRoles, INDEX_RETRY_MS, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
 import { themeById } from '../styles/themes';
 
 type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
@@ -161,9 +161,80 @@ describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to 
       setArtTheme(NORMAL);
       serve(index);
       setArtTheme(XMAS);
-      await preloadArt(['V001']);
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+      const p = preloadArt(['V001']);
+      await vi.advanceTimersByTimeAsync(INDEX_RETRY_MS); // WI-20261223-02 FR-232: one more read after 2 s
+      vi.useRealTimers();
+      await p;
       expect(await stripBlob('V001', 'run')!.text(), String(index)).toBe('sprites');
     }
+  });
+
+  describe('WI-20261223-02 AC-FE-14: the role index retries once after 2 s, then the CR-02 notice; Try again is one read', () => {
+    const indexReads = (f: ReturnType<typeof serve>) => f.mock.calls.filter((c) => String(c[0]).endsWith('index.json')).length;
+    afterEach(() => {
+      onIndexState(null);
+      vi.useRealTimers();
+    });
+
+    it('AC-FE-14: a failing index is read again after 2 s; a second failure reports failed once and lists no role', async () => {
+      const told: boolean[] = [];
+      onIndexState((f) => told.push(f));
+      const f = serve(404);
+      setArtTheme(XMAS);
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+      const p = preloadArt(['V001']);
+      await vi.advanceTimersByTimeAsync(INDEX_RETRY_MS - 1);
+      expect(indexReads(f)).toBe(1);
+      expect(told).toEqual([]);
+      await vi.advanceTimersByTimeAsync(1);
+      await p;
+      expect(indexReads(f)).toBe(2);
+      expect(told).toEqual([true]);
+      expect(await stripBlob('V001', 'run')!.text()).toBe('sprites');
+    });
+
+    it('AC-FE-14: a valid [] is success with no retry; a retry that succeeds reports not failed', async () => {
+      const told: boolean[] = [];
+      onIndexState((f) => told.push(f));
+      let f = serve([]);
+      setArtTheme(XMAS);
+      await preloadArt(['V001']);
+      expect([indexReads(f), told]).toEqual([1, [false]]);
+      setArtTheme(NORMAL);
+      let first = true;
+      f = serve(['V001']);
+      const ok = f.getMockImplementation()!;
+      f.mockImplementation(async (url: string) => (url.endsWith('index.json') && first ? ((first = false), new Response('no', { status: 500 })) : ok(url)));
+      setArtTheme(XMAS);
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+      const p = preloadArt(['V001']);
+      await vi.advanceTimersByTimeAsync(INDEX_RETRY_MS);
+      await p;
+      expect(told).toEqual([false, false]);
+      expect(await stripBlob('V001', 'run')!.text()).toBe('themes/christmas');
+    });
+
+    it('AC-FE-14 (ruling G-04): retryArtTheme reads the index exactly once; success starts a new generation with the listed roles', async () => {
+      const told: boolean[] = [];
+      onIndexState((f) => told.push(f));
+      const f = serve(404);
+      setArtTheme(XMAS);
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+      const p = preloadArt(['V001']);
+      await vi.advanceTimersByTimeAsync(INDEX_RETRY_MS);
+      await p;
+      vi.useRealTimers();
+      expect(await retryArtTheme()).toBe(false);
+      expect([indexReads(f), told]).toEqual([3, [true, true]]);
+      serve(['V001']);
+      const g = artGeneration();
+      expect(await retryArtTheme()).toBe(true);
+      expect(artGeneration()).toBe(g + 1);
+      expect(told).toEqual([true, true, false]);
+      await preloadArt(['V001']);
+      expect(await stripBlob('V001', 'run')!.text()).toBe('themes/christmas');
+    });
   });
 
   it('AC-FE-03 b: a pick bumps the generation, clears the store and failed set, and drops late answers and progress of the earlier pick', async () => {

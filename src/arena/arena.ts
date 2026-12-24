@@ -78,6 +78,8 @@ export interface ArenaHandle {
   setStill(on: boolean): void;
   /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
   setTheme(theme: Theme): void;
+  /** WI-20261223-02 FR-232: after a successful Try again, drops the strip textures so the theme's strips replace the normal ones. */
+  resetArt(): void;
   readonly controlsSlot: HTMLElement;
   destroy(): void;
 }
@@ -958,6 +960,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // RV-UX-SB-04: Verification shows the still and the referee panel only: no name tags, no ranked list (A-179).
       if (still) root.dataset.still = '';
       else delete root.dataset.still;
+    },
+    resetArt() {
+      residency.reset();
     },
     setTheme(t) {
       const sameArt = t.id === theme.id;

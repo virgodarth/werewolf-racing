@@ -71,14 +71,64 @@ export function setArtTheme(next: Theme): number {
 /** The current pick's generation: the shell drops a preload's result from an earlier one (Q-02). */
 export const artGeneration = (): number => generation;
 
-/** The theme's index, read once per pick; a missing or bad file lists no role (A-556). */
+/** WI-20261223-02 FR-232: the role index retries once after this, then the CR-02 notice shows. */
+export const INDEX_RETRY_MS = 2000;
+let indexListener: ((failed: boolean) => void) | null = null;
+/** The shell's CR-02 notice: told after each pick's index read (and each Try again) whether the index failed. */
+export const onIndexState = (fn: ((failed: boolean) => void) | null): void => {
+  indexListener = fn;
+};
+const reportIndex = (failed: boolean, g: number) => {
+  if (g === generation) indexListener?.(failed);
+};
+
+/** One read of the theme's index: non-OK, a network error or anything but an array of strings fails; `[]` is fine. */
+async function readIndex(folder: string): Promise<ReadonlySet<string>> {
+  const r = await fetch(`${import.meta.env.BASE_URL}${folder}/index.json`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const ids: unknown = await r.json();
+  if (!Array.isArray(ids) || ids.some((x) => typeof x !== 'string')) throw new Error('not a list of role ids');
+  return new Set(ids as string[]);
+}
+
+/**
+ * The theme's index, read once per pick; after a failure read once more after INDEX_RETRY_MS (FR-232). A file that
+ * still fails lists no role (A-556), so every role loads its normal set, and the shell shows the CR-02 notice.
+ */
 function listed(): Promise<ReadonlySet<string>> {
   if (theme.folder === NORMAL_FOLDER) return Promise.resolve(new Set());
-  index ??= fetch(`${import.meta.env.BASE_URL}${theme.folder}/index.json`)
-    .then((r) => (r.ok ? r.json() : []))
-    .then((ids: unknown) => new Set(Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : []))
-    .catch(() => new Set<string>());
+  const { folder } = theme;
+  const g = generation;
+  index ??= readIndex(folder)
+    .catch(() => new Promise((ok) => setTimeout(ok, INDEX_RETRY_MS)).then(() => readIndex(folder)))
+    .then(
+      (ids) => (reportIndex(false, g), ids),
+      () => (reportIndex(true, g), new Set<string>()),
+    );
   return index;
+}
+
+/**
+ * FR-232, ruling G-04: Try again: exactly one more read of the current theme's index. On success the strips start over
+ * (a new generation: the caller preloads again and resets the arena's textures); on failure nothing changes.
+ */
+export async function retryArtTheme(): Promise<boolean> {
+  if (theme.folder === NORMAL_FOLDER) return true;
+  const g = generation;
+  try {
+    const ids = await readIndex(theme.folder);
+    if (g !== generation) return false;
+    generation++;
+    store.clear();
+    failedSet.clear();
+    source.clear();
+    index = Promise.resolve(ids);
+    reportIndex(false, generation);
+    return true;
+  } catch {
+    reportIndex(true, g);
+    return false;
+  }
 }
 
 /** The four strips from one folder; any one failing fails the set (G-08). */
