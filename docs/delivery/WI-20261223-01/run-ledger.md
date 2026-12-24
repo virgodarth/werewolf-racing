@@ -90,3 +90,4 @@
 | 2026-12-24T08:29Z | RUN-WI-20261223-01-20261223T1143 | G4 | - | PASS (awaiting approval) | - | - | QA: PASS (attempt 2); DC: PASS (attempt 7) |
 | 2026-12-24T08:31Z | RUN-WI-20261223-01-20261223T1143 | Trunk read | - | - | - | review/human-read.md | no: merged unread, relying on reviews and tests (Virgo's answer: No, merge unread) |
 | 2026-12-24T08:31Z | RUN-WI-20261223-01-20261223T1143 | G4 approval | - | PASS | - | - | approved by Virgo |
+| 2026-12-24T08:33Z | RUN-WI-20261223-01-20261223T1143 | Merged build | - | PASS | - | - | pnpm typecheck && pnpm test && pnpm build on main 0bb89f6 (665/665 unit tests; e2e not re-run on main, ran on int 4c2f8f9) / exit 0 / head 0bb89f6 |
