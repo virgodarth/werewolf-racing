@@ -1,7 +1,7 @@
 // WI-20261223-02 the New Year theme. date (AC-FE-03, FR-211, FR-212, A-692): the browser's calendar day picks the
 // default theme on load; the host can still pick any theme. still (AC-FE-09, NFR-108) and flash (AC-FE-10, NFR-109).
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evidence, flowIs, names, openApp, setLang, skipWhenOffered, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
@@ -294,6 +294,9 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
   const ratio = [1, 2, 3].map((s) => share('newyear', s) / share('normal', s));
   const dir = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
   mkdirSync(dir, { recursive: true });
+  // a recorded decision (Virgo's quote) is kept when the figures are written again
+  const before = existsSync(join(dir, 'pack-overlap.md')) ? readFileSync(join(dir, 'pack-overlap.md'), 'utf8') : '';
+  const decision = before.includes('**Decision') ? `\n${before.slice(before.indexOf('**Decision')).trimEnd()}\n` : '';
   writeFileSync(
     join(dir, 'pack-overlap.md'),
     [
@@ -306,7 +309,7 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
       ...rows.map((r) => `| ${r.theme} | ${r.seed} | ${r.drawn.toFixed(1)} | ${(r.share * 100).toFixed(1)}% | ${r.spanPx.toFixed(0)} | ${r.spread.toFixed(3)} |`),
       '',
       `New Year / Normal: ${ratio.map((x, i) => `seed ${i + 1} ${(x * 100).toFixed(1)}%`).join(', ')}. Target: at most 90% on each seed (Q-210); a miss goes to Virgo at the kit pilot gate and nothing else changes to meet it (A-850).`,
-      '',
+      decision,
     ].join('\n'),
   );
   for (const r of rows) expect(r.drawn, `${r.theme} seed ${r.seed} drew runners`).toBeGreaterThan(10);
@@ -449,4 +452,102 @@ test('tag-attrs: exactly one tag carries data-leader and one data-followed in a 
   await expect(page.locator('[data-testid=name-tag][data-leader]:not([hidden])')).toHaveCount(1);
   await expect(page.locator('[data-testid=name-tag][data-followed]:not([hidden])')).toHaveCount(1);
   expect(await page.locator('[data-testid=name-tag].plain[data-leader], [data-testid=name-tag].plain[data-followed]').count()).toBe(0);
+});
+
+// AC-FE-12 (FR-267, FR-285, FR-286; T-FE-14): the background gate pack in git-ignored art/work/newyear-bg-gate/, from the
+// staged layers and sheets (LAYER_DIR; stand-ins without it, named in the README): stills per setting at 1920 x 1080 with
+// 200 runners, tags and the race UI, EN and VI, with and without reduced motion; a 10 s capture of each animation with only
+// that part on (harness force=1&only=…) and of the finish fireworks, recorded as video by Playwright at its own frame rate.
+test.describe('gate', () => {
+  const GATE = join(process.cwd(), 'art/work/newyear-bg-gate');
+  test('gate: stills per setting, EN and VI, with and without reduced motion', async ({ page }) => {
+    test.setTimeout(10 * 60_000);
+    mkdirSync(GATE, { recursive: true });
+    const source = await routeLayers(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    for (const lang of ['en', 'vi'] as const) {
+      for (const reduced of [false, true]) {
+        await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+        await page.goto(`arena.html?n=200&seed=4&clock=60&lang=${lang}&theme=newyear&force=1`);
+        await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+        for (const [name, at] of [['s1', 0.1], ['s2', 0.3], ['s3', 0.5], ['s4', 0.7], ['s5', 0.9], ['finish', 0.995]] as const) {
+          await page.waitForFunction((p) => Math.max(...window.__arenaTest!.race().positions) >= p, at, { timeout: 90_000, polling: 'raf' });
+          await waitFrames(page, 2);
+          await page.screenshot({ path: join(GATE, `${name}-${lang}${reduced ? '-reduced' : ''}.png`) });
+        }
+      }
+    }
+    // the compact FinalStretch panel and the banner on the app page, EN and VI
+    for (const [lang, query] of [['vi', '?seed=3'], ['en', '?seed=5']] as const) {
+      await openApp(page, { today: '2027-01-10', query });
+      if (lang === 'en') await toReady(page, names(2), 30), await setLang(page, 'en'), await page.getByRole('button', { name: 'New race' }).click(), await flowIs(page, /Rules|Assembly/, 10_000);
+      if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+      await toReady(page, names(200), 30);
+      await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+      await flowIs(page, 'FinalStretch', 40_000);
+      await page.locator('.stretch-panel').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+      await page.screenshot({ path: join(GATE, `final-stretch-panel-${lang}.png`) });
+    }
+    writeFileSync(join(GATE, 'README.md'), `# Background gate pack (AC-FE-12)\n\nWritten by e2e/theme-newyear.spec.ts (\`gate\`) at ${execSync('git rev-parse --short HEAD').toString().trim()}. Layers and sheets: ${source === 'LAYER_DIR' ? process.env.LAYER_DIR : 'generated stand-ins (no LAYER_DIR)'}. Stills: the harness, 200 runners, every switch on (force=1), taken as the leader reaches each setting; final-stretch-panel-*.png from the app page. capture-*/: 10 s of one part at a time (only=<part>), video by Playwright (about 25 fps), plus a still.\n`);
+  });
+
+  test('gate: capture-ui-in: the FinalStretch panel animating in on the app page (CSS, uiIn)', async ({ browser }) => {
+    test.setTimeout(3 * 60_000);
+    const dir = join(GATE, 'capture-ui-in');
+    mkdirSync(dir, { recursive: true });
+    const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir, size: { width: 1920, height: 1080 } } });
+    const page = await context.newPage();
+    await routeLayers(page);
+    await openApp(page, { today: '2027-01-10', query: '?seed=3' });
+    await toReady(page, names(8), 30);
+    await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+    await flowIs(page, 'FinalStretch', 40_000);
+    await page.waitForTimeout(3_000);
+    await page.screenshot({ path: join(dir, 'still.png') });
+    const video = page.video()!;
+    await context.close();
+    await video.saveAs(join(dir, 'capture.webm'));
+    await video.delete();
+  });
+
+  const CAPTURES: [string, string, number | 'race' | 'burst'][] = [
+    ['crowd', 'crowd', 0.1],
+    ['lanterns', 'lanterns', 0.1],
+    ['petals', 'petals', 0.1],
+    ['sparkles', 'sparkles', 0.1],
+    ['branches', 'branches', 0.1],
+    ['awnings', 'awnings', 0.1],
+    ['sun-clouds', 'sunClouds', 0.1],
+    ['lion-dance', 'lionDance', 'race'],
+    ['finish-burst', 'finishBurst', 'burst'],
+    ['fireworks', 'fireworks', 0.99],
+  ];
+  for (const [name, key, how] of CAPTURES) {
+    test(`gate: capture-${name}: 10 s with only ${key} on`, async ({ browser }) => {
+      test.setTimeout(3 * 60_000);
+      const dir = join(GATE, `capture-${name}`);
+      mkdirSync(dir, { recursive: true });
+      const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir, size: { width: 1920, height: 1080 } } });
+      const page = await context.newPage();
+      await routeLayers(page);
+      const clock = how === 'burst' ? 30 : 60;
+      await page.goto(`arena.html?n=${how === 'burst' ? 8 : 40}&seed=7&clock=${clock}&lang=vi&theme=newyear&force=1&only=${key}${typeof how === 'number' ? '&hold=1' : ''}`);
+      await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      if (typeof how === 'number') {
+        await page.evaluate((c) => window.__arenaTest!.viewAt(c), how);
+        await page.waitForTimeout(10_000);
+      } else if (how === 'race') {
+        await expect.poll(async () => (await page.evaluate(() => (window.__arenaTest!.trace() as { market: { lion: unknown } }).market.lion)) !== null, { timeout: 30_000 }).toBe(true);
+        await page.waitForTimeout(10_000);
+      } else {
+        await expect.poll(async () => (await page.evaluate(() => (window.__arenaTest!.trace() as { market: { burstFiredAtMs: number | null } }).market.burstFiredAtMs)) !== null, { timeout: 60_000 }).toBe(true);
+        await page.waitForTimeout(2_000);
+      }
+      await page.screenshot({ path: join(dir, 'still.png') });
+      const video = page.video()!;
+      await context.close();
+      await video.saveAs(join(dir, 'capture.webm'));
+      await video.delete();
+    });
+  }
 });

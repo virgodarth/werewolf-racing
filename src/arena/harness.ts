@@ -1,4 +1,4 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&still=1][&phasestep=1].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&only=a,b][&off=a,b][&still=1][&phasestep=1].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
@@ -9,7 +9,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
-import { forcedOn, themeById } from '../styles/themes';
+import { forcedOn, PART_KEYS, themeById } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -139,7 +139,15 @@ async function main(): Promise<void> {
   // WI-20261222-01: theme=<id> for tests only (Q-03); Normal when absent, so existing harness specs draw as today
   const picked = themeById(q.get('theme') ?? 'normal');
   // WI-20261223-02 FAQ Q-04: force=1 turns every switch of the theme on, on this test page only; the app never reads it
-  const theme = picked && q.get('force') === '1' ? forcedOn(picked) : picked;
+  const forced = picked && q.get('force') === '1' ? forcedOn(picked) : picked;
+  // only=<key,…> keeps just those switches on, off=<key,…> turns those off (the gate pack's per-part captures and the
+  // cost runs, AC-FE-12, AC-FE-51); harness only, like force
+  const only = q.get('only')?.split(',');
+  const offList = q.get('off')?.split(',') ?? [];
+  const theme =
+    forced && (only || offList.length)
+      ? { ...forced, parts: Object.fromEntries(PART_KEYS.map((k) => [k, (only ? only.includes(k) : forced.parts[k]) && !offList.includes(k)])) as unknown as typeof forced.parts }
+      : forced;
   if (!theme) {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
     return;
