@@ -235,7 +235,7 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
     if sc > SUN_CLOUDS_MAX:
         errs.append(f"anim parts sun and clouds are {sc} B together, over {SUN_CLOUDS_MAX}")
     if anim.is_dir():
-        errs += check_provenance(anim, exports / "anim" if exports else None)
+        errs += check_provenance(anim, exports)  # check_provenance adds the folder name (exports/anim/<name>.png)
     print(f"layers {layer_total} B, sheets {sheet_total} B, all {layer_total + sheet_total} B")
     for label, n, cap in (("layers", layer_total, caps["layers"]), ("sheets", sheet_total, caps["sheets"]),
                           ("all", layer_total + sheet_total, caps["all"])):

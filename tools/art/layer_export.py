@@ -34,10 +34,10 @@ ROUTE = "Claude Design (ui-ux-designer-agent)"
 PLATE = ("Virgo's AI-made Tết market plate sat on a separate reference artboard: a style reference only, not traced, "
          "not laid under the layer, not shipped (FR-265, A-751)")
 # 1080p cell (w, h) and frames, design spec 2.1's sheet table; canopies are at most 120 x 105
-SHEETS = {"crowd": ((72, 54), 6), "lion": ((120, 60), 8), "awning": ((72, 24), 4), "lantern": ((24, 33), 1),
+SHEETS = {"crowd": ((72, 54), 6), "crowd-2": ((72, 54), 6), "crowd-3": ((72, 54), 6), "lion": ((120, 60), 8), "awning": ((72, 24), 4), "lantern": ((24, 33), 1),
           "branch-peach": ((120, 105), 1), "branch-mai": ((120, 105), 1), "branch-kumquat": ((120, 105), 1),
           "sun": ((54, 54), 1), "cloud-1": ((90, 27), 1), "cloud-2": ((90, 27), 1), "cloud-3": ((90, 27), 1)}
-PART_OF = {"crowd": "crowd", "lion": "lion", "awning": "awnings", "lantern": "lanterns", "branch-peach": "branches",
+PART_OF = {"crowd": "crowd", "crowd-2": "crowd", "crowd-3": "crowd", "lion": "lion", "awning": "awnings", "lantern": "lanterns", "branch-peach": "branches",
            "branch-mai": "branches", "branch-kumquat": "branches", "sun": "sun", "cloud-1": "clouds", "cloud-2": "clouds",
            "cloud-3": "clouds"}
 
