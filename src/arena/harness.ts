@@ -1,4 +1,4 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&only=a,b][&off=a,b][&still=1][&phasestep=1].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&only=a,b][&off=a,b][&still=1][&phasestep=1][&marks=1].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
@@ -9,6 +9,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
+import { setMarks } from './layers';
 import { forcedOn, PART_KEYS, themeById } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
@@ -152,6 +153,7 @@ async function main(): Promise<void> {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
     return;
   }
+  setMarks(q.get('marks') === '1'); // FE-code-3-05: performance marks for the decode trace, test only
   setArtTheme(theme);
   // WI-20261223-02: the layers load beside the strips; the harness waits for them so its first frames are deterministic
   const layersReady = layers.load(theme);

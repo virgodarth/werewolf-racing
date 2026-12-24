@@ -179,3 +179,15 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
     expect(layersSource).not.toMatch(/Math\.random|\bDate\b|performance\.now/);
   });
 });
+
+describe('performance marks (FE-code-3-05)', () => {
+  it('marks only when the harness turns them on', async () => {
+    const { nyMark, setMarks } = await import('./layers');
+    performance.clearMarks();
+    nyMark('off');
+    setMarks(true);
+    nyMark('on');
+    setMarks(false);
+    expect(performance.getEntriesByType('mark').map((m) => m.name)).toEqual(['ny on']);
+  });
+});

@@ -42,6 +42,18 @@ export type SettingState = 'approved' | 'fallback' | 'normal';
 
 export const RETRY_MS = 2000;
 
+/**
+ * FE-code-3-05: performance marks around decodes, texture creation, setting changes and the lead banner, so a long task
+ * in a race can be laid against them. Off unless the harness asks (`marks=1`): marks pile up in the timeline otherwise.
+ */
+let marking = false;
+export const setMarks = (on: boolean): void => {
+  marking = on;
+};
+export const nyMark = (name: string): void => {
+  if (marking) performance.mark(`ny ${name}`);
+};
+
 export interface LayerDeps {
   fetch: typeof fetch;
   decode: (b: Blob) => Promise<ImageBitmap>;
@@ -105,7 +117,10 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
   }
   const decodeImage = (path: string, g: number, blob: Blob) =>
     twice(path, g, async () => {
+      // FE-code-3-05: marks so a long task in a race can be laid against decodes (the perf spec reads them)
+      nyMark(`decode-start ${path}`);
       const bmp = await deps.decode(blob);
+      nyMark(`decode-end ${path}`);
       if (g !== gen) bmp.close(); // a later pick: drop the late decode (FAQ Q-02)
       return bmp;
     });

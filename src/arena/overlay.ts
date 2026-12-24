@@ -8,6 +8,7 @@ import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
 import { MARKERS_TOP } from './scenery-draw';
+import { nyMark } from './layers';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
 
@@ -566,6 +567,7 @@ export class Overlay {
       this.banner.lang = this.lang;
       this.leadLive.textContent = text;
       this.banner.hidden = false;
+      nyMark('banner'); // FE-code-3-05: laid against long tasks by the perf spec
       this.bannerUntil = frame.now + 3000;
     } else if (!this.banner.hidden && (frame.now >= this.bannerUntil || snap.state !== 'RACING' || snap.winner)) {
       this.banner.hidden = true;

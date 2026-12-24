@@ -331,7 +331,7 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
 
 test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and the longest preset race (600 s once version 15 adds it)', async ({ page }) => {
   test.skip(!FORCE, 'PERF=1 PERF_FORCE=1 only');
-  test.setTimeout(30 * 60_000);
+  test.setTimeout(90 * 60_000);
   const layers = await routeAll(page);
   await page.addInitScript(() => {
     const w = window as unknown as { __long: { start: number; duration: number }[] };
@@ -341,24 +341,43 @@ test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and the longest p
     }).observe({ type: 'longtask', buffered: true });
   });
   const rows: string[] = [];
+  const traced: string[] = [];
   let worst = 0;
-  // NFR-132 asks for a 600 s race; this branch's clock presets end at 300 s until version 15 (ADR-014) adds 600 s
-  const LONGEST = Number(process.env.PERF_LONG_CLOCK ?? 300);
-  for (const clock of [60, LONGEST]) {
-    await page.goto(`arena.html?n=200&seed=1&clock=${clock}&lang=vi&theme=newyear&force=1`);
-    await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
-    const t0 = await page.evaluate(() => performance.now());
-    await page.waitForFunction(() => window.__arenaTest!.race().state !== 'RACING', null, { timeout: (clock + 60) * 1000, polling: 1000 });
-    const long = await page.evaluate((from) => (window as unknown as { __long: { start: number; duration: number }[] }).__long.filter((e) => e.start >= from && e.duration >= 50), t0);
-    worst = Math.max(worst, long.length);
-    rows.push(`| ${clock} s | ${long.length} | ${long.map((e) => e.duration.toFixed(0)).join(', ') || '-'} |`);
+  // NFR-132 asks for a 600 s race; this branch's clock presets end at 300 s until version 15 (ADR-014) adds 600 s.
+  // PERF_DECODE_CLOCKS and PERF_SEEDS widen the runs for FE-code-3-05's search (headless with PERF_HEADLESS=1).
+  const clocks = (process.env.PERF_DECODE_CLOCKS ?? '60,300').split(',').map(Number);
+  for (const clock of clocks) {
+    for (const seed of clock === 60 ? SEEDS.slice(0, process.env.PERF_SEEDS ? undefined : 1) : [1]) {
+      await page.goto(`arena.html?n=200&seed=${seed}&clock=${clock}&lang=vi&theme=newyear&force=1&marks=1`);
+      await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
+      const t0 = await page.evaluate(() => performance.now());
+      await page.waitForFunction(() => window.__arenaTest!.race().state !== 'RACING', null, { timeout: (clock + 60) * 1000, polling: 1000 });
+      // FE-code-3-05: each long task against race time and the marks just before and inside it (decodes, textures,
+      // setting changes, the lead banner)
+      const { long, marks } = await page.evaluate((from) => {
+        const all = (window as unknown as { __long: { start: number; duration: number }[] }).__long.filter((e) => e.start >= from && e.duration >= 50);
+        const m = performance.getEntriesByType('mark').filter((e) => e.name.startsWith('ny ')).map((e) => ({ name: e.name.slice(3), at: e.startTime }));
+        return { long: all, marks: m };
+      }, t0);
+      worst = Math.max(worst, long.length);
+      rows.push(`| ${clock} s | ${seed} | ${long.length} | ${long.map((e) => e.duration.toFixed(0)).join(', ') || '-'} |`);
+      for (const e of long) {
+        const near = marks.filter((m) => m.at >= e.start - 100 && m.at <= e.start + e.duration + 16).map((m) => `${m.name} (${(m.at - e.start).toFixed(0)} ms)`);
+        traced.push(`| ${clock} s | ${seed} | ${((e.start - t0) / 1000).toFixed(2)} s | ${e.duration.toFixed(0)} | ${near.join('; ') || 'no mark within 100 ms before or during'} |`);
+      }
+      await page.evaluate(() => performance.clearMarks());
+    }
   }
   writeSection('Decode and upload long tasks (NFR-132)', [
-    `Commit \`${execSync('git rev-parse --short HEAD').toString().trim()}\`; the harness page, 200 runners, every switch on, layers ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}; every main-thread long task of 50 ms or more during RACING is counted (a long task cannot be attributed to decode alone, so this is the stricter count).`,
+    `Commit \`${execSync('git rev-parse --short HEAD').toString().trim()}\`; ${process.env.PERF_HEADLESS ? 'HEADLESS (software rendering, a search run, not evidence)' : 'headed, GPU on'}; the harness page, 200 runners, every switch on, layers ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}; pilot sets ${PILOT_DIR ?? 'none'}. Every main-thread long task of 50 ms or more during RACING is counted (a long task cannot be attributed to decode alone, so this is the stricter count). Marks (harness marks=1): decode start and end, strip, layer and sheet texture creation, setting changes, the lead banner.`,
     '',
-    '| Race | Long tasks ≥ 50 ms | Durations (ms) |',
-    '|---|---|---|',
+    '| Race | Seed | Long tasks ≥ 50 ms | Durations (ms) |',
+    '|---|---|---|---|',
     ...rows,
+    '',
+    '| Race | Seed | At (race time) | Duration (ms) | Marks from 100 ms before to its end (offset from its start) |',
+    '|---|---|---|---|---|',
+    ...(traced.length ? traced : ['| - | - | - | - | none |']),
   ]);
   expect(worst).toBe(0);
 });

@@ -22,7 +22,7 @@ import { AREA, BAND_Y, COLOR, drawScenery, H, LANDSCAPE_SQUASH, W } from './scen
 import { normalTheme, type Theme } from '../styles/themes';
 import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
 import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
-import { layers } from './layers';
+import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
 import { layoutTags, type TagKind } from './tags';
@@ -163,6 +163,7 @@ function phaserHost(game: Phaser.Game): TextureHost {
         img.src = url;
         await img.decode();
         if (game.textures.exists(key)) game.textures.remove(key);
+        nyMark(`strip-texture ${key}`); // FE-code-3-05: laid against long tasks by the perf spec
         if (isFull(key)) {
           game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
           return;
@@ -357,13 +358,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const layerKeys = new Map<ImageBitmap, string>();
   let layerTex = 0;
   let layeredView = false;
+  let lastSetting = '';
   let standinBox: HTMLDivElement | null = null;
   const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean, race: RaceClock) => {
     const travel = trackScroll.at(view, AREA.w);
     let ops: LayerOp[] = [];
     layeredView = false;
     if (theme.ornament) {
-      layers.setCurrent(settingKey(settingAt(view.center)));
+      const nowKey = settingKey(settingAt(view.center));
+      if (nowKey !== lastSetting) nyMark(`setting ${(lastSetting = nowKey)}`);
+      layers.setCurrent(nowKey);
       const r = planLayers(planJourney(view, reduced), planScenery(view, AREA, reduced, travel).scroll, layers.layerSet);
       ops = r.ops;
       layeredView = !r.normal;
@@ -381,6 +385,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       let key = layerKeys.get(o.bitmap);
       if (!key) {
         key = `layer-${layerTex++}`;
+        nyMark(`layer-texture ${o.from}/${o.name}`);
         scene.textures.addImage(key, o.bitmap as unknown as HTMLImageElement);
         layerKeys.set(o.bitmap, key);
       }
@@ -418,6 +423,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     let key = sheetKeys.get(bmp);
     if (key) return key;
     key = `sheet-${layerTex++}`;
+    nyMark(`sheet-texture ${key}`);
     const src = bmp as unknown as HTMLImageElement;
     if (frames > 1) scene.textures.addSpriteSheet(key, src, { frameWidth: bmp.width / frames, frameHeight: bmp.height });
     else scene.textures.addImage(key, src);
