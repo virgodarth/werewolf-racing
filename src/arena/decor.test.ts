@@ -6,6 +6,7 @@ import { hex, SCENE } from '../styles/scene';
 import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
 import { dressArch, drawLights, drawStars, drawTrees, flakes, sleighAt, sleighPasses, SLEIGH_H, SLEIGH_W } from './decor';
 import decorSource from './decor.ts?raw';
+import v12Fixture from './v12-scenery.fixture.json';
 import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
 import arenaSource from './arena.ts?raw';
 import { planScenery } from './scenery';
@@ -264,6 +265,14 @@ describe('falling snow (AC-FE-07)', () => {
 });
 
 const SCENE_PX = (4 * 720) / 1080;
+/** RV-fe-1-03: version 12's scenery calls, recorded at 8f6256a (see the fixture's `params`), as hashes per view. */
+const V12 = v12Fixture as { ref: string; views: Record<'normal' | 'christmas', Record<string, { n: number; hash: string }>> };
+const v12Hash = (fills: Fill[]) => {
+  const text = fills.map((f) => key(f)).join('\n');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return { n: fills.length, hash: h.toString(16).padStart(8, '0') };
+};
 /** Colours Normal's own drawing uses anywhere (a decoration colour may coincide with one, e.g. white). */
 const SCENE_NORMAL = new Set(VIEWS.flatMap((c) => draw(NORMAL, c).map((f) => f.c)));
 
@@ -378,8 +387,8 @@ describe('Christmas Eve sky (AC-FE-05)', () => {
     // S2 to S4 draw no buildings, so no windows
     for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
   });
-  it('AC-FE-05: with eveSky off the calls equal version 12 at every view', () => {
-    for (const c of VIEWS) expect(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills).toEqual(draw(FORCED, c, 0, false));
+  it('AC-FE-05: with eveSky off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.christmas[String(c)]);
   });
 });
 
@@ -428,7 +437,33 @@ describe('props (AC-FE-08)', () => {
     expect(y0).toBeGreaterThan(92.67); // below the arch board and the FINISH chip's row
     for (const [c] of tree) expect(c).not.toBe(0xffd23f);
   });
-  it('AC-FE-08: with props off the calls equal version 12 at every view', () => {
-    for (const c of VIEWS) expect(drawAt({ ...FORCED, parts: { ...NORMAL.parts, eveSky: false } }, c, null).fills).toEqual(draw(FORCED, c, 0, false));
+  it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.christmas[String(c)]);
   });
+});
+
+describe('each part switch removes exactly its own draw calls (RV-fe-1-03)', () => {
+  it('the fixture guard: Normal and Christmas with every new part off draw exactly as at 8f6256a', () => {
+    expect(V12.ref).toBe('8f6256a');
+    for (const c of VIEWS) {
+      expect(v12Hash(drawAt(NORMAL, c, null).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
+      expect(v12Hash(drawAt(FORCED, c, null).fills), `christmas ${c}`).toEqual(V12.views.christmas[String(c)]);
+    }
+    // a planted change is caught: one extra call alters the record
+    const extra = [...drawAt(FORCED, 0.3, null).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
+    expect(v12Hash(extra)).not.toEqual(V12.views.christmas['0.3']);
+  });
+  for (const k of ['sleigh', 'eveSky', 'greeting', 'props'] as const) {
+    it(`all on minus ${k}: the calls removed are exactly the ones ${k} alone adds to version 12, at every view`, () => {
+      let seen = 0;
+      for (const c of [...VIEWS, 0.25, 0.75]) {
+        const all = drawAt(PARTS, c, 10_000).fills; // RACING at 10 s: the sleigh is mid-pass
+        const removed = minus(all, drawAt({ ...PARTS, parts: { ...ALL_PARTS, [k]: false } }, c, 10_000).fills);
+        const own = minus(drawAt(only(k), c, 10_000).fills, drawAt(FORCED, c, 10_000).fills);
+        expect(removed, `${k} at ${c}`).toEqual(own);
+        seen += own.length;
+      }
+      expect(seen, `${k} draws somewhere`).toBeGreaterThan(0);
+    });
+  }
 });

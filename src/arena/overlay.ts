@@ -822,7 +822,12 @@ export class Overlay {
       if (fin) at.set('finish', { x: fin.x, y: FINISH_GREETING_TOP });
     }
     this.greetings = [];
-    for (const k of Object.keys(els) as (keyof typeof els)[]) if (!at.has(k) && !els[k].hidden) els[k].hidden = true;
+    // a chip not placed this frame is hidden and loses its place, so no stale position reads as one (RV-fe-1-02)
+    for (const k of Object.keys(els) as (keyof typeof els)[]) {
+      if (at.has(k) || (els[k].hidden && !els[k].style.transform)) continue;
+      els[k].hidden = true;
+      els[k].style.transform = '';
+    }
     if (at.size === 0) return;
     const r = this.root.getBoundingClientRect();
     const k = r.width > 0 ? 1280 / r.width : 1;

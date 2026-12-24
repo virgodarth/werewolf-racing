@@ -176,23 +176,52 @@ test('visibility: greeting chips never show over an obstacle and show in ≥ 90%
   );
 });
 
-// AC-FE-14 c: on the app page the winner card is a panel; a finish greeting under it is hidden.
-test('app-panels: on the app page no greeting chip shows over the winner card', async ({ page }) => {
+// AC-FE-14 c (RV-fe-1-02): on the app page, an app-only panel that reaches the chip rows hides the chip under it. The
+// final-stretch panel (top 52, centred) spans the arch chips' row (y 75) and the finish greeting's (y 128 to 146); the
+// winner card (bottom right, y about 540 to 650) never reaches them, so it cannot prove the rule. On a 30 s clock the
+// panel shows from 13 s left, while the leader runs in on the finish arch, so the arch's greeting passes under it.
+test('app-panels: on the app page a greeting chip under the final-stretch panel is hidden', async ({ page }) => {
   test.skip(!PARTS.greeting, 'shipped off');
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await openApp(page, '?seed=7');
-  await toReady(page, names(2), 30);
+  await toReady(page, names(12), 30);
   await startButton(page).click();
-  const card = page.getByTestId('winner-card');
-  await expect(card).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('arch-chip-finish')).toBeVisible();
+  await expect(page.locator('#app')).toHaveAttribute('data-flow', 'FinalStretch', { timeout: 60_000 });
   await expect(chips(page)).toHaveCount(3);
-  for (let i = 0; i < 10; i++) {
-    const c = (await card.boundingBox())!;
-    for (const chip of await chips(page).filter({ visible: true }).all()) {
-      const b = (await chip.boundingBox())!;
-      expect(meets(b, c), 'a shown greeting chip over the winner card').toBe(false);
+  let under = 0;
+  const shownUnder: string[] = [];
+  while ((await page.locator('#app').getAttribute('data-flow')) === 'FinalStretch') {
+    // stage boxes from the overlay's own transform (a hidden chip has no layout box) and the panel's rect
+    const s = await page.evaluate(() => {
+      const root = document.querySelector('.arena-overlay')!.getBoundingClientRect();
+      const k = 1280 / root.width;
+      const p = document.querySelector<HTMLElement>('[data-testid=final-stretch]');
+      if (!p || p.hidden || p.offsetParent === null) return null;
+      const r = p.getBoundingClientRect();
+      const panel = { x: (r.left - root.left) * k, y: (r.top - root.top) * k, width: r.width * k, height: r.height * k };
+      const chips = [...document.querySelectorAll<HTMLElement>('[data-testid=greeting-chip]')].map((c) => {
+        const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(c.style.transform);
+        if (!m) return null;
+        const probe = c.cloneNode(true) as HTMLElement; // measure the hidden chip's width as shown
+        probe.hidden = false;
+        probe.style.visibility = 'hidden';
+        c.parentElement!.append(probe);
+        const w = probe.offsetWidth;
+        probe.remove();
+        return { box: { x: Number(m[1]), y: Number(m[2]), width: w, height: 18 }, hidden: c.hidden, text: c.textContent };
+      });
+      return { panel, chips };
+    });
+    if (s) {
+      for (const c of s.chips) {
+        if (!c || !meets(c.box, s.panel)) continue;
+        under++;
+        if (!c.hidden) shownUnder.push(JSON.stringify(c));
+      }
     }
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(50);
   }
+  expect(under, 'a greeting chip box met the final-stretch panel during FinalStretch').toBeGreaterThan(0);
+  expect(shownUnder, 'chips shown while their box met the panel').toEqual([]);
 });

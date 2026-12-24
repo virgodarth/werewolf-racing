@@ -78,6 +78,12 @@ describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
     expect(xmas.parts.sleigh).toBe(true);
     expect(withoutParts(xmas, '?seed=7')).toBe(xmas);
     expect(withoutParts(normal, '?parts=sleigh,+greeting').parts).toEqual(normal.parts);
+    // RV-fe-1-06: inherited names are not parts
+    for (const q of ['?parts=-toString', '?parts=-__proto__', '?parts=-constructor,-hasOwnProperty']) {
+      const t = withoutParts(xmas, q);
+      expect(t, q).toBe(xmas);
+      expect(Object.keys(t.parts).sort(), q).toEqual(Object.keys(xmas.parts).sort());
+    }
   });
   it('AC-FE-02 d: no new colour is the signal yellow #FFD23F (R-019)', () => {
     const fresh = Object.entries(xmas.decorColors!).filter(([k]) => !V12.includes(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]) as string[]);

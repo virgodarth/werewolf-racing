@@ -4,7 +4,7 @@ import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 
 vi.mock('../arena/arena', () => ({ createArena: vi.fn(), ArenaError: class extends Error {} })); // Phaser needs a window
-const { createShell, DRESSED, restartStep, screenFor, seedSequence, skipStep, stopStep, syncPage, worded } = await import('./shell');
+const { createShell, DRESSED, restartStep, screenFor, seedSequence, skipStep, stopStep, stringsFor, syncPage, worded } = await import('./shell');
 const { normalTheme, themeById, withoutParts } = await import('../styles/themes');
 const { strings } = await import('./strings');
 type ScreenName = ReturnType<typeof screenFor>;
@@ -367,5 +367,17 @@ describe('worded (AC-FE-15, FR-201, BR-32, A-601)', () => {
   });
   it('AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words', () => {
     expect([...DRESSED]).toEqual(['setup', 'podium', 'results']);
+    // RV-cr-1-03: what each screen's setLang receives; worded strings sent to every screen would fail here
+    const all: ScreenName[] = ['rules', 'setup', 'reveal', 'arena', 'verification', 'podium', 'results', 'cancelled'];
+    for (const lang of ['vi', 'en'] as const) {
+      for (const name of all) {
+        const got = stringsFor(name, strings[lang], xmas, lang);
+        if ((DRESSED as readonly string[]).includes(name)) expect(got.new_race, `${name} ${lang}`).toBe(xmas.wording![lang].new_race);
+        else expect(got, `${name} ${lang}`).toBe(strings[lang]);
+      }
+    }
+    expect(stringsFor('reveal', strings.vi, xmas, 'vi').new_race).toBe('Cuộc đua mới');
+    expect(stringsFor('cancelled', strings.en, xmas, 'en').new_race).toBe('New race');
+    expect(worded(strings.vi, xmas, 'vi')).not.toBe(strings.vi); // the defect the loop catches: worded strings on Reveal
   });
 });

@@ -126,7 +126,8 @@ const CHRISTMAS: Theme = {
     banner: '#1E5A36', bannerEdge: '#E8B04A', post: '#5E3A26',
     carrot: '#A8521A', coal: '#2A2233', presents: ['#C0392B', '#2E7D4F', '#3A5BA0'], cane: '#C42B2B', ornament: '#6FC0FF' },
   tagRim: true,
-  // A-613: every part on while building, so each can be tested and shown at the gate; T-FE-16 sets them from the gate
+  // Kill switches (FR-204, ADR-012): the suite gate is closed and all 8 parts are approved (suite-gate.md); set one to
+  // false, with its suite-gate.md row, to ship that part off
   parts: { sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true },
   greeting: { en: 'Merry Christmas', vi: 'Giáng Sinh an lành' },
   // Q-132 as polished by the design spec's wording table (A-585: word for word)
@@ -148,7 +149,7 @@ export const normalTheme = (): Theme => NORMAL;
  */
 export function withoutParts(theme: Theme, search: string): Theme {
   const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
-  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof PartSwitches => k in theme.parts);
+  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof PartSwitches => Object.hasOwn(theme.parts, k));
   if (keys.length === 0) return theme;
   return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };
 }

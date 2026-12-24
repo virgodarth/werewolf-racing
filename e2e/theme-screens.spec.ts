@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strings } from '../src/app/strings';
 import { themeById } from '../src/styles/themes';
-import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
+import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 import { sha256 } from './scene-hash';
 import { MASKS, screenHashes, STABLE_RASTER } from './screen-hash';
@@ -102,7 +102,12 @@ for (const lang of ['vi', 'en'] as const) {
 test('wording: Reveal and Cancelled keep Normal "Cuộc đua mới" (AC-FE-15, A-601)', async ({ page }) => {
   test.skip(!XMAS.parts.wording, 'shipped off');
   await openApp(page, '?seed=7');
-  await toReady(page, names(12), 120);
+  // RV-cr-1-03 (1): the Reveal's own New race reads Normal's words
+  await toReveal(page, names(12), 120);
+  await expect(screen(page, 'reveal').getByRole('button', { name: exact(strings.vi.new_race) })).toBeVisible();
+  await expect(screen(page, 'reveal').getByRole('button', { name: /Giáng Sinh/ })).toHaveCount(0);
+  await toLineButton(page).click();
+  await flowIs(page, 'Ready', 10_000);
   await startButton(page).click();
   await stateIs(page, 'RACING', 10_000);
   await page.getByRole('button', { name: exact(strings.vi.stop) }).click();
@@ -120,7 +125,14 @@ test('wording off: ?parts=-wording reads Normal on setup, podium and results; th
   await expect(p.getByRole('heading', { level: 1 })).toHaveText(n.podium);
   for (const k of ['race_again', 'new_race'] as const) await expect(p.getByRole('button', { name: exact(n[k]) })).toBeVisible();
   if (XMAS.parts.greeting) await expect(line(page, 'podium')).toHaveText(XMAS.greeting!.vi);
-  await p.getByRole('button', { name: exact(n.new_race) }).click();
+  // RV-cr-1-03 (2): results reads as Normal too
+  await p.getByRole('button', { name: exact(n.final) }).click();
+  await flowIs(page, 'Results');
+  const r = screen(page, 'results');
+  await expect(r.getByRole('heading', { level: 1 })).toHaveText(n.final);
+  for (const k of ['race_again', 'new_race'] as const) await expect(r.getByRole('button', { name: exact(n[k]) })).toBeVisible();
+  await expect(r.getByRole('button', { name: /Giáng Sinh/ })).toHaveCount(0);
+  await r.getByRole('button', { name: exact(n.new_race) }).click();
   await flowIs(page, /Rules|Assembly/);
   if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
   const s = screen(page, 'setup');

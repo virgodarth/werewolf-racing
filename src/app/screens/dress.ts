@@ -85,7 +85,7 @@ const bright = (c: DecorColors, x: number, y: number): Shape[] => [
   rect(x - U * 1.5, y - U, U * 3, U * 2, c.brightStar, 0.5),
 ];
 
-/** `n` still flakes in the box, placed by a multiplicative hash of their index (never Math.random, NFR-88). */
+/** `n` still flakes in the box, placed by a multiplicative hash of their index (no random source, NFR-88). */
 function flakes(c: DecorColors, x0: number, y0: number, w: number, h: number, n: number, seed: number): Shape[] {
   return Array.from({ length: n }, (_, i) => {
     const a = Math.imul(i + seed, 2654435761) >>> 0;

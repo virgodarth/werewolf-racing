@@ -57,6 +57,8 @@ export const DRESSED = ['setup', 'podium', 'results'] as const satisfies readonl
 
 /** FR-201, BR-32: `s` with the theme's words in `lang` spread over it while its wording part is on, else `s` itself. */
 export const worded = (s: AppStrings, theme: Theme, lang: Lang): AppStrings => (theme.parts.wording && theme.wording ? { ...s, ...theme.wording[lang] } : s);
+/** A-601: the strings one screen gets: worded on the dressed screens, `s` itself on every other (RV-cr-1-03). */
+export const stringsFor = (name: ScreenName, s: AppStrings, theme: Theme, lang: Lang): AppStrings => ((DRESSED as readonly string[]).includes(name) ? worded(s, theme, lang) : s);
 
 /** Screens the shell refreshes every frame (the clock, the count, the timed beats); the others on a change only. */
 const LIVE: ReadonlySet<ScreenName> = new Set(['arena', 'verification', 'cancelled']);
@@ -435,7 +437,7 @@ export function startApp(root: HTMLElement): void {
     ctx.strings = strings[next];
     document.documentElement.lang = next;
     toggles.setLang(next);
-    for (const [name, s] of Object.entries(screens)) s.setLang((DRESSED as readonly string[]).includes(name) ? worded(ctx.strings, dressTheme, next) : ctx.strings, next);
+    for (const [name, s] of Object.entries(screens) as [ScreenName, Screen][]) s.setLang(stringsFor(name, ctx.strings, dressTheme, next), next);
     arena?.setStrings(ctx.strings, next);
   };
   const toggles = createToggles(lang, setLang, (on) => {
@@ -461,7 +463,7 @@ export function startApp(root: HTMLElement): void {
     dressTheme = t;
     for (const name of DRESSED) {
       screens[name].setTheme?.(t);
-      screens[name].setLang(worded(ctx.strings, t, ctx.lang), ctx.lang);
+      screens[name].setLang(stringsFor(name, ctx.strings, t, ctx.lang), ctx.lang);
     }
   };
   let rosterRoles: readonly Role[] = [];

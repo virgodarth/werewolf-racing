@@ -101,7 +101,7 @@ export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean, 
   for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
 }
 
-// WI-20261223-01: the Christmas Eve parts (design spec "Arena layout"). Each is drawn only while its theme part is on.
+// WI-20261223-01: the holiday-eve parts (design spec "Arena layout"). Each is drawn only while its theme part is on.
 
 /** One sleigh pixel: 4 stage px (1.5 scenery px), so Santa reads from the back of a room (A-588). */
 const SP = 4;
@@ -151,7 +151,7 @@ export function drawReindeer(g: G, x: number, y: number, legs: number, c: DecorC
 
 /**
  * FR-196: Santa in a red sleigh with his sack, and a team of four reindeer on reins ahead, box top-left at `at`; legs
- * alternate by `legs` (0 or 1). A generic Father Christmas, original code-drawn shapes (BR-33).
+ * alternate by `legs` (0 or 1). A generic Santa, original code-drawn shapes (BR-33).
  */
 export function drawSleigh(g: G, at: { x: number; y: number }, legs: number, c: DecorColors): void {
   const x = at.x;

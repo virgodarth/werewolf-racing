@@ -105,6 +105,19 @@ describe('theme seams', () => {
     expect(/from '[^']*(themes|decor|dress)[^']*'/.test("import { sleighAt } from '../arena/decor';")).toBe(true);
   });
 
+  it('WI-20261223-01 AC-FE-02 (e) (RV-fe-1-01): no shipped file in src/ outside themes.ts names "christmas", comments included', () => {
+    const shippedAll = Object.keys(SOURCES).filter((p) => shipped(p) && p !== '/src/styles/themes.ts');
+    expect(shippedAll.length).toBeGreaterThan(20);
+    expect(hits(shippedAll, /christmas/i)).toEqual([]);
+    expect(/christmas/i.test('// A generic Father Christmas')).toBe(true);
+  });
+
+  it('WI-20261223-01 AC-FE-03, AC-FE-16 (NFR-88, RV-cr-1-01): decor.ts and dress.ts name no random or time source, comments included', () => {
+    const files = ['/src/arena/decor.ts', '/src/app/screens/dress.ts'];
+    for (const f of files) expect(Object.keys(SOURCES)).toContain(f);
+    expect(hits(files, /Math\.random|performance\.now|new Date|Date\.now/)).toEqual([]);
+  });
+
   it('the theme guard catches a planted reference', () => {
     expect(/theme/i.test("game.confirmSetup({ names, clockSeconds, theme: options.get().theme })")).toBe(true);
     expect(/from '[^']*(themes|options)[^']*'/.test("import { THEMES } from '../styles/themes';")).toBe(true);
