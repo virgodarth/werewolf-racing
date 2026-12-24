@@ -15,7 +15,8 @@ A theme set (WI-20261222-01 FR-178) adds three fields and changes no other: `the
 normal rig it was copied from) and, for an outfit role, `sheet_sha256` (the concept sheet it followed).
 A render with a `celebrate` clip (WI-20261223-02 FR-286) also packs `celebrate.webp`, WebP only, listed in `strips`.
 A New Year kit set (WI-20261223-02 FR-219) has no sheet and adds `kit_parts`, the four part ids (headwear, neck,
-held, pet; "none" for a part left out) that hat_rig.py recorded as data-kit-parts on the rig; a mounted set (hat_rig.py
+held, pet; "none" for a part left out) that hat_rig.py recorded as data-kit-parts on the rig, and `kit_item` when the
+rig has the visible item (data-kit-item); a mounted set (hat_rig.py
 mount mode) adds `mount` and `rider_scale` instead.
 """
 from __future__ import annotations
@@ -53,11 +54,12 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
     specs = [render / i["path"] for i in report["qa"].get("inputs", [])]
     if sorted(p.name for p in specs) != sorted([f"{rid}.anim.json", f"{rid}.rig.svg"]) or not all(p.is_file() for p in specs):
         raise ValueError(f"{rid}: rig-report.json does not name {rid}.rig.svg and {rid}.anim.json")
-    kit = mount = aura = None
+    kit = mount = aura = item = None
     if theme == "newyear" and sheet is None:
         rig = next(p for p in specs if p.name.endswith(".rig.svg"))
         root = ET.parse(rig).getroot()
         kit, mount, aura = (root.get("data-kit-parts") or "").split(), root.get("data-mount"), root.get("data-aura")
+        item = root.get("data-kit-item")
         if len(kit) != 4 and not mount:
             raise ValueError(f"{rig} names no four kit parts and no mount; a New Year set needs --sheet, a kit or a mount rig")
         rider = float(root.get("data-rider-scale")) if mount else None
@@ -100,6 +102,8 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
                 prov["mount"], prov["rider_scale"] = mount, rider
             if aura:
                 prov["aura"] = aura
+            if item:
+                prov["kit_item"] = item
         (stage / "provenance.json").write_text(json.dumps(prov, indent=1) + "\n", encoding="utf-8")
         stage.rename(out)
     except BaseException:
@@ -215,6 +219,11 @@ def self_test() -> int:
         (t / "kit" / "V099.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-kit-parts="none nk-collar-red none none" data-aura="au-swirl"/>')
         au = pack_role("V099", render, t / "sets" / "ny-aura" / "V099", "newyear", t / "V099.rig.svg")
         expect("an aura set records the aura id beside its kit parts", au["aura"] == "au-swirl" and au["kit_parts"][1] == "nk-collar-red")
+        expect("a set with no visible item has no kit_item", "kit_item" not in au and "kit_item" not in ny)
+        (t / "kit" / "V099.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-kit-parts="none none none pt-goat" '
+                                                'data-kit-item="hd-lantern"/>')
+        it = pack_role("V099", render, t / "sets" / "ny-item" / "V099", "newyear", t / "V099.rig.svg")
+        expect("a set with the visible item records kit_item", it.get("kit_item") == "hd-lantern")
         (t / "kit" / "V099.rig.svg").write_text("<svg/>")
         try:
             pack_role("V099", render, t / "sets" / "ny-bad" / "V099", "newyear", t / "V099.rig.svg")

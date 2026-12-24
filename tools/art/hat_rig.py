@@ -19,6 +19,10 @@ on root. --kit takes the role's row of kits.md (| Role | Headwear | Neck | Held 
 "none" for a part left out, transforms as "head translate(X Y); torso ...; fore_f ...; root ..."). Refuses a
 missing bone, a part on another bone, a rig scale outside 0.90 to 1.00, and a held item on a hand that already
 holds a prop bone (the signature prop). The part ids are recorded as data-kit-parts on the root <svg>.
+Visible item (run-ledger ruling 2026-12-24): a 13th column, Item, adds one non-covering item where the leave-out rule
+leaves fewer than 2 parts or only small ones: hd-lixi or hd-lantern in the back hand (fore_b, behind the body),
+pt-goat or pt-lantern on root (only when Pet is none), or hw-blossompin behind the head; its transform is
+"item translate(...)" in Transforms; recorded as data-kit-item. theme_gates.py --check-visible measures it.
 
 Copies the rig, optionally scales the whole figure by F (0.90 to 1.00) about the rig's data-anchor, so the
 feet stay on the ground line (y = 120 in the packed cell, FR-49), then inserts the one `santa-hat` group of
@@ -46,6 +50,10 @@ FACTION_PETAL = {"VILLAGE": "#F2A7BC", "WEREWOLF": "#D8574A", "INDEPENDENT": "#A
 MIN_RIDER = 0.75  # FR-218
 PART_BONE = {"hw": "head", "nk": "torso", "hd": "fore_f", "pt": "root"}
 PART_Z = {"head": "49", "torso": "38", "fore_f": "58", "root": "55"}  # neck piece under the head (40), so a tilting chin covers it (NFR-152)
+# visible item (run-ledger ruling 2026-12-24): one non-covering Tết item where the leave-out rule leaves too little
+ITEM_PARTS = ("hd-lixi", "hd-lantern", "pt-goat", "pt-lantern", "hw-blossompin")
+ITEM_BONE = {"hd": "fore_b", "pt": "root", "hw": "head"}
+ITEM_Z = {"fore_b": "6", "root": "55", "head": "39"}  # back hand over the back arm (5), under the body (30); pin under the head (40)
 HAT_ID = "santa-hat"
 HAT_Z = "49"  # above every head slot (head slots use 40 to 46), below the front arm (60)
 MIN_SCALE = 0.90
@@ -106,17 +114,19 @@ def bone_of(svg: ET.Element, name: str) -> ET.Element:
 
 
 def kit_rows(kits: Path = KITS) -> dict[str, dict]:
-    """| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop |
-    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop)."""
+    """| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
+    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop; a 12-column row has no item)."""
     rows = {}
     for line in kits.read_text(encoding="utf-8").splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
-        if len(c) in (7, 12) and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
+        if len(c) in (7, 12, 13) and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
             c += ["none", "-", "none", "-", "none"] * (len(c) == 7)
+            c += ["none"] * (len(c) == 12)
             none = lambda v: None if v in ("none", "-", "") else v  # noqa: E731
             rows[c[0]] = {"parts": c[1:5], "transforms": dict(tuple(t.strip().split(" ", 1)) for t in c[5].split(";") if t.strip()),
                           "scale": float(c[6]), "mount": none(c[7]), "seat": float(c[8]) if none(c[8]) else None,
-                          "aura": none(c[9]), "eye": float(c[10]) if none(c[10]) else None, "prop": none(c[11])}
+                          "aura": none(c[9]), "eye": float(c[10]) if none(c[10]) else None, "prop": none(c[11]),
+                          "item": none(c[12])}
     return rows
 
 
@@ -149,7 +159,28 @@ def _write(svg: ET.Element, out: Path, comment: str) -> None:
     out.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
 
 
-def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: float, src: Path) -> None:
+def _add_item(svg: ET.Element, pid: str, transform: str) -> None:
+    """The ruling's visible item: a lì xì or lantern in the back hand, a Goat or lantern pet, or a blossom pin behind
+    the head. Refuses another item, a second pet, and a back hand that holds a prop."""
+    if pid not in ITEM_PARTS:
+        raise ValueError(f"item {pid} is not one of {', '.join(ITEM_PARTS)}")
+    bone = ITEM_BONE[pid[:2]]
+    b = bone_of(svg, bone)
+    if bone == "root" and any((g.get("id") or "").startswith("kit-pt-") for g in b):
+        raise ValueError(f"the row already has a pet; {pid} cannot be its item")
+    if bone == "fore_b" and (props := [g.get("id") for g in b.iter(_q("g")) if g is not b and g.get("data-pivot") is not None]):
+        raise ValueError(f"fore_b holds the prop {', '.join(props)}; the item cannot go in the back hand")
+    if any(g.get("id") == f"kit-{pid}" for g in svg.iter(_q("g"))):
+        raise ValueError(f"the row already wears {pid}")
+    g = [g for g in parse(KIT_DIR / f"{pid}.svg").iter(_q("g")) if g.get("id") == f"kit-{pid}"][0]
+    g.set("data-z", ITEM_Z[bone])
+    g.set("transform", transform)
+    b.append(g)
+    svg.set("data-kit-item", pid)
+
+
+def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: float, src: Path,
+             item: tuple[str, str] | None = None) -> None:
     if not MIN_SCALE <= rig_scale <= 1.0:
         raise ValueError(f"rig scale {rig_scale} outside {MIN_SCALE:.2f} to 1.00 (FR-216)")
     if any((g.get("id") or "").startswith("kit-") for g in svg.iter(_q("g"))):
@@ -170,6 +201,8 @@ def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: flo
         g.set("transform", transform)
         b.append(g)
         ids[bone] = pid
+    if item is not None:
+        _add_item(svg, *item)
     if rig_scale != 1.0:  # after the parts, so they shrink with the body about the feet
         scale_rig(svg, rig_scale)
     svg.set("data-rig-scale", f"{rig_scale:.2f}")
@@ -223,7 +256,10 @@ def build_row(src: Path, out: Path, row: dict, faction: str) -> None:
     if out.exists():
         raise ValueError(f"{out} exists")
     svg = parse(src)
-    _add_kit(svg, kit_parts(row), row["scale"], src)
+    if row.get("item") and "item" not in row["transforms"]:
+        raise ValueError(f"item {row['item']} has no 'item translate(...)' in the Transforms cell")
+    item = (row["item"], row["transforms"]["item"]) if row.get("item") else None
+    _add_kit(svg, kit_parts(row), row["scale"], src, item)
     if row.get("aura"):
         _add_aura(svg, row["aura"], faction)
     if row.get("mount"):
@@ -398,6 +434,54 @@ def self_test() -> int:
                and all(c.get("data-part") == "mount" for c in bone_of(a3, "root") if c.get("id", "").startswith("ln_"))
                and any(c.get("data-part") == "mount" and not c.get("id") for c in bone_of(a3, "root")))
         expect("the kit part on a mounted rider is kept, inside torso", len(hat_groups_kit(a3)) == 1)
+        # visible item (run-ledger ruling 2026-12-24, Virgo "Yes, add a visible item"): a 13th column, non-covering
+        km4 = t / "kits4.md"
+        hdr = ("| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |\n"
+               "|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+        km4.write_text(hdr + "| V099 | none | none | none | pt-goat | root translate(20 61); item translate(32 34) | 1.00 | none | - | none "
+                       "| 13 | none | hd-lantern |\n"
+                       "| V098 | none | none | hd-lixi | none | fore_f translate(34 34); item translate(20 61) | 1.00 | none | - | none "
+                       "| 13 | none | pt-goat |\n"
+                       "| V097 | none | none | none | pt-goat | root translate(20 61); item translate(29 9) | 1.00 | none | - | none "
+                       "| 13 | none | hw-blossompin |\n")
+        r4 = kit_rows(km4)
+        expect("13-column rows parse the item; 12-column rows have none", r4["V099"]["item"] == "hd-lantern"
+               and rows3["V099"]["item"] is None and kit_rows(km)["V099"]["item"] is None)
+        (t / "kb.svg").write_text(kit_rig.replace('<g id="arm_f"', '<g id="arm_b" data-pivot="31 23"><g id="fore_b" '
+                                                  'data-pivot="31 29"><rect x="30" y="29" width="2" height="5"/></g></g><g id="arm_f"'))
+        build_row(t / "kb.svg", t / "i1.svg", r4["V099"], "VILLAGE")
+        i1 = parse(t / "i1.svg")
+        held_b = [g for g in bone_of(i1, "fore_b").iter(_q("g")) if g.get("id") == "kit-hd-lantern"]
+        expect("a hd- item goes in the back hand, behind the body (z 6), recorded as data-kit-item",
+               len(held_b) == 1 and held_b[0].get("data-z") == ITEM_Z["fore_b"] and i1.get("data-kit-item") == "hd-lantern"
+               and i1.get("data-kit-parts") == "none none none pt-goat")
+        build_row(t / "k.svg", t / "i2.svg", r4["V098"], "VILLAGE")
+        expect("a pt- item goes on root beside the feet", [g.get("id") for g in bone_of(parse(t / "i2.svg"), "root")
+                                                           if (g.get("id") or "").startswith("kit-")] == ["kit-pt-goat"])
+        build_row(t / "k.svg", t / "i3.svg", r4["V097"], "VILLAGE")
+        pin = [g for g in bone_of(parse(t / "i3.svg"), "head") if g.get("id") == "kit-hw-blossompin"]
+        expect("the blossom pin item goes behind the head (z 39, under the head's 40)", len(pin) == 1 and pin[0].get("data-z") == "39")
+        expect("a row with no item writes no data-kit-item (pilot rigs rebuild unchanged)",
+               parse(t / "a1.svg").get("data-kit-item") is None)
+        for name, line in (("refuses an item outside the ruling's list", "| V096 | none | none | none | none | item translate(0 0) "
+                            "| 1.00 | none | - | none | 13 | none | hd-fan |"),
+                           ("refuses a pet item when the row already has a pet", "| V096 | none | none | none | pt-goat | root "
+                            "translate(20 61); item translate(20 61) | 1.00 | none | - | none | 13 | none | pt-lantern |"),
+                           ("refuses an item with no item transform", "| V096 | none | none | none | none | | 1.00 | none | - "
+                            "| none | 13 | none | pt-goat |")):
+            (t / "km5.md").write_text(hdr + line + "\n")
+            try:
+                build_row(t / "k.svg", t / f"x{len(name)}.svg", kit_rows(t / "km5.md")["V096"], "VILLAGE")
+                expect(name, False)
+            except ValueError:
+                expect(name, True)
+        (t / "pb.svg").write_text(kit_rig.replace('<g id="arm_f"', '<g id="arm_b" data-pivot="31 23"><g id="fore_b" data-pivot="31 29">'
+                                                  '<g id="torch" data-pivot="31 34"><rect/></g></g></g><g id="arm_f"'))
+        try:
+            build_row(t / "pb.svg", t / "pb1.svg", r4["V099"], "VILLAGE")
+            expect("refuses a back-hand item on a hand that holds a prop", False)
+        except ValueError as e:
+            expect("refuses a back-hand item on a hand that holds a prop", "torch" in str(e))
         # mounts (WI-20261223-02 Q-183, FR-218, A-807): the rider at 0.75, hips on the seat, the mount in root
         for mount, seat_y in (("mt-lan", 41), ("mt-kieu", 44)):
             out = t / f"{mount}.svg"

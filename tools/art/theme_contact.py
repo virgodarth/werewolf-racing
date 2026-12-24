@@ -57,6 +57,7 @@ def row_label(f: Path, kind: str) -> list[str]:
             prov = {}
         label += [f"{n} {p}" for n, p in zip(("head", "neck", "held", "pet"), prov.get("kit_parts") or [])]
         label += [f"{k} {prov[k]}" for k in ("mount", "aura") if prov.get(k)]
+        label += [f"item {prov['kit_item']}"] if prov.get("kit_item") else []  # the visible item (ruling 2026-12-24)
     return label
 
 
@@ -151,6 +152,9 @@ def self_test() -> int:
         (r / "sets" / "V046" / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-khanvan", "nk-coins", "none", "pt-goat"]}))
         t("a New Year kit row names its four part ids", row_label(r / "sets" / "V046", "kit")[1:] ==
           ["kit", "rig scale 0.92", "head hw-khanvan", "neck nk-coins", "held none", "pet pt-goat"])
+        (r / "sets" / "V046" / "provenance.json").write_text(json.dumps({"kit_parts": ["none", "none", "none", "pt-goat"],
+                                                                         "kit_item": "hd-lantern"}))
+        t("a kit row with the visible item names it", row_label(r / "sets" / "V046", "kit")[-1] == "item hd-lantern")
         (r / "sets" / "V001" / "V001.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.75"/>')
         t("a mounted outfit row names its rider scale", "mounted, rider scale 0.75" in row_label(r / "sets" / "V001", "outfit"))
         (r / "sets" / "V001" / "V001.rig.svg").write_text(

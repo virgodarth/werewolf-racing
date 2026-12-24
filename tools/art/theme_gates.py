@@ -28,6 +28,9 @@ New Year (WI-20261223-02, --theme newyear before the mode):
   --check-occlusion <dir> [--kits kits.md]
                                 NFR-152: renders each set with and without its kit; 0 kit pixels over the face (the head
                                 below the row's eye line) or the row's prop bone, no two parts overlapping over 10%
+  --check-visible <dir> [--kits kits.md]
+                                ruling 2026-12-24: one item (kit part, visible item, mount, aura) with a median idle
+                                area of MIN_VISIBLE (30) px or more at 64 px; a row with under 2 parts has the Item
   --celebrate-list <dir> [--verify] [--gates gates.md]
                                 writes <dir>/celebrate.json from the celebrate gate rows ("celebrate N"); --verify compares
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
@@ -86,6 +89,7 @@ RIG_ANIMATE = (Path.home() / ".claude/plugins/cache/agent-sprite-forge/agent-spr
 CLIPS5 = (*ANIMS, "celebrate")
 FRONT_MIN_Y = 56.0  # rig y: an aura piece in front of the body stays within 12 px of y = 120 even turned 6 degrees
 SHAPES = ("rect", "path", "circle", "ellipse", "polygon", "polyline", "line")
+MIN_VISIBLE = 30  # px of the 64 px render (120 px of a 128 px strip cell): a "clearly visible" item (ruling 2026-12-24)
 
 
 def ny_lists() -> dict[str, list[str]]:
@@ -166,6 +170,8 @@ def check_kits(d: Path, kits_md: Path, normal: Path, kits: list[str]) -> list[st
             continue
         if provenance(p).get("kit_parts") != row["parts"]:
             errs.append(f"{p.name} kit_parts {provenance(p).get('kit_parts')} differ from the row {row['parts']}")
+        if provenance(p).get("kit_item") != row["item"]:
+            errs.append(f"{p.name} kit_item {provenance(p).get('kit_item')} differs from the row's Item {row['item']}")
         with tempfile.TemporaryDirectory() as td:
             again = Path(td) / f"{p.name}.rig.svg"
             try:
@@ -409,6 +415,66 @@ def _render(rig: ET.Element, anim: Path, clips: tuple, out: Path) -> Path:
     return out / "frames"  # may not exist: a variant with nothing to draw renders nothing, read as empty
 
 
+def _frame_map(out: Path) -> dict[str, Path]:
+    """Logical frame name (clip-NN) to its file: rig_animate stores identical frames once (clips.json maps them)."""
+    try:
+        cj = json.loads((out / "clips.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}  # a variant with nothing to draw renders nothing, read as empty
+    files = {f["name"]: out / f["file"] for f in cj.get("frames", [])}
+    return {f"{c}-{i:02d}": files[n] for c, v in cj.get("clips", {}).items() for i, n in enumerate(v.get("frames", []))}
+
+
+def _load(m: dict[str, Path], name: str, like: np.ndarray) -> np.ndarray:
+    return np.array(Image.open(m[name]).convert("RGBA")) if name in m else np.zeros_like(like)
+
+
+def _items(rig: ET.Element) -> dict:
+    """The role's Tết items as keep-functions: each kit- group (parts and the visible item), the mount, the aura."""
+    items = {g.get("id"): (lambda e, k=g.get("id"): e.get("id") == k) for g in rig.iter(f"{SVG}g") if (g.get("id") or "").startswith("kit-")}
+    for k in ("mount", "aura"):
+        if any(e.get("data-part") == k for e in rig.iter()):
+            items[k] = lambda e, k=k: e.get("data-part") == k
+    return items
+
+
+def visible_areas(p: Path, clips: tuple = ("idle",)) -> dict[str, list[int]]:
+    """Per item, per logical frame: its own pixels that show in the full render (64 px), so covered parts count less."""
+    rig, anim = rig_of(p), p / f"{p.name}.anim.json"
+    out = {}
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        full = _frame_map(_render(rig, anim, clips, t / "a").parent)
+        for i, (k, keep) in enumerate(_items(rig).items()):
+            alone = _frame_map(_render(_keep_only(rig, keep), anim, clips, t / f"p{i}").parent)
+            areas = []
+            for name in sorted(full):
+                a = _load(full, name, None)
+                px = _load(alone, name, a)
+                areas.append(int(((px[..., 3] > 0) & (a == px).all(-1)).sum()))
+            out[k] = areas
+    return out
+
+
+def check_visible(d: Path, kits_md: Path) -> list[str]:
+    """Visible item (ruling 2026-12-24): each set has an item (kit part, the visible item, mount or aura) whose median
+    idle area is at least MIN_VISIBLE px; a row left with fewer than 2 parts (mount and aura count) has the Item column."""
+    rows, errs = hat_rig.kit_rows(kits_md), []
+    for p in folders(d):
+        row, rig = rows.get(p.name), rig_of(p)
+        if row is None or rig is None:
+            errs.append(f"{p.name} needs a kits.md row and a rig")
+            continue
+        n = sum(x != "none" for x in row["parts"]) + bool(row["mount"]) + bool(row["aura"])
+        if n < 2 and not row["item"]:
+            errs.append(f"{p.name} has {n} part(s) after the leave-out rule and no Item: it needs the visible item")
+        med = {k: int(np.median(v)) for k, v in visible_areas(p).items()}
+        if not any(v >= MIN_VISIBLE for v in med.values()):
+            errs.append(f"{p.name} no clearly visible item: median idle px {med}, want one at {MIN_VISIBLE} or more")
+        print(f"{p.name}: median idle px {med}")
+    return errs
+
+
 def _keep_only(rig: ET.Element, keep) -> ET.Element:
     """A copy of the rig with every shape removed except those under an element for which keep(el) is true."""
     copy = ET.fromstring(ET.tostring(rig, encoding="unicode"))
@@ -485,13 +551,14 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 ("a", rig), ("b", bare), ("f", guard), ("h", head_only), ("q", prop_only)))
             alone = {k: _render(v, anim, clips, t / f"p{i}") for i, (k, v) in enumerate(parts.items())}
             face = overlap = 0
-            if not full.is_dir():
+            full, nokit, box, heads, props = (_frame_map(x.parent) for x in (full, nokit, box, heads, props))
+            alone = {k: _frame_map(v.parent) for k, v in alone.items()}
+            if not full:
                 errs.append(f"{p.name} rig_animate.py rendered no frames of the set")
                 continue
-            for f in sorted(full.glob("*.png")):
-                a = np.array(Image.open(f).convert("RGBA"))
-                load = lambda x: (np.array(Image.open(x / f.name).convert("RGBA")) if (x / f.name).is_file()  # noqa: E731
-                                  else np.zeros_like(a))  # a variant with nothing drawn in this frame writes no file
+            for name in sorted(full):  # every logical frame: a part that holds still is stored once
+                a = _load(full, name, None)
+                load = lambda m: _load(m, name, a)  # noqa: E731
                 b = load(nokit)
                 guarded = (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0)) | _erode(_erode(load(props)[..., 3] > 0))
                 part_px = {k: load(v) for k, v in alone.items()}
@@ -509,7 +576,7 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                         small = min(masks[names[i]].sum(), masks[names[j]].sum())
                         if small and (masks[names[i]] & masks[names[j]]).sum() / small > 0.10:
                             overlap += 1
-                            errs.append(f"{p.name} {f.stem}: {names[i]} and {names[j]} overlap more than 10%")
+                            errs.append(f"{p.name} {name}: {names[i]} and {names[j]} overlap more than 10%")
             if face:
                 errs.append(f"{p.name} {face} kit pixels over the face or the signature prop ({prop or 'no prop'})")
             print(f"{p.name}: {len(kits)} kit parts, {face} pixels over face or prop, {overlap} overlapping frames")
@@ -909,6 +976,38 @@ def self_test() -> int:
             (oc / "V028.rig.svg").unlink()
             hat_rig.build_row(NORMAL / "V028" / "V028.rig.svg", oc / "V028.rig.svg", hat_rig.kit_rows(km2)["V028"], "VILLAGE")
             t("--check-occlusion fails two kit parts on one spot", any("overlap" in e for e in check_occlusion(r / "occ", km2, ("idle",))))
+            # frames: rig_animate stores identical frames once; every logical frame resolves through clips.json
+            fm = r / "fm"
+            (fm / "frames").mkdir(parents=True)
+            (fm / "clips.json").write_text(json.dumps({"frames": [{"name": "idle-00", "file": "frames/idle-00.png"}],
+                                                       "clips": {"idle": {"frames": ["idle-00"] * 8}}}))
+            t("_frame_map resolves 8 logical idle frames stored once", _frame_map(fm) == {
+                f"idle-{i:02d}": fm / "frames" / "idle-00.png" for i in range(8)})
+            # visible item (ruling 2026-12-24): at least one item of MIN_VISIBLE px; under 2 parts needs the Item column
+            vis = r / "vis"
+            (vis / "V028").mkdir(parents=True)
+            shutil.copy(NORMAL / "V028" / "V028.anim.json", vis / "V028" / "V028.anim.json")
+            hat_rig.build_row(NORMAL / "V028" / "V028.rig.svg", vis / "V028" / "V028.rig.svg", rows3["V028"], "VILLAGE")
+            e = check_visible(vis, km)
+            t(f"--check-visible fails one part and no item (fewer than 2 parts) {e}", any("needs the visible item" in x for x in e)
+              and not any("clearly visible" in x for x in e))
+            km6 = r / "kits6.md"
+            km6.write_text(km.read_text().replace("| Prop |", "| Prop | Item |").replace("|---|\n", "|---|---|\n", 1)
+                           .replace("head translate(31.5 9.8) scale(0.8) ", "head translate(31.5 9.8) scale(0.8); item translate(20 61) ")
+                           .replace("| 14.5 | staff |", "| 14.5 | staff | pt-goat |"))
+            (vis / "V028" / "V028.rig.svg").unlink()
+            hat_rig.build_row(NORMAL / "V028" / "V028.rig.svg", vis / "V028" / "V028.rig.svg", hat_rig.kit_rows(km6)["V028"], "VILLAGE")
+            areas = visible_areas(vis / "V028")
+            t(f"the Goat item shows in all 8 idle frames, stored once each or not {areas.get('kit-pt-goat')}",
+              len(areas.get("kit-pt-goat", [])) == 8 and min(areas["kit-pt-goat"]) >= MIN_VISIBLE)
+            t(f"--check-visible passes headwear plus the Goat item {check_visible(vis, km6)}", check_visible(vis, km6) == [])
+            km7 = r / "kits7.md"
+            km7.write_text(km6.read_text().replace("| V028 | hw-khandong | none |", "| V028 | none | nk-collar-red |").replace(
+                "head translate(31.5 9.8) scale(0.8); item translate(20 61)", "torso translate(33 21)").replace("| staff | pt-goat |", "| staff | none |"))
+            (vis / "V028" / "V028.rig.svg").unlink()
+            hat_rig.build_row(NORMAL / "V028" / "V028.rig.svg", vis / "V028" / "V028.rig.svg", hat_rig.kit_rows(km7)["V028"], "VILLAGE")
+            e = check_visible(vis, km7)
+            t(f"--check-visible fails a set with no item of {MIN_VISIBLE} px {e}", any("clearly visible" in x for x in e))
         else:
             t("rig_animate.py is installed for --check-occlusion", False)
     print("self-test", "PASS" if ok else "FAIL")
@@ -928,6 +1027,7 @@ def main(argv=None) -> int:
     ap.add_argument("--check-unchanged", type=Path)
     ap.add_argument("--check-auras", type=Path)
     ap.add_argument("--check-occlusion", type=Path)
+    ap.add_argument("--check-visible", type=Path)
     ap.add_argument("--celebrate-list", type=Path, metavar="DIR")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--theme", choices=("christmas", "newyear"), default="christmas")
@@ -964,6 +1064,8 @@ def main(argv=None) -> int:
         errs = check_auras(a.check_auras, lists["auras"])
     elif a.check_occlusion and ny:
         errs = check_occlusion(a.check_occlusion, a.kits)
+    elif a.check_visible and ny:
+        errs = check_visible(a.check_visible, a.kits)
     elif a.celebrate_list and ny:
         errs = celebrate_list(gates, a.celebrate_list, a.verify)
     elif a.expect and a.expect[0] in (("kits", "mounts", "auras", "celebrate") if ny else ("outfits", "hats")) and len(a.expect) > 1:
