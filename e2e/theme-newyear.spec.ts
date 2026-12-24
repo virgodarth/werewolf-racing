@@ -409,3 +409,32 @@ test.describe('race-ui', () => {
     expect(p.corners).toEqual(['none', 'none']);
   });
 });
+
+// AC-FE-60 (NFR-154, Q-211): a plain New Year race on the app page, no routing, 200 runners, seeds 1 to 3: at least 195
+// distinct roles dealt (read from the Reveal cards), no role on more than 2 runners, and 195 distinct run strips loaded
+// for the race, one per role.
+test.describe('distinct', () => {
+  for (const seed of [1, 2, 3]) {
+    test(`distinct: seed ${seed}: 195 roles dealt, at most 2 runners per role, 195 distinct run strips`, async ({ page }) => {
+      test.setTimeout(120_000);
+      const runs = new Set<string>();
+      page.on('request', (r) => {
+        const m = /\/art\/(?:sprites|themes\/[^/]+)\/([A-Z0-9]+)\/run\.webp$/.exec(new URL(r.url()).pathname);
+        if (m) runs.add(m[1]!);
+      });
+      await openApp(page, { today: '2027-01-10', query: `?seed=${seed}` });
+      await expect(page.locator('#setup-theme')).toHaveValue('newyear');
+      await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(names(200).join('\n'));
+      await page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ }).click();
+      await expect(page.locator('#app')).toHaveAttribute('data-state', 'READY', { timeout: 15_000 });
+      const roles = await page.locator('[data-screen=reveal] .card .role-name').allTextContents();
+      expect(roles).toHaveLength(200);
+      const counts = new Map<string, number>();
+      for (const r of roles) counts.set(r, (counts.get(r) ?? 0) + 1);
+      expect(counts.size).toBeGreaterThanOrEqual(195);
+      expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
+      await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear', { timeout: 60_000 });
+      expect(runs.size).toBe(195);
+    });
+  }
+});
