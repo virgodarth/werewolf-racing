@@ -1064,3 +1064,24 @@ Asked "Accept version 4 of the New Year plan?", with `solution-brief.v4-draft.md
 
 - Does "Accept for 30 Dec" also cover results within 1 point of 91.8, 91.9 and 99.6%: "Yes, within 1 point (Recommended)". Anything more than 1 point worse goes back to him.
 - The last runs (about 30 minutes headed with the Mac left alone, then about 2 hours of tests): "Start now (Recommended)"
+
+### WI-20261223-02, equal lanes (Virgo, 2026-12-25)
+
+Relayed by the MaSoi Racing session, with his screenshot of a New Year race: "Bugs: the racing lane which I highlighted is larger than the others". A change request, not an approval.
+
+Then, relayed by the MaSoi Racing session the same evening: "you can reduce it to 119 px each, add more Surrounding landscape". On the same change in Normal and Christmas: "not yet". A change request, not an approval.
+
+Order of work, relayed the same evening: "when the implement ready, let me review first, after that you can test".
+
+### WI-20261223-02, Virgo's own track update (2026-12-25)
+
+Virgo: "I have a small update code". Found uncommitted in the main checkout and in the wi-20261223-02-int worktree (about 21:47): white dashes on all six lane edges, five equal lanes with a dark strip by the fence, one runner per lane centred. Answers, verbatim (AskUserQuestion):
+
+- How to use it: "Add to the new version (Recommended)" (keep the taller sunset sky; no dark strip under New Year)
+- Normal and Christmas: "Change all three now". This replaces "not yet" and is Virgo's decision under R-025: their track changes in this release, and their comparison records are made again and approved by Virgo.
+
+### WI-20261223-02 background gate, new lanes, sky and track (Virgo, 2026-12-25)
+
+Asked "Approve this look for all three themes and start the tests?", shown commit 2ec79931 at http://127.0.0.1:4197/ and `docs/delivery/WI-20261223-02/review/lanes-*.png`, `track-*.png` and `art/work/newyear-bg-gate/s1-sky/s1-before-after.png`. Typed by Virgo in the MaSoi Racing session (read there in the transcript), verbatim: "I approve this look for all three themes. Start the tests."
+
+It covers: S1's taller sky and lower street (5e41729c), five lanes of 119 px under New Year, the touch-ups (5be4de33: banners and arches, fireworks above the roofs, lighter dusk), and Virgo's own track code in New Year, Normal and Christmas. Virgo was told that Normal and Christmas go public in the same release. Not a merge or release approval; the headed runs and the 2-hour run still need a separate go.

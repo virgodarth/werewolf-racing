@@ -12,13 +12,13 @@ The painted text column names any words painted into a layer. Virgo must check t
 
 | Setting | Layers | Painted text | Status | Quote |
 |---|---|---|---|---|
-| s1 | far-sky, far-roofs, mid, fence, near (canvas HkTUSeWLiMNQyjszFPnnMM v1798092454-5a10) | none: the banners and scrolls are blank red | approved | Approve as is (Recommended) |
+| s1 | far-sky and far-roofs (canvas HkTUSeWLiMNQyjszFPnnMM v1798208172-9442); mid, fence, near (v1798092454-5a10) | none: the banners and scrolls are blank red | approved | I approve this look for all three themes. Start the tests. |
 | s2 | not drawn | - | not approved | |
 | s3 | not drawn | - | not approved | |
 | s4 | not drawn | - | not approved | |
 | s5 | not drawn | - | not approved | |
 
-S1's first drawing was not approved ("Redraw richer (Recommended)"). The row above is revision 2.
+S1's first drawing was not approved ("Redraw richer (Recommended)"). Revision 2 was ("Approve as is (Recommended)"); the row above is the version with the taller sky.
 
 **Corrected street:** commit 5598aaea, "Approve the street" (Virgo, 2026-12-25; `handoff.md`, "WI-20261223-02, corrected market street"). Until that commit the race drew S1's street at 88% of its painted size, so the motion he approved earlier was captured on a misaligned street. He was shown `scene-fix-1-mid-race-before.png`, `scene-fix-2-mid-race-after.png` and `scene-fix-3-final-stretch-after.png` in `docs/delivery/WI-20261223-02/review/`. His answer covers the look of the scene, not the merge. No switch changes.
 
@@ -38,12 +38,12 @@ S1's first drawing was not approved ("Redraw richer (Recommended)"). The row abo
 | Lion dance | lionDance | approved | Approve all (Recommended) |
 | Race UI animate-in | uiIn | approved | Approve all (Recommended) |
 | Finish burst | finishBurst | approved | Approve all (Recommended) |
-| Finish fireworks | fireworks | approved | Approve all (Recommended) |
+| Finish fireworks | fireworks | approved | I approve this look for all three themes. Start the tests. |
 
 ## Source and notes
 
-- **Placed under:** `public/art/themes/newyear/bg/s1/` and `public/art/themes/newyear/anim/`, from the Claude Design canvas https://claude.ai/artifact/HkTUSeWLiMNQyjszFPnnMM, version 1798092454-5a10 (T-FE-48 revision 2). None of revision 1's files were placed.
+- **Placed under:** `public/art/themes/newyear/bg/s1/` and `public/art/themes/newyear/anim/`, from the Claude Design canvas https://claude.ai/artifact/HkTUSeWLiMNQyjszFPnnMM, versions in the settings table (T-FE-48). None of revision 1's files were placed.
 - **Still art and motion:** "Approve as is (Recommended)" covers the still layers and sprites; "Approve all (Recommended)" covers the captured motion and the finish fireworks. Branches and awnings are drawn at rest while their motion is off.
 - **Anchors:** sprites are anchored at their bottom centre, as `arena.ts` draws them; design spec 2.1's sheet table says centre and top centre.
 - **Checks:** `check_layers.py` on the placed files gives a tag-band share of 100.00%; the perceptual-hash distance is at least 15 bits from the plate and 23 from the mockup.
-- **Awaiting Virgo's approval (2026-12-25):** far-sky was redrawn at 191 px, far-roofs has the approved pixels 53 px lower on a 191 px canvas, and the street's anchors moved down 53 px (track top at 1080p y 325), after his "you can reduce it to 119 px each, add more Surrounding landscape". That is a change request, not an approval: the approvals above cover the scene as it was before this change.
+- **New lanes, sky and track (2026-12-25):** Virgo approved commit 2ec79931: "I approve this look for all three themes. Start the tests." (`handoff.md`, "WI-20261223-02 background gate, new lanes, sky and track"). It covers S1's taller sky and the street 53 px lower (5e41729c), the five lanes of 119 px, the banners and arches at their old height, the fireworks above the roofs, the lighter dusk (5be4de33), and his own track code in New Year, Normal and Christmas. The dusk has no switch of its own: it draws with the fireworks. Mid, fence and near keep the pixels approved before. Not a merge or release approval.
