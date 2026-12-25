@@ -1,0 +1,80 @@
+{
+ "role_id": "I145",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 25,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.342,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:run",
+    "status": "fail",
+    "value": 0.7607,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:victory",
+    "status": "fail",
+    "value": 0.6162,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.7955,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I145.rig.svg",
+   "sha256": "ca6e0f5b86d1ffa6c287b38502ca5da924897fd217d17e1053664a8aebd9d4b0"
+  },
+  {
+   "file": "I145.anim.json",
+   "sha256": "80ba6cb4bb36f3a8142fe4c50c7b091a951e2af30f0e752106a3ba1fdec20cb8"
+  }
+ ],
+ "strips": {
+  "idle.webp": "424410daf54d2c832e4a663c5ef5911bc7891d39dac2f01e2ab0da313cc232af",
+  "idle.png": "550f28056413b19301ac54fd9935546da71ef4301262a34b14e5938e4864b124",
+  "run.webp": "81004cc5ae79999b8f2560da6d93d2a578f7644fddfd993868fbe7ccbb5a12d7",
+  "run.png": "6a2cb2ad31efbdbf6743825ad976d085ff91580a0f10d642c181e65106db0824",
+  "victory.webp": "49f2c00b82b37e27acbf3ece633a5393d993e5fd3126b775b2e31cd350838724",
+  "victory.png": "cc3b3e4d910839763c0f111932f1d89998189458346124612c582eec36216094",
+  "defeat.webp": "90309cd9b3db40a0319efc0f8924b2cd5c3fecfba4bb1437b485f7c0d58e1b32",
+  "defeat.png": "cf9cdf8a719672d4cf708eb892fdcbcfa1016971df1c4fa663a4e3e884b05741",
+  "celebrate.webp": "c1c086761d6bc07ca4ec2e415c9e896a73f0cbb7b4df35b75d2234867fee81ea"
+ },
+ "theme": "tet",
+ "source_rig_sha256": "abca0bc15a8901d2b906c549fb3eb1259de08b6c6cad81ac4eccc3fa44c74d62"
+}
