@@ -715,6 +715,7 @@ def expect(kind: str, dirs: list[Path], lists: dict[str, list[str]], gates: Path
 
 
 def self_test() -> int:
+    global RIG_ANIMATE
     ok = True
 
     def t(name, cond):
@@ -744,6 +745,14 @@ def self_test() -> int:
         head = "| Gate | Date | Approved ids | Dropped ids | Virgo's words |\n|---|---|---|---|---|\n"
         g.write_text(head + '| 1 | 2026-12-23 | V001, V046 | - | "Approve all eight" |\n')
         t("--check passes when folders, index.json and gate rows agree", check(theme, g, handoff) == [])
+        gc = r / "gates-c.md"
+        gc.write_text(head + '| 1 | 2026-12-23 | V001 | - | "Approve all eight" |\n| celebrate 1 | 2026-12-23 | V001, V046 | - | "Approve all eight" |\n')
+        t("--check: a celebrate row alone does not approve a character set (RV-cr-1-07)",
+          any("V046 folder not listed in gates.md" in e for e in check(theme, gc, handoff)))
+        gc.write_text(head + '| 1 | 2026-12-23 | V001, V046 | - | "Approve all eight" |\n| 2 | 2026-12-24 | - | V046 | "Approve all eight" |\n')
+        t("--check: an id a later gate drops is no longer approved", any("V046 folder not listed in gates.md" in e for e in check(theme, gc, handoff)))
+        gc.write_text(gc.read_text() + '| 3 | 2026-12-25 | V046 | - | "Approve all eight" |\n')
+        t("--check: a redraw approved after its drop is approved again", check(theme, gc, handoff) == [])
         g2 = r / "gates2.md"
         g2.write_text(head + '| 1 | 2026-12-23 | V001, V046 | - | "Approve them all" |\n')
         t("--check fails a gate row whose quote is not in handoff.md",
@@ -795,17 +804,23 @@ def self_test() -> int:
         nd, sd = r / "normal" / "V099", r / "ny" / "V099"
         for d_ in (nd, sd):
             d_.mkdir(parents=True)
-        def strip(path, colours):
+        def strip(path, colours):  # the lossless WebP is what ships (RV-cr-1-20)
             im = Image.new("RGBA", (1024, 128), (0, 0, 0, 0))
             for k, c in enumerate(colours):
                 im.putpixel((10 + k, 100), (*c, 255))
-            im.save(path)
+            im.save(path, lossless=True)
         for a in ANIMS:
-            strip(nd / f"{a}.png", [(250, 205, 60), (10, 10, 10)])
-            strip(sd / f"{a}.png", [(250, 205, 60), (10, 10, 10), (179, 18, 46)])
+            strip(nd / f"{a}.webp", [(250, 205, 60), (10, 10, 10)])
+        for a in CLIPS5:
+            strip(sd / f"{a}.webp", [(250, 205, 60), (10, 10, 10), (179, 18, 46)])
         t("colour rule: the role's own near-yellow and a new crimson pass", colour_errs(sd, nd) == [])
-        strip(sd / "run.png", [(255, 214, 70)])
-        t("colour rule: a new colour within 10 of #FFD23F fails", any("run.png" in e for e in colour_errs(sd, nd)))
+        strip(sd / "run.webp", [(255, 214, 70)])
+        t("colour rule: a new colour within 10 of #FFD23F fails", any("run.webp" in e for e in colour_errs(sd, nd)))
+        strip(sd / "run.webp", [(10, 10, 10)])
+        strip(sd / "celebrate.webp", [(255, 214, 70)])
+        t("colour rule: celebrate is read too (RV-cr-1-20)", any("celebrate.webp" in e for e in colour_errs(sd, nd)))
+        (sd / "celebrate.webp").unlink()
+        t("colour rule: a missing strip fails, it is not skipped", any("celebrate.webp missing" in e for e in colour_errs(sd, nd)))
         # cap row
         gy = r / "ny-gates.md"
         gy.write_text(head + '| cap | 2026-12-26 | folder 9000000; role 20000 | - | "Approve all eight" |\n')
@@ -842,8 +857,8 @@ def self_test() -> int:
             (v3 / rid_).mkdir(parents=True)
             hat_rig.build_row(NORMAL / rid_ / f"{rid_}.rig.svg", v3 / rid_ / f"{rid_}.rig.svg", rows3[rid_], hat_rig.faction_of(rid_))
             (v3 / rid_ / "provenance.json").write_text(json.dumps({"kit_parts": rows3[rid_]["parts"]}))
-            for a in ANIMS:
-                shutil.copy(NORMAL / rid_ / f"{a}.png", v3 / rid_ / f"{a}.png")
+            for a in CLIPS5:
+                shutil.copy(NORMAL / rid_ / f"{'idle' if a == 'celebrate' else a}.webp", v3 / rid_ / f"{a}.webp")
         t(f"--check-kits passes kit, aura and mounted sets built from their rows {check_kits(v3, km, NORMAL, ny['kits'])}",
           check_kits(v3, km, NORMAL, ny["kits"]) == [])
         (v3 / "V028" / "provenance.json").write_text(json.dumps({"kit_parts": ["hw-nonla", "none", "none", "none"]}))
@@ -859,6 +874,10 @@ def self_test() -> int:
         body = (v3 / "V028" / "V028.rig.svg").read_text()
         (v3 / "V028" / "V028.rig.svg").write_text(body.replace('class="c-skin', 'class="c-gold', 1))
         t("--check-unchanged fails a changed body slot", any("V028" in e for e in check_unchanged(v3, NORMAL)))
+        at = body.index("scale(0.94)", body.index('id="head"'))  # one head shape's own scale wrapper (RV-cr-1-06)
+        for bad in ("scale(0.5)", "scale(0.94 1.2)"):
+            (v3 / "V028" / "V028.rig.svg").write_text(body[:at] + bad + body[at + len("scale(0.94)"):])
+            t(f"--check-unchanged fails a head shape wrapped in {bad}", check_unchanged(v3, NORMAL) != [])
         (v3 / "V028" / "V028.rig.svg").write_text(body.replace('<g id="head"', '<g id="bk-wings"><rect x="1" y="1" width="2" height="2"/></g><g id="head"', 1))
         t("--check-unchanged fails an added back piece (FR-292)", any("back piece" in e for e in check_unchanged(v3, NORMAL)))
         (v3 / "V028" / "V028.rig.svg").write_text(re.sub(r'(<g id="head" data-pivot="[\d.]+ )([\d.]+)',
@@ -888,8 +907,8 @@ def self_test() -> int:
                                           (("thigh_f", -80), ("thigh_b", -80), ("shin_f", 80), ("shin_b", 80))}}
                             for k in ("idle", "run", "victory", "defeat", "celebrate")}}
         (md / "I149.anim.json").write_text(json.dumps(seated))
-        for a in ANIMS:
-            mount_strip(119).save(md / f"{a}.png")
+        for a in CLIPS5:
+            mount_strip(119).save(md / f"{a}.webp", lossless=True)
         t("--check-mounts passes a seated leader, rider 0.75, bottom edge on y = 120", check_mounts(r / "mounts", ny["mounts"]) == [])
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" data-rider-scale="0.70" data-mount="mt-lan"/>')
         t("--check-mounts fails rider scale 0.70", any("rider" in e for e in check_mounts(r / "mounts", ny["mounts"])))
@@ -904,9 +923,16 @@ def self_test() -> int:
         (md / "I149.anim.json").write_text(json.dumps(moving))
         t("--check-mounts fails a rider whose run keeps leg IK", any("IK" in e for e in check_mounts(r / "mounts", ny["mounts"])))
         (md / "I149.anim.json").write_text(json.dumps(seated))
-        mount_strip(120).save(md / "run.png")
-        t("--check-mounts fails a mount that reaches below y = 120", any("run.png" in e for e in check_mounts(r / "mounts", ny["mounts"])))
-        mount_strip(119).save(md / "run.png")
+        for a in ("run", "celebrate"):  # celebrate too (RV-cr-1-20)
+            mount_strip(120).save(md / f"{a}.webp", lossless=True)
+            t(f"--check-mounts fails a mount that reaches below y = 120 in {a}",
+              any(f"{a}.webp" in e for e in check_mounts(r / "mounts", ny["mounts"])))
+            mount_strip(119).save(md / f"{a}.webp", lossless=True)
+        # a missing or empty folder is a failure, never "0 sets, PASS" (RV-cr-1-03)
+        (r / "nothing").mkdir()
+        for mode in ("--check-kits", "--check-unchanged", "--check-mounts", "--check-auras", "--check-occlusion", "--check-visible"):
+            t(f"{mode} fails a missing and an empty folder", all(main(["--theme", "newyear", mode, str(r / x)]) == 1
+                                                                 for x in ("missing", "nothing")))
         t("--check-mounts fails a mount on a role that is not a leader", any("not a leader" in e for e in check_mounts(r / "mounts", ["I131"])))
         (md / "I149.rig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
         t("--check-mounts fails a leader with no mount", any("no mount" in e for e in check_mounts(r / "mounts", ny["mounts"])))
@@ -929,8 +955,8 @@ def self_test() -> int:
         t("--expect kits names all 195 roles", len(expect("kits", [v3], ny, gk)) == 192)
         t("--expect mounts counts only sets with a mount", len(expect("mounts", [v3], ny, gk)) == 14)
         t("--expect auras counts only sets with the aura", len(expect("auras", [v3], ny, gk)) == 20)
-        t("--expect celebrate needs celebrate.webp", len(expect("celebrate", [v3], ny, gk)) == 1
-          and expect("celebrate", [v3], ny, gk)[0].startswith("no celebrate"))
+        (v3 / "V028" / "celebrate.webp").unlink()
+        t("--expect celebrate counts only sets with celebrate.webp", len(expect("celebrate", [v3], ny, gk)) == 193)
         # pilot report, revision 3 projection (FR-221)
         pd = r / "pilot"
         sizes = {"V001": (120, 20), "I149": (300, 30), "V020": (50, 10), "W076": (70, 12)}
@@ -976,6 +1002,46 @@ def self_test() -> int:
             (oc / "V028.rig.svg").unlink()
             hat_rig.build_row(NORMAL / "V028" / "V028.rig.svg", oc / "V028.rig.svg", hat_rig.kit_rows(km2)["V028"], "VILLAGE")
             t("--check-occlusion fails two kit parts on one spot", any("overlap" in e for e in check_occlusion(r / "occ", km2, ("idle",))))
+            # props wherever they hang, thin props, and renders that fail (RV-cr-1-01, 02, 04)
+            po = r / "props"
+            hdr = ("| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |\n"
+                   "|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+
+            def prop_set(rid_, line, change=lambda s: s):
+                shutil.rmtree(po, ignore_errors=True)
+                (po / rid_).mkdir(parents=True)
+                (r / "kp.md").write_text(hdr + line + "\n")
+                shutil.copy(NORMAL / rid_ / f"{rid_}.anim.json", po / rid_ / f"{rid_}.anim.json")
+                rf = po / rid_ / f"{rid_}.rig.svg"
+                hat_rig.build_row(NORMAL / rid_ / f"{rid_}.rig.svg", rf, hat_rig.kit_rows(r / "kp.md")[rid_], hat_rig.faction_of(rid_))
+                rf.write_text(change(rf.read_text()))
+            v072 = ("| V072 | none | none | hd-lixi | none | fore_f translate(34.02 34.25) | 1.00 | none | - | none | 14.8 | {} | none |")
+            prop_set("V072", v072.format("none"))
+            e = check_occlusion(po, r / "kp.md", ("defeat",))
+            t(f"--check-occlusion fails a row that does not list the rig's gourd {e}", any("gourd" in x and "Prop" in x for x in e))
+            prop_set("V072", v072.format("gourd"))
+            e = check_occlusion(po, r / "kp.md", ("defeat",))
+            t(f"--check-occlusion fails V072's lì xì over the gourd at its hip in defeat {e}", any("over the prop gourd" in x for x in e))
+            v046 = "| V046 | none | nk-collar-red | none | none | torso translate(35 28) | 1.00 | none | - | none | 14.2 | spear | none |"
+            prop_set("V046", v046)
+            e = check_occlusion(po, r / "kp.md", ("idle",))
+            t(f"--check-occlusion passes a collar behind V046's thin spear {e}", e == [])
+            prop_set("V046", v046, lambda s: s.replace('data-z="38"', 'data-z="70"'))
+            e = check_occlusion(po, r / "kp.md", ("idle",))
+            t(f"--check-occlusion fails a part drawn across V046's thin spear {e}", any("over the prop spear" in x for x in e))
+            prop_set("V046", v046, lambda s: re.sub(r'(<g id="spear"[^>]*>).*?</g>', r"\1</g>", s, flags=re.S))
+            e = check_occlusion(po, r / "kp.md", ("idle",))
+            t(f"--check-occlusion fails a named prop with nothing to guard where Normal shows it {e}", any("nothing of the prop spear" in x for x in e))
+            real, stub = RIG_ANIMATE, r / "stub.py"
+            stub.write_text(f"import subprocess, sys\nif any(a.endswith('head.rig.svg') for a in sys.argv):\n    sys.exit('error: boom')\n"
+                            f"sys.exit(subprocess.run([sys.executable, {str(real)!r}, *sys.argv[1:]]).returncode)\n")
+            prop_set("V046", v046)
+            RIG_ANIMATE = stub
+            e = check_occlusion(po, r / "kp.md", ("idle",))
+            RIG_ANIMATE = real
+            t(f"--check-occlusion fails when one variant's render fails, with its error {e}", any("boom" in x for x in e))
+            t("a variant with no shapes is not rendered and reads as empty",
+              _render(_keep_only(rig_of(po / "V046"), lambda e: False), po / "V046" / "V046.anim.json", ("idle",), r / "none") == {})
             # frames: rig_animate stores identical frames once; every logical frame resolves through clips.json
             fm = r / "fm"
             (fm / "frames").mkdir(parents=True)

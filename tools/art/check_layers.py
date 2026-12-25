@@ -244,6 +244,7 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
 
 
 def self_test() -> int:
+    global REF
     ok = True
 
     def expect(name, cond):
@@ -291,7 +292,11 @@ def self_test() -> int:
         provenance(s1)
         Image.new("RGBA", (96 * 6, 72), (200, 40, 40, 255)).save(anim / "crowd.webp", lossless=True)
         Image.new("RGBA", (24, 33), (210, 40, 50, 255)).save(anim / "lantern.webp", lossless=True)
-        (anim / "parts.json").write_text(json.dumps({"crowd": ["crowd.webp"], "lanterns": ["lantern.webp"]}))
+        parts = {k: [] for k in PART_MAX} | {"crowd": ["crowd.webp"], "lanterns": ["lantern.webp"]}
+        for k in ("branches", "awnings", "sun", "clouds", "lion"):
+            Image.new("RGBA", (24, 33), (200, 60, 50, 255)).save(anim / f"{k}.webp", lossless=True)
+            parts[k] = [f"{k}.webp"]
+        (anim / "parts.json").write_text(json.dumps(parts))
         provenance(anim)
 
         def errs(tag=None, c=caps, exports=None):
@@ -341,8 +346,18 @@ def self_test() -> int:
         case("provenance without a date", "lacks date", lambda: (s1 / "provenance.json").write_text(
             keep_p.replace('"date": "2026-12-24"', '"date": ""')), lambda: (s1 / "provenance.json").write_text(keep_p))
         keep_parts = (anim / "parts.json").read_text()
-        case("a sheet in no part", "in no part", lambda: (anim / "parts.json").write_text('{"crowd": ["crowd.webp"]}'),
+        case("a sheet in no part", "in no part", lambda: (anim / "parts.json").write_text(json.dumps({**parts, "crowd": []})),
              lambda: (anim / "parts.json").write_text(keep_parts))
+        case("a missing part key (RV-cr-1-08)", "has no lion", lambda: (anim / "parts.json").write_text(json.dumps(
+            {k: v for k, v in parts.items() if k != "lion"})), lambda: (anim / "parts.json").write_text(keep_parts))
+        case("a part with no file", "part lion names no file", lambda: (anim / "parts.json").write_text(json.dumps({**parts, "lion": []})),
+             lambda: (anim / "parts.json").write_text(keep_parts))
+        case("an unlisted setting folder", "bg/s2 is not in index.json", lambda: (bg / "s2").mkdir(), lambda: (bg / "s2").rmdir())
+        case("a file that is not a layer of the setting", "s1/extra.webp is not a layer", lambda: (Image.new("RGBA", (9, 9)).save(
+            s1 / "extra.webp"), provenance(s1)), lambda: ((s1 / "extra.webp").unlink(), restore()))
+        keep_prov = (s1 / "provenance.json").read_text()
+        case("an export_sha256 that is no sha256 (RV-cr-1-10)", "is not a sha256", lambda: (s1 / "provenance.json").write_text(
+            keep_prov.replace("a" * 64, "exported")), lambda: (s1 / "provenance.json").write_text(keep_prov))
         case("a part over its line", "lanterns is", lambda: (Image.effect_noise((400, 400), 90).convert("RGBA").save(
             anim / "lantern.webp", lossless=True), provenance(anim)), lambda: None)
         Image.new("RGBA", (24, 33), (210, 40, 50, 255)).save(anim / "lantern.webp", lossless=True)
@@ -356,6 +371,24 @@ def self_test() -> int:
         plate = Image.open(REF / REFERENCES[0]).convert("RGBA").resize((W, HEIGHTS["far-sky"]))
         case("a layer that is the plate resized", "bits from virgo-tet-market-plate", lambda: (layer("far-sky", plate),
                                                                                          provenance(s1)), restore)
+        src = Image.open(REF / REFERENCES[0]).convert("RGBA")  # a strip cropped from the plate (RV-cr-1-09)
+        ch = round(src.width * HEIGHTS["near"] / W)
+        for label, w, x, y in (("full width", 1, 0, 0.55), ("half width", 0.5, 0.3, 0.4)):
+            strip = src.crop((round(x * src.width), round(y * src.height), round((x + w) * src.width), round(y * src.height + w * ch)))
+            case(f"a layer cropped from the plate at {label}", "crop of virgo-tet-market-plate", lambda strip=strip: (
+                layer("near", strip.resize((W, HEIGHTS["near"]))), provenance(s1)), restore)
+        kept_ref, REF = REF, t / "no-reference"
+        expect("a missing plate or mockup fails, the rule is not skipped", sum("reference" in e and "missing" in e for e in errs()) == 2)
+        REF = kept_ref
+        import contextlib
+        import io
+        for ex_dir, want in ((None, True), (ex, False)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check(bg, anim, None, caps, ex_dir)
+            expect(f"the run says whether exports were checked (exports {ex_dir is not None})", ("EXPORTS NOT CHECKED" in out.getvalue()) == want)
+        (bg / "index.json").write_text("[]")
+        expect("an empty index.json fails (RV-cr-1-08)", any("lists no setting" in e for e in errs()))
         (bg / "index.json").write_text('["s9"]')
         expect("a bad index.json fails", any("index.json" in e for e in errs()))
     print("self-test", "PASS" if ok else "FAIL")

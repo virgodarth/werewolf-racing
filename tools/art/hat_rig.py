@@ -529,6 +529,8 @@ def self_test() -> int:
             expect("refuses a back-hand item on a hand that holds a prop", False)
         except ValueError as e:
             expect("refuses a back-hand item on a hand that holds a prop", "torch" in str(e))
+        expect("the Prop cell may name several bones, A + B (RV-cr-1-01)", prop_ids({"prop": "compass + maproll"}) == ["compass", "maproll"]
+               and prop_ids({"prop": None}) == [] and prop_ids({"prop": "staff"}) == ["staff"])
         # mounts (WI-20261223-02 Q-183, FR-218, A-807): the rider at 0.75, hips on the seat, the mount in root
         for mount, seat_y in (("mt-lan", 41), ("mt-kieu", 44)):
             out = t / f"{mount}.svg"

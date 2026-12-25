@@ -357,6 +357,22 @@ def self_test() -> int:
         t(f"eye line from the front eye: W086 12, V030 14.3 ({gs['W086']['eye']}, {gs['V030']['eye']})",
           gs["W086"]["eye"] == 12 and gs["V030"]["eye"] == 14.3)
         t("V020's spear is its front-hand prop", gs["V020"]["prop_f"] == ["spear"])
+        t("props are found wherever they hang, the front hand's first (RV-cr-1-01)",
+          [geometry(i)["props"] for i in ("V072", "V013", "V028", "V075", "W086")]
+          == [["gourd"], ["compass", "maproll"], ["staff"], ["buckler"], []])
+        t("a proposed row names every prop", propose("V013", geometry("V013"))["prop"] == "compass + maproll")
+        rows_now = hat_rig.kit_rows()
+        t("kits.md's Prop column names every prop of every rig", [i for i, w in rows_now.items()
+                                                                   if hat_rig.prop_ids(w) != geometry(i)["props"]] == [])
+        t("eye lines the regex misses are given by hand (RV-cr-1-05)", [geometry(i)["eye"] for i in ("W091", "W093", "W114", "I161")]
+          == [19, 19.5, 11.7, 15.1] and [rows_now[i]["eye"] for i in ("W091", "W093", "W114", "I161")] == [19, 19.5, 11.7, 15.1])
+        kept = EYE.pop("W091")
+        try:
+            geometry("W091")
+            t("a rig whose eye is not found asks for a value, it is not guessed", False)
+        except ValueError as e:
+            t("a rig whose eye is not found asks for a value, it is not guessed", "W091" in str(e) and "eye" in str(e))
+        EYE["W091"] = kept
         p047 = propose("V047", gs["V047"])
         t(f"V047 gets headwear, neck and held item, headwear above the eye line {p047['transforms']}",
           all(x != "none" for x in p047["parts"][:3]) and p047["parts"][3] == "none" and p047["transforms"]["head"].startswith("translate(34 ")
@@ -376,6 +392,12 @@ def self_test() -> int:
         t("item options follow the ruling's order: pet, back hand, pin", [o[0] for o in item_options("V020", p020, gs["V020"])][-1]
           == "hw-blossompin" and item_options("V020", p020, gs["V020"])[0][0].startswith("pt-"))
         if theme_gates.RIG_ANIMATE.is_file():
+            (r / "bad.rig.svg").write_text("<svg/>")
+            try:
+                render(r / "bad.rig.svg", NORMAL / "V028" / "V028.anim.json", r / "bad", "idle")
+                t("a failed render raises with rig_animate's own error (RV-cr-1-04)", False)
+            except ValueError as e:
+                t(f"a failed render raises with rig_animate's own error ({e})", "error" in str(e))
             row, how = make("W086", r / "mk")
             t(f"make() returns a row that passes occlusion and the visible item ({how})", row is not None)
             km = r / "kits.md"
