@@ -44,3 +44,19 @@ The 13 approved rows are in `kits.md`. The rows of W099, W105 and W111 are not u
 | W099 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(31 35.75) | 0.98 | none | - | none | 12.5 | none | none |
 | W105 | none | none | hd-fan | none | fore_f translate(31 35.75); item translate(20 61) | 1.00 | none | - | none | 12.6 | none | pt-lantern |
 | W111 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(31 35.75) | 0.98 | none | - | none | 12.2 | none | none |
+
+## Headwear over the role's own head piece
+
+**Status:** staged in `art/work/staging/newyear-headpiece/`, not placed. Virgo asked for these three, "N177, N192, I142 (Recommended)", and sees them on `kit-headpiece-board.png` first. I161 and N191 stay as placed.
+
+| Role | Head piece, pixels hidden over 40 frames before and now | Change |
+|---|---|---|
+| N177 | pushed-up mask, 685 of 1,007, now 0 | khăn đóng swapped for a blossom pin on the hair behind the mask |
+| N192 | clockwork gear, 194 of 476, now 0 | khăn vấn swapped for a blossom pin in front of the gear; a Goat added, because the pin alone is under the 30 px visible-item line |
+| I142 | silver crescent, 134 of 611, now 0 | the same blossom pin moved off the crescent, onto the hair behind it |
+
+| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N177 | hw-blossompin | none | none | none | head translate(28 18.4) scale(0.8) | 1.00 | none | - | au-swirl | 20.5 | top | none |
+| N192 | hw-blossompin | nk-collar-red | none | none | head translate(37 10.6) scale(0.8); torso translate(35 21.5); item translate(20 61) | 0.98 | none | - | none | 14.5 | hourglass | pt-goat |
+| I142 | hw-blossompin | nk-collar-pink | none | none | head translate(26.8 13) scale(0.9); torso translate(35 21.5) | 1.00 | mt-lan | 41 | none | 14.5 | book | none |
