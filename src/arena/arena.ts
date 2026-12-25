@@ -468,7 +468,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   // FR-285, A-764: in the last setting, the dusk tint over the far sky (under the sun) and the fireworks between the far
   // sky and the far roofs; off on the Normal-scenery fallback (partsFor) and at cut step 10.
   let skyG: { dusk: Phaser.GameObjects.Graphics; bursts: Phaser.GameObjects.Graphics } | null = null;
-  const drawSky = (view: View | null, phaseMs: number, still: boolean) => {
+  const drawSky = (view: View | null, phaseMs: number, still: boolean, scroll: number) => {
     if (!view) return void (skyG?.dusk.clear(), skyG?.bursts.clear());
     skyG ??= { dusk: scene.add.graphics().setDepth(-9.5), bursts: scene.add.graphics().setDepth(-8.3) };
     const { dusk: d, bursts: g } = skyG;
@@ -479,7 +479,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (tint) {
       for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
     }
-    const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst); // the colours journey-contrast.test.ts checks
+    const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
     for (const b of shown) {
       const n = b.stage === 'ring' ? 2 : 3;
@@ -522,7 +522,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // still behind the track, the bridge's chips and the runners (0 and up)
     place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : [], layeredView ? DEPTH.lion : LION_FALLBACK_DEPTH);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
-    drawSky(on && parts.fireworks ? view : null, phaseMs, still);
+    drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll);
     if (!f || !theme.ornament) {
       dots?.clear();
       return;

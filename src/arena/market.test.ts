@@ -221,6 +221,19 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
     expect(seen).toBeGreaterThanOrEqual(2); // the panel and Top 10 keep-outs leave 2 or 3 at 1280 px (design spec 2.1)
   });
 
+  it('AC-FE-46: a burst stays where it is in the sky while the camera zooms: its place follows the camera travel, as the far layer does, not the zoom', () => {
+    const at = (span: number, scroll: number) => fireworks({ center: 0.86, span }, 700, true, 0, BURST, scroll).map((b) => [Math.round(b.x * 100), b.y, b.r]);
+    const seen = [3000, 3400, 3800].map((scroll) => {
+      const wide = at(0.15, scroll);
+      for (const span of [0.14, 0.125, 0.105]) expect(at(span, scroll), `span ${span}`).toEqual(wide);
+      return wide.length;
+    });
+    expect(Math.max(...seen)).toBeGreaterThan(0);
+    // and it moves with the far layer, at a quarter of the track's speed
+    const a = fireworks({ center: 0.86, span: 0.15 }, 700, true, 0, BURST, 3008)[0]!;
+    expect(fireworks({ center: 0.86, span: 0.15 }, 700, true, 0, BURST, 3072).some((b) => Math.abs(b.x - (a.x - 16)) < 0.01)).toBe(true);
+  });
+
   it('AC-FE-46 (RV-fe-1-06): the colours come from the entry alone: other colours in, other colours drawn', () => {
     const drawn = new Set<string>();
     sweep((center, ph) => fireworks({ center, span: 0.05 }, ph, true, 0, ['a', 'b', 'c', 'd']).forEach((x) => drawn.add(x.colour)));
