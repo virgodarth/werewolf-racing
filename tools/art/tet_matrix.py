@@ -143,8 +143,8 @@ def matrix(ids: list[str], data: dict) -> str:
             look.append(f"{rid} ({', '.join(n)})")
         rows.append((rid, m))
     out = ["# Tết equipment compatibility matrix", "",
-           f"Written by `tools/art/tet_matrix.py` from the normal rigs. {len(ids)} roles, {len(ids) - len(look)} classified without help, "
-           f"{len(look)} with at least one slot a person must look at.", "", "| Slot | Free | Adapted | Blocked | Bone |", "|---|---|---|---|---|"]
+           f"Written by `tools/art/tet_matrix.py` from the normal rigs. {len(ids)} roles, {sum(r in data.get("judged", {}) for r in ids)} with a slot judged by eye, "
+           f"{len(look)} with a slot still to look at.", "", "| Slot | Free | Adapted | Blocked | Bone |", "|---|---|---|---|---|"]
     out += [f"| {s} | {counts[s]['free']} | {counts[s]['adapted']} | {counts[s]['blocked']} | {ATTACH[s]} |" for s in SLOTS]
     if look:
         out += ["", "**Look by eye:** " + ", ".join(look) + "."]

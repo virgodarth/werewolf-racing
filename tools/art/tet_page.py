@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""The Tết outfits' review page, contact sheet and size table (WI-20261225-01).
+"""The Tết outfits' review page, board pictures and size table (WI-20261225-01).
 
 Usage:
   tet_page.py --out DIR [--data art/themes/tet/outfits.json] [--work art/work/tet] [--sets art/work/tet-sets]
+  tet_page.py --board N --out DIR       one picture of a board: grouped by cut, one large example, odd cases marked
   tet_page.py --self-test
 
-Writes DIR/tet-outfits.html (one offline file: the packed strips, and every shape's own pixels per frame, so the slot and
-style switches redraw the real rig), DIR/contact-sheet.png and prints the packed bytes per role with their projection to 195.
-Run tet_batch.py and tet_gates.py first.
+Writes DIR/tet-outfits.html: one offline file with all 195 characters, original beside outfit. It holds the packed strips and
+every shape's own pixels per frame, so the slot and style switches redraw the real rig. A character with no entry in the data,
+or with no built set, is shown beside its New Year kit. Run tet_batch.py and tet_gates.py first. The self-test opens a page in
+a headless browser (Playwright, from this repository's or the main checkout's node_modules).
 """
 from __future__ import annotations
 
@@ -15,7 +17,10 @@ import argparse
 import base64
 import io
 import json
+import multiprocessing
+import subprocess
 import sys
+import tempfile
 import zlib
 from pathlib import Path
 
@@ -30,12 +35,14 @@ import tet_rig  # noqa: E402
 
 CLIPS, CAP = tet_rig.CLIPS, 10_000_000  # NFR-103, the character folder of one theme
 KEY = {"idle": 0, "run": 3, "victory": 2, "defeat": 7, "celebrate": 3}
+KITS = tet_rig.REPO / "public/art/themes/newyear"
 NAMES = {"nhat-binh": "Áo Nhật Bình", "ao-tac": "Áo Tấc", "wide-leg": "Wide-leg áo dài", "pleats": "Pleated áo dài", "tu-than": "Áo tứ thân", "ao-the": "Áo the",
          "lion-mail": "Lion plate", "lion-scout": "Lion scout", "turban": "Khăn xếp", "man": "Mấn", "pin": "Peach hairpin", "hat": "Nón quai thao",
          "hood": "Lân crest", "shades": "Round glasses", "jade": "Jade pendant", "fur": "Faux-fur trim", "guard": "Lân pauldrons", "scarlet": "Red collar",
          "silk": "Flying silk", "fan": "Pleated fan", "court": "Wave brocade", "folk": "Four-panel ties", "split": "Short split tails", "knot": "Endless knot",
-         "beads": "Agarwood beads", "mai": "Hoa mai", "hd-daobranch": "Hoa đào", "hd-banhtet": "Bánh tét", "lixi": "Lì xì", "goat": "Fire Goat",
-         "buffalo": "Water buffalo", "cat": "Cat", "toad": "Money toad", "carp": "Golden carp"}  # the handoff's names
+         "beads": "Agarwood beads", "chung": "Bánh chưng", "mai": "Hoa mai", "hd-daobranch": "Hoa đào", "hd-banhtet": "Bánh tét", "lixi": "Lì xì", "goat": "Fire Goat",
+         "buffalo": "Water buffalo", "cat": "Cat", "toad": "Money toad", "carp": "Golden carp", "rat": "Rat", "tiger": "Tiger", "dragon": "Dragon", "snake": "Snake", "horse": "Horse", "monkey": "Monkey",
+         "rooster": "Rooster", "dog": "Dog", "pig": "Pig", "prosperity": "Prosperity pig", "saola": "Saola"}  # the handoff's names
 HTML = Path(__file__).with_suffix(".html")
 
 
@@ -77,6 +84,33 @@ def place(frames: list[np.ndarray], like: list[np.ndarray] | None) -> list[int]:
     return [int(round(64 - (x0 + x1 + 1) / 2)), int(119 - y1)]
 
 
+def strips(d: Path, clips) -> dict:
+    return {c: base64.b64encode((d / f"{c}.webp").read_bytes()).decode() for c in clips}
+
+
+def built(rid: str, data: dict, work: Path, sets: Path) -> bool:
+    return rid in data["roles"] and all((sets / rid / f"{c}.webp").is_file() for c in CLIPS) and (work / rid / "rise.txt").is_file()
+
+
+def kit(rid: str, data: dict) -> dict:
+    """A character with no outfit to show: its approved New Year kit."""
+    n, m = tet_matrix.roster()[rid], tet_matrix.judged(rid, data)
+    return {"name": tet_matrix._name(n), "name_vi": n["name_vi"], "faction": n["faction"], "suite": "", "style": "", "kit": 1,
+            "items": {s: {"state": m[s]["status"], "item": None, "why": m[s]["why"]} for s in tet_rig.SLOTS},
+            "eq": strips(KITS / rid, CLIPS), "base": strips(tet_rig.NORMAL / rid, check_sprites.ANIMS)}  # no Normal celebrate: idle stands in
+
+
+def any_role(job: tuple) -> tuple[str, dict]:
+    rid, data, assign, work, sets = job
+    return rid, role(rid, data, assign, work, sets) if built(rid, data, work, sets) else kit(rid, data)
+
+
+def all_roles(ids: list[str], data: dict, work: Path, sets: Path, workers: int = 4) -> dict:
+    assign = tet_matrix.assign(data)
+    with multiprocessing.Pool(min(workers, len(ids))) as pool:
+        return dict(pool.imap(any_role, [(r, data, assign, work, sets) for r in ids]))
+
+
 def role(rid: str, data: dict, assign: dict, work: Path, sets: Path) -> dict:
     fit, spec = tet_rig.make(rid, data), data["roles"][rid]
     anim = lambda d: json.loads((work / rid / d / f"{rid}.anim.json").read_text(encoding="utf-8"))  # noqa: E731
@@ -102,41 +136,79 @@ def role(rid: str, data: dict, assign: dict, work: Path, sets: Path) -> dict:
             "why": a["why"], "mount": a["mount"], "items": items, "outline": worn.options.outline, "slots": slots,
             "rise": float((work / rid / "rise.txt").read_text()), "colours": {s: {k: v for k, v in fit.colours(s).items() if k in used} for s in tet_rig.STYLES},
             "place": {c: place(fr(worn, c), like(c)) for c in CLIPS}, "layers": pack_layers(full),
-            "eq": {c: base64.b64encode((sets / rid / f"{c}.webp").read_bytes()).decode() for c in CLIPS},
-            "base": {c: base64.b64encode((tet_rig.NORMAL / rid / f"{c}.webp").read_bytes()).decode() for c in check_sprites.ANIMS}
-            | {"celebrate": b64(pack(big(fr(base, "celebrate")), big(fr(base, "idle"))))}}
+            "eq": strips(sets / rid, CLIPS), "base": strips(tet_rig.NORMAL / rid, check_sprites.ANIMS) | {"celebrate": b64(pack(big(fr(base, "celebrate")), big(fr(base, "idle"))))}}
 
 
-def page(roles: dict, anim: dict) -> str:
-    data = {"clips": list(CLIPS), "slots": list(tet_rig.SLOTS), "ms": {c: anim["clips"][c]["duration_ms"] for c in CLIPS}, "roles": roles}
+def page(roles: dict) -> str:
+    ms = {c: v["duration_ms"] for c, v in json.loads((KITS / "V001/V001.anim.json").read_text(encoding="utf-8"))["clips"].items()}
+    data = {"clips": list(CLIPS), "slots": list(tet_rig.SLOTS), "ms": ms, "roles": roles}
     text = HTML.read_text(encoding="utf-8").replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     if w := check_sprites.has_banned(text):
         raise ValueError(f"the page says '{w}'")
     return text
 
 
-def contact(roles: dict, out: Path) -> None:
-    """One row a role: each clip's key frame, original then equipped, at 64 px and four times bigger."""
-    big, gap, head = 256, 10, 44
-    w, h = 20 + len(CLIPS) * (2 * big + gap + 14), head + big + 64 + 22
-    sheet = Image.new("RGB", (w, 40 + h * len(roles)), (30, 26, 38))
-    d = ImageDraw.Draw(sheet)
-    font = lambda n: _font(n)  # noqa: E731
-    d.text((20, 8), "Tết outfits for review. Each pair: original, equipped. Below: the same at 64 px.", fill=(243, 236, 223), font=font(20))
-    for r, (rid, v) in enumerate(roles.items()):
-        y = 40 + r * h
-        items = ", ".join(i["item"] for i in v["items"].values() if i["item"]) + (", on the lân" if v["mount"] else "")
-        d.text((20, y + 4), f"{rid} {v['name']}: {v['suite']}, {v['style']}: {items}", fill=(227, 169, 47), font=font(19))
-        for c, clip in enumerate(CLIPS):
-            x = 20 + c * (2 * big + gap + 14)
-            d.text((x, y + 26), f"{clip}, frame {KEY[clip] + 1}", fill=(194, 182, 204), font=font(14))
-            for k, which in enumerate(("base", "eq")):
-                im = Image.open(io.BytesIO(base64.b64decode(v[which][clip]))).convert("RGBA").crop((KEY[clip] * 128, 0, KEY[clip] * 128 + 128, 128))
-                for size, px, py in ((big, x + k * (big + 4), y + head), (64, x + k * (big + 4), y + head + big + 4)):
-                    tile = Image.new("RGBA", (size, size), (127, 148, 112, 255))
-                    tile.alpha_composite(im.resize((size, size), Image.Resampling.NEAREST))
-                    sheet.paste(tile.convert("RGB"), (px, py))
-    sheet.save(out, optimize=True)
+GRASS = (127, 148, 112, 255)
+
+
+def board(n: int, data: dict, sets: Path, out: Path) -> Path:
+    """Characters of one board grouped by cut. The first of a group is large, original beside outfit; the rest follow at cell
+    size. A gold bar and a line of text mark an odd case: a relaxed limit or the entry's own `odd` note."""
+    ids = (tet_matrix.BOARDS / f"{n}.txt").read_text(encoding="utf-8").strip().split(",")
+    names, groups = tet_matrix.roster(), {}
+    for rid in ids:
+        spec = data["roles"].get(rid)
+        done = spec and all((sets / rid / f"{c}.webp").is_file() for c in CLIPS)
+        key = (NAMES[spec["outfit"]["item"]] + (", riding" if spec.get("mount") else "")) if done else "No outfit yet: these keep their New Year kit"
+        groups.setdefault(key, []).append(rid)
+    cell = lambda p, f, size: Image.open(p).convert("RGBA").crop((f * 128, 0, f * 128 + 128, 128)).resize((size, size), Image.Resampling.NEAREST)  # noqa: E731
+    W, blocks = 2260, []
+
+    def draw(rid: str, size: int, shots) -> Image.Image:
+        spec, folder = data["roles"].get(rid), sets / rid if (sets / rid / "idle.webp").is_file() and rid in data["roles"] else KITS / rid
+        w = len(shots) * (size + 4) - 4
+        im = Image.new("RGB", (w, size + 66), (42, 36, 52))
+        d = ImageDraw.Draw(im)
+        for k, (which, clip, f) in enumerate(shots):
+            tile = Image.new("RGBA", (size, size), GRASS)
+            tile.alpha_composite(cell((tet_rig.NORMAL / rid if which == "base" else folder) / f"{clip}.webp", f, size))
+            im.paste(tile.convert("RGB"), (k * (size + 4), 0))
+        d.text((4, size + 3), f"{rid} {tet_matrix._name(names[rid])}", fill=(243, 236, 223), font=_font(17))
+        if spec:
+            items = [NAMES[i["item"]] for i in spec["slots"].values()]
+            line = f"{spec['style'].capitalize()}: " + ", ".join(items)
+            _fit(d, (4, size + 24), line, w - 8, (194, 182, 204), 14)
+            if odd := "; ".join([v[1] for v in spec.get("may_hide", {}).values()] + ([spec["odd"]] if spec.get("odd") else [])):
+                d.rectangle((0, size + 43, 4, size + 63), fill=(227, 169, 47))
+                _fit(d, (9, size + 43), odd, w - 12, (227, 169, 47), 14)
+        return im
+    big = (("base", "idle", 0), ("eq", "idle", 0), ("base", "run", 3), ("eq", "run", 3), ("eq", "victory", 2), ("eq", "defeat", 7), ("eq", "celebrate", 3))
+    small = (("base", "idle", 0), ("eq", "idle", 0), ("eq", "run", 3), ("eq", "victory", 2))
+    for key, members in groups.items():
+        blocks.append((key, len(members), draw(members[0], 256, big), [draw(m, 128, small) for m in members[1:]]))
+    per = 4
+    height = 60 + sum(44 + 322 + 14 + -(-len(rest) // per) * 208 for *_, rest in blocks)
+    sheet = Image.new("RGB", (W, height), (30, 26, 38))
+    d, y = ImageDraw.Draw(sheet), 60
+    d.text((20, 14), f"Tết outfits, board {n}: {len(ids)} characters. Large: original and outfit, standing and running, then victory, defeat and celebrate. "
+           "Small: original, then outfit. Gold: a special case.", fill=(243, 236, 223), font=_font(20))
+    for key, count, large, rest in blocks:
+        d.text((20, y + 8), f"{key} ({count})", fill=(227, 169, 47), font=_font(24))
+        sheet.paste(large, (20, y + 44))
+        y += 44 + 322 + 14
+        for i, im in enumerate(rest):
+            sheet.paste(im, (20 + i % per * 552, y + i // per * 208))
+        y += -(-len(rest) // per) * 208
+    out.mkdir(parents=True, exist_ok=True)
+    f = out / f"board-{n}.png"
+    sheet.save(f, optimize=True)
+    return f
+
+
+def _fit(d, xy, text: str, width: int, fill, size: int) -> None:
+    while size > 9 and d.textlength(text, font=_font(size)) > width:
+        size -= 1
+    d.text(xy, text, fill=fill, font=_font(size))
 
 
 def _font(size: int):
@@ -190,6 +262,25 @@ def self_test() -> int:
     want = np.zeros((128, 128, 4), np.uint8)
     want[20 + y:120 + y, 40 + x:60 + x] = 255
     expect("place is pack_strips' own offset", np.array_equal(got, want))
+    # a page of 195: V050 with its outfit, V029 with an entry but no set, the rest without an entry
+    data = tet_rig.load()
+    data["roles"] = {r: data["roles"][r] for r in ("V050", "V029")}
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        tet_batch.quiet(tet_batch.build, "V050", data, t / "work", t / "sets")
+        roles = all_roles(sorted(tet_matrix.roster()), data, t / "work", t / "sets")
+        expect("195 characters, one outfit; no entry and no built set both show the kit", len(roles) == 195
+               and [r for r, v in roles.items() if not v.get("kit")] == ["V050"])
+        (t / "p.html").write_text(page(roles), encoding="utf-8")
+        im = Image.open(board(1, data, t / "sets", t))
+        expect(f"a board picture is drawn with outfits and kits {im.size}", im.size[0] == 2260)
+        common = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=tet_rig.REPO, capture_output=True, text=True).stdout.strip()).parent
+        home = next((d for d in (tet_rig.REPO, common) if (d / "node_modules/@playwright/test").is_dir()), None)
+        expect("Playwright is installed (pnpm install)", home)
+        if home:
+            run = subprocess.run(["node", str(HTML.with_suffix(".check.mjs")), str(home), str(t / "p.html"), "V050"], capture_output=True, text=True)
+            print(run.stdout + run.stderr[-600:], end="")
+            expect("the page works in a browser", run.returncode == 0)
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -200,6 +291,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", type=Path, default=tet_rig.DATA)
     ap.add_argument("--work", type=Path, default=tet_batch.WORK)
     ap.add_argument("--sets", type=Path, default=tet_batch.OUT)
+    ap.add_argument("--board", type=int)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -208,14 +300,16 @@ def main(argv=None) -> int:
         ap.print_usage(sys.stderr)
         return 2
     data = tet_rig.load(a.data)
-    assign = tet_matrix.assign(data)
-    roles = {rid: role(rid, data, assign, a.work, a.sets) for rid in sorted(data["roles"])}
-    anim = json.loads((a.work / next(iter(roles)) / "rig" / f"{next(iter(roles))}.anim.json").read_text(encoding="utf-8"))
+    if a.board:
+        print(board(a.board, data, a.sets, a.out))
+        return 0
+    roles = all_roles(sorted(tet_matrix.roster()), data, a.work, a.sets)
     a.out.mkdir(parents=True, exist_ok=True)
-    table = sizes(list(roles), a.sets)
-    (a.out / "tet-outfits.html").write_text(page(roles, anim), encoding="utf-8")
-    contact(roles, a.out / "contact-sheet.png")
-    print(table)
+    (a.out / "tet-outfits.html").write_text(page(roles), encoding="utf-8")
+    done = [r for r, v in roles.items() if not v.get("kit")]
+    print(f"{len(done)} outfits, {len(roles) - len(done)} kits")
+    if done:
+        print(sizes(done, a.sets))
     return 0
 
 

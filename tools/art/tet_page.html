@@ -20,7 +20,7 @@ button:hover{border-color:var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .find{display:grid;gap:4px;margin-bottom:10px}
 .find>*{width:100%}
-#roles{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#roles{list-style:none;margin:0;padding:3px;max-height:75vh;overflow:auto;display:grid;gap:4px}
 #roles button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:2px 8px 2px 2px}
 #roles button[aria-pressed=true]{border-color:var(--gold);background:#3a3146}
 #roles canvas{background:var(--grass);border-radius:4px;flex:none}
@@ -49,13 +49,14 @@ fieldset{border:1px solid var(--line);border-radius:6px;margin:12px 0 0;padding:
 </head>
 <body>
 <header>
-<h1>Tết outfits</h1>
+<h1>Tết outfits for 195 characters</h1>
 <p><strong>For review.</strong> An outfit enters the game only after Virgo approves it on its board. All art is code-drawn, no image model. The roles are from Virgo's own original roster.</p>
 </header>
 <div class="layout">
 <nav aria-label="Characters">
 <div class="find"><label for="q">Search name, id, suite or item</label><input id="q" type="search" autocomplete="off"></div>
 <div class="find"><label for="fac">Faction</label><select id="fac"><option value="">All factions</option></select></div>
+<div class="find"><label for="has">Show</label><select id="has"><option value="">Everyone</option><option value="outfit">With an outfit</option><option value="kit">Still in the New Year kit</option></select></div>
 <p id="count" role="status" style="margin:0 0 6px;color:var(--dim);font-size:14px"></p>
 <ul id="roles"></ul>
 </nav>
@@ -83,8 +84,9 @@ fieldset{border:1px solid var(--line);border-radius:6px;margin:12px 0 0;padding:
 </section>
 <section aria-labelledby="ch">
 <h2 id="ch">Twelve runners at race size</h2>
-<canvas id="crowd" width="960" height="300" role="img" aria-label="The twelve characters running in lanes at 64 pixels"></canvas>
-<div class="bar"><label><input type="checkbox" id="ceq" checked> Equipped</label><label><input type="checkbox" id="cgap"> Close together</label></div>
+<p style="margin:0 0 8px;color:var(--dim);font-size:14px">The chosen character and the next eleven in the list.</p>
+<canvas id="crowd" width="960" height="300" role="img" aria-label="Twelve characters from the list running in lanes at 64 pixels"></canvas>
+<div class="bar"><label><input type="checkbox" id="ceq" checked> Dressed</label><label><input type="checkbox" id="cgap"> Close together</label></div>
 </section>
 </main>
 </div>
@@ -134,7 +136,7 @@ async function unpack(b64){
 }
 const buffer=new OffscreenCanvas(N,N),bctx=buffer.getContext("2d");
 function layered(rid,clip,frame,style,off){
-  const r=D.roles[rid],all=r.frames[D.clips.indexOf(clip)*8+frame],sl=r.slots;
+  const r=D.roles[rid],all=r.seen.frames[D.clips.indexOf(clip)*8+frame],sl=r.slots;
   const layers=all.filter(([id])=>{const s=sl[id];return(!s.t||!off.has(s.t))&&(!s.s||s.s===style)&&(!s.h||off.has("outfit"))});
   return finish(layers,sl.map(s=>rgb(s.f||r.colours[style][s.c])),sl.map(s=>s.g),rgb(r.outline));
 }
@@ -145,10 +147,10 @@ function drawLayers(ctx,scale,rid,clip,frame,style,off){
 }
 function draw(cv,rid,which,clip,frame){
   const c=cv.getContext("2d"),k=cv.width/128,r=D.roles[rid];
-  c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;
+  c.clearRect(0,0,cv.width,cv.height);if(!r.seen)return;c.imageSmoothingEnabled=false;
   const style=S.style||r.style;
-  if(which==="eq"&&(S.off.size||style!==r.style))drawLayers(c,k,rid,clip,frame,style,S.off);
-  else c.drawImage(r[which][clip],frame*128,0,128,128,0,0,cv.width,cv.height);
+  if(which==="eq"&&!r.kit&&(S.off.size||style!==r.style))drawLayers(c,k,rid,clip,frame,style,S.off);
+  else c.drawImage(r.seen[which][clip]||r.seen[which].idle,frame*128,0,128,128,0,0,cv.width,cv.height);
 }
 function paint(){
   for(const id of["ob","os"])draw($(id),S.role,"base",S.clip,S.frame);
@@ -156,15 +158,22 @@ function paint(){
   $("frame").value=S.frame;$("fno").textContent=`${S.frame+1} of 8`;
   crowd();
 }
+// Twelve runners from the list as it is filtered now, starting at the chosen one
+let field=[],calls=0;
+async function pickField(){
+  const v=shown(),i=Math.max(0,v.indexOf(S.role)),mine=++calls,want=[...v.slice(i),...v.slice(0,i)].slice(0,12);
+  const got=await Promise.all(want.map(async id=>({base:await strip(id,"base","run"),eq:await strip(id,"eq","run")})));
+  if(mine===calls){field=got;crowd()}
+}
 function crowd(){
-  const cv=$("crowd"),c=cv.getContext("2d"),ids=Object.keys(D.roles),gap=$("cgap").checked?38:78,w=cv.width;
+  const cv=$("crowd"),c=cv.getContext("2d"),gap=$("cgap").checked?38:78,w=cv.width;
   c.imageSmoothingEnabled=false;c.fillStyle="#7f9470";c.fillRect(0,0,w,cv.height);
   c.fillStyle="#b89a6c";c.fillRect(0,70,w,220);
   c.fillStyle="#a3875c";for(let l=0;l<4;l++)for(let x=-40;x<w+40;x+=40)c.fillRect(x-S.travel%40,124+l*52,18,2);
   const f=S.clip==="run"?S.frame:S.travel/12%8|0;
-  ids.forEach((rid,i)=>{const lane=i%4,x=w/2-gap*3+(i/4|0)*gap*2+lane*(gap*.45)-32,y=60+lane*52;
+  field.forEach((r,i)=>{const lane=i%4,x=w/2-gap*3+(i/4|0)*gap*2+lane*(gap*.45)-32,y=60+lane*52;
     c.fillStyle="#0003";c.fillRect(x+18,y+59,28,3);
-    c.drawImage(D.roles[rid][$("ceq").checked?"eq":"base"].run,f*128,0,128,128,x,y,64,64)});
+    c.drawImage(r[$("ceq").checked?"eq":"base"],f*128,0,128,128,x,y,64,64)});
 }
 function step(n){S.frame=(S.frame+n+8)%8;S.travel+=n*12;paint()}
 function setPlay(p){S.playing=p;$("play").textContent=p?"Pause":"Play"}
@@ -174,39 +183,47 @@ function tick(t){
     if(t-last>=D.ms[S.clip]/S.speed+hold){last=t;step(1)}}
   requestAnimationFrame(tick);
 }
-function choose(rid){
+async function strip(rid,which,clip){const im=new Image;im.src="data:image/webp;base64,"+D.roles[rid][which][clip];await im.decode();return im}
+const recent=[];
+async function load(rid){  // strips and shapes are unpacked for the last few characters only
+  const r=D.roles[rid];if(r.seen)return;
+  const seen={base:{},eq:{},frames:r.kit?null:await unpack(r.layers)};
+  await Promise.all(["base","eq"].flatMap(k=>D.clips.filter(c=>r[k][c]).map(async c=>{seen[k][c]=await strip(rid,k,c)})));
+  r.seen=seen;recent.push(rid);if(recent.length>12)delete D.roles[recent.shift()].seen;
+}
+const shown=()=>[...$("roles").children].filter(l=>!l.hidden).map(l=>l.firstChild.dataset.id);
+async function choose(rid){
   S.role=rid;const r=D.roles[rid];
-  $("who").textContent=`${rid} ${r.name}, ${r.faction.toLowerCase()}`;
-  $("why").textContent=`${r.suite}, ${r.style}. ${r.why}`+(r.mount?" The lân is his mount and stays on; the original beside it runs on foot.":"")+
-    (r.rise?"":" No room to jump under the cell's top edge, so celebrate stays on the ground.");
   for(const b of document.querySelectorAll("#roles button"))b.setAttribute("aria-pressed",b.dataset.id===rid);
+  $("who").textContent=`${rid} ${r.name}, ${r.faction.toLowerCase()}`;
+  $("why").textContent=r.kit?"No outfit yet. The right-hand picture is the approved New Year kit, which stays unless Virgo approves an outfit.":
+    `${r.suite}, ${r.style}. ${r.why}`+(r.mount?" The mount stays on; the original beside it runs on foot.":"")+
+    (r.rise?"":" No room to jump under the cell's top edge, so celebrate stays on the ground.");
+  $("eqcap").textContent=r.kit?"New Year kit":"Outfit";
   $("slots").replaceChildren(...D.slots.map(s=>{const it=r.items[s],l=document.createElement("label"),i=document.createElement("input"),d=document.createElement("span"),m=document.createElement("small");
     i.type="checkbox";i.id="slot-"+s;i.disabled=!it.item;i.checked=!!it.item&&!S.off.has(s);
     i.onchange=()=>{i.checked?S.off.delete(s):S.off.add(s);paint()};
-    d.textContent=s[0].toUpperCase()+s.slice(1)+": "+(it.item||(it.state==="blocked"?"blocked, nothing added":"left empty"));m.textContent=it.why;d.append(m);l.append(i,d);return l}));
-  $("style").options[0].textContent=`Assigned (${r.style})`;
-  paint();
+    d.textContent=s[0].toUpperCase()+s.slice(1)+": "+(it.item||(it.state==="blocked"?"blocked, nothing added":r.kit?it.state:"left empty"));m.textContent=it.why;d.append(m);l.append(i,d);return l}));
+  $("style").disabled=!!r.kit;$("style").options[0].textContent=r.kit?"Kit":`Assigned (${r.style})`;
+  await load(rid);if(S.role===rid){paint();pickField()}
 }
 function list(){
-  const q=$("q").value.trim().toLowerCase(),f=$("fac").value;let n=0;
+  const q=$("q").value.trim().toLowerCase(),f=$("fac").value,k=$("has").value;let n=0;
   for(const li of $("roles").children){const r=D.roles[li.firstChild.dataset.id];
-    li.hidden=!((!f||r.faction===f)&&(!q||r.find.includes(q)));n+=!li.hidden}
+    li.hidden=!((!f||r.faction===f)&&(!k||(k==="kit")===!!r.kit)&&(!q||r.find.includes(q)));n+=!li.hidden}
   $("count").textContent=`${n} of ${Object.keys(D.roles).length} characters`;
 }
-async function decode(set){for(const c of D.clips){const im=new Image;im.src="data:image/webp;base64,"+set[c];await im.decode();set[c]=im}}
 async function start(){
   for(const [rid,r] of Object.entries(D.roles)){
-    r.frames=await unpack(r.layers);delete r.layers;
-    await decode(r.base);await decode(r.eq);
     r.find=[rid,r.name,r.name_vi,r.suite,r.style,r.faction,...Object.values(r.items).map(i=>i.item||"")].join(" ").toLowerCase();
     const li=document.createElement("li"),b=document.createElement("button"),cv=document.createElement("canvas"),t=document.createElement("span"),s=document.createElement("small");
-    cv.width=cv.height=48;cv.getContext("2d").drawImage(r.eq.idle,0,0,128,128,0,0,48,48);cv.setAttribute("aria-hidden","true");
-    b.type="button";b.dataset.id=rid;b.onclick=()=>choose(rid);t.textContent=`${rid} ${r.name}`;s.textContent=r.suite;t.append(s);b.append(cv,t);li.append(b);$("roles").append(li);
+    cv.width=cv.height=48;cv.setAttribute("aria-hidden","true");
+    b.type="button";b.dataset.id=rid;b.onclick=()=>choose(rid);t.textContent=`${rid} ${r.name}`;s.textContent=r.kit?"New Year kit":r.suite;t.append(s);b.append(cv,t);li.append(b);$("roles").append(li);
   }
   for(const f of[...new Set(Object.values(D.roles).map(r=>r.faction))])$("fac").add(new Option(f[0]+f.slice(1).toLowerCase(),f));
   for(const c of D.clips)$("clip").add(new Option(c,c,false,c===S.clip));
   for(const [v,t] of[["","Assigned"],["classic","Classic"],["blossom","Blossom"],["jade","Jade"]])$("style").add(new Option(t,v));
-  $("q").oninput=$("fac").onchange=list;$("clip").onchange=e=>{S.clip=e.target.value;S.frame=0;paint()};
+  $("q").oninput=$("fac").onchange=$("has").onchange=()=>{list();pickField()};$("clip").onchange=e=>{S.clip=e.target.value;S.frame=0;paint()};
   $("style").onchange=e=>{S.style=e.target.value;paint()};$("speed").onchange=e=>S.speed=+e.target.value;
   $("frame").oninput=e=>{setPlay(false);S.frame=+e.target.value;paint()};
   $("play").onclick=()=>setPlay(!S.playing);$("prev").onclick=()=>{setPlay(false);step(-1)};$("next").onclick=()=>{setPlay(false);step(1)};
@@ -215,9 +232,11 @@ async function start(){
   still.onchange=e=>{if(e.matches)setPlay(false)};
   document.onkeydown=e=>{if(e.target!==document.body||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
     if(k===" ")setPlay(!S.playing);else if(k==="ArrowLeft"||k==="ArrowRight"){setPlay(false);step(k==="ArrowLeft"?-1:1)}
-    else if(k==="ArrowUp"||k==="ArrowDown"){const v=[...$("roles").children].filter(l=>!l.hidden).map(l=>l.firstChild.dataset.id);if(!v.length)return;choose(v[(v.indexOf(S.role)+(k==="ArrowUp"?-1:1)+v.length)%v.length])}
+    else if(k==="ArrowUp"||k==="ArrowDown"){const v=shown();if(!v.length)return;choose(v[(v.indexOf(S.role)+(k==="ArrowUp"?-1:1)+v.length)%v.length])}
     else return;e.preventDefault()};
-  setPlay(S.playing);list();choose(S.role);document.body.dataset.ready="1";requestAnimationFrame(tick);
+  setPlay(S.playing);list();await choose(S.role);document.body.dataset.ready="1";requestAnimationFrame(tick);
+  for(const b of document.querySelectorAll("#roles button"))b.firstChild.getContext("2d").drawImage(await strip(b.dataset.id,"eq","idle"),0,0,128,128,0,0,48,48);
+  document.body.dataset.ready="2";
 }
 start();
 </script>
