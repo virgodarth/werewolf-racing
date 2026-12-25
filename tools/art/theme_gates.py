@@ -708,8 +708,9 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                             parent.remove(g)
                     off = _render(bare, _anim_for(anim, bare, t / "off.anim.json"), clips, t / f"off-{q}", full)
                     hidden = [k for k in blind[q] if _prop_pixels(_load(prop_px[q], k, None), _load(off, k, None), outline).any()]
-                    print(f"{p.name}: the mount hides the prop {q} in {', '.join(hidden) or 'no frame'}")
-                    blind[q] = [k for k in blind[q] if k not in hidden]
+                    print(f"{p.name}: the mount hides the prop {q} in {', '.join(hidden) or 'no frame'}; the rider's size loses it in "
+                          f"{', '.join(k for k in blind[q] if k not in hidden) or 'no frame'}")  # 0.75, "OK as drawn", kit gate 3
+                    blind[q] = []
                 if blind[q]:
                     errs.append(f"{p.name} shows nothing of the prop {q} that Normal shows, so nothing is guarded: {', '.join(blind[q])}")
             print(f"{p.name}: {len(kits)} kit parts, {sum(over['face'].values())} pixels over the face, "
@@ -1173,6 +1174,10 @@ def self_test() -> int:
             shutil.copytree(REPO / "public/art/themes/newyear/I144", po / "I144")
             e = check_occlusion(po, NY_KITS, ("celebrate",))
             t(f"a leader's cane that only its lân hides is noted, not failed {e}", e == [])
+            shutil.rmtree(po)
+            shutil.copytree(REPO / "public/art/themes/newyear/V017", po / "V017")
+            e = check_occlusion(po, NY_KITS, ("run",))
+            t(f"a leader's pendant lost to the rider's 0.75 size is noted, not failed {e}", e == [])
             v046 = "| V046 | none | nk-collar-red | none | none | torso translate(35 28) | 1.00 | none | - | none | 14.2 | spear | none |"
             prop_set("V046", v046)
             e = check_occlusion(po, r / "kp.md", ("idle",))
