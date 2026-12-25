@@ -453,6 +453,8 @@ class Fitter:
         x0, _, x1, _ = self.torso_box()
         k, (x0, x1, dy) = self.spec["outfit"].get("hem", k), self.spec.get("waist_box", (x0, x1, 0))  # clear of a pack
         top, bot = self.pivot("hips")[1] - 2.5 + dy, self.hem_y(k)
+        if self.spec.get("mount", {}).get("drape"):
+            top -= 4  # up under the belt, or the lân's back shows as a red strip whenever the rider sinks
         mid = x0 + (x1 - x0) * split
         if inner:
             b = self.new_bone("outfit", "hips", "tet_under", ((x0 + x1) / 2, top), "under")
