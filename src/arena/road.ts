@@ -48,12 +48,12 @@ export function roadPoint(pos: number, lane: number, v: RoadView): { x: number; 
   return { x, y: from + (ROAD.lines[row + 1]! - from) * depth(lane) + ROAD.slope * x };
 }
 
-/** FR-362: the largest factor from 1 to 2 that keeps 95% of the field in view, or 1 where even that is too much. */
+/** FR-362: the largest factor from 1 to 2 that keeps 95% of the field in view, or 1 where even that is too much. In view: at least half of the figure's width is on the stage. */
 export function gapFor(positions: readonly number[], v: Omit<RoadView, 'gap'>): number {
   const most = positions.map((p, lane) => {
     const x = W * v.at - slantOf(lane);
     const d = (W * (Math.min(1, p) - v.center)) / v.span;
-    return d === 0 ? Infinity : ((d < 0 ? -FIGURE.w / 2 : W + FIGURE.w / 2) - x) / d;
+    return d === 0 ? Infinity : ((d < 0 ? 1 : W - 1) - x) / d; // 1 px inside, so rounding never drops the last one
   });
   const last = most.sort((a, b) => b - a)[Math.ceil(KEEP * most.length) - 1] ?? GAP_MAX;
   return Math.max(1, Math.min(GAP_MAX, last));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIGURE, gapFor, lineX, roadPoint, ROAD, type RoadView } from './road';
+import { gapFor, lineX, roadPoint, ROAD, type RoadView } from './road';
 import { depthIndex, rowOf } from './draw';
 import source from './road.ts?raw';
 
@@ -64,7 +64,7 @@ describe('the road (WI-20261225-03 AC-FE-04, FR-360, FR-361)', () => {
 });
 
 describe('the gap factor (AC-FE-04, FR-362)', () => {
-  const inView = (ps: number[], v: RoadView) => ps.filter((p, l) => { const { x } = roadPoint(p, l, v); return x + FIGURE.w / 2 > 0 && x - FIGURE.w / 2 < 1280; }).length;
+  const inView = (ps: number[], v: RoadView) => ps.filter((p, l) => { const { x } = roadPoint(p, l, v); return x >= 0 && x <= 1280; }).length;
 
   it('2 for a tight field; 1 when even that leaves more than 5% out; between them the largest that keeps 95%', () => {
     const tight = lanes.map((l) => 0.5 - (l / 199) * 0.02);

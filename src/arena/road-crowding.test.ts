@@ -1,6 +1,6 @@
 // WI-20261225-03 AC-FE-04 (NFR-181, NFR-182, RK-162): the real engine at 60 s with 200 runners, seeds 1 to 3, through the
 // road's own camera with its final stretch. Crowding is the share of runners in view whose body box overlaps another's by
-// more than half; the leader at 10, 30, 50, 70 and 90% of the course.
+// more than half; in view means at least half of its width is on the stage (ruling G-11); the leader at 10, 30, 50, 70 and 90% of the course.
 import { describe, expect, it } from 'vitest';
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { finalStretchDue } from '../app/flow';
@@ -31,7 +31,7 @@ function race(seed: number): { at: Seen[]; lowest: number } {
     if (s.state !== 'RACING' || s.positions[leader]! >= 1) return { at, lowest };
     stretch ||= finalStretchDue(s.remainingMs, 60);
     const view = camera.step({ positions: s.positions, leader, found: null, candidates: s.top10, finalStretch: stretch, k: courseK(60) }, DT, false);
-    const seen = s.positions.map((p, l) => roadPoint(p, l, view)).filter(({ x }) => x + FIGURE.w / 2 > 0 && x - FIGURE.w / 2 < 1280);
+    const seen = s.positions.map((p, l) => roadPoint(p, l, view)).filter(({ x }) => x >= 0 && x <= 1280);
     lowest = Math.min(lowest, seen.length);
     if (at.length === POINTS.length || s.positions[leader]! < POINTS[at.length]!) continue;
     const hit = seen.filter((a, i) => seen.some((b, j) => i !== j && Math.max(0, FIGURE.w - Math.abs(a.x - b.x)) * Math.max(0, FIGURE.h - Math.abs(a.y - b.y)) > 0.5 * FIGURE.w * FIGURE.h));
