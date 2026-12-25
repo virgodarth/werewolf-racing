@@ -103,7 +103,7 @@ CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "
                   "thigh_b", "shin_b", "foot_b"))
 EAR_TOUCH = 1  # px of kit that may touch an ear's top half in one frame: the band's line in the notch between two ears. The
 # first W100, whose crown stood behind both ears, had 2 or 3 in almost every frame
-EAR_MIN = 0.90  # share of each ear's own pixels that must show over the 40 frames
+EAR_MIN, EAR_FRAME = 0.90, 0.50  # share of each ear's own pixels that must show in each clip, and in any single frame
 MIN_SHOWN = 4  # px of the 64 px render: Normal shows 1 or 2 px of V025's thread, which a 0.98 rig scale rounds away
 # Overlaps Virgo saw on the kit redraw board and accepted, 2026-12-25 (handoff.md, "WI-20261223-02, kit redraw board").
 # (role, part): the most px a frame it had that day; one more px fails.
@@ -611,32 +611,75 @@ def _bare(rig: ET.Element) -> ET.Element:
     return copy
 
 
+def _ear_row_errs(rid: str, cell: str, note: str, worn: bool) -> list[str]:
+    """What an ears.md row must be, read from the Normal rig, not from the row: hat_rig.py draws from the same file, so a
+    wrong row would be wrong in the drawing and in the check (RV-cr-3-02)."""
+    errs, at = [], [int(x) for x in cell.removeprefix("hidden ").split(",")] if cell != "none" and not cell.startswith("bone ") else []
+    if (cell.startswith("hidden ") or len(at) != 2) and note in ("", "-"):
+        errs.append(f"{rid} row `{cell}` is not two ears, and its note gives no reason")
+    if worn and cell == "none":
+        errs.append(f"{rid} wears Tết headwear, so `none` is not enough: name the shape as `hidden N`")
+    boxes = []
+    for s in hat_rig.head_shapes(ET.parse(NORMAL / rid / f"{rid}.rig.svg").getroot()):
+        p = hat_rig.pts(s)
+        boxes.append((min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p)))
+    if at and max(at) >= len(boxes):
+        return [*errs, f"{rid}: the head has {len(boxes)} shapes, ears.md names {at}"]
+    left, top, right, low = skull = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    for i in at:
+        x0, y0, x1, y1 = boxes[i]
+        middle = ((x0 + x1) / 2 - left) / (right - left)
+        if boxes[i] == skull or (y1 - top) / (low - top) > 0.45 or not (middle <= 0.2 or (middle <= 0.65 and y0 <= top - 1)):
+            errs.append(f"{rid} shape {i} is not an ear: it does not stand on top of the head or sit high at its back")
+    if worn:
+        errs += [f"{rid} shape {i} stands above the head under Tết headwear, and the row does not name it"
+                 for i, b in enumerate(boxes) if b != skull and b[1] <= top - 1 and i not in at]
+    return errs
+
+
+def _ear_loss(name: str, shown: dict[str, tuple[int, int]]) -> list[str]:
+    """shown: frame to (pixels of the ear that show, pixels that show without the kit)."""
+    errs = []
+    for clip in dict.fromkeys(k.rsplit("-", 1)[0] for k in shown):
+        have, want = (sum(v[j] for k, v in shown.items() if k.rsplit("-", 1)[0] == clip) for j in (0, 1))
+        if want and have / want < EAR_MIN:
+            errs.append(f"{name} shows {have} of {want} px in {clip} ({have / want:.0%}), under {EAR_MIN:.0%}")
+    if low := [f"{k} {h} of {w}" for k, (h, w) in shown.items() if h < EAR_FRAME * w]:
+        errs.append(f"{name} shows under half in one frame: " + ", ".join(low))
+    return errs
+
+
 def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
     """Virgo, 2026-12-25: "don't hide ears". Each listed ear shows at least EAR_MIN of the pixels it shows without the kit,
-    over all frames; without the kit the rig is Normal's (--check-unchanged). A role whose rig describes a wolf or ears
-    needs an ears.md row, and an ear that never shows needs `none` and a reason. In idle and run the top half of each ear
+    in every clip, and EAR_FRAME of them in every frame; without the kit the rig is Normal's (--check-unchanged). A role whose rig describes a wolf or ears
+    needs an ears.md row, and the row itself is checked (_ear_row_errs). In idle and run the top half of each ear
     also keeps the background it borders without the kit: a crown behind it turns the ear into part of the hat.
     An ear with a bone of its own hangs down (V012), so only the EAR_MIN rule applies to it."""
-    rows, errs = hat_rig.ear_rows(ears_md), []
+    cells, errs = hat_rig.ear_cells(ears_md), []
     for p in folders(d):
         rig = rig_of(p)
         if rig is None:
             errs.append(f"{p.name} rig missing")
             continue
-        if p.name not in rows:
+        if p.name not in cells:
             words = re.search(r"<!--(.*?)-->", (NORMAL / p.name / f"{p.name}.rig.svg").read_text(encoding="utf-8"), re.S)
             if p.name[0] == "W" or (words and re.search(r"\bears?\b|\bwolf|\bcub\b", words.group(1), re.I)):
                 errs.append(f"{p.name} is a wolf or its description names ears, and it has no row in {ears_md.name}")
             continue
-        if not rows[p.name]:
+        cell, note = cells[p.name]
+        worn = any((g.get("id") or "").startswith("kit-hw-") for g in hat_rig.head_of(rig).iter(f"{SVG}g"))
+        wrong = _ear_row_errs(p.name, cell, note, worn)
+        errs += wrong
+        if wrong or cell == "none":
             continue
+        hidden, hangs = cell.startswith("hidden "), cell.startswith("bone ")  # V012's floppy ear hangs from its root under the
+        # hat: no top half stands up
         bare, anim, outline = _bare(rig), p / f"{p.name}.anim.json", tuple(int(rig.get("data-outline")[k:k + 2], 16) for k in (1, 3, 5))
         try:
-            hangs = isinstance(rows[p.name][0], str)  # V012's floppy ear hangs from its root under the hat: no top half stands up
             if hangs:
-                marked = [g for g in bare.iter(f"{SVG}g") if g.get("id") == rows[p.name][0].removeprefix("bone ")]
+                marked = [g for g in bare.iter(f"{SVG}g") if g.get("id") == cell.removeprefix("bone ")]
             else:
-                marked = hat_rig.ear_shapes(bare, rows[p.name])
+                marked = hat_rig.ear_shapes(bare, [int(x) for x in cell.removeprefix("hidden ").split(",")])
             for i, e in enumerate(marked):
                 e.set("data-ear", str(i))
             with tempfile.TemporaryDirectory() as td:
@@ -646,11 +689,11 @@ def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 alone = [_render(_keep_only(bare, lambda e, i=i: e.get("data-ear") == str(i)), anim, clips, t / f"e{i}", full)
                          for i in range(len(marked))]
                 for i, ear in enumerate(alone):
-                    want, have, lost = 0, 0, {}
+                    shown, lost = {}, {}
                     for name in full:
                         a, b, x = (_load(m, name, None) for m in (full, nokit, ear))
                         own = _prop_pixels(x, b, outline) & (x[..., :3] != outline).any(-1)
-                        want, have = want + int(own.sum()), have + int((own & (a == b).all(-1)).sum())
+                        shown[name] = (int((own & (a == b).all(-1)).sum()), int(own.sum()))
                         ys = np.nonzero((x[..., 3] > 0).any(1))[0]
                         if not hangs and name.startswith(("idle-", "run-")) and len(ys):
                             top = (x[..., 3] > 0) & (b[..., 3] > 0)
@@ -662,13 +705,17 @@ def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
                             beside[:, :-1] |= top[:, 1:]
                             if n := int((beside & (b[..., 3] == 0) & (a[..., 3] > 0)).sum()):
                                 lost[name] = n  # kept only over EAR_TOUCH, below
+                    have, want = (sum(v[j] for v in shown.values()) for j in (0, 1))
                     print(f"{p.name}: ear {i + 1} of {len(alone)} shows {have} of {want} px")
+                    if hidden:
+                        if want:
+                            errs.append(f"{p.name} ear {i + 1} shows {want} px without the kit, so it is not hidden")
+                        continue
                     if lost := {k: n for k, n in lost.items() if n > EAR_TOUCH}:
                         errs.append(f"{p.name} ear {i + 1}: the kit stands behind its top half: " + ", ".join(f"{k} {n}" for k, n in lost.items()))
                     if not want:
-                        errs.append(f"{p.name} ear {i + 1} never shows, even without the kit: list none with a reason")
-                    elif have / want < EAR_MIN:
-                        errs.append(f"{p.name} ear {i + 1} shows {have} of {want} px ({have / want:.0%}), under {EAR_MIN:.0%}")
+                        errs.append(f"{p.name} ear {i + 1} never shows, even without the kit: list it as `hidden N` with a reason")
+                    errs += _ear_loss(f"{p.name} ear {i + 1}", shown)
         except ValueError as e:
             errs.append(f"{p.name} {e}")
     return errs
@@ -1299,8 +1346,22 @@ def self_test() -> int:
             em.write_text("| W101 | 1, 2 | - |\n")
             e = check_ears(po, em, ("idle",))
             t(f"--check-ears fails a wolf with no row {e}", any("no row" in x for x in e))
-            em.write_text("| W100 | 9 | - |\n")
-            t("--check-ears fails a position the head does not have", any("head has" in x for x in check_ears(po, em, ("idle",))))
+            # wrong rows, on W100 with its ears under the hat (RV-cr-3-02)
+            prop_set("W100", w100, lambda s: s.replace('id="kit-ears" data-z="50"', 'id="kit-ears" data-z="48"'))
+            for what, row, why in (("a position the head does not have", "9, 10 | -", "head has"), ("the nose and cheek patches", "1, 2 | -", "not an ear"),
+                                   ("one ear and no reason", "3 | -", "no reason"), ("one ear with a made-up reason", "3 | only one is drawn", "shape 4 stands above"),
+                                   ("`none` with a made-up reason", "none | its own hood covers them", "not enough"),
+                                   ("ears called hidden that show in Normal", "hidden 3, 4 | never show", "not hidden")):
+                em.write_text(f"| W100 | {row} |\n")
+                e = check_ears(po, em, ("idle",))
+                t(f"--check-ears fails a row naming {what} {e}", any(why in x for x in e))
+            forty = {f"{c}-{k:02d}": (10, 10) for c in CLIPS5 for k in range(8)}
+            t("an ear that shows in full passes, and 1 px less in a frame too", _ear_loss("x", forty) == [] and _ear_loss("x", forty | {"run-03": (9, 10)}) == [])
+            gone = forty | {f"celebrate-{k:02d}": (0, 10) for k in range(3)}
+            e = _ear_loss("x", gone)
+            t(f"an ear gone in 3 celebrate frames fails, though 92% shows over the 40 frames {e}", any("in celebrate" in x for x in e) and len(e) == 2)
+            e = _ear_loss("x", forty | {"run-03": (4, 10)})
+            t(f"an ear under half in one frame fails, though its clip shows 92% {e}", len(e) == 1 and "run-03" in e[0])
             # frames: rig_animate stores identical frames once; every logical frame resolves through clips.json
             fm = r / "fm"
             (fm / "frames").mkdir(parents=True)

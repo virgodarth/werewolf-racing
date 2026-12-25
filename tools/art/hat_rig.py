@@ -36,6 +36,7 @@ a rig that already holds a hat, and an existing output file.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -139,19 +140,38 @@ def kit_rows(kits: Path = KITS) -> dict[str, dict]:
     return rows
 
 
-def ear_rows(ears: Path = EARS) -> dict[str, list]:
-    """ears.md: | Role | Ears | Note |, Ears as the positions of the ear shapes among the head bone's own shapes, or
-    ["bone NAME"], or none."""
+def ear_cells(ears: Path = EARS) -> dict[str, tuple[str, str]]:
+    """ears.md: | Role | Ears | Note |, as {role: (Ears, Note)}."""
     rows = {}
     for line in ears.read_text(encoding="utf-8").splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
         if len(c) == 3 and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
-            rows[c[0]] = [] if c[1] == "none" else [c[1]] if c[1].startswith("bone ") else [int(x) for x in c[1].split(",")]
+            rows[c[0]] = (c[1], c[2])
     return rows
 
 
-def ear_shapes(svg: ET.Element, positions: list[int]) -> list[ET.Element]:
-    """The listed shapes of the head bone, counted in document order without kit parts and nested bones."""
+def ear_rows(ears: Path = EARS) -> dict[str, list]:
+    """The ears to draw over a hat: the positions of the ear shapes among the head bone's own shapes, or ["bone NAME"], or
+    [] for `none` and for `hidden N`, an ear that never shows."""
+    return {r: [] if c == "none" or c.startswith("hidden ") else [c] if c.startswith("bone ") else [int(x) for x in c.split(",")]
+            for r, (c, _) in ear_cells(ears).items()}
+
+
+def pts(e: ET.Element) -> list[tuple[float, float]]:
+    """Corner points of a shape in its own coordinates (enough for bounds)."""
+    f = lambda k: float(e.get(k) or 0)  # noqa: E731
+    t = e.tag.split("}")[-1]
+    if t == "rect":
+        return [(f("x"), f("y")), (f("x") + f("width"), f("y") + f("height"))]
+    if t in ("circle", "ellipse"):
+        rx, ry = (f("r"), f("r")) if t == "circle" else (f("rx"), f("ry"))
+        return [(f("cx") - rx, f("cy") - ry), (f("cx") + rx, f("cy") + ry)]
+    v = [float(x) for x in re.findall(r"-?\d+\.?\d*", e.get("d") or e.get("points") or "")]
+    return list(zip(v[0::2], v[1::2]))
+
+
+def head_shapes(svg: ET.Element) -> list[ET.Element]:
+    """The head bone's own shapes in document order, without kit parts and nested bones."""
     own = []
 
     def walk(el: ET.Element) -> None:
@@ -162,6 +182,12 @@ def ear_shapes(svg: ET.Element, positions: list[int]) -> list[ET.Element]:
                 own.append(c)
             walk(c)
     walk(head_of(svg))
+    return own
+
+
+def ear_shapes(svg: ET.Element, positions: list[int]) -> list[ET.Element]:
+    """The listed shapes of the head bone."""
+    own = head_shapes(svg)
     if positions and max(positions) >= len(own):
         raise ValueError(f"the head has {len(own)} shapes, ears.md names {positions}")
     return [own[i] for i in positions]
@@ -589,9 +615,9 @@ def self_test() -> int:
                == ["M28 9 L29 5 L31 8 Z", "M32 8 L34 4 L36 8 Z"])
         w100 = REPO / "public/art/sprites/W100/W100.rig.svg"
         for hat, want in (([("head", KIT_DIR / "hw-khandong.svg", "translate(32.5 9.7)")], 1), ([("torso", KIT_DIR / "nk-collar-pink.svg", "translate(35 19)")], 0)):
-            make_kit(w100, t / f"w{want}.svg", hat, 1.0)
+            make_kit(w100, t / f"earhat{want}.svg", hat, 1.0)
             expect(f"a listed role's ears are drawn over its headwear, and only then ({want})",
-                   sum(g.get("id") == EARS_ID for g in head_of(parse(t / f"w{want}.svg"))) == want)
+                   sum(g.get("id") == EARS_ID for g in head_of(parse(t / f"earhat{want}.svg"))) == want)
         two = parse(t / "ear.svg")
         _add_ears(two, [1, 2])
         got = [g for g in head_of(two) if g.get("id") == EARS_ID][0]
