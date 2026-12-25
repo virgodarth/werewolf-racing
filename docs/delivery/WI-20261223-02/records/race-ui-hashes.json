@@ -1,19 +1,19 @@
 {
-  "ref": "4ed27424",
+  "ref": "d994fbf3",
   "masks": "none",
   "takes": 2,
   "hashes": {
-    "normal-banner-vi": "3a19c0c757659e0b34bed99a01b5e12e72f7d109bc38ba17f7380d2185f41821",
-    "normal-panel-vi": "e24d77cdbd873ac8e3330611c146340ab2d61cac80214ec761af32be6fcc4065",
-    "normal-top10-vi": "9839c53798d3a1b7833246d8478d442ea267169c88bea606869d4bb0fd904a84",
-    "normal-banner-en": "d0c26692c21848f2a9d6a07f692921b2da5356853edceb67994d1139e9f33209",
-    "normal-panel-en": "73586588720c47b6a8dac27618e751928fceeab5fd600c5ff9299a8df9cf59d7",
-    "normal-top10-en": "9839c53798d3a1b7833246d8478d442ea267169c88bea606869d4bb0fd904a84",
-    "christmas-banner-vi": "5ca69cd7cb9cca85815cdc27b3f19291b82c48702e4388b9039c5baf2c12454c",
-    "christmas-panel-vi": "61b119da8d6e8dc771b53ea4b761804d6c2c058fc71bd9b7f1922f3745be2299",
-    "christmas-top10-vi": "b698827cd0e8ad0b55c95544d8fc8da425a8c46c0084dbc17f44944b3459a8de",
-    "christmas-banner-en": "a6baca035410b901cf5467612024ca8cf36a3a57cbd73b3d2e9ab609580ca3d6",
-    "christmas-panel-en": "9e5e1c31a17bf9147573cf30a80af1cfb2059c238a7b9ff552ac4c0492d247d4",
-    "christmas-top10-en": "b698827cd0e8ad0b55c95544d8fc8da425a8c46c0084dbc17f44944b3459a8de"
+    "normal-banner-vi": "bebf7e9474242050a08607b06f30408924a0b7b07232489f840ba1b9306ad92b",
+    "normal-panel-vi": "5237507c56adc1b05d0328d8ad781ee263a7b0e2411b81afa06f4b2f79d108f6",
+    "normal-top10-vi": "b838aa4ca07598934398c112e7bce140e6fef18e4d3f40596b975439d3db1b18",
+    "normal-banner-en": "226ee54b394a9c6ba38f4553ff27444f79f691d4a76067700d1a3a6c28925425",
+    "normal-panel-en": "05388e2466c4e2cc0f50bf438e315273bd3fd6faae3d4e6e990b1b03ec0e7a3f",
+    "normal-top10-en": "b838aa4ca07598934398c112e7bce140e6fef18e4d3f40596b975439d3db1b18",
+    "christmas-banner-vi": "bebf7e9474242050a08607b06f30408924a0b7b07232489f840ba1b9306ad92b",
+    "christmas-panel-vi": "5237507c56adc1b05d0328d8ad781ee263a7b0e2411b81afa06f4b2f79d108f6",
+    "christmas-top10-vi": "b838aa4ca07598934398c112e7bce140e6fef18e4d3f40596b975439d3db1b18",
+    "christmas-banner-en": "226ee54b394a9c6ba38f4553ff27444f79f691d4a76067700d1a3a6c28925425",
+    "christmas-panel-en": "05388e2466c4e2cc0f50bf438e315273bd3fd6faae3d4e6e990b1b03ec0e7a3f",
+    "christmas-top10-en": "b838aa4ca07598934398c112e7bce140e6fef18e4d3f40596b975439d3db1b18"
   }
 }

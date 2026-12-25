@@ -102,7 +102,8 @@ export async function raceUiHashes(page: Page, theme: string, lang: 'vi' | 'en')
   await page.clock.pauseAt(new Date('2026-12-20T13:00:00'));
   // the panels are translucent over the WebGL canvas, whose runner strips arrive on the network's time: hide it, so
   // only the HTML race UI is hashed
-  await page.addStyleTag({ content: '#arena canvas { visibility: hidden !important; }' });
+  await page.addStyleTag({ content: '.arena-host canvas { visibility: hidden !important; }' });
+  await expect(page.locator('.arena-host canvas'), 'the scenery is hidden').toBeHidden();
   await startButton(page).click();
   const shot = async (testid: string) => {
     const el = page.getByTestId(testid);
