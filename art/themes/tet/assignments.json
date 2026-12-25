@@ -879,9 +879,8 @@
    },
    "waist": {
     "state": "free",
-    "item": "knot",
-    "bone": "hips",
-    "why": "A knot under the poncho."
+    "item": null,
+    "why": "The scout's skirt is busy enough; the stick has to read against it."
    },
    "wrist": {
     "state": "free",

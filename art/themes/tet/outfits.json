@@ -7,7 +7,7 @@
    "why": "Áo tấc in the violet and gold of his brocade coat, worn in the saddle.",
    "replaces": ["tails"],
    "may_hide": {"head shapes": [0.6, "the crown of the hair; the ponytail and ear stay"]},
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "eye": 10.5,
    "outfit": {"item": "ao-tac", "why": "The straight court robe replaces the coat tails and falls over the lân's flank.", "hem": 0.36},
    "colours": {
@@ -44,7 +44,7 @@
    "style": "classic",
    "why": "The queen of the court wears the queen's coat, áo Nhật Bình, in her crimson, and rides her lân.",
    "replaces": ["gown", "torso#1"],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "nhat-binh", "why": "Square gold yoke and wide sleeves in place of the gown; the hem falls over the lân's flank.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#a3265a", "cloth_sh": "#7c1d48"}
@@ -63,7 +63,7 @@
    "why": "White and gold as always: the leader's robe becomes a court robe.",
    "replaces": ["robe", "sash"],
    "torso_z": 31.2,
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "ao-tac", "why": "The medallion and its gold line lie on top of the white cloth.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#f2eee4", "cloth_sh": "#c9c4ae"}
@@ -81,7 +81,7 @@
    "style": "jade",
    "why": "The high priestess in a Nhật Bình of her own violet, under her silver crescents.",
    "replaces": ["robe"],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "nhat-binh", "why": "Yoke and wide sleeves frame the glowing book.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#5e3a9a", "cloth_sh": "#432a70"}
@@ -99,7 +99,7 @@
    "style": "jade",
    "why": "A dark áo the in his own bottle green, buttoned like his coat.",
    "replaces": ["coattail"],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "ao-the", "why": "Straight dark cloth for a dark figure; the beak and hat stay the outline.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#35593d", "cloth_sh": "#223a28"}
@@ -137,7 +137,7 @@
    "style": "blossom",
    "why": "The shadow king holds court in a smoky purple áo tấc.",
    "replaces": ["robe"],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "ao-tac", "why": "His robe's own purple, edged in rose so that it reads against the night.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#5a3a78", "cloth_sh": "#3a2450"}
@@ -195,7 +195,7 @@
    "bare_arm": "b",
    "outfit": {"item": "ao-the", "why": "The sleeve is left off the cursed arm, so the fur shows."},
    "colours": {
-    "all": {"cloth": "#8a6038", "cloth_sh": "#57391f", "under": "#7d8c55", "under_sh": "#5b6a3e"}
+    "all": {"cloth": "#946a40", "cloth_sh": "#b08c5e", "under": "#7d8c55", "under_sh": "#5b6a3e"}
    },
    "slots": {
     "waist": {"item": "folk", "why": "A red sash, his one accent."},
@@ -270,10 +270,9 @@
    },
    "slots": {
     "neck": {"item": "guard", "why": "Pauldrons at the poncho's shoulders."},
-    "waist": {"item": "knot", "why": "A knot under the poncho."},
     "hand": {"item": "hd-banhtet", "bone": "fore_b", "why": "A bánh tét for the road, in the back hand.", "turn": {"idle": -35, "defeat": -35}}
    },
-   "empty": {"head": "The wide hat is his.", "back": "The pack is his.", "pet": "Pack, hat and stick are enough.", "face": "The hat already shades it.", "wrist": "The sleeves are short here."}
+   "empty": {"head": "The wide hat is his.", "back": "The pack is his.", "pet": "Pack, hat and stick are enough.", "face": "The hat already shades it.", "wrist": "The sleeves are short here.", "waist": "The scout's skirt is busy enough; the stick has to read against it."}
   },
   "V001": {
    "build": "slim",
@@ -530,7 +529,7 @@
    "suite": "Lion Dance Warrior",
    "style": "classic",
    "why": "Heavy lân mail for the blood alpha, black as his fur, red as his paint.",
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "replaces": [],
    "outfit": {"item": "lion-mail", "why": "Black plates edged in gold; the fang necklace lies on top.", "hem": 0.36},
    "colours": {
@@ -548,7 +547,7 @@
    "style": "classic",
    "why": "The pack's shadow leads the lân dance from the saddle of the lân Virgo approved for New Year.",
    "replaces": [],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "legs": [-75, 162], "slump": 0.45},
    "seat_turn": {"tet_hem_f": -50},
    "outfit": {"item": "lion-scout", "why": "Short scout plates in his own violet; long cloth would vanish behind the mount."},
    "colours": {
@@ -567,7 +566,7 @@
    "style": "jade",
    "why": "The war chief's mail in the blue grey of his fur.",
    "replaces": ["kilt"],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "lion-mail", "why": "Scale plates under the chest strap's line; the kilt gives way to the mail skirt.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#5c7088", "cloth_sh": "#3e4d60"}
@@ -584,7 +583,7 @@
    "suite": "Lion Dance Warrior",
    "style": "jade",
    "why": "The moon king rides out in light plates of his cape's royal blue.",
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "replaces": [],
    "outfit": {"item": "lion-scout", "why": "Short plates leave the silver fur on head, arms and legs.", "hem": 0.36},
    "colours": {
@@ -602,7 +601,7 @@
    "style": "classic",
    "why": "The regent's long burgundy coat becomes a court robe with the same gold.",
    "replaces": ["coattail"],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162], "slump": 0.45},
    "outfit": {"item": "ao-tac", "why": "The robe keeps the coat's length and falls over the flank.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#8a2438", "cloth_sh": "#5c1624"}
@@ -678,7 +677,7 @@
    "slots": {
     "neck": {"item": "scarlet", "why": "A collar too good for him.", "at": [36.0, 23.5]},
     "waist": {"item": "knot", "why": "A knot he did not tie himself."},
-    "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": -55}, "why": "The master's bánh chưng, in the back hand."},
+    "hand": {"item": "chung", "bone": "fore_b", "why": "The master's bánh chưng, in the back hand."},
     "pet": {"item": "rat", "why": "A rat, Tý of the zodiac, his only friend.", "at": [14, 2], "shift": {"defeat": [10, 6, 5, 4, 4, 4, 4, 4]}}
    },
    "empty": {"head": "The wolf-skin cap is his.", "back": "Kept clear for the torch.", "face": "The grin is his.", "wrist": "The sleeves are short here."}

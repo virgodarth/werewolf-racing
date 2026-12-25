@@ -870,7 +870,7 @@ MOVE = {
 BACK_HAND = {  # the back arm swings half a cycle later
     "branch": {"run": [134, 122, 86, 46, 24, 36, 72, 114], "celebrate": [30, 85, 190, 215, 245, 165, 55, 35]},
     # standing, a parcel in the far hand swings out behind the hip: hanging straight it would be a green scrap under the hem
-    "held": {"idle": [82, 85, 87, 85, 80, 76, 75, 77], "defeat": [30, 44, 50, 48, 44, 40, 38, 38], "run": [66, 46, 20, -8, -22, -2, 30, 58], "victory": [90, 82, 78, 84, 96, 104, 102, 96], "celebrate": [-12, 36, 100, 118, 136, 90, 14, -6]},
+    "held": {"idle": [82, 85, 87, 85, 80, 76, 75, 77], "defeat": [30, 44, 50, 48, 44, 40, 38, 38], "run": [66, 46, 20, -8, -22, -2, 30, 58], "victory": [90, 82, 78, 84, 96, 104, 102, 96], "celebrate": [-12, 10, 34, 36, 40, 24, 14, -6]},
 }
 
 

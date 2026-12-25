@@ -52,6 +52,7 @@ import tet_rig  # noqa: E402
 
 CLIPS, CORE, NORMAL = tet_rig.CLIPS, tet_rig.theme_gates.CORE, tet_rig.NORMAL
 KEEP, POKE = 0.75, 3
+FADED = .6
 COVERS = {"torso", "arm_f", "arm_b", "fore_f", "fore_b", "thigh_f", "thigh_b", "shin_f", "shin_b", "foot_f", "foot_b"}
 
 
@@ -261,6 +262,26 @@ def check_props(c: Case) -> list[str]:
     return errs
 
 
+def prop_colour(c: Case) -> dict[str, float]:
+    """How much of a prop's own colour still shows where the original shows it, per clip. A staff one pixel wide turns to
+    outline over cloth: nothing covers it, yet it fades. Reported, not failed; the board names a prop under FADED."""
+    out = {}
+    if c.seated:
+        return out
+    for q in sorted({b for m in c.p.meta if not m["tet"] for b in m["bones"] if b not in CORE and b not in tet_rig.theme_gates.WORN}):
+        ids = [i for i, m in enumerate(c.b.meta) if q in m["bones"]]
+        for clip in CLIPS:
+            had = left = 0
+            for f in (f"{clip}-{i:02d}" for i in range(8)):
+                a, b = c.b.compose(f), c.p.compose(f)
+                line = [int(c.b.options.outline[k:k + 2], 16) for k in (1, 3, 5)]
+                fill = np.isin(bones_map(c.b, f), ids) & (a[..., :3] != line).any(-1)
+                had, left = had + int(fill.sum()), left + int((fill & (a == b).all(-1)).sum())
+            if had >= 16:
+                out[f"{q} {clip}"] = round(left / had, 2)
+    return out
+
+
 def check_covers(c: Case) -> list[str]:
     """The outfit slot itself: only over the allowed regions, apart from what `keep` tolerates of a moving sleeve or hem."""
     errs = []
@@ -457,6 +478,8 @@ def run(rid: str, data: dict, work: Path, sets: Path) -> tuple[list[str], dict]:
     errs = ["stale: the rendered rig is not what tet_rig.py builds now; run tet_batch.py"] if c.stale else []
     for fn in RIG_CHECKS:
         errs += fn(c)
+    if faint := {k: v for k, v in prop_colour(c).items() if v < FADED}:
+        print(f"{rid} note: thin prop fades over the cloth, share of its colour left: {faint}")
     errs += check_layers(c, work / rid / "render") + check_strips(rid, sets / rid, work)
     return errs, c.sizes
 
