@@ -99,15 +99,18 @@ WORN = frozenset("""tail tailf tail_b tail_f ear hair ponytail braid curls bun w
 CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b", "thigh_f", "shin_f", "foot_f",
                   "thigh_b", "shin_b", "foot_b"))
 MIN_SHOWN = 4  # px of the 64 px render: Normal shows 1 or 2 px of V025's thread, which a 0.98 rig scale rounds away
-# Overlaps looked at by eye (RV-cr-1, 2026-12-25), each with the most px a frame it may reach. First the false alarms, where no
-# feature or shape is lost.
+# Overlaps Virgo saw on the kit redraw board and accepted, 2026-12-25 (handoff.md, "WI-20261223-02, kit redraw board").
+# (role, part): the most px a frame it had that day; one more px fails.
 ACCEPTED = {
-    ("V063", "shovel"): 2,  # the fan's edge beside the blade
-    ("W077", "face"): 2, ("W083", "face"): 2, ("W089", "face"): 3, ("W107", "face"): 2, ("W113", "face"): 4,
-    # the scroll's rim at the raised paw, where Normal already draws the paw's line over the snout, in victory
-    # Real but minor, left as Virgo approved them: every move of 1 or 2 px was tried and none clears the check
-    ("V028", "staff"): 5,  # the bánh chưng in the hand that stands in front of the 50 px staff
-    ("W123", "face"): 4,  # the fan's rim under the jaw; moved off it, the fan covers the coil and trap instead
+    # "Fine as they are (Recommended)": the fan's edge beside the blade
+    ("V063", "shovel"): 2,
+    # "Fine as they are (Recommended)": the scroll's rim at the raised paw in victory, where Normal draws the paw's own line
+    ("W077", "face"): 2, ("W083", "face"): 2, ("W089", "face"): 2, ("W107", "face"): 2, ("W113", "face"): 4,
+    # "Fine as they are (Recommended)": the bánh chưng in the hand in front of the staff; the fan's rim under the jaw. Every
+    # move of 1 or 2 px was tried and none clears the check
+    ("V028", "staff"): 5, ("W123", "face"): 4,
+    # "Keep the current ones (Recommended)": the fan's rim under the jaw; moved 2 px back it clears the jaw but shows more
+    ("W099", "face"): 4, ("W105", "face"): 4, ("W111", "face"): 3,
 }
 MIN_VISIBLE = 30  # px of the 64 px render (120 px of a 128 px strip cell): a "clearly visible" item (ruling 2026-12-24)
 

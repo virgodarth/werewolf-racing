@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.7263,
+    "value": 0.6834,
     "threshold": [
      0.8,
      1.25
@@ -30,7 +30,7 @@
  "prompts": [
   {
    "file": "N181.rig.svg",
-   "sha256": "6fd8c8c396e82d6268717777468ba03b26325ce444af998e5d18bdfcfeb5a702"
+   "sha256": "e7aacf18b22d3be821c14db8690c69742380e5485554d62568452166bd8b0716"
   },
   {
    "file": "N181.anim.json",
@@ -38,23 +38,23 @@
   }
  ],
  "strips": {
-  "idle.webp": "3589b466576b04e2b221669fdb00de97fb9bb91ce29d6725a43c39b6de6a755d",
-  "idle.png": "bad3a93d6f06e14193f4de715d139a0d0343fc64b035c25b0f25da67d093269e",
-  "run.webp": "a90d3f0b6d2baf6ebaf5b415df73df07c8f7c45370b4f527c9d4045239210a20",
-  "run.png": "b58bd5bc16face8246387bd60e2c6b54b79b76329cea06e8bff4e275c0d0607a",
-  "victory.webp": "f65485c8fe594a903dd90b12f69b24574adf0a804c1178a42d184412d0fe51e2",
-  "victory.png": "ec7740c3c9a508cee73dba58cc373748258b8eb871ee9c3683cb9f567b94ee91",
-  "defeat.webp": "cc49792746f31b98b48fb93d991a9d620f555b42fa733dddda738a0418137da6",
-  "defeat.png": "04444b90f8e8f3b511ce076bbaa2de61e05abba5bdd6fb1f31d8656975865c30",
-  "celebrate.webp": "5256d78a26689071851012e8fa947702891cc02542885f6fa2c0289a506d8f9e"
+  "idle.webp": "9a52a0b44d0e42e4dace105cd4c9646909e3305849a9ec953085d4fad84a5665",
+  "idle.png": "dcb4d8e88bd8814c94930e41528045f29941bf15e94aba2b6d34ed51bd48fcc3",
+  "run.webp": "f42e2fb3d9551d76c56564c1223a0b774877cd105611c9d17a478e934b3b58df",
+  "run.png": "d0be5e114c1970225c853b31aebef8113b3f0656d3a81a8343679674efebe262",
+  "victory.webp": "67a10dde14910ef01a094eb9354a6d5beeee0284c6ab8e7276d2b24ae83813ad",
+  "victory.png": "ae37aa072508c13263127bcbd174338c33cf7ebbbbb6eab15da9548b4773d884",
+  "defeat.webp": "404df802e1fdd7e7038de7bfeefe97e4c03ac69d1d18cee5621b8294c40eab70",
+  "defeat.png": "d50eed363ec33e7f01f4b19c2969b7591edaf4dd0ad773c9c6aaa15cededfb88",
+  "celebrate.webp": "8f7e76241cf5f41aaddc0afb8572c087a69cb6a90b9ed9bcdc48e99bb6874641"
  },
  "theme": "newyear",
  "source_rig_sha256": "424ae6f7053830131c8ef73e3f5078f2bd2cbf3707f301032a79445f1052d533",
  "kit_parts": [
   "none",
   "nk-collar-pink",
-  "hd-lantern",
+  "none",
   "none"
  ],
- "kit_item": "pt-lantern"
+ "kit_item": "pt-lantern + hd-lantern"
 }

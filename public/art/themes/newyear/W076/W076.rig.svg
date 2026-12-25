@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#24140f" data-kit-item="pt-goat" data-rig-scale="0.96" data-kit-parts="none none hd-lixi none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#24140f" data-kit-item="hd-lixi" data-rig-scale="0.96" data-kit-parts="none none none pt-goat">
   <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- W076 Alpha Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
        Upright broad-chested pack leader on two legs: rust-red fur, cream chest, scarred muzzle,
        bone-fang crown, iron plate on the near shoulder, leather war belt, bushy tail. Facing right. -->
@@ -30,7 +30,11 @@
           <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.75" y="21.5" width="4.5" height="9" rx="2.25" />
           </g><g id="fore_b" data-pivot="30.08 31.24">
             <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="28" y="29.25" width="4" height="7.5" rx="2" />
-          </g></g>
+          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-hd-lixi" data-z="6" transform="translate(30 36.25)">
+    <rect class="c-out" fill="#d62839" x="-2.2" y="0" width="4.4" height="4.6" />
+    <rect fill="#c9a227" x="-2.2" y="1.6" width="4.4" height="0.9" />
+  </g>
+</g></g>
         </g>
         <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="30" class="c-fur c-out" d="M25.5 23 C25.5 19 29 18 33 18.5 C38 19 40 21.5 39.5 26 L38 36.5 L26.5 36.5 Z" />
         </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="31" class="c-cream" d="M33.5 20 C37 20.5 38.7 22 38.4 25.5 L37.2 31.5 L33 31.5 Z" />
@@ -53,11 +57,7 @@
           </g><g id="fore_f" data-pivot="32.96 31.24">
             <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur c-out" x="31" y="29.25" width="4" height="7.5" rx="2" />
             </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="63" class="c-bone" d="M35 35 L36.5 36.5 L35 36.5 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-hd-lixi" data-z="58" transform="translate(33 38)">
-    <rect class="c-out" fill="#d62839" x="-2.2" y="0" width="4.4" height="4.6" />
-    <rect fill="#c9a227" x="-2.2" y="1.6" width="4.4" height="0.9" />
-  </g>
-</g></g>
+          </g></g>
         </g>
       </g>
       <g id="thigh_f" data-pivot="32 37" data-z="50">

@@ -11,7 +11,7 @@
       <g id="head" data-pivot="33 21" data-z="40"><circle class="c-skin c-out" cx="34" cy="14.5" r="5.75" />
         <path data-z="42" class="c-hat c-out" d="M25.5 11.5 C29 10.5 38 10.2 42.5 11.5 L41.5 13 C38 12.2 30 12.3 26.5 13 Z" /><path data-z="43" class="c-hat c-out" d="M29.5 11.2 C29.3 8 30.5 6.6 32 7.3 C33 6.4 35 6.4 36 7.3 C37.5 6.6 38.6 8 38.4 11 Z" /><rect data-z="44" class="c-hat-sh" x="29.6" y="9.6" width="8.8" height="1.1" />
         <rect data-z="43" class="c-ink" x="37" y="14.5" width="1.4" height="1.4" /><rect data-z="43" class="c-mous" x="36.6" y="17.2" width="3.4" height="1" /></g>
-      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-shirt c-out" x="32.25" y="22" width="3.5" height="7" rx="1.6" /><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6" /><g id="kit-hd-lantern" data-z="58" transform="translate(34.02 34.25)">
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-shirt c-out" x="32.25" y="22" width="3.5" height="7" rx="1.6" /><g id="fore_f" data-pivot="34 28.5"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6" /><g id="kit-hd-lantern" data-z="58" transform="translate(36.02 34.25)">
     <rect fill="#8c7a63" x="-0.3" y="0" width="0.6" height="2" />
     <ellipse class="c-out" fill="#d62839" cx="0" cy="4" rx="2.2" ry="2.1" />
     <rect fill="#c9a227" x="-1.2" y="1.7" width="2.4" height="0.6" />

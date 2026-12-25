@@ -1,6 +1,6 @@
 # Kit redraws after review RV-cr-1 (WI-20261223-02, T-FE-54)
 
-**Status:** 16 redraws are staged in the art worktree's `art/work/staging/newyear-redraw/`, which git ignores. Nothing is placed and `kits.md` still matches the placed sets. Virgo decides on the board, `art/work/contact/redraw/kit-redraw-board.png`.
+**Status:** decided by Virgo on 2026-12-25 (handoff.md, "WI-20261223-02, kit redraw board"). 13 of the 16 redraws are placed: "Approve all 13 (Recommended)". W099, W105 and W111 keep their earlier sets: "Keep the current ones (Recommended)". V028 and W123 stay too: "Fine as they are (Recommended)".
 
 The repaired check found kit over a prop or the face in 18 placed sets. Only the held item was moved or swapped; body, clothes, face and prop are as they were.
 
@@ -22,7 +22,9 @@ The repaired check found kit over a prop or the face in 18 placed sets. Only the
 
 For the six snouts a move of 1 or 2 px also passes the check, but by eye the red item still sits on the nose, so they went to the back hand.
 
-## Rows to swap into kits.md if Virgo approves
+## The 16 rows
+
+The 13 approved rows are in `kits.md`. The rows of W099, W105 and W111 are not used.
 
 | Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

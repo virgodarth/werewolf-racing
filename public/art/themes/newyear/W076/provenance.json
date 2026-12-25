@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.6911,
+    "value": 0.6923,
     "threshold": [
      0.8,
      1.25
@@ -36,7 +36,7 @@
  "prompts": [
   {
    "file": "W076.rig.svg",
-   "sha256": "c4f981edfac099849a3f45c5f71cd72192adabc24513af36aaac2f446e009883"
+   "sha256": "c769727d57477b3b05d40cd1b378224f64639f4a1c2dd7b219bc7e0430078786"
   },
   {
    "file": "W076.anim.json",
@@ -44,23 +44,23 @@
   }
  ],
  "strips": {
-  "idle.webp": "e62d7392970bd67850c319057929f2cd30891e02cad40acb4982b2bb2f884126",
-  "idle.png": "e9a1d1570d0c66d4847073332f737865e9ec5c76329f89bb00a1fd498102a540",
-  "run.webp": "d1ca16d70db539ae9e66f83198f0e887e0288580dd17a9bbc52f40de8be5fad1",
-  "run.png": "9aad7383f07ebe6f3e9e42ba842472a7fa31079aec9e13b959ad4b5b36a03fd0",
-  "victory.webp": "964e64fd0b87b1c95e8c52ed5147b9d582be458d933c3936a9c23240b08a3b1b",
-  "victory.png": "6e49ea23cce89984308d3f04ff8ff90983aeffacff2a5681e7e1972d32d45870",
-  "defeat.webp": "381668256fee2c5f9c1f3dcf526bc9113f2ee7ec1e624ccbd02dd320dd5e3db2",
-  "defeat.png": "4036c44f01d31d6a720d03d31e0c9084e2cdc5bda6fb9316bae70cab451210b0",
-  "celebrate.webp": "0cbf9c951fff4f362b6e52d794e2a96f928f5eee225b2593e2a33bfdd0796546"
+  "idle.webp": "d9f9ab812e557cc658802a238520018dc7c756f73bcccc0bf87c3727b55158aa",
+  "idle.png": "7e2724f79c295efbb2d082703c683255da67030565c5768dffd0d5ab79b26920",
+  "run.webp": "1fa97809a2bbb51ed698e546d2c2b3fb66dbf8a7da9055ff9c5977b0085dfaef",
+  "run.png": "ca1144bf1bfeb731f7eb09158816fdb6f6c70738a8748be6d6f4571943053dbb",
+  "victory.webp": "738f61d489da320d0f124872fad62b38de8df604755c17a3b66a41341673cc87",
+  "victory.png": "31518a2757ba93ab0700ab3891f503184a4f925faf9ebd99e2ac49af0e5323c1",
+  "defeat.webp": "225f33546bb2b54f475c98e16e3fdfd1f8eda0bbb36a3a276de4996c69a81cc2",
+  "defeat.png": "bbdb2070d1211055afdd3de509267c6b81123c8c1c8c4c3153f4a76a9425d8f4",
+  "celebrate.webp": "af53423de0f9803b5070998c5c1d009b6f42d82a2e22b79621b6c63197062680"
  },
  "theme": "newyear",
  "source_rig_sha256": "8753b9ae1935984533809f62701088c00641b074be2e14ee33a4c9767cb0e5de",
  "kit_parts": [
   "none",
   "none",
-  "hd-lixi",
-  "none"
+  "none",
+  "pt-goat"
  ],
- "kit_item": "pt-goat"
+ "kit_item": "hd-lixi"
 }

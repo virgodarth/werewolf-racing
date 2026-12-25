@@ -19,7 +19,7 @@
    {
     "id": "seam:idle",
     "status": "fail",
-    "value": 1.4349,
+    "value": 1.4069,
     "threshold": [
      0.8,
      1.25
@@ -28,7 +28,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.6589,
+    "value": 0.6383,
     "threshold": [
      0.8,
      1.25
@@ -39,7 +39,7 @@
  "prompts": [
   {
    "file": "W115.rig.svg",
-   "sha256": "c199bbc5f99ffc502c9720422d62e4806152b97d1eea5ac25fd6f4e2e19e4fb2"
+   "sha256": "bcdb02c6431a88cca6106d1ba00be50dd1365cced1e42fcaa41f1a973a675f54"
   },
   {
    "file": "W115.anim.json",
@@ -47,22 +47,23 @@
   }
  ],
  "strips": {
-  "idle.webp": "d6eed69b024ee9dc8eddc1efdfe6acdf12bf6cabed17e515e4bafa0271189389",
-  "idle.png": "17f7ba4bfab339dbb4efec58a623cba782e781f154767cb661de821cc7ea8b0a",
-  "run.webp": "c6b6fce1a24295f9390977b097da2ba39516db73e1720e2c4afb478732dea0b8",
-  "run.png": "0b423b2c249516a6e635d0c7ac46d1c3a0a3913e30c1ecf236b5f798fc4ef7de",
-  "victory.webp": "8e8d7a04dfcaae3882ef7dbdfbd92027fc7732b6ce7f88b760224b5b6ae11b5c",
-  "victory.png": "f99e7c6abc23bc9321bad503531e686aba633e6f3d3d54bd1a38c4998ab327c1",
-  "defeat.webp": "e9e69d2cbf6680d169f7531830d5b99beac2edb8ba61e117cbad6b58bbc86c76",
-  "defeat.png": "38fc0570db7e355e433c7bc1b273ccae6a45120c5e3235f84da250f129198529",
-  "celebrate.webp": "694ee2cc316bc322f4918f971f39a4fb9aa07603f1c843684488886bf5c15bcd"
+  "idle.webp": "b4b649d90414d64e90dd7b63a06137f63249b148bbd6a36e9f4390076ff79a35",
+  "idle.png": "4d4b0115f55061dd6fa0b99fecee15c001cf0392ea6a5a671ed1781293a6f752",
+  "run.webp": "a44937057a0a4f8662bb1f89a9a5c7acb1c5817cf71c2f1b20a70af8f1910a8c",
+  "run.png": "d8656f3f9578aab95c29b9654b3af7955208184575fbb7b47969597e11d7d164",
+  "victory.webp": "c93bc0ae8f9580a3868de959bd6660bc6cfc2f44c9aa115b10bc0402d76ec8f4",
+  "victory.png": "079651180625768722c145df59838f5e6c61ea1bffa98e49c1b521874d8f6b9e",
+  "defeat.webp": "1df0311903bc40f4dce0239ee1da18d922f61347b1c49f6562c04b37f9868c97",
+  "defeat.png": "1e0a0d5d87aa05ca80c02f7f29549012e0b3063700982e03469dce2c8f40d820",
+  "celebrate.webp": "1d593ded64e820a1effc2cbe96102601d299c4178bb3ded12e1501d282c6ac08"
  },
  "theme": "newyear",
  "source_rig_sha256": "4f85d2366249fc6b5cfa0e5d40a3f73583979c8f34729c4e43f6427c1d2ccaa8",
  "kit_parts": [
   "hw-khanvan",
   "none",
-  "hd-lantern",
+  "none",
   "none"
- ]
+ ],
+ "kit_item": "hd-lantern"
 }

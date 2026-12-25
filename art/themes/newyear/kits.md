@@ -21,7 +21,7 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | N178 | none | nk-collar-red | none | none | torso translate(35.5 21.5) | 1.00 | mt-kieu | 44 | none | 14.5 | crown | none |
 | V020 | none | none | none | pt-goat | root translate(20 61); item translate(31.5 34.5) | 0.94 | none | - | none | 14 | spear + halo | hd-lantern |
 | W095 | none | none | none | pt-goat | root translate(19 61); item translate(29 37.5) | 1.00 | none | - | none | 14.5 | ram | hd-lantern |
-| W076 | none | none | hd-lixi | none | fore_f translate(33 38); item translate(20 61) | 0.96 | none | - | none | 11.5 | none | pt-goat |
+| W076 | none | none | none | pt-goat | root translate(20 61); item translate(30 36.25) | 0.96 | none | - | none | 11.5 | none | hd-lixi |
 | I156 | none | none | hd-lixi | pt-lan | fore_f translate(34 35.5); root translate(20 61); item translate(29.5 9.5) scale(0.7) | 0.96 | none | - | none | 15 | none | hw-blossompin |
 | V002 | hw-khanvan | nk-collar-navy | none | none | head translate(34 9.2) scale(0.85); torso translate(35 21.5) | 0.98 | none | - | none | 13.5 | beads + aura | none |
 | V003 | hw-khandong | none | none | none | head translate(34 12.2) scale(0.85); item translate(20 61) | 1.00 | none | - | none | 16.5 | book | pt-lantern |
@@ -56,7 +56,7 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | V040 | none | none | none | pt-goat | root translate(20 61); item translate(30.25 10.25) scale(0.7) | 1.00 | none | - | none | 14.5 | bell | hw-blossompin |
 | V041 | hw-khanvan | none | none | none | head translate(34 9.95) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 14.2 | scroll | pt-lantern |
 | V042 | hw-khandong | none | none | none | head translate(34 9.95) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 14.5 | book | pt-goat |
-| V043 | none | nk-collar-pink | hd-lantern | none | torso translate(35 21.5); fore_f translate(34.02 34.25); item translate(20 61) | 1.00 | none | - | none | 14.5 | lasso | pt-lantern |
+| V043 | none | nk-collar-pink | hd-lantern | none | torso translate(35 21.5); fore_f translate(36.02 34.25); item translate(20 61) | 1.00 | none | - | none | 14.5 | lasso | pt-lantern |
 | V044 | hw-nonla | nk-collar-navy | none | none | head translate(34 9.95) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 14.5 | box | none |
 | V045 | hw-khandong | nk-collar-red | hd-fan | none | head translate(34 8.7) scale(0.85); torso translate(35 19.5); fore_f translate(34 35.25) | 0.98 | none | - | none | 12.2 | axe | none |
 | V046 | none | nk-collar-pink | none | none | torso translate(35 21.5); item translate(20 61) | 1.00 | none | - | none | 14.2 | spear | pt-goat |
@@ -71,7 +71,7 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | V055 | none | none | none | pt-goat | root translate(20 61); item translate(31.5 34.75) | 1.00 | none | - | none | 14.5 | pendulum | hd-lantern |
 | V056 | hw-khanvan | none | none | none | head translate(34 7.95) scale(0.85); item translate(20 61) | 0.94 | none | - | none | 11.6 | hammer | pt-goat |
 | V057 | hw-khandong | nk-collar-red | none | none | head translate(34 9.9) scale(0.85); torso translate(35 21.5) | 1.00 | none | - | none | 14.3 | keys | none |
-| V058 | hw-nonla | none | hd-banhchung | none | head translate(34 9.95) scale(0.7); fore_f translate(34.02 34.25) | 0.98 | none | - | none | 14.5 | bell | none |
+| V058 | hw-nonla | none | hd-banhchung | none | head translate(34 9.95) scale(0.7); fore_f translate(36.02 36.25) | 0.98 | none | - | none | 14.5 | bell | none |
 | V059 | hw-nonla | nk-collar-navy | none | none | head translate(34 9.95) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 14.5 | hourglass | none |
 | V060 | hw-khandong | nk-collar-red | none | none | head translate(34 9.95) scale(0.85); torso translate(35 21.5) | 1.00 | none | - | none | 13.2 | letter | none |
 | V061 | none | nk-collar-pink | none | none | torso translate(35 21.5); item translate(20 61) | 0.96 | none | - | none | 14.2 | loaf | pt-lantern |
@@ -84,8 +84,8 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | V068 | hw-khanvan | nk-collar-navy | none | none | head translate(34 9.95) scale(0.85); torso translate(35 21.5) | 0.98 | none | - | none | 14.5 | spyglass | none |
 | V069 | none | nk-collar-red | none | none | torso translate(35 21.5); item translate(20 61) | 1.00 | none | - | none | 14.8 | can | pt-lantern |
 | V070 | hw-nonla | nk-collar-pink | none | none | head translate(34 9.95) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 13.8 | clock | none |
-| V071 | hw-nonla | none | hd-scroll | none | head translate(34 16.2) scale(0.7); fore_f translate(34 38.5) | 1.00 | none | - | none | 21 | none | none |
-| V072 | none | nk-collar-red | hd-lixi | none | torso translate(35 21.5); fore_f translate(34.02 34.25); item translate(20 61) | 1.00 | none | - | none | 14.8 | gourd | pt-goat |
+| V071 | hw-nonla | none | none | none | head translate(34 16.2) scale(0.7); item translate(31.5 38.5) | 1.00 | none | - | none | 21 | none | hd-lixi |
+| V072 | none | nk-collar-red | none | none | torso translate(35 21.5); item translate(20 61); item2 translate(31.38 34.25) | 1.00 | none | - | none | 14.8 | gourd | pt-goat + hd-lixi |
 | V073 | hw-nonla | nk-collar-pink | none | none | head translate(34 9.95) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 14.5 | reliquary | none |
 | V074 | none | none | none | pt-goat | root translate(20 61); item translate(31.38 34.25) | 0.98 | none | - | none | 14.5 | book | hd-lantern |
 | V075 | hw-khandong | none | none | none | head translate(34 9.95) scale(0.85); item translate(20 61) | 1.00 | none | - | none | 14.5 | buckler | pt-lantern |
@@ -105,13 +105,13 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | W100 | hw-khandong | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
 | W101 | none | none | none | pt-goat | root translate(20 61); item translate(30.12 35.75) | 0.96 | none | - | none | 12 | note | hd-lantern |
 | W102 | none | none | none | pt-goat | root translate(20 61); item translate(30.12 35.75) | 1.00 | none | - | none | 12.6 | orb | hd-lantern |
-| W103 | none | nk-collar-pink | hd-lantern | none | torso translate(35 19.5); fore_f translate(33 35.75); item translate(20 61) | 1.00 | none | - | none | 13.2 | none | pt-lantern |
+| W103 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61); item2 translate(30 35.75) | 1.00 | none | - | none | 13.2 | none | pt-lantern + hd-lantern |
 | W104 | none | none | none | pt-goat | root translate(20 61); item translate(30 35.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
 | W105 | none | none | hd-fan | none | fore_f translate(33 35.75); item translate(20 61) | 1.00 | none | - | none | 12.6 | none | pt-lantern |
 | W106 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12 | chain | pt-goat |
 | W107 | none | none | hd-scroll | none | fore_f translate(33 35.75); item translate(20 61) | 1.00 | none | - | none | 12.2 | none | pt-lantern |
 | W108 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | mask | pt-goat |
-| W109 | none | nk-collar-pink | hd-lantern | none | torso translate(35 19.5); fore_f translate(33 35.75); item translate(20 61) | 1.00 | none | - | none | 12.8 | none | pt-lantern |
+| W109 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61); item2 translate(30 35.75) | 1.00 | none | - | none | 12.8 | none | pt-lantern + hd-lantern |
 | W110 | hw-khandong | none | none | none | head translate(32.62 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | none | pt-goat |
 | W111 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | none | none |
 | W112 | hw-khandong | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | none | none |
@@ -124,15 +124,15 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | V014 | hw-nonla | none | none | none | head translate(34 9.7) scale(0.7) | 0.98 | none | - | au-swirl | 14.6 | scales | none |
 | V017 | hw-khanvan | none | none | none | head translate(34 9.45) scale(0.85) | 1.00 | mt-kieu | 44 | none | 14 | pendant | none |
 | V018 | none | nk-collar-red | none | none | torso translate(35 21.5) | 0.98 | none | - | au-swirl | 15.5 | potion_f + potion_b | none |
-| W079 | hw-nonla | none | hd-lantern | none | head translate(32.62 8.7) scale(0.7); fore_f translate(34.12 36.25) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | none |
-| W081 | none | none | hd-lixi | none | fore_f translate(33 36.25) | 1.00 | mt-lan | 41 | none | 12.5 | none | none |
+| W079 | hw-nonla | none | none | none | head translate(32.62 8.7) scale(0.7); item translate(30.25 36.25) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | hd-lixi |
+| W081 | none | none | none | none | item translate(30.25 36.25) | 1.00 | mt-lan | 41 | none | 12.5 | none | hd-lixi |
 | W082 | none | nk-collar-pink | none | none | torso translate(35 19.5) | 1.00 | mt-lan | 41 | none | 12 | warhorn | none |
 | W084 | none | none | none | none | item translate(30 35.75); item2 translate(14 28) | 1.00 | mt-lan | 41 | none | 12.5 | sceptre | hd-lantern + pt-lantern@float |
 | W085 | hw-khanvan | nk-collar-pink | none | none | head translate(32.62 8.7) scale(0.85); torso translate(35 19.5) | 1.00 | mt-lan | 41 | none | 12 | decree | none |
 | W087 | hw-khandong | nk-collar-red | none | none | head translate(33.5 18.7) scale(0.85); torso translate(35 30.5) | 1.00 | none | - | au-swirl | 21.5 | bone | none |
 | W090 | none | none | none | pt-goat | root translate(20 61) | 1.00 | none | - | au-swirl | 12.5 | axe | none |
 | W093 | none | none | none | pt-goat | root translate(20 61) | 1.00 | none | - | au-swirl | 19.5 | none | none |
-| W115 | hw-khanvan | none | hd-lantern | none | head translate(32.5 9.7) scale(0.85); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | none | none |
+| W115 | hw-khanvan | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(30 36.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
 | W116 | hw-khandong | none | none | none | head translate(32.7 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | bindle | pt-goat |
 | W117 | none | nk-collar-red | none | none | torso translate(35 18.5); item translate(20 61) | 0.98 | none | - | none | 11.2 | apple | pt-lantern |
 | W118 | hw-khandong | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | satchel | none |
@@ -179,7 +179,7 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | I161 | hw-khanvan | nk-collar-navy | none | none | head translate(36.3 13.7) scale(0.85); torso translate(37 22.5) | 1.00 | none | - | none | 15.1 | none | none |
 | I162 | hw-khandong | nk-collar-red | hd-lixi | none | head translate(32.88 8.7) scale(0.85); torso translate(35 18.5); fore_f translate(33 38.6) | 0.98 | none | - | none | 13.2 | none | none |
 | I163 | none | none | none | pt-goat | root translate(20 61); item translate(31.25 37.5); item2 translate(18 44) | 1.00 | none | - | none | 19 | coin | hd-lantern + pt-lantern@float |
-| I164 | none | nk-collar-navy | hd-maibranch | none | torso translate(35 20.5); fore_f translate(34.5 38); item translate(20 61) | 0.98 | none | - | none | 14 | sack | pt-goat |
+| I164 | none | nk-collar-navy | hd-maibranch | none | torso translate(35 20.5); fore_f translate(34.5 39); item translate(20 61) | 0.98 | none | - | none | 14 | sack | pt-goat |
 | I165 | hw-khandong | nk-collar-red | none | none | head translate(34 9.95) scale(0.85); torso translate(35 21.5) | 1.00 | none | - | none | 14.5 | mirror | none |
 | I166 | hw-nonla | nk-collar-pink | none | none | head translate(35.5 13.7) scale(0.7); torso translate(36 23.5) | 1.00 | none | - | none | 16.4 | cage | none |
 | I167 | hw-khanvan | none | hd-scroll | none | head translate(36 10.9) scale(0.85); fore_f translate(34 36) | 1.00 | none | - | none | 12.6 | none | none |
@@ -195,8 +195,8 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | N177 | hw-khandong | none | none | none | head translate(34 16.2) scale(0.85) | 1.00 | none | - | au-swirl | 20.5 | top | none |
 | N179 | hw-nonla | nk-collar-navy | none | none | head translate(34 9.7) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 14 | candle | none |
 | N180 | hw-khanvan | nk-collar-red | none | none | head translate(34.33 9) scale(0.85); torso translate(35 21.5) | 1.00 | mt-kieu | 44 | none | 14 | moon | none |
-| N181 | none | nk-collar-pink | hd-lantern | none | torso translate(35 21.5); fore_f translate(34 34.75); item translate(20 61) | 0.96 | none | - | none | 13.4 | halo + mask | pt-lantern |
-| N182 | none | none | hd-maibranch | none | fore_f translate(34.02 34.25) | 1.00 | none | - | au-swirl | 13 | none | none |
+| N181 | none | nk-collar-pink | none | none | torso translate(35 21.5); item translate(20 61); item2 translate(31.5 34.75) | 0.96 | none | - | none | 13.4 | halo + mask | pt-lantern + hd-lantern |
+| N182 | none | none | none | none | item translate(31.38 34.25) | 1.00 | none | - | au-swirl | 13 | none | hd-lixi |
 | N183 | none | nk-collar-red | none | none | torso translate(35 21.5); item translate(20 61) | 1.00 | none | - | none | 12.5 | frame | pt-lantern |
 | N184 | hw-nonla | nk-collar-pink | none | none | head translate(34 9.7) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 14.5 | ribbon | none |
 | N185 | none | none | none | pt-goat | root translate(20 61) | 1.00 | none | - | au-swirl | 14.5 | bell | none |
