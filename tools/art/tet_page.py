@@ -30,6 +30,12 @@ import tet_rig  # noqa: E402
 
 CLIPS, CAP = tet_rig.CLIPS, 10_000_000  # NFR-103, the character folder of one theme
 KEY = {"idle": 0, "run": 3, "victory": 2, "defeat": 7, "celebrate": 3}
+NAMES = {"nhat-binh": "Áo Nhật Bình", "ao-tac": "Áo Tấc", "wide-leg": "Wide-leg áo dài", "pleats": "Pleated áo dài", "tu-than": "Áo tứ thân", "ao-the": "Áo the",
+         "lion-mail": "Lion plate", "lion-scout": "Lion scout", "turban": "Khăn xếp", "man": "Mấn", "pin": "Peach hairpin", "hat": "Nón quai thao",
+         "hood": "Lân crest", "shades": "Round glasses", "jade": "Jade pendant", "fur": "Faux-fur trim", "guard": "Lân pauldrons", "scarlet": "Red collar",
+         "silk": "Flying silk", "fan": "Pleated fan", "court": "Wave brocade", "folk": "Four-panel ties", "split": "Short split tails", "knot": "Endless knot",
+         "beads": "Agarwood beads", "mai": "Hoa mai", "hd-daobranch": "Hoa đào", "hd-banhtet": "Bánh tét", "lixi": "Lì xì", "goat": "Fire Goat",
+         "buffalo": "Water buffalo", "cat": "Cat", "toad": "Money toad", "carp": "Golden carp"}  # the handoff's names
 HTML = Path(__file__).with_suffix(".html")
 
 
@@ -91,8 +97,9 @@ def role(rid: str, data: dict, assign: dict, work: Path, sets: Path) -> dict:
         slots.append(s)
     used = {s["c"] for s in slots if "c" in s}
     a = assign[rid]
+    items = {k: v | {"item": v["item"] and NAMES[v["item"]]} for k, v in a["slots"].items()}
     return {"name": a["name"], "name_vi": tet_matrix.roster()[rid]["name_vi"], "faction": a["faction"], "suite": a["suite"], "style": a["style"],
-            "why": a["why"], "mount": a["mount"], "items": a["slots"], "outline": worn.options.outline, "slots": slots,
+            "why": a["why"], "mount": a["mount"], "items": items, "outline": worn.options.outline, "slots": slots,
             "rise": float((work / rid / "rise.txt").read_text()), "colours": {s: {k: v for k, v in fit.colours(s).items() if k in used} for s in tet_rig.STYLES},
             "place": {c: place(fr(worn, c), like(c)) for c in CLIPS}, "layers": pack_layers(full),
             "eq": {c: base64.b64encode((sets / rid / f"{c}.webp").read_bytes()).decode() for c in CLIPS},
@@ -100,8 +107,8 @@ def role(rid: str, data: dict, assign: dict, work: Path, sets: Path) -> dict:
             | {"celebrate": b64(pack(big(fr(base, "celebrate")), big(fr(base, "idle"))))}}
 
 
-def page(roles: dict, anim: dict) -> str:
-    data = {"clips": list(CLIPS), "slots": list(tet_rig.SLOTS), "ms": {c: anim["clips"][c]["duration_ms"] for c in CLIPS}, "roles": roles}
+def page(roles: dict, anim: dict, other: dict, size: dict) -> str:
+    data = {"clips": list(CLIPS), "slots": list(tet_rig.SLOTS), "ms": {c: anim["clips"][c]["duration_ms"] for c in CLIPS}, "roles": roles, "choices": other, "size": size}
     text = HTML.read_text(encoding="utf-8").replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     if w := check_sprites.has_banned(text):
         raise ValueError(f"the page says '{w}'")
@@ -140,22 +147,32 @@ def _font(size: int):
         return ImageFont.load_default(size)
 
 
-def sizes(ids: list[str], sets: Path, work: Path) -> str:
+def choices(data: dict, work: Path) -> dict:
+    """The variants' packed strips, drawn beside the pilot's version on the page."""
+    out = {}
+    for name, v in data["variants"].items():
+        d = tet_batch.variant_dirs(work, name)[1] / v["of"]
+        out[name] = {"of": v["of"], "label": v["label"], "eq": {c: base64.b64encode((d / f"{c}.webp").read_bytes()).decode() for c in CLIPS}}
+    return out
+
+
+def sizes(ids: list[str], sets: Path, work: Path) -> tuple[str, dict]:
     """theme_gates.py's cap counts every file of a theme folder, so a set here is the WebP and PNG strips, rig, anim and
-    provenance; the projection adds that tool's 15%."""
-    rows, web, tot = [], [], []
+    provenance; the projections add that tool's 15%."""
+    rows, web, png, tot = [], [], [], []
     for rid in ids:
         four = sum((sets / rid / f"{a}.webp").stat().st_size for a in check_sprites.ANIMS)
         cel = (sets / rid / "celebrate.webp").stat().st_size
         base = sum((tet_rig.NORMAL / rid / f"{a}.webp").stat().st_size for a in check_sprites.ANIMS)
-        whole = sum(f.stat().st_size for f in (sets / rid).iterdir()) + sum((work / rid / f"{a}.png").stat().st_size for a in check_sprites.ANIMS)
-        rows.append(f"| {rid} | {base:,} | {four:,} | {cel:,} | {whole:,} |")
-        web.append(four + cel), tot.append(whole)
-    mean = lambda v: sum(v) / len(v)  # noqa: E731
-    p = round(mean(tot) * 195 * 1.15)
-    return "\n".join(["| Role | Original, 4 WebP strips (B) | Equipped, 4 WebP strips (B) | celebrate (B) | Whole equipped set (B) |", "|---|---|---|---|---|", *rows, "",
-                      f"Mean set {mean(tot):,.0f} B, of which WebP {mean(web):,.0f} B. Projected to 195 with 15% spare: {p:,} B, "
-                      f"{p / CAP:.0%} of the {CAP:,} B cap. The WebP alone: {round(mean(web) * 195):,} B."])
+        copies = sum((work / rid / f"{a}.png").stat().st_size for a in check_sprites.ANIMS)
+        whole = sum(f.stat().st_size for f in (sets / rid).iterdir()) + copies
+        rows.append(f"| {rid} | {base:,} | {four:,} | {cel:,} | {copies:,} | {whole:,} |")
+        web.append(four + cel), png.append(copies), tot.append(whole)
+    p195 = lambda v: round(sum(v) / len(v) * 195 * 1.15)  # noqa: E731
+    size = {"with": p195(tot), "without": p195([t - c for t, c in zip(tot, png)]), "webp": p195(web), "cap": CAP}
+    return "\n".join(["| Role | Original, 4 WebP (B) | Equipped, 4 WebP (B) | celebrate (B) | PNG copies (B) | Whole set (B) |", "|---|---|---|---|---|---|", *rows, "",
+                      "Projected to 195 roles with 15% spare: " + ", ".join(f"{k} {v:,} B ({v / CAP:.0%} of the cap)" for k, v in
+                      (("with PNG", size["with"]), ("without PNG", size["without"]), ("WebP download alone", size["webp"])))]), size
 
 
 def self_test() -> int:
@@ -206,9 +223,10 @@ def main(argv=None) -> int:
     roles = {rid: role(rid, data, assign, a.work, a.sets) for rid in sorted(data["roles"])}
     anim = json.loads((a.work / next(iter(roles)) / "rig" / f"{next(iter(roles))}.anim.json").read_text(encoding="utf-8"))
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "tet-pilot.html").write_text(page(roles, anim), encoding="utf-8")
+    table, size = sizes(list(roles), a.sets, a.work)
+    (a.out / "tet-pilot.html").write_text(page(roles, anim, choices(data, a.work), size), encoding="utf-8")
     contact(roles, a.out / "contact-sheet.png")
-    print(sizes(list(roles), a.sets, a.work))
+    print(table)
     return 0
 
 

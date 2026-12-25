@@ -3,6 +3,7 @@
 
 Usage:
   tet_batch.py --build IDS|all [--data art/themes/tet/pilot.json] [--work art/work/tet] [--out art/themes/tet/pilot]
+  tet_batch.py --variants        the other ways to draw a role that pilot.json offers Virgo, into <work>/variants/<name>/
   tet_batch.py --self-test
 
 Per role: tet_rig.py's rig and anim in the role's assigned style, rig_animate.py --route pixel (kit_batch.render), then
@@ -157,6 +158,10 @@ def build(rid: str, data: dict, work: Path, out: Path | None) -> tuple[float, st
     return rise, "packed" if out is not None else "rendered"
 
 
+def variant_dirs(work: Path, name: str) -> tuple[Path, Path]:
+    return work / "variants" / name, work / "variants" / name / "sets"
+
+
 def self_test() -> int:
     ok = True
 
@@ -188,21 +193,24 @@ def main(argv=None) -> int:
     ap.add_argument("--data", type=Path, default=tet_rig.DATA)
     ap.add_argument("--work", type=Path, default=WORK)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--variants", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not a.build:
+    if not a.build and not a.variants:
         ap.print_usage(sys.stderr)
         return 2
     data = tet_rig.load(a.data)
     bad = 0
-    for rid in (list(data["roles"]) if a.build == "all" else a.build.split(",")):
+    jobs = [(rid, rid, data, a.work, a.out) for rid in (list(data["roles"]) if a.build == "all" else (a.build or "").split(",")) if rid]
+    jobs += [(n, *tet_rig.variant(data, n), *variant_dirs(a.work, n)) for n in data["variants"] if a.variants]
+    for name, *job in jobs:
         try:
-            rise, what = build(rid, data, a.work, a.out)
-            print(f"{rid}: celebrate rise {rise:g} px, {what}", flush=True)
+            rise, what = build(*job)
+            print(f"{name}: celebrate rise {rise:g} px, {what}", flush=True)
         except (ValueError, forge.CodeArtError) as e:
-            print(f"{rid}: {e}", flush=True)
+            print(f"{name}: {e}", flush=True)
             bad += 1
     return 1 if bad else 0
 

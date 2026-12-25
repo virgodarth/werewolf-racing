@@ -44,6 +44,9 @@ fieldset{border:1px solid var(--line);border-radius:6px;margin:12px 0 0;padding:
 #crowd{width:100%;height:auto;border-radius:6px;background:var(--grass)}
 #why{margin:0 0 10px;max-width:80ch}
 #frame{width:140px}
+h3{font-size:16px;margin:18px 0 4px}h3+p{margin:0 0 10px;max-width:80ch}
+.pick{width:192px;height:192px;background:var(--grass);border-radius:6px}
+table{border-collapse:collapse}th,td{text-align:left;padding:6px 18px 6px 0;border-bottom:1px solid var(--line)}td+td,th+th{font-variant-numeric:tabular-nums}
 @media(max-width:760px){.layout{grid-template-columns:1fr}#roles{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.big{width:256px;height:256px}}
 </style>
 </head>
@@ -85,6 +88,19 @@ fieldset{border:1px solid var(--line);border-radius:6px;margin:12px 0 0;padding:
 <h2 id="ch">Twelve runners at race size</h2>
 <canvas id="crowd" width="960" height="300" role="img" aria-label="The twelve characters running in lanes at 64 pixels"></canvas>
 <div class="bar"><label><input type="checkbox" id="ceq" checked> Equipped</label><label><input type="checkbox" id="cgap"> Close together</label></div>
+</section>
+<section aria-labelledby="pick">
+<h2 id="pick">Three choices for Virgo</h2>
+<p style="margin:0 0 10px;color:var(--dim)">These follow the clip and frame chosen above.</p>
+<h3>1. A leader on the mount, or on foot?</h3>
+<p>Fifteen leaders ride a lân or kiệu in the New Year set. On the mount most of the outfit is hidden.</p>
+<div class="stage" id="c1"></div>
+<h3>2. Should Blossom and Jade recolour the main cloth?</h3>
+<p>The pilot keeps each role's own colour and changes the trim, sash and motifs. The design handoff recolours the cloth too.</p>
+<div class="stage" id="c2"></div>
+<h3>3. Room for 195 characters</h3>
+<p id="c3p"></p>
+<table id="c3"><thead><tr><th scope="col">What is kept in the theme folder</th><th scope="col">195 characters</th><th scope="col">Of the cap</th></tr></thead><tbody></tbody></table>
 </section>
 </main>
 </div>
@@ -153,6 +169,8 @@ function draw(cv,rid,which,clip,frame){
 function paint(){
   for(const id of["ob","os"])draw($(id),S.role,"base",S.clip,S.frame);
   for(const id of["eb","es"])draw($(id),S.role,"eq",S.clip,S.frame);
+  for(const cv of document.querySelectorAll(".pick")){const c=cv.getContext("2d");c.clearRect(0,0,128,128);
+    c.drawImage(cv.img[S.clip],S.frame*128,0,128,128,0,0,128,128)}
   $("frame").value=S.frame;$("fno").textContent=`${S.frame+1} of 8`;
   crowd();
 }
@@ -183,7 +201,7 @@ function choose(rid){
   $("slots").replaceChildren(...D.slots.map(s=>{const it=r.items[s],l=document.createElement("label"),i=document.createElement("input"),d=document.createElement("span"),m=document.createElement("small");
     i.type="checkbox";i.id="slot-"+s;i.disabled=!it.item;i.checked=!!it.item&&!S.off.has(s);
     i.onchange=()=>{i.checked?S.off.delete(s):S.off.add(s);paint()};
-    d.textContent=s[0].toUpperCase()+s.slice(1)+": "+(it.item||(it.state==="blocked"?"kept free, blocked":"left empty"));m.textContent=it.why;d.append(m);l.append(i,d);return l}));
+    d.textContent=s[0].toUpperCase()+s.slice(1)+": "+(it.item||(it.state==="blocked"?"blocked, nothing added":"left empty"));m.textContent=it.why;d.append(m);l.append(i,d);return l}));
   $("style").options[0].textContent=`Assigned (${r.style})`;
   paint();
 }
@@ -193,15 +211,30 @@ function list(){
     li.hidden=!((!f||r.faction===f)&&(!q||r.find.includes(q)));n+=!li.hidden}
   $("count").textContent=`${n} of ${Object.keys(D.roles).length} characters`;
 }
+async function decode(set){for(const c of D.clips){const im=new Image;im.src="data:image/webp;base64,"+set[c];await im.decode();set[c]=im}}
+function picks(){
+  const add=(box,text,img)=>{const f=document.createElement("figure"),t=document.createElement("figcaption"),cv=document.createElement("canvas");
+    cv.className="pick";cv.width=cv.height=128;cv.img=img;t.textContent=text;f.append(t,cv);$(box).append(f)};
+  const W=D.roles.W081,V=D.roles.V029,C=D.choices;
+  add("c1","Original",W.base);add("c1","On the lân (pilot)",W.eq);add("c1",C["W081-foot"].label,C["W081-foot"].eq);
+  add("c2","Original",V.base);add("c2","Blossom, own cloth (pilot)",V.eq);
+  for(const k of["V029-blossom","V029-jade-own","V029-jade"])add("c2",C[k].label,C[k].eq);
+  const z=D.size,n=v=>v.toLocaleString("en")+" B",p=v=>Math.round(v/z.cap*100)+"%";
+  $("c3p").textContent=`Projected from these 12 sets with 15% spare, against the cap of ${n(z.cap)} that New Year has. The game loads only the WebP files.`;
+  for(const [t,v] of[["Everything, with the PNG copies",z.with],["Without the PNG copies",z.without],["WebP strips alone, what players download",z.webp]]){
+    const r=$("c3").tBodies[0].insertRow();for(const x of[t,n(v),p(v)])r.insertCell().textContent=x}
+}
 async function start(){
   for(const [rid,r] of Object.entries(D.roles)){
     r.frames=await unpack(r.layers);delete r.layers;
-    for(const k of["base","eq"])for(const c of D.clips){const im=new Image;im.src="data:image/webp;base64,"+r[k][c];await im.decode();r[k][c]=im}
+    await decode(r.base);await decode(r.eq);
     r.find=[rid,r.name,r.name_vi,r.suite,r.style,r.faction,...Object.values(r.items).map(i=>i.item||"")].join(" ").toLowerCase();
     const li=document.createElement("li"),b=document.createElement("button"),cv=document.createElement("canvas"),t=document.createElement("span"),s=document.createElement("small");
     cv.width=cv.height=48;cv.getContext("2d").drawImage(r.eq.idle,0,0,128,128,0,0,48,48);cv.setAttribute("aria-hidden","true");
     b.type="button";b.dataset.id=rid;b.onclick=()=>choose(rid);t.textContent=`${rid} ${r.name}`;s.textContent=r.suite;t.append(s);b.append(cv,t);li.append(b);$("roles").append(li);
   }
+  for(const c of Object.values(D.choices))await decode(c.eq);
+  picks();
   for(const f of[...new Set(Object.values(D.roles).map(r=>r.faction))])$("fac").add(new Option(f[0]+f.slice(1).toLowerCase(),f));
   for(const c of D.clips)$("clip").add(new Option(c,c,false,c===S.clip));
   for(const [v,t] of[["","Assigned"],["classic","Classic"],["blossom","Blossom"],["jade","Jade"]])$("style").add(new Option(t,v));

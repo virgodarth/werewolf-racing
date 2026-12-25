@@ -89,18 +89,18 @@ PETS = {
              "legs": {"stand": [" ww  ww ", " dd  dd "], "reach": ["ww    ww", "d      d"], "tuck": ["  w  w  ", "  dd dd "]},
              "gait": "hop"},
     "buffalo": {"pal": {"a": "#6f687e", "s": "#494258", "h": "#ead9a0", "k": "#120e20", "p": "#d7a3a0", "r": "#d63839", "g": "#e3a92f"},
-                "body": ["       h     h  ",
-                      "      hh     hh ",
-                      "      hhh   hhh ",
-                      "       hhhhhhh  ",
-                      "  aaaaa aaaaa   ",
-                      " aaaaaaaaaakaa  ",
-                      "aaaarraaaaaaaaa ",
-                      "saaarraaaaapppp ",
-                      "saaaaaaaarrpkpk ",
-                      " ssaaaaaagg     "],
-             "legs": {"stand": [" aa   aa ", " ss   ss "], "reach": ["aa    aa ", "s      ss"], "tuck": ["  aa aa  ", "  ss ss  "]},
-             "gait": "trot"},
+                "body": ["     h     h  ",
+                         "    hh     hh ",
+                         "    hhh   hhh ",
+                         "     hhhhhhh  ",
+                         " aaaa aaaaa   ",
+                         "aaaaaaaaakaa  ",
+                         "aarraaaaaaaaa ",
+                         "sarraaaaapppp ",
+                         "saaaaaarrpkpk ",
+                         " ssaaaagg     "],
+                "legs": {"stand": [" aa  aa ", " ss  ss "], "reach": ["aa   aa ", "s     ss"], "tuck": ["  aaaa  ", "  s ss  "]},
+                "gait": "trot"},
     "cat": {"pal": {"d": "#3a3142", "w": "#fff1ce", "k": "#80e3bf", "r": "#d63839", "g": "#e3a92f", "p": "#ff9b97"},
             "body": ["d      d d ",
                      "dd     ddd ",
@@ -282,7 +282,7 @@ class Fitter:
             self.clone("outfit", f"arm_{s}", "sleeve-upper", t, up, grow=grow)
             if short:
                 x0, y0, x1, y1 = box(up)
-                self.rect("outfit", f"arm_{s}", "sleeve-upper", cuff, self.z(up, f"arm_{s}") + .3, x0 - grow, y1 - 1.6, x1 - x0 + 2 * grow, 1)
+                self.rect("outfit", f"arm_{s}", "sleeve-upper", cuff, self.z(up, f"arm_{s}") + .3, x0 - grow + .4, y1 - 2.8, x1 - x0 + 2 * grow - .8, 1.1)
                 continue
             x0, y0, x1, y1 = box(fo)
             z, h = self.z(fo, f"fore_{s}") + .1, (y1 - y0) * to
@@ -292,7 +292,7 @@ class Fitter:
                 self.path("outfit", f"fore_{s}", "sleeve-fore", cuff if s == "f" else "sash_sh", z + .2,
                           f"M{_f(x1+grow)} {_f(y0+h-1.1)} L{_f(x1+grow)} {_f(y0+h)} L{_f(x0-bag)} {_f(y0+h+.6)} L{_f(x0-bag+.4)} {_f(y0+h-.5)} Z")
             else:
-                self.rect("outfit", f"fore_{s}", "sleeve-fore", t, z, x0 - grow, y0, x1 - x0 + 2 * grow, h, rx=.8)
+                self.rect("outfit", f"fore_{s}", "sleeve-fore", t, z, x0 - grow, y0, x1 - x0 + 2 * grow, h, rx=float(fo.get("rx") or .8))
                 self.rect("outfit", f"fore_{s}", "sleeve-fore", cuff if s == "f" else "sash_sh", z + .2, x0 - grow, y0 + h - 1.1, x1 - x0 + 2 * grow, 1.1)
 
     def legs(self, tok="under", grow=0.0, flare=0.0, to=0.9, hem=None):
@@ -322,8 +322,8 @@ class Fitter:
     def panels(self, k: float, flare: float, tok="cloth", split=0.5, band="edge", inner: str | None = None, inner_k: float | None = None):
         """Two hem panels with bones of their own, so the cloth opens with the stride: the back one trails, the front leads."""
         x0, _, x1, _ = self.torso_box()
-        k = self.spec["outfit"].get("hem", k)
-        top, bot = self.pivot("hips")[1] - 2.5, self.hem_y(k)
+        k, (x0, x1, dy) = self.spec["outfit"].get("hem", k), self.spec.get("waist_box", (x0, x1, 0))  # clear of a pack
+        top, bot = self.pivot("hips")[1] - 2.5 + dy, self.hem_y(k)
         mid = x0 + (x1 - x0) * split
         if inner:
             b = self.new_bone("outfit", "hips", "tet_under", ((x0 + x1) / 2, top), "under")
@@ -423,8 +423,8 @@ class Fitter:
         self.legs("cloth" if heavy else "under", to=.62, hem=None)
         for i, dy in enumerate((3.2, 6.4, 9.6)):  # lames of scale across the chest
             if y0 + dy < y1 - 2:
-                self.rect("outfit", "torso", "torso", "cloth_sh", self.tz, x0 + .6, y0 + dy, x1 - x0 - 1.2, 1)
-        self.rect("outfit", "torso", "torso", "edge", self.tz + .05, x0 + .8, y0 + 1, x1 - x0 - 1.6, 1)
+                self.rect("outfit", "torso", "torso", "cloth_sh", self.tz, x0 + 2, y0 + dy, x1 - x0 - 2.6, 1)
+        self.rect("outfit", "torso", "torso", "edge", self.tz + .05, x0 + 2, y0 + 1, x1 - x0 - 2.8, 1)
         fx, fy = round(x1 - 4.4), y0 + 3.6  # the lân face on the chest, looking forward
         self.path("outfit", "torso", "torso", "sash", self.tz + .2, f"M{_f(fx-1)} {_f(fy)}h5v4h-1v1h-3v-1h-1z")
         self.rect("outfit", "torso", "torso", "cream", self.tz + .3, fx, fy + 1, 1, 1)
@@ -477,11 +477,11 @@ class Fitter:
             self.rect("head", b, item, "edge", z - .2, x - 9.4, y + 5.6, 2.4, 2.6)
         elif item == "hood":      # lân crest: brow, horn and fur ahead of the ears; no fabric over face or ears
             P("sash", f"M{_f(x-4)} {_f(y+1)} L{_f(x-3.4)} {_f(y-2.4)} L{_f(x+2.4)} {_f(y-2.4)} L{_f(x+4.4)} {_f(y+.6)} Z")
-            P("edge", f"M{_f(x-.8)} {_f(y-2)} L{_f(x+.4)} {_f(y-5.6)} L{_f(x+1.8)} {_f(y-2)} Z", .1)
+            P("edge", f"M{_f(x-.8)} {_f(y-2)} L{_f(x+.4)} {_f(y-4.4)} L{_f(x+1.8)} {_f(y-2)} Z", .1)
             R("cream", -4.4, -.2, 8.6, 1.2, .2)
             R("cream", 1.2, -1.8, 1.4, 1.4, .3)
-            b = self.new_bone("head", "head", "tet_crest", (x - 3.4, y - 1.5), "tassel")
-            self.path("head", b, item, "edge", 38.5, f"M{_f(x-2.6)} {_f(y-2.4)} L{_f(x-6)} {_f(y-4.4)} L{_f(x-6.6)} {_f(y-1.6)} L{_f(x-5)} {_f(y-1)} L{_f(x-6.4)} {_f(y+1)} L{_f(x-3)} {_f(y+.6)} Z")
+            b = self.new_bone("head", "head", "tet_crest", (x + .5, y - 3.6), "tassel")  # a pompom on the horn, ahead of the ears
+            self.path("head", b, item, "sash", z + .3, f"M{_f(x-.5)} {_f(y-5.6)}h2v1h1v1h-3z")
         else:
             raise ValueError(f"{self.rid}: no head item {item}")
 
@@ -534,13 +534,16 @@ class Fitter:
         elif item == "fan":       # a pleated fan worn behind the shoulder
             b = self.new_bone("back", "torso", "tet_fan", (x, y), "fan")
             self.path("back", b, item, "sash", 2.5, f"M{_f(x)} {_f(y)} L{_f(x-9)} {_f(y-3)} L{_f(x-9.4)} {_f(y-8)} L{_f(x-6)} {_f(y-11)} L{_f(x-1)} {_f(y-11.4)} Z")
+            for ex, ey in ((-8.4, -5.4), (-6.6, -9.2), (-3.4, -10.6)):  # ribs, so it reads as a fan
+                self.path("back", b, item, "sash_sh", 2.55, f"M{_f(x-.6)} {_f(y-1)} L{_f(x+ex)} {_f(y+ey)} L{_f(x+ex+1)} {_f(y+ey-.6)} L{_f(x+.2)} {_f(y-1.4)} Z")
             self.path("back", b, item, "edge", 2.6, f"M{_f(x-9)} {_f(y-3)} L{_f(x-9.4)} {_f(y-8)} L{_f(x-6)} {_f(y-11)} L{_f(x-1)} {_f(y-11.4)} L{_f(x-1)} {_f(y-10)} L{_f(x-5.6)} {_f(y-9.7)} L{_f(x-8)} {_f(y-7.4)} L{_f(x-7.8)} {_f(y-3)} Z")
         else:
             raise ValueError(f"{self.rid}: no back item {item}")
 
     def waist(self, item: str):
         x0, _, x1, _ = self.torso_box()
-        y = self.pivot("hips")[1] - 3
+        x0, x1, dy = self.spec.get("waist_box", (x0, x1, 0))
+        y = self.pivot("hips")[1] - 3 + dy
         z = 57
         self.rect("waist", "hips", item, "sash", z, x0 - .6, y, x1 - x0 + 1.2, 2.4, rx=.5)
         if item != "knot":
@@ -755,9 +758,6 @@ def make_anim(fit: Fitter, rise: float, tmp: Path, seated: bool = False, rig: Pa
                 tracks[bone]["swap"] = track([f"w{k}" for k in n], one)
             if clip == "defeat" and kind in ("hem_f", "hem_b", "under"):  # the kneeling body shortens the cloth, it never sinks
                 tracks[bone]["scale"] = track([[1 + .015 * i, 1 - .026 * i] for i in range(8)], one)
-        if seated and (legs := fit.spec["mount"].get("legs")):  # a larger rider tucks its feet back behind the mount's body
-            for s in "fb":
-                tracks[f"thigh_{s}"], tracks[f"shin_{s}"] = ({"rotate": [[0, v], [1, v]]} for v in legs)
         if fit.pet:
             tracks |= pet_tracks(fit.pet, clip)
     return data
@@ -807,3 +807,13 @@ def write(fit: Fitter, out: Path, style: str, rise: float, full: bool = False) -
 
 def load(data: Path = DATA) -> dict:
     return json.loads(data.read_text(encoding="utf-8"))
+
+
+def variant(data: dict, name: str) -> tuple[str, dict]:
+    """A role drawn another way for Virgo to choose from: `variants` in pilot.json, {of, drop, set}."""
+    v, out = data["variants"][name], copy.deepcopy(data)
+    spec = out["roles"][v["of"]]
+    for k in v.get("drop", []):
+        spec.pop(k)
+    spec |= copy.deepcopy(v.get("set", {}))
+    return v["of"], out

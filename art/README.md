@@ -334,6 +334,8 @@ Twelve roles with a full Tết outfit and up to nine equipment slots, for Virgo'
 .venv-art/bin/python tools/art/tet_matrix.py --assign --out art/themes/tet/assignments.json
 .venv-art/bin/python tools/art/tet_batch.py --build all
 .venv-art/bin/python tools/art/tet_gates.py --check all
+.venv-art/bin/python tools/art/tet_batch.py --variants
+.venv-art/bin/python tools/art/tet_gates.py --variants
 .venv-art/bin/python tools/art/tet_page.py --out OUT_DIR
 ```
 

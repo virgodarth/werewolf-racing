@@ -3,6 +3,7 @@
 
 Usage:
   tet_gates.py --check IDS|all [--data art/themes/tet/pilot.json] [--work art/work/tet] [--sets art/themes/tet/pilot] [--report FILE.json]
+  tet_gates.py --variants        the same checks on tet_batch.py --variants
   tet_gates.py --self-test
 
 Every frame of the five clips is taken apart into its shapes (tet_batch.Posed), so each count below is in pixels of the
@@ -10,6 +11,8 @@ Every frame of the five clips is taken apart into its shapes (tet_batch.Posed), 
   torso, upper arms, forearms down to the wrist, thighs, shins and feet, and the shapes named in the role's `replaces`.
   face       no equipment over the face: the head's own pixels below the eye line (kit_batch.geometry). The face slot may
              touch it, but not the eyes. A sleeve may pass over it only where the original's raised arm is within 2 px.
+  ears       Virgo's rule "don't hide ears", as theme_gates.py --check-ears measures it, for ears and for the demon's horns
+  props      no equipment over a signature prop
   keep       ears, horns, hair, hats, tails, other worn pieces and every prop keep at least KEEP of the pixels the original
              shows, counted over the clip; the frames under it are reported
              (a role's `may_hide` lowers it for one named thing, with the reason in the data: a turban sits on hair)
@@ -42,6 +45,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_sprites  # noqa: E402
+import hat_rig  # noqa: E402
 import kit_batch  # noqa: E402
 import tet_batch  # noqa: E402
 import tet_rig  # noqa: E402
@@ -102,10 +106,7 @@ def check_face(c: Case) -> list[str]:
     eyes = eye_slots(c.p)
     for f in c.p.frames:
         top = bones_map(c.p, f)
-        bare = np.full_like(top, -1)
-        for i, m in c.p.frames[f]:  # the same pose without the equipment
-            if not c.p.meta[i]["tet"]:
-                bare[m] = i
+        bare = _bare(c, f)
         tet = np.array([m["tet"] or "" for m in c.p.meta] + [""], object)[top]
         own = np.array([m["bone"] == "head" and not m["mount"] for m in c.p.meta] + [False])[bare]
         guard = own & (_head_local_y(c.p, f) >= (eye - 32) * _scale(c) + _head_ref(c))
@@ -157,11 +158,7 @@ def check_keep(c: Case) -> list[str]:
             low = []
             for i in range(8):
                 f = f"{clip}-{i:02d}"
-                bare = np.full(c.p.rig.size[::-1], -1)
-                for s, m in c.p.frames[f]:
-                    if not c.p.meta[s]["tet"]:
-                        bare[m] = s
-                a = np.isin(bare, list(ids))
+                a = np.isin(_bare(c, f), list(ids))
                 b = np.isin(bones_map(c.p, f), list(ids))
                 seen, left = seen + int(a.sum()), left + int((a & b).sum())
                 if a.sum() >= 6 and (a & b).sum() < KEEP * a.sum():
@@ -174,15 +171,76 @@ def check_keep(c: Case) -> list[str]:
     return errs
 
 
+def _bare(c: Case, f: str) -> np.ndarray:
+    """The front-most slot of each pixel in the same pose without the equipment."""
+    top = np.full(c.p.rig.size[::-1], -1)
+    for i, m in c.p.frames[f]:
+        if not c.p.meta[i]["tet"]:
+            top[m] = i
+    return top
+
+
+def check_ears(c: Case) -> list[str]:
+    """Virgo, 2026-12-25: "don't hide ears". theme_gates.py --check-ears' two rules, on the rows of ears.md or the role's own
+    `ears` (I145's horns): 90% of each ear in every clip and half in every frame, and in idle and run no equipment stands
+    behind its top half where the original shows the background."""
+    gates, rows = tet_rig.theme_gates, hat_rig.ear_rows()
+    at = c.fit.spec.get("ears") or rows.get(c.rid, [])
+    if not at or not isinstance(at[0], int):
+        return []
+    shapes = list(tet_batch._shapes(c.rig))
+    # the head's own shapes in the normal rig's order; a mount scales them but keeps their order
+    head = [i for i, m in enumerate(c.p.meta) if m["bone"] == "head" and not m["tet"] and not m["mount"]]
+    want = hat_rig.head_shapes(c.normal)
+    if [shapes[i].get("d") for i in head] != [e.get("d") for e in want]:
+        return ["ears: the head's shapes are not the original's"]
+    errs = []
+    for n in at:
+        ear, shown, lost = head[n], {}, {}
+        for f in c.p.frames:
+            m = next((m for i, m in c.p.frames[f] if i == ear), None)
+            if m is None:
+                continue
+            full, bare = c.p.compose(f), c.p.compose(f, lambda q: not q["tet"])
+            own = (_bare(c, f) == ear) & (bare == full).all(-1)
+            shown[f] = (int(own.sum()), int((_bare(c, f) == ear).sum()))
+            if f.startswith(("idle", "run")):
+                drawn = _near(m, 1)  # with its outline ring, as the ear renders alone
+                top = drawn & (bare[..., 3] > 0)
+                ys = np.nonzero(drawn.any(1))[0]
+                top[(ys[0] + ys[-1]) // 2 + 1:] = False
+                k = int((_near(top, 1) & (bare[..., 3] == 0) & (full[..., 3] > 0)).sum())
+                if k > gates.EAR_TOUCH:
+                    lost[f] = k
+        errs += [f"ears {e}" for e in gates._ear_loss(f"shape {n}", shown)]
+        if lost:
+            errs.append(f"ears shape {n}: equipment stands behind its top half: " + ", ".join(f"{k} {v}" for k, v in lost.items()))
+        c.sizes[f"ear {n}"] = round(sum(v[0] for v in shown.values()) / max(1, sum(v[1] for v in shown.values())), 2)
+    return errs
+
+
+def check_props(c: Case) -> list[str]:
+    """NFR-152: no equipment over a signature prop: any bone that is neither core nor worn, as --check-occlusion names them."""
+    errs = []
+    props = {b for m in c.p.meta if not m["tet"] and not m["mount"] for b in m["bones"] if b not in CORE and b not in tet_rig.theme_gates.WORN}
+    for q in sorted(props):
+        ids, hit = [i for i, m in enumerate(c.p.meta) if q in m["bones"] and not m["tet"]], {}
+        for f in c.p.frames:
+            a, top = np.isin(_bare(c, f), ids), bones_map(c.p, f)
+            over = a & (np.array([bool(m["tet"]) for m in c.p.meta] + [False])[top])
+            if n := int(over.sum()):
+                hit[f] = (n, sorted({c.p.meta[i]["tet"] for i in top[over]}))
+        if hit:
+            errs.append(f"props {q}: " + ", ".join(f"{f} {n} px of {'+'.join(w)}" for f, (n, w) in hit.items()))
+    return errs
+
+
 def check_covers(c: Case) -> list[str]:
     """The outfit slot itself: only over the allowed regions, apart from what `keep` tolerates of a moving sleeve or hem."""
     errs = []
     for f in c.p.frames:
         top = bones_map(c.p, f)
-        bare = np.full_like(top, -1)
-        for i, m in c.p.frames[f]:
-            if not c.p.meta[i]["tet"]:
-                bare[m] = i
+        bare = _bare(c, f)
         tet = np.array([m["part"] if m["tet"] == "outfit" else "" for m in c.p.meta] + [""], object)[top]
         head = np.array([m["bone"] == "head" for m in c.p.meta] + [False])[bare]
         bad = head & np.isin(tet, ["torso", "collar", "hem", "leg-thigh", "leg-shin", "boot"])
@@ -365,7 +423,7 @@ def check_strips(rid: str, set_dir: Path, work: Path) -> list[str]:
     return errs
 
 
-RIG_CHECKS = (check_face, check_keep, check_covers, check_poke, check_attached, check_feet, check_pet, check_loop, check_timing, check_unchanged)
+RIG_CHECKS = (check_face, check_ears, check_props, check_keep, check_covers, check_poke, check_attached, check_feet, check_pet, check_loop, check_timing, check_unchanged)
 
 
 def run(rid: str, data: dict, work: Path, sets: Path) -> tuple[list[str], dict]:
@@ -421,6 +479,11 @@ def self_test() -> int:
             return go
         expect("a pin moved onto the face fails face", fails(check_face, "over the face", "V001", rig=shift("pin", 5, 8)))
         expect("a pin on the eye fails face", fails(check_face, "over the eye", "V001", rig=shift("pin", 7, 5)))
+        expect("a crest pulled back over the ear fails ears", fails(check_ears, "ears shape 1 shows", "W092", rig=shift("hood", -6, 0)))
+        expect("a crest behind the ear fails ears", fails(check_ears, "behind its top half", "W092", rig=lambda s: (shift("hood", -6, -1)(s), [
+            [e.set("data-z", "38") for e in g.iter() if e.get("data-z")] for g in find(s, "hood")])))
+        expect("beads slid onto the flame fail props", fails(check_props, "flame", "I145", rig=lambda s: (shift("beads", 2, -1)(s), [
+            [e.set("data-z", "70") for e in g] for g in find(s, "beads")])))
         expect("a hem slid up over the lantern's hand fails keep", fails(check_keep, "lantern", "V001", rig=lambda s: [
             [e.set("data-z", "70") for e in g.iter() if e.get("data-z")] for g in find(s, "hem")]))
         expect("a chest plate over the head fails covers", fails(check_covers, "over the head", "V001", rig=lambda s: (
@@ -472,16 +535,19 @@ def main(argv=None) -> int:
     ap.add_argument("--work", type=Path, default=tet_batch.WORK)
     ap.add_argument("--sets", type=Path, default=tet_batch.OUT)
     ap.add_argument("--report", type=Path)
+    ap.add_argument("--variants", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not a.check:
+    if not a.check and not a.variants:
         ap.print_usage(sys.stderr)
         return 2
     data, bad, rep = tet_rig.load(a.data), 0, {}
-    for rid in (list(data["roles"]) if a.check == "all" else a.check.split(",")):
-        errs, sizes = run(rid, data, a.work, a.sets)
+    jobs = [(rid, rid, data, a.work, a.sets) for rid in (list(data["roles"]) if a.check == "all" else (a.check or "").split(",")) if rid]
+    jobs += [(n, *tet_rig.variant(data, n), *tet_batch.variant_dirs(a.work, n)) for n in data["variants"] if a.variants]
+    for rid, *job in jobs:
+        errs, sizes = run(*job)
         rep[rid] = {"fails": errs, "shown": sizes}
         print(f"{rid}: {'pass' if not errs else f'{len(errs)} failures'}, least shown {min(sizes.items(), key=lambda kv: kv[1])}", flush=True)
         for e in errs:
