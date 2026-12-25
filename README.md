@@ -14,7 +14,7 @@ The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds a
 
 ## Setup
 
-Requires Node `^22.12.0 || ^24.0.0 || >=26.0.0` and pnpm 12.6.0 (the `packageManager` field of `package.json`). `pnpm-lock.yaml` is the only lockfile.
+Requires Node `^22.12.0 || ^24.0.0 || >=26.0.0` and pnpm 12.10.0 (the `packageManager` field of `package.json`). `pnpm-lock.yaml` is the only lockfile.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -255,7 +255,7 @@ Preconditions:
 
 - The GitHub repository `werewolf-racing` exists and `origin` points to it (`git remote -v`).
 - Virgo has read `pnpm-lock.yaml` (follow-up FU-02 of the WI-20261204-03 Brief) before the first deployment.
-- The working tree is the commit you mean to ship, and Node and pnpm 12.6.0 are installed.
+- The working tree is the commit you mean to ship, and Node and pnpm 12.10.0 are installed.
 
 First deployment:
 
