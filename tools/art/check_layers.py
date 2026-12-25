@@ -29,7 +29,10 @@ Fails: a layer over 4,096 px wide, not its band height, or over 250,000 B; layer
 a fence whose lowest opaque row is not its last (the track line, y 261); left and right edges that do not tile;
 far-roofs with under 60% of its width clear in stage y 48 to 112 (A-762); anchors missing a kind or out of band;
 provenance missing a file or a field; a layer or sheet whose 64-bit difference hash is within 10 bits of the plate's
-or the mockup's (A-797). It reports, per setting, the share of opaque pixels in the tag band (stage y 196 to 261,
+or the mockup's, or a layer within 10 bits of a strip cropped from them at full or half width (A-797); an empty index.json,
+a folder under <bg dir> it does not list, a file that is no layer of its setting, a part key missing or empty, a missing
+plate or mockup. Not caught: a crop at another width, mirrored or redrawn, and a sheet's sprite cut from the plate.
+Without --exports it says EXPORTS NOT CHECKED. It reports, per setting, the share of opaque pixels in the tag band (stage y 196 to 261,
 mid and fence) outside the luminance band 0.157 to 0.175 that defeats the tag rim and plate (NFR-134); with
 --tag-band it fails a setting under that share.
 Exit 0 pass, 1 fail (one line per failure), 2 usage error.
@@ -40,6 +43,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -91,6 +95,17 @@ def ref_hashes() -> dict[str, int]:
     return {n: dhash(Image.open(REF / n)) for n in REFERENCES if (REF / n).is_file()}
 
 
+def crop_bits(im: Image.Image, ref: str) -> int:
+    """The fewest bits between a layer and any crop of its shape from the plate or mockup, slid at full and half width."""
+    src, h, best = Image.open(REF / ref).convert("L"), dhash(im), 64
+    for w in (src.width, src.width // 2):
+        ht = max(1, round(w * im.height / im.width))
+        for y in range(0, src.height - ht + 1, max(1, ht // 8)):
+            for x in range(0, src.width - w + 1, max(1, w // 16)):
+                best = min(best, bin(dhash(src.crop((x, y, x + w, y + ht))) ^ h).count("1"))
+    return best
+
+
 def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
     pf = folder / "provenance.json"
     try:
@@ -104,6 +119,8 @@ def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
             errs.append(f"{folder.name}/{f.name} has no provenance entry")
             continue
         errs += [f"{folder.name}/{f.name} provenance lacks {k}" for k in PROV_FIELDS if not e.get(k)]
+        if e.get("export_sha256") and not re.fullmatch(r"[0-9a-f]{64}", str(e["export_sha256"])):
+            errs.append(f"{folder.name}/{f.name} export_sha256 is not a sha256")
         if e.get("file_sha256") and e["file_sha256"] != sha(f):
             errs.append(f"{folder.name}/{f.name} file_sha256 differs")
         if not all(w in str(e.get("plate", "")) for w in ("style reference only", "not traced")):
@@ -152,17 +169,24 @@ def tag_share(mid: Image.Image, fence: Image.Image) -> float:
 
 
 def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Path | None = None) -> list[str]:
-    errs, refs = [], ref_hashes()
+    refs = ref_hashes()
+    errs = [f"reference {n} missing in {REF}: the plate rule cannot run" for n in REFERENCES if n not in refs]
     try:
         listed = json.loads((bg / "index.json").read_text(encoding="utf-8"))
         assert isinstance(listed, list) and all(s in ("s1", "s2", "s3", "s4", "s5") for s in listed)
     except (OSError, ValueError, AssertionError):
-        return [f"{bg}/index.json is not a JSON array of settings s1 to s5"]
+        return [*errs, f"{bg}/index.json is not a JSON array of settings s1 to s5"]
+    if not listed:
+        errs.append(f"{bg}/index.json lists no setting")
+    errs += [f"bg/{d.name} is not in index.json" for d in sorted(bg.iterdir()) if d.is_dir() and d.name not in listed]
+    if exports is None:
+        print("EXPORTS NOT CHECKED: export_sha256 is only read, not compared; pass --exports DIR")
     layer_total = 0
     for s in listed:
         folder = bg / s
         names = PAIR if s in ("s1", "s5") else SINGLE
         ims = {}
+        errs += [f"{s}/{f.name} is not a layer of the setting" for f in sorted(folder.glob("*.webp")) if f.stem not in names]
         for n in names:
             f = folder / f"{n}.webp"
             if not f.is_file():
@@ -186,6 +210,8 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
             for rn, h in refs.items():
                 if (d := bin(dhash(im) ^ h).count("1")) < HASH_MIN:
                     errs.append(f"{s}/{n}.webp is {d} bits from {rn} (A-797)")
+                if (d := crop_bits(im, rn)) < HASH_MIN:
+                    errs.append(f"{s}/{n}.webp is {d} bits from a crop of {rn} (A-797)")
         if (mid := ims.get("mid")) is not None and mid.height == HEIGHTS["mid"]:
             band = mid.getchannel("A").crop((0, MID_OPAQUE_FROM, mid.width, mid.height))
             if band.getextrema()[0] < 255:
@@ -213,6 +239,8 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
     except (OSError, ValueError) as e:
         parts = {}
         errs.append(f"anim/parts.json unreadable: {e}")
+    errs += [f"anim/parts.json has no {k}" for k in PART_MAX if k not in parts]
+    errs += [f"anim part {k} names no file" for k in PART_MAX if k in parts and not parts[k]]
     named = {f for files in parts.values() for f in files}
     for f in sorted(anim.glob("*.webp")):
         sheet_total += f.stat().st_size
