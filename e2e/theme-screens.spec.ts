@@ -54,7 +54,8 @@ const RECORD = join(process.cwd(), 'docs/delivery/WI-20261223-01/normal-screen-h
  */
 test.use({ launchOptions: { args: STABLE_RASTER } });
 
-test('normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080)', async ({ page }) => {
+// WI-20261223-03 Q-171: the setup captures change by design (a seventh preset); T-FE-11 re-records them and drops the tag.
+test('normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080) @q171', async ({ page }) => {
   test.setTimeout(900_000);
   const got = { ...(await screenHashes(page, 'vi')), ...(await screenHashes(page, 'en')) };
   if (process.env.SCREEN_HASH_RECORD) {

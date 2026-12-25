@@ -39,17 +39,22 @@ export function settingAt(c: number): Setting {
   return (k < 0 ? 0 : k > 4 ? 4 : k) as Setting;
 }
 
-export function planJourney(view: View, reduced: boolean): JourneyPlan {
+/** WI-20261223-03 FR-247: the blend width at course factor k, at most 16% of the track. */
+export const blendWidth = (k: number): number => (BLEND * k > 0.16 ? 0.16 : BLEND * k);
+
+/** `k`: the course factor (courseK); blends widen with it, so they take as long on screen as at 180 s (FR-247). */
+export function planJourney(view: View, reduced: boolean, k = 1): JourneyPlan {
   const c = view.center;
+  const blend = blendWidth(k);
   let from = settingAt(c);
   let to = from;
   let w = 0;
   let past = false;
   for (const [i, b] of BOUNDARIES.entries()) {
-    if (Math.abs(c - b) < BLEND / 2) {
+    if (Math.abs(c - b) < blend / 2) {
       from = i as Setting;
       to = (i + 1) as Setting;
-      w = smoothstep((c - (b - BLEND / 2)) / BLEND);
+      w = smoothstep((c - (b - blend / 2)) / blend);
       past = c > b; // read from the boundary, not from w, so float rounding at exactly 40% keeps S2
     }
   }
@@ -65,14 +70,18 @@ export function planJourney(view: View, reduced: boolean): JourneyPlan {
   };
 }
 
-/** The header label after `center` moved in `direction` (sign of travel): it changes only 0.5% past a boundary. */
-export function shownLabel(prev: Setting, center: number, direction: number): Setting {
+/**
+ * The header label after `center` moved in `direction` (sign of travel): it changes only 0.5% × k past a boundary
+ * (FR-249: the same screen distance at every clock).
+ */
+export function shownLabel(prev: Setting, center: number, direction: number, k = 1): Setting {
+  const hysteresis = HYSTERESIS * k;
   if (direction > 0) {
-    const ahead = BOUNDARIES.filter((b) => center > b + HYSTERESIS).length as Setting;
+    const ahead = BOUNDARIES.filter((b) => center > b + hysteresis).length as Setting;
     return ahead > prev ? ahead : prev;
   }
   if (direction < 0) {
-    const behind = BOUNDARIES.filter((b) => center >= b - HYSTERESIS).length as Setting;
+    const behind = BOUNDARIES.filter((b) => center >= b - hysteresis).length as Setting;
     return behind < prev ? behind : prev;
   }
   return prev;

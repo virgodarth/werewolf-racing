@@ -5,7 +5,7 @@ import { isTrack, TRACKS, type TrackId } from './audio/tunes';
 import { defaultTheme, THEMES, themeById } from '../styles/themes';
 import type { Lang } from './strings';
 
-export const PRESETS = [30, 60, 90, 120, 180, 300] as const;
+export const PRESETS = [30, 60, 90, 120, 180, 300, 600] as const; // WI-20261223-03 FR-243: 600 s is the Marathon
 export const DEFAULT_CLOCK = 60;
 
 export interface RuleOptions {

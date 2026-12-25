@@ -1,0 +1,79 @@
+{
+  "source": "e2e/race-layout.spec.ts (b) to (e), the AC-FE-26 lines, harness at clock=60, 200 runners, 1920x1080, on the merge-base build (8f6256a, src identical); run 2026-12-23 by FE at T-FE-01",
+  "lines": [
+    "AC-FE-26 seed 101: over20Share 1 over50OtherFrames 3369 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9756722151088348 longestPanMs 384.19999998807907 drawnMean 92.73468208092486 racingFrames 3460",
+    "AC-FE-26 seed 202: over20Share 0.9942676984809401 over50OtherFrames 3257 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9826142949130715 longestPanMs 383.60000002384186 drawnMean 79.32272857552307 racingFrames 3489",
+    "AC-FE-26 seed 303: over20Share 1 over50OtherFrames 3474 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9710238248551192 longestPanMs 384 drawnMean 96.28152829646653 racingFrames 3481",
+    "AC-FE-26 seed 101&find=5: over20Share 1 over50OtherFrames 3460 leaderFollowed50Share 0.05632115038945476 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.4000000357628 drawnMean 189.0543352601156 racingFrames 3460",
+    "AC-FE-26 seed 202&find=5: over20Share 1 over50OtherFrames 3489 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9972170686456401 longestPanMs 383.30000001192093 drawnMean 198.8750358268845 racingFrames 3489",
+    "AC-FE-26 seed 303&find=5: over20Share 1 over50OtherFrames 3481 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383.2999999523163 drawnMean 190.53691467968974 racingFrames 3481"
+  ],
+  "runs": {
+    "seed 101 leader followed": {
+      "over20Share": 1,
+      "over50OtherFrames": 3369,
+      "leaderFollowed50Share": 0,
+      "tagCollisionFrames": 0,
+      "keyTagMissingFrames": 0,
+      "followedXShare": 0.9756722151088348,
+      "longestPanMs": 384.19999998807907,
+      "drawnMean": 92.73468208092486,
+      "racingFrames": 3460
+    },
+    "seed 202 leader followed": {
+      "over20Share": 0.9942676984809401,
+      "over50OtherFrames": 3257,
+      "leaderFollowed50Share": 0,
+      "tagCollisionFrames": 0,
+      "keyTagMissingFrames": 0,
+      "followedXShare": 0.9826142949130715,
+      "longestPanMs": 383.60000002384186,
+      "drawnMean": 79.32272857552307,
+      "racingFrames": 3489
+    },
+    "seed 303 leader followed": {
+      "over20Share": 1,
+      "over50OtherFrames": 3474,
+      "leaderFollowed50Share": 0,
+      "tagCollisionFrames": 0,
+      "keyTagMissingFrames": 0,
+      "followedXShare": 0.9710238248551192,
+      "longestPanMs": 384,
+      "drawnMean": 96.28152829646653,
+      "racingFrames": 3481
+    },
+    "seed 101 find=5": {
+      "over20Share": 1,
+      "over50OtherFrames": 3460,
+      "leaderFollowed50Share": 0.05632115038945476,
+      "tagCollisionFrames": 0,
+      "keyTagMissingFrames": 0,
+      "followedXShare": 1,
+      "longestPanMs": 383.4000000357628,
+      "drawnMean": 189.0543352601156,
+      "racingFrames": 3460
+    },
+    "seed 202 find=5": {
+      "over20Share": 1,
+      "over50OtherFrames": 3489,
+      "leaderFollowed50Share": 0,
+      "tagCollisionFrames": 0,
+      "keyTagMissingFrames": 0,
+      "followedXShare": 0.9972170686456401,
+      "longestPanMs": 383.30000001192093,
+      "drawnMean": 198.8750358268845,
+      "racingFrames": 3489
+    },
+    "seed 303 find=5": {
+      "over20Share": 1,
+      "over50OtherFrames": 3481,
+      "leaderFollowed50Share": 0,
+      "tagCollisionFrames": 0,
+      "keyTagMissingFrames": 0,
+      "followedXShare": 1,
+      "longestPanMs": 383.2999999523163,
+      "drawnMean": 190.53691467968974,
+      "racingFrames": 3481
+    }
+  }
+}
