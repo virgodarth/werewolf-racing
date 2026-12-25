@@ -3,13 +3,16 @@
 
 Usage:
   tet_matrix.py --matrix IDS|all --out FILE.md      one row per role: free, adapted or blocked per slot, reason, bone
-  tet_matrix.py --assign [--data art/themes/tet/outfits.json] --out FILE.json     the assignment with every reason
+  tet_matrix.py --assign [--strict] [--data art/themes/tet/outfits.json] --out FILE.json     the assignment with every reason
   tet_matrix.py --self-test
 
 Reads the normal rigs: bones, draw order, shape bounds and the rig's own description comment (kit_batch.geometry). A slot
 is marked `look` when the evidence is thin or disagrees, for instance headwear that only the description names. Judgements
-by eye come from the role's `judged` entry in outfits.json, {slot: [status, reason]}, and replace the rule.
+by eye come from the role's `judged` entry in outfits.json, or from the file's own `judged`
+list for a role with no outfit yet, {slot: [status, reason]}, and replace the rule.
 --assign refuses an item in a blocked slot, a mount beside a pet and a choice without a reason. Same input, same bytes.
+--strict also wants AC-FE-01 of the Brief: no slot left to `look`, no two characters alike, the 15 leaders on a mount and
+nobody else, and, once all 195 are drawn, the totals. While a board is undrawn its totals are printed, not failed.
 """
 from __future__ import annotations
 
@@ -121,7 +124,7 @@ def classify(rid: str) -> dict[str, dict]:
 
 def judged(rid: str, data: dict) -> dict[str, dict]:
     m = classify(rid)
-    for slot, (status, why) in data["roles"].get(rid, {}).get("judged", {}).items():
+    for slot, (status, why) in (data.get("judged", {}).get(rid, {}) | data["roles"].get(rid, {}).get("judged", {})).items():
         m[slot] |= {"status": status, "why": f"{why} (by eye; the rule said {m[slot]['status']})", "look": False}
     return m
 
@@ -184,6 +187,49 @@ def assign(data: dict) -> dict:
     return out
 
 
+PET_GROUPS = {"zodiac": ("rat", "buffalo", "tiger", "cat", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"),
+              "auspicious": ("carp", "toad", "long", "qilin"), "folk": ("prosperity", "dawn", "fortune"), "forest": ("saola", "muntjac")}
+MAX_PETS, MIN_HANDS = 80, 56  # FR-403, FR-404
+BOARDS = tet_rig.REPO / "art/themes/tet/boards"
+
+
+def strict(data: dict, everyone: list[str] | None = None) -> tuple[list[str], list[str]]:
+    """(failures, notes). Rules per character always hold; the totals fail only when every character has an entry."""
+    everyone, roles, errs, notes = everyone or sorted(roster()), data["roles"], [], []
+    for rid in everyone:
+        errs += [f"{rid} {s}: still marked look ({m['why']})" for s, m in judged(rid, data).items() if m["look"]]
+    seen: dict[tuple, str] = {}
+    for rid in sorted(roles):
+        r = roles[rid]
+        look = (r["outfit"]["item"], r["style"], *sorted((s, i["item"]) for s, i in r["slots"].items()), bool(r.get("mount")))
+        if look in seen:
+            errs.append(f"{rid} wears the same as {seen[look]}: {look[0]}, {look[1]}")
+        seen.setdefault(look, rid)
+        if r["outfit"]["item"] not in tet_rig.Fitter.CUTS or r["style"] not in tet_rig.STYLES:
+            errs.append(f"{rid}: no cut {r['outfit']['item']} or style {r['style']}")
+        if bool(r.get("mount")) != (rid in theme_gates.LEADERS):
+            errs.append(f"{rid} " + ("is a leader on foot" if rid in theme_gates.LEADERS else "rides but is no leader"))
+    pets = [r["slots"]["pet"]["item"] for r in roles.values() if "pet" in r["slots"]]
+    hands = sum(r["slots"].get("hand", {}).get("item") in tet_rig.TET_HAND for r in roles.values())
+    count = {p: pets.count(p) for p in tet_rig.PETS}
+    top = max((n for p, n in count.items() if p != "goat"), default=0)
+    totals = [(len(pets) <= MAX_PETS, f"{len(pets)} companions, {MAX_PETS} at most"),
+              (count["goat"] > top, f"the Fire Goat runs {count['goat']} times, another companion {top}"),
+              (not (gone := [p for p in PET_GROUPS["zodiac"] if not count.get(p)]), f"zodiac animals not used: {', '.join(gone) or 'none'}"),
+              (not (gone := [g for g, ps in PET_GROUPS.items() if not any(count.get(p) for p in ps)]), f"companion groups not used: {', '.join(gone) or 'none'}"),
+              (hands >= MIN_HANDS, f"{hands} Tết hand items, {MIN_HANDS} at least"),
+              (not (gone := [c for c in tet_rig.Fitter.CUTS if not any(r["outfit"]["item"] == c for r in roles.values())]), f"cuts not used: {', '.join(gone) or 'none'}")]
+    if missing := [r for r in everyone if r not in roles]:
+        for f in sorted(BOARDS.glob("*.txt")):
+            if n := sum(r in missing for r in f.read_text().strip().split(",")):
+                notes.append(f"board {f.stem}: {n} characters undrawn, they keep their kit")
+        notes += [("" if fine else "not yet: ") + text for fine, text in totals]
+    else:
+        errs += [text for fine, text in totals if not fine]
+        notes += [text for fine, text in totals if fine]
+    return errs, notes
+
+
 def self_test() -> int:
     ok = True
 
@@ -215,6 +261,41 @@ def self_test() -> int:
         return False
     expect("a hat for a hatted role is refused", refused(lambda r: r["N171"]["slots"].update(head={"item": "turban", "at": [0, 0], "why": "x"}), "blocked slot"))
     expect("an item without a reason is refused", refused(lambda r: r["V001"]["slots"]["waist"].pop("why"), "no reason"))
+    # --strict, on 195 made-up entries that hold every rule, then one fault per rule
+    ids, cuts, pets = sorted(roster()), list(tet_rig.Fitter.CUTS), [p for p in tet_rig.PETS if p != "goat"]
+    combos = [(c, s, w, h) for h in ("chung", "mai", "lixi", None) for w in tet_rig.ITEMS["waist"] for s in tet_rig.STYLES for c in cuts]
+    full = {"judged": data["judged"], "roles": {}}
+    for n, rid in enumerate(ids):
+        c, s, w, h = combos[n]
+        full["roles"][rid] = {"outfit": {"item": c}, "style": s, "judged": data["roles"].get(rid, {}).get("judged", {}),
+                              "slots": {"waist": {"item": w}} | ({"hand": {"item": h}} if h else {})} | ({"mount": {"part": "mt-lan"}} if rid in theme_gates.LEADERS else {})
+    walkers = [r for r in ids if r not in theme_gates.LEADERS]
+    for n, rid in enumerate(walkers[:80]):
+        full["roles"][rid]["slots"]["pet"] = {"item": pets[n % len(pets)] if n < 60 else "goat"}
+    expect(f"--strict passes a full set {strict(full)[0][:2]}", not strict(full)[0])
+
+    def broken(change, word):
+        d = json.loads(json.dumps(full))
+        change(d)
+        return any(word in e for e in strict(d)[0])
+    r0, lead = walkers[0], theme_gates.LEADERS[0]
+    expect("--strict fails an open look slot", broken(lambda d: d["judged"].pop("N173"), "still marked look"))
+    expect("--strict fails two characters alike", broken(lambda d: d["roles"].update({ids[1]: d["roles"][ids[0]]}), "wears the same as"))
+    expect("--strict fails an unknown cut", broken(lambda d: d["roles"][r0]["outfit"].update(item="toga"), "no cut toga"))
+    expect("--strict fails a leader on foot", broken(lambda d: d["roles"][lead].pop("mount"), "leader on foot"))
+    expect("--strict fails a rider who is no leader", broken(lambda d: d["roles"][r0].update(mount={"part": "mt-lan"}), "is no leader"))
+    expect("--strict fails an 81st companion", broken(lambda d: d["roles"][walkers[90]]["slots"].update(pet={"item": "goat"}), "80 at most"))
+    swap = lambda a, b: lambda d: [r["slots"]["pet"].update(item=b) for r in d["roles"].values() if r["slots"].get("pet", {}).get("item") in a]  # noqa: E731
+    expect("--strict fails a companion used more than the Goat", broken(swap(("cat", "dog", "pig", "rat"), "cat"), "the Fire Goat runs"))
+    expect("--strict fails a missing zodiac animal", broken(swap(("snake",), "goat"), "not used: snake"))
+    expect("--strict fails a missing companion group", broken(swap(("saola",), "goat"), "not used: forest"))
+    expect("--strict fails too few hand items", broken(lambda d: [r["slots"].pop("hand") for r in list(d["roles"].values())[:145] if "hand" in r["slots"]], "56 at least"))
+    expect("--strict fails an unused cut", broken(lambda d: [r["outfit"].update(item="pleats") for r in d["roles"].values() if r["outfit"]["item"] == "ao-the"], "cuts not used: ao-the"))
+    part = json.loads(json.dumps(full))
+    for rid in ids[60:]:
+        part["roles"].pop(rid)
+    e, n = strict(part)
+    expect("--strict with boards undrawn reports the totals and fails none", not e and any("undrawn" in x for x in n) and any(x.startswith("not yet") for x in n))
     expect("a pet beside a mount is refused", refused(lambda r: r["W081"]["slots"].update(pet={"item": "cat", "at": [0, 0], "why": "x"}), "a mount and a pet"))
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
@@ -224,6 +305,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--matrix")
     ap.add_argument("--assign", action="store_true")
+    ap.add_argument("--strict", action="store_true")
     ap.add_argument("--data", type=Path, default=tet_rig.DATA)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--self-test", action="store_true")
@@ -234,6 +316,12 @@ def main(argv=None) -> int:
         ap.print_usage(sys.stderr)
         return 2
     data = tet_rig.load(a.data)
+    if a.strict:
+        errs, notes = strict(data)
+        print("\n".join(notes))
+        if errs:
+            print("\n".join(errs), file=sys.stderr)
+            return 1
     try:
         text = (json.dumps(assign(data), indent=1, ensure_ascii=False) + "\n") if a.assign else matrix(
             sorted(roster()) if a.matrix == "all" else a.matrix.split(","), data)

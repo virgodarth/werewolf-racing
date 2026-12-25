@@ -230,5 +230,172 @@
    "judged": {},
    "empty": {"hand": "The bone club needs both arms' space.", "back": "The club lies over the shoulder.", "pet": "Broad body, tail and club leave no quiet space.", "wrist": "The spiked iron armband is his."}
   }
+ },
+ "judged": {
+  "I134": {
+   "head": ["blocked", "the horned helm"],
+   "neck": ["free", "no cape or gorget is drawn below the helm"]
+  },
+  "I138": {
+   "head": ["blocked", "the hood"],
+   "neck": ["blocked", "the hood closes at the throat"]
+  },
+  "I141": {
+   "neck": ["blocked", "the sunburst medallion is his badge"]
+  },
+  "I143": {
+   "head": ["blocked", "the hood is up"],
+   "neck": ["blocked", "the hood closes at the throat"]
+  },
+  "I148": {
+   "head": ["free", "bald, and the description says no hood"],
+   "neck": ["blocked", "the bone necklace is his"]
+  },
+  "I149": {
+   "head": ["blocked", "the spiked crown"],
+   "neck": ["free", "no hood is drawn; the robe leaves the collar line bare"]
+  },
+  "I153": {
+   "neck": ["blocked", "the fur collar and the beard"]
+  },
+  "I154": {
+   "neck": ["blocked", "the face scarf falls to the throat"]
+  },
+  "I156": {
+   "head": ["blocked", "the three-pointed cap"]
+  },
+  "I157": {
+   "head": ["blocked", "the bandage round the forehead"]
+  },
+  "I163": {
+   "neck": ["blocked", "the orange beard covers it"]
+  },
+  "N173": {
+   "outfit": ["adapted", "the round belly: cloned from his own torso, hem as wide as the belly"]
+  },
+  "N175": {
+   "outfit": ["adapted", "the hood is the body: the garment starts under its rim"]
+  },
+  "N189": {
+   "head": ["blocked", "the referee's cap"]
+  },
+  "N193": {
+   "neck": ["free", "no cape; the tabard leaves the collar line bare"]
+  },
+  "N195": {
+   "neck": ["free", "no cape; the tailcoat leaves the collar line bare"]
+  },
+  "V004": {
+   "head": ["blocked", "hood and blindfold"],
+   "neck": ["blocked", "the hood closes at the throat"]
+  },
+  "V007": {
+   "neck": ["free", "no beard; the cardigan leaves the collar line bare"]
+  },
+  "V013": {
+   "head": ["blocked", "the goggles on the forehead"]
+  },
+  "V014": {
+   "neck": ["blocked", "the judge's white collar"]
+  },
+  "V016": {
+   "neck": ["adapted", "the beard is short; a low collar fits below it"]
+  },
+  "V017": {
+   "neck": ["blocked", "white collar and sun pendant"]
+  },
+  "V019": {
+   "head": ["blocked", "the flower crown"]
+  },
+  "V021": {
+   "neck": ["free", "no cape; the armour leaves the collar line bare"]
+  },
+  "V023": {
+   "head": ["adapted", "a low piece above the goggle strap"]
+  },
+  "V024": {
+   "neck": ["blocked", "the mail hood covers it"]
+  },
+  "V026": {
+   "head": ["blocked", "the goggles on the forehead"]
+  },
+  "V031": {
+   "neck": ["blocked", "the chain of office"]
+  },
+  "V034": {
+   "neck": ["blocked", "the white collar band"]
+  },
+  "V038": {
+   "head": ["blocked", "the red bandana"]
+  },
+  "V039": {
+   "head": ["blocked", "the peaked cap"]
+  },
+  "V042": {
+   "neck": ["blocked", "the white collar tabs"]
+  },
+  "V046": {
+   "head": ["blocked", "the fur cap"]
+  },
+  "V052": {
+   "neck": ["blocked", "the sun pendant"]
+  },
+  "V056": {
+   "neck": ["blocked", "the dark beard covers it"]
+  },
+  "V061": {
+   "head": ["blocked", "the baker's tall hat"]
+  },
+  "V071": {
+   "neck": ["blocked", "the brass key on its cord"]
+  },
+  "V074": {
+   "neck": ["blocked", "the long beard covers it"]
+  },
+  "W076": {
+   "outfit": ["adapted", "deep chest: cloned from it, hem as wide"]
+  },
+  "W078": {
+   "outfit": ["adapted", "the bulkiest wolf: cloned from its own barrel chest"]
+  },
+  "W079": {
+   "outfit": ["adapted", "deep chest: cloned from it, hem as wide"],
+   "neck": ["blocked", "the fang necklace"]
+  },
+  "W082": {
+   "head": ["blocked", "the horned bone helm"]
+  },
+  "W090": {
+   "outfit": ["adapted", "deep chest: cloned from it, hem as wide"],
+   "neck": ["blocked", "the executioner's hood ends there"]
+  },
+  "W091": {
+   "neck": ["blocked", "the hood of leaves ends there"]
+  },
+  "W092": {
+   "outfit": ["adapted", "very broad: cloned from its own chest"]
+  },
+  "W095": {
+   "outfit": ["adapted", "heavy body: cloned from its own chest, under the harness's ram"]
+  },
+  "W096": {
+   "head": ["adapted", "no hat; a brow piece ahead of the ears only"]
+  },
+  "W115": {
+   "neck": ["adapted", "the moon chain crosses the chest; only a plain collar above it"]
+  },
+  "W120": {
+   "head": ["blocked", "the glowing mark on the forehead"],
+   "neck": ["blocked", "the beaded necklace"]
+  },
+  "W125": {
+   "head": ["blocked", "the goggles sit on the brow"]
+  },
+  "W128": {
+   "outfit": ["adapted", "huge chest: cloned from it, hem as wide"]
+  },
+  "W130": {
+   "head": ["blocked", "the red headband"]
+  }
  }
 }
