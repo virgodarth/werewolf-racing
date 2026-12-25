@@ -1,6 +1,6 @@
 # ADR-013: New Year is a third theme entry; the default follows date windows held as data; extras and kits are baked into the strips; one Brief ships in two merges
 
-**Status:** accepted (Virgo at G0 of Brief v3, 2026-12-24). Amended by requirements revision 3 (2026-12-23): Tết kits, mounts and auras replace the outfits and extras; roles keep their own clothes.
+**Status:** accepted (Virgo at G0 of Brief v3, 2026-12-24). Amended by requirements revision 3 (2026-12-23): Tết kits, mounts and auras replace the outfits and extras; roles keep their own clothes. Superseded in part by ADR-015: the scenery is painted layers, not drawn landscape kinds, and there are 11 animation switches, not 14.
 **Date:** 2026-12-23
 **Decision-makers:** Virgo (at G0) · **Consulted:** solution-strategist-agent · **Informed:** the FE lane (code and art), QA
 **Work item:** WI-20261223-02 · **Analysis record:** AR-WI-20261223-02 (§3 of `docs/delivery/WI-20261223-02/solution-brief.md`) · **Readiness:** RR-WI-20261223-02-r1 (READY-WITH-ASSUMPTIONS)

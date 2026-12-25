@@ -249,7 +249,7 @@ Prerequisites are those of [Make or re-make a role](#make-or-re-make-a-role). `k
 
 #### Celebrate and `celebrate.json`
 
-`celebrate` is 8 frames, packed as `<id>/celebrate.webp` (WebP only, at most 4,000 B). The podium plays it for the roles listed in `public/art/themes/newyear/celebrate.json`, a JSON array of role ids. Do not edit that file by hand: it comes from the `celebrate` rows of [`gates.md`](themes/newyear/gates.md).
+`celebrate` is 8 frames, packed as `<id>/celebrate.webp` (WebP only, at most 4,000 B). The podium plays it for the roles listed in `public/art/themes/newyear/celebrate.json`, a JSON array of role ids. Do not edit that file by hand: it comes from the rows of [`gates.md`](themes/newyear/gates.md) whose Gate cell starts with `celebrate` (for example `celebrate 3`), less their dropped ids.
 
 ```bash
 .venv-art/bin/python tools/art/theme_gates.py --theme newyear --celebrate-list public/art/themes/newyear
@@ -257,7 +257,7 @@ Prerequisites are those of [Make or re-make a role](#make-or-re-make-a-role). `k
 
 #### Gate and check
 
-Place a set only after Virgo's own message approves its contact sheet. Add the gate row (and its `celebrate` row) to `gates.md`, move the folders to `public/art/themes/newyear/`, add the ids to `index.json` and regenerate `celebrate.json`.
+Place a set only after Virgo's own message approves its contact sheet. Add the gate row to `gates.md`, and a second row whose Gate cell starts with `celebrate` for the clips, move the folders to `public/art/themes/newyear/`, add the ids to `index.json` and regenerate `celebrate.json`.
 
 ```bash
 D=public/art/themes/newyear
@@ -279,9 +279,11 @@ $G --celebrate-list --verify $D
 | `--check` | Folders, `index.json` and `gates.md` differ, a quote is not in `handoff.md`, the role folders exceed the gate's cap row (10,000,000 B), one role's four WebP strips exceed 15,000 B, or a strip adds a colour close to the reserved yellow |
 | `--check-kits` | A set differs from its `kits.md` row |
 | `--check-unchanged` | Something besides kit, mount, aura and uniform scale differs from the Normal rig |
-| `--check-mounts`, `--check-auras` | A rider is not seated, or the aura is on the wrong roles |
-| `--check-occlusion`, `--check-visible` | A part covers the face or a prop, or a role shows no clearly visible item |
-| `--check-ears` | A listed ear shows less than 90%, or a wolf or eared role has no row |
+| `--check-mounts` | A leader has no mount or another role has one, a rider is not seated or is scaled under 0.75, or a strip's feet are off the ground line |
+| `--check-auras` | The aura is on the wrong roles, or its pieces reach too high in front of the body or toward the face |
+| `--check-occlusion` | A part covers the face or a prop, two parts overlap by more than 10%, or the row's Prop column does not match the rig |
+| `--check-visible` | A role shows no clearly visible item |
+| `--check-ears` | A listed ear shows less than 90%, the kit stands behind an ear's top half in idle or run, or a wolf or eared role has no row |
 
 The occlusion check has known limits, recorded in `gates.md` with the overlaps Virgo accepted. Look at the contact sheet too.
 
@@ -289,11 +291,23 @@ The occlusion check has known limits, recorded in `gates.md` with the overlaps V
 
 The painted scenery is pixel art drawn without an image model. S1 is composed by `tools/art/s1_art.py`, turned into Claude Design artboards by `s1_artboards.py` and exported back to WebP. Only S1 exists; adding it to the game is in the [README](../README.md#add-a-setting).
 
-1. Write the artboard brief: `.venv-art/bin/python tools/art/layer_prompt.py --asset NAME --setting s2 --out BRIEF.md`.
-2. Draw it on an artboard at twice the 1080p size and export the PNG.
-3. Stage it: `.venv-art/bin/python tools/art/layer_export.py --png EXPORT.png --asset NAME --setting s2 --artboard ID --stage STAGE`. This writes the WebP and its `provenance.json` entry (route, artboard, export hash, date).
-4. Write `bg/<setting>/anchors.json`: stage positions for the sun, clouds, lanterns, branches, awnings, crowd and lion lane.
-5. Check: `.venv-art/bin/python tools/art/check_layers.py STAGE/bg STAGE/anim --exports STAGE/exports`.
+`STAGE` is a new folder, for example `art/work/staging/bg-s2`. The example draws S2.
+
+1. Prepare the stage. The check needs the setting list and a complete `anim/` folder, so copy the shipped sheets:
+
+   ```bash
+   mkdir -p STAGE/bg
+   cp -R public/art/themes/newyear/anim STAGE/anim
+   echo '["s2"]' > STAGE/bg/index.json
+   ```
+
+2. Write the artboard brief: `.venv-art/bin/python tools/art/layer_prompt.py --asset NAME --setting s2 --out BRIEF.md`. `layer_prompt.py --list` prints the names.
+3. Draw it on an artboard at twice the 1080p size and export the PNG.
+4. Stage it: `.venv-art/bin/python tools/art/layer_export.py --png EXPORT.png --asset NAME --setting s2 --artboard ID --stage STAGE`. This writes the WebP and its `provenance.json` entry (route, artboard, export hash, date). Repeat steps 2 to 4 for `far`, `mid`, `fence` and `near`.
+5. Write `STAGE/bg/s2/anchors.json`: the tile width, and stage positions for the sun, clouds, lanterns, branches, awnings, crowd and lion lane.
+6. Check: `.venv-art/bin/python tools/art/check_layers.py STAGE/bg STAGE/anim`.
+
+Step 6 prints `EXPORTS NOT CHECKED`. `--exports STAGE/exports` compares each export's hash, and needs the original PNG of every file in the stage, the copied sheets too.
 
 | Limit | Value |
 |---|---|

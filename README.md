@@ -7,7 +7,7 @@
 - The arena that draws the race (WI-20261204-02). `arena.html` is its measuring harness.
 - The app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. It plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01) and opens on the theme of the date: Christmas, New Year or Normal (see "Themes").
 
-**Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
+**Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and a push of `main` releases it (see "Release to the live site"). The phone is not yet measured (see "Measure on a phone").
 **Not in scope:** The polish not yet built: further effects, and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
@@ -142,7 +142,7 @@ The end of the New Year window comes from the `SEASONS` rows in `themes.ts`. A s
 
 A role with no theme set, or with a strip that fails to load, races in its normal look, and the browser console says which.
 
-> **Warning:** A push of `main` to GitHub releases to the live site. Once New Year is on local `main`, any push of `main` publishes it.
+> **Warning:** A push of `main` to GitHub releases to the live site, with every theme and change on `main`. See [Release to the live site](#release-to-the-live-site).
 
 #### Christmas
 
@@ -173,7 +173,7 @@ To switch one part off:
 3. For `sleigh` or `wording`, update the tests that expect the part on:
    - `sleigh`: in `src/styles/themes.test.ts`, the test "AC-FE-02 (A-614): ?parts=-key switches listed parts off on a copy; it never switches one on". Change `expect(xmas.parts.sleigh).toBe(true)` to `toBe(false)`.
    - `wording`: in `src/app/shell.test.ts`, the tests "AC-FE-15: under a theme with wording on, exactly the 5 keys change, in the interface language; final and field labels stay" and "AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words". In their `describe` block, replace `const xmas = themeById('christmas')!;` with `const on = themeById('christmas')!;` and `const xmas = { ...on, parts: { ...on.parts, wording: true } };`.
-4. Run `pnpm test` and `pnpm build`, then [deploy](#deploy-the-production-build-to-github-pages).
+4. Run `pnpm test` and `pnpm build`, then [release](#release-to-the-live-site).
 
 To hide the whole look on the day of an event, pick Normal on Setup. To try a build with parts off and no edit, add `?parts=-sleigh,-props` to the address; it can only switch parts off.
 
@@ -218,8 +218,9 @@ The `parts` of the `NEW_YEAR` entry in `src/styles/themes.ts` hold one switch pe
 [The background gate record](docs/delivery/WI-20261223-02/background-gate.md) holds the same states, and `themes.test.ts` fails when the two differ. To switch an animation on or off:
 
 1. Set its key in `parts`.
-2. Change its status in the gate record. `approved` needs Virgo's quoted words from `handoff.md`; an off part is `off`.
-3. Run `pnpm test` and `pnpm build`, then release.
+2. Change its status in the gate record; an off part is `off`. `approved` needs Virgo's words, quoted in `handoff.md` under a heading that starts `### WI-20261223-02 background gate`.
+3. Update the tests that expect the shipped state. Turning `sparkles` on fails `src/styles/themes.test.ts` (the `forcedOn` test) and `src/arena/layer-draw.test.ts`.
+4. Run `pnpm test` and `pnpm build`, then [release](#release-to-the-live-site).
 
 `cutStep` sheds drawing work when the frame rate is low. Each step includes the steps below it and acts only on parts that are on.
 
@@ -230,7 +231,7 @@ The `parts` of the `NEW_YEAR` entry in `src/styles/themes.ts` hold one switch pe
 | 6, 7 | Petals off, crowd still |
 | 8 to 11 | Lion dance off, lanterns upright, fireworks off, no animate-in |
 
-The value is `0`, and step 12 is not built. Write the same number in the gate record's "Cut step applied" line. Steps 4 and 5 can follow a frame-rate report; every other step needs Virgo's quoted approval.
+The value is `0`, and step 12 is not built. Write the same number in the gate record's "Cut step applied" line. A step needs a row in [the gate record](docs/delivery/WI-20261223-02/background-gate.md), which shows the row formats, only if the part it acts on is switched on. Step 4 or 5 needs a `report` row that names a file in that folder's `perf/`, or an `approved` row. Every other step needs an `approved` row with Virgo's quoted words. Then run `pnpm test` and [release](#release-to-the-live-site).
 
 To try parts off without an edit, add `?parts=-crowd,-lionDance` to the address. On `arena.html`, `theme=newyear&force=1` switches every part on, and `still=1` and `phasestep=1` hold the scene for tests.
 
@@ -244,7 +245,7 @@ Both notices appear under the theme row, and a new pick clears them. The app tri
 
 | Notice | Cause | What the host can do |
 |---|---|---|
-| "Theme pictures could not load: runners show their normal look." | `index.json` failed | Press "Try again" / "Thử lại" |
+| "Theme pictures could not load: runners show their normal look." (Christmas too) | The theme's `index.json` failed | Press "Try again" / "Thử lại" |
 | "Some New Year scenery could not load: a simpler scene shows instead." | A file under `bg/` or `anim/` failed | Race anyway, or reload the page |
 
 A missing or bad `celebrate.json` shows no notice: the podium plays `victory`.
@@ -256,16 +257,18 @@ A missing or bad `celebrate.json` shows no notice: the podium plays `victory`.
 1. Draw the setting's layers and `anchors.json`, as in [Theme sets](art/README.md#new-year-layers-and-animation-sheets).
 2. Get Virgo's approval, including a letter-by-letter check of any painted text.
 3. Put the files in `public/art/themes/newyear/bg/<setting>/` and add the setting to `bg/index.json`.
-4. Set its row in the gate record to `approved`, with Virgo's words as quoted in `handoff.md`.
-5. Run `pnpm test` and `pnpm e2e`, then release.
+4. Set its row in the gate record to `approved`, with Virgo's words quoted in `handoff.md` under a heading that starts `### WI-20261223-02 background gate`.
+5. Run `pnpm test` and `pnpm e2e`, then [release](#release-to-the-live-site).
 
 ##### Turn something off
 
 | To remove | Do this |
 |---|---|
-| One role's New Year look | Remove its id from `index.json` and from "Approved ids" in `art/themes/newyear/gates.md`, add it to "Dropped ids", delete its folder |
+| One role's New Year look | Delete its folder and remove its id from `index.json`. In `art/themes/newyear/gates.md`, move the id from "Approved ids" to "Dropped ids" in every row that lists it, `celebrate` rows included. Then regenerate `celebrate.json` and run the checks, as in [Theme sets](art/README.md#celebrate-and-celebratejson) |
 | Every painted layer | Set `bg/index.json` to `[]` |
-| New Year as the date default | Set `windows: []` on `NEW_YEAR`; the host can still pick it |
+| New Year as the date default | Set `windows: []` on `NEW_YEAR` and update the tests, as in [Change the default](#change-the-default); the host can still pick it |
+
+After any row, run `pnpm test` and `pnpm build`, then [release](#release-to-the-live-site).
 
 On the day of an event, pick Normal on Setup: it needs no release. The New Year code also changes the sprite loader and the scenery drawing that Normal uses, so a defect that shows under Normal needs a revert and a new release.
 
@@ -282,7 +285,7 @@ The existing decorations are reused by switching them on and picking their colou
 
 #### Change the default
 
-To open on Normal every day, set `windows: []` on `CHRISTMAS` and `NEW_YEAR`. Update the tests that expect a date's theme (`src/styles/themes.test.ts`, `src/app/options.test.ts`), then run `pnpm test` and `pnpm e2e`. The e2e helper `openApp` pins the date, so the specs do not depend on the day you run them.
+To open on Normal every day, set `windows: []` on `CHRISTMAS` and `NEW_YEAR`. Update the tests that expect a date's theme (`src/styles/themes.test.ts`, `src/app/options.test.ts`, `e2e/theme-newyear.spec.ts`), then run `pnpm test` and `pnpm e2e`, and [release](#release-to-the-live-site). The e2e helper `openApp` pins the date, so the specs do not depend on the day you run them.
 
 ## Sound
 
@@ -306,7 +309,7 @@ Every `.mp3` you copy into `public/music/` becomes a track in the dropdown. No c
 
 1. Copy the file into `public/music/`. Its name is its label: drop `.mp3`, turn each `-` and `_` into a space and capitalise each word, so `wolf-run.mp3` shows as "Wolf Run". A label over 40 characters shows its first 39 followed by "…".
 2. Run `pnpm build`. The build prints one line per file track, `music: <label> · <file> · <bytes> B`. Check that each file you added appears with the size you expect.
-3. Commit the file, then deploy as in [Deploy the production build to GitHub Pages](#deploy-the-production-build-to-github-pages).
+3. Commit the file, then [release](#release-to-the-live-site).
 
 Before you add a file, make sure you made it, commissioned it or hold its licence. Every `.mp3` in that folder ships in the public web game.
 
@@ -347,9 +350,15 @@ The build holds only the audio files in `public/music/`, each one approved by Vi
 
 `window.__audioLog` lists every music start, cut and drop (cue C4, the only cue left), with the reason and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
 
+## Release to the live site
+
+A push of `main` to GitHub releases to the live site, https://werewolf-racing.vercel.app. No file in this repository configures that release, and it was not checked from here. Before you push, run `pnpm test` and `pnpm build` on the commit you push.
+
 ## Deploy the production build to GitHub Pages
 
-The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. A push of `main` to GitHub also releases to the live site (see "Themes"), so these `gh-pages` steps are not the only way a build goes public. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
+This is the older manual route. Whether it is still used is Virgo's to confirm.
+
+The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
 
 Preconditions:
 
