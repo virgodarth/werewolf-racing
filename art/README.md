@@ -320,26 +320,26 @@ The check also fails edges that do not tile, a fence off the track line, too lit
 
 The four concept sheets under `art/concept-sheets-newyear/` come from an earlier design. They are unused references and never ship.
 
-## Tết equipment pilot
+## Tết outfits
 
-Twelve roles with a full Tết outfit and up to nine equipment slots, for Virgo's review (WI-20261225-01). It is a design-stage pilot: nothing is approved, nothing is under `public/`, and the game does not load it.
+A full Tết outfit for each role, fitted to its own rig (WI-20261225-01). An outfit replaces the role's New Year kit only after Virgo approves it on a board; until then nothing here is under `public/`.
 
 | File | What it holds |
 |---|---|
-| `art/themes/tet/pilot.json` | The hand-made choices: suite, style, colours, items, positions, and a reason for each |
-| `art/themes/tet/assignments.json` | The checked assignment, written by `tet_matrix.py --assign` |
-| `art/themes/tet/pilot/<id>/` | Rig, anim, five WebP strips and provenance |
+| `art/themes/tet/outfits.json` | The hand-made choices: cut, style, colours, items, positions, a reason for each, and the slots judged by eye |
+| `art/themes/tet/boards/N.txt` | The ids of each review board |
+| `art/themes/tet/assignments.json` | The checked assignment, written by `tet_matrix.py --assign --strict` |
+| `art/work/tet-sets/` | The built sets, git-ignored |
 
 ```bash
-.venv-art/bin/python tools/art/tet_matrix.py --assign --out art/themes/tet/assignments.json
-.venv-art/bin/python tools/art/tet_batch.py --build all
-.venv-art/bin/python tools/art/tet_gates.py --check all
-.venv-art/bin/python tools/art/tet_batch.py --variants
-.venv-art/bin/python tools/art/tet_gates.py --variants
+.venv-art/bin/python tools/art/tet_draft.py --place IDS
+.venv-art/bin/python tools/art/tet_batch.py --build IDS
+.venv-art/bin/python tools/art/tet_gates.py --check IDS
+.venv-art/bin/python tools/art/tet_page.py --board N --out OUT_DIR
 .venv-art/bin/python tools/art/tet_page.py --out OUT_DIR
 ```
 
-`tet_matrix.py --matrix all --out FILE.md` classifies the slots of all 195 roles. `tet_gates.py --help` lists each check and the body regions an outfit may cover. Each of these tools has a `--self-test`; `tet_rig.py`, the library that fits the clothes, is covered by the one of `tet_gates.py`.
+`tet_gates.py --help` lists each check and the body regions an outfit may cover. Each of these tools has a `--self-test`; `tet_rig.py`, the library that fits the clothes, is covered by the one of `tet_gates.py`.
 
 ## Christmas concept sheets
 
