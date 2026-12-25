@@ -8,6 +8,7 @@
    "replaces": ["tails"],
    "may_hide": {"head shapes": [0.6, "the crown of the hair; the ponytail and ear stay"]},
    "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "drape": true, "legs": [-75, 162]},
+   "eye": 10.5,
    "outfit": {"item": "ao-tac", "why": "The straight court robe replaces the coat tails and falls over the lân's flank.", "hem": 0.36},
    "colours": {
     "all": {"cloth": "#5a3d8a", "cloth_sh": "#3b2760"}
@@ -86,7 +87,7 @@
     "all": {"cloth": "#5e3a9a", "cloth_sh": "#432a70"}
    },
    "slots": {
-    "head": {"item": "pin", "why": "A small flower below the crescents.", "at": [32.2, 9.8]},
+    "head": {"item": "pin", "at": [28.4, 11], "plain": true, "why": "A small flower in the dark hair, clear of the crescents."},
     "waist": {"item": "court", "why": "A narrow court tie."},
     "wrist": {"item": "beads", "why": "Prayer beads above the book."}
    },
@@ -224,7 +225,7 @@
    "suite": "Imperial Spring",
    "style": "jade",
    "why": "The fallen prince is carried again, in a teal robe patched with nothing but pride.",
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75},
+   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
    "replaces": [],
    "outfit": {"item": "ao-tac", "why": "The torn doublet's teal, whole once more.", "hem": 0.3},
    "colours": {
@@ -244,7 +245,7 @@
    "why": "The oracle is carried in her kiệu like a court lady, in the midnight blue of her starry robe.",
    "replaces": ["robe"],
    "torso_z": 30.6,
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75},
+   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
    "outfit": {"item": "nhat-binh", "why": "The square yoke and wide sleeves show above the rail; the robe below stays hers in colour.", "hem": 0.3},
    "colours": {
     "all": {"cloth": "#2c3d80", "cloth_sh": "#1e2a5a"}
@@ -270,7 +271,7 @@
    "slots": {
     "neck": {"item": "guard", "why": "Pauldrons at the poncho's shoulders."},
     "waist": {"item": "knot", "why": "A knot under the poncho."},
-    "hand": {"item": "hd-banhtet", "bone": "fore_b", "why": "A bánh tét for the road, in the back hand."}
+    "hand": {"item": "hd-banhtet", "bone": "fore_b", "why": "A bánh tét for the road, in the back hand.", "turn": {"idle": -35, "defeat": -35}}
    },
    "empty": {"head": "The wide hat is his.", "back": "The pack is his.", "pet": "Pack, hat and stick are enough.", "face": "The hat already shades it.", "wrist": "The sleeves are short here."}
   },
@@ -317,7 +318,7 @@
    "style": "jade",
    "why": "The blindfolded elder in a plain áo the of her own deep blue.",
    "replaces": ["robe"],
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75},
+   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
    "outfit": {"item": "ao-the", "why": "Plain straight cloth; the hood, braid and staff do the talking.", "hem": 0.3},
    "colours": {
     "all": {"cloth": "#35579f", "cloth_sh": "#223a6e"}
@@ -353,7 +354,7 @@
    "why": "The village priest in a black áo the, close to his own cassock.",
    "replaces": ["cassock"],
    "may_hide": {"head shapes": [0.6, "plain grey hair"]},
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75},
+   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
    "outfit": {"item": "ao-the", "why": "Black cloth with a cream collar, as he always wears it.", "hem": 0.3},
    "colours": {
     "all": {"cloth": "#3a3744", "cloth_sh": "#24212b"}
@@ -519,7 +520,7 @@
     "all": {"cloth": "#f08ab0", "cloth_sh": "#c86088"}
    },
    "slots": {
-    "head": {"item": "pin", "why": "A peach flower in the curls.", "at": [31.8, 17.8]},
+    "head": {"item": "pin", "plain": true, "why": "A peach flower in the curls.", "at": [31.8, 17.8]},
     "neck": {"item": "fur", "why": "A soft collar.", "at": [36.0, 30.5]}
    },
    "empty": {"hand": "Bow and arrow fill both hands.", "pet": "So small that a companion would pull the eye off him.", "back": "No wings: his own rule.", "waist": "The bodice is short.", "face": "Kept open.", "wrist": "The arms are three pixels wide."}
@@ -536,7 +537,7 @@
     "all": {"cloth": "#4a4450", "cloth_sh": "#2f2b34"}
    },
    "slots": {
-    "head": {"item": "hood", "why": "A lân brow ahead of the ears.", "at": [40.7, 9.1]},
+    "head": {"item": "hood", "back": 1.6, "why": "A lân brow ahead of the ears.", "at": [38.3, 8.6]},
     "waist": {"item": "knot", "why": "A knot at the saddle."}
    },
    "empty": {"pet": "The lân is the companion.", "hand": "Hands and prop stay clear on the ride.", "neck": "The fangs are his.", "back": "The tail needs the space.", "face": "The war paint is his.", "wrist": "The spiked bracers are his."}
@@ -547,7 +548,7 @@
    "style": "classic",
    "why": "The pack's shadow leads the lân dance from the saddle of the lân Virgo approved for New Year.",
    "replaces": [],
-   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75},
+   "mount": {"part": "mt-lan", "seat": 41, "scale": 0.75, "legs": [-75, 162]},
    "seat_turn": {"tet_hem_f": -50},
    "outfit": {"item": "lion-scout", "why": "Short scout plates in his own violet; long cloth would vanish behind the mount."},
    "colours": {
@@ -607,7 +608,7 @@
     "all": {"cloth": "#8a2438", "cloth_sh": "#5c1624"}
    },
    "slots": {
-    "head": {"item": "hood", "why": "A gold and red brow ahead of the ears.", "at": [40.7, 9.1]},
+    "head": {"item": "hood", "back": 1.6, "why": "A gold and red brow ahead of the ears.", "at": [38.3, 8.6]},
     "neck": {"item": "scarlet", "why": "A red collar over the burgundy.", "at": [36.0, 19.5]},
     "waist": {"item": "court", "why": "A brocade tie."}
    },
@@ -677,7 +678,7 @@
    "slots": {
     "neck": {"item": "scarlet", "why": "A collar too good for him.", "at": [36.0, 23.5]},
     "waist": {"item": "knot", "why": "A knot he did not tie himself."},
-    "hand": {"item": "chung", "bone": "fore_b", "why": "The master's bánh chưng, in the back hand."},
+    "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": -55}, "why": "The master's bánh chưng, in the back hand."},
     "pet": {"item": "rat", "why": "A rat, Tý of the zodiac, his only friend.", "at": [14, 2], "shift": {"defeat": [10, 6, 5, 4, 4, 4, 4, 4]}}
    },
    "empty": {"head": "The wolf-skin cap is his.", "back": "Kept clear for the torch.", "face": "The grin is his.", "wrist": "The sleeves are short here."}

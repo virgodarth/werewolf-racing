@@ -259,7 +259,7 @@
     "state": "free",
     "item": "pin",
     "bone": "head",
-    "why": "A small flower below the crescents."
+    "why": "A small flower in the dark hair, clear of the crescents."
    },
    "face": {
     "state": "free",
@@ -1736,9 +1736,8 @@
    },
    "pet": {
     "state": "free",
-    "item": "rat",
-    "bone": "root",
-    "why": "A small rat, Tý of the zodiac, light enough for a child to outrun."
+    "item": null,
+    "why": "So small that a companion would pull the eye off him."
    }
   }
  },

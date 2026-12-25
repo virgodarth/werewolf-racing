@@ -595,6 +595,9 @@ class Fitter:
             self.blossom("head", "head", item, z + .2, x - 2.5, y - .5)
             self.flower("head", "head", item, z + .2, x + 1.5, y - 1.5, "pink", "blossom")
             self.path("head", "head", item, "mint", z + .1, f"M{_f(x+1)} {_f(y-1)}h2v-1h1v3h-3z", "jade")
+            if self.spec["slots"]["head"].get("plain"):  # on fair hair the tassel's outline reads as a hole
+                self.ears(z + .9)
+                return
             b = self.new_bone("head", "head", "tet_pin", (x - 2, y + 1), "tassel")
             self.rect("head", b, item, "gold", z, x - 2.5, y + 1, 1, 1)
             self.rect("head", b, item, "sash", z, x - 3, y + 2, 2, 2)
@@ -607,9 +610,10 @@ class Fitter:
             self.rect("head", b, item, "sash", z - .2, x - 8.8, y + 1, 1.2, 5)
             self.rect("head", b, item, "edge", z - .2, x - 9.4, y + 5.6, 2.4, 2.6)
         elif item == "hood":      # lân crest: brow, horn and fur ahead of the ears; no fabric over face or ears
-            P("sash", f"M{_f(x-4)} {_f(y+1)} L{_f(x-3.4)} {_f(y-2.4)} L{_f(x+2.4)} {_f(y-2.4)} L{_f(x+4.4)} {_f(y+.6)} Z")
+            back = self.spec["slots"]["head"].get("back", 4)  # how far behind the brow it starts: less where two ears stand close
+            P("sash", f"M{_f(x-back)} {_f(y+1)} L{_f(x-back+.6)} {_f(y-2.4)} L{_f(x+2.4)} {_f(y-2.4)} L{_f(x+4.4)} {_f(y+.6)} Z")
             P("edge", f"M{_f(x-.8)} {_f(y-2)} L{_f(x+.4)} {_f(y-4.4)} L{_f(x+1.8)} {_f(y-2)} Z", .1)
-            R("cream", -4.4, -.2, 8.6, 1.2, .2)
+            R("cream", -back - .4, -.2, back + 4.6, 1.2, .2)
             R("cream", 1.2, -1.8, 1.4, 1.4, .3)
             b = self.new_bone("head", "head", "tet_crest", (x + .5, y - 3.6), "tassel")  # a pompom on the horn, ahead of the ears
             self.path("head", b, item, "sash", z + .3, f"M{_f(x-.5)} {_f(y-5.6)}h2v1h1v1h-3z")
@@ -795,6 +799,18 @@ class Fitter:
                 if e.get("data-z"):
                     e.set("data-z", _f(57.1 + (float(e.get("data-z")) - 53) / 10))
 
+    def behind_rail(self) -> None:
+        """In a kiệu the lower garment and its ties stay behind the box (56 and up)."""
+        for g in self.svg.iter(_q("g")):
+            if g.get("data-tet") in ("outfit", "waist"):
+                for e in g.iter():
+                    if e.get("data-z") and 53 <= float(e.get("data-z")) < 58.5:
+                        e.set("data-z", _f(55 + (float(e.get("data-z")) - 53) / 10))
+
+    def eye(self) -> float:
+        import kit_batch  # it reads the rigs through the older kit tools, which this library must not need to load
+        return self.spec.get("eye") or kit_batch.geometry(self.rid)["eye"]
+
     # ------------------------------------------------------------ colours
     def colours(self, style: str) -> dict[str, str]:
         c = {**FIXED, **PALETTE[style], "fur": {"classic": "#fff0e0", "blossom": "#ffd9dc", "jade": "#d5f2e4"}[style]}
@@ -853,7 +869,8 @@ MOVE = {
 }
 BACK_HAND = {  # the back arm swings half a cycle later
     "branch": {"run": [134, 122, 86, 46, 24, 36, 72, 114], "celebrate": [30, 85, 190, 215, 245, 165, 55, 35]},
-    "held": {"run": [66, 46, 20, -8, -22, -2, 30, 58], "victory": [90, 82, 78, 84, 96, 104, 102, 96], "celebrate": [-12, 36, 100, 118, 136, 90, 14, -6]},
+    # standing, a parcel in the far hand swings out behind the hip: hanging straight it would be a green scrap under the hem
+    "held": {"idle": [82, 85, 87, 85, 80, 76, 75, 77], "defeat": [30, 44, 50, 48, 44, 40, 38, 38], "run": [66, 46, 20, -8, -22, -2, 30, 58], "victory": [90, 82, 78, 84, 96, 104, 102, 96], "celebrate": [-12, 36, 100, 118, 136, 90, 14, -6]},
 }
 
 
@@ -916,6 +933,9 @@ def make_anim(fit: Fitter, rise: float, tmp: Path, seated: bool = False, rig: Pa
         if seated and (legs := fit.spec["mount"].get("legs")):  # the feet tucked behind the lân, not dangling before its leg
             for s in "fb":
                 tracks[f"thigh_{s}"], tracks[f"shin_{s}"] = ({"rotate": [[0, v], [1, v]]} for v in legs)
+        if seated and clip == "defeat" and (k := fit.spec["mount"].get("slump")):  # so the head sinks beside the kiệu's post, not behind it
+            for b in ("torso", "head"):
+                tracks[b] = {"rotate": [[t, round(v * k, 3)] for t, v in tracks[b]["rotate"]]}
         if fit.pet:
             tracks |= pet_tracks(fit.pet, clip, fit.spec["slots"]["pet"].get("shift", {}))
     return data
@@ -940,14 +960,50 @@ def finish(fit: Fitter, style: str, keep: tuple | None = None, full: bool = Fals
     return svg
 
 
+def eye_shapes(rid: str, eye: float, head: list[ET.Element]) -> list[ET.Element]:
+    """The head's own eye: a small dark or bright shape on the eye line. None for a blindfold, a lens or a hidden eye."""
+    lens = [box(e) for e in head if "c-glass" in (e.get("class") or "")]
+    out = []
+    for e in head:
+        x0, y0, x1, y1 = box(e)
+        if any(k in (e.get("class") or "") for k in ("c-ink", "c-eye", "c-gem")) and abs(y0 - eye) <= .5 and x1 - x0 <= 2.6 and y1 - y0 <= 2.6 \
+                and not any(a <= x0 and b <= y0 and x1 <= c and y1 <= d for a, b, c, d in lens):
+            out.append(e)
+    return out
+
+
 def mount(fit: Fitter) -> None:
+    """hat_rig.py's mount. At three quarters of its size a rider's eye falls under half a pixel and flickers out, and a small
+    ear with it, so both are drawn again large enough to show; the scaled originals stay under them."""
     m = fit.spec["mount"]
-    hat_rig._add_mount(fit.svg, hat_rig.MOUNT_DIR / f"{m['part']}.svg", m["seat"], m.get("scale", hat_rig.MIN_RIDER))
+    scale, head = m.get("scale", hat_rig.MIN_RIDER), hat_rig.head_shapes(fit.svg)
+    head = [e for e in head if not (e.get("class") or "").startswith("t-")]
+    eyes = eye_shapes(fit.rid, fit.eye(), head)
+    rows = hat_rig.ear_rows().get(fit.rid, []) if "head" not in fit.spec["slots"] else []
+    ears = [head[n] for n in rows] if rows and isinstance(rows[0], int) else []
+    order = {id(e): fit.z(e, "head") for e in eyes + ears}
+    hat_rig._add_mount(fit.svg, hat_rig.MOUNT_DIR / f"{m['part']}.svg", m["seat"], scale)
+    parent = {c: p for p in fit.svg.iter() for c in p}
+    for kind, shapes in (("eye", eyes), ("ear", ears)):
+        for e in shapes:
+            x0, y0, x1, y1 = box(e)
+            g = ET.SubElement(parent[e], _q("g"), {"data-part": "mount", "data-big": kind})
+            z = _f(order[id(e)] + (.05 if kind == "eye" else .001))
+            if kind == "eye":  # two pixels at any place in the grid, the longer side as in the original
+                w, h = ((2.2, 1.5) if x1 - x0 > y1 - y0 else (1.5, 2.2))
+                w, h = max(x1 - x0, w / scale), max(y1 - y0, h / scale)
+                ET.SubElement(g, _q("rect"), {"class": e.get("class"), "x": _f((x0 + x1 - w) / 2), "y": _f((y0 + y1 - h) / 2), "width": _f(w), "height": _f(h), "data-z": z})
+            else:
+                k, cx = 1 / scale, (x0 + x1) / 2
+                g.set("transform", f"translate({_f(cx)} {_f(y1)}) scale({_f(k)}) translate({_f(-cx)} {_f(-y1)})")
+                ET.SubElement(g, e.tag, {a: v for a, v in e.attrib.items() if a != "data-z"} | {"data-z": z})
 
 
 def make(rid: str, data: dict, src: Path | None = None) -> Fitter:
     fit = Fitter(rid, data["roles"][rid], src).fit()
     if m := data["roles"][rid].get("mount"):
+        if m["part"] == "mt-kieu":
+            fit.behind_rail()
         if m.get("drape"):
             fit.drape()
         mount(fit)

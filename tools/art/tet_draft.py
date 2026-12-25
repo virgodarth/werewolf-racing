@@ -30,7 +30,7 @@ import tet_rig  # noqa: E402
 
 CLIPS = tet_rig.CLIPS
 HIDDEN = .4
-CLEAR, SPARE = 1, .1  # px between companion and runner; cell px kept inside the centre rule
+CLEAR, SPARE = 1, .2  # px between companion and runner; cell px kept inside the centre rule
 HEAD_DY = {"turban": 3.2, "man": 3.6, "pin": .5, "hat": 2, "hood": 1.6}  # the piece's bottom below the skull top
 
 
@@ -51,7 +51,7 @@ def start(rid: str, slot: str, item: str) -> list[float]:
     cx, top, x0, x1 = g["skull"]
     if slot == "head" and item == "hood" and (ears := tet_rig.hat_rig.ear_rows().get(rid)) and isinstance(ears[0], int):
         front = max(tet_rig.box(e)[2] for e in tet_rig.hat_rig.ear_shapes(tet_rig.Fitter(rid, {}).svg, ears))
-        return [round(front + 4.2, 1), round(top + HEAD_DY[item], 1)]  # its back edge starts where the front ear ends
+        return [round(front + tet_rig.load()["roles"].get(rid, {}).get("slots", {}).get("head", {}).get("back", 4) + .2, 1), round(top + HEAD_DY[item], 1)]  # its back edge starts where the front ear ends
     if slot == "head":
         return [round((x0 + x1) / 2, 1) if item != "pin" else round(x0 + 4, 1), round(top + HEAD_DY[item], 1)]
     if slot == "back":  # a ribbon from the shoulder, a fan at the small of the back

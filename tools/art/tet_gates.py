@@ -11,6 +11,7 @@ Every frame of the five clips is taken apart into its shapes (tet_batch.Posed), 
   face       no equipment over the face: the head's own pixels below the eye line (kit_batch.geometry). The face slot may
              touch it, but not the eyes. A sleeve may pass over it only where the original's raised arm is within 2 px.
   ears       Virgo's rule "don't hide ears", as theme_gates.py --check-ears measures it, for ears and for the demon's horns
+  eye        a rider, drawn small, still shows its eye in every idle and run frame
   props      no equipment over a signature prop
   keep       ears, horns, hair, hats, tails, other worn pieces and every prop keep at least KEEP of the pixels the original
              shows, counted over the clip; the frames under it are reported
@@ -101,7 +102,7 @@ def eye_slots(p: tet_batch.Posed) -> set[int]:
 
 
 def check_face(c: Case) -> list[str]:
-    eye, errs = kit_batch.geometry(c.rid)["eye"], []
+    eye, errs = c.fit.eye(), []
     eyes = eye_slots(c.p)
     for f in c.p.frames:
         top = bones_map(c.p, f)
@@ -211,14 +212,15 @@ def check_ears(c: Case) -> list[str]:
         return ["ears: the head's shapes are not the original's"]
     errs = []
     for n in at:
-        ear, shown, lost = head[n], {}, {}
+        big = [i for i, m in enumerate(c.p.meta) if m["big"] == "ear"][at.index(n):][:1]  # a small rider's ear is drawn again, larger
+        ear, shown, lost = [head[n], *big], {}, {}
         for f in c.p.frames:
-            m = next((m for i, m in c.p.frames[f] if i == ear), None)
+            m = next((m for i, m in reversed(c.p.frames[f]) if i in ear), None)
             if m is None:
                 continue
             full, bare = c.p.compose(f), c.p.compose(f, lambda q: not q["tet"])
-            own = (_bare(c, f) == ear) & (bare == full).all(-1)
-            shown[f] = (int(own.sum()), int((_bare(c, f) == ear).sum()))
+            own = np.isin(_bare(c, f), ear) & (bare == full).all(-1)
+            shown[f] = (int(own.sum()), int(np.isin(_bare(c, f), ear).sum()))
             if f.startswith(("idle", "run")):
                 drawn = _near(m, 1)  # with its outline ring, as the ear renders alone
                 top = drawn & (bare[..., 3] > 0)
@@ -232,6 +234,15 @@ def check_ears(c: Case) -> list[str]:
             errs.append(f"ears shape {n}: equipment stands behind its top half: " + ", ".join(f"{k} {v}" for k, v in lost.items()))
         c.sizes[f"ear {n}"] = round(sum(v[0] for v in shown.values()) / max(1, sum(v[1] for v in shown.values())), 2)
     return errs
+
+
+def check_eye(c: Case) -> list[str]:
+    """A rider is drawn small: where the original shows an eye, the rider shows one in every idle and run frame."""
+    if not c.seated:
+        return []
+    ids = [i for i, m in enumerate(c.p.meta) if m["big"] == "eye"]
+    blind = [f for f in c.p.frames if f.startswith(("idle", "run")) and not np.isin(bones_map(c.p, f), ids).any()] if ids else []
+    return [f"eye: the rider shows none in {', '.join(blind)}"] if blind else []
 
 
 def check_props(c: Case) -> list[str]:
@@ -438,7 +449,7 @@ def check_strips(rid: str, set_dir: Path, work: Path) -> list[str]:
     return errs
 
 
-RIG_CHECKS = (check_face, check_ears, check_props, check_keep, check_covers, check_poke, check_attached, check_feet, check_pet, check_loop, check_timing, check_unchanged)
+RIG_CHECKS = (check_face, check_eye, check_ears, check_props, check_keep, check_covers, check_poke, check_attached, check_feet, check_pet, check_loop, check_timing, check_unchanged)
 
 
 def run(rid: str, data: dict, work: Path, sets: Path) -> tuple[list[str], dict]:

@@ -96,12 +96,13 @@ def _shapes(el: ET.Element):
 
 
 def _meta(e: ET.Element, parent: dict) -> dict:
-    m = {"tet": None, "part": None, "bone": None, "mount": False, "style": e.get("data-style"), "hide": bool(e.get("data-tet-hide")),
+    m = {"tet": None, "part": None, "bone": None, "mount": False, "big": None, "style": e.get("data-style"), "hide": bool(e.get("data-tet-hide")),
          "cls": e.get("class") or "", "bones": []}
     while e is not None:
         m["tet"] = m["tet"] or e.get("data-tet")
         m["part"] = m["part"] or (e.get("data-part") if e.get("data-part") != "mount" else None)
         m["mount"] |= e.get("data-part") == "mount"
+        m["big"] = m["big"] or e.get("data-big")
         if e.get("data-pivot"):
             m["bones"].append(e.get("id"))
             m["bone"] = m["bone"] or e.get("id")
