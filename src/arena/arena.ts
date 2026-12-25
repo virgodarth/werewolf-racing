@@ -375,13 +375,15 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let standinBox: HTMLDivElement | null = null;
   const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean, race: RaceClock) => {
     const travel = trackScroll.at(view, AREA.w);
+    let scroll = travel;
     let ops: LayerOp[] = [];
     layeredView = false;
     if (theme.ornament) {
       const nowKey = settingKey(settingAt(view.center));
       if (nowKey !== lastSetting) nyMark(`setting ${(lastSetting = nowKey)}`);
       layers.setCurrent(nowKey);
-      const r = planLayers(planJourney(view, reduced, k), planScenery(view, AREA, reduced, travel).scroll, layers.layerSet);
+      scroll = planScenery(view, AREA, reduced, travel).scroll;
+      const r = planLayers(planJourney(view, reduced, k), scroll, layers.layerSet);
       ops = r.ops;
       layeredView = !r.normal;
     }
@@ -423,7 +425,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (standinBox.textContent !== textNow) standinBox.textContent = textNow;
     }
     // FR-280, A-790: still = reduced motion or the toggle; the race itself runs on
-    drawMarket(ops, travel, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
+    drawMarket(ops, scroll, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
     return out;
   };
 

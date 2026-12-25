@@ -5,6 +5,7 @@ import { awningFrame, BANDS2, branchAngle, BurstClock, burstAt, crowdFrame, dusk
 import marketSource from './market.ts?raw';
 import { planJourney, settingAt } from './journey';
 import { planScenery } from './scenery';
+import arenaSource from './arena.ts?raw';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
 const { burst: BURST } = themeById('newyear')!.ornament!;
@@ -232,9 +233,24 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
       return wide.length;
     });
     expect(Math.max(...seen)).toBeGreaterThan(0);
-    // and it moves with the far layer, at a quarter of the track's speed
-    const a = fireworks({ center: 0.86, span: 0.15 }, 700, true, 0, BURST, 3008)[0]!;
-    expect(fireworks({ center: 0.86, span: 0.15 }, 700, true, 0, BURST, 3072).some((b) => Math.abs(b.x - (a.x - 16)) < 0.01)).toBe(true);
+  });
+
+  it('AC-FE-46, AC-FE-47 (RV-fe-4-02): with the still switch on and the camera moving, an open burst moves a quarter of the travel each frame, never in hops', () => {
+    let moved = 0;
+    for (let scroll = 3000; scroll < 3600; scroll += 5) {
+      const next = fireworks({ center: 0.9, span: 0.05 }, 700, true, 0, BURST, scroll + 5);
+      for (const b of fireworks({ center: 0.9, span: 0.05 }, 700, true, 0, BURST, scroll)) {
+        const same = next.find((n) => n.y === b.y && Math.abs(n.x - b.x) < 20);
+        if (!same) continue; // it reached a keep-out box or the edge
+        expect(same.x, `scroll ${scroll}`).toBeCloseTo(b.x - 1.25, 6);
+        moved++;
+      }
+    }
+    expect(moved).toBeGreaterThan(50);
+    // the arena hands the bursts the layers' own scroll, which steps by 64 px under reduced motion only
+    expect(arenaSource).toContain('scroll = planScenery(view, AREA, reduced, travel).scroll;');
+    expect(arenaSource).toContain('planLayers(planJourney(view, reduced, k), scroll, layers.layerSet)');
+    expect(arenaSource).toContain('drawMarket(ops, scroll, phaseMs, reduced || stillScenery,');
   });
 
   it('AC-FE-46 (RV-fe-1-06): the colours come from the entry alone: other colours in, other colours drawn', () => {
