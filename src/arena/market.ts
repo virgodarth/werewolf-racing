@@ -16,12 +16,12 @@ const W = 1280;
 /** §4a and design spec 2.1: the most of each part on screen. */
 export const MAX = { crowd: 23, lanterns: 30, petals: 120, sparkles: 40, branches: 12, awnings: 8, clouds: 6 } as const;
 /** Design spec 2.1 at the lowered horizon: the sun between the panel and the Top 10, above the far roofline. */
-export const SUN = { x: 920, y: 76, r: 18 } as const;
+export const SUN = { x: 920, y: 104, r: 18 } as const;
 /**
  * Design spec 2.1's bands at the lowered horizon (stage px): crowd feet just behind the rail, lantern pivots, awnings,
  * clouds, sparkles and the petals' fall. An anchor's y is held inside its band.
  */
-export const BANDS2 = { crowdFeet: 166, lantern: [78, 110], awning: [100, 112], cloud: [52, 72], sparkle: [52, 108], petal: [48, 610] } as const;
+export const BANDS2 = { crowdFeet: 201.3, lantern: [113.3, 145.3], awning: [135.3, 147.3], cloud: [52, 100], sparkle: [52, 143], petal: [48, 610] } as const;
 const clampY = (y: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, y));
 
 /** Where a layer's tiles sit on screen: the leftmost tile's left edge and the tile width (layer-draw.ts LayerOp). */
@@ -106,7 +106,7 @@ export function petals(t: number, move: boolean, count: number): MarketFrame['pe
   return out;
 }
 
-/** FR-273: up to 40 gold 2 px dots in y 52 to 128, drifting up 4 px/s, constant alpha (never blinking). */
+/** FR-273: up to 40 gold 2 px dots over the sky, drifting up 4 px/s, constant alpha (never blinking). */
 export function sparkles(t: number, move: boolean): MarketFrame['sparkles'] {
   const s = move ? t / 1000 : 0;
   return Array.from({ length: MAX.sparkles }, (_, i) => {
@@ -116,7 +116,7 @@ export function sparkles(t: number, move: boolean): MarketFrame['sparkles'] {
   });
 }
 
-/** FR-276, A-773: the sun's alpha 0.85 to 1.0 over 6 s; up to 6 clouds at y 52 to 84 drifting 4 to 8 px/s plus parallax 0.1. */
+/** FR-276, A-773: the sun's alpha 0.85 to 1.0 over 6 s; up to 6 clouds at y 52 to 100 drifting 4 to 8 px/s plus parallax 0.1. */
 export function sunClouds(anchors: Anchors, scroll: number, t: number, move: boolean): Pick<MarketFrame, 'sun' | 'clouds'> {
   const s = move ? t / 1000 : 0;
   const alpha = move ? 0.925 + 0.075 * Math.sin((2 * Math.PI * s) / 6) : 1;
@@ -160,8 +160,8 @@ export function marketFrame(m: MarketInput): MarketFrame {
 
 // ---------- the lion dance (FR-277, NFR-138, A-774) ----------
 
-/** Design spec 2.1: the troupe 80 x 40 stage px, feet at y 170 behind the fence (rail 168), in front of the crowd. */
-export const LION = { w: 80, h: 40, feetY: 170, frames: 8, frameMs: 100, passMs: 10_000, first: 8000, every: 40_000 } as const;
+/** Design spec 2.1: the troupe 80 x 40 stage px, feet at y 205.3 behind the fence, in front of the crowd. */
+export const LION = { w: 80, h: 40, feetY: 205.3, frames: 8, frameMs: 100, passMs: 10_000, first: 8000, every: 40_000 } as const;
 /** Under still: the troupe stands this far (stage px) before the finish line, on frame 0. */
 export const LION_STILL_FROM_FINISH = -520;
 
@@ -184,7 +184,7 @@ export function lionAt(elapsedMs: number, clockSeconds: number, still: boolean):
 
 export const BURST_MS = 1500;
 /** Design spec 2.1: the fence line at the lowered horizon. */
-const BURST_Y = 175;
+const BURST_Y = 210.3;
 const GRAVITY = 220;
 export interface BurstPiece {
   x: number;
@@ -197,7 +197,7 @@ export interface BurstPiece {
 }
 
 /**
- * FR-279: 40 lì xì and 20 petals from the finish arch's x at y 175, 60 to 160 px/s at 27° to 153° upward under
+ * FR-279: 40 lì xì and 20 petals from the finish arch's x at the fence line, 60 to 160 px/s at 27° to 153° upward under
  * 220 px/s², fading over the last 0.3 s of 1.5 s. Under still a fixed scatter, the positions at 0.6 s, for 1.5 s.
  * Null before the first finish and after 1.5 s.
  */
@@ -238,7 +238,7 @@ export class BurstClock {
 
 // ---------- finish fireworks and dusk (FR-285, NFR-139, A-755, A-763, A-764) ----------
 
-const FW = { cell: 336, rMin: 12, rMax: 20, top: 50, roofline: 113, gap: 8, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
+const FW = { cell: 336, rMin: 12, rMax: 20, top: 50, roofline: 148, gap: 8, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
 /**
  * A-763, A-788 at the lowered horizon: the boxes a burst keeps 8 px clear of, so bursts sit left and right of the
  * FinalStretch panel (its widest, English, box) and off the Top 10 (stage px).
@@ -257,7 +257,7 @@ export interface Firework {
 
 /**
  * FR-285, design spec 2.1: bursts in the last setting only, on cells every 336 px of the far layer (parallax 0.25), so
- * at most 4 in the 1,328 px view; r 12 to 20, the circle within y 50 to the roofline (113); a cell bursts only if its
+ * at most 4 in the 1,328 px view; r 12 to 20, the circle within y 50 to the roofline (148); a cell bursts only if its
  * circle stays 8 px clear of the panel and Top 10 boxes (FW_KEEP_OUT); each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
  * offset by a hash of the cell. `colours`: the entry's ornament.burst, their one source (A-763). `scroll`: the
  * layers' own (the camera's travel, stepped only under reduced motion), so a burst keeps its place in the far sky through

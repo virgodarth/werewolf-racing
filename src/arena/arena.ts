@@ -20,7 +20,7 @@ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHos
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
-import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
+import { BANDS, partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
 import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
 import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
@@ -479,7 +479,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const tint = dusk(planJourney(view, still, k));
     const o = theme.ornament!;
     if (tint) {
-      for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
+      const { top, bottom } = BANDS.far; // 40% at the far sky's top to 15% at its bottom
+      for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
     }
     const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn

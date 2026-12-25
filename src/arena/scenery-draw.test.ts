@@ -204,8 +204,29 @@ describe('lowered horizon track (WI-20261223-02 AC-FE-56, FR-300, FR-263)', () =
     drawScenery(a.g, { center: 0.1, span: 0.05 }, true, 0, 'checker', 0, false, ny, null, 60, layered, b.g);
     return { g: a.fills.slice(), land: b.fills.slice() };
   };
-  it('AC-FE-56: the track starts at the lowered top 181.3 (272 at 1080p); 2 px lane lines at the 4 inner band edges', () => {
-    expect(LOW_TRACK_TOP).toBeCloseTo(181.333, 3);
+  it('AC-FE-56: the five painted lanes are equal, 119 px at 1080p, fill the track exactly and are the feet bands; an earth kerb runs down to the foreground', () => {
+    const { g } = drawNy(true);
+    const road = g.find((f) => f.c === hex(ny.colors.road) && f.w === W)!;
+    const lines = g.filter((f) => f.c === hex(ny.colors.laneLine) && f.w === W && f.h === 2).map((f) => f.y + 1);
+    const edges = [road.y, ...lines, road.y + road.h].map((y) => y * 1.5); // 1080p px
+    const lanes = edges.slice(1).map((y, i) => y - edges[i]!);
+    expect(lanes.map((h) => Math.round(h))).toEqual([119, 119, 119, 119, 119]);
+    expect(edges.map((y) => Math.round(y))).toEqual([325, 444, 563, 682, 801, 920]);
+    for (const b of g.filter((f) => f.c === hex(ny.colors.roadDark) && f.w === W)) expect(lines).toContainEqual(expect.closeTo(b.y, 6)); // the darker lanes start on a line
+    const kerb = g.find((f) => f.c === hex(ny.ornament!.outline) && f.w === W)!;
+    expect([kerb.y, kerb.y + kerb.h].map((y) => Math.round(y * 1.5))).toEqual([920, 928]);
+    // the finish line, the start line and the 10% lines stay on the track
+    for (const c of [0, 1]) {
+      const r = recorder();
+      drawScenery(r.g, { center: c, span: 0.05 }, true, 0, 'checker', 0, false, ny, null, 60, true, recorder().g);
+      const upright = r.fills.filter((f) => [COLOR.white, COLOR.plate, hex(ny.colors.laneLine)].includes(f.c) && f.w < 10 && f.y >= road.y - 1e-6);
+      expect(upright.length).toBeGreaterThan(0);
+      expect(Math.max(...upright.map((f) => f.y + f.h))).toBeLessThanOrEqual(road.y + road.h + 1e-6);
+    }
+  });
+
+  it('AC-FE-56: the track starts at the lowered top 216.7 (325 at 1080p); 2 px lane lines at the 4 inner band edges', () => {
+    expect(LOW_TRACK_TOP).toBeCloseTo(216.667, 3);
     const { g } = drawNy(true);
     const road = g.find((f) => f.c === hex(ny.colors.road) && f.w === W)!;
     expect(road.y).toBeCloseTo(LOW_TRACK_TOP, 6);
