@@ -18,9 +18,10 @@ import { spriteFor } from './placeholder';
 import { pose } from './pose';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, PLACEHOLDER, Residency, wantedStrips, type TextureHost } from './residency';
-import { FIGURE } from './road';
+import { bodyBox, FIGURE, lineAcross, RoadCamera, roadPoint, type RoadView } from './road';
+import { drawLines, drawPlainRoad, RING_W, ringPicture } from './road-scene';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
-import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
+import { AREA, BAND_Y, COLOR, drawConfetti, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
 import { BANDS, partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
 import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
@@ -298,6 +299,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
   });
   let mode = modeFor(theme);
+  overlay.setRoad(!!theme.road);
   const residency = new Residency(phaserHost(phaser, () => mode), stripBlob);
   /** The canvas, its sampling and the sprites' own state for the mode; once Phaser is ready. */
   const applyMode = () => {
@@ -318,7 +320,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   };
   const runReady = (lane: number) => {
     const p = lastSnap?.participants[lane];
-    return !!p && residency.isReady(keyOf(p.roleId, 'run'));
+    return !!p && residency.isReady(keyOf(p.roleId, mode.still ? 'idle' : 'run'));
   };
   const loop = new FrameLoop(options.game, options.onEvents);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -331,6 +333,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const motion = new Motion();
   const animClock = new AnimClock();
   const camera = new CameraView();
+  const roadCamera = new RoadCamera();
   const trackScroll = new TrackScroll();
   const lead = new LeadAnnouncer();
   let flow: ArenaFlow = 'Ready';
@@ -382,6 +385,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     /** Ruling (1): the lion dance's place, the finish burst's start (ms since the race's first finish began) and still. */
     market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false, fireworks: 0 },
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
+    /** WI-20261225-03 FR-367: the rings drawn on the slanted road this frame, at the runner's feet. */
+    rings: [] as { kind: 'leader' | 'followed'; x: number; y: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
     /** WI-20261223-03: the race's course factor and the leader's position, min(pos(top10[0]), 1), this frame. */
@@ -600,6 +605,31 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
   };
 
+  /** WI-20261225-03 FR-360: the slanted road under the runners, in place of the level track and its scenery. */
+  const drawRoad = (v: RoadView, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean): ReturnType<typeof drawScenery> => {
+    const c = theme.road!.colors;
+    const g = scene.scenery.clear();
+    const travel = trackScroll.at({ center: v.center, span: v.span / v.gap }, W) - v.at * W;
+    drawPlainRoad(g, travel, c);
+    drawLines(g, v, look, hex(c.ink), COLOR.signal);
+    const finish = lineAcross(1, v)[0]!;
+    const inView = finish.x > 0 && finish.x < W;
+    if (confetti && !reduced && inView) drawConfetti(g, finish.x, phaseMs, finish.y);
+    return { markers: [], plan: planJourney({ center: v.center, span: v.span / v.gap }, reduced, k), arches: inView ? [{ kind: 'finish', x: finish.x, y: finish.y }] : [], banners: [], sleigh: null };
+  };
+  /** FR-367: a golden ring under the leader from GO, a white one under a followed runner who is not the leader; both on an ink edge. */
+  const rings = new Map<'leader' | 'followed', Phaser.GameObjects.Image>();
+  const placeRing = (kind: 'leader' | 'followed', x: number, y: number, scale: number) => {
+    let ring = rings.get(kind);
+    if (!ring) {
+      const key = `road-ring-${kind}`;
+      if (!scene.textures.exists(key)) scene.textures.addCanvas(key, ringPicture(kind === 'leader' ? COLOR.signal : COLOR.white, theme.road!.colors.ink))?.setFilter(Phaser.Textures.FilterMode.LINEAR);
+      rings.set(kind, (ring = scene.add.image(0, 0, key).setDepth(1.5)));
+    }
+    ring.setPosition(x, y).setScale((RING_W * scale) / ring.width).setVisible(true);
+    trace.rings.push({ kind, x, y });
+  };
+
   /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */
   const loadPlaceholder = (delayMs: number): void => {
     residency
@@ -658,6 +688,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       motion.reset();
       animClock.reset();
       camera.reset();
+      roadCamera.reset();
       trackScroll.reset();
       lead.reset();
       measuredLeader = null;
@@ -714,7 +745,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const target = look === 'signal'
       ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, frameK).span }
       : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, frameK);
-    const stepped = camera.step(target, followed, dt, reduced, k);
+    // WI-20261225-03: the slanted road has its own camera; `view` is what its width shows, for the label and the bar
+    const roadStep = theme.road
+      ? roadCamera.step({ positions, leader, found: look === 'signal' || found === null || found >= n ? null : found, candidates: cands, finalStretch: flow === 'FinalStretch', k: frameK }, dt, reduced)
+      : null;
+    const roadView = roadStep && viewAt !== null ? { ...roadStep, center: viewAt } : roadStep;
+    const stepped = roadView ? { center: roadView.center, span: roadView.span / roadView.gap } : camera.step(target, followed, dt, reduced, k);
     const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
     trace.view = view;
     trace.k = k;
@@ -728,8 +764,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       stats.longestPanMs = Math.max(stats.longestPanMs, now - panStart.at - dt);
       panStart.at = -1;
     }
-    const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
-    const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H, n), scale);
+    const onRoad = roadView && Array.from({ length: n }, (_, l) => roadPoint(Math.max(0, positions[l] ?? 0), l, roadView));
+    const xOf = (l: number) => onRoad?.[l]?.x ?? screenX(pos(l), view, AREA.x0, AREA.w);
+    const footOf = (l: number) => onRoad?.[l]?.y ?? footY(l, H, n);
+    const boxAt = onRoad ? bodyBox : figureBox;
+    const box = (l: number, scale: number) => boxAt(xOf(l), footOf(l), scale);
     // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
     // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
     const zoomed = found !== null && found < n ? found : null;
@@ -771,7 +810,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // FR-96, A-374, BR-17: confetti from the first snapshot whose winner crossed, until Verification; none after a
       // random pick or a stop. The snapshot is read for the winner's method only (Q-06).
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
-      const { markers, plan, arches, banners, sleigh } = options.scenery === false
+      const { markers, plan, arches, banners, sleigh } = roadView && options.scenery !== false
+        ? drawRoad(roadView, reduced, look, options.scenePhase?.() ?? now, confetti)
+        : options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [], banners: [], sleigh: null })
         : drawSceneryAndLayers(view, reduced, look, options.scenePhase?.() ?? now, confetti, {
             // BR-50, FAQ Q-05: the market (and version 13's sleigh) read only these three snapshot fields
@@ -788,10 +829,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         dt,
         drawnByRank.map((l) => ({ lane: l, x: xOf(l), scale: (byLane.get(l) as { scale: number }).scale })),
         positions,
-        { anim: animOf, cut: true, reduced }, // x straight from the camera: the camera eases, and the draw rule saw these boxes
+        { anim: animOf, cut: true, reduced, slanted: !!roadView }, // x straight from the camera: the camera eases, and the draw rule saw these boxes
       );
       const movedBy = new Map(moved.map((m) => [m.lane, m]));
       const under = scene.under.clear();
+      for (const r of rings.values()) r.setVisible(false);
+      trace.rings = [];
       const shownStrips: { roleId: string; anim: Anim; msSinceFinishChange: number | null }[] = [];
       trace.shown = [];
       // Row 37 (Virgo, 2026-12-11, "Hold start line"): on the start line and in the countdown no runner shows until
@@ -827,14 +870,20 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const stillKey = mode.still > 0 && residency.isReady(keyOf(role.id, 'idle')) ? keyOf(role.id, 'idle') : null;
         const shownAnim = stillKey || residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
         shownStrips.push({ roleId: role.id, anim: texAnim(shownAnim), msSinceFinishChange: finishChange ? now - since : null });
-        const baseline = footY(d.lane, H, n);
+        const baseline = footOf(d.lane);
         const beat = (now - since) / (ANIM_MS[anim] * CYCLE); // victory and defeat play from their own start
         const by = stillKey ? pose(anim, anim === 'victory' ? beat % 1 : anim === 'defeat' ? Math.min(1, beat) : m.phase, reduced) : null;
         if (by) m.bob = by.lift * 2 * FIGURE.h * d.scale;
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
-        under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
-        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+        if (theme.road) {
+          const ink = hex(theme.road.colors.ink);
+          under.fillStyle(ink, 0.3).fillEllipse(m.x, baseline, 76 * d.scale, 20 * d.scale).fillStyle(ink, 0.4).fillEllipse(m.x, baseline, 52 * d.scale, 13 * d.scale);
+        } else under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
+        if (theme.road) {
+          if (!atStart && d.lane === leader) placeRing('leader', m.x, baseline, d.scale);
+          else if (d.lane === selected) placeRing('followed', m.x, baseline, d.scale);
+        } else if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
         if (by && stillKey) {
           const full = fullKeyOf(role.id, 'idle');
           sp.setTexture(d.scale === 1 && residency.isReady(full) ? full : stillKey).clearTint().setOrigin(0.5, STILL.feet / STILL.px);
@@ -862,7 +911,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
       const figures = pick.drawn.map((d) => {
         const m = movedBy.get(d.lane) as { x: number; bob: number };
-        return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H, n), d.scale) };
+        return { lane: d.lane, box: boxAt(m.x, footOf(d.lane), d.scale) };
       });
       const board = overlay.boardRect();
       // Q-08: no crown before GO; on the start line only a found runner carries the triangle.
@@ -870,7 +919,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const tagFollowed = atStart && selected === null ? null : marked;
       const kindOf = (l: number): TagKind => (l === tagLeader ? (l === tagFollowed ? 'both' : 'leader') : l === tagFollowed ? 'followed' : 'plain');
       // FR-113, FR-117: the key tags always carry the role line; ranks 1 to 10 (lanes 0 to 9 before GO) after the hold
-      const roleLines = new Set(options.roleLines === false ? [] : overlay.roleLanes(atStart, snap.top10, n, now));
+      const roleLines = new Set(options.roleLines === false || theme.road ? [] : overlay.roleLanes(atStart, snap.top10, n, now));
       if (options.roleLines !== false) for (const k of [tagLeader, tagFollowed]) if (k !== null) roleLines.add(k);
       const tags = layoutTags({
         figures,
@@ -881,6 +930,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         roleLines,
         area: AREA_BOX,
         avoid: board ? [board] : [],
+        above: !!theme.road,
         rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: only a theme with ornaments
       });
       trace.tags = tags;
@@ -926,7 +976,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         if (stats.packSpreadAt90 < 0 && at(leader) >= 0.9) stats.packSpreadAt90 = gap;
       }
 
-      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H, n), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
+      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: boxAt(movedBy.get(d.lane)!.x, footOf(d.lane), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -1054,7 +1104,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       residency.reset();
     },
     setTheme(t) {
-      const sameArt = t.id === theme.id && t.stills === theme.stills;
+      const sameArt = t.id === theme.id && t.stills === theme.stills && t.road === theme.road;
       const names = !!(t.locNames || theme.locNames);
       if (!sameArt && theme.ornament && !t.ornament) scene.land.clear();
       theme = t; // A-614: a copy with parts switched off keeps its art, so only the parts change
@@ -1065,6 +1115,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       road = hex(t.colors.road);
       residency.reset();
       setMode();
+      overlay.setRoad(!!t.road);
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
       root.toggleAttribute('data-ui-ornament', !!t.ornament); // FR-300, A-796: the banner's lowered-horizon place (arena.css)

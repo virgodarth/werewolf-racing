@@ -30,6 +30,16 @@ describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
     expect(edge!.x + size.w / 2).toBeLessThanOrEqual(30 + 12);
   });
 
+  it('WI-20261225-03 FR-372: `above`: every tag centred over the head with no pointer, still clear of the ranked list', () => {
+    const board = { x0: 1053, y0: 56, x1: 1269, y1: 290 };
+    const tags = layoutTags({ figures: [fig(3, 400, 300), fig(4, 700, 400), fig(5, 1100, 250)], order: [3, 4, 5], leader: 3, followed: 4, size: () => size, area: AREA, above: true, avoid: [board] });
+    for (const [lane, x, foot] of [[3, 400, 300], [4, 700, 400]] as const) {
+      const t = tags.find((q) => q.lane === lane)!;
+      expect([t.x + t.w / 2, t.y + t.h, t.w, t.pointer]).toEqual([x, foot - 52 - 4, size.w, null]);
+    }
+    expect(tags.find((t) => t.lane === 5)!.hidden).toBe(true);
+  });
+
   it('RV-FE-S3-01: no shown tag sits under the ranked list; the leader and followed tags move behind it, plain tags hide', () => {
     const board = { x0: 1053, y0: 56, x1: 1269, y1: 290 };
     const hits = (t: { x: number; y: number; w: number; h: number }) => t.x < board.x1 && board.x0 < t.x + t.w && t.y < board.y1 && board.y0 < t.y + t.h;

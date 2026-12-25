@@ -167,6 +167,8 @@ export interface TagInput {
   avoid?: readonly Box[];
   /** WI-20261223-02 FR-301: the nudge, hide and hold rule (only a theme with ornaments has it); without it a crowded tag hides, as shipped. */
   rule?: TagRule;
+  /** WI-20261225-03 FR-372 (the race picture): every tag centred above the head, with no pointer. */
+  above?: boolean;
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -184,7 +186,8 @@ interface Spot {
  * Behind (left of) the figure at 55% of its height; above the head if that leaves the area; inside the area. A key
  * tag's pointer adds 8 px at 1080p to the side that faces the figure: the width behind, the height above (FR-111).
  */
-function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean): Spot {
+function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean, above = false): Spot {
+  if (above) return { x: clamp((f.box.x0 + f.box.x1 - w) / 2, area.x0, area.x1 - w), y: clamp(f.box.y0 - GAP - h, area.y0, area.y1 - h), w, h, pointer: null };
   const p = ptr ? TAG_POINTER : 0;
   const figH = f.box.y1 - f.box.y0;
   // RV-UX-Sb-01: a figure at or past the right edge keeps its tag inside the area
@@ -245,7 +248,7 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       continue;
     }
     const full = input.size(lane, false, role);
-    let spot = place(f, full.w, full.h, area, always);
+    let spot = place(f, full.w, full.h, area, always, input.above);
     let { x, y, w, h } = spot;
     let box = { x0: x, y0: y, x1: x + w, y1: y + h };
     const under = covered(box);
@@ -273,14 +276,14 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       // FR-116: a crowded plain tag first drops its role line
       role = false;
       const one = input.size(lane, false, false);
-      spot = place(f, one.w, one.h, area, false);
+      spot = place(f, one.w, one.h, area, false, input.above);
       ({ x, y, w, h } = spot);
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
     if (!always && (shown.some((s) => hit(s, box)) || covered(box))) {
       // row 36: where crowded, try the small size before hiding
       const sm = input.size(lane, true, false);
-      spot = place(f, sm.w, sm.h, area, false);
+      spot = place(f, sm.w, sm.h, area, false, input.above);
       ({ x, y, w, h } = spot);
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
       small = true;

@@ -231,6 +231,7 @@ export class Overlay {
   private options: number[] = [];
   private active = 0;
   private enabled = false;
+  private road = false;
 
   constructor(
     parent: HTMLElement,
@@ -716,6 +717,12 @@ export class Overlay {
     this.tagParts.set(t, parts);
   }
 
+  /** WI-20261225-03 FR-372: under a theme with the slanted road a tag carries no runner number (screen readers still hear it). */
+  setRoad(on: boolean): void {
+    this.road = on;
+    this.tagWidth.clear();
+  }
+
   /** What a tag shows: the runner number (lane + 1, display only, FR-101) and the icons on key tags only. */
   tagContent(snap: Snapshot, lane: number, kind: TagKind, small: boolean, withRole = false): TagContent {
     const s = this.strings;
@@ -726,7 +733,7 @@ export class Overlay {
     // FR-114, A-420: the registry role the arena already holds, by the snapshot's roleId, in the UI language
     const r = withRole && !small ? this.roles.get(snap.participants[lane]?.roleId ?? '') : undefined;
     const role = r ? roleText(this.lang === 'vi' ? r.name_vi : r.name_en) : '';
-    return { kind, small, num: kind === 'plain' ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr, role };
+    return { kind, small, num: kind === 'plain' || this.road ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr, role };
   }
 
   private fillTag(t: HTMLElement, c: TagContent): void {

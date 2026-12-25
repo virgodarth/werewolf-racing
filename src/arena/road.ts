@@ -2,7 +2,7 @@
 // into stage px, for runners, lines and signs alike, so nobody can seem to cross early; and the road's own camera. Reads
 // positions and lane numbers only (BR-70).
 import { ease, PAN_MS, SPAN_TAU_MS, stretchTightens, viewTarget } from './camera';
-import { depthIndex, rowOf } from './draw';
+import { depthIndex, rowOf, SCALE_CELL, type Box } from './draw';
 
 const W = 1280;
 /**
@@ -33,11 +33,16 @@ export interface RoadView {
 
 /** 0 to 1 inside the lane's row, from the lane alone. */
 const depth = (lane: number): number => (depthIndex(lane) + 0.5) / ROAD.depths;
-/** Px to the left of the middle row's middle. */
-const slantOf = (lane: number): number => ROAD.slant * (rowOf(lane) + depth(lane) - 2.5);
-
-/** Stage x of a place along the course at the lane's own depth: the lines and signs use it too. */
-export const lineX = (pos: number, lane: number, v: RoadView): number => W * (v.at + ((pos - v.center) * v.gap) / v.span) - slantOf(lane);
+/** Stage x of a place along the course `across` rows down the road (0 the far edge, 5 the near one). */
+const acrossX = (pos: number, across: number, v: RoadView): number => W * (v.at + ((pos - v.center) * v.gap) / v.span) - ROAD.slant * (across - 2.5);
+/** The same at the lane's own depth. */
+export const lineX = (pos: number, lane: number, v: RoadView): number => acrossX(pos, rowOf(lane) + depth(lane), v);
+/** Where a line across the road at `pos` meets the far edge, the row lines and the near edge, back to front. */
+export const lineAcross = (pos: number, v: RoadView): { x: number; y: number }[] =>
+  ROAD.lines.map((y, i) => {
+    const x = acrossX(pos, i, v);
+    return { x, y: y + ROAD.slope * x };
+  });
 
 /** The foot of the lane's runner. Past the line it slows from its own speed to a stop. */
 export function roadPoint(pos: number, lane: number, v: RoadView): { x: number; y: number } {
@@ -54,13 +59,19 @@ export function roadPoint(pos: number, lane: number, v: RoadView): { x: number; 
  */
 export function gapFor(positions: readonly number[], v: Omit<RoadView, 'gap'>): number {
   const most = positions.map((p, lane) => {
-    const x = W * v.at - slantOf(lane);
+    const x = lineX(v.center, lane, { ...v, gap: 1 });
     const d = (W * (Math.min(1, p) - v.center)) / v.span;
     return d === 0 ? Infinity : ((d < 0 ? 1 : W - 1) - x) / d; // 1 px inside, so rounding never drops the last one
   });
   const last = most.sort((a, b) => b - a)[Math.ceil(KEEP * most.length) - 1] ?? GAP_MAX;
   return Math.max(1, Math.min(GAP_MAX, last));
 }
+
+/** The runner's body box, feet on (x, y); `scale` as draw.ts has it: 0.5 in the race, 1 for a found runner. */
+export const bodyBox = (x: number, y: number, scale: number): Box => {
+  const k = scale / SCALE_CELL;
+  return { x0: x - (FIGURE.w * k) / 2, y0: y - FIGURE.h * k, x1: x + (FIGURE.w * k) / 2, y1: y };
+};
 
 export interface RoadCameraInput {
   positions: readonly number[];

@@ -58,6 +58,13 @@ describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
     return { m, out };
   }
 
+  it('WI-20261225-03 FR-361: on the slanted road a runner keeps its own x ahead of the one ranked above; on the level track it is held', () => {
+    const drawn = [{ lane: 0, x: 100, scale: 0.5 }, { lane: 1, x: 140, scale: 0.5 }];
+    const opts = { anim: () => 'run' as const, cut: true, reduced: false };
+    expect(new Motion().step(16, drawn, [0.5, 0.49], opts).map((o) => o.x)).toEqual([100, 100]);
+    expect(new Motion().step(16, drawn, [0.5, 0.49], { ...opts, slanted: true }).map((o) => o.x)).toEqual([100, 140]);
+  });
+
   it('WI-20261225-03 FR-354: a still\'s phase runs from 0 to 1 a cycle, 640 ms at base speed, each lane from its own start', () => {
     const m = new Motion();
     const lanes = Array.from({ length: 200 }, (_, lane) => ({ lane, x: 0, scale: 0.5 }));

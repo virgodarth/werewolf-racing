@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gapFor, lineX, roadPoint, ROAD, type RoadView } from './road';
+import { bodyBox, gapFor, lineAcross, lineX, roadPoint, ROAD, type RoadView } from './road';
 import { depthIndex, rowOf } from './draw';
 import source from './road.ts?raw';
 
@@ -55,6 +55,23 @@ describe('the road (WI-20261225-03 AC-FE-04, FR-360, FR-361)', () => {
     const d = 1e-5;
     const speed = (p: number) => (roadPoint(p + d, 3, v).x - roadPoint(p, 3, v).x) / d;
     expect(speed(1) / speed(1 - d)).toBeCloseTo(1, 2);
+  });
+
+  it('a line across the road meets every row at the place its runners cross it, and runs down the slope', () => {
+    const v = view({ center: 1, at: 0.5 });
+    const p = lineAcross(1, v);
+    expect(p.map((q) => Math.round(q.x))).toEqual([753, 708, 663, 618, 573, 528]); // 45 px a row about the middle row's middle
+    for (const [i, q] of p.entries()) expect(y0(q)).toBeCloseTo(ROAD.lines[i]!, 6);
+    for (const l of lanes) {
+      const x = roadPoint(1, l, v).x;
+      expect(x).toBeLessThan(p[rowOf(l)]!.x);
+      expect(x).toBeGreaterThan(p[rowOf(l) + 1]!.x);
+    }
+  });
+
+  it('the body box stands on the feet: 35 x 54 px, twice that for a found runner', () => {
+    expect(bodyBox(100, 200, 0.5)).toEqual({ x0: 100 - 17.55, y0: 146, x1: 100 + 17.55, y1: 200 });
+    expect(bodyBox(100, 200, 1).y0).toBe(92);
   });
 
   it('reads no role, name, time or randomness (BR-70)', () => {

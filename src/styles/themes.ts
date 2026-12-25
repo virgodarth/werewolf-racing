@@ -100,6 +100,14 @@ export interface PartSwitches {
 export type WordKey = 'setup_title' | 'deal' | 'podium' | 'race_again' | 'new_race';
 export type Wording = Record<'en' | 'vi', Record<WordKey, string>>;
 
+/** WI-20261225-03 (design spec "Tokens"): what the slanted road needs besides its geometry (road.ts). */
+export interface RoadLook {
+  /** The folder of the scene pieces (road-scene.ts). */
+  scene: string;
+  /** The plain road, drawn where a piece is missing, and the posts, shadows and ring edges. */
+  colors: { sky: string; grass: string; stone: string; kerb: string; line: string; ink: string };
+}
+
 export interface Theme {
   id: string;
   label: { en: string; vi: string };
@@ -138,7 +146,7 @@ export interface Theme {
   /** WI-20261225-03 FR-350: the folder of one still a role, moved by code (pose.ts); null keeps the strips of 8 frames. */
   stills: string | null;
   /** WI-20261225-03 FR-360, FR-365: the slanted road and the folder of its scene pieces; null keeps the level track. */
-  road: { scene: string } | null;
+  road: RoadLook | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
@@ -157,7 +165,12 @@ const NORMAL: Theme = {
   decorColors: null,
   tagRim: false,
   ...NONE,
-  stills: 'art/themes/normal', // WI-20261225-03 kill switch: null here, and road, draw the old look
+  // WI-20261225-03 kill switch: null in both draws the old look
+  stills: 'art/themes/normal',
+  road: {
+    scene: 'art/themes/normal/scene',
+    colors: { sky: '#12142A', grass: '#1B2530', stone: '#3A4258', kerb: '#6B7488', line: '#A9B2C6', ink: '#14101C' },
+  },
 };
 
 /** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */

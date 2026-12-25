@@ -1,5 +1,5 @@
 // WI-20261225-03: Normal's look, on. The cases that expect the Normal of the records on `main` open with lookOff()
-// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas.
+// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { app, evidence, flowIs, names, openApp, raceToPodium, startButton, toReady } from './app-helpers';
@@ -236,5 +236,131 @@ test.describe('canvas (AC-FE-03, DRV-03)', () => {
     await flowIs(page, 'Ready', 10_000);
     await expect.poll(() => canvasNow(page)).toEqual(SMALL);
     await expect(root(page)).toHaveAttribute('data-held', 'false', { timeout: 30_000 });
+  });
+});
+
+interface Shown { lane: number; anim: string; x: number; row: number; bob: number; scale: number; footY: number }
+interface Look { shown: Shown[]; followed: number | null; leaderPos: number; rings: { kind: 'leader' | 'followed'; x: number; y: number }[]; tags: { lane: number; x: number; y: number; w: number; h: number; hidden: boolean; kind: string; role: boolean }[] }
+interface Race { state: string; positions: number[]; crossedAtMs: (number | null)[]; places: { place: number; lane: number; method: string }[] }
+/** One frame of the arena page: what it drew, and the race it drew. */
+const now = (page: Page) => page.evaluate(() => ({ t: window.__arenaTest!.trace(), r: window.__arenaTest!.race() })) as Promise<{ t: Look; r: Race }>;
+/** The arena page on Playwright's clock, so each sampled moment is the same on every run. */
+async function paused(page: Page, query: string): Promise<void> {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await harness(page, query);
+}
+async function until(page: Page, done: (f: { t: Look; r: Race }) => boolean, ms = 100): Promise<{ t: Look; r: Race }> {
+  for (let t = 0; t < 80_000; t += ms) {
+    const f = await now(page);
+    if (done(f)) return f;
+    await page.clock.runFor(ms);
+  }
+  throw new Error('the awaited moment never came');
+}
+const best = (r: Race) => r.positions.map((_, l) => l).sort((a, b) => (r.crossedAtMs[a] ?? Infinity) - (r.crossedAtMs[b] ?? Infinity) || r.positions[b]! - r.positions[a]! || a - b);
+const shownTags = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-testid=name-tag]:not([hidden])')].map((t) => {
+      const text = (q: string) => (t.querySelector(q)!.getClientRects().length ? t.querySelector(q)!.textContent! : '');
+      const icon = (k: string) => t.querySelector(`[data-icon=${k}]`)!.getClientRects().length > 0;
+      return { lane: Number(t.dataset.lane), name: text('.ar-tag-name'), num: text('.ar-tag-num'), role: text('.ar-tag-role'), crown: icon('crown'), triangle: icon('triangle') };
+    }),
+  );
+
+test.describe('race on the road (AC-FE-06)', () => {
+  test.beforeEach(({}, info) => info.setTimeout(180_000));
+
+  test('race: 200 runners on the slanted road, lower feet in front; the leader at 60 to 70% with a golden ring; names only, crown, triangle and role on the leader', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await paused(page, 'n=200');
+    expect((await now(page)).t.rings).toEqual([]); // none before GO
+    for (const t of await shownTags(page)) expect([t.num, t.role, t.crown, t.triangle], 'before GO a name alone').toEqual(['', '', false, false]);
+    for (const at of [0.1, 0.45, 0.8]) {
+      const { t, r } = await until(page, (f) => f.t.leaderPos >= at);
+      const lead = best(r)[0]!;
+      const feet = t.shown.map((s) => s.footY);
+      expect(feet, 'painted back to front').toEqual([...feet].sort((a, b) => a - b));
+      const me = t.shown.find((s) => s.lane === lead)!;
+      const along = (me.x + 45 * (me.row - 2)) / 1280; // half a row of slant is left, 1.8% of the width
+      expect(along).toBeGreaterThan(0.6 - 0.018);
+      expect(along).toBeLessThan(0.7 + 0.018);
+      expect(t.rings).toEqual([{ kind: 'leader', x: me.x, y: me.footY }]);
+      const tags = await shownTags(page);
+      expect(tags.length).toBeGreaterThan(10);
+      for (const tag of tags) {
+        expect([tag.num, tag.crown, tag.triangle, tag.role !== '']).toEqual(tag.lane === lead ? ['', true, true, true] : ['', false, false, false]);
+        const placed = t.tags.find((x) => x.lane === tag.lane)!;
+        const s = t.shown.find((x) => x.lane === tag.lane)!;
+        expect(Math.abs(placed.x + placed.w / 2 - s.x), 'the tag is over its runner').toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test('race: a found runner is twice the size at 40 to 60% with a white ring, triangle and role; the leader keeps its ring and crown; the bar shows both', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await paused(page, 'n=200&find=60');
+    const { t, r } = await until(page, (f) => f.t.leaderPos >= 0.3);
+    const lead = best(r)[0]!;
+    const found = t.followed!;
+    expect(found).not.toBe(lead);
+    const me = t.shown.find((s) => s.lane === found)!;
+    expect(me.scale).toBe(1);
+    expect(t.shown.filter((s) => s.scale === 1)).toHaveLength(1);
+    expect(Math.abs((me.x + 45 * (me.row - 2)) / 1280 - 0.5)).toBeLessThanOrEqual(0.1);
+    expect(t.rings).toContainEqual({ kind: 'followed', x: me.x, y: me.footY });
+    const leader = t.shown.find((s) => s.lane === lead);
+    expect(t.rings.filter((x) => x.kind === 'leader')).toEqual(leader ? [{ kind: 'leader', x: leader.x, y: leader.footY }] : []);
+    for (const tag of await shownTags(page)) expect([tag.num, tag.crown, tag.triangle, tag.role !== '']).toEqual(['', tag.lane === lead, tag.lane === found, tag.lane === lead || tag.lane === found]);
+    await expect(page.getByTestId('strip-pin')).toHaveText(String(found + 1));
+    await expect(page.getByTestId('leader-pct')).toContainText('%');
+  });
+
+  test('race: every runner is on the finish line when it crosses, and has stopped within 15% of the width', async ({ page }) => {
+    await paused(page, 'n=60');
+    await until(page, (f) => f.t.leaderPos >= 0.99);
+    const last = new Map<number, number>();
+    const crossed = new Map<number, number>();
+    for (let i = 0; i < 400 && crossed.size < 20; i++) {
+      const { t, r } = await now(page);
+      for (const s of t.shown) {
+        // the line in this runner's row once the camera holds, to half a row of slant
+        const line = 640 - 45 * (s.row - 2);
+        if (r.crossedAtMs[s.lane] === null) expect(s.x, `lane ${s.lane} before it crossed`).toBeLessThan(line + 22.5 + 12);
+        else if (!crossed.has(s.lane)) {
+          crossed.set(s.lane, s.x);
+          expect(Math.abs(s.x - line), `lane ${s.lane} at its crossing`).toBeLessThanOrEqual(22.5 + 2 * Math.abs(s.x - (last.get(s.lane) ?? s.x)) + 12);
+        }
+        last.set(s.lane, s.x);
+      }
+      await page.clock.runFor(17);
+    }
+    expect(crossed.size).toBeGreaterThan(3);
+    await page.clock.runFor(4_000);
+    const a = (await now(page)).t.shown;
+    await page.clock.runFor(300);
+    const b = (await now(page)).t.shown;
+    for (const [lane, x] of crossed) {
+      const [p, q] = [a, b].map((f) => f.find((s) => s.lane === lane));
+      if (!p || !q) continue;
+      expect(p.x - x).toBeLessThanOrEqual(0.15 * 1280);
+      expect(Math.abs(q.x - p.x)).toBeLessThan(1);
+    }
+  });
+
+  test('race: places, winner and every engine call are the same as under Christmas on the same seed (BR-70)', async ({ browser, baseURL }) => {
+    const run = async (query: string) => {
+      const ctx = await browser.newContext({ baseURL });
+      const page = await ctx.newPage();
+      await paused(page, `n=60&freeze=1&log=1&${query}`);
+      for (let t = 0; t < 70_000; t += 2000) await page.clock.runFor(2000);
+      const { r } = await now(page);
+      const log = await page.evaluate(() => window.__arenaTest!.log());
+      await ctx.close();
+      return { places: r.places, crossed: r.crossedAtMs, log };
+    };
+    const look = await run('theme=normal');
+    expect(look.places).toHaveLength(3);
+    expect(look).toEqual(await run('theme=christmas'));
   });
 });
