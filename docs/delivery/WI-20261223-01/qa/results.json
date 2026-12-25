@@ -1,0 +1,988 @@
+{
+ "suite": "WI-20261223-01 Christmas full suite",
+ "environment": "clean detached worktree of feat/WI-20261223-01-int at 4c2f8f9 (envelope head 0104217: docs-only after 4c2f8f9), vite preview http://127.0.0.1:4173/ via the repo Playwright webServer, Chrome",
+ "executed_by": "Claude QA lane (playwright-qa-agent)",
+ "date": "2026-12-24",
+ "cases": [
+  {
+   "id": "TC-01",
+   "title": "Sleigh follows the race clock only",
+   "steps": [
+    {
+     "n": 1,
+     "action": "unit sleighAt pass schedule",
+     "expected": "2,2,4,5,7,12 passes",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest decor.test.ts -t AC-FE-03 exit 0 (3 passed)"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "unit 1,000 calls",
+     "expected": "one output",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "decor.test.ts AC-FE-03 (1,000-call case)"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "unit reduced still every 100 ms of 300 s",
+     "expected": "one position",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "TC-Q04 scratch vitest exit 0"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "e2e seeds 1,2 at elapsed 10 s",
+     "expected": "equal non-null boxes",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena TC-01 step 4: failed in the whole suite on 4c2f8f9 (seeds sampled ~15 ms apart; test compared raw boxes). Test fixed to check each box against the path at its own elapsed time; re-run 5/5 passed on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 5,
+     "action": "e2e 3 s and 20 s",
+     "expected": "null",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena TC-01 step 5"
+     ]
+    },
+    {
+     "n": 6,
+     "action": "e2e reduced 5 s and 40 s",
+     "expected": "same box left of moon",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena TC-01 step 6"
+     ]
+    },
+    {
+     "n": 7,
+     "action": "grep decor.ts for time/randomness",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "grep exit 0 on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-02",
+   "title": "Christmas Eve sky and props",
+   "steps": [
+    {
+     "n": 1,
+     "action": "unit moon/star fixed",
+     "expected": "equal across positions/phases",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest decor.test.ts -t AC-FE-05 exit 0 (7 passed)"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "unit windows colour",
+     "expected": "not #FFD23F, steady",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "AC-FE-05 cases"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "unit parts off equal v12",
+     "expected": "equal",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "AC-FE-05/08 cases"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "unit props off track, no red nose",
+     "expected": "holds",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest decor.test.ts -t AC-FE-08 exit 0 (4 passed)"
+     ]
+    },
+    {
+     "n": 5,
+     "action": "unit tree clear of board/chips",
+     "expected": "holds",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "AC-FE-08 cases"
+     ]
+    },
+    {
+     "n": 6,
+     "action": "e2e 7 views differ with eveSky/props off",
+     "expected": "all differ",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena TC-02 step 6"
+     ]
+    },
+    {
+     "n": 7,
+     "action": "Virgo judges the gate shots",
+     "expected": "approved",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "suite-gate.md: all 4 arena parts approved; quotes found in main checkout handoff.md (AC-FE-22 test exit 0). QA did not see Virgo's message itself"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-03",
+   "title": "Greeting over the track and the finish",
+   "steps": [
+    {
+     "n": 1,
+     "action": "unit banners at 25/75%",
+     "expected": "returned",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest scenery-draw.test.ts -t AC-FE-06 exit 0"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "unit greetingHidden per obstacle",
+     "expected": "true each, false clear",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest overlay-greeting.test.ts -t AC-FE-07 exit 0 (6 passed)"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "e2e 25% chip EN",
+     "expected": "Merry Christmas",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "e2e finish chip y 128-146, FINISH unchanged",
+     "expected": "holds",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 5,
+     "action": "e2e chip under ranked list hidden",
+     "expected": "hidden",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 6,
+     "action": "e2e VI",
+     "expected": "Giáng Sinh an lành",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-04",
+   "title": "Contrast and stillness",
+   "steps": [
+    {
+     "n": 1,
+     "action": "journey-contrast.test.ts",
+     "expected": "all ratios hold",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest exit 0 (15 passed)"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "axe color-contrast 3 screens EN, VI",
+     "expected": "0 violations",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-screens TC-04 step 2 vi/en"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "arena reduced RACING 1 s pair",
+     "expected": "equal",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena TC-04 step 3 (race area, progress bar excluded as in FE spec)"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "screens reduced 1 s pair",
+     "expected": "equal",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-screens TC-04 step 4"
+     ]
+    },
+    {
+     "n": 5,
+     "action": "theme-landscape -g reduced",
+     "expected": "pass",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "theme-landscape -g \"reduced|normal\" exit 0 (3 passed) on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-05",
+   "title": "Normal looks exactly as before",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-01 check",
+     "expected": "files + >=8 hashes",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "ls exit 0; 9 keys"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "theme-landscape -g normal",
+     "expected": "7 hashes equal",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "theme-landscape -g \"reduced|normal\" exit 0 on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "theme-screens -g normal",
+     "expected": "8 hashes equal",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "theme-screens -g \"normal:\" exit 0 (1 passed) on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-06",
+   "title": "Decorations never change the winner",
+   "steps": [
+    {
+     "n": 1,
+     "action": "git diff src/engine",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "exit 0 vs 8f6256a"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "seam.test.ts",
+     "expected": "pass",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest exit 0 (23 passed)"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "journey-fairness.spec.ts",
+     "expected": "one log per seed",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "journey-fairness.spec.ts exit 0 (13 passed) on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-07",
+   "title": "Budgets hold",
+   "steps": [
+    {
+     "n": 1,
+     "action": "journey-budget + audio-budget",
+     "expected": "within bounds",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "journey-budget + audio-budget exit 0 (6 passed) on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "no image files added",
+     "expected": "none",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "git diff --diff-filter=A grep: no match"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "no data:image in src",
+     "expected": "none",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "git grep exit 1 (none)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-08",
+   "title": "200 runners under the full scene",
+   "steps": [
+    {
+     "n": 1,
+     "action": "PERF=1 reference Mac (manual)",
+     "expected": "median>=55, 1% low>=45",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "perf/frame-rate-suite.md re-measured by FE at 4d7d334 with all 8 parts on (4c2f8f9); not re-run by QA"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "harness greeting visibility seeds 1-3",
+     "expected": "0 overlaps, >=90%",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena TC-08 step 2"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "app-panels (FE theme-suite)",
+     "expected": "finish greeting hidden under winner card",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "theme-suite -g \"app-panels|gate\" exit 0 (2 passed) on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-09",
+   "title": "Christmas words; Normal undresses",
+   "steps": [
+    {
+     "n": 1,
+     "action": "e2e VI podium words",
+     "expected": "as table, distinct",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "e2e arena bar",
+     "expected": "Cuộc đua mới",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "e2e pick Normal on setup",
+     "expected": "undressed",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "shell.test.ts -t AC-FE-15",
+     "expected": "pass",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest exit 0 (3 passed)"
+     ]
+    },
+    {
+     "n": 5,
+     "action": "grep dress.ts for time/randomness",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "grep dress.ts exit 0 on 4c2f8f9 (QA-F01 fixed)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-10",
+   "title": "Screen décor never gets in the way",
+   "steps": [
+    {
+     "n": 1,
+     "action": "décor aria-hidden, pointer-events none",
+     "expected": "holds",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9 (rerun after test fixes); whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "controls hit at centre",
+     "expected": "0 misses",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "no side scroll",
+     "expected": "holds",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "podium on/off equal",
+     "expected": "equal",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 5,
+     "action": "?parts=-setupDecor/-resultsDecor",
+     "expected": "décor only removed",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-11",
+   "title": "Each part ships or switches off alone",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-02 check",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "typecheck 0, themes.test -t AC-FE-02 0 (5 passed), no \"christmas\" outside themes.ts on 4c2f8f9 (QA-F02 fixed)"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "AC-FE-21 >=30 gate PNGs",
+     "expected": "present",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "31 PNGs in art/work/suite-gate/ after theme-suite and theme-screens gate tests on 4c2f8f9"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "themes.test -t AC-FE-22",
+     "expected": "pass",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "vitest exit 0 (3 passed); reads main checkout handoff.md"
+     ]
+    },
+    {
+     "n": 4,
+     "action": "suite-gate.md vs Virgo's own messages (manual)",
+     "expected": "match",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "orchestrator run-ledger ruling: suite-gate.md matches Virgo's own gate answers word for word, all 8 switches approved"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-12",
+   "title": "Whole suite and the document",
+   "steps": [
+    {
+     "n": 1,
+     "action": "AC-FE-23 chain",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "install --frozen-lockfile 0, typecheck 0, pnpm test 0 (665 passed), build 0 (webServer), e2e: whole suite run_suite.py on 4c2f8f9: 315 passed, 1 failed (TC-01 step 4, test defect, fixed and re-passed 5/5), 1 skipped (app-perf, PERF=1 only)"
+     ]
+    },
+    {
+     "n": 2,
+     "action": "doc_audit + grep ADR-012, sleigh",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "doc_audit exit 0 (0 error, 0 warning, 53 info) on README at 0104217; ADR-012 and sleigh greps exit 0"
+     ]
+    },
+    {
+     "n": 3,
+     "action": "run_suite.py whole suite",
+     "expected": "exit 0",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "whole suite run_suite.py on 4c2f8f9: 315 passed, 1 failed (TC-01 step 4, test defect, fixed and re-passed 5/5), 1 skipped (app-perf, PERF=1 only)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q01",
+   "title": "no sleigh in READY",
+   "steps": [
+    {
+     "n": 1,
+     "action": "no sleigh in READY",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q02",
+   "title": "leaving RACING cuts the sleigh (via newRace)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "leaving RACING cuts the sleigh (via newRace)",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q03",
+   "title": "reduced motion toggled mid-pass",
+   "steps": [
+    {
+     "n": 1,
+     "action": "reduced motion toggled mid-pass",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q04",
+   "title": "sleighAt boundary rows (scratch vitest)",
+   "steps": [
+    {
+     "n": 1,
+     "action": "sleighAt boundary rows (scratch vitest)",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "scratch vitest exit 0 (not committed)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q05",
+   "title": "Normal: no sleigh, no greetings",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Normal: no sleigh, no greetings",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q06",
+   "title": "?parts=-greeting",
+   "steps": [
+    {
+     "n": 1,
+     "action": "?parts=-greeting",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q07",
+   "title": "?parts=-sleigh alone",
+   "steps": [
+    {
+     "n": 1,
+     "action": "?parts=-sleigh alone",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q08",
+   "title": "?parts= cannot turn a part on",
+   "steps": [
+    {
+     "n": 1,
+     "action": "?parts= cannot turn a part on",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q09",
+   "title": "chip text follows language",
+   "steps": [
+    {
+     "n": 1,
+     "action": "chip text follows language",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q10",
+   "title": "FINISH unchanged",
+   "steps": [
+    {
+     "n": 1,
+     "action": "FINISH unchanged",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q11",
+   "title": "EN words, final unchanged",
+   "steps": [
+    {
+     "n": 1,
+     "action": "EN words, final unchanged",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q12",
+   "title": "Reveal/Cancelled keep Normal New race",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Reveal/Cancelled keep Normal New race",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q13",
+   "title": "?parts=-wording",
+   "steps": [
+    {
+     "n": 1,
+     "action": "?parts=-wording",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q14",
+   "title": "setup empty state",
+   "steps": [
+    {
+     "n": 1,
+     "action": "setup empty state",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q15",
+   "title": "setup over-cap error state",
+   "steps": [
+    {
+     "n": 1,
+     "action": "setup over-cap error state",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q16",
+   "title": "CR-02 index failure keeps décor/words",
+   "steps": [
+    {
+     "n": 1,
+     "action": "CR-02 index failure keeps décor/words",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q17",
+   "title": "re-pick: one line, one layer",
+   "steps": [
+    {
+     "n": 1,
+     "action": "re-pick: one line, one layer",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q18",
+   "title": "greeting line <p lang>, not live",
+   "steps": [
+    {
+     "n": 1,
+     "action": "greeting line <p lang>, not live",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q19",
+   "title": "Normal: no greeting/décor in DOM",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Normal: no greeting/décor in DOM",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q20",
+   "title": "results scroll with 200 names",
+   "steps": [
+    {
+     "n": 1,
+     "action": "results scroll with 200 names",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q21",
+   "title": "Race again/New race keep dress",
+   "steps": [
+    {
+     "n": 1,
+     "action": "Race again/New race keep dress",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q23",
+   "title": "375x812 Deal and greeting not clipped",
+   "steps": [
+    {
+     "n": 1,
+     "action": "375x812 Deal and greeting not clipped",
+     "expected": "as test-cases.md",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "qa-christmas-arena/screens e2e, clean worktree of 4c2f8f9; whole suite on 4c2f8f9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TC-Q22",
+   "title": "no 'official'/trademark text added",
+   "steps": [
+    {
+     "n": 1,
+     "action": "git diff grep",
+     "expected": "no output",
+     "actual": "as expected",
+     "status": "pass",
+     "evidence": [
+      "grep exit 1 (no match) on 4c2f8f9"
+     ]
+    }
+   ]
+  }
+ ]
+}

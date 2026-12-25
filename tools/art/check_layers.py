@@ -49,9 +49,8 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent))
 import sheet_prompt as sp  # noqa: E402
 
-REF = next((r / "docs/delivery/WI-20261223-02/design/reference" for r in (sp.REPO, sp.MAIN)
-            if (r / "docs/delivery/WI-20261223-02/design/reference").is_dir()),
-           sp.REPO / "docs/delivery/WI-20261223-02/design/reference")
+# the plate and mockup as committed in 383bac2 (ruling: never the untracked docs/delivery copy)
+REF = sp.REPO / "docs/discovery/werewolf-chase/design/wi-20261223-02/reference"
 REFERENCES = ("virgo-tet-market-plate.webp", "virgo-tet-market-mockup.webp")
 # 1080p bands at the lowered horizon (FR-262, FR-300, design spec 2.1): far 72 to 210, mid 108 to 272 (its art reaches the
 # track behind the fence, run-ledger fence-gap ruling), fence 208 to 272 (64 px, ruling on OQ-1), near 928 to 984
@@ -235,7 +234,7 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
     if sc > SUN_CLOUDS_MAX:
         errs.append(f"anim parts sun and clouds are {sc} B together, over {SUN_CLOUDS_MAX}")
     if anim.is_dir():
-        errs += check_provenance(anim, exports / "anim" if exports else None)
+        errs += check_provenance(anim, exports)  # check_provenance adds the folder name (exports/anim/<name>.png)
     print(f"layers {layer_total} B, sheets {sheet_total} B, all {layer_total + sheet_total} B")
     for label, n, cap in (("layers", layer_total, caps["layers"]), ("sheets", sheet_total, caps["sheets"]),
                           ("all", layer_total + sheet_total, caps["all"])):

@@ -98,7 +98,7 @@ def brief(name: str, setting: str = "s1") -> str:
                  f"- **Plate.** {PLATE}", f"- **Text.** {TEXT}", f"- **Colours.** {COLOURS}", f"- **Anchors.** {ANCHORS}"]
     elif name in le.SHEETS:
         (w, h), frames = le.SHEETS[name]
-        subject, avoid = SHEET_NOTE[name]
+        subject, avoid = SHEET_NOTE[name.split("-")[0] if name.startswith("crowd") else name]  # crowd-2, crowd-3 share the crowd note
         size = (f"up to {w * 2} × {h * 2} px" if name.startswith("branch") else
                 f"{frames} equal cells of {w * 2} × {h * 2} px in one row, {w * 2 * frames} × {h * 2} px")
         lines = [f"# Artboard: anim {name}", "",

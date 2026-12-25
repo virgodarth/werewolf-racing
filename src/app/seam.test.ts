@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { FILES, isFileTrack, TRACKS } from './audio/tunes';
 
 const SOURCES = import.meta.glob<string>('/src/**/*.ts', { query: '?raw', import: 'default', eager: true });
+/** WI-20261223-01 AC-FE-02 (e): every .ts, .json and .css file under src/, as text. */
+const TEXT = import.meta.glob<string>('/src/**/*.{ts,json,css}', { query: '?raw', import: 'default', eager: true });
 const shipped = (p: string) => !p.endsWith('.test.ts') && !p.includes('/test-support/');
 const APP = Object.keys(SOURCES).filter((p) => p.startsWith('/src/app/') && shipped(p));
 const hits = (files: string[], re: RegExp) => files.filter((p) => re.test(SOURCES[p] as string));
@@ -96,6 +98,46 @@ describe('theme seams', () => {
       .flatMap((p) => [...(SOURCES[p] as string).matchAll(/confirmSetup\(([^)]*)\)/g)].map((m) => `${p}: ${m[1]}`));
     expect(calls.length).toBeGreaterThan(0);
     expect(calls.filter((c) => /theme/i.test(c))).toEqual([]);
+  });
+
+  it('WI-20261223-01 AC-FE-12 b (BR-31): nothing in src/engine imports themes.ts, decor.ts or dress.ts', () => {
+    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
+    expect(engine.length).toBeGreaterThan(0);
+    expect(hits(engine, /from '[^']*(themes|decor|dress)[^']*'/)).toEqual([]);
+    expect(/from '[^']*(themes|decor|dress)[^']*'/.test("import { sleighAt } from '../arena/decor';")).toBe(true);
+  });
+
+  it('WI-20261223-02 AC-FE-16 (BR-40, BR-50): nothing in src/engine imports the New Year modules; market.ts sees only clockSeconds, remainingMs and finishedCount of the snapshot', () => {
+    const engine = Object.keys(SOURCES).filter((p) => p.startsWith('/src/engine/'));
+    const NEW = /from '[^']*(themes|options|layers|layer-draw|market)[^']*'/;
+    expect(hits(engine, NEW)).toEqual([]);
+    expect(NEW.test("import { lionAt } from '../arena/market';")).toBe(true);
+    const market = SOURCES['/src/arena/market.ts'] as string;
+    expect(market).not.toMatch(/from '[^']*engine[^']*'|\bsnap\b|Snapshot/);
+    // arena.ts hands it one object, built at one site from those three fields (elapsedOf reads the state to know RACING)
+    const arena = SOURCES['/src/arena/arena.ts'] as string;
+    const race = /drawSceneryAndLayers\(view, reduced, look, [^{]*\{([\s\S]*?)\n\s*\}\);/.exec(arena)![1]!;
+    expect([...race.matchAll(/^\s*(\w+): (.*),$/gm)].map((m) => [m[1], m[2]])).toEqual([
+      ['elapsedMs', 'elapsedOf(snap)'],
+      ['clockSeconds', 'snap.clockSeconds ?? 0'],
+      ['sinceFirstFinish', 'burstClock.at(now, snap.finishedCount, raceNo)'],
+    ]);
+    expect(SOURCES['/src/arena/scenery-draw.ts']).toMatch(/elapsedOf = \(snap: \{ state: string; clockSeconds: number \| null; remainingMs: number \}\)/);
+  });
+
+  it('WI-20261223-01 AC-FE-02 (e) (RV-fe-1-01): no shipped file in src/ outside themes.ts names "christmas", comments included', () => {
+    // every tracked text file the AC's git grep reads: .ts, .json and .css (RV-cr-2-01: a fixture key slipped past a .ts-only glob)
+    const named = Object.entries(TEXT).filter(([p, t]) => shipped(p) && p !== '/src/styles/themes.ts' && /christmas/i.test(t)).map(([p]) => p);
+    expect(Object.keys(TEXT).filter((p) => p.endsWith('.json')).length).toBeGreaterThan(0);
+    expect(Object.keys(TEXT).length).toBeGreaterThan(20);
+    expect(named).toEqual([]);
+    expect(/christmas/i.test('// A generic Father Christmas')).toBe(true);
+  });
+
+  it('WI-20261223-01 AC-FE-03, AC-FE-16 (NFR-88, RV-cr-1-01): decor.ts and dress.ts name no random or time source, comments included', () => {
+    const files = ['/src/arena/decor.ts', '/src/app/screens/dress.ts'];
+    for (const f of files) expect(Object.keys(SOURCES)).toContain(f);
+    expect(hits(files, /Math\.random|performance\.now|new Date|Date\.now/)).toEqual([]);
   });
 
   it('the theme guard catches a planted reference', () => {

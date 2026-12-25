@@ -1,0 +1,452 @@
+4c2f8f9 WI-20261223-01 G3 fix round 2 (OB-05): frame-rate report re-measured at 4d7d334 with all 8 parts on, commit and parts recorded
+Thu Dec 24 11:08:29 +07 2026
+✓ Lockfile passes supply-chain policies (verified 15h ago)
+Lockfile is up to date, resolution step is skipped
+Done in 9ms using pnpm v12.6.0
+$ tsc --noEmit
+$ vitest run
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a32dfa3368d3b683f
+
+
+ Test Files  63 passed (63)
+      Tests  665 passed (665)
+   Start at  11:08:30
+   Duration  57.98s (tests 98%, transform 1%, import 1%)
+
+$ tsc --noEmit && vite build
+vite v8.4.1 building client environment for production...
+music: North Pole GP · north-pole-gp.mp3 · 3073329 B
+music: Nastelbom Jingle Bells 647253 · nastelbom-jingle-bells-647253.mp3 · 2427507 B
+music: Werewolf Howl · werewolf-howl.mp3 · 193976 B
+music: Werewolf Start · werewolf-start.mp3 · 44555 B
+transforming...
+✓ 82 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                        0.76 kB │ gzip:   0.36 kB
+dist/audio.html                                                        0.82 kB │ gzip:   0.48 kB
+dist/arena.html                                                        1.02 kB │ gzip:   0.55 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-CNlPk46_.woff       6.07 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DhIzd8Tb.woff       6.09 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-BZxKbt5V.woff       6.18 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff         6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff         6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff         6.89 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DYeBwlKR.woff2      7.63 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-A5AYRdjN.woff2      7.69 kB
+dist/assets/barlow-condensed-vietnamese-800-normal-CpjukuLw.woff2      7.80 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2       11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2       12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2       12.46 kB
+dist/.vite/manifest.json                                              12.69 kB │ gzip:   1.17 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff             16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff             16.90 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff             17.01 kB
+dist/assets/barlow-condensed-latin-800-normal-e9GbPXiK.woff           18.72 kB
+dist/assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff           18.82 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff           18.89 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2            21.16 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2            22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2            22.15 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2          22.30 kB
+dist/assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2          22.44 kB
+dist/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2          22.46 kB
+dist/assets/role-roster-195-DrD0SzOE.json                             40.89 kB │ gzip:   8.17 kB
+dist/assets/engine-B1cGqzZH.css                                       16.39 kB │ gzip:   3.79 kB
+dist/assets/index-kUdiaCpv.css                                        20.62 kB │ gzip:   4.57 kB
+dist/assets/tunes-CtP2-0Ja.js                                          0.55 kB │ gzip:   0.30 kB
+dist/assets/modulepreload-polyfill-P2Xu9kJm.js                         0.67 kB │ gzip:   0.38 kB
+dist/assets/loader-BuPMDnPY.js                                         1.21 kB │ gzip:   0.70 kB
+dist/assets/audio-CmCvD5Pq.js                                          1.77 kB │ gzip:   0.93 kB
+dist/assets/audio-jlz99UFx.js                                          2.82 kB │ gzip:   1.39 kB
+dist/assets/arena-CDvIb9vD.js                                         39.78 kB │ gzip:  11.90 kB
+dist/assets/index-DCs1Pqle.js                                         54.30 kB │ gzip:  20.15 kB
+dist/assets/engine-BdHWjI-1.js                                     1,640.10 kB │ gzip: 447.55 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.67s
+[WebServer] $ tsc --noEmit && vite build
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 274 tests using 1 worker
+
+TC-13 Race again to the start line ms: 6 13 6 5 29 5 5 6 6 6 14 18 27 6 5 12 13 6 10 5
+TC-13 heap by cycle: 68774816 68946258 68872727 68998734 68394919 68062310 68486976 68205391 68613258 68548334 68785502 68712845 68765385 68680289 68818713 68718518 68830229 68904837 68766970 69000022; cycle 20 / cycle 10 = 1.007
+  ✓    1 e2e/app-cycles.spec.ts:8:1 › TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Final results and from the start line (12.4m)
+TC-20 stop to Cancelled ms: 4 3 3 3 3 3 3 3 3 4 3 4 4 3 3 3 3 4 4 3
+TC-20 heap by cycle: 65862528 66260904 66656092 66780205 66824280 66879556 66909860 66960980 66999348 67003072 67105288 67107680 67153148 67146812 67177972 67124004 67206600 67208400 67216260 67184884; cycle 20 / cycle 10 = 1.003
+  ✓    2 e2e/app-cycles.spec.ts:57:1 › TC-20, AC-FE-24 c: twenty stops in a row (2.9m)
+  ✓    3 e2e/app-finish.spec.ts:8:1 › (a, b, c) the winner card and the finished count rise with each crossing; Dừng đua goes; Xem kết quả is the focused primary (35.5s)
+  ✓    4 e2e/app-finish.spec.ts:36:1 › RV-FE-S4-02: a host typing in the find box keeps focus when Xem kết quả appears; a space typed there does not skip (33.4s)
+  ✓    5 e2e/app-finish.spec.ts:51:1 › RV-FE-S4-04, RV-UX-SB-02: when the winner withdraws a focused Dừng đua, focus moves on; in Verification it rests on the referee panel (35.2s)
+  ✓    6 e2e/app-language.spec.ts:88:3 › TC-15: switch the language on every screen at 1280x720 (44.3s)
+  ✓    7 e2e/app-language.spec.ts:88:3 › TC-15: switch the language on every screen at 1920x1080 (44.2s)
+  ✓    8 e2e/app-qa.spec.ts:7:1 › WI-03 TC-Q03: blanks, trim, NFC and case folding decide duplicates; An and Ân differ (451ms)
+  ✓    9 e2e/app-qa.spec.ts:21:1 › WI-03 TC-Q04: 40 and 41 code points (emoji count once); 200 and 201 names (608ms)
+  ✓   10 e2e/app-qa.spec.ts:34:1 › WI-03 TC-Q08: Reveal sorts by the fold (đ read as d) and band counts sum to the runners (3.2s)
+  ✓   11 e2e/app-qa.spec.ts:46:1 › WI-03 TC-Q09: 30 matches list at most 10 (3.2s)
+  ✓   12 e2e/app-qa.spec.ts:55:1 › WI-03 TC-Q10: the keyboard alone goes from paste to RACING (6.6s)
+  ✓   13 e2e/app-qa.spec.ts:68:1 › WI-03 TC-Q16: a bad ?seed= is ignored with one warning; 0 and 4294967295 are used (same seed twice gives the same deal) (12.8s)
+  ✓   14 e2e/app-qa.spec.ts:91:1 › WI-03 TC-Q17: a 500 and a network failure both show role data unavailable (484ms)
+  ✓   15 e2e/app-qa.spec.ts:102:1 › WI-03 TC-Q18: a reload returns to Vietnamese (G-05) (3.5s)
+  ✓   16 e2e/app-qa.spec.ts:111:1 › WI-03 TC-Q23: the stage letterboxes at 1024x768 and 1920x1080 with no scrollbars (562ms)
+  ✓   17 e2e/app-qa.spec.ts:125:1 › WI-03 TC-Q26 / TC-Q27: sound keeps its state; toggles sit top right on the race screen, Stop race before them (6.7s)
+  ✓   18 e2e/app-qa.spec.ts:154:1 › WI-03 TC-Q28: 200 ranked rows, the list scrolls, row 200 is out of view (38.5s)
+  ✓   19 e2e/app-qa.spec.ts:167:1 › WI-03 TC-Q30: V065 reads "Blacksmith Apprentice" in English, role names carry their language (6.3s)
+  ✓   20 e2e/app-qa.spec.ts:177:1 › WI-03 TC-Q33: a whole session logs no error, sends no non-GET and no off-origin request (38.7s)
+  ✓   21 e2e/app-race.spec.ts:13:1 › (a, b) the clock reads time left in m:ss at 76 px; Dừng đua opens the v3 dialog in the countdown and in RACING (7.6s)
+  ✓   22 e2e/app-race.spec.ts:40:1 › (c) FinalStretch hides the top-bar clock and shows "Nước rút" with the clock at 120 px (23.9s)
+  ✓   23 e2e/app-race.spec.ts:64:1 › (d) find works in RACING; Follow the leader is aria-pressed and returns at once (6.7s)
+  ✓   24 e2e/app-results.spec.ts:8:1 › (a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, then Final results with DNF last (38.0s)
+  ✓   25 e2e/app-results.spec.ts:79:1 › (a, b, c) a place filled at random: Verification names the pick and its pool; the Podium and Final results say "Chọn ngẫu nhiên" (40.7s)
+  ✓   26 e2e/app-results.spec.ts:98:1 › (c) at 200 runners the list scrolls with the top 3 pinned; long names never push the top 3 over the list (RV-FE-S5-01, RV-UX-SB-01, RV-UX-SB-05) (38.6s)
+  ✓   27 e2e/app-reveal.spec.ts:7:1 › TC-07 a: the Reveal of 200 runners at 1920x1080 (6.9s)
+  ✓   28 e2e/app-reveal.spec.ts:59:1 › TC-07 b: the reshuffle line shows only when the runners outnumber the roles (3.5s)
+  ✓   29 e2e/app-reveal.spec.ts:71:3 › TC-08: Find a name on the Reveal › "thu ha" scrolls to and highlights the card of "Thu Hà" for 3 s (9.7s)
+  ✓   30 e2e/app-reveal.spec.ts:92:3 › TC-08: Find a name on the Reveal › "Linh" lists three names to choose from (6.3s)
+  ✓   31 e2e/app-reveal.spec.ts:108:3 › TC-08: Find a name on the Reveal › typing on keeps one 3 s highlight, timed from the last keystroke (RV-FE-S3-01) (8.0s)
+  ✓   32 e2e/app-reveal.spec.ts:118:3 › TC-08: Find a name on the Reveal › "Quang" is not found, in the active language (6.3s)
+  ✓   33 e2e/app-reveal.spec.ts:130:1 › TC-21: character art is slow, then missing (38.5s)
+  ✓   34 e2e/app-setup.spec.ts:11:1 › TC-01: the roster loads at start and Setup is usable (3.4s)
+  ✓   35 e2e/app-setup.spec.ts:31:1 › Setup loading: usable at once while the roster check runs (351ms)
+  ✓   36 e2e/app-setup.spec.ts:57:3 › TC-02: status 404 shows role data is unavailable and keeps Deal the roles disabled (351ms)
+  ✓   37 e2e/app-setup.spec.ts:57:3 › TC-02: 200 with text/html shows role data is unavailable and keeps Deal the roles disabled (328ms)
+  ✓   38 e2e/app-setup.spec.ts:57:3 › TC-02: JSON without a roles array shows role data is unavailable and keeps Deal the roles disabled (335ms)
+  ✓   39 e2e/app-setup.spec.ts:73:1 › TC-02: a role with faction "village" stops the game with REGISTRY_FACTION_INVALID and its id (343ms)
+  ✓   40 e2e/app-setup.spec.ts:93:3 › TC-03: Setup blocks an invalid list or clock › 201 names show "201 / 200" (559ms)
+  ✓   41 e2e/app-setup.spec.ts:101:3 › TC-03: Setup blocks an invalid list or clock › "An" on line 2 and " an " on line 9 are both marked as duplicates (418ms)
+  ✓   42 e2e/app-setup.spec.ts:114:3 › TC-03: Setup blocks an invalid list or clock › a 41-code-point name on line 4 is marked too long; more than 5 issues collapse (3.5s)
+  ✓   43 e2e/app-setup.spec.ts:129:3 › TC-03: Setup blocks an invalid list or clock › an empty list says so; activating the disabled button announces the reason and does nothing (347ms)
+  ✓   44 e2e/app-setup.spec.ts:139:1 › TC-04: the credit names the roster as original and unofficial; no visible string calls a role official (3.4s)
+  ✓   45 e2e/app-setup.spec.ts:152:1 › TC-05: a reload forgets the session (6.8s)
+  ✓   46 e2e/app-setup.spec.ts:166:1 › TC-19: a name that looks like markup stays text, and no name leaves the page (38.6s)
+  ✓   47 e2e/app-setup.spec.ts:197:1 › TC-23: no fullscreen in this browser; the sound toggle only flips its state (3.4s)
+  ✓   48 e2e/app-setup.spec.ts:222:3 › AC-FE-18: Rules card and clock presets › (a) a load shows the Rules card: three statements, Tiếp tục focused, the credit line (3.4s)
+  ✓   49 e2e/app-setup.spec.ts:244:3 › AC-FE-18: Rules card and clock presets › (b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s (387ms)
+  ✓   50 e2e/app-setup.spec.ts:261:3 › AC-FE-18: Rules card and clock presets › (e) no control for pacing or prize places; the fixed-rules line says so (379ms)
+  ✓   51 e2e/app-setup.spec.ts:268:3 › AC-FE-18: Rules card and clock presets › (a, f) options kept across New race, Rules card off shows Setup directly; reset on reload (3.5s)
+  ✓   52 e2e/app-setup.spec.ts:312:3 › AC-FE-05: race music › (a, g) music: one labelled select, the folder files in the plugin's order with the first selected, between the presets and the names in tab order, in the tokens (389ms)
+  ✓   53 e2e/app-setup.spec.ts:339:3 › AC-FE-05: race music › (c) music: Tab reaches it with a visible focus ring of at least 3:1; ArrowDown and ArrowUp change the pick (367ms)
+  ✓   54 e2e/app-setup.spec.ts:360:3 › AC-FE-05: race music › (d) music: changing the language changes the label, keeps the names (the same in both languages) and keeps the pick (6.5s)
+  ✓   55 e2e/app-setup.spec.ts:374:3 › AC-FE-05: race music › (e) music: the pick survives Race again and New race; a reload selects the first track; nothing is stored (38.4s)
+  ✓   56 e2e/app-setup.spec.ts:395:3 › AC-FE-05: race music › (loading) music: shown with the session pick and usable like the presets while the roster loads (378ms)
+  ✓   57 e2e/app-setup.spec.ts:417:5 › AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1280×720 (3.5s)
+  ✓   58 e2e/app-setup.spec.ts:417:5 › AC-FE-05: race music › (b, f) music: no clip, no overlap and text contrast ≥ 4.5:1 in both languages at 1920×1080 (3.5s)
+  ✓   59 e2e/app-setup.spec.ts:472:3 › AC-FE-12: race music file status › WI-20261221-01 AC-FE-04 (b) music status at load: Loading music shows while the default downloads and clears when the download ends, before any tap (492ms)
+  ✓   60 e2e/app-setup.spec.ts:492:3 › AC-FE-12: race music file status › WI-20261221-01 AC-FE-04 (b) music status at load: a tap during the default's download keeps the line until the file is ready (560ms)
+music status shown in 8 ms (includes the round trip)
+  ✓   61 e2e/app-setup.spec.ts:510:3 › AC-FE-12: race music file status › (a, b) music status: a pick shows Loading music at once, a polite status, cleared when ready (530ms)
+  ✓   62 e2e/app-setup.spec.ts:530:3 › AC-FE-12: race music file status › (c) music status: an aborted request shows the failure text in both languages, unclipped; Deal the roles stays usable (3.8s)
+  ✓   63 e2e/app-setup.spec.ts:571:3 › AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, chunk loaded: the failure text shows at load and stays through a pick and Deal; no request (6.2s)
+  ✓   64 e2e/app-setup.spec.ts:588:3 › AC-FE-12: race music file status › (b) music status RV-fe-2-01: no AudioContext, the pick before the audio chunk loads: the failure text stays once it loads; no request (3.5s)
+  ✓   65 e2e/app-setup.spec.ts:607:3 › AC-FE-12: race music file status › (b) music status: the failure text too when the audio module cannot load (460ms)
+  ✓   66 e2e/app-setup.spec.ts:621:3 › AC-FE-02: theme › theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language (531ms)
+  ✓   67 e2e/app-setup.spec.ts:638:3 › AC-FE-02: theme › theme (e): the pick survives Race again and New race; English labels after the language switch (39.9s)
+  ✓   68 e2e/app-setup.spec.ts:657:5 › AC-FE-02: theme › theme (f): no clip and no overlap in both languages at 1280×720 (3.4s)
+  ✓   69 e2e/app-setup.spec.ts:657:5 › AC-FE-02: theme › theme (f): no clip and no overlap in both languages at 1920×1080 (3.4s)
+  ✓   70 e2e/app-start.spec.ts:27:1 › AC-FE-27 a, TC-06: paste to race in four host actions and at most 10 s of waiting (6.7s)
+  ✓   71 e2e/app-start.spec.ts:57:1 › TC-09: the countdown counts 3, 2, 1 from the press, and a double press starts one countdown (6.7s)
+  ✓   72 e2e/app-start.spec.ts:89:1 › TC-22: reduced motion (36.1s)
+  ✓   73 e2e/app-start.spec.ts:124:3 › AC-FE-19: the start line and Đếm lại › (a) after the flips Ra vạch xuất phát is focused; the start line shows runners, ticks at 0, the preset clock and Bắt đầu đua focused (3.3s)
+  ✓   74 e2e/app-start.spec.ts:147:3 › AC-FE-19: the start line and Đếm lại › (b, c) Đếm lại before race time 0 returns to the start line with the same runners, no Setup frame and no stop notice (3.3s)
+  ✓   75 e2e/app-start.spec.ts:171:3 › AC-FE-19: the start line and Đếm lại › FR-14: a double click or Enter twice on Bắt đầu đua starts one countdown and nothing else (7.7s)
+  ✓   76 e2e/app-start.spec.ts:195:3 › AC-FE-19: the start line and Đếm lại › (d) at race time 0 Đếm lại is withdrawn (9.4s)
+  ✓   77 e2e/app-stop.spec.ts:7:1 › TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the standings, then New race with names and clock kept (10.1s)
+  ✓   78 e2e/app-stop.spec.ts:77:1 › TC-11: a finish beats an open stop dialog (37.1s)
+  ✓   79 e2e/app-subpath.spec.ts:9:1 › TC-17: no WebGL blocks the game with a panel on Setup (344ms)
+TC-18 initial download without character art: 3674715 B
+  ✓   80 e2e/app-subpath.spec.ts:33:1 › TC-18: the build works from a project path (37.6s)
+  ✓   81 e2e/arena-find.spec.ts:17:1 › e: find and Follow leader are disabled in the countdown; typing there lists nothing (505ms)
+  ✓   82 e2e/arena-find.spec.ts:28:1 › b: on the start line the rows show the sprite, the name and "Người chạy {n}" with no rank (529ms)
+  ✓   83 e2e/arena-find.spec.ts:39:3 › a, b, c: several matches: number first, then names by rank; rows of ≥ 44 px with sprite, name, number and rank (vi) (3.6s)
+  ✓   84 e2e/arena-find.spec.ts:75:3 › c: no match says not found with role="status"; an out-of-range number gives the same line (vi) (3.5s)
+  ✓   85 e2e/arena-find.spec.ts:39:3 › a, b, c: several matches: number first, then names by rank; rows of ≥ 44 px with sprite, name, number and rank (en) (3.6s)
+  ✓   86 e2e/arena-find.spec.ts:75:3 › c: no match says not found with role="status"; an out-of-range number gives the same line (en) (3.6s)
+  ✓   87 e2e/arena-find.spec.ts:92:1 › a: twelve matches list exactly ten (3.5s)
+  ✓   88 e2e/arena-find.spec.ts:99:1 › d: names reach the rows only through textContent (R-016) (3.6s)
+  ✓   89 e2e/arena-finish.spec.ts:39:1 › a, c: idle at 150 ms, run at 60 to 120 ms by speed, no lockstep, a stride bob; victory and idle after the finish; onFinishShown once 1,500 ms after FINISHED (35.3s)
+  ✓   90 e2e/arena-finish.spec.ts:99:1 › d: under prefers-reduced-motion every character holds frame 0, and a find moves the camera in one cut (32.2s)
+  ✓   91 e2e/arena-language.spec.ts:9:1 › vi to en during a find cut: strings within 200 ms, focus, camera, find and race unchanged (3.6s)
+  ✓   92 e2e/arena-overlay.spec.ts:59:5 › overlay 1280x720 vi: legible, never cut, contrast, lang (6.7s)
+  ✓   93 e2e/arena-overlay.spec.ts:59:5 › overlay 1280x720 en: legible, never cut, contrast, lang (6.7s)
+  ✓   94 e2e/arena-overlay.spec.ts:59:5 › overlay 1920x1080 vi: legible, never cut, contrast, lang (6.7s)
+  ✓   95 e2e/arena-overlay.spec.ts:59:5 › overlay 1920x1080 en: legible, never cut, contrast, lang (6.8s)
+  ✓   96 e2e/arena-overlay.spec.ts:99:1 › clock: shows the engine time left and changes once a second while racing (NFR-03) (6.1s)
+  ✓   97 e2e/arena-overlay.spec.ts:122:1 › status chip reads "Đã về đích" at the finish (59.8s)
+  ✓   98 e2e/arena-overlay.spec.ts:128:1 › harness: out-of-range parameters list the allowed ranges and start nothing, at the top of the page (424ms)
+  ✓   99 e2e/arena-overlay.spec.ts:138:1 › WebGL unavailable: createArena throws WEBGL_UNAVAILABLE and the harness shows it as text (456ms)
+  ✓  100 e2e/arena-overlay.spec.ts:151:1 › AC-FE-09 b (RV-FE-05): __arenaPerf appears only at FINISHED, with its fields in order (AC-FE-14 b), and the page shows the same (1.0m)
+  ✓  101 e2e/arena-overlay.spec.ts:170:1 › AC-FE-06 d (RV-FE-15): a full race with a find on deep-frozen snapshots raises no error (1.0m)
+  ✓  102 e2e/arena-overlay.spec.ts:182:1 › AC-FE-12 d: a lead change shows the banner and the same text in the polite live region, never in the first 2 s (5.5s)
+  ✓  103 e2e/arena-overlay.spec.ts:237:1 › AC-FE-12 c (amended, row 41 "Fixed rows, crossfade", V-01): ranks stay in fixed rows and never overlap; a changed name crossfades, at once under reduced motion (37.1s)
+  ✓  104 e2e/arena-race-reset.spec.ts:9:1 › RV-FE-02: stopped in the countdown and dealt again, the board and name tags show the new names (582ms)
+  ✓  105 e2e/arena-race-reset.spec.ts:25:1 › RV-FE-08: Race again with no READY frame drops the old pin, find text and announcement (1.0m)
+  ✓  106 e2e/arena-race-reset.spec.ts:41:1 › RV-FE-01: Phaser runs no frame loop of its own; while inactive the canvas renders nothing (4.6s)
+  ✓  107 e2e/arena-race-reset.spec.ts:53:1 › AC-FE-02 (CH-05): hide, show, blur and focus reach Phaser; our loop keeps ticking and Phaser runs none of its own (5.3s)
+  ✓  108 e2e/arena-race-reset.spec.ts:89:1 › AC-FE-05 b (Q-90): the progress-bar Graphics reaches Phaser with miterLimit 1; the other Graphics keep the default (3.5s)
+MUSIC FILE nastelbom-jingle-bells-647253.mp3 2427507 B, mode 644
+MUSIC FILE north-pole-gp.mp3 3073329 B, mode 644
+MUSIC FILE werewolf-howl.mp3 193976 B, mode 644
+MUSIC FILE werewolf-start.mp3 44555 B, mode 644
+  ✓  109 e2e/audio-budget.spec.ts:28:1 › TC-09 budget: dist/music/ holds exactly the listed tracks' ship names, ASCII, each ≤ 4 MiB and readable (3ms)
+AUDIO PAYLOAD 2394 B gzipped against 5615 B at d06c358: [{"key":"src/app/audio/index.ts","file":"assets/audio-jlz99UFx.js","gzip":1384},{"key":"_tunes-CtP2-0Ja.js","file":"assets/tunes-CtP2-0Ja.js","gzip":303},{"key":"_loader-BuPMDnPY.js","file":"assets/loader-BuPMDnPY.js","gzip":707}]
+  ✓  110 e2e/audio-budget.spec.ts:48:1 › TC-09 budget: the audio code is a dynamic entry no larger gzipped than the recorded base, music files excluded, with no engine runtime (3ms)
+  ✓  111 e2e/audio-budget.spec.ts:72:1 › TC-09 budget music: from page load to GO, exactly one request to music/, a plain GET of the first track's file (6.6s)
+MUSIC FILES {"north-pole-gp":{"gainDb":-8,"rmsDb":-21.00310946389807,"masterPeakDb":-9.274276891213571,"seamStep":0,"maxStep":0.3144935220479965,"raw":{"bytes":3073329,"seconds":128,"channels":2,"decodedRate":48000,"rmsDb":-13.002769477159386,"peakDb":-1.2479248020185687,"firstAboveMinus60s":0,"lastAboveMinus60s":127.99997916666666,"edges":[-0.01772407628595829,-0.02470977045595646],"gainForMinus21Db":-7.9972305228406135}},"nastelbom-jingle-bells-647253":{"gainDb":-8,"rmsDb":-28.034892037752567,"masterPeakDb":-11.989537311993011,"seamStep":0,"maxStep":0.0507807657122612,"raw":{"bytes":2427507,"seconds":75.85958333333333,"channels":2,"decodedRate":48000,"rmsDb":-20.034892037493876,"peakDb":-0.6210186677364259,"firstAboveMinus60s":0.025291666666666667,"lastAboveMinus60s":75.04245833333333,"edges":[1.3948260949026015e-15,5.152004689534806e-8],"gainForMinus21Db":-0.9651079625061243}},"werewolf-howl":{"gainDb":-8,"rmsDb":-26.127101530568297,"masterPeakDb":-11.817773060731545,"seamStep":0,"maxStep":0.021776258945465088,"raw":{"bytes":193976,"seconds":6,"channels":2,"decodedRate":48000,"rmsDb":-18.127101515330132,"peakDb":-2.2691308384839357,"firstAboveMinus60s":0.016625,"lastAboveMinus60s":5.789458333333333,"edges":[-0.00009598914766684175,-9.618601026772922e-9],"gainForMinus21Db":-2.872898484669868}},"werewolf-start":{"gainDb":-8,"rmsDb":-17.798092280904626,"masterPeakDb":-10.854790791937706,"seamStep":0,"maxStep":0.04158755764365196,"raw":{"bytes":44555,"seconds":1.8,"channels":1,"decodedRate":48000,"rmsDb":-9.798067942598832,"peakDb":-2.854790831283718,"firstAboveMinus60s":0.0002916666666666667,"lastAboveMinus60s":1.7984791666666666,"edges":[0.00004774938861373812,-0.000013513651538232807],"gainForMinus21Db":-11.201932057401168}}} rendered in 1523 ms
+  ✓  112 e2e/audio-levels.spec.ts:12:1 › music files AC-FE-11 (NFR-67): each file alone at −8 dB: master peak ≤ −1 dBFS, no click at the seam, bed RMS reported; North Pole GP −24 to −18 dBFS (1.6s)
+  ✓  113 e2e/journey-budget.spec.ts:20:1 › budget: images: none added under public/ or src/ since the merge base, and no data:image/ in src/ (NFR-91) (90ms)
+AC-FE-13: gzipped js 478498 B at HEAD against 473936 B at 8f6256a: +4562 B of 10240 B
+  ✓  114 e2e/journey-budget.spec.ts:37:3 › budget: gzipped JS ≤ the recorded base + 10240 B (NFR-90) (35ms)
+AC-FE-13: gzipped css 8360 B at HEAD against 8268 B at 8f6256a: +92 B of 4096 B
+  ✓  115 e2e/journey-budget.spec.ts:37:3 › budget: gzipped CSS ≤ the recorded base + 4096 B (NFR-90) (1ms)
+  ✓  116 e2e/journey-chrome.spec.ts:34:3 › label: the top bar names the setting by course position, ≥ 18 px, with a hidden prefix and no live region (vi) (832ms)
+  ✓  117 e2e/journey-chrome.spec.ts:34:3 › label: the top bar names the setting by course position, ≥ 18 px, with a hidden prefix and no live region (en) (877ms)
+  ✓  118 e2e/journey-chrome.spec.ts:58:1 › label: absent on Verification and after; back on the next start line (873ms)
+  ✓  119 e2e/journey-chrome.spec.ts:86:1 › label: a language switch rewrites it on the next frame (628ms)
+  ✓  120 e2e/journey-chrome.spec.ts:106:3 › bar a, d: the leader followed: one combined label above, "[crown][triangle] {n} · {p}%", none below; the bar's name (vi) (5.1s)
+  ✓  121 e2e/journey-chrome.spec.ts:123:3 › bar a, b, c: a found runner: crown label above, "[triangle] {n}" below, neither over the other or the count (vi) (9.2s)
+  ✓  122 e2e/journey-chrome.spec.ts:106:3 › bar a, d: the leader followed: one combined label above, "[crown][triangle] {n} · {p}%", none below; the bar's name (en) (5.1s)
+  ✓  123 e2e/journey-chrome.spec.ts:123:3 › bar a, b, c: a found runner: crown label above, "[triangle] {n}" below, neither over the other or the count (en) (9.2s)
+  ✓  124 e2e/journey-chrome.spec.ts:176:5 › fit b: 1280x720 vi: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px (57.7s)
+  ✓  125 e2e/journey-chrome.spec.ts:176:5 › fit b: 1280x720 en: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px (57.7s)
+  ✓  126 e2e/journey-chrome.spec.ts:176:5 › fit b: 1920x1080 vi: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px (57.7s)
+  ✓  127 e2e/journey-chrome.spec.ts:176:5 › fit b: 1920x1080 en: 0 clipped new text from the start line to Finishing; numbers, bar labels and role lines ≥ 12 px, the header label ≥ 18 px (57.8s)
+  ✓  128 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 1: scenery on and off, reduced motion on and off, role lines on and off give one log (14.0s)
+  ✓  129 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 2: scenery on and off, reduced motion on and off, role lines on and off give one log (13.8s)
+  ✓  130 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 3: scenery on and off, reduced motion on and off, role lines on and off give one log (14.1s)
+  ✓  131 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 4: scenery on and off, reduced motion on and off, role lines on and off give one log (13.0s)
+  ✓  132 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 5: scenery on and off, reduced motion on and off, role lines on and off give one log (12.8s)
+  ✓  133 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 6: scenery on and off, reduced motion on and off, role lines on and off give one log (13.9s)
+  ✓  134 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 7: scenery on and off, reduced motion on and off, role lines on and off give one log (15.6s)
+  ✓  135 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 8: scenery on and off, reduced motion on and off, role lines on and off give one log (14.8s)
+  ✓  136 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 9: scenery on and off, reduced motion on and off, role lines on and off give one log (14.0s)
+  ✓  137 e2e/journey-fairness.spec.ts:32:3 › AC-FE-03 a, d: seed 10: scenery on and off, reduced motion on and off, role lines on and off give one log (13.2s)
+  ✓  138 e2e/journey-fairness.spec.ts:63:3 › AC-FE-11 a: seed 1: Normal and Christmas give one log (calls, places, step hashes) (8.8s)
+  ✓  139 e2e/journey-fairness.spec.ts:63:3 › AC-FE-11 a: seed 2: Normal and Christmas give one log (calls, places, step hashes) (8.9s)
+  ✓  140 e2e/journey-fairness.spec.ts:63:3 › AC-FE-11 a: seed 3: Normal and Christmas give one log (calls, places, step hashes) (8.8s)
+  ✓  141 e2e/journey-follow.spec.ts:30:3 › follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends ≤ 400 ms after it starts, at 35-45% (vi) (6.5s)
+  ✓  142 e2e/journey-follow.spec.ts:30:3 › follow a: selecting closes the list and moves the marks and the status in the next frame; the pan ends ≤ 400 ms after it starts, at 35-45% (en) (6.1s)
+  ✓  143 e2e/journey-follow.spec.ts:82:1 › follow b, c: the runner stays followed 30 s later; Follow leader then follows whoever is first, pressed (38.9s)
+  ✓  144 e2e/journey-follow.spec.ts:136:1 › follow d: the follow is kept through FINISHED until Verification; a new race clears it (37.9s)
+  ✓  145 e2e/journey-follow.spec.ts:162:1 › follow e: selecting sends no engine command; a run with selections gives the same calls, places and crossing times (6.9s)
+  ✓  146 e2e/journey-follow.spec.ts:216:3 › finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (vi) (32.7s)
+  ✓  147 e2e/journey-follow.spec.ts:216:3 › finish a, b, d, e: within 100 ms of the crossing the status gains the place and the time Final results prints (en) (32.6s)
+  ✓  148 e2e/journey-follow.spec.ts:234:1 › finish c: the race ends before the runner crosses: "Chưa về đích" from the FINISHED frame (Xem kết quả after places 1 to 3) (58.0s)
+  ✓  149 e2e/journey-follow.spec.ts:254:1 › finish: in follow-leader mode the status opens with the triangle and the number once the leader crosses (31.3s)
+  ✓  150 e2e/journey-scenery.spec.ts:26:3 › 7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (vi) (817ms)
+  ✓  151 e2e/journey-scenery.spec.ts:26:3 › 7a: S2 at 30%, the S2-to-S3 blend at 40%, S3 at 45% and the bridge at 50%, by course position (en) (790ms)
+  ✓  152 e2e/journey-scenery.spec.ts:52:1 › 7a: the egret and the sampan move on wall-clock phase, and hold their still poses under reduced motion (4.8s)
+  ✓  153 e2e/journey-scenery.spec.ts:107:3 › s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (vi) (674ms)
+  ✓  154 e2e/journey-scenery.spec.ts:123:3 › s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (vi) (838ms)
+  ✓  155 e2e/journey-scenery.spec.ts:107:3 › s1 arch: S1 on the start line with the starting arch and its chip; the S1-to-S2 blend at 20% (en) (670ms)
+  ✓  156 e2e/journey-scenery.spec.ts:123:3 › s4 s5 arch: S4 with its bamboo frame, S5 with lanterns, the S3-S4 and S4-S5 blends, the finish arch chip (en) (844ms)
+  ✓  157 e2e/journey-scenery.spec.ts:139:1 › arch c: nothing new on the running surface: below the fence line only the built road, lines, dither and finish cells (16.1s)
+  ✓  158 e2e/journey-scenery.spec.ts:148:1 › arch d: a landmark chip under a panel (the ranked list) is not shown (2.8s)
+  ✓  159 e2e/journey-scenery.spec.ts:171:1 › confetti: plays at the finish arch from the first frame whose winner crossed; none before (30.9s)
+  ✓  160 e2e/journey-scenery.spec.ts:209:1 › confetti reduced: under reduced motion no confetti, the S4 leaves and the wolf drawn still, S1 villagers and the S5 crowd still (35.5s)
+  ✓  161 e2e/journey-tags.spec.ts:43:1 › marks: on the start line there is no crown and no triangle; tags are name-only (619ms)
+  ✓  162 e2e/journey-tags.spec.ts:52:3 › marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (vi) (5.5s)
+  ✓  163 e2e/journey-tags.spec.ts:74:3 › marks: a found runner followed: its tag has the triangle and its number; the leader's the crown, plate on gold (vi) (6.1s)
+  ✓  164 e2e/journey-tags.spec.ts:52:3 › marks: the leader followed carries one combined tag: crown, triangle, number lane + 1, name, pointer (en) (5.1s)
+  ✓  165 e2e/journey-tags.spec.ts:74:3 › marks: a found runner followed: its tag has the triangle and its number; the leader's the crown, plate on gold (en) (5.6s)
+  ✓  166 e2e/journey-tags.spec.ts:111:3 › role: on the start line the first 10 names listed carry their registry role in the UI language (vi) (711ms)
+  ✓  167 e2e/journey-tags.spec.ts:130:3 › role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (vi) (8.7s)
+  ✓  168 e2e/journey-tags.spec.ts:111:3 › role: on the start line the first 10 names listed carry their registry role in the UI language (en) (754ms)
+  ✓  169 e2e/journey-tags.spec.ts:130:3 › role: while racing the key tags always and ranks 1 to 10 carry the role; others are name-only (en) (8.2s)
+  ✓  170 e2e/journey-tags.spec.ts:154:1 › role c: a language switch while racing rewrites every role line from the second frame; names stay (5.1s)
+  ✓  171 e2e/journey-tags.spec.ts:185:1 › role: rolelines=0 renders name-only tags (harness, AC-FE-03 d) (680ms)
+  ✓  172 e2e/journey-tags.spec.ts:193:1 › role g (BR-22): on the start line each role line equals the role the Reveal card showed for that runner (3.4s)
+AC-FE-17 d dense frame (cap 22): center 0.300 drawn 76 shown 21 with role 6 small 1 overlaps 0
+  ✓  173 e2e/journey-tags.spec.ts:211:1 › role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest role names: 0 overlapping tags; tags shown reported (19.1s)
+AC-FE-13/17 seed 1 leader: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 20.796992481203006 (Task 6.a 21.8, 95.4%) visibleTagsMax 34 roleLineShare 0.339 followedXShare 0.9823321554770318 longestPanMs 383.69999998807907 racingFrames 3458
+  ✓  174 e2e/journey-tags.spec.ts:259:7 › seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded leader seed 1: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms (1.0m)
+AC-FE-13/17 seed 2 leader: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 20.33910034602076 (Task 6.a 21.6, 94.2%) visibleTagsMax 28 roleLineShare 0.319 followedXShare 0.9776357827476039 longestPanMs 383.7000000476837 racingFrames 3468
+  ✓  175 e2e/journey-tags.spec.ts:259:7 › seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded leader seed 2: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms (1.0m)
+AC-FE-13/17 seed 3 leader: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 19.449738524113886 (Task 6.a 20.9, 93.1%) visibleTagsMax 31 roleLineShare 0.365 followedXShare 0.962258064516129 longestPanMs 383.69999998807907 racingFrames 3442
+  ✓  176 e2e/journey-tags.spec.ts:259:7 › seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded leader seed 3: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms (1.0m)
+AC-FE-13/17 seed 1 found: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 23.734528629265473 (Task 6.a 24.6, 96.5%) visibleTagsMax 31 roleLineShare 0.326 followedXShare 0.9987684729064039 longestPanMs 384.10000002384186 racingFrames 3458
+  ✓  177 e2e/journey-tags.spec.ts:259:7 › seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded found seed 1: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms (1.0m)
+AC-FE-13/17 seed 2 found: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 22.63869665513264 (Task 6.a 23.4, 96.7%) visibleTagsMax 30 roleLineShare 0.320 followedXShare 0.9996924023377423 longestPanMs 383.30000001192093 racingFrames 3468
+  ✓  178 e2e/journey-tags.spec.ts:259:7 › seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded found seed 2: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms (1.0m)
+AC-FE-13/17 seed 3 found: tagCollisionFrames 0 keyTagMissingFrames 0 visibleTagsMean 23.240848343986055 (Task 6.a 24.1, 96.4%) visibleTagsMax 31 roleLineShare 0.336 followedXShare 1 longestPanMs 367.30000001192093 racingFrames 3442
+  ✓  179 e2e/journey-tags.spec.ts:259:7 › seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search › seeded found seed 3: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms (1.0m)
+  ✓  180 e2e/journey-tags.spec.ts:311:1 › rim: Christmas puts a 1 px muted outline on tags, chips and find rows; Normal none (1.2s)
+  ✓  181 e2e/qa-find-200.spec.ts:14:3 › TC-10: "148" lists runner 148 first (3.6s)
+  ✓  182 e2e/qa-find-200.spec.ts:14:3 › TC-10: "Người chạy 148" lists runner 148 first (3.7s)
+  ✓  183 e2e/qa-find-200.spec.ts:14:3 › TC-10: "nguoi chay 148" lists runner 148 first (3.6s)
+  ✓  184 e2e/qa-find-200.spec.ts:14:3 › TC-10: "Runner 148" lists runner 148 first (3.6s)
+  ✓  185 e2e/qa-find-200.spec.ts:19:1 › TC-10: "lan a" includes runner 148 among the name matches (3.6s)
+  ✓  186 e2e/qa-find-200.spec.ts:23:1 › TC-10: "201" gives name matches or none, never a runner 201 (3.6s)
+  ✓  187 e2e/qa-find-200.spec.ts:27:1 › TC-Q14: runner 148 and the runner named "148" both list, number match first, at most 10 rows (3.6s)
+  ✓  188 e2e/qa-find-200.spec.ts:33:1 › TC-Q14: "007" and "Runner  7" are runner 7; "0" gives no number match (3.6s)
+  ✓  189 e2e/qa-handlers.spec.ts:5:1 › TC-04: host onblur/onfocus survive destroy, and a second mount and destroy (3.6s)
+PERF seed 1: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":2,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":39810048,"drawnMean":82.09540329575022,"drawnMin":13,"visibleTagsMean":20.836947094535994,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9979762937265105,"over50OtherFrames":3335,"leaderFollowed50Share":0,"followedXShare":0.9826589595375722,"longestPanMs":383.5,"sceneryTextureBytes":0,"racingFrames":3459,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.037905092592592594,"mostCoveredMeanShare":0.007246376811594203,"mostCoveredRunners":138,"visibleTagsMax":34,"leadChanges":37,"leadBanners":12,"packSpreadMean":0.009230121579662492,"packSpreadAt90":0.015728795901287174,"leadWindows":[{"atMs":5333.9,"frames":[16.699999999999818,16.700000000000728,16.599999999999454,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.700000000000728,16.599999999999454,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":8350.4,"frames":[16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.600000000000364,16.799999999999272,16.600000000000364,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.799999999999272,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.5,16.799999999999272,16.600000000000364,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":12350.3,"frames":[16.799999999999272,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.600000000000364,16.799999999999272,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.799999999999272,16.5,16.799999999999272,16.600000000000364,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":15350.1,"frames":[16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.80000000000109,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.600000000000364,16.799999999999272,16.700000000000728,16.599999999998545,16.600000000000364,16.700000000000728,16.600000000000364,16.799999999999272,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":19799.9,"frames":[16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.799999999999272],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":33749.4,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":37849.3,"frames":[16.700000000004366,16.599999999998545,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.69999999999709,16.80000000000291,16.599999999998545],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":40849.1,"frames":[16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.80000000000291,16.599999999998545,16.700000000004366],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":43865.7,"frames":[16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":46865.6,"frames":[16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709],"worstMs":16.700000000004366,"over33":0,"longestRun33":0},{"atMs":50682.1,"frames":[16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.599999999998545,16.69999999999709,16.60000000000582,16.799999999995634,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.799999999995634,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":53698.6,"frames":[16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366],"worstMs":16.700000000004366,"over33":0,"longestRun33":0}]}
+  ✓  190 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 1, n=200 clock=60 at 1920x1080 (1.0m)
+PERF seed 2: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":1,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":34239571,"drawnMean":89.55651672433679,"drawnMin":17,"visibleTagsMean":20.403114186851212,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":1,"over50OtherFrames":3459,"leaderFollowed50Share":0,"followedXShare":0.9773162939297124,"longestPanMs":383.30000001192093,"sceneryTextureBytes":0,"racingFrames":3468,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.052191464821222604,"mostCoveredMeanShare":0.00684931506849315,"mostCoveredRunners":146,"visibleTagsMax":28,"leadChanges":33,"leadBanners":15,"packSpreadMean":0.009254264292476968,"packSpreadAt90":0.01361801645709304,"leadWindows":[{"atMs":5355.7,"frames":[16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.5,16.800000000000182,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.600000000000364,16.799999999999272,16.600000000000364,16.600000000000364,16.699999999999818,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818],"worstMs":16.800000000000182,"over33":0,"longestRun33":0},{"atMs":8372.2,"frames":[16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":11955.4,"frames":[16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.80000000000109,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":15005.3,"frames":[16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.799999999999272,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.799999999999272,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.799999999999272,16.600000000000364,16.69999999999891,16.600000000000364],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":18005.1,"frames":[16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":21021.7,"frames":[16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.599999999998545,16.80000000000291,16.69999999999709,16.600000000002183,16.700000000000728,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":24038.2,"frames":[16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.599999999998545,16.799999999999272,16.600000000002183,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":27038.2,"frames":[16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.799999999999272,16.5,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.799999999999272,16.599999999998545,16.600000000002183],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":30054.7,"frames":[16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":39104.3,"frames":[16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.69999999999709,16.599999999998545,16.80000000000291],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":42120.8,"frames":[16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.799999999995634,16.599999999998545,16.700000000004366,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":45137.4,"frames":[16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.799999999995634,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":50953.8,"frames":[16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.60000000000582,16.599999999998545],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":54137,"frames":[16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.799999999995634,16.599999999998545,16.60000000000582,16.799999999995634,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":57136.9,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.80000000000291,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709],"worstMs":16.80000000000291,"over33":0,"longestRun33":0}]}
+  ✓  191 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 2, n=200 clock=60 at 1920x1080 (1.0m)
+PERF seed 3: {"medianFps":59.880239520968516,"low1Fps":59.523809523799216,"longFrames":0,"uploadLongFrames":2,"peakTextureBytes":53354564,"artBytes":1036670,"popInFrames":0,"finishPlaceholderFrames":0,"heapBytes":24085813,"drawnMean":79.63131900058106,"drawnMin":11,"visibleTagsMean":19.495061011040093,"tagCollisionFrames":0,"keyTagMissingFrames":0,"over20Share":0.9962231260894828,"over50OtherFrames":3331,"leaderFollowed50Share":0,"followedXShare":0.9616252821670429,"longestPanMs":383.69999998807907,"sceneryTextureBytes":0,"racingFrames":3442,"drawnMax":200,"stripCap":456,"mostCoveredMaxShare":0.046484601975595584,"mostCoveredMeanShare":0.007042253521126761,"mostCoveredRunners":142,"visibleTagsMax":31,"leadChanges":46,"leadBanners":15,"packSpreadMean":0.010448627453833691,"packSpreadAt90":0.017966594552508486,"leadWindows":[{"atMs":5319.2,"frames":[16.599999999999454,16.800000000000182,16.600000000000364,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.699999999999818,16.600000000000364,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.599999999999454,16.700000000000728,16.699999999999818,16.599999999999454,16.700000000000728,16.599999999999454,16.699999999999818,16.700000000000728,16.599999999999454,16.699999999999818,16.700000000000728,16.699999999999818,16.599999999999454,16.600000000000364,16.800000000000182],"worstMs":16.800000000000182,"over33":0,"longestRun33":0},{"atMs":8335.8,"frames":[16.599999999998545,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.80000000000109,16.599999999998545,16.600000000000364,16.700000000000728,16.69999999999891,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000000364,16.69999999999891,16.600000000000364,16.700000000000728,16.600000000000364,16.69999999999891,16.80000000000109,16.599999999998545,16.600000000000364],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":11352.3,"frames":[16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000000364,16.69999999999891,16.700000000000728,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.69999999999891,16.600000000000364,16.700000000000728,16.599999999998545,16.80000000000109,16.600000000000364,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728],"worstMs":16.80000000000109,"over33":0,"longestRun33":0},{"atMs":17818.7,"frames":[16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.799999999999272,16.599999999998545,16.600000000002183,16.700000000000728,16.599999999998545,16.799999999999272,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":20818.7,"frames":[16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.799999999999272,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":23835.2,"frames":[16.600000000002183,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.5,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.700000000000728,16.700000000000728],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":26835,"frames":[16.599999999998545,16.799999999999272,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709],"worstMs":16.799999999999272,"over33":0,"longestRun33":0},{"atMs":30734.9,"frames":[16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.700000000000728,16.599999999998545,16.700000000000728,16.600000000002183,16.69999999999709,16.700000000000728,16.600000000002183,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709,16.600000000002183,16.700000000000728,16.69999999999709,16.700000000000728,16.600000000002183,16.599999999998545,16.700000000000728,16.700000000000728,16.69999999999709],"worstMs":16.700000000000728,"over33":0,"longestRun33":0},{"atMs":33751.5,"frames":[16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":36751.3,"frames":[16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.80000000000291,16.69999999999709,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.80000000000291,16.599999999998545,16.69999999999709,16.700000000004366],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":41984.5,"frames":[16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.799999999995634,16.5,16.700000000004366,16.799999999995634,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.69999999999709],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":45001,"frames":[16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545],"worstMs":16.700000000004366,"over33":0,"longestRun33":0},{"atMs":50867.5,"frames":[16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545,16.799999999995634,16.60000000000582,16.599999999998545,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.599999999998545,16.80000000000291,16.599999999998545,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545],"worstMs":16.80000000000291,"over33":0,"longestRun33":0},{"atMs":53867.3,"frames":[16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.599999999998545,16.799999999995634,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.599999999998545],"worstMs":16.799999999995634,"over33":0,"longestRun33":0},{"atMs":56883.9,"frames":[16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.69999999999709,16.599999999998545,16.700000000004366,16.69999999999709,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.60000000000582,16.799999999995634,16.599999999998545,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545,16.69999999999709,16.60000000000582,16.69999999999709,16.69999999999709,16.700000000004366,16.599999999998545],"worstMs":16.799999999995634,"over33":0,"longestRun33":0}]}
+  ✓  192 e2e/qa-harness.spec.ts:13:3 › TC-10 / TC-Q19 perf record, seed 3, n=200 clock=60 at 1920x1080 (1.0m)
+  ✓  193 e2e/qa-harness.spec.ts:30:1 › TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused (1.1s)
+  ✓  194 e2e/qa-harness.spec.ts:42:1 › TC-Q13 one runner: one name tag, one row, wins (31.4s)
+  ✓  195 e2e/qa-harness.spec.ts:50:1 › TC-Q14 never more than 50 name tags (row 36) over a 200-runner race (20.7s)
+  ✓  196 e2e/qa-harness.spec.ts:64:1 › TC-Q25 app shell mounts one arena, hidden on Setup (WI-03 A-127) (282ms)
+  ✓  197 e2e/qa-harness.spec.ts:72:1 › TC-Q11 every strip fails: race runs on the placeholder, one warning per role (1.0m)
+  ✓  198 e2e/qa-harness.spec.ts:85:1 › TC-02 / TC-Q12 HTML response, 404 and wrong size are rejected per role, once (551ms)
+  ✓  199 e2e/qa-hide-show.spec.ts:9:1 › TC-02: hide, show, blur, focus reach Phaser; its loop stays stopped; the arena keeps stepping (5.8s)
+AC-FE-26 a 1280x720: {"Ready":{"race":0.8406944444444444,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+  ✓  200 e2e/race-layout.spec.ts:36:3 › (a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1280x720, one ranked list (33.4s)
+AC-FE-26 a 1920x1080: {"Ready":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Countdown":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"Racing":{"race":0.7850889756944445,"band":0.08888888888888889,"lists":1},"FinalStretch":{"race":0.7582332470681932,"band":0.08888888888888889,"lists":1},"Finishing":{"race":0.7596449449327257,"band":0.08888888888888889,"lists":1}}
+  ✓  201 e2e/race-layout.spec.ts:36:3 › (a) race area ≥ 75% and bottom band ≤ 10% in every race flow state at 1920x1080, one ranked list (33.5s)
+AC-FE-26 seed 101: over20Share 1 over50OtherFrames 3369 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9756644252321486 longestPanMs 383.9000000357628 drawnMean 92.73121387283237 racingFrames 3460
+  ✓  202 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101 (leader followed) (1.0m)
+AC-FE-26 seed 202: over20Share 0.994269340974212 over50OtherFrames 3259 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9826198905696814 longestPanMs 383.80000001192093 drawnMean 79.32779369627507 racingFrames 3490
+  ✓  203 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202 (leader followed) (1.0m)
+AC-FE-26 seed 303: over20Share 1 over50OtherFrames 3474 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.971033150949469 longestPanMs 384.30000001192093 drawnMean 96.28181557023844 racingFrames 3481
+  ✓  204 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303 (leader followed) (1.0m)
+AC-FE-26 seed 101&find=5: over20Share 1 over50OtherFrames 3460 leaderFollowed50Share 0.05632115038945476 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383 drawnMean 189.0543352601156 racingFrames 3460
+  ✓  205 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 101&find=5 (1.0m)
+AC-FE-26 seed 202&find=5: over20Share 1 over50OtherFrames 3489 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 0.9972170686456401 longestPanMs 367 drawnMean 198.8750358268845 racingFrames 3489
+  ✓  206 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 202&find=5 (1.0m)
+AC-FE-26 seed 303&find=5: over20Share 1 over50OtherFrames 3481 leaderFollowed50Share 0 tagCollisionFrames 0 keyTagMissingFrames 0 followedXShare 1 longestPanMs 383 drawnMean 190.53634013214594 racingFrames 3481
+  ✓  207 e2e/race-layout.spec.ts:66:7 › (b) to (e) on the harness: 3 seeded 200-runner races at 60 s, leader followed and find=5 › seed 303&find=5 (1.0m)
+  ✓  208 e2e/race-layout.spec.ts:117:3 › V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1920x1080 (3.6s)
+  ✓  209 e2e/race-layout.spec.ts:117:3 › V-02, AC-FE-25 d: every bottom-band text sits fully inside the band and the stage at 1280x720 (3.6s)
+  ✓  210 e2e/race-layout.spec.ts:139:3 › V-02 on the app: the bottom band's texts sit inside the band at 1920x1080 (7.0s)
+  ✓  211 e2e/race-layout.spec.ts:139:3 › V-02 on the app: the bottom band's texts sit inside the band at 1280x720 (7.0s)
+  ✓  212 e2e/theme-art.spec.ts:37:1 › AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Normal then a deal draws Normal (3.5s)
+AC-FE-03 d: Normal strips ready 3815 ms after the pick; 780 strip requests
+  ✓  213 e2e/theme-art.spec.ts:54:1 › AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps (8.2s)
+AC-FE-03 e: Christmas strips ready 138 ms after Deal the roles
+  ✓  214 e2e/theme-art.spec.ts:77:1 › AC-FE-03 e: a fresh load under Christmas at 50 Mbps, Deal the roles after 30 s on Setup: every strip ready within 10 s (30.8s)
+  ✓  215 e2e/theme-landscape.spec.ts:11:1 › normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080) (2.5s)
+  ✓  216 e2e/theme-landscape.spec.ts:24:1 › gate: the landscape gate pack, 7 views under Christmas with and without reduced motion (2.3s)
+  ✓  217 e2e/theme-landscape.spec.ts:42:1 › reduced: under Christmas and reduced motion, the canvas holds still on the start line (no flake, star or light moves) (3.3s)
+  ✓  218 e2e/theme-suite.spec.ts:44:3 › greeting (AC-FE-06) › greeting: banner and finish chips read the greeting in the interface language; FINISH unchanged; off leaves none (1.2s)
+  ✓  219 e2e/theme-suite.spec.ts:80:1 › reduced: Christmas with every part on holds still in RACING with the camera held (sleigh beside the moon) (6.2s)
+  ✓  220 e2e/theme-suite.spec.ts:100:1 › gate: S1 to S5, bridge, finish with tree and greeting, a banner, a sleigh mid-pass; the same under reduced motion (3.2s)
+  ✓  221 e2e/theme-suite.spec.ts:126:1 › visibility: greeting chips never show over an obstacle and show in ≥ 90% of samples clear of panels (25.5s)
+  ✓  222 e2e/theme-suite.spec.ts:183:1 › app-panels: on the app page a greeting chip under the final-stretch panel is hidden (33.8s)
+  ✓  223 e2e/toggles-race-only.spec.ts:21:1 › toggles: absent on Rules, Setup and Reveal; shown from the start line to Finishing; absent on Verification, the Podium and Results (38.7s)
+  ✓  224 e2e/toggles-race-only.spec.ts:80:1 › toggles: absent on Cancelled; the stop path keeps the language (6.8s)
+  -  225 e2e/app-perf.spec.ts:24:1 › TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 55 fps and 1% low ≥ 45 fps each
+  ✓  226 e2e/arena-cycles.spec.ts:9:1 › a: setActive(false) hides the arena and stops drawing, but still reads the engine every frame (4.3s)
+heap by cycle: 18581052 19022171 19192341 19318788 19308347 19371321 19438549 19430733 19475711 19502771 19575547 19539039 19563499 19573461 19595227 19584886 19612031 19639636 19698598 19648967; resident strips: 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390 390
+heap after cycle 1: 18581052 B; after cycle 20: 19695039 B; ratio 1.060
+heap after cycle 10: 19502771 B; ratio of cycle 20 to cycle 10 1.010
+  ✓  227 e2e/arena-cycles.spec.ts:31:1 › b, c: 20 races, each stopped 2 s into RACING, on one arena and one sprite pool; heap at cycle 20 within 10% of cycle 10 (1.8m)
+  ✓  228 e2e/arena-cycles.spec.ts:52:1 › d: destroy removes the canvas, the overlay and the textures, stops the loop, and a second destroy is harmless (4.3s)
+  ✓  229 e2e/arena-cycles.spec.ts:91:1 › AC-FE-04 c: a host onblur/onfocus pair set before mount is the same after destroy, and after a second mount and destroy (3.9s)
+  ✓  230 e2e/audio-file.spec.ts:25:1 › music file (a): picking Werewolf Howl makes one plain GET with no query and no body; the status clears when it is ready (620ms)
+  ✓  231 e2e/audio-file.spec.ts:47:3 › AC-FE-06 failure, the request aborted: FR-151's message shows, the race runs silent, the pick stays, and picking again makes one new GET (40.7s)
+  ✓  232 e2e/audio-file.spec.ts:47:3 › AC-FE-06 failure, a 200 answer that is not audio: FR-151's message shows, the race runs silent, the pick stays, and picking again makes one new GET (40.6s)
+  ✓  233 e2e/audio-file.spec.ts:75:1 › AC-FE-05 (e) late start: the default's response held past GO and released in Racing logs a not-ready drop, then a late start of north-pole-gp (6.8s)
+outputLatency: 32 ms
+  ✓  234 e2e/audio-music.spec.ts:26:1 › AC-FE-10: with Werewolf Howl decoded, the seed 4602 race at 60 s starts C4 within 100 ms of GO, plays on through Verification, the Podium and Results, and Race again cuts it within 200 ms (1.2m)
+  ✓  235 e2e/audio-music.spec.ts:56:1 › AC-FE-07 (c) in Chrome: a confirmed stop cuts the music within 200 ms and logs one C4 cut (6.8s)
+  ✓  236 e2e/audio-music.spec.ts:68:1 › AC-FE-09 (c) in Chrome: a hidden tab suspends the context; on return it runs again and the music was never stopped or restarted (7.9s)
+  ✓  237 e2e/audio-music.spec.ts:81:1 › TC-07 mute: off at −60 dB, aria-pressed false and the crossed speaker; reduced motion does not mute; a reload starts on (4.4s)
+  ✓  238 e2e/audio-music.spec.ts:156:1 › TC-10 visual twins: with sound muted every flow event shows its visual state, exactly as with sound on (1.4m)
+  ✓  239 e2e/audio-music.spec.ts:173:1 › TC-10 visual twin of a stop with sound muted: the Cancelled notice with role="alert" (6.7s)
+  ✓  240 e2e/audio-unlock.spec.ts:9:1 › TC-02 unlock: the context is not running before a gesture and is running before GO after Continue on the Rules card (7.3s)
+  ✓  241 e2e/audio-unlock.spec.ts:26:1 › TC-02 (b) no AudioContext in the browser: the toggle still works, nothing plays and nothing throws (7.2s)
+seed 1: 12 banners, worst 10.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)
+seed 1 banner 1 at 5359 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 2 at 8368 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 3 at 12376 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 4 at 15376 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 5 at 19822 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 6 at 33755 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 7 at 37853 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 8 at 40855 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 9 at 43855 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 10 at 46855 ms: worst 8.8 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 1 banner 11 at 50687 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 1 banner 12 at 53688 ms: worst 9.7 ms, 0 over 33 ms, longest run 0, 62 frames
+  ✓  242 e2e/lead-frames.spec.ts:17:3 › AC-FE-20 b lead-change frames, seed 1 (reported, not asserted) (1.0m)
+seed 2: 15 banners, worst 10.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)
+seed 2 banner 1 at 5409 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 2 at 8417 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 3 at 12026 ms: worst 10.2 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 4 at 15076 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 5 at 18083 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 6 at 21084 ms: worst 9.9 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 7 at 24084 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 8 at 27092 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 9 at 30092 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 10 at 39176 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 11 at 42183 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 12 at 45184 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 13 at 51026 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 2 banner 14 at 54209 ms: worst 9.0 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 2 banner 15 at 57209 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+  ✓  243 e2e/lead-frames.spec.ts:17:3 › AC-FE-20 b lead-change frames, seed 2 (reported, not asserted) (1.0m)
+seed 3: 15 banners, worst 10.4 ms, longest run over 33 ms 0 (not gated in pnpm e2e, Q-78)
+seed 3 banner 1 at 5399 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 2 at 8399 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 61 frames
+seed 3 banner 3 at 11407 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 4 at 17899 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 5 at 20899 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 6 at 23907 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 7 at 26915 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 8 at 30824 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 9 at 33824 ms: worst 10.0 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 10 at 36824 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 11 at 42074 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 12 at 45074 ms: worst 10.0 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 13 at 50949 ms: worst 10.3 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 14 at 53949 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+seed 3 banner 15 at 56957 ms: worst 10.4 ms, 0 over 33 ms, longest run 0, 62 frames
+  ✓  244 e2e/lead-frames.spec.ts:17:3 › AC-FE-20 b lead-change frames, seed 3 (reported, not asserted) (1.0m)
+  ✓  245 e2e/theme-screens.spec.ts:57:1 › normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080) (2.2m)
+  ✓  246 e2e/theme-screens.spec.ts:72:3 › wording vi: setup, podium and results show the 5 words; final and field labels unchanged; names distinct (AC-FE-15) (38.9s)
+  ✓  247 e2e/theme-screens.spec.ts:72:3 › wording en: setup, podium and results show the 5 words; final and field labels unchanged; names distinct (AC-FE-15) (41.5s)
+  ✓  248 e2e/theme-screens.spec.ts:102:1 › wording: Reveal and Cancelled keep Normal "Cuộc đua mới" (AC-FE-15, A-601) (9.2s)
+  ✓  249 e2e/theme-screens.spec.ts:120:1 › wording off: ?parts=-wording reads Normal on setup, podium and results; the greeting stays (AC-FE-15) (39.0s)
+  ✓  250 e2e/theme-screens.spec.ts:144:3 › greeting vi: one <p lang> line on setup, podium and results, after the title, not live (AC-FE-16) (38.9s)
+  ✓  251 e2e/theme-screens.spec.ts:144:3 › greeting en: one <p lang> line on setup, podium and results, after the title, not live (AC-FE-16) (41.5s)
+  ✓  252 e2e/theme-screens.spec.ts:166:1 › greeting: a failed theme index (CR-02) still gets the words, greeting and décor on setup and the podium (A-578) (38.7s)
+  ✓  253 e2e/theme-screens.spec.ts:183:1 › greeting: the line switches with the interface language (AC-FE-16, Q-06) (3.5s)
+  ✓  254 e2e/theme-screens.spec.ts:192:1 › undress: picking Normal on setup removes greeting and décor at once and the words read Normal; Christmas again gives exactly one line (AC-FE-16, FR-198) (434ms)
+  ✓  255 e2e/theme-screens.spec.ts:212:1 › undress: under Normal no greeting or décor element is in the DOM on setup, podium or results (AC-FE-16, A-602) (38.7s)
+  ✓  256 e2e/theme-screens.spec.ts:226:1 › undress: ?parts= never turns a part on under Normal and writes nothing (A-614) (653ms)
+  ✓  257 e2e/theme-screens.spec.ts:276:5 › layout 1920x1080 vi: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95) (38.9s)
+  ✓  258 e2e/theme-screens.spec.ts:276:5 › layout 1920x1080 en: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95) (41.5s)
+  ✓  259 e2e/theme-screens.spec.ts:276:5 › layout 375x812 vi: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95) (38.9s)
+  ✓  260 e2e/theme-screens.spec.ts:276:5 › layout 375x812 en: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95) (41.5s)
+  ✓  261 e2e/theme-screens.spec.ts:291:3 › contrast vi: axe finds 0 color-contrast violations on setup, podium and results (AC-FE-20, NFR-92) (36.7s)
+  ✓  262 e2e/theme-screens.spec.ts:291:3 › contrast en: axe finds 0 color-contrast violations on setup, podium and results (AC-FE-20, NFR-92) (36.5s)
+  ✓  263 e2e/theme-screens.spec.ts:301:1 › still: under reduced motion, setup, podium and results are equal in two screenshots 1 s apart (AC-FE-20, NFR-93) (40.8s)
+  ✓  264 e2e/theme-screens.spec.ts:318:5 › gate vi: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205) (39.0s)
+  ✓  265 e2e/theme-screens.spec.ts:318:5 › gate en: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205) (41.7s)
+  ✓  266 e2e/theme-screens.spec.ts:318:5 › gate vi reduced: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205) (36.3s)
+  ✓  267 e2e/theme-screens.spec.ts:318:5 › gate en reduced: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205) (36.1s)
+  ✓  268 e2e/theme-screens.spec.ts:375:3 › setup-decor: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-198, FR-202, FR-203) (1.8s)
+  ✓  269 e2e/theme-screens.spec.ts:395:3 › setup-decor: ?parts=-setupDecor and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614) (829ms)
+  ✓  270 e2e/theme-screens.spec.ts:375:3 › podium-decor: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-199, FR-202, FR-203) (2.4m)
+  ✓  271 e2e/theme-screens.spec.ts:395:3 › podium-decor: ?parts=-podiumDecor and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614) (1.2m)
+  ✓  272 e2e/theme-screens.spec.ts:375:3 › results-decor: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-200, FR-202, FR-203) (2.4m)
+  ✓  273 e2e/theme-screens.spec.ts:395:3 › results-decor: ?parts=-resultsDecor and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614) (1.2m)
+  ✓  274 e2e/theme-screens.spec.ts:422:1 › results-decor: with 200 names the results list still scrolls above the décor (FR-200) (38.8s)
+
+  Slow test file: e2e/theme-screens.spec.ts (22.0m)
+  Slow test file: e2e/app-cycles.spec.ts (15.3m)
+  Slow test file: e2e/race-layout.spec.ts (7.7m)
+  Slow test file: e2e/journey-tags.spec.ts (7.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 skipped
+  273 passed (1.8h)
+EXIT 0
+Thu Dec 24 12:55:14 +07 2026

@@ -1,0 +1,1109 @@
+diff --git a/e2e/app-cycles.spec.ts b/e2e/app-cycles.spec.ts
+index 36cb4fe..04a5ab0 100644
+--- a/e2e/app-cycles.spec.ts
++++ b/e2e/app-cycles.spec.ts
+@@ -1,7 +1,7 @@
+ // Rounds in a row (WI-20261210-01 AC-FE-24; WI-03 TC-13, TC-20): 30 s preset with Xem kết quả (A-209).
+ // Heap after a forced GC, cycle 20 against cycle 10 (A-25).
+ import { expect, test } from '@playwright/test';
+-import { dealButton, flowIs, heapAfterGc, names, openApp, presetRadio, screen, skipWhenOffered, startButton, stateIs, toLineButton, toReady } from './app-helpers';
++import { dealButton, flowIs, heapAfterGc, names, openApp, presetRadio, screen, skipWhenOffered, startButton, stateIs, toLineButton, toReady, buttonNamed } from './app-helpers';
+ 
+ test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] } });
+ 
+@@ -16,7 +16,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
+   const heap: (number | null)[] = [];
+   const readyMs: number[] = [];
+   for (let c = 1; c <= 20; c++) {
+-    const again = await page.getByRole('button', { name: 'Đua lại', exact: true }).elementHandle();
++    const again = await buttonNamed(page, 'race_again').elementHandle();
+     const t0 = await again!.evaluate((b: HTMLButtonElement) => {
+       const t = performance.now(); // time from the press, not from locator resolution
+       b.click();
+@@ -40,7 +40,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
+   // New race from Final results: the Rules card (option on), then Setup prefilled
+   await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+   await flowIs(page, 'Results');
+-  await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++  await buttonNamed(page, 'new_race').click();
+   await flowIs(page, 'Rules', 1_000);
+   await page.getByRole('button', { name: 'Tiếp tục' }).click();
+   await expect(page.getByTestId('setup-names')).toHaveValue(list.join('\n'));
+@@ -50,7 +50,7 @@ test('TC-13, AC-FE-24 a, b, c: twenty Race again rounds, then New race from Fina
+   await stateIs(page, 'READY', 10_000);
+   await toLineButton(page).click();
+   await flowIs(page, 'Ready');
+-  await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++  await buttonNamed(page, 'new_race').click();
+   await flowIs(page, 'Rules', 1_000);
+ });
+ 
+@@ -80,7 +80,7 @@ test('TC-20, AC-FE-24 c: twenty stops in a row', async ({ page }) => {
+     await expect(page.getByTestId('cancel-notice')).toBeVisible({ timeout: 1_000 });
+     stopMs.push((await page.evaluate(() => performance.now())) - t0);
+     await expect(page.getByTestId('standings')).toBeVisible({ timeout: 3_000 });
+-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await buttonNamed(page, 'new_race').click();
+     await expect(screen(page, 'setup')).toBeVisible();
+     await expect(page.getByTestId('setup-names')).toHaveValue(list.join('\n'));
+     heap.push(await heapAfterGc(page));
+diff --git a/e2e/app-helpers.ts b/e2e/app-helpers.ts
+index 261c4c9..0e98a53 100644
+--- a/e2e/app-helpers.ts
++++ b/e2e/app-helpers.ts
+@@ -3,6 +3,8 @@
+ import { expect, type Page } from '@playwright/test';
+ import { mkdirSync } from 'node:fs';
+ import { join } from 'node:path';
++import { strings, type AppStrings } from '../src/app/strings';
++import { THEMES } from '../src/styles/themes';
+ 
+ export const app = (page: Page) => page.locator('#app');
+ export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
+@@ -31,7 +33,18 @@ export async function fillSetup(page: Page, list: string[], clock?: number): Pro
+   await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(list.join('\n'));
+ }
+ 
+-export const dealButton = (page: Page) => page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ });
++const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++/**
++ * WI-20261223-01 A-604: a key's every name, exactly: VI and EN from strings.ts plus every theme's wording of it, so a
++ * spec passes with a theme's words on or off.
++ */
++export const named = (key: keyof AppStrings): RegExp => {
++  const all = (['vi', 'en'] as const).flatMap((l) => [strings[l][key], ...THEMES.map((t) => (t.wording?.[l] as Partial<AppStrings> | undefined)?.[key])]);
++  return new RegExp(`^(${[...new Set(all.filter((x): x is string => !!x))].map(escape).join('|')})$`);
++};
++export const buttonNamed = (page: Page, key: keyof AppStrings) => page.getByRole('button', { name: named(key) });
++
++export const dealButton = (page: Page) => buttonNamed(page, 'deal');
+ export const startButton = (page: Page) => page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ });
+ export const toLineButton = (page: Page) => page.getByRole('button', { name: /^(Ra vạch xuất phát|To the start line)$/ });
+ export const skipButton = (page: Page) => page.getByRole('button', { name: /^(Xem kết quả|Skip to results)$/ });
+@@ -79,7 +92,7 @@ export async function langFromStartLine(page: Page, lang: 'vi' | 'en'): Promise<
+     await flowIs(page, 'Ready', 10_000);
+   } else await toReady(page, names(2), 30);
+   await setLang(page, lang);
+-  await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
++  await buttonNamed(page, 'new_race').click();
+   await flowIs(page, /Rules|Assembly/, 10_000);
+   if ((await app(page).getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+   await flowIs(page, 'Assembly', 10_000);
+diff --git a/e2e/app-language.spec.ts b/e2e/app-language.spec.ts
+index c15bb8a..a4f250b 100644
+--- a/e2e/app-language.spec.ts
++++ b/e2e/app-language.spec.ts
+@@ -1,6 +1,6 @@
+ // Language and toggles on every screen (AC-FE-09 a, b, c, e): TC-15. WI-20261211-01 AC-FE-19: the toggles on the race screen only.
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
++import { app, continueRules, dealButton, fillSetup, flowIs, LONG_NAME, names, openApp, skipWhenOffered, startButton, stateIs, toLineButton, buttonNamed } from './app-helpers';
+ 
+ /** The visible part of the page this check owns: the shown screen, plus the shell's layer and controls on the arena. */
+ const OWNED = '[data-screen]:not([hidden]) .app-stage, [data-screen=arena]:not([hidden]) .arena-layer, .toggles, .race-actions';
+@@ -119,7 +119,7 @@ for (const size of [
+     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+     await noTogglesCheck(page, 'Final results', 'vi');
+     // The stop path: Cancelled, then the standings
+-    await page.getByRole('button', { name: 'Đua lại' }).click();
++    await buttonNamed(page, 'race_again').click();
+     await flowIs(page, 'Ready');
+     await startButton(page).click();
+     await stateIs(page, 'RACING', 5_000);
+diff --git a/e2e/app-perf.spec.ts b/e2e/app-perf.spec.ts
+index 5e4e701..f1d8ab2 100644
+--- a/e2e/app-perf.spec.ts
++++ b/e2e/app-perf.spec.ts
+@@ -10,8 +10,12 @@ import { audioLoaded, audioState } from './audio-helpers';
+ const SEEDS = [1, 2, 3];
+ // WI-20261222-01 AC-FE-13: PERF_REPORT names the report file; the theme is the one picked on Setup (the list default).
+ const REPORT = join(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/WI-20261204-05/spike/frame-rate-sound.md');
+-/** The work item, AC and NFR the report answers: WI-20261222-01's when PERF_REPORT names its file, else WI-20261204-05's. */
+-const [ITEM, AC, NFR] = process.env.PERF_REPORT ? ['WI-20261222-01', 'AC-FE-13', 'NFR-79'] : ['WI-20261204-05', 'AC-FE-18', 'NFR-01'];
++/** The work item, AC and NFR the report answers, read from the PERF_REPORT path; WI-20261204-05's without one. */
++const [ITEM, AC, NFR] = process.env.PERF_REPORT?.includes('WI-20261223-01')
++  ? ['WI-20261223-01', 'AC-FE-14 a', 'NFR-89'] // Christmas, the default, with every part its entry has on
++  : process.env.PERF_REPORT
++    ? ['WI-20261222-01', 'AC-FE-13', 'NFR-79']
++    : ['WI-20261204-05', 'AC-FE-18', 'NFR-01'];
+ 
+ test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
+ // A-366: headed, no SwiftShader flags (they would replace the GPU); the config's args are replaced, not merged.
+diff --git a/e2e/app-results.spec.ts b/e2e/app-results.spec.ts
+index a8c657b..8e6a056 100644
+--- a/e2e/app-results.spec.ts
++++ b/e2e/app-results.spec.ts
+@@ -1,6 +1,6 @@
+ // Verification, the Podium and Final results (WI-20261210-01 AC-FE-22), 30 s preset with Xem kết quả (A-209).
+ import { expect, test } from '@playwright/test';
+-import { evidence, flowIs, names, openApp, screen, skipWhenOffered, startButton, toReady } from './app-helpers';
++import { evidence, flowIs, names, openApp, screen, skipWhenOffered, startButton, toReady, buttonNamed } from './app-helpers';
+ 
+ test.setTimeout(120_000);
+ test.use({ viewport: { width: 1920, height: 1080 } });
+@@ -63,7 +63,7 @@ test('(a, b, c, d) Verification for 2.5 s with times, then the Podium 2-1-3, the
+   await expect(page.getByRole('heading', { name: 'Kết quả chung cuộc' })).toBeVisible();
+   const res = page.getByTestId('results-row');
+   await expect(res).toHaveCount(12);
+-  await expect(page.getByRole('button', { name: 'Đua lại' })).toBeFocused();
++  await expect(buttonNamed(page, 'race_again')).toBeFocused();
+   const details = await res.getByTestId('results-detail').allTextContents();
+   const firstDnf = details.indexOf('Chưa về đích');
+   expect(firstDnf).toBeGreaterThanOrEqual(3);
+diff --git a/e2e/app-setup.spec.ts b/e2e/app-setup.spec.ts
+index 9b6ccf7..a7abe11 100644
+--- a/e2e/app-setup.spec.ts
++++ b/e2e/app-setup.spec.ts
+@@ -1,6 +1,6 @@
+ // Rules card and Setup (WI-20261210-01 AC-FE-18; WI-03 TC-01 to TC-05, TC-19, TC-23).
+ import { expect, test } from '@playwright/test';
+-import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
++import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal, buttonNamed } from './app-helpers';
+ import type { Page } from '@playwright/test';
+ import { readdirSync, statSync } from 'node:fs';
+ import { listMusic, RESERVED } from '../src/build/music-files';
+@@ -232,7 +232,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
+     await continueRules(page);
+     await toReady(page, names(2), 30);
+     await setLang(page, 'en');
+-    await page.getByRole('button', { name: 'New race' }).click();
++    await buttonNamed(page, 'new_race').click();
+     await flowIs(page, 'Rules');
+     await expect(card.getByText('How the race works')).toBeVisible();
+     await evidence(page, 'rules-success-en');
+@@ -269,7 +269,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
+     await openApp(page);
+     await page.getByLabel('Hiện thẻ luật chơi khi bắt đầu').uncheck();
+     await toReady(page, names(3), 90);
+-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await buttonNamed(page, 'new_race').click();
+     await flowIs(page, 'Assembly');
+     await expect(screen(page, 'setup')).toBeVisible();
+     await expect(presetRadio(page, 90)).toHaveAttribute('aria-checked', 'true');
+@@ -377,9 +377,9 @@ test.describe('AC-FE-05: race music', () => {
+     await toReady(page, names(3), 30);
+     await raceToPodium(page);
+     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+-    await page.getByRole('button', { name: 'Đua lại' }).click();
++    await buttonNamed(page, 'race_again').click();
+     await flowIs(page, 'Ready');
+-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await buttonNamed(page, 'new_race').click();
+     await continueRules(page);
+     await expect(screen(page, 'setup')).toBeVisible();
+     await expect(music(page)).toHaveValue(THIRD);
+@@ -641,10 +641,10 @@ test.describe('AC-FE-02: theme', () => {
+     await toReady(page, names(3), 30);
+     await raceToPodium(page);
+     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+-    await page.getByRole('button', { name: 'Đua lại' }).click();
++    await buttonNamed(page, 'race_again').click();
+     await flowIs(page, 'Ready');
+     await setLang(page, 'en');
+-    await page.getByRole('button', { name: 'New race' }).click();
++    await buttonNamed(page, 'new_race').click();
+     await continueRules(page);
+     await expect(screen(page, 'setup')).toBeVisible();
+     await expect(themeSel(page)).toHaveValue('normal');
+diff --git a/e2e/app-start.spec.ts b/e2e/app-start.spec.ts
+index 2d8d10b..e6ed53e 100644
+--- a/e2e/app-start.spec.ts
++++ b/e2e/app-start.spec.ts
+@@ -1,6 +1,6 @@
+ // Start line, countdown and Đếm lại (WI-20261210-01 AC-FE-19, AC-FE-27 a; WI-03 TC-06, TC-09, TC-22).
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, dealButton, evidence, flowIs, names, openApp, screen, skipWhenOffered, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
++import { app, dealButton, evidence, flowIs, names, openApp, screen, skipWhenOffered, setLang, startButton, stateIs, toLineButton, toReady, toReveal, buttonNamed } from './app-helpers';
+ 
+ const restartButton = (page: Page) => page.getByRole('button', { name: /^(Đếm lại|Restart countdown)$/ });
+ const arenaRoot = (page: Page) => page.getByTestId('arena-root');
+@@ -130,7 +130,7 @@ test.describe('AC-FE-19: the start line and Đếm lại', () => {
+     await flowIs(page, 'Ready');
+     await expect(screen(page, 'arena')).toBeVisible();
+     await expect(startButton(page)).toBeFocused();
+-    await expect(page.getByRole('button', { name: 'Cuộc đua mới' })).toBeVisible();
++    await expect(buttonNamed(page, 'new_race')).toBeVisible();
+     await expect(page.getByTestId('find-input')).toBeVisible();
+     await expect(page.getByRole('timer').first()).toHaveText('1:30');
+     await expect(page.locator('.ar-board h2')).toHaveText('Vạch xuất phát');
+diff --git a/e2e/app-stop.spec.ts b/e2e/app-stop.spec.ts
+index e1b7549..6976f1d 100644
+--- a/e2e/app-stop.spec.ts
++++ b/e2e/app-stop.spec.ts
+@@ -1,6 +1,6 @@
+ // Stop race, Cancelled and the standings at stop (WI-20261210-01 AC-FE-23; WI-03 TC-10, TC-11).
+ import { expect, test } from '@playwright/test';
+-import { continueRules, evidence, flowIs, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toReady } from './app-helpers';
++import { continueRules, evidence, flowIs, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toReady, buttonNamed } from './app-helpers';
+ 
+ const stopButton = (page: import('@playwright/test').Page) => page.getByRole('button', { name: /^(Dừng đua|Stop race)$/ });
+ 
+@@ -61,7 +61,7 @@ test('TC-10, AC-FE-23: stop a race with no winner: Cancelled for 2 s, then the s
+   expect(pcts.every((p, i) => /^\d+$/.test(String(p)) && (i === 0 || pcts[i - 1]! >= p))).toBe(true);
+   expect(pcts[0]).toBeGreaterThan(0);
+   await expect(standings.locator('.rank-pos')).toHaveCount(0);
+-  const again = page.getByRole('button', { name: 'Cuộc đua mới' });
++  const again = buttonNamed(page, 'new_race');
+   await expect(again).toBeFocused();
+   await evidence(page, 'standings-success-vi');
+   // A-382 (T-FE-22, AC-FE-19): VI/EN sits on the race screen only: Cancelled has no VI/EN
+diff --git a/e2e/audio-file.spec.ts b/e2e/audio-file.spec.ts
+index 07b2083..029e6da 100644
+--- a/e2e/audio-file.spec.ts
++++ b/e2e/audio-file.spec.ts
+@@ -2,7 +2,7 @@
+ // not decoded at GO joins the race late; a file that cannot load or decode leaves the race silent with FR-151's message.
+ // WI-20261216-01 and WI-20261220-01 cases that expected the "Race beat" fallback are rewritten here: there is no fallback.
+ import { expect, test, type Page, type Request, type Route } from '@playwright/test';
+-import { evidence, flowIs, names, openApp, startButton, toReady } from './app-helpers';
++import { evidence, flowIs, names, openApp, startButton, toReady, buttonNamed } from './app-helpers';
+ import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, type CueLogEntry } from './audio-helpers';
+ 
+ test.use(AUTOPLAY_LAUNCH);
+@@ -60,7 +60,7 @@ for (const [name, answer] of [
+     expect(c4).toEqual([expect.objectContaining({ action: 'drop', reason: 'not-ready' })]);
+     expect(JSON.stringify(await audioLog(page))).not.toMatch(/fallback_from|race-beat/);
+     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
+-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
++    await buttonNamed(page, 'new_race').click();
+     await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
+     await expect(music(page)).toHaveValue('werewolf-howl'); // the pick is kept
+     await expect(status(page)).toHaveText(FAILED_VI);
+diff --git a/e2e/audio-music.spec.ts b/e2e/audio-music.spec.ts
+index d909854..06bf9c2 100644
+--- a/e2e/audio-music.spec.ts
++++ b/e2e/audio-music.spec.ts
+@@ -3,7 +3,7 @@
+ // confirmed stop; the cue log holds nothing but C4. Replaces audio-flow.spec.ts, music-qa.spec.ts and music-qa2.spec.ts;
+ // their mute and visual-twin cases (FR-74, FR-75, FR-77) are kept here.
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, continueRules, evidence, flowIs, names, openApp, screen, startButton, toReady } from './app-helpers';
++import { app, continueRules, evidence, flowIs, names, openApp, screen, startButton, toReady, buttonNamed } from './app-helpers';
+ import { AUTOPLAY_LAUNCH, audioLoaded, audioLog, audioState, expectLatency, musicReady, reportOutputLatency, setVisibility, soundButton } from './audio-helpers';
+ 
+ test.use(AUTOPLAY_LAUNCH);
+@@ -41,7 +41,7 @@ test('AC-FE-10: with Werewolf Howl decoded, the seed 4602 race at 60 s starts C4
+   await page.waitForTimeout(500);
+   expect((await audioState(page))!.bed).toBe('C4');
+   expect(await audioLog(page)).toHaveLength(1);
+-  await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
++  await buttonNamed(page, 'race_again').click();
+   await flowIs(page, 'Ready');
+   await expect.poll(async () => (await audioLog(page)).length).toBe(2);
+   const log = await audioLog(page);
+diff --git a/e2e/journey-budget.spec.ts b/e2e/journey-budget.spec.ts
+index 569ddb5..2ccf88b 100644
+--- a/e2e/journey-budget.spec.ts
++++ b/e2e/journey-budget.spec.ts
+@@ -1,8 +1,8 @@
+-// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image. WI-20261222-01 AC-FE-12 (NFR-83, NFR-84, DRV-05):
+-// the gzipped JavaScript is at most 10,240 B over this item's merge base, recorded in the one
+-// docs/delivery/WI-20261222-01/merge-base-js-*.json (T-FE-01); an image added under public/ or src/ fails unless it lies
+-// under public/art/themes/<theme>/<id>/ (the gated theme sets). Node-side: it reads the production build in dist/ that
+-// the e2e web server just built.
++// AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image. WI-20261223-01 AC-FE-13 (NFR-90, NFR-91, DRV-05):
++// the gzipped JavaScript is at most 10,240 B and the gzipped CSS at most 4,096 B over this item's merge base, recorded in
++// docs/delivery/WI-20261223-01/merge-base-{js,css}-*.json (T-FE-01); every new part is code-drawn, so any image file added
++// under public/ or src/ since the merge base fails, and so does a data:image/ URL in src/. Node-side: it reads the
++// production build in dist/ that the e2e web server just built.
+ import { expect, test } from '@playwright/test';
+ import { execFileSync } from 'node:child_process';
+ import { readdirSync, readFileSync } from 'node:fs';
+@@ -11,32 +11,39 @@ import { gzipSync } from 'node:zlib';
+ 
+ const ROOT = process.cwd(); // playwright runs from the repository root
+ const git = (...args: string[]) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+-const BASE_DIR = join(ROOT, 'docs/delivery/WI-20261222-01');
+-const ALLOWANCE = 10_240;
++const BASE_DIR = join(ROOT, 'docs/delivery/WI-20261223-01');
++const ALLOWANCE = { js: 10_240, css: 4_096 } as const;
+ const IMAGE = /\.(png|webp|jpe?g|gif|svg|avif|bmp|ico)$/i;
+-const THEME_SET = /^public\/art\/themes\/[a-z0-9-]+\/[A-Z][0-9]{3}\/[^/]+$/;
+ 
+-/** Added image files outside a theme set, committed or not. */
+-const strayImages = (files: string[]) => files.filter((f) => IMAGE.test(f) && !THEME_SET.test(f));
++const strayImages = (files: string[]) => files.filter((f) => IMAGE.test(f));
+ 
+-test('budget: images: none added under public/ or src/ outside public/art/themes/<theme>/<id>/ (NFR-84)', () => {
+-  expect(strayImages(['public/art/themes/christmas/V001/run.webp', 'public/art/themes/christmas/index.json'])).toEqual([]);
+-  expect(strayImages(['public/art/snow.png', 'src/arena/tree.svg', 'public/art/themes/christmas/sky.webp'])).toHaveLength(3);
++test('budget: images: none added under public/ or src/ since the merge base, and no data:image/ in src/ (NFR-91)', () => {
++  expect(strayImages(['public/art/themes/christmas/index.json', 'src/arena/decor.ts'])).toEqual([]);
++  expect(strayImages(['public/art/snow.png', 'src/arena/tree.svg', 'public/art/themes/christmas/V001/run.webp'])).toHaveLength(3);
+   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
+   const committed = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/', 'src/').split('\n');
+   const untracked = git('ls-files', '--others', '--exclude-standard', '--', 'public/', 'src/').split('\n');
+   expect(strayImages([...committed, ...untracked].filter(Boolean))).toEqual([]);
++  let dataUrls = '';
++  try {
++    dataUrls = git('grep', '-n', 'data:image/', '--', 'src');
++  } catch {
++    // git grep exits 1 when nothing matches
++  }
++  expect(dataUrls).toBe('');
+ });
+ 
+-test('budget: gzipped JavaScript ≤ the recorded base + 10,240 B (NFR-83)', () => {
+-  const recorded = readdirSync(BASE_DIR).filter((f) => /^merge-base-js-.*\.json$/.test(f));
+-  expect(recorded, `${BASE_DIR}: exactly one recorded JS base`).toHaveLength(1);
+-  const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(join(BASE_DIR, recorded[0]!), 'utf8')) as { ref: string; gzipBytes: number };
+-  const assets = join(ROOT, 'dist/assets');
+-  const head = readdirSync(assets)
+-    .filter((f) => f.endsWith('.js'))
+-    .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
+-  console.log(`AC-FE-12: gzipped JS ${head} B at HEAD against ${baseBytes} B at ${ref}: +${head - baseBytes} B of ${ALLOWANCE} B`);
+-  test.info().annotations.push({ type: 'gzip-js-bytes', description: String(head) });
+-  expect(head).toBeLessThanOrEqual(baseBytes + ALLOWANCE);
+-});
++for (const kind of ['js', 'css'] as const) {
++  test(`budget: gzipped ${kind.toUpperCase()} ≤ the recorded base + ${ALLOWANCE[kind]} B (NFR-90)`, () => {
++    const recorded = readdirSync(BASE_DIR).filter((f) => new RegExp(`^merge-base-${kind}-.*\\.json$`).test(f));
++    expect(recorded, `${BASE_DIR}: exactly one recorded ${kind} base`).toHaveLength(1);
++    const { ref, gzipBytes: baseBytes } = JSON.parse(readFileSync(join(BASE_DIR, recorded[0]!), 'utf8')) as { ref: string; gzipBytes: number };
++    const assets = join(ROOT, 'dist/assets');
++    const head = readdirSync(assets)
++      .filter((f) => f.endsWith(`.${kind}`))
++      .reduce((a, f) => a + gzipSync(readFileSync(join(assets, f))).length, 0);
++    console.log(`AC-FE-13: gzipped ${kind} ${head} B at HEAD against ${baseBytes} B at ${ref}: +${head - baseBytes} B of ${ALLOWANCE[kind]} B`);
++    test.info().annotations.push({ type: `gzip-${kind}-bytes`, description: String(head) });
++    expect(head).toBeLessThanOrEqual(baseBytes + ALLOWANCE[kind]);
++  });
++}
+diff --git a/e2e/journey-fairness.spec.ts b/e2e/journey-fairness.spec.ts
+index 80f3727..87defbc 100644
+--- a/e2e/journey-fairness.spec.ts
++++ b/e2e/journey-fairness.spec.ts
+@@ -57,6 +57,8 @@ for (const seed of SEEDS) {
+ }
+ 
+ // WI-20261222-01 AC-FE-11 a (BR-29, NFR-82, DRV-06): the theme changes neither the arena's engine calls nor the races.
++// WI-20261223-01 AC-FE-12 a (BR-31, NFR-88): the Christmas run draws every part the entry has on (all 8 while building,
++// A-613): the sleigh on elapsed race time, the sky, banners and greeting chips, the props.
+ for (const seed of [1, 2, 3]) {
+   test(`AC-FE-11 a: seed ${seed}: Normal and Christmas give one log (calls, places, step hashes)`, async ({ browser }) => {
+     test.setTimeout(600_000);
+diff --git a/e2e/screen-hash.ts b/e2e/screen-hash.ts
+new file mode 100644
+index 0000000..a342db7
+--- /dev/null
++++ b/e2e/screen-hash.ts
+@@ -0,0 +1,66 @@
++// WI-20261223-01 T-FE-01 (AC-FE-01, NFR-87, A-611): sha256 of setup (empty and with 12 names), the podium and final
++// results, in VI and EN, under Normal picked in #setup-theme, ?seed=7, the 60 s clock, reduced motion, fonts loaded,
++// 1920x1080. Each screen is captured until two captures in a row agree (the podium pose settles); masks are named.
++import { expect, type Page } from '@playwright/test';
++import { dealButton, flowIs, langFromStartLine, names, openApp, presetRadio, screen, startButton, stateIs, toLineButton } from './app-helpers';
++import { sha256 } from './scene-hash';
++
++export const SCREENS = ['setup-empty', 'setup-12', 'podium', 'results'] as const;
++export type ScreenKey = `${(typeof SCREENS)[number]}-${'vi' | 'en'}`;
++/** A-611: regions that change on their own are masked here and named in the record; none so far. */
++export const MASKS: readonly string[] = [];
++
++/**
++ * FE-A-01: Chrome flags that make a screen's pixels depend on the DOM alone (full software raster, no partial raster, no
++ * LCD text, sRGB, no scrollbars), for the baseline and the head alike. theme-screens.spec.ts launches with these.
++ */
++export const STABLE_RASTER = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-rasterization', '--disable-partial-raster', '--disable-lcd-text', '--force-color-profile=srgb', '--hide-scrollbars'];
++
++async function capture(page: Page, name: string): Promise<string> {
++  await page.evaluate(() => document.fonts.ready.then(() => undefined));
++  // FE-A-01 round 2: settle the capture state: no focus (ring, caret) and every textarea scrolled to its top
++  await page.evaluate(() => {
++    (document.activeElement as HTMLElement | null)?.blur();
++    for (const t of document.querySelectorAll('textarea')) t.scrollTop = 0;
++  });
++  let prev = '';
++  for (let i = 0; i < 20; i++) {
++    const h = sha256(await page.screenshot({ animations: 'disabled', caret: 'hide', mask: MASKS.map((m) => page.locator(m)) }));
++    if (h === prev) return h;
++    prev = h;
++    await page.waitForTimeout(250);
++  }
++  throw new Error(`${name}: no two captures in a row agree`);
++}
++
++/** Opens the app as the record wants it: Normal picked, seed 7, reduced motion, the language set from the start line. */
++export async function openNormal(page: Page, lang: 'vi' | 'en', query = '?seed=7', theme = 'normal'): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await openApp(page, query);
++  if (lang === 'en') await langFromStartLine(page, 'en');
++  await page.locator('#setup-theme').selectOption(theme);
++}
++
++export async function screenHashes(page: Page, lang: 'vi' | 'en', query?: string, theme?: string): Promise<Record<string, string>> {
++  await openNormal(page, lang, query, theme);
++  const out: Record<string, string> = {};
++  out[`setup-empty-${lang}`] = await capture(page, 'setup-empty');
++  await presetRadio(page, 60).click();
++  await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(names(12).join('\n'));
++  out[`setup-12-${lang}`] = await capture(page, 'setup-12');
++  await dealButton(page).click();
++  await stateIs(page, 'READY', 10_000);
++  await toLineButton(page).click();
++  await flowIs(page, 'Ready', 10_000);
++  // no Skip to results: the race runs to its own end, so the places and the results' details are the same every run
++  await startButton(page).click();
++  await flowIs(page, 'Podium', 150_000);
++  await expect(screen(page, 'podium')).toBeVisible();
++  out[`podium-${lang}`] = await capture(page, 'podium');
++  await page.getByRole('button', { name: /^(Kết quả chung cuộc|Final results)$/ }).click();
++  await flowIs(page, 'Results');
++  await expect(screen(page, 'results')).toBeVisible();
++  out[`results-${lang}`] = await capture(page, 'results');
++  return out;
++}
+diff --git a/e2e/theme-screens.spec.ts b/e2e/theme-screens.spec.ts
+new file mode 100644
+index 0000000..bef5766
+--- /dev/null
++++ b/e2e/theme-screens.spec.ts
+@@ -0,0 +1,421 @@
++// WI-20261223-01 screens by theme. normal (AC-FE-11 screen half, NFR-87, A-611): under Normal the 8 screen views hash
++// as at the merge base. SCREEN_HASH_RECORD=1 writes the record instead (T-FE-01, run on the merge base's build).
++// wording, greeting, undress (AC-FE-15, AC-FE-16): the theme's words, greeting line and its removal on setup, podium
++// and results. layout, contrast, still, gate (AC-FE-20, AC-FE-21 screen half): the screens under the default theme.
++// An on-case skips when its part ships switched off (Brief §e2e on-cases).
++import AxeBuilder from '@axe-core/playwright';
++import { expect, test, type Page } from '@playwright/test';
++import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { strings } from '../src/app/strings';
++import { themeById } from '../src/styles/themes';
++import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toReady } from './app-helpers';
++import { waitFrames } from './helpers';
++import { sha256 } from './scene-hash';
++import { MASKS, screenHashes, STABLE_RASTER } from './screen-hash';
++
++type Lang = 'vi' | 'en';
++type Kind = 'setup' | 'podium' | 'results';
++const XMAS = themeById('christmas')!;
++const WORDS = XMAS.wording!;
++const exact = (t: string) => new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
++const line = (page: Page, kind: Kind) => screen(page, kind).getByTestId('greeting-line');
++
++/** Opens the app under the default theme with `query`, sets `lang`, and walks to `kind` with 12 names on 30 s. */
++async function reach(page: Page, kind: Kind, lang: Lang = 'vi', query = '?seed=7', list = names(12)): Promise<void> {
++  await openApp(page, query);
++  if (lang === 'en') await langFromStartLine(page, 'en');
++  if (kind === 'setup') return;
++  await toReady(page, list, 30);
++  await raceToPodium(page);
++  if (kind === 'results') {
++    await buttonNamed(page, 'final').click();
++    await flowIs(page, 'Results');
++  }
++}
++
++/** On one screen: 0 pairs of visible buttons share an accessible name, and each name contains its visible text (NFR-94). */
++async function namesDistinct(page: Page, kind: Kind): Promise<void> {
++  const got = await screen(page, kind)
++    .getByRole('button')
++    .evaluateAll((bs) => bs.filter((b) => (b as HTMLElement).offsetParent !== null).map((b) => ({ acc: b.getAttribute('aria-label') ?? (b.textContent ?? '').trim(), vis: (b as HTMLElement).innerText.trim() })));
++  for (const b of got) expect(b.acc, 'accessible name contains the visible text').toContain(b.vis);
++  expect(new Set(got.map((b) => b.acc)).size, JSON.stringify(got)).toBe(got.length);
++}
++
++const RECORD = join(process.cwd(), 'docs/delivery/WI-20261223-01/normal-screen-hashes.json');
++
++/**
++ * FE-A-01: the byte-exact Normal hashes flaked by a few anti-aliased pixels (rounded corners) between runs of one build.
++ * Partial raster re-rasters only invalidated rects, so a screen's pixels depended on its paint history (a theme picked
++ * then unpicked left 2-level differences on the preset buttons' corners). Full software raster of every tile, no LCD
++ * text and a fixed sRGB profile make them depend on the DOM alone; round 2 adds no scrollbars and a settled capture state
++ * (screen-hash.ts). Worker-scoped, so it holds for the whole file.
++ */
++test.use({ launchOptions: { args: STABLE_RASTER } });
++
++test('normal: setup, podium and results under Normal hash as at the merge base, VI and EN (reduced motion, 1920x1080)', async ({ page }) => {
++  test.setTimeout(900_000);
++  const got = { ...(await screenHashes(page, 'vi')), ...(await screenHashes(page, 'en')) };
++  if (process.env.SCREEN_HASH_RECORD) {
++    // A-611: a second full run must agree before anything is recorded
++    const again = { ...(await screenHashes(page, 'vi')), ...(await screenHashes(page, 'en')) };
++    expect(again, 'two captures of the record agree').toEqual(got);
++    writeFileSync(RECORD, `${JSON.stringify({ ...got, masks: MASKS.join(', ') || 'none' }, null, 2)}\n`);
++    return;
++  }
++  const { masks: _masks, ...want } = JSON.parse(readFileSync(RECORD, 'utf8')) as Record<string, string>;
++  expect(got).toEqual(want);
++});
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`wording ${lang}: setup, podium and results show the 5 words; final and field labels unchanged; names distinct (AC-FE-15)`, async ({ page }) => {
++    test.skip(!XMAS.parts.wording, 'shipped off');
++    test.setTimeout(240_000);
++    const w = WORDS[lang];
++    const n = strings[lang];
++    await reach(page, 'setup', lang);
++    const s = screen(page, 'setup');
++    await expect(s.getByRole('heading', { level: 1 })).toHaveText(w.setup_title);
++    await expect(s.getByRole('button', { name: exact(w.deal) })).toBeVisible();
++    await expect(page.getByLabel(n.names_label)).toBeVisible();
++    await expect(s.getByText(n.clock_label, { exact: true })).toBeVisible();
++    await namesDistinct(page, 'setup');
++    await toReady(page, names(12), 30);
++    // the arena bar keeps Normal's New race (A-601)
++    await expect(page.getByRole('button', { name: exact(n.new_race) })).toBeVisible();
++    await raceToPodium(page);
++    const p = screen(page, 'podium');
++    await expect(p.getByRole('heading', { level: 1 })).toHaveText(w.podium);
++    for (const k of ['race_again', 'new_race'] as const) await expect(p.getByRole('button', { name: exact(w[k]) })).toBeVisible();
++    await expect(p.getByRole('button', { name: exact(n.final) })).toBeVisible();
++    await namesDistinct(page, 'podium');
++    await p.getByRole('button', { name: exact(n.final) }).click();
++    await flowIs(page, 'Results');
++    const r = screen(page, 'results');
++    await expect(r.getByRole('heading', { level: 1 })).toHaveText(n.final);
++    for (const k of ['race_again', 'new_race'] as const) await expect(r.getByRole('button', { name: exact(w[k]) })).toBeVisible();
++    await namesDistinct(page, 'results');
++  });
++}
++
++test('wording: Reveal and Cancelled keep Normal "Cuộc đua mới" (AC-FE-15, A-601)', async ({ page }) => {
++  test.skip(!XMAS.parts.wording, 'shipped off');
++  await openApp(page, '?seed=7');
++  await toReady(page, names(12), 120);
++  await startButton(page).click();
++  await stateIs(page, 'RACING', 10_000);
++  await page.getByRole('button', { name: exact(strings.vi.stop) }).click();
++  await page.getByRole('button', { name: exact(strings.vi.stop_confirm) }).click();
++  await flowIs(page, 'Cancelled');
++  await expect(screen(page, 'cancelled').getByRole('button', { name: exact(strings.vi.new_race) })).toBeVisible({ timeout: 5_000 });
++  await expect(page.getByRole('button', { name: /Giáng Sinh/ })).toHaveCount(0);
++});
++
++test('wording off: ?parts=-wording reads Normal on setup, podium and results; the greeting stays (AC-FE-15)', async ({ page }) => {
++  test.setTimeout(180_000);
++  const n = strings.vi;
++  await reach(page, 'podium', 'vi', '?seed=7&parts=-wording');
++  const p = screen(page, 'podium');
++  await expect(p.getByRole('heading', { level: 1 })).toHaveText(n.podium);
++  for (const k of ['race_again', 'new_race'] as const) await expect(p.getByRole('button', { name: exact(n[k]) })).toBeVisible();
++  if (XMAS.parts.greeting) await expect(line(page, 'podium')).toHaveText(XMAS.greeting!.vi);
++  await p.getByRole('button', { name: exact(n.new_race) }).click();
++  await flowIs(page, /Rules|Assembly/);
++  if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
++  const s = screen(page, 'setup');
++  await expect(s.getByRole('heading', { level: 1 })).toHaveText(n.setup_title);
++  await expect(s.getByRole('button', { name: exact(n.deal) })).toBeVisible();
++});
++
++for (const lang of ['vi', 'en'] as const) {
++  test(`greeting ${lang}: one <p lang> line on setup, podium and results, after the title, not live (AC-FE-16)`, async ({ page }) => {
++    test.skip(!XMAS.parts.greeting, 'shipped off');
++    test.setTimeout(240_000);
++    const check = async (kind: Kind) => {
++      const l = line(page, kind);
++      await expect(l).toHaveCount(1);
++      await expect(l).toHaveText(XMAS.greeting![lang]);
++      await expect(l).toHaveAttribute('lang', lang);
++      expect(await l.evaluate((e) => [e.tagName, !!e.closest('[aria-live]'), e.previousElementSibling?.tagName])).toEqual(['P', false, 'H1']);
++    };
++    await reach(page, 'setup', lang);
++    await check('setup');
++    await evidence(page, `setup-dressed-empty-${lang}`);
++    await toReady(page, names(12), 30);
++    await raceToPodium(page);
++    await check('podium');
++    await buttonNamed(page, 'final').click();
++    await flowIs(page, 'Results');
++    await check('results');
++  });
++}
++
++test('greeting: a failed theme index (CR-02) still gets the words, greeting and décor on setup and the podium (A-578)', async ({ page }) => {
++  test.skip(!XMAS.parts.greeting || !XMAS.parts.wording, 'shipped off');
++  test.setTimeout(180_000);
++  await page.route('**/art/themes/*/index.json', (r) => r.abort());
++  await reach(page, 'setup');
++  await expect(line(page, 'setup')).toHaveText(XMAS.greeting!.vi);
++  await expect(screen(page, 'setup').getByRole('heading', { level: 1 })).toHaveText(WORDS.vi.setup_title);
++  if (XMAS.parts.setupDecor) await expect(screen(page, 'setup').getByTestId('screen-decor')).toHaveCount(1);
++  await toReady(page, names(12), 30);
++  await raceToPodium(page);
++  const p = screen(page, 'podium');
++  await expect(p.getByRole('heading', { level: 1 })).toHaveText(WORDS.vi.podium);
++  await expect(line(page, 'podium')).toHaveText(XMAS.greeting!.vi);
++  if (XMAS.parts.podiumDecor) await expect(p.getByTestId('screen-decor')).toHaveCount(1);
++  await evidence(page, 'podium-dressed-error-vi');
++});
++
++test('greeting: the line switches with the interface language (AC-FE-16, Q-06)', async ({ page }) => {
++  test.skip(!XMAS.parts.greeting, 'shipped off');
++  await openApp(page);
++  await expect(line(page, 'setup')).toHaveText(XMAS.greeting!.vi);
++  await langFromStartLine(page, 'en');
++  await expect(line(page, 'setup')).toHaveText(XMAS.greeting!.en);
++  await expect(line(page, 'setup')).toHaveCount(1);
++});
++
++test('undress: picking Normal on setup removes greeting and décor at once and the words read Normal; Christmas again gives exactly one line (AC-FE-16, FR-198)', async ({ page }) => {
++  await openApp(page);
++  const s = screen(page, 'setup');
++  await fillSetup(page, names(3));
++  await page.locator('#setup-theme').selectOption('normal');
++  // same task as the pick (Q-05): read synchronously right after the change event
++  const now = await page.locator('#setup-theme').evaluate((sel: HTMLSelectElement) => {
++    sel.value = 'christmas';
++    sel.dispatchEvent(new Event('change'));
++    sel.value = 'normal';
++    sel.dispatchEvent(new Event('change'));
++    return document.querySelectorAll('[data-testid=greeting-line], [data-testid=screen-decor]').length;
++  });
++  expect(now).toBe(0);
++  await expect(s.getByRole('heading', { level: 1 })).toHaveText(strings.vi.setup_title);
++  await expect(s.getByRole('button', { name: exact(strings.vi.deal) })).toBeVisible();
++  await page.locator('#setup-theme').selectOption('christmas');
++  if (XMAS.parts.greeting) await expect(line(page, 'setup')).toHaveCount(1);
++});
++
++test('undress: under Normal no greeting or décor element is in the DOM on setup, podium or results (AC-FE-16, A-602)', async ({ page }) => {
++  test.setTimeout(180_000);
++  await openApp(page, '?seed=7');
++  await page.locator('#setup-theme').selectOption('normal');
++  const none = async () => expect(page.locator('[data-testid=greeting-line], [data-testid=screen-decor]')).toHaveCount(0);
++  await none();
++  await toReady(page, names(12), 30);
++  await raceToPodium(page);
++  await none();
++  await buttonNamed(page, 'final').click();
++  await flowIs(page, 'Results');
++  await none();
++});
++
++test('undress: ?parts= never turns a part on under Normal and writes nothing (A-614)', async ({ page }) => {
++  for (const q of ['?parts=greeting', '?parts=+setupDecor', '?parts=-nosuchpart']) {
++    await openApp(page, q);
++    await page.locator('#setup-theme').selectOption('normal');
++    await expect(page.locator('[data-testid=greeting-line], [data-testid=screen-decor]')).toHaveCount(0);
++    expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).toBe('{}{}');
++  }
++});
++
++/** Every visible control's centre hits the control itself (NFR-95); returns the misses. */
++const controlMisses = (page: Page) =>
++  page.evaluate(() =>
++    [...document.querySelectorAll<HTMLElement>('button, input:not([type=hidden]), select, textarea, a[href], [role=radio]')]
++      .filter((e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0)
++      .filter((e) => {
++        const r = e.getBoundingClientRect();
++        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++        return !(hit && (hit === e || e.contains(hit) || (e.tagName === 'INPUT' && hit.tagName === 'LABEL')));
++      })
++      .map((e) => {
++        const r = e.getBoundingClientRect();
++        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++        return `${e.outerHTML.slice(0, 80)} under ${hit?.outerHTML.slice(0, 80) ?? 'nothing'}`;
++      }),
++  );
++const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
++
++/** Walks setup (12 names), podium and results (or up to `until`) under the default theme, calling `at` on each. */
++async function eachScreen(page: Page, lang: Lang, at: (kind: Kind) => Promise<void>, query = '?seed=7', until: Kind = 'results'): Promise<void> {
++  // a screen shown this frame is fitted to the window by its ResizeObserver on the next one (fitStage)
++  const settled = async (kind: Kind) => {
++    await page.evaluate(() => document.fonts.ready.then(() => undefined));
++    await waitFrames(page, 2);
++    await at(kind);
++  };
++  await reach(page, 'setup', lang, query);
++  await fillSetup(page, names(12), 30);
++  await settled('setup');
++  if (until === 'setup') return;
++  await toReady(page, names(12), 30);
++  await raceToPodium(page);
++  await settled('podium');
++  if (until === 'podium') return;
++  await buttonNamed(page, 'final').click();
++  await flowIs(page, 'Results');
++  await settled('results');
++}
++
++for (const [w, h] of [[1920, 1080], [375, 812]] as const)
++  for (const lang of ['vi', 'en'] as const)
++    test(`layout ${w}x${h} ${lang}: on setup, podium and results every control is hit at its centre and nothing scrolls sideways (AC-FE-20, NFR-95)`, async ({ page }) => {
++      test.setTimeout(240_000);
++      await page.setViewportSize({ width: w, height: h });
++      await eachScreen(page, lang, async (kind) => {
++        expect(await controlMisses(page), `${kind}: controls not hit at their centre`).toEqual([]);
++        expect(await noSideScroll(page), `${kind}: sideways scroll`).toBe(true);
++        const d = screen(page, kind).getByTestId('screen-decor');
++        for (const e of await d.all()) {
++          await expect(e).toHaveAttribute('aria-hidden', 'true');
++          expect(await e.evaluate((x) => getComputedStyle(x).pointerEvents)).toBe('none');
++        }
++      });
++    });
++
++for (const lang of ['vi', 'en'] as const)
++  test(`contrast ${lang}: axe finds 0 color-contrast violations on setup, podium and results (AC-FE-20, NFR-92)`, async ({ page }) => {
++    test.setTimeout(240_000);
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.emulateMedia({ reducedMotion: 'reduce' }); // confetti still, so axe reads settled colours
++    await eachScreen(page, lang, async (kind) => {
++      const r = await new AxeBuilder({ page }).include(`[data-screen=${kind}]`).withRules(['color-contrast']).analyze();
++      expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))), `${kind} ${lang}`).toEqual([]);
++    });
++  });
++
++test('still: under reduced motion, setup, podium and results are equal in two screenshots 1 s apart (AC-FE-20, NFR-93)', async ({ page }) => {
++  test.setTimeout(240_000);
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await eachScreen(page, 'vi', async (kind) => {
++    await page.evaluate(() => document.fonts.ready.then(() => undefined));
++    await page.waitForTimeout(500); // the podium pose draws once per strip; let both strips land
++    const a = await page.screenshot({ caret: 'hide' });
++    await page.waitForTimeout(1000); // the case is "1 s apart" (NFR-93): the wait is the measurement
++    const b = await page.screenshot({ caret: 'hide' });
++    expect(sha256(b), kind).toBe(sha256(a));
++  });
++});
++
++const GATE = join(process.cwd(), 'art/work/suite-gate');
++for (const reduced of [false, true])
++  for (const lang of ['vi', 'en'] as const)
++    test(`gate ${lang}${reduced ? ' reduced' : ''}: setup, podium and results at 1920x1080 for the suite gate (AC-FE-21, FR-205)`, async ({ page }) => {
++      test.setTimeout(240_000);
++      mkdirSync(GATE, { recursive: true });
++      await page.setViewportSize({ width: 1920, height: 1080 });
++      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++      await eachScreen(page, lang, async (kind) => {
++        await page.evaluate(() => document.fonts.ready.then(() => undefined));
++        await page.screenshot({ path: join(GATE, `screen-${kind}-${lang}${reduced ? '-reduced' : ''}.png`), caret: 'hide' });
++      });
++    });
++
++/** Every box of the screen outside the décor and the greeting line, with its computed look (A-602: on and off equal). */
++const probe = (page: Page, kind: Kind) =>
++  page.evaluate((k) =>
++    [...document.querySelectorAll<HTMLElement>(`[data-screen=${k}] *`)]
++      // a results row's text depends on how far each runner got when the race was skipped, so only the row box counts
++      .filter((e) => !e.closest('[data-testid=screen-decor]') && !e.closest('[data-testid=greeting-line]') && !e.closest('.results-row > *'))
++      .map((e) => {
++        const r = e.getBoundingClientRect();
++        const cs = getComputedStyle(e);
++        return `${e.tagName}.${e.className}|${r.x},${r.y},${r.width},${r.height}|${cs.color}|${cs.backgroundColor}|${cs.transform}|${cs.zIndex}|${cs.opacity}`;
++      }),
++  kind);
++
++/** Décor shapes that meet a control or a text box on the screen (FR-202: covers none). */
++const decorHits = (page: Page, kind: Kind) =>
++  page.evaluate((k) => {
++    const root = document.querySelector(`[data-screen=${k}]`)!;
++    const shapes = [...root.querySelectorAll('[data-testid=screen-decor] svg > *')].map((s) => s.getBoundingClientRect());
++    // the part of a box its scrolling ancestors show (a row scrolled out of the results list is not under the décor)
++    const visible = (e: Element): DOMRect => {
++      let r = e.getBoundingClientRect();
++      for (let a = e.parentElement; a; a = a.parentElement) {
++        if (getComputedStyle(a).overflowY === 'visible') continue;
++        const c = a.getBoundingClientRect();
++        const x = Math.max(r.left, c.left), y = Math.max(r.top, c.top);
++        r = new DOMRect(x, y, Math.max(0, Math.min(r.right, c.right) - x), Math.max(0, Math.min(r.bottom, c.bottom) - y));
++      }
++      return r;
++    };
++    const own = (e: Element) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== '');
++    const boxes = [...root.querySelectorAll<HTMLElement>('*')]
++      .filter((e) => !e.closest('[data-testid=screen-decor]') && e.offsetParent !== null)
++      .filter((e) => own(e) || e.matches('button, input, select, textarea, canvas'))
++      .map((e) => ({ what: `${e.tagName}.${e.className} ${(e.textContent ?? '').slice(0, 30)}`, r: visible(e) }));
++    const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
++    return boxes.filter((b) => b.r.width > 0 && b.r.height > 0 && shapes.some((s) => meet(s, b.r))).map((b) => b.what);
++  }, kind);
++
++const DECOR = [
++  ['setup', 'setupDecor'],
++  ['podium', 'podiumDecor'],
++  ['results', 'resultsDecor'],
++] as const;
++
++for (const [kind, part] of DECOR) {
++  const slug = `${kind}-decor`;
++  test(`${slug}: one aria-hidden, pointer-events-free, still layer that covers no control or text, VI and EN at 1920x1080 and 375x812 (FR-${kind === 'setup' ? 198 : kind === 'podium' ? 199 : 200}, FR-202, FR-203)`, async ({ page }) => {
++    test.skip(!XMAS.parts[part], 'shipped off');
++    test.setTimeout(480_000);
++    page.setDefaultTimeout(30_000);
++    for (const [w, h] of [[1920, 1080], [375, 812]] as const)
++      for (const lang of ['vi', 'en'] as const) {
++        await page.setViewportSize({ width: w, height: h });
++        await page.emulateMedia({ reducedMotion: 'reduce' });
++        await eachScreen(page, lang, async (at) => {
++          if (at !== kind) return;
++          const d = screen(page, kind).getByTestId('screen-decor');
++          await expect(d).toHaveCount(1);
++          await expect(d).toHaveAttribute('aria-hidden', 'true');
++          expect(await d.evaluate((e) => [getComputedStyle(e).pointerEvents, e.querySelectorAll('svg > *').length > 20, e.getAnimations({ subtree: true }).length, e.querySelector('[tabindex], a, button') === null])).toEqual(['none', true, 0, true]);
++          expect(await decorHits(page, kind), `${kind} ${lang} ${w}x${h}`).toEqual([]);
++          if (w === 1920) await evidence(page, `${kind}-decor-success-${lang}`);
++        }, '?seed=7', kind);
++      }
++  });
++
++  test(`${slug}: ?parts=-${part} and picking Normal remove it and leave the rest of the screen as with it on (FR-202, FR-204, A-614)`, async ({ page }) => {
++    test.skip(!XMAS.parts[part], 'shipped off');
++    test.setTimeout(240_000);
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.emulateMedia({ reducedMotion: 'reduce' });
++    let on: string[] = [];
++    await eachScreen(page, 'vi', async (at) => {
++      if (at === kind) on = await probe(page, kind);
++    }, '?seed=7', kind);
++    await eachScreen(page, 'vi', async (at) => {
++      if (at !== kind) return;
++      await expect(screen(page, kind).getByTestId('screen-decor')).toHaveCount(0);
++      if (XMAS.parts.greeting) await expect(line(page, kind)).toHaveText(XMAS.greeting!.vi);
++      expect(await probe(page, kind)).toEqual(on);
++      await evidence(page, `${kind}-decor-off-vi`);
++    }, `?seed=7&parts=-${part}`, kind);
++    if (kind === 'setup') {
++      await openApp(page); // no ?parts=: the pick alone removes it
++      await expect(screen(page, 'setup').getByTestId('screen-decor')).toHaveCount(1);
++      await page.locator('#setup-theme').selectOption('normal');
++      await expect(page.getByTestId('screen-decor')).toHaveCount(0);
++      await page.locator('#setup-theme').selectOption('christmas');
++      await expect(screen(page, 'setup').getByTestId('screen-decor')).toHaveCount(1);
++    }
++  });
++}
++
++test('results-decor: with 200 names the results list still scrolls above the décor (FR-200)', async ({ page }) => {
++  test.skip(!XMAS.parts.resultsDecor, 'shipped off');
++  test.setTimeout(300_000);
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await reach(page, 'results', 'vi', '?seed=7', names(200));
++  await expect(screen(page, 'results').getByTestId('screen-decor')).toHaveCount(1);
++  const list = page.getByTestId('results-rest');
++  await list.hover();
++  await page.mouse.wheel(0, 2000);
++  await expect.poll(() => list.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
++  expect(await decorHits(page, 'results')).toEqual([]);
++});
+diff --git a/e2e/theme-suite.spec.ts b/e2e/theme-suite.spec.ts
+new file mode 100644
+index 0000000..25437bc
+--- /dev/null
++++ b/e2e/theme-suite.spec.ts
+@@ -0,0 +1,198 @@
++// WI-20261223-01 the Christmas full suite in the arena: greeting chips (AC-FE-06), reduced motion (AC-FE-10), the arena
++// half of the gate pack (AC-FE-21), greeting visibility in the harness (AC-FE-14 b, A-612) and the app-only panels
++// (AC-FE-14 c). On-cases skip when their part ships switched off (Brief §5 task rules); off-cases use ?parts= (A-614).
++import { expect, test, type Page } from '@playwright/test';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { themeById } from '../src/styles/themes';
++import { names, openApp, startButton, toReady } from './app-helpers';
++import { waitFrames } from './helpers';
++import { captureView, distinctColours, openScene, sha256, VIEWS } from './scene-hash';
++
++const PARTS = themeById('christmas')!.parts;
++type Box = { x: number; y: number; width: number; height: number };
++type Greeting = { which: 'b25' | 'b75' | 'finish'; box: Box; boardOnScreen: boolean; clearOfPanels: boolean; hidden: boolean };
++type XTrace = { sleigh: Box | null; greetings: Greeting[] };
++const xtrace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as XTrace);
++const chips = (page: Page) => page.getByTestId('greeting-chip');
++const meets = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
++
++/** The harness on the start line under a paused clock, so elapsed race time is stepped by the test. */
++async function openHeld(page: Page, query: string, reduced = false): Promise<void> {
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
++  await page.clock.install({ time: 0 });
++  await page.clock.pauseAt(1000);
++  await page.goto(`arena.html?hold=1&${query}`);
++  await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++}
++
++async function runToElapsed(page: Page, ms: number, clockSeconds: number): Promise<void> {
++  if ((await page.evaluate(() => window.__arenaTest!.race().state)) === 'READY') await page.evaluate(() => window.__arenaTest!.start!());
++  for (;;) {
++    const r = await page.evaluate(() => window.__arenaTest!.race());
++    if (!['RACING', 'READY', 'START_COUNTDOWN'].includes(r.state)) throw new Error(`left RACING at ${r.state}`);
++    if (r.state === 'RACING' && clockSeconds * 1000 - r.remainingMs >= ms) break;
++    await page.clock.runFor(100);
++  }
++  await page.clock.runFor(50);
++}
++
++test.describe('greeting (AC-FE-06)', () => {
++  test.skip(!PARTS.greeting, 'shipped off');
++
++  test('greeting: banner and finish chips read the greeting in the interface language; FINISH unchanged; off leaves none', async ({ page }) => {
++    await page.setViewportSize({ width: 1920, height: 1080 });
++    await page.goto('arena.html?n=40&seed=7&clock=60&lang=en&hold=1&theme=christmas');
++    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++    for (const v of [0.25, 0.75]) {
++      await page.evaluate((c) => window.__arenaTest!.viewAt(c), v);
++      await waitFrames(page, 3);
++      await expect(chips(page).filter({ visible: true })).toHaveText(['Merry Christmas']);
++      const g = (await xtrace(page)).greetings;
++      expect(g.map((x) => x.which)).toEqual([v === 0.25 ? 'b25' : 'b75']);
++      expect(g[0]!.box.y).toBeCloseTo(75, 0); // the arch chips' row (ARCH_TOP 74.67)
++    }
++    await page.evaluate(() => window.__arenaTest!.viewAt(0.99));
++    await waitFrames(page, 3);
++    const fin = (await xtrace(page)).greetings.find((x) => x.which === 'finish')!;
++    expect(fin.box.y).toBe(128); // design spec A-587: y 128 to 146, below FINISH, the lanterns and the wreath
++    expect(fin.box.y + fin.box.height).toBe(146);
++    await expect(page.getByTestId('arch-chip-finish')).toHaveText('FINISH');
++    await page.evaluate(() => window.__arenaTest!.setLang('vi'));
++    await waitFrames(page, 3);
++    for (const t of await chips(page).filter({ visible: true }).allTextContents()) expect(t).toBe('Giáng Sinh an lành');
++    await expect(page.getByTestId('arch-chip-finish')).toHaveText('ĐÍCH');
++
++    await page.goto('arena.html?n=40&seed=7&clock=60&lang=en&hold=1&theme=christmas&parts=-greeting');
++    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
++    for (const v of [0.25, 0.75, 0.99]) {
++      await page.evaluate((c) => window.__arenaTest!.viewAt(c), v);
++      await waitFrames(page, 3);
++      await expect(chips(page)).toHaveCount(0);
++    }
++    expect((await xtrace(page)).greetings).toEqual([]);
++    await expect(page.getByTestId('arch-chip-finish')).toHaveText('FINISH');
++  });
++});
++
++// AC-FE-10 (NFR-93): every part on, reduced motion, in RACING with the camera held: two frames 1 s apart are equal.
++test('reduced: Christmas with every part on holds still in RACING with the camera held (sleigh beside the moon)', async ({ page }) => {
++  await openScene(page, '&theme=christmas');
++  await page.evaluate(() => window.__arenaTest!.start!());
++  await expect.poll(() => page.evaluate(() => window.__arenaTest!.race().state)).toBe('RACING');
++  // the race area only (stage y 48 to 656): the progress bar below it follows the leader, as it must
++  const area = async () => {
++    const box = (await page.locator('#arena canvas').boundingBox())!;
++    const k = box.height / 720;
++    return page.screenshot({ clip: { x: box.x, y: box.y + 48 * k, width: box.width, height: 608 * k } });
++  };
++  await captureView(page, 0.3);
++  const a = await area();
++  if (PARTS.sleigh) expect((await xtrace(page)).sleigh).toEqual({ x: 8, y: 54, width: 188, height: 44 });
++  await page.waitForTimeout(1000); // the measurement window of NFR-93
++  const b = await area();
++  expect(await distinctColours(page, a)).toBeGreaterThanOrEqual(8);
++  expect(sha256(b)).toBe(sha256(a));
++});
++
++// AC-FE-21 arena half (FR-205): 1920x1080 screenshots in git-ignored art/work/suite-gate/, with and without reduced motion.
++test('gate: S1 to S5, bridge, finish with tree and greeting, a banner, a sleigh mid-pass; the same under reduced motion', async ({ page }) => {
++  test.setTimeout(300_000);
++  const dir = join(process.cwd(), 'art/work/suite-gate');
++  mkdirSync(dir, { recursive: true });
++  for (const reduced of [false, true]) {
++    const sfx = reduced ? '-reduced' : '';
++    await openHeld(page, 'n=40&seed=7&clock=60&lang=vi&theme=christmas', reduced);
++    for (const [name, c] of [...Object.entries(VIEWS), ['banner-25', 0.25] as const]) {
++      await page.evaluate((v) => window.__arenaTest!.viewAt(v), c);
++      await page.clock.runFor(100);
++      await page.screenshot({ path: join(dir, `arena-${name}${sfx}.png`) });
++    }
++    await page.evaluate(() => window.__arenaTest!.viewAt(null));
++    await runToElapsed(page, 8_000, 60); // a quarter into the first pass (6 to 14 s), clear of the lead banner; the still under reduced motion
++    const s = (await xtrace(page)).sleigh;
++    if (PARTS.sleigh) expect(s).not.toBeNull();
++    await page.screenshot({ path: join(dir, `arena-sleigh${sfx}.png`) });
++  }
++  // for comparison at the gate: the same banner view with the four arena parts switched off (version 12's look)
++  await openHeld(page, 'n=40&seed=7&clock=60&lang=vi&theme=christmas&parts=-sleigh,-eveSky,-greeting,-props');
++  await page.evaluate(() => window.__arenaTest!.viewAt(0.25));
++  await page.clock.runFor(100);
++  await page.screenshot({ path: join(dir, 'arena-parts-off.png') });
++});
++
++// AC-FE-14 b (NFR-96, A-612): 3 seeds, 200 runners, 60 s, sampled every 100 ms of RACING in the harness.
++test('visibility: greeting chips never show over an obstacle and show in ≥ 90% of samples clear of panels', async ({ page }) => {
++  test.skip(!PARTS.greeting, 'shipped off');
++  test.setTimeout(1_200_000);
++  const rows: string[] = [];
++  let overlapsTotal = 0;
++  for (const seed of [1, 2, 3]) {
++    await openHeld(page, `n=200&clock=60&lang=en&theme=christmas&seed=${seed}`);
++    await page.evaluate(() => window.__arenaTest!.start!());
++    while ((await page.evaluate(() => window.__arenaTest!.race().state)) !== 'RACING') await page.clock.runFor(100); // the countdown
++    const clear: Record<string, number> = { b25: 0, b75: 0, finish: 0 };
++    const shown: Record<string, number> = { b25: 0, b75: 0, finish: 0 };
++    let samples = 0;
++    let overShown = 0;
++    for (;;) {
++      await page.clock.runFor(100);
++      if ((await page.evaluate(() => window.__arenaTest!.race().state)) !== 'RACING') break;
++      samples++;
++      const { greetings } = await xtrace(page);
++      // the DOM side of (a), mapped onto the stage: tags, marker and arch chips, panels
++      const dom = await page.evaluate(() => {
++        const root = document.querySelector('.arena-overlay')!.getBoundingClientRect();
++        const k = 1280 / root.width;
++        return [...document.querySelectorAll<HTMLElement>('.ar-tag:not(.ar-tag-probe), .ar-marker, .ar-arch-chip:not([data-testid=greeting-chip]), [data-testid=leaderboard-list], [data-testid=lead-banner]')]
++          .filter((e) => !e.hidden && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden')
++          .map((e) => e.getBoundingClientRect())
++          .filter((r) => r.width > 0)
++          .map((r) => ({ x: (r.left - root.left) * k, y: (r.top - root.top) * k, width: r.width * k, height: r.height * k }));
++      });
++      for (const g of greetings) {
++        if (!g.hidden && dom.some((o) => meets(g.box, o))) overShown++;
++        if (g.boardOnScreen && g.clearOfPanels) {
++          clear[g.which]!++;
++          if (!g.hidden) shown[g.which]!++;
++        }
++      }
++    }
++    expect(samples, `seed ${seed}: RACING sampled`).toBeGreaterThan(300);
++    overlapsTotal += overShown;
++    for (const w of ['b25', 'b75', 'finish']) {
++      const share = clear[w]! ? shown[w]! / clear[w]! : 1;
++      rows.push(`| ${seed} | ${w} | ${samples} | ${clear[w]} | ${shown[w]} | ${(share * 100).toFixed(1)}% | ${overShown} |`);
++      expect.soft(share, `seed ${seed} ${w}: ${shown[w]} of ${clear[w]}`).toBeGreaterThanOrEqual(0.9);
++    }
++    expect.soft(overShown, `seed ${seed}: samples with a chip shown over a DOM obstacle`).toBe(0);
++  }
++  const out = join(process.cwd(), 'docs/delivery/WI-20261223-01/perf');
++  mkdirSync(out, { recursive: true });
++  writeFileSync(
++    join(out, 'greeting-visibility.md'),
++    `# Greeting visibility (WI-20261223-01 AC-FE-14 b, NFR-96)\n\nHarness \`arena.html?n=200&clock=60&lang=en&theme=christmas&seed=<1..3>\` at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612). "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM independently of the overlay's own rule (runner figure boxes are covered by \`src/arena/overlay-greeting.test.ts\`).\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. A chip whose board was never clear in a seed counts as 100%.\n`,
++  );
++});
++
++// AC-FE-14 c: on the app page the winner card is a panel; a finish greeting under it is hidden.
++test('app-panels: on the app page no greeting chip shows over the winner card', async ({ page }) => {
++  test.skip(!PARTS.greeting, 'shipped off');
++  await page.setViewportSize({ width: 1920, height: 1080 });
++  await openApp(page, '?seed=7');
++  await toReady(page, names(2), 30);
++  await startButton(page).click();
++  const card = page.getByTestId('winner-card');
++  await expect(card).toBeVisible({ timeout: 60_000 });
++  await expect(page.getByTestId('arch-chip-finish')).toBeVisible();
++  await expect(chips(page)).toHaveCount(3);
++  for (let i = 0; i < 10; i++) {
++    const c = (await card.boundingBox())!;
++    for (const chip of await chips(page).filter({ visible: true }).all()) {
++      const b = (await chip.boundingBox())!;
++      expect(meets(b, c), 'a shown greeting chip over the winner card').toBe(false);
++    }
++    await page.waitForTimeout(100);
++  }
++});
+diff --git a/e2e/toggles-race-only.spec.ts b/e2e/toggles-race-only.spec.ts
+index bcb30e9..95cedac 100644
+--- a/e2e/toggles-race-only.spec.ts
++++ b/e2e/toggles-race-only.spec.ts
+@@ -2,7 +2,7 @@
+ // fullscreen sit in the race screen's top bar from the start line to Finishing, and nowhere else. The language and the
+ // mute state chosen there carry over to the screens without them and to the next race, in memory only.
+ import { expect, test, type Page } from '@playwright/test';
+-import { app, continueRules, dealButton, evidence, fillSetup, flowIs, names, openApp, setLang, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
++import { app, continueRules, dealButton, evidence, fillSetup, flowIs, names, openApp, setLang, skipWhenOffered, startButton, stateIs, toLineButton, buttonNamed } from './app-helpers';
+ import { audioLoaded, audioState, soundButton } from './audio-helpers';
+ 
+ const toggles = (page: Page) => [
+@@ -65,7 +65,7 @@ test('toggles: absent on Rules, Setup and Reveal; shown from the start line to F
+   await absent(page, 'Results');
+   expect((await audioState(page))!.muted).toBe(true);
+   // the next race: the language and the mute are still the host's choice
+-  await page.getByRole('button', { name: 'Race again' }).click();
++  await buttonNamed(page, 'race_again').click();
+   await flowIs(page, 'Ready');
+   await shown(page, 'Ready again');
+   await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute('aria-pressed', 'true');

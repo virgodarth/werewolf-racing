@@ -1,6 +1,6 @@
 // Rules card and Setup (WI-20261210-01 AC-FE-18; WI-03 TC-01 to TC-05, TC-19, TC-23).
 import { expect, test } from '@playwright/test';
-import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import { app, continueRules, dealButton, evidence, fillSetup, flowIs, langFromStartLine, LONG_NAME, names, openApp, presetRadio, raceToPodium, screen, setLang, startButton, stateIs, toLineButton, toReady, toReveal, buttonNamed } from './app-helpers';
 import type { Page } from '@playwright/test';
 import { readdirSync, statSync } from 'node:fs';
 import { listMusic, RESERVED } from '../src/build/music-files';
@@ -232,7 +232,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
     await continueRules(page);
     await toReady(page, names(2), 30);
     await setLang(page, 'en');
-    await page.getByRole('button', { name: 'New race' }).click();
+    await buttonNamed(page, 'new_race').click();
     await flowIs(page, 'Rules');
     await expect(card.getByText('How the race works')).toBeVisible();
     await evidence(page, 'rules-success-en');
@@ -269,7 +269,7 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
     await openApp(page);
     await page.getByLabel('Hiện thẻ luật chơi khi bắt đầu').uncheck();
     await toReady(page, names(3), 90);
-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+    await buttonNamed(page, 'new_race').click();
     await flowIs(page, 'Assembly');
     await expect(screen(page, 'setup')).toBeVisible();
     await expect(presetRadio(page, 90)).toHaveAttribute('aria-checked', 'true');
@@ -377,9 +377,9 @@ test.describe('AC-FE-05: race music', () => {
     await toReady(page, names(3), 30);
     await raceToPodium(page);
     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
-    await page.getByRole('button', { name: 'Đua lại' }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready');
-    await page.getByRole('button', { name: 'Cuộc đua mới' }).click();
+    await buttonNamed(page, 'new_race').click();
     await continueRules(page);
     await expect(screen(page, 'setup')).toBeVisible();
     await expect(music(page)).toHaveValue(THIRD);
@@ -615,11 +615,11 @@ test.describe('AC-FE-12: race music file status', () => {
 
 // WI-20261222-01 AC-FE-02 (FR-170, FR-171, A-541, A-542): the theme picker, a native select on its own row after the music.
 const themeSel = (page: Page) => page.locator('#setup-theme');
-const THEME_LABELS = { vi: ['Thường', 'Giáng Sinh'], en: ['Normal', 'Christmas'] };
+const THEME_LABELS = { vi: ['Thường', 'Giáng Sinh', 'Chúc Mừng Năm Mới'], en: ['Normal', 'Christmas', 'Happy New Year'] };
 
 test.describe('AC-FE-02: theme', () => {
   test('theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language', async ({ page }) => {
-    await openApp(page);
+    await openApp(page, { today: '2026-12-20' }); // WI-20261223-02 Q-08: the default case sets its own day
     await expect(page.locator('label[for=setup-theme]')).toHaveText('Chủ đề');
     await expect(themeSel(page).locator('option')).toHaveText(THEME_LABELS.vi);
     await expect(themeSel(page)).toHaveValue('christmas');
@@ -641,10 +641,10 @@ test.describe('AC-FE-02: theme', () => {
     await toReady(page, names(3), 30);
     await raceToPodium(page);
     await page.getByRole('button', { name: 'Kết quả chung cuộc' }).click();
-    await page.getByRole('button', { name: 'Đua lại' }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready');
     await setLang(page, 'en');
-    await page.getByRole('button', { name: 'New race' }).click();
+    await buttonNamed(page, 'new_race').click();
     await continueRules(page);
     await expect(screen(page, 'setup')).toBeVisible();
     await expect(themeSel(page)).toHaveValue('normal');

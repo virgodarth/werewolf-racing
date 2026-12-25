@@ -1,5 +1,6 @@
 // What the shell hands each screen. Type-only: the shell owns the values.
 import type { RegistryError, Role, Snapshot } from '../engine';
+import type { Theme } from '../styles/themes';
 import type { Flow } from './flow';
 import type { createOptions } from './options';
 import type { AppStrings, Lang } from './strings';
@@ -11,6 +12,8 @@ export interface Screen {
   update(snap: Snapshot): void;
   hide(): void;
   setLang(strings: AppStrings, lang: Lang): void;
+  /** WI-20261223-01 (setup, podium, results only): adds or removes the theme's greeting line and décor. */
+  setTheme?(theme: Theme): void;
 }
 
 export interface AppContext {
@@ -28,6 +31,11 @@ export interface AppContext {
    * sets `loading` on the pick; the shell then sets it from the audio module, or `failed` when there is no audio.
    */
   musicStatus: 'idle' | 'loading' | 'fetched' | 'ready' | 'failed'; // no line for fetched (A-508)
+  /**
+   * WI-20261223-02 FR-232, FR-284: the Setup notices. `theme`: the CR-02 notice after the role index failed its retry
+   * (`busy` while Try again runs); `scenery`: a layer, anchor list or animation sheet failed its retry.
+   */
+  notices: { theme: 'none' | 'shown' | 'busy'; scenery: boolean };
   /** The snapshot kept at a confirmed stop, for the standings (AC-FE-23 c); null otherwise. */
   standings: Snapshot | null;
   /** The flow state of the last sync, set before the screens are shown or updated. */
@@ -58,5 +66,7 @@ export interface AppContext {
     pickMusic(): void;
     /** WI-20261222-01 FR-173: the picked theme's strips load behind Setup and the arena draws it. */
     pickTheme(): void;
+    /** WI-20261223-02 FR-232, ruling G-04: the CR-02 notice's Try again, one attempt per press. */
+    retryTheme(): void;
   };
 }

@@ -1,0 +1,10 @@
+# Flash scan (AC-FE-10, NFR-109)
+
+Harness `arena.html?theme=newyear&phasestep=1`, reduced motion off, 1280 x 720, every part of the shipped entry on; 3600 frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by `e2e/theme-newyear.spec.ts` (`flash`).
+
+| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |
+|---|---|---|---|---|---|---|
+| S5 at the finish | 0.99 | 3600 | 450 | 0 | 0 | 0 |
+| S2 | 0.3 | 3600 | 450 | 0 | 0 | 0 |
+
+windows over 3: 0

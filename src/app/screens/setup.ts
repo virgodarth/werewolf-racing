@@ -1,6 +1,8 @@
 // Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
 import type { Snapshot } from '../../engine';
+import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
+import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { FILES, TRACKS, type TrackId } from '../audio/tunes';
 import { DEFAULT_CLOCK, PRESETS, themeOptions } from '../options';
@@ -114,6 +116,9 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     ctx.act.pickTheme();
   });
   themeRow.append(themeLabel, theme);
+  // WI-20261223-02 FR-232, FR-284: the CR-02 notice (with Try again) and the scenery notice, under the Theme row
+  const notices = el('div', 'theme-notices');
+  let shownNotices = '';
   // v2 FR-130, NFR-60: the file track's loading or failure line, a polite live region by the dropdown.
   const musicStatus = el('p', 'help music-status');
   musicStatus.id = 'setup-music-status';
@@ -141,7 +146,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   dealRow.append(deal, reason);
   const live = el('div', 'sr-only');
   live.setAttribute('aria-live', 'polite');
-  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, themeRow, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
+  form.append(panel, clockLabel, clockRow, musicRow, musicStatus, themeRow, notices, fixedRules, showRulesRow, namesHead, names, namesHelp, issues, dealRow, live);
 
   const preview = el('aside', 'preview');
   const previewTitle = texts.bind(el('h2'), 'preview_title');
@@ -154,8 +159,48 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   parent.append(root);
   fitStage(root, stage);
 
+  let dressed: Theme | null = null;
   let parsed: ParsedNames = parseNames('');
   let clockOk: number | null = DEFAULT_CLOCK;
+
+  /**
+   * The two notices as ctx.notices says, rebuilt only when their state or language changes: a re-inserted role=alert
+   * node is announced again (ruling G-03), so a failed Try again re-announces. Focus moves to the theme select when the
+   * notice goes while its button had it (Try again succeeded).
+   */
+  function renderNotices(): void {
+    const n = ctx.notices;
+    const key = `${n.theme}|${n.scenery}|${ctx.lang}`;
+    if (key === shownNotices) return;
+    const hadFocus = notices.contains(document.activeElement);
+    shownNotices = key;
+    const s = ctx.strings;
+    notices.replaceChildren();
+    if (n.theme !== 'none') {
+      const box = el('div', 'notice theme-notice');
+      box.dataset.testid = 'theme-notice';
+      box.setAttribute('role', 'alert');
+      const icon = el('span', 'notice-icon', '⚠');
+      icon.setAttribute('aria-hidden', 'true');
+      const busy = n.theme === 'busy';
+      const retry = button('btn-secondary notice-retry', () => {
+        if (ctx.notices.theme === 'shown') ctx.act.retryTheme();
+      });
+      retry.textContent = busy ? s.theme_retrying : s.theme_retry;
+      retry.dataset.testid = 'theme-notice-retry';
+      retry.setAttribute('aria-disabled', String(busy));
+      box.append(icon, el('span', 'notice-text', s.theme_notice), retry);
+      notices.append(box);
+      if (hadFocus) retry.focus();
+    } else if (hadFocus) theme.focus();
+    if (n.scenery) {
+      const line = el('p', 'notice scenery-notice', s.scenery_notice);
+      line.dataset.testid = 'scenery-notice';
+      line.setAttribute('role', 'alert');
+      notices.append(line);
+    }
+    form.dataset.notices = n.theme !== 'none' && n.scenery ? 'both' : n.theme !== 'none' ? 'theme' : n.scenery ? 'scenery' : '';
+  }
 
   /** A preset chosen by the host (kept in the session options, A-207) or set on show; null shows none selected (A-210). */
   function choose(v: number | null, byHost = false): void {
@@ -210,6 +255,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     const ms = ctx.musicStatus === 'loading' ? s.music_loading : ctx.musicStatus === 'failed' ? s.music_failed : '';
     if (musicStatus.textContent !== ms) musicStatus.textContent = ms;
     musicStatus.dataset.status = ctx.musicStatus; // RV-fe-1-01: fetched and ready both show no line; tests tell them apart here
+    renderNotices();
 
     const w = clockOk === null ? null : presetWindow(clockOk);
     const wt = w ? fill(s.window, { a: w.from, b: w.to }) : '';
@@ -324,7 +370,12 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       texts.setLang(s, lang);
       themeTexts(lang);
       theme.value = ctx.options.get().theme;
+      if (dressed) dress(stage, 'setup', dressed, lang);
       render();
+    },
+    setTheme(t: Theme) {
+      dressed = t;
+      dress(stage, 'setup', t, ctx.lang);
     },
   };
 }

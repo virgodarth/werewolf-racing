@@ -2,7 +2,7 @@
 // fullscreen sit in the race screen's top bar from the start line to Finishing, and nowhere else. The language and the
 // mute state chosen there carry over to the screens without them and to the next race, in memory only.
 import { expect, test, type Page } from '@playwright/test';
-import { app, continueRules, dealButton, evidence, fillSetup, flowIs, names, openApp, setLang, skipWhenOffered, startButton, stateIs, toLineButton } from './app-helpers';
+import { app, continueRules, dealButton, evidence, fillSetup, flowIs, names, openApp, setLang, skipWhenOffered, startButton, stateIs, toLineButton, buttonNamed } from './app-helpers';
 import { audioLoaded, audioState, soundButton } from './audio-helpers';
 
 const toggles = (page: Page) => [
@@ -33,6 +33,8 @@ test('toggles: absent on Rules, Setup and Reveal; shown from the start line to F
   await toLineButton(page).click();
   await flowIs(page, 'Ready');
   await shown(page, 'Ready');
+  // WI-20261223-02 FAQ Q-18: the still toggle is not rendered under Christmas (the pinned day's default) or Normal
+  await expect(page.getByTestId('still-toggle')).toBeHidden();
   await expect(soundButton(page)).toHaveAttribute('aria-pressed', 'true'); // (c) sound on, as built
   await evidence(page, 'toggles-start-line-vi');
   // (b) the language set on the start line, and a mute
@@ -65,7 +67,7 @@ test('toggles: absent on Rules, Setup and Reveal; shown from the start line to F
   await absent(page, 'Results');
   expect((await audioState(page))!.muted).toBe(true);
   // the next race: the language and the mute are still the host's choice
-  await page.getByRole('button', { name: 'Race again' }).click();
+  await buttonNamed(page, 'race_again').click();
   await flowIs(page, 'Ready');
   await shown(page, 'Ready again');
   await expect(page.getByRole('button', { name: 'EN', exact: true })).toHaveAttribute('aria-pressed', 'true');

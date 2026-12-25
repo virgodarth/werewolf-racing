@@ -1,0 +1,112 @@
+// WI-20261223-02 AC-FE-42: the layer renderer's plan on a recording stub, and the code-drawn track in the entry's colours.
+import { describe, expect, it } from 'vitest';
+import type Phaser from 'phaser';
+import { hex } from '../styles/scene';
+import { forcedOn, PART_KEYS, themeById } from '../styles/themes';
+import { arenaStrings } from './strings';
+import { planJourney } from './journey';
+import { LAYER_FILES, type LayerSet, type SettingKey } from './layers';
+import { BANDS, ORDER, PARALLAX, partsFor, planLayers, withLocNames } from './layer-draw';
+import { drawScenery, LOW_TRACK_TOP, TRACK_END } from './scenery-draw';
+import layerDrawSource from './layer-draw.ts?raw';
+
+const bmp = (w: number, h: number, tag: string) => ({ width: w, height: h, tag }) as unknown as ImageBitmap;
+/** A loader stand-in: `own` settings have their own layers (1,000 px wide tiles at the 1080p band heights), others S1's. */
+function sets(own: SettingKey[]): (s: SettingKey) => LayerSet | null {
+  const make = (s: SettingKey): LayerSet => ({
+    from: s,
+    anchors: {},
+    layers: Object.fromEntries(LAYER_FILES[s].map((n) => [n, bmp(1000, n.startsWith('far') ? 222 : n === 'mid' ? 228 : n === 'fence' ? 64 : 56, `${s}/${n}`)])),
+  });
+  return (s) => (own.includes(s) ? make(s) : own.includes('s1') ? make('s1') : null);
+}
+const at = (center: number, still = false) => planJourney({ center, span: 0.05 }, still);
+const tag = (b: ImageBitmap) => (b as unknown as { tag: string }).tag;
+
+describe('layer renderer (AC-FE-42, FR-262, FR-263, FR-267, A-740)', () => {
+  it('AC-FE-42: each setting draws its own layers in FR-262 order with parallax far 0.25, mid 0.6, fence and near 1.0', () => {
+    expect(PARALLAX).toEqual({ far: 0.25, mid: 0.6, fence: 1, near: 1 });
+    const all = sets(['s1', 's2', 's3', 's4', 's5']);
+    for (const [center, s] of [[0.1, 's1'], [0.3, 's2'], [0.5, 's3'], [0.7, 's4'], [0.9, 's5']] as const) {
+      const { ops, normal } = planLayers(at(center), 0, all);
+      expect(normal).toBe(false);
+      expect(ops.map((o) => o.name)).toEqual(ORDER.filter((n) => LAYER_FILES[s].includes(n)));
+      expect(ops.every((o) => o.from === s && tag(o.bitmap).startsWith(s) && o.alpha === 1)).toBe(true);
+    }
+    for (const scroll of [0, 400, 1234.5]) {
+      const ops = planLayers(at(0.1), scroll, all).ops;
+      const x = (n: string) => ops.find((o) => o.name === n)!;
+      const expectOffset = (n: string, p: number) => expect(x(n).x).toBeCloseTo(-(((scroll * p) % x(n).tileW) + x(n).tileW) % x(n).tileW, 6);
+      expectOffset('far-sky', 0.25);
+      expectOffset('mid', 0.6);
+      expectOffset('fence', 1);
+      expectOffset('near', 1);
+    }
+  });
+
+  it("AC-FE-42, AC-FE-56: the fence layer's bottom sits on the lowered track's top; no layer reaches into a track row", () => {
+    expect(BANDS.fence.bottom).toBe(LOW_TRACK_TOP);
+    expect(BANDS).toEqual({ far: { top: 48, bottom: 140 }, mid: { top: 72, bottom: 168 }, fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: (272 * 720) / 1080 }, near: { top: TRACK_END, bottom: 656 } });
+    for (const o of planLayers(at(0.1), 0, sets(['s1'])).ops) {
+      expect(o.y + o.h <= LOW_TRACK_TOP + 1e-9 || o.y >= TRACK_END, `${o.name}`).toBe(true);
+      expect(o.tileW).toBeCloseTo((1000 * o.h) / o.bitmap.height, 6); // the bitmap scaled to its band
+    }
+  });
+
+  it('AC-FE-42: the 4% blends cross-fade the two settings; under still a blend snaps at its 0.5 point', () => {
+    const all = sets(['s1', 's2', 's3', 's4', 's5']);
+    const plan = at(0.4);
+    expect(plan.from).not.toBe(plan.to);
+    const ops = planLayers(plan, 0, all).ops;
+    const alpha = (s: string) => ops.filter((o) => o.from === s).map((o) => o.alpha);
+    expect(new Set(alpha('s2')).size).toBe(1);
+    expect(alpha('s2')[0]! + alpha('s3')[0]!).toBeCloseTo(1, 9);
+    for (const o of planLayers(at(0.4, true), 0, all).ops) expect(o.alpha).toBe(1);
+  });
+
+  it('AC-FE-42: an unlisted setting draws S1 layers and keeps its own header name (FR-267, FR-268)', () => {
+    const { ops } = planLayers(at(0.7), 0, sets(['s1']));
+    expect(ops.every((o) => o.setting === 's4' && o.from === 's1')).toBe(true);
+    const ny = themeById('newyear')!;
+    expect(withLocNames(arenaStrings.vi, ny, 'vi').loc_s4).toBe('Làng quê');
+    expect(withLocNames(arenaStrings.en, ny, 'en').loc_s1).toBe('Tết market');
+    expect(withLocNames(arenaStrings.en, themeById('normal')!, 'en')).toBe(arenaStrings.en);
+  });
+
+  it('AC-FE-42: with S1 missing, the Normal scenery with the New Year track; only petals, sparkles (as switched), lion dance, UI animate-in and finish burst animate', () => {
+    expect(planLayers(at(0.3), 0, sets([]))).toEqual({ ops: [], normal: true });
+    const ny = forcedOn(themeById('newyear')!);
+    const on = partsFor(ny, true);
+    expect(PART_KEYS.filter((k) => on[k])).toEqual(['petals', 'sparkles', 'lionDance', 'uiIn', 'finishBurst']);
+    expect(partsFor(themeById('newyear')!, true).sparkles).toBe(false); // as its switch says
+    expect(partsFor(ny, false)).toBe(ny.parts);
+  });
+
+  it('AC-FE-42: tiling holds at every course length (ADR-014): every offset lies in (-tile, 0] and the tiles cover the view', () => {
+    for (const scroll of [0, 1e3, 12_345.678, 1e6, 3.2e7]) {
+      for (const o of planLayers(at(0.9), scroll, sets(['s1', 's5'])).ops) {
+        expect(o.x).toBeLessThanOrEqual(0);
+        expect(o.x).toBeGreaterThan(-o.tileW);
+        expect(Math.ceil((1280 - o.x) / o.tileW)).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it('AC-FE-42: layered, the scenery graphics draw only the track, lane lines, markers, arches and bridge, in the entry colours', () => {
+    const fills: { c: number; y: number; h: number }[] = [];
+    let c = 0;
+    const g = { clear: () => g, fillStyle: (x: number) => ((c = x), g), fillRect: (_x: number, y: number, _w: number, h: number) => (fills.push({ c, y, h }), g), fillCircle: () => g };
+    const ny = themeById('newyear')!;
+    drawScenery(g as unknown as Phaser.GameObjects.Graphics, { center: 0.45, span: 0.05 }, true, 0, 'checker', 0, false, ny, null, 60, true);
+    const colours = new Set(fills.map((f) => f.c));
+    for (const k of ['road', 'roadDark', 'laneLine', 'speck'] as const) expect(colours.has(hex(ny.colors[k])), k).toBe(true);
+    // no sky band, no setting ground, no fence rail and no foreground field: nothing fills y 48 to 196 across the stage
+    const norm = themeById('normal')!;
+    for (const k of ['field', 'fence'] as const) expect(colours.has(hex(norm.colors[k])), k).toBe(false);
+    expect(fills.filter((f) => f.y >= 48 && f.y + f.h <= 196 && f.h > 30)).toEqual([]);
+  });
+
+  it('AC-FE-42: pure: no clock, random or engine', () => {
+    expect(layerDrawSource).not.toMatch(/Math\.random|\bDate\b|performance\.now|from '[^']*engine/);
+  });
+});

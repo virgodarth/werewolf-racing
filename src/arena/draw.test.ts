@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baselineY, candidates, rankOrder, coverSpread, figureBox, footY, inView, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf } from './draw';
+import { baselineY, candidates, rankOrder, coverSpread, depthIndex, figureBox, footY, inView, isLoweredTrack, laneOffset, mostCovered, overlapShare, pickDrawn, ROWS, rowOf, SCALE_CELL, SCALE_FOLLOWED, scaleOf, setLoweredTrack } from './draw';
 import drawSource from './draw.ts?raw';
 import { FENCE_TOP, MARKERS_TOP, ROW_PITCH, SKY_END, TRACK_END, TRACK_TOP } from './scenery-draw';
 import sceneryDrawSource from './scenery-draw.ts?raw';
@@ -175,5 +175,39 @@ describe('track band and scenery proportions (WI-20261211-01 AC-FE-18, design am
     expect(MARKERS_TOP).toBeCloseTo(148, 0);
     expect(at1080(TRACK_TOP - MARKERS_TOP)).toBeCloseTo(170, 9);
     expect(sceneryDrawSource).toMatch(/export const MARKERS_TOP = TRACK_TOP - /); // derived, not a fixed y (RV-FE-S5-05)
+  });
+});
+
+describe('lowered horizon feet (WI-20261223-02 AC-FE-56, FR-300, BR-60)', () => {
+  it('AC-FE-56: lowered, feet span y 325 to 920 at 1080p in 5 bands of 119 px, each lane at one of 16 depths edge + 119 (k + 0.5) / 16 from the lane alone', () => {
+    setLoweredTrack(true);
+    try {
+      const seen = new Map<number, Set<number>>();
+      for (let lane = 0; lane < 200; lane++) {
+        const y = footY(lane, 1080);
+        const b = rowOf(lane);
+        const edge = 325 + 119 * b;
+        const k = depthIndex(lane);
+        expect(y).toBeCloseTo(edge + (119 * (k + 0.5)) / 16, 9);
+        expect(y > edge && y < edge + 119).toBe(true);
+        if (!seen.has(b)) seen.set(b, new Set());
+        seen.get(b)!.add(k);
+        expect(footY(lane, 1080)).toBe(y); // the lane alone decides it
+      }
+      for (const ks of seen.values()) expect(ks.size).toBe(16);
+      // neighbours in a row never share a depth
+      for (let lane = 0; lane + ROWS < 80; lane++) expect(depthIndex(lane)).not.toBe(depthIndex(lane + ROWS));
+      expect(baselineY(0, 1080)).toBeCloseTo(325 + 59.5, 9);
+      expect(baselineY(4, 1080)).toBeCloseTo(801 + 59.5, 9);
+    } finally {
+      setLoweredTrack(false);
+    }
+  });
+
+  it('AC-FE-56: off (Normal and Christmas), the shipped rows and depths are unchanged', () => {
+    expect(isLoweredTrack()).toBe(false);
+    expect(baselineY(0, 1080)).toBe(476);
+    expect(baselineY(4, 1080)).toBe(880);
+    expect(laneOffset(5)).toBeCloseTo(-0.5 * ((11 * 101) / 125), 9);
   });
 });

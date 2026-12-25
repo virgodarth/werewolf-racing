@@ -1,8 +1,8 @@
 // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
 // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
-import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
-import { themeById } from '../styles/themes';
+import { artGeneration, createArena, layers, onIndexState, preloadArt, retryArtTheme, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
+import { normalTheme, themeById, withoutParts, type Theme } from '../styles/themes';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
 import { cueView, type Hint } from './audio/cues';
@@ -20,7 +20,7 @@ import { createSetupScreen } from './screens/setup';
 import { createVerificationScreen } from './screens/verification';
 import { createOptions } from './options';
 import { debugSeed, drawSeed, nextSeed } from './seed';
-import { strings, type Lang } from './strings';
+import { strings, type AppStrings, type Lang } from './strings';
 import { createToggles } from './toggles';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
@@ -51,6 +51,14 @@ export function screenFor(flow: Flow, state: GameState): ScreenName {
       return 'cancelled';
   }
 }
+
+/** A-601: the only screens that take a theme's words, greeting line and décor; every other screen keeps ctx.strings. */
+export const DRESSED = ['setup', 'podium', 'results'] as const satisfies readonly ScreenName[];
+
+/** FR-201, BR-32: `s` with the theme's words in `lang` spread over it while its wording part is on, else `s` itself. */
+export const worded = (s: AppStrings, theme: Theme, lang: Lang): AppStrings => (theme.parts.wording && theme.wording ? { ...s, ...theme.wording[lang] } : s);
+/** A-601: the strings one screen gets: worded on the dressed screens, `s` itself on every other (RV-cr-1-03). */
+export const stringsFor = (name: ScreenName, s: AppStrings, theme: Theme, lang: Lang): AppStrings => ((DRESSED as readonly string[]).includes(name) ? worded(s, theme, lang) : s);
 
 /** Screens the shell refreshes every frame (the clock, the count, the timed beats); the others on a change only. */
 const LIVE: ReadonlySet<ScreenName> = new Set(['arena', 'verification', 'cancelled']);
@@ -272,6 +280,12 @@ export function startApp(root: HTMLElement): void {
   const picked = () => options.get().tune;
   /** v2 AC-FE-12 b: no audio module or no context, so a file track can never load; its status line says so. */
   let noAudio = false;
+  /** WI-20261223-02 FR-232, FR-284: the Setup notices; the setup screen re-reads ctx. */
+  const showNotices = (patch: Partial<AppContext['notices']>) => {
+    Object.assign(ctx.notices, patch);
+    screens.setup.update(BOOT);
+  };
+  onIndexState((failed) => showNotices({ theme: failed ? 'shown' : 'none' }));
   const showMusic = (status: AppContext['musicStatus']) => {
     ctx.musicStatus = status;
     screens.setup.update(BOOT); // the setup screen re-reads ctx; it ignores the snapshot
@@ -335,6 +349,7 @@ export function startApp(root: HTMLElement): void {
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
     options,
     musicStatus: 'idle',
+    notices: { theme: 'none', scenery: false },
     standings: null,
     flow: null,
     startedAt: null,
@@ -411,6 +426,14 @@ export function startApp(root: HTMLElement): void {
         tellAudio();
       },
       pickTheme: () => applyTheme(),
+      retryTheme: () => {
+        showNotices({ theme: 'busy' });
+        void retryArtTheme().then((ok) => {
+          if (!ok) return; // onIndexState re-shows the notice (ruling G-04)
+          arena?.resetArt();
+          preload(rosterRoles);
+        });
+      },
       newRace: () => {
         ctx.standings = null;
         toSetupBeats();
@@ -429,7 +452,7 @@ export function startApp(root: HTMLElement): void {
     ctx.strings = strings[next];
     document.documentElement.lang = next;
     toggles.setLang(next);
-    for (const s of Object.values(screens)) s.setLang(ctx.strings, next);
+    for (const [name, s] of Object.entries(screens) as [ScreenName, Screen][]) s.setLang(stringsFor(name, ctx.strings, dressTheme, next), next);
     arena?.setStrings(ctx.strings, next);
   };
   const toggles = createToggles(lang, setLang, (on) => {
@@ -448,9 +471,20 @@ export function startApp(root: HTMLElement): void {
     cancelled: createCancelledScreen(root, ctx),
   };
   let arena: ArenaHandle | null = null;
+  /** The picked theme less any `?parts=-<key>` (A-614), as the dressed screens and the arena get it. */
+  let dressTheme: Theme = normalTheme();
+  /** Q-05: words, greeting and décor follow the pick at once, with or without an arena (FR-198, A-578). */
+  const dressScreens = (t: Theme) => {
+    dressTheme = t;
+    for (const name of DRESSED) {
+      screens[name].setTheme?.(t);
+      screens[name].setLang(stringsFor(name, ctx.strings, t, ctx.lang), ctx.lang);
+    }
+  };
   let rosterRoles: readonly Role[] = [];
   let artTheme = '';
   let bootShown: ScreenName | null = null;
+  applyTheme(); // setup's first paint already wears the picked theme
   const showBoot = () => {
     const want: ScreenName = bootRules ? 'rules' : 'setup';
     if (want === bootShown) return screens[want].update(BOOT);
@@ -526,10 +560,23 @@ export function startApp(root: HTMLElement): void {
    * the arena's textures switch to it and its strips load behind Setup. The theme already shown: nothing happens.
    */
   function applyTheme(): void {
-    const t = themeById(options.get().theme);
-    if (!t || !arena || t.id === artTheme) return;
+    const picked = themeById(options.get().theme);
+    if (!picked) return;
+    const t = withoutParts(picked, location.search);
+    // WI-20261223-02 FR-224: a theme with ornaments sets its greeting line's ink and place (app.css); none otherwise
+    root.toggleAttribute('data-ornament', !!t.ornament);
+    if (t.ornament) root.style.setProperty('--greeting-ink', t.ornament.ivory);
+    else root.style.removeProperty('--greeting-ink');
+    dressScreens(t);
+    if (!arena || t.id === artTheme) return;
     artTheme = t.id;
     setArtTheme(t);
+    showNotices({ theme: 'none', scenery: false }); // a pick clears both; its own loads report again
+    // WI-20261223-02 FR-269: the theme's image layers fetch behind Setup, never awaited; a file that failed its retry
+    // shows the scenery notice (FR-284)
+    void layers.load(t).then(() => {
+      if (artTheme === t.id && layers.failed().length) showNotices({ scenery: true });
+    });
     arena.setTheme(t);
     preload(rosterRoles);
   }

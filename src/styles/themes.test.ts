@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
+import suiteGate from '../../docs/delivery/WI-20261223-01/suite-gate.md?raw';
+import backgroundGate from '../../docs/delivery/WI-20261223-02/background-gate.md?raw';
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
-import { defaultTheme, THEMES, themeById } from './themes';
+import { deltaE2000 } from './ciede2000';
+import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, withoutParts, type Theme, type Wording } from './themes';
+import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'isDefault', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
-  it('AC-FE-01 a: normal and christmas with every FR-172/FR-186 field; exactly one default, christmas (Q-125)', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas']);
+  it('AC-FE-01 a: every theme with every FR-172/FR-186 field (WI-20261223-02: windows replace isDefault)', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['normal', 'christmas', 'newyear']);
     for (const t of THEMES) {
       expect(Object.keys(t).sort()).toEqual([...FIELDS].sort());
       expect(t.palettes).toHaveLength(5);
@@ -18,8 +22,6 @@ describe('theme list (WI-20261222-01)', () => {
       expect(Object.keys(t.decor).sort()).toEqual(['arch', 'lights', 'snow', 'snowCaps', 'stars', 'trees']);
       expect(t.label.en && t.label.vi).toBeTruthy();
     }
-    expect(THEMES.filter((t) => t.isDefault).map((t) => t.id)).toEqual(['christmas']);
-    expect(defaultTheme().id).toBe('christmas');
     expect(themeById('normal')?.folder).toBe('art/sprites');
     expect(themeById('christmas')?.folder).toBe('art/themes/christmas');
     expect(themeById('nope')).toBeUndefined();
@@ -36,6 +38,142 @@ describe('theme list (WI-20261222-01)', () => {
     expect(Object.values(n.decor).some(Boolean)).toBe(false);
     expect(n.decorColors).toBeNull();
     expect(n.tagRim).toBe(false);
+  });
+});
+
+/** Every colour a theme entry holds of its own: its track colours and its ornament colours. */
+const ownColours = (t: Theme): string[] =>
+  JSON.stringify([t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine, t.ornament])
+    .match(/#[0-9A-Fa-f]{6}/g)!
+    .filter((c, i, a) => a.indexOf(c) === i);
+
+const days = (from: string, to: string): { y: number; m: number; d: number; iso: string }[] => {
+  const out = [];
+  for (let t = Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8)); ; t += 86_400_000) {
+    const d = new Date(t);
+    const iso = d.toISOString().slice(0, 10);
+    out.push({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), iso });
+    if (iso === to) return out;
+  }
+};
+const at = (iso: string) => pickDefault({ y: +iso.slice(0, 4), m: +iso.slice(5, 7), d: +iso.slice(8) });
+
+describe('date default (WI-20261223-02 AC-FE-03, FR-211, FR-212 changed)', () => {
+  it('AC-FE-03: Christmas on 1 to 26 Dec, New Year on 27 Dec 2026 to 20 Feb 2027, Normal otherwise, every day 2026-11-25 to 2027-03-05', () => {
+    for (const day of days('2026-11-25', '2027-03-05')) {
+      const want = day.iso >= '2026-12-01' && day.iso <= '2026-12-26' ? 'christmas' : day.iso >= '2026-12-27' && day.iso <= '2027-02-20' ? 'newyear' : 'normal';
+      expect(pickDefault(day).id, day.iso).toBe(want);
+    }
+  });
+
+  it('AC-FE-03: SEASONS keeps only tetEnd; a season with no row ends on 01-01 (2027-28: New Year on 2027-12-27 and 2028-01-01, Normal on 2028-01-02)', () => {
+    expect(SEASONS).toEqual([{ tetEnd: '2027-02-20' }]);
+    expect(['2027-12-26', '2027-12-27', '2028-01-01', '2028-01-02'].map((d) => at(d).id)).toEqual(['christmas', 'newyear', 'newyear', 'normal']);
+  });
+
+  it('AC-FE-03: pickDefault returns a theme only and is pure; themes.ts reads no clock and holds no season row', () => {
+    expect(at('2027-01-10')).toBe(themeById('newyear'));
+    expect(at('2026-06-01')).toBe(themeById('normal'));
+    expect(themesSource).not.toMatch(/isDefault|defaultTheme|\bDate\b|performance\.now|zodiac/);
+  });
+});
+
+/** WI-20261223-02 AC-FE-20: background-gate.md's settings rows (s1 to s5) and part rows (one per switch). */
+const nyRows = backgroundGate.split('\n').filter((l) => /^\| (?!Setting|Part|---)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+const nySettings = nyRows.filter((r) => /^s[1-5]$/.test(r[0]!));
+const nyParts = nyRows.filter((r) => !/^s[1-5]$/.test(r[0]!));
+
+describe('New Year entry (WI-20261223-02 v2)', () => {
+  const ny = themeById('newyear')!;
+  const V13 = { sleigh: false, eveSky: false, greeting: true, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
+
+  it('AC-FE-02: newyear third, its labels and folder, the Tết track colours, tagRim on, every version 12 switch off, version 13 ones off except greeting', () => {
+    expect(THEMES[2]).toBe(ny);
+    expect(ny.label).toEqual({ en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' });
+    expect(ny.folder).toBe('art/themes/newyear');
+    expect(ny.colors).toMatchObject({ road: '#C8704F', roadDark: '#C06A4A', speck: '#B5603F', laneLine: '#FFF2D5' });
+    expect(ny.tagRim).toBe(true);
+    expect(Object.values(ny.decor).some(Boolean)).toBe(false);
+  });
+
+  it('AC-FE-02, AC-FE-20: the 11 switches and cutStep equal background-gate.md: a switch is on only when its row is approved', () => {
+    expect([...PART_KEYS]).toEqual(['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks']);
+    expect(ny.parts).toEqual({ ...V13, ...Object.fromEntries(nyParts.map((r) => [r[1], r[2] === 'approved'])) });
+    expect(ny.cutStep).toBe(Number(/^Cut step applied: (\d+)$/m.exec(backgroundGate)![1]));
+  });
+
+  it('AC-FE-02: the location names of A-744 and the UI ornament colours; none under Normal and Christmas', () => {
+    expect(ny.locNames).toEqual({ en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'], vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'] });
+    expect(ny.ornament).toEqual({ gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], dusk: '#2A1A5E' });
+    for (const id of ['normal', 'christmas']) {
+      const t = themeById(id)!;
+      expect(PART_KEYS.some((k) => t.parts[k]), id).toBe(false);
+      expect([t.cutStep, t.locNames, t.ornament], id).toEqual([0, null, null]);
+    }
+  });
+
+  it('AC-FE-02: forcedOn (harness ?force=1) turns every New Year switch on and leaves Normal and Christmas as they are', () => {
+    expect(PART_KEYS.every((k) => forcedOn(ny).parts[k])).toBe(true);
+    expect(forcedOn(ny).parts.sleigh).toBe(false); // version 13's switches as the entry has them
+    expect(ny.parts.sparkles).toBe(false); // the entry itself is untouched
+    for (const id of ['normal', 'christmas']) expect(forcedOn(themeById(id)!)).toBe(themeById(id));
+  });
+
+  it('AC-FE-02: no New Year colour of its own within CIEDE2000 10 of #FFD23F', () => {
+    expect(ownColours(ny).filter((c) => deltaE2000(c, '#FFD23F') < 10)).toEqual([]);
+    expect(deltaE2000('#F4A93A', '#FFD23F')).toBeCloseTo(13.4, 0);
+  });
+});
+
+const PARTS = ['sleigh', 'eveSky', 'greeting', 'props', 'setupDecor', 'podiumDecor', 'resultsDecor', 'wording', ...PART_KEYS];
+/** The version 12 decoration colours (WI-20261222-01); every other decorColors value is new in WI-20261223-01. */
+const V12 = ['snow', 'star', 'tree', 'trunk', 'lights', 'garland', 'bow'];
+const WORDS = ['new_race', 'deal', 'podium', 'race_again', 'setup_title'];
+
+describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
+  const xmas = themeById('christmas')!;
+  const normal = themeById('normal')!;
+  it('AC-FE-02 a: every theme has the 8 part switches, a greeting { en, vi } or null and wording or null', () => {
+    for (const t of THEMES) {
+      expect(Object.keys(t.parts).sort()).toEqual([...PARTS].sort());
+      if (t.greeting) expect(Object.keys(t.greeting).sort()).toEqual(['en', 'vi']);
+      if (t.wording) for (const l of ['en', 'vi'] as const) expect(Object.keys(t.wording[l]).sort()).toEqual([...WORDS].sort());
+    }
+    // a missing key in either language is a type error (checked by pnpm typecheck)
+    // @ts-expect-error deal missing in vi
+    const bad: Wording = { en: { setup_title: '', deal: '', podium: '', race_again: '', new_race: '' }, vi: { setup_title: '', podium: '', race_again: '', new_race: '' } };
+    expect(bad).toBeTruthy();
+  });
+  it('AC-FE-02 b: Normal has every part off and no greeting or wording', () => {
+    expect(Object.values(normal.parts).some(Boolean)).toBe(false);
+    expect(normal.greeting).toBeNull();
+    expect(normal.wording).toBeNull();
+  });
+  it('AC-FE-02 c: Christmas rewords exactly the 5 keys with the design spec words, and greets in EN and VI (Q-133)', () => {
+    expect(xmas.wording).toEqual({
+      en: { setup_title: 'Christmas race setup', deal: 'Deal the Christmas roles', podium: 'Christmas podium', race_again: 'Race again for Christmas', new_race: 'New Christmas race' },
+      vi: { setup_title: 'Thiết lập cuộc đua Giáng Sinh', deal: 'Chia vai Giáng Sinh', podium: 'Bục trao giải Giáng Sinh', race_again: 'Đua lại mừng Giáng Sinh', new_race: 'Cuộc đua Giáng Sinh mới' },
+    });
+    expect(xmas.greeting).toEqual({ en: 'Merry Christmas', vi: 'Giáng Sinh an lành' });
+  });
+  it('AC-FE-02 (A-614): ?parts=-key switches listed parts off on a copy; it never switches one on', () => {
+    const t = withoutParts(xmas, '?seed=7&parts=-sleigh,-props,greeting,-nope');
+    expect(t.parts).toEqual({ ...xmas.parts, sleigh: false, props: false });
+    expect(t).not.toBe(xmas);
+    expect(xmas.parts.sleigh).toBe(true);
+    expect(withoutParts(xmas, '?seed=7')).toBe(xmas);
+    expect(withoutParts(normal, '?parts=sleigh,+greeting').parts).toEqual(normal.parts);
+    // RV-fe-1-06: inherited names are not parts
+    for (const q of ['?parts=-toString', '?parts=-__proto__', '?parts=-constructor,-hasOwnProperty']) {
+      const t = withoutParts(xmas, q);
+      expect(t, q).toBe(xmas);
+      expect(Object.keys(t.parts).sort(), q).toEqual(Object.keys(xmas.parts).sort());
+    }
+  });
+  it('AC-FE-02 d: no new colour is the signal yellow #FFD23F (R-019)', () => {
+    const fresh = Object.entries(xmas.decorColors!).filter(([k]) => !V12.includes(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]) as string[]);
+    expect(fresh.length).toBeGreaterThanOrEqual(20);
+    for (const c of fresh) expect(hex(c)).not.toBe(0xffd23f);
   });
 });
 
@@ -91,5 +229,72 @@ describe('landscape gate record (AC-FE-26, FR-187)', () => {
   it('AC-FE-26: the guard catches a planted miss', () => {
     expect('… "Approve all 4 parts (Recommended)" …').toContain('"Approve all 4 parts (Recommended)"');
     expect('… "Approve 3 parts" …').not.toContain('"Approve all 4 parts (Recommended)"');
+  });
+});
+
+describe('suite gate record (WI-20261223-01 AC-FE-22, FR-205)', () => {
+  const rows = suiteGate
+    .split('\n')
+    .filter((l) => /^\| (?!Part|---)/.test(l))
+    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const xmas = themeById('christmas')!;
+  const closed = /^Status: closed$/m.test(suiteGate);
+
+  it('AC-FE-22: the record lists the 8 parts once each, approved with a quote, not approved, or pending', () => {
+    expect(rows.map((r) => r[1]).sort()).toEqual(Object.keys(xmas.parts).filter((k) => !(PART_KEYS as readonly string[]).includes(k)).sort()); // the 8; WI-20261223-02's switches have their own record
+    for (const [part, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : ['not approved', 'pending'].includes(status!), part).toBe(true);
+  });
+
+  it("AC-FE-22: an approved part's quote is verbatim in handoff.md; a part not approved has its switch off", () => {
+    const handoff = text(handoffPath());
+    for (const [part, key, status, quote] of rows) {
+      if (status === 'approved') expect(handoff, `${part}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
+      if (status === 'not approved') expect(xmas.parts[key as keyof typeof xmas.parts], `${part} off`).toBe(false);
+    }
+  });
+
+  it.runIf(closed)('AC-FE-22: once the gate is closed (T-FE-16) no row is pending', () => {
+    expect(rows.filter((r) => r[2] === 'pending').map((r) => r[0])).toEqual([]);
+  });
+});
+
+describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-283, FR-285)', () => {
+  const ny = themeById('newyear')!;
+  /** Virgo's words in handoff.md's own sections for this gate, so a like quote about something else never counts. */
+  const gateWords = () => text(handoffPath()).split(/^### /m).filter((s) => s.startsWith('WI-20261223-02 background gate')).join('\n');
+  /** FR-283: the cut order's steps 4 and 5 need no approval (Q-193); every other applied step needs a quoted one. */
+  const CUT_NEEDS_QUOTE = [1, 2, 3, 6, 7, 8, 9, 10, 11, 12];
+
+  it('AC-FE-20: the record lists s1 to s5 with their layers and painted text, and the 11 switches, each with a known status', () => {
+    expect(nySettings.map((r) => r[0])).toEqual(['s1', 's2', 's3', 's4', 's5']);
+    expect(nyParts.map((r) => r[1])).toEqual([...PART_KEYS]);
+    for (const [setting, layers, painted, status, quote] of nySettings) {
+      expect(['approved', 'not approved'], setting).toContain(status);
+      if (status === 'approved') expect([layers, painted, quote].every((c) => c!.length > 0), setting).toBe(true);
+    }
+    for (const [part, , status, quote] of nyParts) expect(status === 'approved' ? quote!.length > 0 : ['off', 'not approved'].includes(status!), part).toBe(true);
+  });
+
+  it("AC-FE-20: every approved row's quote is verbatim in handoff.md's background gate sections", () => {
+    const words = gateWords();
+    expect(words.length).toBeGreaterThan(100);
+    for (const r of nyRows) {
+      const [status, quote] = r.slice(-2);
+      if (status === 'approved') expect(words, `${r[0]}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
+    }
+    expect(words).not.toContain('"Approve all 4 parts (Recommended)"'); // the guard catches a quote from another gate
+  });
+
+  it('AC-FE-20: no unapproved switch is on; a cut step other than 4 and 5 would need its own quoted approval', () => {
+    for (const [, key, status] of nyParts) if (status !== 'approved') expect(ny.parts[key as (typeof PART_KEYS)[number]], key).toBe(false);
+    for (const step of CUT_NEEDS_QUOTE.filter((n) => n <= ny.cutStep)) expect(backgroundGate, `cut step ${step}`).toMatch(new RegExp(`^\\| Cut step ${step} \\|.*\\| approved \\| .+ \\|$`, 'm'));
+  });
+
+  it("AC-FE-20: the theme's bg/index.json lists only approved settings", () => {
+    // the art branches hold the file; on this branch alone there is none, and nothing is listed
+    const index = `public/${ny.folder}/bg/index.json`;
+    const listed = existsSync(index) ? (JSON.parse(text(index)) as string[]) : [];
+    const approved = nySettings.filter((r) => r[3] === 'approved').map((r) => r[0]);
+    expect(listed.filter((s) => !approved.includes(s))).toEqual([]);
   });
 });

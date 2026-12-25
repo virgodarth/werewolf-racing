@@ -1,0 +1,39 @@
+[
+  {
+    "date": "2026-12-04",
+    "dealt": [
+      "Race day: bibs, start and finish gantry, kilometre boards",
+      "Sports broadcast: camera on the lead pack, course strip with all runners as dots, lower-third name captions",
+      "Photo finish and tote board: slit-scan finish strip, flip scoreboard"
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "dealt": [
+      "TV race graphics: callout tags on stems above the heads, depth rows, lead-pack camera",
+      "Swimming broadcast lane graphics: one flat lane per row, the name rides in the lane beside the swimmer",
+      "Cờ cá ngựa board: the track as squares, tokens stacked per square"
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "dealt": [
+      "Đường làng: scenery-led, each place owns the sky and the strip above the fence; markers minimal",
+      "Ngày sang đêm: the sky runs morning to lantern night across the course (change the unit: time of day)",
+      "Bản đồ hành trình: the footer bar becomes an illustrated route map of the five places (promote)"
+    ],
+    "swapped": {
+      "out": "Ngày sang đêm: the sky runs morning to lantern night across the course (change the unit: time of day)",
+      "in": "Cờ hiệu: marker-led, crown and triangle pennants and bar landmarks carry it; scenery calm",
+      "reason": "NG-29 (requirements v7 delta): day and night is a non-goal"
+    }
+  },
+  {
+    "date": "2026-12-23",
+    "dealt": [
+      "Đêm làng: the arena's Christmas Eve village (moon, bright star, snow-capped roofs with lit windows) as a low skyline band along each screen's bottom edge",
+      "Hang đá phố: a Vietnamese street-Christmas star lantern hanging from the top right on a cord, its light pooling on the greeting",
+      "Thẻ quà: the greeting as a gift tag on a ribbon tied to the screen's corner"
+    ]
+  }
+]

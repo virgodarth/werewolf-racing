@@ -831,6 +831,14 @@ button {
   padding: 0 14px;
   white-space: nowrap;
 }
+/* WI-20261223-02 FR-293: the still switch, at least 44 x 44 (ruling V3-4); on shows as pressed */
+.still-btn {
+  min-width: var(--size-target);
+}
+.still-btn[aria-checked='true'] {
+  background: var(--color-plate-2);
+  color: #fff;
+}
 .finished-chip {
   padding: 4px 10px;
   border-radius: var(--radius-plate);
@@ -861,6 +869,74 @@ button {
   font: 800 80px/1.2 var(--font-display); /* 120 px at 1080p */
   color: var(--color-signal);
   font-variant-numeric: tabular-nums;
+}
+/*
+ * WI-20261223-02 FR-281, FR-300 (design spec 2.1 A-785): under a theme with UI ornaments (data-ui-ornament, set from the
+ * entry, never a theme name, A-796) the FinalStretch panel is one row, label then clock, top 52 to 116, with a 2 px gold
+ * border and two blossom corners (CSS shapes, not read by assistive tech). Colours from the entry's CSS variables.
+ */
+.arena-host[data-ui-ornament] .stretch-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 24px;
+  border: 2px solid var(--orn-gold);
+  border-radius: 14px;
+}
+.arena-host[data-ui-ornament] .stretch-panel[hidden] {
+  display: none;
+}
+.arena-host[data-ui-ornament] .stretch-clock {
+  font-size: 56px; /* 84 px at 1080p */
+  line-height: 1;
+}
+.arena-host[data-ui-ornament] .stretch-panel::before,
+.arena-host[data-ui-ornament] .stretch-panel::after {
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 32px;
+  pointer-events: none;
+}
+/* a peach blossom over the top-left corner (14 px out, 4 px up) and a mai blossom over the bottom-right (14 px out, 4 px down) */
+.arena-host[data-ui-ornament] .stretch-panel::before {
+  left: -14px;
+  top: -6px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--orn-gold) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 22%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 44%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 66% 78%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 34% 78%, var(--orn-peach) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 44%, var(--orn-peach) 0 7px, transparent 7.5px);
+}
+.arena-host[data-ui-ornament] .stretch-panel::after {
+  right: -14px;
+  bottom: -6px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--orn-gold-dark) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 50% 22%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 44%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 66% 78%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 34% 78%, var(--orn-gold) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 44%, var(--orn-gold) 0 7px, transparent 7.5px);
+}
+/* FR-278, A-767: the panel animates in over 300 ms when uiIn is on; at rest under reduced motion or the still switch */
+@keyframes orn-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arena-host[data-ui-ornament][data-ui-in]:not([data-still]) .stretch-panel,
+  .arena-host[data-ui-ornament][data-ui-in]:not([data-still]) .ar-banner {
+    animation: orn-panel-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
 }
 .winner-card {
   position: absolute;
@@ -1316,6 +1392,48 @@ button {
 .music-status {
   margin-top: 4px; /* RV-fe-2-02: rendered even when empty, so the live region exists before its text changes */
 }
+/* WI-20261223-02 FR-232, FR-284 (design spec 2.1 Setup): the CR-02 notice with Try again and the one-line scenery
+   notice under the Theme row; the names box gives up their height: 170, 110 with CR-02, 130 with scenery, 85 with both */
+.theme-notices:empty {
+  display: none;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-card);
+  background: var(--color-error-bg);
+  border: 2px solid var(--color-error);
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.scenery-notice {
+  min-height: 38px;
+  box-sizing: border-box;
+}
+.notice-text {
+  flex: 1;
+}
+.notice-retry {
+  flex: none;
+  min-height: 44px;
+}
+.notice-retry[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.setup-form[data-notices='theme'] .names-input {
+  height: 110px;
+}
+.setup-form[data-notices='scenery'] .names-input {
+  height: 130px;
+}
+.setup-form[data-notices='both'] .names-input {
+  height: 85px;
+}
 .check-row {
   display: flex;
   align-items: center;
@@ -1346,4 +1464,48 @@ input[type='search']::-webkit-search-cancel-button {
   width: 128px; /* 1.0x of the stage cell (design v3 "Podium") */
   height: 128px;
   image-rendering: pixelated;
+}
+
+/* WI-20261223-01 (A-600, design spec "Screens and states", type.greeting-line): a theme's greeting line, on the plate in
+   the setup header's right half and at the right of the podium and results title rows. Its colour comes from the theme. */
+.greeting-line {
+  position: absolute;
+  margin: 0;
+  font: 700 24px/1.15 var(--font-display);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  z-index: 1;
+}
+.greeting-setup {
+  top: 16px;
+  right: 404px;
+}
+.greeting-podium,
+.greeting-results {
+  top: 22px;
+  right: 32px;
+}
+/* WI-20261223-02 FR-224 (design spec 2.1 "Greeting line"): with ornaments, ny.ivory, the setup line's right edge at x 1248 */
+[data-ornament] .greeting-line {
+  color: var(--greeting-ink);
+}
+[data-ornament] .greeting-setup {
+  right: 32px;
+}
+
+/* WI-20261223-01 FR-198 to FR-200, FR-203 (direction A, Đêm làng): the screen décor, one still layer that takes no
+   pointer events. Podium and results: under every other part of the stage (the stage's transform makes it a stacking
+   context, so -1 sits above the stage's own plate). Setup: inside the header band, clipped to it. */
+.screen-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.screen-decor svg {
+  display: block;
+}
+.app-top > .screen-decor {
+  z-index: auto;
 }

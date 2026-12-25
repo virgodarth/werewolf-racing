@@ -3,6 +3,8 @@
 import { expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { strings, type AppStrings } from '../src/app/strings';
+import { THEMES } from '../src/styles/themes';
 
 export const app = (page: Page) => page.locator('#app');
 export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
@@ -11,9 +13,49 @@ export const stateIs = (page: Page, state: string, timeout = 30_000) => expect(a
 /** The flow state (R-017): WINNER_CELEBRATION and SETUP each cover several, so specs wait on this. */
 export const flowIs = (page: Page, flow: string | RegExp, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-flow', flow, { timeout });
 
-/** Opens the app, waits for the roster check and, unless `rules` is kept, presses Tiếp tục on the Rules card. */
-export async function openApp(page: Page, query = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
-  await page.goto(`./${query}`);
+/** WI-20261223-02 A-692: the browser's calendar day for openApp, `E2E_TODAY` (YYYY-MM-DD), default 2026-12-20 (Christmas). */
+export const E2E_TODAY = process.env.E2E_TODAY ?? '2026-12-20';
+
+/**
+ * A-692, ruling V3-1: fakes Date only, from `day` (YYYY-MM-DD at local noon, or a local YYYY-MM-DDTHH:MM:SS) and
+ * advancing with real elapsed time, before the page loads, so the date default (FR-211) sees that day; stays across
+ * reloads. Not page.clock: installing it replaces `performance` with a fake whose `memory` is a function, so
+ * heapAfterGc read null and app-cycles TC-13 and TC-20 failed (measured at cccbaff).
+ */
+export const pinToday = (page: Page, day: string) =>
+  page.addInitScript((at: number) => {
+    const Real = Date;
+    const offset = at - Real.now();
+    class Pinned extends Real {
+      constructor(...a: unknown[]) {
+        if (a.length === 0) super(Real.now() + offset);
+        else super(...(a as [number]));
+      }
+      static override now(): number {
+        return Real.now() + offset;
+      }
+    }
+    (globalThis as { Date: DateConstructor }).Date = Pinned as unknown as DateConstructor;
+  }, new Date(day.includes('T') ? day : `${day}T12:00:00`).getTime());
+
+export interface OpenOptions {
+  query?: string;
+  roster?: string;
+  rules?: 'continue' | 'keep';
+  /** Overrides the E2E_TODAY pin (a case that asserts the default sets its own day); YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS. */
+  today?: string;
+}
+
+/**
+ * Opens the app with the date pinned to E2E_TODAY (or `today`), waits for the roster check and, unless `rules` is kept,
+ * presses Tiếp tục on the Rules card. `openApp(page, { today })` or the older positional form.
+ */
+export async function openApp(page: Page, query: string | OpenOptions = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
+  const o: OpenOptions = typeof query === 'string' ? { query, roster, rules } : query;
+  await pinToday(page, o.today ?? E2E_TODAY);
+  await page.goto(`./${o.query ?? ''}`);
+  roster = o.roster ?? 'ok';
+  rules = o.rules ?? 'continue';
   await expect(app(page)).toHaveAttribute('data-roster', roster, { timeout: 30_000 });
   if (rules === 'continue') await continueRules(page);
 }
@@ -31,7 +73,18 @@ export async function fillSetup(page: Page, list: string[], clock?: number): Pro
   await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(list.join('\n'));
 }
 
-export const dealButton = (page: Page) => page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ });
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * WI-20261223-01 A-604: a key's every name, exactly: VI and EN from strings.ts plus every theme's wording of it, so a
+ * spec passes with a theme's words on or off.
+ */
+export const named = (key: keyof AppStrings): RegExp => {
+  const all = (['vi', 'en'] as const).flatMap((l) => [strings[l][key], ...THEMES.map((t) => (t.wording?.[l] as Partial<AppStrings> | undefined)?.[key])]);
+  return new RegExp(`^(${[...new Set(all.filter((x): x is string => !!x))].map(escape).join('|')})$`);
+};
+export const buttonNamed = (page: Page, key: keyof AppStrings) => page.getByRole('button', { name: named(key) });
+
+export const dealButton = (page: Page) => buttonNamed(page, 'deal');
 export const startButton = (page: Page) => page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ });
 export const toLineButton = (page: Page) => page.getByRole('button', { name: /^(Ra vạch xuất phát|To the start line)$/ });
 export const skipButton = (page: Page) => page.getByRole('button', { name: /^(Xem kết quả|Skip to results)$/ });
@@ -79,7 +132,7 @@ export async function langFromStartLine(page: Page, lang: 'vi' | 'en'): Promise<
     await flowIs(page, 'Ready', 10_000);
   } else await toReady(page, names(2), 30);
   await setLang(page, lang);
-  await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+  await buttonNamed(page, 'new_race').click();
   await flowIs(page, /Rules|Assembly/, 10_000);
   if ((await app(page).getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
   await flowIs(page, 'Assembly', 10_000);
