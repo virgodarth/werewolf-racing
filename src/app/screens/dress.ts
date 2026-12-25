@@ -11,7 +11,7 @@ export type DressKind = 'setup' | 'podium' | 'results';
 
 const PART = { setup: 'setupDecor', podium: 'podiumDecor', results: 'resultsDecor' } as const;
 const U = 4; // size.decor-grid
-// shortcut: the silhouette and unlit-opening colours (design token xmas.night) are not in the theme's decorColors, which
+// shortcut: the silhouette and unlit-opening colours (the design spec's night token) are not in the theme's decorColors, which
 // FE/arena owns in themes.ts; move them there if a second theme draws this village.
 const NIGHT = '#140E38';
 const UNLIT = '#2E2660';

@@ -2,7 +2,7 @@
 // reaches the engine, through confirmSetup. Kept in memory only, so a reload starts from the defaults (FR-42, R-016).
 // WI-20261216-01: the race-music track (FR-121, FR-122); it reaches only the audio module, never the engine (BR-20).
 import { isTrack, TRACKS, type TrackId } from './audio/tunes';
-import { defaultTheme, THEMES, themeById } from '../styles/themes';
+import { pickDefault, THEMES, themeById } from '../styles/themes';
 import type { Lang } from './strings';
 
 export const PRESETS = [30, 60, 90, 120, 180, 300, 600] as const; // WI-20261223-03 FR-243: 600 s is the Marathon
@@ -20,7 +20,10 @@ export interface RuleOptions {
 export const themeOptions = (lang: Lang) => THEMES.map((t) => ({ id: t.id, label: t.label[lang] }));
 
 export function createOptions() {
-  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]!, theme: defaultTheme().id }; // FR-146: the first track
+  // WI-20261223-02 FR-211, NFR-110: the one place src/ reads the clock's date, once, as the browser's local calendar day
+  // (Q-07); a page open across midnight keeps its default (Q-06). Only the theme comes from it.
+  const now = new Date();
+  let value: RuleOptions = { clockSeconds: DEFAULT_CLOCK, showRules: true, tune: TRACKS[0]!, theme: pickDefault({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() }).id }; // FR-146: the first track
   let locked = false;
   return {
     get: (): RuleOptions => ({ ...value }),

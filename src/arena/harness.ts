@@ -1,4 +1,4 @@
-// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=].
+// Task 3.a harness (AC-FE-09, A-110, A-114): arena.html?n=&seed=&clock=&lang=[&names=a|b|c][&device=][&cycles=1-50][&freeze=1][&theme=][&force=1][&only=a,b][&off=a,b][&still=1][&phasestep=1][&marks=1].
 // With cycles, each race is stopped 2 s after it reaches RACING and the next one runs on the same arena (AC-FE-14).
 // With freeze=1 the arena receives deep-frozen snapshots, so any write to one throws (AC-FE-06 d, RV-FE-15).
 // WI-20261211-01 (AC-FE-03 a): scenery=0 draws no scenery or ambient detail; log=1 records every engine call the arena
@@ -8,8 +8,9 @@
 import roster from '../../docs/discovery/werewolf-chase/role-roster-195.json';
 import { createGame, type Game, type GameEvent, type GameState, type Role } from '../engine';
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
-import { arenaStrings, createArena, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
-import { themeById, withoutParts } from '../styles/themes';
+import { arenaStrings, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
+import { setMarks } from './layers';
+import { forcedOn, PART_KEYS, themeById, withoutParts } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -46,6 +47,8 @@ declare global {
       showStill(positions: readonly number[] | null): void;
       /** hold=1 only: leaves the start line (startRace). */
       start?: () => void;
+      /** phasestep=1 only (WI-20261223-02 A-695): sets the scenery phase in ms; it stays until set again. */
+      setPhase?: (ms: number) => void;
       created: { arenas: number };
       cycle: number;
       /** Cycles in which the state reached RACING before the stop (RV-FE-03). */
@@ -136,16 +139,30 @@ async function main(): Promise<void> {
 
   // WI-20261222-01: theme=<id> for tests only (Q-03); Normal when absent, so existing harness specs draw as today
   const picked = themeById(q.get('theme') ?? 'normal');
-  if (!picked) {
+  // WI-20261223-02 FAQ Q-04: force=1 turns every switch of the theme on, on this test page only; the app never reads it
+  const forced = picked && q.get('force') === '1' ? forcedOn(picked) : picked;
+  // only=<key,…> keeps just those switches on, off=<key,…> turns those off (the gate pack's per-part captures and the
+  // cost runs, AC-FE-12, AC-FE-51); harness only, like force
+  const only = q.get('only')?.split(',');
+  const offList = q.get('off')?.split(',') ?? [];
+  const switched =
+    forced && (only || offList.length)
+      ? { ...forced, parts: { ...forced.parts, ...Object.fromEntries(PART_KEYS.map((k) => [k, (only ? only.includes(k) : forced.parts[k]) && !offList.includes(k)])) } }
+      : forced;
+  if (!switched) {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
     return;
   }
-  const theme = withoutParts(picked, location.search); // A-614: ?parts=-<key>,… as the app reads it
+  const theme = withoutParts(switched, location.search); // A-614: ?parts=-<key>,… as the app reads it
+  setMarks(q.get('marks') === '1'); // FE-code-3-05: performance marks for the decode trace, test only
   setArtTheme(theme);
+  // WI-20261223-02: the layers load beside the strips; the harness waits for them so its first frames are deterministic
+  const layersReady = layers.load(theme);
   const art = await preloadArt(
     roles.map((r) => r.id),
     (a, b) => status(fill(arenaStrings[lang].art_loading, { a, b })),
   );
+  await layersReady;
 
   const log: string[] = [];
   const logEl = page.querySelector('[data-testid=event-log]') as HTMLElement;
@@ -161,6 +178,7 @@ async function main(): Promise<void> {
     for (const e of events) if (e.type === 'state') state = e.state;
   };
   let raceSeed = seed;
+  let scenePhase = 0;
   let handle: ArenaHandle;
   const created = { arenas: 0 };
   const arenaOptions: Parameters<typeof createArena>[1] = {
@@ -168,6 +186,8 @@ async function main(): Promise<void> {
     measure: true,
     scenery: q.get('scenery') !== '0',
     roleLines: q.get('rolelines') !== '0',
+    // phasestep=1 (A-695, test only): the scenery phase is the test's, set through __arenaTest.setPhase
+    scenePhase: q.get('phasestep') === '1' ? () => scenePhase : undefined,
     // rolesort=longest (AC-FE-17 d, test only): every role line shows the registry's longest name in its language, the
     // dense frame's worst case; the engine deals the real roles, so the race is unchanged
     roles: q.get('rolesort') === 'longest' ? longestNames(roles) : roles,
@@ -186,6 +206,7 @@ async function main(): Promise<void> {
     created.arenas++;
     handle = createArena(host, arenaOptions);
     handle.setTheme(theme);
+    handle.setStill(q.get('still') === '1'); // WI-20261223-02: the still toggle, test only
   } catch (e) {
     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
     return;
@@ -194,7 +215,8 @@ async function main(): Promise<void> {
     log: () => ({ calls: [...calls], hashes: [...hashes] }),
     events: log,
     stats: () => arenaStats(handle),
-    trace: () => arenaTrace(handle),
+    // ruling (1): each setting's layer state and whether it has decoded; AC-FE-41: resident layer and sheet bytes
+    trace: () => ({ ...(arenaTrace(handle) as object), layers: layers.trace().layers, layerBytes: layers.trace().residentBytes, layersFailed: layers.failed() }),
     setLang(next: Lang) {
       lang = next;
       handle.setStrings(arenaStrings[next], next);
@@ -230,6 +252,7 @@ async function main(): Promise<void> {
     },
     /** Set only with hold=1. */
     start: undefined as (() => void) | undefined,
+    setPhase: q.get('phasestep') === '1' ? (ms: number) => void (scenePhase = ms) : undefined,
     created,
     cycle: 0,
     racedCycles: 0,

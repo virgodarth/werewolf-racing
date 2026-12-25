@@ -622,11 +622,11 @@ test.describe('AC-FE-12: race music file status', () => {
 
 // WI-20261222-01 AC-FE-02 (FR-170, FR-171, A-541, A-542): the theme picker, a native select on its own row after the music.
 const themeSel = (page: Page) => page.locator('#setup-theme');
-const THEME_LABELS = { vi: ['Thường', 'Giáng Sinh'], en: ['Normal', 'Christmas'] };
+const THEME_LABELS = { vi: ['Thường', 'Giáng Sinh', 'Chúc Mừng Năm Mới'], en: ['Normal', 'Christmas', 'Happy New Year'] };
 
 test.describe('AC-FE-02: theme', () => {
   test('theme (a): labelled, after the music row, Christmas picked on a fresh load and after a reload; labels in the interface language', async ({ page }) => {
-    await openApp(page);
+    await openApp(page, { today: '2026-12-20' }); // WI-20261223-02 Q-08: the default case sets its own day
     await expect(page.locator('label[for=setup-theme]')).toHaveText('Chủ đề');
     await expect(themeSel(page).locator('option')).toHaveText(THEME_LABELS.vi);
     await expect(themeSel(page)).toHaveValue('christmas');

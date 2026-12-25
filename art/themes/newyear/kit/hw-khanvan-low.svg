@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="5" viewBox="-7 -4 14 5" data-codeart="part.v1">
+  <!-- New Year Tết kit part hw-khanvan-low (WI-20261223-02, "Ears through the hat", Virgo 2026-12-25): hw-khanvan worn low, a flat red band with its gold stripe, so the role's own ears stand clear above it. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, above the eyes; the figure faces right.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hw-khanvan-low">
+    <path class="c-out" fill="#b3122e" d="M-5.6 0 C-5.8 -1.6 -4.8 -2.4 0 -2.5 C4.8 -2.4 5.8 -1.6 5.6 0 Z"/>
+    <path fill="#c9a227" d="M-5 -1.7 L5 -1.7 L5.2 -0.7 L-5.2 -0.7 Z"/>
+  </g>
+</svg>

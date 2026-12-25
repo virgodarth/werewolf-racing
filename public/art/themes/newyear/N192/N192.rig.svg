@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#14120e" data-kit-item="pt-goat" data-rig-scale="0.98" data-kit-parts="hw-blossompin nk-collar-red none none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N192 The Time Weaver. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 4. Woman in a bronze-and-teal dress, hair pinned with a clockwork gear, small brass hourglass. -->
+  <style>.c-out{stroke:#14120e;stroke-width:1} .c-skin{fill:#e8bc98} .c-skin-sh{fill:#b88e72} .c-hair{fill:#3a2a2a} .c-bronze{fill:#b8783a} .c-bronze-sh{fill:#8a5426} .c-teal{fill:#2a8a8a} .c-teal-sh{fill:#1c6262} .c-brass{fill:#d8a83a} .c-sand{fill:#f0d890} .c-glass{fill:#e0f0f0} .c-ink{fill:#14120e}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36.5">
+    <g id="thigh_b" data-pivot="31.02 36.5" data-z="10"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-teal-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75" /></g><g id="shin_b" data-pivot="31.02 47.28"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5" /></g><g id="foot_b" data-pivot="31.02 59.04" data-z="11"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-bronze-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+    <g id="torso" data-pivot="32 36.5">
+      <g id="hair" data-pivot="29.06 13.96" data-z="20"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-hair c-out" d="M30 12 C26.5 12.5 25 16 25.5 22 L28 21 L29.5 16 Z" /></g></g>
+      <g id="arm_b" data-pivot="31.51 23.76" data-z="5"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-teal-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6" /></g><g id="fore_b" data-pivot="31.51 29.15"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6" /></g></g></g>
+      <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="30" class="c-bronze c-out" x="28.5" y="21" width="8" height="15" rx="3" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="31" class="c-teal" x="29" y="27" width="7" height="2" />
+      </g><g id="head" data-pivot="32.98 21.8" data-z="40"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle class="c-skin c-out" cx="34" cy="14.5" r="6" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="41" class="c-hair c-out" d="M28 17 C27.5 10.5 30.5 8.3 34.5 8.5 C38 8.7 40.3 10.3 40.3 12.3 L35 11.6 L31.5 13 L31 17.5 Z" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle data-z="42" class="c-brass c-out" cx="31" cy="10" r="2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><circle data-z="43" class="c-bronze-sh" cx="31" cy="10" r="0.8" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="43" class="c-ink" x="37" y="14.5" width="1.5" height="1.6" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-hw-blossompin" data-z="49" transform="translate(37 10.6) scale(0.8)">
+    <rect fill="#9a7a1c" x="-3.4" y="-1.2" width="6.8" height="0.9" />
+    <circle class="c-out" fill="#f4a3b8" cx="-1.8" cy="-2.8" r="1.6" />
+    <circle class="c-out" fill="#e0a526" cx="1.8" cy="-3.2" r="1.4" />
+    <circle fill="#b3122e" cx="-1.8" cy="-2.8" r="0.5" />
+    <circle fill="#7e4a12" cx="1.8" cy="-3.2" r="0.45" />
+  </g>
+</g></g>
+      <g id="arm_f" data-pivot="33.96 23.76" data-z="60"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-teal c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6" /></g><g id="fore_f" data-pivot="33.96 29.15"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6" />
+        </g><g id="hourglass" data-pivot="33.96 34.54" data-z="62"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-brass c-out" x="34" y="29.5" width="5" height="1.2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-glass c-out" d="M34.5 30.7 L38.5 30.7 L36.5 33.5 L38.5 36.3 L34.5 36.3 L36.5 33.5 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="63" class="c-sand" d="M35.4 35.6 L37.6 35.6 L36.5 34.3 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-brass c-out" x="34" y="36.3" width="5" height="1.2" /></g></g></g></g>
+    <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-nk-collar-red" data-z="38" transform="translate(35 21.5)">
+    <rect class="c-out" fill="#c8202e" x="-3" y="0" width="6" height="2.2" rx="0.8" />
+    <path class="c-out" fill="#c8202e" d="M0.6 2 L3 2 L2.4 4 L1 4 Z" />
+    <rect fill="#c9a227" x="1.4" y="2.4" width="1" height="1" />
+  </g>
+</g></g>
+    <g id="skirt" data-pivot="32 36.5" data-z="55"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-bronze c-out" d="M28.5 34 L36.5 34 L39.5 49 L25.5 49 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="56" class="c-teal" d="M26 46 L39 46 L39.3 48 L25.8 48 Z" /></g></g>
+    <g id="thigh_f" data-pivot="32.98 36.5" data-z="50"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-bronze c-out" x="31" y="34.5" width="4" height="13" rx="1.75" /></g><g id="shin_f" data-pivot="32.98 47.28"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-skin c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5" /></g><g id="foot_f" data-pivot="32.98 59.04" data-z="51"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-bronze c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+  </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g></g></svg>

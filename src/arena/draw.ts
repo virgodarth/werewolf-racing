@@ -24,18 +24,39 @@ export interface Box {
 
 export const rowOf = (lane: number): number => lane % ROWS;
 
-/** Baseline of a row: 476 + 101 r px at 1080p (design O1, AC-FE-18 a; row 4 stays at 880), scaled with the stage height. */
-export const baselineY = (row: number, stageH: number): number => ((476 + 101 * row) * stageH) / 1080;
+/**
+ * WI-20261223-02 FR-300, AC-FE-56 (design spec 2.1 "Pack spread"): under a theme with ornaments the horizon is lowered: feet span
+ * y 325 to 920 at 1080p in 5 bands of 119 px, each lane at one of 16 fixed depths in its band. Set by the arena with
+ * the theme; drawing only: nothing here reaches the engine (BR-60). A theme with no ornaments keeps the shipped rows.
+ */
+let lowered = false;
+export const setLoweredTrack = (on: boolean): void => {
+  lowered = on;
+};
+export const isLoweredTrack = (): boolean => lowered;
+/** The lowered rows at 1080p: the first band's top edge, the band height and the depths per band. */
+export const LOWERED = { feetTop: 325, band: 119, depths: 16 } as const;
+
+/** Baseline of a row: 476 + 101 r px at 1080p (design O1, AC-FE-18 a; row 4 stays at 880), scaled with the stage height; lowered, the band's middle. */
+export const baselineY = (row: number, stageH: number): number =>
+  ((lowered ? LOWERED.feetTop + LOWERED.band * (row + 0.5) : 476 + 101 * row) * stageH) / 1080;
+/** Lowered: lane's depth index 0 to 15 in its band, from the lane alone; stepped by 7, so 16 neighbours in a row never share one. */
+export const depthIndex = (lane: number): number => (Math.floor(lane / ROWS) * 7) % LOWERED.depths;
 
 /**
  * Row 35 (Virgo, 2026-12-11, "Stagger depth"): each lane stands at its own depth inside its row, 8 depths 11 × 101 / 125
  * = 8.9 px apart at 1080p (±31.1 px, scaled with the 101 px pitch of design O1, AC-FE-18 a), stepped by 3 so neighbours in a row never share one. A pure function
  * of the lane, never of who runs in it, with no randomness; it changes only where a figure is drawn.
  */
-export const laneOffset = (lane: number): number => ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * ((11 * 101) / 125);
+export const laneOffset = (lane: number): number =>
+  lowered ? LOWERED.band * ((depthIndex(lane) + 0.5) / LOWERED.depths - 0.5) : ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * ((11 * 101) / 125);
 
 /** The foot of a lane's figure on the stage: its row's baseline plus its own depth. */
-export const footY = (lane: number, stageH: number): number => baselineY(rowOf(lane), stageH) + (laneOffset(lane) * stageH) / 1080;
+export function footY(lane: number, stageH: number, count: number): number {
+  const row = rowOf(lane);
+  const offset = count <= row + ROWS ? 0 : laneOffset(lane);
+  return baselineY(row, stageH) + (offset * stageH) / 1080;
+}
 
 export const scaleOf = (lane: number, zoomed: number | null): number => (lane === zoomed ? SCALE_FOLLOWED : SCALE_CELL);
 

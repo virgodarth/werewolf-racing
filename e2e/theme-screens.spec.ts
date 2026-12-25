@@ -65,7 +65,11 @@ test('normal: setup, podium and results under Normal hash as recorded, VI and EN
     return;
   }
   const { masks: _masks, ...want } = JSON.parse(readFileSync(RECORD, 'utf8')) as Record<string, string>;
-  expect(got).toEqual(want);
+  // WI-20261223-02 (A-863): the theme select widened with New Year's longer option, so this record's unmasked setup
+  // captures no longer compare; theme-records.spec.ts compares Normal setup with only that select covered
+  const played = (h: Record<string, string>) => Object.fromEntries(Object.entries(h).filter(([k]) => !k.startsWith('setup-')));
+  expect(Object.keys(played(want))).toHaveLength(4);
+  expect(played(got)).toEqual(played(want));
 });
 
 for (const lang of ['vi', 'en'] as const) {

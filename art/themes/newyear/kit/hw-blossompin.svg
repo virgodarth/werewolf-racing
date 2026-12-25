@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="7" viewBox="-5 -6 10 7" data-codeart="part.v1">
+  <!-- New Year Tết kit part hw-blossompin (WI-20261223-02, FR-216): blossom hairpins: a pink peach flower and a yellow mai flower on a gold pin. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, on top of the head; the figure faces right.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hw-blossompin">
+    <rect fill="#9a7a1c" x="-3.4" y="-1.2" width="6.8" height="0.9"/>
+    <circle class="c-out" fill="#f4a3b8" cx="-1.8" cy="-2.8" r="1.6"/>
+    <circle class="c-out" fill="#e0a526" cx="1.8" cy="-3.2" r="1.4"/>
+    <circle fill="#b3122e" cx="-1.8" cy="-2.8" r="0.5"/>
+    <circle fill="#7e4a12" cx="1.8" cy="-3.2" r="0.45"/>
+  </g>
+</svg>

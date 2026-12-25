@@ -13,9 +13,49 @@ export const stateIs = (page: Page, state: string, timeout = 30_000) => expect(a
 /** The flow state (R-017): WINNER_CELEBRATION and SETUP each cover several, so specs wait on this. */
 export const flowIs = (page: Page, flow: string | RegExp, timeout = 30_000) => expect(app(page)).toHaveAttribute('data-flow', flow, { timeout });
 
-/** Opens the app, waits for the roster check and, unless `rules` is kept, presses Tiếp tục on the Rules card. */
-export async function openApp(page: Page, query = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
-  await page.goto(`./${query}`);
+/** WI-20261223-02 A-692: the browser's calendar day for openApp, `E2E_TODAY` (YYYY-MM-DD), default 2026-12-20 (Christmas). */
+export const E2E_TODAY = process.env.E2E_TODAY ?? '2026-12-20';
+
+/**
+ * A-692, ruling V3-1: fakes Date only, from `day` (YYYY-MM-DD at local noon, or a local YYYY-MM-DDTHH:MM:SS) and
+ * advancing with real elapsed time, before the page loads, so the date default (FR-211) sees that day; stays across
+ * reloads. Not page.clock: installing it replaces `performance` with a fake whose `memory` is a function, so
+ * heapAfterGc read null and app-cycles TC-13 and TC-20 failed (measured at cccbaff).
+ */
+export const pinToday = (page: Page, day: string) =>
+  page.addInitScript((at: number) => {
+    const Real = Date;
+    const offset = at - Real.now();
+    class Pinned extends Real {
+      constructor(...a: unknown[]) {
+        if (a.length === 0) super(Real.now() + offset);
+        else super(...(a as [number]));
+      }
+      static override now(): number {
+        return Real.now() + offset;
+      }
+    }
+    (globalThis as { Date: DateConstructor }).Date = Pinned as unknown as DateConstructor;
+  }, new Date(day.includes('T') ? day : `${day}T12:00:00`).getTime());
+
+export interface OpenOptions {
+  query?: string;
+  roster?: string;
+  rules?: 'continue' | 'keep';
+  /** Overrides the E2E_TODAY pin (a case that asserts the default sets its own day); YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS. */
+  today?: string;
+}
+
+/**
+ * Opens the app with the date pinned to E2E_TODAY (or `today`), waits for the roster check and, unless `rules` is kept,
+ * presses Tiếp tục on the Rules card. `openApp(page, { today })` or the older positional form.
+ */
+export async function openApp(page: Page, query: string | OpenOptions = '', roster = 'ok', rules: 'continue' | 'keep' = 'continue'): Promise<void> {
+  const o: OpenOptions = typeof query === 'string' ? { query, roster, rules } : query;
+  await pinToday(page, o.today ?? E2E_TODAY);
+  await page.goto(`./${o.query ?? ''}`);
+  roster = o.roster ?? 'ok';
+  rules = o.rules ?? 'continue';
   await expect(app(page)).toHaveAttribute('data-roster', roster, { timeout: 30_000 });
   if (rules === 'continue') await continueRules(page);
 }

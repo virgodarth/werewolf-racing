@@ -1,0 +1,20 @@
+{
+ "role_id": "W076",
+ "route": "codex-cli",
+ "model": "codex-image_gen",
+ "codex_cli_version": "codex-cli 0.165.0",
+ "reservation_id": "f60bb6cdc6c545cd8668260b0bf51c87",
+ "prompt_sha256": "6fa9bbca376409c597d365bed6c1fa5e6cdfc884842b2f61760f596571982052",
+ "reference_sha256": {
+  "ref-rig.png": "258d32d98141a8cf6b109c9a3d21cdd42bbf7b24b2bd5aa2593c43cb80a0eec6",
+  "ref-idle.png": "fbd1a7042be1b7159a60d2f6208be9ec7265366e5faf562f8507cbd94be53d86"
+ },
+ "raw_sha256": "b36461cadc701417382ef2fcef917d917c5c6ef76eca730f1a281bebe363d0ed",
+ "file_sha256": "d235c9bbc1e5321f543b327d1460eb15108137d13a894dd4c5fa14b0a393ee99",
+ "take": "p1-t1",
+ "gate": "1",
+ "date": "2026-12-23T14:19Z",
+ "disclosure": "image model output",
+ "family": "Western gala",
+ "extra": "twin crimson-and-gold gala banners on short poles on the back"
+}

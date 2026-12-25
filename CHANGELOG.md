@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- New Year theme, a Tết market race: every role keeps its look and adds Tết items, with lân and kiệu mounts, auras, a podium `celebrate` clip, painted market layers, animations, a lion dance, fireworks and a "Still scenery" switch on the race screen. Only the first setting is painted; the other four reuse it (WI-20261223-02).
+- The theme Setup opens on follows the date: Christmas 1 to 26 December, New Year from 27 December to 20 February 2027, Normal otherwise (WI-20261223-02).
 - A 10-minute Marathon clock preset (600 s), the seventh button on Setup (WI-20261223-03).
 - Race music from files: every `.mp3` in `public/music/` becomes a race-music track, listed when the app is built. Its label comes from the file name. The build prints one `music:` line per track, stops on a file over 4 MiB or a name clash, and plays each file at −8 dB. See README, "Adding race music" (WI-20261220-01).
 - `pnpm build` also stops when `public/music/` holds no `.mp3` (WI-20261221-01).

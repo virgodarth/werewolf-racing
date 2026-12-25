@@ -1,0 +1,75 @@
+{
+ "role_id": "N174",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 28,
+    "threshold": 10
+   },
+   {
+    "id": "seam:run",
+    "status": "fail",
+    "value": 0.7669,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.683,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "N174.rig.svg",
+   "sha256": "574307d0382a36a0d50edce1eb952d4a094f4a984e72fe4ac484324a850cb39a"
+  },
+  {
+   "file": "N174.anim.json",
+   "sha256": "e9dd2979c0b1e200f59094de07e13d913f1c23ae69369193da83a22e8d813efb"
+  }
+ ],
+ "strips": {
+  "idle.webp": "5583f87417cf84a07bda639eec8a4fb58f793d2819d2244c174afe75c7d68950",
+  "idle.png": "a264d7a8665ebea11d0a044385da4819bebd3b10907a507f8f3d8166d8884307",
+  "run.webp": "b50ca8217e65e92d40aa3ea9c3865385f256f3b08e4780835161128bd498bec2",
+  "run.png": "4e25fa65f2c31ababa2a03482d4118f24c4427516856a16fe845343d8bb360a0",
+  "victory.webp": "14c5e01bdef8c8a05d49f764f52e9f3a544305af39c024597bcc19d9dad9e48a",
+  "victory.png": "06fef263b8c8b5d91204cdf25534db1d587abd9b34e665e994de105b361d067b",
+  "defeat.webp": "b66295dca55cdf1aa24734017d4fda15dc22168590929c3cba38e826a71ab7e0",
+  "defeat.png": "515420a2626d57cab9e600184766b38799f6a329543ccf8e335dbf60540591c7",
+  "celebrate.webp": "652d6ff371c95d82208a6fda70212b0f072ce6b40401fca576eae89876619869"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "b7be8df57d4b1c9f07a6c773b797596044963d7965b578a890d3e6cd1d4aa7c5",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "aura": "au-swirl"
+}

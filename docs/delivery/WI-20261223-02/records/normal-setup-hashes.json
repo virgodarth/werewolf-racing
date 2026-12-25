@@ -1,0 +1,11 @@
+{
+  "ref": "df024454",
+  "masks": "#setup-theme: hidden in the capture, its left, top and height hashed with it",
+  "takes": 2,
+  "hashes": {
+    "setup-empty-vi": "b1e3dca44b72c65972085a28e7ca4552e9aebd79ada8e37e842ae1a30b4f3fc0",
+    "setup-12-vi": "ea21753de71cc7188498c48d2bf9d4078f8af19ae78901829396d22deeade137",
+    "setup-empty-en": "37e625cb1fabd5950da6c2dd4237d32fc1d5bcdf246df271139efffba04f6ddf",
+    "setup-12-en": "c4297d450f2a5265ce98ae784177e57d640f9e96f6e9a2cfdfc2cb431ddf0dc5"
+  }
+}

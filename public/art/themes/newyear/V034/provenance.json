@@ -1,0 +1,84 @@
+{
+ "role_id": "V034",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 18,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.4799,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:victory",
+    "status": "fail",
+    "value": 1.3111,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.7326,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V034.rig.svg",
+   "sha256": "da357314746aea99163375de0dc278dc3b6a05364f521544c93ced4ea2c020a6"
+  },
+  {
+   "file": "V034.anim.json",
+   "sha256": "5ef0561769fa9abc36fdae3821267d59d607a660a833d1436fa810e76a0d2e27"
+  }
+ ],
+ "strips": {
+  "idle.webp": "362a97289320a107a38bd2eedcafa7b3e35dafde8687d6eb9c8ffcac4a290f76",
+  "idle.png": "0e1364d1c97803592de7f024bdf1c3e4c0e58c15b55419da4ad7c1957e5911e5",
+  "run.webp": "93f53fad52045e1caf0b1f46de1303fa96e093703b6e70ec03981fed3f2f0903",
+  "run.png": "087cea8cda63a59fe4ae5fe129f820f26701781ab64eae9be122455d4b607691",
+  "victory.webp": "6c564fd380b575fb2f89330f0aa71677ee9696c3d59bd0910c5c804daf83ed24",
+  "victory.png": "23dc1ba252288c48eec2b1768fa824cfe22b96a47782e3483aed2a9e761cd7b0",
+  "defeat.webp": "ba5f0bc911db9f27a635ee20e9f595210512586c5bf7f1db17347e2d98fe9a4c",
+  "defeat.png": "d79f4df3b0fcea68276c534d5c5311534c632eb2f2b3fe02a56b89684ba3eab7",
+  "celebrate.webp": "78fb64627c6e2a03f293fbb4d551b243679b98e80506d08c6af93fc0906452e2"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "5109be1c93a6b94e5326d894a8f64fc4cfdd5e5557e272bd9b9cc37c31f0eb79",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hd-lantern"
+}

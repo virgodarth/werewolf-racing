@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRACKS } from './audio/tunes';
 import { createOptions, DEFAULT_CLOCK, PRESETS, themeOptions } from './options';
 import { preloadArt, setArtTheme, spriteUrl } from '../arena/assets';
@@ -6,6 +6,15 @@ import { normalTheme, THEMES, type Theme } from '../styles/themes';
 import optionsSource from './options.ts?raw';
 
 describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
+  // WI-20261223-02: the default now follows the date; these cases run on 2026-12-20 (Christmas), as openApp pins it
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 20, 12));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('defaults: 60 s and the Rules card on; seven presets, the Marathon last (WI-20261223-03 AC-FE-06)', () => {
     expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300, 600]);
     expect(DEFAULT_CLOCK).toBe(60);
@@ -72,7 +81,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     expect(o.get().theme).toBe('christmas');
     o.set({ theme: 'normal' });
     expect(o.get().theme).toBe('normal');
-    for (const bad of ['newyear', '', null, 3, undefined]) o.set({ theme: bad as never });
+    for (const bad of ['easter', '', null, 3, undefined]) o.set({ theme: bad as never });
     expect(o.get().theme).toBe('normal');
     o.lock();
     o.set({ theme: 'christmas' });
@@ -80,28 +89,63 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
   });
 
   it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', async () => {
-    expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }]);
-    expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas']);
-    const third: Theme = { ...THEMES[0]!, id: 'newyear', label: { en: 'New Year', vi: 'Tết' }, folder: 'art/themes/newyear', isDefault: false };
+    // WI-20261223-02: New Year is the third shipped entry, so the planted one is a fourth
+    expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }, { id: 'newyear', label: 'Chúc Mừng Năm Mới' }]);
+    expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas', 'Happy New Year']);
+    const third: Theme = { ...THEMES[0]!, id: 'easter', label: { en: 'Easter', vi: 'Phục Sinh' }, folder: 'art/themes/easter', windows: [] };
     (THEMES as Theme[]).push(third);
     vi.stubGlobal('fetch', async (url: string) =>
-      url.endsWith('art/themes/newyear/index.json')
+      url.endsWith('art/themes/easter/index.json')
         ? new Response('["V001"]', { status: 200, headers: { 'content-type': 'application/json' } })
         : new Response(new Blob(['x']), { status: 200, headers: { 'content-type': 'image/webp' } }),
     );
     vi.stubGlobal('createImageBitmap', async () => ({ width: 1024, height: 128, close: () => {} }));
     try {
-      expect(themeOptions('en').at(-1)).toEqual({ id: 'newyear', label: 'New Year' });
+      expect(themeOptions('en').at(-1)).toEqual({ id: 'easter', label: 'Easter' });
       const o = createOptions();
-      o.set({ theme: 'newyear' });
-      expect(o.get().theme).toBe('newyear');
+      o.set({ theme: 'easter' });
+      expect(o.get().theme).toBe('easter');
       setArtTheme(third);
       await preloadArt(['V001']);
-      expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/newyear\/V001\/run\.webp$/);
+      expect(spriteUrl('V001', 'run')).toMatch(/art\/themes\/easter\/V001\/run\.webp$/);
     } finally {
       setArtTheme(normalTheme());
       vi.unstubAllGlobals();
       (THEMES as Theme[]).pop();
     }
+  });
+});
+
+describe('date default in the options (WI-20261223-02 AC-FE-03, FR-211, NFR-110)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const on = (y: number, m: number, d: number, h = 12) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(y, m - 1, d, h));
+    return createOptions().get();
+  };
+
+  it('AC-FE-03: the browser local day picks the default theme, read once at creation; no season in the options', () => {
+    expect([on(2026, 12, 26, 23).theme, on(2026, 12, 27, 0).theme]).toEqual(['christmas', 'newyear']);
+    expect(on(2027, 1, 10).theme).toBe('newyear');
+    expect(on(2027, 2, 21).theme).toBe('normal');
+    expect(on(2027, 12, 28).theme).toBe('newyear');
+    expect('season' in on(2027, 1, 10)).toBe(false);
+    vi.setSystemTime(new Date(2026, 11, 26, 23, 59));
+    const o = createOptions();
+    vi.setSystemTime(new Date(2026, 11, 27, 0, 1)); // Q-06: across midnight the page keeps its default
+    expect(o.get().theme).toBe('christmas');
+  });
+
+  it('AC-FE-03: the host picks any theme over the date default', () => {
+    const o = createOptions();
+    o.set({ theme: 'newyear' });
+    expect(o.get().theme).toBe('newyear');
+  });
+
+  it('AC-FE-03: options.ts reads new Date() once and nowhere else', () => {
+    expect(optionsSource.match(/\bDate\b/g)).toEqual(['Date']);
+    expect(optionsSource).toMatch(/getFullYear\(\).*getMonth\(\) \+ 1.*getDate\(\)/);
   });
 });

@@ -1,0 +1,29 @@
+{
+ "awnings": [
+  "awning.webp"
+ ],
+ "branches": [
+  "branch-peach.webp",
+  "branch-mai.webp",
+  "branch-kumquat.webp"
+ ],
+ "clouds": [
+  "cloud-1.webp",
+  "cloud-2.webp",
+  "cloud-3.webp"
+ ],
+ "crowd": [
+  "crowd.webp",
+  "crowd-2.webp",
+  "crowd-3.webp"
+ ],
+ "lanterns": [
+  "lantern.webp"
+ ],
+ "lion": [
+  "lion.webp"
+ ],
+ "sun": [
+  "sun.webp"
+ ]
+}

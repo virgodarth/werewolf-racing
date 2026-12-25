@@ -1,0 +1,68 @@
+{
+ "role_id": "W099",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 13,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.2658,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.7677,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "W099.rig.svg",
+   "sha256": "914b424954c5a917d0bd1cc5cbee998889ae263326f6768973413758784d94c3"
+  },
+  {
+   "file": "W099.anim.json",
+   "sha256": "21e44d86a637bb3cc18fba47f3ed1d5014455878bccbac3935e7c09a4ae990ca"
+  }
+ ],
+ "strips": {
+  "idle.webp": "5dbc8bda8199edd58df78186f25243e42219f929413b869713076d929d198fc4",
+  "idle.png": "89c9aafffb01dedc492c352b2494f4f91f8a724300e35ce8c5048d108b22bc64",
+  "run.webp": "825ae5ce33ac43fb38eb7a47cc4a6a680ec782276858d189dc7cef849b9b61ce",
+  "run.png": "59d72e1d9fd1989b9f94a5debfa630cb07d44b76730b299fe06a57be67ae4965",
+  "victory.webp": "61eac7b3c11695b57c4fe10558ff6fb2fc21239b245a7c84472bf78700fddf16",
+  "victory.png": "75ff8168c076636e608a9ce4c6ed7992cf2f819c7e160fd203b0dc1cd38aa053",
+  "defeat.webp": "873a58770186d9599a4ab7296131a085b9aa338ff26941acc3b7cff2cc937b45",
+  "defeat.png": "7cdc5329d25ddce3b3c89af1f02746a32cb72ce1aa17e3387c38227b9b081fce",
+  "celebrate.webp": "f091cce3ef2223112555d1c474597f0ce505bbfe739eb523e9a4eec95fc1db31"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "f6534cb5cf45ce7c4376591a1edb0f3ebedd379f146946df8a392d821e4470e6",
+ "kit_parts": [
+  "hw-khanvan-low",
+  "nk-collar-red",
+  "hd-fan",
+  "none"
+ ]
+}

@@ -1,7 +1,7 @@
 // The app shell (A-126, A-127, A-129, A-130, R-017): boots, loads the roster, owns the one Game and the one arena, and
 // shows the screen that the flow state names (flowFor over the snapshot and the host's beats). Every command's events and the arena's onEvents go through one path.
 import rosterUrl from '../../docs/discovery/werewolf-chase/role-roster-195.json?url';
-import { artGeneration, createArena, preloadArt, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
+import { artGeneration, createArena, layers, onIndexState, preloadArt, retryArtTheme, setArtTheme, type ArenaFlow, type ArenaHandle } from '../arena';
 import { normalTheme, themeById, withoutParts, type Theme } from '../styles/themes';
 import { createGame, type Game, type GameEvent, type GameState, type Role, type Snapshot } from '../engine';
 import type { Audio } from './audio';
@@ -280,6 +280,12 @@ export function startApp(root: HTMLElement): void {
   const picked = () => options.get().tune;
   /** v2 AC-FE-12 b: no audio module or no context, so a file track can never load; its status line says so. */
   let noAudio = false;
+  /** WI-20261223-02 FR-232, FR-284: the Setup notices; the setup screen re-reads ctx. */
+  const showNotices = (patch: Partial<AppContext['notices']>) => {
+    Object.assign(ctx.notices, patch);
+    screens.setup.update(BOOT);
+  };
+  onIndexState((failed) => showNotices({ theme: failed ? 'shown' : 'none' }));
   const showMusic = (status: AppContext['musicStatus']) => {
     ctx.musicStatus = status;
     screens.setup.update(BOOT); // the setup screen re-reads ctx; it ignores the snapshot
@@ -333,6 +339,15 @@ export function startApp(root: HTMLElement): void {
   const run = (cmd: (g: Game) => GameEvent[]) => game && shell?.command(cmd);
   /** Resets the beats for a new deal or race; `rules` from the option (FR-53). */
   const resetBeats = (patch: Partial<Shell['beats']> = {}) => shell && Object.assign(shell.beats, freshBeats(false), patch);
+  /** RV-fe-1-04, RV-fe-2-01: a Try again that succeeded after the deal, held until New race; Race again keeps its strips. */
+  let retried: (() => boolean) | null = null;
+  const applyRetried = () => {
+    const apply = retried;
+    retried = null;
+    if (!apply?.()) return; // none, or a later pick owns the art
+    arena?.resetArt();
+    preload(rosterRoles);
+  };
   const toSetupBeats = () => resetBeats({ rules: options.get().showRules });
   const ctx: AppContext = {
     roles: new Map(),
@@ -343,6 +358,7 @@ export function startApp(root: HTMLElement): void {
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
     options,
     musicStatus: 'idle',
+    notices: { theme: 'none', scenery: false },
     standings: null,
     flow: null,
     startedAt: null,
@@ -419,8 +435,18 @@ export function startApp(root: HTMLElement): void {
         tellAudio();
       },
       pickTheme: () => applyTheme(),
+      retryTheme: () => {
+        showNotices({ theme: 'busy' });
+        void retryArtTheme().then((apply) => {
+          if (!apply) return; // onIndexState re-shows the notice (ruling G-04)
+          retried = apply;
+          // only while no roles are dealt; by the engine's state, since the Reveal's flow is Assembly too (RV-fe-2-01)
+          if (!game || game.snapshot().state === 'SETUP') applyRetried();
+        });
+      },
       newRace: () => {
         ctx.standings = null;
+        applyRetried();
         toSetupBeats();
         // From the standings the engine is already in SETUP; newRace() then returns [] and the sync shows Rules or Setup.
         run((g) => {
@@ -548,10 +574,20 @@ export function startApp(root: HTMLElement): void {
     const picked = themeById(options.get().theme);
     if (!picked) return;
     const t = withoutParts(picked, location.search);
+    // WI-20261223-02 FR-224: a theme with ornaments sets its greeting line's ink and place (app.css); none otherwise
+    root.toggleAttribute('data-ornament', !!t.ornament);
+    if (t.ornament) root.style.setProperty('--greeting-ink', t.ornament.ivory);
+    else root.style.removeProperty('--greeting-ink');
     dressScreens(t);
     if (!arena || t.id === artTheme) return;
     artTheme = t.id;
     setArtTheme(t);
+    showNotices({ theme: 'none', scenery: false }); // a pick clears both; its own loads report again
+    // WI-20261223-02 FR-269: the theme's image layers fetch behind Setup, never awaited; a file that failed its retry
+    // shows the scenery notice (FR-284)
+    void layers.load(t).then(() => {
+      if (artTheme === t.id && layers.failed().length) showNotices({ scenery: true });
+    });
     arena.setTheme(t);
     preload(rosterRoles);
   }

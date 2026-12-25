@@ -103,5 +103,5 @@ test('AC-FE-05 b (Q-90): the progress-bar Graphics reaches Phaser with miterLimi
   await page.goto('arena.html?n=20&seed=1&clock=60&lang=en');
   await expect(status(page)).toHaveText('In progress', { timeout: 30_000 });
   const seen = await page.evaluate(() => (window as unknown as { __miter: number[] }).__miter);
-  expect(seen).toEqual([10, 10, 1]); // ArenaScene.create: scenery, under, bar (arena.ts:181-183)
+  expect(seen).toEqual([10, 10, 10, 1]); // ArenaScene.create: scenery, land (WI-20261223-02 FR-300), under, bar
 });

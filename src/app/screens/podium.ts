@@ -1,6 +1,6 @@
 // Podium (FR-59, A-180, design v3 "Podium"): places 2, 1 and 3 with names, role names, the time or "Chọn ngẫu nhiên";
 // the winner's victory pose at 2.0x on a signal block and confetti (static under reduced motion). Kết quả chung cuộc focused.
-import { placeholderUrl, spriteUrl } from '../../arena';
+import { celebrateListed, celebrateUrl, placeholderUrl, spriteUrl } from '../../arena';
 import type { Role, Snapshot } from '../../engine';
 import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
@@ -110,10 +110,11 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, size, size);
     let source: CanvasImageSource | null = null;
-    const started = performance.now();
+    let started = performance.now();
     const reduced = ctx.reducedMotion();
     c.dataset.source = 'none';
     c.dataset.frame = '0';
+    c.dataset.clip = anim; // ruling V2-N02: the clip the podium sprite plays
     let raf = 0;
     let running = false;
     const next = () => {
@@ -146,10 +147,23 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     }, () => {});
     if (!ctx.art.failed.has(role.id))
       void loadImage(spriteUrl(role.id, anim)).then((img) => {
-        if (mine !== token) return;
+        if (mine !== token || c.dataset.clip === 'celebrate') return;
         c.dataset.source = 'role';
         use(img);
       }, () => {});
+    // WI-20261223-02 FR-286, AC-FE-49 (A-783): a listed role celebrates where it would play victory, from frame 0 once
+    // its strip is ready; victory plays until then and stays if the strip fails
+    if (anim === 'victory')
+      void celebrateListed().then((ids) => {
+        if (mine !== token || !ids.has(role.id)) return;
+        void loadImage(celebrateUrl(role.id)).then((img) => {
+          if (mine !== token) return;
+          c.dataset.clip = 'celebrate';
+          c.dataset.source = 'role';
+          started = performance.now();
+          use(img);
+        }, () => {});
+      });
   }
 
   function burst(): void {

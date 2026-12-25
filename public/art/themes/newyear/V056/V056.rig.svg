@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#100a06" data-kit-item="pt-goat" data-rig-scale="0.94" data-kit-parts="hw-khanvan none none none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- V056 Blacksmith. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 8. Burly, dark beard, leather apron over bare arms, iron hammer. -->
+  <style>.c-out{stroke:#100a06;stroke-width:1} .c-skin{fill:#c88c66} .c-skin-sh{fill:#9a684a} .c-beard{fill:#2a1a10} .c-apron{fill:#6a4426} .c-apron-sh{fill:#4a2e16} .c-shirt{fill:#5a5650} .c-pants{fill:#3a342e} .c-boot{fill:#22180e} .c-iron{fill:#7a828c} .c-iron-sh{fill:#565c64} .c-wood{fill:#8a5a30} .c-ink{fill:#100a06}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36.56">
+    <g id="thigh_b" data-pivot="31.06 36.56" data-z="10"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-pants c-out" x="28.5" y="33.5" width="5" height="13.5" rx="2.2" /></g><g id="shin_b" data-pivot="31.06 47.84"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-pants c-out" x="29" y="46" width="4" height="13" rx="1.8" /></g><g id="foot_b" data-pivot="31.06 59.12" data-z="11"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-boot c-out" x="28.5" y="57" width="8" height="4" rx="1.4" /></g></g></g></g>
+    <g id="torso" data-pivot="32 36.56">
+      <g id="arm_b" data-pivot="31.06 23.4" data-z="5"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-skin-sh c-out" x="28.5" y="20" width="5" height="9" rx="2.4" /></g><g id="fore_b" data-pivot="31.06 30.45"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-skin-sh c-out" x="28.75" y="27.75" width="4.5" height="8" rx="2.2" /></g></g></g>
+      <g transform="translate(32 61) scale(0.94) translate(-32 -61)"><path data-z="30" class="c-shirt c-out" d="M25.5 22 C25.5 18.5 28.5 17 32.5 17 C37 17 39.5 19 39.5 23 L38 36 L27 36 Z" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><path data-z="31" class="c-apron c-out" d="M29 20 L39.2 21.5 L38.5 37.5 L29 37.5 Z" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect data-z="32" class="c-apron-sh" x="29.5" y="29" width="9" height="1" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect data-z="32" class="c-iron" x="33" y="31" width="2" height="1.4" />
+      </g><g id="head" data-pivot="32.94 20.58" data-z="40"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><circle class="c-skin c-out" cx="34" cy="12.5" r="5.75" />
+        </g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><path data-z="41" class="c-beard c-out" d="M28.5 13 C28.3 8.8 30.5 7 34 7 C37.3 7 39.5 8.3 39.6 10.3 L34 10 L31 11 L30.5 14 Z" />
+        </g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><path data-z="42" class="c-beard c-out" d="M31.5 14 L40 14 C40 18 38.3 20 35.5 20.3 C33 19.5 32 17 31.5 14 Z" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect data-z="43" class="c-skin" x="37.2" y="15.4" width="2.4" height="0.8" />
+        </g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect data-z="43" class="c-ink" x="37" y="11.6" width="1.4" height="1.3" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><g id="kit-hw-khanvan" data-z="49" transform="translate(34 7.95) scale(0.85)">
+    <path class="c-out" fill="#b3122e" d="M-5.5 0 C-5.6 -3.2 -3 -4.6 0 -4.6 C3 -4.6 5.6 -3.2 5.5 0 Z" />
+    <rect fill="#c9a227" x="-5.2" y="-2.2" width="10.4" height="0.9" />
+    <path fill="#7e0e22" d="M-5 -0.6 L5 -0.6 L5 0 L-5 0 Z" />
+  </g>
+</g></g>
+      <g id="arm_f" data-pivot="33.88 23.4" data-z="60"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-skin c-out" x="31.5" y="20" width="5" height="9" rx="2.4" /></g><g id="fore_f" data-pivot="33.88 30.45"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-skin c-out" x="31.75" y="27.75" width="4.5" height="8" rx="2.2" />
+        </g><g id="hammer" data-pivot="33.88 36.56" data-z="62"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-wood c-out" x="34" y="34.3" width="6" height="1.5" rx="0.6" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-iron c-out" x="39.5" y="31.6" width="3.2" height="6.8" rx="0.6" /></g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect data-z="63" class="c-iron-sh" x="41.6" y="32" width="0.8" height="6" /></g></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="32.94 36.56" data-z="50"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-pants c-out" x="30.5" y="33.5" width="5" height="13.5" rx="2.2" /></g><g id="shin_f" data-pivot="32.94 47.84"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-pants c-out" x="31" y="46" width="4" height="13" rx="1.8" /></g><g id="foot_f" data-pivot="32.94 59.12" data-z="51"><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><rect class="c-boot c-out" x="30.5" y="57" width="8" height="4" rx="1.4" /></g></g></g></g>
+  </g><g transform="translate(32 61) scale(0.94) translate(-32 -61)"><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g></g></svg>

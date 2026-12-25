@@ -66,6 +66,63 @@ export class RoleLineHold {
   }
 }
 
+/** WI-20261223-02 FR-301 (design spec 2.1): a crowded tag moves up or down by at most 12 px at 1080p. */
+export const TAG_NUDGE = (12 * 720) / 1080;
+/** FR-301: a nudge holds, and a hidden tag's spot stays clear, this long. */
+export const TAG_HOLD_MS = 500;
+
+/**
+ * FR-301, AC-FE-57 (run-ledger tag ruling): the rule, under a theme with ornaments, for a plain tag that would overlap a higher-ranked one: it
+ * is nudged if that clears the overlap, else hidden at once; a nudge holds TAG_HOLD_MS unless holding it would overlap; a
+ * hidden tag shows again only after its spot was clear for TAG_HOLD_MS. Presentation state only: lanes and wall time.
+ */
+export class TagRule {
+  private readonly nudged = new Map<number, { dy: number; at: number }>();
+  /** Hidden lanes: since when the spot, or a nudge of it, has been clear, null while neither is; `seen`: the last frame. */
+  private readonly hid = new Map<number, { clearSince: number | null; seen: number }>();
+  private now = 0;
+  private n = 0;
+
+  reset(): void {
+    this.nudged.clear();
+    this.hid.clear();
+  }
+
+  frame(now: number): this {
+    this.now = now;
+    this.n++;
+    return this;
+  }
+
+  /**
+   * The offset to draw the lane's tag at, or null to hide it. `clear(dy)`: some size of the tag fits at that offset;
+   * `offsets`: the nudges that could clear it, smallest first.
+   */
+  decide(lane: number, clear: (dy: number) => boolean, offsets: () => readonly number[]): number | null {
+    const held = this.nudged.get(lane);
+    const hide = () => {
+      this.nudged.delete(lane);
+      this.hid.set(lane, { clearSince: null, seen: this.n });
+      return null;
+    };
+    if (held && this.now - held.at < TAG_HOLD_MS) return clear(held.dy) ? held.dy : hide();
+    // the plain spot first, then an expired nudge that still fits (no needless jump), then the smallest that clears
+    const dy = [0, ...(held ? [held.dy] : [])].find(clear) ?? offsets().find(clear);
+    const h = this.hid.get(lane);
+    if (dy === undefined) return hide();
+    if (h) {
+      // a frame without the lane (off camera, past TAG_CAP) says nothing about its spot, so the wait starts again
+      const since = h.clearSince === null || h.seen !== this.n - 1 ? this.now : h.clearSince;
+      this.hid.set(lane, { clearSince: since, seen: this.n });
+      if (this.now - since < TAG_HOLD_MS) return null;
+      this.hid.delete(lane);
+    }
+    if (dy === 0) this.nudged.delete(lane);
+    else if (held?.dy !== dy) this.nudged.set(lane, { dy, at: this.now });
+    return dy;
+  }
+}
+
 export interface TagFigure {
   lane: number;
   box: Box;
@@ -89,6 +146,8 @@ export interface PlacedTag {
   h: number;
   /** Key tags: the pointer at the right edge (tag behind the figure) or the bottom edge (tag above the head). */
   pointer: 'right' | 'down' | null;
+  /** FR-301: the rule's offset from the tag's own spot (only under that rule), read by the harness trace. */
+  nudge?: number;
 }
 
 export interface TagInput {
@@ -106,6 +165,8 @@ export interface TagInput {
   area: Box;
   /** Opaque HTML over the race area (the ranked list): no shown tag may sit under it (RV-FE-S3-01). */
   avoid?: readonly Box[];
+  /** WI-20261223-02 FR-301: the nudge, hide and hold rule (only a theme with ornaments has it); without it a crowded tag hides, as shipped. */
+  rule?: TagRule;
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -134,6 +195,33 @@ function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean): Spo
   return { x, y: clamp(f.box.y0 - GAP - (h + p), area.y0, area.y1 - (h + p)), w, h: h + p, pointer: ptr ? 'down' : null };
 }
 
+/** FR-301: a plain tag under the rule: the shipped sizes in turn (role line, name, small) at the rule's offset. */
+function ruled(f: TagFigure, lane: number, role: boolean, input: TagInput, shown: readonly Box[], rule: TagRule): PlacedTag {
+  const { area } = input;
+  // the overlay draws at whole stage px, so the boxes tested here are the boxes drawn
+  const drawn = (b: Box): Box => ({ x0: Math.round(b.x0), y0: Math.round(b.y0), x1: b.x1 + Math.round(b.x0) - b.x0, y1: b.y1 + Math.round(b.y0) - b.y0 });
+  const taken = [...shown.map(drawn), ...(input.avoid ?? [])];
+  const sizes = [...(role ? [{ small: false, role: true }] : []), { small: false, role: false }, { small: true, role: false }].map((s) => {
+    const { w, h } = input.size(lane, s.small, s.role);
+    const at = place(f, w, h, area, false);
+    return { ...s, w, h, x: Math.round(at.x), y: Math.round(at.y) };
+  });
+  const boxAt = (s: (typeof sizes)[number], dy: number): Box => ({ x0: s.x, y0: s.y + dy, x1: s.x + s.w, y1: s.y + s.h + dy });
+  const fits = (dy: number) => sizes.find((s) => {
+    const b = boxAt(s, dy);
+    return (dy === 0 || (b.y0 >= area.y0 && b.y1 <= area.y1)) && !taken.some((t) => hit(t, b));
+  });
+  const last = sizes[sizes.length - 1]!;
+  const offsets = () =>
+    taken
+      .flatMap((t) => [Math.floor(t.y0 - last.h) - last.y, Math.ceil(t.y1) - last.y])
+      .filter((d) => d !== 0 && Math.abs(d) <= TAG_NUDGE)
+      .sort((a, b) => Math.abs(a) - Math.abs(b));
+  const dy = rule.decide(lane, (d) => !!fits(d), offsets);
+  const s = (dy === null ? undefined : fits(dy)) ?? last;
+  return { lane, x: s.x, y: s.y + (dy ?? 0), kind: 'plain', hidden: dy === null, small: s.small, role: s.role, w: s.w, h: s.h, pointer: null, nudge: dy ?? 0 };
+}
+
 export function layoutTags(input: TagInput): PlacedTag[] {
   const { leader, followed, area } = input;
   const avoid = input.avoid ?? [];
@@ -150,6 +238,12 @@ export function layoutTags(input: TagInput): PlacedTag[] {
     const always = kind !== 'plain';
     let small = false;
     let role = !!input.roleLines?.has(lane);
+    if (!always && input.rule) {
+      const tag = ruled(f, lane, role, input, shown, input.rule);
+      if (!tag.hidden) shown.push({ x0: tag.x, y0: tag.y, x1: tag.x + tag.w, y1: tag.y + tag.h });
+      out.push(tag);
+      continue;
+    }
     const full = input.size(lane, false, role);
     let spot = place(f, full.w, full.h, area, always);
     let { x, y, w, h } = spot;

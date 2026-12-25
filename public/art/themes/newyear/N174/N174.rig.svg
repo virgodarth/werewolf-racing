@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c1814" data-rig-scale="0.96" data-kit-parts="none none none pt-goat" data-aura="au-swirl">
+  <!-- New Year copy (WI-20261223-02): Tết kit, au-swirl by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N174 Lycan. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Huntress in a grey wolf-pelt cloak worn as a hood, short hunting spear. -->
+  <style>.c-out{stroke:#1c1814;stroke-width:1} .c-skin{fill:#d8a982} .c-skin-sh{fill:#a77b58} .c-pelt{fill:#8c8f94} .c-pelt-sh{fill:#62656b} .c-leather{fill:#7a5236} .c-leather-sh{fill:#563824} .c-eye{fill:#f0a020} .c-wood{fill:#8b5e34} .c-iron{fill:#b8bec6}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="thigh_b" data-pivot="31.04 37" data-z="10"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-leather-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75" />
+      </g><g id="shin_b" data-pivot="31.04 47.56"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-leather-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5" />
+        </g><g id="foot_b" data-pivot="31.04 59.08" data-z="11"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-pelt-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="cloak" data-pivot="29.12 19.72" data-z="3"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path class="c-pelt-sh c-out" d="M30 17 L24.5 24 L22.5 36 L26 34.5 L27 37.5 L29.5 33 L31 22 Z" /></g></g>
+      <g id="arm_b" data-pivot="31.52 24.52" data-z="5"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-leather-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6" />
+        </g><g id="fore_b" data-pivot="31.52 29.8"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6" /></g></g></g>
+      <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="30" class="c-leather c-out" x="28.5" y="21" width="8" height="15.5" rx="3" />
+      </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="31" class="c-pelt c-out" d="M27.5 20 L37 20 L36 25 L28.5 26 Z" />
+      </g><g id="head" data-pivot="32.96 22.6" data-z="40"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><circle class="c-skin c-out" cx="34" cy="15" r="5.75" />
+        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="41" class="c-pelt c-out" d="M27 18.5 C26 11 29.5 7.5 34 7.8 C38.5 8 41.5 10.5 42.5 12.5 L37 12 L32.5 13 L31 19.5 Z" />
+        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="42" class="c-pelt-sh c-out" d="M29 9.5 L29.5 5.5 L32 8.5 Z" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="42" class="c-pelt c-out" d="M32.5 8 L34 5 L35.5 8.2 Z" />
+        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="43" class="c-eye" x="37" y="14" width="1.5" height="1.5" /></g></g>
+      <g id="arm_f" data-pivot="33.92 24.52" data-z="60"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-leather c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6" />
+        </g><g id="fore_f" data-pivot="33.92 29.8"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6" />
+          </g><g id="spear" data-pivot="33.92 34.12" data-z="58"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-wood" x="35.3" y="18" width="1.2" height="24" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path class="c-iron c-out" d="M35.9 12 L37.5 17 L35.9 18.5 L34.3 17 Z" /></g></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="32.96 37" data-z="50"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-leather c-out" x="31" y="34.5" width="4" height="13" rx="1.75" />
+      </g><g id="shin_f" data-pivot="32.96 47.56"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-leather c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5" />
+        </g><g id="foot_f" data-pivot="32.96 59.08" data-z="51"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-pelt c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+  </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g><g id="au_back" data-pivot="32 55" data-z="3" data-part="aura">
+      <path fill="none" stroke="#57C28E" stroke-width="0.8" d="M20 56 C22 49 42 49 44 56" />
+      <circle class="c-out" fill="#57C28E" cx="21" cy="53" r="1.3" /><circle class="c-out" fill="#57C28E" cx="27" cy="49.6" r="1.2" />
+      <circle class="c-out" fill="#57C28E" cx="38" cy="49.8" r="1.2" /><circle class="c-out" fill="#57C28E" cx="43" cy="52.6" r="1.3" />
+      <rect class="c-out" fill="#D62839" x="31.2" y="47.8" width="2.4" height="3" /><rect fill="#C9A227" x="31.2" y="48.8" width="2.4" height="0.7" />
+    </g>
+    <g id="au_front" data-pivot="32 58" data-z="66" data-part="aura">
+      <circle class="c-out" fill="#57C28E" cx="24" cy="58" r="1.2" /><circle class="c-out" fill="#57C28E" cx="41" cy="57.8" r="1.2" />
+      <rect class="c-out" fill="#D62839" x="34.5" y="56.8" width="2.2" height="2.6" /><rect fill="#C9A227" x="34.5" y="57.7" width="2.2" height="0.6" />
+    </g>
+  </g></svg>

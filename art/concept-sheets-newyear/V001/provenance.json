@@ -1,0 +1,20 @@
+{
+ "role_id": "V001",
+ "route": "codex-cli",
+ "model": "codex-image_gen",
+ "codex_cli_version": "codex-cli 0.165.0",
+ "reservation_id": "d1610dc628824c7c9fd1c62e7bc26f42",
+ "prompt_sha256": "fc5bccb6fa4f75b5b796af8ad650e9b8000716fa00e2d37eefd6c80990f478bc",
+ "reference_sha256": {
+  "ref-rig.png": "025cae6c7a6cde4d004ebbbbf52b14072c937280d740f3362c0b8d07f7262590",
+  "ref-idle.png": "5b1ef07e85b528d8ac4e498d6cf5a94188e420dfcc281322746e2032ab2a8840"
+ },
+ "raw_sha256": "e714cc49ddd9208c0669d4b0ea88287d2fdd354692e87d00647e3a56c3cca863",
+ "file_sha256": "011f642b2d443aecc6d99f0ee8c8cb4a746cf29827ff5251a3c4903f27fdc14e",
+ "take": "p1-t1",
+ "gate": "1",
+ "date": "2026-12-23T14:19Z",
+ "disclosure": "image model output",
+ "family": "Eastern festival",
+ "extra": "an aura of three red paper lanterns floating around the body"
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c1414" data-kit-item="pt-lantern + hd-lantern" data-rig-scale="0.96" data-kit-parts="none nk-collar-pink none none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N181 False Martyr. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. White sheet robe with fake red paint, wobbly gold halo on a wire, comedy mask at the hip. -->
+  <style>.c-out{stroke:#1c1414;stroke-width:1} .c-skin{fill:#e8b894} .c-skin-sh{fill:#b88a6c} .c-sheet{fill:#f6f4ee} .c-sheet-sh{fill:#ccc8bc} .c-paint{fill:#d02a2a} .c-gold{fill:#f0c030} .c-wire{fill:#8a8a8a} .c-hair{fill:#6a4428} .c-mask{fill:#f4e8a0} .c-ink{fill:#1c1414}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 37">
+    <g id="thigh_b" data-pivot="31.04 37" data-z="10"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-sheet-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2" />
+      </g><g id="shin_b" data-pivot="31.04 47.56"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29.25" y="46.25" width="3.75" height="12.75" rx="1.75" />
+        </g><g id="foot_b" data-pivot="31.04 59.08" data-z="11"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+    <g id="torso" data-pivot="32 37">
+      <g id="halo" data-pivot="32 12.04" data-z="45"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-wire" x="29.5" y="5.5" width="0.8" height="5" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><ellipse class="c-gold c-out" cx="33" cy="5.5" rx="4.5" ry="1.3" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><ellipse data-z="46" class="c-sheet" cx="33" cy="5.5" rx="2.6" ry="0.5" /></g></g>
+      <g id="arm_b" data-pivot="31.52 24.52" data-z="5"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-sheet-sh c-out" x="29.5" y="22" width="4" height="8" rx="2" />
+        </g><g id="fore_b" data-pivot="31.52 30.76"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-hd-lantern" data-z="6" transform="translate(31.5 34.75)">
+    <rect fill="#8c7a63" x="-0.3" y="0" width="0.6" height="2" />
+    <ellipse class="c-out" fill="#d62839" cx="0" cy="4" rx="2.2" ry="2.1" />
+    <rect fill="#c9a227" x="-1.2" y="1.7" width="2.4" height="0.6" />
+    <rect fill="#c9a227" x="-0.3" y="6" width="0.6" height="1.2" />
+  </g>
+</g></g></g>
+      <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="30" class="c-sheet c-out" x="27.5" y="21" width="10" height="16" rx="3" />
+      </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="31" class="c-paint" d="M31 24 L34 23.5 L33 27 L35 30 L32 29.5 L30.5 26.5 Z" />
+      </g><g id="head" data-pivot="32.96 22.6" data-z="40"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><circle class="c-skin c-out" cx="34" cy="14.5" r="6" />
+        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="41" class="c-hair c-out" d="M28 16 C27.5 10.5 30.5 8.3 34.5 8.5 C38 8.7 40.3 10.3 40.3 12.3 L35 11.5 L31.5 13 L31 16.5 Z" />
+        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="42" class="c-ink" d="M36.6 14 L38.6 13.4 L38.7 14.2 L36.7 14.8 Z" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="42" class="c-paint" x="37" y="17.5" width="2.2" height="1" /></g></g>
+      <g id="arm_f" data-pivot="33.92 24.52" data-z="60"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-sheet c-out" x="32" y="22" width="4" height="8" rx="2" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="61" class="c-paint" x="33" y="26" width="2" height="1.5" />
+        </g><g id="fore_f" data-pivot="33.92 30.76"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin c-out" x="32.25" y="28.75" width="3.5" height="6.5" rx="1.75" /></g></g></g>
+    <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-nk-collar-pink" data-z="38" transform="translate(35 21.5)">
+    <rect class="c-out" fill="#ef8fb0" x="-3" y="0" width="6" height="2.2" rx="0.8" />
+    <path class="c-out" fill="#ef8fb0" d="M0.6 2 L3 2 L2.4 4 L1 4 Z" />
+    <rect fill="#c9a227" x="1.4" y="2.4" width="1" height="1" />
+  </g>
+</g></g>
+    <g id="robe" data-pivot="32 37" data-z="55"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path class="c-sheet c-out" d="M27.5 34 L37.5 34 L38.5 49 L26.5 49 Z" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="56" class="c-paint" d="M33 38 L35.5 37.5 L35 41 L33.5 40.5 Z" />
+      </g><g id="mask" data-pivot="36.8 37.96" data-z="57"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><circle class="c-mask c-out" cx="37.5" cy="38" r="2.2" /></g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="58" class="c-ink" d="M36.5 38.8 C37 39.8 38.4 39.8 38.8 38.8 Z" /></g></g></g>
+    <g id="thigh_f" data-pivot="32.96 37" data-z="50"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-sheet c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2" />
+      </g><g id="shin_f" data-pivot="32.96 47.56"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.75" />
+        </g><g id="foot_f" data-pivot="32.96 59.08" data-z="51"><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-skin c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g></g>
+  </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-pt-lantern" data-z="55" transform="translate(20 61)">
+    <ellipse class="c-out" fill="#d62839" cx="0" cy="-5" rx="3" ry="2.8" />
+    <rect fill="#c9a227" x="-1.6" y="-8.2" width="3.2" height="0.8" />
+    <rect fill="#c9a227" x="-0.4" y="-2.2" width="0.8" height="1.6" />
+    <rect fill="#2a1a1f" x="-1.4" y="-5.6" width="0.8" height="0.9" />
+    <rect fill="#2a1a1f" x="0.8" y="-5.6" width="0.8" height="0.9" />
+  </g>
+</g></g></svg>

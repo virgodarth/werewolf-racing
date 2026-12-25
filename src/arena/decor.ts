@@ -189,7 +189,7 @@ export const BANNER_W = 128;
  * FR-193, A-572: a track banner over the far side of the track, built like the arch board (rim, plate outline, gold
  * edge) with a green board, on two posts at x ± 60 from the board down to the fence, a bow at each top corner.
  */
-export function drawBanner(g: G, x: number, top: number, geo: Geo, rim: number | null, plate: number, c: DecorColors): void {
+export function drawBanner(g: G, x: number, top: number, geo: Geo, rim: number | null, plate: number, c: Pick<DecorColors, 'banner' | 'bannerEdge' | 'post' | 'bow'>): void {
   const h = px * 5;
   const bw = BANNER_W;
   g.fillStyle(hex(c.post)).fillRect(x - 60 - px, top, px * 2, geo.fenceTop - top + px * 5).fillRect(x + 60 - px, top, px * 2, geo.fenceTop - top + px * 5);
