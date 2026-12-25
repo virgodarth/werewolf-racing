@@ -1,0 +1,42 @@
+# Kit redraws after review RV-cr-1 (WI-20261223-02, T-FE-54)
+
+**Status:** 16 redraws are staged in the art worktree's `art/work/staging/newyear-redraw/`, which git ignores. Nothing is placed and `kits.md` still matches the placed sets. Virgo decides on the board, `art/work/contact/redraw/kit-redraw-board.png`.
+
+The repaired check found kit over a prop or the face in 18 placed sets. Only the held item was moved or swapped; body, clothes, face and prop are as they were.
+
+| Role | What was covered | Change to the held item |
+|---|---|---|
+| V072 | water gourd | lì xì moved to the back hand |
+| N181 | mask at the hip | lantern moved to the back hand |
+| V071 | brass key | scroll swapped for a lì xì in the back hand |
+| N182 | blank mask | mai branch swapped for a lì xì in the back hand |
+| V043 | lasso | lantern 2 px forward |
+| V058 | bell | bánh chưng 2 px forward, 2 px down |
+| W076 | snout | lì xì 1 px down |
+| W079, W103, W109, W115 | snout | lantern 1 px down |
+| W081 | snout | lì xì 2 px back, 2 px down |
+| I164 | one eye | mai branch 1 px down |
+| W099, W105, W111 | jaw | fan 2 px back |
+| V028 | staff, at most 5 px of about 50 | none: 14 moves of 1 or 2 px were tried and none clears it. Left as approved |
+| W123 | jaw, at most 4 px | none: the two moves that clear the jaw put the fan over the coil and trap. Left as approved |
+
+## Rows to swap into kits.md if Virgo approves
+
+| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V072 | none | nk-collar-red | none | none | torso translate(35 21.5); item translate(20 61); item2 translate(31.38 34.25) | 1.00 | none | - | none | 14.8 | gourd | pt-goat + hd-lixi |
+| N181 | none | nk-collar-pink | none | none | torso translate(35 21.5); item translate(20 61); item2 translate(31.5 34.75) | 0.96 | none | - | none | 13.4 | halo + mask | pt-lantern + hd-lantern |
+| V043 | none | nk-collar-pink | hd-lantern | none | torso translate(35 21.5); fore_f translate(36.02 34.25); item translate(20 61) | 1.00 | none | - | none | 14.5 | lasso | pt-lantern |
+| V058 | hw-nonla | none | hd-banhchung | none | head translate(34 9.95) scale(0.7); fore_f translate(36.02 36.25) | 0.98 | none | - | none | 14.5 | bell | none |
+| V071 | hw-nonla | none | none | none | head translate(34 16.2) scale(0.7); item translate(31.5 38.5) | 1.00 | none | - | none | 21 | none | hd-lixi |
+| W076 | none | none | hd-lixi | none | fore_f translate(33 39); item translate(20 61) | 0.96 | none | - | none | 11.5 | none | pt-goat |
+| W079 | hw-nonla | none | hd-lantern | none | head translate(32.62 8.7) scale(0.7); fore_f translate(34.12 37.25) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | none |
+| W081 | none | none | hd-lixi | none | fore_f translate(31 38.25) | 1.00 | mt-lan | 41 | none | 12.5 | none | none |
+| W103 | none | nk-collar-pink | hd-lantern | none | torso translate(35 19.5); fore_f translate(33 36.75); item translate(20 61) | 1.00 | none | - | none | 13.2 | none | pt-lantern |
+| W109 | none | nk-collar-pink | hd-lantern | none | torso translate(35 19.5); fore_f translate(33 36.75); item translate(20 61) | 1.00 | none | - | none | 12.8 | none | pt-lantern |
+| W115 | hw-khanvan | none | hd-lantern | none | head translate(32.5 9.7) scale(0.85); fore_f translate(33 36.75) | 0.98 | none | - | none | 12.2 | none | none |
+| I164 | none | nk-collar-navy | hd-maibranch | none | torso translate(35 20.5); fore_f translate(34.5 39); item translate(20 61) | 0.98 | none | - | none | 14 | sack | pt-goat |
+| N182 | none | none | none | none | item translate(31.38 34.25) | 1.00 | none | - | au-swirl | 13 | none | hd-lixi |
+| W099 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(31 35.75) | 0.98 | none | - | none | 12.5 | none | none |
+| W105 | none | none | hd-fan | none | fore_f translate(31 35.75); item translate(20 61) | 1.00 | none | - | none | 12.6 | none | pt-lantern |
+| W111 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(31 35.75) | 0.98 | none | - | none | 12.2 | none | none |

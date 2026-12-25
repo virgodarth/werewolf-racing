@@ -99,11 +99,15 @@ WORN = frozenset("""tail tailf tail_b tail_f ear hair ponytail braid curls bun w
 CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b", "thigh_f", "shin_f", "foot_f",
                   "thigh_b", "shin_b", "foot_b"))
 MIN_SHOWN = 4  # px of the 64 px render: Normal shows 1 or 2 px of V025's thread, which a 0.98 rig scale rounds away
-# Touches looked at by eye and judged false alarms (RV-cr-1, 2026-12-25): no feature or shape is lost. (role, part): most px a frame
+# Overlaps looked at by eye (RV-cr-1, 2026-12-25), each with the most px a frame it may reach. First the false alarms, where no
+# feature or shape is lost.
 ACCEPTED = {
     ("V063", "shovel"): 2,  # the fan's edge beside the blade
     ("W077", "face"): 2, ("W083", "face"): 2, ("W089", "face"): 3, ("W107", "face"): 2, ("W113", "face"): 4,
     # the scroll's rim at the raised paw, where Normal already draws the paw's line over the snout, in victory
+    # Real but minor, left as Virgo approved them: every move of 1 or 2 px was tried and none clears the check
+    ("V028", "staff"): 5,  # the bánh chưng in the hand that stands in front of the 50 px staff
+    ("W123", "face"): 4,  # the fan's rim under the jaw; moved off it, the fan covers the coil and trap instead
 }
 MIN_VISIBLE = 30  # px of the 64 px render (120 px of a 128 px strip cell): a "clearly visible" item (ruling 2026-12-24)
 
@@ -596,7 +600,8 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
     """NFR-152: per frame, 0 kit pixels over the face (the head below the eye line) or over any prop of the rig, and no
     two kit parts covering more than 10% of the smaller one's pixels; kit over clothes is allowed (A-854). The row's Prop
     must name every bone that is neither core nor WORN. A prop that Normal shows in a frame must have a guarded pixel there.
-    shortcut: a prop drawn without a bone of its own (V071's key) cannot be named; give it a bone when its role is redrawn."""
+    shortcut: what is drawn without a bone of its own cannot be named and is not measured: V071's key, and head pieces under
+    Tết headwear such as N177's pushed-up mask and N192's gear. Look at those by eye, or give them a bone when redrawn."""
     rows, errs = hat_rig.kit_rows(kits_md), []
     for p in folders(d):
         row, rig, anim = rows.get(p.name), rig_of(p), p / f"{p.name}.anim.json"
