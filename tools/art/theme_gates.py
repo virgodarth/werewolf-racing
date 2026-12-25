@@ -98,6 +98,13 @@ WORN = frozenset("""tail tailf tail_b tail_f ear hair ponytail braid curls bun w
     rags hem shirttail sash bandana tatter strip shardcape fringe collar""".split())
 CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b", "thigh_f", "shin_f", "foot_f",
                   "thigh_b", "shin_b", "foot_b"))
+MIN_SHOWN = 4  # px of the 64 px render: Normal shows 1 or 2 px of V025's thread, which a 0.98 rig scale rounds away
+# Touches looked at by eye and judged false alarms (RV-cr-1, 2026-12-25): no feature or shape is lost. (role, part): most px a frame
+ACCEPTED = {
+    ("V063", "shovel"): 2,  # the fan's edge beside the blade
+    ("W077", "face"): 2, ("W083", "face"): 2, ("W089", "face"): 3, ("W107", "face"): 2, ("W113", "face"): 4,
+    # the scroll's rim at the raised paw, where Normal already draws the paw's line over the snout, in victory
+}
 MIN_VISIBLE = 30  # px of the 64 px render (120 px of a 128 px strip cell): a "clearly visible" item (ruling 2026-12-24)
 
 
@@ -581,15 +588,8 @@ def _keep_only(rig: ET.Element, keep) -> ET.Element:
     return copy
 
 
-def _erode(m: np.ndarray) -> np.ndarray:
-    """The mask less its 1 px edge. Applied twice to the head: its 2 px edge is outline and coverage, which the pixel
-    route redraws wherever shapes meet; a part truly over the face covers its interior (dozens of pixels a frame)."""
-    out = m.copy()
-    out[1:, :] &= m[:-1, :]
-    out[:-1, :] &= m[1:, :]
-    out[:, 1:] &= m[:, :-1]
-    out[:, :-1] &= m[:, 1:]
-    return out
+def _accepted(rid: str, part: str, px: int) -> bool:
+    return px <= ACCEPTED.get((rid, part), 0)
 
 
 def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
@@ -662,7 +662,7 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
             # only a part drawn above some of the prop can cover it; one drawn below can only shift a line pixel beside it
             above = {q: [k for k in kits if max(_zs(rig, k)) >= min(_zs(rig, q), default=math.inf)] for q in props}
             over_head = [k for k in kits if max(_zs(rig, k)) >= min(_zs(head_only, "head"))]
-            face, overlap, over, blind = 0, 0, {q: {} for q in props}, {q: [] for q in props}
+            overlap, over, blind = 0, {q: {} for q in ("face", *props)}, {q: [] for q in props}
             for name in sorted(full):  # every logical frame: a part that holds still is stored once
                 a = _load(full, name, None)
                 load = lambda m: _load(m, name, a)  # noqa: E731
@@ -672,12 +672,13 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 # meet the pixel route paints a line, so V071's scroll turned its key into line pixels, not scroll red
                 kit = {k: (a != b).any(-1) & (px[..., 3] > 0) for k, px in part_px.items()}
                 shows = lambda ks: np.any([kit[k] for k in ks] or [np.zeros(a.shape[:2], bool)], axis=0)  # noqa: E731
-                face += int((shows(over_head) & (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0))).sum())
+                if n := int((shows(over_head) & (load(box)[..., 3] > 0) & _prop_pixels(load(heads), b, outline)).sum()):
+                    over["face"][name] = n
                 for q in props:
                     guarded = _prop_pixels(load(prop_px[q]), b, outline)
                     if n := int((shows(above[q]) & guarded).sum()):
                         over[q][name] = n
-                    if not guarded.any() and _prop_pixels(load(n_prop[q]), load(n_full), outline).any():
+                    if not guarded.any() and _prop_pixels(load(n_prop[q]), load(n_full), outline).sum() >= MIN_SHOWN:
                         blind[q].append(name)
                 masks = {k: v[..., 3] > 0 for k, v in part_px.items()}
                 names = list(masks)
@@ -687,16 +688,27 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                         if small and (masks[names[i]] & masks[names[j]]).sum() / small > 0.10:
                             overlap += 1
                             errs.append(f"{p.name} {name}: {names[i]} and {names[j]} overlap more than 10%")
-            if face:
-                errs.append(f"{p.name} {face} kit pixels over the face")
+            for q, hit in over.items():
+                if hit:
+                    line = (f"{p.name} {sum(hit.values())} kit pixels over the {'face' if q == 'face' else f'prop {q}'}: "
+                            + ", ".join(f"{k} {n}" for k, n in hit.items()))
+                    if _accepted(p.name, q, max(hit.values())):
+                        print(f"accepted touch: {line}")
+                    else:
+                        errs.append(line)
             for q in props:
-                if over[q]:
-                    errs.append(f"{p.name} {sum(over[q].values())} kit pixels over the prop {q}: "
-                                + ", ".join(f"{k} {n}" for k, n in over[q].items()))
+                if blind[q] and row.get("mount"):  # is it the lân or kiệu Virgo approved, and nothing else, that hides it?
+                    for parent in bare.iter():
+                        for g in [g for g in parent if g.get("data-part") == "mount"]:
+                            parent.remove(g)
+                    off = _render(bare, _anim_for(anim, bare, t / "off.anim.json"), clips, t / f"off-{q}", full)
+                    hidden = [k for k in blind[q] if _prop_pixels(_load(prop_px[q], k, None), _load(off, k, None), outline).any()]
+                    print(f"{p.name}: the mount hides the prop {q} in {', '.join(hidden) or 'no frame'}")
+                    blind[q] = [k for k in blind[q] if k not in hidden]
                 if blind[q]:
                     errs.append(f"{p.name} shows nothing of the prop {q} that Normal shows, so nothing is guarded: {', '.join(blind[q])}")
-            print(f"{p.name}: {len(kits)} kit parts, {face} pixels over the face, {sum(sum(v.values()) for v in over.values())} over "
-                  f"{len(props)} props, {overlap} overlapping frames")
+            print(f"{p.name}: {len(kits)} kit parts, {sum(over['face'].values())} pixels over the face, "
+                  f"{sum(sum(v.values()) for q, v in over.items() if q != 'face')} over {len(props)} props, {overlap} overlapping frames")
     return errs
 
 
@@ -1146,6 +1158,16 @@ def self_test() -> int:
             e = check_occlusion(po, r / "kp.md", ("defeat",))
             t(f"--check-occlusion counts a bell pixel the bánh chưng turns into a line, not only into its own colour {e}",
               any("defeat-04" in x for x in e))
+            prop_set("W076", "| W076 | none | none | hd-lixi | none | fore_f translate(33 38) | 0.96 | none | - | none | 11.5 | none | none |")
+            e = check_occlusion(po, r / "kp.md", ("victory",))
+            t(f"--check-occlusion fails a lì xì over a thin snout's tip, 3 px in one frame {e}", any("over the face: victory-07 3" in x for x in e))
+            prop_set("W077", "| W077 | none | none | hd-scroll | none | fore_f translate(33 35.75) | 1.00 | none | - | none | 12 | none | none |")
+            t("an accepted touch is for one role and part, up to its pixels", _accepted("W077", "face", 1) and not _accepted("W077", "face", 9)
+              and not _accepted("W076", "face", 1))
+            shutil.rmtree(po, ignore_errors=True)
+            shutil.copytree(REPO / "public/art/themes/newyear/I144", po / "I144")
+            e = check_occlusion(po, NY_KITS, ("celebrate",))
+            t(f"a leader's cane that only its lân hides is noted, not failed {e}", e == [])
             v046 = "| V046 | none | nk-collar-red | none | none | torso translate(35 28) | 1.00 | none | - | none | 14.2 | spear | none |"
             prop_set("V046", v046)
             e = check_occlusion(po, r / "kp.md", ("idle",))
