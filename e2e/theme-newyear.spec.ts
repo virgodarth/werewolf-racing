@@ -535,7 +535,8 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
   const decision = before.includes('**Decision') ? `\n${before.slice(before.indexOf('**Decision')).trimEnd()}\n` : '';
   const pct = ratio.map((x) => (x * 100).toFixed(1));
   const figures = `${pct[0]}, ${pct[1]} and ${pct[2]}%`;
-  const accepted = decision.includes(`accepted ${figures}`); // his acceptance holds for the figures he saw only
+  // Virgo, 2026-12-25: "Accept for 30 Dec" for 91.8, 91.9 and 99.6%, and results within 1 point of them; worse goes back to him
+  const accepted = [92.8, 92.9, 100.6].every((most, i) => Number(pct[i]) <= most);
   writeFileSync(
     join(dir, 'pack-overlap.md'),
     [
@@ -543,7 +544,7 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
         'Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
         'how many runners cover each other near the start, under New Year as a share of Normal.',
         'at most 90% of Normal on each seed (Q-210).',
-        `${perSeed(Object.fromEntries(ratio.map((x, i) => [i + 1, x <= 0.9])))}: ${figures}. ${ratio.every((x) => x <= 0.9) ? 'The target is met.' : `**The 90% target is missed.** ${accepted ? 'Virgo accepted these figures (see Decision below).' : 'Virgo has not accepted these figures: take them to him.'}`}`,
+        `${perSeed(Object.fromEntries(ratio.map((x, i) => [i + 1, x <= 0.9])))}: ${figures}. ${ratio.every((x) => x <= 0.9) ? 'The target is met.' : `**The 90% target is missed.** ${accepted ? 'Virgo accepted this: no seed is more than 1 point worse than the figures he saw (see Decision below).' : '**More than 1 point worse than the figures Virgo accepted: take it back to him.**'}`}`,
       ),
       `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`): the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the feet the arena drew, from its trace) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
       '',

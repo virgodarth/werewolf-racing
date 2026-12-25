@@ -1059,3 +1059,8 @@ Asked "Release New Year on 30 December with this crowding?", shown New Year at 9
 ### WI-20261223-02 G0, Brief version 4 (Virgo, 2026-12-25)
 
 Asked "Accept version 4 of the New Year plan?", with `solution-brief.v4-draft.md` attached and its new points named: the animation cost run in its short form (one seed, about 16 minutes of racing instead of 90), and the release order (merge to local main; the push that makes it public asked separately, planned for the evening of 30 December). Verbatim: "Accept version 4". Not a merge or release approval.
+
+### WI-20261223-02, pack overlap spread and the last runs (Virgo, 2026-12-25, AskUserQuestion, verbatim)
+
+- Does "Accept for 30 Dec" also cover results within 1 point of 91.8, 91.9 and 99.6%: "Yes, within 1 point (Recommended)". Anything more than 1 point worse goes back to him.
+- The last runs (about 30 minutes headed with the Mac left alone, then about 2 hours of tests): "Start now (Recommended)"
