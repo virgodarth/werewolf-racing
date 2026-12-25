@@ -48,7 +48,10 @@ export function roadPoint(pos: number, lane: number, v: RoadView): { x: number; 
   return { x, y: from + (ROAD.lines[row + 1]! - from) * depth(lane) + ROAD.slope * x };
 }
 
-/** FR-362: the largest factor from 1 to 2 that keeps 95% of the field in view, or 1 where even that is too much. In view: at least half of the figure's width is on the stage. */
+/**
+ * FR-362: the largest factor from 1 to 2 that keeps 95% of the field in view, or 1 where even that is too much. In view:
+ * at least half of the figure's width is on the stage (ruling G-11).
+ */
 export function gapFor(positions: readonly number[], v: Omit<RoadView, 'gap'>): number {
   const most = positions.map((p, lane) => {
     const x = W * v.at - slantOf(lane);

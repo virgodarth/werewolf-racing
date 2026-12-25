@@ -58,6 +58,23 @@ describe('natural movement (Virgo, 2026-12-09: AC-FE-12 a as amended)', () => {
     return { m, out };
   }
 
+  it('WI-20261225-03 FR-354: a still\'s phase runs from 0 to 1 a cycle, 640 ms at base speed, each lane from its own start', () => {
+    const m = new Motion();
+    const lanes = Array.from({ length: 200 }, (_, lane) => ({ lane, x: 0, scale: 0.5 }));
+    const opts = { anim: () => 'run' as const, cut: true, reduced: false };
+    const at = (t: number) => lanes.map(() => (t / 1000) * BASE_SPEED);
+    const first = m.step(0, lanes, at(0), opts).map((o) => o.phase);
+    expect(new Set(first.map((p) => p.toFixed(4))).size).toBe(200);
+    for (let t = 16; t <= 640; t += 16) m.step(16, lanes, at(t), opts);
+    const after = m.step(0, lanes, at(640), opts).map((o) => o.phase);
+    for (const [i, p] of after.entries()) {
+      expect(p).toBeGreaterThanOrEqual(0);
+      expect(p).toBeLessThan(1);
+      const d = Math.abs(p - first[i]!);
+      expect(Math.min(d, 1 - d)).toBeLessThan(0.01);
+    }
+  });
+
   it('a: the run frame time scales with speed around 80 ms, clamped to 60 to 120 ms; idle stays at 150 ms', () => {
     expect(runFrameMs(BASE_SPEED)).toBeCloseTo(80, 6);
     expect(runFrameMs(BASE_SPEED * 1.25)).toBeCloseTo(64, 6);

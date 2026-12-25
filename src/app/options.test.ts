@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRACKS } from './audio/tunes';
 import { createOptions, DEFAULT_CLOCK, PRESETS, themeOptions } from './options';
 import { preloadArt, setArtTheme, spriteUrl } from '../arena/assets';
-import { normalTheme, THEMES, type Theme } from '../styles/themes';
+import { normalTheme, THEMES, withoutLook, type Theme } from '../styles/themes';
 import optionsSource from './options.ts?raw';
 
 describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
@@ -92,7 +92,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     // WI-20261223-02: New Year is the third shipped entry, so the planted one is a fourth
     expect(themeOptions('vi')).toEqual([{ id: 'normal', label: 'Thường' }, { id: 'christmas', label: 'Giáng Sinh' }, { id: 'newyear', label: 'Chúc Mừng Năm Mới' }]);
     expect(themeOptions('en').map((x) => x.label)).toEqual(['Normal', 'Christmas', 'Happy New Year']);
-    const third: Theme = { ...THEMES[0]!, id: 'easter', label: { en: 'Easter', vi: 'Phục Sinh' }, folder: 'art/themes/easter', windows: [] };
+    const third: Theme = { ...withoutLook(THEMES[0]!), id: 'easter', label: { en: 'Easter', vi: 'Phục Sinh' }, folder: 'art/themes/easter', windows: [] };
     (THEMES as Theme[]).push(third);
     vi.stubGlobal('fetch', async (url: string) =>
       url.endsWith('art/themes/easter/index.json')

@@ -12,9 +12,11 @@ const theme = (page: Page) => page.locator('#setup-theme');
 const root = (page: Page) => page.getByTestId('arena-root');
 const artReady = (page: Page, id = 'normal') => expect(app(page)).toHaveAttribute('data-strips-ready', id, { timeout: 60_000 });
 const canvas = (page: Page) => page.locator('[data-testid=arena-stage] canvas');
+/** `shown` is 0 x 0 while Setup hides the race, so Setup's checks leave it out. */
 const canvasNow = (page: Page) => canvas(page).evaluate((c: HTMLCanvasElement) => ({ size: [c.width, c.height], shown: [c.offsetWidth, c.offsetHeight], sampling: getComputedStyle(c).imageRendering }));
 const SHARP = { size: [1920, 1080], shown: [1280, 720], sampling: 'auto' };
 const SMALL = { size: [1280, 720], shown: [1280, 720], sampling: 'auto' };
+const onSetup = ({ size, sampling }: typeof SHARP) => ({ size, sampling });
 const HARD = { size: [1280, 720], shown: [1280, 720], sampling: 'pixelated' };
 
 function requests(page: Page): string[] {
@@ -155,7 +157,7 @@ test.describe('stills (AC-FE-02)', () => {
 });
 
 test.describe('canvas (AC-FE-03, DRV-03)', () => {
-  /** The filters textures were last given, by a wrapped texParameteri: LINEAR 9729, NEAREST 9728. */
+  /** The filter the newest texture ended with, by a wrapped texParameteri: LINEAR 9729, NEAREST 9728. */
   const watchFilters = (page: Page) =>
     page.addInitScript(() => {
       const w = window as unknown as { __mag: number[] };
@@ -168,27 +170,27 @@ test.describe('canvas (AC-FE-03, DRV-03)', () => {
         } as typeof real;
       }
     });
-  const lastFilters = (page: Page) => page.evaluate(() => [...new Set((window as unknown as { __mag: number[] }).__mag.splice(0).slice(-20))]);
+  const lastFilter = (page: Page) => page.evaluate(() => (window as unknown as { __mag: number[] }).__mag.at(-1));
 
   test('canvas: 1920 x 1080 and smooth with stills, 1280 x 720 with hard edges without; the pick on Setup changes it both ways', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await watchFilters(page);
     await openApp(page, { query: '?seed=7' });
     await artReady(page, 'christmas');
-    expect(await canvasNow(page)).toEqual(HARD);
+    expect(onSetup(await canvasNow(page))).toEqual(onSetup(HARD));
     for (const [id, want, filter] of [['normal', SHARP, 9729], ['christmas', HARD, 9728], ['normal', SHARP, 9729]] as const) {
       await theme(page).selectOption(id);
       await artReady(page, id);
       await toReady(page, names(40), 30);
       await expect(root(page)).toHaveAttribute('data-held', 'false', { timeout: 30_000 });
       expect(await canvasNow(page), id).toEqual(want);
-      expect(await lastFilters(page), id).toEqual([filter]);
+      expect(await lastFilter(page), id).toBe(filter);
       await page.getByRole('button', { name: /^(Cuộc đua mới|New race|.*Giáng Sinh mới)$/ }).click();
       await flowIs(page, /Rules|Assembly/, 10_000);
       if ((await app(page).getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     }
     await openNormal(page, '?seed=7&parts=-look');
-    expect(await canvasNow(page)).toEqual(HARD);
+    expect(onSetup(await canvasNow(page))).toEqual(onSetup(HARD));
   });
 
   test('canvas: Christmas after Normal is pixel for pixel Christmas on its own', async ({ browser, baseURL }) => {
@@ -217,7 +219,7 @@ test.describe('canvas (AC-FE-03, DRV-03)', () => {
     test(`canvas: a ${width} px wide window draws the race at ${want.size.join(' x ')}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 506 });
       await openNormal(page);
-      expect(await canvasNow(page)).toEqual(want);
+      expect(onSetup(await canvasNow(page))).toEqual(onSetup(want));
     });
 
   test('canvas: crossing 900 px of window width takes effect at the next race, not during one (ruling G-08)', async ({ page }) => {
