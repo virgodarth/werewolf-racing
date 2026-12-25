@@ -59,8 +59,8 @@ declare global {
   }
 }
 
-const PRESETS = [30, 60, 90, 120, 180, 300];
-const RANGES = 'n: 1 to 200 · seed: 0 to 4294967295 · clock: 30, 60, 90, 120, 180 or 300 · find: 1 to 200 (optional) · lang: vi or en';
+const PRESETS = [30, 60, 90, 120, 180, 300, 600]; // WI-20261223-03 FR-243: the Marathon
+const RANGES = 'n: 1 to 200 · seed: 0 to 4294967295 · clock: 30, 60, 90, 120, 180, 300 or 600 · find: 1 to 200 (optional) · lang: vi or en';
 /** Q-11: five 40-code-point Vietnamese names for the clipping checks (NFR-14), and V060's role name. */
 const LONG_NAMES: Record<number, string> = {
   1: 'Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý', // 40 code points each
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
   const names = q.get('names')?.split('|').map((s) => s.trim()).filter(Boolean);
   const n = names ? names.length : intParam(q, 'n', 1, 200);
   const seed = intParam(q, 'seed', 0, 4294967295);
-  const clockRaw = intParam(q, 'clock', 30, 300);
+  const clockRaw = intParam(q, 'clock', 30, 600);
   const clock = clockRaw !== null && PRESETS.includes(clockRaw) ? clockRaw : null; // AC-FE-14 a: presets only
   // AC-FE-14 a, A-200: find=<rank> follows the runner holding that rank 2 s after GO for the whole race (test mode).
   const findRank = q.has('find') ? intParam(q, 'find', 1, 200) : 0;

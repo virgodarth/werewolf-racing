@@ -72,6 +72,8 @@ const vi = {
   rule_random: 'Nếu đồng hồ về 0 mà chưa đủ người về đích, mỗi hạng còn trống được chọn ngẫu nhiên, mọi người chưa có hạng có cơ hội như nhau.',
   continue: 'Tiếp tục',
   preset: '{t} s',
+  preset_marathon: 'Marathon · 10:00', // WI-20261223-03 FR-244, A-680: the 600 s button; "Marathon" is the same in Vietnamese
+  preset_marathon_name: 'Marathon, 10 phút',
   window: 'Người về đích đầu tiên dự kiến sau {a} đến {b} giây',
   fixed_rules: 'Ba giải: nhất, nhì, ba. Tốc độ được canh theo đồng hồ, như nhau cho mọi người.',
   show_rules: 'Hiện thẻ luật chơi khi bắt đầu',
@@ -157,6 +159,8 @@ const en: AppStrings = {
   rule_random: 'If the clock reaches zero first, each open place goes to a runner picked at random; every runner not yet placed has the same chance.',
   continue: 'Continue',
   preset: '{t} s',
+  preset_marathon: 'Marathon · 10:00',
+  preset_marathon_name: 'Marathon, 10 minutes',
   window: 'First finish expected at {a} to {b} s',
   fixed_rules: 'Three prizes: 1st, 2nd and 3rd. Pace is set by the clock, the same for everyone.',
   show_rules: 'Show the rules card at the start',

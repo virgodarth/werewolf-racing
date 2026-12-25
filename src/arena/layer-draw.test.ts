@@ -5,7 +5,10 @@ import type Phaser from 'phaser';
 import { hex } from '../styles/scene';
 import { forcedOn, PART_KEYS, themeById } from '../styles/themes';
 import { arenaStrings } from './strings';
-import { planJourney } from './journey';
+import { courseK, viewTarget, type View } from './camera';
+import { blendWidth, planJourney } from './journey';
+import { fireworks, lionAt, marketFrame, MAX } from './market';
+import { planScenery, TrackScroll } from './scenery';
 import { LAYER_FILES, type LayerSet, type SettingKey } from './layers';
 import { BANDS, ORDER, PARALLAX, partsFor, planLayers, withLocNames } from './layer-draw';
 import { drawScenery, LOW_TRACK_TOP, TRACK_END } from './scenery-draw';
@@ -159,5 +162,105 @@ describe('layer renderer (AC-FE-42, FR-262, FR-263, FR-267, A-740)', () => {
 
   it('AC-FE-42: pure: no clock, random or engine', () => {
     expect(layerDrawSource).not.toMatch(/Math\.random|\bDate\b|performance\.now|from '[^']*engine/);
+  });
+});
+
+// The run-speed item (WI-20261223-03, d994fbf3) makes the course's length on screen follow the clock: the view's span and
+// the blends scale by courseK. The market street is tied to the camera, so it must hold at every preset. 15 s is no preset.
+describe('the Tết market at every clock (WI-20261223-03 FR-240 to FR-250)', () => {
+  const CLOCKS = [30, 60, 90, 120, 180, 300, 600];
+  const ny = themeById('newyear')!;
+  const AREA = { x0: 0, y0: 48, w: 1280, h: 608 };
+  const anchors = JSON.parse(new TextDecoder().decode(readFileSync('public/art/themes/newyear/bg/s1/anchors.json'))) as LayerSet['anchors'];
+  /** The shipped S1 sizes. */
+  const HEIGHT: Record<string, number> = { 'far-sky': 138, 'far-roofs': 138, mid: 164, fence: 64, near: 56 };
+  const s1: LayerSet = { from: 's1', anchors, layers: Object.fromEntries(LAYER_FILES.s1.map((n) => [n, bmp(4096, HEIGHT[n]!, `s1/${n}`)])) };
+  /** The camera along a course, start to finish, in steps far smaller than a view, with the travel the arena keeps. */
+  const course = (clock: number, steps: number, each: (view: View, scroll: number) => void) => {
+    const k = courseK(clock);
+    const travel = new TrackScroll();
+    for (let i = 0; i <= steps; i++) {
+      const view = viewTarget({ followedPos: i / steps, candidatePositions: [i / steps], finalStretch: false }, k);
+      each(view, planScenery(view, AREA, false, travel.at(view, AREA.w)).scroll);
+    }
+  };
+
+  it('tiling: from start to finish every layer is drawn once at full opacity and covers the stage, with only S1 listed', () => {
+    for (const clock of CLOCKS) {
+      course(clock, 4000, (view, scroll) => {
+        const { ops, normal } = planLayers(planJourney(view, false, courseK(clock)), scroll, () => s1);
+        if (normal || ops.length !== 5 || ops.some((o) => o.alpha !== 1 || o.x > 0 || o.x <= -o.tileW)) throw new Error(`${clock} s at ${view.center}`);
+      });
+    }
+  });
+
+  it('anchors: the crowd, lanterns and stalls keep their place in the street at every clock, never over the caps', () => {
+    for (const clock of CLOCKS) {
+      let seen = 0;
+      course(clock, 400, (view, scroll) => {
+        const mid = planLayers(planJourney(view, false, courseK(clock)), scroll, () => s1).ops.find((o) => o.name === 'mid')!;
+        const f = marketFrame({ anchors, mid, scroll, phaseMs: 1234, still: false, parts: ny.parts, cutStep: 0 });
+        expect(f.crowd.length).toBeLessThanOrEqual(MAX.crowd);
+        expect(f.lanterns.length).toBeLessThanOrEqual(MAX.lanterns);
+        for (const [part, list] of [['crowd', f.crowd], ['lantern', f.lanterns], ['branch', f.branches], ['awning', f.awnings]] as const) {
+          for (const it of list) {
+            const at = (((it.x - mid.x) % mid.tileW) + mid.tileW) % mid.tileW;
+            const want = (anchors[part] as readonly { x: number }[])[it.k]!.x;
+            expect(Math.min(Math.abs(at - want), mid.tileW - Math.abs(at - want)), `${clock} s ${part} ${it.k}`).toBeLessThan(0.01);
+            seen++;
+          }
+        }
+      });
+      expect(seen).toBeGreaterThan(1000);
+    }
+  });
+
+  it('speed: the street passes at the same px per second at every clock', () => {
+    // mid-course, at the course's mean pace (one course per clock)
+    const rate = (clock: number) => {
+      const k = courseK(clock);
+      const travel = new TrackScroll();
+      const at = (t: number) => travel.at(viewTarget({ followedPos: t / clock, candidatePositions: [t / clock], finalStretch: false }, k), AREA.w);
+      const a = at(clock / 2);
+      for (let i = 1; i < 60; i++) at(clock / 2 + i / 60);
+      return at(clock / 2 + 1) - a;
+    };
+    const at180 = rate(180);
+    expect(at180).toBeGreaterThan(50);
+    for (const clock of CLOCKS) expect(rate(clock), `${clock} s`).toBeCloseTo(at180, 6);
+  });
+
+  it('setting changes: two different sets cross-fade over the widened blend; the dusk and fireworks belong to the last setting', () => {
+    const all = sets(['s1', 's2', 's3', 's4', 's5']);
+    for (const clock of CLOCKS) {
+      const k = courseK(clock);
+      const half = blendWidth(k) / 2;
+      for (const edge of [0.2, 0.4, 0.6, 0.8]) {
+        const froms = (c: number) => new Set(planLayers(planJourney({ center: c, span: 0.05 * k }, false, k), 0, all).ops.map((o) => o.from)).size;
+        expect([froms(edge - half * 1.01), froms(edge - half * 0.5), froms(edge + half * 0.5), froms(edge + half * 1.01)], `${clock} s at ${edge}`).toEqual([1, 2, 2, 1]);
+      }
+      let shown = 0;
+      course(clock, 400, (view) => {
+        for (const phase of [0, 700, 1400, 2100, 2800, 3500]) {
+          const n = fireworks(view, phase, false, 0, ny.ornament!.burst).length;
+          expect(n).toBeLessThanOrEqual(4);
+          if (view.center < 0.8) expect(n).toBe(0);
+          shown += n;
+        }
+      });
+      expect(shown, `${clock} s: the finish show`).toBeGreaterThan(0);
+    }
+  });
+
+  it('lion dance: whole passes inside the clock: 1, 2, 2, 3, 5, 8 and 15', () => {
+    const passes = CLOCKS.map((clock) => {
+      const starts = new Set<number>();
+      for (let ms = 0; ms <= clock * 1000; ms += 100) {
+        const l = lionAt(ms, clock, false);
+        if (l) starts.add(l.start);
+      }
+      return starts.size;
+    });
+    expect(passes).toEqual([1, 2, 2, 3, 5, 8, 15]);
   });
 });

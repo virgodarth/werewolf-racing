@@ -8,7 +8,7 @@ import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
-import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
+import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
 import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
@@ -294,6 +294,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   /** FR-98: the header's setting, held with 0.5% hysteresis in the direction of travel (A-333). */
   let label: Setting = 0;
   let labelCenter = 0;
+  /** WI-20261223-03 FR-240: the course factor, read once per race at the race change and held for the race (FAQ Q-02). */
+  let k = 1;
   let prevState = '';
   let prevSeed: number | null = null;
   let racingSince: number | null = null;
@@ -336,6 +338,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
+    /** WI-20261223-03: the race's course factor and the leader's position, min(pos(top10[0]), 1), this frame. */
+    k: 1,
+    leaderPos: 0,
     /** performance.now() of the last drawn frame. */
     at: 0,
     ticks: 0,
@@ -376,7 +381,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const nowKey = settingKey(settingAt(view.center));
       if (nowKey !== lastSetting) nyMark(`setting ${(lastSetting = nowKey)}`);
       layers.setCurrent(nowKey);
-      const r = planLayers(planJourney(view, reduced), planScenery(view, AREA, reduced, travel).scroll, layers.layerSet);
+      const r = planLayers(planJourney(view, reduced, k), planScenery(view, AREA, reduced, travel).scroll, layers.layerSet);
       ops = r.ops;
       layeredView = !r.normal;
     }
@@ -469,7 +474,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const { dusk: d, bursts: g } = skyG;
     d.clear();
     g.clear();
-    const tint = dusk(planJourney(view, still));
+    const tint = dusk(planJourney(view, still, k));
     const o = theme.ornament!;
     if (tint) {
       for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
@@ -611,6 +616,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       panStart = null;
       label = 0;
       labelCenter = 0;
+      k = snap.clockSeconds ? courseK(snap.clockSeconds) : 1;
     }
     if (state === 'RACING' && racingSince === null) racingSince = now;
     prevState = state;
@@ -649,13 +655,17 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // RV-FE-S5-02 (Virgo, 2026-12-11): when every place is a random pick the still neither centres on nor draws the
     // finish line; the camera frames the pack as in the race.
     const look = finishLook(still !== null, snap.places);
+    // FR-250, A-690: the FinalStretch zoom waits for the leader (the strip's lane, never the followed runner) at 85%
+    const leaderPos = Math.min(pos(leader), 1);
     const target = look === 'signal'
-      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }).span }
-      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: flow === 'FinalStretch' });
+      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, k).span }
+      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, k);
     const stepped = camera.step(target, followed, dt, reduced);
     const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
     trace.view = view;
-    label = shownLabel(label, view.center, Math.sign(view.center - labelCenter));
+    trace.k = k;
+    trace.leaderPos = leaderPos;
+    label = shownLabel(label, view.center, Math.sign(view.center - labelCenter), k);
     labelCenter = view.center;
     trace.followed = followed;
     // FR-27 pan timing for the report: from a change of followed runner until the view centre reaches its target.

@@ -10,6 +10,7 @@ import v12Fixture from './v12-scenery.fixture.json';
 import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
 import arenaSource from './arena.ts?raw';
 import { planScenery } from './scenery';
+import { courseK } from './camera';
 
 interface Fill {
   c: number;
@@ -43,9 +44,10 @@ const FORCED: Theme = {
 };
 const CENTER = [0.1, 0.3, 0.45, 0.7, 0.9];
 const VIEWS = [...CENTER, 0.5, 0.99];
+// WI-20261223-03: at the 180 s clock (k = 1), so blends and snow drift are the version 12 ones these cases assert
 const draw = (t: Theme, center: number, phaseMs = 0, reduced = true) => {
   const { g, fills } = recorder();
-  drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t);
+  drawScenery(g, { center, span: 0.05 }, reduced, 0, 'checker', phaseMs, false, t, null, 180);
   return fills.slice();
 };
 const D = FORCED.decorColors!;
@@ -232,6 +234,32 @@ describe('part fallback (AC-FE-15, FR-187)', () => {
   });
 });
 
+describe('WI-20261223-03 snow at every clock (AC-FE-04, FR-246)', () => {
+  it('AC-FE-04: snow drift per scroll pixel is the same at every preset', () => {
+    // at preset k the span is k × s, so 10 scroll px move the centre by 10 × k × s / W; the flakes must drift alike
+    const s = 0.05;
+    const drift = (k: number) => {
+      const span = k * s;
+      const a = flakes({ center: 0.4, span }, 0, true, undefined, k);
+      const b = flakes({ center: 0.4 + (10 * span) / W, span }, 0, true, undefined, k);
+      return a.map((f, i) => ({ from: f.x, dx: b[i]!.x - f.x })).filter((f) => f.from > 20 && f.from < W - 20);
+    };
+    const at180 = drift(1);
+    expect(at180.length).toBeGreaterThan(100);
+    expect(Math.abs(at180[0]!.dx)).toBeGreaterThan(1); // it does drift
+    for (const clock of [30, 60, 90, 120, 300, 600]) {
+      const k = courseK(clock);
+      const got = drift(k);
+      for (const f of got) expect(f.dx, `${clock} s`).toBeCloseTo(at180[0]!.dx, 6);
+    }
+    // drawScenery derives k from its clock: at 30 s the drawn flakes are flakes(…, k = 6)
+    const { g, fills } = recorder();
+    drawScenery(g, { center: 0.3, span: 0.3 }, true, 0, 'checker', 0, false, FORCED, null, 30);
+    const n = flakes({ center: 0.3, span: 0.3 }, 0, true, undefined, 6).map((x) => ({ c: hex(D.snow), x: x.x, y: x.y, w: x.size, h: x.size }));
+    expect(sorted(fills.slice(-n.length))).toEqual(sorted(n));
+  });
+});
+
 describe('falling snow (AC-FE-07)', () => {
   const view = { center: 0.3, span: 0.05 };
   it('AC-FE-07: 180 to 220 flakes over the 1280x720 stage, a pure function of index, world position and phase', () => {
@@ -344,7 +372,7 @@ describe('sleigh draw and still (AC-FE-04)', () => {
     expect(drawAt(PARTS, 0.3, null, 60, true).out.sleigh).toBeNull();
     expect(sleighFills(drawAt(NORMAL, 0.3, 10_000).fills).filter((f) => f.c === hex(D.reindeer))).toEqual([]);
     // the sleigh part alone adds only sleigh fills to the version 12 drawing
-    const v12 = draw(FORCED, 0.3, 0, false);
+    const v12 = drawAt(FORCED, 0.3, null).fills; // the same 60 s clock as the sleigh cases (WI-20261223-03: k = 3 on both sides)
     const add = minus(drawAt(only('sleigh'), 0.3, 10_000).fills, v12);
     expect(add.length).toBeGreaterThan(20);
     expect(minus(drawAt(only('sleigh'), 0.3, 20_000).fills, v12)).toEqual([]);
@@ -390,7 +418,7 @@ describe('Christmas Eve sky (AC-FE-05)', () => {
     for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
   });
   it('AC-FE-05: with eveSky off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
-    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null, 180).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
   });
 });
 
@@ -399,7 +427,7 @@ describe('props (AC-FE-08)', () => {
   it('AC-FE-08: reindeer, snowmen, bells behind the fence and presents, candy canes in the foreground, never on the track rows', () => {
     const kinds = new Set<string>();
     for (const c of [...VIEWS, 0.2, 0.6, 0.8]) {
-      const add = minus(drawAt(only('props'), c, null).fills, draw(FORCED, c, 0, false));
+      const add = minus(drawAt(only('props'), c, null).fills, drawAt(FORCED, c, null).fills); // one clock on both sides
       expect(add.length, `view ${c}`).toBeGreaterThan(0);
       for (const k of add) {
         const [col, x, y, w, h] = k.split('|').map(Number) as [number, number, number, number, number];
@@ -428,7 +456,7 @@ describe('props (AC-FE-08)', () => {
   it('AC-FE-08: one big tree beside the finish arch, clear of the arch board and its chips', () => {
     const { fills, out } = drawAt(only('props'), 0.99, null);
     const ax = out.arches.find((a) => a.kind === 'finish')!.x;
-    const v12 = draw(FORCED, 0.99, 0, false);
+    const v12 = drawAt(FORCED, 0.99, null).fills; // one clock on both sides
     const tree = minus(fills, v12).map((k) => k.split('|').map(Number) as [number, number, number, number, number]).filter(([, x, y]) => x > ax - 140 && x < ax - 50 && y < FENCE_TOP);
     expect(tree.length).toBeGreaterThan(10);
     const x0 = Math.min(...tree.map(([, x]) => x));
@@ -440,7 +468,7 @@ describe('props (AC-FE-08)', () => {
     for (const [c] of tree) expect(c).not.toBe(0xffd23f);
   });
   it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
-    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null, 180).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
   });
 });
 
@@ -448,11 +476,12 @@ describe('each part switch removes exactly its own draw calls (RV-fe-1-03)', () 
   it('the fixture guard: Normal and Christmas with every new part off draw exactly as at 8f6256a', () => {
     expect(V12.ref).toBe('8f6256a');
     for (const c of VIEWS) {
-      expect(v12Hash(drawAt(NORMAL, c, null).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
-      expect(v12Hash(drawAt(FORCED, c, null).fills), `themed ${c}`).toEqual(V12.views.themed[String(c)]);
+      // WI-20261223-03: the version 12 record is at k = 1, the 180 s clock
+      expect(v12Hash(drawAt(NORMAL, c, null, 180).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
+      expect(v12Hash(drawAt(FORCED, c, null, 180).fills), `themed ${c}`).toEqual(V12.views.themed[String(c)]);
     }
     // a planted change is caught: one extra call alters the record
-    const extra = [...drawAt(FORCED, 0.3, null).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
+    const extra = [...drawAt(FORCED, 0.3, null, 180).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
     expect(v12Hash(extra)).not.toEqual(V12.views.themed['0.3']);
   });
   for (const k of ['sleigh', 'eveSky', 'greeting', 'props'] as const) {

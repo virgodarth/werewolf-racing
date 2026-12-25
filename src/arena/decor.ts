@@ -73,14 +73,14 @@ export function dressArch(g: G, x: number, top: number, boardW: number, boardH: 
 }
 
 const FLAKES = 200;
-/** Flakes drift sideways with the camera at this many stage px per unit of course share (a far-ish layer). */
+/** Flakes drift sideways with the camera at this many stage px per unit of course share (a far-ish layer), ÷ k (FR-246). */
 const DRIFT = 4000;
 
 /**
  * FR-185, AC-FE-07: about 200 flakes over the race area of the 1280x720 stage, from index, world position (the camera
  * centre) and wall-clock phase; under reduced motion phase is held at 0, so they stand still in fixed places.
  */
-export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<Geo, 'w' | 'skyTop' | 'bottom'> = STAGE): { x: number; y: number; size: number }[] {
+export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<Geo, 'w' | 'skyTop' | 'bottom'> = STAGE, k = 1): { x: number; y: number; size: number }[] {
   const t = reduced ? 0 : phaseMs / 1000;
   const span = geo.bottom - geo.skyTop;
   const out: { x: number; y: number; size: number }[] = [];
@@ -88,7 +88,7 @@ export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<
     const h = hash(i, 4099);
     const size = h % 5 === 0 ? px : px * 0.5;
     const fall = 18 + (h % 23); // stage px per second
-    const x = mod((h >>> 3) % 4096 - view.center * DRIFT + Math.sin(t * 0.8 + i) * px * 2, geo.w);
+    const x = mod((h >>> 3) % 4096 - (view.center * DRIFT) / k + Math.sin(t * 0.8 + i) * px * 2, geo.w);
     const y = geo.skyTop + mod(((h >>> 12) % 1000) / 1000 * span + t * fall, span - size);
     out.push({ x: Math.min(x, geo.w - size), y, size });
   }
@@ -96,9 +96,9 @@ export function flakes(view: View, phaseMs: number, reduced: boolean, geo: Pick<
 }
 
 /** The flakes, drawn last on the scenery graphics: below the sprites, the HTML tags and the bottom band (Q-06). */
-export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean, geo: Geo, c: DecorColors): void {
+export function drawFlakes(g: G, view: View, phaseMs: number, reduced: boolean, geo: Geo, c: DecorColors, k: number): void {
   g.fillStyle(hex(c.snow));
-  for (const f of flakes(view, phaseMs, reduced, geo)) g.fillRect(f.x, f.y, f.size, f.size);
+  for (const f of flakes(view, phaseMs, reduced, geo, k)) g.fillRect(f.x, f.y, f.size, f.size);
 }
 
 // WI-20261223-01: the holiday-eve parts (design spec "Arena layout"). Each is drawn only while its theme part is on.

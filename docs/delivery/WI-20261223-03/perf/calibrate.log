@@ -1,0 +1,148 @@
+
+ RUN  v5.1.2 /Users/devvirgo/Workspace/primetech/werewolf-racing/.claude/worktrees/agent-a04b09562491abcb2
+
+stdout | src/engine/stat/calibrate.stat.test.ts > pacing calibration (A-194) > fits every cell and prints the table
+calibrate 30 s, 1 runners: base 27.0000 s, median first finish 90.007% of the clock
+calibrate 30 s, 2 runners: base 27.2883 s, median first finish 90.027% of the clock
+calibrate 30 s, 3 runners: base 27.4433 s, median first finish 89.988% of the clock
+calibrate 30 s, 4 runners: base 27.5308 s, median first finish 90.030% of the clock
+calibrate 30 s, 5 runners: base 27.5823 s, median first finish 89.996% of the clock
+calibrate 30 s, 6 runners: base 27.6396 s, median first finish 90.004% of the clock
+calibrate 30 s, 7 runners: base 27.6675 s, median first finish 89.990% of the clock
+calibrate 30 s, 8 runners: base 27.7034 s, median first finish 90.029% of the clock
+calibrate 30 s, 10 runners: base 27.7500 s, median first finish 89.996% of the clock
+calibrate 30 s, 12 runners: base 27.7945 s, median first finish 89.999% of the clock
+calibrate 30 s, 15 runners: base 27.8453 s, median first finish 90.032% of the clock
+calibrate 30 s, 20 runners: base 27.9009 s, median first finish 90.016% of the clock
+calibrate 30 s, 30 runners: base 27.9735 s, median first finish 89.990% of the clock
+calibrate 30 s, 50 runners: base 28.0611 s, median first finish 89.999% of the clock
+calibrate 30 s, 75 runners: base 28.1425 s, median first finish 90.033% of the clock
+calibrate 30 s, 100 runners: base 28.1676 s, median first finish 89.997% of the clock
+calibrate 30 s, 150 runners: base 28.2330 s, median first finish 89.996% of the clock
+calibrate 30 s, 200 runners: base 28.2682 s, median first finish 90.004% of the clock
+calibrate 60 s, 1 runners: base 54.0330 s, median first finish 90.003% of the clock
+calibrate 60 s, 2 runners: base 54.4373 s, median first finish 90.031% of the clock
+calibrate 60 s, 3 runners: base 54.6128 s, median first finish 90.027% of the clock
+calibrate 60 s, 4 runners: base 54.7135 s, median first finish 89.993% of the clock
+calibrate 60 s, 5 runners: base 54.8206 s, median first finish 90.001% of the clock
+calibrate 60 s, 6 runners: base 54.8906 s, median first finish 90.007% of the clock
+calibrate 60 s, 7 runners: base 54.9387 s, median first finish 89.995% of the clock
+calibrate 60 s, 8 runners: base 55.0069 s, median first finish 90.029% of the clock
+calibrate 60 s, 10 runners: base 55.0512 s, median first finish 90.019% of the clock
+calibrate 60 s, 12 runners: base 55.1473 s, median first finish 90.030% of the clock
+calibrate 60 s, 15 runners: base 55.1992 s, median first finish 90.002% of the clock
+calibrate 60 s, 20 runners: base 55.3024 s, median first finish 90.035% of the clock
+calibrate 60 s, 30 runners: base 55.4004 s, median first finish 90.025% of the clock
+calibrate 60 s, 50 runners: base 55.5395 s, median first finish 90.040% of the clock
+calibrate 60 s, 75 runners: base 55.6398 s, median first finish 89.994% of the clock
+calibrate 60 s, 100 runners: base 55.6891 s, median first finish 90.005% of the clock
+calibrate 60 s, 150 runners: base 55.8123 s, median first finish 90.016% of the clock
+calibrate 60 s, 200 runners: base 55.8480 s, median first finish 90.000% of the clock
+calibrate 90 s, 1 runners: base 81.0942 s, median first finish 89.999% of the clock
+calibrate 90 s, 2 runners: base 81.5405 s, median first finish 89.998% of the clock
+calibrate 90 s, 3 runners: base 81.7394 s, median first finish 90.026% of the clock
+calibrate 90 s, 4 runners: base 81.8473 s, median first finish 90.009% of the clock
+calibrate 90 s, 5 runners: base 81.9723 s, median first finish 90.007% of the clock
+calibrate 90 s, 6 runners: base 82.0819 s, median first finish 90.009% of the clock
+calibrate 90 s, 7 runners: base 82.1530 s, median first finish 89.996% of the clock
+calibrate 90 s, 8 runners: base 82.2511 s, median first finish 90.023% of the clock
+calibrate 90 s, 10 runners: base 82.3154 s, median first finish 90.023% of the clock
+calibrate 90 s, 12 runners: base 82.4021 s, median first finish 90.006% of the clock
+calibrate 90 s, 15 runners: base 82.4874 s, median first finish 90.016% of the clock
+calibrate 90 s, 20 runners: base 82.6113 s, median first finish 90.013% of the clock
+calibrate 90 s, 30 runners: base 82.7567 s, median first finish 90.026% of the clock
+calibrate 90 s, 50 runners: base 82.9191 s, median first finish 90.037% of the clock
+calibrate 90 s, 75 runners: base 83.0327 s, median first finish 90.017% of the clock
+calibrate 90 s, 100 runners: base 83.1341 s, median first finish 90.047% of the clock
+calibrate 90 s, 150 runners: base 83.2307 s, median first finish 90.037% of the clock
+calibrate 90 s, 200 runners: base 83.3193 s, median first finish 90.042% of the clock
+calibrate 120 s, 1 runners: base 108.0842 s, median first finish 89.996% of the clock
+calibrate 120 s, 2 runners: base 108.6045 s, median first finish 89.991% of the clock
+calibrate 120 s, 3 runners: base 108.8449 s, median first finish 89.998% of the clock
+calibrate 120 s, 4 runners: base 109.0461 s, median first finish 89.996% of the clock
+calibrate 120 s, 5 runners: base 109.0978 s, median first finish 90.009% of the clock
+calibrate 120 s, 6 runners: base 109.2366 s, median first finish 89.983% of the clock
+calibrate 120 s, 7 runners: base 109.3444 s, median first finish 90.023% of the clock
+calibrate 120 s, 8 runners: base 109.4134 s, median first finish 90.007% of the clock
+calibrate 120 s, 10 runners: base 109.5202 s, median first finish 90.008% of the clock
+calibrate 120 s, 12 runners: base 109.6092 s, median first finish 90.006% of the clock
+calibrate 120 s, 15 runners: base 109.7130 s, median first finish 90.005% of the clock
+calibrate 120 s, 20 runners: base 109.8288 s, median first finish 90.005% of the clock
+calibrate 120 s, 30 runners: base 110.0368 s, median first finish 90.025% of the clock
+calibrate 120 s, 50 runners: base 110.2099 s, median first finish 90.009% of the clock
+calibrate 120 s, 75 runners: base 110.3509 s, median first finish 90.028% of the clock
+calibrate 120 s, 100 runners: base 110.4385 s, median first finish 89.999% of the clock
+calibrate 120 s, 150 runners: base 110.6023 s, median first finish 90.022% of the clock
+calibrate 120 s, 200 runners: base 110.6700 s, median first finish 90.011% of the clock
+calibrate 180 s, 1 runners: base 162.1222 s, median first finish 89.994% of the clock
+calibrate 180 s, 2 runners: base 162.7108 s, median first finish 89.997% of the clock
+calibrate 180 s, 3 runners: base 163.0604 s, median first finish 90.012% of the clock
+calibrate 180 s, 4 runners: base 163.2496 s, median first finish 89.984% of the clock
+calibrate 180 s, 5 runners: base 163.4506 s, median first finish 90.013% of the clock
+calibrate 180 s, 6 runners: base 163.5193 s, median first finish 90.007% of the clock
+calibrate 180 s, 7 runners: base 163.6591 s, median first finish 89.993% of the clock
+calibrate 180 s, 8 runners: base 163.7341 s, median first finish 90.011% of the clock
+calibrate 180 s, 10 runners: base 163.8746 s, median first finish 89.987% of the clock
+calibrate 180 s, 12 runners: base 163.9581 s, median first finish 90.009% of the clock
+calibrate 180 s, 15 runners: base 164.0965 s, median first finish 90.008% of the clock
+calibrate 180 s, 20 runners: base 164.2332 s, median first finish 89.998% of the clock
+calibrate 180 s, 30 runners: base 164.4459 s, median first finish 90.020% of the clock
+calibrate 180 s, 50 runners: base 164.7270 s, median first finish 90.009% of the clock
+calibrate 180 s, 75 runners: base 164.9038 s, median first finish 90.019% of the clock
+calibrate 180 s, 100 runners: base 165.0150 s, median first finish 90.008% of the clock
+calibrate 180 s, 150 runners: base 165.1633 s, median first finish 90.011% of the clock
+calibrate 180 s, 200 runners: base 165.2941 s, median first finish 90.011% of the clock
+calibrate 300 s, 1 runners: base 270.0000 s, median first finish 89.954% of the clock
+calibrate 300 s, 2 runners: base 270.8601 s, median first finish 90.009% of the clock
+calibrate 300 s, 3 runners: base 271.3403 s, median first finish 90.002% of the clock
+calibrate 300 s, 4 runners: base 271.6577 s, median first finish 90.003% of the clock
+calibrate 300 s, 5 runners: base 271.8385 s, median first finish 89.998% of the clock
+calibrate 300 s, 6 runners: base 272.0372 s, median first finish 90.016% of the clock
+calibrate 300 s, 7 runners: base 272.1488 s, median first finish 90.000% of the clock
+calibrate 300 s, 8 runners: base 272.2302 s, median first finish 89.991% of the clock
+calibrate 300 s, 10 runners: base 272.4127 s, median first finish 89.999% of the clock
+calibrate 300 s, 12 runners: base 272.6072 s, median first finish 90.019% of the clock
+calibrate 300 s, 15 runners: base 272.7120 s, median first finish 89.996% of the clock
+calibrate 300 s, 20 runners: base 272.8930 s, median first finish 89.999% of the clock
+calibrate 300 s, 30 runners: base 273.2165 s, median first finish 90.006% of the clock
+calibrate 300 s, 50 runners: base 273.5112 s, median first finish 90.007% of the clock
+calibrate 300 s, 75 runners: base 273.7471 s, median first finish 90.008% of the clock
+calibrate 300 s, 100 runners: base 273.9127 s, median first finish 90.015% of the clock
+calibrate 300 s, 150 runners: base 274.1230 s, median first finish 90.014% of the clock
+calibrate 300 s, 200 runners: base 274.2493 s, median first finish 90.007% of the clock
+calibrate 600 s, 1 runners: base 540.0000 s, median first finish 90.019% of the clock
+calibrate 600 s, 2 runners: base 541.2984 s, median first finish 90.003% of the clock
+calibrate 600 s, 3 runners: base 541.9096 s, median first finish 89.992% of the clock
+calibrate 600 s, 4 runners: base 542.3605 s, median first finish 90.000% of the clock
+calibrate 600 s, 5 runners: base 542.5760 s, median first finish 89.991% of the clock
+calibrate 600 s, 6 runners: base 542.8234 s, median first finish 90.002% of the clock
+calibrate 600 s, 7 runners: base 543.0193 s, median first finish 90.002% of the clock
+calibrate 600 s, 8 runners: base 543.1417 s, median first finish 90.003% of the clock
+calibrate 600 s, 10 runners: base 543.3470 s, median first finish 90.004% of the clock
+calibrate 600 s, 12 runners: base 543.6012 s, median first finish 89.999% of the clock
+calibrate 600 s, 15 runners: base 543.9187 s, median first finish 90.015% of the clock
+calibrate 600 s, 20 runners: base 544.1510 s, median first finish 90.009% of the clock
+calibrate 600 s, 30 runners: base 544.4963 s, median first finish 89.996% of the clock
+calibrate 600 s, 50 runners: base 544.9971 s, median first finish 90.004% of the clock
+calibrate 600 s, 75 runners: base 545.3075 s, median first finish 90.005% of the clock
+calibrate 600 s, 100 runners: base 545.5113 s, median first finish 90.004% of the clock
+calibrate 600 s, 150 runners: base 545.7882 s, median first finish 90.008% of the clock
+calibrate 600 s, 200 runners: base 546.0442 s, median first finish 90.004% of the clock
+RATIOS (races per cell: 2000, seeds 2000000000 + i, 874 s):
+[
+  [0.900000, 0.909611, 0.914777, 0.917694, 0.919411, 0.921321, 0.922251, 0.923446, 0.924999, 0.926484, 0.928178, 0.930028, 0.932449, 0.935371, 0.938085, 0.938919, 0.941099, 0.942274], // 30 s
+  [0.900551, 0.907288, 0.910213, 0.911892, 0.913676, 0.914843, 0.915645, 0.916782, 0.917521, 0.919122, 0.919986, 0.921706, 0.923340, 0.925659, 0.927331, 0.928152, 0.930205, 0.930799], // 60 s
+  [0.901046, 0.906005, 0.908216, 0.909415, 0.910803, 0.912021, 0.912811, 0.913901, 0.914616, 0.915579, 0.916527, 0.917903, 0.919519, 0.921323, 0.922585, 0.923713, 0.924786, 0.925770], // 90 s
+  [0.900702, 0.905038, 0.907041, 0.908718, 0.909148, 0.910305, 0.911203, 0.911779, 0.912668, 0.913410, 0.914275, 0.915240, 0.916973, 0.918416, 0.919591, 0.920321, 0.921686, 0.922250], // 120 s
+  [0.900679, 0.903949, 0.905891, 0.906942, 0.908059, 0.908440, 0.909217, 0.909634, 0.910415, 0.910878, 0.911647, 0.912406, 0.913588, 0.915150, 0.916132, 0.916750, 0.917574, 0.918300], // 180 s
+  [0.900000, 0.902867, 0.904468, 0.905526, 0.906128, 0.906791, 0.907163, 0.907434, 0.908042, 0.908691, 0.909040, 0.909643, 0.910722, 0.911704, 0.912490, 0.913042, 0.913743, 0.914164], // 300 s
+  [0.900000, 0.902164, 0.903183, 0.903934, 0.904293, 0.904706, 0.905032, 0.905236, 0.905578, 0.906002, 0.906531, 0.906918, 0.907494, 0.908328, 0.908846, 0.909185, 0.909647, 0.910074], // 600 s
+]
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:25:19
+   Duration  874.32s (tests 100%)
+
+exit 0

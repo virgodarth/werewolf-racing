@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex, SCENE } from '../styles/scene';
 import { COLOR, drawScenery, FENCE_TOP, LANDSCAPE_SQUASH, LOW_TRACK_TOP, TRACK_TOP, W } from './scenery-draw';
-import { themeById } from '../styles/themes';
+import { normalTheme, themeById } from '../styles/themes';
 import arenaSource from './arena.ts?raw';
 import { SCENERY_PX } from './scenery';
 
@@ -25,9 +25,10 @@ function recorder() {
   };
   return { g: g as unknown as Phaser.GameObjects.Graphics, fills };
 }
+// WI-20261223-03: at the 180 s clock (k = 1), where the blends are the 4% ones these cases assert
 const draw = (center: number, travel: number, reduced = false, span = 0.05) => {
   const { g, fills } = recorder();
-  drawScenery(g, { center, span }, reduced, travel);
+  drawScenery(g, { center, span }, reduced, travel, 'checker', 0, false, normalTheme(), null, 180);
   return fills.slice();
 };
 const key = (f: Fill, dx: number) => `${f.c}|${(f.x + dx).toFixed(2)}|${f.y.toFixed(2)}|${f.w.toFixed(2)}|${f.h.toFixed(2)}`;
