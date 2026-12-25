@@ -333,7 +333,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     finishShownAt: [] as number[],
     /** Ruling (1): the lion dance's place, the finish burst's start (ms since the race's first finish began) and still. */
     market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false, fireworks: 0 },
-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
     /** performance.now() of the last drawn frame. */
@@ -761,7 +761,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const shownAnim = residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
         shownStrips.push({ roleId: role.id, anim: shownAnim, msSinceFinishChange: finishChange ? now - since : null });
         const baseline = footY(d.lane, H);
-        trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
+        trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
         if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);

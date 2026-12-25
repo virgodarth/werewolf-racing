@@ -402,15 +402,20 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
     for (const seed of [1, 2, 3]) {
       await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=${theme}`);
       await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      if (theme === 'newyear') await sceneryDrawn(page);
       await page.waitForFunction(() => Math.max(...window.__arenaTest!.race().positions) >= 0.1, null, { timeout: 60_000, polling: 'raf' });
       // ten consecutive frames from 10% on, averaged
       const samples: { drawn: number; share: number; spanPx: number; spread: number }[] = [];
       for (let i = 0; i < 10; i++) {
         await waitFrames(page, 1);
-        const t = await page.evaluate(() => ({ shown: (window.__arenaTest!.trace() as { shown: { lane: number; x: number; scale: number }[] }).shown, positions: window.__arenaTest!.race().positions }));
+        const t = await page.evaluate(() => ({ shown: (window.__arenaTest!.trace() as { shown: { lane: number; x: number; scale: number; footY: number }[] }).shown, positions: window.__arenaTest!.race().positions }));
+        // measured from the feet the arena drew; draw.ts's own rule for the theme must agree (RV-cr-1-16)
+        const boxes = t.shown.map((s) => figureBox(s.x, s.footY, s.scale));
         setLoweredTrack(theme === 'newyear');
-        const boxes = t.shown.map((s) => figureBox(s.x, footY(s.lane, 720), s.scale));
+        const rule = t.shown.map((s) => footY(s.lane, 720));
         setLoweredTrack(false);
+        expect(t.shown.map((s) => s.footY), `${theme} seed ${seed}: the drawn feet`).toEqual(rule);
+        expect(rule).not.toEqual(theme === 'newyear' ? t.shown.map((s) => footY(s.lane, 720)) : []);
         const packed = boxes.filter((b, i) => boxes.some((o, j) => j !== i && overlapShare(b, o) > 0.5)).length;
         const xs = t.shown.map((s) => s.x);
         samples.push({ drawn: boxes.length, share: boxes.length ? packed / boxes.length : 0, spanPx: Math.max(...xs) - Math.min(...xs), spread: Math.max(...t.positions) - Math.min(...t.positions) });
@@ -432,7 +437,7 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
     [
       '# Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
       '',
-      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the arena's feet) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
+      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the feet the arena drew, from its trace) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
       '',
       '| Theme | Seed | Drawn | Overlap share | Span (stage px) | Field spread |',
       '|---|---|---|---|---|---|',
@@ -607,16 +612,17 @@ test.describe('race-ui', () => {
 });
 
 // AC-FE-60 (NFR-154, Q-211): a plain New Year race on the app page, no routing, 200 runners, seeds 1 to 3: at least 195
-// distinct roles dealt (read from the Reveal cards), no role on more than 2 runners, and 195 distinct run strips loaded
-// for the race, one per role.
+// distinct roles dealt (read from the Reveal cards), no role on more than 2 runners, and each role's own New Year run strip
+// answered ok with no role falling back to its Normal strips (RV-cr-1-15).
 test.describe('distinct', () => {
   for (const seed of [1, 2, 3]) {
-    test(`distinct: seed ${seed}: 195 roles dealt, at most 2 runners per role, 195 distinct run strips`, async ({ page }) => {
+    test(`distinct: seed ${seed}: 195 roles dealt, at most 2 runners per role, 195 distinct New Year run strips, none from Normal`, async ({ page }) => {
       test.setTimeout(120_000);
       const runs = new Set<string>();
-      page.on('request', (r) => {
-        const m = /\/art\/(?:sprites|themes\/[^/]+)\/([A-Z0-9]+)\/run\.webp$/.exec(new URL(r.url()).pathname);
-        if (m) runs.add(m[1]!);
+      const normal = new Set<string>();
+      page.on('response', (r) => {
+        const m = /\/art\/(sprites|themes\/newyear)\/([A-Z0-9]+)\/run\.webp$/.exec(new URL(r.url()).pathname);
+        if (m && r.ok()) (m[1] === 'sprites' ? normal : runs).add(m[2]!);
       });
       await openApp(page, { today: '2027-01-10', query: `?seed=${seed}` });
       await expect(page.locator('#setup-theme')).toHaveValue('newyear');
@@ -630,6 +636,12 @@ test.describe('distinct', () => {
       expect(counts.size).toBeGreaterThanOrEqual(195);
       expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
       await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear', { timeout: 60_000 });
+      // the dealt roles, by the names on their cards, each draw from their own New Year strip
+      const roster = (JSON.parse(readFileSync('docs/discovery/werewolf-chase/role-roster-195.json', 'utf8')) as { roles: { id: string; name_vi: string }[] }).roles;
+      const dealt = roster.filter((r) => counts.has(r.name_vi)).map((r) => r.id);
+      expect(dealt).toHaveLength(counts.size);
+      expect(dealt.filter((id) => !runs.has(id)), 'dealt roles without a New Year run strip').toEqual([]);
+      expect([...normal], 'roles that fell back to Normal strips').toEqual([]);
       expect(runs.size).toBe(195);
     });
   }
@@ -801,7 +813,7 @@ test.describe('greeting', () => {
 // of RACING in the harness: 0 samples with a chip shown over an obstacle, each chip shown in ≥ 90% of its clear samples.
 test('visibility: New Year greeting chips never show over an obstacle and show in ≥ 90% of samples clear of panels', async ({ page }) => {
   test.setTimeout(1_200_000);
-  await routeLayers(page);
+  const source = await routeLayers(page);
   await routeRoleIndex(page);
   const meets = (a: NyGreeting['box'], b: NyGreeting['box']) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   const rows: string[] = [];
@@ -812,6 +824,7 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
     await page.clock.pauseAt(1000);
     await page.goto(`arena.html?hold=1&n=200&clock=60&lang=en&theme=newyear&seed=${seed}`);
     await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    await sceneryDrawn(page);
     await page.evaluate(() => window.__arenaTest!.start!());
     while ((await page.evaluate(() => window.__arenaTest!.race().state)) !== 'RACING') await page.clock.runFor(100);
     const clear: Record<string, number> = { b25: 0, b75: 0, finish: 0 };
@@ -843,7 +856,8 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
     expect(samples, `seed ${seed}: RACING sampled`).toBeGreaterThan(300);
     overlapsTotal += overShown;
     for (const w of ['b25', 'b75', 'finish']) {
-      const share = clear[w]! ? shown[w]! / clear[w]! : 1;
+      expect(clear[w], `seed ${seed} ${w}: samples with the chip's board clear`).toBeGreaterThan(0); // RV-cr-1-17: no chip is no pass
+      const share = shown[w]! / clear[w]!;
       rows.push(`| ${seed} | ${w} | ${samples} | ${clear[w]} | ${shown[w]} | ${(share * 100).toFixed(1)}% | ${overShown} |`);
       expect.soft(share, `seed ${seed} ${w}: ${shown[w]} of ${clear[w]}`).toBeGreaterThanOrEqual(0.9);
     }
@@ -854,7 +868,7 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
   const head = execSync('git rev-parse --short HEAD').toString().trim();
   writeFileSync(
     join(out, 'greeting-visibility.md'),
-    `# Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`) at commit \`${head}\`: harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (layers as routed by \`e2e/layer-fixture.ts\`) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. A chip whose board was never clear in a seed counts as 100%.\n`,
+    `# Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`) at commit \`${head}\`: harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (${sourceText(source)}) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. Every chip had clear samples in every seed (the case fails otherwise).\n`,
   );
 });
 
