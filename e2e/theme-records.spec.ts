@@ -1,7 +1,7 @@
 // WI-20261223-02 T-FE-11 and T-FE-15 (AC-FE-01, AC-FE-15, NFR-100, NFR-101, NFR-136, A-863): the records New Year must
-// leave unchanged, taken on the version 13 merge on main in a scratch worktree with RECORDS_WRITE=1 (each record taken
+// leave unchanged, taken on main's latest merge (budget-base.md names it) in a scratch worktree with RECORDS_WRITE=1 (each record taken
 // twice, written only when both takes agree), and compared at every later commit: the masked Normal setup hashes, the
-// Christmas arena (7 views) and screen hashes, and the race UI (FinalStretch panel, lead-change banner, Top 10) under
+// Normal and Christmas arena (7 views each) and the Christmas screen hashes, and the race UI (FinalStretch panel, lead-change banner, Top 10) under
 // Normal and Christmas in VI and EN. This file must run unchanged on the record commit, so it uses only helpers that
 // exist there.
 import { expect, test } from '@playwright/test';
@@ -24,7 +24,7 @@ async function record(file: string, take: Takes, masks: readonly string[]): Prom
   if (WRITE) {
     expect(await take(), `${file}: two takes agree`).toEqual(got);
     mkdirSync(DIR, { recursive: true });
-    writeFileSync(join(DIR, file), `${JSON.stringify({ ref: ref(), masks: masks.join(', ') || 'none', takes: 2, hashes: got }, null, 2)}\n`);
+    writeFileSync(join(DIR, file), `${JSON.stringify({ ref: ref(), masks: masks.length ? `${masks.join(', ')}: hidden in the capture, its left, top and height hashed with it` : 'none', takes: 2, hashes: got }, null, 2)}\n`);
     return;
   }
   const want = JSON.parse(readFileSync(join(DIR, file), 'utf8')) as { hashes: Record<string, string> };
@@ -36,10 +36,14 @@ test('unchanged: Normal setup, empty and with 12 names, VI and EN (theme select 
   await record('normal-setup-hashes.json', async () => ({ ...(await screenHashes(page, 'vi', '?seed=7', 'normal', true, SETUP_MASKS)), ...(await screenHashes(page, 'en', '?seed=7', 'normal', true, SETUP_MASKS)) }), SETUP_MASKS);
 });
 
-test('unchanged: Christmas arena, 7 views (harness, reduced motion)', async ({ page }) => {
-  test.setTimeout(600_000);
-  await record('christmas-arena-hashes.json', () => sceneHashes(page, '&theme=christmas'), []);
-});
+// The arena at 60 s, where the course factor is 3 (WI-20261223-03), and Christmas at 180 s, where it is 1. Normal at 180 s is
+// run-speed's own record, compared by theme-landscape.spec.ts.
+for (const [theme, clock, file] of [['normal', 60, 'normal-arena-hashes.json'], ['christmas', 60, 'christmas-arena-hashes.json'], ['christmas', 180, 'christmas-arena-180-hashes.json']] as const) {
+  test(`unchanged: ${theme} arena at ${clock} s, 7 views (harness, reduced motion)`, async ({ page }) => {
+    test.setTimeout(600_000);
+    await record(file, () => sceneHashes(page, `&theme=${theme}`, clock), []);
+  });
+}
 
 test('unchanged: Christmas setup, podium and results, VI and EN (theme select masked)', async ({ page }) => {
   test.setTimeout(1_800_000);

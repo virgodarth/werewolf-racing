@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 19,
+    "value": 21,
     "threshold": 10
    },
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.6249,
+    "value": 0.6186,
     "threshold": [
      0.8,
      1.25
@@ -30,7 +30,7 @@
  "prompts": [
   {
    "file": "W126.rig.svg",
-   "sha256": "79787529d4218edd51708f73a975fce0b9054973d8a33fbd655bdc9b967464c2"
+   "sha256": "348b9ac8baf00d9a9587a1c703ad903436d41ad6bf90b709caccae3f27d6c75f"
   },
   {
    "file": "W126.anim.json",
@@ -38,20 +38,20 @@
   }
  ],
  "strips": {
-  "idle.webp": "3dd18ac7c493cc6c31a9e291d5cb4103d6b7fa4933836762a8dc18271fe9333a",
-  "idle.png": "7333754f371db45a4a93154edca7f043521ebdb39710de7556d9136d9fcf358c",
-  "run.webp": "82311e33d6ea924b9db9600118ff7e48c4d826a4fabc725504d0289bcb26e856",
-  "run.png": "e0d8734342cbd51e867973dfa9a428396ae3b64ca67bcc56b18c5cdb8e19cfb2",
-  "victory.webp": "f8a6026b605fe482653e485d73710bc5ebe568a0f8dfbe4ff5df3a07c41d3f72",
-  "victory.png": "d19e9a5476ecaca4d313c2297797d6d499f6407ae57e0cab901178a024d17156",
-  "defeat.webp": "f4d7b05503bac9c8ddc6479b95bfe6bbe522caf21641f63207399990e895149e",
-  "defeat.png": "79c1170aa84be746a33aef69a28e17694e7a06b2f69caafcd77e62f3cd82cca9",
-  "celebrate.webp": "a87cefe86e869306a7018f2e1bae043000ed5723632f38b480ba7238c668a434"
+  "idle.webp": "09ba93a11271e4f48171bc13daca8816cb17c3cdfdad96b49bb76283947ee4b9",
+  "idle.png": "2d2b9ca2b97a9f5318e8fbb48490190703fcec5e7d9613ddcf3a9ba4019fb5c6",
+  "run.webp": "3707fb7197262afbdae0385f55eebb19f2b1417027dba9c0d3809bfe7bcbaa0d",
+  "run.png": "68552d2482616729d0292b1051f83f1d7be51e8b23c6f968b91bd786925f46c3",
+  "victory.webp": "13133d63d1fa71ae2af04a870536ecdc0e4d930a63534af29cfbb351c1bc78ef",
+  "victory.png": "b766c41e704e2f75a4a87eb7e0d6b0072108a39546a5ecfcd1ac65a35cda3c37",
+  "defeat.webp": "7d3f2e8d0308806a4a2bf69e95f31daf658b4bbaa7d6a802e9a508fadbf6c507",
+  "defeat.png": "7369e48772b3b8b097c084c61d8348066bdcc52d74e802161c8da29da073b9f4",
+  "celebrate.webp": "8df76f6f2e2bfc5fff94c22dea873922c9b75a1df7c24a76bd480ba5817314ad"
  },
  "theme": "newyear",
  "source_rig_sha256": "449a1732032e459df07c707a5e5736898dcf5c2a8b259e7957bfafb85b3837ab",
  "kit_parts": [
-  "hw-khandong",
+  "hw-khandong-low",
   "nk-collar-red",
   "none",
   "none"

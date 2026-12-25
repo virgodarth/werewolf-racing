@@ -12,13 +12,14 @@ import { BAND_Y, LOW_TRACK_TOP, TRACK_END } from './scenery-draw';
 export const PARALLAX = { far: 0.25, mid: 0.6, fence: 1, near: 1 } as const;
 type Depth = keyof typeof PARALLAX;
 /**
- * Design spec 2.1 at the lowered horizon (FR-300; stage px): far 48 to 140, mid 72 to 168, the fence 64 px at 1080p
- * ending on the lowered track top (ruling OQ-1: 208 to 272), near 619 to 656. Only a theme with the lowered horizon
- * draws layers.
+ * At the lowered horizon (FR-300; 1080p px): far 72 to 263, its sky and roofs 191 px high; mid the 164 px down to the
+ * lowered track top, 325, its street closing the gaps in the fence; the fence the last 64 px there; near 928 to 984. Each
+ * band is its art's own height, so a tile keeps the width its
+ * anchors are laid out on. Only a theme with the lowered horizon draws layers.
  */
 export const BANDS: Record<Depth, { top: number; bottom: number }> = {
-  far: { top: 48, bottom: 140 },
-  mid: { top: 72, bottom: 168 },
+  far: { top: 48, bottom: (263 * 720) / 1080 },
+  mid: { top: LOW_TRACK_TOP - (164 * 720) / 1080, bottom: LOW_TRACK_TOP },
   fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: LOW_TRACK_TOP },
   near: { top: TRACK_END, bottom: BAND_Y },
 };
@@ -57,7 +58,10 @@ export const settingKey = (s: Setting): SettingKey => SETTINGS[s] as SettingKey;
  */
 export function planLayers(plan: JourneyPlan, scroll: number, layerSet: (s: SettingKey) => LayerSet | null): { ops: LayerOp[]; normal: boolean } {
   const w = plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w;
-  const parts: [Setting, number][] = plan.from === plan.to ? [[plan.from, 1]] : [[plan.from, 1 - w], [plan.to, w]];
+  // RV-fe-1-01: two settings drawn from one set (S1 standing in for both, FR-267) are one drawing at full opacity: faded,
+  // both sides would land on the same tile sprites and the scenery would blink out at the change
+  const one = plan.from === plan.to || (!!layerSet(settingKey(plan.from)) && layerSet(settingKey(plan.from))?.from === layerSet(settingKey(plan.to))?.from);
+  const parts: [Setting, number][] = one ? [[w < 0.5 ? plan.from : plan.to, 1]] : [[plan.from, 1 - w], [plan.to, w]];
   const ops: LayerOp[] = [];
   for (const [s, alpha] of parts) {
     if (alpha <= 0) continue;
@@ -88,7 +92,7 @@ export function partsFor(theme: Theme, normal: boolean): ThemeParts {
   return { ...theme.parts, crowd: false, lanterns: false, branches: false, awnings: false, sunClouds: false, fireworks: false };
 }
 
-/** FR-268, A-744: the header names of a theme that has its own (the Tết market's), else the strings as they are. */
+/** FR-268, A-744: the header names of a theme that has its own, else the strings as they are. */
 export function withLocNames(strings: ArenaStrings, theme: Theme, lang: 'vi' | 'en'): ArenaStrings {
   const names = theme.locNames?.[lang];
   if (!names) return strings;

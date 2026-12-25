@@ -7,8 +7,9 @@ import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sceneHashes, sha256, VIEWS } from './scene-hash';
 
 const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
+const RECORD_180 = join(process.cwd(), 'docs/delivery/WI-20261223-03/scene-hashes-180.json');
 
-test('normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080)', async ({ page }) => {
+test('normal: the 7 views under Normal hash as recorded (reduced motion, 1920x1080)', async ({ page }) => {
   const got = await sceneHashes(page);
   if (process.env.SCENE_HASH_RECORD) {
     writeFileSync(RECORD, `${JSON.stringify(got, null, 2)}\n`);
@@ -17,6 +18,18 @@ test('normal: the 7 views under Normal hash as at the merge base (reduced motion
   const want = JSON.parse(readFileSync(RECORD, 'utf8'));
   expect(got).toEqual(want);
   expect(await sceneHashes(page, '&theme=normal'), 'theme=normal picked explicitly').toEqual(want);
+});
+
+// WI-20261223-03 AC-FE-01, AC-FE-08 (NFR-121, DRV-03): at the 180 s preset (k = 1) the 7 views under Normal hash as at
+// this item's merge base, each view taken twice and equal. SCENE_HASH_180_RECORD=1 writes the record (T-FE-01).
+test('180: the 7 views at the 180 s preset hash as at the merge base, taken twice (reduced motion, Normal)', async ({ page }) => {
+  const got = await sceneHashes(page, '', 180);
+  expect(await sceneHashes(page, '', 180), 'a second capture of the 7 views').toEqual(got);
+  if (process.env.SCENE_HASH_180_RECORD) {
+    writeFileSync(RECORD_180, `${JSON.stringify(got, null, 2)}\n`);
+    return;
+  }
+  expect(got).toEqual(JSON.parse(readFileSync(RECORD_180, 'utf8')));
 });
 
 // AC-FE-14 (FR-187, Q-131): the landscape gate pack, 14 screenshots at 1920x1080 in git-ignored art/work/landscape-gate/:

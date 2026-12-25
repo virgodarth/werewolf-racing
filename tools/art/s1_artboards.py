@@ -113,7 +113,7 @@ def guide_svg(anchors: dict, top: int, x0: int) -> str:
     return f'<g id="anchor-guide" display="none">{"".join(marks)}</g>'
 
 
-LAYER_TOP = {"far-sky": 72, "far-roofs": 72, "mid": 108, "fence": 208, "near": 928}
+LAYER_TOP = {"far-sky": 72, "far-roofs": 72, "mid": 161, "fence": 261, "near": 928}  # 1080p
 
 
 def boards(art: dict[str, Image.Image], anchors: dict) -> dict[str, tuple[str, int, int]]:
@@ -184,12 +184,12 @@ def render(root: Path, out: Path) -> list[str]:
 
 
 def palette_check(art: dict[str, Image.Image]) -> list[str]:
-    """Colours in the tag band (mid rows from 42, the fence) inside the luminance band 0.157 to 0.175 (NFR-134)."""
+    """Colours in the tag band (mid, the fence) inside the luminance band 0.157 to 0.175 (NFR-134)."""
     bad = []
     # the sprites drawn in the tag band count too: crowd, lanterns, awnings, branches, lion (design spec 2.1 anchors)
     band = [n for n in art if n.startswith(("crowd", "lion", "lantern", "awning", "branch"))]
     # far sky and roofs show in the tag band through the gaps between houses, so they count too
-    for name, im in [("mid", art["mid"].crop((0, 42, W, 164))), ("fence", art["fence"]), ("far-sky", art["far-sky"]),
+    for name, im in [("mid", art["mid"]), ("fence", art["fence"]), ("far-sky", art["far-sky"]),
                      ("far-roofs", art["far-roofs"])] + [(n, art[n]) for n in band]:
         cols = {c for c in im.getcolors(1 << 20) or [] for c in [c[1]] if c[3] == 255}
         for c in cols:
@@ -297,12 +297,12 @@ def view(stage: Path, scroll: float, t_ms: int, finish: bool) -> Image.Image:
                 yield k, (tile + p["x"]) * 1.5, p["y"] * 1.5
             tile += tw
 
-    tiled("far-sky", 72)
-    if finish:  # A-764: dusk over the far sky only, 40% at stage 48 to 15% at 140
+    tiled("far-sky", LAYER_TOP["far-sky"])
+    if finish:  # A-764: dusk over the far sky only, 40% at stage 48 to 15% at 175.3
         ov = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
-        for y in range(48, 140, 4):
-            al = round(255 * (0.40 + (0.15 - 0.40) * (y - 48) / 92))
+        for y in range(48, 176, 4):
+            al = round(255 * (0.40 + (0.15 - 0.40) * (y - 48) / 127.3))
             od.rectangle((0, round(y * 1.5), 1919, round((y + 4) * 1.5) - 1), fill=rgb(DUSK) + (al,))
         c.alpha_composite(ov)
     for k, x, y in each("sun", 0):
@@ -310,8 +310,8 @@ def view(stage: Path, scroll: float, t_ms: int, finish: bool) -> Image.Image:
     for k, x, y in each("cloud", 0.1):
         x -= (t_ms / 1000) * (4 + k % 5) * 1.5
         put(sheet["clouds"][k % len(sheet["clouds"])], x % (a["tileWidth"] * 1.5), y, 0.5, 1)
-    tiled("far-roofs", 72)
-    tiled("mid", 108)
+    tiled("far-roofs", LAYER_TOP["far-roofs"])
+    tiled("mid", LAYER_TOP["mid"])
     for k, x, y in each("lantern", 0.6):
         put(sheet["lanterns"][k % len(sheet["lanterns"])], x, y, 0.5, 0)
     for k, x, y in each("branch", 0.6):
@@ -319,16 +319,16 @@ def view(stage: Path, scroll: float, t_ms: int, finish: bool) -> Image.Image:
     for k, x, y in each("awning", 0.6):
         put(cell(sheet["awnings"][k % len(sheet["awnings"])], 4, 0), x, y, 0.5, 1)
     for k, x, y in each("crowd", 0.6):
-        put(cell(sheet["crowd"][k % len(sheet["crowd"])], 6, (t_ms // 125 + 2 * k) % 6), x, 166 * 1.5, 0.5, 1)
+        put(cell(sheet["crowd"][k % len(sheet["crowd"])], 6, (t_ms // 125 + 2 * k) % 6), x, y, 0.5, 1)
     lion = sheet["lion"][0]
-    put(cell(lion, 8, (t_ms // 100) % 8), 1920 * 0.45, 170 * 1.5, 0, 1)
-    tiled("fence", 208)
+    put(cell(lion, 8, (t_ms // 100) % 8), 1920 * 0.45, a["lionLane"][0]["y"] * 1.5, 0, 1)
+    tiled("fence", LAYER_TOP["fence"])
     for i in range(5):  # the code-drawn track: alternating bands and the four lane lines
-        y0, y1 = round(FEET_BANDS[i] * 1.5) if i else 272, round(FEET_BANDS[i + 1] * 1.5) if i < 4 else 928
+        y0, y1 = round(FEET_BANDS[i] * 1.5), round(FEET_BANDS[i + 1] * 1.5) if i < 4 else 928
         d.rectangle((0, y0, 1919, y1 - 1), fill=TRACK[i % 2])
     for y in FEET_BANDS[1:5]:
         d.rectangle((0, round(y * 1.5) - 1, 1919, round(y * 1.5)), fill="#F3E3D3")
-    tiled("near", 928)
+    tiled("near", LAYER_TOP["near"])
     d.rectangle((0, 984, 1919, 1079), fill="#1E1B4B")  # stage 656 to 720: the app's bottom bar (mockup), not scenery
     return c
 

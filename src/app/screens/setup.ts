@@ -1,6 +1,6 @@
 // Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
 import type { Snapshot } from '../../engine';
-import type { Theme } from '../../styles/themes';
+import { themeById, type Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
 import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
@@ -30,7 +30,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const panel = el('div', 'panel-error');
   panel.setAttribute('role', 'alert');
 
-  // FR-01, FR-54: the clock is a radiogroup of the six presets; the selected one has a check icon, not colour alone.
+  // FR-01, FR-54: the clock is a radiogroup of the seven presets; the selected one has a check icon, not colour alone.
   const clockLabel = texts.bind(el('p', 'field-label'), 'clock_label');
   clockLabel.id = 'setup-clock-label';
   const clock = el('div', 'presets');
@@ -43,7 +43,11 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     b.dataset.value = String(v);
     const tick = el('span', 'preset-tick', '✓');
     tick.setAttribute('aria-hidden', 'true');
-    b.append(tick, texts.bind(el('span'), 'preset', () => ({ t: v })));
+    // WI-20261223-03 FR-244: the 600 s button reads "Marathon · 10:00" and is spoken "Marathon, 10 minutes"
+    if (v === 600) {
+      b.append(tick, texts.bind(el('span'), 'preset_marathon'));
+      texts.bind(b, 'preset_marathon_name', undefined, 'aria-label');
+    } else b.append(tick, texts.bind(el('span'), 'preset', () => ({ t: v })));
     return b;
   });
   clock.append(...presets);
@@ -193,13 +197,14 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       notices.append(box);
       if (hadFocus) retry.focus();
     } else if (hadFocus) theme.focus();
-    if (n.scenery) {
-      const line = el('p', 'notice scenery-notice', s.scenery_notice);
+    const scenery = n.scenery && themeById(ctx.options.get().theme)?.sceneryNotice?.[ctx.lang];
+    if (scenery) {
+      const line = el('p', 'notice scenery-notice', scenery);
       line.dataset.testid = 'scenery-notice';
       line.setAttribute('role', 'alert');
       notices.append(line);
     }
-    form.dataset.notices = n.theme !== 'none' && n.scenery ? 'both' : n.theme !== 'none' ? 'theme' : n.scenery ? 'scenery' : '';
+    form.dataset.notices = n.theme !== 'none' && scenery ? 'both' : n.theme !== 'none' ? 'theme' : scenery ? 'scenery' : '';
   }
 
   /** A preset chosen by the host (kept in the session options, A-207) or set on show; null shows none selected (A-210). */

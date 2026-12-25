@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const DIR = 'docs/delivery/WI-20261223-02/records';
-/** Each record and its number of hashes: 2 screens x 2 languages, 7 views, 4 screens x 2, 3 parts x 2 themes x 2. */
-const FILES = { 'normal-setup-hashes.json': 4, 'christmas-arena-hashes.json': 7, 'christmas-screen-hashes.json': 8, 'race-ui-hashes.json': 12 };
+/** Each record and its number of hashes: 2 screens x 2 languages, 7 views (three times), 4 screens x 2, 3 parts x 2 themes x 2. */
+const FILES = { 'normal-setup-hashes.json': 4, 'normal-arena-hashes.json': 7, 'christmas-arena-hashes.json': 7, 'christmas-arena-180-hashes.json': 7, 'christmas-screen-hashes.json': 8, 'race-ui-hashes.json': 12 };
 const text = (p: string) => new TextDecoder().decode(readFileSync(p));
 const read = (f: string) => JSON.parse(text(`${DIR}/${f}`)) as { ref: string; takes: number; masks: string; hashes: Record<string, string> };
 

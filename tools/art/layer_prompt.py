@@ -50,14 +50,14 @@ LAYER_NOTE = {
     "far-sky": "The sunset sky alone: violet at the top to peach at the bottom in at most 4 steps; a few clouds may be "
                "left out, they are sprites. No roofs, no sun.",
     "far-roofs": "Distant terracotta roofs and gables on transparency, low on the artboard: the roofline stays at or "
-                 "below artboard y 196 (1080p y 170) over at least 60% of the width, so the sky band holds the sun and "
+                 "below artboard y 302 (1080p y 223) over at least 60% of the width, so the sky band holds the sun and "
                  "the fireworks (A-762).",
     "far": "Sky and distant roofs in one image (S2 to S4), no sun.",
     "mid": "House fronts, stall frames, tree trunks and pots on transparency above the rooflines. The crowd strip "
-           "(1080p y 195 to 249) is a flat shadowed wall for the crowd sprites. The art reaches the track: artboard rows "
-           "288 to 327 (1080p y 252 to 272, behind the fence below its rail) are fully opaque (run-ledger ruling). No fence, "
+           "(1080p y 248 to 302) is a flat shadowed wall for the crowd sprites. The art reaches the track: artboard rows "
+           "288 to 327 (1080p y 305 to 325, behind the fence below its rail) are fully opaque (run-ledger ruling). No fence, "
            "lantern bodies, sun, canopies or awning canvas.",
-    "fence": "The wooden village fence alone on transparency: top rail on artboard y 88 (1080p y 252), posts to the "
+    "fence": "The wooden village fence alone on transparency: top rail on artboard y 88 (1080p y 305), posts to the "
              "bottom edge, which sits on the track's top edge.",
     "near": "Grass with pink peach and yellow mai flowers, bánh chưng and watermelons along the ground, opaque.",
 }
@@ -75,9 +75,9 @@ SHEET_NOTE = {
     "cloud-1": ("one small peach-pink pixel cloud", ""), "cloud-2": ("one long peach-pink pixel cloud", ""),
     "cloud-3": ("one round peach-pink pixel cloud", ""),
 }
-ANCHORS = ("An anchor guide layer, hidden on export, marks the sun (920, 76), clouds (y 52 to 72), lantern cord tops "
-           "(y 78 to 110), branch forks (y 72 to 168), awning tops (y 100 to 112), crowd feet (y 166) and the lion lane "
-           "(y 170), in stage px; its points go to anchors.json, so leave those places free of anything that would cover "
+ANCHORS = ("An anchor guide layer, hidden on export, marks the sun (920, 104), clouds (y 52 to 100), lantern cord tops "
+           "(y 113 to 145), branch forks (y 107 to 203), awnings (y 135 to 147), crowd feet (y 201.3) and the lion lane "
+           "(y 205.3), in stage px; its points go to anchors.json, so leave those places free of anything that would cover "
            "the sprites.")
 
 
@@ -129,10 +129,10 @@ def self_test() -> int:
         for b in briefs.values()))
     expect("every brief carries the avoid list", all("pagodas" in b and "dusk" in b for b in briefs.values()))
     expect("layer briefs name 2x sizes from the 1080p bands", "4,096 × 328" in briefs["mid"] and "4,096 × 128" in briefs["fence"]
-           and "4,096 × 276" in briefs["far-roofs"])
+           and "4,096 × 382" in briefs["far-roofs"])
     expect("the mid brief asks for the opaque band behind the fence", "rows 288 to 327" in briefs["mid"]
            and "fully opaque" in briefs["mid"])
-    expect("the roofs brief keeps the sky band clear (A-762)", "artboard y 196" in briefs["far-roofs"])
+    expect("the roofs brief keeps the sky band clear (A-762)", "artboard y 302" in briefs["far-roofs"])
     expect("sheet briefs give cells at 2x", "6 equal cells of 144 × 108" in briefs["crowd"]
            and "8 equal cells of 240 × 120" in briefs["lion"])
     expect("layer briefs forbid figures; sheet briefs leave out scene words", all("characters or animals" in briefs[n]

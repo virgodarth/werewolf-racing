@@ -5,16 +5,16 @@
 
 - The race engine (WI-20261204-01).
 - The arena that draws the race (WI-20261204-02). `arena.html` is its measuring harness.
-- The app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. It plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01) and opens on the Christmas theme (see "Themes").
+- The app in Vietnamese and English that drives the engine (WI-20261204-03, rebuilt in WI-20261210-01) through the ten-step flow in "Race flow", from the Rules card to Final results, with Cancelled after a stop. It plays the host's picked music file with a mute button (see "Sound", WI-20261204-05, WI-20261221-01) and opens on the theme of the date: Christmas, New Year or Normal (see "Themes").
 
-**Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and the build deploys to GitHub Pages by the procedure below. The phone is not yet measured (see "Measure on a phone").
-**Not in scope:** The polish not yet built: further effects such as fireworks, and 360 px layouts (WI-20261204-05).
+**Target:** `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm test:stat`, `pnpm build` and `pnpm e2e` exit 0 on a clean clone, and a push of `main` releases it (see "Release to the live site"). The phone is not yet measured (see "Measure on a phone").
+**Not in scope:** The polish not yet built: further effects, and 360 px layouts (WI-20261204-05).
 
 The engine turns 1 to 200 names, a role registry, a clock of 22 to 900 seconds and a seed into one winner, or into a stopped race with no winner. A role decides appearance only, never speed or odds. The 195-role roster "Ma Sói: The Grand Grimoire" is original and unofficial; the engine accepts any registry that passes validation.
 
 ## Setup
 
-Requires Node `^22.12.0 || ^24.0.0 || >=26.0.0` and pnpm 12.6.0 (the `packageManager` field of `package.json`). `pnpm-lock.yaml` is the only lockfile.
+Requires Node `^22.12.0 || ^24.0.0 || >=26.0.0` and pnpm 12.10.0 (the `packageManager` field of `package.json`). `pnpm-lock.yaml` is the only lockfile.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -118,7 +118,7 @@ Without the query parameters, `arena.html` lists the allowed ranges and starts n
 | Racing, Finishing | `RACING`, `FINISHED` |
 | Verification, Podium, Final results | `WINNER_CELEBRATION` |
 
-The host's buttons and their effects are in "Race flow"; the rules the engine applies are in "Race rules and timing". Setup takes 1 to 200 names, one per line, and a clock preset (30, 60, 90, 120, 180 or 300 s, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines, and **Chia vai** / **Deal the roles** stays disabled until they are fixed.
+The host's buttons and their effects are in "Race flow"; the rules the engine applies are in "Race rules and timing". Setup takes 1 to 200 names, one per line, and a clock preset (30, 60, 90, 120, 180 or 300 s, or **Marathon**, which is 600 s; default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines, and **Chia vai** / **Deal the roles** stays disabled until they are fixed.
 
 Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button is described in "Sound".
 
@@ -128,7 +128,23 @@ Add `?seed=` and a whole number from 0 to 4294967295 to the page address, for ex
 
 ### Themes
 
-Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal" and "Giáng Sinh" / "Christmas". This release opens on Christmas. Normal is the plain look: the sprites in `public/art/sprites/` and the scenery under "The race as a journey".
+Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal", "Giáng Sinh" / "Christmas" and "Chúc Mừng Năm Mới" / "Happy New Year". Normal is the plain look: the sprites in `public/art/sprites/` and the scenery under "The race as a journey". A theme changes appearance only, never places, times or the winner.
+
+The date picks the theme that Setup opens on. `pickDefault` in `src/styles/themes.ts` reads each theme's `windows`, and the app reads the browser's local date once, at page load. A page left open over midnight keeps its theme.
+
+| Local date | Opens on |
+|---|---|
+| 1 to 26 December | Christmas |
+| 27 December to 20 February 2027 (Rằm tháng Giêng) | New Year |
+| Any other day | Normal |
+
+The end of the New Year window comes from the `SEASONS` rows in `themes.ts`. A season with no row ends on 1 January, so add the 2027-28 row before December 2027. The host picks another theme on Setup only. The pick holds for the session, "Race again" keeps it, and a reload returns to the date's theme. Nothing is stored or put in the address.
+
+A role with no theme set, or with a strip that fails to load, races in its normal look, and the browser console says which.
+
+> **Warning:** A push of `main` to GitHub releases to the live site, with every theme and change on `main`. See [Release to the live site](#release-to-the-live-site).
+
+#### Christmas
 
 | What changes under Christmas | Source |
 |---|---|
@@ -157,32 +173,119 @@ To switch one part off:
 3. For `sleigh` or `wording`, update the tests that expect the part on:
    - `sleigh`: in `src/styles/themes.test.ts`, the test "AC-FE-02 (A-614): ?parts=-key switches listed parts off on a copy; it never switches one on". Change `expect(xmas.parts.sleigh).toBe(true)` to `toBe(false)`.
    - `wording`: in `src/app/shell.test.ts`, the tests "AC-FE-15: under a theme with wording on, exactly the 5 keys change, in the interface language; final and field labels stay" and "AC-FE-15: only setup, podium and results are dressed; the arena, Reveal and Cancelled keep Normal words". In their `describe` block, replace `const xmas = themeById('christmas')!;` with `const on = themeById('christmas')!;` and `const xmas = { ...on, parts: { ...on.parts, wording: true } };`.
-4. Run `pnpm test` and `pnpm build`, then [deploy](#deploy-the-production-build-to-github-pages).
+4. Run `pnpm test` and `pnpm build`, then [release](#release-to-the-live-site).
 
 To hide the whole look on the day of an event, pick Normal on Setup. To try a build with parts off and no edit, add `?parts=-sleigh,-props` to the address; it can only switch parts off.
 
-The host picks on Setup only. The pick holds for the session, "Race again" keeps it, and a reload returns to the default. Nothing is stored or put in the address. A theme changes appearance only, never places, times or the winner. With "reduce motion" on, the snow stands still; stars and lights never blink.
+With "reduce motion" on, the snow stands still; stars and lights never blink.
 
-A role with no theme set, or with a strip that fails to load, races in its normal look, and the browser console says which.
+#### New Year
+
+New Year is a Tết market race ([ADR-013](docs/architecture/adr/ADR-013-new-year-theme-date-windows-baked-extras-two-merges.md), [ADR-015](docs/architecture/adr/ADR-015-new-year-painted-layers-decoded-ahead-animations-as-pure-parts.md)).
+
+| What changes under New Year | Source |
+|---|---|
+| Every role keeps its own body and clothes and adds Tết items. 15 leaders ride a lân or a kiệu, and 21 roles carry an aura | `public/art/themes/newyear/<id>/`, listed in `index.json` |
+| A listed role plays a `celebrate` clip on the podium | `celebrate.json` and `<id>/celebrate.webp` |
+| Painted market layers, a Tết track colour, five setting names and a lower horizon that gives the runners more track | `bg/`, `themes.ts`, `src/arena/layers.ts` |
+| Moving decoration, lion dance, finish burst and fireworks | `anim/`, code-drawn parts in `src/arena/market.ts` |
+| Gold ornaments on the race panel, banner and Top 10, and the greeting "Happy New Year" / "Chúc Mừng Năm Mới" | `ornament` and `greeting` in the theme entry |
+
+**Only S1 (Chợ Tết) is painted.** S2 to S5 reuse its layers under their own names until their art is drawn, planned for February.
+
+##### Layers and manifests
+
+| File under `public/art/themes/newyear/` | What it does |
+|---|---|
+| `bg/index.json` | Lists the approved settings. It holds `["s1"]` |
+| `bg/<setting>/` | `anchors.json` and the layer WebP files: `far-sky`, `far-roofs`, `mid`, `fence` and `near` for S1 and S5, and one `far` in place of the two far files for S2 to S4 |
+| `anim/parts.json` | Names the animation sheets of each moving part |
+| `index.json`, `celebrate.json` | Role ids with a theme set, and with a `celebrate` clip |
+
+The loader (`src/arena/layers.ts`) fetches the listed files behind Setup and decodes them off the main thread. It keeps S1, the current setting and the next one decoded. A setting that is unlisted, fails or is not decoded in time shows the S1 layers. Without S1, the race shows the Normal scenery with the New Year track.
+
+##### Animation switches and `cutStep`
+
+The `parts` of the `NEW_YEAR` entry in `src/styles/themes.ts` hold one switch per animation.
+
+| Switch | Draws | Ships |
+|---|---|---|
+| `crowd`, `lanterns`, `petals`, `sunClouds` | Cheering crowd, swaying lanterns, falling petals, sun and clouds | on |
+| `lionDance` | A lion dance that passes behind the fence. The first pass starts at 8 s, then one every 40 s | on |
+| `uiIn`, `finishBurst`, `fireworks` | Race panel and banner animate in; burst at the first finish; fireworks in the last setting | on |
+| `sparkles`, `branches`, `awnings` | Sparkles, swaying branches, moving awnings | built, off |
+
+[The background gate record](docs/delivery/WI-20261223-02/background-gate.md) holds the same states, and `themes.test.ts` fails when the two differ. To switch an animation on or off:
+
+1. Set its key in `parts`.
+2. Change its status in the gate record; an off part is `off`. `approved` needs Virgo's words, quoted in `handoff.md` under a heading that starts `### WI-20261223-02 background gate`.
+3. Update the tests that expect the shipped state. Turning `sparkles` on fails `src/styles/themes.test.ts` (the `forcedOn` test) and `src/arena/layer-draw.test.ts`.
+4. Run `pnpm test` and `pnpm build`, then [release](#release-to-the-live-site).
+
+`cutStep` sheds drawing work when the frame rate is low. Each step includes the steps below it and acts only on parts that are on.
+
+| Step | Effect |
+|---|---|
+| 1 to 3 | Sparkles off, branches upright, awnings still |
+| 4, 5 | Sun and clouds still, half the petals |
+| 6, 7 | Petals off, crowd still |
+| 8 to 11 | Lion dance off, lanterns upright, fireworks off, no animate-in |
+
+The value is `0`, and step 12 is not built. Write the same number in the gate record's "Cut step applied" line. A step needs a row in [the gate record](docs/delivery/WI-20261223-02/background-gate.md), which shows the row formats, only if the part it acts on is switched on. It needs exactly one row, naming the switch that step cuts. Step 4 or 5 needs a `report` row that names a frame-rate or cost report in that folder's `perf/`, or an `approved` row. Every other step needs an `approved` row with Virgo's words, quoted from a `handoff.md` section whose heading names that cut step. Then run `pnpm test` and [release](#release-to-the-live-site).
+
+To try parts off without an edit, add `?parts=-crowd,-lionDance` to the address. On `arena.html`, `theme=newyear&force=1` switches every part on, and `still=1` and `phasestep=1` hold the scene for tests.
+
+##### Still scenery switch
+
+Under New Year the race's top bar has "Still scenery" / "Cảnh tĩnh". While it is on, the arena's decoration stands still and the race runs on. It lasts for the session. With "reduce motion" on, it shows on and disabled. It covers the race arena only: the podium's `celebrate` clip and confetti do not follow it.
+
+##### Setup notices
+
+Both notices appear under the theme row, and a new pick clears them. The app tries each file again after 2 s before it shows one.
+
+| Notice | Cause | What the host can do |
+|---|---|---|
+| "Theme pictures could not load: runners show their normal look." (Christmas too) | The theme's `index.json` failed | Press "Try again" / "Thử lại" |
+| "Some New Year scenery could not load: a simpler scene shows instead." | A file under `bg/` or `anim/` failed | Race anyway, or reload the page |
+
+A missing or bad `celebrate.json` shows no notice: the podium plays `victory`.
+
+##### Add a setting
+
+> **Warning:** Do not list a second painted setting in `bg/index.json` yet. The blend between two different sets of layers is not fixed, so fix it first. That fix is a code change.
+
+1. Draw the setting's layers and `anchors.json`, as in [Theme sets](art/README.md#new-year-layers-and-animation-sheets).
+2. Get Virgo's approval, including a letter-by-letter check of any painted text.
+3. Put the files in `public/art/themes/newyear/bg/<setting>/` and add the setting to `bg/index.json`.
+4. Set its row in the gate record to `approved`, with Virgo's words quoted in `handoff.md` under a heading that starts `### WI-20261223-02 background gate`.
+5. Run `pnpm test` and `pnpm e2e`, then [release](#release-to-the-live-site).
+
+##### Turn something off
+
+| To remove | Do this |
+|---|---|
+| One role's New Year look | Delete its folder and remove its id from `index.json`. In `art/themes/newyear/gates.md`, move the id from "Approved ids" to "Dropped ids" in every row that lists it, `celebrate` rows included. Then regenerate `celebrate.json` and run the checks, as in [Theme sets](art/README.md#celebrate-and-celebratejson) |
+| Every painted layer | Set `bg/index.json` to `[]` |
+| New Year as the date default | Set `windows: []` on `NEW_YEAR` and update the tests, as in [Change the default](#change-the-default); the host can still pick it |
+
+After any row, run `pnpm test` and `pnpm build`, then [release](#release-to-the-live-site).
+
+On the day of an event, pick Normal on Setup: it needs no release. The New Year code also changes the sprite loader and the scenery drawing that Normal uses, so a defect that shows under Normal needs a revert and a new release.
 
 #### Add a theme
 
 `src/styles/themes.ts` holds the list, and the picker is built from it ([ADR-011](docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)).
 
-1. Add a `Theme` entry to `THEMES`: `id`, `label` in both languages, `folder` (`art/themes/ID`), `isDefault: false`, five `palettes`, `colors`, the `decor` switches, `decorColors`, `tagRim`, the 8 `parts` switches, `greeting` and `wording` (both `null` if the theme has no words). Use no `#FFD23F`, which marks active and selected items.
+1. Add a `Theme` entry to `THEMES` with every field of the `Theme` interface. A theme without image scenery sets `ornament`, `locNames` and `sceneryNotice` to `null`, and `cutStep` to `0`. Use no `#FFD23F`, which marks active and selected items.
 2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). Without `index.json` every role races in its normal look.
-3. Update the tests that name the two themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
+3. Update the tests that name the themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
 4. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
 
-The existing decorations are reused by switching them on and picking their colours. A new kind of decoration, such as fireworks, needs code.
+The existing decorations are reused by switching them on and picking their colours. A new kind of decoration needs code.
 
-#### Make Normal the default
+#### Change the default
 
-1. In `src/styles/themes.ts`, set `isDefault: true` on `NORMAL` and `isDefault: false` on `CHRISTMAS`. Exactly one entry is the default.
-2. Update the tests that expect Christmas on a fresh load: `src/styles/themes.test.ts`, `src/app/options.test.ts`, `e2e/app-setup.spec.ts` and `e2e/theme-art.spec.ts`.
-3. Run `pnpm test` and `pnpm e2e`, then deploy.
-
-On the day of an event, the host can pick Normal on Setup with no deploy. A defect that also shows under Normal needs a revert and a redeploy, as in [Deploy the production build to GitHub Pages](#deploy-the-production-build-to-github-pages).
+To open on Normal every day, set `windows: []` on `CHRISTMAS` and `NEW_YEAR`. Update the tests that expect a date's theme (`src/styles/themes.test.ts`, `src/app/options.test.ts`, `e2e/theme-newyear.spec.ts`), then run `pnpm test` and `pnpm e2e`, and [release](#release-to-the-live-site). The e2e helper `openApp` pins the date, so the specs do not depend on the day you run them.
 
 ## Sound
 
@@ -206,7 +309,7 @@ Every `.mp3` you copy into `public/music/` becomes a track in the dropdown. No c
 
 1. Copy the file into `public/music/`. Its name is its label: drop `.mp3`, turn each `-` and `_` into a space and capitalise each word, so `wolf-run.mp3` shows as "Wolf Run". A label over 40 characters shows its first 39 followed by "…".
 2. Run `pnpm build`. The build prints one line per file track, `music: <label> · <file> · <bytes> B`. Check that each file you added appears with the size you expect.
-3. Commit the file, then deploy as in [Deploy the production build to GitHub Pages](#deploy-the-production-build-to-github-pages).
+3. Commit the file, then [release](#release-to-the-live-site).
 
 Before you add a file, make sure you made it, commissioned it or hold its licence. Every `.mp3` in that folder ships in the public web game.
 
@@ -247,7 +350,13 @@ The build holds only the audio files in `public/music/`, each one approved by Vi
 
 `window.__audioLog` lists every music start, cut and drop (cue C4, the only cue left), with the reason and times only, and `window.__audioState` holds the current state. Both are read-only, hold no names or roles, and exist in every build.
 
+## Release to the live site
+
+A push of `main` to GitHub releases to the live site, https://werewolf-racing.vercel.app. Vercel builds it: on 2026-12-25 GitHub showed a completed Vercel deployment for `main` commit `d994fbf3`, and the site answered from Vercel. No file in this repository configures that release. Before you push, run `pnpm test` and `pnpm build` on the commit you push.
+
 ## Deploy the production build to GitHub Pages
+
+This is the older manual route. Whether it is still used is Virgo's to confirm.
 
 The build uses a relative `base`, so `dist/` runs under the project path `/werewolf-racing/`. The procedure creates no workflow file, pushes only to `gh-pages` and never forces a push. These steps are Virgo's own: nothing in the repository pushes or deploys.
 
@@ -255,7 +364,7 @@ Preconditions:
 
 - The GitHub repository `werewolf-racing` exists and `origin` points to it (`git remote -v`).
 - Virgo has read `pnpm-lock.yaml` (follow-up FU-02 of the WI-20261204-03 Brief) before the first deployment.
-- The working tree is the commit you mean to ship, and Node and pnpm 12.6.0 are installed.
+- The working tree is the commit you mean to ship, and Node and pnpm 12.10.0 are installed.
 
 First deployment:
 
@@ -311,7 +420,7 @@ Start it as in "Run locally", with the query parameters below.
 |---|---|---|---|
 | `n` | 1 to 200 | required | Number of runners, named `Người chạy 001` onward (five have 40-character names) |
 | `seed` | 0 to 4294967295 | required | Engine seed |
-| `clock` | 30, 60, 90, 120, 180, 300 | required | Race clock in seconds (the presets) |
+| `clock` | 30, 60, 90, 120, 180, 300, 600 | required | Race clock in seconds (the presets) |
 | `lang` | `vi`, `en` | `en` | Overlay language |
 | `names` | `a\|b\|c` | none | Runner names; replaces `n` |
 | `cycles` | 1 to 50 | none | Runs that many races on one arena; each stops 2 s after it reaches RACING |
@@ -370,7 +479,8 @@ The race keeps running after the first runner crosses the finish line. The clock
 - **Run-on.** The first crossing is the winner, and the race stays in `RACING`. Crossed runners keep moving, every later crossing is timed, and the engine enters `FINISHED` when every runner has crossed or the clock reaches zero, whichever comes first. A runner who has not crossed then is DNF ("Chưa về đích").
 - **Three places.** Places 1 to 3 go to the first three crossings in time order. An exact tie on time breaks by a seeded draw. With one or two runners there are as many places as runners.
 - **Random fill only at zero.** A place is picked at random only when the clock reaches zero before a crossing won it. With no crossing, place 1 is a uniform pick from all runners. Each place still open is a uniform pick from the runners not yet placed. The seed makes the picks repeatable. Role, name and lane never change anyone's chance.
-- **Pacing to 90%.** One base speed, derived only from the clock and the runner count, scales every runner. The median first crossing lands at 90% of the clock. Setup shows the window as 85% to 95% of the clock in whole seconds: 51 to 57 s at the 60 s preset. The host has no control over pacing. The engine accepts any clock from 22 to 900 s; Setup offers the six presets only.
+- **Pacing to 90%.** One base speed, derived only from the clock and the runner count, scales every runner. The median first crossing lands at 90% of the clock. Setup shows the window as 85% to 95% of the clock in whole seconds: 51 to 57 s at the 60 s preset. The host has no control over pacing. The engine accepts any clock from 22 to 900 s; Setup offers the seven presets only: 30, 60, 90, 120, 180 and 300 s, and Marathon (600 s).
+- **Same speed at every clock.** Runners cross the screen at the 180 s speed whichever preset is picked, so the course looks longer in a long race and shorter in a short one. Only the camera does this: the narrowest and widest share of the track in view scale by 180 divided by the clock, and at 300 and 600 s the fit to the top 10 scales too. The engine's own track has the same length at every clock. The match holds until the leader is at 85% of the course; the last 15% is not matched. The referee still after the race never uses narrower view limits than at 180 s, so a long clock does not push places 1 to 3 out of the picture. In a long race with few runners, some of the top 10 can be outside the view. Design: [ADR-014](docs/architecture/adr/ADR-014-course-length-follows-clock-in-camera-span.md).
 - **Skip to results.** Offered once the three places are decided by crossings and at least one runner is still running. The engine simulates to the press time, ends the race, marks the runners who have not crossed as DNF and changes no place or time. It draws no randomness.
 - **Restart countdown.** Available during the 3-2-1 countdown only. It returns to the start line with the same names, roles and seed. After GO it is withdrawn.
 - **Stop race.** Offered until a winner is recorded. After that the race cannot be stopped, and a stop confirmed in the frame of the first crossing is discarded.
@@ -386,7 +496,7 @@ Ten steps lead the host from the Rules card to Final results. Flow states sit ov
 3. **Reveal**: the role cards flip, and the host can find a name. **Ra vạch xuất phát** / **To the start line** moves on.
 4. **Start line**: ten names without ranks, and find works. **Bắt đầu đua** / **Start the race** begins the countdown. **Cuộc đua mới** / **New race** returns to the Rules card, or to Setup when the Rules card is switched off, with names and clock kept.
 5. **Countdown**: 3-2-1, with **Đếm lại** / **Restart countdown** and **Dừng đua** / **Stop race**.
-6. **Racing**: the camera follows the leader, or a found runner for 3 s. Name tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded. The final stretch ("Nước rút") is a phase of this step: it starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s, and it changes no movement.
+6. **Racing**: the camera follows the leader, or a found runner for 3 s. Name tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded. The final stretch ("Nước rút") is a phase of this step: it starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s, and it changes no movement. The camera tightens in the final stretch once the leader is at 85% of the course.
 7. **Finishing**: the first crossing shows the winner card and "finished n / N", and **Xem kết quả** / **Skip to results** appears when allowed. When nobody crosses before zero there is no winner card or count.
 8. **Verification** ("Trọng tài kiểm tra"): 2.5 s. For a finish, a still of the positions at the deciding step with the crossing time to 0.01 s. For a random pick, the statement that the place was picked at random with an equal chance.
 9. **Podium**: places 1 to 3. **Đua lại** / **Race again** keeps the runners and roles with a new seed and returns to the start line.
@@ -404,13 +514,13 @@ Recalibrate the pacing table after any change to a movement constant in `src/eng
 CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts
 ```
 
-The build run printed the table in 476 s on that Mac. Paste the printed `RATIOS` into `src/engine/pacing.ts` with its header (seeds, races per cell, date), then run `pnpm test:stat` again. Calibration seeds are 2,000,000,000 + i, and test seeds stay below 2,000,000,000.
+The run of 2026-12-23 printed the seven-preset table in 874 s. Paste the printed `RATIOS` into `src/engine/pacing.ts` with its header (seeds, races per cell, date), then run `pnpm test:stat` again. Calibration seeds are 2,000,000,000 + i, and test seeds stay below 2,000,000,000.
 
 ## Measure the race screen
 
 `arena.html` is also the harness for Task 6.a, the measurement of the race screen at 200 runners. Start it as in "Run locally" with the parameters of the Harness table. Two details matter here:
 
-- `clock` takes a preset only: 30, 60, 90, 120, 180 or 300.
+- `clock` takes a preset only: 30, 60, 90, 120, 180, 300 or 600.
 - `find` (1 to 200) is a test mode: it follows the runner ranked at that number 2 s after GO for the whole race.
 
 Example: `arena.html?n=200&seed=1&clock=60&find=5&lang=vi`. At the end of the race `window.__arenaPerf` holds the frame, texture, tag, overlap and pop-in counters. The build run drove 12 races of this kind with `docs/delivery/WI-20261210-01/spike/measure-6a.mjs` and recorded them in `docs/delivery/WI-20261210-01/spike/task-6a-report.md`.
@@ -427,7 +537,7 @@ The track scenery tells the room where the race is. Five code-drawn settings fol
 | 60 to 80% | Rừng tre / Bamboo grove |
 | 80 to 100% | Lễ hội đèn lồng / Lantern festival |
 
-Each boundary blends over 4% of the track. The header label "Vị trí: ..." (EN "Location: ...") changes 0.5% past a boundary in the direction of travel, so it does not flicker. `src/arena/journey.ts` holds the plan as a pure function of the camera view.
+Each boundary blends over 4% of the track, and the header label "Vị trí: ..." (EN "Location: ...") changes 0.5% past a boundary in the direction of travel, so it does not flicker. Both figures are for the 180 s clock. At other clocks they scale by 180 divided by the clock, and the blend is at most 16%. `src/arena/journey.ts` holds the plan as a pure function of the camera view.
 
 Marks:
 
@@ -442,11 +552,12 @@ Persistent follow: a runner you pick stays followed until you pick another or pr
 
 Reduced motion: with the system setting "reduce motion" on, parallax and moving details stand still and there is no confetti. A change from one place to the next is a cut in one frame, not a sweep. The label still follows position.
 
-Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with one exception: the Christmas sleigh also reads the race clock and the elapsed race time (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
+Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with four exceptions: the blends, the label switch and the snow drift scale with the race clock; the Christmas sleigh and the New Year lion dance read the race clock and the elapsed race time; and the New Year finish burst reads how many runners have finished (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). Under Normal and Christmas the scenery adds no image files. New Year draws its street from image layers and animation sheets ([ADR-015](docs/architecture/adr/ADR-015-new-year-painted-layers-decoded-ahead-animations-as-pure-parts.md)). The roster and its roles stay as described under "Race rules and timing".
 
 ## Further reading
 
 - [ADR-001: framework-free fixed-step race engine](docs/architecture/adr/ADR-001-framework-free-fixed-step-race-engine.md)
 - [ADR-003: arena renderer, strips on demand](docs/architecture/adr/ADR-003-arena-renderer-strips-on-demand.md)
+- [ADR-014: course length follows the clock](docs/architecture/adr/ADR-014-course-length-follows-clock-in-camera-span.md)
 - [context-scan.md](docs/discovery/werewolf-chase/context-scan.md): verified tool versions
 - [Solution Brief](docs/delivery/WI-20261204-01/solution-brief.md): acceptance criteria and assumptions.

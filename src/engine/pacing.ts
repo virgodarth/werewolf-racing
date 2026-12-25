@@ -4,10 +4,10 @@
 //
 // Table: RATIOS[preset][anchor] = base / clock, fitted so the median first finish is 90% of the clock.
 // Regenerate (FAQ Q-13): CALIBRATE=1 pnpm exec vitest run --config vitest.stat.config.ts src/engine/stat/calibrate.stat.test.ts
-// seeds: 2,000,000,000 + i; races per cell: 2,000; tolerance 0.2 points; calibrated: 2026-12-11 (472 s, suspense option D)
+// seeds: 2,000,000,000 + i; races per cell: 2,000; tolerance 0.2 points; calibrated: 2026-12-23 (874 s, seven presets; rows 30 to 300 s reprinted unchanged from 2026-12-11, suspense option D)
 // Rerun whenever a constant in race.ts changes.
 
-export const PRESET_SECONDS: readonly number[] = [30, 60, 90, 120, 180, 300];
+export const PRESET_SECONDS: readonly number[] = [30, 60, 90, 120, 180, 300, 600];
 export const ANCHOR_COUNTS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 50, 75, 100, 150, 200];
 
 export const RATIOS: readonly (readonly number[])[] = [
@@ -17,6 +17,7 @@ export const RATIOS: readonly (readonly number[])[] = [
   [0.900702, 0.905038, 0.907041, 0.908718, 0.909148, 0.910305, 0.911203, 0.911779, 0.912668, 0.913410, 0.914275, 0.915240, 0.916973, 0.918416, 0.919591, 0.920321, 0.921686, 0.922250], // 120 s
   [0.900679, 0.903949, 0.905891, 0.906942, 0.908059, 0.908440, 0.909217, 0.909634, 0.910415, 0.910878, 0.911647, 0.912406, 0.913588, 0.915150, 0.916132, 0.916750, 0.917574, 0.918300], // 180 s
   [0.900000, 0.902867, 0.904468, 0.905526, 0.906128, 0.906791, 0.907163, 0.907434, 0.908042, 0.908691, 0.909040, 0.909643, 0.910722, 0.911704, 0.912490, 0.913042, 0.913743, 0.914164], // 300 s
+  [0.900000, 0.902164, 0.903183, 0.903934, 0.904293, 0.904706, 0.905032, 0.905236, 0.905578, 0.906002, 0.906531, 0.906918, 0.907494, 0.908328, 0.908846, 0.909185, 0.909647, 0.910074], // 600 s
 ];
 
 /** base / clock at preset row `pi`, linear in the runner count between anchors (counts above 200 use 200). */
@@ -34,7 +35,7 @@ function ratioAt(pi: number, runners: number): number {
   return r0 + ((r1 - r0) * (runners - n0)) / (n1 - n0);
 }
 
-/** Base crossing seconds: the ratio linear in clock seconds between presets, the 30 s or 300 s ratio outside them. */
+/** Base crossing seconds: the ratio linear in clock seconds between presets, the 30 s or 600 s ratio outside them. */
 export function baseCrossSeconds(clockSeconds: number, runners: number): number {
   const last = PRESET_SECONDS.length - 1;
   if (clockSeconds <= (PRESET_SECONDS[0] as number)) return ratioAt(0, runners) * clockSeconds;

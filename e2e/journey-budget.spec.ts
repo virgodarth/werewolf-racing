@@ -1,6 +1,6 @@
 // AC-FE-15 b (NFR-42, A-349, A-388; DRV-03): the journey adds no image. WI-20261223-01 AC-FE-13 (NFR-90, NFR-91, DRV-05):
 // the gzipped JavaScript is at most 10,240 B and the gzipped CSS at most 4,096 B over the item's base. WI-20261223-02
-// AC-FE-17 (NFR-105, NFR-133, FR-265): that base is records/budget-base.md's (T-FE-11, version 13's merge); an image added
+// AC-FE-17 (NFR-105, NFR-133, FR-265): that base is records/budget-base.md's (T-FE-11: main after WI-20261223-03, which replaces that item's own base); an image added
 // under public/ or src/ since the merge base fails unless it is New Year art (its role folders, bg/ and anim/), and so does
 // a data:image/ URL in src/ and any plate or mockup file. Node-side: it reads the production build in dist/ that the e2e
 // web server just built.

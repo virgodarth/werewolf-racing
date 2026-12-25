@@ -249,16 +249,27 @@ test('role dense d: the S2 pack at 30%, seed 20261210, 60 s, 1920x1080, longest 
 
 // ---------- seeded races (AC-FE-13, T-FE-15; AC-FE-17 e and NFR-52, T-FE-20) ----------
 
-/** Task 6.a's option D visible tag means at the 60 s preset (task-6a-report.md), for NFR-52's 85% bound. */
-const TASK_6A_MEAN: Record<string, number> = { 'leader 1': 21.8, 'leader 2': 21.6, 'leader 3': 20.9, 'found 1': 24.6, 'found 2': 23.4, 'found 3': 24.1 };
+// WI-20261223-03, NFR-52's baseline: main's visible tag means in these same six 180 s races, measured at 0bb89f6a, before
+// this item (docs/delivery/WI-20261223-03/evidence/nfr-52-main-180s.md). Virgo's ruling of 2026-12-25 ("New 180 s
+// baseline"); the 85% floor is unchanged. It replaces Task 6.a's means, which came from 60 s races.
+const MAIN_180_MEAN: Record<string, number> = {
+  'leader 1': 18.94121134275269,
+  'leader 2': 18.490331491712706,
+  'leader 3': 19.111617312072894,
+  'found 1': 19.682343641932615,
+  'found 2': 18.81945540647198,
+  'found 3': 19.316034465682876,
+};
 
-test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader followed and a found runner followed through search', () => {
+// Virgo's ruling of 2026-12-24 ("Check it at 180 s"): the seeded races run at the 180 s preset, where the course factor is 1.
+// At 60 s the view is now 3x wider by design; NFR-45 and NFR-46 stay gated at 30 s and 60 s in same-speed.spec.ts (tags).
+test.describe('seeded: 3 races of 200 runners at 180 s, 1920x1080, the leader followed and a found runner followed through search', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
   for (const mode of ['leader', 'found'] as const) {
     for (const seed of [1, 2, 3]) {
       test(`seeded ${mode} seed ${seed}: no tag overlap, key tags always shown, at most 50, the followed runner at 35-45%, pans ≤ 400 ms`, async ({ page }) => {
-        test.setTimeout(180_000);
-        await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi`);
+        test.setTimeout(330_000);
+        await page.goto(`arena.html?n=200&seed=${seed}&clock=180&lang=vi`);
         await expect(page.getByTestId('arena-status')).toHaveText('Đang diễn ra', { timeout: 30_000 });
         if (mode === 'found') {
           // 2 s after GO, through the product's search: the runner ranked 5th then (as Task 6.a's find=5)
@@ -287,12 +298,12 @@ test.describe('seeded: 3 races of 200 runners at 60 s, 1920x1080, the leader fol
               requestAnimationFrame(f);
             }),
         );
-        await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 150_000 }).toBeTruthy();
+        await expect.poll(() => page.evaluate(() => (window as unknown as { __arenaPerf?: unknown }).__arenaPerf), { timeout: 300_000 }).toBeTruthy();
         const p = (await page.evaluate(() => (window as unknown as { __arenaPerf: Record<string, number> }).__arenaPerf))!;
         const { max, roleShare } = await sampled;
-        const base = TASK_6A_MEAN[`${mode} ${seed}`] as number;
+        const base = MAIN_180_MEAN[`${mode} ${seed}`] as number;
         console.log(
-          `AC-FE-13/17 seed ${seed} ${mode}: tagCollisionFrames ${p.tagCollisionFrames} keyTagMissingFrames ${p.keyTagMissingFrames} visibleTagsMean ${p.visibleTagsMean} (Task 6.a ${base}, ${((p.visibleTagsMean! / base) * 100).toFixed(1)}%) visibleTagsMax ${max} roleLineShare ${roleShare.toFixed(3)} followedXShare ${p.followedXShare} longestPanMs ${p.longestPanMs} racingFrames ${p.racingFrames}`,
+          `AC-FE-13/17 seed ${seed} ${mode}: tagCollisionFrames ${p.tagCollisionFrames} keyTagMissingFrames ${p.keyTagMissingFrames} visibleTagsMean ${p.visibleTagsMean} (main at 180 s ${base.toFixed(2)}, ${((p.visibleTagsMean! / base) * 100).toFixed(1)}%) visibleTagsMax ${max} roleLineShare ${roleShare.toFixed(3)} followedXShare ${p.followedXShare} longestPanMs ${p.longestPanMs} racingFrames ${p.racingFrames}`,
         );
         expect(p.racingFrames).toBeGreaterThan(0);
         expect(p.tagCollisionFrames).toBe(0); // (a), icons and pointer inside each box

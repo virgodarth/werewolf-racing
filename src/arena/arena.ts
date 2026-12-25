@@ -8,7 +8,7 @@ import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
-import { CameraView, FOLLOW_AT, screenX, viewTarget, type View } from './camera';
+import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
 import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
@@ -20,7 +20,7 @@ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHos
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
-import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
+import { BANDS, partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
 import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
 import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
@@ -74,7 +74,7 @@ export interface ArenaHandle {
   setFlow(flow: ArenaFlow): void;
   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
   showStill(positions: readonly number[] | null): void;
-  /** WI-20261223-02 A-790, FR-280: the still-scenery toggle; every New Year animation takes its still state from the next frame. */
+  /** WI-20261223-02 A-790, FR-280: the still-scenery toggle; every animation of a theme with ornaments takes its still state from the next frame. */
   setStill(on: boolean): void;
   /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
   setTheme(theme: Theme): void;
@@ -294,6 +294,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   /** FR-98: the header's setting, held with 0.5% hysteresis in the direction of travel (A-333). */
   let label: Setting = 0;
   let labelCenter = 0;
+  /** WI-20261223-03 FR-240: the course factor, read once per race at the race change and held for the race (FAQ Q-02). */
+  let k = 1;
   let prevState = '';
   let prevSeed: number | null = null;
   let racingSince: number | null = null;
@@ -333,9 +335,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     finishShownAt: [] as number[],
     /** Ruling (1): the lion dance's place, the finish burst's start (ms since the race's first finish began) and still. */
     market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false, fireworks: 0 },
-    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number }[],
+    shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
+    /** WI-20261223-03: the race's course factor and the leader's position, min(pos(top10[0]), 1), this frame. */
+    k: 1,
+    leaderPos: 0,
     /** performance.now() of the last drawn frame. */
     at: 0,
     ticks: 0,
@@ -370,13 +375,15 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let standinBox: HTMLDivElement | null = null;
   const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean, race: RaceClock) => {
     const travel = trackScroll.at(view, AREA.w);
+    let scroll = travel;
     let ops: LayerOp[] = [];
     layeredView = false;
     if (theme.ornament) {
       const nowKey = settingKey(settingAt(view.center));
       if (nowKey !== lastSetting) nyMark(`setting ${(lastSetting = nowKey)}`);
       layers.setCurrent(nowKey);
-      const r = planLayers(planJourney(view, reduced), planScenery(view, AREA, reduced, travel).scroll, layers.layerSet);
+      scroll = planScenery(view, AREA, reduced, travel).scroll;
+      const r = planLayers(planJourney(view, reduced, k), scroll, layers.layerSet);
       ops = r.ops;
       layeredView = !r.normal;
     }
@@ -404,7 +411,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       t.tilePositionX = -o.x / k;
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
-    const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
+    // RV-fe-1-02, FR-293: the still switch, like reduced motion, draws no confetti and holds the fallback scenery's
+    // people, birds and leaves; only under a theme that has the switch, and never as `reduced`, which steps the scroll
+    const held = stillScenery && !!theme.ornament;
+    const out = drawScenery(scene.scenery, view, reduced, travel, look, held ? 0 : phaseMs, confetti && !held, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
     if (import.meta.env.DEV) {
       // FR-302: the dev-only stand-in's label, a dashed box at the race area's bottom left, while the plate draws
       const label = layeredView ? layers.standinLabel() : null;
@@ -415,7 +425,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (standinBox.textContent !== textNow) standinBox.textContent = textNow;
     }
     // FR-280, A-790: still = reduced motion or the toggle; the race itself runs on
-    drawMarket(ops, travel, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
+    drawMarket(ops, scroll, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
     return out;
   };
 
@@ -426,6 +436,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let dots: Phaser.GameObjects.Graphics | null = null;
   /** FR-262 depths: the sun and clouds over the far sky (and the single far), under the far roofs; parts behind the fence. */
   const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5 } as const;
+  const LION_FALLBACK_DEPTH = -0.4;
   const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames };
   const sheetKey = (bmp: ImageBitmap, frames: number): string => {
     let key = sheetKeys.get(bmp);
@@ -438,7 +449,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     sheetKeys.set(bmp, key);
     return key;
   };
-  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[]) => {
+  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[], depth: number = DEPTH[part]) => {
     const files = layers.sheet(part);
     const pool = sprites.get(part) ?? [];
     sprites.set(part, pool);
@@ -448,7 +459,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const bmp = files[(it.file ?? it.k) % files.length]!; // the anchor's own variant or kind, else by index
         const key = sheetKey(bmp, FRAMES[part] ?? 1);
         const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
-        img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(DEPTH[part]);
+        img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(depth);
         // lanterns swing from the cord top; the rest stand on their anchor
         img.setOrigin(part === 'lion' ? 0 : 0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
         i++;
@@ -459,18 +470,19 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   // FR-285, A-764: in the last setting, the dusk tint over the far sky (under the sun) and the fireworks between the far
   // sky and the far roofs; off on the Normal-scenery fallback (partsFor) and at cut step 10.
   let skyG: { dusk: Phaser.GameObjects.Graphics; bursts: Phaser.GameObjects.Graphics } | null = null;
-  const drawSky = (view: View | null, phaseMs: number, still: boolean) => {
+  const drawSky = (view: View | null, phaseMs: number, still: boolean, scroll: number) => {
     if (!view) return void (skyG?.dusk.clear(), skyG?.bursts.clear());
     skyG ??= { dusk: scene.add.graphics().setDepth(-9.5), bursts: scene.add.graphics().setDepth(-8.3) };
     const { dusk: d, bursts: g } = skyG;
     d.clear();
     g.clear();
-    const tint = dusk(planJourney(view, still));
+    const tint = dusk(planJourney(view, still, k));
     const o = theme.ornament!;
     if (tint) {
-      for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
+      const { top, bottom } = BANDS.far; // strongest at the far sky's top
+      for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
     }
-    const shown = fireworks(view, phaseMs, still, theme.cutStep);
+    const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
     for (const b of shown) {
       const n = b.stage === 'ring' ? 2 : 3;
@@ -481,7 +493,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const ang = (i / 12) * Math.PI * 2;
         for (let j = 1; j <= n; j++) {
           const r = (rr * j) / n;
-          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 2, 2);
+          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 3, 3);
         }
       }
     }
@@ -509,9 +521,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // FR-277: the lion dance from the race clock only; FR-283 step 8 stops it (a gate decision)
     const lion = theme.ornament && parts.lionDance && theme.cutStep < 8 && race.elapsedMs !== null ? lionAt(race.elapsedMs, race.clockSeconds, still) : null;
     const lionX = lion ? (lion.world ? finishX + lion.x : lion.x) : 0;
-    place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : []);
+    // RV-fe-1-03, A-830: the fallback landscape is one opaque drawing at -0.5, so there the troupe goes in front of it,
+    // still behind the track, the bridge's chips and the runners (0 and up)
+    place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : [], layeredView ? DEPTH.lion : LION_FALLBACK_DEPTH);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
-    drawSky(on && parts.fireworks ? view : null, phaseMs, still);
+    drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll);
     if (!f || !theme.ornament) {
       dots?.clear();
       return;
@@ -605,6 +619,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       panStart = null;
       label = 0;
       labelCenter = 0;
+      k = snap.clockSeconds ? courseK(snap.clockSeconds) : 1;
     }
     if (state === 'RACING' && racingSince === null) racingSince = now;
     prevState = state;
@@ -643,13 +658,20 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // RV-FE-S5-02 (Virgo, 2026-12-11): when every place is a random pick the still neither centres on nor draws the
     // finish line; the camera frames the pack as in the race.
     const look = finishLook(still !== null, snap.places);
+    // FR-250, A-690: the FinalStretch zoom waits for the leader (the strip's lane, never the followed runner) at 85%
+    const leaderPos = Math.min(pos(leader), 1);
+    // RV-cr-1-01, RV-cr-3-01 (Virgo, 2026-12-25, "Yes, widen it"): the referee still never frames less than the 180 s
+    // view, so the placed runners stay in it after a long race.
+    const frameK = still === null ? k : Math.max(k, 1);
     const target = look === 'signal'
-      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }).span }
-      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: flow === 'FinalStretch' });
-    const stepped = camera.step(target, followed, dt, reduced);
+      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, frameK).span }
+      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, frameK);
+    const stepped = camera.step(target, followed, dt, reduced, k);
     const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
     trace.view = view;
-    label = shownLabel(label, view.center, Math.sign(view.center - labelCenter));
+    trace.k = k;
+    trace.leaderPos = leaderPos;
+    label = shownLabel(label, view.center, Math.sign(view.center - labelCenter), k);
     labelCenter = view.center;
     trace.followed = followed;
     // FR-27 pan timing for the report: from a change of followed runner until the view centre reaches its target.
@@ -659,7 +681,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       panStart.at = -1;
     }
     const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
-    const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H), scale);
+    const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H, n), scale);
     // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
     // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
     const zoomed = found !== null && found < n ? found : null;
@@ -709,7 +731,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           });
       trace.sleigh = sleigh;
       trace.journey = plan;
-      trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
+      trace.confetti = confetti && !reduced && !(stillScenery && theme.ornament) && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(
@@ -754,8 +776,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         // so a change of animation never shows the placeholder; the placeholder only for a role with nothing resident.
         const shownAnim = residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
         shownStrips.push({ roleId: role.id, anim: shownAnim, msSinceFinishChange: finishChange ? now - since : null });
-        const baseline = footY(d.lane, H);
-        trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane) });
+        const baseline = footY(d.lane, H, n);
+        trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
         if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
@@ -777,7 +799,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
       const figures = pick.drawn.map((d) => {
         const m = movedBy.get(d.lane) as { x: number; bob: number };
-        return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
+        return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H, n), d.scale) };
       });
       const board = overlay.boardRect();
       // Q-08: no crown before GO; on the start line only a found runner carries the triangle.
@@ -796,7 +818,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         roleLines,
         area: AREA_BOX,
         avoid: board ? [board] : [],
-        rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: New Year only
+        rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: only a theme with ornaments
       });
       trace.tags = tags;
 
@@ -841,7 +863,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         if (stats.packSpreadAt90 < 0 && at(leader) >= 0.9) stats.packSpreadAt90 = gap;
       }
 
-      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
+      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H, n), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);
@@ -973,7 +995,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const names = !!(t.locNames || theme.locNames);
       if (!sameArt && theme.ornament && !t.ornament) scene.land.clear();
       theme = t; // A-614: a copy with parts switched off keeps its art, so only the parts change
-      // FR-193; WI-20261223-02 FR-224: New Year's chips on ny.chip
+      // FR-193; WI-20261223-02 FR-224: a theme with ornaments has its chips on ornament.chip
       overlay.setGreeting(t.parts.greeting ? t.greeting : null, t.decorColors?.banner ?? t.ornament?.chip ?? null);
       if (sameArt) return;
       setLoweredTrack(!!t.ornament); // FR-300: the lowered horizon's feet bands, drawing only (BR-60)

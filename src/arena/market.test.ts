@@ -4,8 +4,11 @@ import { forcedOn, PART_KEYS, themeById, type ThemeParts } from '../styles/theme
 import { awningFrame, BANDS2, branchAngle, BurstClock, burstAt, crowdFrame, dusk, FW_KEEP_OUT, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
 import marketSource from './market.ts?raw';
 import { planJourney, settingAt } from './journey';
+import { planScenery } from './scenery';
+import arenaSource from './arena.ts?raw';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
+const { burst: BURST } = themeById('newyear')!.ornament!;
 /** A dense fixture: more anchors of each kind than §4a allows, on a 900 px tile. */
 const anchors = {
   crowd: Array.from({ length: 20 }, (_, i) => ({ x: i * 45, y: 166 })),
@@ -33,9 +36,9 @@ describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
     }
   });
 
-  it('AC-FE-43: motion bounds: lanterns ±6°, branches ±3°, crowd 6 frames and awnings 4, sun at (920, 76) r 18 with alpha 0.85 to 1.0, clouds at y 52 to 72 and ≤ 8 px/s', () => {
-    expect(SUN).toEqual({ x: 920, y: 76, r: 18 });
-    expect(BANDS2.crowdFeet).toBe(166);
+  it('AC-FE-43: motion bounds: lanterns ±6°, branches ±3°, crowd 6 frames and awnings 4, sun at (920, 104) r 18 with alpha 0.85 to 1.0, clouds at y 52 to 100 and ≤ 8 px/s', () => {
+    expect(SUN).toEqual({ x: 920, y: 104, r: 18 });
+    expect(BANDS2.crowdFeet).toBe(201.3);
     for (let t = 0; t < 20_000; t += 37) {
       for (let k = 0; k < 30; k++) {
         expect(Math.abs(lanternAngle(k, t, true))).toBeLessThanOrEqual(6);
@@ -48,13 +51,13 @@ describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
       expect(f.sun!.alpha).toBeGreaterThanOrEqual(0.85);
       expect(f.sun!.alpha).toBeLessThanOrEqual(1);
       expect([f.sun!.x, f.sun!.y]).toEqual([SUN.x, SUN.y]);
-      for (const c of f.clouds) expect(c.y >= 52 && c.y <= 72).toBe(true);
+      for (const c of f.clouds) expect(c.y >= 52 && c.y <= 100).toBe(true);
       for (const p of f.petals) expect(p.y >= 48 && p.y < 610 && (p.size === 2 || p.size === 3)).toBe(true);
-      for (const s of f.sparkles) expect(s.y >= 52 && s.y < 108).toBe(true);
+      for (const s of f.sparkles) expect(s.y >= 52 && s.y < 143).toBe(true);
       // design spec 2.1 positions under the lowered horizon
-      for (const c of f.crowd) expect(c.y).toBe(166);
-      for (const l of f.lanterns) expect(l.y >= 78 && l.y <= 110).toBe(true);
-      for (const a of f.awnings) expect(a.y >= 100 && a.y <= 112).toBe(true);
+      for (const c of f.crowd) expect(c.y).toBe(201.3);
+      for (const l of f.lanterns) expect(l.y >= 113.3 && l.y <= 145.3).toBe(true);
+      for (const a of f.awnings) expect(a.y >= 135.3 && a.y <= 147.3).toBe(true);
     }
     // a cloud drifts at most 8 px/s plus parallax 0.1 of the scroll, held fixed here
     const a = marketFrame(input({ phaseMs: 10_000 })).clouds;
@@ -144,16 +147,16 @@ describe('lion dance (AC-FE-44, FR-277, NFR-138, BR-50, A-774)', () => {
   it('AC-FE-44: under still at world x finish - 520 on frame 0, at any elapsed time', () => {
     for (const e of [0, 9000, 50_000]) expect(lionAt(e, 60, true)).toEqual({ x: LION_STILL_FROM_FINISH, frame: 0, world: true, start: 0 });
     expect(LION_STILL_FROM_FINISH).toBe(-520);
-    expect([LION.w, LION.h, LION.feetY]).toEqual([80, 40, 170]);
+    expect([LION.w, LION.h, LION.feetY]).toEqual([80, 40, 205.3]);
   });
 });
 
 describe('finish burst (AC-FE-45, FR-279, A-775)', () => {
-  it('AC-FE-45: ≤ 60 pieces (40 lì xì, 20 petals) for 1.5 s from the arch at y 175, then none', () => {
+  it('AC-FE-45: ≤ 60 pieces (40 lì xì, 20 petals) for 1.5 s from the arch at the fence line, then none', () => {
     const p = burstAt(0, false, 900)!;
     expect(p).toHaveLength(60);
     expect(p.filter((x) => x.lixi)).toHaveLength(40);
-    for (const x of p) expect([x.x, x.y]).toEqual([900, 175]);
+    for (const x of p) expect([x.x, x.y]).toEqual([900, 210.3]);
     expect(burstAt(1499, false, 900)!.length).toBe(60);
     expect(burstAt(1500, false, 900)).toBeNull();
     expect(burstAt(-1, false, 900)).toBeNull();
@@ -164,7 +167,7 @@ describe('finish burst (AC-FE-45, FR-279, A-775)', () => {
     for (const x of burstAt(t, false, 0)!) {
       const s = t / 1000;
       const vx = x.x / s;
-      const vy = (x.y - 175 - 110 * s * s) / s;
+      const vy = (x.y - 210.3 - 110 * s * s) / s;
       const speed = Math.hypot(vx, vy);
       expect(speed).toBeGreaterThanOrEqual(60 - 1e-6);
       expect(speed).toBeLessThanOrEqual(160 + 1e-6);
@@ -200,48 +203,85 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   const sweep = (fn: (center: number, ph: number) => void) => {
     for (let c = 0.005; c < 1.02; c += 0.0125) for (const ph of [0, 250, 700, 1400, 2600, 3900]) fn(c, ph);
   };
-  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, r 12 to 20 inside y 50 to the roofline 113, 8 px clear of the panel and Top 10, the four colours', () => {
+  /** The travel of a camera that has not zoomed: the view's left edge. */
+  const edge = (center: number, span = 0.05) => planScenery({ center, span }, { x0: 0, y0: 48, w: 1280, h: 608 }, false).scroll;
+  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, r 20 to 28 in the open sky, y 50 to the roofs at 106, 8 px clear of the panel and Top 10, the four colours', () => {
     let seen = 0;
     sweep((center, ph) => {
       for (const still of [false, true]) {
-        const b = fireworks({ center, span: 0.05 }, ph, still, 0);
+        const b = fireworks({ center, span: 0.05 }, ph, still, 0, BURST, edge(center));
         if (settingAt(center) !== 4) expect(b, `${center}`).toEqual([]);
         expect(b.length).toBeLessThanOrEqual(4);
         seen = Math.max(seen, b.length);
         for (const x of b) {
           expect(x.y - x.r).toBeGreaterThanOrEqual(50);
-          expect(x.y + x.r).toBeLessThanOrEqual(113);
-          expect(x.r >= 12 && x.r <= 20).toBe(true);
+          expect(x.y + x.r).toBeLessThanOrEqual(106);
+          expect(x.r >= 20 && x.r <= 28).toBe(true);
           for (const k of FW_KEEP_OUT) expect(Math.hypot(Math.max(k.x0 - x.x, 0, x.x - k.x1), Math.max(k.y0 - x.y, 0, x.y - k.y1))).toBeGreaterThanOrEqual(x.r + 8);
-          expect(['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5']).toContain(x.colour);
+          expect(BURST).toContain(x.colour);
         }
       }
     });
     expect(seen).toBeGreaterThanOrEqual(2); // the panel and Top 10 keep-outs leave 2 or 3 at 1280 px (design spec 2.1)
   });
 
+  it('AC-FE-46: a burst stays where it is in the sky while the camera zooms: its place follows the camera travel, as the far layer does, not the zoom', () => {
+    const at = (span: number, scroll: number) => fireworks({ center: 0.86, span }, 700, true, 0, BURST, scroll).map((b) => [Math.round(b.x * 100), b.y, b.r]);
+    const seen = [3000, 3400, 3800].map((scroll) => {
+      const wide = at(0.15, scroll);
+      for (const span of [0.14, 0.125, 0.105]) expect(at(span, scroll), `span ${span}`).toEqual(wide);
+      return wide.length;
+    });
+    expect(Math.max(...seen)).toBeGreaterThan(0);
+  });
+
+  it('AC-FE-46, AC-FE-47 (RV-fe-4-02): with the still switch on and the camera moving, an open burst moves a quarter of the travel each frame, never in hops', () => {
+    let moved = 0;
+    for (let scroll = 3000; scroll < 3600; scroll += 5) {
+      const next = fireworks({ center: 0.9, span: 0.05 }, 700, true, 0, BURST, scroll + 5);
+      for (const b of fireworks({ center: 0.9, span: 0.05 }, 700, true, 0, BURST, scroll)) {
+        const same = next.find((n) => n.y === b.y && Math.abs(n.x - b.x) < 20);
+        if (!same) continue; // it reached a keep-out box or the edge
+        expect(same.x, `scroll ${scroll}`).toBeCloseTo(b.x - 1.25, 6);
+        moved++;
+      }
+    }
+    expect(moved).toBeGreaterThan(50);
+    // the arena hands the bursts the layers' own scroll, which steps by 64 px under reduced motion only
+    expect(arenaSource).toContain('scroll = planScenery(view, AREA, reduced, travel).scroll;');
+    expect(arenaSource).toContain('planLayers(planJourney(view, reduced, k), scroll, layers.layerSet)');
+    expect(arenaSource).toContain('drawMarket(ops, scroll, phaseMs, reduced || stillScenery,');
+  });
+
+  it('AC-FE-46 (RV-fe-1-06): the colours come from the entry alone: other colours in, other colours drawn', () => {
+    const drawn = new Set<string>();
+    sweep((center, ph) => fireworks({ center, span: 0.05 }, ph, true, 0, ['a', 'b', 'c', 'd'], edge(center)).forEach((x) => drawn.add(x.colour)));
+    expect([...drawn].every((c) => 'abcd'.includes(c)) && drawn.size > 1).toBe(true);
+    expect(marketSource).not.toMatch(/#[0-9A-Fa-f]{6}/);
+  });
+
   it('AC-FE-46: open and still under still; ring, open and fade on a 4 s cycle otherwise; cut step 10 turns them off', () => {
     const stages = new Set<string>();
     sweep((center, ph) => {
-      const s = fireworks({ center, span: 0.05 }, ph, true, 0);
+      const s = fireworks({ center, span: 0.05 }, ph, true, 0, BURST, edge(center));
       expect(s.every((x) => x.stage === 'open')).toBe(true);
-      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0));
-      expect(fireworks({ center, span: 0.05 }, ph, false, 10)).toEqual([]);
+      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0, BURST, edge(center)));
+      expect(fireworks({ center, span: 0.05 }, ph, false, 10, BURST, edge(center))).toEqual([]);
     });
-    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0).forEach((x) => stages.add(x.stage));
+    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0, BURST, edge(0.95)).forEach((x) => stages.add(x.stage));
     expect([...stages].sort()).toEqual(['fade', 'open', 'ring']);
   });
 
-  it('AC-FE-46: the dusk tint is at most 40% at the top of the far sky, 15% at its bottom, and fades in across the blend into the last setting', () => {
-    expect(dusk(planJourney({ center: 0.9, span: 0.05 }, false))).toEqual({ top: 0.4, bottom: 0.15 });
+  it('AC-FE-46: the dusk tint is at most 35% at the top of the far sky, 8% at its bottom, and fades in across the blend into the last setting', () => {
+    expect(dusk(planJourney({ center: 0.9, span: 0.05 }, false))).toEqual({ top: 0.35, bottom: 0.08 });
     expect(dusk(planJourney({ center: 0.5, span: 0.05 }, false))).toBeNull();
     const mid = dusk(planJourney({ center: 0.8, span: 0.05 }, false))!;
     expect(mid.top).toBeGreaterThan(0);
-    expect(mid.top).toBeLessThan(0.4);
+    expect(mid.top).toBeLessThan(0.35);
   });
 
   it('AC-FE-46: pure: the same output for the same inputs', () => {
-    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0)).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0)));
+    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0, BURST, edge(center, 0.08))).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0, BURST, edge(center, 0.08))));
   });
 });
 

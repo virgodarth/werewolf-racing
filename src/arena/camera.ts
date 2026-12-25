@@ -23,17 +23,35 @@ export interface View {
   span: number;
 }
 
-export function viewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }): View {
+/**
+ * WI-20261223-03 FR-240, A-721: the course factor, 180 ÷ clock. The camera's span limits, the blend, the label switch and
+ * the snow drift scale by it, so runners cross the screen at the 180 s speed at every preset. The one place the clock
+ * reaches the camera; kill switch: return 1.
+ */
+export const courseK = (clockSeconds: number): number => 180 / clockSeconds;
+
+/**
+ * FR-250, A-690: the FinalStretch minimum applies only once the flow is FinalStretch and the leader is at 85% or past,
+ * so at short clocks the zoom waits for the leader instead of the time trigger.
+ */
+export const stretchTightens = (flowIsFinalStretch: boolean, leaderPos: number): boolean =>
+  flowIsFinalStretch && (leaderPos > 1 ? 1 : leaderPos) >= 0.85;
+
+/** FR-241: span = max(MIN × k, min(fit × min(1, k), MAX × k)); at k = 1 the version 5 rule. */
+export function viewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }, k = 1): View {
   // Row 39 (Virgo, 2026-12-11, "Follow to the line"): follow the runner until it reaches the line, then hold there.
   const center = input.followedPos > 1 ? 1 : input.followedPos;
-  const min = input.finalStretch ? MIN_SPAN_FINAL : MIN_SPAN;
-  let span = min;
+  let fit = 0;
   for (const p of input.candidatePositions) {
     const q = p > 1 ? 1 : p; // displayed distance is capped at the finish (A-195)
     const need = q < center ? (center - q) / (FOLLOW_AT - SPARE) : (q - center) / (1 - FOLLOW_AT - SPARE);
-    if (need > span) span = need;
+    if (need > fit) fit = need;
   }
-  return { center, span: span > MAX_SPAN ? MAX_SPAN : span };
+  const min = (input.finalStretch ? MIN_SPAN_FINAL : MIN_SPAN) * k;
+  const max = MAX_SPAN * k;
+  const scaled = fit * (k < 1 ? k : 1);
+  const capped = scaled > max ? max : scaled;
+  return { center, span: capped > min ? capped : min };
 }
 
 /** Screen x of a track position: monotone in position, so the span never reorders x. */
@@ -61,7 +79,8 @@ export class CameraView {
     this.pan = null;
   }
 
-  step(target: View, followed: number, dt: number, reduced: boolean): View {
+  /** `courseFactor` (courseK) below 1 shrinks the settle distance with the span, so a Marathon's zoom has no last-frame jump. */
+  step(target: View, followed: number, dt: number, reduced: boolean, courseFactor = 1): View {
     if (!this.started) {
       this.started = true;
       this.followed = followed;
@@ -82,7 +101,7 @@ export class CameraView {
     // RV-FE2-01: an exponential approach, not a tween: a step in the target, even mid-ease, moves at most about 8% of
     // the gap in a 60 Hz frame and is about 95% done in 600 ms (3 time constants); a drifting target is tracked.
     let span = this.view.span + (target.span - this.view.span) * (1 - Math.exp(-dt / SPAN_TAU_MS));
-    if (Math.abs(target.span - span) < SPAN_SNAP) span = target.span;
+    if (Math.abs(target.span - span) < SPAN_SNAP * Math.min(1, courseFactor)) span = target.span;
     this.view = { center, span };
     return this.view;
   }

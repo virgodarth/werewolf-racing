@@ -98,6 +98,20 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
     expect(L.layerSet('s4')?.from).toBe('s4');
   });
 
+  it('AC-FE-41 (RV-fe-1-05): files that arrive while the camera already stands in S5 decode S5, with no further setting change', async () => {
+    const f = fixture(full(['s1', 's2', 's3', 's4', 's5']));
+    let arrive!: () => void;
+    const slow = new Promise<void>((r) => (arrive = r));
+    const L = createLayerLoader(BASE, { ...f.deps, fetch: (async (u: string) => (u.endsWith('.webp') && (await slow), f.deps.fetch(u))) as typeof fetch });
+    const loaded = L.load(NY);
+    await settle();
+    L.setCurrent('s5');
+    arrive();
+    await loaded;
+    expect(L.layerSet('s5')?.from).toBe('s5');
+    expect(L.layerSet('s2')?.from).toBe('s1'); // not wanted there: never decoded
+  });
+
   it('AC-FE-41: at most S1 + current + next resident; an evicted setting shows S1 until decoded again (FAQ Q-03)', async () => {
     const f = fixture(full(['s1', 's2', 's3', 's4', 's5']));
     const L = createLayerLoader(BASE, f.deps);

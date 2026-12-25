@@ -4,7 +4,7 @@
 
 **Why:** Each of the 195 roles needs its own character with 8 frames per animation, and no image route exists on this machine. Virgo chose code-drawn art at the pilot gate on 2026-12-08.
 **What:** This file tells you how the characters are made, checked and re-made, and which rules bind every change.
-**Target:** `check_sprites.py public/art/sprites --totals` reports N distinct characters plus M roles on the placeholder, with N + M = 195 and at most 124.8 MB of WebP, and `theme_gates.py --check` passes on `public/art/themes/christmas` (see [Theme sets](#theme-sets)).
+**Target:** `check_sprites.py public/art/sprites --totals` reports N distinct characters plus M roles on the placeholder, with N + M = 195 and at most 124.8 MB of WebP, and `theme_gates.py --check` passes on `public/art/themes/christmas` and `public/art/themes/newyear` (see [Theme sets](#theme-sets)).
 **Not in scope:** the asset manifest, the loader and the portrait mapping (WI-03), atlas pages and the arena memory budget (WI-02), generating portraits (they are Virgo's cards), and any image model.
 
 The "no image model" rules above and below cover the game's sprites. [Christmas concept sheets](#christmas-concept-sheets) are design references made by an image model, and the game never loads them.
@@ -152,7 +152,7 @@ These rules apply to every concept, rig and anim file (A-92):
 
 ## Theme sets
 
-A theme set is a copy of one role's sprites in another look, at `public/art/themes/<theme>/<id>/` (WI-20261222-01, [ADR-011](../docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)). It holds the same files as a normal set, is made on the same code-drawn route and carries the same disclosure, `code-drawn, no image model`. Never edit `public/art/sprites/` to make one. Christmas has 195 sets: 75 outfits, which follow the role's [concept sheet](#christmas-concept-sheets), and 120 Santa hats.
+A theme set is a copy of one role's sprites in another look, at `public/art/themes/<theme>/<id>/` (WI-20261222-01, [ADR-011](../docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)). It holds the same files as a normal set, is made on the same code-drawn route and carries the same disclosure, `code-drawn, no image model`. Never edit `public/art/sprites/` to make one. New Year sets are kit sets, described under [New Year](#new-year-kit-sets). Christmas has 195 sets: 75 outfits, which follow the role's [concept sheet](#christmas-concept-sheets), and 120 Santa hats.
 
 The role's anim file is normally the normal one, unchanged. A moving part, such as a cape or a coat tail, may add a keyframe (A-544).
 
@@ -222,6 +222,103 @@ D=public/art/themes/christmas
 `--check` reads this checkout's `handoff.md`. Pass `--handoff PATH` when the quotes are in another copy.
 
 These tools are partly Christmas-only. `hat_rig.py` places only the Santa hat, `theme_gates.py` takes its outfit and hat lists from the WI-20261221-02 closing report, and `--expect` reads the Christmas `gates.md` unless you pass `--gates`. Adding the theme to the game is in the [README](../README.md#themes).
+
+### New Year kit sets
+
+A New Year set keeps the role's Normal body and clothes and adds Tết items (WI-20261223-02). All 195 roles are kit roles, code-drawn, no image model. Each set has the four Normal clips plus `celebrate`.
+
+| Piece | Where | Rule |
+|---|---|---|
+| Kit parts | `art/themes/newyear/kit/`: `hw-` headwear, `nk-` neck, `hd-` held, `pt-` pet | One row per role in [`kits.md`](themes/newyear/kits.md). No part covers the face, a signature prop or an identifying detail, and each role shows at least one clearly visible item |
+| Seated mounts | `mounts/mt-lan.svg` (11 roles), `mounts/mt-kieu.svg` (4 roles) | The rider is scaled to 0.75 to 1.00 and stays seated in all five clips |
+| Auras | `aura/au-swirl.svg`, recoloured by faction | 21 roles |
+| Ears | `ears.md`, one row per role with animal or pointed ears | Headwear never hides them: `hat_rig.py` draws the role's own ear shapes again over the hat |
+
+Virgo approves each row on the contact sheet of its gate.
+
+#### Make a kit set
+
+Prerequisites are those of [Make or re-make a role](#make-or-re-make-a-role). `kit_batch.py` builds the rig from the role's row, writes the clips, renders them and packs the set.
+
+```bash
+.venv-art/bin/python tools/art/kit_batch.py --build V001 --work art/work/kits --stage art/work/staging/newyear
+.venv-art/bin/python tools/art/theme_contact.py art/work/staging/newyear --theme newyear --out art/work/contact/newyear/GATE.png
+```
+
+`--propose ID --work DIR` drafts a new row from the Normal rig. `code_anims.py --celebrate` writes the fifth clip, and `--seated` seats a mounted rider.
+
+#### Celebrate and `celebrate.json`
+
+`celebrate` is 8 frames, packed as `<id>/celebrate.webp` (WebP only, at most 4,000 B). The podium plays it for the roles listed in `public/art/themes/newyear/celebrate.json`, a JSON array of role ids. Do not edit that file by hand: it comes from the rows of [`gates.md`](themes/newyear/gates.md) whose Gate cell starts with `celebrate` (for example `celebrate 3`), less their dropped ids.
+
+```bash
+.venv-art/bin/python tools/art/theme_gates.py --theme newyear --celebrate-list public/art/themes/newyear
+```
+
+#### Gate and check
+
+Place a set only after Virgo's own message approves its contact sheet. Add the gate row to `gates.md`, and a second row whose Gate cell starts with `celebrate` for the clips, move the folders to `public/art/themes/newyear/`, add the ids to `index.json` and regenerate `celebrate.json`.
+
+```bash
+D=public/art/themes/newyear
+G=".venv-art/bin/python tools/art/theme_gates.py --theme newyear"
+$G --check $D art/themes/newyear/gates.md
+$G --check-kits $D
+$G --check-unchanged $D
+$G --check-mounts $D
+$G --check-auras $D
+$G --check-occlusion $D
+$G --check-visible $D
+$G --check-ears $D
+$G --celebrate-list --verify $D
+.venv-art/bin/python tools/art/check_sprites.py $D
+```
+
+| Check | Fails when |
+|---|---|
+| `--check` | Folders, `index.json` and `gates.md` differ, a quote is not in `handoff.md`, the role folders exceed the gate's cap row (10,000,000 B), one role's four WebP strips exceed 15,000 B, or a strip adds a colour close to the reserved yellow |
+| `--check-kits` | A set differs from its `kits.md` row |
+| `--check-unchanged` | Something besides kit, mount, aura and uniform scale differs from the Normal rig |
+| `--check-mounts` | A leader has no mount or another role has one, a rider is not seated or is scaled under 0.75, or a strip's feet are off the ground line |
+| `--check-auras` | The aura is on the wrong roles, or its pieces reach too high in front of the body or toward the face |
+| `--check-occlusion` | A part covers the face or a prop, two parts overlap by more than 10%, or the row's Prop column does not match the rig |
+| `--check-visible` | A role shows no clearly visible item, or has fewer than 2 parts (a mount or aura counts) and no Item |
+| `--check-ears` | A listed ear shows less than 90%, the kit stands behind an ear's top half in idle or run, or a wolf or eared role has no row |
+
+The occlusion check has known limits, recorded in `gates.md` with the overlaps Virgo accepted. Look at the contact sheet too.
+
+### New Year layers and animation sheets
+
+The painted scenery is pixel art drawn without an image model. S1 is composed by `tools/art/s1_art.py`, turned into Claude Design artboards by `s1_artboards.py` and exported back to WebP. Only S1 exists; adding it to the game is in the [README](../README.md#add-a-setting).
+
+`STAGE` is a new folder, for example `art/work/staging/bg-s2`. The example draws S2.
+
+1. Prepare the stage. Copy the shipped `bg/` and `anim/`, so the byte limits count everything that ships, and list every shipped setting plus the new one:
+
+   ```bash
+   mkdir -p STAGE
+   cp -R public/art/themes/newyear/bg public/art/themes/newyear/anim STAGE/
+   echo '["s1", "s2"]' > STAGE/bg/index.json
+   ```
+
+2. Write the artboard brief: `.venv-art/bin/python tools/art/layer_prompt.py --asset NAME --setting s2 --out BRIEF.md`. `layer_prompt.py --list` prints the names.
+3. Draw it on an artboard at twice the 1080p size and export the PNG.
+4. Stage it: `.venv-art/bin/python tools/art/layer_export.py --png EXPORT.png --asset NAME --setting s2 --artboard ID --stage STAGE`. This writes the WebP and its `provenance.json` entry (route, artboard, export hash, date). Repeat steps 2 to 4 for `far`, `mid`, `fence` and `near`.
+5. Write `STAGE/bg/s2/anchors.json`: the tile width, and stage positions for the sun, clouds, lanterns, branches, awnings, crowd and lion lane.
+6. Check: `.venv-art/bin/python tools/art/check_layers.py STAGE/bg STAGE/anim`.
+
+Step 6 prints `EXPORTS NOT CHECKED`. `--exports STAGE/exports` compares each export's hash, and needs the original PNG of every file in the stage, the copied files too.
+
+| Limit | Value |
+|---|---|
+| One layer | 4,096 px wide, 250,000 B |
+| All layers; all sheets; both | 2,500,000 B; 1,000,000 B; 3,500,000 B |
+
+The check also fails edges that do not tile, a fence off the track line, too little clear sky behind the fireworks and an anchor out of its band.
+
+**The plate rule.** Virgo's AI-made Tết market picture and mockup are style references only. Never trace them, copy their composition or ship them. `check_layers.py` refuses a layer that looks too close to either, and Virgo judges the rest. The dev server alone shows the plate as a stand-in while S1 is absent.
+
+The four concept sheets under `art/concept-sheets-newyear/` come from an earlier design. They are unused references and never ship.
 
 ## Tết equipment pilot
 

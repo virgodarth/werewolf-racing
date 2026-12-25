@@ -230,7 +230,8 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
         for (const s of listed) settings.get(s)!.listed = true;
         await Promise.all([fetchSheets(g), ...listed.map((s) => fetchSetting(s, g))]);
         if (g !== gen) return;
-        await Promise.all([decodeSetting('s1'), decodeSetting('s2')]);
+        // S1 and S2 at the pick; a camera already further on when slow files arrive gets its own settings (RV-fe-1-05)
+        await Promise.all([...wanted()].map(decodeSetting));
         // FR-302, AC-FE-58: on the dev server only, while no S1 layer is placed, the reference plate stands in
         if (import.meta.env.DEV && !settings.get('s1')!.bitmaps) {
           const m = await import('./standin');

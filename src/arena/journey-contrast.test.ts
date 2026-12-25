@@ -8,6 +8,7 @@ import { COLOR } from './scenery-draw';
 import { deltaE2000 } from '../styles/ciede2000';
 import tokensCss from '../styles/tokens.css?raw';
 import arenaCss from '../styles/arena.css?raw';
+import appCss from '../styles/app.css?raw';
 
 type RGB = [number, number, number];
 const rgb = (c: string | number): RGB => {
@@ -150,7 +151,7 @@ describe('WI-20261223-02 New Year code colours (AC-FE-50, NFR-134, A-778)', () =
   const ny = THEMES.find((t) => t.ornament)!;
   const o = ny.ornament!;
   /** Every colour the New Year code draws: the track, lane lines and specks, the ornaments, the burst and fireworks, the dusk. */
-  const CODE = [ny.colors.road, ny.colors.roadDark, ny.colors.speck, ny.colors.laneLine, o.gold, o.goldDark, o.peach, o.peachDark, o.red, o.ivory, o.outline, o.chip, ...o.burst, o.dusk];
+  const CODE = [ny.colors.road, ny.colors.roadDark, ny.colors.speck, ny.colors.laneLine, o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, ...o.burst, o.dusk];
 
   it('AC-FE-50: the 92% tag plate or the 1 px rim reaches 3:1 against every New Year code colour', () => {
     for (const c of CODE) {
@@ -197,5 +198,27 @@ describe('WI-20261223-01 Christmas Eve parts contrast (AC-FE-09, NFR-92)', () =>
   });
   it('AC-FE-09: the greeting chips\' white text on their plate (the banner green) ≥ 4.5:1', () => {
     for (const t of parted) expect(ratio(WHITE, rgb(t.decorColors!.banner)), t.id).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('the still switch (WI-20261223-02 AC-FE-47, SC 1.4.11, SC 1.4.3, RV-ux-1-02)', () => {
+  const token = (name: string) => rgb(new RegExp(`--${name}: (#[0-9a-f]{6})`, 'i').exec(tokensCss)![1]!);
+  /** A colour the app.css rule for exactly this selector sets, as its token. */
+  const set = (selector: string, prop: string) => {
+    const rules = [...appCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)];
+    const body = rules.filter((m) => m[1]!.split(',').some((x) => x.trim() === selector)).map((m) => m[2]!).join(';');
+    return token(new RegExp(`(?:^|[;\\s])${prop}: (?:[^;]* )?var\\(--(color-[a-z0-9-]+)\\)`).exec(body)![1]!);
+  };
+  const ON = ".still-btn[aria-checked='true']";
+
+  it('AC-FE-47: on is told from off by its fill, 3:1 or more against the bar; its text 4.5:1 on that fill', () => {
+    expect(ratio(set(ON, 'background'), PLATE)).toBeGreaterThanOrEqual(3); // off is transparent: the bar's plate shows
+    expect(ratio(set(ON, 'color'), set(ON, 'background'))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(token('color-plate-2'), PLATE)).toBeLessThan(3); // the first build's fill
+  });
+
+  it('AC-FE-47: focus shows on the filled switch: a ring on the bar and a plate line inside the fill', () => {
+    expect(ratio(set(`${ON}:focus-visible`, 'outline'), PLATE)).toBeGreaterThanOrEqual(3);
+    expect(ratio(set(`${ON}:focus-visible`, 'box-shadow'), set(ON, 'background'))).toBeGreaterThanOrEqual(3);
   });
 });

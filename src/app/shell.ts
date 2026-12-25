@@ -339,6 +339,15 @@ export function startApp(root: HTMLElement): void {
   const run = (cmd: (g: Game) => GameEvent[]) => game && shell?.command(cmd);
   /** Resets the beats for a new deal or race; `rules` from the option (FR-53). */
   const resetBeats = (patch: Partial<Shell['beats']> = {}) => shell && Object.assign(shell.beats, freshBeats(false), patch);
+  /** RV-fe-1-04, RV-fe-2-01: a Try again that succeeded after the deal, held until New race; Race again keeps its strips. */
+  let retried: (() => boolean) | null = null;
+  const applyRetried = () => {
+    const apply = retried;
+    retried = null;
+    if (!apply?.()) return; // none, or a later pick owns the art
+    arena?.resetArt();
+    preload(rosterRoles);
+  };
   const toSetupBeats = () => resetBeats({ rules: options.get().showRules });
   const ctx: AppContext = {
     roles: new Map(),
@@ -428,14 +437,16 @@ export function startApp(root: HTMLElement): void {
       pickTheme: () => applyTheme(),
       retryTheme: () => {
         showNotices({ theme: 'busy' });
-        void retryArtTheme().then((ok) => {
-          if (!ok) return; // onIndexState re-shows the notice (ruling G-04)
-          arena?.resetArt();
-          preload(rosterRoles);
+        void retryArtTheme().then((apply) => {
+          if (!apply) return; // onIndexState re-shows the notice (ruling G-04)
+          retried = apply;
+          // only while no roles are dealt; by the engine's state, since the Reveal's flow is Assembly too (RV-fe-2-01)
+          if (!game || game.snapshot().state === 'SETUP') applyRetried();
         });
       },
       newRace: () => {
         ctx.standings = null;
+        applyRetried();
         toSetupBeats();
         // From the standings the engine is already in SETUP; newRace() then returns [] and the sync shows Rules or Setup.
         run((g) => {

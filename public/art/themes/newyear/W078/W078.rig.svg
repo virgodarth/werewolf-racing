@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140c" data-kit-item="pt-goat" data-rig-scale="0.98" data-kit-parts="hw-khandong none none none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140c" data-kit-item="pt-goat" data-rig-scale="0.98" data-kit-parts="hw-khandong-low none none none">
   <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- W078 Dire Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 1. Bulkiest wolf, spiked collar, broken chain. -->
   <style>.c-out{stroke:#1e140c;stroke-width:1} .c-fur{fill:#6a4429} .c-fur-sh{fill:#482d1a} .c-muzzle{fill:#9a7350} .c-iron{fill:#6f757d} .c-iron-hi{fill:#a3aab3} .c-rust{fill:#8a4a24} .c-eye{fill:#f2d03a} .c-ink{fill:#1e140c}</style>
   <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31.02 37.48">
@@ -15,11 +15,11 @@
         <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-fur c-out" d="M27 15 C27 10.5 30.5 8.5 34.5 9 C38 9.5 40 11.5 40.5 13 L46 14 C47.5 14.5 47.5 17.5 46 18 L40 19.5 C38.5 21 36 21.5 33 21.2 C29.5 20.8 27 18.5 27 15 Z" />
         </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="41" class="c-muzzle" d="M40 17 L46 16.6 L45.6 17.6 L40.4 18.8 Z" />
         </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="39" class="c-fur-sh c-out" d="M29 10.5 L30 6.5 L32.5 9.5 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="42" class="c-fur c-out" d="M32.5 9.2 L34.5 6 L36 9.6 Z" />
-        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="44" class="c-eye" x="37.5" y="12.5" width="1.5" height="1.2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="45" class="c-ink" x="46" y="14.5" width="1.5" height="1.5" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-hw-khandong" data-z="49" transform="translate(32.5 9.7) scale(0.85)">
-    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z" />
-    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="44" class="c-eye" x="37.5" y="12.5" width="1.5" height="1.2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="45" class="c-ink" x="46" y="14.5" width="1.5" height="1.5" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-hw-khandong-low" data-z="49" transform="translate(32 11.2) scale(1.08 0.92)">
+    <path class="c-out" fill="#1d2240" d="M-5.6 0 C-5.8 -1.6 -4.8 -2.4 0 -2.5 C4.8 -2.4 5.8 -1.6 5.6 0 Z" />
+    <path fill="#4a5590" d="M-5 -1.7 L5 -1.7 L5.2 -0.7 L-5.2 -0.7 Z" />
   </g>
-</g></g>
+</g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-ears" data-z="50"><path class="c-fur-sh c-out" d="M29 10.5 L30 6.5 L32.5 9.5 Z" /><path class="c-fur c-out" d="M32.5 9.2 L34.5 6 L36 9.6 Z" /></g></g></g>
       <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="46" class="c-iron c-out" x="27.5" y="19" width="11" height="3" rx="1" />
       </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="47" class="c-iron-hi" d="M29 19 L30 17 L31 19 Z M33 19 L34 17 L35 19 Z M36.5 19 L37.5 17 L38.3 19 Z" />
       </g><g id="chain" data-pivot="31.02 22.78" data-z="48"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-iron c-out" x="30.5" y="22" width="1.5" height="2.5" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-iron c-out" x="30.5" y="25" width="1.5" height="2.5" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-rust c-out" x="30.5" y="28" width="1.5" height="2" /></g></g>

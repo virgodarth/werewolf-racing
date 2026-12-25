@@ -85,7 +85,7 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   card.append(cardHead, cardName, cardRole);
 
   // WI-20261223-02 FR-293, AC-FE-47 (WCAG 2.2.2; design spec 2.1): "Cảnh tĩnh" / "Still scenery", a switch in the top bar
-  // between Stop race and VI/EN, only under a theme with ornaments (New Year); on, every scenery animation stands still
+  // between Stop race and VI/EN, only under a theme with ornaments; on, every scenery animation stands still
   // while the race runs on. Session only. Under reduced motion it shows on and disabled, with the device note (V2-N04).
   let stillOn = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');

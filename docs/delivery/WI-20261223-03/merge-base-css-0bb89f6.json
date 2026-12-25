@@ -1,0 +1,5 @@
+{
+  "ref": "0bb89f6",
+  "gzipBytes": 8360,
+  "method": "vite build (pnpm build) of 0bb89f6 (main after the WI-20261223-01 merge) in a clean scratch copy (git archive 0bb89f6, pnpm install --frozen-lockfile --offline), Node v26.14.0, gzipSync at its default level summed over dist/assets/*.css as e2e/journey-budget.spec.ts does; re-taken 2026-12-24 by FE because the merge base moved from 8f6256a (AC-FE-09)"
+}

@@ -39,14 +39,13 @@ const vi = {
   roster_loading: 'Đang tải dữ liệu vai…',
   webgl_unavailable: 'Trình duyệt này không vẽ được cuộc đua vì không có WebGL. Chia vai bị tắt.',
   fullscreen_unavailable: 'Trình duyệt này không hỗ trợ toàn màn hình.',
-  // WI-20261223-02 A-790, ruling (3): the New Year still-scenery toggle and its reason when reduced motion holds it on
+  // WI-20261223-02 A-790, ruling (3): the still-scenery toggle and its reason when reduced motion holds it on
   still_scenery: 'Cảnh tĩnh',
   still_reduced: 'Thiết bị đang bật giảm chuyển động',
-  // WI-20261223-02 FR-232, FR-284 (design spec 2.1 Setup): the CR-02 and scenery notices
+  // WI-20261223-02 FR-232, FR-284 (design spec 2.1 Setup): the CR-02 notice (the scenery notice's words are the theme entry's)
   theme_notice: 'Không tải được hình chủ đề: nhân vật hiện dáng thường.',
   theme_retry: 'Thử lại',
   theme_retrying: 'Đang thử lại…',
-  scenery_notice: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
   reveal_title: 'Vai đã chia',
   reveal_summary: '{n} người chạy, {r} vai',
   reshuffle: '{k} vai được chia hai lần',
@@ -72,6 +71,8 @@ const vi = {
   rule_random: 'Nếu đồng hồ về 0 mà chưa đủ người về đích, mỗi hạng còn trống được chọn ngẫu nhiên, mọi người chưa có hạng có cơ hội như nhau.',
   continue: 'Tiếp tục',
   preset: '{t} s',
+  preset_marathon: 'Marathon · 10:00', // WI-20261223-03 FR-244, A-680: the 600 s button; "Marathon" is the same in Vietnamese
+  preset_marathon_name: 'Marathon, 10 phút',
   window: 'Người về đích đầu tiên dự kiến sau {a} đến {b} giây',
   fixed_rules: 'Ba giải: nhất, nhì, ba. Tốc độ được canh theo đồng hồ, như nhau cho mọi người.',
   show_rules: 'Hiện thẻ luật chơi khi bắt đầu',
@@ -131,7 +132,6 @@ const en: AppStrings = {
   theme_notice: 'Theme pictures could not load: runners show their normal look.',
   theme_retry: 'Try again',
   theme_retrying: 'Trying again…',
-  scenery_notice: 'Some New Year scenery could not load: a simpler scene shows instead.',
   reveal_title: 'The roles are dealt',
   reveal_summary: '{n} {n|runner|runners}, {r} {r|role|roles}',
   reshuffle: '{k} {k|role|roles} dealt twice',
@@ -157,6 +157,8 @@ const en: AppStrings = {
   rule_random: 'If the clock reaches zero first, each open place goes to a runner picked at random; every runner not yet placed has the same chance.',
   continue: 'Continue',
   preset: '{t} s',
+  preset_marathon: 'Marathon · 10:00',
+  preset_marathon_name: 'Marathon, 10 minutes',
   window: 'First finish expected at {a} to {b} s',
   fixed_rules: 'Three prizes: 1st, 2nd and 3rd. Pace is set by the clock, the same for everyone.',
   show_rules: 'Show the rules card at the start',

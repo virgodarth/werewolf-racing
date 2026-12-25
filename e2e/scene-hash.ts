@@ -9,11 +9,13 @@ import { waitFrames } from './helpers';
 export const VIEWS = { s1: 0.1, s2: 0.3, s3: 0.45, bridge: 0.5, s4: 0.7, s5: 0.9, finish: 0.99 } as const;
 export type ViewName = keyof typeof VIEWS;
 
-export async function openScene(page: Page, query = '', reduced = true): Promise<void> {
+/** `clock`: the race clock in seconds (WI-20261223-03 AC-FE-01: 180 for the same-speed baseline). */
+export async function openScene(page: Page, query = '', reduced = true, clock = 60): Promise<void> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-  await page.goto(`arena.html?n=40&seed=7&clock=60&lang=vi&hold=1${query}`);
+  await page.goto(`arena.html?n=40&seed=7&clock=${clock}&lang=vi&hold=1${query}`);
   await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+  await page.evaluate(async () => void (await document.fonts.ready));
   await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
 }
 
@@ -43,8 +45,8 @@ export async function distinctColours(page: Page, png: Buffer): Promise<number> 
   }, png.toString('base64'));
 }
 
-export async function sceneHashes(page: Page, query = ''): Promise<Record<ViewName, string>> {
-  await openScene(page, query);
+export async function sceneHashes(page: Page, query = '', clock = 60): Promise<Record<ViewName, string>> {
+  await openScene(page, query, true, clock);
   const out = {} as Record<ViewName, string>;
   for (const [name, c] of Object.entries(VIEWS) as [ViewName, number][]) {
     const png = await captureView(page, c);

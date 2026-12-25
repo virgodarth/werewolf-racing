@@ -25,6 +25,14 @@ describe('fill and EN plurals (RV-UX-Sa)', () => {
   });
 });
 
+describe('WI-20261223-03 Marathon preset (AC-FE-06, FR-244, A-680)', () => {
+  it('the 600 s button reads "Marathon · 10:00" in both languages, with a spoken name per language', () => {
+    expect([strings.vi.preset_marathon, strings.en.preset_marathon]).toEqual(['Marathon · 10:00', 'Marathon · 10:00']);
+    expect(strings.vi.preset_marathon_name).toBe('Marathon, 10 phút');
+    expect(strings.en.preset_marathon_name).toBe('Marathon, 10 minutes');
+  });
+});
+
 describe('string table v3 (AC-FE-25 a, e)', () => {
   it('the nine A-158 strings are in place', () => {
     const vi = strings.vi;

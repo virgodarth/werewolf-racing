@@ -1,0 +1,66 @@
+{
+  "ref": "five-lanes",
+  "params": "drawScenery(g, { center, span: 0.05 }, false, 0, \"checker\", 0, false, theme, null, 180); fills keyed colour|x|y|w|h (toFixed 2) in call order, FNV-1a over the keys joined by newlines",
+  "views": {
+    "normal": {
+      "0.1": {
+        "n": 737,
+        "hash": "092f3801"
+      },
+      "0.3": {
+        "n": 755,
+        "hash": "8bb88c81"
+      },
+      "0.45": {
+        "n": 632,
+        "hash": "b5ae50d4"
+      },
+      "0.7": {
+        "n": 1259,
+        "hash": "c4bc168b"
+      },
+      "0.9": {
+        "n": 1258,
+        "hash": "41c32909"
+      },
+      "0.5": {
+        "n": 759,
+        "hash": "a9736f27"
+      },
+      "0.99": {
+        "n": 1541,
+        "hash": "1f00eacf"
+      }
+    },
+    "themed": {
+      "0.1": {
+        "n": 1292,
+        "hash": "3e59f68b"
+      },
+      "0.3": {
+        "n": 1401,
+        "hash": "56751685"
+      },
+      "0.45": {
+        "n": 1102,
+        "hash": "404a37ec"
+      },
+      "0.7": {
+        "n": 1927,
+        "hash": "28f67902"
+      },
+      "0.9": {
+        "n": 1837,
+        "hash": "914f6e73"
+      },
+      "0.5": {
+        "n": 1229,
+        "hash": "2e4ee8ef"
+      },
+      "0.99": {
+        "n": 2132,
+        "hash": "6524f989"
+      }
+    }
+  }
+}

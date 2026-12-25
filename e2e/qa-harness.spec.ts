@@ -26,13 +26,15 @@ for (const seed of [1, 2, 3]) {
   });
 }
 
-// WI-20261210-01 AC-FE-14 a: the harness takes the six presets only; 22 and 900 are refused.
-test('TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300; a clock that is not a preset is refused', async ({ page }) => {
-  for (const q of ['n=1&seed=1&clock=22', 'n=1&seed=1&clock=900', 'n=1&seed=1&clock=45']) {
+// WI-20261210-01 AC-FE-14 a: the harness takes the seven presets only; 22 and 900 are refused.
+// WI-20261223-03 AC-FE-06 (FR-243): 600 s, the Marathon, is a preset; 450 s between presets is refused like 45 s.
+test('TC-Q02 boundaries start: n=1 clock=30, n=200 clock=300, n=200 clock=600; a clock that is not a preset is refused', async ({ page }) => {
+  for (const q of ['n=1&seed=1&clock=22', 'n=1&seed=1&clock=900', 'n=1&seed=1&clock=45', 'n=1&seed=1&clock=450']) {
     await page.goto(`arena.html?${q}&lang=en`);
     await expect(page.getByTestId('harness-status')).toContainText('Not started', { timeout: 30_000 });
+    await expect(page.getByTestId('harness-status')).toContainText('clock: 30, 60, 90, 120, 180, 300 or 600');
   }
-  for (const q of ['n=1&seed=1&clock=30', 'n=200&seed=1&clock=300']) {
+  for (const q of ['n=1&seed=1&clock=30', 'n=200&seed=1&clock=300', 'n=200&seed=1&clock=600']) {
     await page.goto(`arena.html?${q}&lang=en`);
     await expect(status(page)).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('harness-status')).not.toContainText('Not started');

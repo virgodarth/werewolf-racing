@@ -3,10 +3,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toReady } from './app-helpers';
+import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
-import { png, routeLayers, routeRoleIndex } from './layer-fixture';
+import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
 import { execSync } from 'node:child_process';
 import { figureBox, footY, overlapShare, setLoweredTrack } from '../src/arena/draw';
 
@@ -55,6 +55,7 @@ test.describe('still', () => {
     test(`still: under New Year with ${how}, READY and RACING with the camera held at the finish: equal 1 s apart`, async ({ page }) => {
       await routeLayers(page);
       await openScene(page, `&theme=newyear&force=1${query}`, reduced);
+      await sceneryDrawn(page);
       const area = async (at: number | null) => {
         await captureView(page, at);
         const box = (await page.locator('#arena canvas').boundingBox())!;
@@ -76,9 +77,169 @@ test.describe('still', () => {
       const d = await area(null);
       expect(sha256(d), 'RACING').toBe(sha256(c));
       const dir = process.env.EVIDENCE_DIR;
-      if (dir) writeFileSync(join(dir, `arena-newyear-finish-still-${reduced ? 'reduced' : 'toggle'}.png`), c);
+      if (dir) mkdirSync(dir, { recursive: true }), writeFileSync(join(dir, `arena-newyear-finish-still-${reduced ? 'reduced' : 'toggle'}.png`), c);
     });
   }
+});
+
+/** S1's mid layer answers 404 and no other setting is listed: after the 2 s retry the Normal scenery stands in (FR-267). */
+async function routeFallback(page: Page): Promise<void> {
+  await routeLayers(page);
+  await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' })); // stand-ins and LAYER_DIR may list more
+  await page.route('**/art/themes/newyear/bg/s1/mid.webp', (r) => r.fulfill({ status: 404, body: '' }));
+}
+type LayerTrace = { layers: Record<string, { state: string }>; confetti: boolean; market: { lion: { x: number } | null; burstFiredAtMs: number | null; still: boolean } };
+const sceneTrace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as unknown as LayerTrace);
+const onFallback = (page: Page) => expect.poll(async () => (await sceneTrace(page)).layers.s1?.state, { timeout: 15_000 }).toBe('normal');
+
+// RV-fe-1-02 (AC-FE-09, AC-FE-47, FR-293): the still switch, with reduced motion off, also holds the finish confetti after
+// the winner's crossing and the moving people, birds and leaves of the Normal-scenery fallback.
+test.describe('still', () => {
+  /** The race area from stage y 48 to `bottom`: 175 where no runner is, 118 (the arch board, above every head) at the finish. */
+  const above = async (page: Page, at: number | null, bottom = 175) => {
+    await captureView(page, at);
+    const box = (await page.locator('#arena canvas').boundingBox())!;
+    const k = box.height / 720;
+    return page.screenshot({ clip: { x: box.x, y: box.y + 48 * k, width: box.width, height: (bottom - 48) * k } });
+  };
+  for (const [what, fallback] of [['on the image layers', false], ['on the Normal-scenery fallback', true]] as const) {
+    test(`still: ${what} the switch holds the scenery in the race and after the winner's crossing: no confetti, equal 1 s apart; off, it moves`, async ({ page }) => {
+      test.setTimeout(240_000);
+      for (const still of [true, false]) {
+        await (fallback ? routeFallback(page) : routeLayers(page));
+        await page.setViewportSize({ width: 1920, height: 1080 });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        // 12 runners on a 30 s clock: a real crossing decides it (snapshot winner method `finish`)
+        await page.goto(`arena.html?n=12&seed=7&clock=30&lang=vi&hold=1&theme=newyear&force=1${still ? '&still=1' : ''}`);
+        await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+        await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
+        await (fallback ? onFallback(page) : sceneryDrawn(page));
+        await page.evaluate(() => window.__arenaTest!.start!());
+        await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state, { timeout: 15_000 }).toBe('RACING');
+        const race = await above(page, 0.3); // the paddy and its egrets on the fallback; no runner is there yet
+        await page.waitForTimeout(1000);
+        const raceLater = await above(page, null);
+        expect(sha256(raceLater) === sha256(race), `RACING, still ${still}`).toBe(still);
+        await expect.poll(async () => (await sceneTrace(page)).market.burstFiredAtMs, { timeout: 60_000 }).not.toBeNull();
+        await page.waitForTimeout(2_000); // the 1.5 s burst is over
+        const crossed = await above(page, 0.99, 118);
+        expect((await page.evaluate(() => window.__arenaTest!.race())).places[0]?.method, 'the winner crossed').toBe('finish');
+        expect((await sceneTrace(page)).confetti, `confetti, still ${still}`).toBe(!still);
+        await page.waitForTimeout(500);
+        expect(sha256(await above(page, null, 118)) === sha256(crossed), `after the crossing, still ${still}`).toBe(still);
+      }
+    });
+  }
+});
+
+// RV-fe-1-01 (AC-FE-42): with only S1 listed the scenery stays opaque through every setting change, reduced motion off.
+// Under the still switch only the camera moves it, and the far sky hides the canvas, whose bare colour is #241B5E.
+for (const clock of [30, 60]) test(`blend: at ${clock} s with only S1 listed no setting change lets the bare canvas through`, async ({ page }) => {
+  test.setTimeout(120_000);
+  await routeLayers(page);
+  await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' }));
+  await openScene(page, '&theme=newyear&still=1', false, clock);
+  await sceneryDrawn(page);
+  /** The mean blue less red over the sky band (stage y 52 to 90): negative in the sunset sky, +58 on the bare canvas. */
+  const coldness = async (center: number) => {
+    const shot = await captureView(page, center);
+    return page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+      c.drawImage(img, 0, 0);
+      const k = img.height / 720;
+      const d = c.getImageData(0, Math.round(52 * k), img.width, Math.round(38 * k)).data;
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += d[i + 2]! - d[i]!;
+      return s / (d.length / 4);
+    }, shot.toString('base64'));
+  };
+  // the blends are 12% of the course wide at 60 s and 16% at 30 s (WI-20261223-03 FR-247)
+  const plain = await coldness(0.02);
+  expect(plain).toBeLessThan(0);
+  for (const change of [0.2, 0.4, 0.6]) for (const d of [-0.075, -0.05, -0.018, 0, 0.018, 0.05, 0.075]) expect(Math.abs((await coldness(change + d)) - plain), `at ${change + d}`).toBeLessThan(15);
+});
+
+// The market over a whole race once the course's length follows the clock (WI-20261223-03): the scenery stays New Year's,
+// the lion dance passes on the race clock, the finish show and the burst come at the end.
+for (const clock of [30, 60]) test(`course: a ${clock} s race through the market, start to finish`, async ({ page }) => {
+  test.setTimeout(180_000);
+  await routeLayers(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`arena.html?n=200&seed=1&clock=${clock}&lang=vi&theme=newyear`);
+  await sceneryDrawn(page);
+  const dir = process.env.EVIDENCE_DIR;
+  if (dir) mkdirSync(dir, { recursive: true });
+  const run = page.evaluate(
+    (ms) =>
+      new Promise<{ e: number; at: number; lion: number | null; fw: number; burst: number | null; s1: string; k: number }[]>((done) => {
+        const out: { e: number; at: number; lion: number | null; fw: number; burst: number | null; s1: string; k: number }[] = [];
+        const tick = () => {
+          const T = window.__arenaTest!;
+          const r = T.race();
+          const t = T.trace() as unknown as { view: { center: number }; k: number; at: number; layers: Record<string, { state: string }>; market: { lion: { x: number } | null; fireworks: number; burstFiredAtMs: number | null } };
+          if (r.state === 'RACING') out.push({ e: ms - r.remainingMs, at: t.view.center, lion: t.market.lion?.x ?? null, fw: t.market.fireworks, burst: t.market.burstFiredAtMs, s1: t.layers.s1!.state, k: t.k });
+          if (r.state === 'FINISHED' || r.state === 'WINNER_CELEBRATION') return done(out);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    clock * 1000,
+  );
+  if (dir) {
+    for (const [name, at] of [['start', 0.02], ['change', 0.2], ['finish', 0.97]] as const) {
+      await page.waitForFunction((c) => (window.__arenaTest!.trace() as { view: { center: number } }).view.center >= c, at, { timeout: 90_000, polling: 'raf' });
+      await page.screenshot({ path: join(dir, `course-${clock}s-${name}.png`) });
+    }
+  }
+  const f = await run;
+  expect(f.length).toBeGreaterThan(500);
+  expect(new Set(f.map((x) => x.s1))).toEqual(new Set(['approved']));
+  expect(f.at(-1)!.k).toBe(180 / clock);
+  // passes start at 8 + 40k s and last 10 s, inside the clock
+  const lion = f.filter((x) => x.lion !== null).map((x) => x.e);
+  const starts = clock === 60 ? [8_000, 48_000] : [8_000];
+  const during = (from: number) => lion.filter((e) => e >= from - 100 && e <= from + 10_100);
+  expect(lion.length, 'no frame outside the passes').toBe(starts.flatMap(during).length);
+  for (const from of starts) {
+    // each pass is seen from its start to its end, or to the race's end if that comes first (RV-cr-3-05)
+    const seen = during(from);
+    expect(seen.length, `the pass at ${from} ms`).toBeGreaterThan(100);
+    expect(seen[0]!, `the pass at ${from} ms starts`).toBeLessThan(from + 500);
+    expect(seen.at(-1)!, `the pass at ${from} ms ends`).toBeGreaterThan(Math.min(from + 9_500, f.at(-1)!.e - 500));
+  }
+  // the finish show only in the last setting; the burst once the first runner is home
+  expect(f.filter((x) => x.fw > 0).length).toBeGreaterThan(50);
+  expect(f.filter((x) => x.fw > 0 && x.at < 0.8)).toEqual([]);
+  expect(f.at(-1)!.burst, 'the finish burst fired').not.toBeNull();
+});
+
+// RV-fe-1-03 (AC-FE-42, FR-277, A-830): on the Normal-scenery fallback the lion dance is seen, in front of the landscape.
+// Under the still switch the troupe stands at the finish - 520, so two runs differ only by it.
+test('lion-fallback: with S1 failed the lion dance is drawn over the Normal scenery, and only there', async ({ page }) => {
+  test.setTimeout(120_000);
+  await routeFallback(page);
+  const shots: Buffer[] = [];
+  let lionX = 0;
+  for (const off of ['', '&off=lionDance']) {
+    await openScene(page, `&theme=newyear&still=1${off}`, false);
+    await onFallback(page);
+    await page.evaluate(() => window.__arenaTest!.start!());
+    await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state, { timeout: 15_000 }).toBe('RACING');
+    await captureView(page, 0.99);
+    const { lion } = (await sceneTrace(page)).market;
+    if (off) expect(lion).toBeNull();
+    else lionX = lion!.x;
+    const box = (await page.locator('#arena canvas').boundingBox())!;
+    const k = box.width / 1280;
+    const clip = (x: number) => ({ x: box.x + x * k, y: box.y + 132 * k, width: 76 * k, height: 36 * k });
+    shots.push(await page.screenshot({ clip: clip(lionX + 2) }), await page.screenshot({ clip: clip(lionX + 200) }));
+  }
+  expect(lionX).toBeGreaterThan(0);
+  expect(sha256(shots[0]!), 'the lion shows').not.toBe(sha256(shots[2]!));
+  expect(sha256(shots[1]!), 'nothing else changed').toBe(sha256(shots[3]!));
 });
 
 // AC-FE-47 (WCAG 2.2.2, FR-293, design spec 2.1; rulings V2-N04, V3-4, V3-5): the still switch in the race top bar
@@ -137,79 +298,147 @@ test.describe('toggle', () => {
   });
 });
 
-/** Per-pixel transition flags of one frame against the last, summed by 341 x 256 windows every 32 px (in the page). */
+/**
+ * NFR-109's flash scan, in the page. Each pixel keeps its last extreme; a transition is a change of 0.1 luminance (darker
+ * side below 0.8), or of more than 20 on the saturated-red scale, from that extreme in the opposite direction, however many
+ * frames it took, so a pulse that ramps counts like an abrupt one (RV-cr-1-12). Two transitions are a flash. A window (341 x
+ * 256 px, every 32 px) has n flashes in a second when 25% of its pixels each had n in the last 60 frames. That does not ask
+ * them to flash together, so it can only count too many.
+ */
 const FLASH_SCAN = `(() => {
-  const W = 1280, H = 720, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
+  const W = 1280, H = 720, N = W * H, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
   const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const LUT = new Float32Array(256).map((_, i) => lin(i));
   const wins = [];
   for (let y = 0; y + WH <= H; y += STEP) for (let x = 0; x + WW <= W; x += STEP) wins.push([x, y]);
-  let prev = null;
-  const hist = wins.map(() => []);
-  const maxPerSecond = wins.map(() => ({ general: 0, red: 0 }));
   let frames = 0;
-  const sums = (flags) => {
-    const I = new Int32Array((W + 1) * (H + 1));
-    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += flags[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
-    return (x, y) => I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
+  /** count[p]: pixel p's transitions in the last 60 frames. ok(p, darker): whether this change may count. */
+  const track = (limit, ok) => {
+    const lo = new Float32Array(N), hi = new Float32Array(N), dir = new Int8Array(N), count = new Uint8Array(N);
+    const recent = [];
+    const most = wins.map(() => 0);
+    return {
+      most,
+      push(v) {
+        const now = [];
+        for (let p = 0; p < N; p++) {
+          const x = v[p];
+          if (frames === 0) { lo[p] = hi[p] = x; continue; }
+          if (x < lo[p]) lo[p] = x;
+          if (x > hi[p]) hi[p] = x;
+          if (dir[p] !== 1 && x - lo[p] >= limit && ok(p, lo[p])) { dir[p] = 1; hi[p] = x; now.push(p); }
+          else if (dir[p] !== -1 && hi[p] - x >= limit && ok(p, x)) { dir[p] = -1; lo[p] = x; now.push(p); }
+        }
+        for (const p of now) count[p]++;
+        recent.push(now);
+        if (recent.length > 60) for (const p of recent.shift()) count[p]--;
+        // a window's flashes: the largest n for which enough pixels have 2n - 1 transitions or more
+        for (let n = 1; n <= 30; n++) {
+          const I = new Int32Array((W + 1) * (H + 1));
+          let any = 0;
+          for (let y = 0; y < H; y++) {
+            let row = 0;
+            for (let x = 0; x < W; x++) { if (count[y * W + x] >= 2 * n - 1) { row++; any++; } I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; }
+          }
+          if (any < AREA) break;
+          wins.forEach(([x, y], w) => {
+            const s = I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
+            if (s >= AREA && n > most[w]) most[w] = n;
+          });
+        }
+      },
+    };
   };
+  const general = track(0.1, (_p, darker) => darker < 0.8);
+  /** A change counts as red while the pixel is, or was within the last second, a saturated red. */
+  const redAt = new Int32Array(N).fill(-1000);
+  const red = track(20.0001, (p) => frames - redAt[p] < 60);
   window.__flash = {
     async push(b64) {
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-      const cv = new OffscreenCanvas(W, H);
-      const g = cv.getContext('2d');
+      const g = new OffscreenCanvas(W, H).getContext('2d');
       g.drawImage(bmp, 0, 0, W, H);
       const d = g.getImageData(0, 0, W, H).data;
-      const lum = new Float32Array(W * H);
-      const red = new Float32Array(W * H);
-      const sat = new Uint8Array(W * H);
-      for (let i = 0, p = 0; p < W * H; i += 4, p++) {
-        const r = LUT[d[i]], gg = LUT[d[i + 1]], b = LUT[d[i + 2]];
-        lum[p] = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+      const lum = new Float32Array(N), r = new Float32Array(N);
+      for (let i = 0, p = 0; p < N; i += 4, p++) {
+        lum[p] = 0.2126 * LUT[d[i]] + 0.7152 * LUT[d[i + 1]] + 0.0722 * LUT[d[i + 2]];
         const s = d[i] + d[i + 1] + d[i + 2];
-        sat[p] = s > 0 && d[i] / s >= 0.8 ? 1 : 0;
-        red[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
+        if (s > 0 && d[i] / s >= 0.8) redAt[p] = frames;
+        r[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
       }
-      if (prev) {
-        const up = new Uint8Array(W * H), dn = new Uint8Array(W * H), rUp = new Uint8Array(W * H), rDn = new Uint8Array(W * H);
-        for (let p = 0; p < W * H; p++) {
-          const a = prev.lum[p], b = lum[p];
-          if (Math.min(a, b) < 0.8 && Math.abs(b - a) >= 0.1) (b > a ? up : dn)[p] = 1;
-          if ((sat[p] || prev.sat[p]) && Math.abs(red[p] - prev.red[p]) > 20) (red[p] > prev.red[p] ? rUp : rDn)[p] = 1;
-        }
-        const [U, D, RU, RD] = [up, dn, rUp, rDn].map(sums);
-        wins.forEach(([x, y], w) => {
-          const h = hist[w];
-          if (U(x, y) >= AREA) h.push([frames, 'g', 1]);
-          if (D(x, y) >= AREA) h.push([frames, 'g', -1]);
-          if (RU(x, y) >= AREA) h.push([frames, 'r', 1]);
-          if (RD(x, y) >= AREA) h.push([frames, 'r', -1]);
-          while (h.length && h[0][0] <= frames - 60) h.shift();
-          for (const kind of ['g', 'r']) {
-            let flips = 0, last = 0;
-            for (const [, k, dir] of h) if (k === kind) { if (last !== 0 && dir !== last) flips++; last = dir; }
-            const flashes = Math.ceil(flips / 2);
-            const m = maxPerSecond[w];
-            if (kind === 'g') m.general = Math.max(m.general, flashes); else m.red = Math.max(m.red, flashes);
-          }
-        });
-      }
-      prev = { lum, red, sat };
+      general.push(lum);
+      red.push(r);
       frames++;
       bmp.close();
     },
-    result() {
-      const over = maxPerSecond.filter((m) => m.general > 3 || m.red > 3).length;
-      const max = maxPerSecond.reduce((a, m) => ({ general: Math.max(a.general, m.general), red: Math.max(a.red, m.red) }), { general: 0, red: 0 });
-      return { frames, windows: wins.length, over, max };
-    },
+    result: () => ({
+      frames,
+      windows: wins.length,
+      over: wins.filter((_, w) => general.most[w] > 3 || red.most[w] > 3).length,
+      max: { general: Math.max(...general.most), red: Math.max(...red.most) },
+    }),
   };
 })()`;
 
+type FlashResult = { frames: number; windows: number; over: number; max: { general: number; red: number } };
+// RV-cr-1-12: the scan's own check, on plain colour frames: pulses it must fail and changes it must let pass.
+/** The opening of each perf report: what, target, result, and the commit with the state of the app and test files. */
+const opening = (title: string, measured: string, target: string, result: string): string[] => {
+  const git = (cmd: string) => execSync(`git ${cmd}`).toString().trim();
+  const dirty = git('status --porcelain -- src public e2e index.html') !== '';
+  return [
+    `# ${title}`, '',
+    `- **Measured:** ${measured}`,
+    `- **Target:** ${target}`,
+    `- **Result:** ${result}`,
+    `- **Commit:** \`${git('rev-parse --short HEAD')}\`, ${dirty ? 'with uncommitted changes in the app or test files' : 'app and test files clean'}, ${new Date().toISOString().slice(0, 10)}`,
+    '',
+  ];
+};
+/** "seed 1 passed, seed 2 missed", from each seed's verdict. */
+const perSeed = (ok: Record<number, boolean>): string => Object.entries(ok).map(([seed, pass]) => `seed ${seed} ${pass ? 'passed' : '**missed**'}`).join(', ');
+
+test('flash-scan: a pulse that ramps over 6 frames fails like an abrupt one; a slow pulse, a faint one and one fade pass', async ({ page }) => {
+  test.setTimeout(300_000);
+  /** 90 frames; `level(f)` 0 to 1 is the linear luminance (or the red share) of the whole 1280 x 720 frame. */
+  const scan = async (level: (f: number) => number, colour: 'grey' | 'red' = 'grey'): Promise<FlashResult> => {
+    await page.goto('about:blank');
+    await page.evaluate(FLASH_SCAN);
+    const levels = Array.from({ length: 90 }, (_, f) => level(f));
+    return page.evaluate(
+      async ([ls, c]) => {
+        const flash = (window as unknown as { __flash: { push(b: string): Promise<void>; result(): FlashResult } }).__flash;
+        const cv = new OffscreenCanvas(1280, 720);
+        const g = cv.getContext('2d')!;
+        for (const l of ls) {
+          const v = Math.round(255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055));
+          g.fillStyle = c === 'red' ? `rgb(${v},0,0)` : `rgb(${v},${v},${v})`;
+          g.fillRect(0, 0, 1280, 720);
+          const bytes = new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer());
+          await flash.push(btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')));
+        }
+        return flash.result();
+      },
+      [levels, colour] as const,
+    );
+  };
+  /** Up over `n` frames and down over `n`, to `top`: 60 / 2n pulses a second. */
+  const ramp = (n: number, top: number) => (f: number) => top * (1 - Math.abs((f % (2 * n)) - n) / n);
+  const abrupt = await scan((f) => (Math.floor(f / 6) % 2 ? 0.3 : 0));
+  expect(abrupt.max.general, 'abrupt, 5 a second').toBeGreaterThan(3);
+  const ramped = await scan(ramp(6, 0.3)); // 0.05 a frame: no two frames in a row differ by 0.1
+  expect(ramped.max.general, 'ramped over 6 frames, 5 a second').toBeGreaterThan(3);
+  expect(ramped.over).toBe(ramped.windows);
+  expect((await scan(ramp(6, 0.5), 'red')).max.red, 'saturated red, ramped, 5 a second').toBeGreaterThan(3);
+  expect((await scan(ramp(15, 0.3))).over, '2 a second').toBe(0);
+  expect((await scan(ramp(6, 0.08))).max.general, 'under 0.1').toBe(0);
+  expect((await scan((f) => 0.7 * (f / 90))).max.general, 'one fade up').toBeLessThanOrEqual(1);
+});
+
 // AC-FE-46 (NFR-139, A-695): the harness with every New Year switch on (force=1) at phasestep=1, reduced motion off,
 // 1280 x 720; 3,600 frames at the finish at a phase stepped by 1000/60 ms, each screenshotted and scanned in the page by
-// NFR-109's rule. Layers from LAYER_DIR when set, else flat stand-ins (the bursts are what flash).
+// NFR-109's rule, on the placed art (LAYER_DIR when set).
 test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more than 3 general or red flashes in any 1 s', async ({ page }) => {
   const FRAMES = Number(process.env.FLASH_FRAMES ?? 3600);
   test.setTimeout(FRAMES * 400 + 120_000);
@@ -218,6 +447,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=newyear&force=1&phasestep=1');
   await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+  await sceneryDrawn(page);
   await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
   const lines: string[] = [];
   let over = 0;
@@ -234,7 +464,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
       burstFrames += (await page.evaluate(() => (window.__arenaTest!.trace() as { market: { fireworks: number } }).market.fireworks)) > 0 ? 1 : 0;
     }
     expect(burstFrames, 'bursts were drawn in the scanned frames').toBeGreaterThan(0);
-    const r = await page.evaluate(() => (window as unknown as { __flash: { result(): { frames: number; windows: number; over: number; max: { general: number; red: number } } } }).__flash.result());
+    const r = await page.evaluate(() => (window as unknown as { __flash: { result(): FlashResult } }).__flash.result());
     expect(r.frames).toBe(FRAMES);
     over += r.over;
     lines.push(`| ${name} | ${center} | ${r.frames} | ${r.windows} | ${r.max.general} | ${r.max.red} | ${r.over} |`);
@@ -244,15 +474,17 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
   writeFileSync(
     join(dir, 'flash-v2.md'),
     [
-      '# Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
-      '',
-      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${source === 'LAYER_DIR' ? `LAYER_DIR \`${process.env.LAYER_DIR}\`` : 'flat generated stand-ins (no LAYER_DIR staged yet; the fireworks, which are what could flash, are the shipped code)'}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
+      ...opening(
+        'Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
+        `flashes on screen at the finish under New Year, over ${FRAMES} frames.`,
+        'at most 3 general and 3 red flashes in any 1 s in any window, so 0 windows over 3; bursts must be drawn in the frames.',
+        `${over === 0 ? 'passed' : '**missed**'}: ${over} windows over 3, bursts drawn in ${burstFrames} of ${FRAMES} frames. One seed (7), one view.`,
+      ),
+      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${sourceText(source)}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 from the pixel's last extreme, over any number of frames, with the darker side below 0.8 (or a saturated-red change over 20). A flash is a pair of opposing transitions. A window's flashes in a 60-frame span: as many as at least 25% of its pixels each had, together or not, so the count can only be too high. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
       '',
       '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
       '|---|---|---|---|---|---|---|',
       ...lines,
-      '',
-      `Frames with at least one burst drawn: ${burstFrames} of ${FRAMES}.`,
       '',
       `windows over 3: ${over}`,
       '',
@@ -272,15 +504,20 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
     for (const seed of [1, 2, 3]) {
       await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=${theme}`);
       await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      if (theme === 'newyear') await sceneryDrawn(page);
       await page.waitForFunction(() => Math.max(...window.__arenaTest!.race().positions) >= 0.1, null, { timeout: 60_000, polling: 'raf' });
       // ten consecutive frames from 10% on, averaged
       const samples: { drawn: number; share: number; spanPx: number; spread: number }[] = [];
       for (let i = 0; i < 10; i++) {
         await waitFrames(page, 1);
-        const t = await page.evaluate(() => ({ shown: (window.__arenaTest!.trace() as { shown: { lane: number; x: number; scale: number }[] }).shown, positions: window.__arenaTest!.race().positions }));
+        const t = await page.evaluate(() => ({ shown: (window.__arenaTest!.trace() as { shown: { lane: number; x: number; scale: number; footY: number }[] }).shown, positions: window.__arenaTest!.race().positions }));
+        // measured from the feet the arena drew; draw.ts's own rule for the theme must agree (RV-cr-1-16)
+        const boxes = t.shown.map((s) => figureBox(s.x, s.footY, s.scale));
         setLoweredTrack(theme === 'newyear');
-        const boxes = t.shown.map((s) => figureBox(s.x, footY(s.lane, 720), s.scale));
+        const rule = t.shown.map((s) => footY(s.lane, 720, 200));
         setLoweredTrack(false);
+        expect(t.shown.map((s) => s.footY), `${theme} seed ${seed}: the drawn feet`).toEqual(rule);
+        expect(rule).not.toEqual(theme === 'newyear' ? t.shown.map((s) => footY(s.lane, 720, 200)) : []);
         const packed = boxes.filter((b, i) => boxes.some((o, j) => j !== i && overlapShare(b, o) > 0.5)).length;
         const xs = t.shown.map((s) => s.x);
         samples.push({ drawn: boxes.length, share: boxes.length ? packed / boxes.length : 0, spanPx: Math.max(...xs) - Math.min(...xs), spread: Math.max(...t.positions) - Math.min(...t.positions) });
@@ -289,7 +526,6 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
       rows.push({ theme, seed, drawn: mean('drawn'), share: mean('share'), spanPx: mean('spanPx'), spread: mean('spread') });
     }
   }
-  const sha = execSync('git rev-parse --short HEAD').toString().trim();
   const share = (theme: string, seed: number) => rows.find((r) => r.theme === theme && r.seed === seed)!.share;
   const ratio = [1, 2, 3].map((s) => share('newyear', s) / share('normal', s));
   const dir = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
@@ -297,18 +533,26 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
   // a recorded decision (Virgo's quote) is kept when the figures are written again
   const before = existsSync(join(dir, 'pack-overlap.md')) ? readFileSync(join(dir, 'pack-overlap.md'), 'utf8') : '';
   const decision = before.includes('**Decision') ? `\n${before.slice(before.indexOf('**Decision')).trimEnd()}\n` : '';
+  const pct = ratio.map((x) => (x * 100).toFixed(1));
+  const figures = `${pct[0]}, ${pct[1]} and ${pct[2]}%`;
+  // Virgo, 2026-12-25: "Accept for 30 Dec" for 91.8, 91.9 and 99.6%, and results within 1 point of them; worse goes back to him
+  const accepted = [92.8, 92.9, 100.6].every((most, i) => Number(pct[i]) <= most);
   writeFileSync(
     join(dir, 'pack-overlap.md'),
     [
-      '# Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
-      '',
-      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the arena's feet) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
+      ...opening(
+        'Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
+        'how many runners cover each other near the start, under New Year as a share of Normal.',
+        'at most 90% of Normal on each seed (Q-210).',
+        `${perSeed(Object.fromEntries(ratio.map((x, i) => [i + 1, x <= 0.9])))}: ${figures}. ${ratio.every((x) => x <= 0.9) ? 'The target is met.' : `**The 90% target is missed.** ${accepted ? 'Virgo accepted this: no seed is more than 1 point worse than the figures he saw (see Decision below).' : '**More than 1 point worse than the figures Virgo accepted: take it back to him.**'}`}`,
+      ),
+      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`): the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the feet the arena drew, from its trace) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
       '',
       '| Theme | Seed | Drawn | Overlap share | Span (stage px) | Field spread |',
       '|---|---|---|---|---|---|',
       ...rows.map((r) => `| ${r.theme} | ${r.seed} | ${r.drawn.toFixed(1)} | ${(r.share * 100).toFixed(1)}% | ${r.spanPx.toFixed(0)} | ${r.spread.toFixed(3)} |`),
       '',
-      `New Year / Normal: ${ratio.map((x, i) => `seed ${i + 1} ${(x * 100).toFixed(1)}%`).join(', ')}. Target: at most 90% on each seed (Q-210); a miss goes to Virgo at the kit pilot gate and nothing else changes to meet it (A-850).`,
+      'A miss goes to Virgo, and nothing else changes to meet the target (A-850).',
       decision,
     ].join('\n'),
   );
@@ -477,16 +721,17 @@ test.describe('race-ui', () => {
 });
 
 // AC-FE-60 (NFR-154, Q-211): a plain New Year race on the app page, no routing, 200 runners, seeds 1 to 3: at least 195
-// distinct roles dealt (read from the Reveal cards), no role on more than 2 runners, and 195 distinct run strips loaded
-// for the race, one per role.
+// distinct roles dealt (read from the Reveal cards), no role on more than 2 runners, and each role's own New Year run strip
+// answered ok with no role falling back to its Normal strips (RV-cr-1-15).
 test.describe('distinct', () => {
   for (const seed of [1, 2, 3]) {
-    test(`distinct: seed ${seed}: 195 roles dealt, at most 2 runners per role, 195 distinct run strips`, async ({ page }) => {
+    test(`distinct: seed ${seed}: 195 roles dealt, at most 2 runners per role, 195 distinct New Year run strips, none from Normal`, async ({ page }) => {
       test.setTimeout(120_000);
       const runs = new Set<string>();
-      page.on('request', (r) => {
-        const m = /\/art\/(?:sprites|themes\/[^/]+)\/([A-Z0-9]+)\/run\.webp$/.exec(new URL(r.url()).pathname);
-        if (m) runs.add(m[1]!);
+      const normal = new Set<string>();
+      page.on('response', (r) => {
+        const m = /\/art\/(sprites|themes\/newyear)\/([A-Z0-9]+)\/run\.webp$/.exec(new URL(r.url()).pathname);
+        if (m && r.ok()) (m[1] === 'sprites' ? normal : runs).add(m[2]!);
       });
       await openApp(page, { today: '2027-01-10', query: `?seed=${seed}` });
       await expect(page.locator('#setup-theme')).toHaveValue('newyear');
@@ -500,6 +745,12 @@ test.describe('distinct', () => {
       expect(counts.size).toBeGreaterThanOrEqual(195);
       expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
       await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear', { timeout: 60_000 });
+      // the dealt roles, by the names on their cards, each draw from their own New Year strip
+      const roster = (JSON.parse(readFileSync('docs/discovery/werewolf-chase/role-roster-195.json', 'utf8')) as { roles: { id: string; name_vi: string }[] }).roles;
+      const dealt = roster.filter((r) => counts.has(r.name_vi)).map((r) => r.id);
+      expect(dealt).toHaveLength(counts.size);
+      expect(dealt.filter((id) => !runs.has(id)), 'dealt roles without a New Year run strip').toEqual([]);
+      expect([...normal], 'roles that fell back to Normal strips').toEqual([]);
       expect(runs.size).toBe(195);
     });
   }
@@ -549,7 +800,7 @@ test.describe('gate', () => {
       await page.locator('.stretch-panel').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
       await page.screenshot({ path: join(GATE, `final-stretch-panel-${lang}.png`) });
     }
-    writeFileSync(join(GATE, 'README.md'), `# Background gate pack (AC-FE-12)\n\nWritten by e2e/theme-newyear.spec.ts (\`gate\`) at ${execSync('git rev-parse --short HEAD').toString().trim()}. Layers and sheets: ${source === 'LAYER_DIR' ? process.env.LAYER_DIR : 'generated stand-ins (no LAYER_DIR)'}. Stills: the harness, 200 runners, every switch on (force=1), taken as the leader reaches each setting; final-stretch-panel-*.png from the app page. capture-*/: 10 s of one part at a time (only=<part>), video by Playwright (about 25 fps), plus a still.\n`);
+    writeFileSync(join(GATE, 'README.md'), `# Background gate pack (AC-FE-12)\n\nWritten by e2e/theme-newyear.spec.ts (\`gate\`) at ${execSync('git rev-parse --short HEAD').toString().trim()}. Layers and sheets: ${sourceText(source)}. Stills: the harness, 200 runners, every switch on (force=1), taken as the leader reaches each setting; final-stretch-panel-*.png from the app page. capture-*/: 10 s of one part at a time (only=<part>), video by Playwright (about 25 fps), plus a still.\n`);
   });
 
   test('gate: capture-ui-in: the FinalStretch panel animating in on the app page (CSS, uiIn)', async ({ browser }) => {
@@ -625,6 +876,7 @@ test.describe('greeting', () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('arena.html?n=40&seed=7&clock=60&lang=en&hold=1&theme=newyear');
     await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    await sceneryDrawn(page);
     const chips = page.getByTestId('greeting-chip');
     for (const v of [0.25, 0.75]) {
       await page.evaluate((c) => window.__arenaTest!.viewAt(c), v);
@@ -670,10 +922,11 @@ test.describe('greeting', () => {
 // of RACING in the harness: 0 samples with a chip shown over an obstacle, each chip shown in ≥ 90% of its clear samples.
 test('visibility: New Year greeting chips never show over an obstacle and show in ≥ 90% of samples clear of panels', async ({ page }) => {
   test.setTimeout(1_200_000);
-  await routeLayers(page);
+  const source = await routeLayers(page);
   await routeRoleIndex(page);
   const meets = (a: NyGreeting['box'], b: NyGreeting['box']) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   const rows: string[] = [];
+  const ok: Record<number, boolean> = {};
   let overlapsTotal = 0;
   for (const seed of [1, 2, 3]) {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -681,6 +934,7 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
     await page.clock.pauseAt(1000);
     await page.goto(`arena.html?hold=1&n=200&clock=60&lang=en&theme=newyear&seed=${seed}`);
     await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    await sceneryDrawn(page);
     await page.evaluate(() => window.__arenaTest!.start!());
     while ((await page.evaluate(() => window.__arenaTest!.race().state)) !== 'RACING') await page.clock.runFor(100);
     const clear: Record<string, number> = { b25: 0, b75: 0, finish: 0 };
@@ -711,8 +965,10 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
     }
     expect(samples, `seed ${seed}: RACING sampled`).toBeGreaterThan(300);
     overlapsTotal += overShown;
+    ok[seed] = overShown === 0 && ['b25', 'b75', 'finish'].every((w) => shown[w]! / clear[w]! >= 0.9);
     for (const w of ['b25', 'b75', 'finish']) {
-      const share = clear[w]! ? shown[w]! / clear[w]! : 1;
+      expect(clear[w], `seed ${seed} ${w}: samples with the chip's board clear`).toBeGreaterThan(0); // RV-cr-1-17: no chip is no pass
+      const share = shown[w]! / clear[w]!;
       rows.push(`| ${seed} | ${w} | ${samples} | ${clear[w]} | ${shown[w]} | ${(share * 100).toFixed(1)}% | ${overShown} |`);
       expect.soft(share, `seed ${seed} ${w}: ${shown[w]} of ${clear[w]}`).toBeGreaterThanOrEqual(0.9);
     }
@@ -720,10 +976,14 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
   }
   const out = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
   mkdirSync(out, { recursive: true });
-  const head = execSync('git rev-parse --short HEAD').toString().trim();
   writeFileSync(
     join(out, 'greeting-visibility.md'),
-    `# Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`) at commit \`${head}\`: harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (layers as routed by \`e2e/layer-fixture.ts\`) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. A chip whose board was never clear in a seed counts as 100%.\n`,
+    `${opening(
+      'Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)',
+      'whether the three "Happy New Year" chips show whenever they have room and never cover anything.',
+      'on each seed, every chip shown in at least 90% of its clear samples, and 0 samples with a chip over an obstacle.',
+      `${perSeed(ok)}; ${overlapsTotal} samples with a chip over an obstacle.`,
+    ).join('\n')}\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`): harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (${sourceText(source)}) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nEvery chip had clear samples in every seed (the case fails otherwise).\n`,
   );
 });
 
@@ -778,6 +1038,76 @@ test.describe('cr02', () => {
     expect(await namesHeight(page)).toBe('170px');
   });
 
+  /** Setup with the CR-02 notice, Try again pressed and its read held until `release`; V001 is then listed. */
+  const heldRetry = async (page: Page) => {
+    await routeLayers(page);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let reads = 0;
+    await page.route('**/art/themes/newyear/index.json', async (r) => {
+      if (++reads <= 2) return r.fulfill({ status: 404, body: '' });
+      await gate;
+      return r.fulfill({ status: 200, contentType: 'application/json', body: '["V001"]' });
+    });
+    await page.route('**/art/themes/newyear/V001/*.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(`public/art/sprites/V001/${new URL(r.request().url()).pathname.split('/').pop()}`) }));
+    await openApp(page, { today: '2027-01-10', query: '?seed=3' });
+    await page.getByTestId('theme-notice-retry').click();
+    await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear', { timeout: 60_000 }); // the normal strips
+    const strips: string[] = [];
+    page.on('request', (r) => /\/(idle|run|victory|defeat)\.webp$/.test(r.url()) && strips.push(new URL(r.url()).pathname));
+    return {
+      strips,
+      reads: () => reads,
+      /** Lets the read answer; 2 s later no preload has started: the strips in memory are kept. */
+      async answerHeld(where: string) {
+        strips.length = 0;
+        const answered = page.waitForResponse('**/art/themes/newyear/index.json');
+        release();
+        await answered;
+        await page.waitForTimeout(2_000);
+        await expect(page.locator('#app'), where).toHaveAttribute('data-strips-ready', 'newyear');
+        expect(strips, where).toEqual([]);
+      },
+      /** New race: Setup, with the theme's strips loading and no notice. */
+      async newRace() {
+        strips.length = 0;
+        await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+        await flowIs(page, /Rules|Assembly/, 10_000);
+        await expect.poll(() => strips.filter((u) => u.includes('/themes/newyear/V001/')).length, { timeout: 20_000 }).toBeGreaterThan(0);
+        await expect(page.getByTestId('theme-notice')).toHaveCount(0);
+        expect(reads).toBe(3);
+      },
+    };
+  };
+
+  test('cr02: a Try again that succeeds on Reveal keeps the strips of the dealt race; New race takes the theme art (RV-fe-2-01)', async ({ page }) => {
+    test.setTimeout(120_000);
+    const held = await heldRetry(page);
+    await toReveal(page, names(8), 30);
+    await held.answerHeld('on Reveal');
+    await toLineButton(page).click();
+    await flowIs(page, 'Ready', 10_000);
+    await held.newRace();
+  });
+
+  test('cr02: a Try again that succeeds in the race leaves the strips alone, and so does Race again; New race takes the theme art (RV-fe-1-04, RV-fe-2-01)', async ({ page }) => {
+    test.setTimeout(150_000);
+    const held = await heldRetry(page);
+    await toReady(page, names(8), 30);
+    await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
+    await flowIs(page, 'Racing', 10_000);
+    await held.answerHeld('in the race');
+    await skipWhenOffered(page);
+    await flowIs(page, 'Podium', 40_000);
+    held.strips.length = 0; // the podium reads its own three
+    await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+    await flowIs(page, 'Ready', 10_000);
+    await page.waitForTimeout(2_000);
+    await expect(page.locator('#app'), 'Race again').toHaveAttribute('data-strips-ready', 'newyear');
+    expect(held.strips, 'Race again').toEqual([]);
+    await held.newRace();
+  });
+
   test('cr02: never under Normal; a pick of Normal clears the notice', async ({ page }) => {
     await routeLayers(page);
     await indexRoute(page, () => 'fail');
@@ -814,6 +1144,9 @@ test.describe('scenery-notice', () => {
     await expect(line).toBeVisible({ timeout: 15_000 });
     expect(await page.locator('.theme-notices > *').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid))).toEqual(['theme-notice', 'scenery-notice']);
     expect(await namesHeight(page)).toBe('85px');
+    // RV-ux-1-04: Deal and its 5 px focus ring end inside the form, with no scrolling
+    const cut = await page.locator('.setup-form').evaluate((f) => f.getBoundingClientRect().bottom - f.querySelector('.deal-row .btn-primary')!.getBoundingClientRect().bottom);
+    expect(cut, 'room under Deal').toBeGreaterThanOrEqual(5);
     await evidence(page, 'setup-newyear-both-notices-vi');
   });
 });
@@ -854,7 +1187,8 @@ test.describe('celebrate', () => {
     release();
     await expect(pose(page)).toHaveAttribute('data-clip', 'celebrate');
     await expect(pose(page)).toHaveAttribute('data-frame', /[1-7]/); // it animates
-    expect(await pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
+    // the clip is named when its strip is ready and drawn on the next frame, so the pixel is polled
+    await expect.poll(() => pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
     expect(await page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'idle', 'idle']);
     expect(asked.filter((a) => a.endsWith('.webp')).length).toBeLessThanOrEqual(3);
     expect(asked.filter((a) => a.endsWith('.json'))).toHaveLength(1);
@@ -885,7 +1219,8 @@ test.describe('celebrate', () => {
 });
 
 // AC-FE-15 (T-FE-15, NFR-100, NFR-101): under Normal and Christmas there is no still toggle and nothing asks for New
-// Year's layers, sheets or lists. The hashes are compared by theme-records, theme-landscape and theme-screens.spec.ts.
+// Year's layers, sheets or lists. This alone is not AC-FE-15's merge check: the
+// pictures are compared by theme-records, theme-landscape and theme-screens.spec.ts (records/budget-base.md).
 for (const [theme, today] of [['normal', '2027-02-21'], ['christmas', '2026-12-20']] as const) {
   test(`unchanged: under ${theme} no still toggle and no bg/, anim/ or celebrate request from load to the race`, async ({ page }) => {
     const asked: string[] = [];
@@ -994,11 +1329,13 @@ test('tags: 0 overlapping visible tags, holds of 500 ms, key tags always shown, 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await routeLayers(page);
   const share: Record<string, number> = {};
+  const ok: Record<number, boolean> = {};
   const rows: string[] = [];
   for (const theme of ['normal', 'newyear'] as const) {
     for (const seed of [1, 2, 3]) {
       await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=${theme}`);
       await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      if (theme === 'newyear') await sceneryDrawn(page);
       const got = await page.evaluate(async () => {
         const T = window.__arenaTest!;
         const frames: { now: number; tags: TraceTag[] }[] = [];
@@ -1061,14 +1398,19 @@ test('tags: 0 overlapping visible tags, holds of 500 ms, key tags always shown, 
         });
       });
       rows.push(`| ${seed} | ${got.frames.length} | ${overlaps} | ${keyMissing} | ${nudges} | ${short} | ${reshows} | ${early} | ${unclear} | ${(share[`normal${seed}`]! * 100).toFixed(1)}% | ${(got.share * 100).toFixed(1)}% |`);
+      ok[seed] = overlaps + keyMissing + short + early + unclear === 0 && got.share >= share[`normal${seed}`]!;
       expect(got.frames.length, `seed ${seed}: frames sampled`).toBeGreaterThan(100);
       expect.soft([overlaps, keyMissing, short, early, unclear], `seed ${seed}: overlaps, key tags hidden, short nudges, early re-shows, re-shows without a clear spot`).toEqual([0, 0, 0, 0, 0]);
       expect.soft(got.share, `seed ${seed}: share of drawn runners with a visible tag at 10%`).toBeGreaterThanOrEqual(share[`normal${seed}`]!);
     }
   }
-  const sha = execSync('git rev-parse --short HEAD').toString().trim();
   writeFileSync(
     join(process.cwd(), 'docs/delivery/WI-20261223-02/perf/tag-rule.md'),
-    `# The New Year tag rule (AC-FE-57, FR-301)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`tags\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader, every animation frame from GO to 5 s after the leader passes 10%. Overlaps count pairs of visible tags with at least one plain tag, at the whole stage px the overlay draws. Tag share: drawn runners with a visible tag, 10 frames from 10% on, averaged.\n\n| Seed | Frames | Overlaps | Key tag hidden | Nudges | Nudges under 500 ms (not ended by a hide) | Re-shows | Re-shows under 500 ms | Re-shows without a clear spot | Tag share, Normal | Tag share, New Year |\n|---|---|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+    `${opening(
+      'The New Year tag rule (AC-FE-57, FR-301)',
+      'whether name tags stay readable in the packed start: no overlaps, no flicker, and no fewer names than under Normal.',
+      'on each seed, 0 in the five columns Overlaps, Key tag hidden, Nudges under 500 ms, Re-shows under 500 ms and Re-shows without a clear spot, and a New Year tag share at least equal to Normal\'s. The counts of nudges and re-shows have no limit.',
+      `${perSeed(ok)}.`,
+    ).join('\n')}\nWritten by \`e2e/theme-newyear.spec.ts\` (\`tags\`): the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader, every animation frame from GO to 5 s after the leader passes 10%. Overlaps count pairs of visible tags with at least one plain tag, at the whole stage px the overlay draws. Tag share: drawn runners with a visible tag, 10 frames from 10% on, averaged.\n\n| Seed | Frames | Overlaps | Key tag hidden | Nudges | Nudges under 500 ms (not ended by a hide) | Re-shows | Re-shows under 500 ms | Re-shows without a clear spot | Tag share, Normal | Tag share, New Year |\n|---|---|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
   );
 });

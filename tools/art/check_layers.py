@@ -13,8 +13,9 @@ files, parts.json and provenance.json. Files are at 1080p: 1.5 x the design spec
 anchors.json (FAQ Q-13), stage px, x within the setting's tile, y on the stage:
   {"tileWidth": W, "sun": [{"x", "y"}], "cloud": [...], "lantern": [...], "branch": [{"x", "y", "kind"}],
    "awning": [...], "crowd": [{"x", "y", "variant"}], "lionLane": [{"y"}]}
-with the sun at y 76, clouds y 52 to 72, lanterns 78 to 110, branches 72 to 168 (kind peach, mai or kumquat),
-awnings 100 to 112, crowd feet on y 166 and the lion lane on y 170 (design spec 2.1, the lowered horizon).
+with the sun's foot at y 96 to 107 (clear of the FinalStretch panel by x, above the mid roofs), clouds y 52 to 100, and the
+street 53 px (35.3 stage px) lower than design spec 2.1: lanterns 113.3 to 145.3, branches 107.3 to 203.3 (kind peach, mai
+or kumquat), awnings 135.3 to 147.3, crowd feet on y 201.3 and the lion lane on y 205.3.
 
 anim/parts.json under the run-ledger keys crowd, lanterns, branches, awnings, sun, clouds, lion; every .webp of the
 folder is in one part (petals, sparkles and lì xì are code-drawn, A-822).
@@ -26,16 +27,16 @@ reference only and not traced (BR-52). layer_export.py writes these entries.
 
 Fails: a layer over 4,096 px wide, not its band height, or over 250,000 B; layers over 2,500,000 B, sheets over
 1,000,000 B, all over 3,500,000 B (the --max figures when the gate changes them); a part over its §4a byte line;
-a fence whose lowest opaque row is not its last (the track line, y 261); left and right edges that do not tile;
-far-roofs with under 60% of its width clear in stage y 48 to 112 (A-762); anchors missing a kind or out of band;
+a fence whose lowest opaque row is not its last (the track line, 1080p y 325); left and right edges that do not tile;
+far-roofs with under 60% of its width clear in stage y 48 to 148 (A-762); anchors missing a kind or out of band;
 provenance missing a file or a field; a layer or sheet whose 64-bit difference hash is within 10 bits of the plate's
 or the mockup's (A-797); an empty index.json,
 a folder under <bg dir> it does not list, a file that is no layer of its setting, a part key missing or empty, a missing
 plate or mockup. Not caught: a strip or sprite cropped from the plate or mockup. The hash only finds the whole picture
 squeezed into a layer. A sliding crop was tried (RV-cr-1-09): real crops scored 7 to 17 bits and the hand-made S1 layers
 0 to 16, so it cannot tell them apart; the provenance entry and Virgo's gate cover that case.
-Without --exports it says EXPORTS NOT CHECKED. It reports, per setting, the share of opaque pixels in the tag band (stage y 196 to 261,
-mid and fence) outside the luminance band 0.157 to 0.175 that defeats the tag rim and plate (NFR-134); with
+Without --exports it says EXPORTS NOT CHECKED. It reports, per setting, the share of opaque pixels in the tag band (stage y 100 to 216.7,
+the far layers, mid and fence) outside the luminance band 0.157 to 0.175 that defeats the tag rim and plate (NFR-134); with
 --tag-band it fails a setting under that share.
 Exit 0 pass, 1 fail (one line per failure), 2 usage error.
 """
@@ -43,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -58,19 +60,19 @@ import sheet_prompt as sp  # noqa: E402
 # the plate and mockup as committed in 383bac2 (ruling: never the untracked docs/delivery copy)
 REF = sp.REPO / "docs/discovery/werewolf-chase/design/wi-20261223-02/reference"
 REFERENCES = ("virgo-tet-market-plate.webp", "virgo-tet-market-mockup.webp")
-# 1080p bands at the lowered horizon (FR-262, FR-300, design spec 2.1): far 72 to 210, mid 108 to 272 (its art reaches the
-# track behind the fence, run-ledger fence-gap ruling), fence 208 to 272 (64 px, ruling on OQ-1), near 928 to 984
-HEIGHTS = {"far-sky": 138, "far-roofs": 138, "far": 138, "mid": 164, "fence": 64, "near": 56}
-MID_OPAQUE_FROM = 144  # mid rows 144 to 163 (1080p y 252 to 272, behind the fence below its rail) are opaque
-ROOF_CLEAR_ROWS = 98   # far-roofs rows 0 to 97: stage y 48 to 113, the sky band kept clear over 60% of the width (A-762)
-TAG_BAND = (100, 181.3)  # stage y where tags sit over the scenery at the lowered horizon (design spec 2.1)
+# 1080p bands with the track top at 325 (run-ledger ruling 2026-12-25T14:13Z, five equal 119 px lanes): far 72 to 263,
+# mid 161 to 325 (its art reaches the track behind the fence, fence-gap ruling), fence 261 to 325, near 928 to 984
+HEIGHTS = {"far-sky": 191, "far-roofs": 191, "far": 191, "mid": 164, "fence": 64, "near": 56}
+MID_OPAQUE_FROM = 144  # mid rows 144 to 163 (1080p y 305 to 325, behind the fence below its rail) are opaque
+ROOF_CLEAR_ROWS = 151  # far-roofs rows 0 to 150: stage y 48 to 148.7, the sky band kept clear over 60% of the width (A-762)
+TAG_BAND = (100, 216.7)  # stage y where tags sit over the scenery: down to the track top at 1080p y 325
 PAIR, SINGLE = ("far-sky", "far-roofs", "mid", "fence", "near"), ("far", "mid", "fence", "near")
 MAX_W, MAX_LAYER, MAX_LAYERS, MAX_SHEETS, MAX_ALL = 4096, 250_000, 2_500_000, 1_000_000, 3_500_000  # NFR-130, NFR-131
 PART_MAX = {"crowd": 300_000, "lanterns": 40_000, "branches": 150_000, "awnings": 60_000, "sun": 60_000, "clouds": 60_000,
             "lion": 150_000}  # §4a; run-ledger keys; petals, sparkles and lì xì are code-drawn (A-822)
 SUN_CLOUDS_MAX = 60_000  # sun and clouds share one line
-BANDS = {"sun": (76, 76), "cloud": (52, 72), "lantern": (78, 110), "branch": (72, 168), "awning": (100, 112),
-         "crowd": (166, 166), "lionLane": (170, 170)}  # design spec 2.1, stage px
+BANDS = {"sun": (96, 107), "cloud": (52, 100), "lantern": (113.3, 145.3), "branch": (107.3, 203.3), "awning": (135.3, 147.3),
+         "crowd": (201.3, 201.3), "lionLane": (205.3, 205.3)}  # stage px; design spec 2.1's street bands plus 53 / 1.5
 PROV_FIELDS = ("route", "artboard", "export_sha256", "date", "file_sha256", "plate")  # FR-264 revision 3.1
 TILE_STEP = 40      # mean absolute RGBA step between the last and first column, out of 255
 CLEAR_SHARE = 0.60  # A-762
@@ -149,10 +151,12 @@ def check_anchors(folder: Path, tile_stage: float) -> list[str]:
     return errs
 
 
-def tag_share(mid: Image.Image, fence: Image.Image) -> float:
+def tag_share(ims: dict[str, Image.Image]) -> float:
     """Share of opaque tag-band pixels (TAG_BAND) outside the luminance band that defeats the rim."""
-    band = mid.convert("RGBA").crop((0, round((TAG_BAND[0] - 72) * 1.5), mid.width, mid.height))
-    px = [p for img in (band, fence.convert("RGBA")) for p in img.get_flattened_data() if p[3] >= 128]
+    tops = {"far-sky": 48, "far-roofs": 48, "far": 48}  # stage px; mid and fence stand wholly inside the band
+    px = [p for n, im in ims.items() if n != "near"
+          for p in im.crop((0, round(max(0, TAG_BAND[0] - tops.get(n, TAG_BAND[0])) * 1.5), im.width, im.height)).get_flattened_data()
+          if p[3] >= 128]
     if not px:
         return 1.0
     bad = sum(1 for r, g, b, _ in px if LUM_BAND[0] <= lum(r, g, b) <= LUM_BAND[1])
@@ -213,12 +217,12 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
             a = roofs.getchannel("A").crop((0, 0, roofs.width, ROOF_CLEAR_ROWS))
             cols = [max(a.crop((x, 0, x + 1, a.height)).get_flattened_data()) == 0 for x in range(a.width)]
             if (share := sum(cols) / len(cols)) < CLEAR_SHARE:
-                errs.append(f"{s}/far-roofs.webp clear over {share:.0%} of its width in y 48 to 113, under 60% (A-762)")
+                errs.append(f"{s}/far-roofs.webp clear over {share:.0%} of its width in y 48 to 148, under 60% (A-762)")
         widths = {im.width for im in ims.values()}
         errs += check_anchors(folder, max(widths) / 1.5 if widths else 0)
         errs += check_provenance(folder, exports)
         if "mid" in ims and "fence" in ims:
-            share = tag_share(ims["mid"], ims["fence"])
+            share = tag_share(ims)
             print(f"{s} tag-band share {share:.2%}")
             if tag_band is not None and share < tag_band:
                 errs.append(f"{s} tag-band share {share:.2%}, under {tag_band:.0%} (NFR-134)")
@@ -302,9 +306,10 @@ def self_test() -> int:
                  "export_sha256": "a" * 64, "date": "2026-12-24", "file_sha256": sha(f), "plate": plate_note}
                 for f in sorted(folder.glob("*.webp"))]}))
 
-        anchors = {"tileWidth": W / 1.5, "sun": [{"x": 400, "y": 76}], "cloud": [{"x": 100, "y": 60}],
-                   "lantern": [{"x": 50, "y": 90}], "branch": [{"x": 300, "y": 120, "kind": "mai"}],
-                   "awning": [{"x": 200, "y": 105}], "crowd": [{"x": 120, "y": 166, "variant": 0}], "lionLane": [{"y": 170}]}
+        anchors = {"tileWidth": W / 1.5, "sun": [{"x": 400, "y": 104}], "cloud": [{"x": 100, "y": 60}],
+                   "lantern": [{"x": 50, "y": 125.3}], "branch": [{"x": 300, "y": 155.3, "kind": "mai"}],
+                   "awning": [{"x": 200, "y": 140.3}], "crowd": [{"x": 120, "y": 201.3, "variant": 0}],
+                   "lionLane": [{"y": 205.3}]}
         (s1 / "anchors.json").write_text(json.dumps(anchors))
         provenance(s1)
         Image.new("RGBA", (96 * 6, 72), (200, 40, 40, 255)).save(anim / "crowd.webp", lossless=True)
@@ -318,7 +323,6 @@ def self_test() -> int:
 
         def errs(tag=None, c=caps, exports=None):
             import contextlib
-            import io
             with contextlib.redirect_stdout(io.StringIO()):
                 return check(bg, anim, tag, c, exports)
 
@@ -343,7 +347,16 @@ def self_test() -> int:
         case("edges that do not tile", "do not tile", lambda: (layer("near", seam), provenance(s1)), restore)
         roofs = Image.new("RGBA", (W, HEIGHTS["far-roofs"]), (150, 70, 50, 255))
         case("far roofs filling the sky", "under 60%", lambda: (layer("far-roofs", roofs), provenance(s1)), restore)
+        for n in ("far-sky", "far-roofs"):
+            case(f"a {n} still 138 px tall", f"{n}.webp is 138 px tall", lambda n=n: (layer(n, Image.open(io.BytesIO(keep[f"{n}.webp"]))
+                 .convert("RGBA").crop((0, 53, W, 191))), provenance(s1)), restore)
+        high = Image.new("RGBA", (W, HEIGHTS["far-roofs"]), (0, 0, 0, 0))
+        high.paste((150, 70, 50, 255), (0, 100, W, HEIGHTS["far-roofs"]))  # clear to the old row 98, not to 151
+        case("far roofs left at their old place", "under 60%", lambda: (layer("far-roofs", high), provenance(s1)), restore)
         keep_a = (s1 / "anchors.json").read_text()
+        for kind, y in (("sun", 76), ("crowd", 166), ("lionLane", 170), ("lantern", 101), ("awning", 112), ("branch", 90)):
+            case(f"the {kind} still on its old y", f"{kind}[0] y {y}", lambda kind=kind, y=y: (s1 / "anchors.json").write_text(json.dumps(
+                {**anchors, kind: [{**anchors[kind][0], "y": y}]})), lambda: (s1 / "anchors.json").write_text(keep_a))
         case("anchors missing a kind", "has no lionLane", lambda: (s1 / "anchors.json").write_text(json.dumps(
             {k: v for k, v in anchors.items() if k != "lionLane"})), lambda: (s1 / "anchors.json").write_text(keep_a))
         case("an anchor out of band", "lantern[0] y 200", lambda: (s1 / "anchors.json").write_text(json.dumps(
@@ -383,6 +396,8 @@ def self_test() -> int:
         grey = Image.new("RGBA", (W, HEIGHTS["mid"]), (0, 0, 0, 0))
         grey.paste((112, 112, 112, 255), (0, 42, W, HEIGHTS["mid"]))  # luminance 0.162: in the band the rim cannot beat
         case("a tag band under 99%", "tag-band share", lambda: (layer("mid", grey), provenance(s1)), restore, tag=0.99)
+        dull = Image.new("RGBA", (W, HEIGHTS["far-sky"]), (112, 112, 112, 255))
+        case("a sky in the rim's band", "tag-band share", lambda: (layer("far-sky", dull), provenance(s1)), restore, tag=0.99)
         expect("the plate hash rule finds the plate itself", (REF / REFERENCES[0]).is_file()
                and bin(dhash(Image.open(REF / REFERENCES[0])) ^ ref_hashes()[REFERENCES[0]]).count("1") == 0)
         plate = Image.open(REF / REFERENCES[0]).convert("RGBA").resize((W, HEIGHTS["far-sky"]))
@@ -392,7 +407,6 @@ def self_test() -> int:
         expect("a missing plate or mockup fails, the rule is not skipped", sum("reference" in e and "missing" in e for e in errs()) == 2)
         REF = kept_ref
         import contextlib
-        import io
         for ex_dir, want in ((None, True), (ex, False)):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):

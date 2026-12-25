@@ -9,7 +9,7 @@ import { deltaE2000 } from './ciede2000';
 import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, withoutParts, type Theme, type Wording } from './themes';
 import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament', 'sceneryNotice'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
@@ -78,10 +78,32 @@ describe('date default (WI-20261223-02 AC-FE-03, FR-211, FR-212 changed)', () =>
   });
 });
 
-/** WI-20261223-02 AC-FE-20: background-gate.md's settings rows (s1 to s5) and part rows (one per switch). */
-const nyRows = backgroundGate.split('\n').filter((l) => /^\| (?!Setting|Part|---)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
-const nySettings = nyRows.filter((r) => /^s[1-5]$/.test(r[0]!));
-const nyParts = nyRows.filter((r) => !/^s[1-5]$/.test(r[0]!));
+/** WI-20261223-02 AC-FE-20: background-gate.md's settings rows (s1 to s5), cut step rows ("Cut step N") and part rows (one per switch). */
+const gateRows = (record: string) => {
+  const all = record.split('\n').filter((l) => /^\| (?!Setting|Part|Cut step \||---)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const settings = all.filter((r) => /^s[1-5]$/.test(r[0]!));
+  const cuts = all.filter((r) => /^Cut step \d+$/.test(r[0]!));
+  return { all, settings, cuts, parts: all.filter((r) => !settings.includes(r) && !cuts.includes(r)) };
+};
+const { all: nyRows, settings: nySettings, cuts: nyCuts, parts: nyParts } = gateRows(backgroundGate);
+/** FR-283: the switch each cut step acts on, steps 1 to 11 (market.ts marketFrame and fireworks, arena.ts, screens/arena.ts). */
+const CUT_PART = ['sparkles', 'branches', 'awnings', 'sunClouds', 'petals', 'petals', 'crowd', 'lionDance', 'lanterns', 'fireworks', 'uiIn'] as const satisfies readonly (keyof Theme['parts'])[];
+/**
+ * AC-FE-20, Q-193: the applied cut steps with nothing to rest on. A step on a switched-off part needs no row. Any other needs
+ * exactly one row naming its switch: approved, with Virgo's words from the handoff.md section whose heading names that
+ * step; or, for steps 4 and 5, a `report` row naming a frame-rate or cost report in perf/.
+ */
+const unbackedCuts = (record: string, parts: Theme['parts'], cutStep: number, handoff: string): number[] =>
+  CUT_PART.flatMap((part, i) => {
+    const step = i + 1;
+    if (step > cutStep || !parts[part]) return [];
+    const rows = gateRows(record).cuts.filter((r) => r[0] === `Cut step ${step}`);
+    const [, key, status, basis = ''] = rows[0] ?? [];
+    if (rows.length !== 1 || key !== part) return [step];
+    const report = (step === 4 || step === 5) && status === 'report' && /^perf\/(frame-rate-[\w.-]+|animation-cost)\.md$/.test(basis);
+    const said = handoff.split(/^### /m).filter((x) => new RegExp(`^WI-20261223-02 background gate.*\\bcut step ${step}\\b`).test(x)).join('\n');
+    return report || (status === 'approved' && basis !== '' && said.includes(`"${basis}"`)) ? [] : [step];
+  });
 
 describe('New Year entry (WI-20261223-02 v2)', () => {
   const ny = themeById('newyear')!;
@@ -100,16 +122,25 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
     expect([...PART_KEYS]).toEqual(['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks']);
     expect(ny.parts).toEqual({ ...V13, ...Object.fromEntries(nyParts.map((r) => [r[1], r[2] === 'approved'])) });
     expect(ny.cutStep).toBe(Number(/^Cut step applied: (\d+)$/m.exec(backgroundGate)![1]));
+    for (const t of THEMES) expect(Number.isInteger(t.cutStep) && t.cutStep >= 0 && t.cutStep <= 11, `${t.id}: step 12 is not built (RV-fe-1-07)`).toBe(true);
   });
 
   it('AC-FE-02: the location names of A-744 and the UI ornament colours; none under Normal and Christmas', () => {
     expect(ny.locNames).toEqual({ en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'], vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'] });
-    expect(ny.ornament).toEqual({ gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], dusk: '#2A1A5E' });
+    expect(ny.ornament).toEqual({ gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], dusk: '#A02058' });
     for (const id of ['normal', 'christmas']) {
       const t = themeById(id)!;
       expect(PART_KEYS.some((k) => t.parts[k]), id).toBe(false);
       expect([t.cutStep, t.locNames, t.ornament], id).toEqual([0, null, null]);
     }
+  });
+
+  it('R-026 (RV-fe-4-01): the scenery notice is the entry\'s own words, and exactly the themes with ornaments have one', () => {
+    expect(ny.sceneryNotice).toEqual({
+      en: 'Some New Year scenery could not load: a simpler scene shows instead.',
+      vi: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
+    });
+    for (const t of THEMES) expect(t.sceneryNotice !== null, t.id).toBe(t.ornament !== null);
   });
 
   it('AC-FE-02: forcedOn (harness ?force=1) turns every New Year switch on and leaves Normal and Christmas as they are', () => {
@@ -262,8 +293,6 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
   const ny = themeById('newyear')!;
   /** Virgo's words in handoff.md's own sections for this gate, so a like quote about something else never counts. */
   const gateWords = () => text(handoffPath()).split(/^### /m).filter((s) => s.startsWith('WI-20261223-02 background gate')).join('\n');
-  /** FR-283: the cut order's steps 4 and 5 need no approval (Q-193); every other applied step needs a quoted one. */
-  const CUT_NEEDS_QUOTE = [1, 2, 3, 6, 7, 8, 9, 10, 11, 12];
 
   it('AC-FE-20: the record lists s1 to s5 with their layers and painted text, and the 11 switches, each with a known status', () => {
     expect(nySettings.map((r) => r[0])).toEqual(['s1', 's2', 's3', 's4', 's5']);
@@ -278,16 +307,56 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
   it("AC-FE-20: every approved row's quote is verbatim in handoff.md's background gate sections", () => {
     const words = gateWords();
     expect(words.length).toBeGreaterThan(100);
-    for (const r of nyRows) {
+    for (const r of [...nySettings, ...nyParts]) {
       const [status, quote] = r.slice(-2);
       if (status === 'approved') expect(words, `${r[0]}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
     }
     expect(words).not.toContain('"Approve all 4 parts (Recommended)"'); // the guard catches a quote from another gate
   });
 
-  it('AC-FE-20: no unapproved switch is on; a cut step other than 4 and 5 would need its own quoted approval', () => {
+  it("AC-FE-20: the corrected street's quote is verbatim in handoff.md's own section for it, which names the commit", () => {
+    const [, commit, quote] = /^\*\*Corrected street:\*\* commit ([0-9a-f]{7,}), "([^"]+)"/m.exec(backgroundGate)!;
+    const section = text(handoffPath()).split(/^### /m).find((s) => s.startsWith('WI-20261223-02, corrected market street'))!;
+    expect(section).toContain(`"${quote}"`);
+    expect(section).toContain(commit);
+  });
+
+  it('AC-FE-20: no unapproved switch is on; every applied cut step on a switched-on part has its report (4 and 5) or its approval', () => {
     for (const [, key, status] of nyParts) if (status !== 'approved') expect(ny.parts[key as (typeof PART_KEYS)[number]], key).toBe(false);
-    for (const step of CUT_NEEDS_QUOTE.filter((n) => n <= ny.cutStep)) expect(backgroundGate, `cut step ${step}`).toMatch(new RegExp(`^\\| Cut step ${step} \\|.*\\| approved \\| .+ \\|$`, 'm'));
+    expect(unbackedCuts(backgroundGate, ny.parts, ny.cutStep, text(handoffPath()))).toEqual([]);
+    for (const r of nyCuts) if (r.at(-2) === 'report') expect(existsSync(`docs/delivery/WI-20261223-02/${r.at(-1)}`), `${r[0]}: ${r.at(-1)}`).toBe(true);
+  });
+
+  it('AC-FE-20 (OB-DC-1-01): cut steps on a made-up record: 0; 4 with a report; 6 without an approval fails, with one passes; their rows are no switches', () => {
+    const record = (...cuts: string[]) => ['| Part | Switch | Status | Quote |', '|---|---|---|---|', '| Falling petals | petals | approved | Yes |', '| Cut step | Switch | Status | Quote or report |', '|---|---|---|---|', ...cuts].join('\n');
+    const four = '| Cut step 4 | sunClouds | report | perf/frame-rate-m1.md |';
+    const five = '| Cut step 5 | petals | report | perf/frame-rate-m1.md |';
+    const six = '| Cut step 6 | petals | approved | Petals off |';
+    const parts = { ...ny.parts, sparkles: false, branches: false, awnings: false, sunClouds: true, petals: true };
+    const handoff = '### WI-20261223-02 background gate, motion\n\n"Approve all (Recommended)"\n\n### WI-20261223-02 background gate, cut step 6 (Virgo)\n\n"Petals off"\n';
+    const unbacked = (step: number, rows: string[], on = parts) => unbackedCuts(record(...rows), on, step, handoff);
+    expect(gateRows(record(four, five, six)).parts.map((r) => r[1])).toEqual(['petals']);
+    expect(unbacked(0, [])).toEqual([]);
+    expect(unbacked(4, [four])).toEqual([]); // steps 1 to 3 act on parts that are off
+    expect(unbacked(4, [])).toEqual([4]);
+    expect(unbacked(4, [four], { ...parts, sparkles: true })).toEqual([1]);
+    expect(unbacked(6, [four, five])).toEqual([6]);
+    expect(unbacked(6, [four, five, '| Cut step 6 | petals | report | perf/frame-rate-m1.md |'])).toEqual([6]); // a report is not enough
+    expect(unbacked(6, [four, five, '| Cut step 6 | petals | approved | |'])).toEqual([6]); // nor an approval without his words
+    expect(unbacked(6, [four, five, six])).toEqual([]);
+  });
+
+  it.each([
+    ['his words about something else', ['| Cut step 6 | petals | approved | Approve all (Recommended) |'], [6]],
+    ['a row that names another switch', ['| Cut step 6 | crowd | approved | Petals off |'], [6]],
+    ['two rows for one step', ['| Cut step 6 | petals | approved | Petals off |', '| Cut step 6 | petals | not approved | |'], [6]],
+    ['a report about something else', ['| Cut step 4 | sunClouds | report | perf/tag-rule.md |', '| Cut step 6 | petals | approved | Petals off |'], [4]],
+  ])('AC-FE-20 (RV-fe-5-01): a careless cut step record fails: %s', (_what, rows, want) => {
+    const has = (step: number) => rows.some((r) => r.startsWith(`| Cut step ${step} `));
+    const base = ['| Cut step 4 | sunClouds | report | perf/frame-rate-m1.md |', '| Cut step 5 | petals | report | perf/animation-cost.md |'].filter((_, i) => !has(i + 4));
+    const handoff = '### WI-20261223-02 background gate, motion\n\n"Approve all (Recommended)"\n\n### WI-20261223-02 background gate, cut step 6 (Virgo)\n\n"Petals off"\n';
+    const parts = { ...ny.parts, sparkles: false, branches: false, awnings: false, sunClouds: true, petals: true };
+    expect(unbackedCuts([...base, ...rows].join('\n'), parts, 6, handoff)).toEqual(want);
   });
 
   it("AC-FE-20: the theme's bg/index.json lists only approved settings", () => {

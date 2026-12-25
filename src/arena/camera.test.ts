@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CameraView, screenX, viewTarget } from './camera';
+import { CameraView, courseK, MAX_SPAN, MIN_SPAN, MIN_SPAN_FINAL, screenX, stretchTightens, viewTarget, type View } from './camera';
 
 describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
   const AREA = { x0: 0, w: 1280 };
@@ -71,6 +71,33 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     }
   });
 
+  it('RV-cr-1-01: at 600 s the referee still frames places 0.05 of the course behind the line, which the Marathon scale would cut', () => {
+    const still = { followedPos: 1, candidatePositions: [1, 0.98, 0.95], finalStretch: false };
+    const k = courseK(600);
+    expect(at(0.95, viewTarget(still, Math.max(k, 1)))).toBeGreaterThan(0);
+    expect(at(0.95, viewTarget(still, k)), 'the Marathon scale').toBeLessThan(0);
+  });
+
+  it('RV-fe-1-02: the final-stretch zoom ends without a last-frame jump at every long clock', () => {
+    const dt = 1000 / 60;
+    /** The largest one-frame change of the view width, as a share of it, over the last third of the zoom. */
+    const lastJump = (k: number, passed = k) => {
+      const cam = new CameraView();
+      cam.step({ center: 0.9, span: MIN_SPAN * k }, 1, dt, false, passed);
+      let worst = 0;
+      for (let t = 0; t < 2000; t += dt) {
+        const was = cam.view.span;
+        cam.step({ center: 0.9, span: MIN_SPAN_FINAL * k }, 1, dt, false, passed);
+        if (t > 400) worst = Math.max(worst, (was - cam.view.span) / was);
+      }
+      expect(cam.view.span).toBe(MIN_SPAN_FINAL * k);
+      return worst;
+    };
+    const at180 = lastJump(1);
+    for (const clock of [300, 600]) expect(lastJump(courseK(clock)), `${clock} s`).toBeLessThanOrEqual(at180 * 1.05);
+    expect(lastJump(courseK(600), 1), 'the unscaled distance jumps').toBeGreaterThan(at180 * 2);
+  });
+
   it('AC-FE-11 c: a change of followed runner pans in 400 ms; under reduced motion it cuts', () => {
     const cam = new CameraView();
     cam.step({ center: 0.5, span: 0.05 }, 1, 16, false);
@@ -103,5 +130,78 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
       expect(Math.abs(c - prev)).toBeLessThanOrEqual(0.001 + 1e-12);
       prev = c;
     }
+  });
+});
+
+/** The merge base's viewTarget (8f6256a), verbatim: at k = 1 the new rule must give its outputs. */
+function mergeBaseViewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }): View {
+  const center = input.followedPos > 1 ? 1 : input.followedPos;
+  const min = input.finalStretch ? 0.035 : 0.05;
+  let span = min;
+  for (const p of input.candidatePositions) {
+    const q = p > 1 ? 1 : p;
+    const need = q < center ? (center - q) / (0.4 - 0.03) : (q - center) / (1 - 0.4 - 0.03);
+    if (need > span) span = need;
+  }
+  return { center, span: span > 0.15 ? 0.15 : span };
+}
+
+describe('WI-20261223-03 same speed at every clock (AC-FE-03, FR-240, FR-241, FR-250)', () => {
+  const W = 1280;
+
+  it('AC-FE-03: span limits scale with k', () => {
+    expect([30, 60, 90, 120, 180, 300, 600].map(courseK)).toEqual([6, 3, 2, 1.5, 1, 0.6, 0.3]);
+    const close = { followedPos: 0.5, candidatePositions: [0.5, 0.49, 0.51], finalStretch: false };
+    const wide = { followedPos: 0.6, candidatePositions: [0.6, 0.55, 0.5], finalStretch: false }; // fit 0.1 / 0.37
+    const far = { followedPos: 0.9, candidatePositions: [0.9, 0.2], finalStretch: false }; // fit 0.7 / 0.37
+    const fitWide = 0.1 / 0.37;
+    // k = 6 (30 s): the limits grow 6×, the fit itself is not scaled
+    expect(viewTarget(close, 6).span).toBeCloseTo(MIN_SPAN * 6, 12);
+    expect(viewTarget({ ...close, finalStretch: true }, 6).span).toBeCloseTo(MIN_SPAN_FINAL * 6, 12);
+    expect(viewTarget(wide, 6).span).toBeCloseTo(MIN_SPAN * 6, 12); // 0.27 < 0.3
+    expect(viewTarget({ ...far, candidatePositions: [0.9, 0.6] }, 6).span).toBeCloseTo(0.3 / 0.37, 12);
+    expect(viewTarget(far, 6).span).toBeCloseTo(MAX_SPAN * 6, 12);
+    // k = 1 (180 s): the version 5 limits
+    expect(viewTarget(close, 1).span).toBe(MIN_SPAN);
+    expect(viewTarget(wide, 1).span).toBe(MAX_SPAN);
+    expect(viewTarget({ ...close, finalStretch: true }).span).toBe(MIN_SPAN_FINAL);
+    // k = 0.3 (600 s): limits and fit both scale by 0.3
+    expect(viewTarget(close, 0.3).span).toBeCloseTo(MIN_SPAN * 0.3, 12);
+    expect(viewTarget({ ...close, finalStretch: true }, 0.3).span).toBeCloseTo(MIN_SPAN_FINAL * 0.3, 12);
+    expect(viewTarget({ ...wide, candidatePositions: [0.6, 0.59] }, 0.3).span).toBeCloseTo(MIN_SPAN * 0.3, 12); // fit × 0.3 = 0.0081
+    expect(viewTarget({ ...wide, candidatePositions: [0.6, 0.55] }, 0.3).span).toBeCloseTo((0.05 / 0.37) * 0.3, 12);
+    // FR-241's out-of-view case: the top 10 spread over 0.1 of the track at k = 0.3. fit × 0.3 = 0.081 > MAX × 0.3,
+    // so the span is 0.045 and the rear runners fall outside the view (the progress strip still shows them).
+    const top10 = Array.from({ length: 10 }, (_, i) => 0.6 - (i * 0.1) / 9);
+    const v = viewTarget({ followedPos: 0.6, candidatePositions: top10, finalStretch: false }, 0.3);
+    expect(fitWide * 0.3).toBeGreaterThan(MAX_SPAN * 0.3);
+    expect(v.span).toBeCloseTo(0.045, 12);
+    expect(screenX(0.5, v, 0, W)).toBeLessThan(0);
+    expect(screenX(0.6, v, 0, W)).toBeCloseTo(0.4 * W, 9);
+    // the followed runner stays at 40% at every k
+    for (const k of [6, 1, 0.3]) expect(screenX(0.6, viewTarget(wide, k), 0, W)).toBeCloseTo(0.4 * W, 9);
+  });
+
+  it('AC-FE-03: at k = 1 a table of 50 inputs gives the merge base\'s outputs, with and without the argument', () => {
+    let x = 20261223;
+    const next = () => ((x = (Math.imul(x, 1103515245) + 12345) >>> 0) / 2 ** 32);
+    for (let i = 0; i < 50; i++) {
+      const followedPos = next() * 1.1;
+      const candidatePositions = Array.from({ length: 1 + Math.floor(next() * 10) }, () => next() * 1.2);
+      const input = { followedPos, candidatePositions, finalStretch: i % 3 === 0 };
+      const want = mergeBaseViewTarget(input);
+      expect(viewTarget(input, 1), `input ${i}`).toEqual(want);
+      expect(viewTarget(input), `input ${i}, default k`).toEqual(want);
+    }
+  });
+
+  it('AC-FE-03: the FinalStretch minimum waits for the leader at 85% (FR-250)', () => {
+    expect(stretchTightens(false, 0.9)).toBe(false);
+    expect(stretchTightens(true, 0.6)).toBe(false);
+    expect(stretchTightens(true, 0.8499)).toBe(false);
+    expect(stretchTightens(true, 0.85)).toBe(true);
+    expect(stretchTightens(true, 1)).toBe(true);
+    expect(stretchTightens(true, 1.2)).toBe(true); // min(leaderPos, 1)
+    expect(stretchTightens(false, 1.2)).toBe(false);
   });
 });

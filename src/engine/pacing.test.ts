@@ -27,10 +27,10 @@ function gamePositions(game: Game, steps: number): number[] {
 }
 
 describe('pacing (AC-FE-03, FR-34, A-194)', () => {
-  it('the table covers the six presets and the A-194 anchor counts', () => {
-    expect(PRESET_SECONDS).toEqual([30, 60, 90, 120, 180, 300]);
+  it('the table covers the seven presets and the A-194 anchor counts', () => {
+    expect(PRESET_SECONDS).toEqual([30, 60, 90, 120, 180, 300, 600]);
     expect(ANCHOR_COUNTS).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 50, 75, 100, 150, 200]);
-    expect(RATIOS).toHaveLength(6);
+    expect(RATIOS).toHaveLength(7);
     for (const row of RATIOS) expect(row).toHaveLength(18);
   });
 
@@ -70,10 +70,10 @@ describe('pacing (AC-FE-03, FR-34, A-194)', () => {
     expect(baseCrossSeconds(70, 8) / 70).toBeCloseTo(r60 + ((r90 - r60) * 10) / 30, 9);
   });
 
-  it('AC-FE-03 c: outside 30 to 300 s the 30 s or the 300 s ratio applies', () => {
+  it('AC-FE-03 c: outside 30 to 600 s the 30 s or the 600 s ratio applies', () => {
     for (const n of [1, 8, 37, 200]) {
       expect(baseCrossSeconds(22, n) / 22).toBeCloseTo(baseCrossSeconds(30, n) / 30, 9);
-      expect(baseCrossSeconds(900, n) / 900).toBeCloseTo(baseCrossSeconds(300, n) / 300, 9);
+      expect(baseCrossSeconds(900, n) / 900).toBeCloseTo(baseCrossSeconds(600, n) / 600, 9);
     }
   });
 

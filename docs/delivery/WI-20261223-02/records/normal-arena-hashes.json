@@ -1,0 +1,14 @@
+{
+  "ref": "df024454",
+  "masks": "none",
+  "takes": 2,
+  "hashes": {
+    "s1": "0e7a7aa0c56401fdaec950586c8de022d1b61aec5227af6e884126725eb61340",
+    "s2": "1e906bb460dc8081539757dbf8db747b95dc042d43ceddd09e1d2fbedf9eb4e6",
+    "s3": "850b027879f93122253b0623797e52436baa81cce9b2b7443ff70aa26ca3d39d",
+    "bridge": "3c5d4f6d9455b5ae3fc63b63dff534b439d9da89a57e1af9a29cc9b4583ef039",
+    "s4": "b848fe4071ac74f7349ae5844c9f16288943f26bbb5a6eace2fc1f0fbcebd735",
+    "s5": "d86fc8fe35538043fecd15241845e7fc3a70586520d4d174cef868491fc85c82",
+    "finish": "4a4a83e309e63488b4a035e0d9c6ad65055aefefe3b39f8eda7f45abd5b2d27f"
+  }
+}

@@ -23,10 +23,19 @@ async function capture(page: Page, name: string, masks: readonly string[] = MASK
     (document.activeElement as HTMLElement | null)?.blur();
     for (const t of document.querySelectorAll('textarea')) t.scrollTop = 0;
   });
+  // a masked element is hidden, not covered: its place is kept, so a neighbour that shifts still shows, while its own
+  // width (the select grows with its longest option) does not
+  const style = masks.map((m) => `${m}{visibility:hidden!important}`).join('');
   let prev = '';
   for (let i = 0; i < 20; i++) {
-    const h = sha256(await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks.map((m) => page.locator(m)) }));
-    if (h === prev) return h;
+    const h = sha256(await page.screenshot({ animations: 'disabled', caret: 'hide', style }));
+    if (h === prev) {
+      if (masks.length === 0) return h;
+      // a masked element's left, top and height are part of the hash, so one that moved still fails; read once the
+      // captures agree, since the stage is scaled to the window only after its first layout
+      const at = await page.evaluate((sels) => sels.map((q) => document.querySelector(q)!.getBoundingClientRect()).map((r) => [r.x, r.y, r.height].map((v) => v.toFixed(2))), [...masks]);
+      return sha256(Buffer.from(`${h} ${JSON.stringify(at)}`));
+    }
     prev = h;
     await page.waitForTimeout(250);
   }
@@ -44,7 +53,7 @@ export async function openNormal(page: Page, lang: 'vi' | 'en', query = '?seed=7
 
 /**
  * WI-20261223-02 T-FE-11 (AC-FE-01, A-611): the setup captures can mask regions a later theme changes by design, named in
- * the record: the theme select, whose option list (and so its own box) gains New Year.
+ * the record: the theme select, whose longest option gives it its width (187.5 px before New Year, 294 px with it).
  */
 export const SETUP_MASKS: readonly string[] = ['#setup-theme'];
 
@@ -93,7 +102,8 @@ export async function raceUiHashes(page: Page, theme: string, lang: 'vi' | 'en')
   await page.clock.pauseAt(new Date('2026-12-20T13:00:00'));
   // the panels are translucent over the WebGL canvas, whose runner strips arrive on the network's time: hide it, so
   // only the HTML race UI is hashed
-  await page.addStyleTag({ content: '#arena canvas { visibility: hidden !important; }' });
+  await page.addStyleTag({ content: '.arena-host canvas { visibility: hidden !important; }' });
+  await expect(page.locator('.arena-host canvas'), 'the scenery is hidden').toBeHidden();
   await startButton(page).click();
   const shot = async (testid: string) => {
     const el = page.getByTestId(testid);

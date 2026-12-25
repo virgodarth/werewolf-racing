@@ -7,7 +7,7 @@ import { followParts } from './follow-status';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
 import { failedRoles, placeholderUrl, spriteUrl } from './assets';
-import { MARKERS_TOP, type StageBox } from './scenery-draw';
+import { LOW_DROP, MARKERS_TOP, type StageBox } from './scenery-draw';
 import { nyMark } from './layers';
 import { isLoweredTrack } from './draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, TagRule, tagText, type PlacedTag, type TagKind } from './tags';
@@ -181,7 +181,7 @@ export class Overlay {
   private readonly tagProbe = el('div', 'ar-tag ar-tag-probe');
   /** A-426: the 2 s hold of rank-driven role lines, presentation state only. */
   private readonly roleHold = new RoleLineHold();
-  /** WI-20261223-02 FR-301: the New Year tag rule's holds, reset with the role lines. */
+  /** WI-20261223-02 FR-301: the nudge, hide and hold tag rule's holds, reset with the role lines. */
   private readonly rule = new TagRule();
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
@@ -313,7 +313,6 @@ export class Overlay {
     this.markerLayer.append(...this.markerEls);
     this.archEls.start.hidden = this.archEls.finish.hidden = true;
     for (const g of Object.values(this.greetEls)) g.hidden = true;
-    this.markerLayer.style.top = `${MARKERS_TOP}px`;
     this.cameraWindow.setAttribute('aria-hidden', 'true'); // inside the bar's own img: presentational (RV-UX-Sc-09)
     this.progress.append(this.ends, this.leaderPct, this.course, this.cameraWindow);
     this.banner.hidden = true;
@@ -750,7 +749,7 @@ export class Overlay {
     return this.roleHold.frame(roleCoverage(atStart, top10, runners), now);
   }
 
-  /** WI-20261223-02 FR-301: the New Year tag rule at this frame's time. */
+  /** WI-20261223-02 FR-301: the nudge, hide and hold tag rule at this frame's time. */
   tagRule(now: number): TagRule {
     return this.rule.frame(now);
   }
@@ -873,6 +872,8 @@ export class Overlay {
 
   /** Distance labels for the markers every 10% (A-182). */
   private renderMarkers(markers: readonly { pct: number; x: number }[]): void {
+    const top = `${MARKERS_TOP + (isLoweredTrack() ? LOW_DROP : 0)}px`;
+    if (this.markerLayer.style.top !== top) this.markerLayer.style.top = top;
     this.markerEls.forEach((m, i) => {
       const k = markers[i];
       m.hidden = !k;

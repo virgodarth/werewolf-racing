@@ -25,7 +25,7 @@ export interface Box {
 export const rowOf = (lane: number): number => lane % ROWS;
 
 /**
- * WI-20261223-02 FR-300, AC-FE-56 (design spec 2.1 "Pack spread"): under New Year the horizon is lowered: feet span
+ * WI-20261223-02 FR-300, AC-FE-56 (design spec 2.1 "Pack spread"): under a theme with ornaments the horizon is lowered: feet span
  * y 325 to 920 at 1080p in 5 bands of 119 px, each lane at one of 16 fixed depths in its band. Set by the arena with
  * the theme; drawing only: nothing here reaches the engine (BR-60). A theme with no ornaments keeps the shipped rows.
  */
@@ -52,7 +52,11 @@ export const laneOffset = (lane: number): number =>
   lowered ? LOWERED.band * ((depthIndex(lane) + 0.5) / LOWERED.depths - 0.5) : ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * ((11 * 101) / 125);
 
 /** The foot of a lane's figure on the stage: its row's baseline plus its own depth. */
-export const footY = (lane: number, stageH: number): number => baselineY(rowOf(lane), stageH) + (laneOffset(lane) * stageH) / 1080;
+export function footY(lane: number, stageH: number, count: number): number {
+  const row = rowOf(lane);
+  const offset = count <= row + ROWS ? 0 : laneOffset(lane);
+  return baselineY(row, stageH) + (offset * stageH) / 1080;
+}
 
 export const scaleOf = (lane: number, zoomed: number | null): number => (lane === zoomed ? SCALE_FOLLOWED : SCALE_CELL);
 

@@ -3,7 +3,7 @@
 // 30 s preset under Playwright's paused clock with frozen snapshots, several ways; the arena's call-and-hash logs must
 // be identical. FAIR=100 runs 100 seeds (Task 7.b); the default is 10.
 import { expect, test, type Page } from '@playwright/test';
-import { routeLayers, routeRoleIndex } from './layer-fixture';
+import { routeLayers, routeRoleIndex, sceneryDrawn } from './layer-fixture';
 
 const SEEDS = Array.from({ length: Number(process.env.FAIR ?? 10) }, (_, i) => i + 1);
 const STEP_MS = 2000;
@@ -17,6 +17,7 @@ async function run(page: Page, seed: number, extra: string, reduced: boolean): P
   await page.goto(`arena.html?n=200&seed=${seed}&clock=30&lang=vi&freeze=1&log=1${extra}`);
   // startRace happens in the same task as the arena's creation, after the art preload: wait for it before time moves.
   await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+  if (extra.includes('theme=newyear')) await sceneryDrawn(page); // else the log would be Normal's scenery again
   for (let t = 0; t < 40_000; t += STEP_MS) {
     await page.clock.runFor(STEP_MS);
     const done = await page.evaluate(() => window.__arenaTest!.log().hashes.length > 0 && !!window.__arenaPerf);

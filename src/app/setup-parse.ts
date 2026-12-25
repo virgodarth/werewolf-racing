@@ -40,7 +40,7 @@ export function parseNames(text: string): ParsedNames {
   return { names, issues, count: names.length };
 }
 
-/** FR-02, A-210: the clock if it is one of the six presets, else null. */
+/** FR-02, A-210: the clock if it is one of the seven presets, else null. */
 export const checkPreset = (value: number): number | null => ((PRESETS as readonly number[]).includes(value) ? value : null);
 
 /** FR-66, Q-10: the first finish window, ceil(0.85 × C) to floor(0.95 × C) whole seconds (integer maths, no float drift). */

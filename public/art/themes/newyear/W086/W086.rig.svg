@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140a" data-rig-scale="1.00" data-kit-parts="hw-khandong nk-collar-navy none none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e140a" data-rig-scale="1.00" data-kit-parts="hw-khandong-low nk-collar-navy none none">
   <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- W086 Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Plain sandy-tan wolf, lean and scrappy, torn brown trousers, rope belt, no armour. -->
   <style>.c-out{stroke:#1e140a;stroke-width:1} .c-fur{fill:#d2a868} .c-fur-sh{fill:#a47c44} .c-cream{fill:#f0dcb0} .c-pants{fill:#6a4a2e} .c-pants-sh{fill:#4a321c} .c-rope{fill:#c4a462} .c-eye{fill:#3a2a10}</style>
   <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31 36">
@@ -15,11 +15,11 @@
         <path class="c-fur c-out" d="M28 14.5 C28 10 31 8.5 34 9 C37 9.5 38.5 11 39 12.5 L45.5 14 C46.5 14.5 46.5 16.3 45.5 16.8 L39 18 C37.5 19.5 35.5 20 33 19.8 C30 19.5 28 17.5 28 14.5 Z" />
         <path data-z="41" class="c-cream" d="M39 16.5 L45.3 16.1 L45 16.9 L39.3 18 Z" />
         <path data-z="39" class="c-fur-sh c-out" d="M29.5 9.5 L30 5.5 L33 8.5 Z" /><path data-z="42" class="c-fur c-out" d="M32.5 9 L34.2 5 L36 9 Z" />
-        <rect data-z="44" class="c-eye" x="37" y="12" width="1.6" height="1.5" /><rect data-z="45" class="c-eye" x="45" y="14" width="1.5" height="1.5" /><g id="kit-hw-khandong" data-z="49" transform="translate(32.5 9.7) scale(0.85)">
-    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z" />
-    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4" />
+        <rect data-z="44" class="c-eye" x="37" y="12" width="1.6" height="1.5" /><rect data-z="45" class="c-eye" x="45" y="14" width="1.5" height="1.5" /><g id="kit-hw-khandong-low" data-z="49" transform="translate(33 10.7) scale(1.08 0.92)">
+    <path class="c-out" fill="#1d2240" d="M-5.6 0 C-5.8 -1.6 -4.8 -2.4 0 -2.5 C4.8 -2.4 5.8 -1.6 5.6 0 Z" />
+    <path fill="#4a5590" d="M-5 -1.7 L5 -1.7 L5.2 -0.7 L-5.2 -0.7 Z" />
   </g>
-</g>
+<g id="kit-ears" data-z="50"><path class="c-fur-sh c-out" d="M29.5 9.5 L30 5.5 L33 8.5 Z" /><path class="c-fur c-out" d="M32.5 9 L34.2 5 L36 9 Z" /></g></g>
       <g id="arm_f" data-pivot="33 23" data-z="60"><rect class="c-fur c-out" x="31.25" y="22" width="3.5" height="8.5" rx="1.75" />
         <g id="fore_f" data-pivot="33 30"><rect class="c-fur c-out" x="31.25" y="29.25" width="3.5" height="7" rx="1.75" /></g></g>
     <g id="kit-nk-collar-navy" data-z="38" transform="translate(35 19.5)">

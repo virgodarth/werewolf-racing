@@ -58,6 +58,8 @@ def render(rig: Path, anim: Path, out: Path, clips: str = CLIPS) -> Path:
     return out
 
 
+LOW_JUMP = 2  # cell px: a role whose own ears stand over its hat keeps its size and may stretch this little, with its feet
+# down (coordinator's ruling on Virgo's "Keep the original size", 2026-12-25); every other role jumps 4 at least (A-768)
 SPAN = 56  # 64 px render rows a clip's frames may span together: pack_strips' cell rows 8 to 119 at scale 2
 
 
@@ -104,13 +106,14 @@ def build(rid: str, row: dict, work: Path, stage: Path | None) -> tuple[float | 
     if max(spans.values()) > SPAN:
         return None, f"a clip spans {spans} rows, over {SPAN}: lower the row's rig scale"
     rise = min(12, 2 * (SPAN - spans["idle"]))  # A-768: min(12, headroom - 8), headroom in cell px above the idle figure
-    while rise >= 4:
+    low = LOW_JUMP if row["parts"][0] != "none" and hat_rig.ear_rows().get(rid) else 4
+    while rise >= low:
         write_anim(rid, rig, anim, rise)
         if span(render(rig, anim, work / "render" / rid, "celebrate"), "celebrate") <= SPAN:  # cell rows 0 to 7 stay empty
             break
         rise -= 2
-    if rise < 4:
-        return None, f"celebrate does not fit at 4 px (idle spans {spans['idle']} rows): lower the row's rig scale"
+    if rise < low:
+        return None, f"celebrate does not fit at {low} px (idle spans {spans['idle']} rows): lower the row's rig scale"
     out = render(rig, anim, work / "render" / rid)
     if stage is not None:
         if (stage / rid).exists():
@@ -131,17 +134,7 @@ SVG = theme_gates.SVG
 FEMALE = re.compile(r"\b(woman|girl|lady|she|her|maiden|queen|princess|grandmother|old woman|matron|nun|priestess|witch)\b", re.I)
 
 
-def _pts(e: ET.Element) -> list[tuple[float, float]]:
-    """Corner points of a shape in its own coordinates (enough for bounds)."""
-    f = lambda k: float(e.get(k) or 0)  # noqa: E731
-    t = e.tag.split("}")[-1]
-    if t == "rect":
-        return [(f("x"), f("y")), (f("x") + f("width"), f("y") + f("height"))]
-    if t in ("circle", "ellipse"):
-        rx, ry = (f("r"), f("r")) if t == "circle" else (f("rx"), f("ry"))
-        return [(f("cx") - rx, f("cy") - ry), (f("cx") + rx, f("cy") + ry)]
-    v = [float(x) for x in re.findall(r"-?\d+\.?\d*", e.get("d") or e.get("points") or "")]
-    return list(zip(v[0::2], v[1::2]))
+_pts = hat_rig.pts
 
 
 def _own(bone: ET.Element) -> list[ET.Element]:

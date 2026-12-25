@@ -73,7 +73,6 @@ export interface Ornament {
   gold: string;
   goldDark: string;
   peach: string;
-  peachDark: string;
   red: string;
   ivory: string;
   outline: string;
@@ -81,7 +80,7 @@ export interface Ornament {
   chip: string;
   /** Gold, crimson, jade, silver (A-763). */
   burst: readonly [string, string, string, string];
-  /** The tint over the last setting's far sky, 40% to 15% (A-764). */
+  /** The tint over the last setting's far sky, 35% to 8% (A-764): rose, so the sunlit clouds stay warm. */
   dusk: string;
 }
 
@@ -125,19 +124,24 @@ export interface Theme {
   /** Q-133: shown in the interface language; null when the theme has none. */
   greeting: { en: string; vi: string } | null;
   wording: Wording | null;
-  /** FR-283, A-805: the cut step applied, 0 to 12; steps 6 to 12 only with Virgo's quoted approval (AC-FE-20). */
+  /**
+   * FR-283, A-805: the cut step applied, 0 to 11; steps 6 to 11 only with Virgo's quoted approval (AC-FE-20). Step 12 (far
+   * and mid scrolled as one) is not built, so an entry must not name it.
+   */
   cutStep: number;
   /** FR-268, A-744: the five settings' header names; null keeps the shipped names. */
   locNames: { en: readonly string[]; vi: readonly string[] } | null;
   /** A-796: set by the shell as CSS variables; null under a theme with no ornaments (Normal, Christmas). */
   ornament: Ornament | null;
+  /** FR-284, R-026: Setup's line when some of the theme's image scenery fails to load; null for a theme with none. */
+  sceneryNotice: { en: string; vi: string } | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
 const V13_OFF: PartSwitches = { sleigh: false, eveSky: false, greeting: false, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
 const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
 const PARTS_OFF = { ...V13_OFF, ...(Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts) };
-const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null } as const;
+const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null } as const;
 const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
@@ -211,9 +215,13 @@ const NEW_YEAR: Theme = {
     vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'],
   },
   ornament: {
-    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A',
+    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A',
     burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'],
-    dusk: '#2A1A5E',
+    dusk: '#A02058',
+  },
+  sceneryNotice: {
+    en: 'Some New Year scenery could not load: a simpler scene shows instead.',
+    vi: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
   },
 };
 
