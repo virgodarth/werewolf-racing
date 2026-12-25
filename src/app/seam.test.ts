@@ -129,11 +129,12 @@ describe('theme seams', () => {
   it('R-026, WI-20261223-01 AC-FE-02 (e) (RV-fe-1-01, RV-fe-4-01): no shipped file in src/ outside themes.ts names a theme, comments included', () => {
     // every tracked text file the AC's git grep reads: .ts, .json and .css (RV-cr-2-01: a fixture key slipped past a .ts-only glob)
     const words = THEMES.filter((t) => t.id !== 'normal').flatMap((t) => [t.id, t.label.en, t.label.vi]);
-    const NAMES = new RegExp([...words, 'new ?year', 'tết', 'năm mới', "['\"]normal['\"]"].join('|'), 'i');
+    const NAMES = new RegExp([...words, 'xmas', 'new ?year', 'tết', '(?<![a-z])tet(?![a-z])', 'năm mới', "['\"]normal['\"]"].join('|'), 'i');
     /** Neutral uses of 'normal': the harness page's default theme id, a setting that draws the shipped scenery, a fixture's key. */
     const ALLOWED: Record<string, string[]> = {
       '/src/arena/harness.ts': ["themeById(q.get('theme') ?? 'normal')"],
       '/src/arena/layers.ts': ["type SettingState = 'approved' | 'fallback' | 'normal';", "s1.bytes ? 'fallback' : 'normal';"],
+      '/src/arena/standin.ts': ['virgo-tet-market-plate.webp'], // a real file's name
       '/src/arena/v12-scenery.fixture.json': ['"normal": {'], // a test fixture's key
     };
     const rest = (p: string, t: string) => (ALLOWED[p] ?? []).reduce((x, a) => x.replace(a, ''), t.normalize('NFC'));
@@ -141,7 +142,7 @@ describe('theme seams', () => {
     expect(Object.keys(TEXT).filter((p) => p.endsWith('.json')).length).toBeGreaterThan(0);
     expect(Object.keys(TEXT).length).toBeGreaterThan(20);
     expect(named).toEqual([]);
-    for (const x of ['// A generic Father Christmas', '// New Year only', 'cảnh Tết', "id === 'normal'"]) expect(NAMES.test(x), x).toBe(true);
+    for (const x of ['// A generic Father Christmas', '// New Year only', 'cảnh Tết', 'xmas.night', 'the Tet market', "id === 'normal'"]) expect(NAMES.test(x), x).toBe(true);
   });
 
   it('WI-20261223-01 AC-FE-03, AC-FE-16 (NFR-88, RV-cr-1-01): decor.ts and dress.ts name no random or time source, comments included', () => {
