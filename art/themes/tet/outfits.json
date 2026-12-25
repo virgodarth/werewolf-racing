@@ -54,7 +54,7 @@
     "back": {"item": "silk", "at": [29, 21.5], "why": "A jade ribbon instead of wings."},
     "waist": {"item": "split", "why": "Short split ties above the tail."},
     "wrist": {"item": "beads", "why": "Beads on the arm that carries the flame."},
-    "pet": {"item": "toad", "at": [12, 2], "why": "The money toad fits a dealer in bargains and brings the hop cycle."}
+    "pet": {"item": "toad", "at": [12, 2], "why": "The money toad fits a dealer in bargains and brings the hop cycle.", "shift": {"run": -1, "victory": -1}}
    },
    "judged": {"head": ["blocked", "both curled horns must show"], "face": ["blocked", "the yellow eyes are the identity"]},
    "empty": {"hand": "The flame stays alone."}
@@ -74,7 +74,7 @@
    "slots": {
     "head": {"item": "turban", "at": [33.4, 10.8], "z": 39.5, "why": "A khăn xếp on the crown of the sheet, behind the mask."},
     "hand": {"item": "mai", "why": "A mai branch, bright against lavender."},
-    "pet": {"item": "carp", "at": [12, 2], "why": "A golden carp that swims through the air suits a ghost."}
+    "pet": {"item": "carp", "at": [12, 2], "why": "A golden carp that swims through the air suits a ghost.", "shift": {"defeat": 2}}
    },
    "judged": {"outfit": ["adapted", "a tunic outline of its own under the chin of the sheet"]},
    "empty": {"neck": "The sheet has no neck.", "back": "Kept empty, the sheet's outline is the role.", "waist": "A belt would tie the sheet down.", "wrist": "The sleeves are the sheet."}
@@ -92,7 +92,7 @@
    },
    "slots": {
     "waist": {"item": "folk", "why": "A red sash, his one accent."},
-    "pet": {"item": "buffalo", "at": [17, 2], "why": "The water buffalo, Sửu, belongs to a farmer."}
+    "pet": {"item": "buffalo", "at": [15.6, 2], "why": "The water buffalo, Sửu, belongs to a farmer.", "shift": {"run": -2, "celebrate": -1}}
    },
    "judged": {},
    "empty": {"head": "The straw hat is his.", "hand": "The pitchfork is his prop; the furred hand stays bare.", "neck": "The cream collar of the áo the is enough.", "face": "The grey patch on the cheek must show.", "back": "Kept empty for the furred arm.", "wrist": "The sleeve ends there."}
@@ -166,7 +166,7 @@
    "slots": {
     "head": {"item": "pin", "at": [33.5, 18], "why": "A peach pin between the pigtails."},
     "neck": {"item": "fur", "at": [36, 30], "why": "Soft fur in place of the white collar."},
-    "pet": {"item": "goat", "at": [16, 2], "why": "The Fire Goat, mascot of 2027, runs at the height of a child's knee and is the largest beside her."}
+    "pet": {"item": "goat", "at": [16, 2], "why": "The Fire Goat, mascot of 2027, runs at the height of a child's knee and is the largest beside her.", "shift": {"defeat": [3, 0, 0, 0, 0, 0, 0, 0]}}
    },
    "judged": {},
    "empty": {"hand": "The basket is her prop.", "back": "The pigtails hang there.", "waist": "The bodice ends at the hip; a sash would cut a short body in two.", "wrist": "The arm is three pixels wide."}
@@ -187,7 +187,7 @@
     "head": {"item": "hat", "at": [36, 14.4], "why": "A wide nón quai thao gives the low figure one strong shape."},
     "face": {"item": "shades", "at": [38.6, 17.6], "why": "Reading glasses with open lenses."},
     "waist": {"item": "folk", "why": "Rose ties under the shawl."},
-    "pet": {"item": "cat", "at": [14, 2], "why": "A cat for the old woman, Mão of the Vietnamese zodiac."}
+    "pet": {"item": "cat", "at": [14, 2], "why": "A cat for the old woman, Mão of the Vietnamese zodiac.", "shift": {"run": -2, "defeat": [4, 0, 0, 0, 0, 0, 0, 0]}}
    },
    "judged": {"neck": ["blocked", "the shawl is her signature"]},
    "empty": {"hand": "The ladle is her prop.", "back": "The bent back must read.", "wrist": "The shawl covers the arm."}

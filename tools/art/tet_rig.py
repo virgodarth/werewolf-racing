@@ -89,17 +89,16 @@ PETS = {
              "legs": {"stand": [" ww  ww ", " dd  dd "], "reach": ["ww    ww", "d      d"], "tuck": ["  w  w  ", "  dd dd "]},
              "gait": "hop"},
     "buffalo": {"pal": {"a": "#6f687e", "s": "#494258", "h": "#ead9a0", "k": "#120e20", "p": "#d7a3a0", "r": "#d63839", "g": "#e3a92f"},
-                "body": ["     h     h  ",
-                         "    hh     hh ",
-                         "    hhh   hhh ",
-                         "     hhhhhhh  ",
-                         " aaaa aaaaa   ",
-                         "aaaaaaaaakaa  ",
-                         "aarraaaaaaaaa ",
-                         "sarraaaaapppp ",
-                         "saaaaaarrpkpk ",
-                         " ssaaaagg     "],
-                "legs": {"stand": [" aa  aa ", " ss  ss "], "reach": ["aa   aa ", "s     ss"], "tuck": ["  aaaa  ", "  s ss  "]},
+                "body": ["    h    h  ",
+                         "   hh    hh ",
+                         "   hhhhhhh  ",
+                         " aaa aaaa   ",
+                         "aaaaaaaka   ",
+                         "arraaaaaaaa ",
+                         "arraaaapppp ",
+                         "saaaaarpkpk ",
+                         " ssaaagg    "],
+                "legs": {"stand": [" aa aa ", " ss ss "], "reach": ["aa  aa ", "s    ss"], "tuck": ["  aaa  ", "  s ss "]},
                 "gait": "trot"},
     "cat": {"pal": {"d": "#3a3142", "w": "#fff1ce", "k": "#80e3bf", "r": "#d63839", "g": "#e3a92f", "p": "#ff9b97"},
             "body": ["d      d d ",
@@ -137,6 +136,127 @@ PETS = {
                      "rr  wwwww   ",
                      "    rr      "],
              "legs": {}, "gait": "swim"},
+    "rat": {"pal": {"a": "#95899c", "s": "#6b6076", "p": "#ff9b97", "k": "#120e20", "w": "#fff1ce", "r": "#d63839"},
+              "body": ["        aa aa",
+                       "        apaap",
+                       "   aaaaaaaaa ",
+                       "  aaaaaaaakaa",
+                       "p aaaaaarraap",
+                       "ppaaaaaawwaa ",
+                       " psssaaaww   "],
+              "legs": {"stand": ["  pp  pp "], "reach": [" pp    pp"], "tuck": ["   p pp  "]}, "gait": "trot"},
+    "tiger": {"pal": {"o": "#f08a2a", "d": "#3a2418", "w": "#fff1ce", "k": "#120e20", "p": "#ff9b97", "r": "#d63839", "g": "#e3a92f"},
+                "body": ["d        d  d ",
+                         "do       oooo ",
+                         " o      odokoo",
+                         " odoodoodooowp",
+                         " oodoodoorrwww",
+                         "  oodoodogwww ",
+                         "  owwwwwww    "],
+                "legs": {"stand": [" oo  oo ", " dd  dd "], "reach": ["oo    oo", "d      d"], "tuck": ["  o  o  ", "  dd d "]}, "gait": "trot"},
+    "dragon": {"pal": {"c": "#2f9a78", "g": "#e3a92f", "k": "#120e20", "w": "#fff1ce", "r": "#d63839"},
+                 "body": ["       g  g  ",
+                          "       cg cg ",
+                          "      cccccc ",
+                          "  g   cckcccc",
+                          "c  g  cccwwwr",
+                          "cc  gcccrr   ",
+                          " ccccccwwc   ",
+                          "  cccccwwc   "],
+                 "legs": {"stand": [" cc  cc ", " gg  gg "], "reach": ["cc    cc", "g      g"], "tuck": ["  c  c  ", "  gg g "]}, "gait": "hop"},
+    "snake": {"pal": {"c": "#7aa83a", "g": "#e3a92f", "k": "#120e20", "w": "#fff1ce", "r": "#d63839"},
+                "body": ["         ccc ",
+                         "         ckcc",
+                         "         ccrr",
+                         "         gw  ",
+                         "  ccc   cgw  ",
+                         " cgccc ccgw  ",
+                         "cc  cgcccc   ",
+                         "c    ccc     "],
+                "alt": ["         ccc ",
+                         "         ckcc",
+                         "         ccc ",
+                         "        cgw  ",
+                         " ccc    cgw  ",
+                         "cgccc  ccg   ",
+                         "c  cgccccw   ",
+                         "    cccc     "],
+                "legs": {}, "gait": "slide"},
+    "horse": {"pal": {"b": "#a85a34", "s": "#7a3c22", "d": "#3a2418", "k": "#120e20", "w": "#fff1ce", "r": "#d63839", "g": "#e3a92f"},
+                "body": ["        dbb  ",
+                         "       ddbbb ",
+                         "       ddbkbb",
+                         "      ddbbbbb",
+                         "d     dbbb ww",
+                         "dd bbbbbrr   ",
+                         "d bbbbbbbg   ",
+                         "  bbbbbbbb   ",
+                         "  bsssssbb   "],
+                "legs": {"stand": [" bb  bb ", " bb  bb ", " dd  dd "], "reach": ["bb    bb", "b      b", "d      d"], "tuck": ["  bb bb ", "  b  b  ", "  d  d  "]}, "gait": "hop"},
+    "monkey": {"pal": {"b": "#9f5331", "w": "#f3cfa0", "p": "#ff9b97", "k": "#120e20", "r": "#d63839", "g": "#e3a92f"},
+                 "body": ["b     bbbb   ",
+                          "b    bbbbbb  ",
+                          "bb  pbwkwkb  ",
+                          " b   bwwwwb  ",
+                          " b   bbwwb   ",
+                          " bb  rrrrb   ",
+                          "  b bbbggb   ",
+                          "  bbbwwwbb   ",
+                          "   bbwwwbb   "],
+                 "legs": {"stand": [" bb  bb ", " ww  ww "], "reach": ["bb    bb", "w      w"], "tuck": ["  b  b  ", "  ww w "]}, "gait": "hop"},
+    "rooster": {"pal": {"c": "#168576", "o": "#d9692a", "r": "#d63839", "g": "#e3a92f", "k": "#120e20", "w": "#fff1ce"},
+                  "body": [" cc     r r  ",
+                           "cccc    rrrr ",
+                           "ccgc   wwkwgg",
+                           " cgcc  wwwwr ",
+                           "  ooc wwwwr  ",
+                           "  oooowwww   ",
+                           "   ooowwww   ",
+                           "    owwww    "],
+                  "legs": {"stand": ["   g  g ", " gg gg  "], "reach": ["  g    g", " gg   gg"], "tuck": ["   g g  ", "   gg   "]}, "gait": "trot"},
+    "dog": {"pal": {"b": "#d9a35b", "d": "#8a5a2a", "w": "#fff1ce", "k": "#120e20", "r": "#d63839", "g": "#e3a92f"},
+              "body": ["        d  d ",
+                       " b      dbbd ",
+                       "bb     dbkbbb",
+                       "b      dbbwwk",
+                       " b  bbbbbbww ",
+                       " bbbbbbbrr   ",
+                       "  bbbbbbbg   ",
+                       "  wwbbbbww   "],
+              "legs": {"stand": [" bb  bb ", " ww  ww "], "reach": ["bb    bb", "w      w"], "tuck": ["  b  b  ", "  ww w "]}, "gait": "trot"},
+    "pig": {"pal": {"p": "#ffb0a8", "s": "#d98078", "k": "#120e20", "r": "#d63839", "g": "#e3a92f"},
+              "body": ["       p  p  ",
+                       "       pppp  ",
+                       "   pppppkppp ",
+                       "s pppppppppss",
+                       " spppppprrpss",
+                       "  ppppppgpp  ",
+                       "  sppppppps  "],
+              "legs": {"stand": [" pp  pp ", " ss  ss "], "reach": ["pp    pp", "s      s"], "tuck": ["  p  p  ", "  ss s "]}, "gait": "trot"},
+    "prosperity": {"pal": {"p": "#f6c98f", "c": "#168576", "g": "#e3a92f", "r": "#d63839", "k": "#120e20"},
+                     "body": ["      pp pp  ",
+                              "    pppppppp ",
+                              "  pppppppkppp",
+                              " ppcccppppprr",
+                              "cpcgggcppprrr",
+                              " pcgpgcpppp  ",
+                              " ppcccgpprr  ",
+                              "  pppppppgg  "],
+                     "legs": {"stand": [" pp  pp ", " rr  rr "], "reach": ["pp    pp", "r      r"], "tuck": ["  p  p  ", "  rr r "]}, "gait": "trot"},
+    "saola": {"pal": {"b": "#8a4a2c", "d": "#3a2418", "w": "#fff1ce", "k": "#120e20"},
+                "body": ["   d d       ",
+                         "    d d      ",
+                         "     d d     ",
+                         "      d d    ",
+                         "      bbbb   ",
+                         "      bwkwb  ",
+                         "      bbwbww ",
+                         "      bbbb k ",
+                         " bbbbbbb     ",
+                         "bbbbbbbbb    ",
+                         "d bbbbbbb    ",
+                         "  dddddbb    "],
+                "legs": {"stand": [" bb  bb ", " ww  ww ", " dd  dd "], "reach": ["bb    bb", "w      w", "d      d"], "tuck": ["  bb bb ", "  w  w  ", "  d  d  "]}, "gait": "hop"},
 }
 GAITS = {  # (px above the ground, leg variant) per frame; the cycle is the pet's own, one frame off the runner's step
     "hop": {"run": [(0, "stand"), (2, "reach"), (4, "reach"), (2, "tuck"), (0, "stand"), (2, "reach"), (4, "reach"), (2, "tuck")]},
@@ -144,8 +264,16 @@ GAITS = {  # (px above the ground, leg variant) per frame; the cycle is the pet'
     "leap": {"run": [(0, "stand"), (3, "reach"), (6, "reach"), (7, "reach"), (6, "reach"), (3, "tuck"), (0, "stand"), (0, "stand")]},
     "swim": {"run": [(9, ""), (10, ""), (11, ""), (12, ""), (12, ""), (11, ""), (10, ""), (9, "")]},
 }
-IDLE_HOP = {"hop": [0] * 8, "trot": [0] * 8, "leap": [0] * 8, "swim": [9, 9, 10, 10, 11, 11, 10, 10]}
-JOY = {"hop": [0, 2, 4, 2, 0, 2, 4, 2], "trot": [0, 2, 2, 0, 0, 2, 2, 0], "leap": [0, 2, 5, 6, 5, 2, 0, 0], "swim": [9, 11, 13, 14, 13, 11, 10, 9]}
+GAITS["slide"] = {"run": [(0, "")] * 8}  # a snake never leaves the ground: its two body shapes are the gait
+IDLE_HOP = {"slide": [0] * 8, "hop": [0] * 8, "trot": [0] * 8, "leap": [0] * 8, "swim": [9, 9, 10, 10, 11, 11, 10, 10]}
+JOY = {"slide": [0] * 8, "hop": [0, 2, 4, 2, 0, 2, 4, 2], "trot": [0, 2, 2, 0, 0, 2, 2, 0], "leap": [0, 2, 5, 6, 5, 2, 0, 0], "swim": [9, 11, 13, 14, 13, 11, 10, 9]}
+
+
+ITEMS = {  # every item each slot can hold; an outfit is one of Fitter.CUTS
+    "head": ("turban", "man", "pin", "hat", "hood"), "face": ("shades",), "neck": ("jade", "fur", "guard", "scarlet"), "back": ("silk", "fan"),
+    "waist": ("court", "folk", "split", "knot"), "wrist": ("beads",), "hand": ("mai", "hd-daobranch", "chung", "hd-banhtet", "lixi"), "pet": tuple(PETS),
+}
+TET_HAND = ("mai", "hd-daobranch", "chung", "hd-banhtet")  # FR-404 counts these
 
 
 def _f(v: float) -> str:
@@ -490,16 +618,16 @@ class Fitter:
             raise ValueError(f"{self.rid}: no face item {item}")
         x, y = at  # the eye's top left pixel; the frame leaves the eye open
         z = 45
-        self.path("face", "head", item, "gold", z, f"M{_f(x-1)} {_f(y-1)}h4v1h-4z M{_f(x-1)} {_f(y+2)}h4v1h-4z")
-        self.rect("face", "head", item, "gold", z, x - 2, y, 1, 2)
-        self.rect("face", "head", item, "gold", z, x - 5, y, 3, 1)
+        self.path("face", "head", item, "ink", z, f"M{_f(x-1)} {_f(y-1)}h4v1h-4z M{_f(x-1)} {_f(y+2)}h4v1h-4z")  # dark: gold is lost on skin
+        self.rect("face", "head", item, "ink", z, x - 2, y, 1, 2)
+        self.rect("face", "head", item, "edge", z, x - 5, y, 3, 1)
 
     def neck(self, item: str, at):
         x, y = at or (0, 0)  # the front of the neck; pauldrons need none
         z = 38
         N = lambda tok, a, b, w, h, dz=0.0, st=None: self.rect("neck", "torso", item, tok, z + dz, x + a, y + b, w, h, st)  # noqa: E731
         if item == "jade":
-            N("gold", -5, 0, 6.5, 1)
+            N("edge", -5, 0, 6.5, 1)
             b = self.new_bone("neck", "torso", "tet_pendant", (x, y + 1), "tassel")
             self.rect("neck", b, item, "gold", z, x - .5, y + 1, 1, 1.4)
             self.rect("neck", b, item, "jade", z + .1, x - 1.5, y + 2, 3, 3)
@@ -572,8 +700,8 @@ class Fitter:
         z = self.z(fo, "fore_f") + .6
         y = y0 + (y1 - y0) * .66
         self.rect("wrist", "fore_f", item, "wood", z, x0 - .8, y, x1 - x0 + 1.6, 1.7)
-        self.rect("wrist", "fore_f", item, "gold", z + .1, x0 + .3, y, 1, 1.7)
-        self.rect("wrist", "fore_f", item, "gold", z + .1, x1 - 1.1, y, 1, 1.7)
+        self.rect("wrist", "fore_f", item, "edge", z + .1, x0 + .3, y, 1, 1.7)
+        self.rect("wrist", "fore_f", item, "edge", z + .1, x1 - 1.1, y, 1, 1.7)
 
     def hand(self, item: str, bone="fore_f", at=None):
         x0, _, x1, y1 = box(self.main(bone))
@@ -588,13 +716,16 @@ class Fitter:
                 self.blossom("hand", b, item, z + .2, x + fx, y + fy, tok)
             self.flower("hand", b, item, z + .2, x + 1, y - 4, tok)
             self.rect("hand", b, item, "mint", z + .1, x - 1, y - 6, 2, 1, "jade")
+            self.rect("hand", b, item, "sash", z + .1, x - 1, y - 1, 2, 1, "blossom")
+        elif item == "chung":     # a square parcel, leaf green, tied with a cream cross
+            R("leaf", -3, 0, 7, 7), R("jade", -2, 1, 5, 5, .1), R("cream", 0, 0, 1, 7, .2), R("cream", -3, 3, 7, 1, .2), R("sash", 0, 3, 1, 1, .3)
         elif item == "hd-banhtet":
             R("leaf", -1.5, 0, 4, 10)
             for dy in (1.5, 4.5, 7.5):
                 R("cream", -1.5, dy, 4, 1, .1)
-            R("gold", 0, -1.5, 1, 1.6)
+            R("edge", 0, -1.5, 1, 1.6)
         elif item == "lixi":
-            R("red", -2, 0, 5, 7), R("wine", -2, 0, 5, 1.4, .1), R("gold", -.5, 2.6, 2, 2, .2)
+            R("red", -2, 0, 5, 7), R("wine", -2, 0, 5, 1.4, .1), R("edge", -.5, 2.6, 2, 2, .2)
         else:
             raise ValueError(f"{self.rid}: no hand item {item}")
 
@@ -712,7 +843,8 @@ def track(values: list, one_shot: bool) -> list:
     return [[i / 8, v] for i, v in enumerate(values)] + [[1, values[0]]]
 
 
-def pet_tracks(item: str, clip: str) -> dict[str, dict]:
+def pet_tracks(item: str, clip: str, shift: dict) -> dict[str, dict]:
+    """shift: clip -> px sideways, or eight of them, so the companion keeps off the heels and the cell stays balanced."""
     p, one = PETS[item], clip == "defeat"
     g = p["gait"]
     if clip == "run":
@@ -722,9 +854,10 @@ def pet_tracks(item: str, clip: str) -> dict[str, dict]:
         legs = ["stand" if h == 0 else "tuck" for h in hop]
     else:
         hop, legs = IDLE_HOP[g], ["stand"] * 8
-    # when its runner loses, the pet steps closer
+    dx = shift.get(clip, 0)
+    dx = dx if isinstance(dx, list) else [dx] * 8
     n = {"run": 1, "victory": 1, "celebrate": 1, "idle": 2, "defeat": 2}[clip]
-    out = {"tet_pet": {"translate": track([[3 + i // 2 if one else 0, -h] for i, h in enumerate(hop)], one)},
+    out = {"tet_pet": {"translate": track([[x, -h] for x, h in zip(dx, hop)], one)},
            "tet_pet_body": {"swap": track(["ab"[(i // n) % 2] for i in range(8)], one)}}
     if p["legs"]:
         out["tet_pet_legs"] = {"swap": track(legs, one)}
@@ -759,7 +892,7 @@ def make_anim(fit: Fitter, rise: float, tmp: Path, seated: bool = False, rig: Pa
             if clip == "defeat" and kind in ("hem_f", "hem_b", "under"):  # the kneeling body shortens the cloth, it never sinks
                 tracks[bone]["scale"] = track([[1 + .015 * i, 1 - .026 * i] for i in range(8)], one)
         if fit.pet:
-            tracks |= pet_tracks(fit.pet, clip)
+            tracks |= pet_tracks(fit.pet, clip, fit.spec["slots"]["pet"].get("shift", {}))
     return data
 
 

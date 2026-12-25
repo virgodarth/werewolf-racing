@@ -503,6 +503,26 @@ def self_test() -> int:
         def edit(svg):
             next(e for e in tet_batch._shapes(svg) if (e.get("class") or "").startswith("c-scarf")).set("class", "c-tunic")
         expect("an edited original shape fails unchanged", fails(check_unchanged, "unedited", "V001", rig=edit))
+        for pet in tet_rig.PETS:  # every companion on a rig: feet on the ground, clean loops
+            c = case("V050", lambda s, pet=pet: s["slots"]["pet"].update(item=pet))
+            errs = check_pet(c) + check_loop(c)
+            moves = len({c.p.compose(f"run-{i:02d}", lambda m: m["tet"] == "pet").tobytes() for i in range(8)})
+            expect(f"companion {pet}: on the ground, loops, {moves} different run frames {errs[:1]}", not errs and moves >= 2)
+        at = {"head": [34, 18], "face": [37, 23], "neck": [36, 30], "back": [28, 32], "pet": [16, 2]}
+        for slot, items in ({"outfit": tuple(tet_rig.Fitter.CUTS)} | tet_rig.ITEMS).items():  # FR-410: every item, every style
+            bad = []
+            for item in items:
+                spec = json.loads(json.dumps(data["roles"]["V050"])) | {"slots": {}}
+                spec |= {"outfit": {"item": item}} if slot == "outfit" else {"slots": {slot: {"item": item, "at": at.get(slot)}}}
+                fit, looks = tet_rig.Fitter("V050", spec).fit(), set()
+                for style in tet_rig.STYLES:
+                    rig = tet_rig.finish(fit, style)
+                    parsed, parent = tet_batch.forge.Rig(ET.tostring(rig, encoding="unicode")), {ch: p for p in rig.iter() for ch in p}
+                    own = [i for i, e in enumerate(tet_batch._shapes(rig)) if tet_batch._meta(e, parent)["tet"] == slot]
+                    looks.add(tuple((parsed.slots[i].paint["fill"], str(parsed.slots[i].element.attrib)) for i in own))
+                if len(looks) != 3 or not all(looks):
+                    bad.append(f"{item} {len(looks)}")
+            expect(f"{slot}: {len(items)} items draw in Classic, Blossom and Jade {bad}", not bad)
         c = good["V001"]
         d = t / "render"
         rig, an = t / "V001.rig.svg", t / "V001.anim.json"
