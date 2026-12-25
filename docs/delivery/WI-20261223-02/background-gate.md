@@ -4,6 +4,8 @@ Virgo's answers are in `docs/discovery/werewolf-chase/handoff.md` under the head
 
 Cut step applied: 0
 
+Each applied step that acts on a switched-on part needs a row in a table headed `| Cut step | Switch | Status | Quote or report |`. For steps 4 and 5: `| Cut step 4 | sunClouds | report | perf/<report>.md |`. For any other step: `| Cut step 6 | petals | approved | <Virgo's words> |`, quoted verbatim in a `handoff.md` section whose heading starts "WI-20261223-02 background gate". Steps 1 to 3 act on sparkles, branches and awnings, which are off, so today they need no row.
+
 ## Settings
 
 The painted text column names any words painted into a layer. Virgo must check those letter by letter (FR-266) before the setting is approved.
