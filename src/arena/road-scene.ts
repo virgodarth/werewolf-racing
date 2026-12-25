@@ -152,16 +152,22 @@ export const lightAt = (phaseMs: number, n: number): number => (LIGHT / 2) * (1 
 export const PLATE = { w: 34, h: 16, up: 52 } as const;
 /** The middle of a landmark's board over the kerb: its HTML text hangs there. */
 export const BOARD_UP = 84;
+/** The widest of those texts, with its plate. */
+const BOARD_W = 72;
 const postAt = (pos: number, v: RoadView) => {
   const { x, y } = lineAcross(pos, v)[0]!;
   return { x, y: y - KERB / 2 };
 };
+/** The place name's right end in the HUD (arena.css): further left a sign would peep out from behind the title and status plates. */
+const HUD_END = 504;
+/** A plate `w` wide shows only while the whole of it is on the stage and clear of the HUD's top left, so its text is never cut. */
+const clear = (p: Point, w: number) => p.x - w / 2 >= HUD_END && p.x + w / 2 <= W;
 /** FR-373, ruling G-07: a sign on the far kerb at 10 to 40 and 60 to 90%, those in view; `y` is the plate's top. */
 export const signs = (v: RoadView): { pct: number; x: number; y: number }[] =>
-  [10, 20, 30, 40, 60, 70, 80, 90].map((pct) => ({ pct, ...postAt(pct / 100, v) })).filter((s) => s.x > -PLATE.w && s.x < W + PLATE.w).map((s) => ({ ...s, y: s.y - PLATE.up - PLATE.h }));
+  [10, 20, 30, 40, 60, 70, 80, 90].map((pct) => ({ pct, ...postAt(pct / 100, v) })).map((s) => ({ ...s, y: s.y - PLATE.up - PLATE.h })).filter((p) => clear(p, PLATE.w));
 /** The landmarks' texts in view, start, 50% and finish; `y` is the text's top. */
 export const boards = (v: RoadView): { piece: string; x: number; y: number }[] =>
-  LANDMARKS.map(([piece, pos]) => ({ piece, ...postAt(pos, v) })).filter((b) => b.x > 0 && b.x < W).map((b) => ({ ...b, y: b.y - BOARD_UP - 9 }));
+  LANDMARKS.map(([piece, pos]) => ({ piece, ...postAt(pos, v) })).map((b) => ({ ...b, y: b.y - BOARD_UP - 9 })).filter((p) => clear(p, BOARD_W));
 
 /** The pieces' textures and images in the arena's Phaser scene. */
 export class RoadScene {
@@ -229,7 +235,7 @@ export class RoadScene {
       const img = (this.pool[i] ??= this.scene.add.image(0, 0, key).setOrigin(0));
       i++;
       const { w, h } = this.sizes.get(p.piece)!;
-      img.setTexture(key).setPosition(p.x, p.y).setDisplaySize(w, h).setAlpha(alpha).setDepth(depth).setBlendMode(add ? 'ADD' : 'NORMAL').setVisible(true);
+      img.setTexture(key).setPosition(p.x, p.y).setDisplaySize(w, h).setAlpha(alpha).setDepth(depth).setBlendMode(add ? 1 : 0).setVisible(true);
     };
     for (const p of this.ops) {
       put(p, `scene-${p.piece}`, p.alpha, p.depth, false);
@@ -263,4 +269,20 @@ export function drawPosts(g: G, v: RoadView, loaded: readonly string[], ink: num
   const post = (x: number, top: number, bottom: number) => g.fillStyle(edge).fillRect(x - 2, top, 4, bottom - top).fillStyle(ink).fillRect(x - 1, top, 2, bottom - top);
   for (const s of signs(v)) post(s.x, s.y + PLATE.h, s.y + PLATE.h + PLATE.up);
   for (const b of boards(v)) if (!loaded.includes(b.piece)) post(b.x, b.y + 18, b.y + 9 + BOARD_UP);
+}
+
+/** FR-370: the progress bar's line, stage px (design spec "The HUD"); overlay.ts hangs its texts on it. */
+export const ROAD_BAR = { x: 250, w: 840, y: 686 } as const;
+/** A golden bar filled to the leader, with the golden skull there, between steel ends; nothing else (FR-370). */
+export function drawRoadBar(g: G, leaderAt: number | null, gold: number, c: RoadLook['colors']): void {
+  const { x, w, y } = ROAD_BAR;
+  const [ink, steel] = [hex(c.ink), hex(c.kerb)];
+  g.clear().fillStyle(ink).fillRect(x - 4, y - 5, w + 8, 10).fillStyle(steel).fillRect(x - 3, y - 4, w + 6, 8).fillStyle(ink).fillRect(x - 1, y - 3, w + 2, 6);
+  for (const end of [x, x + w]) for (const [r, colour] of [[10, ink], [8, steel], [4, ink]] as const) g.fillStyle(colour).fillTriangle(end - r, y, end, y - r, end + r, y).fillTriangle(end - r, y, end, y + r, end + r, y);
+  if (leaderAt === null) return;
+  const at = x + leaderAt * w;
+  g.fillStyle(gold).fillRect(x, y - 2, at - x, 4);
+  for (const [r, colour] of [[1.5, ink], [0, gold]] as const) g.fillStyle(colour).fillCircle(at, y - 2, 8 + r).fillRect(at - 5 - r, y + 2, 10 + 2 * r, 7 + r);
+  g.fillStyle(ink).fillCircle(at - 3.2, y - 1.5, 2.2).fillCircle(at + 3.2, y - 1.5, 2.2).fillTriangle(at, y + 1, at - 1.4, y + 3.6, at + 1.4, y + 3.6);
+  for (const dx of [-2.4, 0, 2.4]) g.fillRect(at + dx - 0.4, y + 5.5, 0.8, 3.5);
 }

@@ -19,7 +19,7 @@ import { pose } from './pose';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, PLACEHOLDER, Residency, wantedStrips, type TextureHost } from './residency';
 import { bodyBox, FIGURE, lineAcross, RoadCamera, roadPoint, type RoadView } from './road';
-import { boards, drawLines, drawPlainRoad, drawPosts, RING_W, ringPicture, RoadScene, signs } from './road-scene';
+import { boards, drawLines, drawPlainRoad, drawPosts, drawRoadBar, RING_W, ringPicture, RoadScene, signs } from './road-scene';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawConfetti, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
@@ -299,7 +299,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     },
   });
   let mode = modeFor(theme);
-  overlay.setRoad(!!theme.road);
+  /** WI-20261225-03 FR-371: the HUD's dark style, on the element the arena mounts in, so the app's own race controls wear it too. */
+  let dressed: string[] = [];
+  const dressRoad = () => {
+    parent.toggleAttribute('data-road', !!theme.road);
+    for (const k of dressed) parent.style.removeProperty(k);
+    dressed = Object.keys(theme.road?.hud ?? {});
+    for (const [k, v] of Object.entries(theme.road?.hud ?? {})) parent.style.setProperty(k, v);
+    overlay.setRoad(!!theme.road);
+  };
+  dressRoad();
   const roadScene = new RoadScene(scene);
   const residency = new Residency(phaserHost(phaser, () => mode), stripBlob);
   /** The canvas, its sampling and the sprites' own state for the mode; once Phaser is ready. */
@@ -952,7 +961,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       trace.tags = tags;
 
       const progress = planProgress(snap, tagFollowed, view);
-      drawBar(scene.bar, progress);
+      if (theme.road) drawRoadBar(scene.bar, progress.leader?.at ?? null, COLOR.signal, theme.road.colors);
+      else drawBar(scene.bar, progress);
       const leadShown = lead.frame({ state, leader, now, winnerRecorded: !!snap.winner });
       overlay.update(snap, {
         board: boardRows(snap),
@@ -1131,7 +1141,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       road = hex(t.colors.road);
       residency.reset();
       setMode();
-      overlay.setRoad(!!t.road);
+      dressRoad();
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
       root.toggleAttribute('data-ui-ornament', !!t.ornament); // FR-300, A-796: the banner's lowered-horizon place (arena.css)

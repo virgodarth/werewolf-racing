@@ -106,6 +106,8 @@ export interface RoadLook {
   scene: string;
   /** The plain road, drawn where a piece is missing, and the posts, shadows and ring edges. */
   colors: { sky: string; grass: string; stone: string; kerb: string; line: string; ink: string };
+  /** The race HUD in the dark style (FR-370, FR-371): the CSS colours it sets over the race screen's own (tokens.css). */
+  hud: Readonly<Record<`--${string}`, string>>;
 }
 
 export interface Theme {
@@ -170,6 +172,15 @@ const NORMAL: Theme = {
   road: {
     scene: 'art/themes/normal/scene',
     colors: { sky: '#12142A', grass: '#1B2530', stone: '#3A4258', kerb: '#6B7488', line: '#A9B2C6', ink: '#14101C' },
+    // design spec "Tokens": iso.slate, iso.plum, iso.ink and iso.steel
+    hud: {
+      '--color-plate': '#1E2233',
+      '--color-plate-2': '#2A2438',
+      '--color-plate-92': 'rgba(20, 16, 28, 0.92)',
+      '--color-muted-on-plate': '#A3AABB',
+      '--scene-landmark-chip': '#14101C',
+      '--road-steel': '#8C94A6',
+    },
   },
 };
 

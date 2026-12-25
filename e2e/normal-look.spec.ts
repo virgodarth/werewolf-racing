@@ -1,8 +1,8 @@
 // WI-20261225-03: Normal's look, on. The cases that expect the Normal of the records on `main` open with lookOff()
-// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race, scene.
+// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race, scene, hud.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { app, evidence, flowIs, names, openApp, raceToPodium, startButton, toReady } from './app-helpers';
+import { app, evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, startButton, toReady } from './app-helpers';
 import { captureView, sha256 } from './scene-hash';
 import { routeScene, SCENE_FILE } from './scene-fixture';
 import { waitFrames } from './helpers';
@@ -499,4 +499,158 @@ test.describe('scene (AC-FE-07)', () => {
     await allLoaded(page, 15, true);
     expect(warned.at(-1)).toMatch(/there: road$/);
   });
+});
+
+test.describe('hud (AC-FE-08)', () => {
+  test.beforeEach(({}, info) => info.setTimeout(180_000));
+  const SIZES = [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }] as const;
+  type B = [number, number, number, number];
+  /** The visible box of an element in stage px, or null. */
+  const boxOf = (page: Page, selector: string) =>
+    page.locator(selector).first().evaluate((e): B => {
+      const s = document.querySelector('[data-testid=arena-stage]')!.getBoundingClientRect();
+      const r = e.getBoundingClientRect();
+      const k = 1280 / s.width;
+      return [(r.left - s.left) * k, (r.top - s.top) * k, (r.right - s.left) * k, (r.bottom - s.top) * k];
+    });
+  const within = (what: string, b: B, x0: number, y0: number, x1: number, y1: number) => expect([b[0] >= x0 - 2, b[1] >= y0 - 2, b[2] <= x1 + 2, b[3] <= y1 + 2], `${what} ${b.map(Math.round)}`).toEqual([true, true, true, true]);
+  /** Race text that is cut (the grown clock's line box is taller than its plate, its digits are not) or leaves the stage, and text under 4.5:1 on its own plate (a see-through plate counted over white and over black). */
+  const badText = (page: Page) =>
+    page.evaluate(() => {
+      const stage = document.querySelector('[data-testid=arena-stage]')!.getBoundingClientRect();
+      const g = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+      const rgba = (c: string) => {
+        g.clearRect(0, 0, 1, 1);
+        g.fillStyle = c;
+        g.fillRect(0, 0, 1, 1);
+        const d = g.getImageData(0, 0, 1, 1).data;
+        return [d[0]!, d[1]!, d[2]!, d[3]! / 255] as const;
+      };
+      const lum = (c: readonly number[]) => {
+        const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(c[0]!) + 0.7152 * f(c[1]!) + 0.0722 * f(c[2]!);
+      };
+      const over = (top: readonly number[], under: readonly number[]) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!));
+      const bad: string[] = [];
+      for (const e of document.querySelectorAll<HTMLElement>('[data-testid=arena-overlay] *, .race-actions *, .stretch-panel *, .winner-card *')) {
+        const text = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent!.trim()).join('');
+        const cs = getComputedStyle(e);
+        if (!text || !e.getClientRects().length || cs.visibility === 'hidden' || e.closest('.ar-sr-only, .sr-only, .ar-tag-probe, .quiet, .empty, [aria-disabled=true]')) continue;
+        const r = e.getBoundingClientRect();
+        if (cs.display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || (e.scrollHeight > e.clientHeight + 1 && !e.matches('.stretch-clock')))) bad.push(`cut: ${text}`);
+        if (r.left < stage.left - 1 || r.right > stage.right + 1 || r.top < stage.top - 1 || r.bottom > stage.bottom + 1) bad.push(`outside: ${text}`);
+        let plate: Element | null = e;
+        while (plate && rgba(getComputedStyle(plate).backgroundColor)[3] < 0.5) plate = plate.parentElement;
+        const bg = plate ? rgba(getComputedStyle(plate).backgroundColor) : ([0, 0, 0, 0] as const);
+        for (const under of [[0, 0, 0], [255, 255, 255]]) {
+          const [a, b] = [lum(rgba(cs.color)), lum(over(bg, under))];
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (ratio < 4.5) bad.push(`${ratio.toFixed(2)}:1: ${text}`);
+        }
+      }
+      return [...new Set(bad)];
+    });
+
+  for (const lang of ['vi', 'en'] as const)
+    for (const size of SIZES)
+      test(`hud: a found runner, every part at the design's place, no text cut, 4.5:1 or more (${lang}, ${size.width} px)`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await page.clock.install({ time: 0 });
+        await page.clock.pauseAt(1000);
+        await page.goto(`arena.html?look=1&seed=3&clock=60&lang=${lang}&find=40&names=${encodeURIComponent(Array.from({ length: 120 }, (_, i) => (i % 2 ? LONG_NAME : `Người chạy ${i + 1}`)).join('|'))}`);
+        await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+        await until(page, (f) => f.t.leaderPos >= 0.45);
+        within('title', await boxOf(page, '.ar-brand'), 0, 0, 320, 48);
+        within('clock', await boxOf(page, '[data-testid=race-clock]'), 0, 0, 320, 48);
+        within('status', await boxOf(page, '[data-testid=arena-status]'), 326, 4, 500, 44);
+        within('place name', await boxOf(page, '[data-testid=location-label]'), 326, 4, 500, 44);
+        within('Top 10', await boxOf(page, '.ar-board'), 1053, 52, 1269, 320);
+        within('follow status', await boxOf(page, '[data-testid=follow-status]'), 16, 632, 236, 648);
+        within('find field', await boxOf(page, '[data-testid=find-input]'), 16, 652, 236, 682);
+        within('follow button', await boxOf(page, '[data-testid=follow-leader]'), 16, 686, 236, 716);
+        within('number of runners', await boxOf(page, '.ar-course'), 1110, 688, 1270, 708);
+        const { r, t } = await now(page);
+        const pct = await boxOf(page, '[data-testid=leader-pct]');
+        const pin = await boxOf(page, '[data-testid=strip-pin]');
+        expect(pct[3], 'percent over the skull').toBeLessThanOrEqual(678);
+        expect(Math.abs((pct[0] + pct[2]) / 2 - 250 - 840 * r.positions[best(r)[0]!]!)).toBeLessThan(1.5);
+        expect(pin[1], 'triangle under the bar').toBeGreaterThanOrEqual(692);
+        expect(Math.abs((pin[0] + pin[2]) / 2 - 250 - 840 * r.positions[t.followed!]!)).toBeLessThan(1.5);
+        await expect(page.getByTestId('leader-pct')).toHaveText(/^\d+%$/);
+        expect(await badText(page)).toEqual([]);
+        // the lead message: the full name, on two lines when it is long
+        const banner = page.getByTestId('lead-banner');
+        const seen = new Set<boolean>();
+        for (let i = 0; i < 250 && seen.size < 2; i++) {
+          if (await banner.isVisible()) {
+            within('lead message', await boxOf(page, '[data-testid=lead-banner]'), 250, 622, 520, 662);
+            expect(await badText(page)).toEqual([]);
+            const text = (await banner.textContent())!;
+            expect(text).toMatch(/^(Người chạy \d+|Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý) (vươn lên dẫn đầu|takes the lead)$/);
+            seen.add(text.includes(LONG_NAME));
+          }
+          await page.clock.runFor(200);
+        }
+        expect(seen.has(true), 'a 40-letter name took the lead').toBe(true);
+        // to the followed runner's finish: its outcome takes a second line, upwards, and an end's name gives way to the triangle
+        await until(page, (f) => f.t.followed !== null && f.r.crossedAtMs[f.t.followed] !== null);
+        await page.clock.runFor(200);
+        within('follow status with an outcome', await boxOf(page, '[data-testid=follow-status]'), 16, 600, 236, 648);
+        expect(await page.locator('.ar-ends span').evaluateAll((e) => e.map((x) => getComputedStyle(x).visibility))).toEqual(['visible', 'hidden']);
+        expect(await badText(page)).toEqual([]);
+      });
+
+  const NAMES = {
+    vi: { start: 'Bắt đầu đua', newRace: 'Cuộc đua mới', restart: 'Đếm lại', stop: 'Dừng đua', sound: 'Âm thanh', full: 'Toàn màn hình', follow: 'Theo dõi dẫn đầu', find: 'Tìm người chơi', final: 'Nước rút' },
+    en: { start: 'Start the race', newRace: 'New race', restart: 'Restart countdown', stop: 'Stop race', sound: 'Sound', full: 'Fullscreen', follow: 'Follow the leader', find: 'Find a participant', final: 'Final stretch' },
+  } as const;
+  for (const lang of ['vi', 'en'] as const)
+    for (const size of SIZES)
+      test(`hud: in the app every control of today is there by name and can be pressed, from the start line to the finish (${lang}, ${size.width} px)`, async ({ page }) => {
+        const shot = (what: string) => evidence(page, `${what}-${lang}-${size.width}`);
+        const n = NAMES[lang];
+        await page.setViewportSize(size);
+        await openNormal(page, '?seed=3');
+        await toReady(page, names(200), 30);
+        await setLang(page, lang);
+        const check = async (buttons: string[]) => {
+          for (const c of [...buttons.map((name) => page.getByRole('button', { name, exact: true })), page.getByRole('combobox', { name: n.find })]) {
+            await expect(c).toBeVisible();
+            expect((await c.boundingBox())!.height * (720 / size.height)).toBeGreaterThanOrEqual(29.5);
+            // nothing lies over it (Follow is off on the start line, so a trial click would wait for ever)
+            expect(await c.evaluate((e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })).toBe(true);
+          }
+          expect(await badText(page)).toEqual([]);
+        };
+        const always = ['VI', 'EN', n.sound, n.full, n.follow];
+        await check([n.start, n.newRace, ...always]);
+        await shot('race-start-line-success');
+        await page.getByRole('button', { name: n.start }).click();
+        await expect(page.getByRole('button', { name: n.restart })).toBeVisible();
+        await flowIs(page, 'Racing', 15_000);
+        await check([n.stop, ...always]);
+        await page.waitForTimeout(4_000);
+        await shot('race-leader-followed-success');
+        await page.getByRole('combobox', { name: n.find }).fill('Người chạy 150');
+        await page.keyboard.press('Enter');
+        await expect(page.getByTestId('follow-status')).toContainText('150');
+        await page.waitForTimeout(1_000);
+        expect(await badText(page)).toEqual([]);
+        await shot('race-found-runner-success');
+        await page.getByRole('button', { name: n.follow }).click();
+        await expect(page.getByTestId('strip-pin')).toBeHidden();
+        await flowIs(page, 'FinalStretch', 30_000);
+        const panel = page.getByTestId('final-stretch');
+        await expect(panel.getByText(n.final)).toBeVisible();
+        within('final clock', await boxOf(page, '.stretch-clock'), 0, 0, 322, 64);
+        within('final label', await boxOf(page, '.stretch-label'), 326, 4, 500, 24);
+        await expect(page.getByTestId('arena-status')).toBeHidden();
+        expect(await badText(page)).toEqual([]);
+        await page.waitForTimeout(6_000);
+        await shot('race-final-stretch-success');
+        await flowIs(page, 'Finishing', 30_000);
+        await page.waitForTimeout(700);
+        expect(await badText(page)).toEqual([]);
+        await shot('race-finish-success');
+      });
 });

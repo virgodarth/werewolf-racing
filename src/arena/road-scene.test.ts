@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { THEMES } from '../styles/themes';
+import { COLOR } from './scenery-draw';
+import { hex } from '../styles/scene';
 import { bodyBox, lineAcross, roadPoint, ROAD, type RoadView } from './road';
 import { BOARD_UP, lightAt, PLATE, PIECES, planScene, signs, type SceneOp, type Size } from './road-scene';
 import { pose } from './pose';
@@ -131,5 +134,16 @@ describe('the scene of the slanted road (WI-20261225-03 AC-FE-07)', () => {
     expect(plan(view(0.1), { sizes: new Map() })).toEqual([]);
     const some = plan(view(0.1), { sizes: new Map([['s1-far', size('s1-far')]]) });
     expect(new Set(some.map((o) => o.piece))).toEqual(new Set(['s1-far']));
+  });
+
+  it('AC-FE-08, NFR-185: both rings are at least 3:1 on the plain road, its kerb and their own ink edge; the HUD colours at least 4.5:1', () => {
+    const lum = (c: number) => {
+      const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * f((c >> 16) & 255) + 0.7152 * f((c >> 8) & 255) + 0.0722 * f(c & 255);
+    };
+    const ratio = (a: number, b: number) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    const { colors, hud } = THEMES.find((t) => t.road)!.road!;
+    for (const ring of [COLOR.signal, COLOR.white]) for (const under of [colors.stone, colors.kerb, colors.ink]) expect(ratio(ring, hex(under)), under).toBeGreaterThanOrEqual(3);
+    for (const text of [COLOR.white, COLOR.signal, hex(hud['--color-muted-on-plate']!)]) for (const plate of ['--color-plate', '--color-plate-2'] as const) expect(ratio(text, hex(hud[plate]!)), plate).toBeGreaterThanOrEqual(4.5);
   });
 });
