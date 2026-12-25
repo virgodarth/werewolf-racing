@@ -9,7 +9,7 @@ Usage:
 --propose (FE/art proposes each row, A-815; Virgo approves it at the kit gate) writes <work>/rows/<id>.md, one kits.md
 row, from the normal rig: the leave-out rule (FR-216) reads the rig's description comment and its class and bone names
 for own headwear (cap, hat, hood, crown, veil...), a neck detail (collar, scarf, cloak, beard, mane...) and a prop bone
-in the front hand; the parts left are picked by the role number; headwear sits on the skull top above the eye line,
+in the front hand; Prop names every prop of the rig, wherever it hangs; the parts left are picked by the role number; headwear sits on the skull top above the eye line,
 the neck piece at the head pivot, the held item at the front hand. It then builds the set and repeats until it passes:
 a part found over the face or prop or overlapping another (--check-occlusion) is left out (a held item first becomes the
 lì xì, which hangs low), the visible item (ruling
@@ -51,10 +51,10 @@ CLIPS = "idle,run,victory,defeat,celebrate"
 def render(rig: Path, anim: Path, out: Path, clips: str = CLIPS) -> Path:
     if out.exists():
         shutil.rmtree(out)
-    subprocess.run([sys.executable, str(theme_gates.RIG_ANIMATE), "--rig", str(rig), "--anim", str(anim), "--clips", clips,
-                    "--output-dir", str(out), "--route", "pixel"], capture_output=True, text=True)  # QA "fail" exits 4: read the files
-    if not (out / "clips.json").is_file():
-        raise ValueError(f"rig_animate.py rendered nothing for {rig.name}")
+    run = subprocess.run([sys.executable, str(theme_gates.RIG_ANIMATE), "--rig", str(rig), "--anim", str(anim), "--clips", clips,
+                          "--output-dir", str(out), "--route", "pixel"], capture_output=True, text=True)
+    if run.returncode not in (0, 4) or not (out / "clips.json").is_file():  # 4: published, its own QA status is fail
+        raise ValueError(f"rig_animate.py failed on {rig.name}, exit {run.returncode}: {run.stderr.strip()[-300:]}")
     return out
 
 
@@ -186,6 +186,8 @@ def geometry(rid: str) -> dict:
                              or any(b.startswith(HEAD_BONES) for b in others)) or ("bandana" in desc.lower() and "neck" not in neck_words),
         "neck_detail": bool(NECK.search(neck_words) or any(b.startswith(NECK_BONES) for b in others)),
         "prop_f": props["fore_f"], "prop_b": props["fore_b"],
+        "props": props["fore_f"] + props["fore_b"] + [b for b in others if b not in props["fore_f"] + props["fore_b"]
+                                                      and b not in theme_gates.WORN],
         "skull": ((sum(near) / len(near)), top, min(xs), max(xs)),
         "eye": round(min(eyes), 2) if eyes else round(top + (max(y for _, y in sp) - top) / 2, 2),
         "head_pivot": tuple(float(v) for v in head.get("data-pivot").split()),
@@ -229,7 +231,7 @@ def propose(rid: str, g: dict) -> dict:
         tr.pop("root", None)
     return {"parts": [hw, nk, hd, pt], "transforms": tr, "scale": 1.0, "mount": mount, "seat": SEAT.get(mount),
             "aura": "au-swirl" if rid in theme_gates.AURA_ROLES else None,
-            "eye": g["eye"], "prop": (g["prop_f"] or g["prop_b"] or [None])[0], "item": None}
+            "eye": g["eye"], "prop": " + ".join(g["props"]) or None, "item": None}
 
 
 def item_options(rid: str, row: dict, g: dict) -> list[tuple[str, str]]:

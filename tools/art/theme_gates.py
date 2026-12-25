@@ -27,7 +27,8 @@ New Year (WI-20261223-02, --theme newyear before the mode):
   --check-auras <dir>           FR-291: exactly Q-200 (a)'s 21 roles carry the swirl; its front pieces stay low
   --check-occlusion <dir> [--kits kits.md]
                                 NFR-152: renders each set with and without its kit; 0 kit pixels over the face (the head
-                                below the row's eye line) or the row's prop bone, no two parts overlapping over 10%
+                                below the row's eye line) or any prop of the rig, no two parts overlapping over 10%;
+                                the row's Prop names every prop ("A + B"); a failed render fails the set
   --check-visible <dir> [--kits kits.md]
                                 ruling 2026-12-24: one item (kit part, visible item, mount, aura) with a median idle
                                 area of MIN_VISIBLE (30) px or more at 64 px; a row with under 2 parts has the Item
@@ -89,6 +90,13 @@ RIG_ANIMATE = (Path.home() / ".claude/plugins/cache/agent-sprite-forge/agent-spr
 CLIPS5 = (*ANIMS, "celebrate")
 FRONT_MIN_Y = 56.0  # rig y: an aura piece in front of the body stays within 12 px of y = 120 even turned 6 degrees
 SHAPES = ("rect", "path", "circle", "ellipse", "polygon", "polyline", "line")
+# Rig bones that are worn or part of the body. Kit over clothes is allowed (A-854); any other bone beyond the core ones is
+# a prop and must be named in kits.md's Prop column, wherever it hangs (RV-cr-1-01).
+WORN = frozenset("""tail tailf tail_b tail_f ear hair ponytail braid curls bun wig mane smoke icicles spines void
+    mantle robe skirt cloak cape coat coattail tails scarf scarftail scarf_tail hood veil nightcap cap gown dress kilt cassock
+    rags hem shirttail sash bandana tatter strip shardcape fringe collar""".split())
+CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b", "thigh_f", "shin_f", "foot_f",
+                  "thigh_b", "shin_b", "foot_b"))
 MIN_VISIBLE = 30  # px of the 64 px render (120 px of a 128 px strip cell): a "clearly visible" item (ruling 2026-12-24)
 
 
@@ -407,12 +415,45 @@ def celebrate_list(gates: Path, d: Path, verify: bool) -> list[str]:
     return []
 
 
-def _render(rig: ET.Element, anim: Path, clips: tuple, out: Path) -> Path:
+def _render(rig: ET.Element, anim: Path, clips: tuple, out: Path, like: dict | None = None) -> dict[str, Path]:
+    """The render's logical frames. {} only for a variant with no shapes; a failed render, or one whose frames differ from
+    `like` (the full render's), raises, so it can never read as empty pixels (RV-cr-1-04)."""
+    if not any(e.tag.split("}")[-1] in SHAPES for e in rig.iter() if isinstance(e.tag, str)):
+        return {}
     rig_file = out.with_suffix(".rig.svg")
     rig_file.write_text(ET.tostring(rig, encoding="unicode"), encoding="utf-8")
-    subprocess.run([sys.executable, str(RIG_ANIMATE), "--rig", str(rig_file), "--anim", str(anim), "--clips", ",".join(clips),
-                    "--output-dir", str(out), "--route", "pixel"], capture_output=True, text=True)
-    return out / "frames"  # may not exist: a variant with nothing to draw renders nothing, read as empty
+    run = subprocess.run([sys.executable, str(RIG_ANIMATE), "--rig", str(rig_file), "--anim", str(anim), "--clips", ",".join(clips),
+                          "--output-dir", str(out), "--route", "pixel"], capture_output=True, text=True)
+    if run.returncode not in (0, 4):  # 4: published, its own QA status is fail (expected of a lone part)
+        raise ValueError(f"render '{out.name}' failed, exit {run.returncode}: {run.stderr.strip()[-300:]}")
+    frames = _frame_map(out)
+    if not frames or (like is not None and frames.keys() != like.keys()):
+        raise ValueError(f"render '{out.name}' has {len(frames)} frames, the full render {len(like or ())}")
+    return frames
+
+
+def _anim_for(anim: Path, rig: ET.Element, out: Path) -> Path:
+    """The anim less the tracks of bones the rig lacks (a mount's or an aura's), so the Normal rig can hold the set's poses."""
+    data = json.loads(anim.read_text(encoding="utf-8"))
+    bones = {g.get("id") for g in rig.iter(f"{SVG}g") if g.get("data-pivot") is not None}
+    for clip in data["clips"].values():
+        clip["tracks"] = {b: v for b, v in clip["tracks"].items() if b in bones}
+    out.write_text(json.dumps(data), encoding="utf-8")
+    return out
+
+
+def _own_bones(rig: ET.Element) -> list[ET.Element]:
+    """The role's own bones beyond the core ones: not a mount's or an aura's."""
+    added = {e for g in rig.iter() if g.get("data-part") in ("mount", "aura") for e in g.iter()}
+    return [g for g in rig.iter(f"{SVG}g") if g.get("data-pivot") is not None and g.get("id") not in CORE and g not in added]
+
+
+def _prop_pixels(prop: np.ndarray, render: np.ndarray, outline: tuple) -> np.ndarray:
+    """The prop's own pixels that show in a render: its fill, or its outline where no fill shows. Not eroded: a spear is
+    1 or 2 px of fill between outlines (RV-cr-1-02)."""
+    shown = (prop[..., 3] > 0) & (prop == render).all(-1)
+    fill = shown & (prop[..., :3] != outline).any(-1)
+    return fill if fill.any() else shown
 
 
 def _frame_map(out: Path) -> dict[str, Path]:
@@ -420,7 +461,7 @@ def _frame_map(out: Path) -> dict[str, Path]:
     try:
         cj = json.loads((out / "clips.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {}  # a variant with nothing to draw renders nothing, read as empty
+        return {}
     files = {f["name"]: out / f["file"] for f in cj.get("frames", [])}
     return {f"{c}-{i:02d}": files[n] for c, v in cj.get("clips", {}).items() for i, n in enumerate(v.get("frames", []))}
 
@@ -444,9 +485,9 @@ def visible_areas(p: Path, clips: tuple = ("idle",)) -> dict[str, list[int]]:
     out = {}
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
-        full = _frame_map(_render(rig, anim, clips, t / "a").parent)
+        full = _render(rig, anim, clips, t / "full")
         for i, (k, keep) in enumerate(_items(rig).items()):
-            alone = _frame_map(_render(_keep_only(rig, keep), anim, clips, t / f"p{i}").parent)
+            alone = _render(_keep_only(rig, keep), anim, clips, t / f"p{i}", full)
             areas = []
             for name in sorted(full):
                 a = _load(full, name, None)
@@ -468,7 +509,11 @@ def check_visible(d: Path, kits_md: Path) -> list[str]:
         n = sum(x != "none" for x in row["parts"]) + bool(row["mount"]) + bool(row["aura"])
         if n < 2 and not row["item"]:
             errs.append(f"{p.name} has {n} part(s) after the leave-out rule and no Item: it needs the visible item")
-        med = {k: int(np.median(v)) for k, v in visible_areas(p).items()}
+        try:
+            med = {k: int(np.median(v)) for k, v in visible_areas(p).items()}
+        except ValueError as e:
+            errs.append(f"{p.name} {e}")
+            continue
         if not any(v >= MIN_VISIBLE for v in med.values()):
             errs.append(f"{p.name} no clearly visible item: median idle px {med}, want one at {MIN_VISIBLE} or more")
         print(f"{p.name}: median idle px {med}")
@@ -491,8 +536,8 @@ def _keep_only(rig: ET.Element, keep) -> ET.Element:
 
 
 def _erode(m: np.ndarray) -> np.ndarray:
-    """The mask less its 1 px edge. Applied twice: the 2 px edge is outline and coverage, which the pixel route redraws
-    wherever shapes meet; a part truly over a face or prop covers its interior (dozens of pixels a frame)."""
+    """The mask less its 1 px edge. Applied twice to the head: its 2 px edge is outline and coverage, which the pixel
+    route redraws wherever shapes meet; a part truly over the face covers its interior (dozens of pixels a frame)."""
     out = m.copy()
     out[1:, :] &= m[:-1, :]
     out[:-1, :] &= m[1:, :]
@@ -502,8 +547,10 @@ def _erode(m: np.ndarray) -> np.ndarray:
 
 
 def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
-    """NFR-152: per frame, 0 kit pixels over the face (the head below the eye line) or the signature-prop group, and no
-    two kit parts covering more than 10% of the smaller one's pixels; kit over clothes is allowed (A-854)."""
+    """NFR-152: per frame, 0 kit pixels over the face (the head below the eye line) or over any prop of the rig, and no
+    two kit parts covering more than 10% of the smaller one's pixels; kit over clothes is allowed (A-854). The row's Prop
+    must name every bone that is neither core nor WORN. A prop that Normal shows in a frame must have a guarded pixel there.
+    shortcut: a prop drawn without a bone of its own (V071's key) cannot be named; give it a bone when its role is redrawn."""
     rows, errs = hat_rig.kit_rows(kits_md), []
     for p in folders(d):
         row, rig, anim = rows.get(p.name), rig_of(p), p / f"{p.name}.anim.json"
@@ -516,8 +563,12 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
             for parent in bare.iter():
                 if g in list(parent):
                     parent.remove(g)
-        prop = row.get("prop")
-        prop_only = _keep_only(rig, lambda e: prop is not None and e.get("id") == prop)
+        props = hat_rig.prop_ids(row)
+        hung = [g.get("id") for g in _own_bones(rig) if g.get("id") not in WORN]
+        if gone := [q for q in props if q not in hung]:
+            errs.append(f"{p.name} Prop names {', '.join(gone)}, which its rig does not have")
+        if unlisted := [q for q in hung if q not in props]:
+            errs.append(f"{p.name} rig has {', '.join(unlisted)}, not in the row's Prop: name it, or list it in WORN if it is worn")
         head_only = _keep_only(rig, lambda e: e.get("id") == "head")  # the head's own shapes; its kit is cut below
         for g in [g for g in head_only.iter(f"{SVG}g") if (g.get("id") or "").startswith("kit-")]:
             for parent in head_only.iter():
@@ -545,22 +596,28 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
         ET.SubElement(ctx, f"{SVG}rect", {"x": f"{min(xs):.2f}", "y": f"{row['eye']:.2f}", "width": f"{max(xs) - min(xs):.2f}",
                                          "height": f"{max(ys) - row['eye']:.2f}", "fill": "#ff00ff", "data-z": "99"})
         parts = {k: _keep_only(rig, lambda e, k=k: e.get("id") == k) for k in kits}
+        normal_rig = ET.parse(NORMAL / p.name / f"{p.name}.rig.svg").getroot()
+        outline = tuple(int((rig.get("data-outline") or "#000000")[k:k + 2], 16) for k in (1, 3, 5))
         with tempfile.TemporaryDirectory() as td:
             t = Path(td)
-            full, nokit, box, heads, props = (_render(v, anim, clips, t / n) for n, v in (
-                ("a", rig), ("b", bare), ("f", guard), ("h", head_only), ("q", prop_only)))
-            alone = {k: _render(v, anim, clips, t / f"p{i}") for i, (k, v) in enumerate(parts.items())}
-            face = overlap = 0
-            full, nokit, box, heads, props = (_frame_map(x.parent) for x in (full, nokit, box, heads, props))
-            alone = {k: _frame_map(v.parent) for k, v in alone.items()}
-            if not full:
-                errs.append(f"{p.name} rig_animate.py rendered no frames of the set")
+            try:
+                full = _render(rig, anim, clips, t / "full")
+                nokit, box, heads = (_render(v, anim, clips, t / n, full) for n, v in (("bare", bare), ("box", guard), ("head", head_only)))
+                alone = {k: _render(v, anim, clips, t / f"p{i}", full) for i, (k, v) in enumerate(parts.items())}
+                prop_px = {q: _render(_keep_only(rig, lambda e, q=q: e.get("id") == q), anim, clips, t / f"q{i}", full)
+                           for i, q in enumerate(props)}
+                n_anim = _anim_for(anim, normal_rig, t / "normal.anim.json")  # the Normal rig in this set's own poses
+                n_full = _render(normal_rig, n_anim, clips, t / "n-full", full) if props else {}
+                n_prop = {q: _render(_keep_only(normal_rig, lambda e, q=q: e.get("id") == q), n_anim, clips, t / f"n{i}", full)
+                          for i, q in enumerate(props)}
+            except ValueError as e:
+                errs.append(f"{p.name} {e}")
                 continue
+            face, overlap, over, blind = 0, 0, {q: {} for q in props}, {q: [] for q in props}
             for name in sorted(full):  # every logical frame: a part that holds still is stored once
                 a = _load(full, name, None)
                 load = lambda m: _load(m, name, a)  # noqa: E731
                 b = load(nokit)
-                guarded = (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0)) | _erode(_erode(load(props)[..., 3] > 0))
                 part_px = {k: load(v) for k, v in alone.items()}
                 # a pixel is the kit's when the full render shows the part's own colour there; a body outline the part
                 # merely touches (the pixel route drops it) changes colour without being covered
@@ -568,7 +625,13 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 for px in part_px.values():
                     shows_kit |= (px[..., 3] > 0) & (a == px).all(-1)
                 kit = (a != b).any(-1) & shows_kit
-                face += int((kit & guarded).sum())
+                face += int((kit & (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0))).sum())
+                for q in props:
+                    guarded = _prop_pixels(load(prop_px[q]), b, outline)
+                    if n := int((kit & guarded).sum()):
+                        over[q][name] = n
+                    if not guarded.any() and _prop_pixels(load(n_prop[q]), load(n_full), outline).any():
+                        blind[q].append(name)
                 masks = {k: v[..., 3] > 0 for k, v in part_px.items()}
                 names = list(masks)
                 for i in range(len(names)):
@@ -578,8 +641,15 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                             overlap += 1
                             errs.append(f"{p.name} {name}: {names[i]} and {names[j]} overlap more than 10%")
             if face:
-                errs.append(f"{p.name} {face} kit pixels over the face or the signature prop ({prop or 'no prop'})")
-            print(f"{p.name}: {len(kits)} kit parts, {face} pixels over face or prop, {overlap} overlapping frames")
+                errs.append(f"{p.name} {face} kit pixels over the face")
+            for q in props:
+                if over[q]:
+                    errs.append(f"{p.name} {sum(over[q].values())} kit pixels over the prop {q}: "
+                                + ", ".join(f"{k} {n}" for k, n in over[q].items()))
+                if blind[q]:
+                    errs.append(f"{p.name} shows nothing of the prop {q} that Normal shows, so nothing is guarded: {', '.join(blind[q])}")
+            print(f"{p.name}: {len(kits)} kit parts, {face} pixels over the face, {sum(sum(v.values()) for v in over.values())} over "
+                  f"{len(props)} props, {overlap} overlapping frames")
     return errs
 
 

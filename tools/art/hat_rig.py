@@ -121,7 +121,8 @@ def bone_of(svg: ET.Element, name: str) -> ET.Element:
 
 def kit_rows(kits: Path = KITS) -> dict[str, dict]:
     """| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
-    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop; a 12-column row has no item)."""
+    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop; a 12-column row has no item).
+    Prop and Item may name several, "A + B"."""
     rows = {}
     for line in kits.read_text(encoding="utf-8").splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
@@ -134,6 +135,11 @@ def kit_rows(kits: Path = KITS) -> dict[str, dict]:
                           "aura": none(c[9]), "eye": float(c[10]) if none(c[10]) else None, "prop": none(c[11]),
                           "item": none(c[12])}
     return rows
+
+
+def prop_ids(row: dict) -> list[str]:
+    """The Prop cell's bones: every prop of the rig, "A + B" (RV-cr-1-01)."""
+    return [q.strip() for q in row["prop"].split("+")] if row.get("prop") else []
 
 
 def hat_groups_kit(svg: ET.Element) -> list[ET.Element]:
