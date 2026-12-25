@@ -230,11 +230,5 @@
    "judged": {},
    "empty": {"hand": "The bone club needs both arms' space.", "back": "The club lies over the shoulder.", "pet": "Broad body, tail and club leave no quiet space.", "wrist": "The spiked iron armband is his."}
   }
- },
- "variants": {
-  "W081-foot": {"of": "W081", "drop": ["mount", "seat_turn"], "label": "On foot, no lân"},
-  "V029-blossom": {"of": "V029", "set": {"style": "blossom", "colours": {"all": {"cloth": "#d14276", "cloth_sh": "#8a2450"}}}, "label": "Blossom, cloth recoloured"},
-  "V029-jade-own": {"of": "V029", "set": {"style": "jade"}, "label": "Jade, own cloth"},
-  "V029-jade": {"of": "V029", "set": {"style": "jade", "colours": {"all": {"cloth": "#168576", "cloth_sh": "#193858"}}}, "label": "Jade, cloth recoloured"}
  }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit a Tết outfit and equipment to a copy of a role's normal rig (WI-20261225-01, pilot, design stage).
+"""Fit a Tết outfit and equipment to a copy of a role's normal rig (WI-20261225-01).
 
 A library: tet_batch.py builds with it, and tet_gates.py --self-test covers it.
 
@@ -29,7 +29,7 @@ import hat_rig  # noqa: E402
 import theme_gates  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-DATA = REPO / "art/themes/tet/pilot.json"
+DATA = REPO / "art/themes/tet/outfits.json"
 NORMAL = theme_gates.NORMAL
 SLOTS = ("outfit", "head", "face", "neck", "back", "waist", "wrist", "hand", "pet")
 STYLES = ("classic", "blossom", "jade")
@@ -798,8 +798,8 @@ def write(fit: Fitter, out: Path, style: str, rise: float, full: bool = False) -
     out.mkdir(parents=True, exist_ok=True)
     rig, anim = out / f"{fit.rid}.rig.svg", out / f"{fit.rid}.anim.json"
     svg = finish(fit, style, full=full)
-    svg.insert(0, ET.Comment(f" Tết equipment pilot (WI-20261225-01), {fit.spec['outfit']['item']}, {style}: a copy of the normal rig by "
-                             "tools/art/tet_rig.py, for review, not released. Code-drawn, no image model. "))
+    svg.insert(0, ET.Comment(f" Tết outfit (WI-20261225-01), {fit.spec['outfit']['item']}, {style}: a copy of the normal rig by "
+                             "tools/art/tet_rig.py. Code-drawn, no image model. "))
     rig.write_text(ET.tostring(svg, encoding="unicode") + "\n", encoding="utf-8")
     anim.write_text(json.dumps(make_anim(fit, rise, out, bool(fit.spec.get("mount")), rig), separators=(",", ":")) + "\n", encoding="utf-8")
     return rig, anim
@@ -808,12 +808,3 @@ def write(fit: Fitter, out: Path, style: str, rise: float, full: bool = False) -
 def load(data: Path = DATA) -> dict:
     return json.loads(data.read_text(encoding="utf-8"))
 
-
-def variant(data: dict, name: str) -> tuple[str, dict]:
-    """A role drawn another way for Virgo to choose from: `variants` in pilot.json, {of, drop, set}."""
-    v, out = data["variants"][name], copy.deepcopy(data)
-    spec = out["roles"][v["of"]]
-    for k in v.get("drop", []):
-        spec.pop(k)
-    spec |= copy.deepcopy(v.get("set", {}))
-    return v["of"], out

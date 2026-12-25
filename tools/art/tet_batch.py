@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Render and pack the Tết equipment pilot (WI-20261225-01, design stage).
+"""Render and pack the Tết outfits (WI-20261225-01).
 
 Usage:
-  tet_batch.py --build IDS|all [--data art/themes/tet/pilot.json] [--work art/work/tet] [--out art/themes/tet/pilot]
-  tet_batch.py --variants        the other ways to draw a role that pilot.json offers Virgo, into <work>/variants/<name>/
+  tet_batch.py --build IDS|all [--data art/themes/tet/outfits.json] [--work art/work/tet] [--out art/work/tet-sets]
   tet_batch.py --self-test
 
 Per role: tet_rig.py's rig and anim in the role's assigned style, rig_animate.py --route pixel (kit_batch.render), then
@@ -11,7 +10,8 @@ code_pack.py with the normal figure's own place in the cell, so original and dre
 `celebrate` is WI-20261223-02's clip with the highest rise, 12 cell px down to 0, that keeps rows 0 to 7 empty. A tall figure
 is not shrunk to jump higher: it keeps the original's size and stands on its toes. The original is rendered with the same
 rise, because the normal set has no celebrate strip. The work folder keeps both renders for tet_gates.py and tet_page.py.
-Files and bytes are the same on every run. The output is a review set: it is not under public/ and no index lists it.
+Files and bytes are the same on every run. The output is git-ignored staging: a set moves under
+public/ only after Virgo approves its board (art/themes/newyear/gates.md).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ import kit_batch  # noqa: E402
 import tet_rig  # noqa: E402
 
 REPO, CLIPS, forge = tet_rig.REPO, tet_rig.CLIPS, tet_rig.forge
-WORK, OUT = REPO / "art/work/tet", REPO / "art/themes/tet/pilot"
+WORK, OUT = REPO / "art/work/tet", REPO / "art/work/tet-sets"
 
 
 def quiet(fn, *a, **k):
@@ -158,10 +158,6 @@ def build(rid: str, data: dict, work: Path, out: Path | None) -> tuple[float, st
     return rise, "packed" if out is not None else "rendered"
 
 
-def variant_dirs(work: Path, name: str) -> tuple[Path, Path]:
-    return work / "variants" / name, work / "variants" / name / "sets"
-
-
 def self_test() -> int:
     ok = True
 
@@ -193,24 +189,21 @@ def main(argv=None) -> int:
     ap.add_argument("--data", type=Path, default=tet_rig.DATA)
     ap.add_argument("--work", type=Path, default=WORK)
     ap.add_argument("--out", type=Path, default=OUT)
-    ap.add_argument("--variants", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not a.build and not a.variants:
+    if not a.build:
         ap.print_usage(sys.stderr)
         return 2
     data = tet_rig.load(a.data)
     bad = 0
-    jobs = [(rid, rid, data, a.work, a.out) for rid in (list(data["roles"]) if a.build == "all" else (a.build or "").split(",")) if rid]
-    jobs += [(n, *tet_rig.variant(data, n), *variant_dirs(a.work, n)) for n in data["variants"] if a.variants]
-    for name, *job in jobs:
+    for rid in (list(data["roles"]) if a.build == "all" else a.build.strip().split(",")):
         try:
-            rise, what = build(*job)
-            print(f"{name}: celebrate rise {rise:g} px, {what}", flush=True)
+            rise, what = build(rid, data, a.work, a.out)
+            print(f"{rid}: celebrate rise {rise:g} px, {what}", flush=True)
         except (ValueError, forge.CodeArtError) as e:
-            print(f"{name}: {e}", flush=True)
+            print(f"{rid}: {e}", flush=True)
             bad += 1
     return 1 if bad else 0
 

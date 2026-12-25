@@ -2,13 +2,13 @@
 """Tết equipment: which of the nine slots each role has, and the checked assignment file (WI-20261225-01, design stage).
 
 Usage:
-  tet_matrix.py --matrix IDS|pilot|all --out FILE.md      one row per role: free, adapted or blocked per slot, reason, bone
-  tet_matrix.py --assign [--data art/themes/tet/pilot.json] --out FILE.json     the assignment with every reason
+  tet_matrix.py --matrix IDS|all --out FILE.md      one row per role: free, adapted or blocked per slot, reason, bone
+  tet_matrix.py --assign [--data art/themes/tet/outfits.json] --out FILE.json     the assignment with every reason
   tet_matrix.py --self-test
 
 Reads the normal rigs: bones, draw order, shape bounds and the rig's own description comment (kit_batch.geometry). A slot
 is marked `look` when the evidence is thin or disagrees, for instance headwear that only the description names. Judgements
-by eye come from the role's `judged` entry in pilot.json, {slot: [status, reason]}, and replace the rule.
+by eye come from the role's `judged` entry in outfits.json, {slot: [status, reason]}, and replace the rule.
 --assign refuses an item in a blocked slot, a mount beside a pet and a choice without a reason. Same input, same bytes.
 """
 from __future__ import annotations
@@ -152,7 +152,7 @@ def matrix(ids: list[str], data: dict) -> str:
     for rid, m in rows:
         worn = data["roles"].get(rid, {})
         items = {"outfit": worn.get("outfit", {}).get("item")} | {k: v["item"] for k, v in worn.get("slots", {}).items()}
-        out += ["", f"## {rid} {_name(names[rid])}", "", "| Slot | State | Reason | Bone | In the pilot |", "|---|---|---|---|---|"]
+        out += ["", f"## {rid} {_name(names[rid])}", "", "| Slot | State | Reason | Bone | Item |", "|---|---|---|---|---|"]
         out += [f"| {s} | {m[s]['status']}{' (look)' if m[s]['look'] else ''} | {m[s]['why']} | {m[s]['attach']} | {items.get(s) or '-'} |" for s in SLOTS]
     return "\n".join(out) + "\n"
 
@@ -236,7 +236,7 @@ def main(argv=None) -> int:
     data = tet_rig.load(a.data)
     try:
         text = (json.dumps(assign(data), indent=1, ensure_ascii=False) + "\n") if a.assign else matrix(
-            sorted(data["roles"]) if a.matrix == "pilot" else sorted(roster()) if a.matrix == "all" else a.matrix.split(","), data)
+            sorted(roster()) if a.matrix == "all" else a.matrix.split(","), data)
     except ValueError as e:
         print(e, file=sys.stderr)
         return 1

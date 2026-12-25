@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Checks for the Tết equipment pilot (WI-20261225-01, design stage).
+"""Checks for the Tết outfits (WI-20261225-01).
 
 Usage:
-  tet_gates.py --check IDS|all [--data art/themes/tet/pilot.json] [--work art/work/tet] [--sets art/themes/tet/pilot] [--report FILE.json]
-  tet_gates.py --variants        the same checks on tet_batch.py --variants
+  tet_gates.py --check IDS|all [--data art/themes/tet/outfits.json] [--work art/work/tet] [--sets art/work/tet-sets] [--report FILE.json]
   tet_gates.py --self-test
 
 Every frame of the five clips is taken apart into its shapes (tet_batch.Posed), so each count below is in pixels of the
@@ -535,19 +534,16 @@ def main(argv=None) -> int:
     ap.add_argument("--work", type=Path, default=tet_batch.WORK)
     ap.add_argument("--sets", type=Path, default=tet_batch.OUT)
     ap.add_argument("--report", type=Path)
-    ap.add_argument("--variants", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    if not a.check and not a.variants:
+    if not a.check:
         ap.print_usage(sys.stderr)
         return 2
     data, bad, rep = tet_rig.load(a.data), 0, {}
-    jobs = [(rid, rid, data, a.work, a.sets) for rid in (list(data["roles"]) if a.check == "all" else (a.check or "").split(",")) if rid]
-    jobs += [(n, *tet_rig.variant(data, n), *tet_batch.variant_dirs(a.work, n)) for n in data["variants"] if a.variants]
-    for rid, *job in jobs:
-        errs, sizes = run(*job)
+    for rid in (list(data["roles"]) if a.check == "all" else a.check.strip().split(",")):
+        errs, sizes = run(rid, data, a.work, a.sets)
         rep[rid] = {"fails": errs, "shown": sizes}
         print(f"{rid}: {'pass' if not errs else f'{len(errs)} failures'}, least shown {min(sizes.items(), key=lambda kv: kv[1])}", flush=True)
         for e in errs:
