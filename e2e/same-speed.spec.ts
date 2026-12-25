@@ -1,10 +1,10 @@
 // WI-20261223-03: the same on-screen speed at every clock, in the browser (harness, 1920x1080).
 // tighten (AC-FE-05, TC-02, FR-250): at 30 s the FinalStretch zoom waits for the leader at 85% of the course.
 // tags (AC-FE-10, NFR-45, NFR-46): race-layout.spec.ts's tag and follow checks at 30 s and 60 s, seeds 1 to 3.
-// overlap (AC-FE-10, NFR-19, reported): race-layout.spec.ts's runs at 30 s and 60 s, written to perf/overlap.md beside
+// overlap (AC-FE-10, NFR-19, reported; OVERLAP=1 only): race-layout.spec.ts's runs at 30 s and 60 s, written to perf/overlap.md beside
 //   the merge base's 60 s figures (overlap-60.json).
 // harness-rate (AC-FE-12, SPEED=1 only): the scroll rate in the browser at 30 s and 600 s against R(200).
-// gate (AC-FE-13): the look gate pack in git-ignored art/work/speed-gate/.
+// gate (AC-FE-13; GATE=1 only): the look gate pack in git-ignored art/work/speed-gate/.
 import { expect, test, type Page } from '@playwright/test';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -121,6 +121,7 @@ test.describe('readability at short clocks (WI-20261223-03 AC-FE-10)', () => {
   }
 
   test('overlap: NFR-19 at 30 s and 60 s on race-layout.spec.ts\'s runs, reported beside the merge base\'s 60 s figures', async ({ page }) => {
+    test.skip(!process.env.OVERLAP, 'OVERLAP=1 only: 12 races that rewrite the tracked perf/overlap.md');
     test.setTimeout(1_800_000);
     const base = JSON.parse(readFileSync(join(D, 'overlap-60.json'), 'utf8')) as { runs: Record<string, Perf> };
     const rows: string[] = [];
@@ -235,6 +236,7 @@ test.describe('speed in the browser (WI-20261223-03 AC-FE-12)', () => {
 // AC-FE-13 (A-682, A-727, A-730, RK-102, R7-02): 14 screenshots for Virgo's look gate. EVIDENCE_DIR also gets the
 // setup and arena states the delivery envelope shows (app-helpers evidence()).
 test.describe('look gate (WI-20261223-03 AC-FE-13)', () => {
+  test.skip(!process.env.GATE, 'GATE=1 only: stills for a person to look at; one waits minutes into a 600 s race');
   const dir = join(process.cwd(), 'art/work/speed-gate');
   const shot = async (page: Page, name: string) => {
     mkdirSync(dir, { recursive: true });

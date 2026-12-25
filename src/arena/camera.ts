@@ -79,7 +79,8 @@ export class CameraView {
     this.pan = null;
   }
 
-  step(target: View, followed: number, dt: number, reduced: boolean): View {
+  /** `courseFactor` (courseK) below 1 shrinks the settle distance with the span, so a Marathon's zoom has no last-frame jump. */
+  step(target: View, followed: number, dt: number, reduced: boolean, courseFactor = 1): View {
     if (!this.started) {
       this.started = true;
       this.followed = followed;
@@ -100,7 +101,7 @@ export class CameraView {
     // RV-FE2-01: an exponential approach, not a tween: a step in the target, even mid-ease, moves at most about 8% of
     // the gap in a 60 Hz frame and is about 95% done in 600 ms (3 time constants); a drifting target is tracked.
     let span = this.view.span + (target.span - this.view.span) * (1 - Math.exp(-dt / SPAN_TAU_MS));
-    if (Math.abs(target.span - span) < SPAN_SNAP) span = target.span;
+    if (Math.abs(target.span - span) < SPAN_SNAP * Math.min(1, courseFactor)) span = target.span;
     this.view = { center, span };
     return this.view;
   }

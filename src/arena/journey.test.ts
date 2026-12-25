@@ -111,6 +111,15 @@ describe('one label rule on screen (RV-FE-S3-01)', () => {
     expect(arenaSource).toMatch(/k = snap\.clockSeconds \? courseK\(snap\.clockSeconds\) : 1;/);
   });
 
+  it('RV-fe-1-03, RV-cr-1-03: k is read again at every new race, and the follow camera, the referee still and the ease get it', () => {
+    const block = /if \(change !== 'none'\) \{([\s\S]*?)\n    \}\n/.exec(arenaSource)![1]!;
+    expect(block).toMatch(/\n      k = snap\.clockSeconds \? /); // at the block's own level, not inside `if (change === 'new')`
+    expect(arenaSource.match(/\bviewTarget\(\{/g)).toHaveLength(2);
+    expect(arenaSource).toMatch(/const frameK = still === null \? k : Math\.max\(k, 1\);/); // the race, then the referee still
+    expect(arenaSource.match(/\bviewTarget\(\{[^\n]*\}, frameK\)/g)).toHaveLength(2);
+    expect(arenaSource).toMatch(/camera\.step\(target, followed, dt, reduced, k\)/);
+  });
+
   it('the header label comes from shownLabel; arena.ts never reads the plan\'s boundary label', () => {
     expect(arenaSource).toMatch(/shownLabel\(/);
     expect(arenaSource).not.toMatch(/(plan|journey)\??\.label\b/);

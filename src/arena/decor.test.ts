@@ -10,6 +10,7 @@ import v12Fixture from './v12-scenery.fixture.json';
 import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
 import arenaSource from './arena.ts?raw';
 import { planScenery } from './scenery';
+import { planJourney } from './journey';
 import { courseK } from './camera';
 
 interface Fill {
@@ -467,6 +468,17 @@ describe('props (AC-FE-08)', () => {
   });
   it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
     for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null, 180).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+  });
+});
+
+describe('drawScenery hands the course factor to the journey plan (WI-20261223-03 RV-fe-1-03)', () => {
+  it('at 30 s and 600 s the drawn plan is the plan at that clock, not the 180 s one', () => {
+    for (const [clock, c] of [[30, 0.34], [600, 0.385]] as const) {
+      const drawn = drawAt(NORMAL, c, null, clock).out.plan;
+      const v = { center: c, span: 0.1 };
+      expect(drawn.w, `${clock} s`).toBeCloseTo(planJourney(v, false, courseK(clock)).w, 9);
+      expect(planJourney(v, false, 1).w, `${clock} s differs at k = 1`).not.toBeCloseTo(drawn.w, 3);
+    }
   });
 });
 

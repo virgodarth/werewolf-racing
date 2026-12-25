@@ -71,6 +71,33 @@ describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
     }
   });
 
+  it('RV-cr-1-01: at 600 s the referee still frames places 0.05 of the course behind the line, which the Marathon scale would cut', () => {
+    const still = { followedPos: 1, candidatePositions: [1, 0.98, 0.95], finalStretch: false };
+    const k = courseK(600);
+    expect(at(0.95, viewTarget(still, Math.max(k, 1)))).toBeGreaterThan(0);
+    expect(at(0.95, viewTarget(still, k)), 'the Marathon scale').toBeLessThan(0);
+  });
+
+  it('RV-fe-1-02: the final-stretch zoom ends without a last-frame jump at every long clock', () => {
+    const dt = 1000 / 60;
+    /** The largest one-frame change of the view width, as a share of it, over the last third of the zoom. */
+    const lastJump = (k: number, passed = k) => {
+      const cam = new CameraView();
+      cam.step({ center: 0.9, span: MIN_SPAN * k }, 1, dt, false, passed);
+      let worst = 0;
+      for (let t = 0; t < 2000; t += dt) {
+        const was = cam.view.span;
+        cam.step({ center: 0.9, span: MIN_SPAN_FINAL * k }, 1, dt, false, passed);
+        if (t > 400) worst = Math.max(worst, (was - cam.view.span) / was);
+      }
+      expect(cam.view.span).toBe(MIN_SPAN_FINAL * k);
+      return worst;
+    };
+    const at180 = lastJump(1);
+    for (const clock of [300, 600]) expect(lastJump(courseK(clock)), `${clock} s`).toBeLessThanOrEqual(at180 * 1.05);
+    expect(lastJump(courseK(600), 1), 'the unscaled distance jumps').toBeGreaterThan(at180 * 2);
+  });
+
   it('AC-FE-11 c: a change of followed runner pans in 400 ms; under reduced motion it cuts', () => {
     const cam = new CameraView();
     cam.step({ center: 0.5, span: 0.05 }, 1, 16, false);

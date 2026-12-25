@@ -439,10 +439,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const look = finishLook(still !== null, snap.places);
     // FR-250, A-690: the FinalStretch zoom waits for the leader (the strip's lane, never the followed runner) at 85%
     const leaderPos = Math.min(pos(leader), 1);
+    // RV-cr-1-01, RV-cr-3-01 (Virgo, 2026-12-25, "Yes, widen it"): the referee still never frames less than the 180 s
+    // view, so the placed runners stay in it after a long race.
+    const frameK = still === null ? k : Math.max(k, 1);
     const target = look === 'signal'
-      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, k).span }
-      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, k);
-    const stepped = camera.step(target, followed, dt, reduced);
+      ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, frameK).span }
+      : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, frameK);
+    const stepped = camera.step(target, followed, dt, reduced, k);
     const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
     trace.view = view;
     trace.k = k;
