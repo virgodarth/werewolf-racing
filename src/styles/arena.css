@@ -768,6 +768,10 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.ar-find-sprite.still {
+  background-size: contain; /* WI-20261225-03: one still, not 8 frames */
+  image-rendering: auto;
+}
 .ar-find-text {
   display: flex;
   flex-direction: column;

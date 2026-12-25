@@ -80,6 +80,13 @@ describe('wanted strips per state (AC-FE-07 a)', () => {
     expect(w.sort()).toEqual([keyOf('R003', 'defeat'), keyOf('R004', 'victory'), keyOf('R005', 'defeat')]);
   });
 
+  it('WI-20261225-03 AC-FE-02: a theme with stills wants one texture a role whatever its animation, and a found runner the full still too', () => {
+    const w = wantedStrips(input({ drawn: [40, 41], zoomed: 41, stills: true, drawnAnims: [{ lane: 40, anim: 'run' }, { lane: 41, anim: 'victory' }] }));
+    expect(w[0]).toBe(fullKeyOf('R041', 'idle'));
+    expect(new Set(w.slice(1))).toEqual(new Set([...lanes(30), 40, 41].map((l) => keyOf(participants[l]!.roleId, 'idle'))));
+    expect(w).toHaveLength(33);
+  });
+
   it('SETUP wants nothing', () => {
     expect(wantedStrips(input({ state: 'SETUP' }))).toEqual([]);
   });

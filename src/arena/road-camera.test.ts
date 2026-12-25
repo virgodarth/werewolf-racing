@@ -71,7 +71,7 @@ describe('the camera along the course (AC-FE-05, FR-363, FR-374)', () => {
       last = view;
       const order = snap.positions.map((_, l) => l).sort((a, b) => snap.positions[a]! - snap.positions[b]!);
       const along = order.map((l) => roadPoint(snap.positions[l]!, l, view).x + slant(l));
-      for (let i = 1; i < along.length; i++) expect(along[i]!).toBeGreaterThanOrEqual(along[i - 1]! - 1e-6);
+      expect(along.every((x, i) => i === 0 || x >= along[i - 1]! - 1e-6)).toBe(true);
     });
   });
 
@@ -115,12 +115,12 @@ describe('the finish (AC-FE-05, FR-364)', () => {
   it.each([1, 2, 3])('seed %i: every runner is on the line within one frame of crossing, runs on, and stops within 15%% of the width', (seed) => {
     const crossed = new Map<number, number>();
     let before: number[] = [];
+    let early = 0; // drawn on or past the line before crossing, or short of it after: one expect, not one a runner a frame
     race(seed, ({ snap, view }) => {
       for (const [l, p] of snap.positions.entries()) {
         const off = roadPoint(p, l, view).x - lineX(1, l, view);
-        if (snap.crossedAtMs[l] === null) expect(off).toBeLessThan(0);
-        else {
-          expect(off).toBeGreaterThanOrEqual(0);
+        if ((snap.crossedAtMs[l] === null) !== off < 0) early++;
+        if (snap.crossedAtMs[l] !== null) {
           expect(off).toBeLessThanOrEqual(0.15 * W);
           if (!crossed.has(l)) {
             crossed.set(l, off);
@@ -131,6 +131,7 @@ describe('the finish (AC-FE-05, FR-364)', () => {
       }
       before = snap.positions;
     });
+    expect(early).toBe(0);
     expect(crossed.size).toBeGreaterThan(5);
   });
 

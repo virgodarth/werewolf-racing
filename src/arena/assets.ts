@@ -7,6 +7,8 @@ export type Anim = (typeof ANIMS)[number];
 
 const STRIP_W = 1024; // 8 frames of 128 (FR-49, CH-05)
 const STRIP_H = 128;
+/** WI-20261225-03 design spec "The characters": a still's side; its feet stand on y 240, a standing adult is 200 px tall. */
+export const STILL = { px: 256, feet: 240, adult: 200 } as const;
 const CONCURRENCY = 6;
 
 /** A strip in an art folder (FR-32, FR-172); relative under `base: './'`, so it works under a GitHub Pages project path. */
@@ -19,8 +21,14 @@ const source = new Map<string, string>();
 
 /** The strip from the folder the role's strips came from (AC-FE-03 c); the normal folder until a theme set loaded. */
 export function spriteUrl(roleId: string, anim: Anim): string {
+  if (theme.stills) return stillUrl(source.get(roleId) ?? standIns(theme.stills), roleId);
   return stripUrl(source.get(roleId) ?? NORMAL_FOLDER, roleId, anim);
 }
+
+const stillUrl = (folder: string, roleId: string): string => `${import.meta.env.BASE_URL}${folder}/${roleId}.webp`;
+const standIns = (stills: string): string => `${stills}/stand-in`;
+/** WI-20261225-03: spriteUrl gives one still, not a strip of 8 frames, for this role. */
+export const isStill = (roleId: string): boolean => !!theme.stills && !failedSet.has(roleId);
 
 /** The FR-31 placeholder set, outside the roster's sprite folder (A-109). */
 export function placeholderUrl(anim: Anim): string {
@@ -37,8 +45,8 @@ export function stripBlob(roleId: string, anim: Anim): Blob | undefined {
   return store.get(roleId)?.[anim];
 }
 
-/** Fetches and size-checks one strip; returns the bytes, or throws with the reason. */
-export async function fetchStrip(url: string): Promise<Blob> {
+/** Fetches and size-checks one strip (or a still); returns the bytes, or throws with the reason. */
+export async function fetchStrip(url: string, w: number = STRIP_W, h: number = STRIP_H): Promise<Blob> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const type = res.headers.get('content-type') ?? '';
@@ -48,7 +56,7 @@ export async function fetchStrip(url: string): Promise<Blob> {
   const bmp = await createImageBitmap(blob);
   const { width, height } = bmp;
   bmp.close(); // keep bytes, not pixels: 780 decoded strips would be about 400 MB
-  if (width !== STRIP_W || height !== STRIP_H) throw new Error(`${url}: ${width}x${height}, want ${STRIP_W}x${STRIP_H}`);
+  if (width !== w || height !== h) throw new Error(`${url}: ${width}x${height}, want ${w}x${h}`);
   return blob;
 }
 
@@ -57,9 +65,9 @@ let generation = 0;
 let index: Promise<ReadonlySet<string>> | null = null;
 let celebrate: Promise<ReadonlySet<string>> | null = null;
 
-/** FR-175: switches the art theme; clears both caches' bytes here (the arena resets its textures). Same theme: no-op. */
+/** FR-175: switches the art theme; clears both caches' bytes here (the arena resets its textures). Same theme and same look: no-op. */
 export function setArtTheme(next: Theme): number {
-  if (next.id === theme.id) return generation;
+  if (next.id === theme.id && next.stills === theme.stills) return generation;
   theme = next;
   generation++;
   store.clear();
@@ -98,6 +106,12 @@ async function readIndex(folder: string): Promise<ReadonlySet<string>> {
  * still fails lists no role (A-556), so every role loads its normal set, and the shell shows the CR-02 notice.
  */
 function listed(): Promise<ReadonlySet<string>> {
+  // WI-20261225-03 FR-353, ruling G-04: a failed list of approved stills gives stand-ins and a console line, no notice
+  if (theme.stills)
+    return (index ??= readIndex(theme.stills).catch((e: unknown) => {
+      console.warn(`arena: approved stills: ${e instanceof Error ? e.message : String(e)}`);
+      return new Set<string>();
+    }));
   if (theme.folder === NORMAL_FOLDER) return Promise.resolve(new Set());
   void celebrateListed(); // AC-FE-49: read with index.json at the pick
   const { folder } = theme;
@@ -161,10 +175,26 @@ const fetchSet = async (folder: string, roleId: string) => {
   return { folder, blobs: { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob> };
 };
 
+/** WI-20261225-03 FR-353: the role's approved still, else its stand-in; one file serves all four animations. */
+async function loadStill(stills: string, roleId: string, approved: boolean): Promise<{ folder: string; blobs: Record<Anim, Blob> }> {
+  const from = async (folder: string) => {
+    const b = await fetchStrip(stillUrl(folder, roleId), STILL.px, STILL.px);
+    return { folder, blobs: { idle: b, run: b, victory: b, defeat: b } };
+  };
+  if (approved)
+    try {
+      return await from(stills);
+    } catch (e) {
+      console.warn(`arena: role ${roleId} uses its stand-in: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  return from(standIns(stills));
+}
+
 /** The theme set if listed, else (or on failure) the normal set; logs once when the role is not on its theme set (FR-174). */
 async function loadRole(roleId: string, ids: ReadonlySet<string>): Promise<{ folder: string; blobs: Record<Anim, Blob> }> {
   const t = theme; // RV-fe-1-03: the pick this load belongs to, even if the host picks again while it runs
   const g = generation;
+  if (t.stills) return loadStill(t.stills, roleId, ids.has(roleId));
   if (t.folder === NORMAL_FOLDER) return fetchSet(NORMAL_FOLDER, roleId);
   const why = ids.has(roleId) ? 'failed' : 'unlisted';
   if (why === 'failed') {

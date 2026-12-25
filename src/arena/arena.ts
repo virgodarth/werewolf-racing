@@ -6,17 +6,19 @@ import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
-import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, failedRoles, fetchStrip, placeholderUrl, STILL, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
 import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
 import { FrameLoop } from './loop';
-import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
+import { ANIM_MS, AnimClock, animFor, FinishDirector, frameAt, FRAMES as CYCLE, Motion, type AnimContext } from './animation';
 import { FollowState, raceChange } from './find';
 import { BAR_W, BAR_X, BAR_Y, Overlay, type GreetingTrace } from './overlay';
 import { spriteFor } from './placeholder';
+import { pose } from './pose';
 import { planProgress } from './progress';
-import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
+import { CAP, fullKeyOf, isFull, keyOf, PLACEHOLDER, Residency, wantedStrips, type TextureHost } from './residency';
+import { FIGURE } from './road';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
@@ -155,10 +157,27 @@ function webglAvailable(): boolean {
   return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
 }
 
+/**
+ * WI-20261225-03 NFR-184: how a theme is drawn, changed as one: the canvas's px for each stage px, and the side of a
+ * still's texture (0: strips, hard edges, whole pixels). A found runner's still keeps its own 256 px.
+ */
+interface Mode {
+  zoom: number;
+  still: number;
+}
+const STRIPS: Mode = { zoom: 1, still: 0 };
+const STILLS: Mode = { zoom: 1.5, still: 192 };
+const STILLS_SMALL: Mode = { zoom: 1, still: 96 };
+const SMALL_WINDOW = 900;
+const modeFor = (t: Theme): Mode => (!t.stills ? STRIPS : window.innerWidth < SMALL_WINDOW ? STILLS_SMALL : STILLS);
+/** A still's side in stage px where a cell is drawn at 1.0x (a found runner): a standing adult is twice 54 px there. */
+const STILL_SIDE = (2 * FIGURE.h * STILL.px) / STILL.adult;
+
 /** Phaser's texture manager behind the residency's interface. */
-function phaserHost(game: Phaser.Game): TextureHost {
+function phaserHost(game: Phaser.Game, mode: () => Mode): TextureHost {
   return {
     async create(key, blob) {
+      const px = key.startsWith(`${PLACEHOLDER}/`) ? 0 : mode().still;
       const url = URL.createObjectURL(blob);
       try {
         const img = new Image();
@@ -166,6 +185,15 @@ function phaserHost(game: Phaser.Game): TextureHost {
         await img.decode();
         if (game.textures.exists(key)) game.textures.remove(key);
         nyMark(`strip-texture ${key}`); // FE-code-3-05: laid against long tasks by the perf spec
+        if (px) {
+          const c = document.createElement('canvas');
+          c.width = c.height = isFull(key) ? STILL.px : px;
+          const g2 = c.getContext('2d') as CanvasRenderingContext2D;
+          g2.imageSmoothingQuality = 'high';
+          g2.drawImage(img, 0, 0, c.width, c.height);
+          game.textures.addCanvas(key, c)?.setFilter(Phaser.Textures.FilterMode.LINEAR);
+          return;
+        }
         if (isFull(key)) {
           game.textures.addSpriteSheet(key, img, { frameWidth: CELL, frameHeight: CELL });
           return;
@@ -269,7 +297,25 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       follow.followLeader();
     },
   });
-  const residency = new Residency(phaserHost(phaser), stripBlob);
+  let mode = modeFor(theme);
+  const residency = new Residency(phaserHost(phaser, () => mode), stripBlob);
+  /** The canvas, its sampling and the sprites' own state for the mode; once Phaser is ready. */
+  const applyMode = () => {
+    if (!ready) return;
+    const sharp = mode.still > 0;
+    phaser.scale.resize(W * mode.zoom, H * mode.zoom);
+    scene.cameras.main.setOrigin(0).setZoom(mode.zoom).setRoundPixels(!sharp);
+    Object.assign(phaser.canvas.style, sharp ? { width: `${W}px`, height: `${H}px`, imageRendering: 'auto' } : { width: '', height: '', imageRendering: '' });
+    for (const sp of scene.sprites) sp.setOrigin(0.5, FEET_Y / CELL).setAngle(0);
+  };
+  /** A theme pick or a new race: the canvas, the sampling and the cached pictures change together. */
+  const setMode = () => {
+    const next = modeFor(theme);
+    if (next === mode) return;
+    mode = next;
+    residency.reset();
+    applyMode();
+  };
   const runReady = (lane: number) => {
     const p = lastSnap?.participants[lane];
     return !!p && residency.isReady(keyOf(p.roleId, 'run'));
@@ -570,6 +616,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // Phaser emits READY and then starts its own loop (Game.texturesReady); stop it once that call has returned,
     // so our frame loop is the only one (AC-FE-06 a, AC-FE-14 a, RV-FE-01).
     queueMicrotask(() => phaser.loop.stop());
+    if (mode !== STRIPS) applyMode();
     loadPlaceholder(1000);
   });
   phaser.events.on(Phaser.Core.Events.HIDDEN, () => trace.phaserHidden++);
@@ -605,6 +652,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (change === 'new') {
         overlay.resetFind();
         follow.reset();
+        setMode(); // a window that crossed 900 px since the last race (ruling G-08)
       }
       overlay.resetTags();
       motion.reset();
@@ -701,6 +749,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
     const ctx: AnimContext = { crossed, finishWinner: snap.winner?.method === 'finish' ? snap.winner.lane : null, picked };
     const animOf = (l: number) => animFor(state, l, ctx);
+    const texAnim = (a: Anim): Anim => (mode.still ? 'idle' : a); // one still serves every animation
     const drawnAnims = pick.drawn.map((d) => ({ lane: d.lane, anim: animOf(d.lane) }));
 
     const wanted = wantedStrips({
@@ -711,6 +760,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       zoomed,
       target: follow.wantedLane ?? hold,
       drawnAnims,
+      stills: mode.still > 0,
     });
     residency.update(wanted); // also while inactive: READY happens while the shell shows Reveal (AC-FE-14 a)
     if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
@@ -751,7 +801,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         !residency.allReady(
           pick.drawn.flatMap((d) => {
             const p = snap.participants[d.lane];
-            return p ? [{ roleId: p.roleId, anim: animOf(d.lane) }] : [];
+            return p ? [{ roleId: p.roleId, anim: texAnim(animOf(d.lane)) }] : [];
           }),
           failedRoles,
         );
@@ -769,18 +819,31 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         }
         const anim = animOf(d.lane);
         const since = animClock.since(d.lane, anim, now);
-        const m = movedBy.get(d.lane) as { x: number; frame: number; bob: number };
+        const m = movedBy.get(d.lane)!;
         const frameNo = anim === 'victory' || anim === 'defeat' ? frameAt(anim, now, since, reduced) : m.frame;
         const finishChange = anim === 'victory' || anim === 'defeat' || (anim === 'idle' && !atStart);
         // FE2-01: until this animation's strip is resident, the role's own resident strip stands in (frame 0 of it),
         // so a change of animation never shows the placeholder; the placeholder only for a role with nothing resident.
-        const shownAnim = residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
-        shownStrips.push({ roleId: role.id, anim: shownAnim, msSinceFinishChange: finishChange ? now - since : null });
+        const stillKey = mode.still > 0 && residency.isReady(keyOf(role.id, 'idle')) ? keyOf(role.id, 'idle') : null;
+        const shownAnim = stillKey || residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
+        shownStrips.push({ roleId: role.id, anim: texAnim(shownAnim), msSinceFinishChange: finishChange ? now - since : null });
         const baseline = footY(d.lane, H, n);
+        const beat = (now - since) / (ANIM_MS[anim] * CYCLE); // victory and defeat play from their own start
+        const by = stillKey ? pose(anim, anim === 'victory' ? beat % 1 : anim === 'defeat' ? Math.min(1, beat) : m.phase, reduced) : null;
+        if (by) m.bob = by.lift * 2 * FIGURE.h * d.scale;
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
         if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+        if (by && stillKey) {
+          const full = fullKeyOf(role.id, 'idle');
+          sp.setTexture(d.scale === 1 && residency.isReady(full) ? full : stillKey).clearTint().setOrigin(0.5, STILL.feet / STILL.px);
+          const size = (STILL_SIDE * d.scale) / sp.width;
+          const tall = by.stretch - by.squash;
+          sp.setScale(size * (1 - tall / 2), size * (1 + tall)).setAngle(by.lean).setPosition(m.x, baseline - m.bob).setDepth(10 + i / POOL).setVisible(true);
+          return;
+        }
+        if (mode.still) sp.setOrigin(0.5, FEET_Y / CELL).setAngle(0); // the placeholder after a still in the same slot
         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
         const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
@@ -991,7 +1054,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       residency.reset();
     },
     setTheme(t) {
-      const sameArt = t.id === theme.id;
+      const sameArt = t.id === theme.id && t.stills === theme.stills;
       const names = !!(t.locNames || theme.locNames);
       if (!sameArt && theme.ornament && !t.ornament) scene.land.clear();
       theme = t; // A-614: a copy with parts switched off keeps its art, so only the parts change
@@ -1001,6 +1064,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       setLoweredTrack(!!t.ornament); // FR-300: the lowered horizon's feet bands, drawing only (BR-60)
       road = hex(t.colors.road);
       residency.reset();
+      setMode();
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
       root.toggleAttribute('data-ui-ornament', !!t.ornament); // FR-300, A-796: the banner's lowered-horizon place (arena.css)

@@ -27,12 +27,17 @@ export const runFrameMs = (speed: number): number =>
 /** Natural movement b: each lane's cycle starts at its own frame, from the lane index alone (no randomness). */
 export const laneOffset = (lane: number): number => (lane * 3) % FRAMES;
 
+/** Spreads the lanes' starts evenly over a cycle, however many there are. */
+const GOLDEN = 0.618034;
+
 export interface MotionOut {
   lane: number;
   x: number;
   frame: number;
   /** Lift above the baseline, in stage px. */
   bob: number;
+  /** WI-20261225-03: the place in the cycle, 0 to 1, each lane from its own start: a still moves by it (pose.ts). */
+  phase: number;
 }
 
 /**
@@ -82,6 +87,7 @@ export class Motion {
         x: m.x,
         frame: opts.reduced ? 0 : Math.floor(m.phase) % FRAMES,
         bob: running ? (BOB_PX * d.scale * (1 - Math.cos((2 * Math.PI * m.phase) / 4))) / 2 : 0,
+        phase: (m.phase / FRAMES + d.lane * GOLDEN) % 1,
       });
     }
     return out;

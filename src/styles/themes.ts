@@ -135,10 +135,10 @@ export interface Theme {
   ornament: Ornament | null;
   /** FR-284, R-026: Setup's line when some of the theme's image scenery fails to load; null for a theme with none. */
   sceneryNotice: { en: string; vi: string } | null;
-  /** WI-20261225-03 FR-350: one still a role under `folder`, moved by code (pose.ts); null keeps the strips of 8 frames. */
-  stills: { folder: string } | null;
-  /** WI-20261225-03 FR-360, FR-365: the slanted road, its scene pieces under `folder`; null keeps the level track. */
-  road: { folder: string } | null;
+  /** WI-20261225-03 FR-350: the folder of one still a role, moved by code (pose.ts); null keeps the strips of 8 frames. */
+  stills: string | null;
+  /** WI-20261225-03 FR-360, FR-365: the slanted road and the folder of its scene pieces; null keeps the level track. */
+  road: { scene: string } | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
@@ -157,6 +157,7 @@ const NORMAL: Theme = {
   decorColors: null,
   tagRim: false,
   ...NONE,
+  stills: 'art/themes/normal', // WI-20261225-03 kill switch: null here, and road, draw the old look
 };
 
 /** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */

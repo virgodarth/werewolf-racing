@@ -6,7 +6,7 @@ import { findRunners } from './find';
 import { followParts } from './follow-status';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
-import { failedRoles, placeholderUrl, spriteUrl } from './assets';
+import { failedRoles, isStill, placeholderUrl, spriteUrl } from './assets';
 import { LOW_DROP, MARKERS_TOP, type StageBox } from './scenery-draw';
 import { nyMark } from './layers';
 import { isLoweredTrack } from './draw';
@@ -410,6 +410,7 @@ export class Overlay {
         const roleId = snap?.participants[lane]?.roleId ?? '';
         const sprite = el('span', 'ar-find-sprite');
         sprite.style.backgroundImage = `url("${failedRoles.has(roleId) || !roleId ? placeholderUrl('idle') : spriteUrl(roleId, 'idle')}")`;
+        sprite.classList.toggle('still', !!roleId && isStill(roleId));
         sprite.setAttribute('aria-hidden', 'true');
         const name = el('span', 'ar-find-name', 'find-result-name');
         name.lang = 'vi';

@@ -1,6 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIMS, artGeneration, celebrateListed, celebrateUrl, failedRoles, INDEX_RETRY_MS, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
-import { themeById } from '../styles/themes';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ANIMS, artGeneration, celebrateListed, celebrateUrl, failedRoles, INDEX_RETRY_MS, isStill, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
+import { themeById, withoutLook, type Theme } from '../styles/themes';
+
+/** Normal as the strips draw it: its stills (WI-20261225-03) have their own block below. */
+const STRIPS = withoutLook(themeById('normal')!);
 
 type Case = 'good' | '404' | 'html' | 'wide' | 'tall';
 
@@ -26,6 +29,7 @@ function install(cases: Record<string, Partial<Record<Anim, Case>>>) {
 
 describe('assets (AC-FE-02)', () => {
   let warn: ReturnType<typeof vi.spyOn>;
+  beforeAll(() => void setArtTheme(STRIPS));
   beforeEach(() => {
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
@@ -103,7 +107,7 @@ describe('assets (AC-FE-02)', () => {
 
 describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to FR-175, A-556)', () => {
   const XMAS = themeById('christmas')!;
-  const NORMAL = themeById('normal')!;
+  const NORMAL = STRIPS;
   let warn: ReturnType<typeof vi.spyOn>;
   let info: ReturnType<typeof vi.spyOn>;
   /** index: the index.json answer; bad: theme strips that 404, as 'ID/anim'; normalBad: normal strips that 404. */
@@ -278,7 +282,7 @@ describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to 
 
 describe('WI-20261223-02 AC-FE-49: celebrate.json (FR-286)', () => {
   const NY = themeById('newyear')!;
-  const NORMAL = themeById('normal')!;
+  const NORMAL = STRIPS;
   const serveCelebrate = (answer: unknown) => {
     const f = vi.fn(async (url: string) => {
       if (url.endsWith('newyear/celebrate.json')) return answer === 404 ? new Response('no', { status: 404 }) : new Response(typeof answer === 'string' ? answer : JSON.stringify(answer), { status: 200 });
@@ -311,9 +315,90 @@ describe('WI-20261223-02 AC-FE-49: celebrate.json (FR-286)', () => {
     for (const id of ['normal', 'christmas']) {
       setArtTheme(NORMAL);
       const reads = serveCelebrate(['V001']);
-      setArtTheme(themeById(id)!);
+      setArtTheme(withoutLook(themeById(id)!));
       expect((await celebrateListed()).size).toBe(0);
       expect(reads(), id).toBe(0);
     }
+  });
+});
+
+describe('WI-20261225-03 AC-FE-02: stills (FR-350, FR-353)', () => {
+  const LOOK: Theme = { ...STRIPS, stills: 'art/themes/normal' };
+  let warn: ReturnType<typeof vi.spyOn>;
+  /** index: the approved list's answer (404 or a body); bad: files that 404; wide: files of the wrong size. */
+  function serve(index: unknown, bad: string[] = [], wide: string[] = []) {
+    const f = vi.fn(async (url: string) => {
+      if (url.endsWith('index.json')) return index === 404 ? new Response('no', { status: 404 }) : new Response(JSON.stringify(index), { status: 200 });
+      const file = /art\/(.+)\.webp$/.exec(url)![1]!;
+      if (bad.includes(file)) return new Response('nope', { status: 404 });
+      return new Response(new Blob([wide.includes(file) ? 'wide' : file]), { status: 200, headers: { 'content-type': 'image/webp' } });
+    });
+    vi.stubGlobal('fetch', f);
+    vi.stubGlobal('createImageBitmap', vi.fn(async (b: Blob) => ({ width: (await b.text()) === 'wide' ? 1024 : 256, height: 256, close: vi.fn() })));
+    return () => f.mock.calls.map((c) => /art\/(.+)$/.exec(String(c[0]))![1]!);
+  }
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    setArtTheme(LOOK);
+  });
+  afterEach(() => {
+    setArtTheme(STRIPS);
+    vi.unstubAllGlobals();
+    warn.mockRestore();
+  });
+
+  it('one file a role for every animation: a listed role its still, any other its stand-in, never a strip', async () => {
+    const asked = serve(['V001']);
+    expect(await preloadArt(['V001', 'W076'])).toEqual({ loaded: 2, failed: [] });
+    expect(asked()).toEqual(['themes/normal/index.json', 'themes/normal/V001.webp', 'themes/normal/stand-in/W076.webp']);
+    for (const a of ANIMS) expect(await stripBlob('V001', a)!.text()).toBe('themes/normal/V001');
+    expect(await stripBlob('W076', 'run')!.text()).toBe('themes/normal/stand-in/W076');
+    expect(spriteUrl('V001', 'idle')).toMatch(/art\/themes\/normal\/V001\.webp$/);
+    expect(spriteUrl('W076', 'victory')).toMatch(/art\/themes\/normal\/stand-in\/W076\.webp$/);
+    expect([isStill('V001'), isStill('W076')]).toEqual([true, true]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('a listed still that is missing or the wrong size gives the stand-in; when that fails too the role is failed: the placeholder', async () => {
+    serve(['V001', 'V002', 'V003'], ['themes/normal/V001', 'themes/normal/V003', 'themes/normal/stand-in/V003'], ['themes/normal/V002']);
+    expect(await preloadArt(['V001', 'V002', 'V003'])).toEqual({ loaded: 2, failed: ['V003'] });
+    for (const id of ['V001', 'V002']) expect(await stripBlob(id, 'run')!.text()).toBe(`themes/normal/stand-in/${id}`);
+    expect([...failedRoles]).toEqual(['V003']);
+    expect(isStill('V003')).toBe(false);
+    expect(warn).toHaveBeenCalledTimes(4); // one per still that failed, one for the role on the placeholder
+  });
+
+  it('a missing or bad approved list: every role its stand-in, a console warning, no notice and no second read', async () => {
+    const told: boolean[] = [];
+    onIndexState((x) => told.push(x));
+    for (const index of [404, { V001: true }]) {
+      setArtTheme(STRIPS);
+      const asked = serve(index);
+      setArtTheme(LOOK);
+      await preloadArt(['V001']);
+      expect(asked()).toEqual(['themes/normal/index.json', 'themes/normal/stand-in/V001.webp']);
+    }
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(told).toEqual([]);
+    onIndexState(null);
+  });
+
+  it('the same theme with its look off is another pick: strips from art/sprites, no still (the kill switch)', async () => {
+    const g = setArtTheme(LOOK);
+    expect(setArtTheme({ ...LOOK })).toBe(g);
+    expect(setArtTheme(STRIPS)).toBe(g + 1);
+    expect(isStill('V001')).toBe(false);
+    expect(spriteUrl('V001', 'run')).toMatch(/art\/sprites\/V001\/run\.webp$/);
+  });
+
+  it.each(['christmas', 'newyear'])('%s: a missing file gives the sprite from art/sprites, never a still or a stand-in', async (id) => {
+    const theme = themeById(id)!;
+    const asked = serve(['V001'], [`themes/${id}/V001/run`]);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 1024, height: 128, close: vi.fn() })));
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    setArtTheme(theme);
+    await preloadArt(['V001', 'W076']);
+    for (const r of ['V001', 'W076']) expect(await stripBlob(r, 'run')!.text()).toBe(`sprites/${r}/run`);
+    expect(asked().filter((u) => u.startsWith('themes/normal'))).toEqual([]);
   });
 });

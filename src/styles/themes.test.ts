@@ -202,10 +202,10 @@ describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
     }
   });
   it('WI-20261225-03 AC-FE-09: ?parts=-look sets stills and road to null on a copy; a theme with neither is returned as is', () => {
-    const on: Theme = { ...normal, stills: { folder: 'a' }, road: { folder: 'b' } };
+    const on: Theme = { ...normal, stills: 'a', road: { scene: 'b' } };
     expect(withoutParts(on, '?seed=7&parts=-look')).toEqual({ ...on, stills: null, road: null });
     expect(withoutParts(on, '?parts=-look,-sleigh')).toMatchObject({ stills: null, road: null });
-    expect(on.stills).toEqual({ folder: 'a' });
+    expect(on.stills).toBe('a');
     for (const q of ['', '?parts=look', '?look=0']) expect(withoutParts(on, q), q).toBe(on);
     expect(withoutParts(xmas, '?parts=-look')).toBe(xmas);
     expect(withoutLook({ ...on, stills: null }).road).toBeNull();

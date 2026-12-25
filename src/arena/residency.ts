@@ -37,15 +37,18 @@ export interface WantInput {
   drawnAnims: readonly { lane: number; anim: Anim }[];
   /** The lane drawn at 1.0x (a found runner), which also wants its full-size strip. */
   zoomed?: number | null;
+  /** WI-20261225-03: the theme draws stills, so one texture (kept as idle) serves a role's every animation. */
+  stills?: boolean;
 }
 
 /** AC-FE-07 a: the strips wanted this frame, without duplicates. */
 export function wantedStrips(i: WantInput): string[] {
   const out = new Set<string>();
+  const texOf = (anim: Anim): Anim => (i.stills ? 'idle' : anim);
   const add = (lanes: readonly number[], anim: Anim) => {
     for (const l of lanes) {
       const p = i.participants[l];
-      if (p) out.add(keyOf(p.roleId, anim));
+      if (p) out.add(keyOf(p.roleId, texOf(anim)));
     }
   };
   const top = i.ranked.slice(0, TOP_N);
@@ -53,7 +56,7 @@ export function wantedStrips(i: WantInput): string[] {
   const z = i.zoomed ?? null;
   const zp = z === null ? undefined : i.participants[z];
   const zAnim = i.drawnAnims.find((d) => d.lane === z)?.anim;
-  if (zp && zAnim && i.state !== 'SETUP') out.add(fullKeyOf(zp.roleId, zAnim));
+  if (zp && zAnim && i.state !== 'SETUP') out.add(fullKeyOf(zp.roleId, texOf(zAnim)));
   if (i.state !== 'SETUP') for (const d of i.drawnAnims) add([d.lane], d.anim);
   if (i.state === 'READY' || i.state === 'START_COUNTDOWN') {
     add(i.drawn, 'run');
