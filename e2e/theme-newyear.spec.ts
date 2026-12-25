@@ -514,10 +514,10 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
         // measured from the feet the arena drew; draw.ts's own rule for the theme must agree (RV-cr-1-16)
         const boxes = t.shown.map((s) => figureBox(s.x, s.footY, s.scale));
         setLoweredTrack(theme === 'newyear');
-        const rule = t.shown.map((s) => footY(s.lane, 720));
+        const rule = t.shown.map((s) => footY(s.lane, 720, 200));
         setLoweredTrack(false);
         expect(t.shown.map((s) => s.footY), `${theme} seed ${seed}: the drawn feet`).toEqual(rule);
-        expect(rule).not.toEqual(theme === 'newyear' ? t.shown.map((s) => footY(s.lane, 720)) : []);
+        expect(rule).not.toEqual(theme === 'newyear' ? t.shown.map((s) => footY(s.lane, 720, 200)) : []);
         const packed = boxes.filter((b, i) => boxes.some((o, j) => j !== i && overlapShare(b, o) > 0.5)).length;
         const xs = t.shown.map((s) => s.x);
         samples.push({ drawn: boxes.length, share: boxes.length ? packed / boxes.length : 0, spanPx: Math.max(...xs) - Math.min(...xs), spread: Math.max(...t.positions) - Math.min(...t.positions) });

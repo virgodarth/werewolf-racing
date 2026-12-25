@@ -24,11 +24,17 @@ export const TRACK_TOP = baselineY(0, H) - (84 * H) / 1080;
 export const TRACK_END = baselineY(ROWS - 1, H) + 32; // row 35: the lowest stagger depth is 21 stage px below the baseline
 export const ROW_PITCH = baselineY(1, H) - baselineY(0, H);
 /**
- * WI-20261223-02 FR-300, AC-FE-56: under a theme with ornaments the track top moves to 272 at 1080p (stage 181.3) and the feet sit in
- * 5 bands of 119 px from 325 (draw.ts LOWERED); the code-drawn landscape above it (the Normal fallback, the bridge) is
- * squashed vertically by LANDSCAPE_SQUASH about the race area's top so that it ends at the lowered track top.
+ * WI-20261223-02 FR-300, AC-FE-56: under a theme with ornaments the track is the 5 feet bands of 119 px, 325 to 920 at 1080p
+ * (draw.ts LOWERED), so its five lanes are equal (Virgo, 2026-12-25: "you can reduce it to 119 px each, add more
+ * Surrounding landscape"); an earth kerb fills the 8 px down to the foreground. The code-drawn landscape above the track
+ * (the Normal fallback, the bridge) is squashed vertically by LANDSCAPE_SQUASH about the race area's top to end at its top.
  */
-export const LOW_TRACK_TOP = (272 * H) / 1080;
+export const LOW_TRACK_TOP = (LOWERED.feetTop * H) / 1080;
+export const LOW_TRACK_END = ((LOWERED.feetTop + LOWERED.band * ROWS) * H) / 1080;
+/** The marker chips hang this much lower there; the arches and track banners keep their height, in front of the sky, on longer posts. */
+export const LOW_DROP = (53 * H) / 1080;
+/** The top of the first of five equal lanes; a darker strip runs from there up to the fence. */
+export const LANES_TOP = TRACK_END - ROWS * ROW_PITCH;
 export const LANDSCAPE_SQUASH = (LOW_TRACK_TOP - AREA.y0) / (TRACK_TOP - AREA.y0);
 /** AC-FE-18 c: the 10% chips' row, a fixed 170 px (1080p) above the track top, as built before O1. */
 export const MARKERS_TOP = TRACK_TOP - (170 * H) / 1080;
@@ -460,7 +466,7 @@ const ARCH_BOARD_W = (120 * H) / 1080;
  * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
  * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
  */
-function drawArch(g: G, x: number, finish: boolean, rim: boolean, top = TRACK_TOP): void {
+function drawArch(g: G, x: number, finish: boolean, rim: boolean, top: number, bottom: number): void {
   const post = hex(SCENE.landmark.post);
   const boardH = px * 5;
   const bw = ARCH_BOARD_W;
@@ -478,7 +484,7 @@ function drawArch(g: G, x: number, finish: boolean, rim: boolean, top = TRACK_TO
       g.fillStyle(i % 2 ? orange : red).fillRect(lx, ARCH_TOP + boardH + px * 2, px * 3, px * 4);
     }
   }
-  g.fillStyle(post).fillRect(x - px, TRACK_END, px * 2, BAND_Y - TRACK_END); // the near post stub in the foreground
+  g.fillStyle(post).fillRect(x - px, bottom, px * 2, BAND_Y - bottom); // the near post stub in the foreground
 }
 
 /** Confetti reaches this far either side of the arch: 120 scenery px of spread, its sway and its width. */
@@ -588,6 +594,7 @@ export function drawScenery(
   g.clear();
   const low = !!theme.ornament;
   const top = low ? LOW_TRACK_TOP : TRACK_TOP;
+  const bottom = low ? LOW_TRACK_END : TRACK_END;
   const Lg = low && land ? land : g;
   if (Lg !== g) Lg.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
@@ -648,26 +655,26 @@ export function drawScenery(
     }
     if (on('lights')) drawLights(Lg, p.fence, GEO, D!);
   }
-  // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
-  // inside each row's band, centred on its baseline)
-  g.fillStyle(C.road).fillRect(0, top, W, TRACK_END - top);
-  if (low) {
-    // FR-300: 5 feet bands of 119 px (1080p) from 325; the darker band on alternate bands; 2 px lane lines at the 4 inner edges
-    const band = (LOWERED.band * H) / 1080;
-    const edge = (b: number) => ((LOWERED.feetTop + LOWERED.band * b) * H) / 1080;
-    for (let b = 0; b < ROWS; b++) {
-      if (b % 2 === 1) g.fillStyle(C.roadDark).fillRect(0, edge(b), W, band);
-      if (b > 0) g.fillStyle(C.laneLine).fillRect(0, edge(b) - 1, W, 2);
-    }
-  } else {
-    for (let r = 0; r < ROWS; r++) {
-      const y = baselineY(r, H);
-      if (r % 2 === 1) g.fillStyle(C.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
-      if (r < ROWS - 1) g.fillStyle(C.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
-    }
+  // Virgo's track (2026-12-25): five equal lanes, alternate ones darker, with a dark strip up to the fence where there is
+  // room (the lowered track has none: its lanes start at its top)
+  const laneTop = low ? LOW_TRACK_TOP : LANES_TOP;
+  const pitch = low ? (LOWERED.band * H) / 1080 : ROW_PITCH;
+  g.fillStyle(C.roadDark).fillRect(0, top, W, bottom - top);
+  if (low) g.fillStyle(hex(theme.ornament!.outline)).fillRect(0, bottom, W, TRACK_END - bottom); // the earth kerb
+  else g.fillStyle(COLOR.plate, 0.24).fillRect(0, top, W, laneTop - top);
+  for (let r = 0; r < ROWS; r += 2) {
+    g.fillStyle(C.road).fillRect(0, laneTop + r * pitch, W, pitch);
   }
   g.fillStyle(C.speck);
-  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: top, w: W, h: TRACK_END - top }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: laneTop + 5, w: W, h: ROWS * pitch }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  // All six edges share the same moving paint pattern, including during zoom and reduced motion.
+  const shift = mod(-p.scroll, 144);
+  for (let r = 0; r <= ROWS; r++) {
+    const y = laneTop + r * pitch;
+    g.fillStyle(C.laneLine, 0.65).fillRect(0, y - 1, W, 2);
+    g.fillStyle(COLOR.white);
+    for (let x = shift - 144; x < W; x += 144) g.fillRect(x, y - 1, 36, 2);
+  }
   // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers (the near layer when layered)
   if (!layered) {
     g.fillStyle(C.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
@@ -682,7 +689,7 @@ export function drawScenery(
   if (part('props')) drawForeProps(g, p.fore, GEO, D!); // presents and candy canes, below TRACK_END
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
-    g.fillStyle(C.laneLine, 0.7).fillRect(m.x, top, 2, TRACK_END - top);
+    g.fillStyle(C.laneLine, 0.7).fillRect(m.x, top, 2, bottom - top);
     if (m.pct === 50) continue;
     if (theme.tagRim) g.fillStyle(COLOR.muted).fillRect(m.x - px - 1, top - px * 6 - 1, px * 2 + 2, px * 6 + 1); // FR-188
     g.fillStyle(COLOR.plate).fillRect(m.x - px, top - px * 6, px * 2, px * 6);
@@ -696,7 +703,7 @@ export function drawScenery(
   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
     const ax = screenX(at, view, AREA.x0, AREA.w);
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
-      drawArch(g, ax, kind === 'finish', theme.tagRim, top);
+      drawArch(g, ax, kind === 'finish', theme.tagRim, top, bottom);
       if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }
@@ -714,12 +721,13 @@ export function drawScenery(
       if (bx >= 0 && bx <= W) banners.push({ pct, x: bx, y: ARCH_TOP });
     }
   }
-  if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, top, px * 2, TRACK_END - top);
-  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.signal).fillRect(p.finishX - px / 2, top, px, TRACK_END - top);
+  if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, top, px * 2, bottom - top);
+  if (p.finishX !== null && finishLook === 'signal') g.fillStyle(COLOR.signal).fillRect(p.finishX - px / 2, top, px, bottom - top);
   else if (p.finishX !== null && finishLook === 'checker') {
-    for (let y = top, i = 0; y < TRACK_END; y += px, i++) {
-      g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, px);
-      g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
+    for (let y = top, i = 0; y < bottom; y += px, i++) {
+      const h = low ? Math.min(px, bottom - y) : px; // the last row stops at the kerb
+      g.fillStyle(i % 2 ? COLOR.white : COLOR.plate).fillRect(p.finishX - px, y, px, h);
+      g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, h);
     }
   }
   if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!, k); // FR-185: last, below the sprites and tags

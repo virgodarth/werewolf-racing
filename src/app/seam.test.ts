@@ -135,7 +135,7 @@ describe('theme seams', () => {
       '/src/arena/harness.ts': ["themeById(q.get('theme') ?? 'normal')"],
       '/src/arena/layers.ts': ["type SettingState = 'approved' | 'fallback' | 'normal';", "s1.bytes ? 'fallback' : 'normal';"],
       '/src/arena/standin.ts': ['virgo-tet-market-plate.webp'], // a real file's name
-      '/src/arena/v12-scenery.fixture.json': ['"normal": {'], // a test fixture's key
+      '/src/arena/track-scenery.fixture.json': ['"normal": {'], // a test fixture's key
     };
     const rest = (p: string, t: string) => (ALLOWED[p] ?? []).reduce((x, a) => x.replace(a, ''), t.normalize('NFC'));
     const named = Object.entries(TEXT).filter(([p, t]) => shipped(p) && p !== '/src/styles/themes.ts' && NAMES.test(rest(p, t))).map(([p]) => p);

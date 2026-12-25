@@ -50,7 +50,7 @@ describe('layer renderer (AC-FE-42, FR-262, FR-263, FR-267, A-740)', () => {
 
   it("AC-FE-42, AC-FE-56: the fence layer's bottom sits on the lowered track's top; no layer reaches into a track row", () => {
     expect(BANDS.fence.bottom).toBe(LOW_TRACK_TOP);
-    expect(BANDS).toEqual({ far: { top: 48, bottom: 140 }, mid: { top: 72, bottom: LOW_TRACK_TOP }, fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: (272 * 720) / 1080 }, near: { top: TRACK_END, bottom: 656 } });
+    expect(BANDS).toEqual({ far: { top: 48, bottom: (263 * 720) / 1080 }, mid: { top: LOW_TRACK_TOP - (164 * 720) / 1080, bottom: LOW_TRACK_TOP }, fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: (325 * 720) / 1080 }, near: { top: TRACK_END, bottom: 656 } });
     for (const o of planLayers(at(0.1), 0, sets(['s1'])).ops) {
       expect(o.y + o.h <= LOW_TRACK_TOP + 1e-9 || o.y >= TRACK_END, `${o.name}`).toBe(true);
       expect(o.tileW).toBeCloseTo((1000 * o.h) / o.bitmap.height, 6); // the bitmap scaled to its band

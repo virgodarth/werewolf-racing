@@ -20,7 +20,7 @@ import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHos
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
-import { partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
+import { BANDS, partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
 import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
 import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
@@ -479,7 +479,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const tint = dusk(planJourney(view, still, k));
     const o = theme.ornament!;
     if (tint) {
-      for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
+      const { top, bottom } = BANDS.far; // strongest at the far sky's top
+      for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
     }
     const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
@@ -492,7 +493,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const ang = (i / 12) * Math.PI * 2;
         for (let j = 1; j <= n; j++) {
           const r = (rr * j) / n;
-          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 2, 2);
+          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 3, 3);
         }
       }
     }
@@ -680,7 +681,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       panStart.at = -1;
     }
     const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
-    const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H), scale);
+    const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H, n), scale);
     // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
     // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
     const zoomed = found !== null && found < n ? found : null;
@@ -775,7 +776,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         // so a change of animation never shows the placeholder; the placeholder only for a role with nothing resident.
         const shownAnim = residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
         shownStrips.push({ roleId: role.id, anim: shownAnim, msSinceFinishChange: finishChange ? now - since : null });
-        const baseline = footY(d.lane, H);
+        const baseline = footY(d.lane, H, n);
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
@@ -798,7 +799,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // Tags (A-173): the followed runner, the leader, then by rank; inside the race area.
       const figures = pick.drawn.map((d) => {
         const m = movedBy.get(d.lane) as { x: number; bob: number };
-        return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H), d.scale) };
+        return { lane: d.lane, box: figureBox(m.x, footY(d.lane, H, n), d.scale) };
       });
       const board = overlay.boardRect();
       // Q-08: no crown before GO; on the start line only a found runner carries the triangle.
@@ -862,7 +863,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         if (stats.packSpreadAt90 < 0 && at(leader) >= 0.9) stats.packSpreadAt90 = gap;
       }
 
-      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
+      if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H, n), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
       for (const sp of scene.sprites) sp.setVisible(false);

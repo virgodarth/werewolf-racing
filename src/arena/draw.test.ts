@@ -9,6 +9,15 @@ const H = 720; // the arena's stage height; 1080p values scale by 720 / 1080
 const AREA = { x0: 0, y0: 48, x1: 1280, y1: 656 };
 
 describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', () => {
+  it('centres solo runners and staggers only shared rows', () => {
+    for (let count = 1; count <= 9; count++) {
+      for (let lane = 0; lane < Math.min(count, ROWS); lane++) {
+        const offset = count > lane + ROWS ? laneOffset(lane) : 0;
+        expect(footY(lane, 1080, count)).toBe(baselineY(lane, 1080) + offset);
+      }
+    }
+  });
+
   it('RV-FE-S2-01: every lane by rank: the top 10, then the rest by position, ties by lane', () => {
     const positions = new Array(25).fill(0.1);
     for (let l = 0; l < 10; l++) positions[l] = 0.9 - l * 0.01;
@@ -109,18 +118,18 @@ describe('track rows, scale and the draw rule (AC-FE-09, A-169, A-170, A-186)', 
     for (let i = 1; i < 8; i++) expect(offs[i]).not.toBe(offs[i - 1]); // neighbours in a row never share a baseline
     // rows keep their order: the lowest foot of a row is above the highest foot of the next
     for (let r = 0; r < ROWS - 1; r++) expect(baselineY(r, 1080) + 32).toBeLessThan(baselineY(r + 1, 1080) - 32);
-    expect(footY(7, 1080)).toBe(baselineY(rowOf(7), 1080) + laneOffset(7));
-    expect(footY(7, H)).toBeCloseTo((footY(7, 1080) * H) / 1080, 9);
+    expect(footY(7, 1080, 200)).toBe(baselineY(rowOf(7), 1080) + laneOffset(7));
+    expect(footY(7, H, 200)).toBeCloseTo((footY(7, 1080, 200) * H) / 1080, 9);
     // inside the race area (72 to 984 at 1080p), a 1.0x figure (156 px) included
     for (let l = 0; l < 200; l++) {
-      expect(footY(l, 1080) - 156).toBeGreaterThan(72);
-      expect(footY(l, 1080)).toBeLessThan(984);
+      expect(footY(l, 1080, 200) - 156).toBeGreaterThan(72);
+      expect(footY(l, 1080, 200)).toBeLessThan(984);
     }
   });
 
   it('AC-FE-09 c (amended, rows 34 and 35): 200 runners in view are all drawn, in on-screen y order across rows (lower in front)', () => {
     const lanes = Array.from({ length: 200 }, (_, i) => i);
-    const box = (lane: number, scale: number) => figureBox(500 + (lane % 7), footY(lane, H), scale);
+    const box = (lane: number, scale: number) => figureBox(500 + (lane % 7), footY(lane, H, 200), scale);
     const r = pickDrawn({ lanes, leader: 13, followed: 40, zoomed: 40, box });
     expect(r).toHaveLength(200);
     const ys = r.map((d) => d.box.y1);
@@ -184,7 +193,7 @@ describe('lowered horizon feet (WI-20261223-02 AC-FE-56, FR-300, BR-60)', () => 
     try {
       const seen = new Map<number, Set<number>>();
       for (let lane = 0; lane < 200; lane++) {
-        const y = footY(lane, 1080);
+        const y = footY(lane, 1080, 200);
         const b = rowOf(lane);
         const edge = 325 + 119 * b;
         const k = depthIndex(lane);
@@ -192,7 +201,7 @@ describe('lowered horizon feet (WI-20261223-02 AC-FE-56, FR-300, BR-60)', () => 
         expect(y > edge && y < edge + 119).toBe(true);
         if (!seen.has(b)) seen.set(b, new Set());
         seen.get(b)!.add(k);
-        expect(footY(lane, 1080)).toBe(y); // the lane alone decides it
+        expect(footY(lane, 1080, 200)).toBe(y); // the lane alone decides it
       }
       for (const ks of seen.values()) expect(ks.size).toBe(16);
       // neighbours in a row never share a depth
