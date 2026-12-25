@@ -77,7 +77,7 @@ test.describe('still', () => {
       const d = await area(null);
       expect(sha256(d), 'RACING').toBe(sha256(c));
       const dir = process.env.EVIDENCE_DIR;
-      if (dir) writeFileSync(join(dir, `arena-newyear-finish-still-${reduced ? 'reduced' : 'toggle'}.png`), c);
+      if (dir) mkdirSync(dir, { recursive: true }), writeFileSync(join(dir, `arena-newyear-finish-still-${reduced ? 'reduced' : 'toggle'}.png`), c);
     });
   }
 });
