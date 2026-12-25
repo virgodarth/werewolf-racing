@@ -223,6 +223,25 @@ D=public/art/themes/christmas
 
 These tools are partly Christmas-only. `hat_rig.py` places only the Santa hat, `theme_gates.py` takes its outfit and hat lists from the WI-20261221-02 closing report, and `--expect` reads the Christmas `gates.md` unless you pass `--gates`. Adding the theme to the game is in the [README](../README.md#themes).
 
+## Tết equipment pilot
+
+Twelve roles with a full Tết outfit and up to nine equipment slots, for Virgo's review (WI-20261225-01). It is a design-stage pilot: nothing is approved, nothing is under `public/`, and the game does not load it.
+
+| File | What it holds |
+|---|---|
+| `art/themes/tet/pilot.json` | The hand-made choices: suite, style, colours, items, positions, and a reason for each |
+| `art/themes/tet/assignments.json` | The checked assignment, written by `tet_matrix.py --assign` |
+| `art/themes/tet/pilot/<id>/` | Rig, anim, five WebP strips and provenance |
+
+```bash
+.venv-art/bin/python tools/art/tet_matrix.py --assign --out art/themes/tet/assignments.json
+.venv-art/bin/python tools/art/tet_batch.py --build all
+.venv-art/bin/python tools/art/tet_gates.py --check all
+.venv-art/bin/python tools/art/tet_page.py --out OUT_DIR
+```
+
+`tet_matrix.py --matrix all --out FILE.md` classifies the slots of all 195 roles. `tet_gates.py --help` lists each check and the body regions an outfit may cover. Each tool has a `--self-test`.
+
 ## Christmas concept sheets
 
 One outfit reference sheet per role, in `art/concept-sheets/<id>/` as `sheet.webp` and `provenance.json` (WI-20261221-02). They are design references: the race never loads them, and nothing under `src/` or `public/` changes. An image model makes them, and each provenance file says `image model output`. 75 roles are approved. The other 120 are not made, by Virgo's decision. Numbers, names and known flaws are in the [closing report](../docs/delivery/WI-20261221-02/batches/closing-report.md).
