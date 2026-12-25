@@ -9,11 +9,11 @@
 
 > In the context of Virgo's ask that every clock runs at the 180 s on-screen speed (±10% of the 180 s scroll rate from the gun to the leader at 85% of the course), we decided to multiply the camera's span limits by k = 180 ÷ clock and, above 180 s, the fit to the top 10 by k too; to multiply the setting blend (capped at 0.16) and label switch by k and divide the snow drift by k; to hold the final-stretch zoom until the leader reaches 85%; and to add a 600 s Marathon preset with its pacing row. We neglected a longer engine track, accepting that small fields at long clocks lose part of their top 10 from view.
 
-**Amended 2026-12-25 (Virgo, "Yes, widen it"):** the referee still uses max(k, 1) instead of k, because at 600 s place 2 or 3 was outside the picture in 13 of 120 simulated races. The race camera is unchanged. The camera's settle distance scales with min(k, 1), so long races zoom without a last-frame jump.
+**Amended 2026-12-25 (Virgo, "Yes, widen it"):** the referee still uses max(k, 1) instead of k, because at 600 s place 2 or 3 was outside the picture in 13 of 120 simulated races. For the still only, this replaces assumption A-722 and the k scaling in AC-FE-05; `e2e/qa-wi03-harness.spec.ts` TC-Q09 checks it. The view limits during the race are unchanged. Separately, as a code review fix, the camera's settle distance scales with min(k, 1), so long races zoom without a last-frame jump.
 
 ## Context and problem statement
 
-The track is 1.0 at every clock and the base crossing time about 0.9 × clock, so with 200 runners at the 5% span the speed is 905 px/s at 30 s against 155 at 180 s (context note). The zoom (FR-57) starts on time remaining: about 37% of a 30 s race; without a hold, 30 s runs 10.5% to 13.8% above the 180 s rate, outside the ±10% gate (approximation, delta A-681).
+The track is 1.0 at every clock and the base crossing time about 0.9 × clock, so with 200 runners at the 5% span the speed is 905 px/s at 30 s against 155 at 180 s (`docs/discovery/werewolf-chase/wi-20261223-03/context-note.md`). The zoom (FR-57) starts on time remaining: about 37% of a 30 s race; without a hold, 30 s runs 10.5% to 13.8% above the 180 s rate, outside the ±10% gate (approximation, delta A-681).
 
 ## Decision drivers
 
@@ -50,14 +50,14 @@ Chosen option: "OPT-1", the only one meeting DRV-01 and DRV-02 with FR-241's for
 | Good | `courseK`, the one function returning k, is the kill switch: returning 1 restores today's span (the 85% hold stays) |
 | Good | the Marathon goes by dropping 600 from `PRESETS` and the harness copy (Brief §10) |
 | Bad | the default 60 s race shows a view 3× wider |
-| Bad | 60 s arena hashes change (view 3× wider) and every setup-screen hash changes (seventh button): re-recorded once (Q-171) |
+| Bad | 60 s arena hashes change and every setup-screen hash changes (seventh button): re-recorded once (Q-171) |
 | Bad | trunk files overlap WI-20261223-01's two unmerged branches: two build waves |
 | Bad | 30 s draws far more runners; its frame floor is unproven (RK-95) |
 | Bad | at 300 s and 600 s, 8 to 10 runners keep on average 74% to 90% of their top 10 in view (approximation, Q-172); at 30 s and 60 s the final-stretch panel shows before the zoom (RK-102) |
 
 ### Confirmation
 
-Brief AC-FE-02 to AC-FE-05, AC-FE-07 to AC-FE-12.
+Brief AC-FE-02 to AC-FE-05, AC-FE-07 to AC-FE-12; TC-Q09 for the amended referee still.
 
 ## Pros and cons of the options
 
@@ -65,7 +65,7 @@ Brief AC-FE-02 to AC-FE-05, AC-FE-07 to AC-FE-12.
 |---|---|---|
 | OPT-0 | no risk | ask not met |
 | OPT-1 | appearance only, one seam | trunk camera; 30 s frame rate unproven |
-| OPT-2 | a truly longer world | every result changes |
+| OPT-2 | a longer world | every result changes |
 | OPT-3 | exact speed per field size | arena reads engine pacing |
 
 ## More information
