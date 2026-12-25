@@ -282,7 +282,7 @@ $G --celebrate-list --verify $D
 | `--check-mounts` | A leader has no mount or another role has one, a rider is not seated or is scaled under 0.75, or a strip's feet are off the ground line |
 | `--check-auras` | The aura is on the wrong roles, or its pieces reach too high in front of the body or toward the face |
 | `--check-occlusion` | A part covers the face or a prop, two parts overlap by more than 10%, or the row's Prop column does not match the rig |
-| `--check-visible` | A role shows no clearly visible item |
+| `--check-visible` | A role shows no clearly visible item, or has fewer than 2 parts (a mount or aura counts) and no Item |
 | `--check-ears` | A listed ear shows less than 90%, the kit stands behind an ear's top half in idle or run, or a wolf or eared role has no row |
 
 The occlusion check has known limits, recorded in `gates.md` with the overlaps Virgo accepted. Look at the contact sheet too.
@@ -293,12 +293,12 @@ The painted scenery is pixel art drawn without an image model. S1 is composed by
 
 `STAGE` is a new folder, for example `art/work/staging/bg-s2`. The example draws S2.
 
-1. Prepare the stage. The check needs the setting list and a complete `anim/` folder, so copy the shipped sheets:
+1. Prepare the stage. Copy the shipped `bg/` and `anim/`, so the byte limits count everything that ships, and list every shipped setting plus the new one:
 
    ```bash
-   mkdir -p STAGE/bg
-   cp -R public/art/themes/newyear/anim STAGE/anim
-   echo '["s2"]' > STAGE/bg/index.json
+   mkdir -p STAGE
+   cp -R public/art/themes/newyear/bg public/art/themes/newyear/anim STAGE/
+   echo '["s1", "s2"]' > STAGE/bg/index.json
    ```
 
 2. Write the artboard brief: `.venv-art/bin/python tools/art/layer_prompt.py --asset NAME --setting s2 --out BRIEF.md`. `layer_prompt.py --list` prints the names.
@@ -307,7 +307,7 @@ The painted scenery is pixel art drawn without an image model. S1 is composed by
 5. Write `STAGE/bg/s2/anchors.json`: the tile width, and stage positions for the sun, clouds, lanterns, branches, awnings, crowd and lion lane.
 6. Check: `.venv-art/bin/python tools/art/check_layers.py STAGE/bg STAGE/anim`.
 
-Step 6 prints `EXPORTS NOT CHECKED`. `--exports STAGE/exports` compares each export's hash, and needs the original PNG of every file in the stage, the copied sheets too.
+Step 6 prints `EXPORTS NOT CHECKED`. `--exports STAGE/exports` compares each export's hash, and needs the original PNG of every file in the stage, the copied files too.
 
 | Limit | Value |
 |---|---|

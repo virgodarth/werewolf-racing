@@ -352,7 +352,7 @@ The build holds only the audio files in `public/music/`, each one approved by Vi
 
 ## Release to the live site
 
-A push of `main` to GitHub releases to the live site, https://werewolf-racing.vercel.app. No file in this repository configures that release, and it was not checked from here. Before you push, run `pnpm test` and `pnpm build` on the commit you push.
+A push of `main` to GitHub releases to the live site, https://werewolf-racing.vercel.app. Vercel builds it: on 2026-12-25 GitHub showed a completed Vercel deployment for `main` commit `d994fbf3`, and the site answered from Vercel. No file in this repository configures that release. Before you push, run `pnpm test` and `pnpm build` on the commit you push.
 
 ## Deploy the production build to GitHub Pages
 
