@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.5868,
+    "value": 0.5865,
     "threshold": [
      0.8,
      1.25
@@ -30,7 +30,7 @@
  "prompts": [
   {
    "file": "W087.rig.svg",
-   "sha256": "6764d6aa2a6de691069d9909e801f8a13bc36a700a663c9cd67785733e297562"
+   "sha256": "2d418500b2b5a788a2b867c33708a94054f93e564490a4475962ac18ae89d2fe"
   },
   {
    "file": "W087.anim.json",
@@ -38,20 +38,20 @@
   }
  ],
  "strips": {
-  "idle.webp": "70bd229e315a92bad6cfe283560b9ab0cb0da4343703df27ae6a29e6d24fd776",
-  "idle.png": "b60c3c6d4e95fe61728c3ea67a74650482fe2d4fb89f8738521d221d441fc9f9",
-  "run.webp": "dc666f3ed44ef3e66d7848a565e87874bfc1040471322d8d51a6887c311f9e63",
-  "run.png": "465800caeb51eaa536b7143449316481ad9245c63f8dfccf8662c58a8527d093",
-  "victory.webp": "727234f31f5efd57743f0e200a63a65f2c3c4a34b6a9314510284522b3b94d45",
-  "victory.png": "faa80ff05c12b0189f3a172fdf6f587235c3485f6d81e36f2cbde9a3f11b31a3",
-  "defeat.webp": "5d831e5f4afc8b5a00c6e196b80bd793c812e9fdd4fb244de84d9aa8955096d7",
-  "defeat.png": "f6b9ebf3a46b309f22c7e665dd753018555dd5f8132faacdf23104d52e7a42ef",
-  "celebrate.webp": "ed20aff529dcda6359a9e8d55cc6b9080da4a68da22d8087633d2f9afc519fcb"
+  "idle.webp": "9f0bec8591dddabc91b16cdf613971beaf1b18e56fa59f25c273a2ed0d13d86a",
+  "idle.png": "26540241ee03028446cab595c3d2e94175a960111fbe66e70df0042c57292410",
+  "run.webp": "3047431d526bc40b2bffd41beb3010a622a6685cc9fe96077892aa9b64f00adf",
+  "run.png": "7874d69c5644fc0670cb6db6b596cd5594531fcaa700e5f8fdca2c1d7b415b31",
+  "victory.webp": "e5362ed030daf0fbc9de5f08cdc5b414a6d331a419b0c096d304e87f5e3a12d4",
+  "victory.png": "6f4a1134eb034afc6cb03674517c1a80c2b40fc9c92c3c31a2458026caf480c3",
+  "defeat.webp": "8eeb7bd3fd6be364b2015dc137dc6c97460cae3d09af177bca4f2271cb7adce8",
+  "defeat.png": "821b020a8e4c2db270f19af5804f6797d384d05639ac954a086534d3265aeac8",
+  "celebrate.webp": "32792a036f5c090467dc5380bf911dd97e315bd76aef58fad87601410808b962"
  },
  "theme": "newyear",
  "source_rig_sha256": "f7013c53032297391aec6b36de2103b95417165910e9b0ae63d34ea0363cbc66",
  "kit_parts": [
-  "hw-khandong",
+  "hw-khandong-low",
   "nk-collar-red",
   "none",
   "none"

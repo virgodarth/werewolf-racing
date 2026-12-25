@@ -9,7 +9,7 @@ Usage:
 --propose (FE/art proposes each row, A-815; Virgo approves it at the kit gate) writes <work>/rows/<id>.md, one kits.md
 row, from the normal rig: the leave-out rule (FR-216) reads the rig's description comment and its class and bone names
 for own headwear (cap, hat, hood, crown, veil...), a neck detail (collar, scarf, cloak, beard, mane...) and a prop bone
-in the front hand; the parts left are picked by the role number; headwear sits on the skull top above the eye line,
+in the front hand; Prop names every prop of the rig, wherever it hangs; the parts left are picked by the role number; headwear sits on the skull top above the eye line,
 the neck piece at the head pivot, the held item at the front hand. It then builds the set and repeats until it passes:
 a part found over the face or prop or overlapping another (--check-occlusion) is left out (a held item first becomes the
 lì xì, which hangs low), the visible item (ruling
@@ -51,13 +51,15 @@ CLIPS = "idle,run,victory,defeat,celebrate"
 def render(rig: Path, anim: Path, out: Path, clips: str = CLIPS) -> Path:
     if out.exists():
         shutil.rmtree(out)
-    subprocess.run([sys.executable, str(theme_gates.RIG_ANIMATE), "--rig", str(rig), "--anim", str(anim), "--clips", clips,
-                    "--output-dir", str(out), "--route", "pixel"], capture_output=True, text=True)  # QA "fail" exits 4: read the files
-    if not (out / "clips.json").is_file():
-        raise ValueError(f"rig_animate.py rendered nothing for {rig.name}")
+    run = subprocess.run([sys.executable, str(theme_gates.RIG_ANIMATE), "--rig", str(rig), "--anim", str(anim), "--clips", clips,
+                          "--output-dir", str(out), "--route", "pixel"], capture_output=True, text=True)
+    if run.returncode not in (0, 4) or not (out / "clips.json").is_file():  # 4: published, its own QA status is fail
+        raise ValueError(f"rig_animate.py failed on {rig.name}, exit {run.returncode}: {run.stderr.strip()[-300:]}")
     return out
 
 
+LOW_JUMP = 2  # cell px: a role whose own ears stand over its hat keeps its size and may stretch this little, with its feet
+# down (coordinator's ruling on Virgo's "Keep the original size", 2026-12-25); every other role jumps 4 at least (A-768)
 SPAN = 56  # 64 px render rows a clip's frames may span together: pack_strips' cell rows 8 to 119 at scale 2
 
 
@@ -104,13 +106,14 @@ def build(rid: str, row: dict, work: Path, stage: Path | None) -> tuple[float | 
     if max(spans.values()) > SPAN:
         return None, f"a clip spans {spans} rows, over {SPAN}: lower the row's rig scale"
     rise = min(12, 2 * (SPAN - spans["idle"]))  # A-768: min(12, headroom - 8), headroom in cell px above the idle figure
-    while rise >= 4:
+    low = LOW_JUMP if row["parts"][0] != "none" and hat_rig.ear_rows().get(rid) else 4
+    while rise >= low:
         write_anim(rid, rig, anim, rise)
         if span(render(rig, anim, work / "render" / rid, "celebrate"), "celebrate") <= SPAN:  # cell rows 0 to 7 stay empty
             break
         rise -= 2
-    if rise < 4:
-        return None, f"celebrate does not fit at 4 px (idle spans {spans['idle']} rows): lower the row's rig scale"
+    if rise < low:
+        return None, f"celebrate does not fit at {low} px (idle spans {spans['idle']} rows): lower the row's rig scale"
     out = render(rig, anim, work / "render" / rid)
     if stage is not None:
         if (stage / rid).exists():
@@ -158,6 +161,11 @@ def _own(bone: ET.Element) -> list[ET.Element]:
     return out
 
 
+# Eye lines read by hand from the rig, where the eye regex finds nothing or finds the nose (W114) (RV-cr-1-05). V004 is the
+# blindfold's top, I134 the helm's slit, I139 the dark glass, I170 the middle of a blank face.
+EYE = {"W091": 19, "W093": 19.5, "W114": 11.7, "I161": 15.1, "V009": 15, "V004": 12.5, "I134": 14, "I139": 13.5, "I164": 14, "I170": 14.8}
+
+
 def geometry(rid: str) -> dict:
     src = NORMAL / rid / f"{rid}.rig.svg"
     text = src.read_text(encoding="utf-8")
@@ -176,6 +184,8 @@ def geometry(rid: str) -> dict:
             for _, y in [min(_pts(e), key=lambda q: q[1])] if min(x for x, _ in _pts(e)) > (min(xs) + max(xs)) / 2 - 1 and y > top]
     hand = lambda b: (lambda p: ((min(x for x, _ in p) + max(x for x, _ in p)) / 2, max(y for _, y in p)))(  # noqa: E731
         [q for e in _own(bone[b]) for q in _pts(e)])
+    if rid not in EYE and not eyes:
+        raise ValueError(f"{rid}: no eye found in the rig's head; read its top y and add it to EYE")
     props = {b: [g.get("id") for g in bone[b].iter(f"{SVG}g") if g is not bone[b] and g.get("data-pivot") is not None] for b in ("fore_f", "fore_b")}
     classes = " ".join(e.get("class") or "" for e in head.iter())
     others = [b for b in bone if b not in code_anims.CORE]
@@ -186,8 +196,10 @@ def geometry(rid: str) -> dict:
                              or any(b.startswith(HEAD_BONES) for b in others)) or ("bandana" in desc.lower() and "neck" not in neck_words),
         "neck_detail": bool(NECK.search(neck_words) or any(b.startswith(NECK_BONES) for b in others)),
         "prop_f": props["fore_f"], "prop_b": props["fore_b"],
+        "props": props["fore_f"] + props["fore_b"] + [b for b in others if b not in props["fore_f"] + props["fore_b"]
+                                                      and b not in theme_gates.WORN],
         "skull": ((sum(near) / len(near)), top, min(xs), max(xs)),
-        "eye": round(min(eyes), 2) if eyes else round(top + (max(y for _, y in sp) - top) / 2, 2),
+        "eye": EYE.get(rid) or round(min(eyes), 2),
         "head_pivot": tuple(float(v) for v in head.get("data-pivot").split()),
         "hand_f": hand("fore_f"), "hand_b": hand("fore_b"),
     }
@@ -229,7 +241,7 @@ def propose(rid: str, g: dict) -> dict:
         tr.pop("root", None)
     return {"parts": [hw, nk, hd, pt], "transforms": tr, "scale": 1.0, "mount": mount, "seat": SEAT.get(mount),
             "aura": "au-swirl" if rid in theme_gates.AURA_ROLES else None,
-            "eye": g["eye"], "prop": (g["prop_f"] or g["prop_b"] or [None])[0], "item": None}
+            "eye": g["eye"], "prop": " + ".join(g["props"]) or None, "item": None}
 
 
 def item_options(rid: str, row: dict, g: dict) -> list[tuple[str, str]]:
@@ -357,6 +369,22 @@ def self_test() -> int:
         t(f"eye line from the front eye: W086 12, V030 14.3 ({gs['W086']['eye']}, {gs['V030']['eye']})",
           gs["W086"]["eye"] == 12 and gs["V030"]["eye"] == 14.3)
         t("V020's spear is its front-hand prop", gs["V020"]["prop_f"] == ["spear"])
+        t("props are found wherever they hang, the front hand's first (RV-cr-1-01)",
+          [geometry(i)["props"] for i in ("V072", "V013", "V028", "V075", "W086")]
+          == [["gourd"], ["compass", "maproll"], ["staff"], ["buckler"], []])
+        t("a proposed row names every prop", propose("V013", geometry("V013"))["prop"] == "compass + maproll")
+        rows_now = hat_rig.kit_rows()
+        t("kits.md's Prop column names every prop of every rig", [i for i, w in rows_now.items()
+                                                                   if hat_rig.prop_ids(w) != geometry(i)["props"]] == [])
+        t("eye lines the regex misses are given by hand (RV-cr-1-05)", [geometry(i)["eye"] for i in ("W091", "W093", "W114", "I161")]
+          == [19, 19.5, 11.7, 15.1] and [rows_now[i]["eye"] for i in ("W091", "W093", "W114", "I161")] == [19, 19.5, 11.7, 15.1])
+        kept = EYE.pop("W091")
+        try:
+            geometry("W091")
+            t("a rig whose eye is not found asks for a value, it is not guessed", False)
+        except ValueError as e:
+            t("a rig whose eye is not found asks for a value, it is not guessed", "W091" in str(e) and "eye" in str(e))
+        EYE["W091"] = kept
         p047 = propose("V047", gs["V047"])
         t(f"V047 gets headwear, neck and held item, headwear above the eye line {p047['transforms']}",
           all(x != "none" for x in p047["parts"][:3]) and p047["parts"][3] == "none" and p047["transforms"]["head"].startswith("translate(34 ")
@@ -376,6 +404,12 @@ def self_test() -> int:
         t("item options follow the ruling's order: pet, back hand, pin", [o[0] for o in item_options("V020", p020, gs["V020"])][-1]
           == "hw-blossompin" and item_options("V020", p020, gs["V020"])[0][0].startswith("pt-"))
         if theme_gates.RIG_ANIMATE.is_file():
+            (r / "bad.rig.svg").write_text("<svg/>")
+            try:
+                render(r / "bad.rig.svg", NORMAL / "V028" / "V028.anim.json", r / "bad", "idle")
+                t("a failed render raises with rig_animate's own error (RV-cr-1-04)", False)
+            except ValueError as e:
+                t(f"a failed render raises with rig_animate's own error ({e})", "error" in str(e))
             row, how = make("W086", r / "mk")
             t(f"make() returns a row that passes occlusion and the visible item ({how})", row is not None)
             km = r / "kits.md"

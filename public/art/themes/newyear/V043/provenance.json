@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 17,
+    "value": 16,
     "threshold": 10
    },
    {
     "id": "seam:idle",
     "status": "fail",
-    "value": 1.3509,
+    "value": 1.3223,
     "threshold": [
      0.8,
      1.25
@@ -28,7 +28,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.7055,
+    "value": 0.7083,
     "threshold": [
      0.8,
      1.25
@@ -39,7 +39,7 @@
  "prompts": [
   {
    "file": "V043.rig.svg",
-   "sha256": "5b48e36e2b2a130c52a0d937ca70c58012a5dde28a5187ec8a6926900add8e10"
+   "sha256": "d30b1f523b806f9ba59d489e17b9ab544cc80b922fe42d35e2836af035353493"
   },
   {
    "file": "V043.anim.json",
@@ -47,15 +47,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "f442c791fca19c279f52e7f0aa29bef33eac4d385e54c69641dce5e4f7b7b2d0",
-  "idle.png": "9ff2215ea79e6f0ed244b84b3ce6e4cd14885457b706017684ce68329a0c2431",
-  "run.webp": "59afe3c46838472c741f13d3b8082c7b9b42cea1654d4b5b015c6cc2f00a50d6",
-  "run.png": "b10fc63685ac2185a041b2507a9a601bb9ab275f94ac0e2a1ae44a7b3e93453d",
-  "victory.webp": "d5111f1feb1141cfa58fdb38e399a3a53dd4b5b763ba87b7940f995e190bf047",
-  "victory.png": "68cec51b943208d3575966da92919cd6515a512c6e333630cb8f97cfd629f520",
-  "defeat.webp": "d1d0bb12e257a5be46bf7f60259172a1f37c46bac8af2a5527566d950ec34c23",
-  "defeat.png": "fb237e0ec4efa32b326b6790995f19d95f84231be6ec13af50da0adeba0bb1cd",
-  "celebrate.webp": "acf269f314c225ab5f0f87215009edf6ae0978ebd5e6189e030cfb2822a9acf0"
+  "idle.webp": "ca2e5126da42e33701707878bba20a3c21af741a8963677741ede6cedad5f9f7",
+  "idle.png": "8be37dd25d8a553c561af472fbb80ffd223b323a92bb203674c5cf643b654557",
+  "run.webp": "3df466e6a97556bd417db40c4539e47ec243092fc8a698312b87e82acc760800",
+  "run.png": "64c8a972f2de1cb6d7aea271b723a21b068e8999601449b6dc4f64c0e4a12bfd",
+  "victory.webp": "a21812e0518ce5407d273f12aa3339eefc51f7be90e05dee25a78ee9ae121a76",
+  "victory.png": "9e14f7609e90c26e4d7ce9356cafe9680e1cbc80c6d1c4c5efd876709834e8ba",
+  "defeat.webp": "53b6b3d1891437bd2ad55d24166996e8df9069b7ee6566ae0c43f863d109f1e4",
+  "defeat.png": "08d2bd6fe4eaa9701cf1a725331500f5f543db4a572a102c15a4515c9e047869",
+  "celebrate.webp": "abfb7c88016d1fad5269b5c44c3baeae6b7b1e3412ad8cbe61415c0553328140"
  },
  "theme": "newyear",
  "source_rig_sha256": "9d4613f7ddeec6a3fb1a3381b0505e6fe0cc55504c948526928534e13b6c8122",

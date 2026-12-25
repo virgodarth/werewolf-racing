@@ -17,18 +17,9 @@
     "threshold": 10
    },
    {
-    "id": "seam:run",
-    "status": "fail",
-    "value": 0.7848,
-    "threshold": [
-     0.8,
-     1.25
-    ]
-   },
-   {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.5106,
+    "value": 0.4829,
     "threshold": [
      0.8,
      1.25
@@ -39,7 +30,7 @@
  "prompts": [
   {
    "file": "N177.rig.svg",
-   "sha256": "ccc5f5b4461980f56c0b27142f64a2ee30fb625de1b2c75c753ee92c32ce9bff"
+   "sha256": "f8f7a760a22b201b9251d2c5b2a5d8d70a26460b4d6de990e55b903acf0a55d3"
   },
   {
    "file": "N177.anim.json",
@@ -47,20 +38,20 @@
   }
  ],
  "strips": {
-  "idle.webp": "747e372b03e52c8059ca885e4c8824406e9175f94c206d3ed0f3562a6cf6ba83",
-  "idle.png": "f657b079895545436d62be63ccf4b2c70604a76ee38136ea91098218b3a9539d",
-  "run.webp": "3f71316dd94ef05bfb32a555cf77449b20bf2c80524f3e7020df18cc8f083747",
-  "run.png": "c249b68456348f4010c7fdc9f2d3c7519817179d154b19bbbe280c39af9df8ca",
-  "victory.webp": "b03da5d192bd1977c4b0ed4f16548b09eb91727dbd42c84f09d81963be97b9eb",
-  "victory.png": "7aef18ffd0c485f5e397e5b7679992cb987d10802aa2133c7249a89b497e1f08",
-  "defeat.webp": "717197d9ca4d713012c8954eb2b0ea6a563e508b24ea41cea6e4c0565778952e",
-  "defeat.png": "57cb875e6f4bab03cbae6ff8a045abc8273b2ba7611afc89bfffba5b8464a3d8",
-  "celebrate.webp": "34af6b643010c1f8a3be98dd12a09dea5d75577deaa26b6e5d196e5f65963a10"
+  "idle.webp": "b9b8562491b2b94cbd81ddf44b74a5c1ba4c3ab3f993eb59e218a71d5d2bf9f7",
+  "idle.png": "7c1c214afe2bd6bde7b3b59bf8165539250a90686e9d4ecc86f4f12ac38005fb",
+  "run.webp": "caeb679a043f55e270b985a7093cd5e11e9e8eb4a4e1eaec08f44c019ffe36ad",
+  "run.png": "7350b2591a1977d5e567b4afa7c1e065fe6936083b058b138a7ab7597ae86451",
+  "victory.webp": "74545de14166956a733a03f80476cb3a7b8af0a56b5230436dc203588b53d72b",
+  "victory.png": "52b3a1b1829ba877f8f2d3b0470537136a35b2d3a799394c6243eb309cb3dc14",
+  "defeat.webp": "124c065b1016c16bf43f5ced6dafcd44544d5e8cd61b3a21240a6ce15c4e0136",
+  "defeat.png": "50cca6e9a2ebe2d912e0e8f1defe738c644fadd0f92df1f565426c01ed284f5d",
+  "celebrate.webp": "2344de8c783237a5f449f5cf796d7b9d7964f1c734d6d97cd7a5e5f2e6e4b4fb"
  },
  "theme": "newyear",
  "source_rig_sha256": "1f7c15435d785e76da4fd5b0a9424c88b9b49c1c54836c26e163ba9b0c155319",
  "kit_parts": [
-  "hw-khandong",
+  "hw-blossompin",
   "none",
   "none",
   "none"

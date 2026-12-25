@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 17,
+    "value": 15,
     "threshold": 10
    },
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.4808,
+    "value": 0.4745,
     "threshold": [
      0.8,
      1.25
@@ -30,7 +30,7 @@
  "prompts": [
   {
    "file": "V071.rig.svg",
-   "sha256": "4b26cdf4b3766f080a83cbed6c25c167f5ec703a61640011e6023409ab85e005"
+   "sha256": "79c00032b28c4ac930bc11c5142c8b6fe5fa1f4c4a3f0d14236251794cfb4dc0"
   },
   {
    "file": "V071.anim.json",
@@ -38,22 +38,23 @@
   }
  ],
  "strips": {
-  "idle.webp": "711b2fdaa237da532a6c836833f256b1e0677a5379809d00149e5920d7b6ab85",
-  "idle.png": "207fc5a7e175f59eea1c9ec94a3de6413830b2542fa4f7f7b2eec9f91522ead8",
-  "run.webp": "1a922d2deb02de8c2075372b01945c5a46e4055f27238189a38274e6dbef06da",
-  "run.png": "b3dee4ce9081ae2e753d0030052578c57f849195cbb5966158432d6e30f2f669",
-  "victory.webp": "5099a8e4e82dfbfbaf585cf1f07b87ce4482a3de0cf6b07f8e6b564af7df86c6",
-  "victory.png": "57dfdc6865b240f19b29b197423649519e2742cb86495695644ffa2745cb8978",
-  "defeat.webp": "98e2a5a1f1e1c992ef169f9692713d5f870598b919eeda4e9e06466bec647b78",
-  "defeat.png": "782577602ebac8d487f4ae14e5588c5717c594407701cdc11989259fad643194",
-  "celebrate.webp": "62a6d6b8c2609a6aaeb530f06b40fc3072c3426d36def78f657c1953a971b018"
+  "idle.webp": "1d4fa4f7503f291006a4da39c0440ceb7892fc8d05e4057919372631e7166233",
+  "idle.png": "0f72938aa3b8a476fc45b6cbb251fac156fdaa76b6c89aad2fcd9fc1bec48aec",
+  "run.webp": "54d5232566a7791b40b535fe7a23509b84c676beefed737433167e89cf30a1f4",
+  "run.png": "883c94149e36e3cd045aee7d1e2ebac1b470b9cb790d20d9f382a2357dfdd5ad",
+  "victory.webp": "eab20a0c14f8b59b6fe8e1e435690d6eb2b84fe3234a76ff2b22383290d6ce94",
+  "victory.png": "fc2eeba896b7c2ff29c0c06a109102d767a020dd954108c034dccd52d53ae905",
+  "defeat.webp": "8dccc403bf1c4239a5d760fd176ca89af3be3d486cd0198d52b2be9cf3476dca",
+  "defeat.png": "52677f284a76330551166b4c0cf3a556e8db01a1e4bb853fa3042a0ec5cea32c",
+  "celebrate.webp": "57701e1f90fa4925928c00b6168b716fe01c71ecff29955d04177b0c5662ae55"
  },
  "theme": "newyear",
  "source_rig_sha256": "c4e5df174a66fe37727ab499e10ac76ce4b5255c94da6cccb0d932fff11c757c",
  "kit_parts": [
   "hw-nonla",
   "none",
-  "hd-scroll",
+  "none",
   "none"
- ]
+ ],
+ "kit_item": "hd-lixi"
 }

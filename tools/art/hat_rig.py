@@ -49,6 +49,8 @@ MOUNT_DIR = REPO / "art/themes/newyear/mounts"
 AURA_DIR = REPO / "art/themes/newyear/aura"
 AURA_TOKEN = "#F2A7BC"  # the swirl's petal colour in au-swirl.svg, replaced per faction (A-814)
 FACTION_PETAL = {"VILLAGE": "#F2A7BC", "WEREWOLF": "#D8574A", "INDEPENDENT": "#A887D6", "SPECIAL": "#57C28E"}
+EARS = REPO / "art/themes/newyear/ears.md"
+EARS_ID, EARS_Z = "kit-ears", "50"  # the role's own ear shapes drawn again just over its headwear (49)
 MIN_RIDER = 0.75  # FR-218
 PART_BONE = {"hw": "head", "nk": "torso", "hd": "fore_f", "pt": "root"}
 PART_Z = {"head": "49", "torso": "38", "fore_f": "58", "root": "55"}  # neck piece under the head (40), so a tilting chin covers it (NFR-152)
@@ -121,7 +123,8 @@ def bone_of(svg: ET.Element, name: str) -> ET.Element:
 
 def kit_rows(kits: Path = KITS) -> dict[str, dict]:
     """| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
-    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop; a 12-column row has no item)."""
+    (revision 3; a 7-column row of revision 2 has no mount, aura, eye line or prop; a 12-column row has no item).
+    Prop and Item may name several, "A + B"."""
     rows = {}
     for line in kits.read_text(encoding="utf-8").splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
@@ -134,6 +137,49 @@ def kit_rows(kits: Path = KITS) -> dict[str, dict]:
                           "aura": none(c[9]), "eye": float(c[10]) if none(c[10]) else None, "prop": none(c[11]),
                           "item": none(c[12])}
     return rows
+
+
+def ear_rows(ears: Path = EARS) -> dict[str, list]:
+    """ears.md: | Role | Ears | Note |, Ears as the positions of the ear shapes among the head bone's own shapes, or
+    ["bone NAME"], or none."""
+    rows = {}
+    for line in ears.read_text(encoding="utf-8").splitlines():
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) == 3 and len(c[0]) == 4 and c[0][0] in "VWIN" and c[0][1:].isdigit():
+            rows[c[0]] = [] if c[1] == "none" else [c[1]] if c[1].startswith("bone ") else [int(x) for x in c[1].split(",")]
+    return rows
+
+
+def ear_shapes(svg: ET.Element, positions: list[int]) -> list[ET.Element]:
+    """The listed shapes of the head bone, counted in document order without kit parts and nested bones."""
+    own = []
+
+    def walk(el: ET.Element) -> None:
+        for c in el:
+            if not isinstance(c.tag, str) or c.get("data-pivot") is not None or (c.get("id") or "").startswith("kit-"):
+                continue
+            if c.tag != _q("g"):
+                own.append(c)
+            walk(c)
+    walk(head_of(svg))
+    if positions and max(positions) >= len(own):
+        raise ValueError(f"the head has {len(own)} shapes, ears.md names {positions}")
+    return [own[i] for i in positions]
+
+
+def _add_ears(svg: ET.Element, positions: list[int]) -> None:
+    """Ears through the hat (Virgo, 2026-12-25): copies of the role's own ear shapes, unchanged, over its headwear."""
+    group = ET.Element(_q("g"), {"id": EARS_ID, "data-z": EARS_Z})
+    for shape in ear_shapes(svg, positions):
+        copy = ET.fromstring(ET.tostring(shape, encoding="unicode"))
+        copy.attrib.pop("data-z", None)  # back ear first, front ear last, as listed
+        group.append(copy)
+    head_of(svg).append(group)
+
+
+def prop_ids(row: dict) -> list[str]:
+    """The Prop cell's bones: every prop of the rig, "A + B" (RV-cr-1-01)."""
+    return [q.strip() for q in row["prop"].split("+")] if row.get("prop") else []
 
 
 def hat_groups_kit(svg: ET.Element) -> list[ET.Element]:
@@ -208,6 +254,9 @@ def _add_kit(svg: ET.Element, parts: list[tuple[str, Path, str]], rig_scale: flo
         g.set("transform", transform)
         b.append(g)
         ids[bone] = pid
+    ears = ear_rows().get(src.name[:4], [])
+    if ears and isinstance(ears[0], int) and any(p.stem.startswith("hw-") for _, p, _ in parts):
+        _add_ears(svg, ears)
     for entry, transform in item or []:
         _add_item(svg, entry, transform)
     if item:
@@ -529,6 +578,30 @@ def self_test() -> int:
             expect("refuses a back-hand item on a hand that holds a prop", False)
         except ValueError as e:
             expect("refuses a back-hand item on a hand that holds a prop", "torch" in str(e))
+        expect("the Prop cell may name several bones, A + B (RV-cr-1-01)", prop_ids({"prop": "compass + maproll"}) == ["compass", "maproll"]
+               and prop_ids({"prop": None}) == [] and prop_ids({"prop": "staff"}) == ["staff"])
+        # ears through the hat (Virgo, 2026-12-25)
+        ear_rig = kit_rig.replace('<circle cx="32" cy="14" r="6"/>', '<circle cx="32" cy="14" r="6"/><path data-z="39" d="M28 9 L29 5 L31 8 Z"/>'
+                                  '<path data-z="42" d="M32 8 L34 4 L36 8 Z"/>')
+        (t / "ear.svg").write_text(ear_rig)
+        make_kit(t / "ear.svg", t / "e1.svg", parts[:1], 1.0)
+        expect("ear positions count the head's own shapes only, not the hat's", [s.get("d") for s in ear_shapes(parse(t / "e1.svg"), [1, 2])]
+               == ["M28 9 L29 5 L31 8 Z", "M32 8 L34 4 L36 8 Z"])
+        w100 = REPO / "public/art/sprites/W100/W100.rig.svg"
+        for hat, want in (([("head", KIT_DIR / "hw-khandong.svg", "translate(32.5 9.7)")], 1), ([("torso", KIT_DIR / "nk-collar-pink.svg", "translate(35 19)")], 0)):
+            make_kit(w100, t / f"w{want}.svg", hat, 1.0)
+            expect(f"a listed role's ears are drawn over its headwear, and only then ({want})",
+                   sum(g.get("id") == EARS_ID for g in head_of(parse(t / f"w{want}.svg"))) == want)
+        two = parse(t / "ear.svg")
+        _add_ears(two, [1, 2])
+        got = [g for g in head_of(two) if g.get("id") == EARS_ID][0]
+        expect("both ears are copied in order, shape and class kept", [s.get("d") for s in got] == ["M28 9 L29 5 L31 8 Z", "M32 8 L34 4 L36 8 Z"]
+               and got.get("data-z") == "50" and all(s.get("data-z") is None for s in got))
+        try:
+            ear_shapes(two, [9])
+            expect("refuses an ear position the head does not have", False)
+        except ValueError:
+            expect("refuses an ear position the head does not have", True)
         # mounts (WI-20261223-02 Q-183, FR-218, A-807): the rider at 0.75, hips on the seat, the mount in root
         for mount, seat_y in (("mt-lan", 41), ("mt-kieu", 44)):
             out = t / f"{mount}.svg"

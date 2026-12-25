@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 21,
+    "value": 23,
     "threshold": 10
    },
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.6419,
+    "value": 0.6278,
     "threshold": [
      0.8,
      1.25
@@ -36,7 +36,7 @@
  "prompts": [
   {
    "file": "I164.rig.svg",
-   "sha256": "115db784c94a1d106cc96319778645eb799ab83d8370a07dcfc486da623267be"
+   "sha256": "4fb46bb66ed9edd772057cad4304e00e120caf6ee38f6d31b5db04cc07beee29"
   },
   {
    "file": "I164.anim.json",
@@ -44,15 +44,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "c1a935704b13be8289b1e67ab24a7fcaa6a06f09274c69df5852727b3ad04b2a",
-  "idle.png": "92363e11d8113801962579b82a2b6d8ee1a9e56798674f27c86bf470c76d43f8",
-  "run.webp": "df83de90d1b5d953cc0f2e036671c71959be9736b53d60622238bf3fbf60ba77",
-  "run.png": "dfba60f5155e4292a8c04da2e5de406ba356096c23be6605e8c18f880a89fbee",
-  "victory.webp": "5593f13127b5d2b85fc6955057561a950e085d102c1dff985af10b04f2bd2a71",
-  "victory.png": "5222baf4a922aa9df679f9ddc9e14740e7075ba40e9cf6dd08db1579d855846d",
-  "defeat.webp": "5ef753c8725cbc44915779fe7a454537f06752ad0f9330893fd691b87d3b2d0d",
-  "defeat.png": "d61be14eff241617f57a38f737696b3283b7a7ad23da35979f5b85db501b84f8",
-  "celebrate.webp": "3fbb4a6b2cc6b6b5add809b6c61eeabb4903e40e05bbd02705d3320c20fc32e5"
+  "idle.webp": "b27742dd8b09dfa0e80c7dbf06e332d422b2e1f60c5122f8a0b8f9ecbaec1220",
+  "idle.png": "7691483aacd6571ac3fbbf112cbee4bf6a3fcbeee37032df4a216643d6ee9274",
+  "run.webp": "cecb7e9a4d17ccfabc6c5bfdc2187e5713d5c92b763d96fffb37d7972412d301",
+  "run.png": "686d0d64c0ab7b2ad84315f0b0ce3ceda0c3dbbdae93e2db34e09dd2e7ee6aac",
+  "victory.webp": "f0055a354ad4f45c88deeee8b9687c862768afb2753c5546df7be624922e3691",
+  "victory.png": "ae6ba1d2e4ee154ebeedaca6be5a1ab35c81563982d552e3175c0168046fb027",
+  "defeat.webp": "198d467fa09e4a5d6360c3e863603ac1f39a48ad9e1a600fb58098cb69af398e",
+  "defeat.png": "3e48c252c945d635a0092ac0fc54c3fdde51e6efa3f0196d397b68d7436691e3",
+  "celebrate.webp": "094d98cb2a24d8b0ea086d01a51747f51687ff04f7d732cc2b3698591463ced2"
  },
  "theme": "newyear",
  "source_rig_sha256": "540d57841f4e58cc3e7b1236f9890c3a0213cd5b55c7437a6a29d051012f0cc2",

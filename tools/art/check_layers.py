@@ -29,7 +29,12 @@ Fails: a layer over 4,096 px wide, not its band height, or over 250,000 B; layer
 a fence whose lowest opaque row is not its last (the track line, y 261); left and right edges that do not tile;
 far-roofs with under 60% of its width clear in stage y 48 to 112 (A-762); anchors missing a kind or out of band;
 provenance missing a file or a field; a layer or sheet whose 64-bit difference hash is within 10 bits of the plate's
-or the mockup's (A-797). It reports, per setting, the share of opaque pixels in the tag band (stage y 196 to 261,
+or the mockup's (A-797); an empty index.json,
+a folder under <bg dir> it does not list, a file that is no layer of its setting, a part key missing or empty, a missing
+plate or mockup. Not caught: a strip or sprite cropped from the plate or mockup. The hash only finds the whole picture
+squeezed into a layer. A sliding crop was tried (RV-cr-1-09): real crops scored 7 to 17 bits and the hand-made S1 layers
+0 to 16, so it cannot tell them apart; the provenance entry and Virgo's gate cover that case.
+Without --exports it says EXPORTS NOT CHECKED. It reports, per setting, the share of opaque pixels in the tag band (stage y 196 to 261,
 mid and fence) outside the luminance band 0.157 to 0.175 that defeats the tag rim and plate (NFR-134); with
 --tag-band it fails a setting under that share.
 Exit 0 pass, 1 fail (one line per failure), 2 usage error.
@@ -40,6 +45,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -104,6 +110,8 @@ def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
             errs.append(f"{folder.name}/{f.name} has no provenance entry")
             continue
         errs += [f"{folder.name}/{f.name} provenance lacks {k}" for k in PROV_FIELDS if not e.get(k)]
+        if e.get("export_sha256") and not re.fullmatch(r"[0-9a-f]{64}", str(e["export_sha256"])):
+            errs.append(f"{folder.name}/{f.name} export_sha256 is not a sha256")
         if e.get("file_sha256") and e["file_sha256"] != sha(f):
             errs.append(f"{folder.name}/{f.name} file_sha256 differs")
         if not all(w in str(e.get("plate", "")) for w in ("style reference only", "not traced")):
@@ -152,17 +160,24 @@ def tag_share(mid: Image.Image, fence: Image.Image) -> float:
 
 
 def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Path | None = None) -> list[str]:
-    errs, refs = [], ref_hashes()
+    refs = ref_hashes()
+    errs = [f"reference {n} missing in {REF}: the plate rule cannot run" for n in REFERENCES if n not in refs]
     try:
         listed = json.loads((bg / "index.json").read_text(encoding="utf-8"))
         assert isinstance(listed, list) and all(s in ("s1", "s2", "s3", "s4", "s5") for s in listed)
     except (OSError, ValueError, AssertionError):
-        return [f"{bg}/index.json is not a JSON array of settings s1 to s5"]
+        return [*errs, f"{bg}/index.json is not a JSON array of settings s1 to s5"]
+    if not listed:
+        errs.append(f"{bg}/index.json lists no setting")
+    errs += [f"bg/{d.name} is not in index.json" for d in sorted(bg.iterdir()) if d.is_dir() and d.name not in listed]
+    if exports is None:
+        print("EXPORTS NOT CHECKED: export_sha256 is only read, not compared; pass --exports DIR")
     layer_total = 0
     for s in listed:
         folder = bg / s
         names = PAIR if s in ("s1", "s5") else SINGLE
         ims = {}
+        errs += [f"{s}/{f.name} is not a layer of the setting" for f in sorted(folder.glob("*.webp")) if f.stem not in names]
         for n in names:
             f = folder / f"{n}.webp"
             if not f.is_file():
@@ -213,6 +228,8 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
     except (OSError, ValueError) as e:
         parts = {}
         errs.append(f"anim/parts.json unreadable: {e}")
+    errs += [f"anim/parts.json has no {k}" for k in PART_MAX if k not in parts]
+    errs += [f"anim part {k} names no file" for k in PART_MAX if k in parts and not parts[k]]
     named = {f for files in parts.values() for f in files}
     for f in sorted(anim.glob("*.webp")):
         sheet_total += f.stat().st_size
@@ -244,6 +261,7 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
 
 
 def self_test() -> int:
+    global REF
     ok = True
 
     def expect(name, cond):
@@ -291,7 +309,11 @@ def self_test() -> int:
         provenance(s1)
         Image.new("RGBA", (96 * 6, 72), (200, 40, 40, 255)).save(anim / "crowd.webp", lossless=True)
         Image.new("RGBA", (24, 33), (210, 40, 50, 255)).save(anim / "lantern.webp", lossless=True)
-        (anim / "parts.json").write_text(json.dumps({"crowd": ["crowd.webp"], "lanterns": ["lantern.webp"]}))
+        parts = {k: [] for k in PART_MAX} | {"crowd": ["crowd.webp"], "lanterns": ["lantern.webp"]}
+        for k in ("branches", "awnings", "sun", "clouds", "lion"):
+            Image.new("RGBA", (24, 33), (200, 60, 50, 255)).save(anim / f"{k}.webp", lossless=True)
+            parts[k] = [f"{k}.webp"]
+        (anim / "parts.json").write_text(json.dumps(parts))
         provenance(anim)
 
         def errs(tag=None, c=caps, exports=None):
@@ -341,8 +363,18 @@ def self_test() -> int:
         case("provenance without a date", "lacks date", lambda: (s1 / "provenance.json").write_text(
             keep_p.replace('"date": "2026-12-24"', '"date": ""')), lambda: (s1 / "provenance.json").write_text(keep_p))
         keep_parts = (anim / "parts.json").read_text()
-        case("a sheet in no part", "in no part", lambda: (anim / "parts.json").write_text('{"crowd": ["crowd.webp"]}'),
+        case("a sheet in no part", "in no part", lambda: (anim / "parts.json").write_text(json.dumps({**parts, "crowd": []})),
              lambda: (anim / "parts.json").write_text(keep_parts))
+        case("a missing part key (RV-cr-1-08)", "has no lion", lambda: (anim / "parts.json").write_text(json.dumps(
+            {k: v for k, v in parts.items() if k != "lion"})), lambda: (anim / "parts.json").write_text(keep_parts))
+        case("a part with no file", "part lion names no file", lambda: (anim / "parts.json").write_text(json.dumps({**parts, "lion": []})),
+             lambda: (anim / "parts.json").write_text(keep_parts))
+        case("an unlisted setting folder", "bg/s2 is not in index.json", lambda: (bg / "s2").mkdir(), lambda: (bg / "s2").rmdir())
+        case("a file that is not a layer of the setting", "s1/extra.webp is not a layer", lambda: (Image.new("RGBA", (9, 9)).save(
+            s1 / "extra.webp"), provenance(s1)), lambda: ((s1 / "extra.webp").unlink(), restore()))
+        keep_prov = (s1 / "provenance.json").read_text()
+        case("an export_sha256 that is no sha256 (RV-cr-1-10)", "is not a sha256", lambda: (s1 / "provenance.json").write_text(
+            keep_prov.replace("a" * 64, "exported")), lambda: (s1 / "provenance.json").write_text(keep_prov))
         case("a part over its line", "lanterns is", lambda: (Image.effect_noise((400, 400), 90).convert("RGBA").save(
             anim / "lantern.webp", lossless=True), provenance(anim)), lambda: None)
         Image.new("RGBA", (24, 33), (210, 40, 50, 255)).save(anim / "lantern.webp", lossless=True)
@@ -356,6 +388,18 @@ def self_test() -> int:
         plate = Image.open(REF / REFERENCES[0]).convert("RGBA").resize((W, HEIGHTS["far-sky"]))
         case("a layer that is the plate resized", "bits from virgo-tet-market-plate", lambda: (layer("far-sky", plate),
                                                                                          provenance(s1)), restore)
+        kept_ref, REF = REF, t / "no-reference"
+        expect("a missing plate or mockup fails, the rule is not skipped", sum("reference" in e and "missing" in e for e in errs()) == 2)
+        REF = kept_ref
+        import contextlib
+        import io
+        for ex_dir, want in ((None, True), (ex, False)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                check(bg, anim, None, caps, ex_dir)
+            expect(f"the run says whether exports were checked (exports {ex_dir is not None})", ("EXPORTS NOT CHECKED" in out.getvalue()) == want)
+        (bg / "index.json").write_text("[]")
+        expect("an empty index.json fails (RV-cr-1-08)", any("lists no setting" in e for e in errs()))
         (bg / "index.json").write_text('["s9"]')
         expect("a bad index.json fails", any("index.json" in e for e in errs()))
     print("self-test", "PASS" if ok else "FAIL")

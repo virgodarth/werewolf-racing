@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.6542,
+    "value": 0.6119,
     "threshold": [
      0.8,
      1.25
@@ -36,7 +36,7 @@
  "prompts": [
   {
    "file": "V072.rig.svg",
-   "sha256": "4f3ce80014b763c88a9ec7030db9e0772586c8725483dbf27fe85be1d8cb914e"
+   "sha256": "35504d65ad90f39bbb41673bc2a6ffc10cbb283841a3750710667dd6611dcac3"
   },
   {
    "file": "V072.anim.json",
@@ -44,23 +44,23 @@
   }
  ],
  "strips": {
-  "idle.webp": "9b13abbf5682c9ab7941522ec493b4bf374dea5f579cda3af903975bc97976e8",
-  "idle.png": "5f525784633a617470fcfda36e5fee42d25dc28310c6a2ef3d6b596f015e8059",
-  "run.webp": "bc005b12d7d0aa4dd3719af9696e07eb79db4f9a76302d7bb520fb59407105d0",
-  "run.png": "0572231f14a0bf1782e624ba85078f0684733b44dfa28c1ae74e57fb0636e59c",
-  "victory.webp": "9bde7145ce596fc4e0e4eb7b5099e17ea003a806bd3ce995113decfc447c5925",
-  "victory.png": "f01872b5452376cc68a8f0eab8f9e05dd785ce9922ca1081227c2d70129c3a96",
-  "defeat.webp": "9dfe416f8c30e93ec305b6295f4b83948da185548df4b1235b7799fe7d98bc37",
-  "defeat.png": "03454c8389f948e7bd0ef8ec3caccfb44fab194e94d273229632ac0bca09c977",
-  "celebrate.webp": "a87a94f7dcfe0a8440ef959cba0fdeb174f9c5dbf9feba8b7d710321a031f8be"
+  "idle.webp": "27acbe1f5af8257563b66914eef803e5bdb394c4db2656b9c4e0a3fa82d1e7b5",
+  "idle.png": "36402292e5a903285076f294286ce02011fda4a8a8861ebc2259ffcd7da20ce9",
+  "run.webp": "591145a6eaa4f9e0ef457f9ed54f686fc550e7ff124db078f7eb434576e3fb2a",
+  "run.png": "208355f9430000c233b3fac9a71d333495148f4a732eba98aaa73dff74dd7433",
+  "victory.webp": "a90172929696b4bddff4f8cedcfef9358e768fede37c5f32593a29709591a342",
+  "victory.png": "90923a2106d33b884a75dcc877fb1f58fa66459b3bc2fcc9cdb60f9442fa2c3f",
+  "defeat.webp": "00adce5e1340648ed2323c9fbf2ae8310a53bc548699c832380371f27ef8dcac",
+  "defeat.png": "4ff3635b663d9c7fb7cd5c0e8b78d36e4137d360b1fa381cbb783e09eecbe321",
+  "celebrate.webp": "2712735ab29fa0563874709ba417dbf65cc8c7ac2bf0ba1eeb2d776a6abf1900"
  },
  "theme": "newyear",
  "source_rig_sha256": "f38b458958ca0c3fcd262421395e0b10703dbf57a8b3b08061ba0dad85488c57",
  "kit_parts": [
   "none",
   "nk-collar-red",
-  "hd-lixi",
+  "none",
   "none"
  ],
- "kit_item": "pt-goat"
+ "kit_item": "pt-goat + hd-lixi"
 }
