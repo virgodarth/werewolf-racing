@@ -80,7 +80,7 @@ export interface Ornament {
   chip: string;
   /** Gold, crimson, jade, silver (A-763). */
   burst: readonly [string, string, string, string];
-  /** The tint over the last setting's far sky, 40% to 15% (A-764). */
+  /** The tint over the last setting's far sky, 35% to 8% (A-764): rose, so the sunlit clouds stay warm. */
   dusk: string;
 }
 
@@ -217,7 +217,7 @@ const NEW_YEAR: Theme = {
   ornament: {
     gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A',
     burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'],
-    dusk: '#2A1A5E',
+    dusk: '#A02058',
   },
   sceneryNotice: {
     en: 'Some New Year scenery could not load: a simpler scene shows instead.',

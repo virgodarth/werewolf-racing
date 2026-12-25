@@ -238,7 +238,7 @@ export class BurstClock {
 
 // ---------- finish fireworks and dusk (FR-285, NFR-139, A-755, A-763, A-764) ----------
 
-const FW = { cell: 336, rMin: 12, rMax: 20, top: 50, roofline: 148, gap: 8, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
+const FW = { cell: 336, rMin: 20, rMax: 28, top: 50, roofline: 106, gap: 8, cycle: 4000, ring: 300, open: 900, fade: 1800 } as const;
 /**
  * A-763, A-788 at the lowered horizon: the boxes a burst keeps 8 px clear of, so bursts sit left and right of the
  * FinalStretch panel (its widest, English, box) and off the Top 10 (stage px).
@@ -257,7 +257,7 @@ export interface Firework {
 
 /**
  * FR-285, design spec 2.1: bursts in the last setting only, on cells every 336 px of the far layer (parallax 0.25), so
- * at most 4 in the 1,328 px view; r 12 to 20, the circle within y 50 to the roofline (148); a cell bursts only if its
+ * at most 4 in the 1,328 px view; r 20 to 28, the circle in the open sky, y 50 to the street's roofs (106); a cell bursts only if its
  * circle stays 8 px clear of the panel and Top 10 boxes (FW_KEEP_OUT); each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
  * offset by a hash of the cell. `colours`: the entry's ornament.burst, their one source (A-763). `scroll`: the
  * layers' own (the camera's travel, stepped only under reduced motion), so a burst keeps its place in the far sky through
@@ -287,5 +287,5 @@ export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: 
  */
 export function dusk(plan: JourneyPlan): { top: number; bottom: number } | null {
   const w = plan.to === 4 && plan.from !== 4 ? (plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w) : plan.from === 4 ? 1 : 0;
-  return w > 0 ? { top: 0.4 * w, bottom: 0.15 * w } : null;
+  return w > 0 ? { top: 0.35 * w, bottom: 0.08 * w } : null;
 }

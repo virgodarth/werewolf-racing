@@ -205,7 +205,7 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   };
   /** The travel of a camera that has not zoomed: the view's left edge. */
   const edge = (center: number, span = 0.05) => planScenery({ center, span }, { x0: 0, y0: 48, w: 1280, h: 608 }, false).scroll;
-  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, r 12 to 20 inside y 50 to the roofline 148, 8 px clear of the panel and Top 10, the four colours', () => {
+  it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, r 20 to 28 in the open sky, y 50 to the roofs at 106, 8 px clear of the panel and Top 10, the four colours', () => {
     let seen = 0;
     sweep((center, ph) => {
       for (const still of [false, true]) {
@@ -215,8 +215,8 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
         seen = Math.max(seen, b.length);
         for (const x of b) {
           expect(x.y - x.r).toBeGreaterThanOrEqual(50);
-          expect(x.y + x.r).toBeLessThanOrEqual(148);
-          expect(x.r >= 12 && x.r <= 20).toBe(true);
+          expect(x.y + x.r).toBeLessThanOrEqual(106);
+          expect(x.r >= 20 && x.r <= 28).toBe(true);
           for (const k of FW_KEEP_OUT) expect(Math.hypot(Math.max(k.x0 - x.x, 0, x.x - k.x1), Math.max(k.y0 - x.y, 0, x.y - k.y1))).toBeGreaterThanOrEqual(x.r + 8);
           expect(BURST).toContain(x.colour);
         }
@@ -272,12 +272,12 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
     expect([...stages].sort()).toEqual(['fade', 'open', 'ring']);
   });
 
-  it('AC-FE-46: the dusk tint is at most 40% at the top of the far sky, 15% at its bottom, and fades in across the blend into the last setting', () => {
-    expect(dusk(planJourney({ center: 0.9, span: 0.05 }, false))).toEqual({ top: 0.4, bottom: 0.15 });
+  it('AC-FE-46: the dusk tint is at most 35% at the top of the far sky, 8% at its bottom, and fades in across the blend into the last setting', () => {
+    expect(dusk(planJourney({ center: 0.9, span: 0.05 }, false))).toEqual({ top: 0.35, bottom: 0.08 });
     expect(dusk(planJourney({ center: 0.5, span: 0.05 }, false))).toBeNull();
     const mid = dusk(planJourney({ center: 0.8, span: 0.05 }, false))!;
     expect(mid.top).toBeGreaterThan(0);
-    expect(mid.top).toBeLessThan(0.4);
+    expect(mid.top).toBeLessThan(0.35);
   });
 
   it('AC-FE-46: pure: the same output for the same inputs', () => {

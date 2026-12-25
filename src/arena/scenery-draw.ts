@@ -31,7 +31,7 @@ export const ROW_PITCH = baselineY(1, H) - baselineY(0, H);
  */
 export const LOW_TRACK_TOP = (LOWERED.feetTop * H) / 1080;
 export const LOW_TRACK_END = ((LOWERED.feetTop + LOWERED.band * ROWS) * H) / 1080;
-/** The arches, track banners and marker chips hang this much lower there. */
+/** The marker chips hang this much lower there; the arches and track banners keep their height, in front of the sky, on longer posts. */
 export const LOW_DROP = (53 * H) / 1080;
 export const LANDSCAPE_SQUASH = (LOW_TRACK_TOP - AREA.y0) / (TRACK_TOP - AREA.y0);
 /** AC-FE-18 c: the 10% chips' row, a fixed 170 px (1080p) above the track top, as built before O1. */
@@ -464,22 +464,22 @@ const ARCH_BOARD_W = (120 * H) / 1080;
  * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
  * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
  */
-function drawArch(g: G, x: number, finish: boolean, rim: boolean, top: number, bottom: number, archTop: number): void {
+function drawArch(g: G, x: number, finish: boolean, rim: boolean, top: number, bottom: number): void {
   const post = hex(SCENE.landmark.post);
   const boardH = px * 5;
   const bw = ARCH_BOARD_W;
-  g.fillStyle(post).fillRect(x - px, archTop, px * 2, top - archTop);
-  if (rim) g.fillStyle(COLOR.muted).fillRect(x - bw / 2 - 3, archTop - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
-  g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, archTop - 2, bw + 4, boardH + 4);
-  g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, archTop - 1, bw + 2, boardH + 2);
-  g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, archTop, bw, boardH);
+  g.fillStyle(post).fillRect(x - px, ARCH_TOP, px * 2, top - ARCH_TOP);
+  if (rim) g.fillStyle(COLOR.muted).fillRect(x - bw / 2 - 3, ARCH_TOP - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
+  g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, ARCH_TOP - 2, bw + 4, boardH + 4);
+  g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, ARCH_TOP - 1, bw + 2, boardH + 2);
+  g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, ARCH_TOP, bw, boardH);
   if (finish) {
     const [, red, orange] = PAL[4].props as [number, number, number];
     for (let i = 0; i < 4; i++) {
       const lx = x - bw / 2 + px * 2 + (i * (bw - px * 6)) / 3;
-      g.fillStyle(post).fillRect(lx + px, archTop + boardH, px * 0.5 + 1, px * 2);
-      g.fillStyle(COLOR.plate).fillRect(lx - 1, archTop + boardH + px * 2 - 1, px * 3 + 2, px * 4 + 2);
-      g.fillStyle(i % 2 ? orange : red).fillRect(lx, archTop + boardH + px * 2, px * 3, px * 4);
+      g.fillStyle(post).fillRect(lx + px, ARCH_TOP + boardH, px * 0.5 + 1, px * 2);
+      g.fillStyle(COLOR.plate).fillRect(lx - 1, ARCH_TOP + boardH + px * 2 - 1, px * 3 + 2, px * 4 + 2);
+      g.fillStyle(i % 2 ? orange : red).fillRect(lx, ARCH_TOP + boardH + px * 2, px * 3, px * 4);
     }
   }
   g.fillStyle(post).fillRect(x - px, bottom, px * 2, BAND_Y - bottom); // the near post stub in the foreground
@@ -593,7 +593,6 @@ export function drawScenery(
   const low = !!theme.ornament;
   const top = low ? LOW_TRACK_TOP : TRACK_TOP;
   const bottom = low ? LOW_TRACK_END : TRACK_END;
-  const archTop = low ? ARCH_TOP + LOW_DROP : ARCH_TOP;
   const Lg = low && land ? land : g;
   if (Lg !== g) Lg.clear();
   g.fillStyle(COLOR.plate).fillRect(0, 0, W, AREA.y0);
@@ -703,11 +702,11 @@ export function drawScenery(
   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
     const ax = screenX(at, view, AREA.x0, AREA.w);
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
-      drawArch(g, ax, kind === 'finish', theme.tagRim, top, bottom, archTop);
-      if (kind === 'finish' && on('arch')) dressArch(g, ax, archTop, ARCH_BOARD_W, px * 5, D!);
+      drawArch(g, ax, kind === 'finish', theme.tagRim, top, bottom);
+      if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }
-    if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: archTop });
+    if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
   }
   // FR-193, A-572: the track banners at 25% and 75%, drawn while any part of them is on screen; WI-20261223-02 FR-224:
   // under a theme with ornaments the board is ornament.chip, edged in gold, its posts down to the lowered fence
@@ -717,8 +716,8 @@ export function drawScenery(
     const geo = low ? { ...GEO, fenceTop: top - px * 5 } : GEO;
     for (const pct of [25, 75] as const) {
       const bx = screenX(pct / 100, view, AREA.x0, AREA.w);
-      if (bx > -BANNER_W / 2 - 70 && bx < W + BANNER_W / 2 + 70) drawBanner(g, bx, archTop, geo, theme.tagRim ? COLOR.muted : null, COLOR.plate, bannerColors);
-      if (bx >= 0 && bx <= W) banners.push({ pct, x: bx, y: archTop });
+      if (bx > -BANNER_W / 2 - 70 && bx < W + BANNER_W / 2 + 70) drawBanner(g, bx, ARCH_TOP, geo, theme.tagRim ? COLOR.muted : null, COLOR.plate, bannerColors);
+      if (bx >= 0 && bx <= W) banners.push({ pct, x: bx, y: ARCH_TOP });
     }
   }
   if (p.startX !== null) g.fillStyle(COLOR.white).fillRect(p.startX - px, top, px * 2, bottom - top);

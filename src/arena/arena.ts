@@ -479,7 +479,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const tint = dusk(planJourney(view, still, k));
     const o = theme.ornament!;
     if (tint) {
-      const { top, bottom } = BANDS.far; // 40% at the far sky's top to 15% at its bottom
+      const { top, bottom } = BANDS.far; // strongest at the far sky's top
       for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
     }
     const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
@@ -493,7 +493,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const ang = (i / 12) * Math.PI * 2;
         for (let j = 1; j <= n; j++) {
           const r = (rr * j) / n;
-          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 2, 2);
+          g.fillStyle(j === 1 ? 0xffffff : hex(b.colour), a).fillRect(b.x + Math.cos(ang) * r - 1, b.y + Math.sin(ang) * r - 1 + (b.stage === 'fade' ? j * 1.5 : 0), 3, 3);
         }
       }
     }
