@@ -1063,7 +1063,8 @@ test.describe('celebrate', () => {
     release();
     await expect(pose(page)).toHaveAttribute('data-clip', 'celebrate');
     await expect(pose(page)).toHaveAttribute('data-frame', /[1-7]/); // it animates
-    expect(await pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
+    // the clip is named when its strip is ready and drawn on the next frame, so the pixel is polled
+    await expect.poll(() => pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
     expect(await page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'idle', 'idle']);
     expect(asked.filter((a) => a.endsWith('.webp')).length).toBeLessThanOrEqual(3);
     expect(asked.filter((a) => a.endsWith('.json'))).toHaveLength(1);
