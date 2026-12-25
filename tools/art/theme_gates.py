@@ -37,6 +37,7 @@ New Year (WI-20261223-02, --theme newyear before the mode):
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
 --check, --check-kits and --check-sheets also apply the strip colour rule (NFR-107): no opaque colour within
 CIEDE2000 10 of #FFD23F that the role's normal strips do not already use.
+Every mode that takes a folder of sets fails when it is missing or holds none, and prints how many sets it read.
 
 Outfit roles are the 75 of WI-20261221-02's closing report ("The 75 approved roles"); hat roles are its 120
 ("The 120 roles not made"). gates.md holds one Markdown table row per gate:
@@ -1180,6 +1181,13 @@ def main(argv=None) -> int:
     ny = a.theme == "newyear"
     lists = ny_lists() if ny else role_lists()
     gates = a.gates or (NY_GATES if ny else GATES)
+    sets = next((d for d in (a.check_sheets, a.check_hats, a.check_kits, a.check_mounts, a.check_unchanged, a.check_auras,
+                             a.check_occlusion, a.check_visible, a.pilot_report and a.pilot_report[1]) if d), None)
+    if sets and not folders(sets):  # nothing to check is a failure, not a pass (RV-cr-1-03)
+        print(f"{sets} is missing or holds no role set\nFAIL 1")
+        return 1
+    if sets:
+        print(f"{len(folders(sets))} role sets")
     if a.check:
         errs = check(*a.check, handoff=a.handoff, newyear=ny)
     elif a.check_sheets:
