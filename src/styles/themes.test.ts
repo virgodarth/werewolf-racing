@@ -6,10 +6,10 @@ import backgroundGate from '../../docs/delivery/WI-20261223-02/background-gate.m
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { deltaE2000 } from './ciede2000';
-import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, withoutParts, type Theme, type Wording } from './themes';
+import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, withoutLook, withoutParts, type Theme, type Wording } from './themes';
 import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament', 'sceneryNotice'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament', 'sceneryNotice', 'stills', 'road'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
@@ -200,6 +200,17 @@ describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
       expect(t, q).toBe(xmas);
       expect(Object.keys(t.parts).sort(), q).toEqual(Object.keys(xmas.parts).sort());
     }
+  });
+  it('WI-20261225-03 AC-FE-09: ?parts=-look sets stills and road to null on a copy; a theme with neither is returned as is', () => {
+    const on: Theme = { ...normal, stills: { folder: 'a' }, road: { folder: 'b' } };
+    expect(withoutParts(on, '?seed=7&parts=-look')).toEqual({ ...on, stills: null, road: null });
+    expect(withoutParts(on, '?parts=-look,-sleigh')).toMatchObject({ stills: null, road: null });
+    expect(on.stills).toEqual({ folder: 'a' });
+    for (const q of ['', '?parts=look', '?look=0']) expect(withoutParts(on, q), q).toBe(on);
+    expect(withoutParts(xmas, '?parts=-look')).toBe(xmas);
+    expect(withoutLook({ ...on, stills: null }).road).toBeNull();
+    // the look is Normal's alone (FR-350, FR-360): the other themes keep both fields null
+    for (const t of THEMES) if (t.id !== 'normal') expect([t.stills, t.road], t.id).toEqual([null, null]);
   });
   it('AC-FE-02 d: no new colour is the signal yellow #FFD23F (R-019)', () => {
     const fresh = Object.entries(xmas.decorColors!).filter(([k]) => !V12.includes(k)).flatMap(([, v]) => (Array.isArray(v) ? v : [v]) as string[]);

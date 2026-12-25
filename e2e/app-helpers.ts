@@ -60,6 +60,15 @@ export async function openApp(page: Page, query: string | OpenOptions = '', rost
   if (rules === 'continue') await continueRules(page);
 }
 
+/**
+ * WI-20261225-03 AC-FE-10: `query` with the look off (`?parts=-look`), for every case that expects the Normal of the
+ * records on `main`: `openApp(page, lookOff('?seed=3'))`. The look itself is normal-look.spec.ts's.
+ */
+export const lookOff = (query = ''): string => {
+  const parts = /([?&]parts=)([^&]*)/;
+  return parts.test(query) ? query.replace(parts, '$1$2,-look') : `${query}${query ? '&' : '?'}parts=-look`;
+};
+
 export const continueRules = (page: Page) => page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
 /** A clock preset by its seconds; 600 s is the Marathon, named "Marathon, 10 minutes" / "Marathon, 10 phút" (WI-20261223-03 FR-244). */
 export const presetRadio = (page: Page, seconds: number) =>

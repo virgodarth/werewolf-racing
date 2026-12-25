@@ -135,13 +135,17 @@ export interface Theme {
   ornament: Ornament | null;
   /** FR-284, R-026: Setup's line when some of the theme's image scenery fails to load; null for a theme with none. */
   sceneryNotice: { en: string; vi: string } | null;
+  /** WI-20261225-03 FR-350: one still a role under `folder`, moved by code (pose.ts); null keeps the strips of 8 frames. */
+  stills: { folder: string } | null;
+  /** WI-20261225-03 FR-360, FR-365: the slanted road, its scene pieces under `folder`; null keeps the level track. */
+  road: { folder: string } | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
 const V13_OFF: PartSwitches = { sleigh: false, eveSky: false, greeting: false, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
 const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
 const PARTS_OFF = { ...V13_OFF, ...(Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts) };
-const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null } as const;
+const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null, stills: null, road: null } as const;
 const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
@@ -223,6 +227,8 @@ const NEW_YEAR: Theme = {
     en: 'Some New Year scenery could not load: a simpler scene shows instead.',
     vi: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
   },
+  stills: null,
+  road: null,
 };
 
 export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS, NEW_YEAR];
@@ -265,12 +271,17 @@ export function pickDefault(today: Today): Theme {
   return THEMES.find((t) => t.windows.some(inWindow)) ?? NORMAL;
 }
 
+/** WI-20261225-03 (kill switch): the theme with its stills and road off; the theme itself when it has neither. */
+export const withoutLook = (t: Theme): Theme => (t.stills || t.road ? { ...t, stills: null, road: null } : t);
+
 /**
  * A-614: the debug `?parts=-<key>,…` query for e2e off-cases, read like `?seed=`: each listed part is switched off on a
  * copy of the theme. It can never switch a part on; anything else in the list is ignored (R-016: it writes nothing).
+ * `-look` (WI-20261225-03) is withoutLook.
  */
 export function withoutParts(theme: Theme, search: string): Theme {
   const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
+  if (off.includes('-look')) theme = withoutLook(theme);
   const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof (PartSwitches & ThemeParts) => Object.hasOwn(theme.parts, k));
   if (keys.length === 0) return theme;
   return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };
