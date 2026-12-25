@@ -75,7 +75,7 @@ Row if approved:
 
 | W100 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61) | 0.98 | none | - | none | 12 | none | pt-lantern |
 
-**Other ears and hair the descriptions name**, found by reading all 110 roles that wear Tết headwear or a blossom pin and looking at the placed pictures. Nothing is changed:
+**Other ears and hair the descriptions name**, found by reading all 110 roles that wear Tết headwear or a blossom pin, then looking at the placed pictures of the 24 whose head could matter. Nothing is changed:
 
 - W087, "oversized paws and ears": the front ear is hidden, the back one shows its tip.
 - W080, "torn ear": the ears are almost hidden.
