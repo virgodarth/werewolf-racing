@@ -727,7 +727,10 @@ def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = Fal
         errs.append(f"index.json unreadable: {e}")
         listed = []
     rows = gate_rows(gates)
-    gated = {i for r in rows for i in r["ids"]}
+    gated = set()  # character rows in order, less what a later gate drops; a celebrate row approves a clip only (RV-cr-1-07)
+    for r in rows:
+        if not r["gate"].lower().startswith("celebrate"):
+            gated = (gated | set(r["ids"])) - set(r["dropped"])
     for name, s in (("index.json", set(listed)), ("gates.md", gated)):
         for i in sorted(present - s):
             errs.append(f"{i} folder not listed in {name}")
