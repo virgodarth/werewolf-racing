@@ -12,13 +12,15 @@ The repaired check found kit over a prop or the face in 18 placed sets. Only the
 | N182 | blank mask | mai branch swapped for a lì xì in the back hand |
 | V043 | lasso | lantern 2 px forward |
 | V058 | bell | bánh chưng 2 px forward, 2 px down |
-| W076 | snout | lì xì 1 px down |
-| W079, W103, W109, W115 | snout | lantern 1 px down |
-| W081 | snout | lì xì 2 px back, 2 px down |
+| W076, W081 | snout | lì xì moved to the back hand |
+| W103, W109, W115 | snout | lantern moved to the back hand |
+| W079 | snout | lantern swapped for a lì xì in the back hand; a lantern there crosses its nón lá |
 | I164 | one eye | mai branch 1 px down |
 | W099, W105, W111 | jaw | fan 2 px back |
 | V028 | staff, at most 5 px of about 50 | none: 14 moves of 1 or 2 px were tried and none clears it. Left as approved |
 | W123 | jaw, at most 4 px | none: the two moves that clear the jaw put the fan over the coil and trap. Left as approved |
+
+For the six snouts a move of 1 or 2 px also passes the check, but by eye the red item still sits on the nose, so they went to the back hand.
 
 ## Rows to swap into kits.md if Virgo approves
 
@@ -29,12 +31,12 @@ The repaired check found kit over a prop or the face in 18 placed sets. Only the
 | V043 | none | nk-collar-pink | hd-lantern | none | torso translate(35 21.5); fore_f translate(36.02 34.25); item translate(20 61) | 1.00 | none | - | none | 14.5 | lasso | pt-lantern |
 | V058 | hw-nonla | none | hd-banhchung | none | head translate(34 9.95) scale(0.7); fore_f translate(36.02 36.25) | 0.98 | none | - | none | 14.5 | bell | none |
 | V071 | hw-nonla | none | none | none | head translate(34 16.2) scale(0.7); item translate(31.5 38.5) | 1.00 | none | - | none | 21 | none | hd-lixi |
-| W076 | none | none | hd-lixi | none | fore_f translate(33 39); item translate(20 61) | 0.96 | none | - | none | 11.5 | none | pt-goat |
-| W079 | hw-nonla | none | hd-lantern | none | head translate(32.62 8.7) scale(0.7); fore_f translate(34.12 37.25) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | none |
-| W081 | none | none | hd-lixi | none | fore_f translate(31 38.25) | 1.00 | mt-lan | 41 | none | 12.5 | none | none |
-| W103 | none | nk-collar-pink | hd-lantern | none | torso translate(35 19.5); fore_f translate(33 36.75); item translate(20 61) | 1.00 | none | - | none | 13.2 | none | pt-lantern |
-| W109 | none | nk-collar-pink | hd-lantern | none | torso translate(35 19.5); fore_f translate(33 36.75); item translate(20 61) | 1.00 | none | - | none | 12.8 | none | pt-lantern |
-| W115 | hw-khanvan | none | hd-lantern | none | head translate(32.5 9.7) scale(0.85); fore_f translate(33 36.75) | 0.98 | none | - | none | 12.2 | none | none |
+| W076 | none | none | none | pt-goat | root translate(20 61); item translate(30 36.25) | 0.96 | none | - | none | 11.5 | none | hd-lixi |
+| W079 | hw-nonla | none | none | none | head translate(32.62 8.7) scale(0.7); item translate(30.25 36.25) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | hd-lixi |
+| W081 | none | none | none | none | item translate(30.25 36.25) | 1.00 | mt-lan | 41 | none | 12.5 | none | hd-lixi |
+| W103 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61); item2 translate(30 35.75) | 1.00 | none | - | none | 13.2 | none | pt-lantern + hd-lantern |
+| W109 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61); item2 translate(30 35.75) | 1.00 | none | - | none | 12.8 | none | pt-lantern + hd-lantern |
+| W115 | hw-khanvan | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(30 36.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
 | I164 | none | nk-collar-navy | hd-maibranch | none | torso translate(35 20.5); fore_f translate(34.5 39); item translate(20 61) | 0.98 | none | - | none | 14 | sack | pt-goat |
 | N182 | none | none | none | none | item translate(31.38 34.25) | 1.00 | none | - | au-swirl | 13 | none | hd-lixi |
 | W099 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(31 35.75) | 0.98 | none | - | none | 12.5 | none | none |
