@@ -404,7 +404,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       t.tilePositionX = -o.x / k;
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
-    const out = drawScenery(scene.scenery, view, reduced, travel, look, phaseMs, confetti, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
+    // RV-fe-1-02, FR-293: the still switch, like reduced motion, draws no confetti and holds the fallback scenery's
+    // people, birds and leaves; only under a theme that has the switch, and never as `reduced`, which steps the scroll
+    const held = stillScenery && !!theme.ornament;
+    const out = drawScenery(scene.scenery, view, reduced, travel, look, held ? 0 : phaseMs, confetti && !held, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
     if (import.meta.env.DEV) {
       // FR-302: the dev-only stand-in's label, a dashed box at the race area's bottom left, while the plate draws
       const label = layeredView ? layers.standinLabel() : null;
@@ -709,7 +712,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           });
       trace.sleigh = sleigh;
       trace.journey = plan;
-      trace.confetti = confetti && !reduced && arches.some((a) => a.kind === 'finish');
+      trace.confetti = confetti && !reduced && !(stillScenery && theme.ornament) && arches.some((a) => a.kind === 'finish');
       // Motion in rank order; sprites by row, back rows first.
       const byLane = new Map(pick.drawn.map((d) => [d.lane, d]));
       const moved = motion.step(

@@ -81,6 +81,56 @@ test.describe('still', () => {
   }
 });
 
+/** S1's mid layer answers 404 and no other setting is listed: after the 2 s retry the Normal scenery stands in (FR-267). */
+async function routeFallback(page: Page): Promise<void> {
+  await routeLayers(page, ['s1']);
+  await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' })); // LAYER_DIR may list more
+  await page.route('**/art/themes/newyear/bg/s1/mid.webp', (r) => r.fulfill({ status: 404, body: '' }));
+}
+type LayerTrace = { layers: Record<string, { state: string }>; confetti: boolean; market: { lion: { x: number } | null; burstFiredAtMs: number | null; still: boolean } };
+const sceneTrace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as unknown as LayerTrace);
+const onFallback = (page: Page) => expect.poll(async () => (await sceneTrace(page)).layers.s1?.state, { timeout: 15_000 }).toBe('normal');
+
+// RV-fe-1-02 (AC-FE-09, AC-FE-47, FR-293): the still switch, with reduced motion off, also holds the finish confetti after
+// the winner's crossing and the moving people, birds and leaves of the Normal-scenery fallback.
+test.describe('still', () => {
+  /** The race area from stage y 48 to `bottom`: 175 where no runner is, 118 (the arch board, above every head) at the finish. */
+  const above = async (page: Page, at: number | null, bottom = 175) => {
+    await captureView(page, at);
+    const box = (await page.locator('#arena canvas').boundingBox())!;
+    const k = box.height / 720;
+    return page.screenshot({ clip: { x: box.x, y: box.y + 48 * k, width: box.width, height: (bottom - 48) * k } });
+  };
+  for (const [what, fallback] of [['on the image layers', false], ['on the Normal-scenery fallback', true]] as const) {
+    test(`still: ${what} the switch holds the scenery in the race and after the winner's crossing: no confetti, equal 1 s apart; off, it moves`, async ({ page }) => {
+      test.setTimeout(240_000);
+      for (const still of [true, false]) {
+        await (fallback ? routeFallback(page) : routeLayers(page));
+        await page.setViewportSize({ width: 1920, height: 1080 });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        // 12 runners on a 30 s clock: a real crossing decides it (snapshot winner method `finish`)
+        await page.goto(`arena.html?n=12&seed=7&clock=30&lang=vi&hold=1&theme=newyear&force=1${still ? '&still=1' : ''}`);
+        await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+        await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
+        if (fallback) await onFallback(page);
+        await page.evaluate(() => window.__arenaTest!.start!());
+        await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state, { timeout: 15_000 }).toBe('RACING');
+        const race = await above(page, 0.3); // the paddy and its egrets on the fallback; no runner is there yet
+        await page.waitForTimeout(1000);
+        const raceLater = await above(page, null);
+        expect(sha256(raceLater) === sha256(race), `RACING, still ${still}`).toBe(still);
+        await expect.poll(async () => (await sceneTrace(page)).market.burstFiredAtMs, { timeout: 60_000 }).not.toBeNull();
+        await page.waitForTimeout(2_000); // the 1.5 s burst is over
+        const crossed = await above(page, 0.99, 118);
+        expect((await page.evaluate(() => window.__arenaTest!.race())).places[0]?.method, 'the winner crossed').toBe('finish');
+        expect((await sceneTrace(page)).confetti, `confetti, still ${still}`).toBe(!still);
+        await page.waitForTimeout(500);
+        expect(sha256(await above(page, null, 118)) === sha256(crossed), `after the crossing, still ${still}`).toBe(still);
+      }
+    });
+  }
+});
+
 // AC-FE-47 (WCAG 2.2.2, FR-293, design spec 2.1; rulings V2-N04, V3-4, V3-5): the still switch in the race top bar
 // under New Year only.
 test.describe('toggle', () => {
