@@ -129,14 +129,14 @@ test.describe('stills (AC-FE-02)', () => {
         const feet = new Map<number, Set<number>>();
         for (let i = 0; i < 90; i++) {
           await new Promise((r) => requestAnimationFrame(r));
-          for (const s of (window.__arenaTest!.trace() as { shown: { lane: number; bob: number; footY: number }[] }).shown) {
+          for (const s of (window.__arenaTest!.trace() as { shown: { lane: number; x: number; bob: number; footY: number }[] }).shown) {
             most = Math.max(most, s.bob);
-            feet.set(s.lane, (feet.get(s.lane) ?? new Set()).add(s.footY));
+            feet.set(s.lane, (feet.get(s.lane) ?? new Set()).add(Math.round((s.footY - 0.1 * s.x) * 100)));
           }
         }
         return { most, feet: [...feet.values()].map((s) => s.size) };
       });
-      expect(Math.max(...feet), 'one foot height a lane').toBe(1);
+      expect(Math.max(...feet), 'one height on the road a lane, with its slope taken away').toBe(1);
       if (reduced) expect(most).toBe(0);
       else expect(most).toBeGreaterThan(3), expect(most).toBeLessThanOrEqual(0.09 * 54 + 1e-6);
     }

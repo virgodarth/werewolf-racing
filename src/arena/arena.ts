@@ -904,11 +904,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         if (theme.road) {
           const ink = hex(theme.road.colors.ink);
           under.fillStyle(ink, 0.3).fillEllipse(m.x, baseline, 76 * d.scale, 20 * d.scale).fillStyle(ink, 0.4).fillEllipse(m.x, baseline, 52 * d.scale, 13 * d.scale);
-        } else under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
-        if (theme.road) {
           if (!atStart && d.lane === leader) placeRing('leader', m.x, baseline, d.scale);
           else if (d.lane === selected) placeRing('followed', m.x, baseline, d.scale);
-        } else if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+        } else {
+          under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
+          if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+        }
         if (by && stillKey) {
           const full = fullKeyOf(role.id, 'idle');
           sp.setTexture(d.scale === 1 && residency.isReady(full) ? full : stillKey).clearTint().setOrigin(0.5, STILL.feet / STILL.px);
@@ -1162,6 +1163,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       phaser.destroy(true);
       if (ready) phaser.step(performance.now(), 0); // runs the pending destroy: our loop stopped Phaser's own
       root.remove();
+      parent.removeAttribute('data-road');
+      for (const k of dressed) parent.style.removeProperty(k);
     },
   };
   traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
