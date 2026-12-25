@@ -200,8 +200,16 @@ for (const clock of [30, 60]) test(`course: a ${clock} s race through the market
   expect(f.at(-1)!.k).toBe(180 / clock);
   // passes start at 8 + 40k s and last 10 s, inside the clock
   const lion = f.filter((x) => x.lion !== null).map((x) => x.e);
-  expect(lion.length).toBeGreaterThan(100);
-  expect(lion.every((e) => (e >= 7_900 && e <= 18_100) || (clock === 60 && e >= 47_900 && e <= 58_100))).toBe(true);
+  const starts = clock === 60 ? [8_000, 48_000] : [8_000];
+  const during = (from: number) => lion.filter((e) => e >= from - 100 && e <= from + 10_100);
+  expect(lion.length, 'no frame outside the passes').toBe(starts.flatMap(during).length);
+  for (const from of starts) {
+    // each pass is seen from its start to its end, or to the race's end if that comes first (RV-cr-3-05)
+    const seen = during(from);
+    expect(seen.length, `the pass at ${from} ms`).toBeGreaterThan(100);
+    expect(seen[0]!, `the pass at ${from} ms starts`).toBeLessThan(from + 500);
+    expect(seen.at(-1)!, `the pass at ${from} ms ends`).toBeGreaterThan(Math.min(from + 9_500, f.at(-1)!.e - 500));
+  }
   // the finish show only in the last setting; the burst once the first runner is home
   expect(f.filter((x) => x.fw > 0).length).toBeGreaterThan(50);
   expect(f.filter((x) => x.fw > 0 && x.at < 0.8)).toEqual([]);
