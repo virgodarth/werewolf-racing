@@ -158,6 +158,11 @@ def _own(bone: ET.Element) -> list[ET.Element]:
     return out
 
 
+# Eye lines read by hand from the rig, where the eye regex finds nothing or finds the nose (W114) (RV-cr-1-05). V004 is the
+# blindfold's top, I134 the helm's slit, I139 the dark glass, I170 the middle of a blank face.
+EYE = {"W091": 19, "W093": 19.5, "W114": 11.7, "I161": 15.1, "V009": 15, "V004": 12.5, "I134": 14, "I139": 13.5, "I164": 14, "I170": 14.8}
+
+
 def geometry(rid: str) -> dict:
     src = NORMAL / rid / f"{rid}.rig.svg"
     text = src.read_text(encoding="utf-8")
@@ -176,6 +181,8 @@ def geometry(rid: str) -> dict:
             for _, y in [min(_pts(e), key=lambda q: q[1])] if min(x for x, _ in _pts(e)) > (min(xs) + max(xs)) / 2 - 1 and y > top]
     hand = lambda b: (lambda p: ((min(x for x, _ in p) + max(x for x, _ in p)) / 2, max(y for _, y in p)))(  # noqa: E731
         [q for e in _own(bone[b]) for q in _pts(e)])
+    if rid not in EYE and not eyes:
+        raise ValueError(f"{rid}: no eye found in the rig's head; read its top y and add it to EYE")
     props = {b: [g.get("id") for g in bone[b].iter(f"{SVG}g") if g is not bone[b] and g.get("data-pivot") is not None] for b in ("fore_f", "fore_b")}
     classes = " ".join(e.get("class") or "" for e in head.iter())
     others = [b for b in bone if b not in code_anims.CORE]
@@ -189,7 +196,7 @@ def geometry(rid: str) -> dict:
         "props": props["fore_f"] + props["fore_b"] + [b for b in others if b not in props["fore_f"] + props["fore_b"]
                                                       and b not in theme_gates.WORN],
         "skull": ((sum(near) / len(near)), top, min(xs), max(xs)),
-        "eye": round(min(eyes), 2) if eyes else round(top + (max(y for _, y in sp) - top) / 2, 2),
+        "eye": EYE.get(rid) or round(min(eyes), 2),
         "head_pivot": tuple(float(v) for v in head.get("data-pivot").split()),
         "hand_f": hand("fore_f"), "hand_b": hand("fore_b"),
     }
