@@ -32,3 +32,5 @@ The redraw row holds the 13 sets whose held item was moved or swapped after revi
 The headwear row holds the three sets whose Tết headwear hid the role's own head piece; N192 also gains the Goat.
 
 The ears row holds the 31 sets whose own ears now show through the Tết hat (`ears.md`). The board marked what else changed: W077, W086 and W100 no longer lift their feet in celebrate, W079, W098 and I135 change hat type, and I131 stays as placed because its ear never shows.
+
+Twelve smaller changes in the ears row were not marked on that board (RV-cr-3-04). W080, W092, W098, W111, W113, W121, W123, W127, W129 and I135 bounce higher in celebrate: W080's hips by 4 rig units, I135's by 2, the others' by 1. W079's lì xì sits 1.75 units higher and W115's lantern 1 unit lower. The coordinator told Virgo about all twelve on 2026-12-25, after "Approve all 31", and said he could have them changed back. He has not objected so far; this is not an approval.

@@ -134,17 +134,7 @@ SVG = theme_gates.SVG
 FEMALE = re.compile(r"\b(woman|girl|lady|she|her|maiden|queen|princess|grandmother|old woman|matron|nun|priestess|witch)\b", re.I)
 
 
-def _pts(e: ET.Element) -> list[tuple[float, float]]:
-    """Corner points of a shape in its own coordinates (enough for bounds)."""
-    f = lambda k: float(e.get(k) or 0)  # noqa: E731
-    t = e.tag.split("}")[-1]
-    if t == "rect":
-        return [(f("x"), f("y")), (f("x") + f("width"), f("y") + f("height"))]
-    if t in ("circle", "ellipse"):
-        rx, ry = (f("r"), f("r")) if t == "circle" else (f("rx"), f("ry"))
-        return [(f("cx") - rx, f("cy") - ry), (f("cx") + rx, f("cy") + ry)]
-    v = [float(x) for x in re.findall(r"-?\d+\.?\d*", e.get("d") or e.get("points") or "")]
-    return list(zip(v[0::2], v[1::2]))
+_pts = hat_rig.pts
 
 
 def _own(bone: ET.Element) -> list[ET.Element]:
