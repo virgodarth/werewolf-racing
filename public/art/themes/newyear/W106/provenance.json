@@ -1,0 +1,75 @@
+{
+ "role_id": "W106",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 21,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.4471,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6343,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "W106.rig.svg",
+   "sha256": "6d56439b1a819f2de586eec08c6c9bc1de156be8566a3d407412edaf1c4ee514"
+  },
+  {
+   "file": "W106.anim.json",
+   "sha256": "4696917b276c8dee6917a14abdec3a8b54fc72b93cf7d18efe00ad9a8c05d8d2"
+  }
+ ],
+ "strips": {
+  "idle.webp": "94f90f30ebcd32b08bfcdfd026fc7ac29b6bd9f9dc6d8a80aa6d79c0b0a8ac0c",
+  "idle.png": "aad08074d1c33e1e7b8936f9b410b4a25b603f213f08acc3c435954bdaa4680c",
+  "run.webp": "d36f76766b903ff83de8eddf475582b883e28463e032b28bcacec5bf05b26df9",
+  "run.png": "aa6eb4efa2d087da167f9c6e33ea3f92b19c8bd4d5c61b6bdce2f700985005c8",
+  "victory.webp": "224eb2ab800f6bcc6ffd51aa6a1080da79ee9363f43d757ff4d24d60d2414784",
+  "victory.png": "b4be574c5ece0c3fbd93b54b200a0d1023705fb38a7ecc12717f8f1614a3d5c5",
+  "defeat.webp": "1a17ac3f94ae39744385a0d2e6efaaf0922ff73c1085851e50f22d26d271e656",
+  "defeat.png": "d0c3bd47ce90d1e0228318e5d73f6d22285f73f48ec34c5e760e219d1b701ec2",
+  "celebrate.webp": "d8507159a788bbd775df2e7033310ce13655ff6d76fc0841d16ff04a0a7c2082"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "f7c51fc18a7f77b58cc81c9bb9f4738fc97abe4c245c08906ea1708f53de29a8",
+ "kit_parts": [
+  "hw-khandong",
+  "none",
+  "none",
+  "none"
+ ],
+ "kit_item": "pt-goat"
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#140e06" data-kit-item="pt-goat" data-rig-scale="1.00" data-kit-parts="hw-nonla none none none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- V050 Little Girl. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 7. Little girl with two pigtails in a yellow dress, carrying a small wicker basket. Shorter figure. -->
+  <style>.c-out{stroke:#140e06;stroke-width:1} .c-skin{fill:#f2caa8} .c-skin-sh{fill:#c4a284} .c-hair{fill:#6a3c1e} .c-hair-sh{fill:#4a2810} .c-dress{fill:#f2cc38} .c-dress-sh{fill:#c49e20} .c-white{fill:#f8f6f0} .c-basket{fill:#b8884a} .c-basket-sh{fill:#8a6230} .c-shoe{fill:#8a2a2a} .c-ink{fill:#140e06}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 42">
+    <g id="thigh_b" data-pivot="31 42" data-z="10"><rect class="c-skin-sh c-out" x="29.5" y="41" width="3.25" height="9" rx="1.5" /><g id="shin_b" data-pivot="31 50"><rect class="c-white c-out" x="29.6" y="49.25" width="3" height="9.75" rx="1.4" /><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-shoe c-out" x="29.25" y="57.5" width="5.5" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 42">
+      <g id="tail_b" data-pivot="29 22" data-z="20"><path class="c-hair-sh c-out" d="M29 21 L25.5 22.5 L25 27 L27 26.5 L28 23.5 L29.8 22.5 Z" /></g>
+      <g id="arm_b" data-pivot="31.5 31" data-z="5"><rect class="c-skin-sh c-out" x="30" y="30" width="3" height="5.5" rx="1.4" /><g id="fore_b" data-pivot="31.5 35"><rect class="c-skin-sh c-out" x="30" y="34.5" width="3" height="5.5" rx="1.4" /></g></g>
+      <rect data-z="30" class="c-dress c-out" x="28" y="29.5" width="8.5" height="13" rx="2.4" /><rect data-z="31" class="c-white" x="28.5" y="29.8" width="7.5" height="1.4" />
+      <g id="head" data-pivot="33 29" data-z="40"><circle class="c-skin c-out" cx="34" cy="23" r="6" />
+        <path data-z="41" class="c-hair c-out" d="M28 25 C27.5 19 30.5 17 34 17 C37.5 17 40 18.5 40.2 20.8 L35 20 L31 21.3 L30.4 25.5 Z" />
+        <g id="tail_f" data-pivot="30 22" data-z="42"><path class="c-hair c-out" d="M30 20.5 L27 19 L24.5 21 L25.5 24.5 L27.5 22.5 L30 22.5 Z" /><circle data-z="43" class="c-shoe" cx="29.2" cy="21" r="0.8" /></g>
+        <rect data-z="44" class="c-ink" x="37" y="23" width="1.5" height="1.5" /><rect data-z="44" class="c-skin-sh" x="37.4" y="26.2" width="1.8" height="0.7" /><g id="kit-hw-nonla" data-z="49" transform="translate(34 18.2) scale(0.7)">
+    <path class="c-out" fill="#d9c28a" d="M-8 0 L0 -6.4 L8 0 Z" />
+    <path fill="none" stroke="#b39a5e" stroke-width="0.5" d="M-5 -1.2 L0 -5 L5 -1.2 M-2.6 -2.4 L2.6 -2.4" />
+    <rect fill="#b3122e" x="-1" y="0" width="2" height="0.8" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 31" data-z="60"><rect class="c-skin c-out" x="32.5" y="30" width="3" height="5.5" rx="1.4" /><g id="fore_f" data-pivot="34 35"><rect class="c-skin c-out" x="32.5" y="34.5" width="3" height="5.5" rx="1.4" />
+        <g id="basket" data-pivot="34 40" data-z="62"><path class="c-basket-sh c-out" d="M34 38.5 C34 35.5 35.5 34.5 37 34.5 C38.5 34.5 40 35.5 40 38.5 L39 38.5 C39 36.2 38 35.5 37 35.5 C36 35.5 35 36.2 35 38.5 Z" /><path class="c-basket c-out" d="M33.5 38.5 L40.5 38.5 L39.5 42.5 L34.5 42.5 Z" /><rect data-z="63" class="c-basket-sh" x="34.5" y="40" width="5" height="0.7" /><rect data-z="63" class="c-white" x="35" y="37.5" width="4" height="1.2" /></g></g></g>
+    </g>
+    <g id="skirt" data-pivot="32 42" data-z="55"><path class="c-dress c-out" d="M28 40 L36.5 40 L38.5 48 L26 48 Z" /><rect data-z="56" class="c-white" x="26.4" y="46.6" width="11.8" height="1" /></g>
+    <g id="thigh_f" data-pivot="33 42" data-z="50"><rect class="c-skin c-out" x="31.25" y="41" width="3.25" height="9" rx="1.5" /><g id="shin_f" data-pivot="33 50"><rect class="c-white c-out" x="31.4" y="49.25" width="3" height="9.75" rx="1.4" /><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-shoe c-out" x="31" y="57.5" width="5.5" height="3.5" rx="1.25" /></g></g></g>
+  </g><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g></svg>

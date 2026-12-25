@@ -1,0 +1,82 @@
+{
+ "role_id": "N180",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 21,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.6061,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6181,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 8,
+    "threshold": 0
+   },
+   {
+    "id": "margins",
+    "status": "fail",
+    "value": 2,
+    "threshold": 1
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "N180.rig.svg",
+   "sha256": "7cea2e36e33ed1089930e8b1e11c679c2a081ad5b1fdbcd14a9cf8a8b3624602"
+  },
+  {
+   "file": "N180.anim.json",
+   "sha256": "cff0b9bff3602de194bc3e66870cc42cd2d50abe4d0e8c4167edd256b07d41af"
+  }
+ ],
+ "strips": {
+  "idle.webp": "ec227fbb622d7232d1d1867579b160714409f9b26f429b2b5a6d87489884d5d7",
+  "idle.png": "4c610b5bad398c7d4e59b465627545cc1d2e6e2dabbd77c0b30ef4b08d7dd075",
+  "run.webp": "40e0e283307be8b4adc8d90b767b48836518fe97ad7c743852306b69e2f18fdf",
+  "run.png": "1a7ff58221c233c52aafd328d12c9a445bdb92239a172b62e390c4b1d0b2db04",
+  "victory.webp": "d15fadba5000fc9485b083f50c96d61a7476272c72562217e5900a7a1d310cdf",
+  "victory.png": "976dcb057d119841c6494d96d3986f2d28d4bd355bb7e137a7b0061058daa615",
+  "defeat.webp": "0a38eb7fafaf3f97b982a71b8a66a66193c9eb2f21068850166b8cb830630862",
+  "defeat.png": "514c5da54906e09de8a22f5c65b6fab80a0e30b10eaf18c81e4960870df8cef2",
+  "celebrate.webp": "aaf01b1ea50349febeb5e47b8adb107a9dd8801b5481d87edeb5d6669f7335bf"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "49635cc7eb206c778257a23b4f7fbbe5857e25324ff735b354afb6a0492641bf",
+ "kit_parts": [
+  "hw-khanvan",
+  "nk-collar-red",
+  "none",
+  "none"
+ ],
+ "mount": "mt-kieu",
+ "rider_scale": 0.75
+}

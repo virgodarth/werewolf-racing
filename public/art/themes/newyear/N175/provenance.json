@@ -1,0 +1,78 @@
+{
+ "role_id": "N175",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 14,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.7211,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:victory",
+    "status": "fail",
+    "value": 1.4345,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.3313,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "N175.rig.svg",
+   "sha256": "d23286cb865c761dc11be15bfc7f540b104fb344ba980054decdfc010c66fec0"
+  },
+  {
+   "file": "N175.anim.json",
+   "sha256": "476a16ff2f143a86b770547f24135e1d9ecd7709f504cd3760c4bf635330fcf2"
+  }
+ ],
+ "strips": {
+  "idle.webp": "898e881e202bacd52799444b4fb858b2f54a7ac5fd53e2819d165c715088b2b4",
+  "idle.png": "2899a3cdb9bc91b1a60fb2b22de1b41fa01a7477847bb3938a04b39cefedd7c0",
+  "run.webp": "f33b43eee3fabbbc8fe4e0f7f0977ea738fadb05a2efb27ae8f51c6f098d2613",
+  "run.png": "ac91224fb207f118f398f977b245c9a8ba4eeebd03f66007558522765941188e",
+  "victory.webp": "2528f34e6140b04d6412c4a0555a73da623efd8e817713a55820e8ca1bf0fd6b",
+  "victory.png": "e70786c0eacb8c51f4ccd87154ee82d33185951058755ee685fb7502b863debf",
+  "defeat.webp": "904c2925de972f7073744dcfe54c44f7e8fd294fc8887d24bb166494d8b519d6",
+  "defeat.png": "062f38d1bc9d8ad68b54cf0cb9fcffae2da8864340fc7ed1f70a46295dc9fb34",
+  "celebrate.webp": "74b66ce1fdae45be43771645d063741bafb232cc0877e91bbe9ecc577e5ea44d"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "0fcb01651454e9bfa45c4ae8a148d4b1ab2a3115eca21f9aab3a4cd7a02872e4",
+ "kit_parts": [
+  "none",
+  "none",
+  "hd-lantern",
+  "none"
+ ],
+ "kit_item": "pt-lantern"
+}

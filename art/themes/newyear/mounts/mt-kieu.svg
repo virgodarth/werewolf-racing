@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="part.v1">
+  <!-- New Year mount: the kiệu, a red-lacquered palanquin with a gold upturned roof and carrying poles, borne on a
+       small cream cloud (WI-20261223-02 Q-183: "Kiệu and lân", A-807; the revision 1 cloud carriage reworked).
+       Rig coordinates, the cloud's base on the ground line (y 61), facing right. hat_rig.py, in its mount mode, moves every
+       child of the group below into the rider's root bone; kq_* groups are bones the role's anim moves (trailing
+       puffs drift, the roof tassel swings). Code-drawn, no image model. -->
+  <g id="mt-kieu">
+    <g id="kq_puff1" data-pivot="13 57" data-z="54"><path class="c-out" fill="#f2e6c9" d="M9 59 C8 56 11 54 13 55.5 C15 54 18 55.5 17.5 58 C18 59.5 17 61 15.5 61 L10.5 61 C9 61 8.5 60 9 59 Z"/></g>
+    <g id="kq_puff2" data-pivot="8 55" data-z="54"><path class="c-out" fill="#f2e6c9" d="M6 56 C5.5 54 7.5 52.5 9 53.5 C10.5 53 12 54.5 11.3 56 C11.5 57.4 10.3 58 9 57.8 L7 57.8 C6 57.6 5.7 56.8 6 56 Z"/></g>
+    <rect data-z="56" class="c-out" fill="#7e0e22" x="23" y="23" width="1.4" height="21"/>
+    <rect data-z="56" class="c-out" fill="#7e0e22" x="42.6" y="23" width="1.4" height="21"/>
+    <path data-z="58" class="c-out" fill="#c9a227" d="M19 24 C22 23 24 20 33.5 19.5 C43 20 45 23 48 24 L46.5 25.5 L20.5 25.5 Z"/>
+    <path data-z="58" class="c-out" fill="#b3122e" d="M28 19.8 L39 19.8 L37.5 17.6 L29.5 17.6 Z"/>
+    <g id="kq_tassel" data-pivot="47 25" data-z="58"><rect fill="#c9a227" x="46.7" y="25" width="0.6" height="2"/><rect class="c-out" fill="#d62839" x="46.2" y="27" width="1.6" height="2.4"/></g>
+    <rect data-z="57" class="c-out" fill="#10101a" x="11" y="46" width="45" height="1.6" rx="0.6"/>
+    <path data-z="57" class="c-out" fill="#c8202e" d="M22 43 L45 43 L44 53 L23 53 Z"/>
+    <rect data-z="57" fill="#c9a227" x="22" y="43" width="23" height="1.2"/>
+    <rect data-z="57" fill="#c9a227" x="23" y="51.6" width="21" height="1"/>
+    <path data-z="57" fill="none" stroke="#c9a227" stroke-width="0.6" d="M27 46.5 L31 46.5 M36 46.5 L40 46.5 M29 49 L38 49"/>
+    <path data-z="57" class="c-out" fill="#f2e6c9" d="M17 58 C15 55 18 52.5 21 53.5 C22 52 26 52 27 53.5 C29 52 33 52 35 53.5 C37 52 41 52 42 53.5 C45 52.5 48 54 47 57 C49 58 48 61 46 61 L18 61 C16 61 15 59 17 58 Z"/>
+    <path data-z="57" fill="none" stroke="#c9a227" stroke-width="0.8" d="M20 57.5 C21 55.5 23 55.5 24 57.5 M30 56.5 C31 54.5 33 54.5 34 56.5 M40 57.5 C41 55.5 43 55.5 44 57.5"/>
+  </g>
+</svg>

@@ -1,0 +1,75 @@
+{
+ "role_id": "V040",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 19,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.3949,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6903,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V040.rig.svg",
+   "sha256": "f7c98449a5c0795c771cb15c2166ae89a66cef3b014111d37d91ad088f9ffbbf"
+  },
+  {
+   "file": "V040.anim.json",
+   "sha256": "653d607de5bc0bb9acdce1567c170c21cb50dac99c5fb8b5d3baa6212797277a"
+  }
+ ],
+ "strips": {
+  "idle.webp": "2285678be7c18aa6ff05a740e35073a587dd52e7f003ff7df810311a662e1a2f",
+  "idle.png": "12b8d977a4596736f2b5565384302bbbe5f4cb472eda000ee6d80cdb45c17621",
+  "run.webp": "549a2523effb1a2069968f46a238d67c68594b57c7c9e2f28f1ac76476d66db1",
+  "run.png": "1fa6a0eef82b95ea630b62dd33a322442de22314fe682a0bbbbf113c4bffd87d",
+  "victory.webp": "890bcf0b070aa37ce5a4f2a8812e1cb24dd7bde38c73ae7c4a3d20b2349f925d",
+  "victory.png": "256151b78a2ec6ee8987a243edfef7417bd005be8bd9656fd09bd1ca4e5c7687",
+  "defeat.webp": "a2b88b24bfabee8ca73c9d60a94effeb1b622394bf826475ab6b4ba4a9e272ed",
+  "defeat.png": "40b503f2527797f332987f82f8396ecf03aeb511b7ea05cd9b173110663c77d1",
+  "celebrate.webp": "8c66601ec55f676edf32689e13901a3e04918b9ec7f4bdec636f10050f335396"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "b4af431a2f0954b4b234a642e48fedda91b4b752c61ad8fbae9e44ba350bfb55",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hw-blossompin"
+}

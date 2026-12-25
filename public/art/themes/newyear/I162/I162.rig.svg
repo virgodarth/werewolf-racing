@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#120806" data-rig-scale="0.98" data-kit-parts="hw-khandong nk-collar-red hd-lixi none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- I162 Sasquatch. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 5. Large hairy ape-man, reddish-brown fur, grey face, oversized feet. -->
+  <style>.c-out{stroke:#120806;stroke-width:1} .c-fur{fill:#9a4a2a} .c-fur-sh{fill:#6e321a} .c-fur-hi{fill:#b8643a} .c-face{fill:#8a8580} .c-face-sh{fill:#666260} .c-ink{fill:#120806}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="31.02 35.52">
+    <g id="thigh_b" data-pivot="30.04 35.52" data-z="10"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.25" y="33.5" width="5.5" height="13.5" rx="2.6" /></g><g id="shin_b" data-pivot="30.04 47.28"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.75" y="46" width="4.5" height="13" rx="2.2" /></g><g id="foot_b" data-pivot="30.04 59.04" data-z="11"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-face-sh c-out" x="27" y="57" width="10" height="4" rx="1.6" /></g></g></g></g>
+    <g id="torso" data-pivot="31.02 35.52">
+      <g id="arm_b" data-pivot="30.04 21.8" data-z="5"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.75" y="20" width="4.5" height="10" rx="2.2" /></g><g id="fore_b" data-pivot="30.04 30.13"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.75" y="28.75" width="4.5" height="9" rx="2.2" /></g></g></g>
+      <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="30" class="c-fur c-out" d="M25 22 C25 18.5 28 17 32 17 C36.5 17 39 19 39 23 L37.5 36 L26 36 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="31" class="c-fur-hi" d="M33 20 L37.5 21.5 L36.5 30 L33 29 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="31" class="c-fur-sh" d="M26 26 L28 26.5 L27.5 33 L26 32.5 Z" />
+      </g><g id="head" data-pivot="32.98 18.86" data-z="40">
+        <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path class="c-fur c-out" d="M28.5 14 C28 9 31 7.5 34.5 7.8 C38 8 40 10.5 40 13.5 L40.5 18.5 C38.5 20 36 20.5 33 20 C30 19.5 28.5 17 28.5 14 Z" />
+        </g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><path data-z="41" class="c-face c-out" d="M34.5 11.5 L39.5 11.2 C41.5 12.5 41.8 15 41 17.5 C39.5 19 37 19 35 18 Z" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="42" class="c-face-sh" x="35" y="11.8" width="4.6" height="1.2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="43" class="c-ink" x="38" y="13.2" width="1.4" height="1.3" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="43" class="c-face-sh" x="38.2" y="16.6" width="2.4" height="0.8" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-hw-khandong" data-z="49" transform="translate(32.88 8.7) scale(0.85)">
+    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z" />
+    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4" />
+  </g>
+</g></g>
+      <g id="arm_f" data-pivot="32.98 21.8" data-z="60"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur c-out" x="30.75" y="20" width="4.5" height="10" rx="2.2" /></g><g id="fore_f" data-pivot="32.98 30.13"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur c-out" x="30.75" y="28.75" width="4.5" height="9" rx="2.2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect data-z="61" class="c-face c-out" x="31" y="36.5" width="4" height="2.6" rx="1.2" /></g><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-hd-lixi" data-z="58" transform="translate(33 38.6)">
+    <rect class="c-out" fill="#d62839" x="-2.2" y="0" width="4.4" height="4.6" />
+    <rect fill="#c9a227" x="-2.2" y="1.6" width="4.4" height="0.9" />
+  </g>
+</g></g></g>
+    <g transform="translate(32 61) scale(0.98) translate(-32 -61)"><g id="kit-nk-collar-red" data-z="38" transform="translate(35 18.5)">
+    <rect class="c-out" fill="#c8202e" x="-3" y="0" width="6" height="2.2" rx="0.8" />
+    <path class="c-out" fill="#c8202e" d="M0.6 2 L3 2 L2.4 4 L1 4 Z" />
+    <rect fill="#c9a227" x="1.4" y="2.4" width="1" height="1" />
+  </g>
+</g></g>
+    <g id="thigh_f" data-pivot="32 35.52" data-z="50"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur c-out" x="29.25" y="33.5" width="5.5" height="13.5" rx="2.6" /></g><g id="shin_f" data-pivot="32 47.28"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-fur c-out" x="29.75" y="46" width="4.5" height="13" rx="2.2" /></g><g id="foot_f" data-pivot="32 59.04" data-z="51"><g transform="translate(32 61) scale(0.98) translate(-32 -61)"><rect class="c-face c-out" x="29" y="57" width="10" height="4" rx="1.6" /></g></g></g></g>
+  </g></g></svg>

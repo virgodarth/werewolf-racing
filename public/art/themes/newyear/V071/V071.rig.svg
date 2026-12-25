@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#0c1008" data-rig-scale="1.00" data-kit-parts="hw-nonla none hd-scroll none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- V071 Locksmith's Daughter. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 8. Girl with a red braid and a green dress, brass key on a cord around the neck. Shorter figure. -->
+  <style>.c-out{stroke:#0c1008;stroke-width:1} .c-skin{fill:#f2cca8} .c-skin-sh{fill:#c4a488} .c-hair{fill:#c8441e} .c-hair-sh{fill:#962e12} .c-dress{fill:#3a8a4a} .c-dress-sh{fill:#286834} .c-white{fill:#f6f2e6} .c-cord{fill:#5a3a1e} .c-brass{fill:#e8c040} .c-shoe{fill:#4a2a14} .c-ink{fill:#0c1008}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 41">
+    <g id="thigh_b" data-pivot="31 41" data-z="10"><rect class="c-skin-sh c-out" x="29.5" y="40" width="3.25" height="9.5" rx="1.5" /><g id="shin_b" data-pivot="31 49"><rect class="c-skin-sh c-out" x="29.6" y="48.25" width="3" height="10.75" rx="1.4" /><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-shoe c-out" x="29.25" y="57.5" width="5.5" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 41">
+      <g id="braid" data-pivot="29 22" data-z="20"><path class="c-hair-sh c-out" d="M29.5 20 C27 21 26 24 26 27 L25.5 31 L27 32 L28 28 L29.5 23 Z" /><rect data-z="21" class="c-white" x="25.6" y="30" width="1.8" height="0.9" /></g>
+      <g id="arm_b" data-pivot="31.5 29" data-z="5"><rect class="c-white c-out" x="30" y="28" width="3" height="6" rx="1.4" /><g id="fore_b" data-pivot="31.5 33.5"><rect class="c-skin-sh c-out" x="30" y="33" width="3" height="6" rx="1.4" /></g></g>
+      <rect data-z="30" class="c-dress c-out" x="28" y="27.5" width="8.5" height="14" rx="2.4" /><rect data-z="31" class="c-white" x="28.5" y="27.8" width="7.5" height="1.4" />
+      <path data-z="32" class="c-cord" d="M30.5 28 L33.5 32 L36 28 L35.6 27.8 L33.5 31 L30.9 27.8 Z" /><path data-z="33" class="c-brass c-out" d="M33 31.5 L34 31.5 L34 34 L34.8 34 L34.8 34.8 L34 34.8 L34 35.6 L33 35.6 Z" /><circle data-z="33" class="c-brass c-out" cx="33.5" cy="31.6" r="0.9" />
+      <g id="head" data-pivot="33 27" data-z="40"><circle class="c-skin c-out" cx="34" cy="21" r="6" />
+        <path data-z="41" class="c-hair c-out" d="M28 23 C27.5 17 30.5 15 34 15 C37.5 15 40 16.5 40.2 18.8 L35 18 L31 19.3 L30.4 23.5 Z" />
+        <rect data-z="44" class="c-ink" x="37" y="21" width="1.5" height="1.5" /><rect data-z="44" class="c-skin-sh" x="37.4" y="24.2" width="1.8" height="0.7" /><g id="kit-hw-nonla" data-z="49" transform="translate(34 16.2) scale(0.7)">
+    <path class="c-out" fill="#d9c28a" d="M-8 0 L0 -6.4 L8 0 Z" />
+    <path fill="none" stroke="#b39a5e" stroke-width="0.5" d="M-5 -1.2 L0 -5 L5 -1.2 M-2.6 -2.4 L2.6 -2.4" />
+    <rect fill="#b3122e" x="-1" y="0" width="2" height="0.8" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 29" data-z="60"><rect class="c-white c-out" x="32.5" y="28" width="3" height="6" rx="1.4" /><g id="fore_f" data-pivot="34 33.5"><rect class="c-skin c-out" x="32.5" y="33" width="3" height="6" rx="1.4" /><g id="kit-hd-scroll" data-z="58" transform="translate(34 38.5)">
+    <rect class="c-out" fill="#c8202e" x="-1.2" y="-7.6" width="2.4" height="8" />
+    <rect class="c-out" fill="#c9a227" x="-1.6" y="-8.4" width="3.2" height="1" />
+    <rect class="c-out" fill="#c9a227" x="-1.6" y="0.2" width="3.2" height="1" />
+  </g>
+</g></g>
+    </g>
+    <g id="skirt" data-pivot="32 41" data-z="55"><path class="c-dress c-out" d="M28 39 L36.5 39 L38.5 48 L26 48 Z" /><rect data-z="56" class="c-white" x="26.4" y="46.6" width="11.8" height="1" /></g>
+    <g id="thigh_f" data-pivot="33 41" data-z="50"><rect class="c-skin c-out" x="31.25" y="40" width="3.25" height="9.5" rx="1.5" /><g id="shin_f" data-pivot="33 49"><rect class="c-skin c-out" x="31.4" y="48.25" width="3" height="10.75" rx="1.4" /><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-shoe c-out" x="31" y="57.5" width="5.5" height="3.5" rx="1.25" /></g></g></g>
+  </g></g></svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a24" data-kit-item="pt-goat" data-rig-scale="1.00" data-kit-parts="hw-khandong none none none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N186 Moon Child. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 3. Small child, pale yellow nightshirt, crescent-moon hair clip, barefoot, moon-shaped paper lantern on a stick. -->
+  <style>.c-out{stroke:#1e1a24;stroke-width:1} .c-skin{fill:#f0c8a2} .c-skin-sh{fill:#c09a7a} .c-hair{fill:#2a2a4a} .c-shirt{fill:#f6e8a8} .c-shirt-sh{fill:#d4c27e} .c-moon{fill:#fff2b8} .c-silver{fill:#e0e6f0} .c-blue{fill:#a8c4e8} .c-wood{fill:#8a6038} .c-ink{fill:#1e1a24}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 40">
+    <g id="thigh_b" data-pivot="31 40" data-z="10"><rect class="c-skin-sh c-out" x="29.25" y="38.5" width="4" height="11" rx="1.75" /><g id="shin_b" data-pivot="31 49"><rect class="c-skin-sh c-out" x="29.5" y="48.25" width="3.5" height="10.75" rx="1.5" /><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-skin-sh c-out" x="29.25" y="57.5" width="6" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 40">
+      <g id="arm_b" data-pivot="31.5 29" data-z="5"><rect class="c-shirt-sh c-out" x="29.75" y="28" width="3.25" height="6.5" rx="1.6" /><g id="fore_b" data-pivot="31.5 34"><rect class="c-skin-sh c-out" x="29.75" y="33.25" width="3.25" height="6" rx="1.6" /></g></g>
+      <path data-z="30" class="c-shirt c-out" d="M28 27 L36.5 27 L37.5 44 L27 44 Z" /><rect data-z="31" class="c-blue" x="29" y="31" width="1.2" height="1.2" /><rect data-z="31" class="c-blue" x="33.5" y="36" width="1.2" height="1.2" /><rect data-z="31" class="c-blue" x="30" y="40" width="1.2" height="1.2" />
+      <g id="head" data-pivot="33 27" data-z="40"><circle class="c-skin c-out" cx="34" cy="21" r="6" />
+        <path data-z="41" class="c-hair c-out" d="M28 23 C27.5 16.5 30.5 14.5 34.5 14.5 C38 14.5 40.3 16.3 40.3 18.5 L35 18 L31.5 19.5 L31 24 Z" /><path data-z="42" class="c-silver c-out" d="M31 15.5 C29.5 16.5 29.5 18.5 31 19.5 C30.5 18.3 30.5 16.8 31 15.5 Z" />
+        <rect data-z="43" class="c-ink" x="37" y="20.5" width="1.5" height="1.6" /><g id="kit-hw-khandong" data-z="49" transform="translate(34 16.2) scale(0.85)">
+    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z" />
+    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4" />
+  </g>
+</g>
+      <g id="arm_f" data-pivot="34 29" data-z="60"><rect class="c-shirt c-out" x="32.4" y="28" width="3.25" height="6.5" rx="1.6" /><g id="fore_f" data-pivot="34 34"><rect class="c-skin c-out" x="32.4" y="33.25" width="3.25" height="6" rx="1.6" />
+        <g id="lantern" data-pivot="34 38" data-z="62"><rect class="c-wood" x="35" y="28" width="1" height="11" /><rect class="c-wood" x="35.5" y="28" width="4" height="0.8" /><path class="c-moon c-out" d="M41.5 28.5 C38 28.8 37.2 33.5 40.5 34.8 C39 33 39 30.5 41.5 28.5 Z" /></g></g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 40" data-z="50"><rect class="c-skin c-out" x="31.25" y="38.5" width="4" height="11" rx="1.75" /><g id="shin_f" data-pivot="33 49"><rect class="c-skin c-out" x="31.5" y="48.25" width="3.5" height="10.75" rx="1.5" /><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-skin c-out" x="31.25" y="57.5" width="6" height="3.5" rx="1.25" /></g></g></g>
+  </g><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g></svg>

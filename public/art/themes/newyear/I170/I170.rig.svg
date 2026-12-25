@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#16120c" data-kit-item="pt-goat" data-rig-scale="1.00" data-kit-parts="none none hd-lixi none">
+  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- I170 The Nameless. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 6. Plain beige hooded robe, smooth blank white face with no features. -->
+  <style>.c-out{stroke:#16120c;stroke-width:1} .c-robe{fill:#d4c4a0} .c-robe-sh{fill:#ac9c78} .c-face{fill:#f6f4ee} .c-face-sh{fill:#d8d4c8} .c-rope{fill:#7a5a36} .c-hand{fill:#e8dcc8}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-robe-sh c-out" x="29" y="34.5" width="4.5" height="13" rx="2" /><g id="shin_b" data-pivot="31 47"><rect class="c-robe-sh c-out" x="29.25" y="46.25" width="3.75" height="12.75" rx="1.75" /><g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-rope c-out" x="29" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-robe-sh c-out" x="29.5" y="22" width="4" height="8" rx="2" /><g id="fore_b" data-pivot="31.5 29.5"><rect class="c-robe-sh c-out" x="29.5" y="28.75" width="4" height="6.5" rx="2" /></g></g>
+      <rect data-z="30" class="c-robe c-out" x="27.5" y="21" width="10" height="16" rx="3" /><rect data-z="31" class="c-rope" x="27.5" y="30.5" width="10" height="1.2" /><path data-z="31" class="c-rope" d="M29 31.5 L30 31.5 L29.6 35 L28.8 35 Z" />
+      <g id="head" data-pivot="33 21" data-z="40"><ellipse class="c-face c-out" cx="35" cy="14.8" rx="4.8" ry="5.4" /><path data-z="41" class="c-face-sh" d="M32 17 C33 19.2 34.5 20 36 20 L36 19 C34.8 19 33.6 18.4 32.8 17 Z" /></g>
+      <g id="hood" data-pivot="30 15" data-z="46"><path class="c-robe c-out" d="M27.5 21 C25.5 14 27.5 8 33.5 7.6 C37.5 7.4 40.5 9.5 41 12.5 L37.5 11.6 C35 10.4 32.5 11 31.5 13.5 L31 21.5 Z" /><path data-z="47" class="c-robe-sh" d="M28.2 15 L30.2 15 L30.2 20.5 L28.4 20.5 Z" /></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-robe c-out" x="32" y="22" width="4" height="8" rx="2" /><g id="fore_f" data-pivot="34 29.5"><rect class="c-robe c-out" x="32" y="28.75" width="4" height="6.5" rx="2" /><circle data-z="61" class="c-hand c-out" cx="34" cy="35.6" r="1.2" /><g id="kit-hd-lixi" data-z="58" transform="translate(34 36.3)">
+    <rect class="c-out" fill="#d62839" x="-2.2" y="0" width="4.4" height="4.6" />
+    <rect fill="#c9a227" x="-2.2" y="1.6" width="4.4" height="0.9" />
+  </g>
+</g></g>
+    </g>
+    <g id="robe" data-pivot="32 36" data-z="55"><path class="c-robe c-out" d="M27.5 34 L37.5 34 L39 52 L26 52 Z" /><rect data-z="56" class="c-robe-sh" x="31.6" y="35" width="1" height="16.5" /></g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-robe c-out" x="30.75" y="34.5" width="4.5" height="13" rx="2" /><g id="shin_f" data-pivot="33 47"><rect class="c-robe c-out" x="31.1" y="46.25" width="3.75" height="12.75" rx="1.75" /><g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-rope c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+  </g><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
+  </g>
+</g></svg>
