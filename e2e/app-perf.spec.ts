@@ -397,9 +397,9 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
   test.skip(!FORCE || !UNCAPPED, 'PERF=1 PERF_FORCE=1 PERF_UNCAPPED=1 only');
   const reps = Number(process.env.PERF_REPS ?? 10);
   test.setTimeout(6 * 60 * 60_000);
-  // the raw figures tell whether the cap was lifted: a blank page's rate, and the frame times themselves, not only their
-  // differences, which read 0 whenever the display holds every frame to the same length
-  const hz = await displayHz(page);
+  // the raw frame times tell whether the cap was lifted: differences alone read 0 whenever the display holds every frame
+  // to the same length (a blank page's rate does not tell: with nothing to draw it stays at the display's)
+  const held: string[] = [];
   const layers = await routeAll(page);
   const seen = await onScreen(page);
   const proof: string[] = [];
@@ -417,6 +417,8 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
       const d = f.map((x) => x.dt).sort((a, b) => a - b);
       return [0.05, 0.5, 0.95].map((q) => d[Math.floor(q * (d.length - 1))]!.toFixed(2)).join(' | ');
     };
+    const m = median(on.map((f) => f.dt));
+    if ([60, 120].some((h) => Math.abs((m * h) / 1000 - 1) < 0.05)) held.push(`seed ${seed}: ${m.toFixed(2)} ms`);
     raw.push(`| ${seed} | all on | ${on.length} | ${shape(on)} |`, `| ${seed} | all off | ${none.length} | ${shape(none)} |`);
     total.push(median(on.map((f) => f.dt)) - median(none.map((f) => f.dt)));
     for (const k of Object.keys(BUDGET).filter((x) => !WINDOWED.has(x))) {
@@ -454,7 +456,7 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
     '|---|---|---|---|---|',
     ...rows,
     '',
-    `Raw frame times. A blank page in this window ran at ${hz.toFixed(0)} Hz with the same flags (${(1000 / hz).toFixed(2)} ms); all-on frames that sit at that length, or at the display's, were held to it, and the costs above then say nothing.`,
+    `Raw frame times, the interval between animation frames. ${held.length ? `HELD to a display rate (${held.join('; ')}): the costs above say nothing.` : 'None sits at a 60 or 120 Hz interval, so the cap was lifted and the costs above are real differences.'} The interval holds the page's own work; graphics work shows only once it holds frames back.`,
     '',
     '| Seed | Switches | Frames | 5% (ms) | Median (ms) | 95% (ms) |',
     '|---|---|---|---|---|---|',
@@ -466,7 +468,7 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
     '',
     'Cut steps applied (FR-283): 0.',
   ]);
-  if (!process.env.PERF_HEADLESS) expect(hz, 'the frame-rate cap was lifted: a blank page runs above any display rate').toBeGreaterThan(200);
+  expect(held, 'frames held to the display rate: the cap was not lifted').toEqual([]);
   expect(t).toBeLessThanOrEqual(3.8);
 });
 
