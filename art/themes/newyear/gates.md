@@ -26,6 +26,6 @@ V020, W095, W076 and I156 were approved at the kit pilot gate too; by the run-le
 
 At kit gate 3 the 95 ids include I149 and N178 again: their seated-`defeat` redraws replace the pilot sets. Virgo also answered the rider size: "OK as drawn (Recommended)", and the light kits of W120, I134, I137, I138, I143, I147, I152, I153, I154, I163, N172, N195, V004 and W084: "Try harder" (their sets stay as approved until he sees the update board).
 
-The redraw row holds the 13 sets whose held item was moved or swapped after review RV-cr-1. On the same board Virgo kept W099, W105 and W111 as placed: "Keep the current ones (Recommended)", and accepted the 11 unchanged cases: "Fine as they are (Recommended)". The 11 overlaps this leaves are in `ACCEPTED` in `tools/art/theme_gates.py`, each with its pixel limit.
+The redraw row holds the 13 sets whose held item was moved or swapped after review RV-cr-1. On the same board Virgo kept W099, W105 and W111 as placed: "Keep the current ones (Recommended)", and accepted the 11 unchanged cases: "Fine as they are (Recommended)". `ACCEPTED` in `tools/art/theme_gates.py` holds 11 overlaps, each with its pixel limit: 8 of those unchanged cases (V028, V063, W077, W083, W089, W107, W113, W123) plus the three kept sets W099, W105 and W111. The other 3 unchanged cases, I144, V017 and W079's fangs, are not in it: there the mount or the rider's size hides the prop, and the check notes that by its own rule.
 
 The headwear row holds the three sets whose Tết headwear hid the role's own head piece; N192 also gains the Goat.

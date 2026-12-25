@@ -60,3 +60,13 @@ The 13 approved rows are in `kits.md`. The rows of W099, W105 and W111 are not u
 | N177 | hw-blossompin | none | none | none | head translate(28 18.4) scale(0.8) | 1.00 | none | - | au-swirl | 20.5 | top | none |
 | N192 | hw-blossompin | nk-collar-red | none | none | head translate(37 10.6) scale(0.8); torso translate(35 21.5); item translate(20 61) | 0.98 | none | - | none | 14.5 | hourglass | pt-goat |
 | I142 | hw-blossompin | nk-collar-pink | none | none | head translate(26.8 13) scale(0.9); torso translate(35 21.5) | 1.00 | mt-lan | 41 | none | 14.5 | book | none |
+
+## Known limits of the occlusion check
+
+- **Headwear over a role's own head piece is not checked by any tool.** Neither is anything else drawn without a bone of its own, such as V071's key. Both need a look by eye.
+- **It trusts the Eye line in `kits.md`.** A value set too low would let kit cover the eyes. Review RV-cr-2 compared today's 195 values with the eyes drawn in the rigs; only W085 differs, by the rim of its monocle.
+- **An `ACCEPTED` limit is tied to a role and a part, not to a clip or an item.** A new overlap of the same size in another clip would pass as the one Virgo saw.
+
+## Open
+
+W100's khăn đóng covers both of its different-coloured ears (RV-cr-2-01). Virgo is being asked; nothing is changed until he answers.
