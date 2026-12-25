@@ -41,7 +41,7 @@ describe('parseNames (AC-FE-02 b, c)', () => {
 });
 
 describe('checkPreset (AC-FE-18 b, d; FR-02)', () => {
-  it.each([30, 60, 90, 120, 180, 300])('%d is a preset', (v) => expect(checkPreset(v)).toBe(v));
+  it.each([30, 60, 90, 120, 180, 300, 600])('%d is a preset', (v) => expect(checkPreset(v)).toBe(v));
   it.each([22, 45, 59, 61, 900, NaN])('%d is not', (v) => expect(checkPreset(v)).toBeNull());
 });
 
@@ -53,5 +53,6 @@ describe('presetWindow (AC-FE-18 c, Q-10)', () => {
     [120, 102, 114],
     [180, 153, 171],
     [300, 255, 285],
+    [600, 510, 570],
   ])('%d s reads %d to %d', (c, from, to) => expect(presetWindow(c)).toEqual({ from, to }));
 });

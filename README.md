@@ -118,7 +118,7 @@ Without the query parameters, `arena.html` lists the allowed ranges and starts n
 | Racing, Finishing | `RACING`, `FINISHED` |
 | Verification, Podium, Final results | `WINNER_CELEBRATION` |
 
-The host's buttons and their effects are in "Race flow"; the rules the engine applies are in "Race rules and timing". Setup takes 1 to 200 names, one per line, and a clock preset (30, 60, 90, 120, 180 or 300 s, default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines, and **Chia vai** / **Deal the roles** stays disabled until they are fixed.
+The host's buttons and their effects are in "Race flow"; the rules the engine applies are in "Race rules and timing". Setup takes 1 to 200 names, one per line, and a clock preset (30, 60, 90, 120, 180 or 300 s, or **Marathon**, which is 600 s; default 60). Duplicate names, names over 40 characters and a bad clock are listed with their lines, and **Chia vai** / **Deal the roles** stays disabled until they are fixed.
 
 Every role shows the labelled placeholder portrait until Virgo's card files arrive, so the "Hình tạm" (placeholder) badge shows on every Reveal. Fullscreen shows as unavailable where `document.fullscreenEnabled` is false. The sound button is described in "Sound".
 
@@ -311,7 +311,7 @@ Start it as in "Run locally", with the query parameters below.
 |---|---|---|---|
 | `n` | 1 to 200 | required | Number of runners, named `Người chạy 001` onward (five have 40-character names) |
 | `seed` | 0 to 4294967295 | required | Engine seed |
-| `clock` | 30, 60, 90, 120, 180, 300 | required | Race clock in seconds (the presets) |
+| `clock` | 30, 60, 90, 120, 180, 300, 600 | required | Race clock in seconds (the presets) |
 | `lang` | `vi`, `en` | `en` | Overlay language |
 | `names` | `a\|b\|c` | none | Runner names; replaces `n` |
 | `cycles` | 1 to 50 | none | Runs that many races on one arena; each stops 2 s after it reaches RACING |
@@ -370,7 +370,8 @@ The race keeps running after the first runner crosses the finish line. The clock
 - **Run-on.** The first crossing is the winner, and the race stays in `RACING`. Crossed runners keep moving, every later crossing is timed, and the engine enters `FINISHED` when every runner has crossed or the clock reaches zero, whichever comes first. A runner who has not crossed then is DNF ("Chưa về đích").
 - **Three places.** Places 1 to 3 go to the first three crossings in time order. An exact tie on time breaks by a seeded draw. With one or two runners there are as many places as runners.
 - **Random fill only at zero.** A place is picked at random only when the clock reaches zero before a crossing won it. With no crossing, place 1 is a uniform pick from all runners. Each place still open is a uniform pick from the runners not yet placed. The seed makes the picks repeatable. Role, name and lane never change anyone's chance.
-- **Pacing to 90%.** One base speed, derived only from the clock and the runner count, scales every runner. The median first crossing lands at 90% of the clock. Setup shows the window as 85% to 95% of the clock in whole seconds: 51 to 57 s at the 60 s preset. The host has no control over pacing. The engine accepts any clock from 22 to 900 s; Setup offers the six presets only.
+- **Pacing to 90%.** One base speed, derived only from the clock and the runner count, scales every runner. The median first crossing lands at 90% of the clock. Setup shows the window as 85% to 95% of the clock in whole seconds: 51 to 57 s at the 60 s preset. The host has no control over pacing. The engine accepts any clock from 22 to 900 s; Setup offers the seven presets only: 30, 60, 90, 120, 180 and 300 s, and Marathon (600 s).
+- **Same speed at every clock.** The course length follows the clock, so runners cross the screen at the 180 s speed whichever preset is picked. The arena does this with the camera: the share of the track in view scales by 180 divided by the clock, and the engine's track stays the same. The match holds until the leader is at 85% of the course; the last 15% is not matched. The referee still after the race never shows less of the track than at 180 s, so places 1 to 3 stay in the picture. In a long race with few runners, some of the top 10 can be outside the view. Design: [ADR-014](docs/architecture/adr/ADR-014-course-length-follows-clock-in-camera-span.md).
 - **Skip to results.** Offered once the three places are decided by crossings and at least one runner is still running. The engine simulates to the press time, ends the race, marks the runners who have not crossed as DNF and changes no place or time. It draws no randomness.
 - **Restart countdown.** Available during the 3-2-1 countdown only. It returns to the start line with the same names, roles and seed. After GO it is withdrawn.
 - **Stop race.** Offered until a winner is recorded. After that the race cannot be stopped, and a stop confirmed in the frame of the first crossing is discarded.
@@ -386,7 +387,7 @@ Ten steps lead the host from the Rules card to Final results. Flow states sit ov
 3. **Reveal**: the role cards flip, and the host can find a name. **Ra vạch xuất phát** / **To the start line** moves on.
 4. **Start line**: ten names without ranks, and find works. **Bắt đầu đua** / **Start the race** begins the countdown. **Cuộc đua mới** / **New race** returns to the Rules card, or to Setup when the Rules card is switched off, with names and clock kept.
 5. **Countdown**: 3-2-1, with **Đếm lại** / **Restart countdown** and **Dừng đua** / **Stop race**.
-6. **Racing**: the camera follows the leader, or a found runner for 3 s. Name tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded. The final stretch ("Nước rút") is a phase of this step: it starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s, and it changes no movement.
+6. **Racing**: the camera follows the leader, or a found runner for 3 s. Name tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded. The final stretch ("Nước rút") is a phase of this step: it starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s, and it changes no movement. The camera tightens in the final stretch once the leader is at 85% of the course.
 7. **Finishing**: the first crossing shows the winner card and "finished n / N", and **Xem kết quả** / **Skip to results** appears when allowed. When nobody crosses before zero there is no winner card or count.
 8. **Verification** ("Trọng tài kiểm tra"): 2.5 s. For a finish, a still of the positions at the deciding step with the crossing time to 0.01 s. For a random pick, the statement that the place was picked at random with an equal chance.
 9. **Podium**: places 1 to 3. **Đua lại** / **Race again** keeps the runners and roles with a new seed and returns to the start line.
@@ -410,7 +411,7 @@ The build run printed the table in 476 s on that Mac. Paste the printed `RATIOS`
 
 `arena.html` is also the harness for Task 6.a, the measurement of the race screen at 200 runners. Start it as in "Run locally" with the parameters of the Harness table. Two details matter here:
 
-- `clock` takes a preset only: 30, 60, 90, 120, 180 or 300.
+- `clock` takes a preset only: 30, 60, 90, 120, 180, 300 or 600.
 - `find` (1 to 200) is a test mode: it follows the runner ranked at that number 2 s after GO for the whole race.
 
 Example: `arena.html?n=200&seed=1&clock=60&find=5&lang=vi`. At the end of the race `window.__arenaPerf` holds the frame, texture, tag, overlap and pop-in counters. The build run drove 12 races of this kind with `docs/delivery/WI-20261210-01/spike/measure-6a.mjs` and recorded them in `docs/delivery/WI-20261210-01/spike/task-6a-report.md`.
@@ -427,7 +428,7 @@ The track scenery tells the room where the race is. Five code-drawn settings fol
 | 60 to 80% | Rừng tre / Bamboo grove |
 | 80 to 100% | Lễ hội đèn lồng / Lantern festival |
 
-Each boundary blends over 4% of the track. The header label "Vị trí: ..." (EN "Location: ...") changes 0.5% past a boundary in the direction of travel, so it does not flicker. `src/arena/journey.ts` holds the plan as a pure function of the camera view.
+Each boundary blends over 4% of the track, and the header label "Vị trí: ..." (EN "Location: ...") changes 0.5% past a boundary in the direction of travel, so it does not flicker. Both figures are for the 180 s clock. At other clocks they scale by 180 divided by the clock, and the blend is at most 16%. `src/arena/journey.ts` holds the plan as a pure function of the camera view.
 
 Marks:
 
@@ -442,11 +443,12 @@ Persistent follow: a runner you pick stays followed until you pick another or pr
 
 Reduced motion: with the system setting "reduce motion" on, parallax and moving details stand still and there is no confetti. A change from one place to the next is a cut in one frame, not a sweep. The label still follows position.
 
-Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with one exception: the Christmas sleigh also reads the race clock and the elapsed race time (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
+Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with two exceptions: the blends and the snow drift scale with the race clock, and the Christmas sleigh reads the race clock and the elapsed race time (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). The scenery adds no image files, and the roster and its roles stay as described under "Race rules and timing".
 
 ## Further reading
 
 - [ADR-001: framework-free fixed-step race engine](docs/architecture/adr/ADR-001-framework-free-fixed-step-race-engine.md)
 - [ADR-003: arena renderer, strips on demand](docs/architecture/adr/ADR-003-arena-renderer-strips-on-demand.md)
+- [ADR-014: course length follows the clock](docs/architecture/adr/ADR-014-course-length-follows-clock-in-camera-span.md)
 - [context-scan.md](docs/discovery/werewolf-chase/context-scan.md): verified tool versions
 - [Solution Brief](docs/delivery/WI-20261204-01/solution-brief.md): acceptance criteria and assumptions.

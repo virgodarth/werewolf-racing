@@ -62,7 +62,7 @@ function run(clockSeconds: number, n: number, seed: number): Run {
     const cands = candidates(s.state, atStart ? Array.from({ length: n }, (_, l) => l) : rankOrder(s.top10, s.positions), null);
     const finalStretch = stretchTightens(stretch && !s.winner, leaderPos);
     const target = viewTarget({ followedPos: pos(leader), candidatePositions: cands.map(pos), finalStretch }, k);
-    const px = scroll.at(camera.step(target, leader, DT, false), AREA.w);
+    const px = scroll.at(camera.step(target, leader, DT, false, k), AREA.w);
     if (s.state !== 'RACING' && gun === null) continue;
     gun ??= { t: now, px };
     if (at85 === null && leaderPos >= AT) at85 = { t: now, px };

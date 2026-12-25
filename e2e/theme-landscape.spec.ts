@@ -9,8 +9,7 @@ import { captureView, distinctColours, openScene, sceneHashes, sha256, VIEWS } f
 const RECORD = join(process.cwd(), 'docs/delivery/WI-20261222-01/normal-scene-hashes.json');
 const RECORD_180 = join(process.cwd(), 'docs/delivery/WI-20261223-03/scene-hashes-180.json');
 
-// WI-20261223-03 Q-171: at 60 s the view is 3× wider by design (k = 3); T-FE-11 re-records and drops the tag.
-test('normal: the 7 views under Normal hash as at the merge base (reduced motion, 1920x1080) @q171', async ({ page }) => {
+test('normal: the 7 views under Normal hash as recorded (reduced motion, 1920x1080)', async ({ page }) => {
   const got = await sceneHashes(page);
   if (process.env.SCENE_HASH_RECORD) {
     writeFileSync(RECORD, `${JSON.stringify(got, null, 2)}\n`);
