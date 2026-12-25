@@ -214,75 +214,127 @@ test.describe('toggle', () => {
   });
 });
 
-/** Per-pixel transition flags of one frame against the last, summed by 341 x 256 windows every 32 px (in the page). */
+/**
+ * NFR-109's flash scan, in the page. Each pixel keeps its last extreme; a transition is a change of 0.1 luminance (darker
+ * side below 0.8), or of more than 20 on the saturated-red scale, from that extreme in the opposite direction, however many
+ * frames it took, so a pulse that ramps counts like an abrupt one (RV-cr-1-12). Two transitions are a flash. A window (341 x
+ * 256 px, every 32 px) has n flashes in a second when 25% of its pixels each had n in the last 60 frames. That does not ask
+ * them to flash together, so it can only count too many.
+ */
 const FLASH_SCAN = `(() => {
-  const W = 1280, H = 720, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
+  const W = 1280, H = 720, N = W * H, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
   const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const LUT = new Float32Array(256).map((_, i) => lin(i));
   const wins = [];
   for (let y = 0; y + WH <= H; y += STEP) for (let x = 0; x + WW <= W; x += STEP) wins.push([x, y]);
-  let prev = null;
-  const hist = wins.map(() => []);
-  const maxPerSecond = wins.map(() => ({ general: 0, red: 0 }));
   let frames = 0;
-  const sums = (flags) => {
-    const I = new Int32Array((W + 1) * (H + 1));
-    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += flags[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
-    return (x, y) => I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
+  /** count[p]: pixel p's transitions in the last 60 frames. ok(p, darker): whether this change may count. */
+  const track = (limit, ok) => {
+    const lo = new Float32Array(N), hi = new Float32Array(N), dir = new Int8Array(N), count = new Uint8Array(N);
+    const recent = [];
+    const most = wins.map(() => 0);
+    return {
+      most,
+      push(v) {
+        const now = [];
+        for (let p = 0; p < N; p++) {
+          const x = v[p];
+          if (frames === 0) { lo[p] = hi[p] = x; continue; }
+          if (x < lo[p]) lo[p] = x;
+          if (x > hi[p]) hi[p] = x;
+          if (dir[p] !== 1 && x - lo[p] >= limit && ok(p, lo[p])) { dir[p] = 1; hi[p] = x; now.push(p); }
+          else if (dir[p] !== -1 && hi[p] - x >= limit && ok(p, x)) { dir[p] = -1; lo[p] = x; now.push(p); }
+        }
+        for (const p of now) count[p]++;
+        recent.push(now);
+        if (recent.length > 60) for (const p of recent.shift()) count[p]--;
+        // a window's flashes: the largest n for which enough pixels have 2n - 1 transitions or more
+        for (let n = 1; n <= 30; n++) {
+          const I = new Int32Array((W + 1) * (H + 1));
+          let any = 0;
+          for (let y = 0; y < H; y++) {
+            let row = 0;
+            for (let x = 0; x < W; x++) { if (count[y * W + x] >= 2 * n - 1) { row++; any++; } I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; }
+          }
+          if (any < AREA) break;
+          wins.forEach(([x, y], w) => {
+            const s = I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
+            if (s >= AREA && n > most[w]) most[w] = n;
+          });
+        }
+      },
+    };
   };
+  const general = track(0.1, (_p, darker) => darker < 0.8);
+  /** A change counts as red while the pixel is, or was within the last second, a saturated red. */
+  const redAt = new Int32Array(N).fill(-1000);
+  const red = track(20.0001, (p) => frames - redAt[p] < 60);
   window.__flash = {
     async push(b64) {
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-      const cv = new OffscreenCanvas(W, H);
-      const g = cv.getContext('2d');
+      const g = new OffscreenCanvas(W, H).getContext('2d');
       g.drawImage(bmp, 0, 0, W, H);
       const d = g.getImageData(0, 0, W, H).data;
-      const lum = new Float32Array(W * H);
-      const red = new Float32Array(W * H);
-      const sat = new Uint8Array(W * H);
-      for (let i = 0, p = 0; p < W * H; i += 4, p++) {
-        const r = LUT[d[i]], gg = LUT[d[i + 1]], b = LUT[d[i + 2]];
-        lum[p] = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+      const lum = new Float32Array(N), r = new Float32Array(N);
+      for (let i = 0, p = 0; p < N; i += 4, p++) {
+        lum[p] = 0.2126 * LUT[d[i]] + 0.7152 * LUT[d[i + 1]] + 0.0722 * LUT[d[i + 2]];
         const s = d[i] + d[i + 1] + d[i + 2];
-        sat[p] = s > 0 && d[i] / s >= 0.8 ? 1 : 0;
-        red[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
+        if (s > 0 && d[i] / s >= 0.8) redAt[p] = frames;
+        r[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
       }
-      if (prev) {
-        const up = new Uint8Array(W * H), dn = new Uint8Array(W * H), rUp = new Uint8Array(W * H), rDn = new Uint8Array(W * H);
-        for (let p = 0; p < W * H; p++) {
-          const a = prev.lum[p], b = lum[p];
-          if (Math.min(a, b) < 0.8 && Math.abs(b - a) >= 0.1) (b > a ? up : dn)[p] = 1;
-          if ((sat[p] || prev.sat[p]) && Math.abs(red[p] - prev.red[p]) > 20) (red[p] > prev.red[p] ? rUp : rDn)[p] = 1;
-        }
-        const [U, D, RU, RD] = [up, dn, rUp, rDn].map(sums);
-        wins.forEach(([x, y], w) => {
-          const h = hist[w];
-          if (U(x, y) >= AREA) h.push([frames, 'g', 1]);
-          if (D(x, y) >= AREA) h.push([frames, 'g', -1]);
-          if (RU(x, y) >= AREA) h.push([frames, 'r', 1]);
-          if (RD(x, y) >= AREA) h.push([frames, 'r', -1]);
-          while (h.length && h[0][0] <= frames - 60) h.shift();
-          for (const kind of ['g', 'r']) {
-            let flips = 0, last = 0;
-            for (const [, k, dir] of h) if (k === kind) { if (last !== 0 && dir !== last) flips++; last = dir; }
-            const flashes = Math.ceil(flips / 2);
-            const m = maxPerSecond[w];
-            if (kind === 'g') m.general = Math.max(m.general, flashes); else m.red = Math.max(m.red, flashes);
-          }
-        });
-      }
-      prev = { lum, red, sat };
+      general.push(lum);
+      red.push(r);
       frames++;
       bmp.close();
     },
-    result() {
-      const over = maxPerSecond.filter((m) => m.general > 3 || m.red > 3).length;
-      const max = maxPerSecond.reduce((a, m) => ({ general: Math.max(a.general, m.general), red: Math.max(a.red, m.red) }), { general: 0, red: 0 });
-      return { frames, windows: wins.length, over, max };
-    },
+    result: () => ({
+      frames,
+      windows: wins.length,
+      over: wins.filter((_, w) => general.most[w] > 3 || red.most[w] > 3).length,
+      max: { general: Math.max(...general.most), red: Math.max(...red.most) },
+    }),
   };
 })()`;
+
+type FlashResult = { frames: number; windows: number; over: number; max: { general: number; red: number } };
+// RV-cr-1-12: the scan's own check, on plain colour frames: pulses it must fail and changes it must let pass.
+test('flash-scan: a pulse that ramps over 6 frames fails like an abrupt one; a slow pulse, a faint one and one fade pass', async ({ page }) => {
+  test.setTimeout(300_000);
+  /** 90 frames; `level(f)` 0 to 1 is the linear luminance (or the red share) of the whole 1280 x 720 frame. */
+  const scan = async (level: (f: number) => number, colour: 'grey' | 'red' = 'grey'): Promise<FlashResult> => {
+    await page.goto('about:blank');
+    await page.evaluate(FLASH_SCAN);
+    const levels = Array.from({ length: 90 }, (_, f) => level(f));
+    return page.evaluate(
+      async ([ls, c]) => {
+        const flash = (window as unknown as { __flash: { push(b: string): Promise<void>; result(): FlashResult } }).__flash;
+        const cv = new OffscreenCanvas(1280, 720);
+        const g = cv.getContext('2d')!;
+        for (const l of ls) {
+          const v = Math.round(255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055));
+          g.fillStyle = c === 'red' ? `rgb(${v},0,0)` : `rgb(${v},${v},${v})`;
+          g.fillRect(0, 0, 1280, 720);
+          const bytes = new Uint8Array(await (await cv.convertToBlob({ type: 'image/png' })).arrayBuffer());
+          await flash.push(btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')));
+        }
+        return flash.result();
+      },
+      [levels, colour] as const,
+    );
+  };
+  /** Up over `n` frames and down over `n`, to `top`: 60 / 2n pulses a second. */
+  const ramp = (n: number, top: number) => (f: number) => top * (1 - Math.abs((f % (2 * n)) - n) / n);
+  const abrupt = await scan((f) => (Math.floor(f / 6) % 2 ? 0.3 : 0));
+  expect(abrupt.max.general, 'abrupt, 5 a second').toBeGreaterThan(3);
+  const ramped = await scan(ramp(6, 0.3)); // 0.05 a frame: no two frames in a row differ by 0.1
+  expect(ramped.max.general, 'ramped over 6 frames, 5 a second').toBeGreaterThan(3);
+  expect(ramped.over).toBe(ramped.windows);
+  expect((await scan(ramp(6, 0.5), 'red')).max.red, 'saturated red, ramped, 5 a second').toBeGreaterThan(3);
+  expect((await scan(ramp(15, 0.3))).over, '2 a second').toBe(0);
+  expect((await scan(ramp(6, 0.08))).max.general, 'under 0.1').toBe(0);
+  expect((await scan((f) => 0.7 * (f / 90))).max.general, 'one fade up').toBeLessThanOrEqual(1);
+});
 
 // AC-FE-46 (NFR-139, A-695): the harness with every New Year switch on (force=1) at phasestep=1, reduced motion off,
 // 1280 x 720; 3,600 frames at the finish at a phase stepped by 1000/60 ms, each screenshotted and scanned in the page by
@@ -312,7 +364,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
       burstFrames += (await page.evaluate(() => (window.__arenaTest!.trace() as { market: { fireworks: number } }).market.fireworks)) > 0 ? 1 : 0;
     }
     expect(burstFrames, 'bursts were drawn in the scanned frames').toBeGreaterThan(0);
-    const r = await page.evaluate(() => (window as unknown as { __flash: { result(): { frames: number; windows: number; over: number; max: { general: number; red: number } } } }).__flash.result());
+    const r = await page.evaluate(() => (window as unknown as { __flash: { result(): FlashResult } }).__flash.result());
     expect(r.frames).toBe(FRAMES);
     over += r.over;
     lines.push(`| ${name} | ${center} | ${r.frames} | ${r.windows} | ${r.max.general} | ${r.max.red} | ${r.over} |`);
@@ -324,7 +376,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
     [
       '# Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
       '',
-      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${sourceText(source)}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
+      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${sourceText(source)}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 from the pixel's last extreme, over any number of frames, with the darker side below 0.8 (or a saturated-red change over 20), ; a flash is a pair of opposing transitions. A window's flashes in a 60-frame span: as many as at least 25% of its pixels each had, together or not, so the count can only be too high. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
       '',
       '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
       '|---|---|---|---|---|---|---|',
