@@ -1,0 +1,1367 @@
+[
+ {
+  "role_id": "V001",
+  "source": "style-catalogue.webp row 1, place 1",
+  "status": "stand-in",
+  "sha256": "ead8fc14d2642c904ca6600610bede8cfddb5513e6461fca642a31812946100c",
+  "open_points": ""
+ },
+ {
+  "role_id": "V002",
+  "source": "style-catalogue.webp row 1, place 2",
+  "status": "stand-in",
+  "sha256": "0f5b5ddaa8aa793874c5dc4f40635148603da1323d749c07f22f92db3fcad45e",
+  "open_points": ""
+ },
+ {
+  "role_id": "V003",
+  "source": "style-catalogue.webp row 1, place 3",
+  "status": "stand-in",
+  "sha256": "d48d8fb128ebc869107af96c477d7657026fcabbaf27385f30ab149ec21430a6",
+  "open_points": ""
+ },
+ {
+  "role_id": "V004",
+  "source": "style-catalogue.webp row 1, place 4",
+  "status": "stand-in",
+  "sha256": "18e3d14a2fa09f00769181d2d13a8276425780f71d375f2899e4af4cc46ca0a1",
+  "open_points": "eyes covered by the band, as in the rig"
+ },
+ {
+  "role_id": "V005",
+  "source": "style-catalogue.webp row 1, place 5",
+  "status": "stand-in",
+  "sha256": "250f4adc9f1f5d8da1f4876dd843e4e0d9a4664f96e7c1c67ff5f4fa1d384665",
+  "open_points": ""
+ },
+ {
+  "role_id": "V006",
+  "source": "style-catalogue.webp row 1, place 6",
+  "status": "stand-in",
+  "sha256": "262a661eda394434cf863922f4b2fb08620d8aedf17af32be5bc2f44af0ae34b",
+  "open_points": ""
+ },
+ {
+  "role_id": "V007",
+  "source": "style-catalogue.webp row 1, place 7",
+  "status": "stand-in",
+  "sha256": "1d330ecfe5843aad0a6e11a896f594ff9b36d63359d325dffb72eceac7ef367e",
+  "open_points": ""
+ },
+ {
+  "role_id": "V008",
+  "source": "style-catalogue.webp row 1, place 8",
+  "status": "stand-in",
+  "sha256": "c8214ef07d4587d1121603940db3f62ee2386ac26f03f14c18c2337a18c5e024",
+  "open_points": ""
+ },
+ {
+  "role_id": "V009",
+  "source": "style-catalogue.webp row 1, place 9",
+  "status": "stand-in",
+  "sha256": "d10a0eb4f2048177f8668edced7e4e0a1bf1c0780064261aceaedc74225060ef",
+  "open_points": ""
+ },
+ {
+  "role_id": "V010",
+  "source": "style-catalogue.webp row 1, place 10",
+  "status": "stand-in",
+  "sha256": "cb8e3dd3844d96bcf08f8ce2fe4b31004bed69fc9ac8f3acc3d68a1462b0d626",
+  "open_points": ""
+ },
+ {
+  "role_id": "V011",
+  "source": "style-catalogue.webp row 1, place 11",
+  "status": "stand-in",
+  "sha256": "5bdb6d1ac068f02cd5be2c4557f09f9bc4a4e315bde02acf3bface6333f770e5",
+  "open_points": ""
+ },
+ {
+  "role_id": "V012",
+  "source": "style-catalogue.webp row 1, place 12",
+  "status": "stand-in",
+  "sha256": "6708b0a162f19f9cfe504dcaad03e52fae42dc5d054a97b7d3989f9778037e95",
+  "open_points": "stands on two legs, as in the rig; four legs in the catalogue picture"
+ },
+ {
+  "role_id": "V013",
+  "source": "style-catalogue.webp row 1, place 13",
+  "status": "stand-in",
+  "sha256": "42de31b6d483c40e8ee1fba7d7e352763ad466d28b9bbea2e6d042e76f6ac570",
+  "open_points": ""
+ },
+ {
+  "role_id": "V014",
+  "source": "style-catalogue.webp row 1, place 14",
+  "status": "stand-in",
+  "sha256": "a8d23c97905595a0fefa57904a4758836759264df9f397a167c20d1f5faa5877",
+  "open_points": ""
+ },
+ {
+  "role_id": "V015",
+  "source": "style-catalogue.webp row 1, place 15",
+  "status": "stand-in",
+  "sha256": "39ae5d241d7418bb898b8d6a64bf74311fed889621b289b983056d34f08b4dbe",
+  "open_points": ""
+ },
+ {
+  "role_id": "V016",
+  "source": "style-catalogue.webp row 1, place 16",
+  "status": "stand-in",
+  "sha256": "1f31f537fba99e1be92525236e85f9a1bd14a0c6c24fbe29a2ab150d3938af53",
+  "open_points": ""
+ },
+ {
+  "role_id": "V017",
+  "source": "style-catalogue.webp row 1, place 17",
+  "status": "stand-in",
+  "sha256": "74e6d70c6ffe99babdd83137bf49f06db262f0049adc036312429f48f3ed5cef",
+  "open_points": ""
+ },
+ {
+  "role_id": "V018",
+  "source": "style-catalogue.webp row 1, place 18",
+  "status": "stand-in",
+  "sha256": "7f8c281ab1a05b58bb77cf9e5c89577af0c64a7ed9f45736960c537b84a274dd",
+  "open_points": ""
+ },
+ {
+  "role_id": "V019",
+  "source": "style-catalogue.webp row 1, place 19",
+  "status": "stand-in",
+  "sha256": "b1c796cd64b4b4c6c0af4448bd954830ca0bfa2b96c8acbf17717c2db4928e6a",
+  "open_points": ""
+ },
+ {
+  "role_id": "V020",
+  "source": "style-catalogue.webp row 1, place 20",
+  "status": "stand-in",
+  "sha256": "7290ada1a595a8bf4eab0b85895591f6a05c9a24feb1d5a96a805052712b63c7",
+  "open_points": ""
+ },
+ {
+  "role_id": "V021",
+  "source": "style-catalogue.webp row 2, place 1",
+  "status": "stand-in",
+  "sha256": "e5c8f5bd7f6c676c1ccd3e3fec7713a54399125c739c9bfec37e3a7cae6041c5",
+  "open_points": ""
+ },
+ {
+  "role_id": "V022",
+  "source": "style-catalogue.webp row 2, place 2",
+  "status": "stand-in",
+  "sha256": "4d40c0573f0ba75042ae6c4f2ba98de27b6055b0850310345eeb086642f42b8b",
+  "open_points": ""
+ },
+ {
+  "role_id": "V023",
+  "source": "style-catalogue.webp row 2, place 3",
+  "status": "stand-in",
+  "sha256": "201c5849da22c899b06f8887ca0a654e20a19c0988baf5a540a8aaa8860924b0",
+  "open_points": ""
+ },
+ {
+  "role_id": "V024",
+  "source": "style-catalogue.webp row 2, place 4",
+  "status": "stand-in",
+  "sha256": "d706c8438ef70774c19233bcbd6f85dea36024a48641d378375540934dc0f6bd",
+  "open_points": ""
+ },
+ {
+  "role_id": "V025",
+  "source": "style-catalogue.webp row 2, place 5",
+  "status": "stand-in",
+  "sha256": "0ab7a8fd558e05b32ec7b4cdf81ef60ba2f87edc9ac34fb2275997d6a237025f",
+  "open_points": ""
+ },
+ {
+  "role_id": "V026",
+  "source": "style-catalogue.webp row 2, place 6",
+  "status": "stand-in",
+  "sha256": "1a30708f66530022b627b94a6455bd98394f749d66aee43f6e89260a3534bba2",
+  "open_points": ""
+ },
+ {
+  "role_id": "V027",
+  "source": "style-catalogue.webp row 2, place 7",
+  "status": "stand-in",
+  "sha256": "18852a5dc15f3dfdfd45d2153d97739f8e5cbae2fd9464346d64b8891945d54f",
+  "open_points": ""
+ },
+ {
+  "role_id": "V028",
+  "source": "style-catalogue.webp row 2, place 8",
+  "status": "stand-in",
+  "sha256": "4bd9805a28e87aa48655265f17c7b96502e825ee3dd40e900f32e31d9044aff5",
+  "open_points": ""
+ },
+ {
+  "role_id": "V029",
+  "source": "style-catalogue.webp row 2, place 9",
+  "status": "stand-in",
+  "sha256": "504ed713e407cfac5612fd6ce4b5172c44b1952a266e9aff2e032d7f85f052f9",
+  "open_points": ""
+ },
+ {
+  "role_id": "V030",
+  "source": "style-catalogue.webp row 2, place 10",
+  "status": "stand-in",
+  "sha256": "c3a28a7eb5edbea4b7015a949ffefe14a5235eb97fb2233fbde51463e7dc3c58",
+  "open_points": ""
+ },
+ {
+  "role_id": "V031",
+  "source": "style-catalogue.webp row 2, place 11",
+  "status": "stand-in",
+  "sha256": "dd335bd6601a9c1ff09e7c2cbdb5d16c7ed3825bcaa2b08abc3775e17263ba31",
+  "open_points": ""
+ },
+ {
+  "role_id": "V032",
+  "source": "style-catalogue.webp row 2, place 12",
+  "status": "stand-in",
+  "sha256": "36a134ce43844c1d0b29563e34af2b0e0b4ebd3a28dc47468ffd7a22830e1b0d",
+  "open_points": ""
+ },
+ {
+  "role_id": "V033",
+  "source": "style-catalogue.webp row 2, place 13",
+  "status": "stand-in",
+  "sha256": "e34ee5328ddae6be1a2563ce9e0fadff27a01618a5feca8d7b16fc48097b430a",
+  "open_points": ""
+ },
+ {
+  "role_id": "V034",
+  "source": "style-catalogue.webp row 2, place 14",
+  "status": "stand-in",
+  "sha256": "5a30079193ea5f9ff6ae0c71f3f8f6621dc2827b94e959ac1742901449663393",
+  "open_points": ""
+ },
+ {
+  "role_id": "V035",
+  "source": "style-catalogue.webp row 2, place 15",
+  "status": "stand-in",
+  "sha256": "9b52da9dce51c6b811e65299156052f1abd22fb11cec0d57d7de1c78898aa54e",
+  "open_points": ""
+ },
+ {
+  "role_id": "V036",
+  "source": "style-catalogue.webp row 2, place 16",
+  "status": "stand-in",
+  "sha256": "af262817adb48ca1f4752707f3474bb696453c04ef2cd22fa9b29ca16faaf07a",
+  "open_points": ""
+ },
+ {
+  "role_id": "V037",
+  "source": "style-catalogue.webp row 2, place 17",
+  "status": "stand-in",
+  "sha256": "5ba6d6acd7d03eb0ca62ad348093682346b4187c75dce0bbed953b385867593f",
+  "open_points": ""
+ },
+ {
+  "role_id": "V038",
+  "source": "style-catalogue.webp row 2, place 18",
+  "status": "stand-in",
+  "sha256": "2246050c700ad3cc1aa22323cba73723acc912b6bf70c965d38c394a02f0a987",
+  "open_points": ""
+ },
+ {
+  "role_id": "V039",
+  "source": "style-catalogue.webp row 2, place 19",
+  "status": "stand-in",
+  "sha256": "e482744baa9e97379db92f85a45cc338a5ff60e7ec074a89d3e30c20a8ab432f",
+  "open_points": ""
+ },
+ {
+  "role_id": "V040",
+  "source": "style-catalogue.webp row 2, place 20",
+  "status": "stand-in",
+  "sha256": "2e7d0f61a8a1afe617dc577f03e9142dfe15c013d8bd03d188caa7220de16ea1",
+  "open_points": ""
+ },
+ {
+  "role_id": "V041",
+  "source": "style-catalogue.webp row 3, place 1",
+  "status": "stand-in",
+  "sha256": "bf5e45d0907d16c7f7c6473e80d8484e65ba036df8b8cadefeff62e07df66414",
+  "open_points": ""
+ },
+ {
+  "role_id": "V042",
+  "source": "style-catalogue.webp row 3, place 2",
+  "status": "stand-in",
+  "sha256": "7ef3002467c9e9ecc77bbcebe3fac82dd6953ff77872db65a887144010fbdf73",
+  "open_points": ""
+ },
+ {
+  "role_id": "V043",
+  "source": "style-catalogue.webp row 3, place 3",
+  "status": "stand-in",
+  "sha256": "dd897f04e10e3d2690372d85a70049cfb8f7d8319e31b4eba5cbde856f09e01f",
+  "open_points": ""
+ },
+ {
+  "role_id": "V044",
+  "source": "style-catalogue.webp row 3, place 4",
+  "status": "stand-in",
+  "sha256": "67305a7feb2619c5ee74f4da40abe05a0bca1183ab68466952404b07ac68b99c",
+  "open_points": ""
+ },
+ {
+  "role_id": "V045",
+  "source": "style-catalogue.webp row 3, place 5",
+  "status": "stand-in",
+  "sha256": "aa1e2f7578c57f4945da0810c08bc155d60bf0ec39eb8bac0939032a4b8adff3",
+  "open_points": ""
+ },
+ {
+  "role_id": "V046",
+  "source": "style-catalogue.webp row 3, place 6",
+  "status": "stand-in",
+  "sha256": "1180cfbc52c61d1155508b3d6f48b48787403bb1ea3acb260734179c672b2522",
+  "open_points": ""
+ },
+ {
+  "role_id": "V047",
+  "source": "style-catalogue.webp row 3, place 7",
+  "status": "stand-in",
+  "sha256": "c7d4cbe695d1495d73c2d6cb927e299c5c5916e16451f69236acfc5ff1a94f9d",
+  "open_points": ""
+ },
+ {
+  "role_id": "V048",
+  "source": "style-catalogue.webp row 3, place 8",
+  "status": "stand-in",
+  "sha256": "42bc2bb1c9ebf11bc976a9a4cf077d809e8f96d8ed8534879475ae85a08196f0",
+  "open_points": ""
+ },
+ {
+  "role_id": "V049",
+  "source": "style-catalogue.webp row 3, place 9",
+  "status": "stand-in",
+  "sha256": "1d38a885b39867f538e07c5682d923e45779c70db9dd31e0ad092471afc0abb8",
+  "open_points": ""
+ },
+ {
+  "role_id": "V050",
+  "source": "style-catalogue.webp row 3, place 10",
+  "status": "stand-in",
+  "sha256": "1e17b3f37984a5db60bf195f3290264bf23bbb8776cd059dca80767234807978",
+  "open_points": ""
+ },
+ {
+  "role_id": "V051",
+  "source": "style-catalogue.webp row 3, place 11",
+  "status": "stand-in",
+  "sha256": "64c735d787da95539dff0d7a86ecf722e408e826a37e6042a4dff55cd5cb8ff1",
+  "open_points": ""
+ },
+ {
+  "role_id": "V052",
+  "source": "style-catalogue.webp row 3, place 12",
+  "status": "stand-in",
+  "sha256": "62d95834ee47f5b06b73641da9b72f8a9f483fc595766df1f687ecf1d32090b4",
+  "open_points": ""
+ },
+ {
+  "role_id": "V053",
+  "source": "style-catalogue.webp row 3, place 13",
+  "status": "stand-in",
+  "sha256": "37c9a513e7af0b017ebaa9e96282eddd11fc1ac42db9c0a944c06b6cdc7fbcf1",
+  "open_points": ""
+ },
+ {
+  "role_id": "V054",
+  "source": "style-catalogue.webp row 3, place 14",
+  "status": "stand-in",
+  "sha256": "f976081a1dd0cdbe455819b5c760cfaa75ad721d1252e30898a8977901a77132",
+  "open_points": ""
+ },
+ {
+  "role_id": "V055",
+  "source": "style-catalogue.webp row 3, place 15",
+  "status": "stand-in",
+  "sha256": "ebd5dd842fb34bb6f4b0a6da09ed7efb65d7addc7818de3613620fba330f8687",
+  "open_points": ""
+ },
+ {
+  "role_id": "V056",
+  "source": "style-catalogue.webp row 3, place 16",
+  "status": "stand-in",
+  "sha256": "3e8c75f979cb79d1ea71ed93b8c5ed6cffe0b2a3c325f0802d4744c9ffe96bb2",
+  "open_points": ""
+ },
+ {
+  "role_id": "V057",
+  "source": "style-catalogue.webp row 3, place 17",
+  "status": "stand-in",
+  "sha256": "062c5701146dc8e33c954513bc71dd8da73f7cfbce1189a9e8e5c9f1103b49c0",
+  "open_points": ""
+ },
+ {
+  "role_id": "V058",
+  "source": "style-catalogue.webp row 3, place 18",
+  "status": "stand-in",
+  "sha256": "bb94b0e2d1e5c1886ab7b7dc496860f3c2d965b914582c62cab3e9b5303e47a1",
+  "open_points": ""
+ },
+ {
+  "role_id": "V059",
+  "source": "style-catalogue.webp row 3, place 19",
+  "status": "stand-in",
+  "sha256": "4e37c67ad43b5eabe8addcf2713198fcfc4ad0f352ebff339a8d4b8a46f8b202",
+  "open_points": ""
+ },
+ {
+  "role_id": "V060",
+  "source": "style-catalogue.webp row 3, place 20",
+  "status": "stand-in",
+  "sha256": "80d0172f2678ee98e39621df54418bcfc5a0d7a8b344aa2d16d330f1a1f2fff5",
+  "open_points": ""
+ },
+ {
+  "role_id": "V061",
+  "source": "style-catalogue.webp row 4, place 1",
+  "status": "stand-in",
+  "sha256": "b0b450f57a09d6183512c06d5315716541c0be0bdefc95bc4ae9f7d201a450d5",
+  "open_points": ""
+ },
+ {
+  "role_id": "V062",
+  "source": "style-catalogue.webp row 4, place 2",
+  "status": "stand-in",
+  "sha256": "c02c60165cc8ce649901aef180a061a415f0e80bc25ec7a25dab7e79d8f4806e",
+  "open_points": ""
+ },
+ {
+  "role_id": "V063",
+  "source": "style-catalogue.webp row 4, place 3",
+  "status": "stand-in",
+  "sha256": "d8ee19df75ffb520dc0ed2207239e7e989dfbebde7bb76004b8c782f112a7c4e",
+  "open_points": ""
+ },
+ {
+  "role_id": "V064",
+  "source": "style-catalogue.webp row 4, place 4",
+  "status": "stand-in",
+  "sha256": "527cf10955498c51fac1d03995a4e2cf4ba16f5df37aaa9ec5e32006c06b7200",
+  "open_points": ""
+ },
+ {
+  "role_id": "V065",
+  "source": "style-catalogue.webp row 4, place 5",
+  "status": "stand-in",
+  "sha256": "9402d01767c7f68ef3be0771ba7d838f7a0989b3936f9291c2508fdb3c817e77",
+  "open_points": ""
+ },
+ {
+  "role_id": "V066",
+  "source": "style-catalogue.webp row 4, place 6",
+  "status": "stand-in",
+  "sha256": "8909889787e57ffddd13131359b53e0c35b2f49f9b5a5f93b207f0583f27e6c6",
+  "open_points": ""
+ },
+ {
+  "role_id": "V067",
+  "source": "style-catalogue.webp row 4, place 7",
+  "status": "stand-in",
+  "sha256": "a75fb33d120faa57b5e75ecda18f079df04fbb63bbbce6e41334f9b44f581083",
+  "open_points": ""
+ },
+ {
+  "role_id": "V068",
+  "source": "style-catalogue.webp row 4, place 8",
+  "status": "stand-in",
+  "sha256": "6e739b4151fc4361acef421bae64facb53f75ec1b52331180ef3f8e1bc15a96d",
+  "open_points": ""
+ },
+ {
+  "role_id": "V069",
+  "source": "style-catalogue.webp row 4, place 9",
+  "status": "stand-in",
+  "sha256": "3e0a523ce0916a529fa2e96d9794adbf7ceb21529839de10691b8d062b64e519",
+  "open_points": ""
+ },
+ {
+  "role_id": "V070",
+  "source": "style-catalogue.webp row 4, place 10",
+  "status": "stand-in",
+  "sha256": "4b659609c660e4e07c2428f044ccaa743ffd8c2d31370b494426a80de7b43a28",
+  "open_points": ""
+ },
+ {
+  "role_id": "V071",
+  "source": "style-catalogue.webp row 4, place 11",
+  "status": "stand-in",
+  "sha256": "a147c4061373341e46acdde6762be50d17ebe308b70f76b583ffc58413bc6079",
+  "open_points": ""
+ },
+ {
+  "role_id": "V072",
+  "source": "style-catalogue.webp row 4, place 12",
+  "status": "stand-in",
+  "sha256": "6f2f90efdd73da4374a0c7ade92aa1ef15aa713444cbb14c0199353153db89e7",
+  "open_points": ""
+ },
+ {
+  "role_id": "V073",
+  "source": "style-catalogue.webp row 4, place 13",
+  "status": "stand-in",
+  "sha256": "5c717ce55ad459558716dfa72a733fcf47f1975fd779c71d359e01e55b5cda89",
+  "open_points": ""
+ },
+ {
+  "role_id": "V074",
+  "source": "style-catalogue.webp row 4, place 14",
+  "status": "stand-in",
+  "sha256": "5a0f4090162aaec24c30893e963c86223a6e333e4397cbffb0cd45606541a49f",
+  "open_points": ""
+ },
+ {
+  "role_id": "V075",
+  "source": "style-catalogue.webp row 4, place 15",
+  "status": "stand-in",
+  "sha256": "e7e4bd4a5d3704ee693656ee5e5b8a1cf35f9e706d373caa6277ccb23e8f23c0",
+  "open_points": ""
+ },
+ {
+  "role_id": "W076",
+  "source": "style-catalogue.webp row 4, place 16",
+  "status": "stand-in",
+  "sha256": "1bd403839b67d19306c70d754a9c2f293238b7d067caee5286d98897c1e3516b",
+  "open_points": ""
+ },
+ {
+  "role_id": "W077",
+  "source": "style-catalogue.webp row 4, place 17",
+  "status": "stand-in",
+  "sha256": "1b33c33e5a3626f820c9d83eb6a7716aa376829b615921322ea92a5a902e6123",
+  "open_points": ""
+ },
+ {
+  "role_id": "W078",
+  "source": "style-catalogue.webp row 4, place 18",
+  "status": "stand-in",
+  "sha256": "5896bdebb3c72c14547a2d4842c3d098768078e4c5aaf076cbde782afe965b58",
+  "open_points": ""
+ },
+ {
+  "role_id": "W079",
+  "source": "style-catalogue.webp row 4, place 19",
+  "status": "stand-in",
+  "sha256": "a43d709deef86e7da4665b09fb86e8b3ad1af223c366dba623dfd7056fdf3dab",
+  "open_points": ""
+ },
+ {
+  "role_id": "W080",
+  "source": "style-catalogue.webp row 4, place 20",
+  "status": "stand-in",
+  "sha256": "47f87f6b78ae1f40981d84f5903518184ff0eef2ff2333b3a11d73b33123672a",
+  "open_points": ""
+ },
+ {
+  "role_id": "W081",
+  "source": "style-catalogue.webp row 5, place 1",
+  "status": "stand-in",
+  "sha256": "dd74adf6a5183442294abe8cb79f360259ce7c3e0c293ee51de0d9c3210fd649",
+  "open_points": ""
+ },
+ {
+  "role_id": "W082",
+  "source": "style-catalogue.webp row 5, place 2",
+  "status": "stand-in",
+  "sha256": "f4c23b53fc32cb9bbf56f5e52a9de0114dc48ace998267001f792281d2bfc23a",
+  "open_points": ""
+ },
+ {
+  "role_id": "W083",
+  "source": "style-catalogue.webp row 5, place 3",
+  "status": "stand-in",
+  "sha256": "20878351f5a431a7c1f21f9993b763957b8d04d72ce0d1de15ad7d7345418264",
+  "open_points": ""
+ },
+ {
+  "role_id": "W084",
+  "source": "style-catalogue.webp row 5, place 4",
+  "status": "stand-in",
+  "sha256": "6300c3bf0ec6f9d92cc359a194ecdb64ed00aad67f5421afdd9eb8a4ebf21147",
+  "open_points": ""
+ },
+ {
+  "role_id": "W085",
+  "source": "style-catalogue.webp row 5, place 5",
+  "status": "stand-in",
+  "sha256": "bc7acdeedf4f29fa7f53b8bf5d15231168bf55831435628c7ddef3e58dc195b8",
+  "open_points": ""
+ },
+ {
+  "role_id": "W086",
+  "source": "style-catalogue.webp row 5, place 6",
+  "status": "stand-in",
+  "sha256": "754cb84d5c3884f84057e257e010a6d199675bc8e1740ffb9e8fa2548a8cba57",
+  "open_points": ""
+ },
+ {
+  "role_id": "W087",
+  "source": "style-catalogue.webp row 5, place 7",
+  "status": "stand-in",
+  "sha256": "83c2d1da46e921f110ae11718fff254641823198b22e9a9d41b227938877fdfc",
+  "open_points": ""
+ },
+ {
+  "role_id": "W088",
+  "source": "style-catalogue.webp row 5, place 8",
+  "status": "stand-in",
+  "sha256": "ec0623d1bbc6576ac7a5aedbd4f834bfd67c6ecfb1540c70ff73b22a144fad98",
+  "open_points": ""
+ },
+ {
+  "role_id": "W089",
+  "source": "style-catalogue.webp row 5, place 9",
+  "status": "stand-in",
+  "sha256": "0c73673c9d230e14b473ae10faf6bc40da43f717476940e062685b675bfe4dbe",
+  "open_points": ""
+ },
+ {
+  "role_id": "W090",
+  "source": "style-catalogue.webp row 5, place 10",
+  "status": "stand-in",
+  "sha256": "da5ed0811b2d90b03988579b6e4dcd47b6aa18b2ed69cfaee50a8b3d0e128afe",
+  "open_points": ""
+ },
+ {
+  "role_id": "W091",
+  "source": "style-catalogue.webp row 5, place 11",
+  "status": "stand-in",
+  "sha256": "2a2473f6d5e71aad381a4f6f3c91add51c9f0c0200d19a7b63f9da7ec5daecbf",
+  "open_points": ""
+ },
+ {
+  "role_id": "W092",
+  "source": "style-catalogue.webp row 5, place 12",
+  "status": "stand-in",
+  "sha256": "b057832c36420f32e9b289ad3e2f8619d651439f093fae96e4ce5eb2c63f93b3",
+  "open_points": ""
+ },
+ {
+  "role_id": "W093",
+  "source": "style-catalogue.webp row 5, place 13",
+  "status": "stand-in",
+  "sha256": "c9b23e1fbe0254d83874a54f0858ffb49ad6f67176e8612aba8d5929f1b8ee8b",
+  "open_points": ""
+ },
+ {
+  "role_id": "W094",
+  "source": "style-catalogue.webp row 5, place 14",
+  "status": "stand-in",
+  "sha256": "83a8495182046714e2a2709d61bb5716dad63f40d5001f533975ddb958599416",
+  "open_points": ""
+ },
+ {
+  "role_id": "W095",
+  "source": "style-catalogue.webp row 5, place 15",
+  "status": "stand-in",
+  "sha256": "eb846632d915b590d608fa5e199c078532d538f7a69b40b281d16af6a8603656",
+  "open_points": ""
+ },
+ {
+  "role_id": "W096",
+  "source": "style-catalogue.webp row 5, place 16",
+  "status": "stand-in",
+  "sha256": "673fdb27e122fbd321de1bfa7d997a0ce16bcfc628414040206b80cc3040b3b0",
+  "open_points": ""
+ },
+ {
+  "role_id": "W097",
+  "source": "style-catalogue.webp row 5, place 17",
+  "status": "stand-in",
+  "sha256": "6a3e464478e74cfbff2c6eca300ab002638edcfe1acbf16fbaee64f29a4a5d41",
+  "open_points": ""
+ },
+ {
+  "role_id": "W098",
+  "source": "style-catalogue.webp row 5, place 18",
+  "status": "stand-in",
+  "sha256": "9d5d0a43bb1739f771ad599a39c85e4a045fa885f6a6ded9dad3d5d1ec3aa41e",
+  "open_points": ""
+ },
+ {
+  "role_id": "W099",
+  "source": "style-catalogue.webp row 5, place 19",
+  "status": "stand-in",
+  "sha256": "eb5f3f8281bcafdc53455ea19bc077fbf284bc47fa68d98f39adea10f154a8d1",
+  "open_points": ""
+ },
+ {
+  "role_id": "W100",
+  "source": "style-catalogue.webp row 5, place 20",
+  "status": "stand-in",
+  "sha256": "43bbae982b231df70fb644d14ad7d0a3c196d34635b5e12106a000cc2ff67fab",
+  "open_points": ""
+ },
+ {
+  "role_id": "W101",
+  "source": "style-catalogue.webp row 6, place 1",
+  "status": "stand-in",
+  "sha256": "57c8c9156b1af6cb63402d0359f3d016f2a74b9e58a6221643f1c6fad4bce04e",
+  "open_points": ""
+ },
+ {
+  "role_id": "W102",
+  "source": "style-catalogue.webp row 6, place 2",
+  "status": "stand-in",
+  "sha256": "7aab4b725fe81d7387dc81910116bea6786fcbd1a6ae555bc2d49f1a1e9b09c1",
+  "open_points": ""
+ },
+ {
+  "role_id": "W103",
+  "source": "style-catalogue.webp row 6, place 3",
+  "status": "stand-in",
+  "sha256": "65e38af7ebb7d3bc57529a810d2de954384d2ef535ab2045c5b5526e565552d7",
+  "open_points": ""
+ },
+ {
+  "role_id": "W104",
+  "source": "style-catalogue.webp row 6, place 4",
+  "status": "stand-in",
+  "sha256": "00bfff3d9e51dadb4860069ad6265b06432028e1dc88501f976c78cff28daaa3",
+  "open_points": ""
+ },
+ {
+  "role_id": "W105",
+  "source": "style-catalogue.webp row 6, place 5",
+  "status": "stand-in",
+  "sha256": "22a19cbad67db8182df1d09d73993409b66a28ba503b60291fa285bb0082a5ab",
+  "open_points": ""
+ },
+ {
+  "role_id": "W106",
+  "source": "style-catalogue.webp row 6, place 6",
+  "status": "stand-in",
+  "sha256": "954e2e962b8f5f998da229752cbe9beab7852e2affa0ee99e490656df0018e78",
+  "open_points": ""
+ },
+ {
+  "role_id": "W107",
+  "source": "style-catalogue.webp row 6, place 7",
+  "status": "stand-in",
+  "sha256": "96564b09582f27cf28d13db1e46cc31cb4c5528caf43e1714cb2c6d28ee0f715",
+  "open_points": ""
+ },
+ {
+  "role_id": "W108",
+  "source": "style-catalogue.webp row 6, place 8",
+  "status": "stand-in",
+  "sha256": "959a113fca40bed0bfb36c1be1e8a4b042c7e24629e5333dd8a900910744179b",
+  "open_points": ""
+ },
+ {
+  "role_id": "W109",
+  "source": "style-catalogue.webp row 6, place 9",
+  "status": "stand-in",
+  "sha256": "67453aaf784fd8ac60aede016cf192d0148c0a0f26bfb88235cb63c235914475",
+  "open_points": ""
+ },
+ {
+  "role_id": "W110",
+  "source": "style-catalogue.webp row 6, place 10",
+  "status": "stand-in",
+  "sha256": "a39a675610b3713297038ccb3fee73bbed0c595da33c57e10159d4a98991e28c",
+  "open_points": ""
+ },
+ {
+  "role_id": "W111",
+  "source": "style-catalogue.webp row 6, place 11",
+  "status": "stand-in",
+  "sha256": "8b69b8393eb25819ff2a4b63ed3de23cfccf4369781d5a3e95c2d7afd400e4e1",
+  "open_points": ""
+ },
+ {
+  "role_id": "W112",
+  "source": "style-catalogue.webp row 6, place 12",
+  "status": "stand-in",
+  "sha256": "601aba09495eea64cc8b12145d90f47a278cf845fd64496253ec07601ef8dfee",
+  "open_points": ""
+ },
+ {
+  "role_id": "W113",
+  "source": "style-catalogue.webp row 6, place 13",
+  "status": "stand-in",
+  "sha256": "6fdcb8960513e14b4591d66f0c31a6e1657980a9b84426a24dd9ab8c84c5e16a",
+  "open_points": ""
+ },
+ {
+  "role_id": "W114",
+  "source": "style-catalogue.webp row 6, place 14",
+  "status": "stand-in",
+  "sha256": "087fae7fe83c7e2176c43f211d56c540441b4b2057b747722cedca998ec5ef5e",
+  "open_points": ""
+ },
+ {
+  "role_id": "W115",
+  "source": "style-catalogue.webp row 6, place 15",
+  "status": "stand-in",
+  "sha256": "9585686783e81818810ab2c62cfd448703876c15f164891a3724831ea0c72316",
+  "open_points": ""
+ },
+ {
+  "role_id": "W116",
+  "source": "style-catalogue.webp row 6, place 16",
+  "status": "stand-in",
+  "sha256": "8ec9204a80ee423cd1cf7365c37682be135f7cbc2a8a4ae4497ace5726b89552",
+  "open_points": ""
+ },
+ {
+  "role_id": "W117",
+  "source": "style-catalogue.webp row 6, place 17",
+  "status": "stand-in",
+  "sha256": "e88858f27bcb0100c3f013242fd054790d41e4e4a1c3a8b24bf2df909aa50306",
+  "open_points": ""
+ },
+ {
+  "role_id": "W118",
+  "source": "style-catalogue.webp row 6, place 18",
+  "status": "stand-in",
+  "sha256": "ffb5eee571c41a15b5d2cd6dba63c92975b55d0836767d92a66c57c62c81b2a4",
+  "open_points": ""
+ },
+ {
+  "role_id": "W119",
+  "source": "style-catalogue.webp row 6, place 19",
+  "status": "stand-in",
+  "sha256": "b7d1f216d31bebdb95c84df26657a5991064d7d3328e1a1a48748e75cc9f3182",
+  "open_points": ""
+ },
+ {
+  "role_id": "W120",
+  "source": "style-catalogue.webp row 6, place 20",
+  "status": "stand-in",
+  "sha256": "fd1672b713de071eb279f2847a0b4e94707ebba4f27e11c66f8d4cc7e77f5718",
+  "open_points": ""
+ },
+ {
+  "role_id": "W121",
+  "source": "style-catalogue.webp row 7, place 1",
+  "status": "stand-in",
+  "sha256": "620541502991eb6d6251d0f50142f625a8cf5b6cee68ff553b20c03073211e9a",
+  "open_points": ""
+ },
+ {
+  "role_id": "W122",
+  "source": "style-catalogue.webp row 7, place 2",
+  "status": "stand-in",
+  "sha256": "62a044fe2ce7cbc947bd5ebc56ddbf033d68253f2e94239dbd13a2ddf6ee2d60",
+  "open_points": ""
+ },
+ {
+  "role_id": "W123",
+  "source": "style-catalogue.webp row 7, place 3",
+  "status": "stand-in",
+  "sha256": "e4f09ce1cce8a8fbf28d3f1076951666a77fb5b10d6c0b53103770e7cba80e4e",
+  "open_points": ""
+ },
+ {
+  "role_id": "W124",
+  "source": "style-catalogue.webp row 7, place 4",
+  "status": "stand-in",
+  "sha256": "c0d9363232f43bd9daf302b4ce5e5cf0534abb6592937bd0ca5242eaae9349d3",
+  "open_points": ""
+ },
+ {
+  "role_id": "W125",
+  "source": "style-catalogue.webp row 7, place 5",
+  "status": "stand-in",
+  "sha256": "6bc98a42a0f5e48f0e48ed656be065f00ea31b701ec6e13d786104843a1428cb",
+  "open_points": ""
+ },
+ {
+  "role_id": "W126",
+  "source": "style-catalogue.webp row 7, place 6",
+  "status": "stand-in",
+  "sha256": "558e64998567aa166805ada1826ac08b593d9f9e805787ce4d9c7d0683aa45c4",
+  "open_points": ""
+ },
+ {
+  "role_id": "W127",
+  "source": "style-catalogue.webp row 7, place 7",
+  "status": "stand-in",
+  "sha256": "4a0b974ac303890994176d76efe449b0cf74ae056607fb41021b1689f88eabee",
+  "open_points": ""
+ },
+ {
+  "role_id": "W128",
+  "source": "style-catalogue.webp row 7, place 8",
+  "status": "stand-in",
+  "sha256": "58a5534088c2595774e731fb07fa4e0e46d3fc3edcb7db50b2051ac8e17e7c3b",
+  "open_points": ""
+ },
+ {
+  "role_id": "W129",
+  "source": "style-catalogue.webp row 7, place 9",
+  "status": "stand-in",
+  "sha256": "58b9ffb640abcd766160f6f1eedafd4ecb2f0b4bff96a27e4309ebf9267140be",
+  "open_points": ""
+ },
+ {
+  "role_id": "W130",
+  "source": "style-catalogue.webp row 7, place 10",
+  "status": "stand-in",
+  "sha256": "42f880006bbbbff8aa119bd4cbe12fde206d83c10f0d7d15437997a7a225fb7f",
+  "open_points": ""
+ },
+ {
+  "role_id": "I131",
+  "source": "style-catalogue.webp row 7, place 11",
+  "status": "stand-in",
+  "sha256": "51c4f24a8c830d3bfd2ff8fd8635e7f62934b03e9b32e7a4608f154979844f43",
+  "open_points": ""
+ },
+ {
+  "role_id": "I132",
+  "source": "style-catalogue.webp row 7, place 12",
+  "status": "stand-in",
+  "sha256": "ffaa1f291d34de885fcf7ca86b6b8e24c71c551e1b847232a80a22d285d16ec3",
+  "open_points": ""
+ },
+ {
+  "role_id": "I133",
+  "source": "style-catalogue.webp row 7, place 13",
+  "status": "stand-in",
+  "sha256": "9dd2474ca84ac657196cea3c27e9e6c7937376d80725b8892f3e0e42a4a4dc82",
+  "open_points": ""
+ },
+ {
+  "role_id": "I134",
+  "source": "style-catalogue.webp row 7, place 14",
+  "status": "stand-in",
+  "sha256": "aff2fcbeaa5b3cd9300d7531076e5e1484b100131132ac7ef8c74b8369970e5b",
+  "open_points": "only the helm's slit shows, as in the rig"
+ },
+ {
+  "role_id": "I135",
+  "source": "style-catalogue.webp row 7, place 15",
+  "status": "stand-in",
+  "sha256": "89a46ba7e7c647f3938aaa8da1b118180a7a489cf826b65ce7e141ef386fd6fe",
+  "open_points": ""
+ },
+ {
+  "role_id": "I136",
+  "source": "style-catalogue.webp row 7, place 16",
+  "status": "stand-in",
+  "sha256": "5cf488697070936ef48666b9f57875ff3e689e3d38c7925be94923ae47cf604c",
+  "open_points": ""
+ },
+ {
+  "role_id": "I137",
+  "source": "style-catalogue.webp row 7, place 17",
+  "status": "stand-in",
+  "sha256": "f62cf74db80f9fbb11f52ebbffd3b3b10dc1e6bf3357c108fdf3c04a9768967f",
+  "open_points": ""
+ },
+ {
+  "role_id": "I138",
+  "source": "style-catalogue.webp row 7, place 18",
+  "status": "stand-in",
+  "sha256": "62cd0f4e76738bb33baac0419c19bb823b908338232a356b39d094567aa68182",
+  "open_points": ""
+ },
+ {
+  "role_id": "I139",
+  "source": "style-catalogue.webp row 7, place 19",
+  "status": "stand-in",
+  "sha256": "c6de7bdf9613e91794848e4bae7d6a40820cddd260b63db8c009f99927211b08",
+  "open_points": ""
+ },
+ {
+  "role_id": "I140",
+  "source": "style-catalogue.webp row 7, place 20",
+  "status": "stand-in",
+  "sha256": "df1162250e515be9319f256ef628181b8b4d2191e13f7b4e67bb4b7a06e8dc4f",
+  "open_points": ""
+ },
+ {
+  "role_id": "I141",
+  "source": "public/art/sprites/I141/I141.rig.svg",
+  "status": "stand-in",
+  "sha256": "39b006ac43c1b75be85c390957696e5c4a07dc43ea7500181afea5ebeb664bea",
+  "open_points": ""
+ },
+ {
+  "role_id": "I142",
+  "source": "public/art/sprites/I142/I142.rig.svg",
+  "status": "stand-in",
+  "sha256": "ac466d43c3fa545faf7340a11ace1be3454e5f078700af8006f2e705116341f7",
+  "open_points": ""
+ },
+ {
+  "role_id": "I143",
+  "source": "public/art/sprites/I143/I143.rig.svg",
+  "status": "stand-in",
+  "sha256": "aeb2fa6db9c9e3a284d3643ae39b57889f31f35cb548eac3e32141aad29019c6",
+  "open_points": ""
+ },
+ {
+  "role_id": "I144",
+  "source": "public/art/sprites/I144/I144.rig.svg",
+  "status": "stand-in",
+  "sha256": "3da0ea8a9a38e155b3e26287b58144134961741e2d34be01d75dc8cce9069791",
+  "open_points": ""
+ },
+ {
+  "role_id": "I145",
+  "source": "public/art/sprites/I145/I145.rig.svg",
+  "status": "stand-in",
+  "sha256": "aea5057f6126da117d804dcc796e4c9707ef7aa53307419d0aeb8ccb95f6e265",
+  "open_points": ""
+ },
+ {
+  "role_id": "I146",
+  "source": "public/art/sprites/I146/I146.rig.svg",
+  "status": "stand-in",
+  "sha256": "a08cd4c299000aab079358785f86e39fdcb009d81992c0561cd6a28ee6fedc30",
+  "open_points": ""
+ },
+ {
+  "role_id": "I147",
+  "source": "public/art/sprites/I147/I147.rig.svg",
+  "status": "stand-in",
+  "sha256": "16620d48ca25b2fee3cfb14a02e7345145c989140816682229db9f96fcdec186",
+  "open_points": ""
+ },
+ {
+  "role_id": "I148",
+  "source": "public/art/sprites/I148/I148.rig.svg",
+  "status": "stand-in",
+  "sha256": "87a3f9de60df23ad3bdaaba43c050c21b88ffad82dc3afb5ba76900353e6b52a",
+  "open_points": ""
+ },
+ {
+  "role_id": "I149",
+  "source": "public/art/sprites/I149/I149.rig.svg",
+  "status": "stand-in",
+  "sha256": "79d33822880b92a550f9df3f5d1b2f402ba098652bd461c8fb7d0c82033d3220",
+  "open_points": ""
+ },
+ {
+  "role_id": "I150",
+  "source": "public/art/sprites/I150/I150.rig.svg",
+  "status": "stand-in",
+  "sha256": "8a1892f5bf88f657169b516f1e823ddf9c1f8471edadc00b2983d8d2c11b33d8",
+  "open_points": ""
+ },
+ {
+  "role_id": "I151",
+  "source": "public/art/sprites/I151/I151.rig.svg",
+  "status": "stand-in",
+  "sha256": "370734df4737a1e27571efbac298913a6fbe54296ecc78a23b5e9c763be5a6be",
+  "open_points": ""
+ },
+ {
+  "role_id": "I152",
+  "source": "public/art/sprites/I152/I152.rig.svg",
+  "status": "stand-in",
+  "sha256": "8d056354dd3e1985a86df39f61c921c9d0b46b9296866e5d1f3a0480c8221431",
+  "open_points": ""
+ },
+ {
+  "role_id": "I153",
+  "source": "public/art/sprites/I153/I153.rig.svg",
+  "status": "stand-in",
+  "sha256": "b22b33201a3e09ece8268a971f7ce658fdb84e84b82d346f76c01ef5bd053c37",
+  "open_points": ""
+ },
+ {
+  "role_id": "I154",
+  "source": "public/art/sprites/I154/I154.rig.svg",
+  "status": "stand-in",
+  "sha256": "ca11971976c6a437f32addefb6fd6f75678a046c6479fd186195b202dbf15b0d",
+  "open_points": ""
+ },
+ {
+  "role_id": "I155",
+  "source": "public/art/sprites/I155/I155.rig.svg",
+  "status": "stand-in",
+  "sha256": "a6979fd7a424f9ef2c190f749e694cb7d24184ea3296b5d8338a4459ba2d2905",
+  "open_points": ""
+ },
+ {
+  "role_id": "I156",
+  "source": "public/art/sprites/I156/I156.rig.svg",
+  "status": "stand-in",
+  "sha256": "8128bb5a678c88b44114fa35c14e959bdc538f193898ac1eea999d01bb2a9776",
+  "open_points": ""
+ },
+ {
+  "role_id": "I157",
+  "source": "public/art/sprites/I157/I157.rig.svg",
+  "status": "stand-in",
+  "sha256": "78908e83fff4c481a68b5a372121f62f4b6ff24d8f2b625013d3e1f921aa4cb9",
+  "open_points": ""
+ },
+ {
+  "role_id": "I158",
+  "source": "public/art/sprites/I158/I158.rig.svg",
+  "status": "stand-in",
+  "sha256": "338f874dd9842fd5717c7c0b8b122a7e0c2e1eb360ef95c0bff843f293201ae3",
+  "open_points": ""
+ },
+ {
+  "role_id": "I159",
+  "source": "public/art/sprites/I159/I159.rig.svg",
+  "status": "stand-in",
+  "sha256": "d46d00d6938fa551546343e2a5c5e5cc23b2833b058347e5f293e6bbd13b8f13",
+  "open_points": ""
+ },
+ {
+  "role_id": "I160",
+  "source": "public/art/sprites/I160/I160.rig.svg",
+  "status": "stand-in",
+  "sha256": "3f563491aa2d857d3b40dad38728c1e674aaa7bcf80b98f1f0ab2ad7bb00c5be",
+  "open_points": ""
+ },
+ {
+  "role_id": "I161",
+  "source": "style-catalogue.webp row 8, place 1",
+  "status": "stand-in",
+  "sha256": "007a71b5ee18b3eacb86b8378581babe96ef4e7e2ead4b54cd426a0338a82f60",
+  "open_points": ""
+ },
+ {
+  "role_id": "I162",
+  "source": "style-catalogue.webp row 8, place 2",
+  "status": "stand-in",
+  "sha256": "99af708b5224a18976a4f6e4f0ec1cab5fb24d853793dc03dcd08ffb194a5f2e",
+  "open_points": ""
+ },
+ {
+  "role_id": "I163",
+  "source": "style-catalogue.webp row 8, place 3",
+  "status": "stand-in",
+  "sha256": "6c2711e869782204216b0237541a99f1e4a465e4b67aada7292add49b7e0dcd7",
+  "open_points": ""
+ },
+ {
+  "role_id": "I164",
+  "source": "style-catalogue.webp row 8, place 4",
+  "status": "stand-in",
+  "sha256": "a1f2ad7dc12a36087cf231efa64e5cba1b14a34655e5ce457849789b90af4875",
+  "open_points": ""
+ },
+ {
+  "role_id": "I165",
+  "source": "style-catalogue.webp row 8, place 5",
+  "status": "stand-in",
+  "sha256": "e627656c5a833fd2e84bd819723f15e56b6db0c8cafb1e307e0ad1300e0dbf65",
+  "open_points": ""
+ },
+ {
+  "role_id": "I166",
+  "source": "style-catalogue.webp row 8, place 6",
+  "status": "stand-in",
+  "sha256": "50bd5728f6f0ee0b6861dda7224e11be23ac8d5842c35db267822ab7313db0f8",
+  "open_points": ""
+ },
+ {
+  "role_id": "I167",
+  "source": "style-catalogue.webp row 8, place 7",
+  "status": "stand-in",
+  "sha256": "f0ca4179704c1adb6cdc47a3d88e648f3ab4804857824b85f0e2f43b4e75efc5",
+  "open_points": "small pale figure; face weak at race size"
+ },
+ {
+  "role_id": "I168",
+  "source": "style-catalogue.webp row 8, place 8",
+  "status": "stand-in",
+  "sha256": "86e4948b31ddc290798cfe5c98b3a53132a3d3f117ad79d425d25ad9a083c3d2",
+  "open_points": ""
+ },
+ {
+  "role_id": "I169",
+  "source": "style-catalogue.webp row 8, place 9",
+  "status": "stand-in",
+  "sha256": "7e2cb150a85b98c4692cd13b8fc3f5966e2bac1f5c50fdeba8a5aec65a120c92",
+  "open_points": ""
+ },
+ {
+  "role_id": "I170",
+  "source": "style-catalogue.webp row 8, place 10",
+  "status": "stand-in",
+  "sha256": "6061a41f09fe575392a321648537c21ebf04e24e961b14c4181d4f278e4f492d",
+  "open_points": "no face, as in the rig; weak at race size"
+ },
+ {
+  "role_id": "N171",
+  "source": "style-catalogue.webp row 8, place 11",
+  "status": "stand-in",
+  "sha256": "3de73d8622dfb93d626820c0f2545c24a79c38dfc064dc7f31fb9cb89fa82553",
+  "open_points": ""
+ },
+ {
+  "role_id": "N172",
+  "source": "style-catalogue.webp row 8, place 12",
+  "status": "stand-in",
+  "sha256": "893756eb6a3d9fd6b3f4911c4e4db49ba0d50cef63acc03f260ca2c4356854f8",
+  "open_points": ""
+ },
+ {
+  "role_id": "N173",
+  "source": "style-catalogue.webp row 8, place 13",
+  "status": "stand-in",
+  "sha256": "52b334cc238e22f7726ffa46ec1dd539c17bd9691dd466e4edc9a73542f87627",
+  "open_points": ""
+ },
+ {
+  "role_id": "N174",
+  "source": "style-catalogue.webp row 8, place 14",
+  "status": "stand-in",
+  "sha256": "bb956860e11d1fde81dfb30541da8f63fcafe0fa957693926ce2fcacd8fe98aa",
+  "open_points": ""
+ },
+ {
+  "role_id": "N175",
+  "source": "style-catalogue.webp row 8, place 15",
+  "status": "stand-in",
+  "sha256": "591c075a67498c02f99c77bf24265b24a0487db693a16aeab26f6620da5544b1",
+  "open_points": "face is two glowing eyes; arms do not read"
+ },
+ {
+  "role_id": "N176",
+  "source": "style-catalogue.webp row 8, place 16",
+  "status": "stand-in",
+  "sha256": "8c827f1ebcde14d29e69ca1225fc792f6b9ac09d214dac1615a6548a0275211a",
+  "open_points": ""
+ },
+ {
+  "role_id": "N177",
+  "source": "style-catalogue.webp row 8, place 17",
+  "status": "stand-in",
+  "sha256": "330ead5a73da0aa331d2ddefc48d8bb2d8977fddda5deb76c7bf19e8f5259a5d",
+  "open_points": ""
+ },
+ {
+  "role_id": "N178",
+  "source": "style-catalogue.webp row 8, place 18",
+  "status": "stand-in",
+  "sha256": "ab6ab3be14ea318dc99b00fee26acaaddda1854a0ccaceb795be1843307d5292",
+  "open_points": ""
+ },
+ {
+  "role_id": "N179",
+  "source": "style-catalogue.webp row 8, place 19",
+  "status": "stand-in",
+  "sha256": "0115b8d3553840863de351c6bc290bf477b153ccdaf7f679ae30c1b846745c1e",
+  "open_points": ""
+ },
+ {
+  "role_id": "N180",
+  "source": "style-catalogue.webp row 8, place 20",
+  "status": "stand-in",
+  "sha256": "c155310e182c41be065b254740710ba318eef4281329055e90628018391c8aba",
+  "open_points": ""
+ },
+ {
+  "role_id": "N181",
+  "source": "style-catalogue.webp row 9, place 1",
+  "status": "stand-in",
+  "sha256": "b319c1e5f60c0c99deeb4e3cb42086d4c34feebd99b531a3a527a6d42a6f29a2",
+  "open_points": ""
+ },
+ {
+  "role_id": "N182",
+  "source": "style-catalogue.webp row 9, place 2",
+  "status": "stand-in",
+  "sha256": "3e4a4a472a0960a509d4e88d0dd41b27d45a6cc77e9530b2726170feb7468624",
+  "open_points": ""
+ },
+ {
+  "role_id": "N183",
+  "source": "style-catalogue.webp row 9, place 3",
+  "status": "stand-in",
+  "sha256": "d834988c5d8e55e89e786d474011d4d7957c14880f8f78dfbed3ce8df492ac13",
+  "open_points": ""
+ },
+ {
+  "role_id": "N184",
+  "source": "style-catalogue.webp row 9, place 4",
+  "status": "stand-in",
+  "sha256": "c6f9f8f62ddc00ef1b40ed1d03559f5fce4fa231ee3e0f85b95c14d44f2ba706",
+  "open_points": ""
+ },
+ {
+  "role_id": "N185",
+  "source": "style-catalogue.webp row 9, place 5",
+  "status": "stand-in",
+  "sha256": "4ef94f0355967e313094ec3a64bd7b4dd5f8121a4afb94c3369d073bb30236aa",
+  "open_points": ""
+ },
+ {
+  "role_id": "N186",
+  "source": "style-catalogue.webp row 9, place 6",
+  "status": "stand-in",
+  "sha256": "9253e29d1597b1dca271a157847efedfbc0e9fe4f743158b8a7695eb6506d607",
+  "open_points": ""
+ },
+ {
+  "role_id": "N187",
+  "source": "style-catalogue.webp row 9, place 7",
+  "status": "stand-in",
+  "sha256": "117902cf96f67f7ca6be1afb8173c2000ff41e2ae0ddfbe9a081d2217c2505af",
+  "open_points": ""
+ },
+ {
+  "role_id": "N188",
+  "source": "style-catalogue.webp row 9, place 8",
+  "status": "stand-in",
+  "sha256": "3ba6d227a6779ef972f5b0938b65b2548f14d6d99d3f890063df4368e923495d",
+  "open_points": ""
+ },
+ {
+  "role_id": "N189",
+  "source": "style-catalogue.webp row 9, place 9",
+  "status": "stand-in",
+  "sha256": "e1c95e7333cc6c0384d79ef96d84debb89058b256c0871f339f3ffa325c787a9",
+  "open_points": ""
+ },
+ {
+  "role_id": "N190",
+  "source": "style-catalogue.webp row 9, place 10",
+  "status": "stand-in",
+  "sha256": "e469b4b8b76c28099e090fc42483b745fe1aecb27b7136d18dfdba0f8cbff211",
+  "open_points": ""
+ },
+ {
+  "role_id": "N191",
+  "source": "style-catalogue.webp row 9, place 11",
+  "status": "stand-in",
+  "sha256": "dba4e8187d22153c913e45c81ace7bf3f655114f6419a6d3216e669cb66a8f8c",
+  "open_points": ""
+ },
+ {
+  "role_id": "N192",
+  "source": "style-catalogue.webp row 9, place 12",
+  "status": "stand-in",
+  "sha256": "cbccd4d68a2a627a6b4615965a9c76490f393d0243b0c01f9151ffeed3af722a",
+  "open_points": ""
+ },
+ {
+  "role_id": "N193",
+  "source": "style-catalogue.webp row 9, place 13",
+  "status": "stand-in",
+  "sha256": "d8cfb06cf22f3cbc49f42019e80e5e1b82d354243ff75ba9f7df151cac140e9e",
+  "open_points": ""
+ },
+ {
+  "role_id": "N194",
+  "source": "style-catalogue.webp row 9, place 14",
+  "status": "stand-in",
+  "sha256": "a3bb76ba004b4521f443fe8ad6cc5b7c2f7abe775131d3caf0b589c4ff1e61ec",
+  "open_points": "black on a dark road; only eyes, rim and chest read"
+ },
+ {
+  "role_id": "N195",
+  "source": "style-catalogue.webp row 9, place 15",
+  "status": "stand-in",
+  "sha256": "d7b0e15feaf27671fd6d3b13b24c42b356c5d8eaef0ca7347cd9632d146fd919",
+  "open_points": ""
+ }
+]
