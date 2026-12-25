@@ -4,6 +4,7 @@ import { forcedOn, PART_KEYS, themeById, type ThemeParts } from '../styles/theme
 import { awningFrame, BANDS2, branchAngle, BurstClock, burstAt, crowdFrame, dusk, FW_KEEP_OUT, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
 import marketSource from './market.ts?raw';
 import { planJourney, settingAt } from './journey';
+import { planScenery } from './scenery';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
 const { burst: BURST } = themeById('newyear')!.ornament!;
@@ -201,11 +202,13 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   const sweep = (fn: (center: number, ph: number) => void) => {
     for (let c = 0.005; c < 1.02; c += 0.0125) for (const ph of [0, 250, 700, 1400, 2600, 3900]) fn(c, ph);
   };
+  /** The travel of a camera that has not zoomed: the view's left edge. */
+  const edge = (center: number, span = 0.05) => planScenery({ center, span }, { x0: 0, y0: 48, w: 1280, h: 608 }, false).scroll;
   it('AC-FE-46: only in the last setting, ≤ 4 bursts in view, r 12 to 20 inside y 50 to the roofline 113, 8 px clear of the panel and Top 10, the four colours', () => {
     let seen = 0;
     sweep((center, ph) => {
       for (const still of [false, true]) {
-        const b = fireworks({ center, span: 0.05 }, ph, still, 0, BURST);
+        const b = fireworks({ center, span: 0.05 }, ph, still, 0, BURST, edge(center));
         if (settingAt(center) !== 4) expect(b, `${center}`).toEqual([]);
         expect(b.length).toBeLessThanOrEqual(4);
         seen = Math.max(seen, b.length);
@@ -236,7 +239,7 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
 
   it('AC-FE-46 (RV-fe-1-06): the colours come from the entry alone: other colours in, other colours drawn', () => {
     const drawn = new Set<string>();
-    sweep((center, ph) => fireworks({ center, span: 0.05 }, ph, true, 0, ['a', 'b', 'c', 'd']).forEach((x) => drawn.add(x.colour)));
+    sweep((center, ph) => fireworks({ center, span: 0.05 }, ph, true, 0, ['a', 'b', 'c', 'd'], edge(center)).forEach((x) => drawn.add(x.colour)));
     expect([...drawn].every((c) => 'abcd'.includes(c)) && drawn.size > 1).toBe(true);
     expect(marketSource).not.toMatch(/#[0-9A-Fa-f]{6}/);
   });
@@ -244,12 +247,12 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   it('AC-FE-46: open and still under still; ring, open and fade on a 4 s cycle otherwise; cut step 10 turns them off', () => {
     const stages = new Set<string>();
     sweep((center, ph) => {
-      const s = fireworks({ center, span: 0.05 }, ph, true, 0, BURST);
+      const s = fireworks({ center, span: 0.05 }, ph, true, 0, BURST, edge(center));
       expect(s.every((x) => x.stage === 'open')).toBe(true);
-      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0, BURST));
-      expect(fireworks({ center, span: 0.05 }, ph, false, 10, BURST)).toEqual([]);
+      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0, BURST, edge(center)));
+      expect(fireworks({ center, span: 0.05 }, ph, false, 10, BURST, edge(center))).toEqual([]);
     });
-    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0, BURST).forEach((x) => stages.add(x.stage));
+    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0, BURST, edge(0.95)).forEach((x) => stages.add(x.stage));
     expect([...stages].sort()).toEqual(['fade', 'open', 'ring']);
   });
 
@@ -262,7 +265,7 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   });
 
   it('AC-FE-46: pure: the same output for the same inputs', () => {
-    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0, BURST)).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0, BURST)));
+    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0, BURST, edge(center, 0.08))).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0, BURST, edge(center, 0.08))));
   });
 });
 

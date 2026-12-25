@@ -240,9 +240,9 @@ describe('the Tết market at every clock (WI-20261223-03 FR-240 to FR-250)', ()
         expect([froms(edge - half * 1.01), froms(edge - half * 0.5), froms(edge + half * 0.5), froms(edge + half * 1.01)], `${clock} s at ${edge}`).toEqual([1, 2, 2, 1]);
       }
       let shown = 0;
-      course(clock, 400, (view) => {
+      course(clock, 400, (view, scroll) => {
         for (const phase of [0, 700, 1400, 2100, 2800, 3500]) {
-          const n = fireworks(view, phase, false, 0, ny.ornament!.burst).length;
+          const n = fireworks(view, phase, false, 0, ny.ornament!.burst, scroll).length;
           expect(n).toBeLessThanOrEqual(4);
           if (view.center < 0.8) expect(n).toBe(0);
           shown += n;

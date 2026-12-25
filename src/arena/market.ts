@@ -261,10 +261,10 @@ export interface Firework {
  * at most 4 in the 1,328 px view; r 12 to 20, the circle within y 50 to the roofline (113); a cell bursts only if its
  * circle stays 8 px clear of the panel and Top 10 boxes (FW_KEEP_OUT); each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
  * offset by a hash of the cell. `colours`: the entry's ornament.burst, their one source (A-763). `scroll`: the camera's
- * travel (TrackScroll), which a zoom does not change; without it, the view's own left edge. Under still every burst
+ * travel (TrackScroll), which a zoom does not change. Under still every burst
  * stands fully open in place. Cut step 10 turns them off.
  */
-export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: number, colours: Ornament['burst'], scroll?: number): Firework[] {
+export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: number, colours: Ornament['burst'], scroll: number): Firework[] {
   if (cutStep >= 10 || settingAt(view.center) !== 4) return [];
   const far = -planScenery(view, { x0: 0, y0: 48, w: W, h: 608 }, still, scroll).scroll * 0.25;
   const out: Firework[] = [];
