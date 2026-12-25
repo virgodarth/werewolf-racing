@@ -104,7 +104,7 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
 
   it('AC-FE-02: the location names of A-744 and the UI ornament colours; none under Normal and Christmas', () => {
     expect(ny.locNames).toEqual({ en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'], vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'] });
-    expect(ny.ornament).toEqual({ gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], dusk: '#2A1A5E' });
+    expect(ny.ornament).toEqual({ gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], dusk: '#2A1A5E' });
     for (const id of ['normal', 'christmas']) {
       const t = themeById(id)!;
       expect(PART_KEYS.some((k) => t.parts[k]), id).toBe(false);

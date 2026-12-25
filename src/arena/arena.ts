@@ -474,7 +474,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     if (tint) {
       for (let y = 48; y < 140; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - 48)) / 92).fillRect(0, y, W, 4); // design spec 2.1: 40% at 48 to 15% at 140
     }
-    const shown = fireworks(view, phaseMs, still, theme.cutStep);
+    const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst); // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
     for (const b of shown) {
       const n = b.stage === 'ring' ? 2 : 3;

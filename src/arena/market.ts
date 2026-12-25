@@ -4,7 +4,7 @@
 // (BR-15, BR-16, BR-50). A part switched off draws at rest (branches upright, awnings on frame 0, crowd on frame 0,
 // lanterns upright, sun and clouds fixed); sparkles switched off are not drawn. Still (reduced motion or the toggle)
 // draws every part at rest. arena.ts draws the result below the sprites, tags, chips and panels.
-import type { ThemeParts } from '../styles/themes';
+import type { Ornament, ThemeParts } from '../styles/themes';
 import type { View } from './camera';
 import { settingAt, type JourneyPlan } from './journey';
 import type { Anchors } from './layers';
@@ -248,7 +248,6 @@ export const FW_KEEP_OUT = [
   { x0: 491, y0: 52, x1: 789, y1: 116 },
   { x0: 1053, y0: 56, x1: 1269, y1: 300 },
 ] as const;
-const FW_COLOURS = ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'] as const;
 export interface Firework {
   x: number;
   y: number;
@@ -261,9 +260,9 @@ export interface Firework {
  * FR-285, design spec 2.1: bursts in the last setting only, on cells every 336 px of the far layer (parallax 0.25), so
  * at most 4 in the 1,328 px view; r 12 to 20, the circle within y 50 to the roofline (113); a cell bursts only if its
  * circle stays 8 px clear of the panel and Top 10 boxes (FW_KEEP_OUT); each cell's 4 s cycle (ring 0.3, open 0.6, fade 0.9, dark 2.2 s)
- * offset by a hash of the cell. Under still every burst stands fully open in place. Cut step 10 turns them off.
+ * offset by a hash of the cell. `colours`: the entry's ornament.burst, their one source (A-763). Under still every burst stands fully open in place. Cut step 10 turns them off.
  */
-export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: number): Firework[] {
+export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: number, colours: Ornament['burst']): Firework[] {
   if (cutStep >= 10 || settingAt(view.center) !== 4) return [];
   const far = -planScenery(view, { x0: 0, y0: 48, w: W, h: 608 }, still).scroll * 0.25;
   const out: Firework[] = [];
@@ -276,7 +275,7 @@ export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: 
     if (FW_KEEP_OUT.some(near)) continue;
     const t = mod(phaseMs + ((h >>> 11) % FW.cycle), FW.cycle);
     const stage = still ? 'open' : t < FW.ring ? 'ring' : t < FW.open ? 'open' : t < FW.fade ? 'fade' : null;
-    if (stage) out.push({ x, y, r, colour: FW_COLOURS[(h >>> 3) % 4]!, stage });
+    if (stage) out.push({ x, y, r, colour: colours[(h >>> 3) % 4]!, stage });
   }
   return out;
 }

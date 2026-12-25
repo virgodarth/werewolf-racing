@@ -73,7 +73,6 @@ export interface Ornament {
   gold: string;
   goldDark: string;
   peach: string;
-  peachDark: string;
   red: string;
   ivory: string;
   outline: string;
@@ -211,7 +210,7 @@ const NEW_YEAR: Theme = {
     vi: ['Chợ Tết', 'Chợ hoa', 'Bến sông', 'Làng quê', 'Phố đèn lồng'],
   },
   ornament: {
-    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', peachDark: '#F27A9A', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A',
+    gold: '#F4A93A', goldDark: '#E8902A', peach: '#FFADBD', red: '#E63946', ivory: '#FFF2D5', outline: '#603B32', chip: '#8E1F2A',
     burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'],
     dusk: '#2A1A5E',
   },

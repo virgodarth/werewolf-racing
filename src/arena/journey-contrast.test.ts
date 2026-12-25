@@ -150,7 +150,7 @@ describe('WI-20261223-02 New Year code colours (AC-FE-50, NFR-134, A-778)', () =
   const ny = THEMES.find((t) => t.ornament)!;
   const o = ny.ornament!;
   /** Every colour the New Year code draws: the track, lane lines and specks, the ornaments, the burst and fireworks, the dusk. */
-  const CODE = [ny.colors.road, ny.colors.roadDark, ny.colors.speck, ny.colors.laneLine, o.gold, o.goldDark, o.peach, o.peachDark, o.red, o.ivory, o.outline, o.chip, ...o.burst, o.dusk];
+  const CODE = [ny.colors.road, ny.colors.roadDark, ny.colors.speck, ny.colors.laneLine, o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, ...o.burst, o.dusk];
 
   it('AC-FE-50: the 92% tag plate or the 1 px rim reaches 3:1 against every New Year code colour', () => {
     for (const c of CODE) {

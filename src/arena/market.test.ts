@@ -6,6 +6,7 @@ import marketSource from './market.ts?raw';
 import { planJourney, settingAt } from './journey';
 
 const ALL = forcedOn(themeById('newyear')!).parts;
+const { burst: BURST } = themeById('newyear')!.ornament!;
 /** A dense fixture: more anchors of each kind than §4a allows, on a 900 px tile. */
 const anchors = {
   crowd: Array.from({ length: 20 }, (_, i) => ({ x: i * 45, y: 166 })),
@@ -204,7 +205,7 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
     let seen = 0;
     sweep((center, ph) => {
       for (const still of [false, true]) {
-        const b = fireworks({ center, span: 0.05 }, ph, still, 0);
+        const b = fireworks({ center, span: 0.05 }, ph, still, 0, BURST);
         if (settingAt(center) !== 4) expect(b, `${center}`).toEqual([]);
         expect(b.length).toBeLessThanOrEqual(4);
         seen = Math.max(seen, b.length);
@@ -213,22 +214,29 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
           expect(x.y + x.r).toBeLessThanOrEqual(113);
           expect(x.r >= 12 && x.r <= 20).toBe(true);
           for (const k of FW_KEEP_OUT) expect(Math.hypot(Math.max(k.x0 - x.x, 0, x.x - k.x1), Math.max(k.y0 - x.y, 0, x.y - k.y1))).toBeGreaterThanOrEqual(x.r + 8);
-          expect(['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5']).toContain(x.colour);
+          expect(BURST).toContain(x.colour);
         }
       }
     });
     expect(seen).toBeGreaterThanOrEqual(2); // the panel and Top 10 keep-outs leave 2 or 3 at 1280 px (design spec 2.1)
   });
 
+  it('AC-FE-46 (RV-fe-1-06): the colours come from the entry alone: other colours in, other colours drawn', () => {
+    const drawn = new Set<string>();
+    sweep((center, ph) => fireworks({ center, span: 0.05 }, ph, true, 0, ['a', 'b', 'c', 'd']).forEach((x) => drawn.add(x.colour)));
+    expect([...drawn].every((c) => 'abcd'.includes(c)) && drawn.size > 1).toBe(true);
+    expect(marketSource).not.toMatch(/#[0-9A-Fa-f]{6}/);
+  });
+
   it('AC-FE-46: open and still under still; ring, open and fade on a 4 s cycle otherwise; cut step 10 turns them off', () => {
     const stages = new Set<string>();
     sweep((center, ph) => {
-      const s = fireworks({ center, span: 0.05 }, ph, true, 0);
+      const s = fireworks({ center, span: 0.05 }, ph, true, 0, BURST);
       expect(s.every((x) => x.stage === 'open')).toBe(true);
-      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0));
-      expect(fireworks({ center, span: 0.05 }, ph, false, 10)).toEqual([]);
+      expect(s).toEqual(fireworks({ center, span: 0.05 }, ph + 1000, true, 0, BURST));
+      expect(fireworks({ center, span: 0.05 }, ph, false, 10, BURST)).toEqual([]);
     });
-    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0).forEach((x) => stages.add(x.stage));
+    for (let ph = 0; ph < 4000; ph += 100) fireworks({ center: 0.95, span: 0.05 }, ph, false, 0, BURST).forEach((x) => stages.add(x.stage));
     expect([...stages].sort()).toEqual(['fade', 'open', 'ring']);
   });
 
@@ -241,7 +249,7 @@ describe('finish fireworks and dusk (AC-FE-46, FR-285, NFR-139, A-755, A-763, A-
   });
 
   it('AC-FE-46: pure: the same output for the same inputs', () => {
-    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0)).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0)));
+    sweep((center, ph) => expect(fireworks({ center, span: 0.08 }, ph, false, 0, BURST)).toEqual(fireworks({ center, span: 0.08 }, ph, false, 0, BURST)));
   });
 });
 
