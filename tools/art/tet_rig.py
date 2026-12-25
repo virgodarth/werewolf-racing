@@ -409,7 +409,7 @@ class Fitter:
             t = tok if s == "f" else tok + "_sh"
             up, fo = self.main(f"arm_{s}"), self.main(f"fore_{s}")
             self.clone("outfit", f"arm_{s}", "sleeve-upper", t, up, grow=grow)
-            if short:
+            if short or not self.spec["outfit"].get("fore", True):  # `fore`: false leaves a role's own bracers bare
                 x0, y0, x1, y1 = box(up)
                 self.rect("outfit", f"arm_{s}", "sleeve-upper", cuff, self.z(up, f"arm_{s}") + .3, x0 - grow + .4, y1 - 2.8, x1 - x0 + 2 * grow - .8, 1.1)
                 continue

@@ -134,6 +134,12 @@ def _head_ref(c: Case) -> float:
     return b + (32 - a) * _scale(c)
 
 
+def _main(c: Case, bone: str) -> int:
+    own = [i for i, m in enumerate(c.p.meta) if m["bone"] == bone and not m["tet"] and not m["mount"]]
+    area = lambda i: (lambda b: (b[2] - b[0]) * (b[3] - b[1]))(c.p.rig.slots[i].geometry.bbox(np.eye(3)))  # noqa: E731
+    return max(own, key=area)
+
+
 def _kept(c: Case) -> dict[str, set[int]]:
     """What must stay recognisable: each prop, tail and worn bone, and each head shape above the eye line."""
     replaced = set((c.rig.get("data-tet-replaces") or "").split())
@@ -147,6 +153,10 @@ def _kept(c: Case) -> dict[str, set[int]]:
                 break
     skull = {i for i, m in enumerate(c.p.meta) if m["bone"] == "head" and not m["tet"] and not m["mount"]}
     out["head shapes"] = skull
+    for i, m in enumerate(c.p.meta):  # bracers, armbands, epaulettes, paint: what the arm wears besides its own main shape
+        if m["bone"] in ("arm_f", "arm_b", "fore_f", "fore_b") and not m["tet"] and not m["mount"] and "skin" not in m["cls"] \
+                and i != _main(c, m["bone"]):
+            out.setdefault("worn on the arm", set()).add(i)
     return out
 
 
@@ -165,7 +175,7 @@ def check_keep(c: Case) -> list[str]:
                 seen, left = seen + int(a.sum()), left + int((a & b).sum())
                 if a.sum() >= 6 and (a & b).sum() < KEEP * a.sum():
                     low.append(f"{i}")
-            if not seen:
+            if seen < 8:  # a piece the original itself hardly shows
                 continue
             c.sizes[f"{name} {clip}"] = round(left / seen, 2)
             if left < allow.get(name, [KEEP])[0] * seen:
