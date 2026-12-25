@@ -134,11 +134,11 @@ test.describe('still', () => {
 
 // RV-fe-1-01 (AC-FE-42): with only S1 listed the scenery stays opaque through every setting change, reduced motion off.
 // Under the still switch only the camera moves it, and the far sky hides the canvas, whose bare colour is #241B5E.
-test('blend: with only S1 listed no setting change lets the bare canvas through', async ({ page }) => {
+for (const clock of [30, 60]) test(`blend: at ${clock} s with only S1 listed no setting change lets the bare canvas through`, async ({ page }) => {
   test.setTimeout(120_000);
   await routeLayers(page);
   await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' }));
-  await openScene(page, '&theme=newyear&still=1', false);
+  await openScene(page, '&theme=newyear&still=1', false, clock);
   await sceneryDrawn(page);
   /** The mean blue less red over the sky band (stage y 52 to 90): negative in the sunset sky, +58 on the bare canvas. */
   const coldness = async (center: number) => {
@@ -156,9 +156,56 @@ test('blend: with only S1 listed no setting change lets the bare canvas through'
       return s / (d.length / 4);
     }, shot.toString('base64'));
   };
-  const plain = await coldness(0.1);
+  // the blends are 12% of the course wide at 60 s and 16% at 30 s (WI-20261223-03 FR-247)
+  const plain = await coldness(0.02);
   expect(plain).toBeLessThan(0);
-  for (const change of [0.2, 0.4, 0.6]) for (const d of [-0.018, -0.01, 0, 0.01, 0.018]) expect(Math.abs((await coldness(change + d)) - plain), `at ${change + d}`).toBeLessThan(15);
+  for (const change of [0.2, 0.4, 0.6]) for (const d of [-0.075, -0.05, -0.018, 0, 0.018, 0.05, 0.075]) expect(Math.abs((await coldness(change + d)) - plain), `at ${change + d}`).toBeLessThan(15);
+});
+
+// The market over a whole race once the course's length follows the clock (WI-20261223-03): the scenery stays New Year's,
+// the lion dance passes on the race clock, the finish show and the burst come at the end.
+for (const clock of [30, 60]) test(`course: a ${clock} s race through the market, start to finish`, async ({ page }) => {
+  test.setTimeout(180_000);
+  await routeLayers(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`arena.html?n=200&seed=1&clock=${clock}&lang=vi&theme=newyear`);
+  await sceneryDrawn(page);
+  const dir = process.env.EVIDENCE_DIR;
+  if (dir) mkdirSync(dir, { recursive: true });
+  const run = page.evaluate(
+    (ms) =>
+      new Promise<{ e: number; at: number; lion: number | null; fw: number; burst: number | null; s1: string; k: number }[]>((done) => {
+        const out: { e: number; at: number; lion: number | null; fw: number; burst: number | null; s1: string; k: number }[] = [];
+        const tick = () => {
+          const T = window.__arenaTest!;
+          const r = T.race();
+          const t = T.trace() as unknown as { view: { center: number }; k: number; at: number; layers: Record<string, { state: string }>; market: { lion: { x: number } | null; fireworks: number; burstFiredAtMs: number | null } };
+          if (r.state === 'RACING') out.push({ e: ms - r.remainingMs, at: t.view.center, lion: t.market.lion?.x ?? null, fw: t.market.fireworks, burst: t.market.burstFiredAtMs, s1: t.layers.s1!.state, k: t.k });
+          if (r.state === 'FINISHED' || r.state === 'WINNER_CELEBRATION') return done(out);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    clock * 1000,
+  );
+  if (dir) {
+    for (const [name, at] of [['start', 0.02], ['change', 0.2], ['finish', 0.97]] as const) {
+      await page.waitForFunction((c) => (window.__arenaTest!.trace() as { view: { center: number } }).view.center >= c, at, { timeout: 90_000, polling: 'raf' });
+      await page.screenshot({ path: join(dir, `course-${clock}s-${name}.png`) });
+    }
+  }
+  const f = await run;
+  expect(f.length).toBeGreaterThan(500);
+  expect(new Set(f.map((x) => x.s1))).toEqual(new Set(['approved']));
+  expect(f.at(-1)!.k).toBe(180 / clock);
+  // passes start at 8 + 40k s and last 10 s, inside the clock
+  const lion = f.filter((x) => x.lion !== null).map((x) => x.e);
+  expect(lion.length).toBeGreaterThan(100);
+  expect(lion.every((e) => (e >= 7_900 && e <= 18_100) || (clock === 60 && e >= 47_900 && e <= 58_100))).toBe(true);
+  // the finish show only in the last setting; the burst once the first runner is home
+  expect(f.filter((x) => x.fw > 0).length).toBeGreaterThan(50);
+  expect(f.filter((x) => x.fw > 0 && x.at < 0.8)).toEqual([]);
+  expect(f.at(-1)!.burst, 'the finish burst fired').not.toBeNull();
 });
 
 // RV-fe-1-03 (AC-FE-42, FR-277, A-830): on the Normal-scenery fallback the lion dance is seen, in front of the landscape.
