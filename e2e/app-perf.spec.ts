@@ -288,6 +288,7 @@ interface Frame {
 /** One harness race with every frame's time, race elapsed time and the market's state, RACING to FINISHED. */
 async function sampledRace(page: Page, query: string, clock: number): Promise<Frame[]> {
   await page.goto(`arena.html?n=200&clock=${clock}&lang=vi&theme=newyear&force=1${query}`);
+  await sceneryDrawn(page); // RV-cr-1-14: on minus off of a scenery that failed is 0, and passes
   await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
   return page.evaluate(
     (ms) =>
@@ -307,7 +308,7 @@ async function sampledRace(page: Page, query: string, clock: number): Promise<Fr
     clock * 1000,
   );
 }
-async function routeAll(page: Page): Promise<string> {
+async function routeAll(page: Page): Promise<LayerSource> {
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   if (PILOT_DIR) await indexOf(page, await routePilot(page, 'art/themes/newyear', pilotSets()));
   return routeLayers(page);
@@ -341,23 +342,24 @@ test('AC-FE-51 cost: each part on minus off (windowed for the lion dance, the bu
       const burstE = on30.filter((f) => f.burst !== null && f.burst < 1500).map((f) => f.e);
       const fwE = on30.filter((f) => f.fw > 0).map((f) => f.e);
       for (const [k, es] of [['lionDance', lionE], ['finishBurst', burstE], ['fireworks', fwE]] as const) {
-        if (!es.length) continue;
+        expect(es.length, `seed ${seed} rep ${i}: ${k} was drawn in the on race`).toBeGreaterThan(0);
         const [lo, hi] = [Math.min(...es), Math.max(...es)];
         const off = (await sampledRace(page, `${s}&off=${k}`, 30)).filter((f) => f.e >= lo && f.e <= hi);
         const onW = on30.filter((f) => (k === 'lionDance' ? f.lion : k === 'finishBurst' ? f.burst !== null && f.burst < 1500 : f.fw > 0));
-        if (off.length && onW.length) (cost[k] ??= []).push(median(onW.map((f) => f.dt)) - median(off.map((f) => f.dt)));
+        expect(off.length, `seed ${seed} rep ${i}: frames in ${k}'s window with it off`).toBeGreaterThan(0);
+        (cost[k] ??= []).push(median(onW.map((f) => f.dt)) - median(off.map((f) => f.dt)));
       }
     }
   }
   const t = median(total);
   for (const k of Object.keys(BUDGET)) {
-    const c = cost[k] ? median(cost[k]) : NaN;
+    expect(cost[k]?.length ?? 0, `${k}: samples`).toBe(SEEDS.length * (WINDOWED.has(k) ? reps : 1));
+    const c = median(cost[k]!);
     const flag = c > BUDGET[k]! + 0.3 ? 'FLAG: over its line by more than 0.3 ms' : '';
-    rows.push(`| ${k} | ${Number.isNaN(c) ? 'not measured' : c.toFixed(3)} | ${BUDGET[k]} | ${cost[k]?.length ?? 0} | ${flag} |`);
+    rows.push(`| ${k} | ${c.toFixed(3)} | ${BUDGET[k]} | ${cost[k]!.length} | ${flag} |`);
   }
-  const sha = execSync('git rev-parse --short HEAD').toString().trim();
   writeSection('Cost (NFR-135)', [
-    `Commit \`${sha}\`, ${new Date().toISOString().slice(0, 10)}, ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome'} uncapped (--disable-gpu-vsync --disable-frame-rate-limit), 1920 x 1080, the harness page, 200 runners, every New Year switch on (force=1). Machine: ${cpus()[0]?.model ?? 'unknown'}. Layers: ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}. Pilot sets: ${PILOT_DIR ?? 'none'}. Per part: the median frame time with every switch on minus the same seed with that switch off (60 s races, seeds 1 to 3); the lion dance, the burst and the fireworks over their active windows in ${reps} 30 s races per seed. uiIn is CSS on the app page and draws nothing in the harness, so its line reads near 0 here.`,
+    `Commit ${commitText()}, ${new Date().toISOString().slice(0, 10)}, ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome'} uncapped (--disable-gpu-vsync --disable-frame-rate-limit), 1920 x 1080, the harness page, 200 runners, every New Year switch on (force=1). Machine: ${cpus()[0]?.model ?? 'unknown'}. Layers: ${sourceText(layers)}. Pilot sets: ${PILOT_DIR ?? 'none'}. Per part: the median frame time with every switch on minus the same seed with that switch off (60 s races, seeds 1 to 3); the lion dance, the burst and the fireworks over their active windows in ${reps} 30 s races per seed. uiIn is CSS on the app page and draws nothing in the harness, so its line reads near 0 here.`,
     '',
     '| Part | Median cost (ms) | Line (ms) | Samples | Flag |',
     '|---|---|---|---|---|',
@@ -390,6 +392,7 @@ test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and the longest p
   for (const clock of clocks) {
     for (const seed of clock === 60 ? SEEDS.slice(0, process.env.PERF_SEEDS ? undefined : 1) : [1]) {
       await page.goto(`arena.html?n=200&seed=${seed}&clock=${clock}&lang=vi&theme=newyear&force=1&marks=1`);
+      await sceneryDrawn(page);
       await page.waitForFunction(() => window.__arenaTest?.race().state === 'RACING', null, { timeout: 120_000, polling: 100 });
       const t0 = await page.evaluate(() => performance.now());
       await page.waitForFunction(() => window.__arenaTest!.race().state !== 'RACING', null, { timeout: (clock + 60) * 1000, polling: 1000 });
@@ -410,7 +413,7 @@ test('AC-FE-51 decode: 0 long tasks of 50 ms or more in a 60 s and the longest p
     }
   }
   writeSection('Decode and upload long tasks (NFR-132)', [
-    `Commit \`${execSync('git rev-parse --short HEAD').toString().trim()}\`; ${process.env.PERF_HEADLESS ? 'HEADLESS (software rendering, a search run, not evidence)' : 'headed, GPU on'}; the harness page, 200 runners, every switch on, layers ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}; pilot sets ${PILOT_DIR ?? 'none'}. Every main-thread long task of 50 ms or more during RACING is counted (a long task cannot be attributed to decode alone, so this is the stricter count). Marks (harness marks=1): decode start and end, strip, layer and sheet texture creation, setting changes, the lead banner.`,
+    `Commit ${commitText()}; ${process.env.PERF_HEADLESS ? 'HEADLESS (software rendering, a search run, not evidence)' : 'headed, GPU on'}; the harness page, 200 runners, every switch on, layers ${sourceText(layers)}; pilot sets ${PILOT_DIR ?? 'none'}. Every main-thread long task of 50 ms or more during RACING is counted (a long task cannot be attributed to decode alone, so this is the stricter count). Marks (harness marks=1): decode start and end, strip, layer and sheet texture creation, setting changes, the lead banner.`,
     '',
     '| Race | Seed | Long tasks ≥ 50 ms | Durations (ms) |',
     '|---|---|---|---|',
@@ -431,16 +434,18 @@ test('AC-FE-51 memory: resident layer and sheet texture bytes at the bridge and 
   let worst = 0;
   for (const seed of SEEDS) {
     await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=newyear&force=1`);
+    await sceneryDrawn(page);
     for (const [name, at] of [['bridge', 0.5], ['finish', 0.99]] as const) {
       await page.waitForFunction((p) => Math.max(...(window.__arenaTest?.race().positions ?? [0])) >= p, at, { timeout: 120_000, polling: 'raf' });
       const t = await page.evaluate(() => window.__arenaTest!.trace() as { layerBytes: number });
       const stats = await page.evaluate(() => window.__arenaTest!.stats() as { peakTextureBytes: number });
+      expect(t.layerBytes, `seed ${seed} ${name}: layers and sheets resident`).toBeGreaterThan(1_000_000);
       worst = Math.max(worst, t.layerBytes);
       rows.push(`| ${seed} | ${name} | ${(t.layerBytes / 1e6).toFixed(1)} | ${(stats.peakTextureBytes / 1e6).toFixed(1)} |`);
     }
   }
   writeSection('Texture memory (NFR-131)', [
-    `Commit \`${execSync('git rev-parse --short HEAD').toString().trim()}\`; layers ${layers === 'LAYER_DIR' ? process.env.LAYER_DIR : 'stand-ins'}; pilot sets ${PILOT_DIR ?? 'none'}. Layer and sheet bytes: decoded bitmaps resident (width x height x 4). Peak textures: every GPU texture so far, strips included (the ruling of 24 Dec: reported for Virgo, no total limit).`,
+    `Commit ${commitText()}; layers ${sourceText(layers)}; pilot sets ${PILOT_DIR ?? 'none'}. Layer and sheet bytes: decoded bitmaps resident (width x height x 4). Peak textures: every GPU texture so far, strips included (the ruling of 24 Dec: reported for Virgo, no total limit).`,
     '',
     '| Seed | Where | Layers and sheets (MB) | Peak textures, all (MB) |',
     '|---|---|---|---|',
