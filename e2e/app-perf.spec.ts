@@ -6,7 +6,7 @@ import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execSync } from 'node:child_process';
 import { flowIs, names, openApp, startButton, toReady } from './app-helpers';
-import { routeLayers } from './layer-fixture';
+import { routeLayers, sceneryDrawn, sourceText, type LayerSource } from './layer-fixture';
 import { audioLoaded, audioState } from './audio-helpers';
 
 /** PERF_SEEDS=1,2 narrows the seeds for a smoke run; the evidence runs use 1 to 3. */
@@ -17,7 +17,7 @@ const REPORT = resolve(process.cwd(), process.env.PERF_REPORT ?? 'docs/delivery/
 const [ITEM, AC, NFR] = !process.env.PERF_REPORT
   ? ['WI-20261204-05', 'AC-FE-18', 'NFR-01']
   : process.env.PERF_REPORT.includes('WI-20261223-02')
-    ? ['WI-20261223-02', process.env.PILOT_FILL ? 'AC-FE-19' : 'AC-FE-11', 'NFR-102']
+    ? ['WI-20261223-02', /frame-rate-m\d/.test(process.env.PERF_REPORT) ? 'AC-FE-19' : 'AC-FE-11', 'NFR-102'] // m1, m2: the merge runs
     : process.env.PERF_REPORT.includes('WI-20261223-01')
       ? ['WI-20261223-01', 'AC-FE-14 a', 'NFR-89'] // Christmas, the default, with every part its entry has on
       : ['WI-20261222-01', 'AC-FE-13', 'NFR-79'];
@@ -65,15 +65,35 @@ const indexOf = (page: Page, ids: string[]) =>
 interface Run {
   name: string;
   theme: string | undefined;
+  /** New Year strips its page must get: every role's four, some (a pilot folder), or none (its index routed to []). */
+  strips?: 'all' | 'some' | 'none';
   setup(page: Page): Promise<void>;
 }
 const RUNS: Run[] = !PILOT_DIR
-  ? [{ name: 'as shipped', theme: PERF_THEME, setup: async () => {} }]
+  ? [{ name: 'as shipped', theme: PERF_THEME, strips: 'all', setup: async () => {} }]
   : [
-      { name: 'pilot strips, New Year landscape', theme: 'newyear', setup: async (page) => { await indexOf(page, await routePilot(page, 'art/themes/newyear', pilotSets())); } },
+      { name: 'pilot strips, New Year landscape', theme: 'newyear', strips: 'some', setup: async (page) => { await indexOf(page, await routePilot(page, 'art/themes/newyear', pilotSets())); } },
       { name: 'pilot strips, Normal landscape', theme: 'normal', setup: async (page) => { await routePilot(page, 'art/sprites', pilotSets()); } },
-      { name: 'Normal strips, New Year landscape', theme: 'newyear', setup: async (page) => indexOf(page, []) },
+      { name: 'Normal strips, New Year landscape', theme: 'newyear', strips: 'none', setup: async (page) => indexOf(page, []) },
     ];
+
+/** The commit a report was measured at, and whether the built sources or art had uncommitted changes. */
+const commitText = (): string => {
+  const dirty = execSync('git status --porcelain -- src public index.html arena.html vite.config.ts').toString().trim();
+  return `\`${execSync('git rev-parse --short HEAD').toString().trim()}\`${dirty ? ' (DIRTY: uncommitted changes under src or public)' : ' (clean)'}`;
+};
+/** RV-cr-1-13: the New Year files a page got an ok answer for, since the last clear(). */
+function newYearFiles(page: Page): { strips: Set<string>; scene: Set<string>; clear(): void } {
+  const strips = new Set<string>();
+  const scene = new Set<string>();
+  page.on('response', (r) => {
+    const rel = new URL(r.url()).pathname.split('/art/themes/newyear/')[1];
+    if (!rel || !r.ok()) return;
+    if (/^(bg|anim)\/.*\.webp$/.test(rel)) scene.add(rel);
+    else if (/^[VWIN]\d{3}\/(idle|run|victory|defeat)\.webp$/.test(rel)) strips.add(rel);
+  });
+  return { strips, scene, clear: () => (strips.clear(), scene.clear()) };
+}
 
 test.skip(!process.env.PERF, 'PERF=1 only: headed Chrome with the GPU on the reference Mac');
 /**
@@ -108,7 +128,7 @@ async function displayHz(page: Page): Promise<number> {
 
 /**
  * AC-FE-11 (FR-221, FR-283, A-793, A-806): the harness page `arena.html?n=200&theme=newyear&force=1`, layers and sheets from
- * LAYER_DIR (FE/art's staged S1 drafts; stand-ins without it, named in the report), the 8 pilot sets round-robin: the
+ * the placed art (LAYER_DIR when set; named in the report), the 8 pilot sets round-robin: the
  * full run, New Year strips over the Normal scenery (bg/index.json routed to []), Normal strips over the New Year layers.
  */
 test('AC-FE-11 pilot v2: 3 seeded 200-runner 60 s races per run on the harness page, median ≥ 55 fps and 1% low ≥ 45 fps each', async ({ page }) => {
@@ -125,22 +145,21 @@ test('AC-FE-11 pilot v2: 3 seeded 200-runner 60 s races per run on the harness p
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     const layers = await run.setup(page);
     await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=newyear&force=1`);
+    if (layers !== 'none') await sceneryDrawn(page);
     await page.waitForFunction(() => !!(window as unknown as { __arenaPerf?: unknown }).__arenaPerf, null, { timeout: 150_000, polling: 1000 });
     const r = await page.evaluate(() => (window as unknown as { __arenaPerf: { medianFps: number; low1Fps: number; peakTextureBytes: number } }).__arenaPerf);
     rows.push({ run: run.name, seed, median: r.medianFps, low1: r.low1Fps, textures: r.peakTextureBytes, layers });
   }
   const pass = rows.every((r) => r.median >= 55 && r.low1 >= 45);
-  const sha = execSync('git rev-parse --short HEAD').toString().trim();
-  const dirty = execSync('git status --porcelain -- src').toString().trim() ? ' (with uncommitted src changes)' : '';
   mkdirSync(join(REPORT, '..'), { recursive: true });
   writeFileSync(
     REPORT,
     [
       '# Pilot frame rate, v2 (WI-20261223-02, AC-FE-11, NFR-102)',
       '',
-      `Written by \`e2e/app-perf.spec.ts\` (PERF=1 PERF_FORCE=1) on ${new Date().toISOString().slice(0, 10)} at commit \`${sha}\`${dirty}: ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome, GPU on'}, 1920 x 1080, ${UNCAPPED ? 'uncapped (--disable-gpu-vsync --disable-frame-rate-limit)' : 'at the display rate'}; the harness page with every New Year switch on (\`force=1\`), 200 runners, the 60 s clock. Display rate measured: ${hz.toFixed(1)} Hz. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames recorded by the harness from RACING to FINISHED.`,
+      `Written by \`e2e/app-perf.spec.ts\` (PERF=1 PERF_FORCE=1) on ${new Date().toISOString().slice(0, 10)} at commit ${commitText()}: ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome, GPU on'}, 1920 x 1080, ${UNCAPPED ? 'uncapped (--disable-gpu-vsync --disable-frame-rate-limit)' : 'at the display rate'}; the harness page with every New Year switch on (\`force=1\`), 200 runners, the 60 s clock. Display rate measured: ${hz.toFixed(1)} Hz. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames recorded by the harness from RACING to FINISHED.`,
       '',
-      `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\` (${pilotSets().length} sets: ${pilotSets().length === 8 ? 'round-robin to the 195 roles, A-690' : 'each role with a staged set from it, normal strips for the rest'})` : 'none (Normal strips)'}. Layers: ${process.env.LAYER_DIR ? `\`${process.env.LAYER_DIR}\`` : 'none staged'} (the Layers column says what each run drew: LAYER_DIR, stand-ins or none). Cut step applied (FR-283): 0.`,
+      `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\` (${pilotSets().length} sets: ${pilotSets().length === 8 ? 'round-robin to the 195 roles, A-690' : 'each role with a staged set from it, normal strips for the rest'})` : 'none (Normal strips)'}. The Layers column says what each run drew: placed, LAYER_DIR, stand-ins or none; S1 was checked as drawn before each race that has layers. Cut step applied (FR-283): 0.`,
       '',
       '| Run | Seed | Layers | Median fps | 1% low fps | Peak textures (MB) |',
       '|---|---|---|---|---|---|',
@@ -172,14 +191,34 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
     requestAnimationFrame(tick);
   });
   test.setTimeout(600_000 * RUNS.length);
-  const rows: { run: string; seed: number; frames: number; median: number; low1: number; sound: string; theme: string }[] = [];
+  const hz = await displayHz(page);
+  const got = newYearFiles(page);
+  const rows: { art: string; run: string; seed: number; frames: number; median: number; low1: number; sound: string; theme: string }[] = [];
   for (const run of RUNS) for (const seed of SEEDS) {
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await run.setup(page);
+    got.clear();
     await openApp(page, `?seed=${seed}`);
     await audioLoaded(page);
     if (run.theme) await page.locator('#setup-theme').selectOption(run.theme);
     const theme = await page.locator('#setup-theme').inputValue();
+    // RV-cr-1-13: the race is measured only on the art its report names; a file that failed would fall back to Normal's
+    await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', theme, { timeout: 60_000 });
+    let art = '-';
+    if (theme === 'newyear') {
+      await expect.poll(() => got.scene.size, { message: 'New Year layers and sheets answered', timeout: 30_000 }).toBeGreaterThanOrEqual(6);
+      await page.waitForTimeout(3_000); // past the 2 s retry, after which a failed file shows its notice
+      await expect(page.getByTestId('theme-notice')).toHaveCount(0);
+      await expect(page.getByTestId('scenery-notice')).toHaveCount(0);
+      const bg = [...got.scene].filter((f) => f.startsWith('bg/')).length;
+      const anim = got.scene.size - bg;
+      expect(bg, 'image layers answered ok').toBeGreaterThanOrEqual(5);
+      expect(anim, 'animation sheets answered ok').toBeGreaterThan(0);
+      if (run.strips === 'all') expect(got.strips.size, 'New Year strips answered ok').toBe(ROLE_IDS.length * 4);
+      else if (run.strips === 'none') expect(got.strips.size).toBe(0);
+      else expect(got.strips.size).toBeGreaterThan(0);
+      art = `${got.strips.size} strips, ${bg} layers, ${anim} sheets`;
+    }
     await toReady(page, names(200), 60);
     await startButton(page).click();
     await flowIs(page, 'Racing', 15_000);
@@ -196,7 +235,7 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
     const dts = ts.slice(1).map((t, i) => t - ts[i]!).sort((a, b) => a - b);
     const median = 1000 / dts[Math.floor(dts.length / 2)]!;
     const low1 = 1000 / dts[Math.min(dts.length - 1, Math.floor(dts.length * 0.99))]!;
-    rows.push({ run: run.name, seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}`, theme });
+    rows.push({ run: run.name, seed, frames: dts.length, median, low1, sound: `${s.context_state}, muted ${s.muted}, bed ${s.bed}`, theme, art });
   }
   const pass = rows.every((r) => r.median >= 55 && r.low1 >= 45);
   mkdirSync(join(REPORT, '..'), { recursive: true });
@@ -205,12 +244,12 @@ test('TC-17 NFR-01 with sound on: 3 seeded 200-runner races at 60 s, median ≥ 
     [
       `# Frame rate with sound on, desktop (${ITEM}, ${AC}, ${NFR})`,
       '',
-      `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)}: headed Chrome, GPU on, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
-      ...(ITEM === 'WI-20261223-02' ? ['', `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\`, served round-robin to the 195 roles (A-690)` : 'none (the shipped folder)'}.`] : []),
+      `Written by \`e2e/app-perf.spec.ts\` (PERF=1) on ${new Date().toISOString().slice(0, 10)} at commit ${commitText()}: ${process.env.PERF_HEADLESS ? 'HEADLESS smoke run (software rendering, not evidence)' : 'headed Chrome, GPU on'}, display rate measured ${hz.toFixed(1)} Hz, 1920x1080, the app page, 200 runners at the 60 s preset, sound on. Machine: ${cpus()[0]?.model ?? 'unknown'}. Frames sampled by a test-only requestAnimationFrame counter from Racing to Finishing.`,
+      ...(ITEM === 'WI-20261223-02' ? ['', `Pilot sets: ${PILOT_DIR ? `\`${PILOT_DIR}\`, ${pilotSets().length === 8 ? 'round-robin to the 195 roles (A-690)' : 'each role with a set there from it, normal strips for the rest'}` : 'none (the shipped folder)'}. New Year art: the files the page got an ok answer for before Start; data-strips-ready was the theme and no notice showed.`] : []),
       '',
-      '| Run | Seed | Theme | Frames | Median fps | 1% low fps | Audio state at GO |',
-      '|---|---|---|---|---|---|---|',
-      ...rows.map((r) => `| ${r.run} | ${r.seed} | ${r.theme} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
+      '| Run | Seed | Theme | New Year art | Frames | Median fps | 1% low fps | Audio state at GO |',
+      '|---|---|---|---|---|---|---|---|',
+      ...rows.map((r) => `| ${r.run} | ${r.seed} | ${r.theme} | ${r.art} | ${r.frames} | ${r.median.toFixed(1)} | ${r.low1.toFixed(1)} | ${r.sound} |`),
       '',
       'Gate: each race median ≥ 55 fps and 1% low ≥ 45 fps.',
       '',
