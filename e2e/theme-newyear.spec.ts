@@ -132,6 +132,35 @@ test.describe('still', () => {
   }
 });
 
+// RV-fe-1-01 (AC-FE-42): with only S1 listed the scenery stays opaque through every setting change, reduced motion off.
+// Under the still switch only the camera moves it, and the far sky hides the canvas, whose bare colour is #241B5E.
+test('blend: with only S1 listed no setting change lets the bare canvas through', async ({ page }) => {
+  test.setTimeout(120_000);
+  await routeLayers(page);
+  await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' }));
+  await openScene(page, '&theme=newyear&still=1', false);
+  await sceneryDrawn(page);
+  /** The mean blue less red over the sky band (stage y 52 to 90): negative in the sunset sky, +58 on the bare canvas. */
+  const coldness = async (center: number) => {
+    const shot = await captureView(page, center);
+    return page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+      c.drawImage(img, 0, 0);
+      const k = img.height / 720;
+      const d = c.getImageData(0, Math.round(52 * k), img.width, Math.round(38 * k)).data;
+      let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += d[i + 2]! - d[i]!;
+      return s / (d.length / 4);
+    }, shot.toString('base64'));
+  };
+  const plain = await coldness(0.1);
+  expect(plain).toBeLessThan(0);
+  for (const change of [0.2, 0.4, 0.6]) for (const d of [-0.018, -0.01, 0, 0.01, 0.018]) expect(Math.abs((await coldness(change + d)) - plain), `at ${change + d}`).toBeLessThan(15);
+});
+
 // RV-fe-1-03 (AC-FE-42, FR-277, A-830): on the Normal-scenery fallback the lion dance is seen, in front of the landscape.
 // Under the still switch the troupe stands at the finish - 520, so two runs differ only by it.
 test('lion-fallback: with S1 failed the lion dance is drawn over the Normal scenery, and only there', async ({ page }) => {
