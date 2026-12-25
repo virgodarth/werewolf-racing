@@ -9,7 +9,7 @@ import { app, flowIs, names, openApp, startButton, toReady } from './app-helpers
 import { routeLayers, sceneryDrawn, sourceText, type LayerSource } from './layer-fixture';
 import { audioLoaded, audioState } from './audio-helpers';
 
-// WI-20261223-03: PERF_SEEDS=1 runs one race (Virgo, 2026-12-25: one race is enough at 600 s).
+// WI-20261223-03: PERF_SEEDS is a comma-separated list of seeds; PERF_SEEDS=1 runs seed 1 only (Virgo, 2026-12-25: one race is enough at 600 s).
 const SEEDS = (process.env.PERF_SEEDS ?? '1,2,3').split(',').map(Number);
 // WI-20261223-03 AC-FE-11 (NFR-122): PERF_CLOCK picks the preset (default 60); 30 and 600 s for the same-speed item.
 const CLOCK = Number(process.env.PERF_CLOCK ?? 60);

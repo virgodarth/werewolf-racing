@@ -14,9 +14,9 @@ const CADENCE: Omit<RunOptions, 'extraCalls'>[] = [
   { gapMs: 16, stall: { fromRaceMs: 5000, ms: 8000 } },
 ];
 
-// WI-20261210-01 AC-FE-08 a: the six presets with pacing, each race run on to FINISHED (NFR-04).
+// WI-20261210-01 AC-FE-08 a: the seven presets with pacing, each race run on to FINISHED (NFR-04).
 describe('one winner and P places (AC-FE-08 a, NFR-04)', () => {
-  it('10,000 seeded races over 1 to 200 runners and the six presets emit one winner and P places (TC-10)', () => {
+  it('10,000 seeded races over 1 to 200 runners and the seven presets emit one winner and P places (TC-10)', () => {
     const t0 = performance.now();
     let timeouts = 0;
     for (let i = 0; i < RACES; i++) {
