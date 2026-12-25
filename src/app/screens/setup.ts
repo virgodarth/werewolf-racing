@@ -30,7 +30,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const panel = el('div', 'panel-error');
   panel.setAttribute('role', 'alert');
 
-  // FR-01, FR-54: the clock is a radiogroup of the six presets; the selected one has a check icon, not colour alone.
+  // FR-01, FR-54: the clock is a radiogroup of the seven presets; the selected one has a check icon, not colour alone.
   const clockLabel = texts.bind(el('p', 'field-label'), 'clock_label');
   clockLabel.id = 'setup-clock-label';
   const clock = el('div', 'presets');
@@ -43,7 +43,11 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     b.dataset.value = String(v);
     const tick = el('span', 'preset-tick', '✓');
     tick.setAttribute('aria-hidden', 'true');
-    b.append(tick, texts.bind(el('span'), 'preset', () => ({ t: v })));
+    // WI-20261223-03 FR-244: the 600 s button reads "Marathon · 10:00" and is spoken "Marathon, 10 minutes"
+    if (v === 600) {
+      b.append(tick, texts.bind(el('span'), 'preset_marathon'));
+      texts.bind(b, 'preset_marathon_name', undefined, 'aria-label');
+    } else b.append(tick, texts.bind(el('span'), 'preset', () => ({ t: v })));
     return b;
   });
   clock.append(...presets);

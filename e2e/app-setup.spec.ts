@@ -241,10 +241,10 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
     await expect(screen(page, 'setup').getByText(/original unofficial roster/)).toBeVisible();
   });
 
-  test('(b, c) six presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s', async ({ page }) => {
+  test('(b, c) seven presets, 60 s selected with a check; the window reads 51 to 57, then 153 to 171 at 180 s, then the Marathon 510 to 570', async ({ page }) => {
     await openApp(page);
     const group = page.getByRole('radiogroup', { name: 'Đồng hồ cuộc đua' });
-    await expect(group.getByRole('radio')).toHaveCount(6);
+    await expect(group.getByRole('radio')).toHaveCount(7);
     await expect(presetRadio(page, 60)).toHaveAttribute('aria-checked', 'true');
     await expect(presetRadio(page, 60).locator('.preset-tick')).toBeVisible();
     const win = page.getByTestId('preset-window');
@@ -256,6 +256,13 @@ test.describe('AC-FE-18: Rules card and clock presets', () => {
     await page.keyboard.press('ArrowRight');
     await expect(presetRadio(page, 300)).toHaveAttribute('aria-checked', 'true');
     await expect(presetRadio(page, 300)).toBeFocused();
+    // WI-20261223-03 AC-FE-06 (FR-243, FR-244, FR-248): the seventh preset is the Marathon, last in the group
+    await page.keyboard.press('ArrowRight');
+    const marathon = presetRadio(page, 600);
+    await expect(marathon).toHaveAttribute('aria-checked', 'true');
+    await expect(marathon).toBeFocused();
+    await expect(marathon).toHaveText(/Marathon · 10:00/);
+    await expect(win).toHaveText('Người về đích đầu tiên dự kiến sau 510 đến 570 giây');
   });
 
   test('(e) no control for pacing or prize places; the fixed-rules line says so', async ({ page }) => {

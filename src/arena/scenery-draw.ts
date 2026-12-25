@@ -8,7 +8,7 @@ import { normalTheme, type Theme } from '../styles/themes';
 import { BANNER_W, dressArch, drawBackProps, drawBanner, drawBigTree, drawEveSky, drawForeProps, drawFlakes, drawLights, drawSleigh, drawStars, drawTrees, sleighAt, SLEIGH_H, SLEIGH_W, type Geo } from './decor';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, ROWS } from './draw';
-import { screenX, worldAt, type View } from './camera';
+import { courseK, screenX, worldAt, type View } from './camera';
 import { planJourney, settingAt, type JourneyPlan, type Setting } from './journey';
 import { ditherSpecks, type FinishLook, planScenery, SCENERY_PX, type SceneryPlan } from './scenery';
 
@@ -564,7 +564,8 @@ export function drawScenery(
   const part = (k: keyof Theme['parts']) => theme.parts[k] && D !== null;
   WIN = part('eveSky') ? hex(D!.window) : null;
   const p = planScenery(view, AREA, reduced, travel);
-  const plan = planJourney(view, reduced);
+  const k = clockSeconds > 0 ? courseK(clockSeconds) : 1; // WI-20261223-03: blends and snow drift at the 180 s screen rate
+  const plan = planJourney(view, reduced, k);
   // decision 36 (v6): under reduced motion a blend is a cut at its 0.5 point, not a wipe
   const w = plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w;
   g.clear();
@@ -683,6 +684,6 @@ export function drawScenery(
       g.fillStyle(i % 2 ? COLOR.plate : COLOR.white).fillRect(p.finishX, y, px, px);
     }
   }
-  if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!); // FR-185: last, below the sprites and tags
+  if (on('snow')) drawFlakes(g, view, phaseMs, reduced, GEO, D!, k); // FR-185: last, below the sprites and tags
   return { markers: p.markers, plan, arches, banners, sleigh: sleighPos && { x: sleighPos.x, y: sleighPos.y, width: SLEIGH_W, height: SLEIGH_H } };
 }

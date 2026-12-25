@@ -6,8 +6,8 @@ import { normalTheme, THEMES, type Theme } from '../styles/themes';
 import optionsSource from './options.ts?raw';
 
 describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
-  it('defaults: 60 s and the Rules card on; six presets', () => {
-    expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300]);
+  it('defaults: 60 s and the Rules card on; seven presets, the Marathon last (WI-20261223-03 AC-FE-06)', () => {
+    expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300, 600]);
     expect(DEFAULT_CLOCK).toBe(60);
     expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0], theme: 'christmas' });
   });
@@ -28,6 +28,13 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     const o = createOptions();
     o.set({ clockSeconds: 45 });
     expect(o.get().clockSeconds).toBe(60);
+    for (const c of [22, 450, 900]) {
+      o.set({ clockSeconds: c });
+      expect(o.get().clockSeconds, `${c} s`).toBe(60);
+    }
+    o.set({ clockSeconds: 600 }); // AC-FE-06: the Marathon is a preset
+    expect(o.get().clockSeconds).toBe(600);
+    o.set({ clockSeconds: 60 });
     expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'showRules', 'theme', 'tune']);
   });
 

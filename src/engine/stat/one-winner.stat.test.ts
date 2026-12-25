@@ -22,7 +22,7 @@ describe('one winner and P places (AC-FE-08 a, NFR-04)', () => {
     for (let i = 0; i < RACES; i++) {
       const runners = 1 + ((i * 37) % 200);
       const slowed = i % 4 === 3;
-      const clockSeconds = PRESET_SECONDS[i % 6] as number;
+      const clockSeconds = PRESET_SECONDS[i % 7] as number;
       // A slowed game (base 4 x clock) cannot cross before 3.2 x clock, so it must end at T with timeout picks.
       const game = slowed ? createTestGame(ROSTER, { baseCrossSeconds: clockSeconds * 4 }) : createGame(ROSTER);
       toReady(game, { names: makeNames(runners), clockSeconds, seed: SEED_BASE + i });

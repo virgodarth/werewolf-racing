@@ -13,7 +13,9 @@ const shot = async (page: Page, name: string) => {
 
 async function open(page: Page, lang: 'vi' | 'en' = 'vi', reduced = false): Promise<void> {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-  await page.goto(`arena.html?n=40&seed=7&clock=60&lang=${lang}&hold=1`);
+  // WI-20261223-03 Q-16: the view checks run at 180 s, where k = 1 keeps the 4% blends and the version 5 span they
+  // encode; at 60 s the blend is 12% wide (k = 3), so S3 at 45% would sit inside it
+  await page.goto(`arena.html?n=40&seed=7&clock=180&lang=${lang}&hold=1`);
   await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
 }
 async function viewAt(page: Page, center: number): Promise<Plan> {

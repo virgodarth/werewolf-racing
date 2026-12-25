@@ -21,7 +21,9 @@ export async function openApp(page: Page, query = '', roster = 'ok', rules: 'con
 }
 
 export const continueRules = (page: Page) => page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
-export const presetRadio = (page: Page, seconds: number) => page.getByRole('radio', { name: new RegExp(`^✓? ?${seconds} s$`) });
+/** A clock preset by its seconds; 600 s is the Marathon, named "Marathon, 10 minutes" / "Marathon, 10 phút" (WI-20261223-03 FR-244). */
+export const presetRadio = (page: Page, seconds: number) =>
+  page.getByRole('radio', { name: seconds === 600 ? /^Marathon, 10 (minutes|phút)$/ : new RegExp(`^✓? ?${seconds} s$`) });
 
 export const names = (n: number, prefix = 'Người chạy') => Array.from({ length: n }, (_, i) => `${prefix} ${String(i + 1).padStart(3, '0')}`);
 
