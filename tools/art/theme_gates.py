@@ -34,7 +34,7 @@ New Year (WI-20261223-02, --theme newyear before the mode):
                                 area of MIN_VISIBLE (30) px or more at 64 px; a row with under 2 parts has the Item
   --check-ears <dir> [--ears ears.md]
                                 Virgo 2026-12-25, "don't hide ears": every ear ears.md lists shows at least 90% of its
-                                pixels over the 40 frames; a wolf, or a role described with ears, needs a row
+                                pixels over the 40 frames, and its top half stands clear of the hat in idle and run; a wolf, or a role described with ears, needs a row
   --celebrate-list <dir> [--verify] [--gates gates.md]
                                 writes <dir>/celebrate.json from the celebrate gate rows ("celebrate N"); --verify compares
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
@@ -101,6 +101,8 @@ WORN = frozenset("""tail tailf tail_b tail_f ear hair ponytail braid curls bun w
     rags hem shirttail sash bandana tatter strip shardcape fringe collar""".split())
 CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b", "thigh_f", "shin_f", "foot_f",
                   "thigh_b", "shin_b", "foot_b"))
+EAR_TOUCH = 1  # px of kit that may touch an ear's top half in one frame: the band's line in the notch between two ears. The
+# first W100, whose crown stood behind both ears, had 2 or 3 in almost every frame
 EAR_MIN = 0.90  # share of each ear's own pixels that must show over the 40 frames
 MIN_SHOWN = 4  # px of the 64 px render: Normal shows 1 or 2 px of V025's thread, which a 0.98 rig scale rounds away
 # Overlaps Virgo saw on the kit redraw board and accepted, 2026-12-25 (handoff.md, "WI-20261223-02, kit redraw board").
@@ -612,7 +614,9 @@ def _bare(rig: ET.Element) -> ET.Element:
 def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
     """Virgo, 2026-12-25: "don't hide ears". Each listed ear shows at least EAR_MIN of the pixels it shows without the kit,
     over all frames; without the kit the rig is Normal's (--check-unchanged). A role whose rig describes a wolf or ears
-    needs an ears.md row, and an ear that never shows needs `none` and a reason."""
+    needs an ears.md row, and an ear that never shows needs `none` and a reason. In idle and run the top half of each ear
+    also keeps the background it borders without the kit: a crown behind it turns the ear into part of the hat.
+    An ear with a bone of its own hangs down (V012), so only the EAR_MIN rule applies to it."""
     rows, errs = hat_rig.ear_rows(ears_md), []
     for p in folders(d):
         rig = rig_of(p)
@@ -628,7 +632,8 @@ def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
             continue
         bare, anim, outline = _bare(rig), p / f"{p.name}.anim.json", tuple(int(rig.get("data-outline")[k:k + 2], 16) for k in (1, 3, 5))
         try:
-            if isinstance(rows[p.name][0], str):
+            hangs = isinstance(rows[p.name][0], str)  # V012's floppy ear hangs from its root under the hat: no top half stands up
+            if hangs:
                 marked = [g for g in bare.iter(f"{SVG}g") if g.get("id") == rows[p.name][0].removeprefix("bone ")]
             else:
                 marked = hat_rig.ear_shapes(bare, rows[p.name])
@@ -641,12 +646,25 @@ def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 alone = [_render(_keep_only(bare, lambda e, i=i: e.get("data-ear") == str(i)), anim, clips, t / f"e{i}", full)
                          for i in range(len(marked))]
                 for i, ear in enumerate(alone):
-                    want, have = 0, 0
+                    want, have, lost = 0, 0, {}
                     for name in full:
                         a, b, x = (_load(m, name, None) for m in (full, nokit, ear))
                         own = _prop_pixels(x, b, outline) & (x[..., :3] != outline).any(-1)
                         want, have = want + int(own.sum()), have + int((own & (a == b).all(-1)).sum())
+                        ys = np.nonzero((x[..., 3] > 0).any(1))[0]
+                        if not hangs and name.startswith(("idle-", "run-")) and len(ys):
+                            top = (x[..., 3] > 0) & (b[..., 3] > 0)
+                            top[(ys[0] + ys[-1]) // 2 + 1:] = False
+                            beside = np.zeros_like(top)
+                            beside[1:] |= top[:-1]
+                            beside[:-1] |= top[1:]
+                            beside[:, 1:] |= top[:, :-1]
+                            beside[:, :-1] |= top[:, 1:]
+                            if n := int((beside & (b[..., 3] == 0) & (a[..., 3] > 0)).sum()):
+                                lost[name] = n  # kept only over EAR_TOUCH, below
                     print(f"{p.name}: ear {i + 1} of {len(alone)} shows {have} of {want} px")
+                    if lost := {k: n for k, n in lost.items() if n > EAR_TOUCH}:
+                        errs.append(f"{p.name} ear {i + 1}: the kit stands behind its top half: " + ", ".join(f"{k} {n}" for k, n in lost.items()))
                     if not want:
                         errs.append(f"{p.name} ear {i + 1} never shows, even without the kit: list none with a reason")
                     elif have / want < EAR_MIN:
@@ -1263,7 +1281,7 @@ def self_test() -> int:
             t("a variant with no shapes is not rendered and reads as empty",
               _render(_keep_only(rig_of(po / "V046"), lambda e: False), po / "V046" / "V046.anim.json", ("idle",), r / "none") == {})
             # ears through the hat, with planted faults
-            w100 = "| W100 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85) | 1.00 | none | - | none | 12 | none | none |"
+            w100 = "| W100 | hw-khandong | none | none | none | head translate(32.8 10.7) scale(1 0.55) | 1.00 | none | - | none | 12 | none | none |"
             em = r / "ears.md"
             em.write_text("| W100 | 3, 4 | - |\n")
             prop_set("W100", w100)
@@ -1274,6 +1292,10 @@ def self_test() -> int:
             prop_set("W100", w100, lambda s: re.sub(r'(<g id="kit-ears"[^>]*>)<path[^>]*/>', r"\1", s, count=1))
             e = check_ears(po, em, ("idle",))
             t(f"--check-ears fails when only one ear is missing {e}", len(e) == 1 and "ear 1" in e[0])
+            prop_set("W100", w100.replace("scale(1 0.55)", "scale(1)"))
+            e = check_ears(po, em, ("idle", "run"))
+            t(f"--check-ears fails a crown behind the ears' top half, though every ear pixel shows {e}",
+              len(e) == 2 and all("top half" in x for x in e))
             em.write_text("| W101 | 1, 2 | - |\n")
             e = check_ears(po, em, ("idle",))
             t(f"--check-ears fails a wolf with no row {e}", any("no row" in x for x in e))

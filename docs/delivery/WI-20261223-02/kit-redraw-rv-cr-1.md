@@ -82,3 +82,51 @@ Row if approved:
 - W098, "ears pinned back": both ears are hidden.
 - I135, "huge pointed ears": partly hidden, the tip shows.
 - I165, "hair split black and white": the split still shows, with less black.
+
+## Ears through the hat (staged, waiting for Virgo)
+
+This replaces the W100 row above. Virgo, 2026-12-25: "Every character's ears (Recommended)", "Ears through the hat (Recommended)", and for W100 "Bring the hat back", "No lantern", "Keep the original size". Nothing here is placed.
+
+- 31 sets are redrawn: the 30 wolves with Tết headwear, and I135. The hat is a flat band at the base of the ears (new parts `hw-khandong-low` and `hw-khanvan-low`), and the role's own ears are drawn over it unchanged.
+- I131 stays as placed. Its ear never shows at 64 px, in Normal or on the lân.
+- V012 stays as placed. Its floppy ear hangs beside the hat and shows in full, so the rule for the top half of a standing ear is not applied to it.
+- No hat came off and no rig scale changed.
+- W077, W086 and W100 no longer lift their feet in celebrate: a rise of 2 cell px, under A-768's minimum of 4. The other sets on foot keep at least 4.
+- W079 changes from nón lá to khăn vấn. W098 and I135 change from khăn đóng to khăn vấn, because the blue band did not read on a black or a bald head. I135's scarf is 15% bigger. The held item of W079 and W115 moves by 1 to 2 px.
+- The ears check allows 1 px of kit per frame beside an ear's top half (`EAR_TOUCH`), for the band's line in the notch between two ears.
+
+Rows if approved:
+
+| Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| W077 | hw-khanvan-low | none | hd-scroll | none | head translate(33 10.2) scale(1.08 0.92); fore_f translate(33 35.75) | 0.98 | none | - | none | 11.5 | none | none |
+| W078 | hw-khandong-low | none | none | none | head translate(32 11.2) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.5 | chain | pt-goat |
+| W079 | hw-khanvan-low | none | none | none | head translate(32.5 10) scale(1.08 0.92); item translate(30.25 34.5) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | hd-lixi |
+| W080 | hw-khandong-low | none | none | none | head translate(34 14.2) scale(1.08 0.92) | 1.00 | none | - | au-swirl | 15.5 | staff | none |
+| W085 | hw-khanvan-low | nk-collar-pink | none | none | head translate(32.5 10.5) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | mt-lan | 41 | none | 12 | decree | none |
+| W086 | hw-khandong-low | nk-collar-navy | none | none | head translate(33 10.7) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
+| W087 | hw-khandong-low | nk-collar-red | none | none | head translate(33.7 20.1) scale(1.05); torso translate(35 30.5) | 1.00 | none | - | au-swirl | 21.5 | bone | none |
+| W089 | hw-khanvan-low | none | hd-scroll | none | head translate(34.5 15.6) scale(1.2 0.95); fore_f translate(34 36.75) | 1.00 | none | - | none | 17 | none | none |
+| W092 | hw-khandong-low | nk-collar-navy | none | none | head translate(32.4 12) scale(1 .85); torso translate(36 20.5) | 1.00 | none | - | none | 13.5 | club | none |
+| W094 | hw-khandong-low | none | none | none | head translate(32.5 10.7) scale(1.08 0.92); item translate(20 61) | 0.96 | none | - | none | 12 | knife | pt-goat |
+| W098 | hw-khanvan-low | none | none | none | head translate(34 10.7) scale(.95 .9); item translate(20 61) | 0.98 | none | - | none | 12 | bell | pt-goat |
+| W099 | hw-khanvan-low | nk-collar-red | hd-fan | none | head translate(33 11.2) scale(1.08 0.92); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.5 | none | none |
+| W100 | hw-khandong-low | nk-collar-pink | none | none | head translate(33 10.7) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
+| W106 | hw-khandong-low | none | none | none | head translate(33 10.7) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12 | chain | pt-goat |
+| W108 | hw-khandong-low | none | none | none | head translate(33 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | mask | pt-goat |
+| W110 | hw-khandong-low | none | none | none | head translate(33.5 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | none | pt-goat |
+| W111 | hw-khanvan-low | nk-collar-red | hd-fan | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | none | none |
+| W112 | hw-khandong-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | none | none |
+| W113 | hw-khanvan-low | none | hd-scroll | none | head translate(33 10.9) scale(1.08 0.92); fore_f translate(33.55 35.75) | 0.98 | none | - | none | 12.2 | none | none |
+| W114 | hw-khandong-low | nk-collar-red | none | none | head translate(33.5 10.4) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 11.7 | none | none |
+| W115 | hw-khanvan-low | none | none | none | head translate(32.5 10.9) scale(1.08 0.92); item translate(30 37.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
+| W116 | hw-khandong-low | none | none | none | head translate(31.5 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | bindle | pt-goat |
+| W118 | hw-khandong-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | satchel | none |
+| W119 | hw-khanvan-low | nk-collar-navy | hd-scroll | none | head translate(33 9.9) scale(1.08 0.92); torso translate(35 18.5); fore_f translate(33 36.25) | 0.96 | none | - | none | 11.2 | shield | none |
+| W121 | hw-khanvan-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 0.98 | none | - | none | 12.2 | map | none |
+| W123 | hw-khanvan-low | nk-collar-red | hd-fan | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | coil + trap | none |
+| W124 | hw-khandong-low | none | none | none | head translate(33 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | wand | pt-goat |
+| W126 | hw-khandong-low | nk-collar-red | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | puppet | none |
+| W127 | hw-khanvan-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 0.98 | none | - | none | 12.2 | wand | none |
+| W129 | hw-khanvan-low | nk-collar-red | none | none | head translate(33 11.5) scale(1.08 0.92); torso translate(35 19.5) | 0.98 | none | - | none | 12.8 | scroll | none |
+| I135 | hw-khanvan-low | nk-collar-red | none | none | head translate(35.2 13.5) scale(1 .9); torso translate(37 23.5) scale(1.15) | 1.00 | none | - | none | 15 | claws | none |

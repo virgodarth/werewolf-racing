@@ -58,7 +58,8 @@ def render(rig: Path, anim: Path, out: Path, clips: str = CLIPS) -> Path:
     return out
 
 
-LOW_JUMP = {"W100": 2, "W077": 2}  # the ears stand over the hat, which leaves a 2 px jump at the size Virgo asked to keep; A-768 has 4
+LOW_JUMP = 2  # cell px: a role whose own ears stand over its hat keeps its size and may stretch this little, with its feet
+# down (coordinator's ruling on Virgo's "Keep the original size", 2026-12-25); every other role jumps 4 at least (A-768)
 SPAN = 56  # 64 px render rows a clip's frames may span together: pack_strips' cell rows 8 to 119 at scale 2
 
 
@@ -105,7 +106,7 @@ def build(rid: str, row: dict, work: Path, stage: Path | None) -> tuple[float | 
     if max(spans.values()) > SPAN:
         return None, f"a clip spans {spans} rows, over {SPAN}: lower the row's rig scale"
     rise = min(12, 2 * (SPAN - spans["idle"]))  # A-768: min(12, headroom - 8), headroom in cell px above the idle figure
-    low = LOW_JUMP.get(rid, 4)
+    low = LOW_JUMP if row["parts"][0] != "none" and hat_rig.ear_rows().get(rid) else 4
     while rise >= low:
         write_anim(rid, rig, anim, rise)
         if span(render(rig, anim, work / "render" / rid, "celebrate"), "celebrate") <= SPAN:  # cell rows 0 to 7 stay empty

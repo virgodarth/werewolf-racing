@@ -62,7 +62,7 @@ One row per role with animal or pointed ears. **Ears** are the positions of the 
 | W128 | none | its own horned helmet covers them |
 | W129 | 4, 5 | - |
 | W130 | 1, 2 | - |
-| I131 | 2 | pointed ear at the side |
+| I131 | none | its pointed ear is drawn at the side of the head but never shows at 64 px, in Normal or on the lân |
 | I135 | 1 | huge pointed ear |
 | N172 | none | the ears of its wolf-pelt hood hang down the back, away from any headwear |
 | N174 | 2, 3 | ears of its wolf-pelt hood |
