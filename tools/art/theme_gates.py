@@ -278,8 +278,23 @@ def pilot_report(report: Path, d: Path, lists: dict[str, list[str]]) -> list[str
 
 # ---------- revision 3: unchanged characters, auras, celebrate list, occlusion ----------
 
+_N = r"(-?\d+(?:\.\d+)?)"
+WRAP = re.compile(rf"translate\({_N} {_N}\) scale\({_N}\) translate\({_N} {_N}\)")  # hat_rig.scale_rig's own form, nothing else
+
+
+def _wrapper(el: ET.Element) -> tuple[float, float, float] | None:
+    """A scale_rig wrapper as (f, tx, ty): it draws p at f p + (tx, ty). None for any other element."""
+    m = WRAP.fullmatch(el.get("transform") or "")
+    if not m or el.tag != f"{SVG}g" or set(el.attrib) - {"transform", "_w"}:
+        return None
+    ax, ay, f, bx, by = map(float, m.groups())
+    return f, ax + f * bx, ay + f * by
+
+
 def _strip_added(el: ET.Element) -> list[str]:
-    """Remove kit groups, mount and aura pieces and comments; unwrap scale wrappers. Returns ids of unknown additions."""
+    """Remove kit groups, mount and aura pieces and comments; unwrap scale_rig's wrappers, noting on what they held (`_w`)
+    the scale and offset they gave it, for check_unchanged to compare. Any other wrapper stays and shows as a difference.
+    Returns ids of unknown additions."""
     unknown = []
     for child in list(el):
         if not isinstance(child.tag, str):
@@ -289,10 +304,13 @@ def _strip_added(el: ET.Element) -> list[str]:
         if re.fullmatch(r"kit-(hw|nk|hd|pt)-[a-z-]+", cid) or child.get("data-part") in ("mount", "aura"):
             el.remove(child)
             continue
-        if child.tag == f"{SVG}g" and not cid and child.get("data-pivot") is None and "scale(" in (child.get("transform") or ""):
+        if (w := _wrapper(child)) is not None:
             i = list(el).index(child)
             el.remove(child)
+            f, tx, ty = map(float, (child.get("_w") or "1 0 0").split())  # an outer wrapper already taken off (a rider's)
             for k, grand in enumerate(list(child)):
+                if isinstance(grand.tag, str):
+                    grand.set("_w", f"{f * w[0]:.6f} {tx + f * w[1]:.6f} {ty + f * w[2]:.6f}")
                 el.insert(i + k, grand)
             unknown += _strip_added(el)  # the unwrapped children are visited again from the start
             return unknown
@@ -313,7 +331,7 @@ def check_unchanged(d: Path, normal: Path) -> list[str]:
         s = float(ny.get("data-rig-scale") or 1) * float(ny.get("data-rider-scale") or 1)
         _strip_added(ny)
         _strip_added(nm)
-        pivots, diffs = [], []
+        pivots, diffs, drawn = [], [], []
         known = {e.get("id") for e in nm.iter() if e.get("id")}
         for parent in list(ny.iter()):
             for child in list(parent):
@@ -323,19 +341,22 @@ def check_unchanged(d: Path, normal: Path) -> list[str]:
                     diffs.append(f"/{cid}: {kind}")
                     parent.remove(child)
 
-        def walk(a: ET.Element, b: ET.Element, path: str) -> None:
+        def walk(a: ET.Element, b: ET.Element, path: str, wrap: str = "1 0 0") -> None:
+            wrap = b.get("_w") or wrap
+            if b.tag.split("}")[-1] in SHAPES:
+                drawn.append((path, tuple(map(float, wrap.split()))))
             if a.tag != b.tag:
                 diffs.append(f"{path}: {b.tag.split('}')[-1]} where the normal rig has {a.tag.split('}')[-1]}")
                 return
             aa = {k: v for k, v in a.attrib.items() if k != "data-pivot"}
-            ba = {k: v for k, v in b.attrib.items() if k != "data-pivot"}
+            ba = {k: v for k, v in b.attrib.items() if k not in ("data-pivot", "_w")}
             if a is not nm and aa != ba:
                 diffs.append(f"{path}: attributes differ")
             if a.get("data-pivot") is not None:
                 pivots.append(([float(v) for v in a.get("data-pivot").split()], [float(v) for v in (b.get("data-pivot") or "0 0").split()]))
             ka, kb = list(a), list(b)
             for x, y in zip(ka, kb):
-                walk(x, y, f"{path}/{x.get('id') or x.tag.split('}')[-1]}")
+                walk(x, y, f"{path}/{x.get('id') or x.tag.split('}')[-1]}", wrap)
             for y in kb[len(ka):]:
                 yid = y.get("id") or y.tag.split("}")[-1]
                 kind = "back piece (FR-292)" if re.search(r"wing|banner|back|ribbon|cape", yid) else "added element"
@@ -355,6 +376,11 @@ def check_unchanged(d: Path, normal: Path) -> list[str]:
             bad = [c for c in centres if max(abs(c[0] - cx), abs(c[1] - cy)) > 0.05]
         if bad:
             diffs.append(f"{len(bad)} bone pivots are not the normal ones under one scale {s:.4f}")
+        (x0, y0), (x1, y1) = pivots[0]
+        want = (s, x1 - s * x0, y1 - s * y0)  # every shape is drawn under the bones' own scale and offset (RV-cr-1-06)
+        diffs += [f"{q}: drawn at scale {f:g} offset {tx:.2f} {ty:.2f}, the bones are at {want[0]:g} {want[1]:.2f} {want[2]:.2f}"
+                  for q, (f, tx, ty) in drawn
+                  if abs(f - want[0]) > 1e-3 or max(abs(tx - want[1]), abs(ty - want[2])) > 0.05]
         errs += [f"{p.name} {x}" for x in diffs]
     return errs
 
