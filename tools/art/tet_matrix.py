@@ -8,8 +8,8 @@ Usage:
 
 Reads the normal rigs: bones, draw order, shape bounds and the rig's own description comment (kit_batch.geometry). A slot
 is marked `look` when the evidence is thin or disagrees, for instance headwear that only the description names. Judgements
-by eye come from the role's `judged` entry in outfits.json, or from the file's own `judged`
-list for a role with no outfit yet, {slot: [status, reason]}, and replace the rule.
+by eye come from the `judged` list in outfits.json, {role: {slot: [status, reason]}}, and replace the rule; a role needs no
+outfit entry to have one.
 --assign refuses an item in a blocked slot, a mount beside a pet and a choice without a reason. Same input, same bytes.
 --strict also wants AC-FE-01 of the Brief: no slot left to `look`, no two characters alike, the 15 leaders on a mount and
 nobody else, and, once all 195 are drawn, the totals. While a board is undrawn its totals are printed, not failed.
@@ -124,7 +124,7 @@ def classify(rid: str) -> dict[str, dict]:
 
 def judged(rid: str, data: dict) -> dict[str, dict]:
     m = classify(rid)
-    for slot, (status, why) in (data.get("judged", {}).get(rid, {}) | data["roles"].get(rid, {}).get("judged", {})).items():
+    for slot, (status, why) in data.get("judged", {}).get(rid, {}).items():
         m[slot] |= {"status": status, "why": f"{why} (by eye; the rule said {m[slot]['status']})", "look": False}
     return m
 
@@ -267,7 +267,7 @@ def self_test() -> int:
     full = {"judged": data["judged"], "roles": {}}
     for n, rid in enumerate(ids):
         c, s, w, h = combos[n]
-        full["roles"][rid] = {"outfit": {"item": c}, "style": s, "judged": data["roles"].get(rid, {}).get("judged", {}),
+        full["roles"][rid] = {"outfit": {"item": c}, "style": s,
                               "slots": {"waist": {"item": w}} | ({"hand": {"item": h}} if h else {})} | ({"mount": {"part": "mt-lan"}} if rid in theme_gates.LEADERS else {})
     walkers = [r for r in ids if r not in theme_gates.LEADERS]
     for n, rid in enumerate(walkers[:80]):
@@ -286,7 +286,7 @@ def self_test() -> int:
     expect("--strict fails a rider who is no leader", broken(lambda d: d["roles"][r0].update(mount={"part": "mt-lan"}), "is no leader"))
     expect("--strict fails an 81st companion", broken(lambda d: d["roles"][walkers[90]]["slots"].update(pet={"item": "goat"}), "80 at most"))
     swap = lambda a, b: lambda d: [r["slots"]["pet"].update(item=b) for r in d["roles"].values() if r["slots"].get("pet", {}).get("item") in a]  # noqa: E731
-    expect("--strict fails a companion used more than the Goat", broken(swap(("cat", "dog", "pig", "rat"), "cat"), "the Fire Goat runs"))
+    expect("--strict fails a companion used more than the Goat", broken(swap(("cat", "dog", "pig", "rat", "horse", "monkey"), "cat"), "the Fire Goat runs"))
     expect("--strict fails a missing zodiac animal", broken(swap(("snake",), "goat"), "not used: snake"))
     expect("--strict fails a missing companion group", broken(swap(("saola",), "goat"), "not used: forest"))
     expect("--strict fails too few hand items", broken(lambda d: [r["slots"].pop("hand") for r in list(d["roles"].values())[:145] if "hand" in r["slots"]], "56 at least"))
@@ -295,7 +295,7 @@ def self_test() -> int:
     for rid in ids[60:]:
         part["roles"].pop(rid)
     e, n = strict(part)
-    expect("--strict with boards undrawn reports the totals and fails none", not e and any("undrawn" in x for x in n) and any(x.startswith("not yet") for x in n))
+    expect(f"--strict with boards undrawn reports the totals and fails none {e[:2]} {n[-1:]}", not e and any("undrawn" in x for x in n) and any(x.startswith("not yet") for x in n))
     expect("a pet beside a mount is refused", refused(lambda r: r["W081"]["slots"].update(pet={"item": "cat", "at": [0, 0], "why": "x"}), "a mount and a pet"))
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
