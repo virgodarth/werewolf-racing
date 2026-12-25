@@ -21,6 +21,7 @@ The byte cap is its own row (A-707, NFR-103), written after sprite gate 1 from V
 | 3 update | 2026-12-24 | I134, I137, I138, I143, I147, I152, I153, I154, I163, N172, N195, V004, W084, W120 | - | "Yes, all 14 (Recommended)" |
 | redraw | 2026-12-25 | I164, N181, N182, V043, V058, V071, V072, W076, W079, W081, W103, W109, W115 | - | "Approve all 13 (Recommended)" |
 | headwear | 2026-12-25 | I142, N177, N192 | - | "Approve all three" |
+| ears | 2026-12-25 | I135, W077, W078, W079, W080, W085, W086, W087, W089, W092, W094, W098, W099, W100, W106, W108, W110, W111, W112, W113, W114, W115, W116, W118, W119, W121, W123, W124, W126, W127, W129 | - | "Approve all 31" |
 
 V020, W095, W076 and I156 were approved at the kit pilot gate too; by the run-ledger ruling of 2026-12-24T05:07Z they take the visible item (Virgo: "Yes, add a visible item (Recommended)") and are shown again at kit gate 2, so their rows come with that gate. At kit gate 2 Virgo also answered the pet-only roles V015, W091, W097, W104: "Yes, enough", and the rig scales 0.94 to 0.98: "Yes (Recommended)".
 
@@ -29,3 +30,5 @@ At kit gate 3 the 95 ids include I149 and N178 again: their seated-`defeat` redr
 The redraw row holds the 13 sets whose held item was moved or swapped after review RV-cr-1. On the same board Virgo kept W099, W105 and W111 as placed: "Keep the current ones (Recommended)", and accepted the 11 unchanged cases: "Fine as they are (Recommended)". `ACCEPTED` in `tools/art/theme_gates.py` holds 11 overlaps, each with its pixel limit: 8 of those unchanged cases (V028, V063, W077, W083, W089, W107, W113, W123) plus the three kept sets W099, W105 and W111. The other 3 unchanged cases, I144, V017 and W079's fangs, are not in it: there the mount or the rider's size hides the prop, and the check notes that by its own rule.
 
 The headwear row holds the three sets whose Tết headwear hid the role's own head piece; N192 also gains the Goat.
+
+The ears row holds the 31 sets whose own ears now show through the Tết hat (`ears.md`). The board marked what else changed: W077, W086 and W100 no longer lift their feet in celebrate, W079, W098 and I135 change hat type, and I131 stays as placed because its ear never shows.

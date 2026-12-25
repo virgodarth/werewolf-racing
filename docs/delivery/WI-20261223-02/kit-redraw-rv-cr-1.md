@@ -67,7 +67,7 @@ The 13 approved rows are in `kits.md`. The rows of W099, W105 and W111 are not u
 - **It trusts the Eye line in `kits.md`.** A value set too low would let kit cover the eyes. Review RV-cr-2 compared today's 195 values with the eyes drawn in the rigs; only W085 differs, by the rim of its monocle.
 - **An `ACCEPTED` limit is tied to a role and a part, not to a clip or an item.** A new overlap of the same size in another clip would pass as the one Virgo saw.
 
-## Open
+## W100 and other hidden ears (closed: replaced by "Ears through the hat" below)
 
 **W100.** Its khăn đóng covers both of its different-coloured ears (RV-cr-2-01). Virgo: "Show the ears" (2026-12-25). The redraw is staged in `art/work/staging/newyear-w100/`, not placed; he sees `w100-ears-board.png` first. The khăn đóng is gone, both ears show in full in all 40 frames, the pink collar stays, and the lantern companion at its feet is the clearly visible item (46 px). The rig scale goes from 1.00 to 0.98, because the ears stand taller than the khăn đóng and the `celebrate` jump no longer fits. A back-hand lì xì or lantern was tried: at normal size it is under the 30 px line, and one large enough passes behind the snout in `celebrate` and looks like a red nose.
 
@@ -83,9 +83,9 @@ Row if approved:
 - I135, "huge pointed ears": partly hidden, the tip shows.
 - I165, "hair split black and white": the split still shows, with less black.
 
-## Ears through the hat (staged, waiting for Virgo)
+## Ears through the hat (placed)
 
-This replaces the W100 row above. Virgo, 2026-12-25: "Every character's ears (Recommended)", "Ears through the hat (Recommended)", and for W100 "Bring the hat back", "No lantern", "Keep the original size". Nothing here is placed.
+This replaces the W100 row above. Virgo, 2026-12-25: "Every character's ears (Recommended)", "Ears through the hat (Recommended)", and for W100 "Bring the hat back", "No lantern", "Keep the original size". He approved the board on 2026-12-25: "Approve all 31". The 31 sets are placed.
 
 - 31 sets are redrawn: the 30 wolves with Tết headwear, and I135. The hat is a flat band at the base of the ears (new parts `hw-khandong-low` and `hw-khanvan-low`), and the role's own ears are drawn over it unchanged.
 - I131 stays as placed. Its ear never shows at 64 px, in Normal or on the lân.
@@ -95,7 +95,7 @@ This replaces the W100 row above. Virgo, 2026-12-25: "Every character's ears (Re
 - W079 changes from nón lá to khăn vấn. W098 and I135 change from khăn đóng to khăn vấn, because the blue band did not read on a black or a bald head. I135's scarf is 15% bigger. The held item of W079 and W115 moves by 1 to 2 px.
 - The ears check allows 1 px of kit per frame beside an ear's top half (`EAR_TOUCH`), for the band's line in the notch between two ears.
 
-Rows if approved:
+Rows, now in `kits.md`:
 
 | Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

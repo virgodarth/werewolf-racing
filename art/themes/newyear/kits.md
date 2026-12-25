@@ -16,7 +16,7 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | V001 | none | nk-collar-red | none | none | torso translate(35 21.5) | 1.00 | none | - | au-swirl | 13.5 | lantern | none |
-| W080 | hw-khandong | none | none | none | head translate(33.5 10.2) scale(0.85) | 1.00 | none | - | au-swirl | 15.5 | staff | none |
+| W080 | hw-khandong-low | none | none | none | head translate(34 14.2) scale(1.08 0.92) | 1.00 | none | - | au-swirl | 15.5 | staff | none |
 | I149 | none | nk-collar-navy | none | none | torso translate(35.5 20) | 1.00 | mt-lan | 41 | none | 13 | sceptre | none |
 | N178 | none | nk-collar-red | none | none | torso translate(35.5 21.5) | 1.00 | mt-kieu | 44 | none | 14.5 | crown | none |
 | V020 | none | none | none | pt-goat | root translate(20 61); item translate(31.5 34.5) | 0.94 | none | - | none | 14 | spear + halo | hd-lantern |
@@ -89,34 +89,34 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | V073 | hw-nonla | nk-collar-pink | none | none | head translate(34 9.95) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | none | 14.5 | reliquary | none |
 | V074 | none | none | none | pt-goat | root translate(20 61); item translate(31.38 34.25) | 0.98 | none | - | none | 14.5 | book | hd-lantern |
 | V075 | hw-khandong | none | none | none | head translate(34 9.95) scale(0.85); item translate(20 61) | 1.00 | none | - | none | 14.5 | buckler | pt-lantern |
-| W077 | hw-khanvan | none | hd-scroll | none | head translate(32.5 9.2) scale(0.85); fore_f translate(33 35.75) | 0.98 | none | - | none | 11.5 | none | none |
-| W078 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.5 | chain | pt-goat |
+| W077 | hw-khanvan-low | none | hd-scroll | none | head translate(33 10.2) scale(1.08 0.92); fore_f translate(33 35.75) | 0.98 | none | - | none | 11.5 | none | none |
+| W078 | hw-khandong-low | none | none | none | head translate(32 11.2) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.5 | chain | pt-goat |
 | W083 | none | none | hd-scroll | none | fore_f translate(33 36.25); item translate(20 61) | 0.98 | none | - | none | 11.5 | none | pt-lantern |
-| W086 | hw-khandong | nk-collar-navy | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
+| W086 | hw-khandong-low | nk-collar-navy | none | none | head translate(33 10.7) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
 | W088 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61) | 0.98 | none | - | none | 13 | none | pt-goat |
-| W089 | hw-khanvan | none | hd-scroll | none | head translate(34.5 14.7) scale(0.85); fore_f translate(34 36.75) | 1.00 | none | - | none | 17 | none | none |
+| W089 | hw-khanvan-low | none | hd-scroll | none | head translate(34.5 15.6) scale(1.2 0.95); fore_f translate(34 36.75) | 1.00 | none | - | none | 17 | none | none |
 | W091 | none | none | none | pt-lantern | root translate(20 61); item translate(31 36.75) | 1.00 | none | - | none | 19 | none | hd-lantern |
-| W092 | hw-khandong | nk-collar-navy | none | none | head translate(33.5 10.7) scale(0.85); torso translate(36 20.5) | 1.00 | none | - | none | 13.5 | club | none |
-| W094 | hw-khandong | none | none | none | head translate(32.62 8.7) scale(0.85); item translate(20 61) | 0.96 | none | - | none | 12 | knife | pt-goat |
+| W092 | hw-khandong-low | nk-collar-navy | none | none | head translate(32.4 12) scale(1 .85); torso translate(36 20.5) | 1.00 | none | - | none | 13.5 | club | none |
+| W094 | hw-khandong-low | none | none | none | head translate(32.5 10.7) scale(1.08 0.92); item translate(20 61) | 0.96 | none | - | none | 12 | knife | pt-goat |
 | W096 | none | nk-collar-red | none | none | torso translate(35 19.5); item translate(20 61) | 0.96 | none | - | none | 12 | orb | pt-goat |
 | W097 | none | none | none | pt-lantern | root translate(20 61); item translate(31.25 35.75) | 1.00 | none | - | none | 16.5 | torch | hd-lantern |
-| W098 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12 | bell | pt-goat |
-| W099 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.5 | none | none |
-| W100 | hw-khandong | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
+| W098 | hw-khanvan-low | none | none | none | head translate(34 10.7) scale(.95 .9); item translate(20 61) | 0.98 | none | - | none | 12 | bell | pt-goat |
+| W099 | hw-khanvan-low | nk-collar-red | hd-fan | none | head translate(33 11.2) scale(1.08 0.92); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.5 | none | none |
+| W100 | hw-khandong-low | nk-collar-pink | none | none | head translate(33 10.7) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12 | none | none |
 | W101 | none | none | none | pt-goat | root translate(20 61); item translate(30.12 35.75) | 0.96 | none | - | none | 12 | note | hd-lantern |
 | W102 | none | none | none | pt-goat | root translate(20 61); item translate(30.12 35.75) | 1.00 | none | - | none | 12.6 | orb | hd-lantern |
 | W103 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61); item2 translate(30 35.75) | 1.00 | none | - | none | 13.2 | none | pt-lantern + hd-lantern |
 | W104 | none | none | none | pt-goat | root translate(20 61); item translate(30 35.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
 | W105 | none | none | hd-fan | none | fore_f translate(33 35.75); item translate(20 61) | 1.00 | none | - | none | 12.6 | none | pt-lantern |
-| W106 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12 | chain | pt-goat |
+| W106 | hw-khandong-low | none | none | none | head translate(33 10.7) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12 | chain | pt-goat |
 | W107 | none | none | hd-scroll | none | fore_f translate(33 35.75); item translate(20 61) | 1.00 | none | - | none | 12.2 | none | pt-lantern |
-| W108 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | mask | pt-goat |
+| W108 | hw-khandong-low | none | none | none | head translate(33 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | mask | pt-goat |
 | W109 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61); item2 translate(30 35.75) | 1.00 | none | - | none | 12.8 | none | pt-lantern + hd-lantern |
-| W110 | hw-khandong | none | none | none | head translate(32.62 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | none | pt-goat |
-| W111 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | none | none |
-| W112 | hw-khandong | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | none | none |
-| W113 | hw-khanvan | none | hd-scroll | none | head translate(32.5 9.7) scale(0.85); fore_f translate(33.55 35.75) | 0.98 | none | - | none | 12.2 | none | none |
-| W114 | hw-khandong | nk-collar-red | none | none | head translate(32.62 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 11.7 | none | none |
+| W110 | hw-khandong-low | none | none | none | head translate(33.5 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | none | pt-goat |
+| W111 | hw-khanvan-low | nk-collar-red | hd-fan | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | none | none |
+| W112 | hw-khandong-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | none | none |
+| W113 | hw-khanvan-low | none | hd-scroll | none | head translate(33 10.9) scale(1.08 0.92); fore_f translate(33.55 35.75) | 0.98 | none | - | none | 12.2 | none | none |
+| W114 | hw-khandong-low | nk-collar-red | none | none | head translate(33.5 10.4) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 11.7 | none | none |
 | V004 | none | none | none | none | item translate(31.5 34.75); item2 translate(12 34) | 1.00 | mt-kieu | 44 | none | 12.5 | staff | hd-lantern + pt-lantern@float |
 | V005 | none | nk-collar-navy | none | none | torso translate(35 21.5) | 1.00 | none | - | au-swirl | 15 | lens | none |
 | V008 | none | nk-collar-navy | none | none | torso translate(35 20.5) | 1.00 | none | - | au-swirl | 13.5 | spyglass | none |
@@ -124,35 +124,35 @@ The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a 
 | V014 | hw-nonla | none | none | none | head translate(34 9.7) scale(0.7) | 0.98 | none | - | au-swirl | 14.6 | scales | none |
 | V017 | hw-khanvan | none | none | none | head translate(34 9.45) scale(0.85) | 1.00 | mt-kieu | 44 | none | 14 | pendant | none |
 | V018 | none | nk-collar-red | none | none | torso translate(35 21.5) | 0.98 | none | - | au-swirl | 15.5 | potion_f + potion_b | none |
-| W079 | hw-nonla | none | none | none | head translate(32.62 8.7) scale(0.7); item translate(30.25 36.25) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | hd-lixi |
+| W079 | hw-khanvan-low | none | none | none | head translate(32.5 10) scale(1.08 0.92); item translate(30.25 34.5) | 1.00 | mt-lan | 41 | none | 11.5 | fangs | hd-lixi |
 | W081 | none | none | none | none | item translate(30.25 36.25) | 1.00 | mt-lan | 41 | none | 12.5 | none | hd-lixi |
 | W082 | none | nk-collar-pink | none | none | torso translate(35 19.5) | 1.00 | mt-lan | 41 | none | 12 | warhorn | none |
 | W084 | none | none | none | none | item translate(30 35.75); item2 translate(14 28) | 1.00 | mt-lan | 41 | none | 12.5 | sceptre | hd-lantern + pt-lantern@float |
-| W085 | hw-khanvan | nk-collar-pink | none | none | head translate(32.62 8.7) scale(0.85); torso translate(35 19.5) | 1.00 | mt-lan | 41 | none | 12 | decree | none |
-| W087 | hw-khandong | nk-collar-red | none | none | head translate(33.5 18.7) scale(0.85); torso translate(35 30.5) | 1.00 | none | - | au-swirl | 21.5 | bone | none |
+| W085 | hw-khanvan-low | nk-collar-pink | none | none | head translate(32.5 10.5) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | mt-lan | 41 | none | 12 | decree | none |
+| W087 | hw-khandong-low | nk-collar-red | none | none | head translate(33.7 20.1) scale(1.05); torso translate(35 30.5) | 1.00 | none | - | au-swirl | 21.5 | bone | none |
 | W090 | none | none | none | pt-goat | root translate(20 61) | 1.00 | none | - | au-swirl | 12.5 | axe | none |
 | W093 | none | none | none | pt-goat | root translate(20 61) | 1.00 | none | - | au-swirl | 19.5 | none | none |
-| W115 | hw-khanvan | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(30 36.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
-| W116 | hw-khandong | none | none | none | head translate(32.7 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | bindle | pt-goat |
+| W115 | hw-khanvan-low | none | none | none | head translate(32.5 10.9) scale(1.08 0.92); item translate(30 37.75) | 0.98 | none | - | none | 12.2 | none | hd-lantern |
+| W116 | hw-khandong-low | none | none | none | head translate(31.5 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | bindle | pt-goat |
 | W117 | none | nk-collar-red | none | none | torso translate(35 18.5); item translate(20 61) | 0.98 | none | - | none | 11.2 | apple | pt-lantern |
-| W118 | hw-khandong | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | satchel | none |
-| W119 | hw-khanvan | nk-collar-navy | hd-scroll | none | head translate(32.5 8.7) scale(0.85); torso translate(35 18.5); fore_f translate(33 36.25) | 0.96 | none | - | none | 11.2 | shield | none |
+| W118 | hw-khandong-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | satchel | none |
+| W119 | hw-khanvan-low | nk-collar-navy | hd-scroll | none | head translate(33 9.9) scale(1.08 0.92); torso translate(35 18.5); fore_f translate(33 36.25) | 0.96 | none | - | none | 11.2 | shield | none |
 | W120 | none | none | none | pt-goat | root translate(20 61); item translate(30 35.75); item2 translate(17 40) | 0.98 | none | - | none | 12.8 | none | hd-lantern + pt-lantern@float |
-| W121 | hw-khanvan | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 0.98 | none | - | none | 12.2 | map | none |
+| W121 | hw-khanvan-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 0.98 | none | - | none | 12.2 | map | none |
 | W122 | none | nk-collar-navy | none | none | torso translate(35 19.5); item translate(20 61) | 0.98 | none | - | none | 12.4 | bag | pt-goat |
-| W123 | hw-khanvan | nk-collar-red | hd-fan | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | coil + trap | none |
-| W124 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85); item translate(20 61) | 0.98 | none | - | none | 12.2 | wand | pt-goat |
+| W123 | hw-khanvan-low | nk-collar-red | hd-fan | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5); fore_f translate(33 35.75) | 0.98 | none | - | none | 12.2 | coil + trap | none |
+| W124 | hw-khandong-low | none | none | none | head translate(33 10.9) scale(1.08 0.92); item translate(20 61) | 0.98 | none | - | none | 12.2 | wand | pt-goat |
 | W125 | none | nk-collar-navy | none | none | torso translate(35 19.5); item translate(20 61) | 1.00 | none | - | none | 11.9 | potion | pt-lantern |
-| W126 | hw-khandong | nk-collar-red | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | puppet | none |
-| W127 | hw-khanvan | nk-collar-pink | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 0.98 | none | - | none | 12.2 | wand | none |
+| W126 | hw-khandong-low | nk-collar-red | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 1.00 | none | - | none | 12.2 | puppet | none |
+| W127 | hw-khanvan-low | nk-collar-pink | none | none | head translate(33 10.9) scale(1.08 0.92); torso translate(35 19.5) | 0.98 | none | - | none | 12.2 | wand | none |
 | W128 | none | nk-collar-navy | hd-lixi | none | torso translate(35 18.5); fore_f translate(33 36.25); item translate(20 61) | 0.96 | none | - | none | 11.6 | none | pt-goat |
-| W129 | hw-khanvan | nk-collar-red | none | none | head translate(32.5 9.7) scale(0.85); torso translate(35 19.5) | 0.98 | none | - | none | 12.8 | scroll | none |
+| W129 | hw-khanvan-low | nk-collar-red | none | none | head translate(33 11.5) scale(1.08 0.92); torso translate(35 19.5) | 0.98 | none | - | none | 12.8 | scroll | none |
 | W130 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61) | 0.98 | none | - | none | 13.2 | dagger | pt-goat |
 | I131 | hw-khanvan | nk-collar-navy | none | none | head translate(33.62 6.2) scale(0.85); torso translate(35 18.5) | 1.00 | mt-lan | 41 | none | 15 | cane | none |
 | I132 | hw-khandong | nk-collar-red | none | none | head translate(34.33 8.7) scale(0.85); torso translate(35 21.5) | 0.98 | none | - | au-swirl | 13.5 | goblet | none |
 | I133 | none | nk-collar-pink | none | none | torso translate(35 21.5) | 1.00 | mt-lan | 41 | none | 13.5 | fan | none |
 | I134 | none | none | none | pt-goat | root translate(20 61); item translate(31 35.25); item2 translate(17 40) | 0.98 | none | - | none | 14 | sword | hd-lantern + pt-lantern@float |
-| I135 | hw-khandong | nk-collar-red | none | none | head translate(34.88 10.7) scale(0.85); torso translate(37 23.5) | 1.00 | none | - | none | 15 | claws | none |
+| I135 | hw-khanvan-low | nk-collar-red | none | none | head translate(35.2 13.5) scale(1 .9); torso translate(37 23.5) scale(1.15) | 1.00 | none | - | none | 15 | claws | none |
 | I136 | hw-nonla | nk-collar-pink | none | none | head translate(34 9.2) scale(0.7); torso translate(35 21.5) | 0.98 | none | - | au-swirl | 14 | orb | none |
 | I137 | none | none | none | pt-goat | root translate(20 61); item translate(31.38 34.25); item2 translate(18 44) | 0.98 | none | - | none | 13.5 | roses | hd-lixi + pt-lantern@float |
 | I138 | none | none | none | pt-goat | root translate(20 61); item translate(31.5 34.75); item2 translate(18 44) | 1.00 | none | - | none | 14.5 | censer | hd-lixi + pt-lantern@float |
