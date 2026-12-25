@@ -1085,3 +1085,7 @@ Virgo: "I have a small update code". Found uncommitted in the main checkout and 
 Asked "Approve this look for all three themes and start the tests?", shown commit 2ec79931 at http://127.0.0.1:4197/ and `docs/delivery/WI-20261223-02/review/lanes-*.png`, `track-*.png` and `art/work/newyear-bg-gate/s1-sky/s1-before-after.png`. Typed by Virgo in the MaSoi Racing session (read there in the transcript), verbatim: "I approve this look for all three themes. Start the tests."
 
 It covers: S1's taller sky and lower street (5e41729c), five lanes of 119 px under New Year, the touch-ups (5be4de33: banners and arches, fireworks above the roofs, lighter dusk), and Virgo's own track code in New Year, Normal and Christmas. Virgo was told that Normal and Christmas go public in the same release. Not a merge or release approval; the headed runs and the 2-hour run still need a separate go.
+
+### WI-20261223-02, testing cut to a smoke test (Virgo, 2026-12-25)
+
+Typed by Virgo in the MaSoi Racing session. Before the merge: "just smoke test, you have 10 mins to test before merge". Asked there "Run the full tests between the merge and the 30 December release?": "No, skip them". This is Virgo's exception to R-022 for this work item, for the merge and the release. The skipped checks are "not tested", never passed. Not a merge or release approval.
