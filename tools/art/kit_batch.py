@@ -58,6 +58,7 @@ def render(rig: Path, anim: Path, out: Path, clips: str = CLIPS) -> Path:
     return out
 
 
+LOW_JUMP = {"W100": 2, "W077": 2}  # the ears stand over the hat, which leaves a 2 px jump at the size Virgo asked to keep; A-768 has 4
 SPAN = 56  # 64 px render rows a clip's frames may span together: pack_strips' cell rows 8 to 119 at scale 2
 
 
@@ -104,13 +105,14 @@ def build(rid: str, row: dict, work: Path, stage: Path | None) -> tuple[float | 
     if max(spans.values()) > SPAN:
         return None, f"a clip spans {spans} rows, over {SPAN}: lower the row's rig scale"
     rise = min(12, 2 * (SPAN - spans["idle"]))  # A-768: min(12, headroom - 8), headroom in cell px above the idle figure
-    while rise >= 4:
+    low = LOW_JUMP.get(rid, 4)
+    while rise >= low:
         write_anim(rid, rig, anim, rise)
         if span(render(rig, anim, work / "render" / rid, "celebrate"), "celebrate") <= SPAN:  # cell rows 0 to 7 stay empty
             break
         rise -= 2
-    if rise < 4:
-        return None, f"celebrate does not fit at 4 px (idle spans {spans['idle']} rows): lower the row's rig scale"
+    if rise < low:
+        return None, f"celebrate does not fit at {low} px (idle spans {spans['idle']} rows): lower the row's rig scale"
     out = render(rig, anim, work / "render" / rid)
     if stage is not None:
         if (stage / rid).exists():

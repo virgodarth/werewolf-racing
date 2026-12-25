@@ -32,6 +32,9 @@ New Year (WI-20261223-02, --theme newyear before the mode):
   --check-visible <dir> [--kits kits.md]
                                 ruling 2026-12-24: one item (kit part, visible item, mount, aura) with a median idle
                                 area of MIN_VISIBLE (30) px or more at 64 px; a row with under 2 parts has the Item
+  --check-ears <dir> [--ears ears.md]
+                                Virgo 2026-12-25, "don't hide ears": every ear ears.md lists shows at least 90% of its
+                                pixels over the 40 frames; a wolf, or a role described with ears, needs a row
   --celebrate-list <dir> [--verify] [--gates gates.md]
                                 writes <dir>/celebrate.json from the celebrate gate rows ("celebrate N"); --verify compares
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
@@ -98,6 +101,7 @@ WORN = frozenset("""tail tailf tail_b tail_f ear hair ponytail braid curls bun w
     rags hem shirttail sash bandana tatter strip shardcape fringe collar""".split())
 CORE = frozenset(("root", "hips", "torso", "head", "arm_f", "fore_f", "arm_b", "fore_b", "thigh_f", "shin_f", "foot_f",
                   "thigh_b", "shin_b", "foot_b"))
+EAR_MIN = 0.90  # share of each ear's own pixels that must show over the 40 frames
 MIN_SHOWN = 4  # px of the 64 px render: Normal shows 1 or 2 px of V025's thread, which a 0.98 rig scale rounds away
 # Overlaps Virgo saw on the kit redraw board and accepted, 2026-12-25 (handoff.md, "WI-20261223-02, kit redraw board").
 # (role, part): the most px a frame it had that day; one more px fails.
@@ -320,7 +324,7 @@ def _strip_added(el: ET.Element) -> list[str]:
             el.remove(child)
             continue
         cid = child.get("id") or ""
-        if re.fullmatch(r"kit-(hw|nk|hd|pt)-[a-z-]+", cid) or child.get("data-part") in ("mount", "aura"):
+        if re.fullmatch(r"kit-ears|kit-(hw|nk|hd|pt)-[a-z-]+", cid) or child.get("data-part") in ("mount", "aura"):
             el.remove(child)
             continue
         if (w := _wrapper(child)) is not None:
@@ -532,7 +536,8 @@ def _load(m: dict[str, Path], name: str, like: np.ndarray) -> np.ndarray:
 
 def _items(rig: ET.Element) -> dict:
     """The role's Tết items as keep-functions: each kit- group (parts and the visible item), the mount, the aura."""
-    items = {g.get("id"): (lambda e, k=g.get("id"): e.get("id") == k) for g in rig.iter(f"{SVG}g") if (g.get("id") or "").startswith("kit-")}
+    items = {g.get("id"): (lambda e, k=g.get("id"): e.get("id") == k) for g in rig.iter(f"{SVG}g")
+             if (g.get("id") or "").startswith("kit-") and g.get("id") != hat_rig.EARS_ID}
     for k in ("mount", "aura"):
         if any(e.get("data-part") == k for e in rig.iter()):
             items[k] = lambda e, k=k: e.get("data-part") == k
@@ -595,6 +600,62 @@ def _keep_only(rig: ET.Element, keep) -> ET.Element:
     return copy
 
 
+def _bare(rig: ET.Element) -> ET.Element:
+    """A copy of the rig without its kit groups."""
+    copy = ET.fromstring(ET.tostring(rig, encoding="unicode"))
+    for parent in list(copy.iter()):
+        for g in [g for g in parent if (g.get("id") or "").startswith("kit-")]:
+            parent.remove(g)
+    return copy
+
+
+def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
+    """Virgo, 2026-12-25: "don't hide ears". Each listed ear shows at least EAR_MIN of the pixels it shows without the kit,
+    over all frames; without the kit the rig is Normal's (--check-unchanged). A role whose rig describes a wolf or ears
+    needs an ears.md row, and an ear that never shows needs `none` and a reason."""
+    rows, errs = hat_rig.ear_rows(ears_md), []
+    for p in folders(d):
+        rig = rig_of(p)
+        if rig is None:
+            errs.append(f"{p.name} rig missing")
+            continue
+        if p.name not in rows:
+            words = re.search(r"<!--(.*?)-->", (NORMAL / p.name / f"{p.name}.rig.svg").read_text(encoding="utf-8"), re.S)
+            if p.name[0] == "W" or (words and re.search(r"\bears?\b|\bwolf|\bcub\b", words.group(1), re.I)):
+                errs.append(f"{p.name} is a wolf or its description names ears, and it has no row in {ears_md.name}")
+            continue
+        if not rows[p.name]:
+            continue
+        bare, anim, outline = _bare(rig), p / f"{p.name}.anim.json", tuple(int(rig.get("data-outline")[k:k + 2], 16) for k in (1, 3, 5))
+        try:
+            if isinstance(rows[p.name][0], str):
+                marked = [g for g in bare.iter(f"{SVG}g") if g.get("id") == rows[p.name][0].removeprefix("bone ")]
+            else:
+                marked = hat_rig.ear_shapes(bare, rows[p.name])
+            for i, e in enumerate(marked):
+                e.set("data-ear", str(i))
+            with tempfile.TemporaryDirectory() as td:
+                t = Path(td)
+                full = _render(rig, anim, clips, t / "full")
+                nokit = _render(bare, anim, clips, t / "bare", full)
+                alone = [_render(_keep_only(bare, lambda e, i=i: e.get("data-ear") == str(i)), anim, clips, t / f"e{i}", full)
+                         for i in range(len(marked))]
+                for i, ear in enumerate(alone):
+                    want, have = 0, 0
+                    for name in full:
+                        a, b, x = (_load(m, name, None) for m in (full, nokit, ear))
+                        own = _prop_pixels(x, b, outline) & (x[..., :3] != outline).any(-1)
+                        want, have = want + int(own.sum()), have + int((own & (a == b).all(-1)).sum())
+                    print(f"{p.name}: ear {i + 1} of {len(alone)} shows {have} of {want} px")
+                    if not want:
+                        errs.append(f"{p.name} ear {i + 1} never shows, even without the kit: list none with a reason")
+                    elif have / want < EAR_MIN:
+                        errs.append(f"{p.name} ear {i + 1} shows {have} of {want} px ({have / want:.0%}), under {EAR_MIN:.0%}")
+        except ValueError as e:
+            errs.append(f"{p.name} {e}")
+    return errs
+
+
 def _accepted(rid: str, part: str, px: int) -> bool:
     return px <= ACCEPTED.get((rid, part), 0)
 
@@ -611,7 +672,7 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
         if row is None or rig is None or not anim.is_file():
             errs.append(f"{p.name} needs a kits.md row, a rig and an anim file")
             continue
-        kits = [g.get("id") for g in rig.iter(f"{SVG}g") if (g.get("id") or "").startswith("kit-")]
+        kits = [k for k in _items(rig) if k.startswith("kit-")]  # the ears drawn over a hat are the role's own
         bare = _keep_only(rig, lambda e: not (e.get("id") or "").startswith("kit-"))
         for g in [g for g in bare.iter(f"{SVG}g") if (g.get("id") or "").startswith("kit-")]:
             for parent in bare.iter():
@@ -1071,7 +1132,7 @@ def self_test() -> int:
             mount_strip(119).save(md / f"{a}.webp", lossless=True)
         # a missing or empty folder is a failure, never "0 sets, PASS" (RV-cr-1-03)
         (r / "nothing").mkdir()
-        for mode in ("--check-kits", "--check-unchanged", "--check-mounts", "--check-auras", "--check-occlusion", "--check-visible"):
+        for mode in ("--check-kits", "--check-unchanged", "--check-mounts", "--check-auras", "--check-occlusion", "--check-visible", "--check-ears"):
             t(f"{mode} fails a missing and an empty folder", all(main(["--theme", "newyear", mode, str(r / x)]) == 1
                                                                  for x in ("missing", "nothing")))
         t("--check-mounts fails a mount on a role that is not a leader", any("not a leader" in e for e in check_mounts(r / "mounts", ["I131"])))
@@ -1201,6 +1262,23 @@ def self_test() -> int:
             t(f"--check-occlusion fails when one variant's render fails, with its error {e}", any("boom" in x for x in e))
             t("a variant with no shapes is not rendered and reads as empty",
               _render(_keep_only(rig_of(po / "V046"), lambda e: False), po / "V046" / "V046.anim.json", ("idle",), r / "none") == {})
+            # ears through the hat, with planted faults
+            w100 = "| W100 | hw-khandong | none | none | none | head translate(32.5 9.7) scale(0.85) | 1.00 | none | - | none | 12 | none | none |"
+            em = r / "ears.md"
+            em.write_text("| W100 | 3, 4 | - |\n")
+            prop_set("W100", w100)
+            t(f"--check-ears passes both ears drawn over the hat {check_ears(po, em, ('idle',))}", check_ears(po, em, ("idle",)) == [])
+            prop_set("W100", w100, lambda s: s.replace('id="kit-ears" data-z="50"', 'id="kit-ears" data-z="48"'))
+            e = check_ears(po, em, ("idle",))
+            t(f"--check-ears fails ears under the hat {e}", len(e) == 2)
+            prop_set("W100", w100, lambda s: re.sub(r'(<g id="kit-ears"[^>]*>)<path[^>]*/>', r"\1", s, count=1))
+            e = check_ears(po, em, ("idle",))
+            t(f"--check-ears fails when only one ear is missing {e}", len(e) == 1 and "ear 1" in e[0])
+            em.write_text("| W101 | 1, 2 | - |\n")
+            e = check_ears(po, em, ("idle",))
+            t(f"--check-ears fails a wolf with no row {e}", any("no row" in x for x in e))
+            em.write_text("| W100 | 9 | - |\n")
+            t("--check-ears fails a position the head does not have", any("head has" in x for x in check_ears(po, em, ("idle",))))
             # frames: rig_animate stores identical frames once; every logical frame resolves through clips.json
             fm = r / "fm"
             (fm / "frames").mkdir(parents=True)
@@ -1253,6 +1331,8 @@ def main(argv=None) -> int:
     ap.add_argument("--check-auras", type=Path)
     ap.add_argument("--check-occlusion", type=Path)
     ap.add_argument("--check-visible", type=Path)
+    ap.add_argument("--check-ears", type=Path)
+    ap.add_argument("--ears", type=Path, default=hat_rig.EARS)
     ap.add_argument("--celebrate-list", type=Path, metavar="DIR")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--theme", choices=("christmas", "newyear"), default="christmas")
@@ -1270,7 +1350,7 @@ def main(argv=None) -> int:
     lists = ny_lists() if ny else role_lists()
     gates = a.gates or (NY_GATES if ny else GATES)
     sets = next((d for d in (a.check_sheets, a.check_hats, a.check_kits, a.check_mounts, a.check_unchanged, a.check_auras,
-                             a.check_occlusion, a.check_visible, a.pilot_report and a.pilot_report[1]) if d), None)
+                             a.check_occlusion, a.check_visible, a.check_ears, a.pilot_report and a.pilot_report[1]) if d), None)
     if sets and not folders(sets):  # nothing to check is a failure, not a pass (RV-cr-1-03)
         print(f"{sets} is missing or holds no role set\nFAIL 1")
         return 1
@@ -1298,6 +1378,8 @@ def main(argv=None) -> int:
         errs = check_occlusion(a.check_occlusion, a.kits)
     elif a.check_visible and ny:
         errs = check_visible(a.check_visible, a.kits)
+    elif a.check_ears and ny:
+        errs = check_ears(a.check_ears, a.ears)
     elif a.celebrate_list and ny:
         errs = celebrate_list(gates, a.celebrate_list, a.verify)
     elif a.expect and a.expect[0] in (("kits", "mounts", "auras", "celebrate") if ny else ("outfits", "hats")) and len(a.expect) > 1:
