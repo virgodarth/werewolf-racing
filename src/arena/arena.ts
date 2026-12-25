@@ -429,6 +429,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let dots: Phaser.GameObjects.Graphics | null = null;
   /** FR-262 depths: the sun and clouds over the far sky (and the single far), under the far roofs; parts behind the fence. */
   const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5 } as const;
+  const LION_FALLBACK_DEPTH = -0.4;
   const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames };
   const sheetKey = (bmp: ImageBitmap, frames: number): string => {
     let key = sheetKeys.get(bmp);
@@ -441,7 +442,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     sheetKeys.set(bmp, key);
     return key;
   };
-  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[]) => {
+  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[], depth: number = DEPTH[part]) => {
     const files = layers.sheet(part);
     const pool = sprites.get(part) ?? [];
     sprites.set(part, pool);
@@ -451,7 +452,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const bmp = files[(it.file ?? it.k) % files.length]!; // the anchor's own variant or kind, else by index
         const key = sheetKey(bmp, FRAMES[part] ?? 1);
         const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
-        img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(DEPTH[part]);
+        img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(depth);
         // lanterns swing from the cord top; the rest stand on their anchor
         img.setOrigin(part === 'lion' ? 0 : 0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
         i++;
@@ -512,7 +513,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // FR-277: the lion dance from the race clock only; FR-283 step 8 stops it (a gate decision)
     const lion = theme.ornament && parts.lionDance && theme.cutStep < 8 && race.elapsedMs !== null ? lionAt(race.elapsedMs, race.clockSeconds, still) : null;
     const lionX = lion ? (lion.world ? finishX + lion.x : lion.x) : 0;
-    place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : []);
+    // RV-fe-1-03, A-830: the fallback landscape is one opaque drawing at -0.5, so there the troupe goes in front of it,
+    // still behind the track, the bridge's chips and the runners (0 and up)
+    place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : [], layeredView ? DEPTH.lion : LION_FALLBACK_DEPTH);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
     drawSky(on && parts.fireworks ? view : null, phaseMs, still);
     if (!f || !theme.ornament) {

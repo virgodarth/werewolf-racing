@@ -131,6 +131,32 @@ test.describe('still', () => {
   }
 });
 
+// RV-fe-1-03 (AC-FE-42, FR-277, A-830): on the Normal-scenery fallback the lion dance is seen, in front of the landscape.
+// Under the still switch the troupe stands at the finish - 520, so two runs differ only by it.
+test('lion-fallback: with S1 failed the lion dance is drawn over the Normal scenery, and only there', async ({ page }) => {
+  test.setTimeout(120_000);
+  await routeFallback(page);
+  const shots: Buffer[] = [];
+  let lionX = 0;
+  for (const off of ['', '&off=lionDance']) {
+    await openScene(page, `&theme=newyear&still=1${off}`, false);
+    await onFallback(page);
+    await page.evaluate(() => window.__arenaTest!.start!());
+    await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state, { timeout: 15_000 }).toBe('RACING');
+    await captureView(page, 0.99);
+    const { lion } = (await sceneTrace(page)).market;
+    if (off) expect(lion).toBeNull();
+    else lionX = lion!.x;
+    const box = (await page.locator('#arena canvas').boundingBox())!;
+    const k = box.width / 1280;
+    const clip = (x: number) => ({ x: box.x + x * k, y: box.y + 132 * k, width: 76 * k, height: 36 * k });
+    shots.push(await page.screenshot({ clip: clip(lionX + 2) }), await page.screenshot({ clip: clip(lionX + 200) }));
+  }
+  expect(lionX).toBeGreaterThan(0);
+  expect(sha256(shots[0]!), 'the lion shows').not.toBe(sha256(shots[2]!));
+  expect(sha256(shots[1]!), 'nothing else changed').toBe(sha256(shots[3]!));
+});
+
 // AC-FE-47 (WCAG 2.2.2, FR-293, design spec 2.1; rulings V2-N04, V3-4, V3-5): the still switch in the race top bar
 // under New Year only.
 test.describe('toggle', () => {
