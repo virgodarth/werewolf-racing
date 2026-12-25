@@ -1,0 +1,18 @@
+Character line-up for an original browser race game. Five full-body characters standing apart in one horizontal row, all the same height scale, evenly spaced with wide empty gaps, nothing touching or overlapping, nothing cut off by the edge.
+
+View: 2.5D isometric game camera, looking down about 30 degrees. Every character is turned three-quarters toward the viewer's lower right, caught mid-stride in a light run, one foot forward.
+
+Proportions: cute chibi, exactly 2.5 heads tall. Large round head, big expressive sparkling eyes with bright moonlit highlights, small sturdy body, small hands and feet.
+
+Mood: dark medieval gothic village at night. High-contrast cool moonlight from the upper left makes a pale blue rim light; warm small accents.
+
+Original designs, left to right:
+1. Village seer: young woman, midnight-blue hooded cloak with gold star embroidery, holding a small glowing crystal ball.
+2. Plague doctor: long black waxed coat, bone-white beaked mask with round amber lenses that still read as big shiny eyes, wide black hat, small lantern.
+3. Werewolf pack leader: dark grey fur, large pointed ears, fluffy tail, torn burgundy gothic coat with silver clasps, bright yellow eyes, small fang.
+4. Little village girl: grey-brown patched gothic dress, short messy hair, white collar, oversized boots, clutching a ragged rabbit doll, huge curious eyes.
+5. Bloodhound: a chibi hound on four legs, big round head, long droopy ears, studded leather collar with an iron tag, nose low.
+
+Drawing style: bold and simplified so each character stays readable at 64 pixels tall. Thick clean dark outline, large flat shapes, three tones per colour, very strong light-dark contrast, one signature accent colour per character, minimal small detail, extra large eyes.
+
+Background: one flat, even, pure green #00FF00 across the whole picture. No ground, no shadow, no mist, no glow spilling on the background, no green in the characters. No text, no letters, no logo, no frame, no card.
