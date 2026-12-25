@@ -1065,7 +1065,8 @@ test.describe('celebrate', () => {
 });
 
 // AC-FE-15 (T-FE-15, NFR-100, NFR-101): under Normal and Christmas there is no still toggle and nothing asks for New
-// Year's layers, sheets or lists. The hashes are compared by theme-records, theme-landscape and theme-screens.spec.ts.
+// Year's layers, sheets or lists. This alone is not AC-FE-15's merge check: the
+// pictures are compared by theme-records, theme-landscape and theme-screens.spec.ts (records/budget-base.md).
 for (const [theme, today] of [['normal', '2027-02-21'], ['christmas', '2026-12-20']] as const) {
   test(`unchanged: under ${theme} no still toggle and no bg/, anim/ or celebrate request from load to the race`, async ({ page }) => {
     const asked: string[] = [];
