@@ -78,7 +78,8 @@ button {
   outline-offset: 2px;
 }
 .btn-signal:focus-visible,
-.toggles [aria-pressed='true']:focus-visible {
+.toggles [aria-pressed='true']:focus-visible,
+.still-btn[aria-checked='true']:focus-visible {
   outline: 3px solid var(--color-focus-dark);
   box-shadow: inset 0 0 0 2px var(--color-plate);
 }
@@ -831,13 +832,15 @@ button {
   padding: 0 14px;
   white-space: nowrap;
 }
-/* WI-20261223-02 FR-293: the still switch, at least 44 x 44 (ruling V3-4); on shows as pressed */
+/* WI-20261223-02 FR-293: the still switch, at least 44 x 44 (ruling V3-4); on is filled with signal, as VI/EN and sound
+   beside it (RV-ux-1-02: 10:1 against the bar) */
 .still-btn {
   min-width: var(--size-target);
 }
 .still-btn[aria-checked='true'] {
-  background: var(--color-plate-2);
-  color: #fff;
+  background: var(--color-signal);
+  border-color: var(--color-signal);
+  color: var(--color-plate);
 }
 .finished-chip {
   padding: 4px 10px;
@@ -1433,6 +1436,11 @@ button {
 }
 .setup-form[data-notices='both'] .names-input {
   height: 85px;
+}
+/* RV-ux-1-04: both notices show only under a theme with scenery layers; 11 px tighter, so Deal and its focus ring end
+   inside the form */
+.setup-form[data-notices='both'] :is(.notice, .names-head) {
+  margin-top: 3px;
 }
 .check-row {
   display: flex;

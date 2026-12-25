@@ -7,10 +7,11 @@ import css from '../styles/app.css?raw';
 const ALLOWED: Record<string, string> = {
   '.on-dark :focus-visible, .arena-host :focus-visible': 'focus on dark',
   '.toggles :focus-visible': 'focus on dark',
-  ".btn-signal:focus-visible, .toggles [aria-pressed='true']:focus-visible": 'focus on dark',
+  ".btn-signal:focus-visible, .toggles [aria-pressed='true']:focus-visible, .still-btn[aria-checked='true']:focus-visible": 'focus on dark',
   '.brand': 'brand plate (WI-03, accepted)',
   ".seg button[aria-pressed='true'], .ibtn[aria-pressed='true']": 'pressed control',
   ".ibtn[aria-pressed='true']": 'pressed control',
+  ".still-btn[aria-checked='true']": 'pressed control (WI-20261223-02, RV-ux-1-02)',
   '.btn-signal': 'primary on dark',
   '.card.found': 'found card ring (WI-03, accepted)',
   '.countdown-digit': 'the clock (3-2-1)',

@@ -1058,6 +1058,9 @@ test.describe('scenery-notice', () => {
     await expect(line).toBeVisible({ timeout: 15_000 });
     expect(await page.locator('.theme-notices > *').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.testid))).toEqual(['theme-notice', 'scenery-notice']);
     expect(await namesHeight(page)).toBe('85px');
+    // RV-ux-1-04: Deal and its 5 px focus ring end inside the form, with no scrolling
+    const cut = await page.locator('.setup-form').evaluate((f) => f.getBoundingClientRect().bottom - f.querySelector('.deal-row .btn-primary')!.getBoundingClientRect().bottom);
+    expect(cut, 'room under Deal').toBeGreaterThanOrEqual(5);
     await evidence(page, 'setup-newyear-both-notices-vi');
   });
 });
