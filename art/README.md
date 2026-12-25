@@ -240,7 +240,7 @@ Twelve roles with a full Tết outfit and up to nine equipment slots, for Virgo'
 .venv-art/bin/python tools/art/tet_page.py --out OUT_DIR
 ```
 
-`tet_matrix.py --matrix all --out FILE.md` classifies the slots of all 195 roles. `tet_gates.py --help` lists each check and the body regions an outfit may cover. Each tool has a `--self-test`.
+`tet_matrix.py --matrix all --out FILE.md` classifies the slots of all 195 roles. `tet_gates.py --help` lists each check and the body regions an outfit may cover. Each of these tools has a `--self-test`; `tet_rig.py`, the library that fits the clothes, is covered by the one of `tet_gates.py`.
 
 ## Christmas concept sheets
 

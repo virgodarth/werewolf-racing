@@ -157,13 +157,41 @@ def build(rid: str, data: dict, work: Path, out: Path | None) -> tuple[float, st
     return rise, "packed" if out is not None else "rendered"
 
 
+def self_test() -> int:
+    ok = True
+
+    def expect(name, cond):
+        nonlocal ok
+        print(f"{'ok  ' if cond else 'FAIL'} {name}")
+        ok &= bool(cond)
+    data = tet_rig.load()
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        for n in "ab":
+            quiet(build, "V050", data, t / f"w{n}", t / n)
+        files = sorted(p.name for p in (t / "a/V050").iterdir())
+        expect(f"two builds give the same bytes in {len(files)} files", len(files) == 8 and all(
+            (t / "a/V050" / f).read_bytes() == (t / "b/V050" / f).read_bytes() for f in files))
+        data["roles"]["V050"]["slots"]["pet"]["at"][0] = 4
+        try:
+            quiet(build, "V050", data, t / "wc", t / "c")
+            expect("a pet outside the cell is refused", False)
+        except ValueError as e:
+            expect("a pet outside the cell is refused", "cell" in str(e))
+    print("self-test", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build")
     ap.add_argument("--data", type=Path, default=tet_rig.DATA)
     ap.add_argument("--work", type=Path, default=WORK)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
+    if a.self_test:
+        return self_test()
     if not a.build:
         ap.print_usage(sys.stderr)
         return 2

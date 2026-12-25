@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Fit a Tết outfit and equipment to a copy of a role's normal rig (WI-20261225-01, pilot, design stage).
 
-Usage:
-  tet_rig.py --build ID --out DIR [--data art/themes/tet/pilot.json] [--style classic|blossom|jade] [--rise PX]
-  tet_rig.py --self-test
+A library: tet_batch.py builds with it, and tet_gates.py --self-test covers it.
 
-Writes DIR/<id>.rig.svg and DIR/<id>.anim.json. The rig is the normal rig plus groups marked `data-tet="<slot>"`, one of
+write() makes <id>.rig.svg and <id>.anim.json. The rig is the normal rig plus groups marked `data-tet="<slot>"`, one of
 the nine slots of the handoff manifest (outfit, head, face, neck, back, waist, wrist, hand, pet). Nothing is a plate over
 the body: torso, sleeve, trouser and boot pieces are cloned from the role's own torso, arm, thigh, shin and foot shapes, on
 the same bones, so they fit any build and bend with it. Hems, ties, tassels, silk and pets get bones of their own.
@@ -17,7 +15,6 @@ so frame counts, timing and the legs are the original's.
 """
 from __future__ import annotations
 
-import argparse
 import copy
 import importlib.util
 import json
