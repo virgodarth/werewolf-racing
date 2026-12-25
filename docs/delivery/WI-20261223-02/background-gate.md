@@ -4,7 +4,7 @@ Virgo's answers are in `docs/discovery/werewolf-chase/handoff.md` under the head
 
 Cut step applied: 0
 
-Each applied step that acts on a switched-on part needs a row in a table headed `| Cut step | Switch | Status | Quote or report |`. For steps 4 and 5: `| Cut step 4 | sunClouds | report | perf/<report>.md |`. For any other step: `| Cut step 6 | petals | approved | <Virgo's words> |`, quoted verbatim in a `handoff.md` section whose heading starts "WI-20261223-02 background gate". Steps 1 to 3 act on sparkles, branches and awnings, which are off, so today they need no row.
+Each applied step that acts on a switched-on part needs exactly one row, naming the switch that step cuts, in a table headed `| Cut step | Switch | Status | Quote or report |`. For steps 4 and 5: `| Cut step 4 | sunClouds | report | perf/<report>.md |`, where the report is `frame-rate-*.md` or `animation-cost.md`. For any other step: `| Cut step 6 | petals | approved | <Virgo's words> |`, quoted verbatim in a `handoff.md` section headed "WI-20261223-02 background gate, cut step 6"; words from another section don't count. Steps 1 to 3 act on sparkles, branches and awnings, which are off, so today they need no row.
 
 ## Settings
 

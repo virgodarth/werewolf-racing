@@ -89,16 +89,20 @@ const { all: nyRows, settings: nySettings, cuts: nyCuts, parts: nyParts } = gate
 /** FR-283: the switch each cut step acts on, steps 1 to 11 (market.ts marketFrame and fireworks, arena.ts, screens/arena.ts). */
 const CUT_PART = ['sparkles', 'branches', 'awnings', 'sunClouds', 'petals', 'petals', 'crowd', 'lionDance', 'lanterns', 'fireworks', 'uiIn'] as const satisfies readonly (keyof Theme['parts'])[];
 /**
- * AC-FE-20, Q-193: the applied cut steps with nothing to rest on. A step on a switched-off part needs no row; steps 4 and
- * 5 need a `report` row naming a file in perf/, or an approval; every other step needs an approved row with Virgo's words.
+ * AC-FE-20, Q-193: the applied cut steps with nothing to rest on. A step on a switched-off part needs no row. Any other needs
+ * exactly one row naming its switch: approved, with Virgo's words from the handoff.md section whose heading names that
+ * step; or, for steps 4 and 5, a `report` row naming a frame-rate or cost report in perf/.
  */
-const unbackedCuts = (record: string, parts: Theme['parts'], cutStep: number): number[] =>
+const unbackedCuts = (record: string, parts: Theme['parts'], cutStep: number, handoff: string): number[] =>
   CUT_PART.flatMap((part, i) => {
     const step = i + 1;
     if (step > cutStep || !parts[part]) return [];
-    const [status, basis = ''] = gateRows(record).cuts.find((r) => r[0] === `Cut step ${step}`)?.slice(-2) ?? [];
-    const report = (step === 4 || step === 5) && status === 'report' && /^perf\/[\w.-]+\.md$/.test(basis);
-    return report || (status === 'approved' && basis !== '') ? [] : [step];
+    const rows = gateRows(record).cuts.filter((r) => r[0] === `Cut step ${step}`);
+    const [, key, status, basis = ''] = rows[0] ?? [];
+    if (rows.length !== 1 || key !== part) return [step];
+    const report = (step === 4 || step === 5) && status === 'report' && /^perf\/(frame-rate-[\w.-]+|animation-cost)\.md$/.test(basis);
+    const said = handoff.split(/^### /m).filter((x) => new RegExp(`^WI-20261223-02 background gate.*\\bcut step ${step}\\b`).test(x)).join('\n');
+    return report || (status === 'approved' && basis !== '' && said.includes(`"${basis}"`)) ? [] : [step];
   });
 
 describe('New Year entry (WI-20261223-02 v2)', () => {
@@ -303,7 +307,7 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
   it("AC-FE-20: every approved row's quote is verbatim in handoff.md's background gate sections", () => {
     const words = gateWords();
     expect(words.length).toBeGreaterThan(100);
-    for (const r of nyRows) {
+    for (const r of [...nySettings, ...nyParts]) {
       const [status, quote] = r.slice(-2);
       if (status === 'approved') expect(words, `${r[0]}: "${quote}" in ${handoffPath()}`).toContain(`"${quote}"`);
     }
@@ -319,7 +323,7 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
 
   it('AC-FE-20: no unapproved switch is on; every applied cut step on a switched-on part has its report (4 and 5) or its approval', () => {
     for (const [, key, status] of nyParts) if (status !== 'approved') expect(ny.parts[key as (typeof PART_KEYS)[number]], key).toBe(false);
-    expect(unbackedCuts(backgroundGate, ny.parts, ny.cutStep)).toEqual([]);
+    expect(unbackedCuts(backgroundGate, ny.parts, ny.cutStep, text(handoffPath()))).toEqual([]);
     for (const r of nyCuts) if (r.at(-2) === 'report') expect(existsSync(`docs/delivery/WI-20261223-02/${r.at(-1)}`), `${r[0]}: ${r.at(-1)}`).toBe(true);
   });
 
@@ -329,15 +333,30 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
     const five = '| Cut step 5 | petals | report | perf/frame-rate-m1.md |';
     const six = '| Cut step 6 | petals | approved | Petals off |';
     const parts = { ...ny.parts, sparkles: false, branches: false, awnings: false, sunClouds: true, petals: true };
+    const handoff = '### WI-20261223-02 background gate, motion\n\n"Approve all (Recommended)"\n\n### WI-20261223-02 background gate, cut step 6 (Virgo)\n\n"Petals off"\n';
+    const unbacked = (step: number, rows: string[], on = parts) => unbackedCuts(record(...rows), on, step, handoff);
     expect(gateRows(record(four, five, six)).parts.map((r) => r[1])).toEqual(['petals']);
-    expect(unbackedCuts(record(), parts, 0)).toEqual([]);
-    expect(unbackedCuts(record(four), parts, 4)).toEqual([]); // steps 1 to 3 act on parts that are off
-    expect(unbackedCuts(record(), parts, 4)).toEqual([4]);
-    expect(unbackedCuts(record(four), { ...parts, sparkles: true }, 4)).toEqual([1]);
-    expect(unbackedCuts(record(four, five), parts, 6)).toEqual([6]);
-    expect(unbackedCuts(record(four, five, '| Cut step 6 | petals | report | perf/frame-rate-m1.md |'), parts, 6)).toEqual([6]); // a report is not enough
-    expect(unbackedCuts(record(four, five, '| Cut step 6 | petals | approved | |'), parts, 6)).toEqual([6]); // nor an approval without his words
-    expect(unbackedCuts(record(four, five, six), parts, 6)).toEqual([]);
+    expect(unbacked(0, [])).toEqual([]);
+    expect(unbacked(4, [four])).toEqual([]); // steps 1 to 3 act on parts that are off
+    expect(unbacked(4, [])).toEqual([4]);
+    expect(unbacked(4, [four], { ...parts, sparkles: true })).toEqual([1]);
+    expect(unbacked(6, [four, five])).toEqual([6]);
+    expect(unbacked(6, [four, five, '| Cut step 6 | petals | report | perf/frame-rate-m1.md |'])).toEqual([6]); // a report is not enough
+    expect(unbacked(6, [four, five, '| Cut step 6 | petals | approved | |'])).toEqual([6]); // nor an approval without his words
+    expect(unbacked(6, [four, five, six])).toEqual([]);
+  });
+
+  it.each([
+    ['his words about something else', ['| Cut step 6 | petals | approved | Approve all (Recommended) |'], [6]],
+    ['a row that names another switch', ['| Cut step 6 | crowd | approved | Petals off |'], [6]],
+    ['two rows for one step', ['| Cut step 6 | petals | approved | Petals off |', '| Cut step 6 | petals | not approved | |'], [6]],
+    ['a report about something else', ['| Cut step 4 | sunClouds | report | perf/tag-rule.md |', '| Cut step 6 | petals | approved | Petals off |'], [4]],
+  ])('AC-FE-20 (RV-fe-5-01): a careless cut step record fails: %s', (_what, rows, want) => {
+    const has = (step: number) => rows.some((r) => r.startsWith(`| Cut step ${step} `));
+    const base = ['| Cut step 4 | sunClouds | report | perf/frame-rate-m1.md |', '| Cut step 5 | petals | report | perf/animation-cost.md |'].filter((_, i) => !has(i + 4));
+    const handoff = '### WI-20261223-02 background gate, motion\n\n"Approve all (Recommended)"\n\n### WI-20261223-02 background gate, cut step 6 (Virgo)\n\n"Petals off"\n';
+    const parts = { ...ny.parts, sparkles: false, branches: false, awnings: false, sunClouds: true, petals: true };
+    expect(unbackedCuts([...base, ...rows].join('\n'), parts, 6, handoff)).toEqual(want);
   });
 
   it("AC-FE-20: the theme's bg/index.json lists only approved settings", () => {
