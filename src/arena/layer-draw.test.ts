@@ -1,5 +1,6 @@
 // WI-20261223-02 AC-FE-42: the layer renderer's plan on a recording stub, and the code-drawn track in the entry's colours.
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import type Phaser from 'phaser';
 import { hex } from '../styles/scene';
 import { forcedOn, PART_KEYS, themeById } from '../styles/themes';
@@ -46,11 +47,41 @@ describe('layer renderer (AC-FE-42, FR-262, FR-263, FR-267, A-740)', () => {
 
   it("AC-FE-42, AC-FE-56: the fence layer's bottom sits on the lowered track's top; no layer reaches into a track row", () => {
     expect(BANDS.fence.bottom).toBe(LOW_TRACK_TOP);
-    expect(BANDS).toEqual({ far: { top: 48, bottom: 140 }, mid: { top: 72, bottom: 168 }, fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: (272 * 720) / 1080 }, near: { top: TRACK_END, bottom: 656 } });
+    expect(BANDS).toEqual({ far: { top: 48, bottom: 140 }, mid: { top: 72, bottom: LOW_TRACK_TOP }, fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: (272 * 720) / 1080 }, near: { top: TRACK_END, bottom: 656 } });
     for (const o of planLayers(at(0.1), 0, sets(['s1'])).ops) {
       expect(o.y + o.h <= LOW_TRACK_TOP + 1e-9 || o.y >= TRACK_END, `${o.name}`).toBe(true);
       expect(o.tileW).toBeCloseTo((1000 * o.h) / o.bitmap.height, 6); // the bitmap scaled to its band
     }
+  });
+
+  // RV-ux-1-01: the stubs above are built from the bands, so a wrong band agreed with them. These are the shipped files.
+  it('AC-FE-42, AC-FE-43 (RV-ux-1-01): every placed layer is drawn at the size it was painted, so its tile is as wide as anchors.json is laid out for', () => {
+    const bytes = (f: string) => readFileSync(`public/art/themes/newyear/bg/${f}`);
+    const json = (f: string) => JSON.parse(new TextDecoder().decode(bytes(f))) as unknown;
+    /** A WebP's pixel size from its header: extended (VP8X), lossless (VP8L) or lossy (VP8). */
+    const size = (f: string): [number, number] => {
+      const b = bytes(f);
+      const u16 = (i: number) => b[i]! | (b[i + 1]! << 8);
+      const kind = String.fromCharCode(...b.slice(12, 16));
+      if (kind === 'VP8X') return [(u16(24) | (b[26]! << 16)) + 1, (u16(27) | (b[29]! << 16)) + 1];
+      if (kind === 'VP8L') return [(u16(21) & 0x3fff) + 1, (((u16(23) << 2) | (u16(21) >> 14)) & 0x3fff) + 1];
+      if (kind === 'VP8 ') return [u16(26) & 0x3fff, u16(28) & 0x3fff];
+      throw new Error(`${f}: not a WebP`);
+    };
+    const settings = json('index.json') as SettingKey[];
+    expect(settings.length).toBeGreaterThan(0);
+    const wrong: string[] = [];
+    for (const s of settings) {
+      const { tileWidth } = json(`${s}/anchors.json`) as { tileWidth: number };
+      const set: LayerSet = { from: s, anchors: {}, layers: Object.fromEntries(LAYER_FILES[s].map((n) => [n, bmp(...size(`${s}/${n}.webp`), n)])) };
+      const ops = planLayers(at([0.1, 0.3, 0.5, 0.7, 0.9][Number(s[1]) - 1]!), 0, () => set).ops;
+      expect(ops.map((o) => o.name)).toEqual(ORDER.filter((n) => LAYER_FILES[s].includes(n)));
+      for (const o of ops) {
+        // 1 stage px is 1.5 px at 1080p: the band holds the art's own height, and the tile the width the anchors use
+        if (Math.abs(o.h * 1.5 - o.bitmap.height) > 0.01 || Math.abs(o.tileW - tileWidth) > 0.01) wrong.push(`${s}/${o.name}: ${o.bitmap.height} px art in a ${(o.h * 1.5).toFixed(1)} px band, tile ${o.tileW.toFixed(1)} for anchors laid out on ${tileWidth}`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it('AC-FE-42: the 4% blends cross-fade the two settings; under still a blend snaps at its 0.5 point', () => {

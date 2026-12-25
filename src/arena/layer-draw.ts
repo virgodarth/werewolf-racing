@@ -12,13 +12,14 @@ import { BAND_Y, LOW_TRACK_TOP, TRACK_END } from './scenery-draw';
 export const PARALLAX = { far: 0.25, mid: 0.6, fence: 1, near: 1 } as const;
 type Depth = keyof typeof PARALLAX;
 /**
- * Design spec 2.1 at the lowered horizon (FR-300; stage px): far 48 to 140, mid 72 to 168, the fence 64 px at 1080p
- * ending on the lowered track top (ruling OQ-1: 208 to 272), near 619 to 656. Only a theme with the lowered horizon
- * draws layers.
+ * Design spec 2.1 at the lowered horizon (FR-300; stage px): far 48 to 140, mid 72 to the lowered track top (ruling
+ * "Mid layer band": 108 to 272 at 1080p, its street closing the gaps in the fence), the fence 64 px at 1080p ending there
+ * too (ruling OQ-1: 208 to 272), near 619 to 656. Each band is its art's own height, so a tile keeps the width its
+ * anchors are laid out on. Only a theme with the lowered horizon draws layers.
  */
 export const BANDS: Record<Depth, { top: number; bottom: number }> = {
   far: { top: 48, bottom: 140 },
-  mid: { top: 72, bottom: 168 },
+  mid: { top: 72, bottom: LOW_TRACK_TOP },
   fence: { top: LOW_TRACK_TOP - (64 * 720) / 1080, bottom: LOW_TRACK_TOP },
   near: { top: TRACK_END, bottom: BAND_Y },
 };
