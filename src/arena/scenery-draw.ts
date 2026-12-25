@@ -538,7 +538,8 @@ export interface StageBox {
   height: number;
 }
 export interface Scenery {
-  markers: { pct: number; x: number }[];
+  /** `y` only on the slanted road (road-scene.ts): the plate's top, `x` its middle. */
+  markers: { pct: number; x: number; y?: number }[];
   plan: JourneyPlan;
   arches: { kind: 'start' | 'finish'; x: number; y: number }[];
   /** WI-20261223-01 AC-FE-04: the sleigh's box this frame, or null. */

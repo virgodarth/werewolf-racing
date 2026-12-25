@@ -1,9 +1,10 @@
 // WI-20261225-03: Normal's look, on. The cases that expect the Normal of the records on `main` open with lookOff()
-// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race.
+// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race, scene.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { app, evidence, flowIs, names, openApp, raceToPodium, startButton, toReady } from './app-helpers';
-import { sha256 } from './scene-hash';
+import { captureView, sha256 } from './scene-hash';
+import { routeScene, SCENE_FILE } from './scene-fixture';
 import { waitFrames } from './helpers';
 
 const ROLES = (JSON.parse(readFileSync('docs/discovery/werewolf-chase/role-roster-195.json', 'utf8')) as { roles: { id: string }[] }).roles.map((r) => r.id);
@@ -362,5 +363,140 @@ test.describe('race on the road (AC-FE-06)', () => {
     const look = await run('theme=normal');
     expect(look.places).toHaveLength(3);
     expect(look).toEqual(await run('theme=christmas'));
+  });
+});
+
+/** The picture's pixels, read in the page. */
+const pixels = <T>(page: Page, png: Buffer, read: (d: { w: number; h: number; data: Uint8ClampedArray }) => T): Promise<T> =>
+  page.evaluate(
+    async ([b64, fn]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const g = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      return (new Function(`return (${fn})`)() as (d: unknown) => unknown)({ w: img.width, h: img.height, data: g.getImageData(0, 0, img.width, img.height).data });
+    },
+    [png.toString('base64'), read.toString()] as const,
+  ) as Promise<T>;
+
+test.describe('scene (AC-FE-07)', () => {
+  test.beforeEach(({}, info) => info.setTimeout(180_000));
+  const HIDE_HUD = '.arena-overlay { visibility: hidden !important; }';
+  const scene = async (page: Page) => ((await now(page)).t as unknown as { scene: { loaded: string[]; joins: { piece: string; x: number }[] } }).scene;
+  /** `tick`: on the paused clock no frame runs by itself, so each look runs one. */
+  const allLoaded = (page: Page, count = 16, tick = false) =>
+    expect.poll(async () => {
+      if (tick) await page.clock.runFor(20);
+      return (await scene(page)).loaded.length;
+    }, { timeout: 15_000 }).toBe(count);
+
+  test('scene: five places in order, signs at 10 to 40 and 60 to 90%, start, 50% and finish; no sign lies over a runner', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await routeScene(page);
+    await paused(page, 'n=200');
+    await allLoaded(page, 16, true);
+    const places: string[] = [];
+    const seen = new Set<string>();
+    for (let i = 0; i < 260; i++) {
+      const at = await page.evaluate(() => {
+        const stage = document.querySelector('[data-testid=arena-stage]')!.getBoundingClientRect();
+        const k = 1280 / stage.width;
+        const plates = [...document.querySelectorAll<HTMLElement>('.ar-marker:not([hidden]), .ar-arch-chip:not([hidden])')].map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 0);
+        const figures = (window.__arenaTest!.trace() as { shown: { x: number; footY: number; scale: number }[] }).shown;
+        return {
+          place: document.querySelector('[data-testid=location-name]')!.textContent!,
+          texts: plates.map(({ e }) => e.textContent!),
+          over: plates.flatMap(({ e, r }) => figures.filter((f) => (r.left - stage.left) * k < f.x + 17 * f.scale * 2 && (r.right - stage.left) * k > f.x - 17 * f.scale * 2 && (r.top - stage.top) * k < f.footY && (r.bottom - stage.top) * k > f.footY - 54 * f.scale * 2).map(() => e.textContent!)),
+        };
+      });
+      if (places.at(-1) !== at.place && at.place) places.push(at.place);
+      at.texts.forEach((t) => seen.add(t));
+      expect(at.over, 'a sign over a runner').toEqual([]);
+      if ((await now(page)).r.state === 'WINNER_CELEBRATION') break;
+      await page.clock.runFor(250);
+    }
+    expect(places).toEqual(['Quảng trường làng', 'Cánh đồng lúa', 'Bờ sông', 'Rừng tre', 'Lễ hội đèn lồng']);
+    expect([...seen].sort()).toEqual(['10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', 'XUẤT PHÁT', 'ĐÍCH'].sort());
+  });
+
+  test('scene: on screen no join between two copies stands out, and nothing in front reaches over the near kerb', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await routeScene(page);
+    await harness(page, 'n=1&hold=1');
+    await allLoaded(page);
+    await page.addStyleTag({ content: HIDE_HUD });
+    for (const at of [0.1, 0.3, 0.45, 0.7, 0.9]) {
+      const png = await captureView(page, at);
+      const joins = [...new Set((await scene(page)).joins.filter((j) => /^(road|s\d-far)$/.test(j.piece)).map((j) => Math.round(j.x * 1.5)))];
+      expect(joins.length).toBeGreaterThan(2);
+      const { steps, magenta } = await pixels(page, png, ({ w, h, data }) => {
+        const lum = (x: number, y: number) => data[(y * w + x) * 4]! + data[(y * w + x) * 4 + 1]! + data[(y * w + x) * 4 + 2]!;
+        const steps: number[] = [0];
+        for (let x = 1; x < w; x++) {
+          let sum = 0;
+          for (let y = 0; y < h * 0.7; y += 2) sum += Math.abs(lum(x, y) - lum(x - 1, y));
+          steps.push(sum);
+        }
+        let magenta = 0;
+        for (let x = 0; x < w; x += 3) for (let y = 0; y < 555 * 1.5 + 0.1 * x; y += 3) if (data[(y * w + x) * 4]! > 180 && data[(y * w + x) * 4 + 1]! < 60 && data[(y * w + x) * 4 + 2]! > 180) magenta++;
+        return { steps, magenta };
+      });
+      expect(magenta, 'px of the front piece over the road').toBe(0);
+      const near = (x: number) => joins.some((j) => Math.abs(j - x) <= 2);
+      const inside = steps.filter((_, x) => x > 2 && !near(x));
+      const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+      const worst = mean(joins.filter((j) => j > 2 && j < 1917).map((j) => Math.max(steps[j - 1]!, steps[j]!, steps[j + 1]!)));
+      console.log(`AC-FE-07 at ${at}: step across a join ${worst.toFixed(0)}, inside ${mean(inside).toFixed(0)}`);
+      expect(worst, `at ${at}`).toBeLessThanOrEqual(1.5 * mean(inside));
+    }
+  });
+
+  test('scene: light varies by at most 10% and fog drifts; under reduced motion everything stands still', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await routeScene(page);
+    await harness(page, 'n=1&hold=1');
+    await allLoaded(page);
+    await page.addStyleTag({ content: HIDE_HUD });
+    for (const at of [0.1, 0.7]) {
+      const tiles: number[][] = [];
+      for (let i = 0; i < 14; i++) {
+        tiles.push(await pixels(page, await captureView(page, at), ({ w, data }) => Array.from({ length: Math.floor(w / 64) }, (_, t) => {
+          let sum = 0;
+          for (let y = 0; y < 80; y++) for (let x = t * 64; x < t * 64 + 64; x++) sum += 0.2126 * data[(y * w + x) * 4]! + 0.7152 * data[(y * w + x) * 4 + 1]! + 0.0722 * data[(y * w + x) * 4 + 2]!;
+          return sum / 5120;
+        })));
+        await page.waitForTimeout(500);
+      }
+      const change = tiles[0]!.map((_, t) => tiles.map((x) => x[t]!)).map((v) => (Math.max(...v) - Math.min(...v)) / Math.max(...v, 1));
+      console.log(`AC-FE-07 at ${at}: light changes by at most ${(100 * Math.max(...change)).toFixed(1)}%`);
+      expect(Math.max(...change)).toBeLessThanOrEqual(0.1);
+      expect(Math.max(...change)).toBeGreaterThan(0);
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await waitFrames(page, 5);
+    for (const at of [0.1, 0.7]) {
+      const a = sha256(await captureView(page, at));
+      await page.waitForTimeout(1500);
+      expect(sha256(await captureView(page, at)), `still at ${at}`).toBe(a);
+    }
+  });
+
+  test('scene: with no piece the race runs on the plain road to its end, with one console line and no message; one missing piece leaves the rest', async ({ page }) => {
+    const warned: string[] = [];
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'warning' && m.text().includes('scene pieces') && warned.push(m.text()));
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await routeScene(page, () => false);
+    await paused(page, 'n=40&clock=30');
+    await until(page, (f) => f.r.state === 'WINNER_CELEBRATION', 500);
+    expect((await now(page)).r.places).toHaveLength(3);
+    expect([warned.length, errors]).toEqual([1, []]);
+    expect((await scene(page)).loaded).toEqual([]);
+    await page.unroute(SCENE_FILE);
+    await routeScene(page, (p) => p !== 'road');
+    await harness(page, 'n=1&hold=1');
+    await allLoaded(page, 15, true);
+    expect(warned.at(-1)).toMatch(/there: road$/);
   });
 });

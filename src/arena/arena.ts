@@ -19,7 +19,7 @@ import { pose } from './pose';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, PLACEHOLDER, Residency, wantedStrips, type TextureHost } from './residency';
 import { bodyBox, FIGURE, lineAcross, RoadCamera, roadPoint, type RoadView } from './road';
-import { drawLines, drawPlainRoad, RING_W, ringPicture } from './road-scene';
+import { boards, drawLines, drawPlainRoad, drawPosts, RING_W, ringPicture, RoadScene, signs } from './road-scene';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawConfetti, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
 import { normalTheme, type Theme } from '../styles/themes';
@@ -300,6 +300,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   });
   let mode = modeFor(theme);
   overlay.setRoad(!!theme.road);
+  const roadScene = new RoadScene(scene);
   const residency = new Residency(phaserHost(phaser, () => mode), stripBlob);
   /** The canvas, its sampling and the sprites' own state for the mode; once Phaser is ready. */
   const applyMode = () => {
@@ -309,6 +310,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     scene.cameras.main.setOrigin(0).setZoom(mode.zoom).setRoundPixels(!sharp);
     Object.assign(phaser.canvas.style, sharp ? { width: `${W}px`, height: `${H}px`, imageRendering: 'auto' } : { width: '', height: '', imageRendering: '' });
     for (const sp of scene.sprites) sp.setOrigin(0.5, FEET_Y / CELL).setAngle(0);
+    if (theme.road) void roadScene.load(theme.road.scene, mode.zoom);
+    else roadScene.clear();
   };
   /** A theme pick or a new race: the canvas, the sampling and the cached pictures change together. */
   const setMode = () => {
@@ -387,6 +390,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
     /** WI-20261225-03 FR-367: the rings drawn on the slanted road this frame, at the runner's feet. */
     rings: [] as { kind: 'leader' | 'followed'; x: number; y: number }[],
+    /** WI-20261225-03 AC-FE-07: the scene pieces loaded, and each join between two copies in view. */
+    scene: { loaded: [] as string[], joins: [] as { piece: string; x: number }[] },
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
     /** WI-20261223-03: the race's course factor and the leader's position, min(pos(top10[0]), 1), this frame. */
@@ -608,14 +613,25 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   /** WI-20261225-03 FR-360: the slanted road under the runners, in place of the level track and its scenery. */
   const drawRoad = (v: RoadView, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean): ReturnType<typeof drawScenery> => {
     const c = theme.road!.colors;
+    const view = { center: v.center, span: v.span / v.gap };
+    const scroll = trackScroll.at(view, W) - v.at * W;
+    roadScene.draw(v, { scroll, k, still: reduced, phaseMs });
+    const { loaded, ops } = roadScene;
+    trace.scene = { loaded, joins: ops.filter((o) => o.x > 0).map((o) => ({ piece: o.piece, x: o.x })) };
+    drawPlainRoad((roadScene.plain ??= scene.add.graphics().setDepth(-5)).clear(), scroll, c); // under the pieces: it shows where one is missing
     const g = scene.scenery.clear();
-    const travel = trackScroll.at({ center: v.center, span: v.span / v.gap }, W) - v.at * W;
-    drawPlainRoad(g, travel, c);
     drawLines(g, v, look, hex(c.ink), COLOR.signal);
-    const finish = lineAcross(1, v)[0]!;
-    const inView = finish.x > 0 && finish.x < W;
-    if (confetti && !reduced && inView) drawConfetti(g, finish.x, phaseMs, finish.y);
-    return { markers: [], plan: planJourney({ center: v.center, span: v.span / v.gap }, reduced, k), arches: inView ? [{ kind: 'finish', x: finish.x, y: finish.y }] : [], banners: [], sleigh: null };
+    drawPosts(g, v, loaded, hex(c.ink), hex(c.kerb));
+    const texts = boards(v);
+    const finish = texts.find((b) => b.piece === 'arch-finish');
+    if (confetti && !reduced && finish) drawConfetti(g, finish.x, phaseMs, lineAcross(1, v)[0]!.y);
+    return {
+      markers: [...signs(v), ...texts.filter((b) => b.piece === 'bridge').map((b) => ({ ...b, pct: 50 }))],
+      plan: planJourney(view, reduced, k),
+      arches: texts.flatMap((b) => (b.piece === 'bridge' ? [] : [{ kind: b.piece === 'arch-start' ? ('start' as const) : ('finish' as const), x: b.x, y: b.y }])),
+      banners: [],
+      sleigh: null,
+    };
   };
   /** FR-367: a golden ring under the leader from GO, a white one under a followed runner who is not the leader; both on an ink edge. */
   const rings = new Map<'leader' | 'followed', Phaser.GameObjects.Image>();

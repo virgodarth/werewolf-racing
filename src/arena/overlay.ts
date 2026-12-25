@@ -51,7 +51,7 @@ export const TAG_H_TWO = 41 / 1.5;
 export interface OverlayFrame {
   board: BoardRows;
   tags: readonly PlacedTag[];
-  markers: readonly { pct: number; x: number }[];
+  markers: readonly { pct: number; x: number; y?: number }[];
   /** FR-94: the arches' banner boards in view, where their chips hang. */
   arches: readonly { kind: 'start' | 'finish'; x: number; y: number }[];
   /** WI-20261223-01 FR-193: the track banners in view, where their greeting chips hang. */
@@ -879,8 +879,8 @@ export class Overlay {
   }
 
   /** Distance labels for the markers every 10% (A-182). */
-  private renderMarkers(markers: readonly { pct: number; x: number }[]): void {
-    const top = `${MARKERS_TOP + (isLoweredTrack() ? LOW_DROP : 0)}px`;
+  private renderMarkers(markers: OverlayFrame['markers']): void {
+    const top = `${this.road ? 0 : MARKERS_TOP + (isLoweredTrack() ? LOW_DROP : 0)}px`;
     if (this.markerLayer.style.top !== top) this.markerLayer.style.top = top;
     this.markerEls.forEach((m, i) => {
       const k = markers[i];
@@ -898,7 +898,8 @@ export class Overlay {
       }
       if (bridge) m.dataset.testid = 'landmark-chip';
       else delete m.dataset.testid;
-      m.style.transform = bridge ? `translate(${Math.round(k.x)}px, 0) translateX(-50%)` : `translate(${Math.round(k.x + 4)}px, 0)`;
+      if (k.y !== undefined) m.style.transform = `translate(${Math.round(k.x)}px, ${Math.round(k.y)}px) translateX(-50%)`;
+      else m.style.transform = bridge ? `translate(${Math.round(k.x)}px, 0) translateX(-50%)` : `translate(${Math.round(k.x + 4)}px, 0)`;
     });
   }
 
