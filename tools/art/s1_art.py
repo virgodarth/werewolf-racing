@@ -17,7 +17,9 @@ OUT = "#603B32"
 LUM_BAND = (0.157, 0.175)
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 
-SKY = ["#4A2C7A", "#7B3F8E", "#C2577E", "#F28C5C"]
+SKY = ["#8A4BA6", "#D4629A", "#F78A78", "#FFB45E"]
+FAR_H = 191  # far band, 1080p y 72 to 263
+DROP = 53    # the street stands 53 px lower than at background gate 1 (five equal 119 px lanes); its pixels are unchanged
 FAR = dict(roof="#A0605E", roofl="#B47A70", roofd="#84505A", wall="#D8A88A", walll="#E4BC9C", walld="#BC8E7C",
            win="#8A6A78", tree="#7A5A78", treel="#93708A", sky="#C77F86")
 ROOF = dict(base="#C25A3A", light="#DE7A4E", dark="#7E3226", side="#A44630", cap="#6A2620", capl="#9A3E2E")
@@ -231,7 +233,7 @@ def ridge_cap(d: ImageDraw.ImageDraw, x0: int, x1: int, y: int) -> None:
 
 
 def house(w: int, rng: random.Random, kind: str) -> tuple[Image.Image, list[int]]:
-    """A two-storey shophouse front w wide plus 9 px of eave each side; rows as the mid layer's (y = 108 + row).
+    """A two-storey shophouse front w wide plus 9 px of eave each side; rows as the mid layer's (y = 161 + row).
 
     Main roof to row 36 (a hipped roof, or a front gable on "gable" houses), upper storey 36 to 82 (big teal shutters,
     a balcony on some), a tiled pent roof 82 to 91, the dark shopfront 91 to 140 behind the crowd strip. Returns the
@@ -424,36 +426,57 @@ def lantern_cord(d: ImageDraw.ImageDraw, x0: int, x1: int, y: int, sag: int, eve
 
 
 # --- layers -------------------------------------------------------------------------------------------------------
+def skip_gate1_sky(rng: random.Random) -> None:
+    """Draw what the first sky drew from the shared generator, so the approved roofs, street and grass stay the same."""
+    for _ in range(30):
+        rng.randint(0, W - 1), rng.randint(16, 96)
+        w = rng.randint(70, 180)
+        for _ in range(rng.randint(3, 6)):
+            rng.randint(0, max(1, w - 40)), rng.randint(24, 46), rng.randint(2, 12)
+
+
 def far_sky(rng: random.Random) -> Image.Image:
-    """Four sky steps, violet to peach, with dithered seams, and soft cloud banks lit from the low sun."""
-    h = 138
-    im = new(W, h)
-    edges = [0, 20, 50, 86, h]
+    """Four sky steps, a thin violet band over pink, coral and orange, with dithered seams and long sunlit clouds."""
+    im = new(W, FAR_H)
+    edges = [0, 24, 56, 98, FAR_H]
     for i, c in enumerate(SKY):
         ImageDraw.Draw(im).rectangle((0, edges[i], W - 1, edges[i + 1] - 1), fill=c)
     for i in range(1, 4):  # dithered seams: still four colours, read as a gradient
-        dither_fill(im, (0, edges[i] - 10, W - 1, edges[i] - 1), SKY[i - 1], SKY[i], 0.06, 0.94)
-    banks = {0: ("#6A3C8C", "#8E5AA0"), 1: ("#9C4F96", "#C77AA6"), 2: ("#E07A84", "#FFAE96"), 3: ("#FFA878", "#FFD0A8")}
-    for _ in range(30):  # cloud banks: flat bottoms, puffy tops, a lit rim
-        cx, cy = rng.randint(0, W - 1), rng.randint(16, 96)
-        band = max(i for i in range(4) if edges[i] <= cy)
-        body, lit = banks[band]
-        w = rng.randint(70, 180)
-        t = new(w + 4, 30)
+        dither_fill(im, (0, edges[i] - 16, W - 1, edges[i] + 7), SKY[i - 1], SKY[i], 0.04, 0.96)
+    d = ImageDraw.Draw(im)
+    for _ in range(90):  # thin streaks in the colour of the next step down
+        x, y, w = rng.randint(0, W - 1), rng.randint(6, 120), rng.randint(40, 190)
+        c = ("#C45C9C", "#F08A92", "#FFAE7C", "#FFCC82")[max(i for i in range(4) if edges[i] <= y)]
+        for dx in (-W, 0):
+            d.line((x + dx, y, x + dx + w, y), fill=c)
+            d.line((x + dx + w // 5, y + 1, x + dx + w * 3 // 5, y + 1), fill=c)
+    for k in range(34):  # clouds: puffs on a flat base with tapering ends, lit on top, pink underneath
+        w = rng.randint(70, 150) if k % 3 else rng.randint(170, 300)
+        x = round(W * k / 34) + rng.randint(-40, 40)
+        base = rng.randint(24, 112)
+        far = base > 80  # low clouds are smaller and paler, so the sky has depth
+        body, lit, under = ("#FFC98A", "#FFE6AE", "#FFA276") if far else ("#FFB486", "#FFE0A4", "#EE7C88")
+        h = min(base - 4, round(w * (0.1 if far else 0.15)) + 4)
+        t = new(w + 60, 56)
         td = ImageDraw.Draw(t)
-        for k in range(rng.randint(3, 6)):
-            bx = rng.randint(0, max(1, w - 40))
-            bw = rng.randint(24, 46)
-            td.ellipse((bx, rng.randint(2, 12), bx + bw, 40), fill=body)
-        ta = np.array(t)
-        ta[22:] = 0
-        t = Image.fromarray(ta)
-        lit_m = np.array(t)[:, :, 3] > 0
-        up = lit_m & ~np.roll(lit_m, 2, axis=0)
-        ta = np.array(t)
-        ta[up] = rgba(lit)
-        ta[20:22][ta[20:22, :, 3] > 0] = rgba(SKY[band])
-        paste_wrap(im, Image.fromarray(ta), cx, cy - 22)
+        for _ in range(4 + w // 16):
+            u = rng.random()
+            r = 3 + round(h * (1 - abs(2 * u - 1)) * rng.uniform(0.45, 0.8))
+            cx = 30 + round(u * w)
+            td.ellipse((cx - round(r * 1.5), 46 - round(r * 1.5), cx + round(r * 1.5), 46 + r), fill=body)
+        a = np.array(t)
+        a[46:] = 0
+        op = a[:, :, 3] > 0
+        a[op & ~np.vstack([np.zeros((3, op.shape[1]), bool), op[:-3]])] = rgba(lit)
+        yy, xx = np.nonzero(op)
+        low = (yy >= 40) & (BAYER[yy % 4, xx % 4] < (yy - 39) * 2.6)
+        a[yy[low], xx[low]] = rgba(under)
+        t = Image.fromarray(a)
+        td = ImageDraw.Draw(t)
+        for n, c in ((0, body), (1, under)):
+            td.line((rng.randint(2, 22) + n * 8, 46 + n, w + 60 - rng.randint(3, 22) - n * 8, 46 + n), fill=c)
+        cut = max(0, 46 - base)
+        paste_wrap(im, t.crop((0, cut, t.width, t.height)), (x - 30) % W, base - 46 + cut)
     return fix_band(im)
 
 
@@ -491,7 +514,10 @@ def far_roofs(rng: random.Random) -> tuple[Image.Image, float]:
         else:
             paste_wrap(im, far_house(w, top, rng), x - 4, 0)
         x += w + rng.randint(-6, 4)
-    a = np.array(im.getchannel("A"))[:98]
+    out = new(W, FAR_H)
+    out.paste(im, (0, FAR_H - h))  # the roofs keep their pixels, 53 px lower
+    im = out
+    a = np.array(im.getchannel("A"))[:98 + DROP]
     return fix_band(im), float((a.max(axis=0) == 0).mean())  # far roofs show in the tag band through the gaps
 
 
@@ -1011,7 +1037,8 @@ def lion_sheet() -> Image.Image:
 def compose(seed: int = 2026) -> tuple[dict[str, Image.Image], dict, dict]:
     rng = random.Random(seed)
     art: dict[str, Image.Image] = {}
-    art["far-sky"] = far_sky(rng)
+    skip_gate1_sky(rng)
+    art["far-sky"] = far_sky(random.Random(seed + 1))
     art["far-roofs"], clear = far_roofs(rng)
     art["mid"], a = mid_layer(rng)
     art["fence"] = fence()
@@ -1028,20 +1055,21 @@ def compose(seed: int = 2026) -> tuple[dict[str, Image.Image], dict, dict]:
         art[f"cloud-{v + 1}"] = cloud(v)
     tw = W / 1.5
     st = lambda v: round(v / 1.5, 1)
+    low = lambda v: st(v + DROP)  # street anchors stand on the lowered street
     br = a["branch"]
     # interleave so anchor k has kind ("peach", "mai", "kumquat")[k % 3], the parts.json file order (arena.ts files[k % 3])
-    branch = [{"x": st(p[0]), "y": st(p[1]), "kind": kind} for trio in zip(br["peach"], br["mai"], br["kumquat"])
+    branch = [{"x": st(p[0]), "y": low(p[1]), "kind": kind} for trio in zip(br["peach"], br["mai"], br["kumquat"])
               for kind, p in zip(("peach", "mai", "kumquat"), trio)]
     n = 40  # crowd groups every 68.3 stage px (56 to 72): never overlapping, with room between for pots and stalls
     anchors = {
         "tileWidth": round(tw, 2),
-        "sun": [{"x": 920, "y": 76}],
-        "cloud": [{"x": round(tw * (i + 0.3) / 6, 1), "y": (52, 60, 66, 56, 72, 62)[i]} for i in range(6)],
-        "lantern": sorted(({"x": st(p[0]), "y": st(p[1])} for p in a["lantern"]), key=lambda p: p["x"]),
+        "sun": [{"x": 920, "y": 104}],
+        "cloud": [{"x": round(tw * (i + 0.3) / 6, 1), "y": (60, 82, 70, 98, 64, 88)[i]} for i in range(6)],
+        "lantern": sorted(({"x": st(p[0]), "y": low(p[1])} for p in a["lantern"]), key=lambda p: p["x"]),
         "branch": branch,
-        "awning": sorted(({"x": st(p[0]), "y": st(p[1])} for p in a["awning"]), key=lambda p: p["x"]),
-        "crowd": sorted(({"x": round((tw * i / n + 20) % tw, 1), "y": 166, "variant": i % 3} for i in range(n)),
+        "awning": sorted(({"x": st(p[0]), "y": low(p[1])} for p in a["awning"]), key=lambda p: p["x"]),
+        "crowd": sorted(({"x": round((tw * i / n + 20) % tw, 1), "y": low(249), "variant": i % 3} for i in range(n)),
                         key=lambda p: p["x"]),
-        "lionLane": [{"y": 170}],
+        "lionLane": [{"y": low(255)}],
     }
     return art, anchors, {"far_roofs_clear": clear, "branch_counts": {k: len(v) for k, v in br.items()}}
