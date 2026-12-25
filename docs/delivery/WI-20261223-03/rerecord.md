@@ -2,7 +2,7 @@
 
 Virgo approved re-taking these records once the look was approved (Q-171; look gate 2026-12-25). The 60 s arena views changed because the view is 3 times wider at 60 s, and the Setup screens because of the seventh preset. The podium and results screens did not change.
 
-Recorded on 2026-12-25 on the build of 1a9a4527, with system Chrome. The Setup, podium and results captures were taken twice before the record was written. A second full run then matched both records, and the 7 arena views at 180 s matched `scene-hashes-180.json`. All 11 changed keys are listed; the 4 others are marked `same`.
+Recorded on 2026-12-25 on the build of 1a9a4527, with system Chrome. The Setup, podium and results captures were taken twice before the record was written. A second full run then matched both records, and the 7 arena views at 180 s matched `scene-hashes-180.json`. The full browser run on the merged code, df024454, matched all records again. All 11 changed keys are listed; the 4 others are marked `same`.
 
 ## `docs/delivery/WI-20261222-01/normal-scene-hashes.json`
 
