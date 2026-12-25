@@ -661,17 +661,18 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 continue
             # only a part drawn above some of the prop can cover it; one drawn below can only shift a line pixel beside it
             above = {q: [k for k in kits if max(_zs(rig, k)) >= min(_zs(rig, q), default=math.inf)] for q in props}
+            over_head = [k for k in kits if max(_zs(rig, k)) >= min(_zs(head_only, "head"))]
             face, overlap, over, blind = 0, 0, {q: {} for q in props}, {q: [] for q in props}
             for name in sorted(full):  # every logical frame: a part that holds still is stored once
                 a = _load(full, name, None)
                 load = lambda m: _load(m, name, a)  # noqa: E731
                 b = load(nokit)
                 part_px = {k: load(v) for k, v in alone.items()}
-                # a pixel is the kit's when the full render shows the part's own colour there; a body outline the part
-                # merely touches (the pixel route drops it) changes colour without being covered
-                kit = {k: (a != b).any(-1) & (px[..., 3] > 0) & (a == px).all(-1) for k, px in part_px.items()}
+                # a part covers what changes inside its own silhouette, whatever colour it changes to: where two shapes
+                # meet the pixel route paints a line, so V071's scroll turned its key into line pixels, not scroll red
+                kit = {k: (a != b).any(-1) & (px[..., 3] > 0) for k, px in part_px.items()}
                 shows = lambda ks: np.any([kit[k] for k in ks] or [np.zeros(a.shape[:2], bool)], axis=0)  # noqa: E731
-                face += int((shows(kits) & (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0))).sum())
+                face += int((shows(over_head) & (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0))).sum())
                 for q in props:
                     guarded = _prop_pixels(load(prop_px[q]), b, outline)
                     if n := int((shows(above[q]) & guarded).sum()):
@@ -1141,6 +1142,10 @@ def self_test() -> int:
             prop_set("V072", v072.format("gourd"))
             e = check_occlusion(po, r / "kp.md", ("defeat",))
             t(f"--check-occlusion fails V072's lì xì over the gourd at its hip in defeat {e}", any("over the prop gourd" in x for x in e))
+            prop_set("V058", "| V058 | none | none | hd-banhchung | none | fore_f translate(34.02 34.25) | 0.98 | none | - | none | 14.5 | bell | none |")
+            e = check_occlusion(po, r / "kp.md", ("defeat",))
+            t(f"--check-occlusion counts a bell pixel the bánh chưng turns into a line, not only into its own colour {e}",
+              any("defeat-04" in x for x in e))
             v046 = "| V046 | none | nk-collar-red | none | none | torso translate(35 28) | 1.00 | none | - | none | 14.2 | spear | none |"
             prop_set("V046", v046)
             e = check_occlusion(po, r / "kp.md", ("idle",))
