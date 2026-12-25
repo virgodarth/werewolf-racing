@@ -1,14 +1,14 @@
 {
   "ref": "4ed27424",
-  "masks": "#setup-theme",
+  "masks": "#setup-theme: hidden in the capture, its left, top and height hashed with it",
   "takes": 2,
   "hashes": {
-    "setup-empty-vi": "80b41900867c876729bfe1714a5399e33a9199b8dc354a018a8c1a3a0da15b39",
-    "setup-12-vi": "716df51b704bfb6d2651d8b227357d04472e55a729581a5368264b371eaf1fcf",
+    "setup-empty-vi": "e17152dda1072677afc10905454fbde6d9b720b69d5e4ab9647b855505ff51e0",
+    "setup-12-vi": "a6adee362957a68d5d4d2112a334917fb51c29af2a01f3dc1bbe8fdcca99c353",
     "podium-vi": "035ceef75fd004e9dcbc2caa3cef01431ef465957a78f6a308b7fe04ef41e68f",
     "results-vi": "e20cdff3d7c0ab3db75207d8b04ea42a8dbc34b462ebe9db574199fc9b44d08a",
-    "setup-empty-en": "d38b97ff0e03b560bdc1dc632a935ffce763f649e987dfdb1a2dc9651332fe57",
-    "setup-12-en": "a94e54827f963cdf496d136c87c0a899ab10731f990b3dd212ec58d2bc22f7a7",
+    "setup-empty-en": "0cb7079c46b880932b378fdad9ec51f24cf19fd70b59deb58a75740fe13c6076",
+    "setup-12-en": "a3a29d2bfbe7d008d5cfbba6dfb12dfb3e96702b92df4eb85e6b0f84d833bcf3",
     "podium-en": "4a6e4e82dac64d0d582de2685a214524924e9771ad6131a3fa7bbec1dc030a4d",
     "results-en": "6b06624ebddd718a188094b78852cfb157e20570e21122a0406dd288d5f97e9b"
   }

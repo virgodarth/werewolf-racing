@@ -24,7 +24,7 @@ async function record(file: string, take: Takes, masks: readonly string[]): Prom
   if (WRITE) {
     expect(await take(), `${file}: two takes agree`).toEqual(got);
     mkdirSync(DIR, { recursive: true });
-    writeFileSync(join(DIR, file), `${JSON.stringify({ ref: ref(), masks: masks.join(', ') || 'none', takes: 2, hashes: got }, null, 2)}\n`);
+    writeFileSync(join(DIR, file), `${JSON.stringify({ ref: ref(), masks: masks.length ? `${masks.join(', ')}: hidden in the capture, its left, top and height hashed with it` : 'none', takes: 2, hashes: got }, null, 2)}\n`);
     return;
   }
   const want = JSON.parse(readFileSync(join(DIR, file), 'utf8')) as { hashes: Record<string, string> };

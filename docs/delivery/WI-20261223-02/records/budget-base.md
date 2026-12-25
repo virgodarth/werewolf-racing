@@ -11,9 +11,11 @@
 
 The records in this folder were taken on the same commit and build with `RECORDS_WRITE=1 pnpm exec playwright test e2e/theme-records.spec.ts`. Each was taken twice, and a record was written only when both takes agreed. A third take on the same build, in compare mode, matched all four (2026-12-24, 4 passed):
 
-- `normal-setup-hashes.json`: Normal setup, empty and with 12 names, VI and EN. Masked: `#setup-theme`, the theme select, whose option list gains New Year by design.
+- `normal-setup-hashes.json`: Normal setup, empty and with 12 names, VI and EN. `#setup-theme`, the theme select, is hidden in the capture (its place in the layout kept) and its left, top and height are hashed with the picture, so its width is the only thing not compared.
 - `christmas-arena-hashes.json`: the 7 harness views under Christmas, reduced motion.
-- `christmas-screen-hashes.json`: Christmas setup (same mask), podium and results, VI and EN.
+- `christmas-screen-hashes.json`: Christmas setup (the select hidden the same way), podium and results, VI and EN.
 - `race-ui-hashes.json`: the FinalStretch panel, the lead-change banner and the Top 10 under Normal and Christmas, VI and EN. Seed 7, 12 runners, 30 s clock, reduced motion, Playwright's clock stepped 100 ms at a time; the WebGL canvas hidden.
 
-The Normal arena and screen hashes stay in WI-20261222-01's `normal-scene-hashes.json` and WI-20261223-01's `normal-screen-hashes.json`. `theme-landscape.spec.ts` and `theme-screens.spec.ts` compare them as before.
+**Re-taken on 2026-12-25, for the capture method and not for a product change:** `normal-setup-hashes.json` and `christmas-screen-hashes.json`. The first takes covered the select with a mask of the select's own size. New Year's longer option widens the select, so the mask itself changed the hash. A pixel diff of the `4ed2742` build against `8db0d0eb` under Normal, empty and with 12 names, showed differing pixels only at x 324 to 449, y 358 to 424 (1920 x 1080). That is inside the select, which grew from 187.5 to 294 px, and no other element's box moved. The new takes were also made on the `4ed2742` build. They ran three times, two takes each, and all six takes agree.
+
+The Normal arena hashes stay in WI-20261222-01's `normal-scene-hashes.json` (`theme-landscape.spec.ts`) and the Normal podium and results hashes in WI-20261223-01's `normal-screen-hashes.json` (`theme-screens.spec.ts`). That file's unmasked setup hashes no longer compare, because of the wider select; `theme-records.spec.ts` compares Normal setup instead.

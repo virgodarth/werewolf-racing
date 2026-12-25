@@ -1,11 +1,11 @@
 {
   "ref": "4ed27424",
-  "masks": "#setup-theme",
+  "masks": "#setup-theme: hidden in the capture, its left, top and height hashed with it",
   "takes": 2,
   "hashes": {
-    "setup-empty-vi": "061aa3e3df687b59befea4f693d02e7fa3a94d55f5aa3f2013c0a6904a8df504",
-    "setup-12-vi": "dba969e694bc6e7cab7b7b3b2f2cb0c4a68fad9cb39d7c7a261cd888b2639eb0",
-    "setup-empty-en": "0fd4b250f3d3ffee1766e73598ce5f87d4e0ab1950c057f5c91e9ec755acba6b",
-    "setup-12-en": "e63164785552ba41de159aa894f42397079bff309b89b7b4114a37b51065b5a3"
+    "setup-empty-vi": "42c57747cd90635d8053247c60a4c392222716fc7be6cc752b158177ab7c4038",
+    "setup-12-vi": "81f712ec6933707b57e69cb7e5a829d9930126eddb3a20e472a236294153461b",
+    "setup-empty-en": "bd270e90afd307f7274a6bf48fae5c9912075f481b462fe6d220c0adcc53c1cb",
+    "setup-12-en": "613eef6b99a21fd098386a986af029931902f13de6602bb487bdda4dbf006c54"
   }
 }
