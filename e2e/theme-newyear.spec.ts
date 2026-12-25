@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toReady } from './app-helpers';
+import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
@@ -952,39 +952,74 @@ test.describe('cr02', () => {
     expect(await namesHeight(page)).toBe('170px');
   });
 
-  test('cr02: a Try again that succeeds in the race leaves the strips alone; Race again takes the theme art (RV-fe-1-04)', async ({ page }) => {
-    test.setTimeout(150_000);
+  /** Setup with the CR-02 notice, Try again pressed and its read held until `release`; V001 is then listed. */
+  const heldRetry = async (page: Page) => {
     await routeLayers(page);
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     let reads = 0;
     await page.route('**/art/themes/newyear/index.json', async (r) => {
       if (++reads <= 2) return r.fulfill({ status: 404, body: '' });
-      await gate; // Try again's read answers only in the race
+      await gate;
       return r.fulfill({ status: 200, contentType: 'application/json', body: '["V001"]' });
     });
     await page.route('**/art/themes/newyear/V001/*.webp', (r) => r.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(`public/art/sprites/V001/${new URL(r.request().url()).pathname.split('/').pop()}`) }));
     await openApp(page, { today: '2027-01-10', query: '?seed=3' });
     await page.getByTestId('theme-notice-retry').click();
     await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear', { timeout: 60_000 }); // the normal strips
+    const strips: string[] = [];
+    page.on('request', (r) => /\/(idle|run|victory|defeat)\.webp$/.test(r.url()) && strips.push(new URL(r.url()).pathname));
+    return {
+      strips,
+      reads: () => reads,
+      /** Lets the read answer; 2 s later no preload has started: the strips in memory are kept. */
+      async answerHeld(where: string) {
+        strips.length = 0;
+        const answered = page.waitForResponse('**/art/themes/newyear/index.json');
+        release();
+        await answered;
+        await page.waitForTimeout(2_000);
+        await expect(page.locator('#app'), where).toHaveAttribute('data-strips-ready', 'newyear');
+        expect(strips, where).toEqual([]);
+      },
+      /** New race: Setup, with the theme's strips loading and no notice. */
+      async newRace() {
+        strips.length = 0;
+        await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+        await flowIs(page, /Rules|Assembly/, 10_000);
+        await expect.poll(() => strips.filter((u) => u.includes('/themes/newyear/V001/')).length, { timeout: 20_000 }).toBeGreaterThan(0);
+        await expect(page.getByTestId('theme-notice')).toHaveCount(0);
+        expect(reads).toBe(3);
+      },
+    };
+  };
+
+  test('cr02: a Try again that succeeds on Reveal keeps the strips of the dealt race; New race takes the theme art (RV-fe-2-01)', async ({ page }) => {
+    test.setTimeout(120_000);
+    const held = await heldRetry(page);
+    await toReveal(page, names(8), 30);
+    await held.answerHeld('on Reveal');
+    await toLineButton(page).click();
+    await flowIs(page, 'Ready', 10_000);
+    await held.newRace();
+  });
+
+  test('cr02: a Try again that succeeds in the race leaves the strips alone, and so does Race again; New race takes the theme art (RV-fe-1-04, RV-fe-2-01)', async ({ page }) => {
+    test.setTimeout(150_000);
+    const held = await heldRetry(page);
     await toReady(page, names(8), 30);
     await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
     await flowIs(page, 'Racing', 10_000);
-    const strips: string[] = [];
-    page.on('request', (r) => /\/(idle|run|victory|defeat)\.webp$/.test(r.url()) && strips.push(new URL(r.url()).pathname));
-    const answered = page.waitForResponse('**/art/themes/newyear/index.json');
-    release();
-    await answered;
-    await page.waitForTimeout(2_000);
-    await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'newyear'); // no preload started
-    expect(strips).toEqual([]);
+    await held.answerHeld('in the race');
     await skipWhenOffered(page);
     await flowIs(page, 'Podium', 40_000);
-    strips.length = 0; // the podium reads its own three
+    held.strips.length = 0; // the podium reads its own three
     await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
     await flowIs(page, 'Ready', 10_000);
-    await expect.poll(() => strips.filter((u) => u.includes('/themes/newyear/V001/')).length, { timeout: 20_000 }).toBeGreaterThan(0);
-    expect(reads).toBe(3);
+    await page.waitForTimeout(2_000);
+    await expect(page.locator('#app'), 'Race again').toHaveAttribute('data-strips-ready', 'newyear');
+    expect(held.strips, 'Race again').toEqual([]);
+    await held.newRace();
   });
 
   test('cr02: never under Normal; a pick of Normal clears the notice', async ({ page }) => {

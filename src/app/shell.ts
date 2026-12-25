@@ -339,7 +339,7 @@ export function startApp(root: HTMLElement): void {
   const run = (cmd: (g: Game) => GameEvent[]) => game && shell?.command(cmd);
   /** Resets the beats for a new deal or race; `rules` from the option (FR-53). */
   const resetBeats = (patch: Partial<Shell['beats']> = {}) => shell && Object.assign(shell.beats, freshBeats(false), patch);
-  /** RV-fe-1-04: a Try again that succeeded, waiting for a moment no race shows the strips: Setup, New race or Race again. */
+  /** RV-fe-1-04, RV-fe-2-01: a Try again that succeeded after the deal, held until New race; Race again keeps its strips. */
   let retried: (() => boolean) | null = null;
   const applyRetried = () => {
     const apply = retried;
@@ -425,7 +425,6 @@ export function startApp(root: HTMLElement): void {
         shell.sync();
       },
       raceAgain: () => {
-        applyRetried();
         resetBeats({ atStartLine: true });
         run((g) => {
           hint = 'raceAgain';
@@ -441,8 +440,8 @@ export function startApp(root: HTMLElement): void {
         void retryArtTheme().then((apply) => {
           if (!apply) return; // onIndexState re-shows the notice (ruling G-04)
           retried = apply;
-          // RV-fe-1-04: once the roles are dealt this race keeps the strips it has
-          if (ctx.flow === 'Assembly' || ctx.flow === 'Rules') applyRetried();
+          // only while no roles are dealt; by the engine's state, since the Reveal's flow is Assembly too (RV-fe-2-01)
+          if (!game || game.snapshot().state === 'SETUP') applyRetried();
         });
       },
       newRace: () => {
