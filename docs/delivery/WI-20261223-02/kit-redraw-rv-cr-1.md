@@ -47,7 +47,7 @@ The 13 approved rows are in `kits.md`. The rows of W099, W105 and W111 are not u
 
 ## Headwear over the role's own head piece
 
-**Status:** staged in `art/work/staging/newyear-headpiece/`, not placed. Virgo asked for these three, "N177, N192, I142 (Recommended)", and sees them on `kit-headpiece-board.png` first. I161 and N191 stay as placed.
+**Status:** placed. Virgo asked for these three, "N177, N192, I142 (Recommended)", saw them on `kit-headpiece-board.png`, and answered "Approve all three" on 2026-12-25. I161 and N191 stay as placed.
 
 | Role | Head piece, pixels hidden over 40 frames before and now | Change |
 |---|---|---|

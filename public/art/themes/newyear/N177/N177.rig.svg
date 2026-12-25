@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a16" data-rig-scale="1.00" data-kit-parts="hw-khandong none none none" data-aura="au-swirl">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a16" data-rig-scale="1.00" data-kit-parts="hw-blossompin none none none" data-aura="au-swirl">
   <!-- New Year copy (WI-20261223-02): Tết kit, au-swirl by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N177 Shifting Child. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Patchwork cloak, half-mask pushed up, odd shoes, spinning top. -->
   <style>.c-out{stroke:#1e1a16;stroke-width:1} .c-skin{fill:#e8b48a} .c-skin-sh{fill:#b88660} .c-hair{fill:#5a3a22} .c-teal{fill:#3a9a94} .c-orange{fill:#e88a2e} .c-red{fill:#c8342c} .c-blue{fill:#2e5cb8} .c-mask{fill:#f4f0e4} .c-pants{fill:#6a5a4a} .c-wood{fill:#b07a3a} .c-ink{fill:#1e1a16}</style>
   <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 40">
@@ -14,9 +14,12 @@
       <g id="head" data-pivot="33 27" data-z="40"><circle class="c-skin c-out" cx="34" cy="21" r="6" />
         <path data-z="41" class="c-hair c-out" d="M28 22 C27 16 30 14 34 14 C37.5 14 40 15.5 40 18 L34.5 17.5 L31 19 L30.5 23 Z" />
         <path data-z="42" class="c-mask c-out" d="M30.5 15.5 C32 13 37.5 13 39.5 15 L39 17 L36 16.5 L34 17.5 L31 17 Z" /><rect data-z="43" class="c-red" x="35.5" y="14.5" width="1.5" height="1" />
-        <rect data-z="43" class="c-ink" x="37" y="20.5" width="1.5" height="2" /><g id="kit-hw-khandong" data-z="49" transform="translate(34 16.2) scale(0.85)">
-    <path class="c-out" fill="#1d2240" d="M-5.4 0 C-5.6 -2.8 -3.6 -4.2 0 -4.2 C3.6 -4.2 5.6 -2.8 5.4 0 Z" />
-    <path fill="none" stroke="#4a5590" stroke-width="0.6" d="M-4.8 -1 L4.8 -1 M-4.6 -2.4 L4.6 -2.4" />
+        <rect data-z="43" class="c-ink" x="37" y="20.5" width="1.5" height="2" /><g id="kit-hw-blossompin" data-z="49" transform="translate(28 18.4) scale(0.8)">
+    <rect fill="#9a7a1c" x="-3.4" y="-1.2" width="6.8" height="0.9" />
+    <circle class="c-out" fill="#f4a3b8" cx="-1.8" cy="-2.8" r="1.6" />
+    <circle class="c-out" fill="#e0a526" cx="1.8" cy="-3.2" r="1.4" />
+    <circle fill="#b3122e" cx="-1.8" cy="-2.8" r="0.5" />
+    <circle fill="#7e4a12" cx="1.8" cy="-3.2" r="0.45" />
   </g>
 </g>
       <g id="arm_f" data-pivot="34 29" data-z="60"><rect class="c-orange c-out" x="32.4" y="28" width="3.25" height="6.5" rx="1.6" />
