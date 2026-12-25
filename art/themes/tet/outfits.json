@@ -53,10 +53,9 @@
    },
    "slots": {
     "head": {"item": "man", "at": [33.6, 10.8], "z": 41.4, "why": "A mấn rises behind the silver tiara, which stays in front."},
-    "back": {"item": "fan", "at": [28, 36], "why": "A pleated fan at the small of the back, clear of the hair and the mấn."},
     "waist": {"item": "court", "why": "A narrow court tie."}
    },
-   "empty": {"hand": "Her black fan stays.", "pet": "The lân is her companion.", "neck": "The yoke is the neck piece.", "face": "The red eye is her mark.", "wrist": "Too small to read on a rider."}
+   "empty": {"hand": "Her black fan stays.", "pet": "The lân is her companion.", "neck": "The yoke is the neck piece.", "face": "The red eye is her mark.", "wrist": "Too small to read on a rider.", "back": "A red fan behind her read as a hump against the red lân."}
   },
   "I141": {
    "build": "robed, rides a lân",

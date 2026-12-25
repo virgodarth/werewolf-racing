@@ -153,9 +153,8 @@
    },
    "back": {
     "state": "adapted",
-    "item": "fan",
-    "bone": "torso",
-    "why": "A pleated fan at the small of the back, clear of the hair and the mấn."
+    "item": null,
+    "why": "A red fan behind her read as a hump against the red lân."
    },
    "waist": {
     "state": "free",
