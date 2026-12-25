@@ -36,7 +36,7 @@ New Year (WI-20261223-02, --theme newyear before the mode):
                                 writes <dir>/celebrate.json from the celebrate gate rows ("celebrate N"); --verify compares
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
 --check, --check-kits and --check-sheets also apply the strip colour rule (NFR-107): no opaque colour within
-CIEDE2000 10 of #FFD23F that the role's normal strips do not already use.
+CIEDE2000 10 of #FFD23F, in any of the five WebP strips, that the role's normal strips do not already use.
 Every mode that takes a folder of sets fails when it is missing or holds none, and prints how many sets it read.
 
 Outfit roles are the 75 of WI-20261221-02's closing report ("The 75 approved roles"); hat roles are its 120
@@ -145,17 +145,19 @@ def de2000(p, q) -> float:
     return math.sqrt((dl / sl) ** 2 + (dc / sc) ** 2 + (dhh / sh) ** 2 + rt * (dc / sc) * (dhh / sh))
 
 
-def colours(png: Path) -> set[tuple[int, int, int]]:
-    return {c[1][:3] for c in Image.open(png).convert("RGBA").getcolors(1 << 24) if c[1][3] > 0}
+def colours(strip: Path) -> set[tuple[int, int, int]]:
+    return {c[1][:3] for c in Image.open(strip).convert("RGBA").getcolors(1 << 24) if c[1][3] > 0}
 
 
 def colour_errs(set_dir: Path, normal_dir: Path) -> list[str]:
-    own = set().union(*(colours(normal_dir / f"{a}.png") for a in ANIMS if (normal_dir / f"{a}.png").is_file()))
+    own = set().union(*(colours(normal_dir / f"{a}.webp") for a in ANIMS))
     sig, errs = lab(SIGNAL), []
-    for a in ANIMS:
-        if (set_dir / f"{a}.png").is_file():
-            near = sorted(c for c in colours(set_dir / f"{a}.png") - own if de2000(lab(c), sig) < 10)
-            errs += [f"{set_dir.name} {a}.png colour #{r:02x}{g:02x}{b:02x} within CIEDE2000 10 of #FFD23F" for r, g, b in near]
+    for a in CLIPS5:
+        if not (set_dir / f"{a}.webp").is_file():
+            errs.append(f"{set_dir.name} {a}.webp missing, its colours are not checked")
+            continue
+        near = sorted(c for c in colours(set_dir / f"{a}.webp") - own if de2000(lab(c), sig) < 10)
+        errs += [f"{set_dir.name} {a}.webp colour #{r:02x}{g:02x}{b:02x} within CIEDE2000 10 of #FFD23F" for r, g, b in near]
     return errs
 
 
@@ -225,12 +227,15 @@ def check_mounts(d: Path, mounts: list[str]) -> list[str]:
                 values = {json.dumps(v) for _, v in clip.get("tracks", {}).get(b, {}).get("rotate", [[0, None]])}
                 if len(values) != 1 or values == {"null"}:
                     errs.append(f"{p.name} {k} {b}: the rider's legs move or are not set (A-807)")
-        for a in ANIMS:
-            im = Image.open(p / f"{a}.png").convert("RGBA")
+        for a in CLIPS5:
+            if not (p / f"{a}.webp").is_file():
+                errs.append(f"{p.name} {a}.webp missing")
+                continue
+            im = Image.open(p / f"{a}.webp").convert("RGBA")
             for c in range(im.width // 128):
                 box = im.crop((c * 128, 0, c * 128 + 128, 128)).getchannel("A").getbbox()
                 if not box or box[3] != 120:  # feet on y = 120: the lowest opaque row is 119, as in every normal set
-                    errs.append(f"{p.name} {a}.png cell {c} bottom edge {box[3] if box else None}, want 120 (FR-218)")
+                    errs.append(f"{p.name} {a}.webp cell {c} bottom edge {box[3] if box else None}, want 120 (FR-218)")
     print(f"{n} mounted sets checked")
     return errs
 
