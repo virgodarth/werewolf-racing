@@ -57,7 +57,10 @@ export const settingKey = (s: Setting): SettingKey => SETTINGS[s] as SettingKey;
  */
 export function planLayers(plan: JourneyPlan, scroll: number, layerSet: (s: SettingKey) => LayerSet | null): { ops: LayerOp[]; normal: boolean } {
   const w = plan.still ? (plan.w < 0.5 ? 0 : 1) : plan.w;
-  const parts: [Setting, number][] = plan.from === plan.to ? [[plan.from, 1]] : [[plan.from, 1 - w], [plan.to, w]];
+  // RV-fe-1-01: two settings drawn from one set (S1 standing in for both, FR-267) are one drawing at full opacity: faded,
+  // both sides would land on the same tile sprites and the scenery would blink out at the change
+  const one = plan.from === plan.to || (!!layerSet(settingKey(plan.from)) && layerSet(settingKey(plan.from))?.from === layerSet(settingKey(plan.to))?.from);
+  const parts: [Setting, number][] = one ? [[w < 0.5 ? plan.from : plan.to, 1]] : [[plan.from, 1 - w], [plan.to, w]];
   const ops: LayerOp[] = [];
   for (const [s, alpha] of parts) {
     if (alpha <= 0) continue;

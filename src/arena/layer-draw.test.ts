@@ -64,6 +64,26 @@ describe('layer renderer (AC-FE-42, FR-262, FR-263, FR-267, A-740)', () => {
     for (const o of planLayers(at(0.4, true), 0, all).ops) expect(o.alpha).toBe(1);
   });
 
+  it('AC-FE-42 (RV-fe-1-01): with only S1 listed a blend is S1 once at full opacity, moving on without a jump, so the market parts hang on one mid layer', () => {
+    const s1 = sets(['s1']);
+    for (const change of [0.2, 0.4, 0.6, 0.8]) {
+      const blends = [-0.019, -0.01, 0, 0.01, 0.019].map((d) => at(change + d)).filter((q) => q.from !== q.to);
+      expect(blends.length, `${change}`).toBeGreaterThan(2);
+      for (const q of blends) {
+        const { ops, normal } = planLayers(q, 1234.5, s1);
+        expect(normal).toBe(false);
+        expect(ops.map((o) => o.name), `${change} w ${q.w}`).toEqual(ORDER.filter((n) => LAYER_FILES.s1.includes(n))); // each layer once
+        expect(ops.every((o) => o.from === 's1' && o.alpha === 1)).toBe(true);
+        // crowd, lanterns, branches and awnings are placed on this one mid op: the same place as outside the blend
+        const mid = ops.find((o) => o.name === 'mid')!;
+        const before = planLayers(at(0.1), 1234.5, s1).ops.find((o) => o.name === 'mid')!;
+        expect([mid.x, mid.tileW]).toEqual([before.x, before.tileW]);
+      }
+    }
+    // S1 and S5 listed: the change from S4 (S1 standing in) to S5 still cross-fades two sets
+    expect(new Set(planLayers(at(0.8), 0, sets(['s1', 's5'])).ops.map((o) => o.from))).toEqual(new Set(['s1', 's5']));
+  });
+
   it('AC-FE-42: an unlisted setting draws S1 layers and keeps its own header name (FR-267, FR-268)', () => {
     const { ops } = planLayers(at(0.7), 0, sets(['s1']));
     expect(ops.every((o) => o.setting === 's4' && o.from === 's1')).toBe(true);
