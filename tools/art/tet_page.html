@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tết equipment pilot, for review</title>
+<style>
+:root{--bg:#1e1a26;--panel:#2a2434;--line:#4a4058;--text:#f3ecdf;--dim:#c2b6cc;--gold:#e3a92f;--grass:#7f9470;--red:#e0605c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:0 0 8px}
+header p{margin:4px 0 0;color:var(--dim);max-width:85ch}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;padding:16px 20px}
+label,legend{font-size:14px;color:var(--dim)}
+input[type=search],select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid #7d7090;border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.find{display:grid;gap:4px;margin-bottom:10px}
+.find>*{width:100%}
+#roles{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#roles button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:2px 8px 2px 2px}
+#roles button[aria-pressed=true]{border-color:var(--gold);background:#3a3146}
+#roles canvas{background:var(--grass);border-radius:4px;flex:none}
+#roles small{display:block;color:var(--dim)}
+main>section{background:var(--panel);border-radius:8px;padding:14px;margin-bottom:16px}
+.stage{display:flex;flex-wrap:wrap;gap:14px}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--dim);margin-bottom:4px}
+canvas{image-rendering:pixelated;display:block}
+.view{display:flex;align-items:flex-end;gap:8px}
+.view canvas{background:var(--grass);border-radius:6px}
+.big{width:384px;height:384px;max-width:100%}
+.small{width:64px;height:64px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+.bar label{display:inline-flex;align-items:center;gap:6px}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:12px 0 0;padding:6px 12px 10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px}
+.slots label{display:grid;grid-template-columns:20px 1fr;gap:6px;color:var(--text);font-size:15px}
+.slots small{color:var(--dim);font-size:13px;display:block}
+.slots input{margin-top:4px}
+#crowd{width:100%;height:auto;border-radius:6px;background:var(--grass)}
+#why{margin:0 0 10px;max-width:80ch}
+#frame{width:140px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}#roles{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.big{width:256px;height:256px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Tết equipment pilot: 12 characters</h1>
+<p><strong>This is a pilot for review.</strong> Nothing on this page is approved or in the game. All art is code-drawn, no image model. The roles are from Virgo's own original roster.</p>
+</header>
+<div class="layout">
+<nav aria-label="Characters">
+<div class="find"><label for="q">Search name, id, suite or item</label><input id="q" type="search" autocomplete="off"></div>
+<div class="find"><label for="fac">Faction</label><select id="fac"><option value="">All factions</option></select></div>
+<p id="count" role="status" style="margin:0 0 6px;color:var(--dim);font-size:14px"></p>
+<ul id="roles"></ul>
+</nav>
+<main>
+<section aria-labelledby="who">
+<h2 id="who"></h2><p id="why"></p>
+<div class="stage">
+<figure><figcaption>Original</figcaption><div class="view"><canvas class="big" id="ob" width="128" height="128"></canvas><canvas class="small" id="os" width="64" height="64"></canvas></div></figure>
+<figure><figcaption id="eqcap">Equipped</figcaption><div class="view"><canvas class="big" id="eb" width="128" height="128"></canvas><canvas class="small" id="es" width="64" height="64"></canvas></div></figure>
+</div>
+<div class="bar">
+<button id="play" type="button">Pause</button>
+<button id="prev" type="button">Previous frame</button>
+<button id="next" type="button">Next frame</button>
+<label>Frame <input id="frame" type="range" min="0" max="7" step="1" value="0"><output id="fno" for="frame">1 of 8</output></label>
+<label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<label>Clip <select id="clip"></select></label>
+<label>Style <select id="style"></select></label>
+</div>
+<fieldset><legend>Slots: each switch takes that slot's own rigged pieces out of the drawing</legend>
+<div class="slots" id="slots"></div>
+<div class="bar"><button id="all" type="button">All on</button><button id="none" type="button">All off</button></div>
+</fieldset>
+<p style="color:var(--dim);font-size:14px;margin:10px 0 0">Keys: Space plays or pauses, Left and Right step a frame, Up and Down change the character, when no control has the focus.</p>
+</section>
+<section aria-labelledby="ch">
+<h2 id="ch">Twelve runners at race size</h2>
+<canvas id="crowd" width="960" height="300" role="img" aria-label="The twelve characters running in lanes at 64 pixels"></canvas>
+<div class="bar"><label><input type="checkbox" id="ceq" checked> Equipped</label><label><input type="checkbox" id="cgap"> Close together</label></div>
+</section>
+</main>
+</div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id);
+const N=64,still=matchMedia("(prefers-reduced-motion: reduce)");
+const S={role:Object.keys(D.roles)[0],clip:"run",style:"",frame:0,playing:!still.matches,speed:1,off:new Set(),travel:0};
+// ---- the pixel route's finishing (codeart_core.pixel_finish), so a switched-off slot redraws exactly as the rig would
+const D4=[[-1,0],[1,0],[0,-1],[0,1]];
+function finish(layers,colour,group,outline){
+  const n=N*N;let lab=new Int16Array(n).fill(-1);
+  for(const [id,runs] of layers)for(let k=0;k<runs.length;k+=2)lab.fill(id,runs[k],runs[k]+runs[k+1]);
+  const at=(a,y,x,d)=>y<0||x<0||y>=N||x>=N?d:a[y*N+x];
+  const rank=new Int16Array(colour.length);layers.forEach(([id],i)=>rank[id]=i);
+  for(let pass=0;pass<3;pass++){
+    const out=lab.slice();let hit=false;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const v=lab[y*N+x];let four=D4.map(([a,b])=>at(lab,y+a,x+b,-1)),change;
+      if(v>=0){change=true;for(let a=-1;a<2&&change;a++)for(let b=-1;b<2;b++)if((a||b)&&at(lab,y+a,x+b,-1)===v){change=false;break}}
+      else change=four.every(f=>f>=0);
+      if(change){hit=true;let best=-1,score=-1;for(const f of four){const s=four.filter(g=>g===f).length*4096+(f<0?0:rank[f]+1);if(s>score){score=s;best=f}}out[y*N+x]=best}
+    }
+    if(!hit)break;lab=out;
+  }
+  let line=new Uint8Array(n);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=lab[y*N+x];if(v<0)continue;
+    for(const [a,b] of D4){const o=at(lab,y+a,x+b,-1);if(o>=0&&rank[o]<rank[v]&&group[o]!==group[v]){line[y*N+x]=1;break}}}
+  for(let ph=0;ph<2;ph++){const src=line.slice();
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!src[y*N+x]||((x+y)&1)!==ph)continue;
+      const g=(a,b)=>at(src,y+a,x+b,0),u=g(-1,0),d=g(1,0),l=g(0,-1),r=g(0,1);
+      if(u+d+l+r===2&&((u&&l&&!g(-1,-1))||(u&&r&&!g(-1,1))||(d&&l&&!g(1,-1))||(d&&r&&!g(1,1))))line[y*N+x]=0}}
+  const px=new Uint32Array(n);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,v=lab[i];
+    if(v>=0)px[i]=line[i]?outline:colour[v];
+    else if(D4.some(([a,b])=>at(lab,y+a,x+b,-1)>=0))px[i]=outline}
+  return px;
+}
+const rgb=h=>{const v=parseInt(h.slice(1),16);return(255<<24|(v&255)<<16|(v>>8&255)<<8|v>>16)>>>0};
+async function unpack(b64){
+  const raw=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+  const a=new Uint16Array(buf),out=[];let p=0;
+  while(p<a.length){const n=a[p++],f=[];for(let i=0;i<n;i++){const id=a[p++],r=a[p++];f.push([id,a.subarray(p,p+2*r)]);p+=2*r}out.push(f)}
+  return out;
+}
+const buffer=new OffscreenCanvas(N,N),bctx=buffer.getContext("2d");
+function layered(rid,clip,frame,style,off){
+  const r=D.roles[rid],all=r.frames[D.clips.indexOf(clip)*8+frame],sl=r.slots;
+  const layers=all.filter(([id])=>{const s=sl[id];return(!s.t||!off.has(s.t))&&(!s.s||s.s===style)&&(!s.h||off.has("outfit"))});
+  return finish(layers,sl.map(s=>rgb(s.f||r.colours[style][s.c])),sl.map(s=>s.g),rgb(r.outline));
+}
+function drawLayers(ctx,scale,rid,clip,frame,style,off){
+  bctx.putImageData(new ImageData(new Uint8ClampedArray(layered(rid,clip,frame,style,off).buffer),N,N),0,0);
+  const [dx,dy]=D.roles[rid].place[clip];
+  ctx.drawImage(buffer,dx*scale,dy*scale,N*2*scale,N*2*scale);
+}
+function draw(cv,rid,which,clip,frame){
+  const c=cv.getContext("2d"),k=cv.width/128,r=D.roles[rid];
+  c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;
+  const style=S.style||r.style;
+  if(which==="eq"&&(S.off.size||style!==r.style))drawLayers(c,k,rid,clip,frame,style,S.off);
+  else c.drawImage(r[which][clip],frame*128,0,128,128,0,0,cv.width,cv.height);
+}
+function paint(){
+  for(const id of["ob","os"])draw($(id),S.role,"base",S.clip,S.frame);
+  for(const id of["eb","es"])draw($(id),S.role,"eq",S.clip,S.frame);
+  $("frame").value=S.frame;$("fno").textContent=`${S.frame+1} of 8`;
+  crowd();
+}
+function crowd(){
+  const cv=$("crowd"),c=cv.getContext("2d"),ids=Object.keys(D.roles),gap=$("cgap").checked?38:78,w=cv.width;
+  c.imageSmoothingEnabled=false;c.fillStyle="#7f9470";c.fillRect(0,0,w,cv.height);
+  c.fillStyle="#b89a6c";c.fillRect(0,70,w,220);
+  c.fillStyle="#a3875c";for(let l=0;l<4;l++)for(let x=-40;x<w+40;x+=40)c.fillRect(x-S.travel%40,124+l*52,18,2);
+  const f=S.clip==="run"?S.frame:S.travel/12%8|0;
+  ids.forEach((rid,i)=>{const lane=i%4,x=w/2-gap*3+(i/4|0)*gap*2+lane*(gap*.45)-32,y=60+lane*52;
+    c.fillStyle="#0003";c.fillRect(x+18,y+59,28,3);
+    c.drawImage(D.roles[rid][$("ceq").checked?"eq":"base"].run,f*128,0,128,128,x,y,64,64)});
+}
+function step(n){S.frame=(S.frame+n+8)%8;S.travel+=n*12;paint()}
+function setPlay(p){S.playing=p;$("play").textContent=p?"Pause":"Play"}
+let last=0,wait=0;
+function tick(t){
+  if(S.playing){const hold=S.clip==="defeat"&&S.frame===7?800:0;
+    if(t-last>=D.ms[S.clip]/S.speed+hold){last=t;step(1)}}
+  requestAnimationFrame(tick);
+}
+function choose(rid){
+  S.role=rid;const r=D.roles[rid];
+  $("who").textContent=`${rid} ${r.name}, ${r.faction.toLowerCase()}`;
+  $("why").textContent=`${r.suite}, ${r.style}. ${r.why}`+(r.mount?" The lân is his mount and stays on; the original beside it runs on foot.":"")+
+    (r.rise?"":" No room to jump under the cell's top edge, so celebrate stays on the ground.");
+  for(const b of document.querySelectorAll("#roles button"))b.setAttribute("aria-pressed",b.dataset.id===rid);
+  $("slots").replaceChildren(...D.slots.map(s=>{const it=r.items[s],l=document.createElement("label"),i=document.createElement("input"),d=document.createElement("span"),m=document.createElement("small");
+    i.type="checkbox";i.id="slot-"+s;i.disabled=!it.item;i.checked=!!it.item&&!S.off.has(s);
+    i.onchange=()=>{i.checked?S.off.delete(s):S.off.add(s);paint()};
+    d.textContent=s[0].toUpperCase()+s.slice(1)+": "+(it.item||(it.state==="blocked"?"kept free, blocked":"left empty"));m.textContent=it.why;d.append(m);l.append(i,d);return l}));
+  $("style").options[0].textContent=`Assigned (${r.style})`;
+  paint();
+}
+function list(){
+  const q=$("q").value.trim().toLowerCase(),f=$("fac").value;let n=0;
+  for(const li of $("roles").children){const r=D.roles[li.firstChild.dataset.id];
+    li.hidden=!((!f||r.faction===f)&&(!q||r.find.includes(q)));n+=!li.hidden}
+  $("count").textContent=`${n} of ${Object.keys(D.roles).length} characters`;
+}
+async function start(){
+  for(const [rid,r] of Object.entries(D.roles)){
+    r.frames=await unpack(r.layers);delete r.layers;
+    for(const k of["base","eq"])for(const c of D.clips){const im=new Image;im.src="data:image/webp;base64,"+r[k][c];await im.decode();r[k][c]=im}
+    r.find=[rid,r.name,r.name_vi,r.suite,r.style,r.faction,...Object.values(r.items).map(i=>i.item||"")].join(" ").toLowerCase();
+    const li=document.createElement("li"),b=document.createElement("button"),cv=document.createElement("canvas"),t=document.createElement("span"),s=document.createElement("small");
+    cv.width=cv.height=48;cv.getContext("2d").drawImage(r.eq.idle,0,0,128,128,0,0,48,48);cv.setAttribute("aria-hidden","true");
+    b.type="button";b.dataset.id=rid;b.onclick=()=>choose(rid);t.textContent=`${rid} ${r.name}`;s.textContent=r.suite;t.append(s);b.append(cv,t);li.append(b);$("roles").append(li);
+  }
+  for(const f of[...new Set(Object.values(D.roles).map(r=>r.faction))])$("fac").add(new Option(f[0]+f.slice(1).toLowerCase(),f));
+  for(const c of D.clips)$("clip").add(new Option(c,c,false,c===S.clip));
+  for(const [v,t] of[["","Assigned"],["classic","Classic"],["blossom","Blossom"],["jade","Jade"]])$("style").add(new Option(t,v));
+  $("q").oninput=$("fac").onchange=list;$("clip").onchange=e=>{S.clip=e.target.value;S.frame=0;paint()};
+  $("style").onchange=e=>{S.style=e.target.value;paint()};$("speed").onchange=e=>S.speed=+e.target.value;
+  $("frame").oninput=e=>{setPlay(false);S.frame=+e.target.value;paint()};
+  $("play").onclick=()=>setPlay(!S.playing);$("prev").onclick=()=>{setPlay(false);step(-1)};$("next").onclick=()=>{setPlay(false);step(1)};
+  $("all").onclick=()=>{S.off.clear();choose(S.role)};$("none").onclick=()=>{D.slots.forEach(s=>S.off.add(s));choose(S.role)};
+  $("ceq").onchange=$("cgap").onchange=crowd;
+  still.onchange=e=>{if(e.matches)setPlay(false)};
+  document.onkeydown=e=>{if(e.target!==document.body||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+    if(k===" ")setPlay(!S.playing);else if(k==="ArrowLeft"||k==="ArrowRight"){setPlay(false);step(k==="ArrowLeft"?-1:1)}
+    else if(k==="ArrowUp"||k==="ArrowDown"){const v=[...$("roles").children].filter(l=>!l.hidden).map(l=>l.firstChild.dataset.id);if(!v.length)return;choose(v[(v.indexOf(S.role)+(k==="ArrowUp"?-1:1)+v.length)%v.length])}
+    else return;e.preventDefault()};
+  setPlay(S.playing);list();choose(S.role);document.body.dataset.ready="1";requestAnimationFrame(tick);
+}
+start();
+</script>
+</body>
+</html>
