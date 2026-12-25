@@ -52,7 +52,11 @@ export const laneOffset = (lane: number): number =>
   lowered ? LOWERED.band * ((depthIndex(lane) + 0.5) / LOWERED.depths - 0.5) : ((Math.floor(lane / ROWS) * 3) % 8 - 3.5) * ((11 * 101) / 125);
 
 /** The foot of a lane's figure on the stage: its row's baseline plus its own depth. */
-export const footY = (lane: number, stageH: number): number => baselineY(rowOf(lane), stageH) + (laneOffset(lane) * stageH) / 1080;
+export function footY(lane: number, stageH: number, count: number): number {
+  const row = rowOf(lane);
+  const offset = count <= row + ROWS ? 0 : laneOffset(lane);
+  return baselineY(row, stageH) + (offset * stageH) / 1080;
+}
 
 export const scaleOf = (lane: number, zoomed: number | null): number => (lane === zoomed ? SCALE_FOLLOWED : SCALE_CELL);
 

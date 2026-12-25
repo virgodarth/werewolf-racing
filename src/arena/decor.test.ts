@@ -6,7 +6,7 @@ import { hex, SCENE } from '../styles/scene';
 import { themeById, type DecorSwitches, type Theme } from '../styles/themes';
 import { dressArch, drawLights, drawStars, drawTrees, flakes, sleighAt, sleighPasses, SLEIGH_H, SLEIGH_W } from './decor';
 import decorSource from './decor.ts?raw';
-import v12Fixture from './v12-scenery.fixture.json';
+import trackFixture from './track-scenery.fixture.json';
 import { AREA, BAND_Y, drawScenery, elapsedOf, FENCE_TOP, SKY_END, TRACK_TOP, W } from './scenery-draw';
 import arenaSource from './arena.ts?raw';
 import { planScenery } from './scenery';
@@ -294,9 +294,9 @@ describe('falling snow (AC-FE-07)', () => {
 });
 
 const SCENE_PX = (4 * 720) / 1080;
-/** RV-fe-1-03: version 12's scenery calls, recorded at 8f6256a (see the fixture's `params`), as hashes per view. */
-const V12 = v12Fixture as { ref: string; views: Record<'normal' | 'themed', Record<string, { n: number; hash: string }>> };
-const v12Hash = (fills: Fill[]) => {
+/** RV-fe-1-03: version 12 decor with the five-lane track (see the fixture's `params`), as hashes per view. */
+const TRACK = trackFixture as { ref: string; views: Record<'normal' | 'themed', Record<string, { n: number; hash: string }>> };
+const sceneryHash = (fills: Fill[]) => {
   const text = fills.map((f) => key(f)).join('\n');
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
@@ -418,8 +418,8 @@ describe('Christmas Eve sky (AC-FE-05)', () => {
     // S2 to S4 draw no buildings, so no windows
     for (const c of [0.3, 0.45, 0.7]) expect(of(drawAt(only('eveSky'), c, null).fills, D.window)).toEqual([]);
   });
-  it('AC-FE-05: with eveSky off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
-    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null, 180).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+  it('AC-FE-05: with eveSky off (and every other new part off) the calls equal the five-lane fixture, at every view', () => {
+    for (const c of VIEWS) expect(sceneryHash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, eveSky: false, sleigh: false, greeting: false, props: false } }, c, null, 180).fills), `view ${c}`).toEqual(TRACK.views.themed[String(c)]);
   });
 });
 
@@ -468,8 +468,8 @@ describe('props (AC-FE-08)', () => {
     expect(y0).toBeGreaterThan(92.67); // below the arch board and the FINISH chip's row
     for (const [c] of tree) expect(c).not.toBe(0xffd23f);
   });
-  it('AC-FE-08: with props off (and every other new part off) the calls equal version 12\'s, recorded at 8f6256a, at every view', () => {
-    for (const c of VIEWS) expect(v12Hash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null, 180).fills), `view ${c}`).toEqual(V12.views.themed[String(c)]);
+  it('AC-FE-08: with props off (and every other new part off) the calls equal the five-lane fixture, at every view', () => {
+    for (const c of VIEWS) expect(sceneryHash(drawAt({ ...PARTS, parts: { ...ALL_PARTS, props: false, sleigh: false, greeting: false, eveSky: false } }, c, null, 180).fills), `view ${c}`).toEqual(TRACK.views.themed[String(c)]);
   });
 });
 
@@ -485,16 +485,16 @@ describe('drawScenery hands the course factor to the journey plan (WI-20261223-0
 });
 
 describe('each part switch removes exactly its own draw calls (RV-fe-1-03)', () => {
-  it('the fixture guard: Normal and Christmas with every new part off draw exactly as at 8f6256a', () => {
-    expect(V12.ref).toBe('8f6256a');
+  it('the fixture guard: Normal and Christmas with every new part off draw as in the five-lane fixture', () => {
+    expect(TRACK.ref).toBe('five-lanes');
     for (const c of VIEWS) {
       // WI-20261223-03: the version 12 record is at k = 1, the 180 s clock
-      expect(v12Hash(drawAt(NORMAL, c, null, 180).fills), `normal ${c}`).toEqual(V12.views.normal[String(c)]);
-      expect(v12Hash(drawAt(FORCED, c, null, 180).fills), `themed ${c}`).toEqual(V12.views.themed[String(c)]);
+      expect(sceneryHash(drawAt(NORMAL, c, null, 180).fills), `normal ${c}`).toEqual(TRACK.views.normal[String(c)]);
+      expect(sceneryHash(drawAt(FORCED, c, null, 180).fills), `themed ${c}`).toEqual(TRACK.views.themed[String(c)]);
     }
     // a planted change is caught: one extra call alters the record
     const extra = [...drawAt(FORCED, 0.3, null, 180).fills, { c: 1, x: 0, y: 0, w: 1, h: 1 }];
-    expect(v12Hash(extra)).not.toEqual(V12.views.themed['0.3']);
+    expect(sceneryHash(extra)).not.toEqual(TRACK.views.themed['0.3']);
   });
   for (const k of ['sleigh', 'eveSky', 'greeting', 'props'] as const) {
     it(`all on minus ${k}: the calls removed are exactly the ones ${k} alone adds to version 12, at every view`, () => {

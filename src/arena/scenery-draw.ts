@@ -33,6 +33,8 @@ export const LOW_TRACK_TOP = (LOWERED.feetTop * H) / 1080;
 export const LOW_TRACK_END = ((LOWERED.feetTop + LOWERED.band * ROWS) * H) / 1080;
 /** The marker chips hang this much lower there; the arches and track banners keep their height, in front of the sky, on longer posts. */
 export const LOW_DROP = (53 * H) / 1080;
+/** The top of the first of five equal lanes; a darker strip runs from there up to the fence. */
+export const LANES_TOP = TRACK_END - ROWS * ROW_PITCH;
 export const LANDSCAPE_SQUASH = (LOW_TRACK_TOP - AREA.y0) / (TRACK_TOP - AREA.y0);
 /** AC-FE-18 c: the 10% chips' row, a fixed 170 px (1080p) above the track top, as built before O1. */
 export const MARKERS_TOP = TRACK_TOP - (170 * H) / 1080;
@@ -653,27 +655,26 @@ export function drawScenery(
     }
     if (on('lights')) drawLights(Lg, p.fence, GEO, D!);
   }
-  // the track, with darker bands on alternate rows and a 1 px light lane line between rows (row 35: feet are staggered
-  // inside each row's band, centred on its baseline)
-  g.fillStyle(C.road).fillRect(0, top, W, bottom - top);
-  if (low) {
-    // FR-300: the 5 equal lanes are the feet bands of 119 px (1080p), alternate ones darker; 2 px lines at the 4 inner edges
-    g.fillStyle(hex(theme.ornament!.outline)).fillRect(0, bottom, W, TRACK_END - bottom); // the earth kerb
-    const band = (LOWERED.band * H) / 1080;
-    const edge = (b: number) => ((LOWERED.feetTop + LOWERED.band * b) * H) / 1080;
-    for (let b = 0; b < ROWS; b++) {
-      if (b % 2 === 1) g.fillStyle(C.roadDark).fillRect(0, edge(b), W, band);
-      if (b > 0) g.fillStyle(C.laneLine).fillRect(0, edge(b) - 1, W, 2);
-    }
-  } else {
-    for (let r = 0; r < ROWS; r++) {
-      const y = baselineY(r, H);
-      if (r % 2 === 1) g.fillStyle(C.roadDark).fillRect(0, y - ROW_PITCH / 2, W, ROW_PITCH);
-      if (r < ROWS - 1) g.fillStyle(C.laneLine).fillRect(0, y + ROW_PITCH / 2, W, 1);
-    }
+  // Virgo's track (2026-12-25): five equal lanes, alternate ones darker, with a dark strip up to the fence where there is
+  // room (the lowered track has none: its lanes start at its top)
+  const laneTop = low ? LOW_TRACK_TOP : LANES_TOP;
+  const pitch = low ? (LOWERED.band * H) / 1080 : ROW_PITCH;
+  g.fillStyle(C.roadDark).fillRect(0, top, W, bottom - top);
+  if (low) g.fillStyle(hex(theme.ornament!.outline)).fillRect(0, bottom, W, TRACK_END - bottom); // the earth kerb
+  else g.fillStyle(COLOR.plate, 0.24).fillRect(0, top, W, laneTop - top);
+  for (let r = 0; r < ROWS; r += 2) {
+    g.fillStyle(C.road).fillRect(0, laneTop + r * pitch, W, pitch);
   }
   g.fillStyle(C.speck);
-  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: top, w: W, h: bottom - top }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  for (const s of ditherSpecks(p.scroll, { x0: 0, y0: laneTop + 5, w: W, h: ROWS * pitch }, ROWS)) g.fillRect(s.x, s.y, px, px);
+  // All six edges share the same moving paint pattern, including during zoom and reduced motion.
+  const shift = mod(-p.scroll, 144);
+  for (let r = 0; r <= ROWS; r++) {
+    const y = laneTop + r * pitch;
+    g.fillStyle(C.laneLine, 0.65).fillRect(0, y - 1, W, 2);
+    g.fillStyle(COLOR.white);
+    for (let x = shift - 144; x < W; x += 144) g.fillRect(x, y - 1, 36, 2);
+  }
   // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers (the near layer when layered)
   if (!layered) {
     g.fillStyle(C.field).fillRect(0, TRACK_END, W, BAND_Y - TRACK_END);
