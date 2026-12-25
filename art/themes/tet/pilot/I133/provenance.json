@@ -13,7 +13,7 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 17,
+    "value": 13,
     "threshold": 10
    }
   ]
@@ -21,7 +21,7 @@
  "prompts": [
   {
    "file": "I133.rig.svg",
-   "sha256": "109c54dc0c6b4f2ac3153b46d814765608a74d082764254309a7fb7b32602222"
+   "sha256": "7b93cd1885c2f34a87a709de3009da06df417a8daec1f503cad93d6f925954e5"
   },
   {
    "file": "I133.anim.json",
@@ -29,15 +29,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "f5c5d7fe1a99b4b3ded4c1cee5dad6534c39c817cf399e72454b388fd0e94cbe",
-  "idle.png": "7f323779f7f5ff6fdc103594c0a840115493cd33cbbfbe4cc0b97c8048eb1fb8",
-  "run.webp": "ae5814d7f3608ede26e028759a0b40a3026fb56bb24f4c7a7a17b2dda4469574",
-  "run.png": "f7db1b40656bd00503eed8dfae3d06d4bb7671844e9e95347be1f73a67bb2a42",
-  "victory.webp": "9463897970d630ab5faf331d2f3911461eedad8f891687fa7f2fd338187176a8",
-  "victory.png": "64f2e5f8c78e0c33ee15d4ed73e02c0ef1d212274bd21a5edac714341b9ed12a",
-  "defeat.webp": "f97d304dec8be073d38bb47ef84f9bf15b22d8dde1472d260d89e7fa0d596b62",
-  "defeat.png": "cf087027b6b81af4ce7239d649db22f3579b404aa4ff07b3632abd7717ab7303",
-  "celebrate.webp": "76af672f5c846476560bb6e00e54a728add127023d1b08ad5fe3cadffb16f2c5"
+  "idle.webp": "138f363dfb91db41dc7bb6058270b62d214c316c6cf20d183f2f05777c82ce85",
+  "idle.png": "10c5ad5bcbe880e885a19584422a264dcad54df74230e3af05bfb5314bb4be30",
+  "run.webp": "88ddd80af8dc135685d84149a8fb27d044b40f6654b3b074c1002f040d07bd4a",
+  "run.png": "54c7f4c16485487c02fda6d4a86b2e83b174be67b8e27d0686db5fc7a7569d3d",
+  "victory.webp": "a657f9890a9380387a0197b69d1195bffd117c7640c29629449e150162c15f45",
+  "victory.png": "75e6e5c120a0bf3f2366eefa4c43cb4cfd3025d2f25218f9138faa81bbe9e004",
+  "defeat.webp": "398fd0ec7533d035e60f3aa6ee2daf476e6331a6ff9f154ed2d0264afd9415e0",
+  "defeat.png": "f207f179d4fe984bc8cb2fc411c0824799f795b1bb7f380f09d09842ad010829",
+  "celebrate.webp": "f856519bd91df3490ccbdd176fd136db68f2c9934fc8d631c37d5cf3f07f4410"
  },
  "theme": "tet",
  "source_rig_sha256": "fe1fbaa240cd9e39a65e85c2ddb3a241d7e42ac5ab87c541ea6807bd038cfe23"

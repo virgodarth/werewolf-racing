@@ -94,7 +94,7 @@
     "state": "adapted",
     "item": "fan",
     "bone": "torso",
-    "why": "The pleated fan stands behind the shoulder as a halo."
+    "why": "A pleated fan at the small of the back, clear of the hair and the mấn."
    },
    "waist": {
     "state": "free",
@@ -681,7 +681,7 @@
     "state": "adapted",
     "item": "hood",
     "bone": "head",
-    "why": "A lân brow and horn ahead of the ears, above the scarred eye."
+    "why": "A lân brow, horn and pompom ahead of the ear, which stands clear."
    },
    "face": {
     "state": "blocked",

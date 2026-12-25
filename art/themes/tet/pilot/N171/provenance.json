@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 25,
+    "value": 19,
     "threshold": 10
    },
    {
     "id": "seam:idle",
     "status": "fail",
-    "value": 1.2966,
+    "value": 1.3351,
     "threshold": [
      0.8,
      1.25
@@ -28,7 +28,7 @@
    {
     "id": "seam:victory",
     "status": "fail",
-    "value": 0.741,
+    "value": 0.7607,
     "threshold": [
      0.8,
      1.25
@@ -37,7 +37,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.4893,
+    "value": 0.4993,
     "threshold": [
      0.8,
      1.25
@@ -48,7 +48,7 @@
  "prompts": [
   {
    "file": "N171.rig.svg",
-   "sha256": "77b635347e5795cea074eec95ab87b779d4eba673595126a319ef9655d8d2085"
+   "sha256": "90efbe72734c240ea91ad04add99bcba2ed0dd8812bb265f89220bb7c648e19e"
   },
   {
    "file": "N171.anim.json",
@@ -56,15 +56,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "ed1a242721933acdca55b51c628e03d1dc5db570879e03615d6eac94e9fb6eb5",
-  "idle.png": "943d48284c8b156a54e59065a9e3f645e72947fe2af70f8d09d8e7171c281701",
-  "run.webp": "790bd1110bd452f78124b28d33c38363a84ccef25ddee96075744d714a1ce415",
-  "run.png": "a7e6f54d8842a7cfc1e0f7ad743545a8692531bcfb4dba0e2a9eaa9221391a34",
-  "victory.webp": "457ec9e732d5def281b63419bd17a8a268111a16759ebd2a8575f68156f694e4",
-  "victory.png": "93858a7d913aba6aeab691b6b2bfbfdcf4295e71fa016a1a16b0ced984a4ca5c",
-  "defeat.webp": "b854656a814688e05101d6b05560b326aa2f483d83c893d7f6cf84c84853e812",
-  "defeat.png": "c4aa75c2edb68f452766d316e996e2bff14f3101224c8ebad673990043aa99de",
-  "celebrate.webp": "bea5569b830bd22fd861299e6ae0b7a17734d8c8adde6ec8589ae1201b398da3"
+  "idle.webp": "f2551f2dea7912d52c901dada88fb0e59917e061782eb0c3d21fef755d409701",
+  "idle.png": "834d389e27e50d679581ad082039f0c7c7c1f594d6c978ce6386a1f49c6ad1bd",
+  "run.webp": "cf83c1eed4b86f33d8f36546b38c20ae6957262eb992dbbb0827db4d58379128",
+  "run.png": "d826b60aa235d2c65dba1f94dec414e0e7a23098bc1d00e72ae40a956989cdd6",
+  "victory.webp": "daba02658a4900fab09578078d8244ecd2fd7e4130b70953aad33d862750d618",
+  "victory.png": "869ba21b14607cdee565d09ed5593e999538ab313ff7d2e358c74d5ed79721b4",
+  "defeat.webp": "fb24780004c028dca75e9a3961648e306e62a15140d5fc70dab6a3416a8e4f19",
+  "defeat.png": "a19d205ad94132af7ded0597851069b19623275f98c2057ebc01d5a9a9d950bf",
+  "celebrate.webp": "67c1ed8a36c5fda40f4beb2d4e983f9c1b22fba4bbe5a7af7e034ede9a402c55"
  },
  "theme": "tet",
  "source_rig_sha256": "f80c668297c079b14b15c0a9e39714f510840bc590c3db638b4ffebdef00a90a"

@@ -29,7 +29,7 @@
           <rect class="c-tunic-sh c-out" x="29.75" y="22" width="3.5" height="8" rx="1.75" />
           <g id="fore_b" data-pivot="31.5 29.5">
             <rect class="c-skin-sh c-out" x="29.75" y="28.75" width="3.5" height="6.5" rx="1.75" />
-          <g data-tet="outfit" data-part="sleeve-fore"><rect x="29.75" y="28.75" width="3.5" height="5.2" rx="0.8" class="t-cloth_sh" data-z="5.1" /><rect x="29.75" y="32.85" width="3.5" height="1.1" class="t-sash_sh" data-z="5.3" /></g></g>
+          <g data-tet="outfit" data-part="sleeve-fore"><rect x="29.75" y="28.75" width="3.5" height="5.2" rx="1.75" class="t-cloth_sh" data-z="5.1" /><rect x="29.75" y="32.85" width="3.5" height="1.1" class="t-sash_sh" data-z="5.3" /></g></g>
         <g data-tet="outfit" data-part="sleeve-upper"><rect x="29.75" y="22" width="3.5" height="8" rx="1.75" class="t-cloth_sh" data-z="5.1" /></g></g>
         <g id="scarf" data-pivot="28 13" data-z="20">
           <path class="c-scarf-sh c-out" d="M28.5 11 L19 16 L15 23 L18 22.5 L21 19.5 L24 22 L26.5 17 L29.5 15 Z" />
@@ -51,7 +51,7 @@
               <rect class="c-brass c-out" x="31" y="37" width="6" height="6.5" rx="1" />
               <ellipse data-z="63" class="c-flame" cx="34" cy="40.25" rx="1.75" ry="2.25" />
             </g>
-          <g data-tet="outfit" data-part="sleeve-fore"><rect x="32.25" y="28.75" width="3.5" height="5.2" rx="0.8" class="t-cloth" data-z="60.1" /><rect x="32.25" y="32.85" width="3.5" height="1.1" class="t-edge" data-z="60.3" /></g></g>
+          <g data-tet="outfit" data-part="sleeve-fore"><rect x="32.25" y="28.75" width="3.5" height="5.2" rx="1.75" class="t-cloth" data-z="60.1" /><rect x="32.25" y="32.85" width="3.5" height="1.1" class="t-edge" data-z="60.3" /></g></g>
         <g data-tet="outfit" data-part="sleeve-upper"><rect x="32.25" y="22" width="3.5" height="8" rx="1.75" class="t-cloth" data-z="60.1" /></g></g>
       <g data-tet="outfit" data-part="torso"><rect x="28" y="21" width="9" height="15" rx="3" class="t-cloth" data-z="32" /><path d="M33.4 22 L36.4 22 L36.4 36 L33 36 Z" class="t-sash" data-z="34" /><rect x="32.3" y="22" width="1" height="13.5" class="t-edge" data-z="34.1" /></g><g data-tet="neck" data-part="jade"><rect x="31" y="21.5" width="6.5" height="1" class="t-gold" data-z="38" /></g><g id="tet_pendant" data-pivot="36 22.5" data-tet="neck"><g data-tet="neck" data-part="jade"><rect x="35.5" y="22.5" width="1" height="1.4" class="t-gold" data-z="38" /><rect x="34.5" y="23.5" width="3" height="3" class="t-jade" data-z="38.1" /><rect x="35.5" y="24.5" width="1" height="1" class="t-mint" data-z="38.2" /></g></g></g>
       <g id="skirt" data-pivot="32 36" data-z="55">
