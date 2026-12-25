@@ -9,7 +9,7 @@ import { deltaE2000 } from './ciede2000';
 import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, withoutParts, type Theme, type Wording } from './themes';
 import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament', 'sceneryNotice'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
@@ -111,6 +111,14 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
       expect(PART_KEYS.some((k) => t.parts[k]), id).toBe(false);
       expect([t.cutStep, t.locNames, t.ornament], id).toEqual([0, null, null]);
     }
+  });
+
+  it('R-026 (RV-fe-4-01): the scenery notice is the entry\'s own words, and exactly the themes with ornaments have one', () => {
+    expect(ny.sceneryNotice).toEqual({
+      en: 'Some New Year scenery could not load: a simpler scene shows instead.',
+      vi: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
+    });
+    for (const t of THEMES) expect(t.sceneryNotice !== null, t.id).toBe(t.ornament !== null);
   });
 
   it('AC-FE-02: forcedOn (harness ?force=1) turns every New Year switch on and leaves Normal and Christmas as they are', () => {

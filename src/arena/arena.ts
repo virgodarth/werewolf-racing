@@ -74,7 +74,7 @@ export interface ArenaHandle {
   setFlow(flow: ArenaFlow): void;
   /** A-212: draw these positions (Verification's still from decidingPositions), or null for the live race. */
   showStill(positions: readonly number[] | null): void;
-  /** WI-20261223-02 A-790, FR-280: the still-scenery toggle; every New Year animation takes its still state from the next frame. */
+  /** WI-20261223-02 A-790, FR-280: the still-scenery toggle; every animation of a theme with ornaments takes its still state from the next frame. */
   setStill(on: boolean): void;
   /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
   setTheme(theme: Theme): void;
@@ -812,7 +812,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         roleLines,
         area: AREA_BOX,
         avoid: board ? [board] : [],
-        rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: New Year only
+        rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: only a theme with ornaments
       });
       trace.tags = tags;
 
@@ -989,7 +989,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const names = !!(t.locNames || theme.locNames);
       if (!sameArt && theme.ornament && !t.ornament) scene.land.clear();
       theme = t; // A-614: a copy with parts switched off keeps its art, so only the parts change
-      // FR-193; WI-20261223-02 FR-224: New Year's chips on ny.chip
+      // FR-193; WI-20261223-02 FR-224: a theme with ornaments has its chips on ornament.chip
       overlay.setGreeting(t.parts.greeting ? t.greeting : null, t.decorColors?.banner ?? t.ornament?.chip ?? null);
       if (sameArt) return;
       setLoweredTrack(!!t.ornament); // FR-300: the lowered horizon's feet bands, drawing only (BR-60)

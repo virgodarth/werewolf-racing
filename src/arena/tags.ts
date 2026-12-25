@@ -72,7 +72,7 @@ export const TAG_NUDGE = (12 * 720) / 1080;
 export const TAG_HOLD_MS = 500;
 
 /**
- * FR-301, AC-FE-57 (run-ledger tag ruling): the New Year rule for a plain tag that would overlap a higher-ranked one: it
+ * FR-301, AC-FE-57 (run-ledger tag ruling): the rule, under a theme with ornaments, for a plain tag that would overlap a higher-ranked one: it
  * is nudged if that clears the overlap, else hidden at once; a nudge holds TAG_HOLD_MS unless holding it would overlap; a
  * hidden tag shows again only after its spot was clear for TAG_HOLD_MS. Presentation state only: lanes and wall time.
  */
@@ -146,7 +146,7 @@ export interface PlacedTag {
   h: number;
   /** Key tags: the pointer at the right edge (tag behind the figure) or the bottom edge (tag above the head). */
   pointer: 'right' | 'down' | null;
-  /** FR-301: the rule's offset from the tag's own spot (New Year only), read by the harness trace. */
+  /** FR-301: the rule's offset from the tag's own spot (only under that rule), read by the harness trace. */
   nudge?: number;
 }
 
@@ -165,7 +165,7 @@ export interface TagInput {
   area: Box;
   /** Opaque HTML over the race area (the ranked list): no shown tag may sit under it (RV-FE-S3-01). */
   avoid?: readonly Box[];
-  /** WI-20261223-02 FR-301: the nudge, hide and hold rule (New Year only); without it a crowded tag hides, as shipped. */
+  /** WI-20261223-02 FR-301: the nudge, hide and hold rule (only a theme with ornaments has it); without it a crowded tag hides, as shipped. */
   rule?: TagRule;
 }
 

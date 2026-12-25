@@ -24,7 +24,7 @@ export const TRACK_TOP = baselineY(0, H) - (84 * H) / 1080;
 export const TRACK_END = baselineY(ROWS - 1, H) + 32; // row 35: the lowest stagger depth is 21 stage px below the baseline
 export const ROW_PITCH = baselineY(1, H) - baselineY(0, H);
 /**
- * WI-20261223-02 FR-300, AC-FE-56: under New Year the track top moves to 272 at 1080p (stage 181.3) and the feet sit in
+ * WI-20261223-02 FR-300, AC-FE-56: under a theme with ornaments the track top moves to 272 at 1080p (stage 181.3) and the feet sit in
  * 5 bands of 119 px from 325 (draw.ts LOWERED); the code-drawn landscape above it (the Normal fallback, the bridge) is
  * squashed vertically by LANDSCAPE_SQUASH about the race area's top so that it ends at the lowered track top.
  */
@@ -703,7 +703,7 @@ export function drawScenery(
     if (plan.landmarks.includes(kind)) arches.push({ kind, x: ax, y: ARCH_TOP });
   }
   // FR-193, A-572: the track banners at 25% and 75%, drawn while any part of them is on screen; WI-20261223-02 FR-224:
-  // under New Year the board is ny.chip, edged in gold, its posts down to the lowered fence
+  // under a theme with ornaments the board is ornament.chip, edged in gold, its posts down to the lowered fence
   const banners: Scenery['banners'] = [];
   const bannerColors = D ?? (theme.ornament && { banner: theme.ornament.chip, bannerEdge: theme.ornament.gold, post: theme.ornament.outline, bow: theme.ornament.red });
   if (theme.parts.greeting && bannerColors) {

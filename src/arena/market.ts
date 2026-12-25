@@ -1,4 +1,4 @@
-// WI-20261223-02 the Tết market's moving parts (FR-270 to FR-276, FR-280, design spec "Animations", §4a, A-770 to
+// WI-20261223-02 the market scene's moving parts (FR-270 to FR-276, FR-280, design spec "Animations", §4a, A-770 to
 // A-773, A-777): crowd, lanterns, petals, sparkles, branches, awnings, sun and clouds, as pure functions of the setting's
 // anchors, the index and a wall-clock phase passed in. No engine import, no clock and no randomness of their own
 // (BR-15, BR-16, BR-50). A part switched off draws at rest (branches upright, awnings on frame 0, crowd on frame 0,

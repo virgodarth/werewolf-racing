@@ -1,6 +1,6 @@
 // Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
 import type { Snapshot } from '../../engine';
-import type { Theme } from '../../styles/themes';
+import { themeById, type Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
 import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
@@ -197,13 +197,14 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       notices.append(box);
       if (hadFocus) retry.focus();
     } else if (hadFocus) theme.focus();
-    if (n.scenery) {
-      const line = el('p', 'notice scenery-notice', s.scenery_notice);
+    const scenery = n.scenery && themeById(ctx.options.get().theme)?.sceneryNotice?.[ctx.lang];
+    if (scenery) {
+      const line = el('p', 'notice scenery-notice', scenery);
       line.dataset.testid = 'scenery-notice';
       line.setAttribute('role', 'alert');
       notices.append(line);
     }
-    form.dataset.notices = n.theme !== 'none' && n.scenery ? 'both' : n.theme !== 'none' ? 'theme' : n.scenery ? 'scenery' : '';
+    form.dataset.notices = n.theme !== 'none' && scenery ? 'both' : n.theme !== 'none' ? 'theme' : scenery ? 'scenery' : '';
   }
 
   /** A preset chosen by the host (kept in the session options, A-207) or set on show; null shows none selected (A-210). */

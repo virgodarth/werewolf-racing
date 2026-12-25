@@ -181,7 +181,7 @@ export class Overlay {
   private readonly tagProbe = el('div', 'ar-tag ar-tag-probe');
   /** A-426: the 2 s hold of rank-driven role lines, presentation state only. */
   private readonly roleHold = new RoleLineHold();
-  /** WI-20261223-02 FR-301: the New Year tag rule's holds, reset with the role lines. */
+  /** WI-20261223-02 FR-301: the nudge, hide and hold tag rule's holds, reset with the role lines. */
   private readonly rule = new TagRule();
   private readonly tagWidth = new Map<string, number>();
   private readonly markerLayer = el('div', 'ar-markers');
@@ -750,7 +750,7 @@ export class Overlay {
     return this.roleHold.frame(roleCoverage(atStart, top10, runners), now);
   }
 
-  /** WI-20261223-02 FR-301: the New Year tag rule at this frame's time. */
+  /** WI-20261223-02 FR-301: the nudge, hide and hold tag rule at this frame's time. */
   tagRule(now: number): TagRule {
     return this.rule.frame(now);
   }

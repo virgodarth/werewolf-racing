@@ -92,7 +92,7 @@ export function partsFor(theme: Theme, normal: boolean): ThemeParts {
   return { ...theme.parts, crowd: false, lanterns: false, branches: false, awnings: false, sunClouds: false, fireworks: false };
 }
 
-/** FR-268, A-744: the header names of a theme that has its own (the Tết market's), else the strings as they are. */
+/** FR-268, A-744: the header names of a theme that has its own, else the strings as they are. */
 export function withLocNames(strings: ArenaStrings, theme: Theme, lang: 'vi' | 'en'): ArenaStrings {
   const names = theme.locNames?.[lang];
   if (!names) return strings;

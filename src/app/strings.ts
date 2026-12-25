@@ -39,14 +39,13 @@ const vi = {
   roster_loading: 'Đang tải dữ liệu vai…',
   webgl_unavailable: 'Trình duyệt này không vẽ được cuộc đua vì không có WebGL. Chia vai bị tắt.',
   fullscreen_unavailable: 'Trình duyệt này không hỗ trợ toàn màn hình.',
-  // WI-20261223-02 A-790, ruling (3): the New Year still-scenery toggle and its reason when reduced motion holds it on
+  // WI-20261223-02 A-790, ruling (3): the still-scenery toggle and its reason when reduced motion holds it on
   still_scenery: 'Cảnh tĩnh',
   still_reduced: 'Thiết bị đang bật giảm chuyển động',
-  // WI-20261223-02 FR-232, FR-284 (design spec 2.1 Setup): the CR-02 and scenery notices
+  // WI-20261223-02 FR-232, FR-284 (design spec 2.1 Setup): the CR-02 notice (the scenery notice's words are the theme entry's)
   theme_notice: 'Không tải được hình chủ đề: nhân vật hiện dáng thường.',
   theme_retry: 'Thử lại',
   theme_retrying: 'Đang thử lại…',
-  scenery_notice: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
   reveal_title: 'Vai đã chia',
   reveal_summary: '{n} người chạy, {r} vai',
   reshuffle: '{k} vai được chia hai lần',
@@ -133,7 +132,6 @@ const en: AppStrings = {
   theme_notice: 'Theme pictures could not load: runners show their normal look.',
   theme_retry: 'Try again',
   theme_retrying: 'Trying again…',
-  scenery_notice: 'Some New Year scenery could not load: a simpler scene shows instead.',
   reveal_title: 'The roles are dealt',
   reveal_summary: '{n} {n|runner|runners}, {r} {r|role|roles}',
   reshuffle: '{k} {k|role|roles} dealt twice',
