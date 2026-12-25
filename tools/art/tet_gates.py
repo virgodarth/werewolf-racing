@@ -106,7 +106,7 @@ def check_face(c: Case) -> list[str]:
     for f in c.p.frames:
         top = bones_map(c.p, f)
         bare = _bare(c, f)
-        tet = np.array([m["tet"] or "" for m in c.p.meta] + [""], object)[top]
+        tet = np.array([m["tet"] if m["tet"] and m["part"] != "ears" else "" for m in c.p.meta] + [""], object)[top]
         own = np.array([m["bone"] == "head" and not m["mount"] for m in c.p.meta] + [False])[bare]
         guard = own & (_head_local_y(c.p, f) >= (eye - 32) * _scale(c) + _head_ref(c))
         hits = guard & (tet != "") & (tet != "face")
@@ -151,14 +151,15 @@ def _kept(c: Case) -> dict[str, set[int]]:
 def check_keep(c: Case) -> list[str]:
     errs = []
     allow = c.fit.spec.get("may_hide", {})
+    copies = {i for i, m in enumerate(c.p.meta) if m["part"] == "ears"}  # the role's own ears, drawn again over a hat
     for name, ids in _kept(c).items():
         for clip in CLIPS:
             seen = left = 0
             low = []
             for i in range(8):
                 f = f"{clip}-{i:02d}"
-                a = np.isin(_bare(c, f), list(ids))
-                b = np.isin(bones_map(c.p, f), list(ids))
+                a = np.isin(_seen(c, f), list(ids))
+                b = np.isin(bones_map(c.p, f), list(ids | copies))
                 seen, left = seen + int(a.sum()), left + int((a & b).sum())
                 if a.sum() >= 6 and (a & b).sum() < KEEP * a.sum():
                     low.append(f"{i}")
@@ -177,6 +178,21 @@ def _bare(c: Case, f: str) -> np.ndarray:
         if not c.p.meta[i]["tet"]:
             top[m] = i
     return top
+
+
+def _seen(c: Case, f: str) -> np.ndarray:
+    """The slot the original shows at each pixel, in this rig's numbers; -1 for nothing or a shape the outfit replaces. A
+    rider has no original in its pose: there it is the rig without the equipment."""
+    if c.seated:
+        return _bare(c, f)
+    gone = set()
+    for r in (c.rig.get("data-tet-replaces") or "").split():
+        bone, n = r.split("#")
+        gone.add([i for i, m in enumerate(c.b.meta) if m["bone"] == bone][int(n)])
+    own = [i for i, m in enumerate(c.p.meta) if not m["tet"]]
+    to = np.full(len(c.b.meta) + 1, -1)
+    to[[i for i in range(len(c.b.meta)) if i not in gone]] = own
+    return to[bones_map(c.b, f)]
 
 
 def check_ears(c: Case) -> list[str]:
@@ -225,7 +241,7 @@ def check_props(c: Case) -> list[str]:
     for q in sorted(props):
         ids, hit = [i for i, m in enumerate(c.p.meta) if q in m["bones"] and not m["tet"]], {}
         for f in c.p.frames:
-            a, top = np.isin(_bare(c, f), ids), bones_map(c.p, f)
+            a, top = np.isin(_seen(c, f), ids), bones_map(c.p, f)
             over = a & (np.array([bool(m["tet"]) for m in c.p.meta] + [False])[top])
             if n := int(over.sum()):
                 hit[f] = (n, sorted({c.p.meta[i]["tet"] for i in top[over]}))

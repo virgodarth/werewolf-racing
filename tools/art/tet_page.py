@@ -162,7 +162,7 @@ def board(n: int, data: dict, sets: Path, out: Path) -> Path:
         key = (NAMES[spec["outfit"]["item"]] + (", riding" if spec.get("mount") else "")) if done else "No outfit yet: these keep their New Year kit"
         groups.setdefault(key, []).append(rid)
     cell = lambda p, f, size: Image.open(p).convert("RGBA").crop((f * 128, 0, f * 128 + 128, 128)).resize((size, size), Image.Resampling.NEAREST)  # noqa: E731
-    W, blocks = 2260, []
+    W, blocks = 2560, []
 
     def draw(rid: str, size: int, shots) -> Image.Image:
         spec, folder = data["roles"].get(rid), sets / rid if (sets / rid / "idle.webp").is_file() and rid in data["roles"] else KITS / rid
@@ -178,27 +178,31 @@ def board(n: int, data: dict, sets: Path, out: Path) -> Path:
             items = [NAMES[i["item"]] for i in spec["slots"].values()]
             line = f"{spec['style'].capitalize()}: " + ", ".join(items)
             _fit(d, (4, size + 24), line, w - 8, (194, 182, 204), 14)
-            if odd := "; ".join([v[1] for v in spec.get("may_hide", {}).values()] + ([spec["odd"]] if spec.get("odd") else [])):
+            if odd := "; ".join([("Headwear covers more of the head than usual: " if k == "head shapes" else "") + v[1] for k, v in spec.get("may_hide", {}).items()] + ([spec["odd"]] if spec.get("odd") else [])):
                 d.rectangle((0, size + 43, 4, size + 63), fill=(227, 169, 47))
                 _fit(d, (9, size + 43), odd, w - 12, (227, 169, 47), 14)
         return im
     big = (("base", "idle", 0), ("eq", "idle", 0), ("base", "run", 3), ("eq", "run", 3), ("eq", "victory", 2), ("eq", "defeat", 7), ("eq", "celebrate", 3))
     small = (("base", "idle", 0), ("eq", "idle", 0), ("eq", "run", 3), ("eq", "victory", 2))
     for key, members in groups.items():
-        blocks.append((key, len(members), draw(members[0], 256, big), [draw(m, 128, small) for m in members[1:]]))
-    per = 4
-    height = 60 + sum(44 + 322 + 14 + -(-len(rest) // per) * 208 for *_, rest in blocks)
-    sheet = Image.new("RGB", (W, height), (30, 26, 38))
+        blocks.append((key, len(members), draw(members[0], 192, big), [draw(m, 128, small) for m in members[1:]]))
+    lw, lh, sw, sh = blocks[0][2].width + 24, blocks[0][2].height + 14, len(small) * 132 + 20, 208
+    beside, per = (W - 20 - lw) // sw, (W - 20) // sw  # small cards right of the large one, then full rows below
+    rows = lambda rest: -(-max(0, len(rest) - beside) // per)  # noqa: E731
+    sheet = Image.new("RGB", (W, 60 + sum(44 + lh + rows(rest) * sh for *_, rest in blocks)), (30, 26, 38))
     d, y = ImageDraw.Draw(sheet), 60
     d.text((20, 14), f"Tết outfits, board {n}: {len(ids)} characters. Large: original and outfit, standing and running, then victory, defeat and celebrate. "
            "Small: original, then outfit. Gold: a special case.", fill=(243, 236, 223), font=_font(20))
     for key, count, large, rest in blocks:
         d.text((20, y + 8), f"{key} ({count})", fill=(227, 169, 47), font=_font(24))
-        sheet.paste(large, (20, y + 44))
-        y += 44 + 322 + 14
-        for i, im in enumerate(rest):
-            sheet.paste(im, (20 + i % per * 552, y + i // per * 208))
-        y += -(-len(rest) // per) * 208
+        y += 44
+        sheet.paste(large, (20, y))
+        for i, im in enumerate(rest[:beside]):
+            sheet.paste(im, (20 + lw + i * sw, y))
+        y += lh
+        for i, im in enumerate(rest[beside:]):
+            sheet.paste(im, (20 + i % per * sw, y + i // per * sh))
+        y += rows(rest) * sh
     out.mkdir(parents=True, exist_ok=True)
     f = out / f"board-{n}.png"
     sheet.save(f, optimize=True)
@@ -273,7 +277,7 @@ def self_test() -> int:
                and [r for r, v in roles.items() if not v.get("kit")] == ["V050"])
         (t / "p.html").write_text(page(roles), encoding="utf-8")
         im = Image.open(board(1, data, t / "sets", t))
-        expect(f"a board picture is drawn with outfits and kits {im.size}", im.size[0] == 2260)
+        expect(f"a board picture is drawn with outfits and kits {im.size}", im.size[0] == 2560)
         common = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=tet_rig.REPO, capture_output=True, text=True).stdout.strip()).parent
         home = next((d for d in (tet_rig.REPO, common) if (d / "node_modules/@playwright/test").is_dir()), None)
         expect("Playwright is installed (pnpm install)", home)

@@ -13,6 +13,7 @@ strip rule. What finds no place is reported and left alone. The result is a firs
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import sys
 import tempfile
@@ -48,8 +49,15 @@ def case(rid: str, data: dict, tmp: Path) -> tet_gates.Case:
 def start(rid: str, slot: str, item: str) -> list[float]:
     g = kit_batch.geometry(rid)
     cx, top, x0, x1 = g["skull"]
+    if slot == "head" and item == "hood" and (ears := tet_rig.hat_rig.ear_rows().get(rid)) and isinstance(ears[0], int):
+        front = max(tet_rig.box(e)[2] for e in tet_rig.hat_rig.ear_shapes(tet_rig.Fitter(rid, {}).svg, ears))
+        return [round(front + 4.2, 1), round(top + HEAD_DY[item], 1)]  # its back edge starts where the front ear ends
     if slot == "head":
         return [round((x0 + x1) / 2, 1) if item != "pin" else round(x0 + 4, 1), round(top + HEAD_DY[item], 1)]
+    if slot == "back":  # a ribbon from the shoulder, a fan at the small of the back
+        fit = tet_rig.Fitter(rid, {})
+        x, y, *_ = tet_rig.box(fit.main("torso"))
+        return [round(x + 1, 1), round(y + 2.5, 1)] if item == "silk" else [round(x + .5, 1), round(fit.pivot("hips")[1] + 1, 1)]
     if slot == "neck":
         return [round(g["head_pivot"][0] + 3, 1), round(g["head_pivot"][1] + .5, 1)]
     raise ValueError(f"{rid} {slot}: give its position by hand")
@@ -91,23 +99,31 @@ def spread(c: tet_gates.Case, clip: str, i: int) -> tuple[np.ndarray, np.ndarray
     return tuple(c.p.compose(k, lambda m, pet=pet: (m["tet"] == "pet") == pet)[..., 3] > 0 for pet in (True, False))
 
 
+def walk(near: list[list[tuple[float, int]]]) -> tuple[list[int], float]:
+    """One step per frame: the quietest path that hides little. near: per frame, (share hidden, step)."""
+    best = {d: (30 * h + .15 * abs(d), [d], h) for h, d in near[0]}
+    for frame in near[1:]:
+        best = {d: min((c + 30 * h + .15 * abs(d) + abs(d - e) ** 1.5, [*path, d], max(w, h)) for e, (c, path, w) in best.items()) for h, d in frame}
+    _, path, worst = min(best.values())
+    return path, worst
+
+
 def place_pet(rid: str, data: dict, tmp: Path) -> str:
-    """The step per clip nearest to none that clears the runner and keeps the balance; a step per frame when none does. In a
-    frame with no clear place (a runner that sinks forward) the companion goes partly behind it, HIDDEN of it at most."""
+    """The step per clip nearest to none that clears the runner and keeps the balance; a quiet walk, a step per frame,
+    when none does. There the companion may go partly behind its runner, HIDDEN of it at most."""
     it = data["roles"][rid]["slots"]["pet"]
     it.pop("shift", None)
-    it.setdefault("at", [14, 2])
     c = case(rid, data, tmp)
     shift, notes = {}, []
     for clip in CLIPS:
-        ok = []
+        ok, near = [], []
         base = [c.b.compose(f"{'idle' if clip == 'celebrate' else clip}-{i:02d}") for i in range(8)]
         xs = np.nonzero(np.any([b[..., 3] > 0 for b in base], 0).any(0))[0]
         dx0 = 64 - (2 * xs[0] + 2 * xs[-1] + 2) / 2  # pack_strips' sideways place of the original
         for i in range(8):
             pet, body = spread(c, clip, i)
             fit, close = [], []
-            for d in range(-12, 9):
+            for d in range(-12, 15):
                 m = np.roll(pet, d, 1)
                 cols = np.nonzero(pet.any(0))[0] + d
                 if cols[0] * 2 + dx0 < 0 or cols[0] < 1 or cols[-1] > 62:
@@ -118,19 +134,17 @@ def place_pet(rid: str, data: dict, tmp: Path) -> str:
                     if not (tet_gates._near(m, CLEAR) & body).any():
                         fit.append(d)
                     close.append(((m & body).sum() / m.sum(), d))
-            if not fit and close and min(close)[0] <= HIDDEN:
-                fit = [min(close)[1]]
-                notes.append(f"{clip} {i + 1} {min(close)[0]:.0%} behind")
             ok.append(fit)
+            near.append([(h, d) for h, d in close if h <= HIDDEN])
         both = sorted(set.intersection(*map(set, ok)), key=abs)
         if both:
             if both[0]:
                 shift[clip] = both[0]
-        elif all(ok):
-            shift[clip] = [min(o, key=abs) for o in ok]
-            notes.append(f"{clip} steps {shift[clip]}")
+        elif all(near):
+            shift[clip], worst = walk(near)
+            notes.append(f"{clip} steps, {worst:.0%} behind at most")
         else:
-            notes.append(f"{clip} NO PLACE in frames {[i + 1 for i, o in enumerate(ok) if not o]}")
+            notes.append(f"{clip} NO PLACE in frames {[i + 1 for i, o in enumerate(near) if not o]}")
     if shift:
         it["shift"] = shift
     return f"pet {it['item']} at {it['at'][0]}, shift {shift} {' '.join(notes)}"
@@ -149,10 +163,13 @@ def place(rid: str, data: dict, slots: set[str] | None) -> list[str]:
     out = []
     with tempfile.TemporaryDirectory() as td:
         items = data["roles"][rid]["slots"]
-        for slot in ("head", "neck", "pet"):
-            it = items.get(slot)
-            if it is None or (slots is not None and slot not in slots) or (slots is None and "at" in it) or (slot == "neck" and it["item"] == "guard"):
-                continue
+        todo = [s for s in ("head", "neck", "pet") if s in items and not (s == "neck" and items[s]["item"] == "guard")
+                and (s in slots if slots is not None else "at" not in items[s])]
+        if "back" in items and "at" not in items["back"]:
+            items["back"]["at"] = start(rid, "back", items["back"]["item"])
+        for slot in todo:  # every piece needs some position before the first drawing
+            items[slot].setdefault("at", [14, 2] if slot == "pet" else start(rid, slot, items[slot]["item"]))
+        for slot in todo:
             out.append(place_pet(rid, data, Path(td)) if slot == "pet" else place_piece(rid, slot, data, Path(td)))
     return out
 
@@ -198,9 +215,11 @@ def main(argv=None) -> int:
         for line in place(rid, data, set(a.slots.split(",")) if a.slots else None):
             print(f"{rid}: {line}", flush=True)
             bad += "NO PLACE" in line
-        done = tet_rig.load(a.data)  # another worker may have saved its own role meanwhile
-        done["roles"][rid]["slots"] = data["roles"][rid]["slots"]
-        save(done, a.data)
+        with open(a.data.with_suffix(".lock"), "w") as lock:  # another worker may be saving its own role
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            done = tet_rig.load(a.data)
+            done["roles"][rid]["slots"] = data["roles"][rid]["slots"]
+            save(done, a.data)
     return 1 if bad else 0
 
 

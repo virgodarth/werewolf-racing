@@ -402,6 +402,7 @@ class Fitter:
 
     def sleeves(self, tok="cloth", grow=0.0, to=0.8, cuff="edge", bag=0.0, short=False):
         """Upper arm on arm_*, forearm on fore_*, cuff at the wrist; the hand stays bare. A bag is a wide court sleeve."""
+        bag = self.spec["outfit"].get("bag", bag)
         for s in ("b", "f"):
             if s in self.spec.get("bare_arm", ""):
                 continue
@@ -472,6 +473,8 @@ class Fitter:
 
     def collar(self, tok="edge", h=1.2, z=37.5):
         x0, y0, x1, _ = self.torso_box()
+        if not self.spec["outfit"].get("collar", True):
+            return
         nx = self.pivot("head")[0]
         self.rect("outfit", "torso", "collar", tok, z, nx - 2.6, y0 - .4, 6, h + .4)
 
@@ -612,6 +615,16 @@ class Fitter:
             self.path("head", b, item, "sash", z + .3, f"M{_f(x-.5)} {_f(y-5.6)}h2v1h1v1h-3z")
         else:
             raise ValueError(f"{self.rid}: no head item {item}")
+        self.ears(z + .9)
+
+    def ears(self, z: float) -> None:
+        """Virgo, "don't hide ears": the role's own ear shapes, unchanged, drawn again in front of the hat (hat_rig.py does the same)."""
+        at = hat_rig.ear_rows().get(self.rid, [])
+        shapes = hat_rig.head_shapes(self.svg) if at and isinstance(at[0], int) else []
+        g = self.group("head", "head", "ears") if shapes else None
+        for n in at if shapes else ():
+            e = ET.SubElement(g, shapes[n].tag, {k: v for k, v in shapes[n].attrib.items() if k != "data-z"})
+            e.set("data-z", _f(z + n / 100))
 
     def face(self, item: str, at):
         if item != "shades":
@@ -776,6 +789,12 @@ class Fitter:
              "hand": lambda: self.hand(i, it.get("bone", "fore_f"), at), "pet": lambda: self.add_pet(i, at)}[slot]()
         return self
 
+    def drape(self) -> None:
+        for b in ("tet_hem_b", "tet_hem_f", "tet_tie_f"):
+            for e in self.bone[b].iter() if b in self.bone else ():
+                if e.get("data-z"):
+                    e.set("data-z", _f(57.1 + (float(e.get("data-z")) - 53) / 10))
+
     # ------------------------------------------------------------ colours
     def colours(self, style: str) -> dict[str, str]:
         c = {**FIXED, **PALETTE[style], "fur": {"classic": "#fff0e0", "blossom": "#ffd9dc", "jade": "#d5f2e4"}[style]}
@@ -833,6 +852,7 @@ MOVE = {
              "defeat": [0, -8, -18, -28, -36, -40, -42, -42], "celebrate": [-8, 34, 74, 92, 70, 58, 20, 2]},
 }
 BACK_HAND = {  # the back arm swings half a cycle later
+    "branch": {"run": [134, 122, 86, 46, 24, 36, 72, 114], "celebrate": [30, 85, 190, 215, 245, 165, 55, 35]},
     "held": {"run": [66, 46, 20, -8, -22, -2, 30, 58], "victory": [90, 82, 78, 84, 96, 104, 102, 96], "celebrate": [-12, 36, 100, 118, 136, 90, 14, -6]},
 }
 
@@ -885,12 +905,17 @@ def make_anim(fit: Fitter, rise: float, tmp: Path, seated: bool = False, rig: Pa
             hand_b = bone == "tet_hand" and fit.spec["slots"]["hand"].get("bone") == "fore_b"
             v = (BACK_HAND.get(kind, {}).get(clip) if hand_b else None) or MOVE[kind][clip]
             add = fit.spec.get("seat_turn", {}).get(bone, 0) if seated else 0
+            if bone == "tet_hand":  # `turn`: a held item leans further off a long muzzle, degrees per clip
+                add += fit.spec["slots"]["hand"].get("turn", {}).get(clip, 0)
             tracks[bone] = {"rotate": track([x + add for x in v], one)}
             if kind == "silk":  # the wave runs down the ribbon once a loop, at half the rate when it hangs
                 n = [i if clip in ("run", "celebrate", "victory") else i // 2 for i in range(8)]
                 tracks[bone]["swap"] = track([f"w{k}" for k in n], one)
             if clip == "defeat" and kind in ("hem_f", "hem_b", "under"):  # the kneeling body shortens the cloth, it never sinks
                 tracks[bone]["scale"] = track([[1 + .015 * i, 1 - .026 * i] for i in range(8)], one)
+        if seated and (legs := fit.spec["mount"].get("legs")):  # the feet tucked behind the lân, not dangling before its leg
+            for s in "fb":
+                tracks[f"thigh_{s}"], tracks[f"shin_{s}"] = ({"rotate": [[0, v], [1, v]]} for v in legs)
         if fit.pet:
             tracks |= pet_tracks(fit.pet, clip, fit.spec["slots"]["pet"].get("shift", {}))
     return data
@@ -922,7 +947,9 @@ def mount(fit: Fitter) -> None:
 
 def make(rid: str, data: dict, src: Path | None = None) -> Fitter:
     fit = Fitter(rid, data["roles"][rid], src).fit()
-    if data["roles"][rid].get("mount"):
+    if m := data["roles"][rid].get("mount"):
+        if m.get("drape"):
+            fit.drape()
         mount(fit)
     return fit
 

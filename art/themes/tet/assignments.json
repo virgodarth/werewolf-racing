@@ -2,17 +2,17 @@
  "I131": {
   "name": "Vampire Lord",
   "faction": "INDEPENDENT",
-  "build": "tall, broad coat",
+  "build": "tall, rides a lân",
   "suite": "Imperial Spring",
   "style": "classic",
-  "why": "Áo tấc in the violet and gold of his brocade coat.",
-  "mount": null,
+  "why": "Áo tấc in the violet and gold of his brocade coat, worn in the saddle.",
+  "mount": "mt-lan",
   "slots": {
    "outfit": {
     "state": "adapted",
     "item": "ao-tac",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "The straight court robe replaces the coat tails; the gold edge follows his old buttons."
+    "why": "The straight court robe replaces the coat tails and falls over the lân's flank."
    },
    "head": {
     "state": "free",
@@ -28,7 +28,7 @@
    "neck": {
     "state": "blocked",
     "item": null,
-    "why": "the high stiff collar is his silhouette (by eye; the rule said free)"
+    "why": "The high stiff collar is his silhouette."
    },
    "back": {
     "state": "adapted",
@@ -55,24 +55,85 @@
    "pet": {
     "state": "blocked",
     "item": null,
-    "why": "He rides a lân in the New Year set; here he walks, so that the robe can be judged."
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "I132": {
+  "name": "Vampire",
+  "faction": "INDEPENDENT",
+  "build": "slim",
+  "suite": "Neo-Áo Dài",
+  "style": "classic",
+  "why": "The vampire goes out for New Year's in a violet áo dài.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "wide-leg",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Her knee dress becomes short panels over wide trousers."
+   },
+   "head": {
+    "state": "free",
+    "item": "pin",
+    "bone": "head",
+    "why": "A peach flower against the black bob."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The red eye is her mark."
+   },
+   "neck": {
+    "state": "free",
+    "item": "fur",
+    "bone": "torso",
+    "why": "A soft collar."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "The bob ends at the neck: a clean line."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A brocade tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The goblet needs the hand clear."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The goblet is hers."
+   },
+   "pet": {
+    "state": "free",
+    "item": "cat",
+    "bone": "root",
+    "why": "A black cat, Mão of the zodiac."
    }
   }
  },
  "I133": {
   "name": "Vampire Queen",
   "faction": "INDEPENDENT",
-  "build": "robed",
+  "build": "robed, rides a lân",
   "suite": "Imperial Spring",
   "style": "classic",
-  "why": "The queen of the court wears the queen's coat, áo Nhật Bình, in her crimson.",
-  "mount": null,
+  "why": "The queen of the court wears the queen's coat, áo Nhật Bình, in her crimson, and rides her lân.",
+  "mount": "mt-lan",
   "slots": {
    "outfit": {
     "state": "adapted",
     "item": "nhat-binh",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Square gold yoke, wide sleeves and a flared brocade hem in place of the gown."
+    "why": "Square gold yoke and wide sleeves in place of the gown; the hem falls over the lân's flank."
    },
    "head": {
     "state": "adapted",
@@ -104,9 +165,8 @@
    },
    "wrist": {
     "state": "free",
-    "item": "beads",
-    "bone": "fore_f",
-    "why": "Beads below the wide sleeve."
+    "item": null,
+    "why": "Too small to read on a rider."
    },
    "hand": {
     "state": "adapted",
@@ -116,7 +176,187 @@
    "pet": {
     "state": "blocked",
     "item": null,
-    "why": "She rides a lân in the New Year set; the fan and hem fill the frame."
+    "why": "The lân is her companion."
+   }
+  }
+ },
+ "I141": {
+  "name": "Cult Leader",
+  "faction": "INDEPENDENT",
+  "build": "robed, rides a lân",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "White and gold as always: the leader's robe becomes a court robe.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The medallion and its gold line lie on top of the white cloth."
+   },
+   "head": {
+    "state": "free",
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp on the bald head."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The smile is his."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The sunburst medallion is his badge."
+   },
+   "back": {
+    "state": "free",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A jade ribbon streams behind the white."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot below the medallion."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Wide sleeves cover it."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "I142": {
+  "name": "High Priestess",
+  "faction": "INDEPENDENT",
+  "build": "robed, rides a lân",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The high priestess in a Nhật Bình of her own violet, under her silver crescents.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "nhat-binh",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Yoke and wide sleeves frame the glowing book."
+   },
+   "head": {
+    "state": "free",
+    "item": "pin",
+    "bone": "head",
+    "why": "A small flower below the crescents."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open below the crescents."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The yoke is the neck piece."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The dark hair falls there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A narrow court tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": "beads",
+    "bone": "fore_f",
+    "why": "Prayer beads above the book."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "I144": {
+  "name": "Plague Lord",
+  "faction": "INDEPENDENT",
+  "build": "tall, beaked, rides a lân",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "A dark áo the in his own bottle green, buttoned like his coat.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight dark cloth for a dark figure; the beak and hat stay the outline."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The wide hat is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The beak mask is his face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A plain collar below the beak."
+   },
+   "back": {
+    "state": "free",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A jade ribbon, the one bright line."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A narrow tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The gloves are part of him."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
    }
   }
  },
@@ -179,6 +419,126 @@
     "item": "toad",
     "bone": "root",
     "why": "The money toad fits a dealer in bargains and brings the hop cycle."
+   }
+  }
+ },
+ "I149": {
+  "name": "Shadow King",
+  "faction": "INDEPENDENT",
+  "build": "tall, robed, rides a lân",
+  "suite": "Imperial Spring",
+  "style": "blossom",
+  "why": "The shadow king holds court in a smoky purple áo tấc.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "His robe's own purple, edged in rose so that it reads against the night."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The spiked crown is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The gold mask is his face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "A jade stone below the gold mask."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "The smoke rises there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A flat knot."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Wide sleeves cover it."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "I151": {
+  "name": "Tanner",
+  "faction": "INDEPENDENT",
+  "build": "slim",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The cheerful tanner scrubbed up for the fair, in his apron's brown.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight brown cloth hides the stains of the year."
+   },
+   "head": {
+    "state": "free",
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp above the red cheeks."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The red cheeks are his."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The cream collar is enough."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot in place of the apron strings."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The hide needs the hands."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "hd-daobranch",
+    "bone": "fore_b",
+    "why": "Peach blossom in the back hand."
+   },
+   "pet": {
+    "state": "free",
+    "item": "buffalo",
+    "bone": "root",
+    "why": "A water buffalo, Sửu of the zodiac. It has nothing to fear today."
    }
   }
  },
@@ -298,6 +658,186 @@
     "item": "buffalo",
     "bone": "root",
     "why": "The water buffalo, Sửu, belongs to a farmer."
+   }
+  }
+ },
+ "N173": {
+  "name": "Drunk",
+  "faction": "SPECIAL",
+  "build": "round belly",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The drunk toasts the New Year in the green of his vest.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Cloned from his round body, so the belly still leads."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The floppy hat is his."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The red nose is his."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The cream collar is enough."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two ties that have given up."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The tankard needs the hand clear."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "hd-banhtet",
+    "bone": "fore_b",
+    "why": "A bánh tét in the back hand, to go with the tankard."
+   },
+   "pet": {
+    "state": "free",
+    "item": "prosperity",
+    "bone": "root",
+    "why": "The Prosperity pig of Đông Hồ prints, just as round."
+   }
+  }
+ },
+ "N178": {
+  "name": "Broken Crown",
+  "faction": "SPECIAL",
+  "build": "slim, rides a kiệu",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The fallen prince is carried again, in a teal robe patched with nothing but pride.",
+  "mount": "mt-kieu",
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The torn doublet's teal, whole once more."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The bandage is his."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open under the bandage."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A court collar."
+   },
+   "back": {
+    "state": "free",
+    "item": "fan",
+    "bone": "torso",
+    "why": "A courtier's fan behind the seat."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A brocade tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Hidden by the rail."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The cracked crown is in it."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The kiệu is the ride."
+   }
+  }
+ },
+ "N180": {
+  "name": "Moon Oracle",
+  "faction": "SPECIAL",
+  "build": "robed, rides a kiệu",
+  "suite": "Imperial Spring",
+  "style": "blossom",
+  "why": "The oracle is carried in her kiệu like a court lady, in the midnight blue of her starry robe.",
+  "mount": "mt-kieu",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "nhat-binh",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The square yoke and wide sleeves show above the rail; the robe below stays hers in colour."
+   },
+   "head": {
+    "state": "free",
+    "item": "man",
+    "bone": "head",
+    "why": "A rose mấn, tall enough to show under the roof."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The pale face is hers."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "A jade stone that answers the moon in her hand."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The long white hair falls there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Short ties, mostly behind the rail."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Hidden by the rail."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The moon floats over her palm."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The kiệu carries her."
    }
   }
  },
@@ -421,6 +961,304 @@
    }
   }
  },
+ "V002": {
+  "name": "Aura Seer",
+  "faction": "VILLAGE",
+  "build": "robed",
+  "suite": "Imperial Spring",
+  "style": "classic",
+  "why": "White and gold, as the aura seer always is, now cut as a court robe.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The gold sash line of the robe is kept; the ring of light stays behind the head."
+   },
+   "head": {
+    "state": "free",
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp on the bald head."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The gold sash crosses it."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The ring of light is there."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The gold belt is kept."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Wide sleeves cover it."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "mai",
+    "bone": "fore_b",
+    "why": "Golden mai in the back hand, the colour of the aura."
+   },
+   "pet": {
+    "state": "free",
+    "item": "carp",
+    "bone": "root",
+    "why": "A golden carp swims in the same light."
+   }
+  }
+ },
+ "V004": {
+  "name": "Oracle",
+  "faction": "VILLAGE",
+  "build": "robed, elder, rides a kiệu",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The blindfolded elder in a plain áo the of her own deep blue.",
+  "mount": "mt-kieu",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Plain straight cloth; the hood, braid and staff do the talking."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "Hood and blindfold are hers."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The blindfold is her face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The hood closes there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "fan",
+    "bone": "torso",
+    "why": "A fan behind the seat, held by nobody she can see."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two jade ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Hidden by the rail."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The staff is in it."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The kiệu is the ride."
+   }
+  }
+ },
+ "V016": {
+  "name": "Bodyguard",
+  "faction": "VILLAGE",
+  "build": "broad",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The bodyguard's leather becomes lân mail in the same brown.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Heavy plates on the broadest villager."
+   },
+   "head": {
+    "state": "free",
+    "item": null,
+    "why": "The shaved head is his."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The beard frames it."
+   },
+   "neck": {
+    "state": "adapted",
+    "item": "guard",
+    "bone": "torso",
+    "why": "Pauldrons for the shoulders that guard."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear for the club."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two red ties."
+   },
+   "wrist": {
+    "state": "blocked",
+    "item": null,
+    "why": "The thick bracer is his."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "hd-banhtet",
+    "bone": "fore_b",
+    "why": "A bánh tét in the back hand: guards get hungry."
+   },
+   "pet": {
+    "state": "free",
+    "item": "tiger",
+    "bone": "root",
+    "why": "A tiger, Dần of the zodiac, guards the guard."
+   }
+  }
+ },
+ "V017": {
+  "name": "Priest",
+  "faction": "VILLAGE",
+  "build": "robed, rides a kiệu",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The village priest in a black áo the, close to his own cassock.",
+  "mount": "mt-kieu",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Black cloth with a cream collar, as he always wears it."
+   },
+   "head": {
+    "state": "free",
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp on the grey hair."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The kind face stays open."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The white collar is his."
+   },
+   "back": {
+    "state": "free",
+    "item": "silk",
+    "bone": "torso",
+    "why": "One red ribbon, the only colour."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The sun pendant hangs there."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Hidden by the rail."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Kept free for the pendant."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The kiệu is the ride."
+   }
+  }
+ },
+ "V018": {
+  "name": "Witch",
+  "faction": "VILLAGE",
+  "build": "slim",
+  "suite": "Neo-Áo Dài",
+  "style": "jade",
+  "why": "The youngest cut for the young witch, in the green of her dress.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "pleats",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Her green stays on the bodice; pleats take the place of the skirt."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The pointed hat is hers."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open under the hat brim."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "A jade stone in place of a charm."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The orange hair falls there."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "A tie would swing across the potions."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The potions need the hands clear."
+   },
+   "hand": {
+    "state": "blocked",
+    "item": null,
+    "why": "A potion in each hand."
+   },
+   "pet": {
+    "state": "free",
+    "item": "snake",
+    "bone": "root",
+    "why": "A green snake suits a brewer of potions, Tỵ of the zodiac."
+   }
+  }
+ },
  "V029": {
   "name": "Phoenix Keeper",
   "faction": "VILLAGE",
@@ -478,6 +1316,248 @@
     "state": "blocked",
     "item": null,
     "why": "The phoenix is his companion."
+   }
+  }
+ },
+ "V031": {
+  "name": "Mayor",
+  "faction": "VILLAGE",
+  "build": "portly",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The mayor opens the fair in a formal áo the of his own navy blue.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Cloned from his round coat; the chain of office and the red sash lie on top."
+   },
+   "head": {
+    "state": "free",
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp above the grey sideburns."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The sideburns frame it."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The chain of office is his."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "The coat tails are gone; the outline stays clean."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": null,
+    "why": "His red sash is his belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "chung",
+    "bone": "fore_f",
+    "why": "The front hand is empty: the mayor brings the bánh chưng."
+   },
+   "pet": {
+    "state": "free",
+    "item": "pig",
+    "bone": "root",
+    "why": "A pink pig, Hợi of the zodiac, for a man who likes his table."
+   }
+  }
+ },
+ "V032": {
+  "name": "Prince",
+  "faction": "VILLAGE",
+  "build": "slim",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The young prince in royal blue, with his white cape and circlet.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The doublet's blue, long and straight; the cape stays."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The circlet is his."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cape closes there."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The white cape is his."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot over the gold belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Wide sleeves cover it."
+   },
+   "hand": {
+    "state": "free",
+    "item": "mai",
+    "bone": "fore_f",
+    "why": "The front hand is empty: a branch of golden mai to match the circlet."
+   },
+   "pet": {
+    "state": "free",
+    "item": "horse",
+    "bone": "root",
+    "why": "A chestnut horse, Ngọ of the zodiac, for a prince."
+   }
+  }
+ },
+ "V046": {
+  "name": "Hunter",
+  "faction": "VILLAGE",
+  "build": "slim, bearded",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The hunter scouts ahead of the lân troupe in his orange brown.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Short plates leave the legs free to run; the fur cap stays."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The fur cap is his."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The beard is his."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A red collar over the fur one."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear for the spear."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two red ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The sleeves are short here."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "hd-banhtet",
+    "bone": "fore_b",
+    "why": "A bánh tét for the trail, in the back hand."
+   },
+   "pet": {
+    "state": "free",
+    "item": "dog",
+    "bone": "root",
+    "why": "A hunting dog, Tuất of the zodiac."
+   }
+  }
+ },
+ "V049": {
+  "name": "Mason",
+  "faction": "VILLAGE",
+  "build": "slim",
+  "suite": "Folk Festive",
+  "style": "blossom",
+  "why": "The mason in a clean áo the of his smock's stone grey.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight cloth in place of the apron, trimmed in peach."
+   },
+   "head": {
+    "state": "free",
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp on the fair hair."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A rose collar."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": null,
+    "why": "Straight cloth suits him."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The trowel needs the hand clear."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "chung",
+    "bone": "fore_b",
+    "why": "A bánh chưng, square as a cut stone, in the back hand."
+   },
+   "pet": {
+    "state": "free",
+    "item": "rooster",
+    "bone": "root",
+    "why": "A rooster, Dậu of the zodiac: masons start at dawn."
    }
   }
  },
@@ -602,6 +1682,125 @@
    }
   }
  },
+ "V054": {
+  "name": "Cupid",
+  "faction": "VILLAGE",
+  "build": "child",
+  "suite": "Neo-Áo Dài",
+  "style": "blossom",
+  "why": "Cupid in a pink modern áo dài, made for running.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "wide-leg",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "His pink on the bodice, cream trousers below."
+   },
+   "head": {
+    "state": "free",
+    "item": "pin",
+    "bone": "head",
+    "why": "A peach flower in the curls."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "Kept open."
+   },
+   "neck": {
+    "state": "free",
+    "item": "fur",
+    "bone": "torso",
+    "why": "A soft collar."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "No wings: his own rule."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The bodice is short."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The arms are three pixels wide."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Bow and arrow fill both hands."
+   },
+   "pet": {
+    "state": "free",
+    "item": "rat",
+    "bone": "root",
+    "why": "A small rat, Tý of the zodiac, light enough for a child to outrun."
+   }
+  }
+ },
+ "W079": {
+  "name": "Blood Alpha",
+  "faction": "WEREWOLF",
+  "build": "wolf, broad, rides a lân",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "Heavy lân mail for the blood alpha, black as his fur, red as his paint.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Black plates edged in gold; the fang necklace lies on top."
+   },
+   "head": {
+    "state": "free",
+    "item": "hood",
+    "bone": "head",
+    "why": "A lân brow ahead of the ears."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The war paint is his."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The fangs are his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot at the saddle."
+   },
+   "wrist": {
+    "state": "blocked",
+    "item": null,
+    "why": "The spiked bracers are his."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
  "W081": {
   "name": "Shadow Alpha",
   "faction": "WEREWOLF",
@@ -662,6 +1861,305 @@
    }
   }
  },
+ "W082": {
+  "name": "War Chief",
+  "faction": "WEREWOLF",
+  "build": "wolf, broad, rides a lân",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The war chief's mail in the blue grey of his fur.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Scale plates under the chest strap's line; the kilt gives way to the mail skirt."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The horned helm is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The helm frames it."
+   },
+   "neck": {
+    "state": "free",
+    "item": "guard",
+    "bone": "torso",
+    "why": "Pauldrons for a chief."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A ribbon behind the horned helm."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot in place of the kilt's belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The horn needs the hand clear."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "W084": {
+  "name": "Moon King",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim, rides a lân",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The moon king rides out in light plates of his cape's royal blue.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Short plates leave the silver fur on head, arms and legs."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The crescent crown is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cape closes there."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The blue cape is his."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Short ties behind the saddle."
+   },
+   "wrist": {
+    "state": "free",
+    "item": "beads",
+    "bone": "fore_f",
+    "why": "Beads on the arm with the sceptre."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "W085": {
+  "name": "Pack Regent",
+  "faction": "WEREWOLF",
+  "build": "wolf, rides a lân",
+  "suite": "Imperial Spring",
+  "style": "classic",
+  "why": "The regent's long burgundy coat becomes a court robe with the same gold.",
+  "mount": "mt-lan",
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The robe keeps the coat's length and falls over the flank."
+   },
+   "head": {
+    "state": "adapted",
+    "item": "hood",
+    "bone": "head",
+    "why": "A gold and red brow ahead of the ears."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The monocle is his."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A red collar over the burgundy."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear for the ears and coat line."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A brocade tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "Wide sleeves cover it."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "Hands and prop stay clear on the ride."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The lân is the companion."
+   }
+  }
+ },
+ "W086": {
+  "name": "Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The plain wolf in plain sandy cloth: the everyday Tết best.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight cloth in the tan of his fur over jade grey trousers."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "fur",
+    "bone": "torso",
+    "why": "A soft collar against the fur."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two ties in place of the rope belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-daobranch",
+    "bone": "fore_f",
+    "why": "The front paw is empty: a branch of peach."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W087": {
+  "name": "Wolf Cub",
+  "faction": "WEREWOLF",
+  "build": "child, wolf",
+  "suite": "Lion Dance Warrior",
+  "style": "blossom",
+  "why": "The smallest wolf joins the lân troupe as its youngest dancer.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Short scout plates in the brown of the fur; paws and tail stay bare."
+   },
+   "head": {
+    "state": "free",
+    "item": "hood",
+    "bone": "head",
+    "why": "A lân brow ahead of the big ears."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The chin sits low on the chest."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The short tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot big enough for a cub to trip on."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The arms are three pixels wide."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bone is his."
+   },
+   "pet": {
+    "state": "free",
+    "item": "monkey",
+    "bone": "root",
+    "why": "A monkey, Thân of the zodiac, as playful as the cub."
+   }
+  }
+ },
  "W092": {
   "name": "Bone Crusher",
   "faction": "WEREWOLF",
@@ -719,6 +2217,126 @@
     "state": "adapted",
     "item": null,
     "why": "Broad body, tail and club leave no quiet space."
+   }
+  }
+ },
+ "W097": {
+  "name": "Minion",
+  "faction": "WEREWOLF",
+  "build": "slim, human minion",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The scrawny lackey carries the lân troupe's things.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Ragged grey becomes a scout's grey plates."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The wolf-skin cap is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The grin is his."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A collar too good for him."
+   },
+   "back": {
+    "state": "free",
+    "item": null,
+    "why": "Kept clear for the torch."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot he did not tie himself."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The sleeves are short here."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": "chung",
+    "bone": "fore_b",
+    "why": "The master's bánh chưng, in the back hand."
+   },
+   "pet": {
+    "state": "free",
+    "item": "rat",
+    "bone": "root",
+    "why": "A rat, Tý of the zodiac, his only friend."
+   }
+  }
+ },
+ "W116": {
+  "name": "Lone Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Folk Festive",
+  "style": "blossom",
+  "why": "The lone wolf walks home for Tết in dusty grey brown.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Travel-worn cloth; scarf and bindle stay as they are."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The rust scarf is his."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The bindle is his."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Short ties behind."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-banhtet",
+    "bone": "fore_f",
+    "why": "The front paw is empty: a bánh tét for the way home."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "He travels alone."
    }
   }
  }
