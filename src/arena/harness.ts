@@ -216,7 +216,7 @@ async function main(): Promise<void> {
     events: log,
     stats: () => arenaStats(handle),
     // ruling (1): each setting's layer state and whether it has decoded; AC-FE-41: resident layer and sheet bytes
-    trace: () => ({ ...(arenaTrace(handle) as object), layers: layers.trace().layers, layerBytes: layers.trace().residentBytes }),
+    trace: () => ({ ...(arenaTrace(handle) as object), layers: layers.trace().layers, layerBytes: layers.trace().residentBytes, layersFailed: layers.failed() }),
     setLang(next: Lang) {
       lang = next;
       handle.setStrings(arenaStrings[next], next);

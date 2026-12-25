@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toReady } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
-import { png, routeLayers, routeRoleIndex } from './layer-fixture';
+import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
 import { execSync } from 'node:child_process';
 import { figureBox, footY, overlapShare, setLoweredTrack } from '../src/arena/draw';
 
@@ -55,6 +55,7 @@ test.describe('still', () => {
     test(`still: under New Year with ${how}, READY and RACING with the camera held at the finish: equal 1 s apart`, async ({ page }) => {
       await routeLayers(page);
       await openScene(page, `&theme=newyear&force=1${query}`, reduced);
+      await sceneryDrawn(page);
       const area = async (at: number | null) => {
         await captureView(page, at);
         const box = (await page.locator('#arena canvas').boundingBox())!;
@@ -83,8 +84,8 @@ test.describe('still', () => {
 
 /** S1's mid layer answers 404 and no other setting is listed: after the 2 s retry the Normal scenery stands in (FR-267). */
 async function routeFallback(page: Page): Promise<void> {
-  await routeLayers(page, ['s1']);
-  await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' })); // LAYER_DIR may list more
+  await routeLayers(page);
+  await page.route('**/art/themes/newyear/bg/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '["s1"]' })); // stand-ins and LAYER_DIR may list more
   await page.route('**/art/themes/newyear/bg/s1/mid.webp', (r) => r.fulfill({ status: 404, body: '' }));
 }
 type LayerTrace = { layers: Record<string, { state: string }>; confetti: boolean; market: { lion: { x: number } | null; burstFiredAtMs: number | null; still: boolean } };
@@ -112,7 +113,7 @@ test.describe('still', () => {
         await page.goto(`arena.html?n=12&seed=7&clock=30&lang=vi&hold=1&theme=newyear&force=1${still ? '&still=1' : ''}`);
         await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
         await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
-        if (fallback) await onFallback(page);
+        await (fallback ? onFallback(page) : sceneryDrawn(page));
         await page.evaluate(() => window.__arenaTest!.start!());
         await expect.poll(async () => (await page.evaluate(() => window.__arenaTest!.race())).state, { timeout: 15_000 }).toBe('RACING');
         const race = await above(page, 0.3); // the paddy and its egrets on the fallback; no runner is there yet
@@ -285,7 +286,7 @@ const FLASH_SCAN = `(() => {
 
 // AC-FE-46 (NFR-139, A-695): the harness with every New Year switch on (force=1) at phasestep=1, reduced motion off,
 // 1280 x 720; 3,600 frames at the finish at a phase stepped by 1000/60 ms, each screenshotted and scanned in the page by
-// NFR-109's rule. Layers from LAYER_DIR when set, else flat stand-ins (the bursts are what flash).
+// NFR-109's rule, on the placed art (LAYER_DIR when set).
 test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more than 3 general or red flashes in any 1 s', async ({ page }) => {
   const FRAMES = Number(process.env.FLASH_FRAMES ?? 3600);
   test.setTimeout(FRAMES * 400 + 120_000);
@@ -294,6 +295,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('arena.html?n=40&seed=7&clock=60&lang=vi&hold=1&theme=newyear&force=1&phasestep=1');
   await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+  await sceneryDrawn(page);
   await page.addStyleTag({ content: '.arena-overlay { visibility: hidden !important; }' });
   const lines: string[] = [];
   let over = 0;
@@ -322,7 +324,7 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
     [
       '# Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
       '',
-      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${source === 'LAYER_DIR' ? `LAYER_DIR \`${process.env.LAYER_DIR}\`` : 'flat generated stand-ins (no LAYER_DIR staged yet; the fireworks, which are what could flash, are the shipped code)'}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
+      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${sourceText(source)}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 with the darker side below 0.8 (or a saturated-red change over 20) over at least 25% of the window; a flash is a pair of opposing transitions; counted in every 60-frame span. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
       '',
       '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
       '|---|---|---|---|---|---|---|',
@@ -625,7 +627,7 @@ test.describe('gate', () => {
       await page.locator('.stretch-panel').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
       await page.screenshot({ path: join(GATE, `final-stretch-panel-${lang}.png`) });
     }
-    writeFileSync(join(GATE, 'README.md'), `# Background gate pack (AC-FE-12)\n\nWritten by e2e/theme-newyear.spec.ts (\`gate\`) at ${execSync('git rev-parse --short HEAD').toString().trim()}. Layers and sheets: ${source === 'LAYER_DIR' ? process.env.LAYER_DIR : 'generated stand-ins (no LAYER_DIR)'}. Stills: the harness, 200 runners, every switch on (force=1), taken as the leader reaches each setting; final-stretch-panel-*.png from the app page. capture-*/: 10 s of one part at a time (only=<part>), video by Playwright (about 25 fps), plus a still.\n`);
+    writeFileSync(join(GATE, 'README.md'), `# Background gate pack (AC-FE-12)\n\nWritten by e2e/theme-newyear.spec.ts (\`gate\`) at ${execSync('git rev-parse --short HEAD').toString().trim()}. Layers and sheets: ${sourceText(source)}. Stills: the harness, 200 runners, every switch on (force=1), taken as the leader reaches each setting; final-stretch-panel-*.png from the app page. capture-*/: 10 s of one part at a time (only=<part>), video by Playwright (about 25 fps), plus a still.\n`);
   });
 
   test('gate: capture-ui-in: the FinalStretch panel animating in on the app page (CSS, uiIn)', async ({ browser }) => {
@@ -701,6 +703,7 @@ test.describe('greeting', () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('arena.html?n=40&seed=7&clock=60&lang=en&hold=1&theme=newyear');
     await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    await sceneryDrawn(page);
     const chips = page.getByTestId('greeting-chip');
     for (const v of [0.25, 0.75]) {
       await page.evaluate((c) => window.__arenaTest!.viewAt(c), v);
@@ -1110,6 +1113,7 @@ test('tags: 0 overlapping visible tags, holds of 500 ms, key tags always shown, 
     for (const seed of [1, 2, 3]) {
       await page.goto(`arena.html?n=200&seed=${seed}&clock=60&lang=vi&theme=${theme}`);
       await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+      if (theme === 'newyear') await sceneryDrawn(page);
       const got = await page.evaluate(async () => {
         const T = window.__arenaTest!;
         const frames: { now: number; tags: TraceTag[] }[] = [];
