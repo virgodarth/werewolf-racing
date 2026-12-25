@@ -69,4 +69,16 @@ The 13 approved rows are in `kits.md`. The rows of W099, W105 and W111 are not u
 
 ## Open
 
-W100's khăn đóng covers both of its different-coloured ears (RV-cr-2-01). Virgo is being asked; nothing is changed until he answers.
+**W100.** Its khăn đóng covers both of its different-coloured ears (RV-cr-2-01). Virgo: "Show the ears" (2026-12-25). The redraw is staged in `art/work/staging/newyear-w100/`, not placed; he sees `w100-ears-board.png` first. The khăn đóng is gone, both ears show in full in all 40 frames, the pink collar stays, and the lantern companion at its feet is the clearly visible item (46 px). The rig scale goes from 1.00 to 0.98, because the ears stand taller than the khăn đóng and the `celebrate` jump no longer fits. A back-hand lì xì or lantern was tried: at normal size it is under the 30 px line, and one large enough passes behind the snout in `celebrate` and looks like a red nose.
+
+Row if approved:
+
+| W100 | none | nk-collar-pink | none | none | torso translate(35 19.5); item translate(20 61) | 0.98 | none | - | none | 12 | none | pt-lantern |
+
+**Other ears and hair the descriptions name**, found by reading all 110 roles that wear Tết headwear or a blossom pin and looking at the placed pictures. Nothing is changed:
+
+- W087, "oversized paws and ears": the front ear is hidden, the back one shows its tip.
+- W080, "torn ear": the ears are almost hidden.
+- W098, "ears pinned back": both ears are hidden.
+- I135, "huge pointed ears": partly hidden, the tip shows.
+- I165, "hair split black and white": the split still shows, with less black.
