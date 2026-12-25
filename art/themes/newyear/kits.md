@@ -11,7 +11,7 @@ One row per role, for all 195 (FR-216, FR-290): every role keeps its own body an
 - **Eye line** (rig y of the eyes' top) and **Prop** are read once from the rig for `--check-occlusion` (A-852, NFR-152). Prop names every bone that is a prop, wherever it hangs, the front hand's first (`compass + maproll`), or `none`; worn things and body parts are listed as `WORN` in `theme_gates.py` and are not props (A-854).
 - FE/art proposes each row (A-815); Virgo approves it on the contact sheet of its kit gate.
 
-The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a four-legged role (ruling). V020, W095, W076 and I156 took the visible item after the kit pilot gate and are shown again at kit gate 2; W076's lì xì moved from (33 37) to (33 38), off the muzzle in `victory`.
+The first eight rows are the kit pilot (A-823). W095 Siege Wolf stands in for a four-legged role (ruling). V020, W095, W076 and I156 took the visible item after the kit pilot gate and are shown again at kit gate 2. W076's lì xì was in the front hand then; since the redraws of 2026-12-25 (commit fbce3e8c) it is the back-hand item, beside the Goat.
 
 | Role | Headwear | Neck | Held | Pet | Transforms | Rig scale | Mount | Seat y | Aura | Eye line | Prop | Item |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

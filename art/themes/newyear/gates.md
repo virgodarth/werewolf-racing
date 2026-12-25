@@ -4,7 +4,7 @@
 
 One row per gate (the kit pilot gate: one row per approved pilot role placed), added only after Virgo's own message approves that gate's contact sheet (R-007, FR-220). Approved ids are the roles moved under `public/` at that gate; dropped ids race in their normal look. The words are quoted verbatim from `docs/discovery/werewolf-chase/handoff.md`.
 
-The byte cap is its own row (A-707, NFR-103), written after sprite gate 1 from Virgo's words: `| cap | date | folder N; role M | - | "words" |`, the folder cap in bytes and, if he raises it, the per-role cap for the four WebP strips (15,000 B otherwise). Until that row exists `--check` fails, so nothing is placed under `public/`.
+The byte cap is its own row (A-707, NFR-103), written after the kit pilot gate from Virgo's words: `| cap | date | folder N; role M | - | "words" |`, the folder cap in bytes and, if he raises it, the per-role cap for the four WebP strips (15,000 B otherwise). Until that row exists `--check` fails, so nothing is placed under `public/`.
 
 | Gate | Date | Approved ids | Dropped ids | Virgo's words |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ The byte cap is its own row (A-707, NFR-103), written after sprite gate 1 from V
 
 V020, W095, W076 and I156 were approved at the kit pilot gate too; by the run-ledger ruling of 2026-12-24T05:07Z they take the visible item (Virgo: "Yes, add a visible item (Recommended)") and are shown again at kit gate 2, so their rows come with that gate. At kit gate 2 Virgo also answered the pet-only roles V015, W091, W097, W104: "Yes, enough", and the rig scales 0.94 to 0.98: "Yes (Recommended)".
 
-At kit gate 3 the 95 ids include I149 and N178 again: their seated-`defeat` redraws replace the pilot sets. Virgo also answered the rider size: "OK as drawn (Recommended)", and the light kits of W120, I134, I137, I138, I143, I147, I152, I153, I154, I163, N172, N195, V004 and W084: "Try harder" (their sets stay as approved until he sees the update board).
+At kit gate 3 the 95 ids include I149 and N178 again: their seated-`defeat` redraws replace the pilot sets. Virgo also answered the rider size: "OK as drawn (Recommended)", and the light kits of W120, I134, I137, I138, I143, I147, I152, I153, I154, I163, N172, N195, V004 and W084: "Try harder". Those 14 sets then gained the lantern companion; he approved them ("Yes, all 14 (Recommended)", row `3 update`) and they are placed (commit afd2a22f).
 
 The redraw row holds the 13 sets whose held item was moved or swapped after review RV-cr-1. On the same board Virgo kept W099, W105 and W111 as placed: "Keep the current ones (Recommended)", and accepted the 11 unchanged cases: "Fine as they are (Recommended)". `ACCEPTED` in `tools/art/theme_gates.py` holds 11 overlaps, each with its pixel limit: 8 of those unchanged cases (V028, V063, W077, W083, W089, W107, W113, W123) plus the three kept sets W099, W105 and W111. The other 3 unchanged cases, I144, V017 and W079's fangs, are not in it: there the mount or the rider's size hides the prop, and the check notes that by its own rule.
 
