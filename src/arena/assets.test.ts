@@ -225,15 +225,29 @@ describe('WI-20261222-01 AC-FE-03: theme strips, fallback and caches (FR-173 to 
       await vi.advanceTimersByTimeAsync(INDEX_RETRY_MS);
       await p;
       vi.useRealTimers();
-      expect(await retryArtTheme()).toBe(false);
+      expect(await retryArtTheme()).toBeNull();
       expect([indexReads(f), told]).toEqual([3, [true, true]]);
       serve(['V001']);
       const g = artGeneration();
-      expect(await retryArtTheme()).toBe(true);
+      const apply = await retryArtTheme();
+      // RV-fe-1-04: the read alone changes nothing, so a race under way keeps its strips
+      expect([artGeneration(), told]).toEqual([g, [true, true]]);
+      expect(await stripBlob('V001', 'run')!.text()).toBe('sprites');
+      expect(apply!()).toBe(true);
       expect(artGeneration()).toBe(g + 1);
       expect(told).toEqual([true, true, false]);
+      expect(apply!()).toBe(false); // once only
       await preloadArt(['V001']);
       expect(await stripBlob('V001', 'run')!.text()).toBe('themes/christmas');
+    });
+
+    it('AC-FE-14 (RV-fe-1-04): a success kept for later does nothing after another pick', async () => {
+      serve(['V001']);
+      setArtTheme(XMAS);
+      const apply = await retryArtTheme();
+      const g = setArtTheme(NORMAL);
+      expect(apply!()).toBe(false);
+      expect(artGeneration()).toBe(g);
     });
   });
 

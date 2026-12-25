@@ -128,25 +128,30 @@ export function celebrateListed(): Promise<ReadonlySet<string>> {
 export const celebrateUrl = (roleId: string): string => `${import.meta.env.BASE_URL}${theme.folder}/${roleId}/celebrate.webp`;
 
 /**
- * FR-232, ruling G-04: Try again: exactly one more read of the current theme's index. On success the strips start over
- * (a new generation: the caller preloads again and resets the arena's textures); on failure nothing changes.
+ * FR-232, ruling G-04: Try again: exactly one more read of the current theme's index. Null on a failure or after a later
+ * pick, and nothing changes. Else the change itself, for the caller to run when no race shows the strips (RV-fe-1-04): the
+ * strips start over (a new generation; the caller preloads again and resets the arena's textures). It answers false, and
+ * does nothing, once a later pick owns the art.
  */
-export async function retryArtTheme(): Promise<boolean> {
-  if (theme.folder === NORMAL_FOLDER) return true;
+export async function retryArtTheme(): Promise<(() => boolean) | null> {
+  if (theme.folder === NORMAL_FOLDER) return null;
   const g = generation;
   try {
     const ids = await readIndex(theme.folder);
-    if (g !== generation) return false;
-    generation++;
-    store.clear();
-    failedSet.clear();
-    source.clear();
-    index = Promise.resolve(ids);
-    reportIndex(false, generation);
-    return true;
+    if (g !== generation) return null;
+    return () => {
+      if (g !== generation) return false;
+      generation++;
+      store.clear();
+      failedSet.clear();
+      source.clear();
+      index = Promise.resolve(ids);
+      reportIndex(false, generation);
+      return true;
+    };
   } catch {
     reportIndex(true, g);
-    return false;
+    return null;
   }
 }
 
