@@ -383,6 +383,22 @@ const FLASH_SCAN = `(() => {
 
 type FlashResult = { frames: number; windows: number; over: number; max: { general: number; red: number } };
 // RV-cr-1-12: the scan's own check, on plain colour frames: pulses it must fail and changes it must let pass.
+/** The opening of each perf report: what, target, result, and the commit with the state of the app and test files. */
+const opening = (title: string, measured: string, target: string, result: string): string[] => {
+  const git = (cmd: string) => execSync(`git ${cmd}`).toString().trim();
+  const dirty = git('status --porcelain -- src public e2e index.html') !== '';
+  return [
+    `# ${title}`, '',
+    `- **Measured:** ${measured}`,
+    `- **Target:** ${target}`,
+    `- **Result:** ${result}`,
+    `- **Commit:** \`${git('rev-parse --short HEAD')}\`, ${dirty ? 'with uncommitted changes in the app or test files' : 'app and test files clean'}, ${new Date().toISOString().slice(0, 10)}`,
+    '',
+  ];
+};
+/** "seed 1 passed, seed 2 missed", from each seed's verdict. */
+const perSeed = (ok: Record<number, boolean>): string => Object.entries(ok).map(([seed, pass]) => `seed ${seed} ${pass ? 'passed' : '**missed**'}`).join(', ');
+
 test('flash-scan: a pulse that ramps over 6 frames fails like an abrupt one; a slow pulse, a faint one and one fade pass', async ({ page }) => {
   test.setTimeout(300_000);
   /** 90 frames; `level(f)` 0 to 1 is the linear luminance (or the red share) of the whole 1280 x 720 frame. */
@@ -458,15 +474,17 @@ test('flash: 3,600 stepped frames at the finish: no 341 x 256 window has more th
   writeFileSync(
     join(dir, 'flash-v2.md'),
     [
-      '# Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
-      '',
-      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${sourceText(source)}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 from the pixel's last extreme, over any number of frames, with the darker side below 0.8 (or a saturated-red change over 20), ; a flash is a pair of opposing transitions. A window's flashes in a 60-frame span: as many as at least 25% of its pixels each had, together or not, so the count can only be too high. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
+      ...opening(
+        'Flash scan, the finish fireworks (AC-FE-46, NFR-139)',
+        `flashes on screen at the finish under New Year, over ${FRAMES} frames.`,
+        'at most 3 general and 3 red flashes in any 1 s in any window, so 0 windows over 3; bursts must be drawn in the frames.',
+        `${over === 0 ? 'passed' : '**missed**'}: ${over} windows over 3, bursts drawn in ${burstFrames} of ${FRAMES} frames. One seed (7), one view.`,
+      ),
+      `Harness \`arena.html?theme=newyear&force=1&phasestep=1\` (every New Year switch on, fireworks and dusk included), layers and sheets from ${sourceText(source)}, reduced motion off, 1280 x 720; ${FRAMES} frames per view at a phase stepped by 1000/60 ms (A-695), each screenshotted and scanned in the page. A window is 341 x 256 px, every 32 px. A transition is a luminance change of at least 0.1 from the pixel's last extreme, over any number of frames, with the darker side below 0.8 (or a saturated-red change over 20). A flash is a pair of opposing transitions. A window's flashes in a 60-frame span: as many as at least 25% of its pixels each had, together or not, so the count can only be too high. Written by \`e2e/theme-newyear.spec.ts\` (\`flash\`).`,
       '',
       '| View | Centre | Frames | Windows | Max general flashes in 1 s | Max red flashes in 1 s | Windows over 3 |',
       '|---|---|---|---|---|---|---|',
       ...lines,
-      '',
-      `Frames with at least one burst drawn: ${burstFrames} of ${FRAMES}.`,
       '',
       `windows over 3: ${over}`,
       '',
@@ -508,7 +526,6 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
       rows.push({ theme, seed, drawn: mean('drawn'), share: mean('share'), spanPx: mean('spanPx'), spread: mean('spread') });
     }
   }
-  const sha = execSync('git rev-parse --short HEAD').toString().trim();
   const share = (theme: string, seed: number) => rows.find((r) => r.theme === theme && r.seed === seed)!.share;
   const ratio = [1, 2, 3].map((s) => share('newyear', s) / share('normal', s));
   const dir = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
@@ -516,18 +533,25 @@ test('pack: the overlap share at 10% progress under Normal and New Year, into pe
   // a recorded decision (Virgo's quote) is kept when the figures are written again
   const before = existsSync(join(dir, 'pack-overlap.md')) ? readFileSync(join(dir, 'pack-overlap.md'), 'utf8') : '';
   const decision = before.includes('**Decision') ? `\n${before.slice(before.indexOf('**Decision')).trimEnd()}\n` : '';
+  const pct = ratio.map((x) => (x * 100).toFixed(1));
+  const figures = `${pct[0]}, ${pct[1]} and ${pct[2]}%`;
+  const accepted = decision.includes(`accepted ${figures}`); // his acceptance holds for the figures he saw only
   writeFileSync(
     join(dir, 'pack-overlap.md'),
     [
-      '# Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
-      '',
-      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the feet the arena drew, from its trace) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
+      ...opening(
+        'Pack overlap at 10% progress (AC-FE-56, FR-300, Q-210)',
+        'how many runners cover each other near the start, under New Year as a share of Normal.',
+        'at most 90% of Normal on each seed (Q-210).',
+        `${perSeed(Object.fromEntries(ratio.map((x, i) => [i + 1, x <= 0.9])))}: ${figures}. ${ratio.every((x) => x <= 0.9) ? 'The target is met.' : `**The 90% target is missed.** ${accepted ? 'Virgo accepted these figures (see Decision below).' : 'Virgo has not accepted these figures: take them to him.'}`}`,
+      ),
+      `Written by \`e2e/theme-newyear.spec.ts\` (\`pack\`): the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader (no find); 10 consecutive frames from the first frame with the leader at 10% or more, averaged. Share: drawn runners whose body box (draw.ts figureBox at the feet the arena drew, from its trace) overlaps another drawn runner's by more than 50% of the smaller box. Span: the drawn runners' x range in stage px; spread: the whole field's position range.`,
       '',
       '| Theme | Seed | Drawn | Overlap share | Span (stage px) | Field spread |',
       '|---|---|---|---|---|---|',
       ...rows.map((r) => `| ${r.theme} | ${r.seed} | ${r.drawn.toFixed(1)} | ${(r.share * 100).toFixed(1)}% | ${r.spanPx.toFixed(0)} | ${r.spread.toFixed(3)} |`),
       '',
-      `New Year / Normal: ${ratio.map((x, i) => `seed ${i + 1} ${(x * 100).toFixed(1)}%`).join(', ')}. Target: at most 90% on each seed (Q-210); a miss goes to Virgo at the kit pilot gate and nothing else changes to meet it (A-850).`,
+      'A miss goes to Virgo, and nothing else changes to meet the target (A-850).',
       decision,
     ].join('\n'),
   );
@@ -901,6 +925,7 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
   await routeRoleIndex(page);
   const meets = (a: NyGreeting['box'], b: NyGreeting['box']) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   const rows: string[] = [];
+  const ok: Record<number, boolean> = {};
   let overlapsTotal = 0;
   for (const seed of [1, 2, 3]) {
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -939,6 +964,7 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
     }
     expect(samples, `seed ${seed}: RACING sampled`).toBeGreaterThan(300);
     overlapsTotal += overShown;
+    ok[seed] = overShown === 0 && ['b25', 'b75', 'finish'].every((w) => shown[w]! / clear[w]! >= 0.9);
     for (const w of ['b25', 'b75', 'finish']) {
       expect(clear[w], `seed ${seed} ${w}: samples with the chip's board clear`).toBeGreaterThan(0); // RV-cr-1-17: no chip is no pass
       const share = shown[w]! / clear[w]!;
@@ -949,10 +975,14 @@ test('visibility: New Year greeting chips never show over an obstacle and show i
   }
   const out = join(process.cwd(), 'docs/delivery/WI-20261223-02/perf');
   mkdirSync(out, { recursive: true });
-  const head = execSync('git rev-parse --short HEAD').toString().trim();
   writeFileSync(
     join(out, 'greeting-visibility.md'),
-    `# Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`) at commit \`${head}\`: harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (${sourceText(source)}) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nTotal samples with a chip shown over an obstacle: ${overlapsTotal}. Every chip had clear samples in every seed (the case fails otherwise).\n`,
+    `${opening(
+      'Greeting visibility under New Year (WI-20261223-02 AC-FE-13, NFR-96)',
+      'whether the three "Happy New Year" chips show whenever they have room and never cover anything.',
+      'on each seed, every chip shown in at least 90% of its clear samples, and 0 samples with a chip over an obstacle.',
+      `${perSeed(ok)}; ${overlapsTotal} samples with a chip over an obstacle.`,
+    ).join('\n')}\nWritten by \`e2e/theme-newyear.spec.ts\` (\`visibility\`): harness \`arena.html?n=200&clock=60&lang=en&theme=newyear&seed=<1..3>\` (${sourceText(source)}) at 1920 x 1080, Playwright's paused clock stepped 100 ms per sample through RACING (A-612), version 13's greeting trace. "Clear" counts samples where the chip's board is fully on the stage and its box meets no HTML panel; "shown" counts those where the chip was shown. The last column counts samples with a shown chip over a tag, marker or arch chip, the ranked list or the lead banner, read from the DOM.\n\n| Seed | Chip | RACING samples | Clear | Shown | Shown / clear | Shown over an obstacle (seed) |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\nEvery chip had clear samples in every seed (the case fails otherwise).\n`,
   );
 });
 
@@ -1298,6 +1328,7 @@ test('tags: 0 overlapping visible tags, holds of 500 ms, key tags always shown, 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await routeLayers(page);
   const share: Record<string, number> = {};
+  const ok: Record<number, boolean> = {};
   const rows: string[] = [];
   for (const theme of ['normal', 'newyear'] as const) {
     for (const seed of [1, 2, 3]) {
@@ -1366,14 +1397,19 @@ test('tags: 0 overlapping visible tags, holds of 500 ms, key tags always shown, 
         });
       });
       rows.push(`| ${seed} | ${got.frames.length} | ${overlaps} | ${keyMissing} | ${nudges} | ${short} | ${reshows} | ${early} | ${unclear} | ${(share[`normal${seed}`]! * 100).toFixed(1)}% | ${(got.share * 100).toFixed(1)}% |`);
+      ok[seed] = overlaps + keyMissing + short + early + unclear === 0 && got.share >= share[`normal${seed}`]!;
       expect(got.frames.length, `seed ${seed}: frames sampled`).toBeGreaterThan(100);
       expect.soft([overlaps, keyMissing, short, early, unclear], `seed ${seed}: overlaps, key tags hidden, short nudges, early re-shows, re-shows without a clear spot`).toEqual([0, 0, 0, 0, 0]);
       expect.soft(got.share, `seed ${seed}: share of drawn runners with a visible tag at 10%`).toBeGreaterThanOrEqual(share[`normal${seed}`]!);
     }
   }
-  const sha = execSync('git rev-parse --short HEAD').toString().trim();
   writeFileSync(
     join(process.cwd(), 'docs/delivery/WI-20261223-02/perf/tag-rule.md'),
-    `# The New Year tag rule (AC-FE-57, FR-301)\n\nWritten by \`e2e/theme-newyear.spec.ts\` (\`tags\`) at commit \`${sha}\`: the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader, every animation frame from GO to 5 s after the leader passes 10%. Overlaps count pairs of visible tags with at least one plain tag, at the whole stage px the overlay draws. Tag share: drawn runners with a visible tag, 10 frames from 10% on, averaged.\n\n| Seed | Frames | Overlaps | Key tag hidden | Nudges | Nudges under 500 ms (not ended by a hide) | Re-shows | Re-shows under 500 ms | Re-shows without a clear spot | Tag share, Normal | Tag share, New Year |\n|---|---|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
+    `${opening(
+      'The New Year tag rule (AC-FE-57, FR-301)',
+      'whether name tags stay readable in the packed start: no overlaps, no flicker, and no fewer names than under Normal.',
+      'on each seed, 0 in the five columns Overlaps, Key tag hidden, Nudges under 500 ms, Re-shows under 500 ms and Re-shows without a clear spot, and a New Year tag share at least equal to Normal\'s. The counts of nudges and re-shows have no limit.',
+      `${perSeed(ok)}.`,
+    ).join('\n')}\nWritten by \`e2e/theme-newyear.spec.ts\` (\`tags\`): the harness, 200 runners, the 60 s clock, 1920 x 1080, the camera on the leader, every animation frame from GO to 5 s after the leader passes 10%. Overlaps count pairs of visible tags with at least one plain tag, at the whole stage px the overlay draws. Tag share: drawn runners with a visible tag, 10 frames from 10% on, averaged.\n\n| Seed | Frames | Overlaps | Key tag hidden | Nudges | Nudges under 500 ms (not ended by a hide) | Re-shows | Re-shows under 500 ms | Re-shows without a clear spot | Tag share, Normal | Tag share, New Year |\n|---|---|---|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n`,
   );
 });
