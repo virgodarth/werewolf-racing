@@ -124,7 +124,10 @@ export interface Theme {
   /** Q-133: shown in the interface language; null when the theme has none. */
   greeting: { en: string; vi: string } | null;
   wording: Wording | null;
-  /** FR-283, A-805: the cut step applied, 0 to 12; steps 6 to 12 only with Virgo's quoted approval (AC-FE-20). */
+  /**
+   * FR-283, A-805: the cut step applied, 0 to 11; steps 6 to 11 only with Virgo's quoted approval (AC-FE-20). Step 12 (far
+   * and mid scrolled as one) is not built, so an entry must not name it.
+   */
   cutStep: number;
   /** FR-268, A-744: the five settings' header names; null keeps the shipped names. */
   locNames: { en: readonly string[]; vi: readonly string[] } | null;

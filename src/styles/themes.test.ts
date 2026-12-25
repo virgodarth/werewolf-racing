@@ -100,6 +100,7 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
     expect([...PART_KEYS]).toEqual(['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks']);
     expect(ny.parts).toEqual({ ...V13, ...Object.fromEntries(nyParts.map((r) => [r[1], r[2] === 'approved'])) });
     expect(ny.cutStep).toBe(Number(/^Cut step applied: (\d+)$/m.exec(backgroundGate)![1]));
+    for (const t of THEMES) expect(Number.isInteger(t.cutStep) && t.cutStep >= 0 && t.cutStep <= 11, `${t.id}: step 12 is not built (RV-fe-1-07)`).toBe(true);
   });
 
   it('AC-FE-02: the location names of A-744 and the UI ornament colours; none under Normal and Christmas', () => {
@@ -263,7 +264,7 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
   /** Virgo's words in handoff.md's own sections for this gate, so a like quote about something else never counts. */
   const gateWords = () => text(handoffPath()).split(/^### /m).filter((s) => s.startsWith('WI-20261223-02 background gate')).join('\n');
   /** FR-283: the cut order's steps 4 and 5 need no approval (Q-193); every other applied step needs a quoted one. */
-  const CUT_NEEDS_QUOTE = [1, 2, 3, 6, 7, 8, 9, 10, 11, 12];
+  const CUT_NEEDS_QUOTE = [1, 2, 3, 6, 7, 8, 9, 10, 11];
 
   it('AC-FE-20: the record lists s1 to s5 with their layers and painted text, and the 11 switches, each with a known status', () => {
     expect(nySettings.map((r) => r[0])).toEqual(['s1', 's2', 's3', 's4', 's5']);
