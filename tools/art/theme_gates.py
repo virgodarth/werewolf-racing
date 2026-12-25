@@ -480,6 +480,20 @@ def _own_bones(rig: ET.Element) -> list[ET.Element]:
     return [g for g in rig.iter(f"{SVG}g") if g.get("data-pivot") is not None and g.get("id") not in CORE and g not in added]
 
 
+def _zs(rig: ET.Element, gid: str) -> list[float]:
+    """The draw order of every shape under the group: data-z, inherited from the groups above it, 0 by default."""
+    out = []
+
+    def walk(el: ET.Element, z: float, inside: bool) -> None:
+        z, inside = float(el.get("data-z") or z), inside or el.get("id") == gid
+        if inside and el.tag.split("}")[-1] in SHAPES:
+            out.append(z)
+        for c in el:
+            walk(c, z, inside)
+    walk(rig, 0.0, False)
+    return out
+
+
 def _prop_pixels(prop: np.ndarray, render: np.ndarray, outline: tuple) -> np.ndarray:
     """The prop's own pixels that show in a render: its fill, or its outline where no fill shows. Not eroded: a spear is
     1 or 2 px of fill between outlines (RV-cr-1-02)."""
@@ -645,6 +659,8 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
             except ValueError as e:
                 errs.append(f"{p.name} {e}")
                 continue
+            # only a part drawn above some of the prop can cover it; one drawn below can only shift a line pixel beside it
+            above = {q: [k for k in kits if max(_zs(rig, k)) >= min(_zs(rig, q), default=math.inf)] for q in props}
             face, overlap, over, blind = 0, 0, {q: {} for q in props}, {q: [] for q in props}
             for name in sorted(full):  # every logical frame: a part that holds still is stored once
                 a = _load(full, name, None)
@@ -653,14 +669,12 @@ def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
                 part_px = {k: load(v) for k, v in alone.items()}
                 # a pixel is the kit's when the full render shows the part's own colour there; a body outline the part
                 # merely touches (the pixel route drops it) changes colour without being covered
-                shows_kit = np.zeros(a.shape[:2], bool)
-                for px in part_px.values():
-                    shows_kit |= (px[..., 3] > 0) & (a == px).all(-1)
-                kit = (a != b).any(-1) & shows_kit
-                face += int((kit & (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0))).sum())
+                kit = {k: (a != b).any(-1) & (px[..., 3] > 0) & (a == px).all(-1) for k, px in part_px.items()}
+                shows = lambda ks: np.any([kit[k] for k in ks] or [np.zeros(a.shape[:2], bool)], axis=0)  # noqa: E731
+                face += int((shows(kits) & (load(box)[..., 3] > 0) & _erode(_erode(load(heads)[..., 3] > 0))).sum())
                 for q in props:
                     guarded = _prop_pixels(load(prop_px[q]), b, outline)
-                    if n := int((kit & guarded).sum()):
+                    if n := int((shows(above[q]) & guarded).sum()):
                         over[q][name] = n
                     if not guarded.any() and _prop_pixels(load(n_prop[q]), load(n_full), outline).any():
                         blind[q].append(name)

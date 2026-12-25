@@ -29,9 +29,11 @@ Fails: a layer over 4,096 px wide, not its band height, or over 250,000 B; layer
 a fence whose lowest opaque row is not its last (the track line, y 261); left and right edges that do not tile;
 far-roofs with under 60% of its width clear in stage y 48 to 112 (A-762); anchors missing a kind or out of band;
 provenance missing a file or a field; a layer or sheet whose 64-bit difference hash is within 10 bits of the plate's
-or the mockup's, or a layer within 10 bits of a strip cropped from them at full or half width (A-797); an empty index.json,
+or the mockup's (A-797); an empty index.json,
 a folder under <bg dir> it does not list, a file that is no layer of its setting, a part key missing or empty, a missing
-plate or mockup. Not caught: a crop at another width, mirrored or redrawn, and a sheet's sprite cut from the plate.
+plate or mockup. Not caught: a strip or sprite cropped from the plate or mockup. The hash only finds the whole picture
+squeezed into a layer. A sliding crop was tried (RV-cr-1-09): real crops scored 7 to 17 bits and the hand-made S1 layers
+0 to 16, so it cannot tell them apart; the provenance entry and Virgo's gate cover that case.
 Without --exports it says EXPORTS NOT CHECKED. It reports, per setting, the share of opaque pixels in the tag band (stage y 196 to 261,
 mid and fence) outside the luminance band 0.157 to 0.175 that defeats the tag rim and plate (NFR-134); with
 --tag-band it fails a setting under that share.
@@ -93,17 +95,6 @@ def sha(p: Path) -> str:
 
 def ref_hashes() -> dict[str, int]:
     return {n: dhash(Image.open(REF / n)) for n in REFERENCES if (REF / n).is_file()}
-
-
-def crop_bits(im: Image.Image, ref: str) -> int:
-    """The fewest bits between a layer and any crop of its shape from the plate or mockup, slid at full and half width."""
-    src, h, best = Image.open(REF / ref).convert("L"), dhash(im), 64
-    for w in (src.width, src.width // 2):
-        ht = max(1, round(w * im.height / im.width))
-        for y in range(0, src.height - ht + 1, max(1, ht // 8)):
-            for x in range(0, src.width - w + 1, max(1, w // 16)):
-                best = min(best, bin(dhash(src.crop((x, y, x + w, y + ht))) ^ h).count("1"))
-    return best
 
 
 def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
@@ -210,8 +201,6 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
             for rn, h in refs.items():
                 if (d := bin(dhash(im) ^ h).count("1")) < HASH_MIN:
                     errs.append(f"{s}/{n}.webp is {d} bits from {rn} (A-797)")
-                if (d := crop_bits(im, rn)) < HASH_MIN:
-                    errs.append(f"{s}/{n}.webp is {d} bits from a crop of {rn} (A-797)")
         if (mid := ims.get("mid")) is not None and mid.height == HEIGHTS["mid"]:
             band = mid.getchannel("A").crop((0, MID_OPAQUE_FROM, mid.width, mid.height))
             if band.getextrema()[0] < 255:
@@ -399,12 +388,6 @@ def self_test() -> int:
         plate = Image.open(REF / REFERENCES[0]).convert("RGBA").resize((W, HEIGHTS["far-sky"]))
         case("a layer that is the plate resized", "bits from virgo-tet-market-plate", lambda: (layer("far-sky", plate),
                                                                                          provenance(s1)), restore)
-        src = Image.open(REF / REFERENCES[0]).convert("RGBA")  # a strip cropped from the plate (RV-cr-1-09)
-        ch = round(src.width * HEIGHTS["near"] / W)
-        for label, w, x, y in (("full width", 1, 0, 0.55), ("half width", 0.5, 0.3, 0.4)):
-            strip = src.crop((round(x * src.width), round(y * src.height), round((x + w) * src.width), round(y * src.height + w * ch)))
-            case(f"a layer cropped from the plate at {label}", "crop of virgo-tet-market-plate", lambda strip=strip: (
-                layer("near", strip.resize((W, HEIGHTS["near"]))), provenance(s1)), restore)
         kept_ref, REF = REF, t / "no-reference"
         expect("a missing plate or mockup fails, the rule is not skipped", sum("reference" in e and "missing" in e for e in errs()) == 2)
         REF = kept_ref
