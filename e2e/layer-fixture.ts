@@ -110,9 +110,9 @@ export async function routeLayers(page: Page, standIns?: readonly string[]): Pro
  * failed, and bitmaps are resident. A spec that measures New Year calls this, so a fall-back to Normal can't pass as it.
  */
 export async function sceneryDrawn(page: Page): Promise<void> {
-  const read = () => page.evaluate(() => window.__arenaTest!.trace() as { layers: Record<string, { state: string; decoded: boolean }>; layersFailed: string[]; layerBytes: number });
-  await expect.poll(async () => (await read()).layers.s1, { message: 'New Year S1 layers approved and decoded', timeout: 30_000 }).toEqual({ state: 'approved', decoded: true });
-  const t = await read();
+  const read = () => page.evaluate(() => (window.__arenaTest?.trace() ?? null) as { layers: Record<string, { state: string; decoded: boolean }>; layersFailed: string[]; layerBytes: number } | null); // null until the harness page has mounted
+  await expect.poll(async () => (await read())?.layers.s1, { message: 'New Year S1 layers approved and decoded', timeout: 30_000 }).toEqual({ state: 'approved', decoded: true });
+  const t = (await read())!;
   expect(t.layersFailed, 'no layer, anchor list or sheet failed').toEqual([]);
   expect(t.layerBytes, 'layer bitmaps resident').toBeGreaterThan(1_000_000);
 }
