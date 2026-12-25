@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#3ad8c8" data-rig-scale="1.00" data-kit-parts="none none hd-maibranch none" data-aura="au-swirl">
+  <!-- New Year copy (WI-20261223-02): Tết kit, au-swirl by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N182 Doppel Shade. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 batch 2. Shadowy humanoid, smoky charcoal edges, blank white oval mask, teal glowing outline. -->
+  <style>.c-out{stroke:#3ad8c8;stroke-width:1} .c-shade{fill:#2e3034} .c-shade-sh{fill:#1c1e22} .c-mask{fill:#f6f6f2} .c-ink{fill:#1c1e22}</style>
+  <g id="root" data-pivot="32 61"><g id="hips" data-pivot="32 36">
+    <g id="thigh_b" data-pivot="31 36" data-z="10"><rect class="c-shade-sh c-out" x="29.25" y="34.5" width="4" height="13" rx="1.75" />
+      <g id="shin_b" data-pivot="31 47"><rect class="c-shade-sh c-out" x="29.5" y="46.25" width="3.5" height="12.75" rx="1.5" />
+        <g id="foot_b" data-pivot="31 59" data-z="11"><rect class="c-shade-sh c-out" x="29.25" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+    <g id="torso" data-pivot="32 36">
+      <g id="smoke" data-pivot="28 22" data-z="3"><path class="c-shade-sh c-out" d="M29 20 L24 23 L25.5 25 L22.5 28 L25 29 L23.5 33 L28.5 30 Z" /></g>
+      <g id="arm_b" data-pivot="31.5 23" data-z="5"><rect class="c-shade-sh c-out" x="29.75" y="22" width="3.25" height="7" rx="1.6" />
+        <g id="fore_b" data-pivot="31.5 28.5"><rect class="c-shade-sh c-out" x="29.75" y="27.75" width="3.25" height="7" rx="1.6" /></g></g>
+      <path data-z="30" class="c-shade c-out" d="M28 21 L37 21 L37 36.5 L35 35 L33 37.5 L30.5 35 L28 36.5 Z" />
+      <g id="head" data-pivot="33 21" data-z="40"><path class="c-shade c-out" d="M28 15 C28 10 31 8 34 8 C37.5 8 40 10.5 40 14.5 C40 18.5 37.5 21 34 21 C30.5 21 28 19 28 15 Z" />
+        <ellipse data-z="41" class="c-mask" cx="37" cy="14.5" rx="2.6" ry="4" /><rect data-z="42" class="c-ink" x="37.5" y="13" width="1" height="1.5" /></g>
+      <g id="arm_f" data-pivot="34 23" data-z="60"><rect class="c-shade c-out" x="32.4" y="22" width="3.25" height="7" rx="1.6" />
+        <g id="fore_f" data-pivot="34 28.5"><rect class="c-shade c-out" x="32.4" y="27.75" width="3.25" height="7" rx="1.6" /><g id="kit-hd-maibranch" data-z="58" transform="translate(34.02 34.25)">
+    <path fill="none" stroke="#5a3a24" stroke-width="0.9" d="M0 0 L0.6 -8 M0.4 -4.5 L3 -6.5" />
+    <circle class="c-out" fill="#e0a526" cx="0.6" cy="-8.4" r="1.3" />
+    <circle class="c-out" fill="#e0a526" cx="3.2" cy="-6.8" r="1.2" />
+    <circle class="c-out" fill="#e0a526" cx="-0.8" cy="-5.4" r="1.1" />
+  </g>
+</g></g>
+    </g>
+    <g id="thigh_f" data-pivot="33 36" data-z="50"><rect class="c-shade c-out" x="31" y="34.5" width="4" height="13" rx="1.75" />
+      <g id="shin_f" data-pivot="33 47"><rect class="c-shade c-out" x="31.25" y="46.25" width="3.5" height="12.75" rx="1.5" />
+        <g id="foot_f" data-pivot="33 59" data-z="51"><rect class="c-shade c-out" x="31" y="57.5" width="6.5" height="3.5" rx="1.25" /></g></g></g>
+  </g><g id="au_back" data-pivot="32 55" data-z="3" data-part="aura">
+      <path fill="none" stroke="#57C28E" stroke-width="0.8" d="M20 56 C22 49 42 49 44 56" />
+      <circle class="c-out" fill="#57C28E" cx="21" cy="53" r="1.3" /><circle class="c-out" fill="#57C28E" cx="27" cy="49.6" r="1.2" />
+      <circle class="c-out" fill="#57C28E" cx="38" cy="49.8" r="1.2" /><circle class="c-out" fill="#57C28E" cx="43" cy="52.6" r="1.3" />
+      <rect class="c-out" fill="#D62839" x="31.2" y="47.8" width="2.4" height="3" /><rect fill="#C9A227" x="31.2" y="48.8" width="2.4" height="0.7" />
+    </g>
+    <g id="au_front" data-pivot="32 58" data-z="66" data-part="aura">
+      <circle class="c-out" fill="#57C28E" cx="24" cy="58" r="1.2" /><circle class="c-out" fill="#57C28E" cx="41" cy="57.8" r="1.2" />
+      <rect class="c-out" fill="#D62839" x="34.5" y="56.8" width="2.2" height="2.6" /><rect fill="#C9A227" x="34.5" y="57.7" width="2.2" height="0.6" />
+    </g>
+  </g></svg>

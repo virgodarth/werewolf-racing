@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7" height="9" viewBox="-3 -2 7 9" data-codeart="part.v1">
+  <!-- New Year kit part hd-lantern (WI-20261223-02, FR-216): small red paper lantern on a short stick. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-lantern">
+    <rect fill="#8c7a63" x="-0.3" y="0" width="0.6" height="2"/>
+    <ellipse class="c-out" fill="#d62839" cx="0" cy="4" rx="2.2" ry="2.1"/>
+    <rect fill="#c9a227" x="-1.2" y="1.7" width="2.4" height="0.6"/>
+    <rect fill="#c9a227" x="-0.3" y="6" width="0.6" height="1.2"/>
+  </g>
+</svg>

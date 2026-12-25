@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5" viewBox="-4 -1 8 5" data-codeart="part.v1">
+  <!-- New Year Tết kit part nk-collar-red (WI-20261223-02, FR-216): a red áo dài standing collar with a gold button. Code-drawn, no image model. Origin (0 0) is the front of the neck.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-nk-collar-red">
+    <rect class="c-out" fill="#c8202e" x="-3" y="0" width="6" height="2.2" rx="0.8"/>
+    <path class="c-out" fill="#c8202e" d="M0.6 2 L3 2 L2.4 4 L1 4 Z"/>
+    <rect fill="#c9a227" x="1.4" y="2.4" width="1" height="1"/>
+  </g>
+</svg>

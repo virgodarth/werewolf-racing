@@ -1,0 +1,12 @@
+{
+ "gates": [
+  {
+   "gate": "1",
+   "date": "2026-12-23",
+   "quote": "I149 Shadow King,N178 Broken Crown,V001 Seer,W076 Alpha Wolf",
+   "approved": ["I149", "N178", "V001", "W076"],
+   "rejected": {},
+   "missing": []
+  }
+ ]
+}

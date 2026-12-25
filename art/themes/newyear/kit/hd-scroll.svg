@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4" height="11" viewBox="-2 -9 4 11" data-codeart="part.v1">
+  <!-- New Year Tết kit part hd-scroll (WI-20261223-02, FR-216): a rolled red calligraphy scroll with gold rods, blank. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-scroll">
+    <rect class="c-out" fill="#c8202e" x="-1.2" y="-7.6" width="2.4" height="8"/>
+    <rect class="c-out" fill="#c9a227" x="-1.6" y="-8.4" width="3.2" height="1"/>
+    <rect class="c-out" fill="#c9a227" x="-1.6" y="0.2" width="3.2" height="1"/>
+  </g>
+</svg>

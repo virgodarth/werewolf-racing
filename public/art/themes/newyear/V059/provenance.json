@@ -1,0 +1,74 @@
+{
+ "role_id": "V059",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 12,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.383,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.7194,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 1,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V059.rig.svg",
+   "sha256": "651c7f368fe7277a5e386500bdf8a930d2cc98bb058b461031bddd2dd61b72f7"
+  },
+  {
+   "file": "V059.anim.json",
+   "sha256": "1d96511d7716b15a746b616b6f450ee473f778b8a9dfd25b9866267f48fc0d47"
+  }
+ ],
+ "strips": {
+  "idle.webp": "f7fd486550bb6f11deb6be158d7ad09d3255ef3442f77f61308f605bd4139c62",
+  "idle.png": "794d7af08ae90dd7d7d5ac86121885ad1f82383e90920f97ca16e02a47a953e4",
+  "run.webp": "376dc1957fcc16e46a41ea436cc91342fe828045f9b37d0ec92cdb563e15fcdf",
+  "run.png": "c3c4fd4c836c9f5430ce483d12a08b51323243fe5df2701b0d97c9acffb41f87",
+  "victory.webp": "bfee3d6dbf0fa8a9b75a90cc3a8f2d98828e8ee49172749c4079202b483256ea",
+  "victory.png": "f433d1b0f9b5909e714f6eaf59e62f39eeceeb5fb1fae7e1350dc0197525f570",
+  "defeat.webp": "b7d0ca192288efdcad920a7e6fc4fa64255edb519cc0e91053b6683cafbaba88",
+  "defeat.png": "408cbda4ea9915269244cb601025d012d32c741b88b7011a839992798839eaeb",
+  "celebrate.webp": "abb2fa3993d75cec78778f15a168874680a24d4cb32b15c62a6b4cc545f3bd45"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "698d595b6501724059e73a1c2821c72367ca23fce2d1a1ad8aaed55768f95dbd",
+ "kit_parts": [
+  "hw-nonla",
+  "nk-collar-navy",
+  "none",
+  "none"
+ ]
+}

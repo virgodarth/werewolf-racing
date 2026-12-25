@@ -35,3 +35,10 @@ S1's first drawing was not approved ("Redraw richer (Recommended)"). The row abo
 | Race UI animate-in | uiIn | approved | Approve all (Recommended) |
 | Finish burst | finishBurst | approved | Approve all (Recommended) |
 | Finish fireworks | fireworks | approved | Approve all (Recommended) |
+
+## Source and notes
+
+- **Placed under:** `public/art/themes/newyear/bg/s1/` and `public/art/themes/newyear/anim/`, from the Claude Design canvas https://claude.ai/artifact/HkTUSeWLiMNQyjszFPnnMM, version 1798092454-5a10 (T-FE-48 revision 2). None of revision 1's files were placed.
+- **Still art and motion:** "Approve as is (Recommended)" covers the still layers and sprites; "Approve all (Recommended)" covers the captured motion and the finish fireworks. Branches and awnings are drawn at rest while their motion is off.
+- **Anchors:** sprites are anchored at their bottom centre, as `arena.ts` draws them; design spec 2.1's sheet table says centre and top centre.
+- **Checks:** `check_layers.py` on the placed files gives a tag-band share of 100.00%; the perceptual-hash distance is at least 15 bits from the plate and 23 from the mockup.

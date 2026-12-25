@@ -1,0 +1,84 @@
+{
+ "role_id": "V052",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 16,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 0.7045,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:victory",
+    "status": "fail",
+    "value": 0.715,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.701,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V052.rig.svg",
+   "sha256": "4fe2b6320ce0a9e18cf6624b8b4372e617a35a9df1ee2da00a8b90d326edf926"
+  },
+  {
+   "file": "V052.anim.json",
+   "sha256": "e595431b708aecb3ead928f9d9dd646b0178a7a1e80e6ea82322575e3f68c810"
+  }
+ ],
+ "strips": {
+  "idle.webp": "f703a03298eba7715d02b438a3cbafac61b2404c0110fdacf69f84c18c77cdc9",
+  "idle.png": "2a459f7fa90b63a775f73b49217667ea9b10166baa56d1462162133b1f05e3e8",
+  "run.webp": "216b758ed51a0abea1b223e3cbde0c63d24bbf1820c561ad31beb8f406775883",
+  "run.png": "b57c78804654376a29bf63a414f57054b589b30cfdc2089c89ed5b3cd38e6b1e",
+  "victory.webp": "dc03d2b19b8a64ba538619036acbd22e201983384460770bda3c75d92f2ce846",
+  "victory.png": "fb0313db5ece605db3e5bb460ed440821c6099c6e1560b30ad9998bf9c275d4b",
+  "defeat.webp": "09a94b0d9a3a4e8968968a93926750a3b5e1d09ad0ac6128156262e27c5162e3",
+  "defeat.png": "66ba3d179d327a9a4416f97709cab1734eaaf3de0c9d2f1f55c04ca50c5f9aba",
+  "celebrate.webp": "b9dcd3aedc35e78692fc7d17b323d79a79962d53a8db7f6f0bb400ba82062013"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "b28e8fa18b6341f852a310572df6d491819c48dbddb68bceed80c21df699de1a",
+ "kit_parts": [
+  "hw-nonla",
+  "none",
+  "none",
+  "none"
+ ],
+ "kit_item": "pt-goat"
+}

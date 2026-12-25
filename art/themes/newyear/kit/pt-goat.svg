@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="8" viewBox="-5 -7 10 8" data-codeart="part.v1">
+  <!-- New Year kit part pt-goat (WI-20261223-02, FR-216): small goat kid of the 2027 zodiac (A-632). Code-drawn, no image model. Origin (0 0) is the pet's ground point, beside the feet.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-pt-goat">
+    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2"/>
+    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8"/>
+    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8"/>
+    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6"/>
+    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z"/>
+    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6"/>
+  </g>
+</svg>

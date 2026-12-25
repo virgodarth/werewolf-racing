@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="11" viewBox="-4 -10 8 11" data-codeart="part.v1">
+  <!-- New Year Tết kit part pt-lantern (WI-20261223-02, FR-216): lantern companion, a floating lantern with two eyes. Code-drawn, no image model. Origin (0 0) is the pet's ground point, beside the feet.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-pt-lantern">
+    <ellipse class="c-out" fill="#d62839" cx="0" cy="-5" rx="3" ry="2.8"/>
+    <rect fill="#c9a227" x="-1.6" y="-8.2" width="3.2" height="0.8"/>
+    <rect fill="#c9a227" x="-0.4" y="-2.2" width="0.8" height="1.6"/>
+    <rect fill="#2a1a1f" x="-1.4" y="-5.6" width="0.8" height="0.9"/>
+    <rect fill="#2a1a1f" x="0.8" y="-5.6" width="0.8" height="0.9"/>
+  </g>
+</svg>

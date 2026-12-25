@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="11" viewBox="-2 -10 8 11" data-codeart="part.v1">
+  <!-- New Year Tết kit part hd-maibranch (WI-20261223-02, FR-216): a short hoa mai branch with yellow flowers. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-maibranch">
+    <path fill="none" stroke="#5a3a24" stroke-width="0.9" d="M0 0 L0.6 -8 M0.4 -4.5 L3 -6.5"/>
+    <circle class="c-out" fill="#e0a526" cx="0.6" cy="-8.4" r="1.3"/>
+    <circle class="c-out" fill="#e0a526" cx="3.2" cy="-6.8" r="1.2"/>
+    <circle class="c-out" fill="#e0a526" cx="-0.8" cy="-5.4" r="1.1"/>
+  </g>
+</svg>

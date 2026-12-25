@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6" viewBox="-6 -5 12 6" data-codeart="part.v1">
+  <!-- New Year kit part hw-khanvan (WI-20261223-02, FR-216): red khăn vấn turban band with a gold stripe. Code-drawn, no image model. Origin (0 0) is the bottom centre of the piece, on top of the head; the figure faces right.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hw-khanvan">
+    <path class="c-out" fill="#b3122e" d="M-5.5 0 C-5.6 -3.2 -3 -4.6 0 -4.6 C3 -4.6 5.6 -3.2 5.5 0 Z"/>
+    <rect fill="#c9a227" x="-5.2" y="-2.2" width="10.4" height="0.9"/>
+    <path fill="#7e0e22" d="M-5 -0.6 L5 -0.6 L5 0 L-5 0 Z"/>
+  </g>
+</svg>

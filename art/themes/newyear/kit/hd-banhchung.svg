@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7" height="6" viewBox="-3 -1 7 6" data-codeart="part.v1">
+  <!-- New Year Tết kit part hd-banhchung (WI-20261223-02, FR-216): a square bánh chưng in green leaves tied with a bamboo string. Code-drawn, no image model. Origin (0 0) is the front hand.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-hd-banhchung">
+    <rect class="c-out" fill="#3f7d3a" x="-2.4" y="0" width="4.8" height="4.8"/>
+    <path fill="none" stroke="#e2d3a0" stroke-width="0.5" d="M0 0 L0 4.8 M-2.4 2.4 L2.4 2.4"/>
+  </g>
+</svg>

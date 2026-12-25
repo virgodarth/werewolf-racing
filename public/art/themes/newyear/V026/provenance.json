@@ -1,0 +1,66 @@
+{
+ "role_id": "V026",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 15,
+    "threshold": 10
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.5846,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 35,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "V026.rig.svg",
+   "sha256": "11f43fce270e34ba33313f11eb627ac8ef8d070f3ffbe0427b9927de0f22b522"
+  },
+  {
+   "file": "V026.anim.json",
+   "sha256": "f7cc56f268c4531e1f665e001d296c2299c8dc728aa689ab2e1f8856b985e698"
+  }
+ ],
+ "strips": {
+  "idle.webp": "bebf784c259dce3d356ad1189e1730c62ce2563e87d3310507db649f6d4f6c92",
+  "idle.png": "1fa702172ac5c11fdd9df4518320f85d4803c8561cb993253feface1641c9760",
+  "run.webp": "21c368481e8aa493b1a02b65ac8729d55c9605fdcb1a966f00afe12b98d091f2",
+  "run.png": "87ddea96d43a5a181e76ee70e19cf1df488bcdba77ad3ce7eb919ebf79d07afb",
+  "victory.webp": "795428ea4a6ca620bea8e097e09ef935e50e7401f4fd595d4135b0fb25dd192c",
+  "victory.png": "b8581dc98c4d506dc50aac8fa20033925dcaa1019beda05063e401b6a286a500",
+  "defeat.webp": "fc55c29290201ea8d5800b2985d6ed16de4706c14166b297ea82deb51ae23d3e",
+  "defeat.png": "d69745ddc47e7adda04e83423929fd40b1df079fac08d48559f85bc9789fd2ac",
+  "celebrate.webp": "b7f33d9abaef5d618344ce8b1f211c292d078f01bf033a3aea96f44812cedcc3"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "6e338467f96dd3a2b535bd53652f152f00b1c6f3cceb21d666d8bc0b080ff8ef",
+ "kit_parts": [
+  "none",
+  "nk-collar-navy",
+  "none",
+  "none"
+ ],
+ "kit_item": "pt-goat"
+}

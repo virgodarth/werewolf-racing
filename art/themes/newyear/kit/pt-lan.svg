@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="9" viewBox="-6 -8 12 9" data-codeart="part.v1">
+  <!-- New Year Tết kit part pt-lan (WI-20261223-02, FR-216): a small lân (lion dance lion) pup, red head with gold fringe. Code-drawn, no image model. Origin (0 0) is the pet's ground point, beside the feet.
+       hat_rig.py copies the one group below into a rig bone with the transform of the role's kits.md row. -->
+  <g id="kit-pt-lan">
+    <rect class="c-out" fill="#c8202e" x="-4" y="-4.2" width="5.4" height="2.8" rx="1"/>
+    <rect class="c-out" fill="#c8202e" x="-3.4" y="-1.6" width="1" height="1.6"/>
+    <rect class="c-out" fill="#c8202e" x="0.2" y="-1.6" width="1" height="1.6"/>
+    <path class="c-out" fill="#d62839" d="M1 -6.8 L5 -6.6 L5.4 -3.4 L1.2 -3 Z"/>
+    <path fill="#c9a227" d="M1 -6.8 L5 -6.6 L4.8 -6 L1.2 -6.1 Z"/>
+    <rect fill="#f2e6c9" x="3.6" y="-5.6" width="1" height="1"/>
+    <rect fill="#1f8a5b" x="1.6" y="-4.2" width="3.2" height="0.6"/>
+  </g>
+</svg>

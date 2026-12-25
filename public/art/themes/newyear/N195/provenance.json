@@ -1,0 +1,75 @@
+{
+ "role_id": "N195",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 20,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.2765,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.6083,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "N195.rig.svg",
+   "sha256": "be09323282c86eaa92df9acc2c3bf7a05d9cd361d1022d43a88ce6bb615abc42"
+  },
+  {
+   "file": "N195.anim.json",
+   "sha256": "849572541e5e63e75aea256f0b5bd3d430b71751136861af4ade3fba52d4eb5d"
+  }
+ ],
+ "strips": {
+  "idle.webp": "b183bb2dff9b2eec55f9e78cfc63349f75fc23d4e52d548dcfb3aa1b547ae040",
+  "idle.png": "dc928e6428215487987bf8f6e8954167611930697959d5ff4664bc5257a59ba2",
+  "run.webp": "13c6c1512dfa9c1c1a4f8c50ca39d132e852c2c66a0f52477b1f1f0cbb4c0e92",
+  "run.png": "b19f2174110e10d39fb0640c92308fb39d790b277016d7fafa830363bddceebc",
+  "victory.webp": "2f99a3630d9d106590fd46f4a049cb59bed563c4c9f018f0df1c6df644178a66",
+  "victory.png": "70eed871da494b2b9b499408031267683c1448729920d4de4c66c8805351fd27",
+  "defeat.webp": "3e085678549bc7dd40509a87abf80a3e6b4a3caa80f21ec875f4f64c83496a26",
+  "defeat.png": "2cade255bf9ce6acce87d17e1a7ad5dac5a1704656c165fb4e434e32cbb254b2",
+  "celebrate.webp": "c5b01d258ca2f2aa1f3bb8e79df6c0a84c569fc3c3bafa3d9da7420f048806f9"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "c5fd7a711dd919c37c7ef5ff4a6035067a373a8d9deee918c1dcff3f24720667",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hd-lantern + pt-lantern@float"
+}

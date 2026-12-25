@@ -1,0 +1,78 @@
+{
+ "role_id": "I132",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 19,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.3228,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:run",
+    "status": "fail",
+    "value": 0.768,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:celebrate",
+    "status": "fail",
+    "value": 0.7192,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I132.rig.svg",
+   "sha256": "25149fdaa4de3013b5144ad65cc53a005460ac9049f152711a7d775375372ffc"
+  },
+  {
+   "file": "I132.anim.json",
+   "sha256": "700365a608148620719ff2a0530cf5685aadde6bfb1d16e7b84b2716a3282950"
+  }
+ ],
+ "strips": {
+  "idle.webp": "12274633ae11578a900eee8511a15562583151a78886166d75ce7760dd9173cc",
+  "idle.png": "6bc3b7eaeca2ccf9f6ff4f0183409a13e3ecabc5d0b962b6de1ae3f3da41feec",
+  "run.webp": "e1e5274dff38bea74495b8f9668a53c55f2e4651a83c002d9a75922fc100ab72",
+  "run.png": "b562b140a929699216a4c1384e32e15ac2684d647eff6d2b4e461e25d4855ff3",
+  "victory.webp": "57062b85a1af48b8c603c1028b2c7894fc5de288dd727de4b0154589e7ae9550",
+  "victory.png": "17c940db2544e0f2886b67f5fbc71276abaa86d9286244f5b83c798e51eb43d5",
+  "defeat.webp": "683c56cf596227cf0b778a94e46aa1482de3361dc0d6a0a2db19735fd8934bcc",
+  "defeat.png": "a26e2d49b89a7b688d9d93060f71a8d715ea72130611cc161c1aae4035b5a537",
+  "celebrate.webp": "70076d59d01048d255f7fe5fb6a3af12939ca7ac89c4a486117699e65091ded9"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "b580fb1d64668da89e78ba0fcabbafefcdfecdf29579788aa521b0cb580ee357",
+ "kit_parts": [
+  "hw-khandong",
+  "nk-collar-red",
+  "none",
+  "none"
+ ],
+ "aura": "au-swirl"
+}

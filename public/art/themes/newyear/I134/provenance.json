@@ -1,0 +1,75 @@
+{
+ "role_id": "I134",
+ "route": "code",
+ "model": "none",
+ "disclosure": "code-drawn, no image model",
+ "tool": "agent-sprite-forge 0.6.0 codeart2d rig_animate.py --route pixel; tools/art/pack_strips.py --scale 2",
+ "native_canvas_px": 64,
+ "scale": 2,
+ "sampling": "nearest",
+ "plugin_qa": {
+  "status": "fail",
+  "not_passed": [
+   {
+    "id": "l_corners",
+    "status": "fail",
+    "value": 20,
+    "threshold": 10
+   },
+   {
+    "id": "seam:idle",
+    "status": "fail",
+    "value": 1.4803,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "seam:victory",
+    "status": "fail",
+    "value": 1.4191,
+    "threshold": [
+     0.8,
+     1.25
+    ]
+   },
+   {
+    "id": "ground_row",
+    "status": "fail",
+    "value": 36,
+    "threshold": 0
+   }
+  ]
+ },
+ "prompts": [
+  {
+   "file": "I134.rig.svg",
+   "sha256": "461fefcd958801728b4746303d40046152d60a5510e03ce5911e904024008539"
+  },
+  {
+   "file": "I134.anim.json",
+   "sha256": "fa8840f53400d18d13dc38d30a62a722330e57bbe81124853a0b9992765242ea"
+  }
+ ],
+ "strips": {
+  "idle.webp": "0c0fc5ab52d495b12e934bfdbb964bc65655d3fd817b04c8a0a63cdda183938a",
+  "idle.png": "ffed4e1a0c6b62aa77e9cf2a44a377cf5018a872cdbd645ddf22c579bd4851fc",
+  "run.webp": "4ad866c9c36a411c896f077c44214d49965e2de5c165b464d770572056831e2f",
+  "run.png": "b83159d8902a01a00094b5bbfeba0c25b17127b4bd6c63887e80315e277728e7",
+  "victory.webp": "aabfeebb85da945027777908bf47985103537b387c5a1023288cea15077ee8b3",
+  "victory.png": "f72af9d5036c7948b6486d57141ede9c9403ce7e8f2a525f023e14c1474bae40",
+  "defeat.webp": "0ff600044046c9663223b2ccbfc6f2aa9f2828b8e58bc1c9a4e7f5e5cb8fafcf",
+  "defeat.png": "c0a0af87ecd0a92cfcf0bda577a0ebef00948b7a111680559afac00d9163806a",
+  "celebrate.webp": "89fc0d7460540d33c67f5f4c6cf65bee9f6f09a8cf7befa3d2aeb225b9ef9698"
+ },
+ "theme": "newyear",
+ "source_rig_sha256": "8c0c635040ad86c9e0d260bb8dc5a00fc2887e896db4aa83af48b2e65821926c",
+ "kit_parts": [
+  "none",
+  "none",
+  "none",
+  "pt-goat"
+ ],
+ "kit_item": "hd-lantern + pt-lantern@float"
+}
