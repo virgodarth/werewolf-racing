@@ -18,6 +18,8 @@ The painted text column names any words painted into a layer. Virgo must check t
 
 S1's first drawing was not approved ("Redraw richer (Recommended)"). The row above is revision 2.
 
+**Corrected street:** commit 5598aaea, "Approve the street" (Virgo, 2026-12-25; `handoff.md`, "WI-20261223-02, corrected market street"). Until that commit the race drew S1's street at 88% of its painted size, so the motion he approved earlier was captured on a misaligned street. He was shown `scene-fix-1-mid-race-before.png`, `scene-fix-2-mid-race-after.png` and `scene-fix-3-final-stretch-after.png` in `docs/delivery/WI-20261223-02/review/`. His answer covers the look of the scene, not the merge. No switch changes.
+
 ## Animations and fireworks
 
 "Approve all (Recommended)" answered the question that showed the scene animations and the finish fireworks as captured, including sparkles, branches and awnings, each captured alone. Those three still ship off: for the first merge Virgo chose "Seven (Recommended)", and nobody has asked him since whether to turn them on. Their status is `off` until he says so.

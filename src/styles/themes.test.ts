@@ -286,6 +286,13 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
     expect(words).not.toContain('"Approve all 4 parts (Recommended)"'); // the guard catches a quote from another gate
   });
 
+  it("AC-FE-20: the corrected street's quote is verbatim in handoff.md's own section for it, which names the commit", () => {
+    const [, commit, quote] = /^\*\*Corrected street:\*\* commit ([0-9a-f]{7,}), "([^"]+)"/m.exec(backgroundGate)!;
+    const section = text(handoffPath()).split(/^### /m).find((s) => s.startsWith('WI-20261223-02, corrected market street'))!;
+    expect(section).toContain(`"${quote}"`);
+    expect(section).toContain(commit);
+  });
+
   it('AC-FE-20: no unapproved switch is on; a cut step other than 4 and 5 would need its own quoted approval', () => {
     for (const [, key, status] of nyParts) if (status !== 'approved') expect(ny.parts[key as (typeof PART_KEYS)[number]], key).toBe(false);
     for (const step of CUT_NEEDS_QUOTE.filter((n) => n <= ny.cutStep)) expect(backgroundGate, `cut step ${step}`).toMatch(new RegExp(`^\\| Cut step ${step} \\|.*\\| approved \\| .+ \\|$`, 'm'));
