@@ -1,0 +1,44 @@
+{
+ "files": [
+  {
+   "file": "decor.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group props",
+   "export_sha256": "0c962e9d6a66d938ed746c9e52a9852bb74ed50c002af2e5b2b18e93fbc53b65",
+   "date": "2026-12-26",
+   "file_sha256": "9b9da4d3e383149eac3b1466b0e884000bd6afd5243d0c59bf90e3a64906a9e5",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "drum.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group props",
+   "export_sha256": "033c1d42cd9bfad337d62805efc864d6afce3a539f0ec4b3916ce9d9dc90317f",
+   "date": "2026-12-26",
+   "file_sha256": "2dfe6455619b15e3f58bd7916287923c3506d7ec872b43ac50b090c9065032c4",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "near.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group props",
+   "export_sha256": "ade6a3a32ccd4a9561e39683252f6d890d71cfac2053e3d77125421f2b3cf1fc",
+   "date": "2026-12-26",
+   "file_sha256": "7ad1704e37d2c620cdc9fcbe22a6c3a1973c967f41488a3f8f4dfa877ee57b65",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "stalls.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group props",
+   "export_sha256": "af1c834cfc24b3e91b3b3a0c4b4d2e1fcaf6ab726d7a8699cf2dff4e94efda08",
+   "date": "2026-12-26",
+   "file_sha256": "0c61fc96040d1acd9c8cdddf192cf098c882f254c21a131a96506346fa5c8430",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  }
+ ]
+}

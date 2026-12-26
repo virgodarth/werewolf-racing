@@ -17,11 +17,20 @@
   "crowd-2.webp",
   "crowd-3.webp"
  ],
+ "dragon": [
+  "dragon.webp"
+ ],
+ "kites": [
+  "kite.webp"
+ ],
  "lanterns": [
   "lantern.webp"
  ],
  "lion": [
   "lion.webp"
+ ],
+ "skyLanterns": [
+  "sky-lantern.webp"
  ],
  "sun": [
   "sun.webp"
