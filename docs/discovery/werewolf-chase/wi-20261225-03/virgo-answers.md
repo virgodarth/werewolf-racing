@@ -274,3 +274,5 @@ Round 4 (2026-12-26), his words: "15a / 16c / 17a / 18a / 19a / 20a". Read as:
 20. Names like `V002/default/run-e`; he approves each role once, as a whole, and sees each move when it is ready.
 
 Asked "Is this summary what we agreed?" about `pipeline-summary.md`, Virgo answered: "Yes, that's right" (2026-12-26). The shared understanding is confirmed. It accepts no new Brief yet.
+
+Asked "Accept the pilot plan, with SW, W and NW mirrored?", Virgo answered: "Accept the plan" (2026-12-26). It accepts the Brief of WI-20261226-01 version 1 with ADR-017 and extends his mirror rule to SW for the pilot. No game change, no merge.
