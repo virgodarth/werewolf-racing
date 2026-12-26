@@ -1857,9 +1857,9 @@
    "slots": {
     "head": {"item": "pin", "plain": true, "why": "A small flower above the braid.", "at": [32.2, 9.2]},
     "waist": {"item": "folk", "tall": true, "why": "Two long ties."},
-    "pet": {"item": "goat", "why": "The Fire Goat, Mùi of the zodiac: it won this year's vote.", "at": [14, 2], "shift": {"run": -3, "defeat": [9, 5, 4, 3, 2, 2, 2, 2]}}
+    "neck": {"item": "fur", "why": "A soft white collar.", "at": [36.0, 21.5]}
    },
-   "empty": {"face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The braid falls there.", "wrist": "The cuff ends there.", "hand": "The ballot box is hers."}
+   "empty": {"face": "The face stays clear.", "back": "The braid falls there.", "wrist": "The cuff ends there.", "hand": "The ballot box is hers.", "pet": "Animals have no vote."}
   },
   "V045": {
    "build": "burly, apron",
@@ -1929,7 +1929,7 @@
    },
    "slots": {
     "neck": {"item": "fur", "why": "A soft collar, just in case sleep comes.", "at": [36.0, 21.5]},
-    "waist": {"item": "knot", "tall": true, "why": "A flat knot."}
+    "waist": {"item": "split", "tall": true, "why": "Short rose ties behind."}
    },
    "empty": {"head": "The messy hair is his.", "face": "The face stays clear.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The candle is his.", "pet": "He runs alone."}
   },
@@ -1976,7 +1976,7 @@
    "why": "The ghost comes home for Tết, as ancestors do.",
    "marks": ["torso:brass"],
    "replaces": [],
-   "outfit": {"item": "ao-the", "why": "Sea-green cloth in the colour of his coat.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "ao-the", "why": "Sea-green cloth in the colour of his coat.", "collar": false, "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#7cc0a4", "cloth_sh": "#549a80", "under": "#7ab49c", "under_sh": "#588270"}
    },
@@ -1999,9 +1999,9 @@
    },
    "slots": {
     "back": {"item": "silk", "plain": true, "why": "A short jade ribbon.", "at": [28.5, 23.5]},
-    "pet": {"item": "saola", "why": "A saola, gentle and rarely seen.", "at": [14, 2], "shift": {"defeat": [11, 7, 5, 4, 3, 3, 3, 3]}}
+    "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": [0, 0, 20, 20, -120, 0, 0, 0]}, "tuck": {"celebrate": [3]}, "why": "A bánh chưng in the back hand, given away before midnight; the lily keeps the front one."}
    },
-   "empty": {"head": "His own head stays as it is.", "face": "The face stays clear.", "neck": "The golden sun pendant is his.", "waist": "The rope belt is his.", "wrist": "The cuff ends there.", "hand": "The white lily is his."}
+   "empty": {"head": "His own head stays as it is.", "face": "The face stays clear.", "neck": "The golden sun pendant is his.", "waist": "The rope belt is his.", "wrist": "The cuff ends there.", "pet": "He walks alone."}
   },
   "V053": {
    "build": "hunched",
@@ -2086,9 +2086,10 @@
    },
    "slots": {
     "head": {"item": "turban", "why": "A khăn xếp above the dark hair.", "at": [34.0, 11.9]},
-    "waist": {"item": "knot", "tall": true, "why": "A jade knot."}
+    "waist": {"item": "knot", "tall": true, "why": "A jade knot."},
+    "pet": {"item": "goat", "why": "The Fire Goat, Mùi of the zodiac: no gate holds it, he has given up.", "at": [14, 2], "shift": {"run": [3, 3, 2, 2, 2, 2, 2, 2], "victory": [4, 4, 4, 4, 4, 5, 5, 5], "defeat": 3}}
    },
-   "empty": {"face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The ring of keys is his.", "pet": "He runs alone."}
+   "empty": {"face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The ring of keys is his."}
   },
   "V058": {
    "build": "slim, bell on the back",
@@ -2099,7 +2100,7 @@
    "may_hide": {"head shapes": [0.6, "plain brown hair"]},
    "marks": ["torso:strap"],
    "replaces": [],
-   "outfit": {"item": "ao-the", "why": "Brown cloth, the strap on top; the bronze bell stays on his back.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "ao-the", "why": "Brown cloth, the strap on top; the bronze bell stays on his back.", "fore": false, "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#8a5a32", "cloth_sh": "#62401e", "under": "#4a4036", "under_sh": "#352e27"}
    },
@@ -2149,15 +2150,15 @@
    "style": "classic",
    "why": "The baker bakes for the whole village in clean white.",
    "replaces": [],
-   "outfit": {"item": "ao-the", "why": "White cloth, like his apron.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "ao-the", "why": "White cloth, like his apron.", "hem": 0.36, "collar": false, "motif": false, "knee": 0.42, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#f8f6f0", "cloth_sh": "#d0ccc2", "under": "#6a5a48", "under_sh": "#4c4134"}
    },
    "slots": {
-    "waist": {"item": "folk", "tall": true, "why": "Two red apron ties."},
-    "pet": {"item": "pig", "why": "A pig, Hợi of the zodiac, first in line for crumbs.", "at": [14, 2]}
+    "waist": {"item": "knot", "tall": true, "why": "A flat knot in place of the apron strings."},
+    "neck": {"item": "scarlet", "why": "A red collar.", "at": [36.0, 21.5]}
    },
-   "empty": {"head": "The tall white hat is his.", "face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The loaf is his."}
+   "empty": {"head": "The tall white hat is his.", "face": "The face stays clear.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The loaf is his.", "pet": "Animals stay out of the bakery."}
   },
   "V062": {
    "build": "slim, long skirt",
@@ -2166,15 +2167,16 @@
    "why": "The innkeeper in green pleats and her white apron.",
    "replaces": ["robe"],
    "marks": ["torso:white", "robe:white"],
-   "outfit": {"item": "pleats", "why": "Green bodice and pleats in place of the skirt, the apron on top.", "motif": false, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "pleats", "why": "Green bodice over cream pleats in place of the skirt, the apron on top.", "motif": false, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#3a7a3a", "cloth_sh": "#285a28"}
    },
    "slots": {
     "head": {"item": "pin", "plain": true, "why": "A small flower in the orange hair.", "at": [32.2, 9.2]},
-    "neck": {"item": "scarlet", "why": "A red collar.", "at": [36.0, 21.5]}
+    "neck": {"item": "scarlet", "why": "A red collar.", "at": [36.0, 21.5]},
+    "pet": {"item": "dog", "why": "A dog, Tuất of the zodiac, who greets every guest.", "at": [14, 2], "shift": {"defeat": [2, 1, 1, 1, 1, 1, 1, 1]}}
    },
-   "empty": {"face": "The face stays clear.", "back": "The back stays clear.", "waist": "The apron falls there.", "wrist": "The cuff ends there.", "hand": "The tankard is hers.", "pet": "He runs alone."}
+   "empty": {"face": "The face stays clear.", "back": "The back stays clear.", "waist": "The apron falls there.", "wrist": "The cuff ends there.", "hand": "The tankard is hers."}
   },
   "V063": {
    "build": "tall, long coat",
@@ -2183,7 +2185,7 @@
    "why": "The gravekeeper sweeps the ancestors' graves in grey.",
    "replaces": ["coat"],
    "marks": ["torso:scarf"],
-   "outfit": {"item": "ao-the", "why": "Grey cloth in place of the coat, his dark red scarf on top.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "ao-the", "why": "Grey cloth in place of the coat, his dark red scarf on top.", "collar": false, "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#6a6c70", "cloth_sh": "#4a4c50", "under": "#2e2c2a", "under_sh": "#21201e"}
    },
@@ -2251,9 +2253,9 @@
    "waist_box": [29.6, 38, 0],
    "may_hide": {"worn on the arm": [0, "The wing tips are behind the parcel he holds"]},
    "replaces": [],
-   "outfit": {"item": "lion-mail", "why": "Tan plates over the brown feathers; the winged arms stay bare.", "motif": false, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "lion-scout", "why": "Short tan plates over the brown feathers; the winged arms and yellow legs stay.", "motif": false, "far_plain": true, "trim": 2.1},
    "colours": {
-    "all": {"cloth": "#b08658", "cloth_sh": "#7e5c38"}
+    "all": {"cloth": "#b08658", "cloth_sh": "#7e5c38", "under": "#e8b830", "under_sh": "#ae8a24"}
    },
    "slots": {
     "neck": {"item": "scarlet", "why": "A rose collar.", "at": [36.0, 21.5]},
@@ -2275,9 +2277,10 @@
    },
    "slots": {
     "head": {"item": "turban", "why": "A khăn xếp above the dark hair.", "at": [34.0, 11.9]},
-    "waist": {"item": "folk", "tall": true, "why": "Two long ties."}
+    "waist": {"item": "folk", "tall": true, "why": "Two long ties."},
+    "pet": {"item": "rooster", "why": "A rooster, Dậu of the zodiac: when it crows, his night's work is done.", "at": [14, 2], "shift": {"run": -2, "defeat": [2, 1, 1, 1, 1, 1, 1, 1]}}
    },
-   "empty": {"face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The brass spyglass is his.", "pet": "He runs alone."}
+   "empty": {"face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The brass spyglass is his."}
   },
   "V069": {
    "build": "slim, overalls and hat",
@@ -2302,7 +2305,7 @@
    "why": "The clockmaker in cream cloth and his brown vest.",
    "marks": ["torso:vest", "torso:brass"],
    "replaces": [],
-   "outfit": {"item": "ao-the", "why": "The cream of his shirt becomes a whole áo the, the vest on top.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "ao-the", "why": "The cream of his shirt becomes a whole áo the, the vest on top.", "collar": false, "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#f0ead8", "cloth_sh": "#c8c0aa", "under": "#4a4440", "under_sh": "#35312e"}
    },
@@ -2319,7 +2322,7 @@
    "why": "The locksmith's daughter in green pleats.",
    "replaces": ["skirt"],
    "marks": ["torso:white", "torso:cord", "torso:brass"],
-   "outfit": {"item": "pleats", "why": "Green bodice and pleats in place of the skirt; the key on its cord on top.", "collar": false, "motif": false, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "pleats", "why": "Green bodice over pale pleats in place of the skirt; the key on its cord on top.", "collar": false, "motif": false, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#3a8a4a", "cloth_sh": "#286834"}
    },
@@ -2337,7 +2340,7 @@
    "replaces": ["coat"],
    "waist_box": [30.4, 37, 0],
    "marks": ["torso:cord"],
-   "outfit": {"item": "ao-the", "why": "Grey cloth in place of the coat, the cord on top.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
+   "outfit": {"item": "ao-the", "why": "Grey cloth in place of the coat, the cord on top.", "collar": false, "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#86868a", "cloth_sh": "#626266", "under": "#3a2818", "under_sh": "#2a1d11"}
    },
@@ -2377,16 +2380,17 @@
    },
    "slots": {
     "waist": {"item": "folk", "tall": true, "why": "Two rose ties."},
-    "pet": {"item": "monkey", "why": "A monkey, Thân of the zodiac, who acts out the tales.", "at": [14, 2], "shift": {"defeat": [10, 6, 5, 4, 4, 4, 4, 4]}}
+    "back": {"item": "silk", "plain": true, "why": "A short rose ribbon to mark the page.", "at": [28.5, 23.5]}
    },
-   "empty": {"head": "The patchwork hat is his.", "face": "The face stays clear.", "neck": "The long beard covers it.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The open book is his."}
+   "empty": {"head": "The patchwork hat is his.", "face": "The face stays clear.", "neck": "The long beard covers it.", "wrist": "The cuff ends there.", "hand": "The open book is his.", "pet": "The children sit there when he reads."}
   },
   "V075": {
    "build": "slim, torn tunic",
    "suite": "Lion Dance Warrior",
    "style": "classic",
    "why": "The last survivor stands with the troupe in blue.",
-   "may_hide": {"worn on the arm": [0, "The bandage is drawn again on top of the new sleeve"]},
+   "waist_box": [30.8, 37, 0],
+   "may_hide": {"worn on the arm": [0, "The bandage is drawn again on top of the new sleeve"], "head shapes": [0.6, "plain fair hair"]},
    "marks": ["arm_f:band", "arm_f:band-sh"],
    "replaces": [],
    "outfit": {"item": "lion-scout", "why": "Blue plates; the bandage and the buckler stay.", "motif": false, "far_plain": true, "trim": 2.1},
@@ -2394,10 +2398,10 @@
     "all": {"cloth": "#3a62a8", "cloth_sh": "#28487e", "under": "#5a5046", "under_sh": "#413a32"}
    },
    "slots": {
-    "neck": {"item": "scarlet", "why": "A red collar.", "at": [36.0, 21.5]},
-    "pet": {"item": "dog", "why": "A dog, Tuất of the zodiac, who stayed to the end.", "at": [14, 2], "shift": {"defeat": [9, 8, 7, 7, 7, 7, 7, 7]}}
+    "neck": {"item": "fur", "at": [34.6, 21.3], "why": "A soft collar, the first comfort in weeks."},
+    "head": {"item": "turban", "why": "A khăn xếp on the fair hair.", "at": [34.0, 11.9]}
    },
-   "empty": {"head": "The fair hair is his.", "face": "The face stays clear.", "back": "The buckler hangs there.", "wrist": "The cuff ends there.", "waist": "His own belt line stays.", "hand": "The buckler needs the arms."}
+   "empty": {"face": "The face stays clear.", "back": "The buckler hangs there.", "wrist": "The cuff ends there.", "hand": "The buckler needs the arms.", "pet": "The last survivor runs alone.", "waist": "The buckler hangs there."}
   },
   "W076": {
    "build": "wolf, tall",

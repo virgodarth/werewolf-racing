@@ -6408,8 +6408,9 @@
    },
    "neck": {
     "state": "free",
-    "item": null,
-    "why": "The collar line stays plain."
+    "item": "fur",
+    "bone": "torso",
+    "why": "A soft white collar."
    },
    "back": {
     "state": "adapted",
@@ -6434,9 +6435,8 @@
    },
    "pet": {
     "state": "free",
-    "item": "goat",
-    "bone": "root",
-    "why": "The Fire Goat, Mùi of the zodiac: it won this year's vote."
+    "item": null,
+    "why": "Animals have no vote."
    }
   }
  },
@@ -6657,9 +6657,9 @@
    },
    "waist": {
     "state": "free",
-    "item": "knot",
+    "item": "split",
     "bone": "hips",
-    "why": "A flat knot."
+    "why": "Short rose ties behind."
    },
    "wrist": {
     "state": "free",
@@ -6906,14 +6906,14 @@
    },
    "hand": {
     "state": "adapted",
-    "item": null,
-    "why": "The white lily is his."
+    "item": "chung",
+    "bone": "fore_b",
+    "why": "A bánh chưng in the back hand, given away before midnight; the lily keeps the front one."
    },
    "pet": {
     "state": "free",
-    "item": "saola",
-    "bone": "root",
-    "why": "A saola, gentle and rarely seen."
+    "item": null,
+    "why": "He walks alone."
    }
   }
  },
@@ -7209,8 +7209,9 @@
    },
    "pet": {
     "state": "free",
-    "item": null,
-    "why": "He runs alone."
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac: no gate holds it, he has given up."
    }
   }
  },
@@ -7418,8 +7419,9 @@
    },
    "neck": {
     "state": "free",
-    "item": null,
-    "why": "The collar line stays plain."
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A red collar."
    },
    "back": {
     "state": "free",
@@ -7428,9 +7430,9 @@
    },
    "waist": {
     "state": "adapted",
-    "item": "folk",
+    "item": "knot",
     "bone": "hips",
-    "why": "Two red apron ties."
+    "why": "A flat knot in place of the apron strings."
    },
    "wrist": {
     "state": "free",
@@ -7444,9 +7446,8 @@
    },
    "pet": {
     "state": "free",
-    "item": "pig",
-    "bone": "root",
-    "why": "A pig, Hợi of the zodiac, first in line for crumbs."
+    "item": null,
+    "why": "Animals stay out of the bakery."
    }
   }
  },
@@ -7463,7 +7464,7 @@
     "state": "adapted",
     "item": "pleats",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Green bodice and pleats in place of the skirt, the apron on top."
+    "why": "Green bodice over cream pleats in place of the skirt, the apron on top."
    },
    "head": {
     "state": "free",
@@ -7504,8 +7505,9 @@
    },
    "pet": {
     "state": "free",
-    "item": null,
-    "why": "He runs alone."
+    "item": "dog",
+    "bone": "root",
+    "why": "A dog, Tuất of the zodiac, who greets every guest."
    }
   }
  },
@@ -7756,9 +7758,9 @@
   "slots": {
    "outfit": {
     "state": "free",
-    "item": "lion-mail",
+    "item": "lion-scout",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Tan plates over the brown feathers; the winged arms stay bare."
+    "why": "Short tan plates over the brown feathers; the winged arms and yellow legs stay."
    },
    "head": {
     "state": "free",
@@ -7858,8 +7860,9 @@
    },
    "pet": {
     "state": "free",
-    "item": null,
-    "why": "He runs alone."
+    "item": "rooster",
+    "bone": "root",
+    "why": "A rooster, Dậu of the zodiac: when it crows, his night's work is done."
    }
   }
  },
@@ -7994,7 +7997,7 @@
     "state": "adapted",
     "item": "pleats",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Green bodice and pleats in place of the skirt; the key on its cord on top."
+    "why": "Green bodice over pale pleats in place of the skirt; the key on its cord on top."
    },
    "head": {
     "state": "free",
@@ -8190,8 +8193,9 @@
    },
    "back": {
     "state": "free",
-    "item": null,
-    "why": "The back stays clear."
+    "item": "silk",
+    "bone": "torso",
+    "why": "A short rose ribbon to mark the page."
    },
    "waist": {
     "state": "free",
@@ -8211,9 +8215,8 @@
    },
    "pet": {
     "state": "free",
-    "item": "monkey",
-    "bone": "root",
-    "why": "A monkey, Thân of the zodiac, who acts out the tales."
+    "item": null,
+    "why": "The children sit there when he reads."
    }
   }
  },
@@ -8234,8 +8237,9 @@
    },
    "head": {
     "state": "free",
-    "item": null,
-    "why": "The fair hair is his."
+    "item": "turban",
+    "bone": "head",
+    "why": "A khăn xếp on the fair hair."
    },
    "face": {
     "state": "free",
@@ -8244,9 +8248,9 @@
    },
    "neck": {
     "state": "free",
-    "item": "scarlet",
+    "item": "fur",
     "bone": "torso",
-    "why": "A red collar."
+    "why": "A soft collar, the first comfort in weeks."
    },
    "back": {
     "state": "free",
@@ -8256,7 +8260,7 @@
    "waist": {
     "state": "free",
     "item": null,
-    "why": "His own belt line stays."
+    "why": "The buckler hangs there."
    },
    "wrist": {
     "state": "blocked",
@@ -8270,9 +8274,8 @@
    },
    "pet": {
     "state": "free",
-    "item": "dog",
-    "bone": "root",
-    "why": "A dog, Tuất of the zodiac, who stayed to the end."
+    "item": null,
+    "why": "The last survivor runs alone."
    }
   }
  },
