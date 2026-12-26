@@ -268,7 +268,6 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
       dressed = t;
       dress(stage, 'podium', t, ctx.lang, ctx.look.scene);
       backdrop.setTheme();
-      void stand.load(); // FR-413: this theme's stand, fetched at the pick
     },
   };
 }

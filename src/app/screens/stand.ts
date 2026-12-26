@@ -37,16 +37,14 @@ export function createStand(stage: HTMLElement, ctx: AppContext) {
   canvas.hidden = true;
   stage.append(canvas);
   let token = 0;
-  const load = () => (ctx.look.stand ? picture(standUrl(ctx.theme, ctx.look.stand)) : Promise.resolve(null));
   const stand = {
     on: false,
-    /** Fetches this race's drawing ahead of the Podium. */
-    load,
     show(places: number, ready: () => void): void {
       const mine = ++token;
       const { stand: look } = ctx.look;
-      void load().then((img) => {
-        if (!img || !look || mine !== token) return;
+      if (!look) return;
+      void picture(standUrl(ctx.theme, look)).then((img) => {
+        if (!img || mine !== token) return;
         const w = (canvas.width = img.naturalWidth);
         const h = (canvas.height = img.naturalHeight / 3);
         const g = canvas.getContext('2d') as CanvasRenderingContext2D;

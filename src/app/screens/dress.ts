@@ -159,7 +159,7 @@ function decor(kind: DressKind, c: DecorColors): HTMLElement {
 /**
  * Rewrites `host`'s greeting line (after its h1, read once: a plain `<p lang>`) and décor layer for `theme` in `lang`.
  * The setup décor goes inside the header band (its ground); the others are the stage's first child, under everything.
- * The drawn décor sits above the screen's scene and Setup's header band, and under all that follows.
+ * The drawn décor of Setup sits above the header band and under the form.
  * WI-20261224-01: `scene` is the background behind the screen (stalls, or boats on the river).
  */
 export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: Lang, scene: ScreenScene | null = null): void {
@@ -170,8 +170,7 @@ export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: La
     (kind === 'setup' ? host.querySelector('header') ?? host : host).prepend(layer);
   } else if (theme.suite && suiteOn(theme, PART[kind])) {
     const layer = drawnDecor(kind, theme, scene);
-    const under = host.querySelector(':scope > header, :scope > [data-testid=backdrop]');
-    if (under) under.after(layer);
+    if (kind === 'setup') host.querySelector('header')?.after(layer);
     else host.prepend(layer);
   }
   if (!theme.parts.greeting || !theme.greeting) return;

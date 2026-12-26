@@ -1518,7 +1518,7 @@ input[type='search']::-webkit-search-cancel-button {
   z-index: auto;
 }
 /* WI-20261224-01 FR-330 to FR-333: the drawn décor (dress.ts); its sheets are 640 units wide, 2 stage px a unit */
-.decor-drawn {
+.decor-drawn.decor-setup {
   z-index: auto;
 }
 .decor-drawn > div {
