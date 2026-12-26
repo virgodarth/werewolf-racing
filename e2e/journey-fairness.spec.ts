@@ -14,7 +14,7 @@ type Log = { calls: string[]; hashes: string[] };
 
 async function run(page: Page, seed: number, extra: string, reduced: boolean): Promise<Log> {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-  await page.clock.install({ time: 0 });
+  // no clock.install before it: the page's clock would start at the ms between the two commands, and the race with it
   await page.clock.pauseAt(1000);
   await page.goto(`arena.html?n=200&seed=${seed}&clock=30&lang=vi&freeze=1&log=1${extra}`);
   // startRace happens in the same task as the arena's creation, after the art preload: wait for it before time moves.
