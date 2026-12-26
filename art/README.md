@@ -3,7 +3,7 @@
 **Status:** accepted route (ADR-002) · **Work item:** WI-20261204-04 · **Brief:** SB-WI-20261204-04-v2 (AC-DC-01) · **Written against:** commit a0397d2 of feat/WI-20261204-04
 
 **Why:** Each of the 195 roles needs its own character with 8 frames per animation, and no image route exists on this machine. Virgo chose code-drawn art at the pilot gate on 2026-12-08.
-**What:** This file tells you how the characters are made, checked and re-made, and which rules bind every change.
+**What:** This file tells you how the characters are made, checked and re-made, how the [Tết suite pictures](#tết-suite-pictures) are drawn, and which rules bind every change.
 **Target:** `check_sprites.py public/art/sprites --totals` reports N distinct characters plus M roles on the placeholder, with N + M = 195 and at most 124.8 MB of WebP, and `theme_gates.py --check` passes on `public/art/themes/christmas` and `public/art/themes/newyear` (see [Theme sets](#theme-sets)).
 **Not in scope:** the asset manifest, the loader and the portrait mapping (WI-03), atlas pages and the arena memory budget (WI-02), generating portraits (they are Virgo's cards), and any image model.
 
@@ -319,6 +319,50 @@ The check also fails edges that do not tile, a fence off the track line, too lit
 **The plate rule.** Virgo's AI-made Tết market picture and mockup are style references only. Never trace them, copy their composition or ship them. `check_layers.py` refuses a layer that looks too close to either, and Virgo judges the rest. The dev server alone shows the plate as a stand-in while S1 is absent.
 
 The four concept sheets under `art/concept-sheets-newyear/` come from an earlier design. They are unused references and never ship.
+
+## Tết suite pictures
+
+The scenes, stalls, victory stands, props, sky passes and screen décor of WI-20261224-01 are original drawings made by code in the installed Chrome, with no image model and nothing traced. The boards Virgo approved were a style reference only.
+
+| Code in `tools/art/tet_suite/` | What it holds |
+|---|---|
+| `art.js` | Shared shapes, props, and the two câu đối phrases |
+| `stands.js` | The five victory stands |
+| `scenes.js` | The three scenes, their stalls and boats, and the screen décor |
+| `assets.js` | The list of files of each group, with their sizes |
+| `export.mjs`, `pack.py` | Draw a group to PNG, then write lossless WebP and `provenance.json` |
+
+| Group | Files under `public/art/` | Byte limit |
+|---|---|---|
+| `props` | `themes/newyear/props/` | 215,000 together |
+| `anim` | `themes/newyear/anim/`: `dragon.webp`, `sky-lantern.webp`, `kite.webp` | 150,000 together; the dragon 110,000 |
+| `ui` | `themes/newyear/ui/` | 80,000 together |
+| `scenes` | `themes/newyear/bg/screens/`: `street`, `porch` and `river`, wide and tall, plus `stalls.webp` and `parts.webp` | 400,000 together; 120,000 a file; `parts.webp` 60,000 |
+| `stands` | `themes/newyear/stands/` (`lacquer`, `banhchung`, `dinh`), `themes/christmas/stands/porch.webp`, `sprites/stands/plain.webp` | 30,000 a file |
+
+The cells and rows of each picture are listed in [the contracts](../docs/delivery/WI-20261224-01/contracts.md#pictures-the-real-drawings-merged-from-28b52b3a). Fireworks, petals, ripples, clouds and the movement of the lanterns are not pictures: the app and the arena draw them in code.
+
+### Draw them again
+
+You need Google Chrome, `pnpm install` and `.venv-art`.
+
+1. Edit the drawing code.
+2. Draw and pack every group. Each record holds one hash of `art.js`, `stands.js`, `scenes.js` and `assets.js`, so a change to any of the four makes all groups stale:
+
+   ```bash
+   .venv-art/bin/python tools/art/tet_suite/pack.py props anim ui scenes stands
+   ```
+
+3. Check them:
+
+   ```bash
+   .venv-art/bin/python tools/art/tet_suite_check.py all
+   .venv-art/bin/python tools/art/tet_suite_check.py --self-test
+   ```
+
+4. Run `pnpm test`, then show Virgo the changed pictures at full size. A suite picture ships only with his approval.
+
+The check fails a missing, extra, oversized, lossy or stale file, a scene that is not opaque, and câu đối that differ from the approved text. It also fails Christmas's folder over 7,100,000 B. In props, `anim`, `ui`, `stalls.webp` and `parts.webp`, no opaque colour may be within CIEDE2000 10 of the signal yellow `#FFD23F`; scenes and stands are outside that rule. It does not catch a letter drawn wrongly from the right text.
 
 ## Tết outfits
 
