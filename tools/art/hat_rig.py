@@ -323,6 +323,31 @@ def _add_mount(svg: ET.Element, mount: Path, seat_y: float, rider_scale: float =
     svg.set("data-mount", mount.stem)
 
 
+# Each rider's eye (Virgo, 2026-12-26: "Fix the eyes"): its place among the head's shapes, then the long and short side in drawn pixels
+# and a nudge x, y in the normal rig's units. At 0.75 of its size an eye falls between pixels, so it is drawn again about two pixels
+# large; the nudges were searched so that it shows where the face does, stays clear of the outline and moves no other pixel.
+# I144 and W085 have a lens, V004 has no eye, and V017's hair hides it in the normal set too.
+RIDER_EYE = {"I131": (3, 2, 1.5, 0, 0), "I133": (3, 1.8, 1.8, -.2, 0), "I141": (2, 2, 1.5, -.6, -.6), "I142": (4, 2, 1.5, -.8, 0),
+             "I149": (2, 2, 1.5, -.8, 0), "W079": (4, 2, 1.5, 0, 0), "W081": (2, 2, 1.5, -.4, 0), "W082": (3, 2.2, 1.5, -.8, .2),
+             "W084": (4, 1.8, 1.8, -.2, 0), "N178": (3, 2, 1.5, -.6, 0), "N180": (2, 2, 1.5, -1, 0)}
+
+
+def _add_rider_eye(svg: ET.Element, position: int, long: float, short: float, dx: float, dy: float) -> None:
+    """The rider's eye over its scaled original in the same colour, the longer side as in the original."""
+    eye = ear_shapes(svg, [position])[0]
+    if not re.search(r"c-(ink|eye|gem)\b", eye.get("class") or ""):
+        raise ValueError(f"head shape {position} is {eye.get('class')}, not an eye")
+    parent, scale = {c: p for p in svg.iter() for c in p}, float(svg.get("data-rider-scale"))
+    at = eye
+    while at.get("data-z") is None:
+        at = parent[at]
+    (x0, y0), (x1, y1) = (tuple(f(v) for v in zip(*pts(eye))) for f in (min, max))
+    w, h = (v / scale for v in ((long, short) if x1 - x0 > y1 - y0 else (short, long)))
+    group = ET.SubElement(parent[eye], _q("g"), {"data-part": "mount"})  # so --check-unchanged can take it out again
+    ET.SubElement(group, _q("rect"), {"class": eye.get("class"), "x": _fmt((x0 + x1 - w) / 2 + dx), "y": _fmt((y0 + y1 - h) / 2 + dy),
+                                      "width": _fmt(w), "height": _fmt(h), "data-z": _fmt(float(at.get("data-z")) + .05)})
+
+
 def _add_aura(svg: ET.Element, aura: str, faction: str) -> None:
     text = (AURA_DIR / f"{aura}.svg").read_text(encoding="utf-8").replace(AURA_TOKEN, FACTION_PETAL[faction])
     group = [g for g in ET.fromstring(text).iter(_q("g")) if g.get("id") == aura]
@@ -352,6 +377,8 @@ def build_row(src: Path, out: Path, row: dict, faction: str) -> None:
         _add_aura(svg, row["aura"], faction)
     if row.get("mount"):
         _add_mount(svg, MOUNT_DIR / f"{row['mount']}.svg", row["seat"])
+        if src.name[:4] in RIDER_EYE:
+            _add_rider_eye(svg, *RIDER_EYE[src.name[:4]])
     _write(svg, out, f" New Year copy (WI-20261223-02): Tết kit{', ' + row['aura'] if row.get('aura') else ''}"
                      f"{', on ' + row['mount'] if row.get('mount') else ''} by tools/art/hat_rig.py; the role keeps its own "
                      "body and clothes. Code-drawn, no image model. ")
@@ -648,6 +675,12 @@ def self_test() -> int:
         expect("--mount writes the rig", code == 0 and parse(t / "m3.svg").get("data-mount") == "mt-kieu")
         make_mount(t / "k.svg", t / "m4.svg", MOUNT_DIR / "mt-kieu.svg", 44)
         expect("two builds of a mounted rig are byte-identical", (t / "m3.svg").read_bytes() == (t / "m4.svg").read_bytes())
+        rows_now, eyes = kit_rows(), {}
+        for rid in ("W081", "V017"):
+            build_row(REPO / f"public/art/sprites/{rid}/{rid}.rig.svg", t / f"{rid}.rig.svg", rows_now[rid], "VILLAGE")
+            eyes[rid] = [g[0] for g in head_of(parse(t / f"{rid}.rig.svg")).iter(_q("g")) if g.get("data-part") == "mount"]
+        expect("a rider's eye is drawn again over its own, two pixels long; a rider without one keeps its head", not eyes["V017"]
+               and len(eyes["W081"]) == 1 and "c-eye" in eyes["W081"][0].get("class") and 2 <= .75 * float(eyes["W081"][0].get("width")) <= 2.3)
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
