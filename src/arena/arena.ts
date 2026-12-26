@@ -556,7 +556,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     return key;
   };
   const stamp = (kind: keyof typeof STAMP_DEPTH, i: number, frame: number, x: number, y: number, alpha: number) =>
-    void stamps.get(kind)![i]?.setFrame(frame).setPosition(Math.round(x), Math.round(y)).setAlpha(alpha).setVisible(true);
+    void stamps.get(kind)![i]?.setFrame(frame).setPosition(x, y).setAlpha(alpha).setVisible(true);
   const unstamp = (kind: keyof typeof STAMP_DEPTH, from: number) => {
     const pool = stamps.get(kind);
     for (let i = from; pool && i < pool.length; i++) pool[i]!.setVisible(false);
@@ -568,7 +568,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const since = suiteOn(theme, 'finale') && theme.suite && still === null && !LABEL_GONE.has(flow) ? race.sinceFirstFinish : null;
     const finale = since === null ? null : finaleAt(since, stillShow, finishX, theme.suiteCut);
     const bursts = !layeredView ? [] : finale ? finale.bursts : theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0) ? raceBursts(view, scroll, phaseMs, stillShow, theme) : [];
-    bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), b.x, b.y, b.alpha));
+    bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), Math.round(b.x), Math.round(b.y), b.alpha));
     unstamp('bursts', bursts.length);
     let n = 0;
     // none over the top bar
