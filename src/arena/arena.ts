@@ -576,7 +576,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     unstamp('bursts', bursts.length);
     let n = 0;
     // none over the top bar
-    for (const p of finale?.pieces ?? []) if (p.y > 56) stamp('pieces', n++, pieceFrame(p.kind), p.x, p.y, finale!.alpha);
+    for (const p of finale?.pieces ?? []) if (p.y > 56 && p.alpha > 0) stamp('pieces', n++, pieceFrame(p.kind), p.x, p.y, p.alpha);
     unstamp('pieces', n);
     const glow = tinted ? glowAlpha(sky.dusk, nightW()) : 0;
     if (glow > 0) lamps.forEach((l, i) => stamp('glow', i, GLOW_FRAME, l.x, l.y + 10, glow));

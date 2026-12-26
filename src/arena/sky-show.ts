@@ -128,21 +128,25 @@ const PIECES_MS = 2500;
 /** Square cake, long cake, lì xì, yellow flower, pink flower. */
 const KINDS = [0, 1, 2, 3, 4] as const;
 const ORDER = [0, 2, 1, 3, 0, 4, 2, 3, 1, 4, 0, 3, 2, 4];
-/** 96 pieces, 21 square cakes, 14 long ones, 20 lì xì, 21 yellow and 20 pink flowers: 18° to 162°, 150 to 320 px/s, sideways × 1.5. */
+/** 96 pieces, 21 square cakes, 14 long ones, 20 lì xì, 21 yellow and 20 pink flowers: 35° to 145°, 200 to 320 px/s, sideways × 1.8. */
 const THROWN = Array.from({ length: 96 }, (_, i) => {
   // golden-ratio steps, so that no kind gathers on one side
-  const angle = ((18 + ((i * 0.618034) % 1) * 144) * Math.PI) / 180;
-  const speed = 150 + (hash(i, 313) % 171);
-  return { kind: ORDER[i % ORDER.length]!, vx: Math.cos(angle) * speed * 1.5, vy: Math.sin(angle) * speed };
+  const angle = ((35 + ((i * 0.618034) % 1) * 110) * Math.PI) / 180;
+  const speed = 200 + (hash(i, 313) % 121);
+  return { kind: ORDER[i % ORDER.length]!, vx: Math.cos(angle) * speed * 1.8, vy: Math.sin(angle) * speed };
 });
+/**
+ * NFR-165: pieces show only over the heads of the street and the runners, y 176, and in full from y 152 up. A crowd at the
+ * line already brings the flash scan to its limit, and pieces passing between the figures went over it.
+ */
+const HEADS = { full: 152, none: 176 } as const;
 /** Reused from frame to frame. */
-const PIECES = THROWN.map(({ kind }) => ({ kind, x: 0, y: 0 }));
+const PIECES = THROWN.map(({ kind }) => ({ kind, x: 0, y: 0, alpha: 0 }));
 
 export interface Finale {
   bursts: SkyBurst[];
   /** The pieces' own array: read it before the next call. Empty when they are over or the arch is off screen. */
-  pieces: readonly { kind: number; x: number; y: number }[];
-  alpha: number;
+  pieces: readonly { kind: number; x: number; y: number; alpha: number }[];
 }
 /**
  * FR-313: the finale `ms` after the race's first finisher, null before and after its 4 s. Under still every burst stands
@@ -157,13 +161,16 @@ export function finaleAt(ms: number, still: boolean, finishX: number, cut = 0): 
     const b = burst(x, y, r, i % 3, still ? null : s - (at === 0 && s >= AGAIN ? AGAIN : at));
     if (b) bursts.push(b);
   }
-  if ((!still && ms >= PIECES_MS) || finishX < 0 || finishX > W) return { bursts, pieces: [], alpha: 0 };
+  if ((!still && ms >= PIECES_MS) || finishX < 0 || finishX > W) return { bursts, pieces: [] };
   const t = still ? 0.6 : s;
+  const fade = still ? 1 : Math.min(1, (PIECES_MS - ms) / 300);
   THROWN.forEach((p, i) => {
+    const y = 208 - p.vy * t + 110 * t * t;
     PIECES[i]!.x = finishX + p.vx * t;
-    PIECES[i]!.y = 208 - p.vy * t + 110 * t * t;
+    PIECES[i]!.y = y;
+    PIECES[i]!.alpha = fade * Math.max(0, Math.min(1, (HEADS.none - y) / (HEADS.none - HEADS.full)));
   });
-  return { bursts, pieces: PIECES, alpha: still ? 1 : Math.min(1, (PIECES_MS - ms) / 300) };
+  return { bursts, pieces: PIECES };
 }
 
 /**

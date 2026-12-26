@@ -118,6 +118,14 @@ export async function openRace(page: Page, query: string, theme = 'newyear'): Pr
   if (theme === 'newyear') await sceneryDrawn(page);
   await page.waitForFunction(() => !!window.__arenaTest?.start, null, { timeout: 60_000 });
   await hold(page, START);
+  // the runners' legs moved in real time until now: hiding and showing the arena starts them afresh, so that two runs of
+  // one seed show the same pictures
+  await page.evaluate((ms) => {
+    window.__arenaTest!.setActive(false);
+    window.__steps.step(ms);
+    window.__arenaTest!.setActive(true);
+    window.__steps.step(ms);
+  }, FRAME);
 }
 export const go = (page: Page) => page.evaluate(() => (window.__arenaTest!.start!(), window.__steps.until(() => window.__arenaTest!.race().state === 'RACING', 50, 10_000)));
 export const raceTrace = (page: Page) => page.evaluate(() => window.__arenaTest!.trace() as RaceTrace);
