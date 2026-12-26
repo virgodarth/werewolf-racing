@@ -2,24 +2,26 @@
  "role": "V050",
  "kind": "skirt",
  "sheet": {
-  "file": "V050-8-figures.png",
+  "file": "V050-figures-fixed.png",
   "size": [
    1308,
    814
   ],
-  "sha256": "2f1f5b875b0d94bc87821a0b8440aae6b344168622c0b65e46e22bc9c560b145",
+  "sha256": "75935a43007422d2d2d43c1d2212730245cd34dc4891dfda4593b7cabba8f99c",
   "background": [
    254.0,
    1.2,
    251.5
   ],
   "run": {
-   "file": "V050-run-item.png",
-   "sha256": "f383c0a067a34b1d18c385e296b8724a636114e4a82059926a5f641c1640662d"
+   "file": "V050-run-fixed.png",
+   "sha256": "ab855ce4f9adbfef6c0ea1249d0f52d1165cc4bfc263accfa5e5da8174734b94"
   }
  },
- "files_sha256": "9b0e0ef491f40c603093c7224653ab3673015a02db6fb886e5e4f5348479805e",
+ "files_sha256": "423214bdaccf27fb1b76e3c051e74341009c9f7b667f448cb6491850eda713cb",
  "notes": [
+  "SW from V050-portrait.webp",
+  "SE is SW mirrored: the sheet has no view that turns to the right",
   "run: painted poses in the order 5, 6, 7, 8, 5, 6, 7, 8"
  ],
  "measured": {
@@ -35,21 +37,21 @@
   ],
   "height_spread": 0.0,
   "facing": {
-   "SE/SW": 0.54,
-   "E/W": 0.697,
-   "NE/NW": 0.328
+   "SE/SW": 0.542,
+   "E/W": 0.699,
+   "NE/NW": 0.321
   },
   "head_share": 0.405,
   "run_height_spread": 0.007,
   "legs_change": [
-   0.399,
-   0.302,
-   0.644,
-   0.665,
-   0.4,
-   0.302,
-   0.645,
-   0.665
+   0.401,
+   0.305,
+   0.638,
+   0.677,
+   0.402,
+   0.305,
+   0.638,
+   0.676
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -58,15 +60,15 @@
    "victory": 0,
    "run-large": 0
   },
-  "colour_strength": 0.26,
+  "colour_strength": 0.24,
   "accent_share": 1.0,
-  "darkest_tenth": 0.088,
+  "darkest_tenth": 0.099,
   "bytes": {
-   "run": 17100,
-   "se": 7060,
-   "turn": 36092,
-   "victory": 36552,
-   "run-large": 58234
+   "run": 17164,
+   "se": 7088,
+   "turn": 36408,
+   "victory": 36884,
+   "run-large": 57932
   }
  },
  "faults": [],
@@ -80,86 +82,86 @@
   "1.2": {
    "how": "eye",
    "asks": "one unmistakable head shape; the role is named from its black outline alone",
-   "result": "pass",
-   "note": "patched hood with a bent tip (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "1.3": {
    "how": "eye",
    "asks": "hair short, tucked or in low clumps",
-   "result": "pass",
-   "note": "two short braids close to the chest (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "1.4": {
    "how": "eye",
    "asks": "one choice of eyes, the same from every angle",
-   "result": "pass",
-   "note": "large dark eyes, the same in every view with a face (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "1.5": {
    "how": "eye",
    "asks": "ears and horns at the same places on SE and SW, clean overlap on W and E",
-   "result": "pass",
-   "note": "the hood tip sits the same on SE and SW (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.1": {
    "how": "eye",
    "asks": "one clear main garment in 2 to 3 tones",
-   "result": "pass",
-   "note": "pale dress under a blue cape (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.2": {
    "how": "eye",
    "asks": "shoulders and collar clear of the head's outline",
-   "result": "pass",
-   "note": "the head stays clear of the shoulders (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.3": {
    "how": "eye",
    "asks": "limbs short and chunky; hands and feet readable",
-   "result": "pass",
-   "note": "small hands and shoes, readable (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.4": {
    "how": "eye",
    "asks": "wide, planted stance; the feet's line is measured under 4.3",
-   "result": "pass",
-   "note": "both feet planted (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "3.1": {
    "how": "eye",
    "asks": "one main item that widens the outline, there in all six directions",
-   "result": "pass",
-   "note": "lantern in all six views, in victory and in the run (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "3.2": {
    "how": "eye",
    "asks": "small gear compact, no clutter",
-   "result": "pass",
-   "note": "rag doll only (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "3.3": {
    "how": "tool",
    "asks": "dull base and one strong glowing colour",
    "result": "pass",
-   "note": "colour strength 0.26, 100% of the bright strong pixels share one hue"
+   "note": "colour strength 0.24, 100% of the bright strong pixels share one hue"
   },
   "3.4": {
    "how": "eye",
    "asks": "crisp charcoal outline, light from the upper front",
-   "result": "pass",
-   "note": "dark ink line, light from above (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "4.1": {
    "how": "tool",
    "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
    "result": "pass",
-   "note": "mirror test {'SE/SW': 0.54, 'E/W': 0.697, 'NE/NW': 0.328}"
+   "note": "mirror test {'SE/SW': 0.542, 'E/W': 0.699, 'NE/NW': 0.321}"
   },
   "4.2": {
    "how": "eye",
    "asks": "the item changes hand and depth logically",
-   "result": "pass",
-   "note": "lantern in the right hand on SW, NE, E; in the left on SE, W, NW (mirrored: Virgo's rule) (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "4.3": {
    "how": "tool",
@@ -170,14 +172,14 @@
   "4.4": {
    "how": "tool",
    "asks": "darkest tone as in finished roles; look at outline and readability too",
-   "result": "pass",
-   "note": "readable on the dark road (looked at 2026-12-26)"
+   "result": "open",
+   "note": "darkest tenth 0.099 (Virgo's samples 0.05 to 0.09)"
   },
   "run": {
    "how": "eye",
    "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
-   "result": "pass",
-   "note": "four painted poses twice; the lantern comes from the standing figure (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   }
  }
 }

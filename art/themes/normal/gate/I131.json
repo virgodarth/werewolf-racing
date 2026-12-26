@@ -2,23 +2,23 @@
  "role": "I131",
  "kind": "trousers",
  "sheet": {
-  "file": "I131.webp",
+  "file": "I131-figures-fixed.png",
   "size": [
    1344,
    756
   ],
-  "sha256": "4b3a2dd7d6283fc7257e4b34de03db0eedb923a435693900a2989efd6f5fad5e",
+  "sha256": "dcbe7d925c75be19dd52c086544a27b6b391b3d346ec236b8992709412b8a970",
   "background": [
    252.3,
-   3.1,
-   249.7
+   2.9,
+   249.9
   ],
   "run": {
    "file": "I131-run.webp",
    "sha256": "cac5a28c77affa2577550ca806c8c67c133004332d91641767b199bdc2d8bd9a"
   }
  },
- "files_sha256": "457b23dc6daff739dd3c91a9787c4b169f28f841c0f33cd4e7a76e18425c5a48",
+ "files_sha256": "7ea16666245777f341df740210f91bce3d16c90420a3cdc0c4f8bef1acd83e4f",
  "notes": [
   "SW, VICTORY from I131-2-figures.webp",
   "SE is SW mirrored: the sheet has no view that turns to the right",
@@ -37,21 +37,21 @@
   ],
   "height_spread": 0.0,
   "facing": {
-   "SE/SW": 0.54,
-   "E/W": 0.369,
-   "NE/NW": 0.097
+   "SE/SW": 0.538,
+   "E/W": 0.355,
+   "NE/NW": 0.084
   },
   "head_share": 0.322,
   "run_height_spread": 0.033,
   "legs_change": [
-   0.796,
+   0.794,
    0.0,
-   0.69,
-   0.739,
-   0.796,
+   0.68,
+   0.721,
+   0.794,
    0.0,
-   0.69,
-   0.739
+   0.68,
+   0.721
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -62,13 +62,13 @@
   },
   "colour_strength": 0.26,
   "accent_share": 1.0,
-  "darkest_tenth": 0.064,
+  "darkest_tenth": 0.063,
   "bytes": {
-   "run": 23316,
-   "se": 10878,
-   "turn": 56852,
-   "victory": 58036,
-   "run-large": 84480
+   "run": 22932,
+   "se": 10850,
+   "turn": 57636,
+   "victory": 58596,
+   "run-large": 82716
   }
  },
  "faults": [
@@ -78,68 +78,68 @@
   "1.1": {
    "how": "tool",
    "asks": "head 38 to 43% of the height, tall hats and horns not counted",
-   "result": "pass",
-   "note": "the crown misleads the measure; by eye about 40% without it (looked at 2026-12-26)"
+   "result": "open",
+   "note": "measured 32% at the slimmest row; a hat, hood or mane can mislead it"
   },
   "1.2": {
    "how": "eye",
    "asks": "one unmistakable head shape; the role is named from its black outline alone",
-   "result": "pass",
-   "note": "crown and pointed ears (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "1.3": {
    "how": "eye",
    "asks": "hair short, tucked or in low clumps",
-   "result": "pass",
-   "note": "short swept hair (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "1.4": {
    "how": "eye",
    "asks": "one choice of eyes, the same from every angle",
-   "result": "pass",
-   "note": "red eyes under dark brows (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "1.5": {
    "how": "eye",
    "asks": "ears and horns at the same places on SE and SW, clean overlap on W and E",
-   "result": "pass",
-   "note": "crown and ears sit the same on SE and SW (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.1": {
    "how": "eye",
    "asks": "one clear main garment in 2 to 3 tones",
-   "result": "pass",
-   "note": "black coat, red cape lining (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.2": {
    "how": "eye",
    "asks": "shoulders and collar clear of the head's outline",
-   "result": "pass",
-   "note": "the head stays clear of the shoulders (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.3": {
    "how": "eye",
    "asks": "limbs short and chunky; hands and feet readable",
-   "result": "pass",
-   "note": "pale hands and boots readable (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "2.4": {
    "how": "eye",
    "asks": "wide, planted stance; the feet's line is measured under 4.3",
-   "result": "pass",
-   "note": "both feet planted (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "3.1": {
    "how": "eye",
    "asks": "one main item that widens the outline, there in all six directions",
-   "result": "pass",
-   "note": "red-gem staff in all six views, in victory and in the run (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "3.2": {
    "how": "eye",
    "asks": "small gear compact, no clutter",
-   "result": "pass",
-   "note": "belt and jabot only (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "3.3": {
    "how": "tool",
@@ -150,20 +150,20 @@
   "3.4": {
    "how": "eye",
    "asks": "crisp charcoal outline, light from the upper front",
-   "result": "pass",
-   "note": "dark ink line, light from above (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "4.1": {
    "how": "tool",
    "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
-   "result": "fail",
-   "note": "SE is SW mirrored (looked at 2026-12-26)"
+   "result": "pass",
+   "note": "mirror test {'SE/SW': 0.538, 'E/W': 0.355, 'NE/NW': 0.084}"
   },
   "4.2": {
    "how": "eye",
    "asks": "the item changes hand and depth logically",
-   "result": "pass",
-   "note": "the staff changes hands on SE only (mirrored) (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   },
   "4.3": {
    "how": "tool",
@@ -174,14 +174,14 @@
   "4.4": {
    "how": "tool",
    "asks": "darkest tone as in finished roles; look at outline and readability too",
-   "result": "pass",
-   "note": "readable by face and gem (looked at 2026-12-26)"
+   "result": "open",
+   "note": "darkest tenth 0.063 (Virgo's samples 0.05 to 0.09)"
   },
   "run": {
    "how": "eye",
    "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
-   "result": "fail",
-   "note": "three painted poses, one held twice (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   }
  }
 }

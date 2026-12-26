@@ -20,5 +20,12 @@
   0
  ],
  "why": "plant (4), pass (3), step through (7), stretch (1), twice a cycle; 8 carries a tool's mark, 2, 5 and 6 repeat others. W082-8-figures.png is his sheet without the labels: SE, NW and E are SW, NE and W mirrored; the boot tip the label hides on the victory figure comes from SW",
- "smoke": true
+ "smoke": true,
+ "again": {
+  "file": "W082-portrait.webp",
+  "views": [
+   "SW"
+  ]
+ },
+ "SE": "mirrored"
 }
