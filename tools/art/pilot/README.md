@@ -1,19 +1,19 @@
 # Pilot tools: a character at 35 degrees, from guide to clip
 
-For WI-20261226-01. Run everything from the repository's root. `PY` is `.venv-art/bin/python`; Blender draws only the pose doll.
+For WI-20261226-01. Run everything from the repository's root. `PY` is `.venv-art/bin/python`; Blender draws only the pose body: one skeleton with a female and a male body on it.
 
 ## Make the guides for a role
 
-1. Draw the doll (once; the same pictures serve every role that fits it):
+1. Draw the body (once for `female`, once for `male`; the fists and heads of both are at the same places):
 
    ```bash
-   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/pilot/doll.py -- art/work/pilot/doll
+   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/pilot/doll.py -- art/work/pilot/female female all
    ```
 
 2. Make the 16 guides and texts. The last text names the items that are left out of the painting:
 
    ```bash
-   .venv-art/bin/python tools/art/pilot/guides.py art/work/pilot/doll docs/discovery/werewolf-chase/wi-20261225-03/reference/sheets docs/delivery/WI-20261226-01/paint/V001 V001 "Seer" "No staff: it is added later."
+   .venv-art/bin/python tools/art/pilot/guides.py art/work/pilot/female docs/discovery/werewolf-chase/wi-20261225-03/reference/sheets docs/delivery/WI-20261226-01/paint/V001 V001 "Seer" "No staff: it is added later."
    ```
 
    `design.webp` is cut from `<role>-equipment.webp` and `<role>.webp` in the sheets folder, at the places they have for V002. Look at it. For a role with other pictures, make `design.webp` by hand: the approved figure large, with its side and its back.
@@ -35,10 +35,17 @@ The cutter prints `REFUSED` with the reason when a sheet has not 8 separate figu
 Its poses are in `doll_shapes.py`. Draw it again, then teach the cutter its new measures, and make the guides of unpainted sheets again. Sheets that are already painted keep their old poses, so do not change the doll after a role is started.
 
 ```bash
-.venv-art/bin/python tools/art/pilot/cut_moves.py --learn art/work/pilot/doll
+.venv-art/bin/python tools/art/pilot/cut_moves.py --learn art/work/pilot/female
 ```
+
+## The skeleton and the rig
+
+| Wanted | Command |
+|---|---|
+| The labelled skeleton sheet | draw `bones`, `female` and `male` with `sheet` instead of `all`, then `PY tools/art/pilot/skeleton_sheet.py BONES FEMALE MALE OUT.png` |
+| The rig as a Blender file, with handles for hands and feet | `Blender -b --factory-startup -P tools/art/pilot/rig_file.py -- OUT.blend` (`--self-test` checks it) |
 
 ## Limits
 
 - The Bloodhound (V012) and the Guardian Angel (V020) need dolls of their own; they do not exist yet.
-- Every tool but `doll.py` and `doll_shapes.py` has `--self-test`.
+- `doll.py`, `doll_shapes.py` and `skeleton_sheet.py` have no self-test: look at what they draw.

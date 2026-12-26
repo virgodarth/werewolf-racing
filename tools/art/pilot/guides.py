@@ -20,7 +20,7 @@ RULES
 - CAMERA: 35 degrees from above, the same in all 8, as in picture 2. The top of the head and the shoulders can be seen a little.
 - Same character, same size and same colours in all 8. Heads on one line in each row, feet as in picture 2.
 - BOTH HANDS ARE CLOSED EMPTY FISTS. <items>
-- Orange limbs in picture 2 are the RIGHT arm and leg, blue ones the LEFT. Do not paint these colours and do not copy the doll.
+- In picture 2 the orange cuff and sock are on the RIGHT arm and leg, the blue ones on the LEFT. Do not paint them. Do not copy the bald figure, its face or its clothes.
 - A wide empty gap round every figure. Both feet fully visible.
 - No words, no labels, no numbers, no arrows.
 - Background: one flat pure magenta, #FF00FF. No glow, smoke, ground, shadow or frame.
@@ -41,9 +41,9 @@ def make(doll: Path, out: Path, role: str, name: str, hands: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     sheet(doll, [f"stand1-{d}" for d in ("S", "SE", "E", "NE", "N", "NW", "W", "SW")], out / "00-turnaround-guide.webp")
     (out / "00-turnaround.txt").write_text(f"""Picture 1 is the character, {name}: same face, hair, clothes, colours and painted finish.
-Picture 2 shows only the 8 DIRECTIONS, the camera and the places. Do not copy the doll.
+Picture 2 shows only the 8 DIRECTIONS, the camera and the places. Do not copy the bald figure.
 
-Paint exactly 8 full-body figures of the character, standing calmly, in 2 rows of 4, turning like the doll in picture 2:
+Paint exactly 8 full-body figures of the character, standing calmly, in 2 rows of 4, turning like the bald figure in picture 2:
 Top row: 1. to the viewer  2. front right  3. right side  4. back right
 Bottom row: 5. straight from behind  6. back left  7. left side  8. front left
 {rules}""", encoding="utf-8")
@@ -55,7 +55,7 @@ Bottom row: 5. straight from behind  6. back left  7. left side  8. front left
             stem = f"{n:02}-{move}-{where.lower()}"
             sheet(doll, names, out / f"{stem}-guide.webp")
             (out / f"{stem}.txt").write_text(f"""Picture 1 is the character, {name}, seen from 8 sides at the right camera angle: same face, hair, clothes, colours and painted finish.
-Picture 2 shows only the 8 POSES, the camera and the places. Do not copy the doll.
+Picture 2 shows only the 8 POSES, the camera and the places. Do not copy the bald figure.
 
 Paint exactly 8 full-body figures of the character in 2 rows of 4, all facing {WAYS[where]}.
 The 8 figures are {STEPS[move]}. Copy the legs and arms of each figure from picture 2, in the same order. Hair, cape and cloth move softly with the body.

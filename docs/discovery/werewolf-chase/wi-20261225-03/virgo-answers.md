@@ -278,3 +278,7 @@ Asked "Is this summary what we agreed?" about `pipeline-summary.md`, Virgo answe
 Asked "Accept the pilot plan, with SW, W and NW mirrored?", Virgo answered: "Accept the plan" (2026-12-26). It accepts the Brief of WI-20261226-01 version 1 with ADR-017 and extends his mirror rule to SW for the pilot. No game change, no merge.
 
 Virgo sent "Modular character assembly pipeline - Seer (V002)" (`reference/sheets/V002-assembly.webp`: skeleton, two base bodies, hair and eyes, full equipment). Asked "What should I do with your assembly picture?" (use it as a guide, or build real layers), he answered: "Use it as a guide" (2026-12-26). The base bodies guide the painting of new outfits; the blink goes into idle and the glowing eyes into cast. The accepted plan is unchanged.
+
+"redesign skeleton / then female and male" (2026-12-26): the pose doll is built again on a skeleton with the joints of his assembly picture, as a female and a male body in his proportions. Still a painting guide only.
+
+"design base skeleton & rig" (2026-12-26, while the bodies were being made): the skeleton and its rig are the first deliverable, then the female and the male body.
