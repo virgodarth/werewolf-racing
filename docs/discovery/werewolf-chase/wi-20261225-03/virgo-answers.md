@@ -241,3 +241,5 @@ Asked "Replace the five characters in the game with the improved versions?", Vir
 Asked "Change the next 20 texts to an empty hand and a separate item drawing?", Virgo answered: "Yes, change them" (2026-12-26). Each character is painted with empty, closed hands; its item is painted once beside it in the first picture and put into the hand by `equip.py`.
 
 "Aura Seer (V002): 1. Picture 1: base char with equipments 2. actions 3. 8 frame for running", three pictures (`reference/sheets/V002*`) and a table of equipment slots (head to feet, weapons, accessories, pack). All eight directions of the sheet are right. A new design (a silver-haired seer with a star hood) where the catalogue figure is a bald monk; used as sent, not approved. Her staff, astrolabe, dowsing rod and lantern are in the item library.
+
+Asked "Approve the Aura Seer as shown?", Virgo answered: "Yes, approve her" (2026-12-26). He had been told that the soles in NE, E and victory come from his other figures. It approves V002 only, and no merge into main.

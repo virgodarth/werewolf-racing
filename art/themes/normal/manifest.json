@@ -8,9 +8,9 @@
  },
  {
   "role_id": "V002",
-  "source": "style-catalogue.webp row 1, place 2",
-  "status": "stand-in",
-  "sha256": "0f5b5ddaa8aa793874c5dc4f40635148603da1323d749c07f22f92db3fcad45e",
+  "source": "style-catalogue.webp row 1, place 2; sheet V002-8-figures.png",
+  "status": "approved",
+  "sha256": "8ee6f29bdef8ad630ff39a4ba809881cd904abe7b778ade98efd2f62ee473325",
   "open_points": ""
  },
  {
