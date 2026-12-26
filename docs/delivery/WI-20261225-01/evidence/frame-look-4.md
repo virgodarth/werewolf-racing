@@ -1,8 +1,12 @@
 # Frame look, board 4
 
-Three rounds on 2026-12-26, by fresh agents that did not draw the sets. Each viewed all 40 frames of a character at 4 times its pixel size beside the original, and enlarged the frames it doubted. Rounds 1 and 2 covered all 31; round 3 the three characters changed after round 2. The last look at each character came after its last change and called none of them a fault. Still frames only: nobody judged playback.
+**Result: no fault is left on the 31 characters.** 14 are clean and 17 have open points.
 
-The 11 parcels are all in the back hand, because the front hand holds the character's own prop. Each is put away for one frame of celebrate (frame 4), where the raised far hand would hold it in front of the face.
+**Verdicts.** "Clean": the last reader found nothing to name. "Open point": a small point, or one that comes from the character's own pose; it was left as it is and is described in the last column. Who: "readers" are fresh agents that did not draw the sets.
+
+**Method.** Three rounds on 2026-12-26. Readers viewed all 40 frames of a character at 4 times its pixel size beside the original, and enlarged the frames they doubted. Rounds 1 and 2 covered all 31; round 3 the three characters changed after round 2. The last look at each character came after its last change. Still frames only: nobody judged playback.
+
+The board has 11 parcels. "Parcel" means the bánh chưng or bánh tét a character holds. They are all in the back hand, because the front hand holds the character's own prop. Each is put away for one frame of celebrate (frame 4), where the raised far hand would hold it in front of the face.
 
 | ID | Last look | Verdict | Found earlier and fixed | Left open, for Virgo to see on the board |
 |---|---|---|---|---|

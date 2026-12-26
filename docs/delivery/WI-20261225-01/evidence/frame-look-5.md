@@ -1,8 +1,20 @@
 # Frame look, board 5
 
-Three rounds on 2026-12-26, by fresh agents that did not draw the sets. Each viewed all 40 frames of a character beside the original and enlarged the frames it doubted. Round 1 covered all 30 and called three of them a fault: V058, V063 and V075. Round 2 covered the 11 characters changed after it, round 3 V075, changed once more. The last look at each character came after its last change and called none of them a fault. Still frames only: nobody judged playback.
+**Result: no fault is left on the 30 characters.** 14 are clean and 16 have open points.
 
-Seven of the eight Tết hand items are in the free front hand. V052 holds his in the back hand; it is put away for one frame of celebrate (frame 4).
+**Verdicts.** "Clean": the last reader found nothing to name. "Open point": a small point, or one that comes from the character's own pose; it was left as it is and is described in the last column. Who: "readers" are fresh agents that did not draw the sets.
+
+"Parcel" means the bánh chưng or bánh tét a character holds. The board has eight Tết hand items:
+
+| Item | Characters |
+|---|---|
+| Bánh tét | V043, V047, V058, V063 |
+| Bánh chưng | V045, V052, V067 |
+| Lì xì | V071 |
+
+Seven of them are in the free front hand. V052 holds his in the back hand; it is put away for one frame of celebrate (frame 4).
+
+**Method.** Three rounds on 2026-12-26. Readers viewed all 40 frames of a character beside the original and enlarged the frames they doubted. Round 1 covered all 30 and called three of them a fault: V058, V063 and V075. Round 2 covered the 11 characters changed after it, round 3 V075, changed once more. The last look at each character came after its last change. Still frames only: nobody judged playback.
 
 | ID | Last look | Verdict | Found earlier and fixed | Left open, for Virgo to see on the board |
 |---|---|---|---|---|
@@ -10,7 +22,7 @@ Seven of the eight Tết hand items are in the free front hand. V052 holds his i
 | V042 | round 1 | clean | - | - |
 | V043 | round 1 | open point | the tie touched the coiled rope (removed) | victory, run 3-6: the gold star sits beside the red and gold lân trim and loses its shape |
 | V044 | round 1 | open point | the goat covered her heel in defeat (now a soft collar) | a one-pixel line of ankle comes and goes under the trousers |
-| V045 | round 1 | clean | - | the wrist band is hidden behind the parcel |
+| V045 | round 1 | open point | - | the wrist band is hidden behind the parcel |
 | V047 | round 1 | clean | the long mail covered his jeans (now short plates) | - |
 | V048 | round 2 | open point | the knot's tail lay over the candle (now ties behind) | small pink specks of the collar on the striped chest |
 | V051 | round 2 | clean | a pale line flickered above the collar | - |
@@ -21,8 +33,8 @@ Seven of the eight Tết hand items are in the free front hand. V052 holds his i
 | V058 | round 2 | clean | the sleeve hid the hand that holds the bánh tét (now a short sleeve) | - |
 | V059 | round 1 | open point | - | the mấn covers most of the white hair and reads as a teal cap; defeat 3-8: the ties crowd the hourglass |
 | V060 | round 1 | clean | - | - |
-| V061 | round 2 | open point | a pig pushed him out of the cell (removed); white scraps at the knees | the red knot reads as a ring; defeat 3-8: knot and loaf crowd together |
-| V062 | round 2 | clean | - | the skirt is mostly cream pleats, where hers was green |
+| V061 | round 2 | open point | a pig pushed him out of the cell (removed); white scraps at the knees | the red knot reads as a ring; defeat 3-8: the knot and the loaf of bread, his own prop, crowd together |
+| V062 | round 2 | open point | - | the skirt is mostly cream pleats, where hers was green |
 | V063 | round 2 | clean | a cream collar covered his dark red scarf | - |
 | V064 | round 1 | clean | - | - |
 | V065 | round 1 | open point | - | defeat 3-8: the glowing tip of the tongs is lost in the ties |

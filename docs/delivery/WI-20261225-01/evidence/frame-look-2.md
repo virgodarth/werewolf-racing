@@ -1,8 +1,14 @@
 # Frame look, board 2
 
-Six rounds on 2026-12-26, by fresh agents that did not draw the sets. Each viewed all 40 frames of a character at 4 times its pixel size beside the original, and enlarged the frames it doubted. Rounds 1 to 3 covered all 45; rounds 4 to 6 only the characters changed after the round before. Still frames only: nobody judged playback. No round found an ear hidden or cut, or a tail lost, on any of the 45. The one covered eye (W115, round 1) was fixed.
+**Result: no fault is left on the 45 characters.** 25 are clean and 20 have open points.
+
+**Verdicts.** "Clean": the last reader found nothing to name. "Open point": a small point, or one that comes from the character's own pose; it was left as it is and is described in the last column. Who: "readers" are fresh agents that did not draw the sets.
+
+**Method.** Six rounds on 2026-12-26. Readers viewed all 40 frames of a character at 4 times its pixel size beside the original, and enlarged the frames they doubted. Rounds 1 to 3 covered all 45; rounds 4 to 6 only the characters changed after the round before. Still frames only: nobody judged playback. No round found an ear hidden or cut, or a tail lost, on any of the 45. The one covered eye (W115, round 1) was fixed.
 
 Readers also called the bánh chưng a first-aid box, and the goat a sheep or a chick. Those drawings are the ones approved with board 1, so they are unchanged here.
+
+"Parcel" means the bánh chưng or bánh tét a character holds.
 
 | ID | Last look | Verdict | Found earlier and fixed | Left open, for Virgo to see on the board |
 |---|---|---|---|---|

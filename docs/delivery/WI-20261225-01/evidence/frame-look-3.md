@@ -1,8 +1,14 @@
 # Frame look, board 3
 
-Four rounds on 2026-12-26, by fresh agents that did not draw the sets. Each viewed all 40 frames of a character at 4 times its pixel size beside the original, and enlarged the frames it doubted. Rounds 1 to 3 covered all 50; round 4 the nine characters changed after round 3. The last look at each character came after its last change and called none of them a fault. Still frames only: nobody judged playback.
+**Result: no fault is left on the 50 characters.** 19 are clean and 31 have open points.
+
+**Verdicts.** "Clean": the last reader found nothing to name. "Open point": a small point, or one that comes from the character's own pose; it was left as it is and is described in the last column. Who: "readers" are fresh agents that did not draw the sets.
+
+**Method.** Four rounds on 2026-12-26. Readers viewed all 40 frames of a character at 4 times its pixel size beside the original, and enlarged the frames they doubted. Rounds 1 to 3 covered all 50; round 4 the nine characters changed after round 3. The last look at each character came after its last change. Still frames only: nobody judged playback.
 
 No character on this board holds a flower branch, because on board 2 the arm often crossed it.
+
+"Parcel" means the bánh chưng or bánh tét a character holds.
 
 | ID | Last look | Verdict | Found earlier and fixed | Left open, for Virgo to see on the board |
 |---|---|---|---|---|

@@ -133,6 +133,9 @@ def roster() -> dict[str, dict]:
     return {r["id"]: r for r in json.loads(theme_gates.ROSTER.read_text(encoding="utf-8"))["roles"]}
 
 
+PILOT_JUDGED = ("I131", "I133", "I145", "I167", "N187", "V001", "V053", "W081")  # judged in the pilot, before the Brief counted its 52
+
+
 def matrix(ids: list[str], data: dict) -> str:
     names, rows, look, counts = roster(), [], [], {s: {"free": 0, "adapted": 0, "blocked": 0} for s in SLOTS}
     for rid in ids:
@@ -142,15 +145,36 @@ def matrix(ids: list[str], data: dict) -> str:
         if n := [s for s in SLOTS if m[s]["look"]]:
             look.append(f"{rid} ({', '.join(n)})")
         rows.append((rid, m))
+    by_eye = {rid: data.get("judged", {}).get(rid, {}) for rid in ids}
+    eyes = sorted(r for r in ids if by_eye[r])
     out = ["# Tết equipment compatibility matrix", "",
-           f"Written by `tools/art/tet_matrix.py` from the normal rigs. {len(ids)} roles, {sum(r in data.get("judged", {}) for r in ids)} with a slot judged by eye, "
-           f"{len(look)} with a slot still to look at.", "", "| Slot | Free | Adapted | Blocked | Bone |", "|---|---|---|---|---|"]
+           "This report shows which of the nine equipment slots each character has room for. The outfits were chosen from it, and "
+           "`tet_matrix.py --assign` refuses an item in a blocked slot.", "",
+           f"Written by `tools/art/tet_matrix.py` from the normal rigs. {len(ids)} roles, {len(eyes)} with a slot judged by eye, "
+           f"{len(look)} with a slot still to look at.", "",
+           "- **Free:** nothing of the character's own is in the way.",
+           "- **Adapted:** there is room, but only for an item changed to fit, such as cloth in place of a robe, or a parcel in the back hand.",
+           "- **Blocked:** a piece, prop, mount or feature of the character's own is there, so the slot stays empty.",
+           "- **Bone:** the moving part of the rig that carries the item. `_f` is the near side, `_b` the far side; `*` stands for both.", "",
+           "The table counts the characters in each state.", "",
+           "| Slot | Free | Adapted | Blocked | Bone |", "|---|---|---|---|---|"]
     out += [f"| {s} | {counts[s]['free']} | {counts[s]['adapted']} | {counts[s]['blocked']} | {ATTACH[s]} |" for s in SLOTS]
     if look:
         out += ["", "**Look by eye:** " + ", ".join(look) + "."]
     if len(ids) > 40:
-        out += ["", "| Role | " + " | ".join(SLOTS) + " |", "|---" * (len(SLOTS) + 1) + "|"]
-        out += [f"| {rid} {_name(names[rid])} | " + " | ".join(m[s]["status"] + (" (look)" if m[s]["look"] else "") for s in SLOTS) + " |" for rid, m in rows]
+        if eyes:
+            pilot = [r for r in eyes if r in PILOT_JUDGED]
+            out += ["", "## Judged by eye", "",
+                    "The tool decides from the rig and its description. Where that was too thin, or wrong, the art agent judged the slot by eye instead: "
+                    f"{len(eyes)} characters, {sum(len(by_eye[r]) for r in eyes)} slots, all from the `judged` list in `art/themes/tet/outfits.json`.", ""]
+            if pilot:
+                out += [f"The Brief speaks of {len(eyes) - len(pilot)} open cases. It did not count the {len(pilot)} characters already judged in the pilot: "
+                        f"{', '.join(pilot)}. {len(eyes) - len(pilot)} + {len(pilot)} = {len(eyes)}.", ""]
+            out += ["| Role | Slot | State | Reason, and what the tool had said |", "|---|---|---|---|"]
+            m_of = dict(rows)
+            out += [f"| {rid} {_name(names[rid])} | {s} | {m_of[rid][s]['status']} | {m_of[rid][s]['why']} |" for rid in eyes for s in SLOTS if s in by_eye[rid]]
+        out += ["", "## All characters", "", "**(eye)** marks a slot judged by eye; its reason is in the table above.", "", "| Role | " + " | ".join(SLOTS) + " |", "|---" * (len(SLOTS) + 1) + "|"]
+        out += [f"| {rid} {_name(names[rid])} | " + " | ".join(m[s]["status"] + (" (look)" if m[s]["look"] else " (eye)" if s in by_eye[rid] else "") for s in SLOTS) + " |" for rid, m in rows]
         return "\n".join(out) + "\n"
     for rid, m in rows:
         worn = data["roles"].get(rid, {})
@@ -248,6 +272,9 @@ def self_test() -> int:
     expect("a leader's mount blocks the pet (W081)", st("W081", "pet") == "blocked")
     expect("a sheet over the head asks for a look (I167)", classify("I167")["outfit"]["look"])
     expect("a bare slim role is free (V047)", st("V047", "outfit") == st("V047", "hand") == "free")
+    text, n = matrix(sorted(roster()), data), sum(len(v) for v in data["judged"].values())
+    expect(f"the matrix marks each of the {n} slots judged by eye and gives its reason", text.count(" (eye) ") == n
+           and all(why in text for v in data["judged"].values() for _, why in v.values()))
     a = json.dumps(assign(data), ensure_ascii=False)
     expect("the assignment is the same twice", a == json.dumps(assign(tet_rig.load()), ensure_ascii=False))
 
