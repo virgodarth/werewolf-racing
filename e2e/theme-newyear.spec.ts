@@ -210,9 +210,13 @@ for (const clock of [30, 60]) test(`course: a ${clock} s race through the market
     expect(seen[0]!, `the pass at ${from} ms starts`).toBeLessThan(from + 500);
     expect(seen.at(-1)!, `the pass at ${from} ms ends`).toBeGreaterThan(Math.min(from + 9_500, f.at(-1)!.e - 500));
   }
-  // the finish show only in the last setting; the burst once the first runner is home
+  // WI-20261224-01 FR-312: fireworks from 5% of the course on (before it, only in the last setting), at most 4 at a time;
+  // the finale (8 at most) and the burst's clock once the first runner is home
   expect(f.filter((x) => x.fw > 0).length).toBeGreaterThan(50);
-  expect(f.filter((x) => x.fw > 0 && x.at < 0.8)).toEqual([]);
+  expect(f.filter((x) => x.fw > 0 && x.at < 0.05)).toEqual([]);
+  expect(f.filter((x) => x.fw > 0 && x.at < 0.8).length).toBeGreaterThan(50);
+  expect(Math.max(...f.filter((x) => x.burst === null).map((x) => x.fw))).toBeLessThanOrEqual(4);
+  expect(Math.max(...f.map((x) => x.fw))).toBeLessThanOrEqual(8);
   expect(f.at(-1)!.burst, 'the finish burst fired').not.toBeNull();
 });
 
@@ -234,7 +238,8 @@ test('lion-fallback: with S1 failed the lion dance is drawn over the Normal scen
     else lionX = lion!.x;
     const box = (await page.locator('#arena canvas').boundingBox())!;
     const k = box.width / 1280;
-    const clip = (x: number) => ({ x: box.x + x * k, y: box.y + 132 * k, width: 76 * k, height: 36 * k });
+    // the troupe's own 40 px above its feet at y 205.3 (market.ts LION), at the lowered horizon
+    const clip = (x: number) => ({ x: box.x + x * k, y: box.y + 166 * k, width: 76 * k, height: 38 * k });
     shots.push(await page.screenshot({ clip: clip(lionX + 2) }), await page.screenshot({ clip: clip(lionX + 200) }));
   }
   expect(lionX).toBeGreaterThan(0);
@@ -900,7 +905,7 @@ test.describe('greeting', () => {
     for (const t of await chips.filter({ visible: true }).allTextContents()) expect(t).toBe('Chúc Mừng Năm Mới');
   });
 
-  test('greeting: Setup under New Year shows the greeting line in ny.ivory with its right edge at x 1248 (VI), no theme words', async ({ page }) => {
+  test('greeting: Setup under New Year shows the greeting line in ny.ivory with its right edge at x 1248 (VI), and the Tết title', async ({ page }) => {
     await openApp(page, { today: '2027-01-10' });
     const line = page.locator('[data-screen=setup]').getByTestId('greeting-line');
     await expect(line).toHaveText('Chúc Mừng Năm Mới');
@@ -913,7 +918,7 @@ test.describe('greeting', () => {
     expect(m.parent).toBe(1280);
     expect(m.right).toBe(1248);
     // VI/EN sits in the race screen's top bar only (A-382); the EN chip text is checked in the arena case above
-    await expect(page.locator('[data-screen=setup]').getByRole('heading', { level: 1 })).not.toHaveText(/Năm Mới|New Year/); // wording null
+    await expect(page.locator('[data-screen=setup]').getByRole('heading', { level: 1 })).toHaveText('Thiết lập cuộc đua ngày Tết'); // WI-20261224-01 FR-334
     await evidence(page, 'setup-newyear-greeting-vi');
   });
 });

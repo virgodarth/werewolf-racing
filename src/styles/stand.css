@@ -93,11 +93,12 @@
   height: auto;
   background: none;
   position: static;
-  font: 800 24px/1 var(--font-display);
+  font: 800 24px/1.1 var(--font-display);
 }
 [data-on-stand] .podium-step.p1 .podium-no {
   width: 50px;
   height: 50px;
+  font-size: 38px;
   line-height: 44px;
   border-color: #c8323a;
   background: var(--color-plate);
@@ -105,14 +106,14 @@
 }
 [data-on-stand] .podium-step.p1 .podium-name {
   font-size: 35px;
-  line-height: 1.02;
+  line-height: 1.06;
 }
 [data-on-stand] .podium-step.p1.long {
   line-height: 1.12;
 }
 [data-on-stand] .podium-step.p1.long .podium-name {
   font-size: 29px;
-  line-height: 1;
+  line-height: 1.04;
 }
 [data-on-stand] .podium-step.p1.long .podium-no {
   width: 42px;

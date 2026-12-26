@@ -54,12 +54,14 @@ const RECORD = join(process.cwd(), 'docs/delivery/WI-20261223-01/normal-screen-h
  */
 test.use({ launchOptions: { args: STABLE_RASTER } });
 
+// WI-20261224-01 (R-025, Virgo: "All three themes"): the Podium has its own stand now, so this record holds with it off
 test('normal: setup, podium and results under Normal hash as recorded, VI and EN (reduced motion, 1920x1080)', async ({ page }) => {
   test.setTimeout(900_000);
-  const got = { ...(await screenHashes(page, 'vi')), ...(await screenHashes(page, 'en')) };
+  const STAND_OFF = '?seed=7&parts=-victoryStand';
+  const got = { ...(await screenHashes(page, 'vi', STAND_OFF)), ...(await screenHashes(page, 'en', STAND_OFF)) };
   if (process.env.SCREEN_HASH_RECORD) {
     // A-611: a second full run must agree before anything is recorded
-    const again = { ...(await screenHashes(page, 'vi')), ...(await screenHashes(page, 'en')) };
+    const again = { ...(await screenHashes(page, 'vi', STAND_OFF)), ...(await screenHashes(page, 'en', STAND_OFF)) };
     expect(again, 'two captures of the record agree').toEqual(got);
     writeFileSync(RECORD, `${JSON.stringify({ ...got, masks: MASKS.join(', ') || 'none' }, null, 2)}\n`);
     return;
