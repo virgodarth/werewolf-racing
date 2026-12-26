@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strings } from '../src/app/strings';
 import { themeById } from '../src/styles/themes';
-import { buttonNamed, evidence, fillSetup, flowIs, langFromStartLine, names, openApp, raceToPodium, screen, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
+import { buttonNamed, controlMisses, evidence, fillSetup, flowIs, langFromStartLine, names, namesDistinct, noSideScroll, openApp, raceToPodium, screen, startButton, stateIs, toLineButton, toReady, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 import { sha256 } from './scene-hash';
 import { MASKS, screenHashes, STABLE_RASTER } from './screen-hash';
@@ -32,15 +32,6 @@ async function reach(page: Page, kind: Kind, lang: Lang = 'vi', query = '?seed=7
     await buttonNamed(page, 'final').click();
     await flowIs(page, 'Results');
   }
-}
-
-/** On one screen: 0 pairs of visible buttons share an accessible name, and each name contains its visible text (NFR-94). */
-async function namesDistinct(page: Page, kind: Kind): Promise<void> {
-  const got = await screen(page, kind)
-    .getByRole('button')
-    .evaluateAll((bs) => bs.filter((b) => (b as HTMLElement).offsetParent !== null).map((b) => ({ acc: b.getAttribute('aria-label') ?? (b.textContent ?? '').trim(), vis: (b as HTMLElement).innerText.trim() })));
-  for (const b of got) expect(b.acc, 'accessible name contains the visible text').toContain(b.vis);
-  expect(new Set(got.map((b) => b.acc)).size, JSON.stringify(got)).toBe(got.length);
 }
 
 const RECORD = join(process.cwd(), 'docs/delivery/WI-20261223-01/normal-screen-hashes.json');
@@ -235,24 +226,6 @@ test('undress: ?parts= never turns a part on under Normal and writes nothing (A-
     expect(await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }))).toBe('{}{}');
   }
 });
-
-/** Every visible control's centre hits the control itself (NFR-95); returns the misses. */
-const controlMisses = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('button, input:not([type=hidden]), select, textarea, a[href], [role=radio]')]
-      .filter((e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0)
-      .filter((e) => {
-        const r = e.getBoundingClientRect();
-        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return !(hit && (hit === e || e.contains(hit) || (e.tagName === 'INPUT' && hit.tagName === 'LABEL')));
-      })
-      .map((e) => {
-        const r = e.getBoundingClientRect();
-        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-        return `${e.outerHTML.slice(0, 80)} under ${hit?.outerHTML.slice(0, 80) ?? 'nothing'}`;
-      }),
-  );
-const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 /** Walks setup (12 names), podium and results (or up to `until`) under the default theme, calling `at` on each. */
 async function eachScreen(page: Page, lang: Lang, at: (kind: Kind) => Promise<void>, query = '?seed=7', until: Kind = 'results'): Promise<void> {
