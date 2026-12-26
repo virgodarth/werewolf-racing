@@ -1,0 +1,86 @@
+{
+ "files": [
+  {
+   "file": "parts.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "56040ade26251f16f59891ea3319dfc426345936a2bcab2d3a7a3774be947d51",
+   "date": "2026-12-26",
+   "file_sha256": "f5d745a584d0321b8e1e2cb3ab037d85c90b7d2efada1c61073e051801540a5a",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "porch-tall.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "9a88aef5bf28ff40878c4077d40faf0123e666acf75f4eb373123a9e444e94d2",
+   "date": "2026-12-26",
+   "file_sha256": "2598eecbfcf632ddc079bbfdc20c74b7f141827694b98861f6c0ba5e6f6bdc93",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "porch-wide.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "bdaae3007fc3c2731d0da45afc4c1eea8b3e5b753e2bc619f392dca20855b9a9",
+   "date": "2026-12-26",
+   "file_sha256": "d59e52fc96f28ea4cfce5a820affeb0d557a154061d2b82bd824724dd9b08eb6",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "river-tall.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "87bb82c45d2ff682ce2383f8a26254e668a1bcf4641cc0eaf6096d70915424c7",
+   "date": "2026-12-26",
+   "file_sha256": "ba1a790742fabf41b2e3e1b7b84f2ad4f27d01ae95893f68d67f37d13a0bb3ff",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "river-wide.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "f3fea4d2a3987e58f482448c7bee732dbf081619cd26f492ce8bb8bc3a0f50db",
+   "date": "2026-12-26",
+   "file_sha256": "cf3a3ee40e6ee00af35985e1ce8d86f1fd281857460e08a595490ab247c9b44c",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "stalls.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "3ff0f905b5378fb1fdcc2cde4814137593c0fc3fdd0adb5b590a341371ae223c",
+   "date": "2026-12-26",
+   "file_sha256": "783495868118b7284a4f366f5bee46a3134dd4e50522d0ace6b1c4a5f4ae55c6",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "street-tall.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "5b5c4755f0f71c3f873dae580630d1003a333e234bd7188da2fc24c10b90d5a8",
+   "date": "2026-12-26",
+   "file_sha256": "d7efeb69e1cdbc78827a524413466f5e99dbb8d0f597b708796402ddb535b7ce",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced",
+   "also_uses": "bg/s1/far-sky.webp, far-roofs.webp and mid.webp, tinted (their own records are in bg/s1)"
+  },
+  {
+   "file": "street-wide.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group scenes",
+   "export_sha256": "5eb604e1b4e01131fd9f2e6df9ad8700d89ddfd2b48bc3310b0c8764ac199b71",
+   "date": "2026-12-26",
+   "file_sha256": "953b88dda4c8c88e46101243664c64355979c8adfb2cd059a14e5ae2cc5e8765",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced",
+   "also_uses": "bg/s1/far-sky.webp, far-roofs.webp and mid.webp, tinted (their own records are in bg/s1)"
+  }
+ ]
+}

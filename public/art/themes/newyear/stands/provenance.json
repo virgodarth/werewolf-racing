@@ -1,0 +1,34 @@
+{
+ "files": [
+  {
+   "file": "banhchung.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group stands",
+   "export_sha256": "16b782d8d2ef20baaa9a03832eb2cb5fbc5cd3c88798d5a7e85134f266d8aa28",
+   "date": "2026-12-26",
+   "file_sha256": "b04b59ff4d90e946915d827e0d0c1a0352504c6412e15ced046c9d2a542b0fcd",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "dinh.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group stands",
+   "export_sha256": "c069f85b78aa084eb2c08e322b9c24da9518d7acf2bc459f8aac858212e227cf",
+   "date": "2026-12-26",
+   "file_sha256": "f0692078aae3baea95d05ad3a1e50b7c83818903c583c615a2f0e34e00b01b96",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "lacquer.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group stands",
+   "export_sha256": "f4fdd81bce087068363695b69c89e48758077375f8867bcf7e55f4fde81a6112",
+   "date": "2026-12-26",
+   "file_sha256": "853f950680c08574db4bf8e0f9d5a98e99198d7273e96787e0acbb1f7538afe1",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  }
+ ]
+}

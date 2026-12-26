@@ -1,0 +1,24 @@
+{
+ "files": [
+  {
+   "file": "screens.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group ui",
+   "export_sha256": "3bff3a52bcffaf0c9410e9e559fb68e612d7e38dea348f727c2abd0a204a8964",
+   "date": "2026-12-26",
+   "file_sha256": "92dfaaa524b6d4f0ea4efd0e2e440967a945f582926e62cc7a70d66f3d6024b1",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "setup.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group ui",
+   "export_sha256": "7a88f8f090681d674ce7137882360f3374f80e1413fb85ae15124ccc11162365",
+   "date": "2026-12-26",
+   "file_sha256": "d21caeefc33adb1117ccdfd20fcd11ce02061db6a1e547aa761a78b736e5ca7d",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  }
+ ]
+}
