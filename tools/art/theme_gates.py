@@ -1037,6 +1037,17 @@ def expect(kind: str, dirs: list[Path], lists: dict[str, list[str]], gates: Path
     return [f"{i} no {kind} set and not dropped in gates.md" for i in lists[kind] if i not in have and i not in dropped]
 
 
+KIT_COMMIT = "d1a7972c60a90c91c1f5617682b107031b639212"  # on main: the last commit with every role still in its kit
+
+
+def kit_set(rid: str, dst: Path) -> None:
+    """For the self-tests: the kit's rig and anim as shipped, from git, because the theme folder now holds the outfit."""
+    dst.mkdir(parents=True)
+    for f in (f"{rid}.rig.svg", f"{rid}.anim.json"):
+        (dst / f).write_bytes(subprocess.run(["git", "show", f"{KIT_COMMIT}:public/art/themes/newyear/{rid}/{f}"],
+                                             cwd=REPO, capture_output=True, check=True).stdout)
+
+
 def self_test() -> int:
     global RIG_ANIMATE
     ok = True
@@ -1356,11 +1367,11 @@ def self_test() -> int:
             t("an accepted touch is for one role and part, up to its pixels", _accepted("W077", "face", 1) and not _accepted("W077", "face", 9)
               and not _accepted("W076", "face", 1))
             shutil.rmtree(po, ignore_errors=True)
-            shutil.copytree(REPO / "public/art/themes/newyear/I144", po / "I144")
+            kit_set("I144", po / "I144")
             e = check_occlusion(po, NY_KITS, ("celebrate",))
             t(f"a leader's cane that only its lân hides is noted, not failed {e}", e == [])
             shutil.rmtree(po)
-            shutil.copytree(REPO / "public/art/themes/newyear/V017", po / "V017")
+            kit_set("V017", po / "V017")
             e = check_occlusion(po, NY_KITS, ("run",))
             t(f"a leader's pendant lost to the rider's 0.75 size is noted, not failed {e}", e == [])
             v046 = "| V046 | none | nk-collar-red | none | none | torso translate(35 28) | 1.00 | none | - | none | 14.2 | spear | none |"
