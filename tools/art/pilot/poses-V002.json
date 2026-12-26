@@ -1,0 +1,3858 @@
+{
+"stand1-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+177.5
+],
+"right": [
+184.3,
+366.9
+],
+"left": [
+455.6,
+384.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"joints": {
+"head_socket": [
+320.0,
+169.8
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+273.3,
+285.3
+],
+"elbow_r": [
+228.4,
+329.8
+],
+"wrist_socket_r": [
+193.9,
+358.3
+],
+"hip_r": [
+294.7,
+381.4
+],
+"knee_r": [
+284.0,
+449.0
+],
+"ankle_r": [
+272.6,
+510.3
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+366.7,
+285.3
+],
+"elbow_l": [
+407.9,
+326.6
+],
+"wrist_socket_l": [
+445.3,
+371.7
+],
+"hip_l": [
+345.3,
+381.4
+],
+"knee_l": [
+356.0,
+449.0
+],
+"ankle_l": [
+367.4,
+510.3
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 481,
+"bottom": 552,
+"head_x": 320.0
+},
+"run1-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+216.6
+],
+"right": [
+193.8,
+403.0
+],
+"left": [
+428.6,
+381.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 469,
+"bottom": 579,
+"head_x": 319.5
+},
+"run2-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+323.7,
+204.8
+],
+"right": [
+189.2,
+388.2
+],
+"left": [
+428.0,
+385.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 454,
+"bottom": 552,
+"head_x": 324.0
+},
+"run3-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+325.2,
+203.5
+],
+"right": [
+187.4,
+385.4
+],
+"left": [
+428.1,
+402.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 422,
+"bottom": 519,
+"head_x": 325.0
+},
+"run4-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+323.7,
+201.4
+],
+"right": [
+189.2,
+384.9
+],
+"left": [
+433.2,
+399.6
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 443,
+"bottom": 538,
+"head_x": 324.0
+},
+"run5-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+216.6
+],
+"right": [
+193.8,
+403.0
+],
+"left": [
+439.3,
+405.7
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 469,
+"bottom": 579,
+"head_x": 319.5
+},
+"run6-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+316.3,
+204.8
+],
+"right": [
+198.8,
+393.6
+],
+"left": [
+440.1,
+392.5
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 454,
+"bottom": 552,
+"head_x": 315.0
+},
+"run7-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+314.8,
+203.5
+],
+"right": [
+200.9,
+393.0
+],
+"left": [
+435.0,
+388.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 423,
+"bottom": 520,
+"head_x": 314.0
+},
+"run8-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+316.3,
+201.4
+],
+"right": [
+198.8,
+390.2
+],
+"left": [
+429.7,
+372.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 443,
+"bottom": 538,
+"head_x": 315.0
+},
+"walk1-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+185.8
+],
+"right": [
+187.5,
+381.4
+],
+"left": [
+425.0,
+384.7
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 494,
+"bottom": 573,
+"head_x": 319.0
+},
+"walk2-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.7,
+181.0
+],
+"right": [
+185.1,
+375.7
+],
+"left": [
+424.9,
+387.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 487,
+"bottom": 561,
+"head_x": 320.0
+},
+"walk3-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+321.0,
+177.1
+],
+"right": [
+184.2,
+371.4
+],
+"left": [
+424.5,
+395.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 477,
+"bottom": 547,
+"head_x": 321.0
+},
+"walk4-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.7,
+177.0
+],
+"right": [
+185.1,
+371.7
+],
+"left": [
+425.6,
+401.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 491,
+"bottom": 561,
+"head_x": 320.0
+},
+"walk5-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+185.8
+],
+"right": [
+187.5,
+381.4
+],
+"left": [
+427.6,
+410.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 494,
+"bottom": 573,
+"head_x": 319.0
+},
+"walk6-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.3,
+181.0
+],
+"right": [
+190.1,
+377.4
+],
+"left": [
+428.0,
+402.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 487,
+"bottom": 561,
+"head_x": 319.0
+},
+"walk7-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.0,
+177.1
+],
+"right": [
+191.3,
+373.7
+],
+"left": [
+426.3,
+390.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 477,
+"bottom": 547,
+"head_x": 318.0
+},
+"walk8-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.3,
+177.0
+],
+"right": [
+190.1,
+373.4
+],
+"left": [
+425.0,
+380.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 491,
+"bottom": 561,
+"head_x": 319.0
+},
+"idle1-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+177.5
+],
+"right": [
+184.3,
+366.9
+],
+"left": [
+455.6,
+384.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 481,
+"bottom": 552,
+"head_x": 320.0
+},
+"idle2-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+169.9
+],
+"right": [
+184.0,
+352.6
+],
+"left": [
+459.9,
+378.7
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 488,
+"bottom": 552,
+"head_x": 319.5
+},
+"idle3-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+177.5
+],
+"right": [
+184.3,
+366.9
+],
+"left": [
+455.6,
+384.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 481,
+"bottom": 552,
+"head_x": 320.0
+},
+"idle4-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+188.6
+],
+"right": [
+185.3,
+381.3
+],
+"left": [
+450.6,
+387.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 470,
+"bottom": 552,
+"head_x": 319.0
+},
+"cast1-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+219.4
+],
+"right": [
+168.9,
+359.7
+],
+"left": [
+455.1,
+402.7
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 444,
+"bottom": 551,
+"head_x": 319.0
+},
+"cast2-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+183.0
+],
+"right": [
+199.2,
+324.9
+],
+"left": [
+455.6,
+357.8
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 476,
+"bottom": 552,
+"head_x": 319.0
+},
+"cast3-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+163.2
+],
+"right": [
+214.4,
+185.2
+],
+"left": [
+466.7,
+217.7
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 493,
+"bottom": 552,
+"head_x": 317.0
+},
+"cast4-S": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+167.5
+],
+"right": [
+202.7,
+206.6
+],
+"left": [
+473.7,
+239.8
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 490,
+"bottom": 552,
+"head_x": 318.0
+},
+"stand1-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+305.9,
+180.9
+],
+"right": [
+225.2,
+376.6
+],
+"left": [
+441.0,
+323.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"joints": {
+"head_socket": [
+304.4,
+173.5
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+287.0,
+304.2
+],
+"elbow_r": [
+237.9,
+334.6
+],
+"wrist_socket_r": [
+228.6,
+367.3
+],
+"hip_r": [
+302.1,
+391.7
+],
+"knee_r": [
+301.0,
+462.1
+],
+"ankle_r": [
+286.2,
+529.5
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+353.0,
+266.4
+],
+"elbow_l": [
+384.7,
+290.4
+],
+"wrist_socket_l": [
+429.4,
+315.9
+],
+"hip_l": [
+337.9,
+371.1
+],
+"knee_l": [
+351.9,
+432.9
+],
+"ankle_l": [
+353.2,
+491.1
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 491,
+"bottom": 567,
+"head_x": 297.0
+},
+"run1-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+336.4,
+212.7
+],
+"right": [
+279.0,
+424.7
+],
+"left": [
+399.4,
+337.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 448,
+"bottom": 555,
+"head_x": 327.0
+},
+"run2-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+338.9,
+199.4
+],
+"right": [
+266.2,
+408.6
+],
+"left": [
+413.4,
+337.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 441,
+"bottom": 535,
+"head_x": 331.0
+},
+"run3-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+340.0,
+197.5
+],
+"right": [
+261.0,
+405.2
+],
+"left": [
+440.7,
+347.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 423,
+"bottom": 515,
+"head_x": 332.0
+},
+"run4-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+338.9,
+196.1
+],
+"right": [
+266.2,
+405.2
+],
+"left": [
+464.7,
+338.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 454,
+"bottom": 545,
+"head_x": 330.0
+},
+"run5-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+336.4,
+212.7
+],
+"right": [
+279.0,
+424.7
+],
+"left": [
+472.0,
+341.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 471,
+"bottom": 578,
+"head_x": 327.0
+},
+"run6-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+333.8,
+202.4
+],
+"right": [
+292.1,
+416.0
+],
+"left": [
+461.7,
+330.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 463,
+"bottom": 560,
+"head_x": 323.0
+},
+"run7-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+332.7,
+201.7
+],
+"right": [
+297.5,
+415.6
+],
+"left": [
+435.0,
+333.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 439,
+"bottom": 536,
+"head_x": 321.0
+},
+"run8-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+333.8,
+199.0
+],
+"right": [
+292.1,
+412.7
+],
+"left": [
+407.3,
+325.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 429,
+"bottom": 523,
+"head_x": 323.0
+},
+"walk1-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.2,
+188.1
+],
+"right": [
+229.3,
+392.6
+],
+"left": [
+389.1,
+343.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 466,
+"bottom": 549,
+"head_x": 301.0
+},
+"walk2-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.7,
+183.0
+],
+"right": [
+222.6,
+385.8
+],
+"left": [
+397.5,
+344.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 464,
+"bottom": 542,
+"head_x": 302.0
+},
+"walk3-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.9,
+179.0
+],
+"right": [
+219.8,
+381.0
+],
+"left": [
+414.1,
+348.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 458,
+"bottom": 532,
+"head_x": 302.0
+},
+"walk4-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.7,
+179.0
+],
+"right": [
+222.6,
+381.8
+],
+"left": [
+429.5,
+350.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 489,
+"bottom": 563,
+"head_x": 302.0
+},
+"walk5-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.2,
+188.1
+],
+"right": [
+229.3,
+392.6
+],
+"left": [
+435.0,
+357.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 490,
+"bottom": 573,
+"head_x": 301.0
+},
+"walk6-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+309.7,
+183.6
+],
+"right": [
+236.2,
+389.5
+],
+"left": [
+427.4,
+351.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 487,
+"bottom": 566,
+"head_x": 300.0
+},
+"walk7-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+309.5,
+179.8
+],
+"right": [
+239.1,
+386.2
+],
+"left": [
+410.1,
+344.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 481,
+"bottom": 556,
+"head_x": 300.0
+},
+"walk8-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+309.7,
+179.5
+],
+"right": [
+236.2,
+385.5
+],
+"left": [
+393.9,
+337.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 467,
+"bottom": 542,
+"head_x": 300.0
+},
+"idle1-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+305.9,
+180.9
+],
+"right": [
+225.2,
+376.6
+],
+"left": [
+441.0,
+323.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 491,
+"bottom": 567,
+"head_x": 297.0
+},
+"idle2-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+293.9,
+176.1
+],
+"right": [
+228.0,
+366.2
+],
+"left": [
+450.0,
+314.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 495,
+"bottom": 567,
+"head_x": 286.0
+},
+"idle3-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+305.9,
+180.9
+],
+"right": [
+225.2,
+376.6
+],
+"left": [
+441.0,
+323.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 491,
+"bottom": 567,
+"head_x": 297.0
+},
+"idle4-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.0,
+188.8
+],
+"right": [
+219.3,
+386.3
+],
+"left": [
+430.4,
+330.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 484,
+"bottom": 567,
+"head_x": 309.0
+},
+"cast1-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+341.4,
+214.3
+],
+"right": [
+184.2,
+337.1
+],
+"left": [
+463.5,
+336.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 458,
+"bottom": 566,
+"head_x": 330.0
+},
+"cast2-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.4,
+185.3
+],
+"right": [
+284.3,
+355.1
+],
+"left": [
+479.3,
+287.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 487,
+"bottom": 567,
+"head_x": 301.0
+},
+"cast3-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+275.0,
+173.9
+],
+"right": [
+246.6,
+227.7
+],
+"left": [
+431.1,
+156.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 496,
+"bottom": 567,
+"head_x": 279.0
+},
+"cast4-SE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+284.9,
+175.8
+],
+"right": [
+252.9,
+250.4
+],
+"left": [
+447.3,
+173.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 495,
+"bottom": 567,
+"head_x": 286.0
+},
+"stand1-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+300.0,
+189.0
+],
+"right": [
+419.0,
+364.6
+],
+"left": [
+355.6,
+285.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"joints": {
+"head_socket": [
+298.0,
+182.4
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+320.0,
+312.1
+],
+"elbow_r": [
+358.7,
+358.3
+],
+"wrist_socket_r": [
+405.9,
+362.5
+],
+"hip_r": [
+320.0,
+395.9
+],
+"knee_r": [
+329.1,
+464.4
+],
+"ankle_r": [
+319.6,
+537.7
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+320.0,
+258.5
+],
+"elbow_l": [
+323.5,
+274.2
+],
+"wrist_socket_l": [
+349.4,
+283.0
+],
+"hip_l": [
+320.0,
+366.9
+],
+"knee_l": [
+329.1,
+423.1
+],
+"ankle_l": [
+319.6,
+483.3
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 479,
+"bottom": 567,
+"head_x": 279.0
+},
+"run1-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.2,
+203.3
+],
+"right": [
+451.6,
+373.6
+],
+"left": [
+323.7,
+317.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 428,
+"bottom": 530,
+"head_x": 321.0
+},
+"run2-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.1,
+189.4
+],
+"right": [
+444.9,
+367.3
+],
+"left": [
+344.1,
+309.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 434,
+"bottom": 521,
+"head_x": 321.0
+},
+"run3-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.1,
+187.3
+],
+"right": [
+441.9,
+368.1
+],
+"left": [
+382.6,
+304.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 438,
+"bottom": 523,
+"head_x": 322.0
+},
+"run4-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.1,
+186.1
+],
+"right": [
+444.9,
+363.9
+],
+"left": [
+411.4,
+282.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 457,
+"bottom": 541,
+"head_x": 321.0
+},
+"run5-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.2,
+203.3
+],
+"right": [
+451.6,
+373.6
+],
+"left": [
+415.7,
+282.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 451,
+"bottom": 553,
+"head_x": 321.0
+},
+"run6-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.1,
+193.7
+],
+"right": [
+457.7,
+356.0
+],
+"left": [
+400.4,
+277.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 463,
+"bottom": 555,
+"head_x": 321.0
+},
+"run7-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.1,
+193.2
+],
+"right": [
+460.0,
+352.3
+],
+"left": [
+367.7,
+294.7
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 461,
+"bottom": 553,
+"head_x": 322.0
+},
+"run8-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+343.1,
+190.3
+],
+"right": [
+457.7,
+352.7
+],
+"left": [
+333.8,
+301.4
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 448,
+"bottom": 537,
+"head_x": 321.0
+},
+"walk1-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+193.7
+],
+"right": [
+424.5,
+375.2
+],
+"left": [
+312.7,
+328.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 462,
+"bottom": 554,
+"head_x": 285.0
+},
+"walk2-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+188.5
+],
+"right": [
+420.3,
+374.9
+],
+"left": [
+324.7,
+324.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 452,
+"bottom": 539,
+"head_x": 285.0
+},
+"walk3-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+184.5
+],
+"right": [
+418.5,
+372.8
+],
+"left": [
+348.5,
+319.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 465,
+"bottom": 548,
+"head_x": 285.0
+},
+"walk4-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+184.5
+],
+"right": [
+420.3,
+370.9
+],
+"left": [
+369.2,
+312.7
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 465,
+"bottom": 548,
+"head_x": 285.0
+},
+"walk5-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+193.7
+],
+"right": [
+424.5,
+375.2
+],
+"left": [
+375.1,
+316.9
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 459,
+"bottom": 551,
+"head_x": 285.0
+},
+"walk6-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+189.3
+],
+"right": [
+428.5,
+365.8
+],
+"left": [
+363.9,
+315.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 468,
+"bottom": 556,
+"head_x": 285.0
+},
+"walk7-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+185.6
+],
+"right": [
+430.1,
+359.9
+],
+"left": [
+341.1,
+317.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 470,
+"bottom": 555,
+"head_x": 285.0
+},
+"walk8-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.2,
+185.3
+],
+"right": [
+428.5,
+361.7
+],
+"left": [
+319.5,
+320.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 470,
+"bottom": 554,
+"head_x": 285.0
+},
+"idle1-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+300.0,
+189.0
+],
+"right": [
+419.0,
+364.6
+],
+"left": [
+355.6,
+285.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 479,
+"bottom": 567,
+"head_x": 279.0
+},
+"idle2-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+283.1,
+191.1
+],
+"right": [
+414.4,
+348.2
+],
+"left": [
+364.0,
+273.2
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 476,
+"bottom": 567,
+"head_x": 263.0
+},
+"idle3-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+300.0,
+189.0
+],
+"right": [
+419.0,
+364.6
+],
+"left": [
+355.6,
+285.8
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 479,
+"bottom": 567,
+"head_x": 279.0
+},
+"idle4-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+318.6,
+189.4
+],
+"right": [
+420.3,
+384.3
+],
+"left": [
+345.5,
+298.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 480,
+"bottom": 567,
+"head_x": 298.0
+},
+"cast1-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+350.3,
+202.0
+],
+"right": [
+365.0,
+438.2
+],
+"left": [
+387.8,
+286.3
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 467,
+"bottom": 566,
+"head_x": 331.0
+},
+"cast2-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+306.4,
+190.8
+],
+"right": [
+410.1,
+304.9
+],
+"left": [
+409.7,
+228.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 478,
+"bottom": 567,
+"head_x": 286.0
+},
+"cast3-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+256.3,
+199.7
+],
+"right": [
+321.8,
+244.7
+],
+"left": [
+330.4,
+127.6
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 466,
+"bottom": 567,
+"head_x": 249.0
+},
+"cast4-E": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+270.3,
+196.0
+],
+"right": [
+342.4,
+261.0
+],
+"left": [
+346.3,
+136.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 470,
+"bottom": 567,
+"head_x": 259.0
+},
+"stand1-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+305.9,
+197.1
+],
+"right": [
+474.5,
+340.7
+],
+"left": [
+249.3,
+294.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"joints": {
+"head_socket": [
+304.4,
+191.4
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+353.0,
+304.2
+],
+"elbow_r": [
+400.9,
+344.7
+],
+"wrist_socket_r": [
+458.7,
+340.8
+],
+"hip_r": [
+337.9,
+391.7
+],
+"knee_r": [
+351.9,
+454.7
+],
+"ankle_r": [
+353.2,
+529.8
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+287.0,
+266.4
+],
+"elbow_l": [
+260.3,
+287.5
+],
+"wrist_socket_l": [
+252.2,
+292.1
+],
+"hip_l": [
+302.1,
+371.1
+],
+"knee_l": [
+301.0,
+425.5
+],
+"ankle_l": [
+286.2,
+491.4
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 455,
+"bottom": 557,
+"head_x": 296.0
+},
+"run1-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+336.4,
+193.9
+],
+"right": [
+494.5,
+336.2
+],
+"left": [
+245.9,
+334.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 460,
+"bottom": 558,
+"head_x": 327.0
+},
+"run2-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+333.8,
+180.7
+],
+"right": [
+491.2,
+332.3
+],
+"left": [
+260.6,
+318.0
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 437,
+"bottom": 522,
+"head_x": 323.0
+},
+"run3-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+332.7,
+178.8
+],
+"right": [
+489.7,
+334.1
+],
+"left": [
+287.8,
+297.0
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 460,
+"bottom": 542,
+"head_x": 322.0
+},
+"run4-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+333.8,
+177.3
+],
+"right": [
+491.2,
+328.9
+],
+"left": [
+304.6,
+264.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 466,
+"bottom": 547,
+"head_x": 323.0
+},
+"run5-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+336.4,
+193.9
+],
+"right": [
+494.5,
+336.2
+],
+"left": [
+303.4,
+263.6
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 437,
+"bottom": 535,
+"head_x": 327.0
+},
+"run6-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+338.9,
+183.7
+],
+"right": [
+497.0,
+316.3
+],
+"left": [
+291.9,
+265.1
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 457,
+"bottom": 545,
+"head_x": 331.0
+},
+"run7-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+340.0,
+183.0
+],
+"right": [
+497.8,
+311.6
+],
+"left": [
+272.4,
+294.7
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 474,
+"bottom": 562,
+"head_x": 332.0
+},
+"run8-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+338.9,
+180.3
+],
+"right": [
+497.0,
+312.9
+],
+"left": [
+252.2,
+314.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 482,
+"bottom": 567,
+"head_x": 330.0
+},
+"walk1-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.2,
+199.3
+],
+"right": [
+475.6,
+349.4
+],
+"left": [
+240.6,
+349.3
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 473,
+"bottom": 577,
+"head_x": 300.0
+},
+"walk2-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+309.7,
+194.3
+],
+"right": [
+473.4,
+350.2
+],
+"left": [
+249.2,
+340.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 469,
+"bottom": 568,
+"head_x": 299.0
+},
+"walk3-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+309.5,
+190.2
+],
+"right": [
+472.3,
+348.6
+],
+"left": [
+266.2,
+325.0
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 462,
+"bottom": 557,
+"head_x": 299.0
+},
+"walk4-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+309.7,
+190.2
+],
+"right": [
+473.4,
+346.1
+],
+"left": [
+280.1,
+310.5
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 443,
+"bottom": 538,
+"head_x": 299.0
+},
+"walk5-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.2,
+199.3
+],
+"right": [
+475.6,
+349.4
+],
+"left": [
+282.9,
+312.6
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 449,
+"bottom": 553,
+"head_x": 300.0
+},
+"walk6-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.7,
+194.8
+],
+"right": [
+477.6,
+338.9
+],
+"left": [
+274.7,
+315.4
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 442,
+"bottom": 542,
+"head_x": 301.0
+},
+"walk7-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.9,
+191.0
+],
+"right": [
+478.4,
+332.7
+],
+"left": [
+259.8,
+326.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 454,
+"bottom": 550,
+"head_x": 301.5
+},
+"walk8-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.7,
+190.8
+],
+"right": [
+477.6,
+334.9
+],
+"left": [
+245.4,
+337.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 464,
+"bottom": 560,
+"head_x": 301.0
+},
+"idle1-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+305.9,
+197.1
+],
+"right": [
+474.5,
+340.7
+],
+"left": [
+249.3,
+294.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 455,
+"bottom": 557,
+"head_x": 296.0
+},
+"idle2-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+293.9,
+206.0
+],
+"right": [
+475.2,
+326.1
+],
+"left": [
+252.2,
+278.9
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 445,
+"bottom": 557,
+"head_x": 282.0
+},
+"idle3-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+305.9,
+197.1
+],
+"right": [
+474.5,
+340.7
+],
+"left": [
+249.3,
+294.1
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 455,
+"bottom": 557,
+"head_x": 296.0
+},
+"idle4-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.0,
+189.9
+],
+"right": [
+470.6,
+359.3
+],
+"left": [
+245.7,
+309.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 464,
+"bottom": 557,
+"head_x": 310.0
+},
+"cast1-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+341.4,
+189.7
+],
+"right": [
+432.6,
+413.0
+],
+"left": [
+272.4,
+281.5
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 468,
+"bottom": 557,
+"head_x": 335.0
+},
+"cast2-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+310.4,
+196.3
+],
+"right": [
+474.4,
+278.4
+],
+"left": [
+287.5,
+215.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 456,
+"bottom": 557,
+"head_x": 301.0
+},
+"cast3-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+275.0,
+225.6
+],
+"right": [
+395.9,
+226.3
+],
+"left": [
+223.6,
+148.0
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 423,
+"bottom": 557,
+"head_x": 267.0
+},
+"cast4-NE": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+284.9,
+216.1
+],
+"right": [
+418.7,
+232.2
+],
+"left": [
+229.9,
+151.7
+],
+"front": {
+"right": true,
+"left": false
+},
+"height": 434,
+"bottom": 557,
+"head_x": 276.0
+},
+"stand1-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+200.5
+],
+"right": [
+455.7,
+271.8
+],
+"left": [
+184.4,
+343.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"joints": {
+"head_socket": [
+320.0,
+195.1
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+366.7,
+285.3
+],
+"elbow_r": [
+411.6,
+303.7
+],
+"wrist_socket_r": [
+446.1,
+277.9
+],
+"hip_r": [
+345.3,
+381.4
+],
+"knee_r": [
+356.0,
+438.6
+],
+"ankle_r": [
+367.4,
+510.7
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+273.3,
+285.3
+],
+"elbow_l": [
+232.1,
+322.6
+],
+"wrist_socket_l": [
+194.7,
+338.0
+],
+"hip_l": [
+294.7,
+381.4
+],
+"knee_l": [
+284.0,
+438.6
+],
+"ankle_l": [
+272.6,
+510.7
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 429,
+"bottom": 538,
+"head_x": 320.0
+},
+"run1-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+190.0
+],
+"right": [
+446.2,
+264.7
+],
+"left": [
+211.4,
+377.6
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 475,
+"bottom": 572,
+"head_x": 319.0
+},
+"run2-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+316.3,
+178.3
+],
+"right": [
+450.8,
+260.5
+],
+"left": [
+212.0,
+357.7
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 448,
+"bottom": 533,
+"head_x": 315.0
+},
+"run3-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+314.8,
+177.0
+],
+"right": [
+452.6,
+262.3
+],
+"left": [
+211.9,
+330.3
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 474,
+"bottom": 558,
+"head_x": 314.0
+},
+"run4-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+316.3,
+174.9
+],
+"right": [
+450.8,
+257.1
+],
+"left": [
+206.8,
+294.8
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 490,
+"bottom": 571,
+"head_x": 315.0
+},
+"run5-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+190.0
+],
+"right": [
+446.2,
+264.7
+],
+"left": [
+200.7,
+295.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 475,
+"bottom": 572,
+"head_x": 319.0
+},
+"run6-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+323.7,
+178.3
+],
+"right": [
+441.2,
+245.5
+],
+"left": [
+199.9,
+300.3
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 448,
+"bottom": 533,
+"head_x": 324.0
+},
+"run7-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+325.2,
+177.0
+],
+"right": [
+439.1,
+241.0
+],
+"left": [
+205.0,
+333.3
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 475,
+"bottom": 558,
+"head_x": 325.0
+},
+"run8-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+323.7,
+174.9
+],
+"right": [
+441.2,
+242.1
+],
+"left": [
+210.3,
+356.4
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 490,
+"bottom": 571,
+"head_x": 324.0
+},
+"walk1-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+201.6
+],
+"right": [
+452.5,
+280.9
+],
+"left": [
+215.0,
+393.1
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 468,
+"bottom": 577,
+"head_x": 319.0
+},
+"walk2-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.3,
+196.8
+],
+"right": [
+454.9,
+281.7
+],
+"left": [
+215.1,
+381.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 465,
+"bottom": 569,
+"head_x": 319.0
+},
+"walk3-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.0,
+193.0
+],
+"right": [
+455.8,
+280.1
+],
+"left": [
+215.5,
+362.7
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 450,
+"bottom": 551,
+"head_x": 318.0
+},
+"walk4-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+319.3,
+192.8
+],
+"right": [
+454.9,
+277.7
+],
+"left": [
+214.4,
+345.1
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 455,
+"bottom": 555,
+"head_x": 319.0
+},
+"walk5-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+201.6
+],
+"right": [
+452.5,
+280.9
+],
+"left": [
+212.4,
+347.0
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 468,
+"bottom": 577,
+"head_x": 319.0
+},
+"walk6-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.7,
+196.8
+],
+"right": [
+449.9,
+270.6
+],
+"left": [
+212.0,
+351.8
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 464,
+"bottom": 569,
+"head_x": 320.0
+},
+"walk7-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+321.0,
+193.0
+],
+"right": [
+448.7,
+264.5
+],
+"left": [
+213.7,
+366.5
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 451,
+"bottom": 551,
+"head_x": 321.0
+},
+"walk8-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.7,
+192.8
+],
+"right": [
+449.9,
+266.6
+],
+"left": [
+215.0,
+380.6
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 455,
+"bottom": 555,
+"head_x": 320.0
+},
+"idle1-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+200.5
+],
+"right": [
+455.7,
+271.8
+],
+"left": [
+184.4,
+343.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 429,
+"bottom": 538,
+"head_x": 320.0
+},
+"idle2-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+212.2
+],
+"right": [
+456.0,
+257.0
+],
+"left": [
+180.1,
+328.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 414,
+"bottom": 538,
+"head_x": 320.0
+},
+"idle3-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+200.5
+],
+"right": [
+455.7,
+271.8
+],
+"left": [
+184.4,
+343.2
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 429,
+"bottom": 538,
+"head_x": 320.0
+},
+"idle4-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+190.2
+],
+"right": [
+454.7,
+291.5
+],
+"left": [
+189.4,
+358.5
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 443,
+"bottom": 538,
+"head_x": 319.0
+},
+"cast1-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+184.7
+],
+"right": [
+471.1,
+350.4
+],
+"left": [
+184.9,
+324.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 450,
+"bottom": 538,
+"head_x": 320.0
+},
+"cast2-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+198.6
+],
+"right": [
+440.8,
+213.1
+],
+"left": [
+184.4,
+254.9
+],
+"front": {
+"right": false,
+"left": false
+},
+"height": 432,
+"bottom": 538,
+"head_x": 323.0
+},
+"cast3-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+236.3
+],
+"right": [
+425.6,
+183.1
+],
+"left": [
+173.3,
+205.8
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 381,
+"bottom": 538,
+"head_x": 313.0
+},
+"cast4-N": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+320.0,
+224.4
+],
+"right": [
+437.3,
+180.9
+],
+"left": [
+166.3,
+209.6
+],
+"front": {
+"right": true,
+"left": true
+},
+"height": 397,
+"bottom": 538,
+"head_x": 317.0
+},
+"stand1-NW": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+334.1,
+197.1
+],
+"right": [
+357.3,
+230.7
+],
+"left": [
+199.0,
+404.1
+],
+"front": {
+"right": false,
+"left": false
+},
+"joints": {
+"head_socket": [
+335.6,
+191.4
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+353.0,
+266.4
+],
+"elbow_r": [
+368.7,
+270.3
+],
+"wrist_socket_r": [
+359.6,
+238.6
+],
+"hip_r": [
+337.9,
+371.1
+],
+"knee_r": [
+339.0,
+425.5
+],
+"ankle_r": [
+353.8,
+491.4
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+287.0,
+304.2
+],
+"elbow_l": [
+255.3,
+358.8
+],
+"wrist_socket_l": [
+210.6,
+393.7
+],
+"hip_l": [
+302.1,
+391.7
+],
+"knee_l": [
+288.1,
+454.7
+],
+"ankle_l": [
+286.8,
+529.8
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 455,
+"bottom": 557,
+"head_x": 343.0
+},
+"stand1-W": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+340.0,
+189.0
+],
+"right": [
+237.1,
+241.5
+],
+"left": [
+284.4,
+441.3
+],
+"front": {
+"right": false,
+"left": true
+},
+"joints": {
+"head_socket": [
+342.0,
+182.4
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+320.0,
+258.5
+],
+"elbow_r": [
+297.2,
+264.2
+],
+"wrist_socket_r": [
+249.9,
+245.8
+],
+"hip_r": [
+320.0,
+366.9
+],
+"knee_r": [
+310.9,
+423.1
+],
+"ankle_r": [
+320.4,
+483.3
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+320.0,
+312.1
+],
+"elbow_l": [
+316.5,
+375.0
+],
+"wrist_socket_l": [
+290.6,
+426.7
+],
+"hip_l": [
+320.0,
+395.9
+],
+"knee_l": [
+310.9,
+464.4
+],
+"ankle_l": [
+320.4,
+537.7
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 479,
+"bottom": 567,
+"head_x": 360.0
+},
+"stand1-SW": {
+"ground": [
+320.0,
+534.1
+],
+"head": [
+334.1,
+180.9
+],
+"right": [
+161.3,
+282.3
+],
+"left": [
+390.7,
+433.0
+],
+"front": {
+"right": false,
+"left": true
+},
+"joints": {
+"head_socket": [
+335.6,
+173.5
+],
+"neck": [
+320.0,
+278.7
+],
+"socket_back": [
+320.0,
+299.4
+],
+"spine": [
+320.0,
+355.2
+],
+"pelvis": [
+320.0,
+377.0
+],
+"root": [
+320.0,
+534.3
+],
+"shoulder_r": [
+287.0,
+266.4
+],
+"elbow_r": [
+234.9,
+279.5
+],
+"wrist_socket_r": [
+177.2,
+281.3
+],
+"hip_r": [
+302.1,
+371.1
+],
+"knee_r": [
+288.1,
+432.9
+],
+"ankle_r": [
+286.8,
+491.1
+],
+"belt_socket_r": [
+320.0,
+363.9
+],
+"shoulder_l": [
+353.0,
+304.2
+],
+"elbow_l": [
+379.7,
+361.7
+],
+"wrist_socket_l": [
+387.8,
+417.6
+],
+"hip_l": [
+337.9,
+391.7
+],
+"knee_l": [
+339.0,
+462.1
+],
+"ankle_l": [
+353.8,
+529.5
+],
+"belt_socket_l": [
+320.0,
+363.9
+]
+},
+"height": 491,
+"bottom": 567,
+"head_x": 342.0
+}
+}

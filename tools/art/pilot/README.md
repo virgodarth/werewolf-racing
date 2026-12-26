@@ -4,19 +4,21 @@ For WI-20261226-01. Run everything from the repository's root. `PY` is `.venv-ar
 
 ## Make the guides for a role
 
-1. Draw the body (once for `female`, once for `male`; the fists and heads of both are at the same places):
+1. Write the role's recipe in `roles.json`: body, headwear, hair, clothes and colours, and three texts: `look` (face, hair, headwear), `leave_out` (what the hands hold in the approved picture) and `feet`. The nine approved roles are in. `costumes.py` holds the parts: hood, witch's hat, top hat, crown, horned helmet, beak mask, wolf, robe, short robe, trousers, cape, collar, fur, boots.
+
+2. Draw the body in its clothes, teach the cutter its measures, and make the 16 guides and texts:
 
    ```bash
-   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/pilot/doll.py -- art/work/pilot/female female all
+   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/pilot/doll.py -- art/work/pilot/V001 V001 all
+   .venv-art/bin/python tools/art/pilot/cut_moves.py --learn art/work/pilot/V001 V001
+   .venv-art/bin/python tools/art/pilot/guides.py art/work/pilot/V001 docs/delivery/WI-20261226-01/paint/V001 V001
    ```
 
-2. Make the 16 guides and texts. The last text names the items that are left out of the painting:
+3. Make the design picture. Its places in the approved sheet stand under `design` in `roles.json` (only V002 has them so far): what to clear, a painted fist to copy, and the boxes for front, back, face and feet.
 
    ```bash
-   .venv-art/bin/python tools/art/pilot/guides.py art/work/pilot/female docs/discovery/werewolf-chase/wi-20261225-03/reference/sheets docs/delivery/WI-20261226-01/paint/V001 V001 "Seer" "No staff: it is added later."
+   .venv-art/bin/python tools/art/pilot/design.py docs/discovery/werewolf-chase/wi-20261225-03/reference/sheets V002 docs/delivery/WI-20261226-01/paint/V002/design.webp
    ```
-
-   `design.webp` is cut from `<role>-equipment.webp` and `<role>.webp` in the sheets folder, at the places they have for V002. Look at it. For a role with other pictures, make `design.webp` by hand: the approved figure large, with its side and its back.
 
 ## Turn painted sheets into a moving character
 
@@ -50,4 +52,4 @@ The skeleton is locked (Virgo, 2026-12-26). `doll_shapes.py` refuses to run when
 ## Limits
 
 - The Bloodhound (V012) and the Guardian Angel (V020) need dolls of their own; they do not exist yet.
-- `doll.py`, `doll_shapes.py` and `skeleton_sheet.py` have no self-test: look at what they draw.
+- `doll.py`, `doll_shapes.py`, `costumes.py`, `design.py` and `skeleton_sheet.py` have no self-test: look at what they draw.

@@ -1,9 +1,10 @@
 """The pose body at the pilot's camera, 35 degrees: a painting guide only, never a game picture.
 
-Usage: Blender -b --factory-startup -P doll.py -- OUT [female|male|bones] [all|look|sheet]
+Usage: Blender -b --factory-startup -P doll.py -- OUT [female|male|bones|ROLE] [all|look|sheet]
 Writes OUT/<move><n>-<direction>.png, 640 px, clear background, and OUT/poses.json: where the ground point, the head and both
 fists are in each picture (px), whether a fist is nearer to the camera than the chest, and the joints of the standing pose.
-`look` draws a few pictures, `sheet` the standing body almost level, to see its build. Orange cuff and sock: right side; blue: left side. Both hands are empty fists.
+`look` draws a few pictures, `sheet` the standing body almost level, to see its build. ROLE is a role of roles.json,
+such as V002: its guide shows hood and robe, not a bald head. Orange cuff and sock: right side; blue: left side. Both hands are empty fists.
 """
 import json
 import sys
@@ -15,6 +16,7 @@ from bpy_extras.object_utils import world_to_camera_view
 here = Path(__file__).parent
 __file__ = str(here / "doll_shapes.py")
 exec((here / "doll_shapes.py").read_text())
+exec((here / "costumes.py").read_text())
 OUT, KIND, WHAT = (sys.argv[sys.argv.index("--") + 1:] + ["female", "all"][len(sys.argv[sys.argv.index("--") + 2:]):])[:3]
 OUT = Path(OUT)
 
@@ -24,7 +26,9 @@ scene()
 s = bpy.context.scene
 s.render.resolution_x = s.render.resolution_y = 640
 s.eevee.taa_render_samples = 16
-d = bones_only() if KIND == "bones" else body(KIND)
+d = bones_only() if KIND == "bones" else body(ROLES[KIND]["body"] if KIND in ROLES else KIND)
+if KIND in ROLES:
+    dress(d, ROLES[KIND])
 OUT.mkdir(parents=True, exist_ok=True)
 where_is = {}
 

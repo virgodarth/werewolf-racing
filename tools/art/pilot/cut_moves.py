@@ -2,7 +2,7 @@
 """One painted sheet of 8 at 35 degrees -> named pictures (WI-20261226-01 T-FE-02).
 
 Usage: cut_moves.py SHEET ROLE NAME [--smoke]      NAME as in the guides: 00-turnaround, 01-run-e, 03-idle-cast-e, ...
-       cut_moves.py --learn DOLL                   the doll's pictures -> poses.json: what each pose measures
+       cut_moves.py --learn BODY [ROLE]            the guide body's pictures -> poses.json: what each pose measures
        cut_moves.py --self-test
 
 Writes art/pilot/<role>/bare/<move>-<direction>.webp, a strip of 384 px cells, and the mirrored direction beside it.
@@ -30,8 +30,10 @@ ROUND = ("s", "se", "e", "ne", "n", "nw", "w", "sw")
 LIMIT = {"idle": .04, "walk": .04, "stand": .04, "run": .12, "cast": None}  # DRV-01; cast crouches and rises, so by eye
 
 
-def poses() -> dict:
-    return json.loads((HERE / "poses.json").read_text())
+def poses(role: str = "") -> dict:
+    """What each pose measures; a role with a hood or a hat has its own measures of head and height."""
+    own = HERE / f"poses-{role}.json"
+    return json.loads((own if own.exists() else HERE / "poses.json").read_text())
 
 
 def names(sheet: str) -> list[tuple[str, int, str]]:
@@ -52,11 +54,11 @@ def head_x(alpha: np.ndarray, box: tuple[int, int, int, int]) -> float:
     return x0 + float(np.median(np.nonzero(band)[1]))  # the median: a raised fist beside the head must not pull it
 
 
-def cut(im: Image.Image, sheet: str, size: float = 1, smoke: bool = False) -> tuple[dict[str, list[Image.Image]], list[str]]:
+def cut(im: Image.Image, sheet: str, size: float = 1, smoke: bool = False, role: str = "") -> tuple[dict[str, list[Image.Image]], list[str]]:
     """Strips by move and direction, and what is outside the limits."""
     a = np.asarray(im.convert("RGB")).astype(np.float32)
     figures, _ = split(key_out(a, smoke)[0])
-    what, known, out, wrong = names(sheet), poses(), {}, []
+    what, known, out, wrong = names(sheet), poses(role), {}, []
     boxes = [body_box(f[..., 3]) for f in figures]
     ratio = np.array([(b[3] - b[1]) / known[f"{m}{i}-{d.upper()}"]["height"] for b, (m, i, d) in zip(boxes, what)])
     middle = float(np.median(ratio))
@@ -102,13 +104,13 @@ def write(strips: dict[str, list[Image.Image]], folder: Path) -> list[str]:
     return done
 
 
-def learn(doll: Path) -> None:
+def learn(doll: Path, role: str = "") -> None:
     p = json.loads((doll / "poses.json").read_text())
     for n, v in p.items():
         alpha = np.asarray(Image.open(doll / f"{n}.png").convert("RGBA"))[..., 3]
         b = body_box(alpha)
         v |= {"height": b[3] - b[1], "bottom": b[3], "head_x": round(head_x(alpha, b), 1)}
-    (HERE / "poses.json").write_text(json.dumps(p, indent=0) + "\n")
+    (HERE / (f"poses-{role}.json" if role else "poses.json")).write_text(json.dumps(p, indent=0) + "\n")
 
 
 def self_test() -> int:
@@ -143,14 +145,14 @@ def main() -> int:
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
     if sys.argv[1:2] == ["--learn"]:
-        learn(Path(sys.argv[2]))
+        learn(Path(sys.argv[2]), *sys.argv[3:4])
         return 0
     ap = argparse.ArgumentParser()
     ap.add_argument("sheet", type=Path), ap.add_argument("role"), ap.add_argument("name"), ap.add_argument("--smoke", action="store_true")
     q = ap.parse_args()
     import chibi_stills
     try:
-        out, wrong = cut(Image.open(q.sheet), q.name, chibi_stills.height_of(q.role) / 200, q.smoke)
+        out, wrong = cut(Image.open(q.sheet), q.name, chibi_stills.height_of(q.role) / 200, q.smoke, q.role)
     except SheetError as e:
         print(f"REFUSED: {e}")
         return 1

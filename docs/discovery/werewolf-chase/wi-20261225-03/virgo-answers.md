@@ -284,3 +284,5 @@ Virgo sent "Modular character assembly pipeline - Seer (V002)" (`reference/sheet
 "design base skeleton & rig" (2026-12-26, while the bodies were being made): the skeleton and its rig are the first deliverable, then the female and the male body.
 
 Asked "Is this skeleton with both bodies right?" (`docs/delivery/WI-20261226-01/rig/base-skeleton.png`), Virgo answered: "Yes, use it" (2026-12-26). He had been told that it stays fixed from then on, because a change would mean new guides for every character. The skeleton is locked.
+
+"improve the detail for: her own face, hair and hood, not the bald head from the guide; two empty fists, with no staff and no astrolabe; both feet visible, and no words or labels on the picture", then "not only Aura Seer, the design will apply for all roles" (2026-12-26). The guide body wears each role's own outline (`tools/art/pilot/roles.json`, `costumes.py`), and the three points stand in every text.
