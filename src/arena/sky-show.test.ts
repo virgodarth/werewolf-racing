@@ -184,10 +184,20 @@ describe('the finale (AC-FE-05)', () => {
       expect([p.x, p.y]).toEqual([640, 208]);
     }
     expect(count).toEqual([21, 14, 20, 21, 20]);
-    expect([2199, 2350, 2499].map((ms) => at(ms).alpha > 0.99)).toEqual([true, false, false]);
+    const strongest = (ms: number) => Math.max(...at(ms).pieces.map((p) => p.alpha));
+    expect([2199, 2350, 2499].map((ms) => strongest(ms) > 0.99)).toEqual([true, false, false]);
     expect(at(2500).pieces).toHaveLength(0);
     expect(at(900, -40).pieces).toHaveLength(0); // the arch is off screen: only the fireworks
     expect(at(900, -40).bursts.length).toBeGreaterThan(0);
+  });
+
+  it('NFR-165: pieces show only above the heads, y 176, so none passes between the runners; the sky and the arch stay full of them', () => {
+    for (let ms = 0; ms < 2500; ms += 20) {
+      const pieces = finaleAt(ms, false, 640)!.pieces;
+      for (const p of pieces) if (p.y >= 176) expect(p.alpha, `y ${p.y} at ${ms}`).toBe(0);
+      if (ms >= 300 && ms <= 1000) expect(pieces.filter((p) => p.alpha > 0.5 && p.y > 56).length, `at ${ms}`).toBeGreaterThanOrEqual(60);
+      if (ms <= 1800) expect(Math.max(...pieces.map((p) => p.x)) - Math.min(...pieces.map((p) => p.x))).toBeGreaterThanOrEqual(ms * 0.5);
+    }
   });
 
   it('FR-314: under still the same picture for the whole 4 s, every burst open, the pieces where they are at 0.6 s', () => {
