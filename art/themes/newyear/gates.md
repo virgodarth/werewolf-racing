@@ -22,6 +22,7 @@ The byte cap is its own row (A-707, NFR-103), written after the kit pilot gate f
 | redraw | 2026-12-25 | I164, N181, N182, V043, V058, V071, V072, W076, W079, W081, W103, W109, W115 | - | "Approve all 13 (Recommended)" |
 | headwear | 2026-12-25 | I142, N177, N192 | - | "Approve all three" |
 | ears | 2026-12-25 | I135, W077, W078, W079, W080, W085, W086, W087, W089, W092, W094, W098, W099, W100, W106, W108, W110, W111, W112, W113, W114, W115, W116, W118, W119, W121, W123, W124, W126, W127, W129 | - | "Approve all 31" |
+| outfit 1 | 2026-12-26 | V001, V002, V004, V016, V017, V018, V029, V031, V032, V046, V049, V050, V053, V054, W079, W081, W082, W084, W085, W086, W087, W092, W097, W116, I131, I132, I133, I141, I142, I144, I145, I149, I151, I167, N171, N173, N178, N180, N187 | - | "Approve all 39" |
 
 V020, W095, W076 and I156 were approved at the kit pilot gate too; by the run-ledger ruling of 2026-12-24T05:07Z they take the visible item (Virgo: "Yes, add a visible item (Recommended)") and are shown again at kit gate 2, so their rows come with that gate. At kit gate 2 Virgo also answered the pet-only roles V015, W091, W097, W104: "Yes, enough", and the rig scales 0.94 to 0.98: "Yes (Recommended)".
 
@@ -34,3 +35,5 @@ The headwear row holds the three sets whose Tết headwear hid the role's own he
 The ears row holds the 31 sets whose own ears now show through the Tết hat (`ears.md`). The board marked what else changed: W077, W086 and W100 no longer lift their feet in celebrate, W079, W098 and I135 change hat type, and I131 stays as placed because its ear never shows.
 
 Twelve smaller changes in the ears row were not marked on that board (RV-cr-3-04). W080, W092, W098, W111, W113, W121, W123, W127, W129 and I135 bounce higher in celebrate: W080's hips by 4 rig units, I135's by 2, the others' by 1. W079's lì xì sits 1.75 units higher and W115's lantern 1 unit lower. The coordinator told Virgo about all twelve on 2026-12-25, after "Approve all 31", and said he could have them changed back. He has not objected so far; this is not an approval.
+
+The outfit row holds the 39 full Tết outfits of WI-20261225-01, board 1. An `outfit N` row marks folders that hold an outfit instead of a kit: WebP only, checked by `tools/art/tet_gates.py`; the kit-only checks of `theme_gates.py` skip them. The weak spots were named to Virgo before he answered.

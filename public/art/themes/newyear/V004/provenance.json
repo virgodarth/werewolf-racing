@@ -13,13 +13,22 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 27,
+    "value": 29,
     "threshold": 10
+   },
+   {
+    "id": "seam:run",
+    "status": "fail",
+    "value": 0.7972,
+    "threshold": [
+     0.8,
+     1.25
+    ]
    },
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.4107,
+    "value": 0.4255,
     "threshold": [
      0.8,
      1.25
@@ -42,33 +51,24 @@
  "prompts": [
   {
    "file": "V004.rig.svg",
-   "sha256": "0fca0b1fcce7dc6158b8fe7070537f18013b75aca3e7cab8aead283403cef6d4"
+   "sha256": "f77fc53a5aec18cb671a810eb32c8fbe12d9b93a69dc73c26b309cdae2fdf0ed"
   },
   {
    "file": "V004.anim.json",
-   "sha256": "49dc25a7cf751b4d30f09dac002142f606a1917997b6d88668470392746656b6"
+   "sha256": "db98f713ece9ec3d802af5c7db9f8480ec57afd784d6778bb31b616a86a6804e"
   }
  ],
  "strips": {
-  "idle.webp": "60f02ec7121f998af70f41de96b1f9dbac844f87db4043cacc86f988906f2dfe",
-  "idle.png": "61e9230e5692ffa355a39927f817219a42c6171537136b99a86dea05adfbdbe3",
-  "run.webp": "f3d963763940955d09f0be511cc986cfb1562132f8ed4150d3ae251235082e8b",
-  "run.png": "35020d2c13f7791e7a4ef2d123a92fb28f006733a541870afb05f4f4a5b64ca3",
-  "victory.webp": "02d01ccc94be558b54721791d50f6eeb90cda5e2458f650f1a162e7231387ce6",
-  "victory.png": "2efa59b82886928a29ca299a44d43ed2e109bbebaf8efa6c7d54432db8678dfb",
-  "defeat.webp": "252b6de051c422fab17993aa5c5785449a3df093a882963b191db8f8758baaee",
-  "defeat.png": "cd6acf43f6654af0db4ced14ecd4365135b42e3bb164aa076d5a923ed7edd461",
-  "celebrate.webp": "6bc5de66bcc0c6cdba247b4c8b652e2f3904c4346d3f6123e87bde14162c8e03"
+  "idle.webp": "3a6047aac77e4f1c51e14785356b216b5fc3aca15b601f285e1bac78b8549eba",
+  "idle.png": "e34300079cb4c74418d7440ef1dba48d5774dd2f5c386098e53dce4110a645be",
+  "run.webp": "89ba5ea3e5dd55a7aac28ef816df5ce63ed508c57d14206fd47c205e256067e6",
+  "run.png": "25aa6b1d599a748d3c1194f964c2a8123ff0b466ce18f2013e8bc2e982f7cf55",
+  "victory.webp": "42a187815d9e392754285865a15011ebc346fb03b8bf155023860ded324a5c09",
+  "victory.png": "8f33fbeb26303edfd6c7e0199d603a2d4244aae7e31664039467da6fc7c02505",
+  "defeat.webp": "1bd232eda3a3c45f4bfd449f5d8e178c05546ca27f21a26f170b7f5893c8d2a0",
+  "defeat.png": "0641883cad8dbcfb2649fe7d03379dd6aedf9eb6ccb54becce58b32210f2d2cc",
+  "celebrate.webp": "43bfdf33cf6d0417161bf7aac6cfeaf9e2732f4249e95ee1f6b98104b1db333a"
  },
- "theme": "newyear",
- "source_rig_sha256": "ad8ff29d20cbbcf73f68b32ed4a2997fab5caa2b85380900d1378f3a00fea885",
- "kit_parts": [
-  "none",
-  "none",
-  "none",
-  "none"
- ],
- "mount": "mt-kieu",
- "rider_scale": 0.75,
- "kit_item": "hd-lantern + pt-lantern@float"
+ "theme": "tet",
+ "source_rig_sha256": "ad8ff29d20cbbcf73f68b32ed4a2997fab5caa2b85380900d1378f3a00fea885"
 }

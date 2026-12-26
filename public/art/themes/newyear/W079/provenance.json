@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 21,
+    "value": 20,
     "threshold": 10
    },
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.4926,
+    "value": 0.6613,
     "threshold": [
      0.8,
      1.25
@@ -36,33 +36,24 @@
  "prompts": [
   {
    "file": "W079.rig.svg",
-   "sha256": "a87d0a781dc45a753b086c323cf4722113b817a199921886d5dc7b72ed4adfe1"
+   "sha256": "b89373fb7c1f3756a52577516ff376417d673cf5d6f50c6999d0c2627da5fdd4"
   },
   {
    "file": "W079.anim.json",
-   "sha256": "8aa1a2cebc58ec0c5501a2a73adcf7ae9e6e0d901cbac5c7bcefbc8cc572934a"
+   "sha256": "0ae2df2462d1174cfcc83bafbfe21c4c28eee655884491a7390b4bbf4be1eed0"
   }
  ],
  "strips": {
-  "idle.webp": "a665fce3331ad8925e7a52605fc4781538c78fb5c5d837e355fd7d31779824eb",
-  "idle.png": "ca135cb2562119ecf005c6dd3a7b30010fb12e0aee04f82d9edd5fc75a8869a6",
-  "run.webp": "70b090d9ab34611f00e3262dd501c7c05db6d7f54c55d10baff1c65d95f156e5",
-  "run.png": "d1cecb18e379f410ea191654401c257e205a759908ba8f9368e42f497ad46985",
-  "victory.webp": "068be9999f062b2319700ce69870325455181f1bbc52abc0aafa90b2fde407a5",
-  "victory.png": "8d3a160effe9fe35326bfdb7abbbfe6ca4908f45d95bec3581670b11d37e0212",
-  "defeat.webp": "4662123ff3291e3e8be48190a944a17ed0a3dbe3f89f4af6a945b2720da6f936",
-  "defeat.png": "4c3a77a188a084177f3c64925391a312ee8ea011f0e916953c2f03e0681e9ec2",
-  "celebrate.webp": "e0e9a522efbe03687e7dddb7bca7ecf37f4376f9da4ec50619d6a73fc08999f9"
+  "idle.webp": "d5e25ffd94f4c94e441d890087a6fb1d4530f286203117cf7021089e33177c6c",
+  "idle.png": "a45eb3715c882691dcb31f4a1d169e22e8fca0673f46c536d3c76c678854a306",
+  "run.webp": "96cb5733365c36113cb3297eaf3b57ecb909831045d9dcdf1b29ae4ca071fe48",
+  "run.png": "a40b986002cfd3362d40116c4cbd6255248e3f9fbca6816404b03bb0f852a5c7",
+  "victory.webp": "957410ab143ec0c99a455cfd70799cb600ca58a89429b2333c975d19fd1e6cfe",
+  "victory.png": "d06eebac0f708ba087392092ec89e30d89c4b172b5926c6560bbbc4030ccbd1b",
+  "defeat.webp": "259b14e9db01c141b1ce7eb8a5e8497aab21e136005b04a7cb3c027ee840be4c",
+  "defeat.png": "24ff8443e5c17efcc498694158cf0732647a492a39381f9eee3e48e40b467b80",
+  "celebrate.webp": "463f9b52b330e3b4f2ec973c8426ce3be6e8ccfd02838eba4f24ff0d717e5725"
  },
- "theme": "newyear",
- "source_rig_sha256": "8f789023b5a68ac942a2261e3757d64bf8719bfbcc759e31f162b12ebfbb1711",
- "kit_parts": [
-  "hw-khanvan-low",
-  "none",
-  "none",
-  "none"
- ],
- "mount": "mt-lan",
- "rider_scale": 0.75,
- "kit_item": "hd-lixi"
+ "theme": "tet",
+ "source_rig_sha256": "8f789023b5a68ac942a2261e3757d64bf8719bfbcc759e31f162b12ebfbb1711"
 }

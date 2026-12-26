@@ -13,22 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 17,
+    "value": 18,
     "threshold": 10
    },
    {
     "id": "seam:idle",
     "status": "fail",
-    "value": 1.3972,
-    "threshold": [
-     0.8,
-     1.25
-    ]
-   },
-   {
-    "id": "seam:victory",
-    "status": "fail",
-    "value": 1.2716,
+    "value": 1.3202,
     "threshold": [
      0.8,
      1.25
@@ -37,7 +28,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.5209,
+    "value": 0.3791,
     "threshold": [
      0.8,
      1.25
@@ -48,31 +39,24 @@
  "prompts": [
   {
    "file": "W097.rig.svg",
-   "sha256": "c0d62d40d78129d9daf066ae827b90ea16db6e73f1fa0086a0d679ea9a209055"
+   "sha256": "72523334f44df04bb341e8ab1ed9dce424d63ab80b668ec674246a97eaac6d09"
   },
   {
    "file": "W097.anim.json",
-   "sha256": "5c61589c5bc7ff6e667c5ec34df80e3f583ddf937e662bff1d3747a10598c7af"
+   "sha256": "ce4d02292c92c90458650b38eb3a17be02ad706203a48f1c935ec2810189377f"
   }
  ],
  "strips": {
-  "idle.webp": "a0db93ca81cb2e2b5cb05ff54907f3ec7bf88f10c062d7afe8f6927782c3a831",
-  "idle.png": "38bd1f73148fbf2f7710926174d7e7cc3a862fc740c91086e7179df22ae37660",
-  "run.webp": "196c9aa731a2d1ec8e25ddae6590af7c1907d06ab6e70305084aad7b233bcd4a",
-  "run.png": "7a215dd432ba479f01c0fa0603fe11aaf06a4a5eb33c751877eef3737e8c42f9",
-  "victory.webp": "9108c6741e877bad58bad83db2ded75b02698485ad95e09d5844114116e41724",
-  "victory.png": "03ad4802660b312ba2bf04480a82a7b4309b62933bc151c91ea78f6437c698e9",
-  "defeat.webp": "6ea75282dc73b4fa9bd955c7f8bb4ec8b21f10f63208d721332eb68e2916bb68",
-  "defeat.png": "7b5c2cd5b95de3d96cb9e343489c2d8d6d6f81a6be1516892e58097238619ed1",
-  "celebrate.webp": "38f76e85fe0f1662251cfb5bf912e745c61e2c7b78d89502858b29da3fdf21c5"
+  "idle.webp": "7bfd2b1599ec14a3ba66857103bf7bbdbe7fd2e63086cfb60628ff31b98417a4",
+  "idle.png": "bc838f1c2f729986774324c69a40ecc1ed189a47ab84da543881502732037fe6",
+  "run.webp": "a55aca566597f968b98fde2d02f90f7bd9888a45c829a43c62deb18e38082b63",
+  "run.png": "c680dfc7d5dd7abfe448b5b87bfc3b588a91dcffe47b16fb0565345aa1a91bf3",
+  "victory.webp": "54f3dd8ee33b8dd45ebdf9dafcf1e2a424f0ab313ca30a7063dae5c567b288f8",
+  "victory.png": "3b4571fb35f015bbb5c33731f9054f2dc50a4350946dcaa874ce82af66b089bd",
+  "defeat.webp": "4c582081634097974a16e9c6ad88fc5358215af01e6239a047286a7d95703cff",
+  "defeat.png": "28407d36fad19a53411f5cc59689172217b3dfbe9484ff36b0fd1b80a37a57aa",
+  "celebrate.webp": "d39b2a836ce345d6071c8c8305c067a1a38d16dfea8f9362aaa2151159fbc048"
  },
- "theme": "newyear",
- "source_rig_sha256": "2ca3160655cd74cb2a7394886e521f0f8bb0cf11e432e3ad1c322f9243f4dd71",
- "kit_parts": [
-  "none",
-  "none",
-  "none",
-  "pt-lantern"
- ],
- "kit_item": "hd-lantern"
+ "theme": "tet",
+ "source_rig_sha256": "2ca3160655cd74cb2a7394886e521f0f8bb0cf11e432e3ad1c322f9243f4dd71"
 }
