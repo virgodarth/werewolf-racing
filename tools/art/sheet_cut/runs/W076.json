@@ -1,0 +1,7 @@
+{
+ "order": [6, 2, 5, 1, 4, 8, 7, 3],
+ "air": [6, 0, 8, 17, 0, 9, 6, 0],
+ "scale": [1, 1, 1, 1, 1, 1, 0.985, 0.97],
+ "to_standing": 1.02,
+ "why": "numbers are the poses as drawn. Order: near leg lands (6), carries (2, 5), pushes off (1), both in the air (4), far leg lands (8), carries (7), pushes off (3). Air: sheet px above the road. Scale: evens out the head's size. To standing: the standing sheet's head is 2% larger"
+}

@@ -2,10 +2,11 @@
 """One sheet from Virgo -> the five files of a role, its gate notes, a contact sheet and a clip (WI-20261225-03).
 
 Usage:
-  cut_role.py SHEET --role W076 --kind wolf [--height PX]
+  cut_role.py SHEET --role W076 --kind wolf [--run RUNSHEET] [--height PX]
   cut_role.py --self-test
 
 --kind: skirt, trousers, wolf (on two legs), four-legged, floating: gait.py's joint table.
+--run: a second sheet with 8 painted running poses; they are used instead of the ones built from figure 7 (painted.py).
 --height: the body's height in the 256 px cell. Without it the role keeps its height from the catalogue picture.
 The files land in art/work/normal-look/roles/<role>/ (git-ignored) until Virgo approves them; the notes in
 art/themes/normal/gate/<role>.json. A sheet that cannot be used is refused with the reason. Exit 0: every number of
@@ -27,6 +28,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parents[1])]
 import chibi_stills as stills  # noqa: E402
 import files  # noqa: E402
 import gait  # noqa: E402
+import painted  # noqa: E402
 from sheet import CELL, FEET, VIEWS, SheetError, read_sheet, to_cell  # noqa: E402
 
 DRAFTS = stills.DRAFTS
@@ -40,12 +42,15 @@ def largest(im: np.ndarray, at: tuple[float, float]) -> float:
     return min((CELL / 2 - 4) / side, (FEET - 4) / max(at[1] - ys.min(), 1), (CELL - FEET - 2) / max(ys.max() + 1 - at[1], .1))
 
 
-def cut(im: Image.Image, kind: str, height: float) -> tuple[dict[str, bytes], np.ndarray, list[str]]:
+def cut(im: Image.Image, kind: str, height: float, run_sheet: Image.Image | None = None, role: str = "") -> tuple[dict[str, bytes], np.ndarray, list[str]]:
     figures, colour, notes = read_sheet(im, height)
     views, run, won = figures[:6], figures[6], figures[7]
-    poses, middle, info = gait.run_cycle(run.im, kind)
+    if run_sheet:
+        poses, middle, close, info = painted.run_cycle(run_sheet, role, height)
+    else:
+        (poses, middle, info), close = gait.run_cycle(run.im, kind), 1
     want = height / float(np.median([f.height for f in views]))
-    room = min([largest(f.im, f.foot) for f in views] + [largest(p, middle) for p in poses])
+    room = min([largest(f.im, f.foot) for f in views] + [largest(p, middle) / close for p in poses])
     k = min(want, room)
     if k < want * .98:
         notes.append(f"drawn {k / want:.0%} of its height, so its widest or highest view fits the cell")
@@ -53,18 +58,23 @@ def cut(im: Image.Image, kind: str, height: float) -> tuple[dict[str, bytes], np
     if kv < k * .98:
         notes.append(f"the victory view is drawn {kv / k:.0%} as large as the others, so its raised item fits")
     notes += [f"run: {a} {b}" for a, b in info.items()]
-    cells = [to_cell(f.im, k, f.foot) for f in views]
+    # painted views differ by a few percent in size: each is brought to the middle one, by 3% at most
+    usual = float(np.median([f.height for f in views]))
+    even = [float(np.clip(usual / f.height, .97, 1.03)) for f in views]
+    cells = [to_cell(f.im, k * e, f.foot) for f, e in zip(views, even)]
     # the sheet paints victory once; the other five views are the standing ones (Brief §7)
-    return files.pack(cells, [to_cell(p, k, middle) for p in poses], [to_cell(won.im, kv, won.foot), *cells[1:]]), colour, notes
+    return files.pack(cells, [to_cell(p, k * close, middle) for p in poses], [to_cell(won.im, kv, won.foot), *cells[1:]]), colour, notes
 
 
-def cut_role(sheet: Path, role: str, kind: str, height: float | None) -> int:
+def cut_role(sheet: Path, role: str, kind: str, height: float | None, run: Path | None = None) -> int:
     if role not in stills.roles():
         raise ValueError(f"{role} is no role id")
     raw = sheet.read_bytes()
     picture = Image.open(sheet)
-    data, colour, notes = cut(picture, kind, height or stills.height_of(role))
+    data, colour, notes = cut(picture, kind, height or stills.height_of(role), Image.open(run) if run else None, role)
     about = {"file": sheet.name, "size": list(picture.size), "sha256": hashlib.sha256(raw).hexdigest(), "background": [round(float(v), 1) for v in colour]}
+    if run:
+        about["run"] = {"file": run.name, "sha256": hashlib.sha256(run.read_bytes()).hexdigest()}
     return report(role, kind, about, data, notes)
 
 
@@ -189,6 +199,7 @@ def main(argv=None) -> int:
     ap.add_argument("--role")
     ap.add_argument("--kind", choices=list(gait.KINDS))
     ap.add_argument("--height", type=float)
+    ap.add_argument("--run", type=Path)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -196,7 +207,7 @@ def main(argv=None) -> int:
     if not (a.sheet and a.role and a.kind):
         ap.error("give a sheet, --role and --kind")
     try:
-        return cut_role(a.sheet, a.role, a.kind, a.height)
+        return cut_role(a.sheet, a.role, a.kind, a.height, a.run)
     except SheetError as e:
         print(f"SHEET REFUSED, {a.role}: {e}.", file=sys.stderr)
     except (ValueError, OSError, RuntimeError) as e:

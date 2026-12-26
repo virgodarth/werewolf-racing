@@ -131,12 +131,12 @@ def key_out(a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     h, w = a.shape[:2]
     lean = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]           # how magenta a colour is
     full = np.minimum(bg[..., 0], bg[..., 2]) - bg[..., 1]
-    near = (np.abs(a - bg).max(-1) < KEY_NEAR) | (lean > .72 * full)
+    near = (np.abs(a - bg).max(-1) < KEY_NEAR) | (lean > .55 * full)
     parts, n = label(near)
     size = np.bincount(parts.ravel(), minlength=n + 1)
     size[0] = 0
     clear = np.isin(parts, np.flatnonzero(size > max(3, h * w / 400_000)))  # smaller spots are noise
-    r = max(2, round(min(h, w) / 350))
+    r = max(2, round(min(h, w) / 220))
     band = grow(clear, r) & ~clear
     core = ~clear & ~band
     share = box_mean(core * 1., 2 * r)
