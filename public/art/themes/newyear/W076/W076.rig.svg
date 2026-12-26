@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#24140f" data-kit-item="hd-lixi" data-rig-scale="0.96" data-kit-parts="none none none pt-goat">
-  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- W076 Alpha Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#24140f" data-tet-replaces="" data-tet-outfit="lion-mail" data-tet-style="classic" data-tet-items="pet=dragon">
+  <!-- Tết outfit (WI-20261225-01), lion-mail, classic: a copy of the normal rig by tools/art/tet_rig.py. Code-drawn, no image model. --><!-- W076 Alpha Wolf. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
        Upright broad-chested pack leader on two legs: rust-red fur, cream chest, scarred muzzle,
        bone-fang crown, iron plate on the near shoulder, leather war belt, bushy tail. Facing right. -->
   <style>
@@ -9,75 +9,63 @@
     .c-bone{fill:#f4efe2} .c-iron{fill:#5b6168} .c-iron-hi{fill:#8a929b}
     .c-belt{fill:#6b4426} .c-bronze{fill:#c08a3e}
     .c-eye{fill:#ffb52e} .c-ink{fill:#24140f}
-  </style>
+   .t-cloth{fill:#8c3338} .t-cloth_sh{fill:#642328} .t-cream{fill:#fff0bd} .t-edge{fill:#e3a92f} .t-pet-c{fill:#2f9a78} .t-pet-g{fill:#e3a92f} .t-pet-k{fill:#120e20} .t-pet-r{fill:#d63839} .t-pet-w{fill:#fff1ce} .t-sash{fill:#d63839} .t-sash_sh{fill:#87203a}</style>
   <g id="root" data-pivot="32 61">
-    <g id="hips" data-pivot="31.04 37">
-      <g id="tail" data-pivot="26.24 35.08" data-z="4">
-        <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path class="c-fur c-out" d="M27 32 C21 31 16 27 14 21 C17 23 19 23 20 22 C21 27 24 29.5 27.5 30 Z" />
-        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="5" class="c-cream" d="M15.5 22.5 C17 24 18.5 24.2 19.5 23.5 L19 22.6 C17.8 23 16.8 23 15.5 22.5 Z" />
-      </g></g>
-      <g id="thigh_b" data-pivot="30.08 37" data-z="10">
-        <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.25" y="34" width="5.5" height="13.5" rx="2.5" />
-        </g><g id="shin_b" data-pivot="30.08 47.56">
-          <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="28" y="46.25" width="4" height="12.75" rx="2" />
-          </g><g id="foot_b" data-pivot="30.08 59.08" data-z="11">
-            <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.5" y="57.5" width="8" height="3.5" rx="1.5" />
-          </g></g>
-        </g>
+    <g id="hips" data-pivot="31 36">
+      <g id="tail" data-pivot="26 34" data-z="4">
+        <path class="c-fur c-out" d="M27 32 C21 31 16 27 14 21 C17 23 19 23 20 22 C21 27 24 29.5 27.5 30 Z" />
+        <path data-z="5" class="c-cream" d="M15.5 22.5 C17 24 18.5 24.2 19.5 23.5 L19 22.6 C17.8 23 16.8 23 15.5 22.5 Z" />
       </g>
-      <g id="torso" data-pivot="31.04 37">
-        <g id="arm_b" data-pivot="30.08 24.52" data-z="5">
-          <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="27.75" y="21.5" width="4.5" height="9" rx="2.25" />
-          </g><g id="fore_b" data-pivot="30.08 31.24">
-            <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur-sh c-out" x="28" y="29.25" width="4" height="7.5" rx="2" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-hd-lixi" data-z="6" transform="translate(30 36.25)">
-    <rect class="c-out" fill="#d62839" x="-2.2" y="0" width="4.4" height="4.6" />
-    <rect fill="#c9a227" x="-2.2" y="1.6" width="4.4" height="0.9" />
-  </g>
-</g></g>
+      <g id="thigh_b" data-pivot="30 36" data-z="10">
+        <rect class="c-fur-sh c-out" x="27.25" y="34" width="5.5" height="13.5" rx="2.5" />
+        <g id="shin_b" data-pivot="30 47">
+          <rect class="c-fur-sh c-out" x="28" y="46.25" width="4" height="12.75" rx="2" />
+          <g id="foot_b" data-pivot="30 59" data-z="11">
+            <rect class="c-fur-sh c-out" x="27.5" y="57.5" width="8" height="3.5" rx="1.5" />
+          </g>
+        <g data-tet="outfit" data-part="leg-shin"><path d="M28 46.25 L32 46.25 L32 54.155 L28 54.155 Z" class="t-cloth_sh" data-z="10.1" /><rect x="27.1" y="52.625" width="5.8" height="2.2" rx="0.8" class="t-sash_sh" data-z="10.3" /><rect x="27.7" y="54.625" width="4.6" height="3.175" class="t-sash_sh" data-z="10.2" /></g></g>
+      <g data-tet="outfit" data-part="leg-thigh"><rect x="27.25" y="34" width="5.5" height="13.5" rx="2.5" class="t-cloth_sh" data-z="10.1" /></g></g>
+      <g id="torso" data-pivot="31 36">
+        <g id="arm_b" data-pivot="30 23" data-z="5">
+          <rect class="c-fur-sh c-out" x="27.75" y="21.5" width="4.5" height="9" rx="2.25" />
+          <g id="fore_b" data-pivot="30 30">
+            <rect class="c-fur-sh c-out" x="28" y="29.25" width="4" height="7.5" rx="2" />
+          <g data-tet="outfit" data-part="sleeve-fore"><rect x="28" y="29.25" width="4" height="6" rx="2" class="t-cloth_sh" data-z="5.1" /><rect x="28" y="34.15" width="4" height="1.1" class="t-sash_sh" data-z="5.3" /></g></g>
+        <g data-tet="outfit" data-part="sleeve-upper"><rect x="27.75" y="21.5" width="4.5" height="9" rx="2.25" class="t-cloth_sh" data-z="5.1" /></g></g>
+        <path data-z="30" class="c-fur c-out" d="M25.5 23 C25.5 19 29 18 33 18.5 C38 19 40 21.5 39.5 26 L38 36.5 L26.5 36.5 Z" />
+        <path data-z="31" class="c-cream" d="M33.5 20 C37 20.5 38.7 22 38.4 25.5 L37.2 31.5 L33 31.5 Z" />
+        <rect data-z="32" class="c-belt c-out" x="26" y="32" width="12.5" height="3" />
+        <rect data-z="33" class="c-bronze" x="35" y="32.5" width="2.5" height="2" />
+        <g id="head" data-pivot="33 19" data-z="40">
+          <path class="c-fur c-out" d="M27.5 15 C27.5 9.5 31 7.5 34.5 8 C37.5 8.5 39 10.5 39.5 12 L45.5 13.5 C46.5 14 46.5 16 45.5 16.5 L39.5 18 C38 19.5 36 20.2 33 20 C29.5 19.5 27.5 17.5 27.5 15 Z" />
+          <path data-z="41" class="c-cream" d="M39 16 L45.3 15.6 L45 16.4 L39.3 17.6 Z" />
+          <rect data-z="42" class="c-scar" x="40" y="13" width="2.5" height="1" />
+          <path data-z="39" class="c-fur-sh c-out" d="M29 9.5 L29.7 5 L33 8 Z" />
+          <path data-z="42" class="c-fur c-out" d="M32 8.5 L34 4.5 L36 8.5 Z" />
+          <path data-z="43" class="c-bone c-out" d="M29.5 8.5 L30.5 6 L31.5 8 L32.8 5.5 L33.8 7.6 L35.2 6 L35.8 8.6 Z" />
+          <rect data-z="44" class="c-eye" x="37" y="11.5" width="2" height="1.5" />
+          <rect data-z="45" class="c-ink" x="45" y="13.5" width="1.5" height="1.5" />
         </g>
-        <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="30" class="c-fur c-out" d="M25.5 23 C25.5 19 29 18 33 18.5 C38 19 40 21.5 39.5 26 L38 36.5 L26.5 36.5 Z" />
-        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="31" class="c-cream" d="M33.5 20 C37 20.5 38.7 22 38.4 25.5 L37.2 31.5 L33 31.5 Z" />
-        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="32" class="c-belt c-out" x="26" y="32" width="12.5" height="3" />
-        </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="33" class="c-bronze" x="35" y="32.5" width="2.5" height="2" />
-        </g><g id="head" data-pivot="32.96 20.68" data-z="40">
-          <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path class="c-fur c-out" d="M27.5 15 C27.5 9.5 31 7.5 34.5 8 C37.5 8.5 39 10.5 39.5 12 L45.5 13.5 C46.5 14 46.5 16 45.5 16.5 L39.5 18 C38 19.5 36 20.2 33 20 C29.5 19.5 27.5 17.5 27.5 15 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="41" class="c-cream" d="M39 16 L45.3 15.6 L45 16.4 L39.3 17.6 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="42" class="c-scar" x="40" y="13" width="2.5" height="1" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="39" class="c-fur-sh c-out" d="M29 9.5 L29.7 5 L33 8 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="42" class="c-fur c-out" d="M32 8.5 L34 4.5 L36 8.5 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="43" class="c-bone c-out" d="M29.5 8.5 L30.5 6 L31.5 8 L32.8 5.5 L33.8 7.6 L35.2 6 L35.8 8.6 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="44" class="c-eye" x="37" y="11.5" width="2" height="1.5" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="45" class="c-ink" x="45" y="13.5" width="1.5" height="1.5" />
-        </g></g>
-        <g id="arm_f" data-pivot="32.96 24.52" data-z="60">
-          <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur c-out" x="30.75" y="21.5" width="4.5" height="9" rx="2.25" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="61" class="c-iron c-out" d="M29.5 20 C31 18.5 35 18.5 36.5 20 L36 25 L30 25 Z" />
-          </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="62" class="c-iron-hi" x="31" y="20.5" width="4" height="1" />
-          </g><g id="fore_f" data-pivot="32.96 31.24">
-            <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur c-out" x="31" y="29.25" width="4" height="7.5" rx="2" />
-            </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><path data-z="63" class="c-bone" d="M35 35 L36.5 36.5 L35 36.5 Z" />
-          </g></g>
-        </g>
-      </g>
-      <g id="thigh_f" data-pivot="32 37" data-z="50">
-        <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur c-out" x="29.25" y="34" width="5.5" height="13.5" rx="2.5" />
-        </g><g id="shin_f" data-pivot="32 47.56">
-          <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur c-out" x="30" y="46.25" width="4" height="12.75" rx="2" />
-          </g><g id="foot_f" data-pivot="32 59.08" data-z="51">
-            <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect class="c-fur c-out" x="29.5" y="57.5" width="8" height="3.5" rx="1.5" />
-            </g><g transform="translate(32 61) scale(0.96) translate(-32 -61)"><rect data-z="52" class="c-bone" x="36.5" y="59.5" width="1" height="1" />
-          </g></g>
-        </g>
-      </g>
-    </g>
-  <g transform="translate(32 61) scale(0.96) translate(-32 -61)"><g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
-    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
-    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
-    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
-    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
-    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
-    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
-  </g>
-</g></g>
+        <g id="arm_f" data-pivot="33 23" data-z="60">
+          <rect class="c-fur c-out" x="30.75" y="21.5" width="4.5" height="9" rx="2.25" />
+          <path data-z="61" class="c-iron c-out" d="M29.5 20 C31 18.5 35 18.5 36.5 20 L36 25 L30 25 Z" />
+          <rect data-z="62" class="c-iron-hi" x="31" y="20.5" width="4" height="1" />
+          <g id="fore_f" data-pivot="33 30">
+            <rect class="c-fur c-out" x="31" y="29.25" width="4" height="7.5" rx="2" />
+            <path data-z="63" class="c-bone" d="M35 35 L36.5 36.5 L35 36.5 Z" />
+          <g data-tet="outfit" data-part="sleeve-fore"><rect x="31" y="29.25" width="4" height="6" rx="2" class="t-cloth" data-z="60.1" /><rect x="31" y="34.15" width="4" height="1.1" class="t-edge" data-z="60.3" /></g></g>
+        <g data-tet="outfit" data-part="sleeve-upper"><path d="M29.5 20 C31 18.5 35 18.5 36.5 20 L36 25 L30 25 Z" class="t-cloth" data-z="61.1" /></g><g data-tet="outfit" data-part="mark"><path data-z="61.92" class="c-iron c-out" d="M29.5 20 C31 18.5 35 18.5 36.5 20 L36 25 L30 25 Z" /><rect data-z="62.93" class="c-iron-hi" x="31" y="20.5" width="4" height="1" /></g></g>
+      <g data-tet="outfit" data-part="torso"><path d="M25.5 23 C25.5 19 29 18 33 18.5 C38 19 40 21.5 39.5 26 L38 36.5 L26.5 36.5 Z" class="t-cloth" data-z="32" /><rect x="27.5" y="21.581" width="11.475" height="1" class="t-cloth_sh" data-z="34" /><rect x="27.5" y="24.781" width="11.475" height="1" class="t-cloth_sh" data-z="34" /><rect x="27.5" y="27.981" width="11.475" height="1" class="t-cloth_sh" data-z="34" /><rect x="27.5" y="19.381" width="11.275" height="1" class="t-edge" data-z="34.05" /><path d="M34 21.981h5v4h-1v1h-3v-1h-1z" class="t-sash" data-z="34.2" /><rect x="35" y="22.981" width="1" height="1" class="t-cream" data-z="34.3" /><rect x="37" y="22.981" width="1" height="1" class="t-cream" data-z="34.3" /><rect x="34" y="24.981" width="5" height="1" class="t-edge" data-z="34.3" /></g><g data-tet="outfit" data-part="mark"><rect data-z="34.35" class="c-belt c-out" x="26" y="32" width="12.5" height="3" /><rect data-z="34.36" class="c-bronze" x="35" y="32.5" width="2.5" height="2" /></g></g>
+      <g id="thigh_f" data-pivot="32 36" data-z="50">
+        <rect class="c-fur c-out" x="29.25" y="34" width="5.5" height="13.5" rx="2.5" />
+        <g id="shin_f" data-pivot="32 47">
+          <rect class="c-fur c-out" x="30" y="46.25" width="4" height="12.75" rx="2" />
+          <g id="foot_f" data-pivot="32 59" data-z="51">
+            <rect class="c-fur c-out" x="29.5" y="57.5" width="8" height="3.5" rx="1.5" />
+            <rect data-z="52" class="c-bone" x="36.5" y="59.5" width="1" height="1" />
+          </g>
+        <g data-tet="outfit" data-part="leg-shin"><path d="M30 46.25 L34 46.25 L34 54.155 L30 54.155 Z" class="t-cloth" data-z="50.1" /><rect x="29.1" y="52.625" width="5.8" height="2.2" rx="0.8" class="t-edge" data-z="50.3" /><rect x="29.7" y="54.625" width="4.6" height="3.175" class="t-sash" data-z="50.2" /></g></g>
+      <g data-tet="outfit" data-part="leg-thigh"><rect x="29.25" y="34" width="5.5" height="13.5" rx="2.5" class="t-cloth" data-z="50.1" /></g></g>
+    <g id="tet_hem_b" data-pivot="29.619 34.5" data-tet="outfit"><g data-tet="outfit" data-part="hem"><path d="M25.5 33.5 L33.737 33.5 L33.737 45.2 L24.1 45.2 Z" class="t-cloth_sh" data-z="54" /><path d="M24.256 43.9 L33.737 43.9 L33.737 45 L24.124 45 Z" class="t-edge" data-z="54.1" /><rect x="24.66" y="42" width="9.077" height="1" class="t-sash_sh" data-z="54.15" /></g></g><g id="tet_hem_f" data-pivot="35.656 34.5" data-tet="outfit"><g data-tet="outfit" data-part="hem"><path d="M31.737 33.5 L39.575 33.5 L40.975 45.2 L31.737 45.2 Z" class="t-cloth" data-z="55" /><path d="M31.737 43.9 L40.819 43.9 L40.951 45 L31.737 45 Z" class="t-edge" data-z="55.1" /><rect x="31.737" y="42" width="8.677" height="1" class="t-sash" data-z="55.15" /></g></g></g>
+  <g id="tet_pet" data-pivot="14 61" data-tet="pet"><g id="tet_pet_body" data-pivot="14 55" data-tet="pet"><g data-tet="pet" data-part="dragon" data-variant="a"><path class="t-pet-c" data-z="2.1" d="M15 51 H16 V52 H15 Z M18 51 H19 V52 H18 Z M14 52 H20 V53 H14 Z M14 53 H16 V54 H14 Z M17 53 H21 V54 H17 Z M8 54 H9 V55 H8 Z M14 54 H17 V55 H14 Z M8 55 H10 V56 H8 Z M13 55 H16 V56 H13 Z M9 56 H15 V57 H9 Z M17 56 H18 V57 H17 Z M10 57 H15 V58 H10 Z M17 57 H18 V58 H17 Z" /><path class="t-pet-g" data-z="2.1" d="M15 50 H16 V51 H15 Z M18 50 H19 V51 H18 Z M16 51 H17 V52 H16 Z M19 51 H20 V52 H19 Z M10 53 H11 V54 H10 Z M11 54 H12 V55 H11 Z M12 55 H13 V56 H12 Z" /><path class="t-pet-k" data-z="2.1" d="M16 53 H17 V54 H16 Z" /><path class="t-pet-w" data-z="2.1" d="M17 54 H20 V55 H17 Z M15 56 H17 V57 H15 Z M15 57 H17 V58 H15 Z" /><path class="t-pet-r" data-z="2.1" d="M20 54 H21 V55 H20 Z M16 55 H18 V56 H16 Z" /></g><g data-tet="pet" data-part="dragon" data-variant="b"><path class="t-pet-c" data-z="2.1" d="M15 51 H16 V52 H15 Z M18 51 H19 V52 H18 Z M14 52 H20 V53 H14 Z M14 53 H16 V54 H14 Z M17 53 H21 V54 H17 Z M8 54 H9 V55 H8 Z M14 54 H17 V55 H14 Z M8 55 H10 V56 H8 Z M13 55 H16 V56 H13 Z M9 56 H15 V57 H9 Z M17 56 H18 V57 H17 Z M10 57 H15 V58 H10 Z M17 57 H18 V58 H17 Z" /><path class="t-pet-g" data-z="2.1" d="M15 50 H16 V51 H15 Z M18 50 H19 V51 H18 Z M16 51 H17 V52 H16 Z M19 51 H20 V52 H19 Z M10 53 H11 V54 H10 Z M11 54 H12 V55 H11 Z M12 55 H13 V56 H12 Z" /><path class="t-pet-k" data-z="2.1" d="M16 53 H17 V54 H16 Z" /><path class="t-pet-w" data-z="2.1" d="M17 54 H20 V55 H17 Z M15 56 H17 V57 H15 Z M15 57 H17 V58 H15 Z" /><path class="t-pet-r" data-z="2.1" d="M20 54 H21 V55 H20 Z M16 55 H18 V56 H16 Z" /></g><g data-tet="pet" data-part="dragon" data-variant="a" /><g data-tet="pet" data-part="dragon" data-variant="b" /><g data-tet="pet" data-part="dragon" data-variant="a" /><g data-tet="pet" data-part="dragon" data-variant="b" /></g><g id="tet_pet_legs" data-pivot="14 60" data-tet="pet"><g data-tet="pet" data-part="dragon" data-variant="stand"><path class="t-pet-c" data-z="2" d="M10 58 H12 V59 H10 Z M14 58 H16 V59 H14 Z" /><path class="t-pet-g" data-z="2" d="M10 59 H12 V60 H10 Z M14 59 H16 V60 H14 Z" /></g><g data-tet="pet" data-part="dragon" data-variant="reach"><path class="t-pet-c" data-z="2" d="M9 58 H11 V59 H9 Z M15 58 H17 V59 H15 Z" /><path class="t-pet-g" data-z="2" d="M9 59 H10 V60 H9 Z M16 59 H17 V60 H16 Z" /></g><g data-tet="pet" data-part="dragon" data-variant="tuck"><path class="t-pet-c" data-z="2" d="M11 58 H12 V59 H11 Z M14 58 H15 V59 H14 Z" /><path class="t-pet-g" data-z="2" d="M11 59 H13 V60 H11 Z M14 59 H15 V60 H14 Z" /></g></g></g></g>
 </svg>
