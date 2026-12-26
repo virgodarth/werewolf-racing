@@ -778,7 +778,8 @@ button {
   right: 16px;
 }
 .confetti {
-  /* the whole stage, behind the heading and the podium: no hard-edged band, nothing falls over text (RV-UX-SB-03) */
+  /* the whole stage, below the runners and, by its place in the stage, the buttons (z-index there would part their
+     glass from the scene, WI-20261224-01 FR-414); behind the heading and the podium: no hard-edged band, nothing falls over text (RV-UX-SB-03) */
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -787,7 +788,6 @@ button {
 }
 .screen-podium .podium-title,
 .screen-podium .podium-steps,
-.screen-podium .podium-actions,
 .screen-podium .app-controls {
   z-index: 1;
 }
