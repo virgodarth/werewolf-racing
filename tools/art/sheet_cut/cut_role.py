@@ -29,7 +29,7 @@ import chibi_stills as stills  # noqa: E402
 import files  # noqa: E402
 import gait  # noqa: E402
 import painted  # noqa: E402
-from sheet import CELL, FEET, VIEWS, SheetError, read_sheet, to_cell  # noqa: E402
+from sheet import CELL, FEET, VIEWS, Figure, SheetError, read_sheet, to_cell  # noqa: E402
 
 DRAFTS = stills.DRAFTS
 ROAD = stills.ITEM_DOCS / "reference/race-background.webp"
@@ -43,8 +43,12 @@ def largest(im: np.ndarray, at: tuple[float, float]) -> float:
 
 
 def cut(im: Image.Image, kind: str, height: float, run_sheet: Image.Image | None = None, role: str = "") -> tuple[dict[str, bytes], np.ndarray, list[str]]:
-    figures, colour, notes = read_sheet(im, height)
+    figures, colour, notes = read_sheet(im, height, painted.settings(role).get("smoke", False))
     views, run, won = figures[:6], figures[6], figures[7]
+    if painted.settings(role).get("SE") == "mirrored":  # drafts only, unless Virgo says yes (Brief Q-08)
+        sw, w = views[1], views[1].im.shape[1]
+        views[0] = Figure("SE", sw.im[:, ::-1].copy(), sw.height, (w - sw.foot[0], sw.foot[1]))
+        notes.append("SE is SW mirrored: the sheet has no view that turns to the right")
     if painted.settings(role).get("victory") == "standing":  # its victory picture is to come
         won = views[0]
         notes.append("victory shows the standing view until a new picture comes")

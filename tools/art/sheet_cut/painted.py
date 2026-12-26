@@ -28,7 +28,9 @@ def scaled(im: np.ndarray, k: float) -> np.ndarray:
 def run_cycle(im: Image.Image, role: str, height: float) -> tuple[list[np.ndarray], tuple[float, float], float, dict]:
     """Eight canvases of one size in running order, the ground's middle, their scale against the standing sheet, notes."""
     s = settings(role)
-    figures, _, _ = read_sheet(im, height * .8)  # a runner bends down
+    figures, _, _ = read_sheet(im, height * .8, s.get("smoke", False))  # a runner bends down
+    for n in s.get("mirror", []):  # a pose painted running to the left
+        figures[n - 1].im = figures[n - 1].im[:, ::-1].copy()
     sizes, air = s.get("scale", [1] * 8), s.get("air", [0] * 8)
     poses = [scaled(f.im, k) for f, k in zip(figures, sizes)]
     boxes = [body_box(p[..., 3]) for p in poses]

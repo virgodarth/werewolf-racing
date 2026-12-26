@@ -1,0 +1,16 @@
+{
+ "SE": "mirrored",
+ "victory": "standing",
+ "why": "draft: the sheet has two SW views and no SE; a tool's mark lies on the victory view",
+ "order": [
+  5,
+  5,
+  6,
+  6,
+  5,
+  5,
+  6,
+  6
+ ],
+ "smoke": true
+}

@@ -124,9 +124,10 @@ def box_mean(a: np.ndarray, r: int) -> np.ndarray:
     return a
 
 
-def key_out(a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def key_out(a: np.ndarray, smoke: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """RGBA without the magenta, and the fitted background. Only a thin band at the background's edge is made soft, so
-    violet cloth and crystals inside a figure keep their colour."""
+    violet cloth and crystals inside a figure keep their colour. `smoke`: a role with coloured smoke or glow round its light
+    and nothing pink of its own."""
     bg = background(a)
     h, w = a.shape[:2]
     lean = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]           # how magenta a colour is
@@ -136,8 +137,8 @@ def key_out(a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     size = np.bincount(parts.ravel(), minlength=n + 1)
     size[0] = 0
     clear = np.isin(parts, np.flatnonzero(size > max(3, h * w / 400_000)))  # smaller spots are noise
-    # a white light painted on magenta leaves a pale pink glow: it goes as far as it hangs on the background
-    pale = clear | ((np.minimum(a[..., 0], a[..., 2]) > 200) & (lean > 30))
+    # a light painted on magenta leaves a pink glow, pale or strong: it goes as far as it hangs on the background
+    pale = clear | ((np.minimum(a[..., 0], a[..., 2]) > 200) & (lean > 30)) | ((a[..., 0] > 225) & (lean > 60)) | (smoke & (a[..., 0] > 150) & (lean > 18))
     glow, n = label(pale)
     clear = np.isin(glow, np.setdiff1d(np.unique(glow[clear]), [0]))
     r = max(2, round(min(h, w) / 220))
@@ -212,10 +213,10 @@ def feet_x(alpha: np.ndarray, box: tuple[int, int, int, int]) -> float:
     return x0 + (low[0] + low[-1] + 1) / 2 if len(low) else (x0 + x1) / 2
 
 
-def read_sheet(im: Image.Image, target: float) -> tuple[list[Figure], np.ndarray, list[str]]:
+def read_sheet(im: Image.Image, target: float, smoke: bool = False) -> tuple[list[Figure], np.ndarray, list[str]]:
     """The figures, the sheet's background colour, and notes. `target` is the height the role will have in a 256 px cell."""
     a = np.asarray(im.convert("RGB")).astype(np.float32)
-    rgba, bg = key_out(a)
+    rgba, bg = key_out(a, smoke)
     cuts, notes = split(rgba)
     figures = []
     for name, cut in zip(ORDER, cuts):

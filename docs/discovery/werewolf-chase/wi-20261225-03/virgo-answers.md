@@ -201,3 +201,7 @@ Virgo sent "Seer (V001 Tiên Tri)", two sheets on magenta (`reference/sheets/V00
 Asked "Do you approve the Seer's look and run, with the victory picture to follow?", Virgo answered: "Yes, approve her". He had been told that a tool's star mark lies on her belt in the victory picture, that four of the eight running poses are used, that the braid shows in only one of them, and that the staff changes hands between standing and running. Her new victory picture still needs his look. It approves no other character and no merge.
 
 For information, from the orchestrator session: `main` at `d1a7972c` (New Year) was pushed and released on 2026-12-26 on Virgo's "Release it now" there. That is no approval for the Normal look.
+
+## The Vampire Lord and the Plague Lord, 2026-12-26 (sent in the orchestrator session)
+
+Virgo sent three pictures each, with only the words "Vampire Lord (I131)" and "Plague Lord (I144)" (`reference/sheets/I131*`, `I144*`). Both are new designs and are used as sent: a crowned vampire with a red-gem staff, a plague doctor with a lantern staff. Neither is approved.
