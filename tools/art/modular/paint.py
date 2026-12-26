@@ -134,6 +134,9 @@ def wrap(line, polygon, edge=2.4, clean=(), back=None):
     if back:  # the picture shows no back: its plain colour, taken from the picture, below `turn` skin again
         far = np.clip((np.abs(az) - back[1]) / 28, 0, 1)[..., None]
         colour = colour * (1 - far) + np.array(back[0], float) * far
+    if back and back[1] > 70:  # a head: the outline at the crown would gather in one dark spot
+        up = np.clip((.17 - v) / .06, 0, 1)[..., None]
+        colour = colour * (1 - up) + colour[round(.18 * H)].mean(0) * up
     return Image.fromarray(colour.clip(0, 255).astype(np.uint8)), ext
 
 
