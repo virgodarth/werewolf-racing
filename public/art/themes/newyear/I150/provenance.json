@@ -13,54 +13,50 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 17,
+    "value": 20,
     "threshold": 10
    },
    {
-    "id": "seam:celebrate",
+    "id": "seam:idle",
     "status": "fail",
-    "value": 0.6343,
+    "value": 1.5938,
     "threshold": [
      0.8,
      1.25
     ]
    },
    {
-    "id": "ground_row",
+    "id": "seam:celebrate",
     "status": "fail",
-    "value": 36,
-    "threshold": 0
+    "value": 0.7321,
+    "threshold": [
+     0.8,
+     1.25
+    ]
    }
   ]
  },
  "prompts": [
   {
    "file": "I150.rig.svg",
-   "sha256": "fbb28e3331134ed5ef0a7d20ba4f74b1c512cf80ed84a7a41d339a363dd592dc"
+   "sha256": "ab783280467b3db6f74eef2ffba55a72705c9d17ab976430a39d53131f2c1162"
   },
   {
    "file": "I150.anim.json",
-   "sha256": "969386ea045dcaf5f1db840bdb4594cc4227ad07abc82f62e9c296e835f589d4"
+   "sha256": "dc42d2bf5691fd9b0d58fe993067a0d9d64e1c5e92c2df9f80f270f4e3bcfb3a"
   }
  ],
  "strips": {
-  "idle.webp": "9048d86a30f9e981a3bf6251dc1c5f461835e4136c8e3b1f1b11c9e6b5fea210",
-  "idle.png": "815e3db43f130dce87a60e11b50f90cbe926fe6d659353c77b8ab2dec8dbc10e",
-  "run.webp": "e184a675155adfe97d32db145b673a27d6af2c3732ab95187e51dca639831f21",
-  "run.png": "0333fec9cc2dd0b32cb51f15a178f7ca49e320e11661b7e079dd1bc46516a0db",
-  "victory.webp": "92a7aae479927fe77560979d06e3e925bbf1e48e59623667aff0ed76d4c25c57",
-  "victory.png": "1b0411653314433f9de1fb57b3a0c89bbf4415004d66e6fbd4139b1fc388511d",
-  "defeat.webp": "a2f06a1db7bc1edec4f9a0f803e5ca2d1ed52b6a81bf776eb8595b8d3b5d0446",
-  "defeat.png": "1ff61f645e35ba64e5ad019ed130030a0653e7f00fcfcf6db10da3239c4075c1",
-  "celebrate.webp": "00bb393e9d788214b53fdf19f46aed7eb32af97a1687f44e9cba22e94ac496af"
+  "idle.webp": "b670f0ad1eb0a9740c9b90a8bf14a79e2c9ba750b247e8253ff1d86c869cf232",
+  "idle.png": "554301b051c0f9839f2066af7be338bca81bfac89f00859f157e1f0f0b4773c0",
+  "run.webp": "645444ffefd7ca4b667a8850efd182ac952af759e5b93b2341ebf50bdaa5fc74",
+  "run.png": "884be4995b8c7ce92a574ff274e9483e61acee9821391be8b7e7af8312cbbc43",
+  "victory.webp": "b75d844d63ea045fc8cba7c1f9b329eb9a78779129e32d5048a21e2ae73cc66b",
+  "victory.png": "86fad8b06faf9ffa0e0946b47fc84221c5eaf698da17f8cfb5e1a204f54f678d",
+  "defeat.webp": "4352d7ffe6506e514c4990e94459cc3f4e55cc139d96908ab44b4baa0994adcd",
+  "defeat.png": "9627ff0a252a080d4cc4bf1e438f9f1fe9ca282d9e51f9cb8bbc6fa1422c62bf",
+  "celebrate.webp": "87d3d3fc48581f6f48efdc74fdf91f8bc6ff4f49e83c130b837266e6c71e1579"
  },
- "theme": "newyear",
- "source_rig_sha256": "2ed2c259b3f360f9b16b916d35b460d532a9e384663587df334659f4288c68be",
- "kit_parts": [
-  "none",
-  "nk-collar-red",
-  "none",
-  "none"
- ],
- "kit_item": "pt-goat"
+ "theme": "tet",
+ "source_rig_sha256": "2ed2c259b3f360f9b16b916d35b460d532a9e384663587df334659f4288c68be"
 }

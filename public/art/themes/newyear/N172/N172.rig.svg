@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a12" data-kit-item="hd-lantern + pt-lantern@float" data-rig-scale="1.00" data-kit-parts="none none none pt-goat">
-  <!-- New Year copy (WI-20261223-02): Tết kit by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- N172 Wild Child. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1e1a12" data-tet-replaces="" data-tet-outfit="lion-scout" data-tet-style="jade" data-tet-items="waist=knot pet=saola">
+  <!-- Tết outfit (WI-20261225-01), lion-scout, jade: a copy of the normal rig by tools/art/tet_rig.py. Code-drawn, no image model. --><!-- N172 Wild Child. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
        Small, wiry, barefoot child: tangled dark hair with leaves, grey wolf-pelt hood with ears down the back,
        patched moss and teal tunic, rope belt, a carved wooden figure doll in the near hand. Facing right. -->
   <style>
@@ -10,7 +10,7 @@
     .c-tunic{fill:#5f7d3a} .c-patch{fill:#57969b} .c-tunic-sh{fill:#3f5526}
     .c-rope{fill:#b59a62} .c-wood{fill:#9a6b3f} .c-wood-sh{fill:#6e4a29}
     .c-ink{fill:#1e1a12}
-  </style>
+   .t-cloth{fill:#5f7d3a} .t-cloth_sh{fill:#3f5526} .t-cream{fill:#fff0bd} .t-edge{fill:#80e3bf} .t-mint{fill:#80e3bf} .t-pet-b{fill:#8a4a2c} .t-pet-d{fill:#3a2418} .t-pet-k{fill:#120e20} .t-pet-w{fill:#fff1ce} .t-sash{fill:#168576} .t-sash_sh{fill:#193858} .t-under{fill:#3f5526} .t-under_sh{fill:#2d3d1b}</style>
   <g id="root" data-pivot="32 61">
     <g id="hips" data-pivot="32 40">
       <g id="thigh_b" data-pivot="31 40" data-z="10">
@@ -20,21 +20,15 @@
           <g id="foot_b" data-pivot="31 59" data-z="11">
             <rect class="c-skin-sh c-out" x="29.25" y="57.5" width="6" height="3.5" rx="1.25" />
           </g>
-        </g>
-      </g>
+        <g data-tet="outfit" data-part="leg-shin"><path d="M29.5 48.25 L33 48.25 L33 54.915 L29.5 54.915 Z" class="t-under_sh" data-z="10.1" /><rect x="28.6" y="53.625" width="5.3" height="2.2" rx="0.8" class="t-sash_sh" data-z="10.3" /><rect x="29.2" y="55.625" width="4.1" height="2.175" class="t-sash_sh" data-z="10.2" /></g></g>
+      <g data-tet="outfit" data-part="leg-thigh"><rect x="29.25" y="38.5" width="4" height="11" rx="1.75" class="t-under_sh" data-z="10.1" /></g></g>
       <g id="torso" data-pivot="32 40">
         <g id="arm_b" data-pivot="31.5 29" data-z="5">
           <rect class="c-skin-sh c-out" x="29.75" y="28" width="3.25" height="6.5" rx="1.6" />
           <g id="fore_b" data-pivot="31.5 34">
             <rect class="c-skin-sh c-out" x="29.75" y="33.25" width="3.25" height="6" rx="1.6" />
-          <g id="kit-hd-lantern" data-z="6" transform="translate(31.38 38.75)">
-    <rect fill="#8c7a63" x="-0.3" y="0" width="0.6" height="2" />
-    <ellipse class="c-out" fill="#d62839" cx="0" cy="4" rx="2.2" ry="2.1" />
-    <rect fill="#c9a227" x="-1.2" y="1.7" width="2.4" height="0.6" />
-    <rect fill="#c9a227" x="-0.3" y="6" width="0.6" height="1.2" />
-  </g>
-</g>
-        </g>
+          </g>
+        <g data-tet="outfit" data-part="sleeve-upper"><rect x="29.75" y="28" width="3.25" height="6.5" rx="1.6" class="t-cloth_sh" data-z="5.1" /><rect x="30.15" y="31.7" width="2.45" height="1.1" class="t-edge" data-z="5.3" /></g></g>
         <g id="hood" data-pivot="28 20" data-z="20">
           <path class="c-pelt c-out" d="M29 18 C25 19 23 23 23.5 29 L26 28 L25.5 31 L28.5 28.5 L30 22 Z" />
           <path data-z="21" class="c-pelt-sh c-out" d="M24 24 L21 22.5 L23.5 27 Z" />
@@ -61,8 +55,8 @@
               <rect data-z="64" class="c-wood-sh" x="34.5" y="39" width="2" height="0.8" />
             </g>
           </g>
-        </g>
-      </g>
+        <g data-tet="outfit" data-part="sleeve-upper"><rect x="32.4" y="28" width="3.25" height="6.5" rx="1.6" class="t-cloth" data-z="60.1" /><rect x="32.8" y="31.7" width="2.45" height="1.1" class="t-edge" data-z="60.3" /></g></g>
+      <g data-tet="outfit" data-part="torso"><rect x="28" y="27" width="8.5" height="13" rx="2.5" class="t-cloth" data-z="32" /><rect x="30" y="30.2" width="5.9" height="1" class="t-cloth_sh" data-z="34" /><rect x="30" y="33.4" width="5.9" height="1" class="t-cloth_sh" data-z="34" /><rect x="30" y="36.6" width="5.9" height="1" class="t-cloth_sh" data-z="34" /><rect x="30" y="28" width="5.7" height="1" class="t-edge" data-z="34.05" /><path d="M31 30.6h5v4h-1v1h-3v-1h-1z" class="t-sash" data-z="34.2" /><rect x="32" y="31.6" width="1" height="1" class="t-cream" data-z="34.3" /><rect x="34" y="31.6" width="1" height="1" class="t-cream" data-z="34.3" /><rect x="31" y="33.6" width="5" height="1" class="t-edge" data-z="34.3" /></g><g data-tet="outfit" data-part="mark"><rect data-z="34.35" class="c-patch" x="29" y="29" width="3" height="3" /><rect data-z="34.35" class="c-patch" x="33" y="34" width="2.5" height="2.5" /></g></g>
       <g id="thigh_f" data-pivot="33 40" data-z="50">
         <path class="c-tunic-sh c-out" d="M30.5 38.5 L36 38.5 L35.5 43 L31 43 Z" />
         <rect data-z="49" class="c-skin c-out" x="31.25" y="38.5" width="4" height="11" rx="1.75" />
@@ -71,23 +65,8 @@
           <g id="foot_f" data-pivot="33 59" data-z="51">
             <rect class="c-skin c-out" x="31.25" y="57.5" width="6" height="3.5" rx="1.25" />
           </g>
-        </g>
-      </g>
-    </g>
-  <g id="kit-pt-goat" data-z="55" transform="translate(20 61)">
-    <rect class="c-out" fill="#e9e2d6" x="-3.4" y="-4.6" width="5.4" height="3" rx="1.2" />
-    <rect class="c-out" fill="#e9e2d6" x="-3" y="-1.8" width="1" height="1.8" />
-    <rect class="c-out" fill="#e9e2d6" x="0.8" y="-1.8" width="1" height="1.8" />
-    <circle class="c-out" fill="#e9e2d6" cx="2.8" cy="-5.2" r="1.6" />
-    <path fill="#8c7a63" d="M2.2 -6.6 L1.6 -7.6 L2.8 -6.9 Z" />
-    <rect fill="#b3122e" x="1.6" y="-4.2" width="1.6" height="0.6" />
-  </g>
-<g id="kit-pt-lantern" data-z="55" transform="translate(18 44)">
-    <ellipse class="c-out" fill="#d62839" cx="0" cy="-5" rx="3" ry="2.8" />
-    <rect fill="#c9a227" x="-1.6" y="-8.2" width="3.2" height="0.8" />
-    <rect fill="#c9a227" x="-0.4" y="-2.2" width="0.8" height="1.6" />
-    <rect fill="#2a1a1f" x="-1.4" y="-5.6" width="0.8" height="0.9" />
-    <rect fill="#2a1a1f" x="0.8" y="-5.6" width="0.8" height="0.9" />
-  </g>
-</g>
+        <g data-tet="outfit" data-part="leg-shin"><path d="M31.5 48.25 L35 48.25 L35 54.915 L31.5 54.915 Z" class="t-under" data-z="50.1" /><rect x="30.6" y="53.625" width="5.3" height="2.2" rx="0.8" class="t-edge" data-z="50.3" /><rect x="31.2" y="55.625" width="4.1" height="2.175" class="t-sash" data-z="50.2" /></g></g>
+      <g data-tet="outfit" data-part="leg-thigh"><rect x="31.25" y="38.5" width="4" height="11" rx="1.75" class="t-under" data-z="49.1" /></g></g>
+    <g id="tet_hem_b" data-pivot="30.725 38.5" data-tet="outfit"><g data-tet="outfit" data-part="hem"><path d="M28 37.5 L33.45 37.5 L33.45 45.13 L27.2 45.13 Z" class="t-cloth_sh" data-z="54" /><path d="M27.336 43.83 L33.45 43.83 L33.45 44.93 L27.221 44.93 Z" class="t-edge" data-z="54.1" /><rect x="27.52" y="41.93" width="5.93" height="1" class="t-sash_sh" data-z="54.15" /></g></g><g id="tet_hem_f" data-pivot="33.975 38.5" data-tet="outfit"><g data-tet="outfit" data-part="hem"><path d="M31.45 37.5 L36.5 37.5 L37.3 45.13 L31.45 45.13 Z" class="t-cloth" data-z="55" /><path d="M31.45 43.83 L37.164 43.83 L37.279 44.93 L31.45 44.93 Z" class="t-edge" data-z="55.1" /><rect x="31.45" y="41.93" width="5.53" height="1" class="t-sash" data-z="55.15" /></g></g><g data-tet="waist" data-part="knot"><rect x="27.4" y="36.1" width="9.7" height="3.6" class="t-sash" data-z="57" /></g><g id="tet_sash" data-pivot="34.9 38.5" data-tet="waist"><g data-tet="waist" data-part="knot"><path d="M32.9 37h4v3h-1v1h-2v-1h-1z" class="t-edge" data-z="57.3" /><rect x="33.9" y="38" width="2" height="1" class="t-sash_sh" data-z="57.4" /><rect x="33.2" y="41" width="3.4" height="4" class="t-sash" data-z="57.2" /></g></g></g>
+  <g id="tet_pet" data-pivot="14 61" data-tet="pet"><g id="tet_pet_body" data-pivot="14 50" data-tet="pet"><g data-tet="pet" data-part="saola" data-variant="a"><path class="t-pet-b" data-z="2.1" d="M14 49 H18 V50 H14 Z M14 50 H15 V51 H14 Z M18 50 H19 V51 H18 Z M14 51 H16 V52 H14 Z M17 51 H18 V52 H17 Z M14 52 H18 V53 H14 Z M9 53 H16 V54 H9 Z M8 54 H17 V55 H8 Z M10 55 H17 V56 H10 Z M15 56 H17 V57 H15 Z" /><path class="t-pet-d" data-z="2.1" d="M11 45 H12 V46 H11 Z M13 45 H14 V46 H13 Z M12 46 H13 V47 H12 Z M14 46 H15 V47 H14 Z M13 47 H14 V48 H13 Z M15 47 H16 V48 H15 Z M14 48 H15 V49 H14 Z M16 48 H17 V49 H16 Z M8 55 H9 V56 H8 Z M10 56 H15 V57 H10 Z" /><path class="t-pet-w" data-z="2.1" d="M15 50 H16 V51 H15 Z M17 50 H18 V51 H17 Z M16 51 H17 V52 H16 Z M18 51 H20 V52 H18 Z" /><path class="t-pet-k" data-z="2.1" d="M16 50 H17 V51 H16 Z M19 52 H20 V53 H19 Z" /></g><g data-tet="pet" data-part="saola" data-variant="b"><path class="t-pet-b" data-z="2.1" d="M14 49 H18 V50 H14 Z M14 50 H15 V51 H14 Z M18 50 H19 V51 H18 Z M14 51 H16 V52 H14 Z M17 51 H18 V52 H17 Z M14 52 H18 V53 H14 Z M9 53 H16 V54 H9 Z M8 54 H17 V55 H8 Z M10 55 H17 V56 H10 Z M15 56 H17 V57 H15 Z" /><path class="t-pet-d" data-z="2.1" d="M11 45 H12 V46 H11 Z M13 45 H14 V46 H13 Z M12 46 H13 V47 H12 Z M14 46 H15 V47 H14 Z M13 47 H14 V48 H13 Z M15 47 H16 V48 H15 Z M14 48 H15 V49 H14 Z M16 48 H17 V49 H16 Z M8 55 H9 V56 H8 Z M10 56 H15 V57 H10 Z" /><path class="t-pet-w" data-z="2.1" d="M15 50 H16 V51 H15 Z M17 50 H18 V51 H17 Z M16 51 H17 V52 H16 Z M18 51 H20 V52 H18 Z" /><path class="t-pet-k" data-z="2.1" d="M16 50 H17 V51 H16 Z M19 52 H20 V53 H19 Z" /></g><g data-tet="pet" data-part="saola" data-variant="a" /><g data-tet="pet" data-part="saola" data-variant="b" /><g data-tet="pet" data-part="saola" data-variant="a"><path class="t-mint" data-z="2.3" data-style="jade" d="M11 53h2v2h-2z" /></g><g data-tet="pet" data-part="saola" data-variant="b"><path class="t-mint" data-z="2.3" data-style="jade" d="M11 53h2v2h-2z" /></g></g><g id="tet_pet_legs" data-pivot="14 60" data-tet="pet"><g data-tet="pet" data-part="saola" data-variant="stand"><path class="t-pet-b" data-z="2" d="M10 57 H12 V58 H10 Z M14 57 H16 V58 H14 Z" /><path class="t-pet-d" data-z="2" d="M10 59 H12 V60 H10 Z M14 59 H16 V60 H14 Z" /><path class="t-pet-w" data-z="2" d="M10 58 H12 V59 H10 Z M14 58 H16 V59 H14 Z" /></g><g data-tet="pet" data-part="saola" data-variant="reach"><path class="t-pet-b" data-z="2" d="M9 57 H11 V58 H9 Z M15 57 H17 V58 H15 Z" /><path class="t-pet-d" data-z="2" d="M9 59 H10 V60 H9 Z M16 59 H17 V60 H16 Z" /><path class="t-pet-w" data-z="2" d="M9 58 H10 V59 H9 Z M16 58 H17 V59 H16 Z" /></g><g data-tet="pet" data-part="saola" data-variant="tuck"><path class="t-pet-b" data-z="2" d="M11 57 H13 V58 H11 Z M14 57 H16 V58 H14 Z" /><path class="t-pet-d" data-z="2" d="M11 59 H12 V60 H11 Z M14 59 H15 V60 H14 Z" /><path class="t-pet-w" data-z="2" d="M11 58 H12 V59 H11 Z M14 58 H15 V59 H14 Z" /></g></g></g></g>
 </svg>
