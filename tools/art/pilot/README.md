@@ -1,0 +1,44 @@
+# Pilot tools: a character at 35 degrees, from guide to clip
+
+For WI-20261226-01. Run everything from the repository's root. `PY` is `.venv-art/bin/python`; Blender draws only the pose doll.
+
+## Make the guides for a role
+
+1. Draw the doll (once; the same pictures serve every role that fits it):
+
+   ```bash
+   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/pilot/doll.py -- art/work/pilot/doll
+   ```
+
+2. Make the 16 guides and texts. The last text names the items that are left out of the painting:
+
+   ```bash
+   .venv-art/bin/python tools/art/pilot/guides.py art/work/pilot/doll docs/discovery/werewolf-chase/wi-20261225-03/reference/sheets docs/delivery/WI-20261226-01/paint/V001 V001 "Seer" "No staff: it is added later."
+   ```
+
+   `design.webp` is cut from `<role>-equipment.webp` and `<role>.webp` in the sheets folder, at the places they have for V002. Look at it. For a role with other pictures, make `design.webp` by hand: the approved figure large, with its side and its back.
+
+## Turn painted sheets into a moving character
+
+| Step | Command |
+|---|---|
+| Cut a sheet | `PY tools/art/pilot/cut_moves.py SHEET V002 01-run-e` (add `--smoke` for a figure with a coloured glow) |
+| Put items in the fists | `PY tools/art/pilot/hands.py V002 default right=aura_staff left=astrolabe` |
+| Show it on the ground | `PY tools/art/pilot/ground.py art/pilot/V002/default clip.mp4` |
+| Check a role | `PY tools/art/pilot/check.py --approved V002` |
+| Sizes | `PY tools/art/pilot/check.py --sizes` |
+
+The cutter prints `REFUSED` with the reason when a sheet has not 8 separate figures, and `LIMIT` when a figure's height is off. A fist that is painted somewhere else than the doll's is moved in `art/pilot/<role>/hands.json`; the form is in `hands.py`.
+
+## After a change to the doll
+
+Its poses are in `doll_shapes.py`. Draw it again, then teach the cutter its new measures, and make the guides of unpainted sheets again. Sheets that are already painted keep their old poses, so do not change the doll after a role is started.
+
+```bash
+.venv-art/bin/python tools/art/pilot/cut_moves.py --learn art/work/pilot/doll
+```
+
+## Limits
+
+- The Bloodhound (V012) and the Guardian Angel (V020) need dolls of their own; they do not exist yet.
+- Every tool but `doll.py` and `doll_shapes.py` has `--self-test`.

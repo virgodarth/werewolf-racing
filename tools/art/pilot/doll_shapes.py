@@ -49,7 +49,12 @@ def doll():
     return d
 
 
-def put(d, move, i):
+# degrees added to the right arm (forward, out), so that an item in that fist stays clear of the face
+CLEAR = {"SE": (-34, 34), "SW": (0, 10), "E": (22, 0)}
+
+
+def put(d, move, i, where="S"):
+    more, out = CLEAR.get(where, (0, 0))
     a = d.arm
     for b in a.pose.bones:
         b.rotation_quaternion = (1, 0, 0, 0)
@@ -71,14 +76,15 @@ def put(d, move, i):
         turn("Pelvis", x=9 * big if run else 1, z=5 * s * big)
         turn("Chest", x=7 if run else 1, z=-8 * s * big)
         turn("Head", x=-13 if run else -1)
-        turn("UpperArm_R", x=-58 + 5 * s if run else -34 + 3 * s, y=8 if run else 14)  # the item hand stays in front, clear of the body
+        turn("UpperArm_R", x=(-58 + 5 * s if run else -34 + 3 * s) - more, y=(8 if run else 14) + out)  # the item hand stays in front, clear of the body
         turn("Forearm_R", x=-40)
         turn("UpperArm_L", x=34 * cos(w) * big, y=6)
         turn("Forearm_L", x=-70 if run else -25)
         lift = (0, 0, 0, .055)[i % 4] if run else 0
     else:
         (rf, ro, re), (lf, lo, le), chest, head, knee = (IDLE if move in ("idle", "stand") else CAST)[i]
-        turn("UpperArm_R", x=-rf, y=ro)
+        high = ro > 60  # a raised arm is clear already, it only goes further out
+        turn("UpperArm_R", x=-rf - (0 if high else more), y=ro - (12 if high and out > 30 else -out if not high else 0))
         turn("Forearm_R", x=-re)
         turn("UpperArm_L", x=-lf, y=lo)
         turn("Forearm_L", x=-le)

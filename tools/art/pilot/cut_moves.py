@@ -5,8 +5,8 @@ Usage: cut_moves.py SHEET ROLE NAME [--smoke]      NAME as in the guides: 00-tur
        cut_moves.py --learn DOLL                   the doll's pictures -> poses.json: what each pose measures
        cut_moves.py --self-test
 
-Writes art/pilot/<role>/default/<move>-<direction>.webp, a strip of 384 px cells, and the mirrored direction beside it.
-Every figure takes the size and the place of the doll's same pose, so sheets painted apart still fit together.
+Writes art/pilot/<role>/bare/<move>-<direction>.webp, a strip of 384 px cells, and the mirrored direction beside it.
+hands.py then puts the items in. Every figure takes the size and the place of the doll's same pose, so sheets painted apart still fit together.
 """
 import argparse
 import json
@@ -154,7 +154,7 @@ def main() -> int:
     except SheetError as e:
         print(f"REFUSED: {e}")
         return 1
-    print(q.role, *write(out, ROOT / q.role / "default"), sep="\n  ")
+    print(q.role, *write(out, ROOT / q.role / "bare"), sep="\n  ")
     print("".join(f"  LIMIT: {w}\n" for w in wrong), end="")
     return 1 if wrong else 0
 
