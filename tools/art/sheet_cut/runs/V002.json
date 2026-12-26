@@ -1,0 +1,24 @@
+{
+ "smoke": true,
+ "order": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "air": [
+  10,
+  0,
+  0,
+  0,
+  10,
+  0,
+  0,
+  0
+ ],
+ "why": "his 8 poses in his own order: stretch, land, one leg, push off, twice. V002-8-figures.png is his sheet without the labels; the soles the labels hide in NE, E and victory come from his NW, W and SE figures"
+}

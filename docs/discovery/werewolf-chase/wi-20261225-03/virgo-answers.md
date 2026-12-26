@@ -237,3 +237,7 @@ Asked "How should the 3D rig be used?", Virgo answered "Improve the 3D look" and
 "review detail my paint and improve until like it", "you can fix the face at now" and "main purpose change equipments" (2026-12-26). Done as drafts: N180, V050, W082, I131 and I144 cut again closer to his paintings (his large drawings for SE and SW, whole items, sharper running face for N180); the 2.5D equipment swap (`tools/art/sheet_cut/equip/`): his painted items in the hand of V050 and N180. The approved files in the game are unchanged until he approves the new ones.
 
 Asked "Replace the five characters in the game with the improved versions?", Virgo answered: "Yes, replace them" (2026-12-26), after seeing `review/equipment/before-after.png`. It approves the new files of N180, V050, W082, I131 and I144. No merge into main.
+
+Asked "Change the next 20 texts to an empty hand and a separate item drawing?", Virgo answered: "Yes, change them" (2026-12-26). Each character is painted with empty, closed hands; its item is painted once beside it in the first picture and put into the hand by `equip.py`.
+
+"Aura Seer (V002): 1. Picture 1: base char with equipments 2. actions 3. 8 frame for running", three pictures (`reference/sheets/V002*`) and a table of equipment slots (head to feet, weapons, accessories, pack). All eight directions of the sheet are right. A new design (a silver-haired seer with a star hood) where the catalogue figure is a bald monk; used as sent, not approved. Her staff, astrolabe, dowsing rod and lantern are in the item library.
