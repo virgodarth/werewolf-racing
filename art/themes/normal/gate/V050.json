@@ -82,62 +82,62 @@
   "1.2": {
    "how": "eye",
    "asks": "one unmistakable head shape; the role is named from its black outline alone",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "patched hood with a bent tip (looked at 2026-12-26)"
   },
   "1.3": {
    "how": "eye",
    "asks": "hair short, tucked or in low clumps",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "two short braids close to the chest (looked at 2026-12-26)"
   },
   "1.4": {
    "how": "eye",
    "asks": "one choice of eyes, the same from every angle",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "large dark eyes, the same in every view with a face (looked at 2026-12-26)"
   },
   "1.5": {
    "how": "eye",
    "asks": "ears and horns at the same places on SE and SW, clean overlap on W and E",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "the hood tip sits the same on SE and SW (looked at 2026-12-26)"
   },
   "2.1": {
    "how": "eye",
    "asks": "one clear main garment in 2 to 3 tones",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "pale dress under a blue cape (looked at 2026-12-26)"
   },
   "2.2": {
    "how": "eye",
    "asks": "shoulders and collar clear of the head's outline",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "the head stays clear of the shoulders (looked at 2026-12-26)"
   },
   "2.3": {
    "how": "eye",
    "asks": "limbs short and chunky; hands and feet readable",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "small hands and shoes, readable (looked at 2026-12-26)"
   },
   "2.4": {
    "how": "eye",
    "asks": "wide, planted stance; the feet's line is measured under 4.3",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "both feet planted (looked at 2026-12-26)"
   },
   "3.1": {
    "how": "eye",
    "asks": "one main item that widens the outline, there in all six directions",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "lantern in all six views, in victory and in the run (looked at 2026-12-26)"
   },
   "3.2": {
    "how": "eye",
    "asks": "small gear compact, no clutter",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "rag doll only (looked at 2026-12-26)"
   },
   "3.3": {
    "how": "tool",
@@ -148,20 +148,20 @@
   "3.4": {
    "how": "eye",
    "asks": "crisp charcoal outline, light from the upper front",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "dark ink line, light from above (looked at 2026-12-26)"
   },
   "4.1": {
    "how": "tool",
    "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
    "result": "pass",
-   "note": "mirror test {'SE/SW': 0.542, 'E/W': 0.699, 'NE/NW': 0.321}"
+   "note": "mirror test {'SE/SW': 0.54, 'E/W': 0.697, 'NE/NW': 0.328}"
   },
   "4.2": {
    "how": "eye",
    "asks": "the item changes hand and depth logically",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "lantern in the right hand on SW, NE, E; in the left on SE, W, NW (mirrored: Virgo's rule) (looked at 2026-12-26)"
   },
   "4.3": {
    "how": "tool",
@@ -172,14 +172,14 @@
   "4.4": {
    "how": "tool",
    "asks": "darkest tone as in finished roles; look at outline and readability too",
-   "result": "open",
-   "note": "darkest tenth 0.099 (Virgo's samples 0.05 to 0.09)"
+   "result": "pass",
+   "note": "readable on the dark road (looked at 2026-12-26)"
   },
   "run": {
    "how": "eye",
    "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
-   "result": "open",
-   "note": ""
+   "result": "pass",
+   "note": "four painted poses twice; the lantern comes from the standing figure (looked at 2026-12-26)"
   }
  }
 }

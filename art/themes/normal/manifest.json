@@ -344,9 +344,9 @@
  },
  {
   "role_id": "V050",
-  "source": "style-catalogue.webp row 3, place 10; sheet V050-8-figures.png",
+  "source": "style-catalogue.webp row 3, place 10; sheet V050-figures-fixed.png",
   "status": "approved",
-  "sha256": "9b0e0ef491f40c603093c7224653ab3673015a02db6fb886e5e4f5348479805e",
+  "sha256": "423214bdaccf27fb1b76e3c051e74341009c9f7b667f448cb6491850eda713cb",
   "open_points": ""
  },
  {
@@ -570,7 +570,7 @@
   "role_id": "W082",
   "source": "style-catalogue.webp row 5, place 2; sheet W082-8-figures.png",
   "status": "approved",
-  "sha256": "e131cb380e8311f362dc767e656321815ee44a8c33af683991d53ba8b329ffec",
+  "sha256": "ae13b3afc4bedb35497e2413464d1864516f315d7ecf6b7f27e778358d9a807e",
   "open_points": "SE mirrored from SW; a faint star mark on the belt in victory"
  },
  {
@@ -911,9 +911,9 @@
  },
  {
   "role_id": "I131",
-  "source": "style-catalogue.webp row 7, place 11; sheet I131.webp",
+  "source": "style-catalogue.webp row 7, place 11; sheet I131-figures-fixed.png",
   "status": "approved",
-  "sha256": "457b23dc6daff739dd3c91a9787c4b169f28f841c0f33cd4e7a76e18425c5a48",
+  "sha256": "7ea16666245777f341df740210f91bce3d16c90420a3cdc0c4f8bef1acd83e4f",
   "open_points": "SE mirrored from SW; three running poses, one held twice"
  },
  {
@@ -1004,7 +1004,7 @@
   "role_id": "I144",
   "source": "public/art/sprites/I144/I144.rig.svg; sheet I144.webp",
   "status": "approved",
-  "sha256": "7e68431591e5a4d6a59a4c094745758bf43056e8fa497b53c260585f1b57b833",
+  "sha256": "c0b523aaede1910b961676e3ce9cf6dde4ad00f1366000a850cfa4271b259396",
   "open_points": "two running poses, each held twice"
  },
  {
@@ -1254,9 +1254,9 @@
  },
  {
   "role_id": "N180",
-  "source": "style-catalogue.webp row 8, place 20; sheet N180-8-figures.png",
+  "source": "style-catalogue.webp row 8, place 20; sheet N180-figures-fixed.png",
   "status": "approved",
-  "sha256": "4edd8128c8aa60f6606ccc28d627aa67f7e37f65ea782df02a97233e5e3e00b8",
+  "sha256": "a6b6f08a844dc511dbdd33d40c04e9811261ced272fd212a7e79e5b1fefbe0a4",
   "open_points": "long loose hair"
  },
  {
