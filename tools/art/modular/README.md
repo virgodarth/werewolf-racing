@@ -29,7 +29,7 @@ The scorecard, after the project is built:
 .venv-art/bin/python tools/art/modular/score.py $SHEETS art/work/modular art/work/modular/moves.json $OUT/score "what changed in this round"
 ```
 
-A step is done with 80 or more measured and 4 or 5 of 5 from Virgo. The numbers can only fail a step. The pass marks are Claude's proposal.
+A step is done with 80 or more measured and 4 or 5 of 5 from Virgo. The numbers can only fail a step. The pass marks are Claude's proposal. Look at every picture as well: on 2026-12-26 a round measured 100 for sharpness while the ink lines had vanished.
 
 In Blender: click a skeleton (`female_rig` or `male_rig`), open Object Properties > Custom Properties, and tick a slot on or off. `eyes`: 0 as painted, 1 neutral, 2 blink, 3 casting glow; the movements set it too. Press space to play; the markers show where idle, walk, run and cast begin.
 
@@ -40,5 +40,5 @@ Limits:
 - One direction only, the one he painted. The other directions need his paintings.
 - The movements turn flat pieces in the plane of the picture. They show how the parts work together; the game's frames are his paintings (ADR-017).
 - What one item covers on another is filled in from the cloth round it: the middle of the cape, the mantle under the braids, the skirt behind the lantern.
-- The man is painted small only. His forearms, hands, legs and feet are formed from the woman's large painting.
-- Shoulders, arms and legs have a second choice: the pauldrons, bracers and leggings. They exist only as small pictures and stay soft, about 60% of the detail.
+- The man is painted small only. His forearms, hands, legs and feet are formed from the woman's large painting; his head, shirt and upper arms are the small painting enlarged.
+- Shoulders, arms and legs have a second choice: the pauldrons, bracers and leggings. They exist only as small pictures: their lines are drawn crisp again, but they hold less detail.

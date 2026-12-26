@@ -17,9 +17,9 @@ LAYERS = Path(LAYERS).resolve()
 DATA = json.loads((LAYERS / "layers.json").read_text())
 UNIT, GROUND, MIDDLE = 214.0, 462.0, 178.0  # px a unit; the canvas's ground line and middle
 SLOTS = ["head", "shoulders", "chest", "arms", "waist", "legs", "feet", "back", "neck", "main_hand", "off_hand", "belt"]
-SWITCHES = SLOTS + ["hair", "sigil", "eyes"]
+SWITCHES = SLOTS + ["hair", "sigil", "eyes", "over"]
 LABEL = {"head": "Hood", "shoulders": "Shoulders", "chest": "Tunic", "arms": "Arms", "waist": "Waist belt", "legs": "Legs", "feet": "Boots", "back": "Cape", "neck": "Amulet", "main_hand": "Main hand: staff", "off_hand": "Off-hand: astrolabe",
-         "belt": "Lantern", "hair": "Hair", "sigil": "Forehead sigil", "eyes": "Eyes"}
+         "belt": "Lantern", "hair": "Hair", "sigil": "Forehead sigil", "eyes": "Eyes", "over": "Hand turned over"}
 CHOICES = {"shoulders": "0 none, 1 star mantle, 2 bone pauldrons", "arms": "0 bare, 1 wide sleeves, 2 bracers", "legs": "0 bare, 1 robe skirt, 2 leggings", "eyes": "0 as painted, 1 neutral, 2 blink, 3 casting glow"}
 # piece: (order from back to front, bone, shown when). Names in the rules are the switches.
 PIECES = {
@@ -36,7 +36,7 @@ PIECES = {
     "brow-neutral": (37, "head", "eyes == 1"), "brow": (38, "head", "eyes == 3"), "mouth-smile_0": (39, "head", "eyes == 3"), "hood": (40, "head", "head"),
     "forearm_r": (41, "forearm_r", "arms != 1"), "hand_r": (42, "hand_r", "arms != 1 and not main_hand"),
     "astrolabe_large": (43, "arm_l", "arms == 1 and off_hand"), "open_hand": (44, "arm_l", "arms == 1"), "astrolabe_bare": (45, "hand_l", "arms != 1 and off_hand"), "hand_bare": (46, "hand_l", "arms != 1 and off_hand"),
-    "aura_staff": (47, "weapon_sleeve", "arms == 1 and main_hand"), "fist_r": (48, "arm_r", "arms == 1"), "staff_bare": (49, "weapon", "arms != 1 and main_hand"), "fist_bare": (50, "hand_r", "arms != 1 and main_hand"),
+    "aura_staff": (47, "weapon_sleeve", "arms == 1 and main_hand"), "fist_r": (48, "arm_r", "arms == 1"), "staff_bare": (49, "weapon", "arms != 1 and main_hand"), "fist_bare": (50, "hand_r", "arms != 1 and main_hand and not over"), "fist_over": (50, "hand_r", "arms != 1 and main_hand and over"),
     "legging_r": (16.3, "leg_r", "legs == 2"), "legging_l": (16.2, "leg_l", "legs == 2"), "wrap": (16.5, "skirt", "legs == 2"), "bracer_l": (11.5, "forearm_l", "arms == 2"), "bracer_r": (41.5, "forearm_r", "arms == 2"), "pauldrons": (24.5, "spine_02", "shoulders == 2")}
 
 
@@ -95,9 +95,11 @@ def skeleton(body, scene, where):
     for s in "rl":
         bones |= {f"clavicle_{s}": ("spine_02", j["neck"] - V((0, 0, .03)), j[f"shoulder_{s}"]), f"upper_arm_{s}": (f"clavicle_{s}", j[f"shoulder_{s}"], j[f"elbow_{s}"]), f"forearm_{s}": (f"upper_arm_{s}", j[f"elbow_{s}"], j[f"wrist_{s}"]),
                   f"hand_{s}": (f"forearm_{s}", j[f"wrist_{s}"], j[f"tip_{s}"]), f"thigh_{s}": ("pelvis", j[f"hip_{s}"], j[f"knee_{s}"]), f"shin_{s}": (f"thigh_{s}", j[f"knee_{s}"], j[f"ankle_{s}"]), f"foot_{s}": (f"shin_{s}", j[f"ankle_{s}"], j[f"toe_{s}"])}
+    way = (j["wrist_r"] - j["elbow_r"]).normalized()
+    grip = j["wrist_r"] + way * 36 * .478 * (1.12 if body == "male" else 1.0) / UNIT  # the middle of the fist
     n = j["neck"]  # what swings, and the arms in their sleeves, painted raised
     bones |= {"cape_01": ("spine_02", n - V((0, 0, .1)), hip), "cape_02": ("cape_01", hip, hip - V((0, 0, .5))), "hair_01": ("head", n + V((-.12, 0, .18)), n + V((-.16, 0, -.12))), "hair_02": ("hair_01", n + V((-.16, 0, -.12)), n + V((-.18, 0, -.42))),
-              "arm_r": ("spine_02", n + V((-.24, 0, -.12)), n + V((-.44, 0, -.38))), "arm_l": ("spine_02", n + V((.20, 0, -.10)), n + V((.46, 0, -.20))), "weapon": ("hand_r", j["wrist_r"] + V((-.019, 0, -.051)), j["wrist_r"] + V((-.019, 0, .15))),
+              "arm_r": ("spine_02", n + V((-.24, 0, -.12)), n + V((-.44, 0, -.38))), "arm_l": ("spine_02", n + V((.20, 0, -.10)), n + V((.46, 0, -.20))), "weapon": ("hand_r", grip, grip + V((0, 0, .2))),
               "weapon_sleeve": ("arm_r", n + V((-.4355 * (1 if body == "female" else 1.18), 0, -.389)), n + V((-.4355 * (1 if body == "female" else 1.18), 0, -.19))), "lantern": ("pelvis", n + V((.17, 0, -.36)), n + V((.25, 0, -.70)))}
     data = bpy.data.armatures.new(f"{body}_skeleton")
     rig = bpy.data.objects.new(f"{body}_rig", data)
@@ -117,7 +119,7 @@ def skeleton(body, scene, where):
             rig[LABEL[k]] = 0 if k == "eyes" else 1 if body == "female" else 2
             rig.id_properties_ui(LABEL[k]).update(min=0, max=3 if k == "eyes" else 2, description=CHOICES[k])
         else:
-            rig[LABEL[k]] = body == "female" or k not in ("head", "hair", "sigil", "chest", "neck", "off_hand", "belt")
+            rig[LABEL[k]] = body == "female" and k != "over" or k not in ("head", "hair", "sigil", "chest", "neck", "off_hand", "belt") and k != "over"
     for name, bone in (("socket_head", "head"), ("socket_back", "spine_02"), ("socket_hand_r", "hand_r"), ("socket_hand_l", "hand_l"), ("socket_belt_l", "lantern"), ("socket_face_eyes", "head")):
         s = bpy.data.objects.new(f"{body} {name}", None)
         s.empty_display_type, s.empty_display_size = "CIRCLE", .03
@@ -139,6 +141,7 @@ def shown(rig, o, rule):
 
 def weights(o, bone, at):
     """How a point goes with the bones: cloth and hair bend, the rest is stiff."""
+    left, right = min(v.co.x for v in o.data.vertices), max(v.co.x for v in o.data.vertices)
     lo, hi = min(v.co.z for v in o.data.vertices), max(v.co.z for v in o.data.vertices)
     out = []
     for v in o.data.vertices:
@@ -160,7 +163,7 @@ def weights(o, bone, at):
             outer = min(max((abs(v.co.x - at.x - .03) - .12) / .14, 0), 1) * soft(.45, .8)
             out.append({"head": 1 - outer, "hair_01": outer * (1 - soft(.7, 1)), "hair_02": outer * soft(.7, 1)})
         elif bone == "feet":
-            out.append({"foot_l": 1.0} if v.co.x > at.x else {"foot_r": 1.0})
+            out.append({"foot_l": 1.0} if v.co.x > left + .45 * (right - left) else {"foot_r": 1.0})  # between the boots
         else:
             out.append({bone: 1.0})
     return out
@@ -193,14 +196,25 @@ def character(body, x, scene):
 
 
 # --- the movements ---------------------------------------------------------------------------------------------------------
+WRIST = []  # how far each wrist would have to bend, for the self-test
+
+
 def pose(rig, frame, turns, lift=0.0, shift=0.0, **switch):
     """turns: bone -> degrees in the plane of the picture, clockwise as he sees it."""
     turns = dict(turns)
     if "staff" in turns:  # its angle as seen, whatever the arm does
         staff = turns.pop("staff")
         body = sum(turns.get(b, 0) for b in ("root", "pelvis", "spine_01", "spine_02"))
-        turns["weapon"] = staff - body - sum(turns.get(b, 0) for b in ("clavicle_r", "upper_arm_r", "forearm_r", "hand_r"))
-        turns["weapon_sleeve"] = turns.pop("staff_s", staff) - body - turns.get("arm_r", 0)
+        arm = body + turns.get("upper_arm_r", 0) + turns.get("forearm_r", 0)
+        a, b = (rig.data.bones["forearm_r"].head_local, rig.data.bones["forearm_r"].tail_local)
+        way = math.degrees(math.atan2(a.x - b.x, a.z - b.z)) + arm  # the forearm as seen: 0 down, 90 to the left
+        off = (staff + (80 if not switch.get("over") else -80) - way + 180) % 360 - 180
+        turns["hand_r"] = max(-45, min(45, off))  # no wrist bends further
+        WRIST.append((rig.name, frame, off))
+        turns["weapon"] = staff - arm - turns["hand_r"]
+        sleeve = turns.pop("staff_s", staff) - body - turns.get("arm_r", 0)
+        WRIST.append((rig.name, frame, sleeve))
+        turns["weapon_sleeve"] = sleeve
     for b in rig.pose.bones:
         r = rig.data.bones[b.name].matrix_local.to_quaternion()
         b.rotation_mode = "QUATERNION"
@@ -220,40 +234,82 @@ def pose(rig, frame, turns, lift=0.0, shift=0.0, **switch):
 
 def idle(p):
     s, c = math.sin(p), math.cos(p)
-    return {"staff": .8 * s, "spine_01": .8 * s, "spine_02": .8 * s, "head": -1.8 * s, "upper_arm_r": 2 * s, "upper_arm_l": -2 * s, "forearm_r": 2 * c, "forearm_l": -2 * c, "arm_r": 1.2 * s, "arm_l": -1.8 * s, "cape_01": 1.5 * c, "cape_02": 2.5 * s, "hair_01": 1.5 * c, "hair_02": 3 * s, "lantern": 3 * s}, .004 * s
+    return {"staff": .8 * s, "spine_01": .8 * s, "spine_02": .8 * s, "head": -1.8 * s, "upper_arm_r": 3 + 2 * s, "upper_arm_l": -2 * s, "forearm_r": 40 + 2 * c, "forearm_l": -2 * c, "arm_r": 1.2 * s, "arm_l": -1.8 * s, "cape_01": 1.5 * c, "cape_02": 2.5 * s, "hair_01": 1.5 * c, "hair_02": 3 * s, "lantern": 3 * s}, .004 * s
 
 
 def gait(p, big):
     """big: 1 a walk, 2 a run. He faces front right, so forward is to the right and a little down."""
     s, c, run = math.sin(p), math.cos(p), big - 1
-    swing = 14 + 9 * run
+    swing = 14 + 8 * run
     knee = lambda q: max(math.cos(q), 0) ** 1.3 * (16 + 26 * run)  # bent while the leg comes forward
     t = {"thigh_r": swing * -s - 3 * run, "thigh_l": swing * s - 3 * run, "shin_r": knee(p), "shin_l": knee(p + math.pi), "foot_r": -.35 * knee(p) + 4 * s, "foot_l": -.35 * knee(p + math.pi) - 4 * s,
-         "upper_arm_r": (13 + 9 * run) * s, "upper_arm_l": -(13 + 9 * run) * s, "forearm_r": -12 - 16 * run + 6 * s, "forearm_l": -12 - 16 * run - 6 * s, "arm_r": (3 + 3 * run) * s, "arm_l": -(3.5 + 3 * run) * s,
-         "staff": 3 + 9 * run + 3 * s, "pelvis": 1.2 * s, "spine_01": 1.5 + 3 * run, "spine_02": 1.5 + 3.5 * run - 2.2 * s, "head": -2 - 4.5 * run + 1.2 * s + 1.2 * math.sin(2 * p), "cape_01": 4 + 9 * run + 2.5 * math.sin(2 * p - .8), "cape_02": 7 + 14 * run + 5 * math.sin(2 * p - 1.6),
+         "upper_arm_r": 3 + (8 + 2 * run) * s, "upper_arm_l": -(13 + 9 * run) * s, "forearm_r": 40 + 4 * s, "forearm_l": -12 - 16 * run - 6 * s, "arm_r": (3 + 3 * run) * s, "arm_l": -(3.5 + 3 * run) * s,
+         "staff": 3 + 9 * run + 3 * s, "pelvis": 1.2 * s, "spine_01": 1.5 + 3 * run, "spine_02": 1.5 + 3.5 * run - 2.2 * s, "head": -2 - 4.5 * run + 1.2 * s + 1.2 * math.sin(2 * p), "cape_01": 4 + 9 * run + 2.5 * math.sin(2 * p - .8), "cape_02": 7 + 14 * run + 4 * math.sin(2 * p - 1.6),
          "hair_01": 3 + 7 * run + 2 * math.sin(2 * p - .8), "hair_02": 6 + 12 * run + 4 * math.sin(2 * p - 1.6), "lantern": (8 + 6 * run) * math.sin(p - .7)}
-    return t, .05 * run * max(math.sin(2 * p + .6), 0)  # both feet off the ground twice in a running step
+    return t, .045 * run * max(math.sin(2 * p + .6), 0) ** 2  # both feet off the ground twice in a running step
 
 
-CASTING = [(0, {"staff": 0}, 0), (8, {"staff": 6, "spine_01": 2, "spine_02": 3, "head": 4, "arm_l": 8, "arm_r": 4, "upper_arm_l": 10, "forearm_l": -10, "upper_arm_r": 8}, 0),
-           (15, {"staff": -8, "spine_01": -3, "spine_02": -3, "head": -5, "arm_l": -20, "arm_r": -5, "upper_arm_l": -30, "forearm_l": -42, "upper_arm_r": 14, "forearm_r": 8, "cape_01": 8, "cape_02": 13, "hair_01": 7, "hair_02": 12, "lantern": -8}, 3),
-           (34, {"staff": -6, "spine_01": -2, "spine_02": -3, "head": -4, "arm_l": -17, "arm_r": -4, "upper_arm_l": -27, "forearm_l": -38, "upper_arm_r": 12, "forearm_r": 7, "cape_01": 4, "cape_02": 7, "hair_01": 4, "hair_02": 6, "lantern": 5}, 3), (47, {"staff": 0}, 0)]
+HOLD = {"upper_arm_r": 3, "forearm_r": 40}
+CASTING = [(0, HOLD | {"staff": 0}, 0), (8, {"staff": 6, "spine_01": 2, "spine_02": 3, "head": 4, "arm_l": 8, "arm_r": 4, "upper_arm_l": 10, "forearm_l": -10, "upper_arm_r": 8, "forearm_r": 44}, 0),
+           (18, {"staff": -8, "spine_01": -3, "spine_02": -3, "head": -5, "arm_l": -14, "arm_r": -5, "upper_arm_l": -30, "forearm_l": -42, "upper_arm_r": 16, "forearm_r": 40, "cape_01": 8, "cape_02": 13, "hair_01": 7, "hair_02": 12, "lantern": -8}, 3),
+           (34, {"staff": -6, "spine_01": -2, "spine_02": -3, "head": -4, "arm_l": -12, "arm_r": -4, "upper_arm_l": -27, "forearm_l": -38, "upper_arm_r": 14, "forearm_r": 40, "cape_01": 4, "cape_02": 7, "hair_01": 4, "hair_02": 6, "lantern": 5}, 3), (47, HOLD | {"staff": 0}, 0)]
+def grip(rig, long):
+    """Between the key poses too: in every frame the hand turns over when that is easier, and the staff stays where a wrist can hold it."""
+    scene, rows, side = bpy.context.scene, [], False
+    seen = lambda b: math.degrees(math.atan2(b.tail.x - b.head.x, b.tail.z - b.head.z))
+    near = lambda a: (a + 180) % 360 - 180
+    a, b = rig.data.bones["forearm_r"].head_local, rig.data.bones["forearm_r"].tail_local
+    rest = math.degrees(math.atan2(a.x - b.x, a.z - b.z))
+    for f in range(1, long + 2):
+        scene.frame_set(f)
+        p = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones
+        way, staff = seen(p["forearm_r"]) + 180, seen(p["weapon"])
+        best = None
+        for over in (False, True):
+            off = near(staff - way + (80 if not over else -80))
+            held = max(-44, min(44, off))
+            cost = abs(off - held) + (12 if over != side else 0)
+            if best is None or cost < best[0]:
+                best = (cost, over, held, way)
+        side = best[1]
+        rows.append((f, *best[1:]))
+    for f, over, held, way in rows:
+        arm = way - rest
+        staff = way - (80 if not over else -80) + held
+        for name, turn in (("hand_r", held), ("weapon", near(staff - arm - held))):
+            b = rig.pose.bones[name]
+            r = rig.data.bones[name].matrix_local.to_quaternion()
+            b.rotation_quaternion = r.inverted() @ Quaternion((0, 1, 0), math.radians(turn)) @ r
+            b.keyframe_insert("rotation_quaternion", frame=f)
+        rig[LABEL["over"]] = over
+        rig.keyframe_insert(f'["{LABEL["over"]}"]', frame=f)
+
+
 MOVES = {"idle": 48, "walk": 32, "run": 20, "cast": 48}
 # Combat, designed for later. Each: frames at 24 a second; the frame that must read as a black shape; (frame, turns, lift, shift, eyes)
-arms = lambda r, l=0, fr=0, fl=0: {"arm_r": max(min(r * .4, 40), -22), "arm_l": max(min(l * .3, 14), -14), "upper_arm_r": r, "upper_arm_l": l, "forearm_r": fr, "forearm_l": fl}
+# right arm: upper, forearm; left arm: upper, forearm; the right and the left arm in her sleeves
+arms = lambda r, fr, l, fl, sr=0, sl=0: {"upper_arm_r": r, "forearm_r": fr, "upper_arm_l": l, "forearm_l": fl, "arm_r": sr, "arm_l": sl}
 wide = lambda k: {"thigh_r": 13 * k, "thigh_l": -13 * k, "shin_r": -9 * k, "shin_l": 9 * k, "foot_r": -4 * k, "foot_l": 4 * k}
-READY = {"staff": -13, "staff_s": 3, "spine_01": 4, "spine_02": 4, "head": -5} | arms(-14, -18, -26, -30) | wide(1)
+back = lambda k: {"cape_01": 10 * k, "cape_02": 16 * k, "hair_01": 8 * k, "hair_02": 13 * k}  # cloth and hair stay behind
+READY = {"staff": -10, "staff_s": 2, "spine_01": 4, "spine_02": 4, "head": -5} | arms(6, 30, -18, -32, -4, -3) | wide(1)
+GUARD = {"over": 1, "staff": 50, "staff_s": -31, "spine_01": -10, "spine_02": -5, "head": 10} | arms(-12, -48, -46, -78, -50, 0) | wide(.5) | {"cape_01": 28, "cape_02": 39, "hair_01": 14, "hair_02": 20}
+WON = {"staff": 8, "staff_s": -14, "spine_01": -6, "spine_02": -10, "head": -9} | arms(96, -8, -126, -18, 40, -14) | wide(1.3) | back(-2.2)
 COMBAT = {
-    "ready": (36, 9, [(0, READY, 0, 0, 0), (18, READY | {"staff": -15, "staff_s": 1, "spine_01": 6, "head": -7}, -.006, 0, 0), (36, READY, 0, 0, 0)]),
-    "attack": (24, 9, [(0, READY, 0, 0, 0), (5, {"staff": -42, "spine_01": -8, "spine_02": -10, "head": 6} | arms(62, -30, 34, -20) | wide(1.2), 0, -.05, 0),
-                       (9, {"staff": 74, "staff_s": 104, "spine_01": 13, "spine_02": 15, "head": -13, "cape_01": 16, "cape_02": 26, "hair_01": 12, "hair_02": 20} | arms(-58, 34, -34, 10) | wide(2.1), 0, .16, 0), (13, {"staff": 82, "staff_s": 108, "spine_01": 14, "spine_02": 16, "head": -13, "cape_01": 4, "cape_02": 4} | arms(-64, 36, -38, 12) | wide(2.1), 0, .17, 0), (24, READY, 0, 0, 0)]),
-    "heavy": (36, 11, [(0, READY, 0, 0, 0), (11, {"staff": -48, "staff_s": -78, "spine_01": -13, "spine_02": -14, "head": 4, "cape_01": 10, "cape_02": 18} | arms(118, -112, 18, -14) | wide(.3), .20, 0, 3),
-                       (16, {"staff": 98, "spine_01": 22, "spine_02": 22, "head": -20, "cape_01": -26, "cape_02": -30, "hair_01": -14, "hair_02": -20} | arms(-40, -34, -20, -10) | wide(2.4), 0, .12, 3), (24, {"staff": 100, "spine_01": 23, "spine_02": 22, "head": -18} | arms(-42, -36, -20, -10) | wide(2.4), 0, .12, 3), (36, READY, 0, 0, 0)]),
-    "block": (30, 6, [(0, READY, 0, 0, 0), (6, {"staff": 48, "staff_s": 92, "spine_01": -9, "spine_02": -7, "head": 9} | arms(-46, -58, -62, -72) | wide(1.7), 0, -.05, 0), (13, {"staff": 44, "staff_s": 90, "spine_01": -13, "spine_02": -9, "head": 11, "cape_01": -8, "cape_02": -14} | arms(-44, -55, -62, -72) | wide(1.8), 0, -.12, 2), (20, {"staff": 48, "staff_s": 92, "spine_01": -9, "spine_02": -7, "head": 9} | arms(-46, -58, -62, -72) | wide(1.7), 0, -.08, 0), (30, READY, 0, 0, 0)]),
-    "dodge": (24, 8, [(0, READY, 0, 0, 0), (8, {"staff": -34, "pelvis": -14, "spine_01": -14, "spine_02": -12, "head": 16, "thigh_l": -30, "shin_l": 12, "thigh_r": 20, "shin_r": 34, "cape_01": -20, "cape_02": -26, "hair_01": -14, "hair_02": -22} | arms(34, -40, 10, -20), .05, -.34, 0), (14, {"staff": -14, "pelvis": -8, "spine_01": -6, "spine_02": -4, "head": 8} | arms(20, -24, 0, -20) | wide(1.8), 0, -.40, 0), (24, READY, 0, 0, 0)]),
-    "hit": (18, 4, [(0, READY, 0, 0, 0), (4, {"staff": -40, "spine_01": -16, "spine_02": -16, "head": -20, "thigh_l": -20, "shin_l": 20, "thigh_r": 6, "cape_01": 12, "cape_02": 16, "hair_01": 16, "hair_02": 24} | arms(48, -70, 26, 30), 0, -.12, 2), (9, {"staff": -20, "spine_01": -10, "spine_02": -9, "head": -10} | arms(26, -40, 10, 16) | wide(1.2), 0, -.12, 2), (18, READY, 0, 0, 0)]),
-    "down": (40, 26, [(0, READY, 0, 0, 0), (6, {"staff": -46, "spine_01": -16, "spine_02": -14, "head": -16} | arms(46, -60, 20, 20) | wide(.8), 0, -.05, 2), (16, {"staff": -84, "root": -52, "head": -12, "thigh_l": -26, "shin_l": 26} | arms(40, -46, 10, 10), None, .40, 2), (22, {"staff": -92, "root": -82, "head": 4, "thigh_l": -16, "shin_l": 20} | arms(26, -20, 0, 6), None, .85, 2), (40, {"staff": -92, "root": -84, "head": 6, "thigh_l": -10, "shin_l": 14} | arms(22, -14, 0, 4), None, .85, 2)]),
-    "victory": (40, 10, [(0, READY, 0, 0, 0), (5, {"staff": 20, "spine_01": 6, "head": 4, "shin_r": 12, "shin_l": 12} | arms(-10, 10, -20, 20), 0, 0, 0), (10, {"staff": -6, "staff_s": 6, "spine_01": -6, "spine_02": -7, "head": -9, "cape_01": 8, "cape_02": 14} | arms(138, -138, 10, -8) | wide(1.1), .16, 0, 3), (16, {"staff": -2, "spine_01": -5, "spine_02": -6, "head": -8} | arms(130, -128, 8, -8) | wide(1.1), 0, 0, 3), (24, {"staff": -6, "staff_s": 6, "spine_01": -6, "spine_02": -7, "head": -9} | arms(136, -134, 10, -8) | wide(1.1), .07, 0, 3), (40, {"staff": -2, "spine_01": -5, "spine_02": -6, "head": -8} | arms(130, -128, 8, -8) | wide(1.1), 0, 0, 3)])}
+    "ready": (36, 9, [(0, READY, 0, 0, 0), (18, READY | {"spine_01": 6, "head": -7}, -.006, 0, 0), (36, READY, 0, 0, 0)]),
+    "attack": (24, 9, [(0, READY, 0, 0, 0), (5, {"staff": -36, "staff_s": -30, "spine_01": -8, "spine_02": -10, "head": 6} | arms(62, -18, -30, -24, 22, 8) | wide(1.2) | back(-.5), 0, -.05, 0),
+                       (9, {"over": 1, "staff": 58, "staff_s": -34, "spine_01": 13, "spine_02": 15, "head": -13} | arms(-86, -14, 26, -12, -22, -9) | wide(2.1) | back(1.7), 0, .18, 0),
+                       (13, {"over": 1, "staff": 66, "staff_s": -30, "spine_01": 14, "spine_02": 16, "head": -13} | arms(-84, -12, 28, -12, -20, -8) | wide(2.1) | back(.4), 0, .19, 0), (24, READY, 0, 0, 0)]),
+    "heavy": (36, 11, [(0, READY, 0, 0, 0), (11, {"staff": -38, "staff_s": -40, "spine_01": -18, "spine_02": -17, "head": 9, "cape_01": 34, "cape_02": 17, "hair_01": 16, "hair_02": 20} | arms(86, -4, -108, -20, 36, -6) | wide(.4), .20, 0, 3),
+                       (16, {"over": 1, "staff": 96, "staff_s": 40, "spine_01": 22, "spine_02": 22, "head": -20} | arms(-58, -10, -30, -14, -48, 10) | wide(2.4) | back(-1.6), 0, .12, 3),
+                       (24, {"over": 1, "staff": 98, "staff_s": 40, "spine_01": 23, "spine_02": 22, "head": -18} | arms(-58, -10, -30, -14, -48, 10) | wide(2.4), 0, .12, 3), (36, READY, 0, 0, 0)]),
+    "block": (30, 6, [(0, READY, 0, 0, 0), (6, GUARD, 0, -.05, 0), (13, GUARD | {"spine_01": -13, "head": 11} | {"cape_01": 18, "cape_02": 24}, 0, -.12, 2), (20, GUARD, 0, -.08, 0), (30, READY, 0, 0, 0)]),
+    "dodge": (24, 8, [(0, READY, 0, 0, 0), (8, {"staff": -34, "staff_s": -31, "pelvis": -14, "spine_01": -15, "spine_02": -12, "head": 16, "thigh_l": -30, "shin_l": 12, "thigh_r": 20, "shin_r": 34} | arms(30, 34, -44, -24, -12, 3) | back(-2.6), .05, -.34, 0),
+                      (14, {"staff": -14, "staff_s": -14, "pelvis": -8, "spine_01": -6, "spine_02": -4, "head": 8} | arms(16, 34, -24, -24) | wide(1.8), 0, -.40, 0), (24, READY, 0, 0, 0)]),
+    "hit": (18, 4, [(0, READY, 0, 0, 0), (4, {"staff": -62, "staff_s": -62, "spine_01": -17, "spine_02": -21, "head": -24, "thigh_l": -36, "shin_l": 30, "thigh_r": 2} | arms(48, 0, -78, -12, 14, -13) | back(-2.5), 0, -.12, 2),
+                    (9, {"staff": -26, "staff_s": -26, "spine_01": -10, "spine_02": -9, "head": -10} | arms(26, 22, -40, -16, 6, -8) | wide(1.2), 0, -.12, 2), (18, READY, 0, 0, 0)]),
+    "down": (40, 26, [(0, READY, 0, 0, 0), (6, {"staff": -46, "staff_s": -44, "spine_01": -16, "spine_02": -14, "head": -16} | arms(44, 8, -60, -10, 12, -12) | wide(.8), 0, -.05, 2), (16, {"staff": -84, "staff_s": -84, "root": -52, "head": -12, "thigh_l": -26, "shin_l": 26} | arms(34, 6, -46, -10, 6, -8), None, .40, 2),
+                     (22, {"staff": -94, "staff_s": -100, "root": -82, "head": 4, "thigh_l": -16, "shin_l": 20} | arms(34, 8, -20, -10, 4, -4), None, .85, 2), (40, {"staff": -94, "staff_s": -100, "root": -84, "head": 6, "thigh_l": -10, "shin_l": 14} | arms(34, 8, -14, -10, 4, -4), None, .85, 2)]),
+    "victory": (40, 10, [(0, READY, 0, 0, 0), (5, {"staff": -4, "staff_s": 6, "spine_01": 6, "head": 4, "shin_r": 12, "shin_l": 12} | arms(10, 34, 10, -30, -6, 6), 0, 0, 0), (10, WON | back(-2.5), .16, 0, 3), (16, WON | {"spine_01": -5}, 0, 0, 3), (24, WON | back(-2.7), .07, 0, 3), (40, WON | {"spine_01": -5}, 0, 0, 3)])}
 MOVES |= {n: v[0] for n, v in COMBAT.items()}
 
 
@@ -266,16 +322,17 @@ def movements(rig, scene):
         rig.animation_data.action = a
         if name == "cast":
             for f, t, eyes in CASTING:
-                pose(rig, 1 + f, t, eyes=eyes)
+                pose(rig, 1 + f, t, eyes=eyes, over=False)
         elif name in COMBAT:
             for f, t, up, aside, eyes in COMBAT[name][2]:
-                pose(rig, 1 + f, t, up, aside, eyes=eyes)
+                pose(rig, 1 + f, {k: v for k, v in t.items() if k != "over"}, up, aside, eyes=eyes, over=bool(t.get("over")))
+            grip(rig, long)
         else:
-            step = 6 if name == "idle" else 2
+            step = 6 if name == "idle" else 2 if name == "walk" else 1
             for f in range(0, long + 1, step):
                 p = 2 * math.pi * f / long
                 t, up = idle(p) if name == "idle" else gait(p, 1 if name == "walk" else 2)
-                pose(rig, 1 + f, t, up)
+                pose(rig, 1 + f, t, up, over=False)
             for f, e in ((0, 0), (38, 2), (42, 0)) if name == "idle" else ((0, 0),):
                 rig[LABEL["eyes"]] = e
                 rig.keyframe_insert(f'["{LABEL["eyes"]}"]', frame=1 + f)
@@ -283,7 +340,7 @@ def movements(rig, scene):
             for strip in layer.strips:
                 for bag in strip.channelbags:
                     for curve in bag.fcurves:
-                        if curve.data_path == f'["{LABEL["eyes"]}"]':
+                        if curve.data_path in (f'["{LABEL["eyes"]}"]', f'["{LABEL["over"]}"]'):
                             for k in curve.keyframe_points:
                                 k.interpolation = "CONSTANT"
         slot = rig.animation_data.action_slot
@@ -402,6 +459,8 @@ if OUT == "--self-test":
         stage.frame_set(m.frame + 11)
         b = f.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones["spine_02"].matrix
         assert (b.to_translation() - f.data.bones["spine_02"].head_local).length < .2, name
+    far = max(WRIST, key=lambda w: abs(w[2]))
+    assert abs(far[2]) <= 45, f"a wrist would bend {far[2]:.0f} degrees: {far}, {sorted({(n, f, round(o)) for n, f, o in WRIST if abs(o) > 45})[:12]}"
     print("self-test OK:", len(SLOTS), "slots switch,", len(MOVES), "movements")
 else:
     bpy.ops.file.pack_all()

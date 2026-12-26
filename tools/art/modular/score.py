@@ -10,6 +10,7 @@ import io
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -29,9 +30,9 @@ STEPS = [  # name, what Virgo looks for, what is measured
     ("Swappable limbs", "Can you see a gap or a step where a limb bends or is swapped?", "how closed every joint stays when it bends 20 degrees or gets the other body's limb"),
     ("Face and hair", "Does the hair fit the head? Do the eyes look at home?", "colour and outline difference from your painted woman with hair"),
     ("Equipment fit", "Does every item sit on the body as you painted it?", "colour and outline difference from your painted full equipment"),
-    ("Sharpness", "Is anything blurry next to your painting?", "fine detail of every piece compared with your large painting"),
+    ("Sharpness", "Is anything blurry next to your painting?", "how crisp the drawn lines of every piece are, compared with your large painting"),
     ("Clean edges", "Loose specks, haze or cut-off bits?", "number of loose specks, and share of haze"),
-    ("Movement", "Does it walk, run and cast like a living figure?", "feet on the ground, loops that close, no sudden jumps"),
+    ("Movement", "Does it walk, run and cast like a living figure?", "feet on the ground, loops that close, no sudden jumps, and a natural wrist in all 12 movements"),
     ("Woman or man", "Do you see at once who is the woman and who is the man, even as black shapes?", "shoulders against hips of both, and how different the two black shapes are"),
     ("Combat poses", "Can you name each action from its black shape alone?", "how different each action's black shape is from every other"),
     ("Game size", "Do you know her at once when she is small, and as a black shape?", "how much of the outline stands out from the road"),
@@ -122,15 +123,23 @@ def large_painting(hair):
     return out
 
 
-def fine(im, mask=None):
-    """The share of the finest detail in a picture: it falls when the picture is blurred, whatever it shows."""
+def around(q, px, most=True):
+    f = ImageFilter.MaxFilter if most else ImageFilter.MinFilter
+    return np.asarray(Image.fromarray(q.clip(0, 255).astype(np.uint8)).filter(f(2 * px + 1))).astype(float)
+
+
+def fine(im):
+    """How crisp the drawn lines are: the steepest step in a line against its whole contrast. A blurred line has a slow slope."""
     a = np.asarray(im).astype(float)
-    inside = (a[..., 3] > 250) & (np.abs(a[..., :3] - P.SKIN).max(-1) > 3)  # not the plain skin hidden under a shirt
-    inside = np.asarray(Image.fromarray(inside.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(5))) > 0
-    if inside.sum() < 60:
-        return None
+    inside = around((a[..., 3] > 250) * 255., 1, False) > 0
     g = a[..., :3].mean(-1)
-    return float(np.abs(g - P.soft(g, 1))[inside].mean() / max(np.abs(g - P.soft(g, 4))[inside].mean(), .01))
+    step = np.zeros_like(g)
+    step[:, 1:] = np.abs(np.diff(g, axis=1))
+    step[1:] = np.maximum(step[1:], np.abs(np.diff(g, axis=0)))
+    step[~inside] = 0
+    whole = around(np.where(inside, g, 0), 3) - around(np.where(inside, g, 255), 3, False)
+    lines = inside & (whole > 55) & (step >= around(step, 1)) & (step > 6)
+    return float((step[lines] / whole[lines]).mean()) if lines.sum() > 25 else None
 
 
 # --- the steps: each gives (score, facts, picture) --------------------------------------------------------------------------
@@ -138,7 +147,7 @@ def step1():
     S.choose("painted")
     im = Image.open(SMALL).convert("RGB")
     a = np.asarray(im).astype(int)[190:625, 60:282]
-    green = (a[..., 1] - a[..., 0] > 45) & (a[..., 1] - a[..., 2] > 25) & (a[..., 1] > 130)
+    green = (a[..., 1] - a[..., 0] > 45) & (a[..., 1] - a[..., 2] > 14) & (a[..., 1] > 130)
     bits, n = P.label(green)
     dots = [(np.nonzero(bits == i)[1].mean() + 60, np.nonzero(bits == i)[0].mean() + 190) for i in range(1, n + 1) if 25 < (bits == i).sum() < 400]
     ours = {k: np.array(v, float) for k, v in P.JOINTS["female"].items() if not k.startswith(("tip", "toe"))}
@@ -176,6 +185,13 @@ def step2():
     return min(g[0] for g in got), "; ".join(f"{b}: colour {c:.1f}% off, outline {o:.0f}% shared" for b, (_, c, o) in zip(("woman", "man"), got)), row(pics, names)
 
 
+@lru_cache
+def rests(body, x, y, r):
+    al = np.asarray(P.build(S.bodies(), body))[..., 3]
+    yy, xx = np.mgrid[:al.shape[0], :al.shape[1]]
+    return max((al[np.hypot(xx - x, yy - y) < r] > 128).mean(), .5)
+
+
 def step3():
     parts = S.bodies()
     held, shots = {}, []
@@ -198,7 +214,9 @@ def step3():
                 x, y = (at - P.AT[b]) * P.K
                 r = P.WIDE.get(limb[:-2], 12) * P.K * .62
                 disc = np.hypot(xx - x, yy - y) < r
-                closed = (al[disc] > 128).mean()
+                own = other if swap else b  # how much of the ring the limb fills when nothing is bent or swapped
+                u, v = (np.array(P.JOINTS[own][j]) - P.AT[own]) * P.K
+                closed = min((al[disc] > 128).mean() / rests(own, u, v, r), 1.0)
                 if closed <= low:
                     low, spot = closed, (x, y, r)
             held[f"{b} {name}"] = low
@@ -323,6 +341,10 @@ def step8(path):
             d.line([(x0 + 330 * i / (len(z) - 1), y0 + 380 - z[i, foot] * 26) for i in range(len(z))], fill=colour, width=5)
         words(pic, (x0 + 165, 20), move, 26, anchor="ma")
         k += 1
+    bend = {n: max(abs((r["wrist"] + 180) % 360 - 180) for r in rows) for n, rows in data["moves"].items()}
+    far = max(bend, key=bend.get)
+    marks.append(score(bend[far], 75, 46))  # a wrist bends about 45 degrees to each side
+    facts.append(f"the wrist that holds the staff bends at most {bend[far]:.0f} degrees ({far.replace('female', 'woman').replace('male', 'man')})")
     words(pic, (40, 505), "height of the right foot (orange) and the left foot (blue); brown line: the ground", 24)
     return min(marks), "; ".join(facts), pic
 

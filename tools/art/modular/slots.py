@@ -6,7 +6,9 @@ SHEETS: the folder with V002-assembly.webp and V002-equipment.webp; FACE: the fo
 The items come from the large equipped figure of V002-equipment.webp, never enlarged. It stands like the base body, so one
 place (its neck) puts all of them on a body. What another item covers there is filled from the cloth round it.
 """
+import hashlib
 import math
+import os
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -52,7 +54,7 @@ OUTLINE = {  # in the equipment sheet
     "rune": [(324, 662), (338, 660), (350, 715), (333, 740), (317, 715)], "bone": [(408, 648), (434, 644), (442, 720), (434, 730), (418, 728)],
     "neck": [(346, 498), (354, 494), (374, 520), (392, 496), (400, 498), (388, 526), (406, 545), (382, 572), (357, 547), (370, 526)],
     "staff": [(14, 205), (135, 200), (150, 275), (168, 276), (174, 300), (166, 338), (150, 360), (142, 376), (140, 420), (147, 450), (152, 500), (156, 550), (164, 640), (180, 715), (180, 760), (197, 850), (208, 915), (223, 945), (213, 988), (190, 988), (181, 950), (185, 920), (163, 850), (163, 780), (138, 700), (132, 640), (124, 560), (117, 500), (107, 560), (104, 614), (36, 592), (36, 540), (58, 470), (50, 455), (40, 400), (14, 360)],
-    "beads": [(148, 340), (161, 340), (163, 372), (170, 400), (167, 446), (149, 442)], "shaft": [(127, 546), (153, 546), (164, 632), (139, 632)],
+    "beads": [(148, 318), (164, 318), (163, 372), (170, 400), (167, 446), (149, 442)], "shaft": [(127, 546), (153, 546), (164, 632), (139, 632)],
     "orb": [(56, 262), (84, 224), (112, 236), (140, 246), (157, 290), (148, 328), (112, 350), (70, 345), (54, 310)],
     "braid_r": [(240, 425), (300, 418), (322, 440), (326, 480), (326, 520), (338, 566), (322, 582), (300, 540), (304, 505), (276, 470), (252, 450)], "braid_l": [(408, 412), (440, 404), (443, 430), (446, 452), (451, 472), (453, 505), (456, 550), (434, 562), (420, 530), (412, 450)],
     "lantern": [(422, 574), (432, 574), (458, 636), (478, 640), (499, 655), (497, 668), (513, 714), (515, 722), (500, 745), (490, 766), (476, 758), (448, 743), (445, 735), (436, 690), (430, 672), (440, 655), (446, 640)],
@@ -81,9 +83,32 @@ def solid():
 
 
 @lru_cache
+def wholes():
+    return P.wholes(SHEETS)
+
+
+def kept(make):
+    """Cut once, then read from FACE/cut-*.npz until a tool or a picture changes."""
+    tools = [HERE / "parts.py", HERE / "bodies.py", SHEETS / "V002-assembly.webp", SHEETS / "V002-equipment.webp"]
+    name = hashlib.sha256(b"".join(f.read_bytes() for f in tools)).hexdigest()[:12]
+    file = FACE / f"cut-{make.__name__}-{name}.npz"
+
+    def read():
+        if not file.exists():
+            got = make()
+            part = file.with_suffix(f".{os.getpid()}.npz")
+            np.savez(part, **{"|".join(k): np.asarray(v) for k, v in got.items()})
+            part.replace(file)
+        with np.load(file) as z:
+            return {tuple(k.split("|")): Image.fromarray(z[k]) for k in z.files}
+    return lru_cache(read)
+
+
+@kept
 def painted():
     B.design("painted")
-    got = P.cut(SHEETS)
+    w = wholes()
+    got = P.partition(w["female"], "female") | P.partition(w["male"], "male") | {("female", "hair"): w["hair"]}
     B.design(DESIGN)
     return got
 
@@ -91,19 +116,22 @@ def painted():
 DESIGN = "distinct"
 
 
-@lru_cache
+@kept
 def formed():
-    return B.form(painted())
+    B.design("distinct")
+    got = B.reshape(wholes())
+    B.design(DESIGN)
+    return got
 
 
 def bodies():
+    B.design(DESIGN)
     return painted() if DESIGN == "painted" else formed()
 
 
 def choose(kind):
     """`painted`: his two bodies as they are; `distinct`: the woman and the man made clearly different."""
     global DESIGN
-    painted()
     DESIGN = kind
     B.design(kind)
 
@@ -198,6 +226,10 @@ def item(name):
         orb = area("orb", soft=1.5)[..., None]
         a = a * (1 - orb) + glow * orb
         a[..., 3] *= area("staff", "beads", soft=.7)
+        string = Image.new("L", (2000, 1125))
+        ImageDraw.Draw(string).line([(161, 322), (157, 340), (156, 372)], fill=255, width=3)  # the charm hangs on its string again
+        k = (np.asarray(string.filter(ImageFilter.GaussianBlur(.6))) / 255 * (a[..., 3] < 128))[..., None]
+        a = a * (1 - k) + np.array([58, 48, 74, 255]) * k
         grip = filled(area("shaft"), area("fist_r") > 0, True)
         on_ = area("shaft")[..., None]
         a = a * (1 - on_) + grip * on_
@@ -244,10 +276,10 @@ def icon(name):
     box, point, bone, move, sx, sy, flip = ICONS[name]
     a = P.key(Image.open(SHEETS / "V002-equipment.webp").convert("RGB").crop(box), skin=False)
     if name.startswith("bracer"):  # a corner of the other one
-        a[~P.biggest(a[..., 3] > 0), 3] = 0
+        a[~P.spread(P.biggest(a[..., 3] > 150), 1), 3] = 0
     if name in LEGGINGS:
         a[..., 3] *= area(LEGGINGS[name], soft=.6)[box[1]:box[3], box[0]:box[2]]
-    return P.big(P.rgba_image(a), sx * Z, sy * Z), ((point[0] - box[0]) * sx * Z, (point[1] - box[1]) * sy * Z)
+    return P.rgba_image(P.inked(np.asarray(P.big(P.rgba_image(a), sx * Z, sy * Z, passes=5)).astype(float), 1.6)), ((point[0] - box[0]) * sx * Z, (point[1] - box[1]) * sy * Z)
 
 
 def rim(im, px=1.6, colour=(206, 214, 232), strength=.85):
@@ -268,19 +300,21 @@ def joint(body, name):
     return x - P.AT[body][0] + PAD[0], y - P.AT[body][1] + PAD[1]
 
 
-def lay(out, piece, point, at, sx, sy=None, flip=False):
-    """`piece` with its `point` at `at`, sx and sy times its size."""
+def lay(out, piece, point, at, sx, sy=None, flip=False, turn=0.0):
+    """`piece` with its `point` at `at`, sx and sy times its size, turned clockwise round that point."""
     sy = sy or sx
     im = piece.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if flip else piece
     px = piece.width - point[0] if flip else point[0]
-    layer = im.convert("RGBa").transform(out.size, Image.Transform.AFFINE, (1 / (sx * Z), 0, px - at[0] / sx, 0, 1 / (sy * Z), point[1] - at[1] / sy), Image.Resampling.BICUBIC)
+    co, si = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    layer = im.convert("RGBa").transform(out.size, Image.Transform.AFFINE, (co / (sx * Z), si / (sx * Z), px - (co * at[0] + si * at[1]) / sx, -si / (sy * Z), co / (sy * Z), point[1] - (co * at[1] - si * at[0]) / sy), Image.Resampling.BICUBIC)
     layer = np.asarray(layer).copy()
     layer[..., :3] = np.minimum(layer[..., :3], layer[..., 3:])
     out.alpha_composite(Image.fromarray(layer, "RGBa").convert("RGBA"))
 
 
-def figure(body, wear=(), hair=False, eyes=None, brows=None, mouth=None, sigil=None, record=None):
-    """The dressed figure. `record`: a list that gets every layer alone, with its name, for the Blender project."""
+def figure(body, wear=(), hair=False, eyes=None, brows=None, mouth=None, sigil=None, record=None, rest=False):
+    """The dressed figure. `record`: a list that gets every layer alone, with its name, for the Blender project.
+    `rest`: a bare arm that holds the staff stays hanging, as the skeleton is built."""
     c, wear = bodies(), set(wear)
     wider = WIDER[body] + (.06 if DESIGN == "distinct" and body == "male" else 0)
     out = Image.new("RGBA", ((P.SIZE[0] + 2 * PAD[0]) * Z, (P.SIZE[1] + 2 * PAD[1]) * Z))
@@ -294,9 +328,15 @@ def figure(body, wear=(), hair=False, eyes=None, brows=None, mouth=None, sigil=N
             record.append((name, alone))
         lay(out, *how, **more)
 
+    bend = 42 if "main hand" in wear and "arms" not in wear and not rest else 0  # the elbow bends outwards to hold a staff upright
+
     def limbs(names):
         for n in names:
-            add(n, c[body, n], (0, 0), PAD, 1 / Z)
+            if n == "forearm_r" and bend:
+                x, y = joint(body, "elbow_r")
+                add(n, c[body, n], ((x - PAD[0]) * Z, (y - PAD[1]) * Z), (x, y), 1 / Z, turn=bend)
+            else:
+                add(n, c[body, n], (0, 0), PAD, 1 / Z)
 
     def on(name, move=(0, 0), k=1.0):
         w = wider if name in ("chest", "shoulders", "sleeve_r", "sleeve_l", "neck", "waist", "legs", "back") else 1
@@ -353,9 +393,21 @@ def figure(body, wear=(), hair=False, eyes=None, brows=None, mouth=None, sigil=N
         on("astrolabe_large", reach["l"])
     if "arms" in wear or held["l"]:
         on("hand_l", reach["l"])
-    if held["r"]:
-        on("aura_staff", (reach["r"][0] + (0 if "arms" in wear else -4), reach["r"][1] - (0 if "arms" in wear else 27)))  # a hanging hand holds it higher up, or it would go into the ground
-    if "arms" in wear or held["r"]:
+    if held["r"] and "arms" not in wear:
+        ex, ey = joint(body, "elbow_r")
+        wx, wy = (p - q for p, q in zip(joint(body, "wrist_r"), (ex, ey)))
+        co, si = math.cos(math.radians(bend)), math.sin(math.radians(bend))
+        wx, wy = ex + co * wx - si * wy, ey + si * wx + co * wy
+        way = math.degrees(math.atan2(ex - wx, wy - ey))  # of the forearm: 0 down, 90 to the left
+        k = BODY * (1.12 if body == "male" else 1.0)
+        gx, gy = wx - math.sin(math.radians(way)) * 36 * k, wy + math.cos(math.radians(way)) * 36 * k
+        add("aura_staff", item("aura_staff"), (150, 640), (gx, gy), BODY)
+        add("fist_r", item("fist_r"), (189, 598), (wx, wy), k, turn=way - 80)  # the wrist of the painted fist on the end of the arm
+        if record is not None:  # the hand turned over, for an arm that swings to the other side
+            add("fist_over", item("fist_r"), (189, 598), (wx, wy), k, flip=True, turn=way + 80)
+    elif held["r"]:
+        on("aura_staff", reach["r"])
+    if "arms" in wear:
         on("fist_r", reach["r"])
     limbs(["head"])
     if (eyes or brows or mouth) and not hair:  # the drawn guide face goes under plain skin first

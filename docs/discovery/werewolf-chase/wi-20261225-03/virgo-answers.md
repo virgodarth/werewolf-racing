@@ -304,3 +304,7 @@ Asked "Is this skeleton with both bodies right?" (`docs/delivery/WI-20261226-01/
 "detail step by step and have observable to evaluate" (2026-12-26): each step of the scorecard has its own score and something he can see: a picture or a number.
 
 "dive deep design body so that I can distinguish genders, and action in combat for later" (2026-12-26): the two base bodies must read as woman and man at once; combat actions are designed now and made later.
+
+"loop until 100/100 for each sheets" (2026-12-26): every step of the scorecard to 100 measured. The pass marks stay as they are.
+
+"research more if you missing the knowledge or doesn't enough information to design" and "the right hand action doesn't correct natural action" (2026-12-26): the staff hand must look natural in every action.

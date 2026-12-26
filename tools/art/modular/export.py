@@ -36,7 +36,7 @@ def save(body):
     take(hair=True, only={"hair"})
     take(wear=list(S.TWO), only=set(S.ICONS))
     held = {"aura_staff": "staff_bare", "fist_r": "fist_bare", "astrolabe_large": "astrolabe_bare", "hand_l_dressed": "hand_bare"}
-    take(wear=["main hand", "off-hand"], only=set(held), rename=held)
+    take(wear=["main hand", "off-hand"], only=set(held) | {"fist_over"}, rename=held, rest=True)
     for eyes, brows, mouth in (("neutral", "brow-neutral", None), ("blink", None, None), ("cast", "brow", "smile")):
         take(eyes=eyes, brows=brows, mouth=mouth, rename={"skin": f"skin_{eyes}"}, only=None if eyes == "neutral" else {"skin", f"eye-{eyes}_0", f"eye-{eyes}_1", "brow_0", "brow_1", "mouth-smile_0"})
     for s in ("violet", "cast"):
