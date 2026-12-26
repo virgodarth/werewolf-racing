@@ -618,7 +618,8 @@ FIRST_8 = ["V001", "V018", "V050", "W076", "W082", "I131", "I144", "N180"]
 KNOWN = {"V018": {"3.1": "no staff in idle W and E", "1.3": "long braids", "4.1": "SW mirrored from SE"},
          "N180": {"1.3": "long loose hair"},
          "I131": {"4.1": "SE mirrored from SW", "run": "three running poses, one held twice"},
-         "I144": {"run": "two running poses, each held twice"}}
+         "I144": {"run": "two running poses, each held twice"},
+         "W082": {"4.1": "SE mirrored from SW", "3.4": "a faint star mark on the belt in victory"}}
 
 
 def batches() -> dict[str, list[str]]:

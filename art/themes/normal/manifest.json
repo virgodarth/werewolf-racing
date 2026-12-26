@@ -568,10 +568,10 @@
  },
  {
   "role_id": "W082",
-  "source": "style-catalogue.webp row 5, place 2",
-  "status": "stand-in",
-  "sha256": "f4c23b53fc32cb9bbf56f5e52a9de0114dc48ace998267001f792281d2bfc23a",
-  "open_points": ""
+  "source": "style-catalogue.webp row 5, place 2; sheet W082-8-figures.png",
+  "status": "approved",
+  "sha256": "e131cb380e8311f362dc767e656321815ee44a8c33af683991d53ba8b329ffec",
+  "open_points": "SE mirrored from SW; a faint star mark on the belt in victory"
  },
  {
   "role_id": "W083",

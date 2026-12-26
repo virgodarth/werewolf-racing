@@ -221,3 +221,9 @@ Asked "Mirror W and NW for every character whose sheet lacks them?", Virgo answe
 "but the file I provide you are already existing" (2026-12-26): Virgo had already sent the pictures asked for again. The five drafts are now made from them: V050 and N180 run with the lantern and the staff taken from their own standing figure; I131 and I144 run on two or three painted poses; SE of I131 and W082 is SW mirrored. That goes past his rule for W and NW, so it needs his yes with each approval. Only W082's victory is missing (labels cover the boots, a tool's mark lies on the belt).
 
 Asked "Approve the Little Girl, Moon Oracle, Vampire Lord and Plague Lord as shown?", Virgo answered: "Yes, approve all four" (2026-12-26). He had been told that SE of the Vampire Lord is mirrored and his staff changes hands there, that the Vampire Lord runs on three poses and the Plague Lord on two, that the lantern and the staff were put into the running hands from the standing figures, and that the moon pendant was taken out of both runs with a small uneven edge left on the Moon Oracle's skirt. It approves V050, N180, I131 and I144, not W082, and no merge.
+
+"War Chief (W082) has victory": the victory pose on his own sheet is now used for W082 (the boot tip under the label comes from his standing figure). W082 is not approved yet.
+
+"give me a list of next roles, should create a 20 next roles and test one time" (2026-12-26): the next characters come in groups of 20, tested together once. The first group is V002 to V017 and V019 to V022 (`docs/delivery/WI-20261225-03/review/next-20/`).
+
+Asked "Approve the War Chief as shown?", Virgo answered: "Yes, approve him" (2026-12-26). He had been told that the victory pose is his own with one boot tip taken from the standing figure, that the faint star mark is still on the belt, and that SE is mirrored so the axe changes hands there. It approves W082 only, and no merge. With this all of the first eight are approved.
