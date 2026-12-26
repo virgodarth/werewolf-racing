@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
+import { buttonNamed, evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
@@ -270,7 +270,7 @@ test.describe('toggle', () => {
     await evidence(page, 'arena-newyear-still-switch-on-vi');
     await setLang(page, 'en');
     await expect(page.getByRole('switch', { name: 'Still scenery' })).toBeVisible();
-    await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+    await buttonNamed(page, 'new_race').click();
     await flowIs(page, /Rules|Assembly/, 10_000);
     if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await toReady(page, names(3), 30);
@@ -279,7 +279,7 @@ test.describe('toggle', () => {
     await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await toReady(page, names(3), 30);
     await expect(still(page)).toHaveAttribute('aria-checked', 'false'); // a reload resets it
-    await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+    await buttonNamed(page, 'new_race').click();
     await flowIs(page, /Rules|Assembly/, 10_000);
     if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await page.locator('#setup-theme').selectOption('normal');
@@ -642,7 +642,7 @@ test.describe('race-ui', () => {
     await skipWhenOffered(page);
     await flowIs(page, /Verification|Podium/, 30_000);
     await flowIs(page, 'Podium', 30_000);
-    await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready', 10_000);
     await page.getByTestId('still-toggle').click();
     await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
@@ -741,7 +741,7 @@ test.describe('distinct', () => {
       await openApp(page, { today: '2027-01-10', query: `?seed=${seed}` });
       await expect(page.locator('#setup-theme')).toHaveValue('newyear');
       await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(names(200).join('\n'));
-      await page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ }).click();
+      await buttonNamed(page, 'deal').click();
       await expect(page.locator('#app')).toHaveAttribute('data-state', 'READY', { timeout: 15_000 });
       const roles = await page.locator('[data-screen=reveal] .card .role-name').allTextContents();
       expect(roles).toHaveLength(200);
@@ -1076,7 +1076,7 @@ test.describe('cr02', () => {
       /** New race: Setup, with the theme's strips loading and no notice. */
       async newRace() {
         strips.length = 0;
-        await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+        await buttonNamed(page, 'new_race').click();
         await flowIs(page, /Rules|Assembly/, 10_000);
         await expect.poll(() => strips.filter((u) => u.includes('/themes/newyear/V001/')).length, { timeout: 20_000 }).toBeGreaterThan(0);
         await expect(page.getByTestId('theme-notice')).toHaveCount(0);
@@ -1105,7 +1105,7 @@ test.describe('cr02', () => {
     await skipWhenOffered(page);
     await flowIs(page, 'Podium', 40_000);
     held.strips.length = 0; // the podium reads its own three
-    await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready', 10_000);
     await page.waitForTimeout(2_000);
     await expect(page.locator('#app'), 'Race again').toHaveAttribute('data-strips-ready', 'newyear');
@@ -1183,7 +1183,7 @@ test.describe('celebrate', () => {
     await raceToPodium(page);
   };
 
-  test('celebrate: a listed winner plays victory until its strip is ready, then celebrate from frame 0; at most 3 requests, places 2 and 3 idle', async ({ page }) => {
+  test('celebrate: a listed winner plays victory until its strip is ready, then celebrate from frame 0; at most 3 requests, and so do places 2 and 3', async ({ page }) => {
     let release!: () => void;
     const asked = await routeCelebrate(page, roles, { hold: new Promise<void>((r) => (release = r)) });
     await toPodium(page, '2027-01-10');
@@ -1194,7 +1194,8 @@ test.describe('celebrate', () => {
     await expect(pose(page)).toHaveAttribute('data-frame', /[1-7]/); // it animates
     // the clip is named when its strip is ready and drawn on the next frame, so the pixel is polled
     await expect.poll(() => pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
-    expect(await page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'idle', 'idle']);
+    // WI-20261224-01 FR-413: second and third celebrate on the stand too
+    await expect.poll(() => page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'celebrate', 'celebrate']);
     expect(asked.filter((a) => a.endsWith('.webp')).length).toBeLessThanOrEqual(3);
     expect(asked.filter((a) => a.endsWith('.json'))).toHaveLength(1);
     await evidence(page, 'podium-newyear-celebrate-vi');
@@ -1207,7 +1208,9 @@ test.describe('celebrate', () => {
       await expect(pose(page)).toHaveAttribute('data-source', 'role');
       await page.waitForTimeout(1_000);
       await expect(pose(page)).toHaveAttribute('data-clip', 'victory');
-      expect(asked.filter((a) => a.endsWith('.webp')).length).toBe(status ? 1 : 0);
+      // one try for each of the three places; second and third then stand idle, or play victory when not listed
+      expect(asked.filter((a) => a.endsWith('.webp')).length).toBe(status ? 3 : 0);
+      for (const place of [2, 3]) await expect(page.getByTestId(`idle-pose-${place}`)).toHaveAttribute('data-clip', status ? 'idle' : 'victory');
       await expect(page.getByTestId('theme-notice')).toHaveCount(0);
     });
   }
