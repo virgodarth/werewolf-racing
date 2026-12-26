@@ -328,3 +328,7 @@ Asked "2.5D or 3D" after his notes of round 8, he chose: "Real 3D, test one char
 "Stay with 2.5D" (2026-12-26), after the 3D generators had no key: the 3D test is closed; his scores of round 8 are worked off on the painted parts, lowest first.
 
 "give me the full check list, I will paint the images" (2026-12-26): he paints the pictures the modular character needs.
+
+He sent 26 of the 27 pictures of the checklist and 4 samples (2026-12-27): paint/from-virgo/V002_Aura_Seer ("V002 Aura Seer Design").
+
+"has some problem", with red circles on the first look (2026-12-27): both hands of the Seer, the spear hand, the necks of both men, the wrist at the bracer.
