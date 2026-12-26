@@ -152,7 +152,8 @@ GRASS = (127, 148, 112, 255)
 
 
 def item_name(item: str, style: str) -> str:
-    return "Teal collar" if (item, style) == ("scarlet", "jade") else NAMES[item]  # the jade style draws that collar teal
+    # the jade and blossom styles draw that collar in their own colour
+    return {"jade": "Teal collar", "blossom": "Rose collar"}.get(style, NAMES[item]) if item == "scarlet" else NAMES[item]
 
 
 def _wrap(d, text: str, width: int, size: int, lines: int = 3) -> tuple[list[str], int]:
@@ -282,7 +283,7 @@ def self_test() -> int:
     note = "Headwear covers more of the head than usual: plain grey hair; its colour still frames the face"
     rows, pt = _wrap(d, note, 510, 14)
     expect("a long gold note is wrapped, whole and inside its card", " ".join(rows) == note and 1 < len(rows) <= 3 and all(d.textlength(r, font=_font(pt)) <= 510 for r in rows))
-    expect("the collar is named by its colour", [item_name("scarlet", s) for s in ("classic", "jade")] == ["Red collar", "Teal collar"])
+    expect("the collar is named by its colour", [item_name("scarlet", s) for s in ("classic", "blossom", "jade")] == ["Red collar", "Rose collar", "Teal collar"])
     expect("the page loads nothing from outside", "http" not in HTML.read_text(encoding="utf-8"))
     f = [np.zeros((64, 64, 4), np.uint8) for _ in range(8)]
     for i, a in enumerate(f):
