@@ -1614,16 +1614,15 @@
    "style": "classic",
    "why": "The old monk in his own sand colour, cut plain.",
    "replaces": ["robe"],
-   "marks": ["torso:belt"],
    "outfit": {"item": "ao-the", "why": "Sand cloth in place of the robe, his belt on top.", "motif": false, "knee": 0.6, "far_plain": true, "trim": 2.1},
    "colours": {
     "all": {"cloth": "#d8c08e", "cloth_sh": "#ae9466"}
    },
    "slots": {
-    "wrist": {"item": "beads", "why": "Prayer beads."},
-    "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": [0, 0, 0, -160, -160, -20, -20, -20]}, "tuck": {"celebrate": [3]}, "why": "A bánh chưng in the back hand, an offering; the bell keeps the front one."}
+    "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": [0, 0, 0, -160, -160, -20, -20, -20]}, "tuck": {"celebrate": [3]}, "why": "A bánh chưng in the back hand, an offering; the bell keeps the front one."},
+    "waist": {"item": "split", "tall": true, "why": "Short ties in place of the belt."}
    },
-   "empty": {"head": "The bald head and white beard are his.", "face": "The face stays clear.", "back": "The back stays clear.", "waist": "His own belt stays.", "pet": "He runs alone.", "neck": "The white beard falls there."}
+   "empty": {"head": "The bald head and white beard are his.", "face": "The face stays clear.", "back": "The back stays clear.", "pet": "He runs alone.", "neck": "The white beard falls there.", "wrist": "The cuff ends there."}
   },
   "V031": {
    "build": "portly",
@@ -1706,9 +1705,9 @@
    },
    "slots": {
     "waist": {"item": "folk", "tall": true, "why": "Two long ties."},
-    "pet": {"item": "goat", "why": "The Fire Goat, Mùi of the zodiac: it takes no sides.", "at": [14, 2], "shift": {"run": -2, "defeat": [11, 7, 5, 4, 3, 3, 3, 3]}}
+    "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": [0, 0, 20, -140, -140, -220, -220, -220]}, "tuck": {"celebrate": [3]}, "why": "A bánh chưng in the back hand, no bribe; the scales keep the front one."}
    },
-   "empty": {"head": "The square cap is his.", "face": "The face stays clear.", "neck": "The white collar is his.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "hand": "The brass scales are his."}
+   "empty": {"head": "The square cap is his.", "face": "The face stays clear.", "neck": "The white collar is his.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "pet": "A judge walks alone."}
   },
   "V036": {
    "build": "slim, robed",
@@ -1746,7 +1745,7 @@
   "V038": {
    "build": "slim, vest",
    "suite": "Lion Dance Warrior",
-   "style": "classic",
+   "style": "jade",
    "why": "The rebel marches with the lân troupe.",
    "replaces": [],
    "outfit": {"item": "lion-scout", "why": "Brown plates in the colour of his vest.", "motif": false, "far_plain": true, "trim": 2.1},
@@ -1754,7 +1753,7 @@
     "all": {"cloth": "#7a4e2a", "cloth_sh": "#53351d", "under": "#3e3a44", "under_sh": "#2d2a31"}
    },
    "slots": {
-    "waist": {"item": "folk", "tall": true, "why": "Two red ties."},
+    "waist": {"item": "folk", "tall": true, "why": "Two jade ties, so that the banner stays the only red."},
     "hand": {"item": "chung", "bone": "fore_b", "turn": {"celebrate": [0, 0, 20, 160, 160, 140, 140, 140]}, "tuck": {"celebrate": [3]}, "why": "A bánh chưng in the back hand; the banner keeps the front one."}
    },
    "empty": {"head": "The red bandana is his.", "face": "The face stays clear.", "neck": "The collar line stays plain.", "back": "The back stays clear.", "wrist": "The cuff ends there.", "pet": "He runs alone."}

@@ -5591,14 +5591,14 @@
    },
    "waist": {
     "state": "free",
-    "item": null,
-    "why": "His own belt stays."
+    "item": "split",
+    "bone": "hips",
+    "why": "Short ties in place of the belt."
    },
    "wrist": {
     "state": "free",
-    "item": "beads",
-    "bone": "fore_f",
-    "why": "Prayer beads."
+    "item": null,
+    "why": "The cuff ends there."
    },
    "hand": {
     "state": "adapted",
@@ -5898,14 +5898,14 @@
    },
    "hand": {
     "state": "adapted",
-    "item": null,
-    "why": "The brass scales are his."
+    "item": "chung",
+    "bone": "fore_b",
+    "why": "A bánh chưng in the back hand, no bribe; the scales keep the front one."
    },
    "pet": {
     "state": "free",
-    "item": "goat",
-    "bone": "root",
-    "why": "The Fire Goat, Mùi of the zodiac: it takes no sides."
+    "item": null,
+    "why": "A judge walks alone."
    }
   }
  },
@@ -6031,7 +6031,7 @@
   "faction": "VILLAGE",
   "build": "slim, vest",
   "suite": "Lion Dance Warrior",
-  "style": "classic",
+  "style": "jade",
   "why": "The rebel marches with the lân troupe.",
   "mount": null,
   "slots": {
@@ -6065,7 +6065,7 @@
     "state": "free",
     "item": "folk",
     "bone": "hips",
-    "why": "Two red ties."
+    "why": "Two jade ties, so that the banner stays the only red."
    },
    "wrist": {
     "state": "free",
