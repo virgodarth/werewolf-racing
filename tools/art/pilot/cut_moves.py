@@ -115,9 +115,9 @@ def self_test() -> int:
     """The doll's own guide sheets go through the cutter: each pose must come back at its place."""
     known = poses()
     guides = HERE.parents[2] / "tools/art/pilot/test"
-    for sheet, larger in (("00-turnaround", 2), ("01-run-e", 1)):  # painted sheets come in other sizes
+    for sheet, larger in (("00-turnaround", 1.4), ("01-run-e", 1)):  # painted sheets come in other sizes
         im = Image.open(guides / f"{sheet}.webp")
-        out, wrong = cut(im.resize((im.width * larger, im.height * larger)), sheet)
+        out, wrong = cut(im.resize((round(im.width * larger), round(im.height * larger))), sheet)
         assert not wrong, wrong
         for (m, i, d) in names(sheet):
             alpha = np.asarray(out[f"{m}-{d}"][i - 1])[..., 3]

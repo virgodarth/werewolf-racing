@@ -32,6 +32,8 @@ joints = json.loads((BONES / "poses.json").read_text())["stand1-S"]["joints"]
 k = size / 640
 left, right = [], []
 for n, (x, y) in joints.items():
+    if n.startswith("belt"):  # beside the pelvis, .15 of a unit out
+        x += (-1 if n.endswith("_r") else 1) * .15 / 2.4 * 640
     (left if n.endswith("_r") or n in ("spine", "pelvis", "socket_back") else right).append((y0 + y * k, x0 + x * k, n))
 for side, at in ((left, 60), (right, x0 + size - 150)):
     last = 0
