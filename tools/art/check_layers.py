@@ -70,6 +70,7 @@ PAIR, SINGLE = ("far-sky", "far-roofs", "mid", "fence", "near"), ("far", "mid", 
 MAX_W, MAX_LAYER, MAX_LAYERS, MAX_SHEETS, MAX_ALL = 4096, 250_000, 2_500_000, 1_000_000, 3_500_000  # NFR-130, NFR-131
 PART_MAX = {"crowd": 300_000, "lanterns": 40_000, "branches": 150_000, "awnings": 60_000, "sun": 60_000, "clouds": 60_000,
             "lion": 150_000}  # §4a; run-ledger keys; petals, sparkles and lì xì are code-drawn (A-822)
+SUITE_PARTS = ("dragon", "skyLanterns", "kites")  # WI-20261224-01: tet_suite_check.py checks their files, limits and records
 SUN_CLOUDS_MAX = 60_000  # sun and clouds share one line
 BANDS = {"sun": (96, 107), "cloud": (52, 100), "lantern": (113.3, 145.3), "branch": (107.3, 203.3), "awning": (135.3, 147.3),
          "crowd": (201.3, 201.3), "lionLane": (205.3, 205.3)}  # stage px; design spec 2.1's street bands plus 53 / 1.5
@@ -99,7 +100,7 @@ def ref_hashes() -> dict[str, int]:
     return {n: dhash(Image.open(REF / n)) for n in REFERENCES if (REF / n).is_file()}
 
 
-def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
+def check_provenance(folder: Path, exports: Path | None = None, skip: frozenset = frozenset()) -> list[str]:
     pf = folder / "provenance.json"
     try:
         entries = {e.get("file"): e for e in json.loads(pf.read_text(encoding="utf-8"))["files"]}
@@ -107,6 +108,8 @@ def check_provenance(folder: Path, exports: Path | None = None) -> list[str]:
         return [f"{folder.name}/provenance.json unreadable: {e}"]
     errs = []
     for f in sorted(folder.glob("*.webp")):
+        if f.name in skip:
+            continue
         e = entries.get(f.name)
         if e is None:
             errs.append(f"{folder.name}/{f.name} has no provenance entry")
@@ -173,7 +176,7 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
         return [*errs, f"{bg}/index.json is not a JSON array of settings s1 to s5"]
     if not listed:
         errs.append(f"{bg}/index.json lists no setting")
-    errs += [f"bg/{d.name} is not in index.json" for d in sorted(bg.iterdir()) if d.is_dir() and d.name not in listed]
+    errs += [f"bg/{d.name} is not in index.json" for d in sorted(bg.iterdir()) if d.is_dir() and d.name not in (*listed, "screens")]  # screens/: tet_suite_check.py
     if exports is None:
         print("EXPORTS NOT CHECKED: export_sha256 is only read, not compared; pass --exports DIR")
     layer_total = 0
@@ -243,6 +246,8 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
             if (d := bin(dhash(Image.open(f).convert("RGBA")) ^ h).count("1")) < HASH_MIN:
                 errs.append(f"anim/{f.name} is {d} bits from {rn} (A-797)")
     for part, files in parts.items():
+        if part in SUITE_PARTS:
+            continue
         if part not in PART_MAX:
             errs.append(f"anim/parts.json names unknown part {part!r}")
             continue
@@ -255,7 +260,8 @@ def check(bg: Path, anim: Path, tag_band: float | None, caps: dict, exports: Pat
     if sc > SUN_CLOUDS_MAX:
         errs.append(f"anim parts sun and clouds are {sc} B together, over {SUN_CLOUDS_MAX}")
     if anim.is_dir():
-        errs += check_provenance(anim, exports)  # check_provenance adds the folder name (exports/anim/<name>.png)
+        suite = frozenset(f for k in SUITE_PARTS for f in parts.get(k, ()))
+        errs += check_provenance(anim, exports, suite)  # check_provenance adds the folder name (exports/anim/<name>.png)
     print(f"layers {layer_total} B, sheets {sheet_total} B, all {layer_total + sheet_total} B")
     for label, n, cap in (("layers", layer_total, caps["layers"]), ("sheets", sheet_total, caps["sheets"]),
                           ("all", layer_total + sheet_total, caps["all"])):
@@ -382,6 +388,15 @@ def self_test() -> int:
             {k: v for k, v in parts.items() if k != "lion"})), lambda: (anim / "parts.json").write_text(keep_parts))
         case("a part with no file", "part lion names no file", lambda: (anim / "parts.json").write_text(json.dumps({**parts, "lion": []})),
              lambda: (anim / "parts.json").write_text(keep_parts))
+        case("an unknown part key", "unknown part 'boat'", lambda: (anim / "parts.json").write_text(json.dumps({**parts, "boat": []})),
+             lambda: (anim / "parts.json").write_text(keep_parts))
+        (bg / "screens").mkdir()
+        Image.new("RGBA", (24, 33), (200, 60, 50, 255)).save(anim / "dragon.webp", lossless=True)
+        (anim / "parts.json").write_text(json.dumps({**parts, "dragon": ["dragon.webp"]}))
+        expect(f"bg/screens and a pass of the Tết suite are left to tet_suite_check.py {errs()}", errs() == [])
+        (anim / "parts.json").write_text(keep_parts)
+        expect("the same sheet in no part still fails", any("in no part" in e for e in errs()) and any("no provenance" in e for e in errs()))
+        (anim / "dragon.webp").unlink()
         case("an unlisted setting folder", "bg/s2 is not in index.json", lambda: (bg / "s2").mkdir(), lambda: (bg / "s2").rmdir())
         case("a file that is not a layer of the setting", "s1/extra.webp is not a layer", lambda: (Image.new("RGBA", (9, 9)).save(
             s1 / "extra.webp"), provenance(s1)), lambda: ((s1 / "extra.webp").unlink(), restore()))

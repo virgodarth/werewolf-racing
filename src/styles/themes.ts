@@ -96,6 +96,70 @@ export interface PartSwitches {
   wording: boolean;
 }
 
+/**
+ * WI-20261224-01 FR-346: the new switches; with `setupDecor`, `podiumDecor`, `resultsDecor` and `wording` above they are
+ * the 16 of that item (SUITE_KEYS). Read them through `suiteOn`, which knows which switch needs which.
+ */
+export interface SuiteParts {
+  skyTint: boolean;
+  nightRace: boolean;
+  fireworksAll: boolean;
+  finale: boolean;
+  screenFireworks: boolean;
+  skyPass: boolean;
+  tetProps: boolean;
+  petalsMore: boolean;
+  screenBackground: boolean;
+  /** The only one that Normal and Christmas have on. */
+  victoryStand: boolean;
+  glassPanels: boolean;
+  sceneMotion: boolean;
+}
+export type PartKey = keyof (PartSwitches & ThemeParts & SuiteParts);
+const NEW_KEYS = ['skyTint', 'nightRace', 'fireworksAll', 'finale', 'screenFireworks', 'skyPass', 'tetProps', 'petalsMore', 'screenBackground', 'victoryStand', 'glassPanels', 'sceneMotion'] as const satisfies readonly (keyof SuiteParts)[];
+export const SUITE_KEYS = [...NEW_KEYS, 'setupDecor', 'podiumDecor', 'resultsDecor', 'wording'] as const satisfies readonly PartKey[];
+
+/** One looping firework of a screen, stage px; `at`: its start in the 2.4 s loop, in seconds. Its colours go by its index. */
+export interface ScreenBurst {
+  x: number;
+  y: number;
+  r: number;
+  at: number;
+}
+/** WI-20261224-01 FR-412: one picture behind Rules, Podium, Results and Cancelled: `<folder>/bg/screens/<id>-wide.webp` and `-tall.webp`. */
+export interface ScreenScene {
+  id: string;
+  /** Fills the screen beyond the picture, above and below its middle. */
+  edge: readonly [top: string, bottom: string];
+  podium: readonly ScreenBurst[];
+  results: readonly ScreenBurst[];
+}
+/** WI-20261224-01 FR-413: one victory stand: `<folder>/stands/<id>.webp`. */
+export interface VictoryStand {
+  id: string;
+  /** The plaque behind the text of second and third. */
+  plaque: string;
+  /** The podium's fireworks with this stand, by scene id, where its roof or beam hides some of the scene's own. */
+  bursts?: Readonly<Record<string, readonly ScreenBurst[]>>;
+}
+/** WI-20261224-01 design spec "Tokens": what code draws in the race and on the screens; each CIEDE2000 10 or more from #FFD23F. */
+export interface SuiteColors {
+  night: string;
+  /** The rim of tags, chips, marker posts and the ring while Night race is on. */
+  nightRim: string;
+  /** Colour 1 and 2 of a burst, by its index mod 3. */
+  bursts: readonly (readonly [string, string])[];
+  burstCore: string;
+  lanternGlow: string;
+  /** Light, base, shade and centre. */
+  mai: readonly [string, string, string, string];
+  dao: readonly [string, string, string, string];
+  /** Cakes: leaf, light, dark, string and outline. */
+  cake: readonly [string, string, string, string, string];
+  /** Lì xì and cloth: red, light and dark; their gold is the ornament's. */
+  cloth: readonly [string, string, string];
+}
+
 /** FR-201, Q-132: exactly these keys may be reworded by a theme; a missing key in either language fails typecheck. */
 export type WordKey = 'setup_title' | 'deal' | 'podium' | 'race_again' | 'new_race';
 export type Wording = Record<'en' | 'vi', Record<WordKey, string>>;
@@ -120,7 +184,7 @@ export interface Theme {
   /** FR-188: a 1 px #C9C3EE rim on tags, chips and mark plates. */
   tagRim: boolean;
   /** WI-20261223-01 FR-204 (8 parts, every one off for Normal) and WI-20261223-02's animation switches (all false outside New Year). */
-  parts: PartSwitches & ThemeParts;
+  parts: PartSwitches & ThemeParts & SuiteParts;
   /** Q-133: shown in the interface language; null when the theme has none. */
   greeting: { en: string; vi: string } | null;
   wording: Wording | null;
@@ -135,13 +199,26 @@ export interface Theme {
   ornament: Ornament | null;
   /** FR-284, R-026: Setup's line when some of the theme's image scenery fails to load; null for a theme with none. */
   sceneryNotice: { en: string; vi: string } | null;
+  /**
+   * WI-20261224-01 §4a: the race cut step applied, 0 to 7, each with those before it: 1 props to 6 per 1,920 px, 2 petals
+   * back to 120, 3 sky passes off, 4 race fireworks to 1 burst, 5 finale to 4 bursts, 6 race fireworks off, 7 props off.
+   */
+  suiteCut: number;
+  /** §4a: the cut step of the four background screens, 0 to 2: 1 moving parts halved, 2 off. */
+  screenCut: number;
+  /** FR-412: one is picked at random for each race; empty: plain dark blue. */
+  scenes: readonly ScreenScene[];
+  /** FR-413: one is picked at random for each race; empty: today's blocks. */
+  stands: readonly VictoryStand[];
+  /** Null for a theme without the race and screen suite. */
+  suite: SuiteColors | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
 const V13_OFF: PartSwitches = { sleigh: false, eveSky: false, greeting: false, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
 const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
-const PARTS_OFF = { ...V13_OFF, ...(Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts) };
-const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null } as const;
+const PARTS_OFF = { ...V13_OFF, ...(Object.fromEntries([...PART_KEYS, ...NEW_KEYS].map((k) => [k, false])) as unknown as ThemeParts & SuiteParts) };
+const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null, suiteCut: 0, screenCut: 0, scenes: [], stands: [], suite: null } as const;
 const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
@@ -153,6 +230,8 @@ const NORMAL: Theme = {
   decorColors: null,
   tagRim: false,
   ...NONE,
+  parts: { ...NONE.parts, victoryStand: true },
+  stands: [{ id: 'plain', plaque: '#1A1346' }],
 };
 
 /** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */
@@ -179,7 +258,8 @@ const CHRISTMAS: Theme = {
   ...NONE,
   // Kill switches (FR-204, ADR-012): the suite gate is closed and all 8 parts are approved (suite-gate.md); set one to
   // false, with its suite-gate.md row, to ship that part off
-  parts: { ...NONE.parts, sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true },
+  parts: { ...NONE.parts, sleigh: true, eveSky: true, greeting: true, props: true, setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true, victoryStand: true },
+  stands: [{ id: 'porch', plaque: '#1C1548' }],
   greeting: { en: 'Merry Christmas', vi: 'Giáng Sinh an lành' },
   // Q-132 as polished by the design spec's wording table (A-585: word for word)
   wording: {
@@ -187,6 +267,17 @@ const CHRISTMAS: Theme = {
     vi: { setup_title: 'Thiết lập cuộc đua Giáng Sinh', deal: 'Chia vai Giáng Sinh', podium: 'Bục trao giải Giáng Sinh', race_again: 'Đua lại mừng Giáng Sinh', new_race: 'Cuộc đua Giáng Sinh mới' },
   },
 };
+
+const at = (starts: readonly number[], places: readonly (readonly [x: number, y: number, r: number])[]): readonly ScreenBurst[] => places.map(([x, y, r], i) => ({ x, y, r, at: starts[i]! }));
+/** WI-20261224-01 design spec "Fireworks": the podium's six and the results' three (also the places on plain dark blue: the first scene's). */
+const SIX = [0, 1.2, 0.4, 1.6, 0.8, 2];
+const RESULTS = at([0, 0.8, 1.6], [[440, 34, 28], [640, 34, 28], [840, 34, 28]]);
+const ROOFED = at([0, 1.2], [[362, 62, 30], [918, 62, 30]]);
+const SCENES: readonly ScreenScene[] = [
+  { id: 'street', edge: ['#4A2566', '#2F172C'], results: RESULTS, podium: at(SIX, [[338, 104, 34], [420, 46, 34], [545, 62, 40], [735, 62, 40], [860, 46, 34], [942, 104, 34]]) },
+  { id: 'porch', edge: ['#2E1720', '#3A1A26'], results: [], podium: at(SIX, [[150, 112, 38], [330, 106, 34], [545, 104, 24], [735, 104, 24], [948, 106, 34], [1130, 112, 38]]) },
+  { id: 'river', edge: ['#0B1030', '#0A102A'], results: RESULTS, podium: at(SIX, [[150, 112, 38], [330, 100, 34], [545, 62, 40], [735, 62, 40], [948, 104, 34], [1130, 112, 38]]) },
+];
 
 /**
  * WI-20261223-02 FR-210, FR-280, FR-268, FR-282 (design spec revision 2, Chợ Tết): the scenery comes from image layers
@@ -205,10 +296,16 @@ const NEW_YEAR: Theme = {
   decor: OFF,
   decorColors: null,
   tagRim: true,
-  // version 13's switches: only the greeting (AC-FE-02, AC-FE-13); no theme words (wording null)
-  parts: { ...V13_OFF, greeting: true, crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true },
+  // WI-20261224-01: the last 16 are that item's kill switches; set one to false, with its suite-gate.md row, to ship that part off
+  parts: { ...V13_OFF, greeting: true, crowd: true, lanterns: true, petals: true, sparkles: false, branches: false, awnings: false, sunClouds: true, lionDance: true, uiIn: true, finishBurst: true, fireworks: true,
+    skyTint: true, nightRace: true, fireworksAll: true, finale: true, screenFireworks: true, skyPass: true, tetProps: true, petalsMore: true, screenBackground: true, victoryStand: true, glassPanels: true, sceneMotion: true,
+    setupDecor: true, podiumDecor: true, resultsDecor: true, wording: true },
   greeting: { en: 'Happy New Year', vi: 'Chúc Mừng Năm Mới' },
-  wording: null,
+  // WI-20261224-01 FR-334, design spec "Every label"
+  wording: {
+    en: { setup_title: 'Tết race setup', deal: 'Deal the Tết roles', podium: 'Tết podium', race_again: 'Race again for Tết', new_race: 'New Tết race' },
+    vi: { setup_title: 'Thiết lập cuộc đua ngày Tết', deal: 'Chia vai ngày Tết', podium: 'Bục trao giải ngày Tết', race_again: 'Đua lại mừng Xuân', new_race: 'Cuộc đua mừng Xuân mới' },
+  },
   cutStep: 0,
   locNames: {
     en: ['Tết market', 'Flower market', 'Riverside', 'Village fields', 'Lantern street'],
@@ -223,9 +320,30 @@ const NEW_YEAR: Theme = {
     en: 'Some New Year scenery could not load: a simpler scene shows instead.',
     vi: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
   },
+  suiteCut: 0,
+  screenCut: 0,
+  scenes: SCENES,
+  stands: [
+    { id: 'lacquer', plaque: '#3A0F1C', bursts: { porch: at([0, 1.2, 0.6, 1.8], [[150, 112, 38], [330, 106, 34], [948, 106, 34], [1130, 112, 38]]) } },
+    { id: 'banhchung', plaque: '#5A1220' },
+    { id: 'dinh', plaque: '#3A1420', bursts: { street: ROOFED, porch: ROOFED, river: ROOFED } },
+  ],
+  suite: {
+    night: '#0E1A3A', nightRim: '#DDD9F6',
+    bursts: [['#F4A93A', '#FFADBD'], ['#FFADBD', '#F4A93A'], ['#F6E3A8', '#F27A9A']], burstCore: '#FFF6DC',
+    lanternGlow: '#FFB04A',
+    // the design's mai base #F9B944 is CIEDE2000 8.6 from the signal yellow; this is the drawings' own
+    mai: ['#FFF0B8', '#F9B240', '#E8902A', '#A83228'], dao: ['#FFE0E8', '#FFADBD', '#F27A9A', '#C22F5A'],
+    cake: ['#3E8A46', '#6DB45A', '#27592F', '#F0E4B8', '#17301A'], cloth: ['#C8323A', '#E8564F', '#8E1F2A'],
+  },
 };
 
 export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS, NEW_YEAR];
+
+/** WI-20261224-01 FR-346: whether a part of the suite is on, with the switch it needs. */
+export const suiteOn = (t: Theme, key: (typeof SUITE_KEYS)[number]): boolean =>
+  t.parts[key] &&
+  (key === 'nightRace' || key === 'fireworksAll' ? t.parts.skyTint : key === 'glassPanels' || key === 'sceneMotion' ? t.parts.screenBackground : true);
 
 export const themeById = (id: string): Theme | undefined => THEMES.find((t) => t.id === id);
 export const normalTheme = (): Theme => NORMAL;
@@ -271,7 +389,7 @@ export function pickDefault(today: Today): Theme {
  */
 export function withoutParts(theme: Theme, search: string): Theme {
   const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
-  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof (PartSwitches & ThemeParts) => Object.hasOwn(theme.parts, k));
+  const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is PartKey => Object.hasOwn(theme.parts, k));
   if (keys.length === 0) return theme;
   return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };
 }

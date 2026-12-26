@@ -1,6 +1,6 @@
 // Setup (Story 2.1, FR-01 to FR-07, FR-38, FR-42 to FR-44, FR-54, FR-66, design v3 "Setup").
 import type { Snapshot } from '../../engine';
-import { themeById, type Theme } from '../../styles/themes';
+import { suiteOn, themeById, type Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
 import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
@@ -119,7 +119,21 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     ctx.options.set({ theme: theme.value }); // options.set refuses an unknown id
     ctx.act.pickTheme();
   });
-  themeRow.append(themeLabel, theme);
+  // WI-20261224-01 FR-311: Đua đêm, only under a theme that has it; options.set refuses a change while a race runs
+  const night = button('night-toggle', () => {
+    ctx.options.set({ nightRace: !ctx.options.get().nightRace });
+    showNight();
+    ctx.act.pickNight();
+  });
+  night.dataset.testid = 'night-toggle';
+  night.setAttribute('role', 'switch');
+  night.hidden = true;
+  night.append(texts.bind(el('span'), 'night_race'), el('i'));
+  const showNight = () => {
+    night.setAttribute('aria-checked', String(ctx.options.get().nightRace));
+    night.setAttribute('aria-disabled', String(ctx.options.locked));
+  };
+  themeRow.append(themeLabel, theme, night);
   // WI-20261223-02 FR-232, FR-284: the CR-02 notice (with Try again) and the scenery notice, under the Theme row
   const notices = el('div', 'theme-notices');
   let shownNotices = '';
@@ -359,6 +373,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
       showRules.checked = ctx.options.get().showRules;
       music.value = ctx.options.get().tune; // FR-146: the session's pick, the first track on a fresh load
       theme.value = ctx.options.get().theme;
+      showNight();
       choose(kept !== undefined && checkPreset(kept) === null ? null : ctx.options.get().clockSeconds);
       root.hidden = false;
       onInput();
@@ -381,6 +396,7 @@ export function createSetupScreen(parent: HTMLElement, ctx: AppContext): Screen 
     setTheme(t: Theme) {
       dressed = t;
       dress(stage, 'setup', t, ctx.lang);
+      night.hidden = !suiteOn(t, 'nightRace');
     },
   };
 }

@@ -51,9 +51,11 @@ function fixture(files: Record<string, Answer | Answer[]>, opts: { decodeFails?:
   return { deps, requests, sleeps, warns, bitmaps, release: () => held.splice(0).forEach((r) => r()) };
 }
 const ok: Answer = {};
+const PROPS = ['props/stalls.webp', 'props/near.webp', 'props/decor.webp', 'props/drum.webp'];
 /** Every file of the given settings, their anchors, the index listing them, and two animation sheets. */
 function full(listed: SettingKey[], extra: Record<string, Answer | Answer[]> = {}) {
   const files: Record<string, Answer | Answer[]> = {
+    ...Object.fromEntries(PROPS.map((f) => [f, ok])),
     'bg/index.json': { body: listed },
     'anim/parts.json': { body: { crowd: ['crowd.webp'], lion: ['lion.webp'] } },
     'anim/crowd.webp': ok,
@@ -122,7 +124,7 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
     expect(Object.values(s2).every((b) => (b as unknown as Bmp).closed)).toBe(true);
     const resident = (['s1', 's2', 's3', 's4', 's5'] as const).filter((s) => L.layerSet(s)?.from === s);
     expect(resident).toEqual(['s1', 's4', 's5']);
-    expect(L.trace().residentBytes).toBe((5 + 4 + 5 + 2) * 100 * 10 * 4); // 14 layers and 2 sheets of 100 x 10
+    expect(L.trace().residentBytes).toBe((5 + 4 + 5 + 2 + 4) * 100 * 10 * 4); // 14 layers, 2 animation sheets and 4 prop sheets of 100 x 10
     L.setCurrent('s2'); // the camera jumps back
     expect(L.layerSet('s2')?.from).toBe('s1');
     await settle();
@@ -168,6 +170,27 @@ describe('layer loader (AC-FE-41, FR-264, FR-269, FR-284)', () => {
     await M.load(NY);
     expect(M.state('s1')).toBe('normal');
     expect(M.failed()).toContain('bg/index.json');
+  });
+
+  it('WI-20261224-01 AC-FE-19: the prop sheets load by the list they serve; a missing prop or sky pass leaves only itself out, with no notice', async () => {
+    const passes = { dragon: ['dragon.webp'], skyLanterns: ['sky-lantern.webp'], kites: ['kite.webp'] };
+    const parts = { 'anim/parts.json': { body: { lion: ['lion.webp'], ...passes } }, 'anim/dragon.webp': ok, 'anim/sky-lantern.webp': ok, 'anim/kite.webp': ok };
+    const f = fixture(full(['s1'], parts));
+    const L = createLayerLoader(BASE, f.deps);
+    await L.load(NY);
+    const mine = ['stall', 'nearProp', 'decor', 'drum', 'dragon', 'skyLanterns', 'kites'];
+    for (const p of mine) expect(L.sheet(p), p).toHaveLength(1);
+    const files = [...PROPS, 'anim/dragon.webp', 'anim/sky-lantern.webp', 'anim/kite.webp'];
+    for (const [i, file] of files.entries()) {
+      for (const bad of [{ files: { [file]: { status: 404 } } }, { files: {}, decodeFails: new Set([file]) }]) {
+        const g = fixture(full(['s1'], { ...parts, ...bad.files }), { decodeFails: bad.decodeFails });
+        const M = createLayerLoader(BASE, g.deps);
+        await M.load(NY);
+        expect(mine.filter((p) => M.sheet(p) === null), file).toEqual([mine[i]]);
+        expect(M.failed(), file).toEqual([]);
+        expect(M.state('s1')).toBe('approved');
+      }
+    }
   });
 
   it('AC-FE-41: a late decode of an older pick is closed and dropped (FAQ Q-02); Normal and Christmas fetch nothing', async () => {

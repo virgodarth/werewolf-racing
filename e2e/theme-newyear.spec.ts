@@ -3,7 +3,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
+import { buttonNamed, evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
+import { flashScanner, type FlashResult } from './flash-scan';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
@@ -210,9 +211,13 @@ for (const clock of [30, 60]) test(`course: a ${clock} s race through the market
     expect(seen[0]!, `the pass at ${from} ms starts`).toBeLessThan(from + 500);
     expect(seen.at(-1)!, `the pass at ${from} ms ends`).toBeGreaterThan(Math.min(from + 9_500, f.at(-1)!.e - 500));
   }
-  // the finish show only in the last setting; the burst once the first runner is home
+  // WI-20261224-01 FR-312: fireworks from 5% of the course on (before it, only in the last setting), at most 4 at a time;
+  // the finale (8 at most) and the burst's clock once the first runner is home
   expect(f.filter((x) => x.fw > 0).length).toBeGreaterThan(50);
-  expect(f.filter((x) => x.fw > 0 && x.at < 0.8)).toEqual([]);
+  expect(f.filter((x) => x.fw > 0 && x.at < 0.05)).toEqual([]);
+  expect(f.filter((x) => x.fw > 0 && x.at < 0.8).length).toBeGreaterThan(50);
+  expect(Math.max(...f.filter((x) => x.burst === null).map((x) => x.fw))).toBeLessThanOrEqual(4);
+  expect(Math.max(...f.map((x) => x.fw))).toBeLessThanOrEqual(8);
   expect(f.at(-1)!.burst, 'the finish burst fired').not.toBeNull();
 });
 
@@ -234,7 +239,8 @@ test('lion-fallback: with S1 failed the lion dance is drawn over the Normal scen
     else lionX = lion!.x;
     const box = (await page.locator('#arena canvas').boundingBox())!;
     const k = box.width / 1280;
-    const clip = (x: number) => ({ x: box.x + x * k, y: box.y + 132 * k, width: 76 * k, height: 36 * k });
+    // the troupe's own 40 px above its feet at y 205.3 (market.ts LION), at the lowered horizon
+    const clip = (x: number) => ({ x: box.x + x * k, y: box.y + 166 * k, width: 76 * k, height: 38 * k });
     shots.push(await page.screenshot({ clip: clip(lionX + 2) }), await page.screenshot({ clip: clip(lionX + 200) }));
   }
   expect(lionX).toBeGreaterThan(0);
@@ -265,7 +271,7 @@ test.describe('toggle', () => {
     await evidence(page, 'arena-newyear-still-switch-on-vi');
     await setLang(page, 'en');
     await expect(page.getByRole('switch', { name: 'Still scenery' })).toBeVisible();
-    await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+    await buttonNamed(page, 'new_race').click();
     await flowIs(page, /Rules|Assembly/, 10_000);
     if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await toReady(page, names(3), 30);
@@ -274,7 +280,7 @@ test.describe('toggle', () => {
     await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await toReady(page, names(3), 30);
     await expect(still(page)).toHaveAttribute('aria-checked', 'false'); // a reload resets it
-    await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+    await buttonNamed(page, 'new_race').click();
     await flowIs(page, /Rules|Assembly/, 10_000);
     if ((await page.locator('#app').getAttribute('data-flow')) === 'Rules') await page.getByRole('button', { name: /^(Tiếp tục|Continue)$/ }).click();
     await page.locator('#setup-theme').selectOption('normal');
@@ -298,90 +304,22 @@ test.describe('toggle', () => {
   });
 });
 
-/**
- * NFR-109's flash scan, in the page. Each pixel keeps its last extreme; a transition is a change of 0.1 luminance (darker
- * side below 0.8), or of more than 20 on the saturated-red scale, from that extreme in the opposite direction, however many
- * frames it took, so a pulse that ramps counts like an abrupt one (RV-cr-1-12). Two transitions are a flash. A window (341 x
- * 256 px, every 32 px) has n flashes in a second when 25% of its pixels each had n in the last 60 frames. That does not ask
- * them to flash together, so it can only count too many.
- */
+/** NFR-109's flash scan (flash-scan.ts) in the page, fed with PNG screenshots. */
 const FLASH_SCAN = `(() => {
-  const W = 1280, H = 720, N = W * H, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
-  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const LUT = new Float32Array(256).map((_, i) => lin(i));
-  const wins = [];
-  for (let y = 0; y + WH <= H; y += STEP) for (let x = 0; x + WW <= W; x += STEP) wins.push([x, y]);
-  let frames = 0;
-  /** count[p]: pixel p's transitions in the last 60 frames. ok(p, darker): whether this change may count. */
-  const track = (limit, ok) => {
-    const lo = new Float32Array(N), hi = new Float32Array(N), dir = new Int8Array(N), count = new Uint8Array(N);
-    const recent = [];
-    const most = wins.map(() => 0);
-    return {
-      most,
-      push(v) {
-        const now = [];
-        for (let p = 0; p < N; p++) {
-          const x = v[p];
-          if (frames === 0) { lo[p] = hi[p] = x; continue; }
-          if (x < lo[p]) lo[p] = x;
-          if (x > hi[p]) hi[p] = x;
-          if (dir[p] !== 1 && x - lo[p] >= limit && ok(p, lo[p])) { dir[p] = 1; hi[p] = x; now.push(p); }
-          else if (dir[p] !== -1 && hi[p] - x >= limit && ok(p, x)) { dir[p] = -1; lo[p] = x; now.push(p); }
-        }
-        for (const p of now) count[p]++;
-        recent.push(now);
-        if (recent.length > 60) for (const p of recent.shift()) count[p]--;
-        // a window's flashes: the largest n for which enough pixels have 2n - 1 transitions or more
-        for (let n = 1; n <= 30; n++) {
-          const I = new Int32Array((W + 1) * (H + 1));
-          let any = 0;
-          for (let y = 0; y < H; y++) {
-            let row = 0;
-            for (let x = 0; x < W; x++) { if (count[y * W + x] >= 2 * n - 1) { row++; any++; } I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; }
-          }
-          if (any < AREA) break;
-          wins.forEach(([x, y], w) => {
-            const s = I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
-            if (s >= AREA && n > most[w]) most[w] = n;
-          });
-        }
-      },
-    };
-  };
-  const general = track(0.1, (_p, darker) => darker < 0.8);
-  /** A change counts as red while the pixel is, or was within the last second, a saturated red. */
-  const redAt = new Int32Array(N).fill(-1000);
-  const red = track(20.0001, (p) => frames - redAt[p] < 60);
+  const scan = (${flashScanner.toString()})();
   window.__flash = {
     async push(b64) {
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-      const g = new OffscreenCanvas(W, H).getContext('2d');
-      g.drawImage(bmp, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data;
-      const lum = new Float32Array(N), r = new Float32Array(N);
-      for (let i = 0, p = 0; p < N; i += 4, p++) {
-        lum[p] = 0.2126 * LUT[d[i]] + 0.7152 * LUT[d[i + 1]] + 0.0722 * LUT[d[i + 2]];
-        const s = d[i] + d[i + 1] + d[i + 2];
-        if (s > 0 && d[i] / s >= 0.8) redAt[p] = frames;
-        r[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
-      }
-      general.push(lum);
-      red.push(r);
-      frames++;
+      const g = new OffscreenCanvas(1280, 720).getContext('2d');
+      g.drawImage(bmp, 0, 0, 1280, 720);
+      scan.push(g.getImageData(0, 0, 1280, 720).data);
       bmp.close();
     },
-    result: () => ({
-      frames,
-      windows: wins.length,
-      over: wins.filter((_, w) => general.most[w] > 3 || red.most[w] > 3).length,
-      max: { general: Math.max(...general.most), red: Math.max(...red.most) },
-    }),
+    result: () => scan.result(),
   };
 })()`;
 
-type FlashResult = { frames: number; windows: number; over: number; max: { general: number; red: number } };
 // RV-cr-1-12: the scan's own check, on plain colour frames: pulses it must fail and changes it must let pass.
 /** The opening of each perf report: what, target, result, and the commit with the state of the app and test files. */
 const opening = (title: string, measured: string, target: string, result: string): string[] => {
@@ -637,7 +575,7 @@ test.describe('race-ui', () => {
     await skipWhenOffered(page);
     await flowIs(page, /Verification|Podium/, 30_000);
     await flowIs(page, 'Podium', 30_000);
-    await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready', 10_000);
     await page.getByTestId('still-toggle').click();
     await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
@@ -736,7 +674,7 @@ test.describe('distinct', () => {
       await openApp(page, { today: '2027-01-10', query: `?seed=${seed}` });
       await expect(page.locator('#setup-theme')).toHaveValue('newyear');
       await page.getByLabel(/Người chạy, mỗi dòng một tên|Runners, one name per line/).fill(names(200).join('\n'));
-      await page.getByRole('button', { name: /^(Chia vai|Deal the roles)$/ }).click();
+      await buttonNamed(page, 'deal').click();
       await expect(page.locator('#app')).toHaveAttribute('data-state', 'READY', { timeout: 15_000 });
       const roles = await page.locator('[data-screen=reveal] .card .role-name').allTextContents();
       expect(roles).toHaveLength(200);
@@ -900,7 +838,7 @@ test.describe('greeting', () => {
     for (const t of await chips.filter({ visible: true }).allTextContents()) expect(t).toBe('Chúc Mừng Năm Mới');
   });
 
-  test('greeting: Setup under New Year shows the greeting line in ny.ivory with its right edge at x 1248 (VI), no theme words', async ({ page }) => {
+  test('greeting: Setup under New Year shows the greeting line in ny.ivory with its right edge at x 1248 (VI), and the Tết title', async ({ page }) => {
     await openApp(page, { today: '2027-01-10' });
     const line = page.locator('[data-screen=setup]').getByTestId('greeting-line');
     await expect(line).toHaveText('Chúc Mừng Năm Mới');
@@ -913,7 +851,7 @@ test.describe('greeting', () => {
     expect(m.parent).toBe(1280);
     expect(m.right).toBe(1248);
     // VI/EN sits in the race screen's top bar only (A-382); the EN chip text is checked in the arena case above
-    await expect(page.locator('[data-screen=setup]').getByRole('heading', { level: 1 })).not.toHaveText(/Năm Mới|New Year/); // wording null
+    await expect(page.locator('[data-screen=setup]').getByRole('heading', { level: 1 })).toHaveText('Thiết lập cuộc đua ngày Tết'); // WI-20261224-01 FR-334
     await evidence(page, 'setup-newyear-greeting-vi');
   });
 });
@@ -1071,7 +1009,7 @@ test.describe('cr02', () => {
       /** New race: Setup, with the theme's strips loading and no notice. */
       async newRace() {
         strips.length = 0;
-        await page.getByRole('button', { name: /^(Cuộc đua mới|New race)$/ }).click();
+        await buttonNamed(page, 'new_race').click();
         await flowIs(page, /Rules|Assembly/, 10_000);
         await expect.poll(() => strips.filter((u) => u.includes('/themes/newyear/V001/')).length, { timeout: 20_000 }).toBeGreaterThan(0);
         await expect(page.getByTestId('theme-notice')).toHaveCount(0);
@@ -1100,7 +1038,7 @@ test.describe('cr02', () => {
     await skipWhenOffered(page);
     await flowIs(page, 'Podium', 40_000);
     held.strips.length = 0; // the podium reads its own three
-    await page.getByRole('button', { name: /^(Đua lại|Race again)$/ }).click();
+    await buttonNamed(page, 'race_again').click();
     await flowIs(page, 'Ready', 10_000);
     await page.waitForTimeout(2_000);
     await expect(page.locator('#app'), 'Race again').toHaveAttribute('data-strips-ready', 'newyear');
@@ -1178,7 +1116,7 @@ test.describe('celebrate', () => {
     await raceToPodium(page);
   };
 
-  test('celebrate: a listed winner plays victory until its strip is ready, then celebrate from frame 0; at most 3 requests, places 2 and 3 idle', async ({ page }) => {
+  test('celebrate: a listed winner plays victory until its strip is ready, then celebrate from frame 0; at most 3 requests, and so do places 2 and 3', async ({ page }) => {
     let release!: () => void;
     const asked = await routeCelebrate(page, roles, { hold: new Promise<void>((r) => (release = r)) });
     await toPodium(page, '2027-01-10');
@@ -1189,7 +1127,8 @@ test.describe('celebrate', () => {
     await expect(pose(page)).toHaveAttribute('data-frame', /[1-7]/); // it animates
     // the clip is named when its strip is ready and drawn on the next frame, so the pixel is polled
     await expect.poll(() => pose(page).evaluate((c) => [...(c as HTMLCanvasElement).getContext('2d')!.getImageData(128, 128, 1, 1).data].filter((_, i) => i !== 1))).toEqual([200, 40, 255]);
-    expect(await page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'idle', 'idle']);
+    // WI-20261224-01 FR-413: second and third celebrate on the stand too
+    await expect.poll(() => page.locator('[data-screen=podium] canvas[data-clip]').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.clip).sort())).toEqual(['celebrate', 'celebrate', 'celebrate']);
     expect(asked.filter((a) => a.endsWith('.webp')).length).toBeLessThanOrEqual(3);
     expect(asked.filter((a) => a.endsWith('.json'))).toHaveLength(1);
     await evidence(page, 'podium-newyear-celebrate-vi');
@@ -1202,7 +1141,9 @@ test.describe('celebrate', () => {
       await expect(pose(page)).toHaveAttribute('data-source', 'role');
       await page.waitForTimeout(1_000);
       await expect(pose(page)).toHaveAttribute('data-clip', 'victory');
-      expect(asked.filter((a) => a.endsWith('.webp')).length).toBe(status ? 1 : 0);
+      // one try for each of the three places; second and third then stand idle, or play victory when not listed
+      expect(asked.filter((a) => a.endsWith('.webp')).length).toBe(status ? 3 : 0);
+      for (const place of [2, 3]) await expect(page.getByTestId(`idle-pose-${place}`)).toHaveAttribute('data-clip', status ? 'idle' : 'victory');
       await expect(page.getByTestId('theme-notice')).toHaveCount(0);
     });
   }

@@ -91,6 +91,26 @@
    "plate": "Virgo's AI-made T\u1ebft market plate sat on a separate reference artboard: a style reference only, not traced, not laid under the layer, not shipped (FR-265, A-751)"
   },
   {
+   "file": "dragon.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group anim",
+   "export_sha256": "4ab757164effdb6712b74fb47afe9bdd9750ba87fec2f217f18b3e2b997bc17f",
+   "date": "2026-12-26",
+   "file_sha256": "3f693935a1991864c41cd4faacdc780127e017009a310305acd92c3db955fb8c",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
+   "file": "kite.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group anim",
+   "export_sha256": "7251e2d0d1878917264756d70304780597b69529b67b2d96fa8d1a2136355122",
+   "date": "2026-12-26",
+   "file_sha256": "cd8d36988c28a11009503c3fe1407861ee888669061dbe34d8dc08e3bc51b3d9",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  },
+  {
    "file": "lantern.webp",
    "route": "Claude Design (ui-ux-designer-agent)",
    "artboard": "https://claude.ai/artifact/HkTUSeWLiMNQyjszFPnnMM#artboard-anim-lantern; rendered from the artboard's own SVG with rsvg-convert 2.63.4 at 1x of the artboard (2x of 1080p); canvas version 1798092454-5a10",
@@ -107,6 +127,16 @@
    "date": "2026-12-24",
    "file_sha256": "dfcb5582a03ae16e5ca7e0087a73cf068d87fbc75e391ca546b2611b4ae50eaa",
    "plate": "Virgo's AI-made T\u1ebft market plate sat on a separate reference artboard: a style reference only, not traced, not laid under the layer, not shipped (FR-265, A-751)"
+  },
+  {
+   "file": "sky-lantern.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group anim",
+   "export_sha256": "aa776e073012dccf3c15e6124e08b75118b6acc614285b0d926d27a2345de9be",
+   "date": "2026-12-26",
+   "file_sha256": "05636bd493d4843c5246967be1adee964b2582f251a926002b2bce17093248ca",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
   },
   {
    "file": "sun.webp",

@@ -1,0 +1,14 @@
+{
+ "files": [
+  {
+   "file": "plain.webp",
+   "route": "the designer's drawing code in the installed Chrome (tools/art/tet_suite)",
+   "artboard": "tools/art/tet_suite/assets.js, group stands",
+   "export_sha256": "d64336838e42969dae76e6322e5875096002795b3e780975a3873614512d3e96",
+   "date": "2026-12-26",
+   "file_sha256": "bbcf32c10a128dd21d8e15cebb86b8a9a89549fc86a85fefaf574347213f6a34",
+   "code_sha256": "17fd3b0516e94a995a89466f071288da4db09511d43695cb895c3b9335df6406",
+   "plate": "no plate: an original drawing made in code; the approved boards were a style reference only, not traced"
+  }
+ ]
+}

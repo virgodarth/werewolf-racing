@@ -778,7 +778,8 @@ button {
   right: 16px;
 }
 .confetti {
-  /* the whole stage, behind the heading and the podium: no hard-edged band, nothing falls over text (RV-UX-SB-03) */
+  /* the whole stage, below the runners and, by its place in the stage, the buttons (z-index there would part their
+     glass from the scene, WI-20261224-01 FR-414); behind the heading and the podium: no hard-edged band, nothing falls over text (RV-UX-SB-03) */
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -787,7 +788,6 @@ button {
 }
 .screen-podium .podium-title,
 .screen-podium .podium-steps,
-.screen-podium .podium-actions,
 .screen-podium .app-controls {
   z-index: 1;
 }
@@ -1516,4 +1516,93 @@ input[type='search']::-webkit-search-cancel-button {
 }
 .app-top > .screen-decor {
   z-index: auto;
+}
+/* WI-20261224-01 FR-330 to FR-333: the drawn décor (dress.ts); its sheets are 640 units wide, 2 stage px a unit */
+.decor-drawn.decor-setup {
+  z-index: auto;
+}
+.decor-drawn > div {
+  position: absolute;
+  left: 0;
+  width: 1280px;
+  height: 300px;
+  background-size: 1280px auto;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.decor-drawn > .decor-all {
+  height: 720px;
+}
+.decor-drawn > .decor-stalls {
+  top: 420px;
+}
+/* Setup's picture holds letters drawn at 1080p: below that size they need smoothing */
+@media (max-width: 1919px), (max-height: 1079px) {
+  .decor-drawn > .decor-all {
+    image-rendering: auto;
+  }
+}
+/* beside a scene's side strips the podium's branches would hang from nothing */
+@media (min-aspect-ratio: 1610/900) {
+  .decor-edge {
+    display: none;
+  }
+}
+/* the stall beside Deal the roles gives way to the reason that shows there */
+.decor-setup:has(~ .setup-form .deal-reason:not(:empty)) > .decor-all {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 674px, 690px 674px, 690px 588px, 0 588px);
+}
+
+/* WI-20261224-01 FR-311 (design spec "Setup"): Đua đêm, 16 px right of the theme select */
+.night-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--size-target);
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-plate);
+  font: 700 17px/1.2 var(--font-text);
+}
+.night-toggle:focus-visible {
+  outline-offset: 0; /* the help line starts right under the row */
+}
+.night-toggle[hidden] {
+  display: none;
+}
+.night-toggle i {
+  box-sizing: border-box;
+  width: 52px;
+  height: 28px;
+  padding: 3px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.night-toggle i::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: currentColor;
+}
+.night-toggle[aria-checked='true'] i {
+  background: var(--color-plate);
+}
+.night-toggle[aria-checked='true'] i::before {
+  margin-left: 24px;
+  background: var(--color-surface);
+}
+/* forced colours drop every background: the knob keeps one, and the still switch says "on" by its border */
+@media (forced-colors: active) {
+  .night-toggle i::before {
+    forced-color-adjust: none;
+    background: ButtonText !important;
+  }
+  .still-btn[aria-checked='true'] {
+    border-width: 5px;
+  }
 }

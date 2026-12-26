@@ -128,7 +128,7 @@ Add `?seed=` and a whole number from 0 to 4294967295 to the page address, for ex
 
 ### Themes
 
-Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal", "Giáng Sinh" / "Christmas" and "Chúc Mừng Năm Mới" / "Happy New Year". Normal is the plain look: the sprites in `public/art/sprites/` and the scenery under "The race as a journey". A theme changes appearance only, never places, times or the winner.
+Setup has a theme picker, "Chủ đề" (EN "Theme"), with "Thường" / "Normal", "Giáng Sinh" / "Christmas" and "Chúc Mừng Năm Mới" / "Happy New Year". Normal is the plain look: the sprites in `public/art/sprites/`, the scenery under "The race as a journey" and a plain [victory stand](#victory-stands) on the Podium. A theme changes appearance only, never places, times or the winner.
 
 The date picks the theme that Setup opens on. `pickDefault` in `src/styles/themes.ts` reads each theme's `windows`, and the app reads the browser's local date once, at page load. A page left open over midnight keeps its theme.
 
@@ -153,7 +153,7 @@ A role with no theme set, or with a strip that fails to load, races in its norma
 | Name tags and mark chips get a thin rim | `tagRim` |
 | The 8 parts below | `parts` |
 
-Christmas has 8 parts, each with its own switch. Normal has none of them on ([ADR-012](docs/architecture/adr/ADR-012-christmas-parts-as-theme-switches-sleigh-on-race-clock.md)).
+Christmas has 8 parts, each with its own switch, plus its [victory stand](#victory-stands). Normal has none of the 8 on ([ADR-012](docs/architecture/adr/ADR-012-christmas-parts-as-theme-switches-sleigh-on-race-clock.md)).
 
 | Part | What it draws |
 |---|---|
@@ -189,6 +189,7 @@ New Year is a Tết market race ([ADR-013](docs/architecture/adr/ADR-013-new-yea
 | A listed role plays a `celebrate` clip on the podium | `celebrate.json` and `<id>/celebrate.webp` |
 | Painted market layers, a Tết track colour, five setting names and a lower horizon that gives the runners more track | `bg/`, `themes.ts`, `src/arena/layers.ts` |
 | Moving decoration, lion dance, finish burst and fireworks | `anim/`, code-drawn parts in `src/arena/market.ts` |
+| Night, sky passes, props, a finale, background scenes, glass panels and drawn stands | [The Tết suite](#the-tết-suite) |
 | Gold ornaments on the race panel, banner and Top 10, and the greeting "Happy New Year" / "Chúc Mừng Năm Mới" | `ornament` and `greeting` in the theme entry |
 
 **Only S1 (Chợ Tết) is painted.** S2 to S5 reuse its layers under their own names until their art is drawn, planned for February.
@@ -235,9 +236,65 @@ The value is `0`, and step 12 is not built. Write the same number in the gate re
 
 To try parts off without an edit, add `?parts=-crowd,-lionDance` to the address. On `arena.html`, `theme=newyear&force=1` switches every part on, and `still=1` and `phasestep=1` hold the scene for tests.
 
+##### The Tết suite
+
+WI-20261224-01 adds these to New Year. Each has its own switch in the `parts` of the `NEW_YEAR` entry.
+
+| Switch | What it adds |
+|---|---|
+| `skyTint` | Dusk that comes in over the first 20% of the course |
+| `nightRace` | The "Night race" / "Đua đêm" switch on Setup, which adds night after the dusk |
+| `fireworksAll` | Fireworks from 5% of the course |
+| `finale` | A 4 s finale from the first finisher. The race screen stays until it ends, unless the host presses **Xem kết quả** / **Skip to results** |
+| `skyPass` | A dragon, paper lanterns and kites crossing the sky at set times of the race clock. On a 30 s clock the dragon flies from 0 to 8 s |
+| `tetProps` | Cake stalls, flowers, a drum, câu đối, unlit firecracker strings and extra mai and đào trees along the track |
+| `petalsMore` | More falling petals |
+| `screenBackground` | A drawn scene behind Rules, Podium, Final results and Cancelled: `street`, `porch` or `river` |
+| `sceneMotion` | The lanterns, petals, water and clouds of those scenes move |
+| `screenFireworks` | Looping fireworks on the Podium, and on Final results except in the `porch` scene |
+| `glassPanels` | See-through panels with white text over the scenes. Solid under reduced transparency, higher contrast, forced colours or without blend support |
+| `victoryStand` | A drawn [victory stand](#victory-stands) in place of the three blocks |
+| `setupDecor`, `podiumDecor`, `resultsDecor` | Tết décor on those three screens |
+| `wording` | Five Tết labels: the Setup and Podium titles and the deal, race again and new race buttons |
+
+`fireworksAll` and `nightRace` need `skyTint`. `glassPanels` and `sceneMotion` need `screenBackground`.
+
+**Night race.** With the switch on, dusk turns to night and the track darkens: the change starts at 40% of the course (28% on a 30 s clock) and is full by 60%. With it off, the race stays at dusk. It is off at page load, holds for the session, is set on Setup only and is never stored.
+
+**Random scene and stand.** The app picks a scene and a stand separately when it opens, then again for each "Race again" and "New race", never the same one twice in a row. All screens of one race show the same pair. The pick uses `crypto.getRandomValues`, not the race seed, and changes no result.
+
+##### Switch a suite part off after release
+
+1. In the `NEW_YEAR` entry of `src/styles/themes.ts`, set its key in `parts` to `false`.
+2. In [the suite gate record](docs/delivery/WI-20261224-01/suite-gate.md), set that part's status to `not approved`. Once the record's status is `closed`, `themes.test.ts` fails when a part that is on has no approved row with Virgo's words.
+3. Run `pnpm test`, and change each test that fails to expect the part off:
+
+   | Switch | Unit tests that fail with it off |
+   |---|---|
+   | `fireworksAll` | `src/arena/scenery-draw.test.ts` |
+   | `screenFireworks`, `glassPanels`, `sceneMotion` | `src/app/screens/backdrop.test.ts` |
+   | `screenBackground`, `victoryStand` | `backdrop.test.ts` and `src/app/scene.test.ts` |
+   | The other ten | none |
+
+4. Run `pnpm build` and `pnpm e2e`, then [release](#release-to-the-live-site).
+
+To remove one stand, delete its line from `stands` in the theme entry and set its row under "Victory stands" in the gate record to `not approved`. A theme with an empty list shows the three blocks. With one New Year stand removed, tests in `scene.test.ts` and `themes.test.ts` fail, so change them too.
+
+##### Test addresses
+
+Add these to the app's address. They store nothing.
+
+| Parameter | Values | Effect |
+|---|---|---|
+| `scene` | `street`, `porch`, `river` | Holds that scene |
+| `stand` | `lacquer`, `banhchung`, `dinh` (New Year), `porch` (Christmas), `plain` (Normal) | Holds that stand |
+| `parts` | `-name,-name` | Switches the named parts off. It never switches one on |
+
+For example, `http://localhost:5173/?scene=river&stand=dinh&parts=-sceneMotion`, then pick Happy New Year on Setup if the date opens another theme.
+
 ##### Still scenery switch
 
-Under New Year the race's top bar has "Still scenery" / "Cảnh tĩnh". While it is on, the arena's decoration stands still and the race runs on. It lasts for the session. With "reduce motion" on, it shows on and disabled. It covers the race arena only: the podium's `celebrate` clip and confetti do not follow it.
+Under New Year, "Still scenery" / "Cảnh tĩnh" shows in the race's top bar and on the Rules, Podium, Final results and Cancelled screens that have something to hold still. While it is on, the decoration stands still and the race runs on. On the Podium it also stops the confetti and the runners' poses. It lasts for the session. With "reduce motion" on, it shows on and disabled.
 
 ##### Setup notices
 
@@ -248,7 +305,7 @@ Both notices appear under the theme row, and a new pick clears them. The app tri
 | "Theme pictures could not load: runners show their normal look." (Christmas too) | The theme's `index.json` failed | Press "Try again" / "Thử lại" |
 | "Some New Year scenery could not load: a simpler scene shows instead." | A file under `bg/` or `anim/` failed | Race anyway, or reload the page |
 
-A missing or bad `celebrate.json` shows no notice: the podium plays `victory`.
+A missing or bad `celebrate.json` shows no notice: the podium plays `victory`. A suite picture that fails shows none either: the scene gives way to plain dark blue, the stand to the three blocks, and any other part is left out.
 
 ##### Add a setting
 
@@ -272,11 +329,15 @@ After any row, run `pnpm test` and `pnpm build`, then [release](#release-to-the-
 
 On the day of an event, pick Normal on Setup: it needs no release. The New Year code also changes the sprite loader and the scenery drawing that Normal uses, so a defect that shows under Normal needs a revert and a new release.
 
+#### Victory stands
+
+The Podium shows a drawn stand under every theme: a plain one under Normal, a snowy log porch under Christmas and one of three under New Year. Places, names, roles and times are those of the blocks, and all three runners celebrate. Under Normal and Christmas second and third stop after 5 s; under New Year all three loop until "Still scenery" or "reduce motion" stops them. `victoryStand` is each theme's switch. Off, or with a picture that fails to load, the Podium shows the three blocks. The pictures are in `stands/` under the theme's folder (`public/art/sprites/stands/` for Normal); see [how they are drawn](art/README.md#tết-suite-pictures).
+
 #### Add a theme
 
 `src/styles/themes.ts` holds the list, and the picker is built from it ([ADR-011](docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)).
 
-1. Add a `Theme` entry to `THEMES` with every field of the `Theme` interface. A theme without image scenery sets `ornament`, `locNames` and `sceneryNotice` to `null`, and `cutStep` to `0`. Use no `#FFD23F`, which marks active and selected items.
+1. Add a `Theme` entry to `THEMES` with every field of the `Theme` interface. A theme without image scenery sets `ornament`, `locNames`, `sceneryNotice` and `suite` to `null`, `cutStep`, `suiteCut` and `screenCut` to `0`, and `scenes` and `stands` to `[]`. Use no `#FFD23F`, which marks active and selected items.
 2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). Without `index.json` every role races in its normal look.
 3. Update the tests that name the themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
 4. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
@@ -427,6 +488,10 @@ Start it as in "Run locally", with the query parameters below.
 | `freeze` | `1` | off | Hands the arena deep-frozen snapshots, so any write to one throws (a check that the arena never writes to engine data) |
 | `device` | text | none | Label stored in the perf result |
 | `theme` | a theme id | `normal` | Draws the race in that theme. For tests; the app has no such parameter |
+| `force` | `1` | off | Switches every animation part of the theme on |
+| `only`, `off` | part names, comma-separated | none | Keeps only the named parts on, or switches them off |
+| `night` | `1` | off | Turns Night race on |
+| `still`, `phasestep` | `1` | off | Holds the scenery still, or lets a test set its phase |
 
 With a missing or out-of-range `n`, `seed` or `clock`, or a bad `lang`, the page prints the allowed ranges and starts nothing. At the end of a race, `window.__arenaPerf` holds `device`, `medianFps`, `low1Fps`, `longFrames`, `uploadLongFrames`, `peakTextureBytes`, `artBytes`, `popInFrames`, `finishPlaceholderFrames` and `heapBytes`, and the page shows them in the perf panel.
 
@@ -442,13 +507,14 @@ Import only from `src/arena/index.ts`.
 | `spriteUrl(roleId, anim)` | URL of `<folder>/<id>/<anim>.webp`, where `<folder>` is the one the role's strips came from (`art/sprites` or `art/themes/<theme>`), with `anim` one of `idle`, `run`, `victory`, `defeat` |
 | `createArena(parent, { game, roles, strings, lang, onEvents, onFinishShown })` | Mounts one arena per page and returns an `ArenaHandle`. Throws `ArenaError` with code `WEBGL_UNAVAILABLE` when WebGL cannot start |
 | `handle.setStrings(strings, lang)` | Switches the overlay language |
+| `handle.setNight(on)` | Turns Night race on or off. It draws only while the theme's `nightRace` is on |
 | `handle.setActive(active)` | Pauses or resumes drawing. While inactive the arena still reads the snapshot and requests the strips it needs |
 | `handle.controlsSlot` | Empty top-bar element for Stop race and the toggles |
 | `handle.destroy()` | Removes the canvas, overlay, listeners and arena textures |
 | `findRunners(query, participants, ranked?)` | Folds names and returns `{ kind: 'one', lane }`, `{ kind: 'many', lanes }` (at most 10) or `{ kind: 'none' }`. Pass `ranked` to order several matches by rank |
 | `arenaStrings` | `{ vi, en }` string tables of the arena |
 
-`onEvents` receives the non-empty result of each `advance` call. `onFinishShown` fires once per race, 1,500 ms after the `winner` event.
+`onEvents` receives the non-empty result of each `advance` call. `onFinishShown` fires once per race, 1,500 ms after the state is first `FINISHED`, or when a finale that is still running ends.
 
 ### Seam with WI-20261204-03
 
@@ -489,7 +555,7 @@ The roster is original and unofficial. A role decides appearance only. The resul
 
 ## Race flow
 
-Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing". The Christmas theme words some buttons on Setup, Podium and Final results differently; see "Themes".
+Ten steps lead the host from the Rules card to Final results. Flow states sit over the engine states: `src/app/flow.ts` derives them and sends no command. Rules for Skip, Restart countdown and Stop race are in "Race rules and timing". The Christmas and New Year themes word some buttons on Setup, Podium and Final results differently; see "Themes".
 
 1. **Rules**: three statements. **Tiếp tục** / **Continue** moves on. A load always shows it.
 2. **Setup**: names and clock preset as under "App". **Chia vai** / **Deal the roles** moves on.
@@ -499,7 +565,7 @@ Ten steps lead the host from the Rules card to Final results. Flow states sit ov
 6. **Racing**: the camera follows the leader, or a found runner for 3 s. Name tags, the progress bar and the top 10 list are live. Lead changes are announced until a winner is recorded. The final stretch ("Nước rút") is a phase of this step: it starts once, when no winner is recorded and the time left is at most 10% of the clock plus 10 s, and it changes no movement. The camera tightens in the final stretch once the leader is at 85% of the course.
 7. **Finishing**: the first crossing shows the winner card and "finished n / N", and **Xem kết quả** / **Skip to results** appears when allowed. When nobody crosses before zero there is no winner card or count.
 8. **Verification** ("Trọng tài kiểm tra"): 2.5 s. For a finish, a still of the positions at the deciding step with the crossing time to 0.01 s. For a random pick, the statement that the place was picked at random with an equal chance.
-9. **Podium**: places 1 to 3. **Đua lại** / **Race again** keeps the runners and roles with a new seed and returns to the start line.
+9. **Podium**: places 1 to 3, on a [victory stand](#victory-stands). **Đua lại** / **Race again** keeps the runners and roles with a new seed and returns to the start line.
 10. **Final results** ("Kết quả chung cuộc"): places 1 to 3, then other crossers by time, then DNF runners by distance. **Đua lại** and **Cuộc đua mới** work as on the Podium.
 
 **Cancelled**: a confirmed stop with no winner shows "Đã dừng đua, không có người thắng" for 2 s, then the standings at the stop, marked "Không phải kết quả" (not a result). Its one action is **Cuộc đua mới**.
@@ -552,7 +618,7 @@ Persistent follow: a runner you pick stays followed until you pick another or pr
 
 Reduced motion: with the system setting "reduce motion" on, parallax and moving details stand still and there is no confetti. A change from one place to the next is a cut in one frame, not a sweep. The label still follows position.
 
-Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with four exceptions: the blends, the label switch and the snow drift scale with the race clock; the Christmas sleigh and the New Year lion dance read the race clock and the elapsed race time; and the New Year finish burst reads how many runners have finished (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). Under Normal and Christmas the scenery adds no image files. New Year draws its street from image layers and animation sheets ([ADR-015](docs/architecture/adr/ADR-015-new-year-painted-layers-decoded-ahead-animations-as-pure-parts.md)). The roster and its roles stay as described under "Race rules and timing".
+Scenery never changes the race. It reads the camera view and wall-clock animation phase only, with four exceptions: the blends, the label switch and the snow drift scale with the race clock; the Christmas sleigh, the New Year lion dance, sky passes and night read the race clock (the sleigh, dance and passes also the elapsed race time); and the New Year finish burst and finale follow the finishers (see "Themes"). It never reads the seed, the runners' positions or the engine, and the arena still calls only `advance` and `snapshot`. A guard test (`src/arena/journey-guard.test.ts`) fails on `Math.random`, `crypto`, `Date.now` or an engine import in the scenery modules. Design: [ADR-007](docs/architecture/adr/ADR-007-journey-scenery-code-drawn-by-course-position.md). Under Normal and Christmas the scenery adds no image files. New Year draws its street, props and sky passes from image layers and sheets ([ADR-015](docs/architecture/adr/ADR-015-new-year-painted-layers-decoded-ahead-animations-as-pure-parts.md)). The roster and its roles stay as described under "Race rules and timing".
 
 ## Further reading
 

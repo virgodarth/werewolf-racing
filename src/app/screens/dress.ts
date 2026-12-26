@@ -3,8 +3,9 @@
 // added. The greeting is theme text set by textContent, never a participant name (R-016). The décor is design
 // direction A, Đêm làng (P3): the arena's holiday-eve village drawn as static inline SVG in stage px on a 4 px grid,
 // built element by element, never parsed from markup. No time or randomness anywhere here (NFR-88): flakes come from a hash.
-import type { DecorColors, Theme } from '../../styles/themes';
+import { suiteOn, type DecorColors, type ScreenScene, type Theme } from '../../styles/themes';
 import { el } from '../dom';
+import { sheetUrl } from '../scene';
 import type { Lang } from '../strings';
 
 export type DressKind = 'setup' | 'podium' | 'results';
@@ -112,12 +113,43 @@ const SCENES: Record<DressKind, { h: number; draw: (c: DecorColors) => Shape[] }
   results: { h: 720, draw: (c) => [...moon(c, 1206, 648, 18), ...bright(c, 1120, 640), ...village(c, 836, 712, { ground: true, low: true, tiers: 4 }), ...flakes(c, 816, 628, 464, 84, 14, 5)] },
 };
 
-/** The décor layer for `kind`: one aria-hidden, pointer-events-free box (app.css) holding one SVG. */
-function decor(kind: DressKind, c: DecorColors): HTMLElement {
-  const { h, draw } = SCENES[kind];
+function decorLayer(kind: DressKind): HTMLElement {
   const layer = el('div', `screen-decor decor-${kind}`);
   layer.dataset.testid = 'screen-decor';
   layer.setAttribute('aria-hidden', 'true');
+  return layer;
+}
+
+/**
+ * WI-20261224-01 FR-330 to FR-333: the drawn décor of a theme with the suite, as backgrounds of empty boxes: a file
+ * shows once it is there, and a failed one shows nothing. Each box is a 300 px high row of its sheet.
+ */
+function drawnDecor(kind: DressKind, theme: Theme, scene: ScreenScene | null): HTMLElement {
+  const layer = decorLayer(kind);
+  layer.classList.add('decor-drawn');
+  const part = (cls: string, sheet: Parameters<typeof sheetUrl>[1], row = 0) => {
+    const e = el('div', cls);
+    e.style.backgroundImage = `url("${sheetUrl(theme, sheet)}")`;
+    e.style.backgroundPositionY = `${row * -300}px`;
+    layer.append(e);
+  };
+  const river = scene?.id === 'river'; // its stalls are boats, and it has no lanterns to hang beside
+  if (kind === 'setup') part('decor-all', 'ui/setup');
+  else {
+    if (kind === 'results') part('decor-top', 'ui/screens', 2);
+    else {
+      part('decor-top decor-edge', 'ui/screens', 0);
+      if (!river) part('decor-top decor-edge', 'ui/screens', 1);
+    }
+    part('decor-stalls', 'bg/screens/stalls', (kind === 'podium' ? 2 : 3) + (river ? 4 : 0));
+  }
+  return layer;
+}
+
+/** The décor layer for `kind`: one aria-hidden, pointer-events-free box (app.css) holding one SVG. */
+function decor(kind: DressKind, c: DecorColors): HTMLElement {
+  const { h, draw } = SCENES[kind];
+  const layer = decorLayer(kind);
   const svg = svgEl('svg', { width: 1280, height: h, viewBox: `0 0 1280 ${h}`, 'shape-rendering': 'crispEdges', focusable: 'false' });
   svg.append(...draw(c));
   layer.append(svg);
@@ -127,13 +159,19 @@ function decor(kind: DressKind, c: DecorColors): HTMLElement {
 /**
  * Rewrites `host`'s greeting line (after its h1, read once: a plain `<p lang>`) and décor layer for `theme` in `lang`.
  * The setup décor goes inside the header band (its ground); the others are the stage's first child, under everything.
+ * The drawn décor of Setup sits above the header band and under the form.
+ * WI-20261224-01: `scene` is the background behind the screen (stalls, or boats on the river).
  */
-export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: Lang): void {
+export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: Lang, scene: ScreenScene | null = null): void {
   host.querySelectorAll('[data-testid=greeting-line], [data-testid=screen-decor]').forEach((e) => e.remove());
   const c = theme.decorColors;
   if (theme.parts[PART[kind]] && c) {
     const layer = decor(kind, c);
     (kind === 'setup' ? host.querySelector('header') ?? host : host).prepend(layer);
+  } else if (theme.suite && suiteOn(theme, PART[kind])) {
+    const layer = drawnDecor(kind, theme, scene);
+    if (kind === 'setup') host.querySelector('header')?.after(layer);
+    else host.prepend(layer);
   }
   if (!theme.parts.greeting || !theme.greeting) return;
   const line = el('p', `greeting-line greeting-${kind}`, theme.greeting[lang]);

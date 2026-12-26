@@ -1,0 +1,116 @@
+/* WI-20261224-01 FR-414, NFR-207 (design spec "Glass panels"): the panels over a scene. `data-scene-on` and `data-glass`
+   come from the backdrop; without the first, every rule here is idle and the panels are today's. The glass multiplies the
+   scene, so even a white pixel behind it leaves white text at 4.72:1. It must blend with the canvas: no element between
+   the stage and a glass may start a stacking context (z-index, transform, opacity, filter). No blur anywhere. */
+.backdrop {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: -2; /* under the décor (-1), whichever comes first in the stage */
+}
+[data-scene-on] {
+  --glass: #241b5e;
+  --glass-blend: normal;
+}
+@supports (mix-blend-mode: multiply) {
+  [data-scene-on][data-glass] {
+    --glass: #736e9e;
+    --glass-blend: multiply;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  [data-scene-on][data-glass] {
+    --glass: #241b5e;
+    --glass-blend: normal;
+  }
+}
+.glass,
+.glass-edge {
+  display: none;
+}
+[data-scene-on] .glass,
+[data-scene-on] .glass-edge,
+[data-scene-on] .btn-outline:not([aria-checked='true'])::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-scene-on] .glass,
+[data-scene-on] .btn-outline:not([aria-checked='true'])::before {
+  background: var(--glass);
+  mix-blend-mode: var(--glass-blend);
+}
+[data-scene-on] .glass-edge {
+  border: 1px solid rgb(255 255 255 / 38%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+[data-scene-on] .btn-outline {
+  position: relative;
+}
+[data-scene-on] .on-glass {
+  background: none;
+  color: #fff;
+}
+[data-scene-on] .on-glass :not(.glass) {
+  color: inherit;
+}
+[data-scene-on] .on-glass .btn-primary {
+  border: 2px solid #fff;
+}
+[data-scene-on] .on-glass :focus-visible {
+  outline-color: var(--color-focus-dark);
+}
+/* the podium's rows need no layer of their own over a scene: the confetti comes before them in the stage */
+[data-scene-on] .podium-title,
+[data-scene-on] .podium-steps,
+[data-scene-on] .podium-actions {
+  z-index: auto;
+}
+
+/* Rules: centred without a transform */
+[data-scene-on] .rules-card {
+  top: 0;
+  bottom: 0;
+  height: fit-content;
+  margin: auto 0;
+  transform: none;
+}
+/* Cancelled */
+[data-scene-on] .not-result {
+  border-color: #fff;
+}
+[data-scene-on] .standings-row {
+  border-color: rgb(255 255 255 / 25%);
+}
+/* Results: one panel, x 16 to 1264 and y 66 to 624; the top three cards are clear in it */
+.results-body > .glass,
+.results-body > .glass-edge {
+  inset: -4px -16px;
+  border-radius: 12px;
+}
+/* up to three runners: the panel ends under the cards */
+[data-scene-on] .results-body:has(> .results-rest[hidden]) {
+  bottom: auto;
+}
+[data-scene-on] .results-top .results-row {
+  background: none;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 40%);
+}
+
+/* The still switch of the title rows: 20 px left of the greeting, or in its place */
+.greeting-line:has(~ .still-btn:not([hidden])) {
+  anchor-name: --greeting;
+}
+.podium-title ~ .still-btn,
+.results-title ~ .still-btn,
+[data-scene-on] :is(.podium-title, .results-title) ~ .still-btn {
+  position: absolute;
+  top: 15px;
+  right: 250px;
+  right: calc(anchor(--greeting left, 12px) + 20px);
+}

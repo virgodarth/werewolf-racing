@@ -466,12 +466,12 @@ const ARCH_BOARD_W = (120 * H) / 1080;
  * A landmark arch side-on (FR-94): the far post from the fence up, the banner board edged in gold, a near post stub.
  * RV-UX-Sa-04: a 1-px plate outline around the board and the finish lanterns parts them from the S5 street's.
  */
-function drawArch(g: G, x: number, finish: boolean, rim: boolean, top: number, bottom: number): void {
+function drawArch(g: G, x: number, finish: boolean, rim: number | null, top: number, bottom: number): void {
   const post = hex(SCENE.landmark.post);
   const boardH = px * 5;
   const bw = ARCH_BOARD_W;
   g.fillStyle(post).fillRect(x - px, ARCH_TOP, px * 2, top - ARCH_TOP);
-  if (rim) g.fillStyle(COLOR.muted).fillRect(x - bw / 2 - 3, ARCH_TOP - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
+  if (rim !== null) g.fillStyle(rim).fillRect(x - bw / 2 - 3, ARCH_TOP - 3, bw + 6, boardH + 6); // FR-188: 1 px outside the plate
   g.fillStyle(COLOR.plate).fillRect(x - bw / 2 - 2, ARCH_TOP - 2, bw + 4, boardH + 4);
   g.fillStyle(hex(SCENE.landmark.boardEdge)).fillRect(x - bw / 2 - 1, ARCH_TOP - 1, bw + 2, boardH + 2);
   g.fillStyle(hex(SCENE.landmark.board)).fillRect(x - bw / 2, ARCH_TOP, bw, boardH);
@@ -531,6 +531,9 @@ function drawBridge(g: G, x: number): void {
 export const elapsedOf = (snap: { state: string; clockSeconds: number | null; remainingMs: number }): number | null =>
   snap.state === 'RACING' && snap.clockSeconds !== null ? snap.clockSeconds * 1000 - snap.remainingMs : null;
 
+/** WI-20261224-01 FR-311: the track's colours and the rim while Night race is on (sky.ts nightTrack); plate and white are COLOR's, for the ring. */
+export interface TrackInk extends Record<'road' | 'roadDark' | 'speck' | 'laneLine' | 'dash' | 'kerb' | 'plate' | 'white' | 'muted', number> {}
+
 export interface StageBox {
   x: number;
   y: number;
@@ -577,10 +580,14 @@ export function drawScenery(
    * to; the arena squashes it by LANDSCAPE_SQUASH. Without it everything draws on `g`, as before.
    */
   land: G | null = null,
+  /** WI-20261224-01 FR-311: Night race's track and rim; null draws the theme's own. */
+  ink: TrackInk | null = null,
 ): Scenery {
   const T = themed(theme);
   PAL = T.pal;
   const C = T.c;
+  const K = ink ?? C;
+  const rim = ink?.muted ?? COLOR.muted;
   const D = theme.decorColors;
   const on = (k: keyof Theme['decor']) => theme.decor[k] && D !== null;
   CAP = on('snowCaps') ? hex(D!.snow) : null;
@@ -659,20 +666,20 @@ export function drawScenery(
   // room (the lowered track has none: its lanes start at its top)
   const laneTop = low ? LOW_TRACK_TOP : LANES_TOP;
   const pitch = low ? (LOWERED.band * H) / 1080 : ROW_PITCH;
-  g.fillStyle(C.roadDark).fillRect(0, top, W, bottom - top);
-  if (low) g.fillStyle(hex(theme.ornament!.outline)).fillRect(0, bottom, W, TRACK_END - bottom); // the earth kerb
+  g.fillStyle(K.roadDark).fillRect(0, top, W, bottom - top);
+  if (low) g.fillStyle(ink?.kerb ?? hex(theme.ornament!.outline)).fillRect(0, bottom, W, TRACK_END - bottom); // the earth kerb
   else g.fillStyle(COLOR.plate, 0.24).fillRect(0, top, W, laneTop - top);
   for (let r = 0; r < ROWS; r += 2) {
-    g.fillStyle(C.road).fillRect(0, laneTop + r * pitch, W, pitch);
+    g.fillStyle(K.road).fillRect(0, laneTop + r * pitch, W, pitch);
   }
-  g.fillStyle(C.speck);
+  g.fillStyle(K.speck);
   for (const s of ditherSpecks(p.scroll, { x0: 0, y0: laneTop + 5, w: W, h: ROWS * pitch }, ROWS)) g.fillRect(s.x, s.y, px, px);
   // All six edges share the same moving paint pattern, including during zoom and reduced motion.
   const shift = mod(-p.scroll, 144);
   for (let r = 0; r <= ROWS; r++) {
     const y = laneTop + r * pitch;
-    g.fillStyle(C.laneLine, 0.65).fillRect(0, y - 1, W, 2);
-    g.fillStyle(COLOR.white);
+    g.fillStyle(K.laneLine, 0.65).fillRect(0, y - 1, W, 2);
+    g.fillStyle(ink?.dash ?? COLOR.white);
     for (let x = shift - 144; x < W; x += 144) g.fillRect(x, y - 1, 36, 2);
   }
   // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers (the near layer when layered)
@@ -689,9 +696,9 @@ export function drawScenery(
   if (part('props')) drawForeProps(g, p.fore, GEO, D!); // presents and candy canes, below TRACK_END
   // distance markers every 10%: a plate post and a full-height light line (labels are HTML chips)
   for (const m of p.markers) {
-    g.fillStyle(C.laneLine, 0.7).fillRect(m.x, top, 2, bottom - top);
+    g.fillStyle(K.laneLine, 0.7).fillRect(m.x, top, 2, bottom - top);
     if (m.pct === 50) continue;
-    if (theme.tagRim) g.fillStyle(COLOR.muted).fillRect(m.x - px - 1, top - px * 6 - 1, px * 2 + 2, px * 6 + 1); // FR-188
+    if (theme.tagRim) g.fillStyle(rim).fillRect(m.x - px - 1, top - px * 6 - 1, px * 2 + 2, px * 6 + 1); // FR-188
     g.fillStyle(COLOR.plate).fillRect(m.x - px, top - px * 6, px * 2, px * 6);
   }
   // RV-FE-S1-03: the landmarks are drawn while any part of them is on screen; plan.landmarks (centre in view) still
@@ -703,7 +710,7 @@ export function drawScenery(
   for (const [kind, at] of [['start', 0], ['finish', 1]] as const) {
     const ax = screenX(at, view, AREA.x0, AREA.w);
     if (ax > -CONFETTI_REACH && ax < W + CONFETTI_REACH) {
-      drawArch(g, ax, kind === 'finish', theme.tagRim, top, bottom);
+      drawArch(g, ax, kind === 'finish', theme.tagRim ? rim : null, top, bottom);
       if (kind === 'finish' && on('arch')) dressArch(g, ax, ARCH_TOP, ARCH_BOARD_W, px * 5, D!);
       if (kind === 'finish' && confetti && !reduced) drawConfetti(g, ax, phaseMs);
     }
@@ -717,7 +724,7 @@ export function drawScenery(
     const geo = low ? { ...GEO, fenceTop: top - px * 5 } : GEO;
     for (const pct of [25, 75] as const) {
       const bx = screenX(pct / 100, view, AREA.x0, AREA.w);
-      if (bx > -BANNER_W / 2 - 70 && bx < W + BANNER_W / 2 + 70) drawBanner(g, bx, ARCH_TOP, geo, theme.tagRim ? COLOR.muted : null, COLOR.plate, bannerColors);
+      if (bx > -BANNER_W / 2 - 70 && bx < W + BANNER_W / 2 + 70) drawBanner(g, bx, ARCH_TOP, geo, theme.tagRim ? rim : null, COLOR.plate, bannerColors);
       if (bx >= 0 && bx <= W) banners.push({ pct, x: bx, y: ARCH_TOP });
     }
   }
