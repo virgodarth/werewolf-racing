@@ -13,7 +13,7 @@
       </g><g id="head" data-pivot="32.75 29.75" data-z="40"><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><circle class="c-skin c-out" cx="34" cy="15" r="5.75" />
         </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path data-z="41" class="c-hair c-out" d="M28 18 C27.5 11 30.5 9 34.5 9.2 C38 9.4 40 11 40 13 L35 12.3 L31.5 13.8 L31 19 Z" />
         </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path data-z="42" class="c-silver c-out" d="M30 10 C29 7 30.5 4.5 33 4 C32 5.5 32.2 7.6 34 9 Z" /></g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path data-z="42" class="c-silver c-out" d="M38 10 C39 7 37.5 4.5 35 4 C36 5.5 35.8 7.6 34 9 Z" />
-        </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><rect data-z="43" class="c-ink" x="37" y="14.5" width="1.5" height="1.6" /></g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><g id="kit-hw-blossompin" data-z="49" transform="translate(26.8 13) scale(0.9)">
+        </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><rect data-z="43" class="c-ink" x="37" y="14.5" width="1.5" height="1.6" /><g data-part="mount"><rect class="c-ink" x="35.95" y="13.967" width="2" height="2.667" data-z="43.05" /></g></g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><g id="kit-hw-blossompin" data-z="49" transform="translate(26.8 13) scale(0.9)">
     <rect fill="#9a7a1c" x="-3.4" y="-1.2" width="6.8" height="0.9" />
     <circle class="c-out" fill="#f4a3b8" cx="-1.8" cy="-2.8" r="1.6" />
     <circle class="c-out" fill="#e0a526" cx="1.8" cy="-3.2" r="1.4" />
