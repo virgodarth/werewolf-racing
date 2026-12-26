@@ -1,5 +1,7 @@
 # 3D workshop: equipment slots and master rig (test, 2026-12-26)
 
+**Closed on 2026-12-26.** Virgo: "no need 3D, focus on 2.5D Isometric, Stylized Chibi + Dark Fantasy". Kept as a record only.
+
 Virgo chose a test with two characters ("Yes, test two first") and sent the slot layout below. The 3D stays in the workshop: it renders the same five files a role, and the game stays 2D. Full production needs a new Brief version that Virgo accepts.
 
 ## Slots (Virgo's table)

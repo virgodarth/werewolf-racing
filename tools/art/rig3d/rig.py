@@ -28,7 +28,7 @@ GRIP = {s: V((.47 * x, -.02, .53)) for s, x in (("R", -1), ("L", 1))}
 
 
 # --- paint ------------------------------------------------------------------------------------------------------------
-def material(name, image=None, colour=(1, 1, 1), glow=False, scale=1.0):
+def material(name, image=None, colour=(1, 1, 1), glow=False, scale=1.0, painted=False):
     """The picture's own colours in three soft steps of light: no shine, no smooth grey shading."""
     m = bpy.data.materials.get(name)
     if m:
@@ -42,7 +42,7 @@ def material(name, image=None, colour=(1, 1, 1), glow=False, scale=1.0):
     if image:
         t = n.new("ShaderNodeTexImage")
         t.image = bpy.data.images.load(image, check_existing=True)
-        t.extension = "MIRROR"
+        t.extension = "REPEAT" if painted else "MIRROR"
         uv, mp = n.new("ShaderNodeUVMap"), n.new("ShaderNodeMapping")
         mp.inputs["Scale"].default_value = (scale, scale, 1)
         link.new(uv.outputs[0], mp.inputs[0])
@@ -61,7 +61,9 @@ def material(name, image=None, colour=(1, 1, 1), glow=False, scale=1.0):
     e = r.color_ramp.elements
     e[0].position, e[0].color = .10, (.30, .28, .38, 1)
     e[1].position, e[1].color = .62, (1.08, 1.05, 1.0, 1)
-    for pos, col in ((.22, (.34, .32, .42, 1)), (.30, (.72, .69, .74, 1)), (.52, (.80, .78, .80, 1))):
+    if painted:  # his paint has its own light and shade: only a soft shadow is added
+        e[0].color, e[1].color = (.62, .60, .70, 1), (1.1, 1.08, 1.04, 1)
+    for pos, col in ((.40, (.92, .90, .93, 1)),) if painted else ((.22, (.34, .32, .42, 1)), (.30, (.72, .69, .74, 1)), (.52, (.80, .78, .80, 1))):
         x = e.new(pos)
         x.color = col
     mix.blend_type = "MULTIPLY"
@@ -148,7 +150,10 @@ class Doll:
         return str(Path(TEX) / f"{self.r['paint']}-{name}.png")
 
     def mat(self, name, scale=1.0):
-        return material(f"{self.r['paint']}-{name}-{scale}", self.tex(name), scale=scale)
+        return material(f"{self.r['paint']}-{name}-{scale}", self.tex(name), scale=scale, painted=True)
+
+    def paint(self, name):
+        return material(f"{self.r['paint']}-w-{name}", self.tex(f"w-{name}"), painted=True)
 
     def skeleton(self):
         a = bpy.data.armatures.new("Master")
@@ -210,6 +215,18 @@ def outward(shape, centre):
     return shape
 
 
+def wrapped(shape, top=None, low=None):
+    """Texture laid round the piece: across by the angle round her, down by the height (unwrap.py)."""
+    zs = [v.z for v in shape.v]
+    top, low = top if top is not None else max(zs), low if low is not None else min(zs)
+    for i, f in enumerate(shape.f):
+        u = [math.atan2(shape.v[k].x, -shape.v[k].y) / (2 * pi) + .5 for k in f]
+        m = sum((shape.v[k] for k in f), V()) / len(f)
+        mid = math.atan2(m.x, -m.y) / (2 * pi) + .5
+        shape.uv[i] = [(a - round(a - mid), min(max((shape.v[k].z - low) / (top - low), .004), .996)) for a, k in zip(u, f)]
+    return shape
+
+
 axis = lambda m: V((0, 0, m.z))
 HEAD = V((0, 0, 1.40))
 LEAN = {"torso": lambda v: {"Chest": min(max((v.z - .62) / .15, 0), 1), "Pelvis": 1 - min(max((v.z - .62) / .15, 0), 1)}}
@@ -230,14 +247,14 @@ def cape_weights(v):
 
 
 def BODY(d):
-    face = material(f"{d.r['paint']}-face", d.tex("face"))
+    face = d.paint("face")
     tone = d.r["skin"]
     skin = material(f"skin-{d.r['paint']}", colour=tone)
     r = V((.415, .39, .40))
     s = Shape().ball(HEAD, r, 48)
-    for i, f in enumerate(s.f):  # the face is laid on from the front
-        s.uv[i] = [((s.v[k].x - HEAD.x) / (2 * r.x) + .5, (s.v[k].z - HEAD.z) / (2 * r.z) + .5) for k in f]
+    wrapped(s, HEAD.z + r.z * .98, HEAD.z - r.z * .86)
     d.face = d.add("Base_Head", outward(s, HEAD), face, "Head")
+    d.add("Collar", outward(Shape().tube([(0, 0, .93), (0, .005, 1.03)], [.155, .125], 20), axis), material(f"in-{d.r['paint']}", colour=d.r["lining"]), "Neck", line=.006)
     d.add("Base_Neck", outward(Shape().tube([(0, 0, .86), (0, 0, 1.06)], [.09, .09]), axis), skin, "Neck", line=0)
     for side, x in (("R", -1), ("L", 1)):
         g = GRIP[side]
@@ -262,16 +279,17 @@ def hood(tip=1.0, patches=False):
             open_ = math.radians(66 + 4 * low - 14 * max(sin(a), 0))
             phi = open_ + (pi - open_) * v
             n = V((sin(phi) * cos(a), -cos(phi), sin(phi) * sin(a)))
-            p = V((n.x * r.x, n.y * r.y, n.z * r.z))
+            k = 1 - .10 * max(n.z, 0) + .09 * max(-n.z, 0)  # narrow crown, wide at the jaw
+            p = V((n.x * r.x * k, n.y * r.y * k, n.z * r.z))
             near = math.exp(-(max(n.angle(point), 0) / .36) ** 2)
-            p += (V((0, .24, .02)) * near + V((0, .10, -.10)) * near ** 4) * tip
+            p += (V((0, .15, .0)) * near + V((0, .07, -.12)) * near ** 4) * tip
             p *= 1 + .012 * sin(7 * a + 5 * v) + (.035 * (1 - v) ** 6)
             if p.z < -.30:  # gathered at the neck
                 k = min((-.30 - p.z) / .2, 1)
                 p.x *= 1 - .38 * k
                 p.y *= 1 - .38 * k
             return c + p
-        d.add("Hood", outward(Shape().grid(30, 64, at, ku=1, kv=1), c), d.mat("hood"), "Head_Socket")
+        d.add("Hood", wrapped(outward(Shape().grid(30, 64, at), c)), d.paint("hood"), "Head_Socket")
         # the dark inside, so no light falls behind the hair
         s = Shape().grid(12, 40, lambda u, v: c + (at(u, v * .75) - c) * .965)
         d.add("Hood_Inside", outward(s, c), material("inside", colour=(.17, .15, .19), glow=True), "Head_Socket", line=0)
@@ -288,49 +306,31 @@ def on_head(x, z, out=1.05):
     return V((x, -r.y * math.sqrt(k), z))
 
 
-def hair_braids(d, slot):
-    m, s = d.mat("hair", 1), Shape()
-    for x0, x1, z1, w in ((-.33, -.375, 1.30, .05), (-.25, -.31, 1.33, .066), (-.15, -.20, 1.47, .068), (-.05, -.07, 1.42, .066), (.05, .05, 1.49, .064), (.15, .17, 1.42, .07), (.25, .30, 1.36, .066), (.33, .375, 1.30, .05)):
-        p = [on_head(x0 * .5, 1.76), on_head(x0 * .85, 1.64, 1.08), on_head((x0 + x1) / 2, (1.64 + z1) / 2, 1.08), on_head(x1, z1, 1.05)]
-        strand(s, p, [w * .9, w * 1.2, w, .008], .35)
-    d.add("Fringe", outward(s, HEAD), m, "Head_Socket", line=.007)
+def braid(d, m, wide, top, beads):
     for x in (-1, 1):
         s = Shape()
-        for i in range(5):
-            s.ball((.285 * x + .010 * (-1) ** i, -.20 - .012 * i, 1.03 - .062 * i), (.052 - .004 * i, .046 - .003 * i, .045), 12)
-        strand(s, [(.285 * x, -.25, .735), (.29 * x, -.262, .68), (.285 * x, -.268, .61)], [.02, .04, .006], .8)
-        d.add(f"Braid_{x}", outward(s, lambda q, x=x: V((.285 * x, -.22, q.z))), m, "Head", line=.007)
+        for i in range(beads):
+            s.ball((wide * x + .010 * (-1) ** i, -.20 - .012 * i, top - .062 * i), (.052 - .004 * i, .046 - .003 * i, .045), 12)
+        z = top - .062 * beads
+        strand(s, [(wide * x, -.25, z + .015), (wide * x, -.262, z - .04), (wide * x, -.268, z - .11)], [.02, .04, .006], .8)
+        d.add(f"Braid_{x}", outward(s, lambda q, x=x: V((wide * x, -.22, q.z))), m, "Head", line=.007)
+
+
+def hair_braids(d, slot):
+    m = d.mat("hair", 1)
+    braid(d, m, .285, 1.03, 5)
 
 
 def hair_long(d, slot):
-    m, s = d.mat("hair", 1), Shape()
-    for x in (-1, 1):
-        for a, b, zend, w in ((.03, .36, 1.13, .09), (.02, .30, 1.30, .07)):
-            p = [on_head(a * x, 1.77), on_head(.20 * x, 1.66, 1.08), on_head(b * x, 1.45, 1.08), on_head(.395 * x, zend, 1.04)]
-            strand(s, p, [w * .6, w * 1.1, w, .02], .35)
-    d.add("Fringe", outward(s, HEAD), m, "Head_Socket", line=.007)
-    rnd = random.Random(4)
-    for x in (-1, 1):
-        s = Shape()
-        for k in range(4):
-            f, w = k / 3, .06 - .006 * k
-            p = [(.33 * x, -.16 + .10 * f, 1.16), ((.39 + .03 * f) * x, -.17 + .13 * f, .98), ((.35 + .09 * f) * x, -.18 + .18 * f, .82), ((.39 + .12 * f) * x, -.17 + .22 * f, .66), ((.35 + .15 * f + .03 * rnd.random()) * x, -.17 + .26 * f, .50 + .05 * f)]
-            strand(s, p, [w * .8, w, w * 1.05, w * .8, .006], .6)
-        d.add(f"Lock_{x}", outward(s, lambda q, x=x: V((.36 * x, -.05, q.z))), m, weigh=lambda v: {"Head": min(max((v.z - .7) / .3, 0), 1), "Chest": 1 - min(max((v.z - .7) / .3, 0), 1)}, line=.007)
-    s = Shape()
-    for k in range(11):  # the hair on her back, over the cape
-        a = pi * (k + .5) / 11
-        c, b, e = cos(a), sin(a), .50 + .10 * rnd.random()
-        strand(s, [(.27 * c, .10 + .20 * b, 1.10), (.31 * c, .13 + .26 * b, .92), (.33 * c, .14 + .32 * b, .74), (.36 * c, .15 + .34 * b, e)], [.055, .072, .066, .006], .45)
-    d.add("Hair_Back", outward(s, lambda q: V((0, .05, q.z))), m, weigh=lambda v: {"Chest": 1 - min(max((.86 - v.z) / .4, 0), 1) * .6, "Cape_01": min(max((.86 - v.z) / .4, 0), 1) * .6}, line=.008)
-    silver = material("silver", colour=(.78, .79, .86))
-    s = Shape()
-    for x in (-1, 1):
-        s.tube([on_head(.05 * x, 1.60, 1.12), on_head(.2 * x, 1.625, 1.14), on_head(.34 * x, 1.61, 1.13)], [.011, .013, .011], 8)
-    q = [V((.075 * sin(t), 0, -.075 * cos(t))) for t in (-2.3, -1.6, -.8, 0, .8, 1.6, 2.3)]
-    c = on_head(0, 1.615, 1.16)
-    s.tube([c + p for p in q], [.003, .016, .024, .028, .024, .016, .003], 8)
-    d.add("Circlet", outward(s, HEAD), silver, "Head_Socket", line=.006)
+    m = d.mat("hair", 1)
+    braid(d, m, .275, .93, 5)
+
+    def back(u, v):
+        a = -.12 + (pi + .24) * u
+        rr = .27 + .10 * v
+        return V((rr * 1.05 * cos(a), .06 + rr * sin(a) * 1.02, 1.08 - (.52 - .12 * rag(a, 3)) * v))
+    s = Shape().grid(16, 60, back, closed=False)
+    d.add("Hair_Back", wrapped(outward(s, lambda q: V((0, .02, q.z)))), d.paint("hair"), weigh=lambda v: {"Chest": 1 - min(max((.86 - v.z) / .4, 0), 1) * .6, "Cape_01": min(max((.86 - v.z) / .4, 0), 1) * .6}, line=.008)
 
 
 def robe(hem=.21, wide=.33, under=.13, folds=11, seed=1):
@@ -343,7 +343,7 @@ def robe(hem=.21, wide=.33, under=.13, folds=11, seed=1):
             if v > .97:
                 z += .10 * rag(a, seed)
             return V((r * cos(a), r * .86 * sin(a), z))
-        d.add("Chest_Torso", outward(Shape().grid(26, 72, at, ku=5, kv=1.4), axis), d.mat("dress"), weigh=lambda v: LEAN["torso"](v) if v.z > .62 else skirt_weights(v, hem=hem))
+        d.add("Chest_Torso", wrapped(outward(Shape().grid(26, 72, at), axis)), d.paint("dress"), weigh=lambda v: LEAN["torso"](v) if v.z > .62 else skirt_weights(v, hem=hem))
 
         def low(u, v):
             a = 2 * pi * u
@@ -362,10 +362,10 @@ def cape(length=.70, seed=5, mantle=True):
     def make(d, slot):
         def long(u, v):
             a = -.30 + (pi + .60) * u
-            r = .21 + .19 * v ** .8
+            r = .21 + .27 * v ** .9
             r *= 1 + .06 * v * sin(9 * a)
-            return V((r * 1.12 * cos(a), .02 + r * .92 * sin(a), .90 - (length - .16 * rag(a, seed)) * v))
-        d.add("Cloak", outward(Shape().grid(22, 60, long, closed=False, ku=1, kv=1), lambda m: V((0, 0, m.z))), d.mat("cape"), weigh=cape_weights)
+            return V((r * 1.12 * cos(a), .02 + r * .92 * sin(a), .90 - (length - .24 * rag(a, seed) + .05 * abs(cos(a))) * v))
+        d.add("Cloak", wrapped(outward(Shape().grid(22, 60, long, closed=False), axis)), d.paint("cape"), weigh=cape_weights)
         inner = Shape().grid(22, 60, lambda u, v: long(u, v) * 1 - V((0, 0, 0)) + (V((0, 0, long(u, v).z)) - long(u, v)) * .03, closed=False)
         d.add("Cloak_Inside", outward(inner, lambda m: m * 2 - V((0, 0, m.z)) if False else V((m.x * 3, m.y * 3 + .01, m.z))), material(f"in-{d.r['paint']}", colour=d.r["lining"]), weigh=cape_weights, line=0)
         if mantle:
@@ -373,7 +373,7 @@ def cape(length=.70, seed=5, mantle=True):
                 a = -pi / 2 + .30 + (2 * pi - .60) * u
                 r = .145 + .165 * v
                 return V((r * 1.18 * cos(a), r * .95 * sin(a), 1.0 - (.27 - .07 * rag(a, seed + 2)) * v ** 1.25))
-            d.add("Mantle", outward(Shape().grid(12, 64, short, closed=False, ku=1, kv=.4), axis), d.mat("cape"), "Chest")
+            d.add("Mantle", wrapped(outward(Shape().grid(12, 64, short, closed=False), axis)), d.paint("mantle"), "Chest")
     return make
 
 
@@ -382,7 +382,7 @@ def shoes(colour, high=.0):
         m = material(f"shoe-{colour}", colour=colour)
         for side, x in (("R", -1), ("L", 1)):
             c = V((.12 * x, -.035, .052))
-            s = Shape().ball(c, (.075, .125, .058), 20)
+            s = Shape().ball(c, (.068, .112, .052), 20)
             d.add(f"Shoe_{side}", outward(s, c), m, f"Foot_{side}")
             if high:
                 d.add(f"Shaft_{side}", outward(Shape().tube([(.12 * x, 0, .07), (.12 * x, 0, high)], [.068, .08], 14), lambda q, x=x: V((.12 * x, 0, q.z))), m, f"Calf_{side}")
@@ -413,49 +413,30 @@ def side_of(slot):
     return "R" if slot == "main_hand" else "L"
 
 
-def lantern(d, slot):
-    k = side_of(slot)
-    g, b = GRIP[k] + V((0, -.01, -.02)), f"Weapon_{k}_Socket"
-    brass, light = material("brass", colour=(.60, .44, .22)), material("flame", colour=(1, .86, .48), glow=True)
-    c = g + V((0, 0, -.235))
-    ring = lambda z, r: [V((c.x, c.y, c.z + z)), r]
-    s = Shape()
-    for prof in ([(-.125, .078), (-.10, .085), (-.075, .06)], [(.075, .05), (.10, .062), (.115, .04), (.14, .03)]):
-        s.tube([ring(z, 0)[0] for z, _ in prof], [r for _, r in prof], 16, steps=3)
-    for x in (-1, 1):
-        s.tube([c + V((.06 * x, 0, -.10)), c + V((.095 * x, 0, -.02)), c + V((.08 * x, 0, .07)), c + V((.04 * x, 0, .11))], [.011] * 4, 8)
-        s.tube([c + V((.085 * x, 0, .05)), c + V((.08 * x, 0, .15)), c + V((.02 * x, 0, .225))], [.006] * 3, 6)
-    d.add("Lantern", outward(s, lambda m: V((m.x, c.y, m.z)) if abs(m.x - c.x) > .05 else V((c.x, c.y, m.z))), brass, b, line=.007)
-    d.add("Lantern_Light", outward(Shape().ball(c + V((0, 0, 0)), (.062, .062, .082), 16), c), light, b, line=.006)
-
-
-def staff(d, slot):
-    k = side_of(slot)
-    g, b = GRIP[k], f"Weapon_{k}_Socket"
-    wood, silver = material("wood", colour=(.42, .35, .32)), material("silver", colour=(.70, .72, .80))
-    s = Shape()
-    s.tube([g + V((.0, 0, -.50)), g + V((.012, 0, -.25)), g, g + V((-.012, 0, .25)), g + V((.01, 0, .50)), g + V((0, 0, .66))], [.018, .022, .024, .025, .030, .034], 10)
-    s.tube([g + V((.03, 0, .36)), g + V((-.035, .02, .46)), g + V((.035, -.02, .56)), g + V((-.03, 0, .68))], [.008, .013, .013, .008], 8)
-    d.add("Staff", outward(s, lambda m: V((g.x, g.y, m.z))), wood, b, line=.008)
-    c = g + V((0, 0, .83))
-    s = Shape().tube([c + V((.155 * sin(t), 0, -.155 * cos(t))) for t in (-2.6, -2, -1.2, -.4, .4, 1.2, 2, 2.6)], [.004, .022, .04, .05, .05, .04, .022, .004], 10)
-    d.add("Crescent", outward(s, lambda m: c + (m - c).normalized() * .155), silver, b, line=.008)
-    d.add("Moon", outward(Shape().ball(c + V((0, 0, .01)), .075, 18), c), material("moonlight", colour=(.80, .92, 1), glow=True), b, line=.005)
-
-
-def doll(d, slot):
-    k = side_of(slot)
-    x = -1 if k == "R" else 1
-    g, m = GRIP[k] + V((-.10 * x, -.085, .0)), material("sack", colour=(.62, .46, .31))
-    s = Shape().ball(g + V((0, 0, .10)), .085, 16).ball(g + V((0, 0, -.04)), (.06, .05, .09), 14)
-    for q in (-1, 1):
-        s.tube([g + V((.04 * q, 0, .0)), g + V((.12 * q, 0, -.03))], [.024, .028], 8)
-        s.tube([g + V((.03 * q, 0, -.10)), g + V((.045 * q, 0, -.21))], [.026, .032], 8)
-    d.add("Rag_Doll", outward(s, lambda v: g + V((0, 0, .1)) if v.z > g.z + .03 else V((g.x + (v.x - g.x) * .8, g.y, v.z))), m, f"Weapon_{k}_Socket", line=.007)
-    e = Shape()
-    for q in (-1, 1):
-        e.ball(g + V((.032 * q, -.08, .115)), .015, 8)
-    d.add("Buttons", outward(e, g), material("button", colour=(.12, .09, .08)), f"Weapon_{k}_Socket", line=0)
+def cutout(name, tall, grip, stand=0):
+    """His painted item on a flat card in the hand socket. It turns with the camera, so it is always seen as he painted it."""
+    def make(d, slot):
+        k, path = side_of(slot), str(Path(TEX) / f"item-{name}.png")
+        im = bpy.data.images.load(path, check_existing=True)
+        w, h, g = tall * im.size[0] / im.size[1], tall, GRIP[k]
+        x, z = -grip[0] * w, grip[1] * h  # the hand holds the card at this share of its width and height from the top
+        s = Shape()
+        s.v = [g + V(c) for c in ((x, stand, z - h), (x + w, stand, z - h), (x + w, stand, z), (x, stand, z))]
+        s.f, s.uv = [(0, 1, 2, 3)], [[(0, 0), (1, 0), (1, 1), (0, 1)]]
+        m = material(f"item-{name}", path, glow=True)
+        n, link = m.node_tree.nodes, m.node_tree.links
+        t = next(q for q in n if q.type == "TEX_IMAGE")
+        t.extension = "CLIP"
+        clear, mix, cut = n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeMixShader"), n.new("ShaderNodeMath")
+        cut.operation = "GREATER_THAN"
+        cut.inputs[1].default_value = .5
+        link.new(t.outputs[1], cut.inputs[0])
+        link.new(cut.outputs[0], mix.inputs[0])
+        link.new(clear.outputs[0], mix.inputs[1])
+        link.new(next(q for q in n if q.type == "EMISSION").outputs[0], mix.inputs[2])
+        link.new(mix.outputs[0], next(q for q in n if q.type == "OUTPUT_MATERIAL").inputs[0])
+        d.add(name, s, m, f"Weapon_{k}_Socket", line=0)
+    return make
 
 
 def pendant(d, slot):
@@ -466,15 +447,15 @@ def pendant(d, slot):
 
 ITEMS = {"patched_hood": hood(), "dark_hood": hood(1.1), "braids": hair_braids, "silver_hair": hair_long,
          "worn_dress": robe(.33, .32, .07), "navy_robe": robe(.24, .33, .11, 13, 2), "ragged_cape": cape(.68), "navy_cape": cape(.74, 9),
-         "cloth_belt": bow, "leather_belt": belt((-1.0, -2.3)), "brown_shoes": shoes((.36, .24, .17)), "boots": shoes((.27, .21, .18), .22),
-         "lantern": lantern, "moon_staff": staff, "rag_doll": doll, "moon_pendant": pendant}
+         "cloth_belt": bow, "leather_belt": belt((-1.0, -2.3)), "brown_shoes": shoes((.30, .21, .16)), "boots": shoes((.27, .21, .18), .22),
+         "lantern": cutout("lantern", .44, (.52, .06), -.02), "moon_staff": cutout("moon_staff", 1.42, (.58, .47)), "rag_doll": cutout("rag_doll", .42, (.40, .42), -.07), "moon_pendant": pendant}
 
 GIRL = {"paint": "V050", "skin": (.925, .81, .72), "lining": (.22, .24, .29), "size": .86,
         "slots": {"head": "patched_hood", "hair": "braids", "chest": "worn_dress", "back": "ragged_cape", "belt": "cloth_belt",
                   "feet": "brown_shoes", "main_hand": "lantern", "off_hand": "rag_doll"}}
 ORACLE = {"paint": "N180", "skin": (.94, .87, .82), "lining": (.19, .18, .26), "size": 1.0,
-          "slots": {"head": "dark_hood", "hair": "silver_hair", "chest": "navy_robe", "back": "navy_cape", "belt": "leather_belt",
-                    "feet": "boots", "main_hand": "moon_staff", "trinket": "moon_pendant"}}
+          "slots": {"head": "dark_hood", "hair": "silver_hair", "chest": "navy_robe", "back": "navy_cape",
+                    "feet": "boots", "main_hand": "moon_staff"}}
 RECIPES = {"V050": GIRL, "N180": ORACLE,
            "V050-staff": GIRL | {"slots": GIRL["slots"] | {"main_hand": "moon_staff"}}}  # the proof: one line
 
@@ -488,7 +469,7 @@ def pose(d, name, facing=0):
     for b in arm.pose.bones:
         b.rotation_quaternion = (1, 0, 0, 0)
         b.location = (0, 0, 0)
-    arm.pose.bones["Head"].scale = [d.r.get("head", .86)] * 3
+    arm.pose.bones["Head"].scale = [d.r.get("head", .75)] * 3
 
     def turn(bone, **deg):
         q = Quaternion()
@@ -516,12 +497,12 @@ def pose(d, name, facing=0):
         turn("UpperArm_L", x=(-30 if has_off else 26 * s), y=26)
         turn("Forearm_L", x=-75, z=(-50 if has_off else -10))
         c = cos(4 * pi * i / 8)
-        turn("Cape_01", x=36 + 5 * c)
-        turn("Cape_02", x=16 - 9 * c)
+        turn("Cape_01", x=24 + 5 * c)
+        turn("Cape_02", x=20 - 9 * c)
         lift = AIR[i % 4]
     else:
         up = name == "victory"
-        x, y, bend = {"SE": (-4, 50, -30), "E": (-84, 0, -12), "victory": (0, 102, 0)}.get(name, (-30, 26, -48))
+        x, y, bend = {"SE": (-4, 50, -30), "E": (-84, 0, -12), "victory": (-12, 122, 0)}.get(name, (-30, 26, -48))
         turn("UpperArm_R", x=x, y=y)
         turn("Forearm_R", x=bend, y=(18 if up else 0))
         if name in ("E", "W"):
@@ -531,12 +512,19 @@ def pose(d, name, facing=0):
         turn("Forearm_L", x=-72 if has_off else -40, z=-55 if has_off else 0)
         if up:
             turn("Head", x=-8, y=6)
-            turn("Thigh_R", y=-10)
-            turn("Thigh_L", y=10)
+            turn("Chest", y=-5)
+        wide = 14 if up else 7  # she stands with her feet apart, as he paints it
+        for side, x in (("R", 1), ("L", -1)):
+            turn(f"Thigh_{side}", y=wide * x)
+            turn(f"Foot_{side}", y=-wide * x, z=-14 * x)
         lift = 0
     if name == "E":
         keep["R"] = -16
     bpy.context.view_layer.update()
+    if name in ("E", "W") and "staff" in d.r["slots"].get("main_hand", ""):
+        keep["R"] = -30
+    if has_off:
+        keep["L"] = 0
     spin = Quaternion((0, 0, 1), math.radians(-facing))  # as in his paintings, the item shows its broad side to the viewer
     for side, lean in keep.items():  # what hangs or stands in the hand stays upright
         b = arm.pose.bones[f"Hand_{side}"]
@@ -544,8 +532,8 @@ def pose(d, name, facing=0):
         parent = b.parent.matrix.to_quaternion() @ arm.data.bones[b.parent.name].matrix_local.to_quaternion().inverted()
         ax = (0, 1, 0) if name == "victory" else (1, 0, 0)
         want = Quaternion(ax, math.radians(-lean if name != "victory" else -lean))
-        if name.startswith("run") and "staff" in d.r["slots"].get("main_hand", ""):
-            want = Quaternion((1, 0, 0), math.radians(50))
+        if side == "R" and name.startswith("run") and "staff" in d.r["slots"].get("main_hand", ""):
+            want = Quaternion((1, 0, 0), math.radians(52))
         b.rotation_quaternion = r.inverted() @ (parent.inverted() @ want @ spin) @ r
     bpy.context.view_layer.update()
     g = bpy.context.evaluated_depsgraph_get()
@@ -554,7 +542,7 @@ def pose(d, name, facing=0):
 
 
 # --- the game's camera ---------------------------------------------------------------------------------------------------
-TURN = {"SE": 45, "SW": -45, "W": -90, "NW": -135, "NE": 135, "E": 80}  # she looks to -Y; turned to the viewer's right is positive
+TURN = {"SE": 32, "SW": -32, "W": -90, "NW": -135, "NE": 135, "E": 80}  # she looks to -Y; turned to the viewer's right is positive
 RISE = 17
 
 
@@ -594,11 +582,11 @@ def main():
         if WHAT == "all":
             shots += [("victory", "victory", 25)] + [(f"run{i}", f"run{i}", 78) for i in range(1, 9)]
         elif WHAT == "look":
-            shots = [("SE", "SE", 45), ("SW", "SW", -45), ("E", "E", 80), ("NE", "NE", 135), ("run1", "run1", 78), ("run4", "run4", 78), ("victory", "victory", 25)]
+            shots = [("SE", "SE", 32), ("SW", "SW", -32), ("E", "E", 80), ("NE", "NE", 135), ("run1", "run1", 78), ("run4", "run4", 78), ("victory", "victory", 25)]
         for name, p, t in shots:
             d.arm.location.z = 0
             mood = "glad" if name == "victory" else "face"
-            d.face.data.materials[0] = material(f"{d.r['paint']}-{mood}", d.tex(mood))
+            d.face.data.materials[0] = d.paint(mood)
             pose(d, p, t)
             d.arm.rotation_euler = (0, 0, math.radians(t))
             bpy.context.scene.render.filepath = str(out / f"{name}.png")
