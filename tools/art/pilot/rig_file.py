@@ -1,6 +1,7 @@
 """The base rig as a Blender file: both bodies on the skeleton, with handles for hands and feet and the sockets for items.
 
-Usage: Blender -b --factory-startup -P rig_file.py -- OUT.blend | --self-test
+Usage: Blender -b --factory-startup -P rig_file.py -- OUT.blend | --self-test  [modular PAINT]
+`modular`: the bodies of ../modular/body.py, painted with the pictures paint.py put in the folder PAINT.
 Pull `hand_ik`, `foot_ik`, or turn any bone; `elbow_pole` and `knee_pole` say where a joint points. A painting guide only.
 """
 import math
@@ -13,6 +14,11 @@ here = Path(__file__).parent
 __file__ = str(here / "doll_shapes.py")
 exec((here / "doll_shapes.py").read_text())
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else sys.argv[-1]
+
+if "modular" in sys.argv:
+    PAINT = Path(sys.argv[sys.argv.index("modular") + 1]).resolve()
+    exec((here.parent / "modular/body.py").read_text())
+    body = Modular
 
 
 def empty(name, at, kind, size, parent, bone=None):
@@ -54,6 +60,9 @@ def rig(kind, x):
     for o in d.parts:
         o.name = f"{kind} {o.name.split('.')[0]}"
         o.hide_select = True
+    for o, (slot, on) in getattr(d, "when", {}).items():  # the choice shown first; the others are there, hidden
+        o.hide_render = ({"face": 1, "eyes": 5, "brows": 1, "mouth": 1}.get(slot, 0)) not in on
+        o.hide_set(o.hide_render)
     bones = a.data.bones
     for s, m in (("r", -1), ("l", 1)):
         for upper, lower, handle, pole in ((f"upper_arm_{s}", f"forearm_{s}", f"hand_ik_{s}", f"elbow_pole_{s}"), (f"thigh_{s}", f"shin_{s}", f"foot_ik_{s}", f"knee_pole_{s}")):
@@ -106,5 +115,8 @@ if OUT == "--self-test":
     assert [b.name for b in a.data.bones] == [b.name for b in two[1].arm.data.bones], "one skeleton for both"
     print("self-test OK")
 else:
+    if "modular" in sys.argv:
+        s.name = "Modular rig"
+        bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(OUT).resolve()), compress=True)
     print("saved", OUT)
