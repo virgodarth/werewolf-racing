@@ -147,6 +147,14 @@ describe('the backdrop', () => {
     expect(ctx.still).toBe(false); // the device decides
   });
 
+  it('CR-02: a still switched on under New Year holds no other theme, which has no switch to undo it', () => {
+    for (const [id, held] of [['newyear', true], ['normal', false], ['christmas', false]] as const) {
+      const { b, ctx } = open('podium', themeById(id)!);
+      ctx.still = true;
+      expect([id, b.still]).toEqual([id, held]);
+    }
+  });
+
   it('with the movement off only the fireworks run; Rules then holds still and has no switch', async () => {
     const theme = withoutParts(tet, '?parts=-sceneMotion');
     const rules = open('rules', theme);

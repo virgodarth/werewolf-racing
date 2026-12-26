@@ -119,7 +119,7 @@ export function createBackdrop(kind: BackdropKind, root: HTMLElement, stage: HTM
   canvas.dataset.testid = 'backdrop';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.hidden = true;
-  const still = () => ctx.still || ctx.reducedMotion();
+  const still = () => (ctx.still && !!ctx.theme.suite) || ctx.reducedMotion(); // only that theme has the switch to undo it
   const sw = stillSwitch(texts, ctx, `still-note-${kind}`, () => {
     renderSwitch();
     onStill?.(still());

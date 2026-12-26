@@ -24,7 +24,7 @@ const CELLS: Record<PropList, readonly (readonly [kind: string, x0: number, y0: 
 };
 const PAD = { stall: 104, decor: 52, nearProp: 33, drum: 46 } as const;
 const MID_PARALLAX = 0.6;
-/** The most on one screen, over every list. */
+/** The most of one list on a screen; over every list the slots of anchors.json keep to it (props.test.ts). */
 export const MAX_PROPS = 14;
 
 /**

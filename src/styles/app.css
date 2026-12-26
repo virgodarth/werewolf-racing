@@ -1596,3 +1596,13 @@ input[type='search']::-webkit-search-cancel-button {
   margin-left: 24px;
   background: var(--color-surface);
 }
+/* forced colours drop every background: the knob keeps one, and the still switch says "on" by its border */
+@media (forced-colors: active) {
+  .night-toggle i::before {
+    forced-color-adjust: none;
+    background: ButtonText !important;
+  }
+  .still-btn[aria-checked='true'] {
+    border-width: 5px;
+  }
+}

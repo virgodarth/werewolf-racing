@@ -26,7 +26,7 @@
   display: grid;
   grid-template: 1fr auto auto auto 1fr / 54px 1fr;
   column-gap: 10px;
-  padding: 0 8px 0 6px;
+  padding: 0 8px 6px 6px;
   color: #fff;
   font: 500 15px/1.2 var(--font-text);
 }
@@ -46,11 +46,13 @@
   grid-row: 4;
 }
 [data-on-stand] .podium-step.long {
-  padding-top: 4px; /* two lines clear of a drawn fringe or icicles */
+  padding-block: 4px 0; /* two lines clear of a drawn fringe or icicles */
 }
 [data-on-stand] .podium-step.long .podium-name {
-  font-size: 20px;
   line-height: 1;
+}
+[data-on-stand] .podium-step.small-role .podium-role {
+  font-size: 12px;
 }
 [data-on-stand] .podium-step .podium-block {
   display: contents;
@@ -105,14 +107,12 @@
   color: var(--color-signal);
 }
 [data-on-stand] .podium-step.p1 .podium-name {
-  font-size: 35px;
   line-height: 1.14;
 }
 [data-on-stand] .podium-step.p1.long {
   line-height: 1.12;
 }
 [data-on-stand] .podium-step.p1.long .podium-name {
-  font-size: 29px;
   line-height: 1.04;
 }
 [data-on-stand] .podium-step.p1.long .podium-no {

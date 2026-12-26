@@ -4,10 +4,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SUITE_KEYS } from '../src/styles/themes';
-import { app, buttonNamed, continueRules, controlMisses, fillSetup, flowIs, LONG_NAME, names, namesDistinct, noSideScroll, pinToday, screen, skipWhenOffered, startButton, toReady } from './app-helpers';
+import { app, buttonNamed, continueRules, controlMisses, fillSetup, flowIs, LONG_NAME, named, names, namesDistinct, noSideScroll, pinToday, screen, skipWhenOffered, startButton, toReady } from './app-helpers';
 import { installSteps } from './stepped';
 import { changed, DAY, go, hold, inset, lowContrast, meets, openRace, openTheme, PAIRS, pass, raceTo, raceTrace, release, SCENES, sectionOf, settled, shot, STANDS, textLines, walk, watchErrors, type Box, type RaceTrace, type Shown, type ThemeId } from './tet-helpers';
 
@@ -205,6 +205,56 @@ test.describe('read', () => {
     await expect(night).toHaveAttribute('aria-checked', 'false');
   });
 
+  /** CR-05: texts whose line box leaves their plaque's plain area; a hair of 0.5 px for rounding. */
+  const spilled = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-testid=podium-place]')].flatMap((li) => {
+        const box = li.getBoundingClientRect();
+        return [...li.querySelectorAll<HTMLElement>('p, span')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5 || r.left < box.left - 0.5 || r.right > box.right + 0.5 || e.scrollWidth > e.clientWidth + 1;
+        }).map((e) => `${li.dataset.place}: ${e.textContent}`);
+      }),
+    );
+  const roster = JSON.parse(readFileSync('src/engine/__fixtures__/role-roster-195.json', 'utf8')) as { roles: { name_vi: string; name_en: string }[] };
+  // CR-01, CR-04: 15 to 40 characters with wide letters, and every role name, on each stand in the page's own fonts
+  const WIDE = ['Nguyễn Thị Hồng Nhung', 'NGUYỄN THỊ MINH HƯƠNG', 'Nguyễn Thị Mỹ Phượng'];
+  for (const [theme, stand] of [['newyear', 'lacquer'], ['newyear', 'banhchung'], ['newyear', 'dinh'], ['normal', 'plain'], ['christmas', 'porch']] as const)
+    test(`read: the ${stand} stand holds every name and every role name on its plaques`, async ({ page }) => {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await walk(page, { theme, query: `?seed=7&stand=${stand}&scene=street`, list: WIDE, until: 'podium' }, async () => {
+        await settled(page, 'podium', { stand });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        expect(await spilled(page), 'three wide names of 20 and 21 characters, as raced').toEqual([]);
+        const full = 'NGUYỄN THỊ PHƯƠNG THẢO HOÀNG MINH KHUÊ Ý';
+        const lengths = Array.from({ length: 26 }, (_, i) => i + 15);
+        const people = [...lengths.map((n) => full.slice(0, n)), ...lengths.map((n) => [...LONG_NAME].slice(0, n).join('')), ...lengths.map((n) => 'ƯỠM'.repeat(14).slice(0, n)), ...lengths.map((n) => 'W'.repeat(n))];
+        const roles = roster.roles.flatMap((r) => [r.name_vi, r.name_en]);
+        const widest = 'Người Tạo Bằng Chứng Ngoại Phạm';
+        expect(roles).toContain(widest);
+        const cases = [...people.flatMap((n) => [[n, 'Tiên Tri'], [n, widest]]), ...roles.flatMap((r) => [['An', r], [full, r]])];
+        // the texts change under the app, which then fits them as when a font arrives late
+        const bad = await page.evaluate((all) => {
+          const out: string[] = [];
+          for (const [name, role] of all) {
+            const lis = [...document.querySelectorAll<HTMLElement>('[data-testid=podium-place]')];
+            for (const li of lis) (li.querySelector('.podium-name')!.textContent = name!), (li.querySelector('.podium-role')!.textContent = role!);
+            document.fonts.dispatchEvent(new Event('loadingdone'));
+            for (const li of lis) {
+              const box = li.getBoundingClientRect();
+              for (const e of li.querySelectorAll<HTMLElement>('p, span')) {
+                const r = e.getBoundingClientRect();
+                if (r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5 || e.scrollWidth > e.clientWidth + 1) out.push(`${li.dataset.place} ${name} / ${role}: ${Math.round(r.bottom - box.bottom)} px, ${getComputedStyle(li.querySelector('.podium-name')!).fontSize}`);
+              }
+            }
+          }
+          return out;
+        }, cases);
+        expect(bad.slice(0, 20), `${bad.length} of ${cases.length} cases`).toEqual([]);
+        expect(await lowContrast(page, '[data-screen=podium]'), 'the longest name in capitals').toEqual([]);
+      });
+    });
+
   /** Three names of 40 letters, the longest Setup takes, none like another. */
   const LONG = ['Ý', 'Ỹ', 'Ỵ'].map((c) => [...LONG_NAME].slice(0, 39).join('') + c);
   for (const [theme, stand] of [['newyear', 'lacquer'], ['newyear', 'banhchung'], ['newyear', 'dinh'], ['normal', 'plain'], ['christmas', 'porch']] as const)
@@ -226,6 +276,7 @@ test.describe('read', () => {
             expect(text.includes(WORDS.vi.winner), `place ${p}: "Người thắng" by the first place only`).toBe(p === 1);
           }
           expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid=podium-place], [data-testid=podium-place] *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && getComputedStyle(e).overflowX !== 'visible').map((e) => e.textContent)), 'text cut short').toEqual([]);
+          expect(await spilled(page), 'text beyond its plaque').toEqual([]);
           // whole lines, a hair in from the line box: two lines of one plaque may touch, not cover each other
           const lines = (await textLines(page, '[data-screen=podium]')).map((t) => ({ ...t, y: t.y + t.height * 0.2, height: t.height * 0.6 }));
           expect(lines.flatMap((a, i) => lines.slice(i + 1).filter((b) => meets(a, b)).map((b) => `${a.text} | ${b.text}`)), 'texts that overlap').toEqual([]);
@@ -592,6 +643,32 @@ test.describe('three', () => {
 });
 
 // ---------- TC-12 (FR-317, FR-320, FR-321, FR-325, NFR-172): the street and the sky ----------
+
+// CR-02 (FR-316): Cảnh tĩnh is New Year's; the other themes have no switch to undo it
+for (const theme of ['normal', 'christmas'] as const)
+  test(`three: Cảnh tĩnh pressed under New Year holds nothing on the ${theme} Podium after it, and still holds New Year's`, async ({ page }) => {
+    const confetti = () => page.evaluate(() => document.querySelector('.confetti')!.getAnimations({ subtree: true }).length);
+    const frame = () => page.getByTestId('victory-pose').getAttribute('data-frame');
+    await openTheme(page, 'newyear', '?seed=7', 'keep');
+    const again = async (pick: string) => {
+      await page.locator('#setup-theme').selectOption(pick);
+      await toReady(page, names(3), 30);
+      await raceTo(page, 'Podium');
+      await release(page);
+    };
+    await screen(page, 'rules').getByTestId('still-toggle').click();
+    await continueRules(page);
+    await again(theme);
+    await expect(screen(page, 'podium').getByTestId('still-toggle')).toBeHidden();
+    expect(await confetti(), 'the confetti falls').toBeGreaterThan(0);
+    const seen = new Set<string | null>();
+    await expect.poll(async () => seen.add(await frame()).size, { message: 'the winner moves', intervals: [70] }).toBeGreaterThan(3);
+    await screen(page, 'podium').getByRole('button', { name: named('new_race') }).click();
+    await continueRules(page);
+    await again('newyear');
+    await expect(screen(page, 'podium').getByTestId('still-toggle')).toHaveAttribute('aria-checked', 'true');
+    expect(await confetti()).toBe(0);
+  });
 
 test.describe('street', () => {
   const FLOWER = ['garden', 'mai', 'dao', 'treeMai', 'treeDao'];

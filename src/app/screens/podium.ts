@@ -105,7 +105,6 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         block.append(runner, el('span', 'podium-no', String(r.place)));
         stand.place(li, runner, r.place);
         if (stand.on && r.place === 1) block.append(el('span', undefined, ctx.strings.winner));
-        li.classList.toggle('long', [...r.name].length > 22);
         const roleName = el('p', 'podium-role', role ? (ctx.lang === 'vi' ? role.name_vi : role.name_en) : '');
         roleName.lang = ctx.lang;
         const detail = el('p', r.random ? 'podium-detail random' : 'podium-detail', r.detail);
@@ -114,6 +113,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         return li;
       }),
     );
+    stand.fit();
   }
 
   /** A strip of 8 frames drawn at `size`; the tinted placeholder until (or instead of) the role's own strip. */
@@ -185,7 +185,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
       kick,
       /** FR-413: one clip, `celebrate` for a listed role, else `victory`; a late or failed one leaves the figure as it is. */
       cheer(lag: number): void {
-        if (!ctx.theme.ornament && !backdrop.still) ends = performance.now() + CHEER_MS;
+        if (!ctx.theme.ornament) ends = performance.now() + CHEER_MS;
         void celebrateListed().then((ids) => {
           const listed = ids.has(role.id);
           if (mine !== token || (!listed && ctx.art.failed.has(role.id))) return;
@@ -206,7 +206,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         p.style.left = `${((i * 37) % 100) + 0.5}%`;
         p.style.top = `${(i * 53) % 90}px`;
         p.style.background = colours[i % colours.length] as string;
-        p.style.animationDelay = `${(i % 9) * 60}ms`;
+        p.style.animationDelay = `${piece(i).delay}ms`;
         p.style.rotate = `${(i * 47) % 180}deg`;
         if (stand.on) {
           const at = piece(i);
