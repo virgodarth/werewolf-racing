@@ -817,18 +817,16 @@
    "suite": "Imperial Spring",
    "style": "jade",
    "why": "The fallen prince is carried again, in a teal robe patched with nothing but pride.",
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
+   "mount": {"part": "mt-kieu", "seat": 46, "scale": 0.75, "slump": 0.5},
    "replaces": [],
-   "outfit": {"item": "ao-tac", "why": "The torn doublet's teal, whole once more.", "hem": 0.3},
+   "outfit": {"item": "ao-tac", "why": "The torn doublet's teal, whole once more.", "hem": 0.3, "motif": false, "far_plain": true},
    "colours": {
     "all": {"cloth": "#2e8a84", "cloth_sh": "#1e5e5a"}
    },
    "slots": {
-    "neck": {"item": "scarlet", "why": "A court collar.", "at": [36.0, 21.5]},
-    "waist": {"item": "court", "why": "A brocade tie."},
-    "back": {"item": "fan", "at": [28, 37], "why": "A courtier's fan behind the seat."}
+    "neck": {"item": "fur", "at": [36.0, 21.5], "why": "A soft white collar, all that is left of the ermine."}
    },
-   "empty": {"pet": "The kiệu is the ride.", "wrist": "Hidden by the rail.", "head": "The bandage is his.", "hand": "The cracked crown is in it.", "face": "Kept open under the bandage."}
+   "empty": {"pet": "The kiệu is the ride.", "wrist": "Hidden by the rail.", "head": "The bandage is his.", "hand": "The cracked crown is in it.", "face": "Kept open under the bandage.", "waist": "Hidden by the rail.", "back": "A fan could not be read inside the kiệu."}
   },
   "N179": {
    "build": "slim, villager",
@@ -848,22 +846,20 @@
   },
   "N180": {
    "build": "robed, rides a kiệu",
-   "suite": "Imperial Spring",
+   "suite": "Folk Festive",
    "style": "blossom",
-   "why": "The oracle is carried in her kiệu like a court lady, in the midnight blue of her starry robe.",
+   "why": "The oracle in a plain áo the, the midnight blue of her starry robe.",
    "replaces": ["robe"],
    "torso_z": 30.6,
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
-   "outfit": {"item": "nhat-binh", "why": "The square yoke and wide sleeves show above the rail; the robe below stays hers in colour.", "hem": 0.3},
+   "mount": {"part": "mt-kieu", "seat": 45, "scale": 0.75, "slump": 0.5},
+   "outfit": {"item": "ao-the", "why": "Plain midnight-blue cloth; the moon is the ornament.", "hem": 0.3, "motif": false, "collar": false, "far_plain": true},
    "colours": {
-    "all": {"cloth": "#2c3d80", "cloth_sh": "#1e2a5a"}
+    "all": {"cloth": "#2c3d80", "cloth_sh": "#1e2a5a", "sash": "#ffd9dc"}
    },
    "slots": {
-    "head": {"item": "man", "why": "A rose mấn, tall enough to show under the roof.", "at": [33.8, 11.4]},
-    "neck": {"item": "jade", "why": "A jade stone that answers the moon in her hand.", "at": [36.0, 21.5]},
-    "waist": {"item": "split", "why": "Short ties, mostly behind the rail."}
+    "neck": {"item": "fur", "at": [36.0, 21.5], "why": "A soft pale-rose collar between the white hair and the dark cloth."}
    },
-   "empty": {"hand": "The moon floats over her palm.", "pet": "The kiệu carries her.", "back": "The long white hair falls there.", "face": "The pale face is hers.", "wrist": "Hidden by the rail."}
+   "empty": {"hand": "The moon floats over her palm.", "pet": "The kiệu carries her.", "back": "The long white hair falls there.", "face": "The pale face is hers.", "wrist": "Hidden by the rail.", "head": "The roof would hide a headdress; the white hair is hers.", "waist": "Hidden by the rail."}
   },
   "N181": {
    "build": "robed, wire halo",
@@ -1172,18 +1168,15 @@
    "build": "robed, elder, rides a kiệu",
    "suite": "Folk Festive",
    "style": "jade",
-   "why": "The blindfolded elder in a plain áo the of her own deep blue.",
+   "why": "The blindfolded elder in a plain áo the of her own deep blue. The kiệu is festive enough.",
    "replaces": ["robe"],
-   "mount": {"part": "mt-kieu", "seat": 44, "scale": 0.75, "slump": 0.5},
-   "outfit": {"item": "ao-the", "why": "Plain straight cloth; the hood, braid and staff do the talking.", "hem": 0.3},
+   "mount": {"part": "mt-kieu", "seat": 46, "scale": 0.75, "slump": 0.5, "inside": ["arm_f"]},
+   "outfit": {"item": "ao-the", "why": "Plain straight cloth; the hood, braid and staff do the talking.", "hem": 0.3, "far_plain": true},
    "colours": {
     "all": {"cloth": "#35579f", "cloth_sh": "#223a6e"}
    },
-   "slots": {
-    "waist": {"item": "folk", "why": "Two jade ties."},
-    "back": {"item": "fan", "at": [27, 37], "why": "A fan behind the seat, held by nobody she can see."}
-   },
-   "empty": {"pet": "The kiệu is the ride.", "wrist": "Hidden by the rail.", "head": "Hood and blindfold are hers.", "neck": "The hood closes there.", "hand": "The staff is in it.", "face": "The blindfold is her face."}
+   "slots": {},
+   "empty": {"pet": "The kiệu is the ride.", "wrist": "Hidden by the rail.", "head": "Hood and blindfold are hers.", "neck": "The hood closes there.", "hand": "The staff is in it.", "face": "The blindfold is her face.", "waist": "Ties would be loose specks on the rail.", "back": "The braid hangs there; a fan could not be read inside the kiệu."}
   },
   "V005": {
    "build": "slim, coat and cap",

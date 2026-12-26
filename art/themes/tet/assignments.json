@@ -2807,21 +2807,19 @@
    },
    "neck": {
     "state": "free",
-    "item": "scarlet",
+    "item": "fur",
     "bone": "torso",
-    "why": "A court collar."
+    "why": "A soft white collar, all that is left of the ermine."
    },
    "back": {
     "state": "free",
-    "item": "fan",
-    "bone": "torso",
-    "why": "A courtier's fan behind the seat."
+    "item": null,
+    "why": "A fan could not be read inside the kiệu."
    },
    "waist": {
     "state": "free",
-    "item": "court",
-    "bone": "hips",
-    "why": "A brocade tie."
+    "item": null,
+    "why": "Hidden by the rail."
    },
    "wrist": {
     "state": "free",
@@ -2902,22 +2900,21 @@
   "name": "Moon Oracle",
   "faction": "SPECIAL",
   "build": "robed, rides a kiệu",
-  "suite": "Imperial Spring",
+  "suite": "Folk Festive",
   "style": "blossom",
-  "why": "The oracle is carried in her kiệu like a court lady, in the midnight blue of her starry robe.",
+  "why": "The oracle in a plain áo the, the midnight blue of her starry robe.",
   "mount": "mt-kieu",
   "slots": {
    "outfit": {
     "state": "adapted",
-    "item": "nhat-binh",
+    "item": "ao-the",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "The square yoke and wide sleeves show above the rail; the robe below stays hers in colour."
+    "why": "Plain midnight-blue cloth; the moon is the ornament."
    },
    "head": {
     "state": "free",
-    "item": "man",
-    "bone": "head",
-    "why": "A rose mấn, tall enough to show under the roof."
+    "item": null,
+    "why": "The roof would hide a headdress; the white hair is hers."
    },
    "face": {
     "state": "free",
@@ -2926,9 +2923,9 @@
    },
    "neck": {
     "state": "free",
-    "item": "jade",
+    "item": "fur",
     "bone": "torso",
-    "why": "A jade stone that answers the moon in her hand."
+    "why": "A soft pale-rose collar between the white hair and the dark cloth."
    },
    "back": {
     "state": "adapted",
@@ -2937,9 +2934,8 @@
    },
    "waist": {
     "state": "free",
-    "item": "split",
-    "bone": "hips",
-    "why": "Short ties, mostly behind the rail."
+    "item": null,
+    "why": "Hidden by the rail."
    },
    "wrist": {
     "state": "free",
@@ -4026,7 +4022,7 @@
   "build": "robed, elder, rides a kiệu",
   "suite": "Folk Festive",
   "style": "jade",
-  "why": "The blindfolded elder in a plain áo the of her own deep blue.",
+  "why": "The blindfolded elder in a plain áo the of her own deep blue. The kiệu is festive enough.",
   "mount": "mt-kieu",
   "slots": {
    "outfit": {
@@ -4052,15 +4048,13 @@
    },
    "back": {
     "state": "adapted",
-    "item": "fan",
-    "bone": "torso",
-    "why": "A fan behind the seat, held by nobody she can see."
+    "item": null,
+    "why": "The braid hangs there; a fan could not be read inside the kiệu."
    },
    "waist": {
     "state": "free",
-    "item": "folk",
-    "bone": "hips",
-    "why": "Two jade ties."
+    "item": null,
+    "why": "Ties would be loose specks on the rail."
    },
    "wrist": {
     "state": "free",

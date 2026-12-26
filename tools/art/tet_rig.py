@@ -834,6 +834,10 @@ class Fitter:
                 for e in g.iter():
                     if e.get("data-z") and 53 <= float(e.get("data-z")) < 58.5:
                         e.set("data-z", _f(55 + (float(e.get("data-z")) - 53) / 10))
+        for b in self.spec["mount"].get("inside", []):  # an arm kept behind the box: a thin staff over it is all outline, a black crack
+            for e in self.bone[b].iter():
+                if e.get("data-z") and (e.tag == _q("g") or (e.get("class") or "").startswith("t-")):
+                    e.set("data-z", _f(56 + (float(e.get("data-z")) - 53) / 20))
 
     def eye(self) -> float:
         import kit_batch  # it reads the rigs through the older kit tools, which this library must not need to load
