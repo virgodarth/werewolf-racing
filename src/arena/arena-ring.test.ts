@@ -28,6 +28,6 @@ describe('the followed runner ring (AC-FE-08)', () => {
       const [r, p] = rim.calls as unknown as [{ w: number; h: number }, { w: number; h: number }];
       expect([r.w - p.w, r.h - p.h]).toEqual([2, 2]);
     }
-    expect(arenaSource).toMatch(/drawRing\(under, m\.x, baseline, d\.scale, road, theme\.tagRim, COLOR\)/);
+    expect(arenaSource).toMatch(/drawRing\(under, m\.x, baseline, d\.scale, ink\?\.road \?\? road, theme\.tagRim, ink \?\? COLOR\)/);
   });
 });
