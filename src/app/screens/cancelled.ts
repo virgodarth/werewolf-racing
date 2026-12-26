@@ -2,6 +2,7 @@
 // for 2 s, then "Vị trí lúc dừng", marked "Không phải kết quả", from the snapshot kept at the stop. No rank numbers.
 import { CANCELLED_MS } from '../flow';
 import type { AppContext, Screen } from '../context';
+import { createBackdrop, glass } from './backdrop';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { standingRows } from '../results-text';
 import type { AppStrings, Lang } from '../strings';
@@ -31,8 +32,11 @@ export function createCancelledScreen(parent: HTMLElement, ctx: AppContext): Scr
   const again = texts.bind(button('btn-primary', () => ctx.act.newRace()), 'new_race');
   board.append(head, list, again);
   stage.append(controls, notice, board);
+  glass(notice);
+  glass(board);
   parent.append(root);
   fitStage(root, stage);
+  const backdrop = createBackdrop('cancelled', root, stage, ctx);
   let shownAt = 0;
   let phase: 'notice' | 'standings' = 'notice';
 
@@ -59,16 +63,20 @@ export function createCancelledScreen(parent: HTMLElement, ctx: AppContext): Scr
       phase = 'standings';
       setPhase('notice');
       root.hidden = false;
+      backdrop.show();
       notice.focus(); // the stop dialog that held focus is gone with the race screen
     },
     update() {
       if (performance.now() - shownAt >= CANCELLED_MS) setPhase('standings');
     },
     hide() {
+      backdrop.hide();
       root.hidden = true;
     },
+    setTheme: () => backdrop.setTheme(),
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      backdrop.setLang(s, lang);
     },
   };
 }

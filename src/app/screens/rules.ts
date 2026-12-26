@@ -1,6 +1,7 @@
 // Rules card (FR-53, A-138, A-185, design v3 "Rules"): three statements, Tiếp tục focused, the FR-38 credit line.
 // Static: usable before the roster loads, which is checked behind it.
 import type { AppContext, Screen } from '../context';
+import { createBackdrop, glass } from './backdrop';
 import { button, el, fitStage, Texts } from '../dom';
 import type { AppStrings, Lang } from '../strings';
 
@@ -42,20 +43,26 @@ export function createRulesScreen(parent: HTMLElement, ctx: AppContext): Screen 
   const go = texts.bind(button('btn-primary', () => ctx.act.continue()), 'continue');
   const credit = texts.bind(el('p', 'credit rules-credit'), 'credit');
   card.append(title, list, go, credit);
+  glass(card);
   stage.append(brand, controls, card);
   parent.append(root);
   fitStage(root, stage);
+  const backdrop = createBackdrop('rules', root, stage, ctx);
   return {
     show() {
       root.hidden = false;
+      backdrop.show();
       go.focus();
     },
     update() {},
     hide() {
+      backdrop.hide();
       root.hidden = true;
     },
+    setTheme: () => backdrop.setTheme(),
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
+      backdrop.setLang(s, lang);
     },
   };
 }

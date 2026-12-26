@@ -26,6 +26,7 @@ import { createToggles } from './toggles';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/app.css';
+import '../styles/glass.css';
 
 export type ScreenName = 'rules' | 'setup' | 'reveal' | 'arena' | 'verification' | 'podium' | 'results' | 'cancelled';
 
