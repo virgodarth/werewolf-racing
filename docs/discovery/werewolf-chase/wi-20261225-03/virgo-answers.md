@@ -209,3 +209,15 @@ Virgo sent three pictures each, with only the words "Vampire Lord (I131)" and "P
 Later the same day, here: "V001" with the Seer's new victory picture (`V001-victory.webp`); "Vampire Lord (I131)" with two figures (`I131-2-figures.webp`), both looking left; "Plague Lord (I144): SE and victory together, Run, 4 poses" with four figures (`I144-4-figures.webp`): SW, victory, one running pose and a true SE.
 
 "War Chief (W082) design: 1. char 2. poses 3. running frame", three pictures (`reference/sheets/W082*`): a human warrior in a horned helmet with wolf ears and a wolf pelt, where the catalogue figure is a wolf. Used as sent; not approved.
+
+"design Moon Oracle (N180)", two pictures (`reference/sheets/N180*`): a pale woman with silver hair, a dark hood and a crescent-moon staff, where the catalogue figure has a white hood and sea-green skin. Used as sent; not approved. W and NW are E and NE mirrored in the draft: asked whether to keep that.
+
+Asked "Keep the Moon Oracle's two mirrored views?" (W and NW, the staff in her other hand), Virgo answered: "Keep mirrored" (2026-12-26). This settles those two views of N180 only. It does not approve her: her run with the staff is to come.
+
+"design Little Girl (V050)", two pictures (`reference/sheets/V050*`): a worried child in a patched blue hood with a lantern and a rag doll, where the catalogue figure is a smiling girl with a ponytail in yellow. Used as sent; not approved. Her run has no lantern and carries the Moon Oracle's pendant: to be painted again. W and NW are mirrored in the draft: asked whether that may be the rule for every sheet without them.
+
+Asked "Mirror W and NW for every character whose sheet lacks them?", Virgo answered: "Yes, always mirror" (2026-12-26). A standing rule for W and NW only: W from E, NW from NE, the item changes hands. It does not cover SE, and approves no character.
+
+"but the file I provide you are already existing" (2026-12-26): Virgo had already sent the pictures asked for again. The five drafts are now made from them: V050 and N180 run with the lantern and the staff taken from their own standing figure; I131 and I144 run on two or three painted poses; SE of I131 and W082 is SW mirrored. That goes past his rule for W and NW, so it needs his yes with each approval. Only W082's victory is missing (labels cover the boots, a tool's mark lies on the belt).
+
+Asked "Approve the Little Girl, Moon Oracle, Vampire Lord and Plague Lord as shown?", Virgo answered: "Yes, approve all four" (2026-12-26). He had been told that SE of the Vampire Lord is mirrored and his staff changes hands there, that the Vampire Lord runs on three poses and the Plague Lord on two, that the lantern and the staff were put into the running hands from the standing figures, and that the moon pendant was taken out of both runs with a small uneven edge left on the Moon Oracle's skirt. It approves V050, N180, I131 and I144, not W082, and no merge.

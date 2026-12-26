@@ -614,8 +614,11 @@ def check_scene(groups: list[str]) -> int:
 GATE_NOTES = REPO / "art/themes/normal/gate"
 DRAFTS = REPO / "art/work/normal-look/roles"
 FIRST_8 = ["V001", "V018", "V050", "W076", "W082", "I131", "I144", "N180"]
-# Faults of the witch that Virgo was told of before he said "Yes, use her".
-KNOWN = {"V018": {"3.1": "no staff in idle W and E", "1.3": "long braids", "4.1": "SW mirrored from SE"}}
+# Faults Virgo saw or was told of before he approved the role.
+KNOWN = {"V018": {"3.1": "no staff in idle W and E", "1.3": "long braids", "4.1": "SW mirrored from SE"},
+         "N180": {"1.3": "long loose hair"},
+         "I131": {"4.1": "SE mirrored from SW", "run": "three running poses, one held twice"},
+         "I144": {"run": "two running poses, each held twice"}}
 
 
 def batches() -> dict[str, list[str]]:
@@ -686,6 +689,8 @@ def role_problems(role: str, data: dict[str, bytes]) -> list[str]:
         return [f"{role}: its gate notes are about other files; cut and look again"]
     try:
         bad = files.faults(files.measure(data, notes["sheet"]["background"]), "run" in notes["sheet"])
+        if "run" in KNOWN.get(role, {}):
+            bad = [b for b in bad if not b.startswith("the legs hardly move")]
         for name in files.FILES:
             files.frames(data[name], name)
     except ValueError as e:

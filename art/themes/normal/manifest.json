@@ -344,9 +344,9 @@
  },
  {
   "role_id": "V050",
-  "source": "style-catalogue.webp row 3, place 10",
-  "status": "stand-in",
-  "sha256": "1e17b3f37984a5db60bf195f3290264bf23bbb8776cd059dca80767234807978",
+  "source": "style-catalogue.webp row 3, place 10; sheet V050-8-figures.png",
+  "status": "approved",
+  "sha256": "9b0e0ef491f40c603093c7224653ab3673015a02db6fb886e5e4f5348479805e",
   "open_points": ""
  },
  {
@@ -911,10 +911,10 @@
  },
  {
   "role_id": "I131",
-  "source": "style-catalogue.webp row 7, place 11",
-  "status": "stand-in",
-  "sha256": "51c4f24a8c830d3bfd2ff8fd8635e7f62934b03e9b32e7a4608f154979844f43",
-  "open_points": ""
+  "source": "style-catalogue.webp row 7, place 11; sheet I131.webp",
+  "status": "approved",
+  "sha256": "457b23dc6daff739dd3c91a9787c4b169f28f841c0f33cd4e7a76e18425c5a48",
+  "open_points": "SE mirrored from SW; three running poses, one held twice"
  },
  {
   "role_id": "I132",
@@ -1002,10 +1002,10 @@
  },
  {
   "role_id": "I144",
-  "source": "public/art/sprites/I144/I144.rig.svg",
-  "status": "stand-in",
-  "sha256": "3da0ea8a9a38e155b3e26287b58144134961741e2d34be01d75dc8cce9069791",
-  "open_points": ""
+  "source": "public/art/sprites/I144/I144.rig.svg; sheet I144.webp",
+  "status": "approved",
+  "sha256": "7e68431591e5a4d6a59a4c094745758bf43056e8fa497b53c260585f1b57b833",
+  "open_points": "two running poses, each held twice"
  },
  {
   "role_id": "I145",
@@ -1254,10 +1254,10 @@
  },
  {
   "role_id": "N180",
-  "source": "style-catalogue.webp row 8, place 20",
-  "status": "stand-in",
-  "sha256": "c155310e182c41be065b254740710ba318eef4281329055e90628018391c8aba",
-  "open_points": ""
+  "source": "style-catalogue.webp row 8, place 20; sheet N180-8-figures.png",
+  "status": "approved",
+  "sha256": "4edd8128c8aa60f6606ccc28d627aa67f7e37f65ea782df02a97233e5e3e00b8",
+  "open_points": "long loose hair"
  },
  {
   "role_id": "N181",
