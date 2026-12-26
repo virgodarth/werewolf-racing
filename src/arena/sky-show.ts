@@ -5,11 +5,9 @@ import type { Theme } from '../styles/themes';
 import { burstDots, burstStage, OPEN } from './burst';
 import type { View } from './camera';
 import { settingAt } from './journey';
-import { FW_KEEP_OUT } from './market';
+import { FW_KEEP_OUT, hash, mod } from './market';
 
 const W = 1280;
-const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
-const mod = (v: number, m: number) => ((v % m) + m) % m;
 
 export interface SkyBurst {
   x: number;
@@ -45,6 +43,7 @@ const PLACES = [
   { free: 1, from: 1000, to: 1021, at: 2000 },
 ] as const;
 const RING_MS = 300;
+const LEAVE_MS = 300;
 /** Crowns pass in front of the bursts, up to 45 px to the left while one is open: how clear of every tree x is, 64 at most. */
 const clearOf = (x: number, trees: Trees): number =>
   trees.reduce((d, t) => (t.y > 150 ? d : Math.min(d, t.x > x ? Math.max(0, t.x - x - 45) : x - t.x)), 64);
@@ -59,6 +58,8 @@ type Trees = readonly { x: number; y: number }[];
  */
 export class RaceShow {
   private readonly slots = PLACES.map(() => ({ n: NaN, start: 0, x: 0, scroll: 0, y: 0, r: 0, pair: 0, open: false }));
+  /** The bursts of the last step, the newest first. */
+  private last: SkyBurst[] = [];
 
   step(view: View, scroll: number, phaseMs: number, still: boolean, theme: Theme, trees: Trees = []): readonly SkyBurst[] {
     const most = theme.suiteCut >= 6 ? 0 : theme.suiteCut >= 4 ? 1 : 4;
@@ -68,6 +69,7 @@ export class RaceShow {
     }
     const last = settingAt(view.center) === 4;
     const out: SkyBurst[] = [];
+    const starts = new Map<SkyBurst, number>();
     this.slots.forEach((s, i) => {
       const p = PLACES[i]!;
       const n = Math.floor((phaseMs - p.at) / RISE.cycle);
@@ -94,13 +96,23 @@ export class RaceShow {
       const { lo, hi } = FREE[p.free];
       const x = Math.max(lo, Math.min(hi, s.x - (scroll - s.scroll) * 0.25));
       const b = burst(x, s.y, s.r, s.pair, (phaseMs - s.start) / 1000);
-      if (b) out.push(b);
+      if (b) starts.set(b, s.start), out.push(b);
     });
+    this.last = [...out].sort((a, b) => starts.get(b)! - starts.get(a)!);
     return out;
+  }
+
+  /**
+   * What still showed when the finale began, fading out over 0.3 s; at most `room`, so that both together keep to 8. A
+   * fourth is the oldest, in the last 0.2 s of its own fade.
+   */
+  leave(ms: number, room: number): SkyBurst[] {
+    return ms >= LEAVE_MS ? [] : this.last.slice(0, room).map((b) => ({ ...b, alpha: b.alpha * (1 - ms / LEAVE_MS) }));
   }
 
   /** While something else holds the sky: the next launch starts afresh. */
   reset(): void {
+    this.last = [];
     for (const s of this.slots) {
       s.n = NaN;
       s.open = false;

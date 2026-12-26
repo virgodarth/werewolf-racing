@@ -1536,6 +1536,12 @@ input[type='search']::-webkit-search-cancel-button {
 .decor-drawn > .decor-stalls {
   top: 420px;
 }
+/* Setup's picture holds letters drawn at 1080p: below that size they need smoothing */
+@media (max-width: 1919px), (max-height: 1079px) {
+  .decor-drawn > .decor-all {
+    image-rendering: auto;
+  }
+}
 /* beside a scene's side strips the podium's branches would hang from nothing */
 @media (min-aspect-ratio: 1610/900) {
   .decor-edge {

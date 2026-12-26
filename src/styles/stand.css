@@ -9,6 +9,12 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
+/* a picture with letters is drawn at 1080p: below that size they need smoothing */
+@media (max-width: 1919px), (max-height: 1079px) {
+  .stand[width='1920'] {
+    image-rendering: auto;
+  }
+}
 [data-on-stand] .podium-steps {
   inset: 0;
   display: block;

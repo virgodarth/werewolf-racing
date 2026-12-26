@@ -569,8 +569,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const since = suiteOn(theme, 'finale') && theme.suite && still === null && !LABEL_GONE.has(flow) ? race.sinceFirstFinish : null;
     const finale = since === null ? null : finaleAt(since, stillShow, finishX, theme.suiteCut);
     const racing = layeredView && !finale && !!theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0);
-    if (!racing) raceShow.reset();
-    const bursts = racing ? raceShow.step(view, scroll, phaseMs, stillShow, theme, trees) : layeredView && finale ? finale.bursts : [];
+    const leaving = layeredView && finale && !stillShow ? raceShow.leave(since!, 8 - finale.bursts.length) : [];
+    if (!racing && !leaving.length) raceShow.reset();
+    const bursts = racing ? raceShow.step(view, scroll, phaseMs, stillShow, theme, trees) : layeredView && finale ? [...finale.bursts, ...leaving] : [];
     bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), Math.round(b.x), Math.round(b.y), b.alpha));
     unstamp('bursts', bursts.length);
     let n = 0;

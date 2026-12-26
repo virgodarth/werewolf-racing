@@ -113,6 +113,31 @@ describe('fireworks through the race (AC-FE-04)', () => {
     expect(show.step(VIEW, 0, 24_000 + 1200, false, NY).every((b) => b.ring)).toBe(true);
   });
 
+  it('the finale takes over: the bursts that show fade out within 0.3 s, at most 8 with the finale\'s own', () => {
+    const last = { ...VIEW, center: 1 };
+    for (let from = 0; from < 2400; from += 50) {
+      const show = new RaceShow();
+      let list: readonly SkyBurst[] = [];
+      for (let t = 0; t <= 4800 + from; t += 50) list = show.step(last, 0, t, false, NY);
+      let before = list.map((b) => b.alpha).reduce((a, b) => a + b, 0) + 0.001;
+      for (let ms = 0; ms < 400; ms += 16) {
+        const own = finaleAt(ms, false, 900)!.bursts.length;
+        const left = show.leave(ms, 8 - own);
+        expect(own + left.length).toBeLessThanOrEqual(8);
+        if (ms === 0) {
+          expect(left.length).toBe(Math.min(3, list.length));
+          // only one in the last of its own fade may be missing
+          for (const b of list) if (!left.some((l) => l.x === b.x)) expect(b.alpha).toBe(0.45);
+        }
+        const sum = left.reduce((a, b) => a + b.alpha, 0);
+        expect(sum).toBeLessThan(before);
+        if (sum > 0) before = sum;
+        else break;
+      }
+      expect(show.leave(300, 8)).toEqual([]);
+    }
+  });
+
   it('FR-314: under still three open bursts in fixed places, whatever the phase and the camera', () => {
     const show = new RaceShow();
     const a = show.step({ center: 0.3, span: 0.05 }, 1000, 0, true, NY);

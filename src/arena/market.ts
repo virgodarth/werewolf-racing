@@ -9,8 +9,8 @@ import type { View } from './camera';
 import { settingAt, type JourneyPlan } from './journey';
 import type { Anchors } from './layers';
 
-const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
-const mod = (v: number, m: number) => ((v % m) + m) % m;
+export const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
+export const mod = (v: number, m: number) => ((v % m) + m) % m;
 const W = 1280;
 
 /** §4a and design spec 2.1: the most of each part on screen. */
