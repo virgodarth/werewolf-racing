@@ -361,6 +361,7 @@ export function startApp(root: HTMLElement): void {
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
     theme: normalTheme(),
     look: { scene: null, stand: null },
+    still: false,
     options,
     musicStatus: 'idle',
     notices: { theme: 'none', scenery: false },

@@ -29,6 +29,8 @@ export interface AppContext {
   theme: Theme;
   /** WI-20261224-01 FR-412, FR-413: this race's background and victory stand; the shell alone sets it. */
   look: Look;
+  /** FR-293, FR-316: Cảnh tĩnh, one state for the race and the screens; session only. */
+  still: boolean;
   /** The session's rule options (A-207): clock preset and the Rules card. */
   options: ReturnType<typeof createOptions>;
   /**
