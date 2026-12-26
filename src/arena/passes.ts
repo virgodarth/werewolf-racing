@@ -28,9 +28,9 @@ export interface Pass {
 }
 /** The last clock's starts, kept: they are read each frame. */
 let kept: { clock: number; starts: ReturnType<typeof passStarts> } = { clock: 0, starts: [] };
-/** The pass on screen, or null; under still the dragon stands for the whole race. */
-export function passAt(elapsedMs: number, clockSeconds: number, still: boolean): Pass | null {
-  if (still) return { kind: 'dragon', x: STILL_X, frame: 0 };
+/** The pass on screen, or null; under still the dragon stands until the first runner is home (`home`), then the finale has the sky. */
+export function passAt(elapsedMs: number, clockSeconds: number, still: boolean, home = false): Pass | null {
+  if (still) return home ? null : { kind: 'dragon', x: STILL_X, frame: 0 };
   const ms = passMs(clockSeconds);
   if (kept.clock !== clockSeconds) kept = { clock: clockSeconds, starts: passStarts(clockSeconds) };
   for (const { atMs, kind } of kept.starts) {

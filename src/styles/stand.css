@@ -26,7 +26,7 @@
   display: grid;
   grid-template: 1fr auto auto auto 1fr / 54px 1fr;
   column-gap: 10px;
-  padding: 0 8px 6px 6px;
+  padding: 0 8px 9px 6px;
   color: #fff;
   font: 500 15px/1.2 var(--font-text);
 }
@@ -37,19 +37,20 @@
 }
 [data-on-stand] .podium-step .podium-name {
   grid-row: 2;
-  font: 800 25px/1.06 var(--font-display);
+  font: 800 25px/1.14 var(--font-display); /* the dots of a first line clear of the second */
 }
-[data-on-stand] .podium-role {
+[data-on-stand] .podium-step .podium-role {
   grid-row: 3;
+  margin-top: 8px; /* clear of the dots and tails under the name */
+}
+[data-on-stand] .podium-step.long .podium-role {
+  margin-top: 6px;
 }
 [data-on-stand] .podium-detail {
   grid-row: 4;
 }
 [data-on-stand] .podium-step.long {
   padding-block: 4px 0; /* two lines clear of a drawn fringe or icicles */
-}
-[data-on-stand] .podium-step.long .podium-name {
-  line-height: 1;
 }
 [data-on-stand] .podium-step.small-role .podium-role {
   font-size: 12px;
@@ -106,14 +107,8 @@
   background: var(--color-plate);
   color: var(--color-signal);
 }
-[data-on-stand] .podium-step.p1 .podium-name {
-  line-height: 1.14;
-}
 [data-on-stand] .podium-step.p1.long {
   line-height: 1.12;
-}
-[data-on-stand] .podium-step.p1.long .podium-name {
-  line-height: 1.04;
 }
 [data-on-stand] .podium-step.p1.long .podium-no {
   width: 42px;

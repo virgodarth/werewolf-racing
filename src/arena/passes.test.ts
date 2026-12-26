@@ -58,6 +58,8 @@ describe('sky passes (AC-FE-06)', () => {
   it('under still the dragon stands for the whole race, 8 px clear of the panel and Top 10', () => {
     const p = passAt(0, 600, true)!;
     for (const c of CLOCKS) for (const ms of [0, 9000, c * 1000]) expect(passAt(ms, c, true)).toEqual(p);
+    // UX-02: it leaves the sky to the finale
+    for (const c of CLOCKS) expect(passAt(c * 900, c, true, true)).toBeNull();
     for (const k of FW_KEEP_OUT) expect(p.x + PASS_W.dragon + 8 <= k.x0 || p.x - 8 >= k.x1).toBe(true);
   });
 
