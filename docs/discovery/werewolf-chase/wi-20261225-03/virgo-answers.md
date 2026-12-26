@@ -308,3 +308,19 @@ Asked "Is this skeleton with both bodies right?" (`docs/delivery/WI-20261226-01/
 "loop until 100/100 for each sheets" (2026-12-26): every step of the scorecard to 100 measured. The pass marks stay as they are.
 
 "research more if you missing the knowledge or doesn't enough information to design" and "the right hand action doesn't correct natural action" (2026-12-26): the staff hand must look natural in every action.
+
+His scores, round 8 of the scorecard (2026-12-26, his own words):
+
+1. Skeleton: 3/5 - Standard Action / RPG Characters (50–65 bones): adds twist bones (for smooth forearm and calf rotation), extra spine segments, toes, and basic finger joints (thumb + index + grouped middle/ring/pinky)
+2. Base bodies: 4/5
+3. Swappable limbs: 1/5 - 3D Modular Characters (Blender) need Socket / Rigid Attachment (10–16 socket points): empty socket/mount bones parented to main joints: socket_head / socket_face (helmets, masks), socket_shoulder_L / R (pauldrons), socket_hand_L / R (weapons, shields), socket_back (cloaks, wings, quivers), socket_pelvis (tails, belts, mount attachments) + etc; "you have a lot of blur or lost elements on the body"
+4. Face and hair: 4/5 - Standard Action / Third-Person (15–30 blend shapes + 3 bones)
+5. Equipment fit: 2/5 - "woman is ok, but the man has a lot of errors": eliminating clipping: body partitioning, shared skin weights (data transfer), handling different body shapes (morph / shrink-wrap)
+6. Sharpness: 2/5 - "keep your 3D modular character and equipment looking sharp and crisp (without blurry textures, soft mushy edges, or pixelated seams) across both close-up and zoomed-out game cameras": edge sharpness (normals & bevels), texture sharpness (texel density), silhouette & stylized rim definition, engine rendering settings (preventing blur)
+7. Clean edges: 3/5 - clean modular seams (where swappable limbs meet), clean hard edges & silhouettes (topology), clean texture & color boundaries (UVs), clean outlines (if using stylized / cel-shaded lines)
+8. Movement: 3/5 - skeleton movement control points (+4 to 6 IK targets), core animation poses & weight shift (natural motion), in-engine movement blending (avoiding stiff transitions)
+9. Woman or man: 4/5 - shared master skeleton (same bone count), body silhouette & equipment fit (mesh & shape keys), natural movement differences (animation offsets)
+10. Combat poses: 3/5 - the 4-beat combat pose structure, core combat stances (by weapon archetype), making poses readable in action (especially chibi / isometric)
+11. Game size: 5/5
+
+Asked "2.5D or 3D" after his notes of round 8, he chose: "Real 3D, test one character" (2026-12-26): the Aura Seer as a true 3D model, turnable in all directions, with the things of his notes. He was told that it needs a 3D generator he switches on himself, that it may cost money, and that it will look less like his painting at first. This opens again what ADR-017 closed (OPT-2, 3D models rendered to pictures), as a test of one character.
