@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.4919,
+    "value": 0.6196,
     "threshold": [
      0.8,
      1.25
@@ -42,23 +42,23 @@
  "prompts": [
   {
    "file": "N178.rig.svg",
-   "sha256": "91b0e4fbf8e6b56025e0df505c699a8d6ae457b89cda5cd0de683bd6d8543837"
+   "sha256": "54888be4afa9b6f568f9475ff9b0263b02f054fabf63706d2e7affc5374f2eea"
   },
   {
    "file": "N178.anim.json",
-   "sha256": "10315b6ecf0db2531af243fed1c82db91c8e71a64e340da6f3959255e1dc94ed"
+   "sha256": "ddc03449006e21768f1ce89292e6efb4af575cfb441f4dd0d3b17aa23ee0a3d6"
   }
  ],
  "strips": {
-  "idle.webp": "45ff22f975c125da522fb585ba6dbcf03ba7d33227a5e48db89f3a1041fe0401",
-  "idle.png": "9117d3a5e1a154521c7fe9c10db8e23fdc4eaa5de3ad3154e25f398e5121ff07",
-  "run.webp": "ab3f3c32901cd285a5a9815180ec5140c1e52de13f11106d4f63be7da8c59fce",
-  "run.png": "e5b0750f4e718087d8c96854574ac2eb3a95d4d8d90bdcb3728ff994bf72e06e",
-  "victory.webp": "5293eaef3aa8e9fbc40bd5edeaad68c159d26027e3c4a1102f2b43d357142001",
-  "victory.png": "ea8044dde118dd24e14a0c2e8ebf576560cc2c84a3aa5fad6101d8f4f6cb1b8f",
-  "defeat.webp": "672e0d28b5ea32e8e8b41940431a0213134a59c9532961117049209580d891ab",
-  "defeat.png": "5ae75e553e5b1fa87d9de08a7f03a3041dd0bb48fcce9169a7eb2c3b8a1a7c1a",
-  "celebrate.webp": "8e29fe8572fece019a71b597f68b881167af8f34d1a8c942b17a3c0deea686f7"
+  "idle.webp": "0ba8a3d534a995ed81924c3d68a7103e27cf4e7d9af5de79969cfb1f8e29e32d",
+  "idle.png": "3420d7e08ed2426eb2e63f48ced5f4d4294f65c5b1ded7930b6f24f1b93d77e6",
+  "run.webp": "fb015f0a95d9cb2d609692813c53bbb4bfc3619ed134996b717abf59b435cc04",
+  "run.png": "ef76bb8424ebbf0db1f4ea7855ffc2cbf00f0a6403dcafad1fb08138aa81c4b2",
+  "victory.webp": "d47468008f6bd9f0cd9e71b83742fef09e781f30b36c7c9dfe9ea3ba553ec6b0",
+  "victory.png": "32585e7b9d22edabdea22872b3c4076d81363a839202ca4d1633053943a6c86d",
+  "defeat.webp": "fa59fe74a5da20ef4bb4fa32bb8754c26509c0f40f12cffe371a19f13df9d630",
+  "defeat.png": "e19ae95f56ad8a30b954c9378d4462ea88a8d34311181968baa067945a3d3ce4",
+  "celebrate.webp": "83a6d8fbdc4711760c61ee5aeec2927bc0c7dace9bece938a4eb3747ebe51f95"
  },
  "theme": "tet",
  "source_rig_sha256": "37dc36deae5cd5e4116ebd45c8a40d7f72d87bd50e66a012bbc056b8297ed643"
