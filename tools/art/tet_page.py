@@ -131,7 +131,7 @@ def role(rid: str, data: dict, assign: dict, work: Path, sets: Path) -> dict:
         slots.append(s)
     used = {s["c"] for s in slots if "c" in s}
     a = assign[rid]
-    items = {k: v | {"item": v["item"] and NAMES[v["item"]]} for k, v in a["slots"].items()}
+    items = {k: v | {"item": v["item"] and item_name(v["item"], a["style"])} for k, v in a["slots"].items()}
     return {"name": a["name"], "name_vi": tet_matrix.roster()[rid]["name_vi"], "faction": a["faction"], "suite": a["suite"], "style": a["style"],
             "why": a["why"], "mount": a["mount"], "items": items, "outline": worn.options.outline, "slots": slots,
             "rise": float((work / rid / "rise.txt").read_text()), "colours": {s: {k: v for k, v in fit.colours(s).items() if k in used} for s in tet_rig.STYLES},
@@ -149,6 +149,10 @@ def page(roles: dict) -> str:
 
 
 GRASS = (127, 148, 112, 255)
+
+
+def item_name(item: str, style: str) -> str:
+    return "Teal collar" if (item, style) == ("scarlet", "jade") else NAMES[item]  # the jade style draws that collar teal
 
 
 def _wrap(d, text: str, width: int, size: int, lines: int = 3) -> tuple[list[str], int]:
@@ -190,7 +194,7 @@ def board(n: int, data: dict, sets: Path, out: Path) -> Path:
             im.paste(tile.convert("RGB"), (k * (size + 4), 0))
         d.text((4, size + 3), f"{rid} {tet_matrix._name(names[rid])}", fill=(243, 236, 223), font=_font(17))
         if spec:
-            items = [NAMES[i["item"]] for i in spec["slots"].values()]
+            items = [item_name(i["item"], spec["style"]) for i in spec["slots"].values()]
             line = f"{spec['style'].capitalize()}: " + ", ".join(items)
             _fit(d, (4, size + 24), line, w - 8, (194, 182, 204), 14)
             if odd := "; ".join([("Headwear covers more of the head than usual: " if k == "head shapes" else "") + v[1] for k, v in spec.get("may_hide", {}).items()] + ([spec["odd"]] if spec.get("odd") else [])):
@@ -278,6 +282,7 @@ def self_test() -> int:
     note = "Headwear covers more of the head than usual: plain grey hair; its colour still frames the face"
     rows, pt = _wrap(d, note, 510, 14)
     expect("a long gold note is wrapped, whole and inside its card", " ".join(rows) == note and 1 < len(rows) <= 3 and all(d.textlength(r, font=_font(pt)) <= 510 for r in rows))
+    expect("the collar is named by its colour", [item_name("scarlet", s) for s in ("classic", "jade")] == ["Red collar", "Teal collar"])
     expect("the page loads nothing from outside", "http" not in HTML.read_text(encoding="utf-8"))
     f = [np.zeros((64, 64, 4), np.uint8) for _ in range(8)]
     for i, a in enumerate(f):
