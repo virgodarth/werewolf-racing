@@ -1,0 +1,15 @@
+{
+  "ref": "399b8c46",
+  "masks": "none",
+  "takes": 2,
+  "hashes": {
+    "reveal-vi": "ef8d67ee914bd37ec86bb6a9a50d820733f5fb66b4a4f9451ba67f64de427aeb",
+    "banner-vi": "a70ae6544e9c5d159c34ef69a98980294dd5b1935f265ccf4aa4356190a756ee",
+    "panel-vi": "24df5b43fa78b3b9772e344ae5dc46c3efc4d4fef79cc8d7389c1eb623581307",
+    "top10-vi": "1b303b0dfb14c9f98fe9ae431b1fd0aee19d3291c3849ce52851794128075336",
+    "race-page-vi": "ce0b0d55dbd6607030f17f5b1287dcea3c3607a6f8098ea36867e13f56b01ab0",
+    "cancelled-vi": "d6773769b5dc53e1ecb7af6a31daba5714a55cdcf2bf2b219954e6d19cf188a4",
+    "standings-vi": "68cdd1446440fb2c4f338aa17f8024e717a9edd74a9dcca5a1bc8f8b80d981e5",
+    "rules-vi": "826bc438a1d52829ed1196a8d90ed6e05ab5d74b2470cbe234944efbece631ef"
+  }
+}
