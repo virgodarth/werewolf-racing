@@ -405,6 +405,7 @@ class Fitter:
     def sleeves(self, tok="cloth", grow=0.0, to=0.8, cuff="edge", bag=0.0, short=False):
         """Upper arm on arm_*, forearm on fore_*, cuff at the wrist; the hand stays bare. A bag is a wide court sleeve."""
         bag = self.spec["outfit"].get("bag", bag)
+        far = "cloth_sh" if self.spec["outfit"].get("far_plain") else "sash_sh"  # a dark red cuff beside the far hand reads as a painted hand
         for s in ("b", "f"):
             if s in self.spec.get("bare_arm", ""):
                 continue
@@ -420,11 +421,11 @@ class Fitter:
             if bag:
                 self.path("outfit", f"fore_{s}", "sleeve-fore", t, z,
                           f"M{_f(x0-grow)} {_f(y0)} L{_f(x1+grow)} {_f(y0)} L{_f(x1+grow)} {_f(y0+h)} L{_f(x0-bag)} {_f(y0+h+.6)} Z")
-                self.path("outfit", f"fore_{s}", "sleeve-fore", cuff if s == "f" else "sash_sh", z + .2,
+                self.path("outfit", f"fore_{s}", "sleeve-fore", cuff if s == "f" else far, z + .2,
                           f"M{_f(x1+grow)} {_f(y0+h-1.1)} L{_f(x1+grow)} {_f(y0+h)} L{_f(x0-bag)} {_f(y0+h+.6)} L{_f(x0-bag+.4)} {_f(y0+h-.5)} Z")
             else:
                 self.rect("outfit", f"fore_{s}", "sleeve-fore", t, z, x0 - grow, y0, x1 - x0 + 2 * grow, h, rx=float(fo.get("rx") or .8))
-                self.rect("outfit", f"fore_{s}", "sleeve-fore", cuff if s == "f" else "sash_sh", z + .2, x0 - grow, y0 + h - 1.1, x1 - x0 + 2 * grow, 1.1)
+                self.rect("outfit", f"fore_{s}", "sleeve-fore", cuff if s == "f" else far, z + .2, x0 - grow, y0 + h - 1.1, x1 - x0 + 2 * grow, 1.1)
 
     def legs(self, tok="under", grow=0.0, flare=0.0, to=0.9, hem=None):
         for s in ("b", "f"):
@@ -800,9 +801,12 @@ class Fitter:
             if not shapes:
                 raise ValueError(f"{self.rid}: no c-{cls} on {bone}")
             for e in shapes:
-                gone = bone in self.spec.get("replaces", [])  # a mark of a skirt or robe that is replaced moves to the front panel
-                z = self.tz + .35 if bone == "torso" else 55.3 if gone else self.z(e, bone) + .9
-                ET.SubElement(self.group("outfit", "tet_hem_f" if gone else bone, "mark"), e.tag, {k: v for k, v in e.attrib.items() if k != "data-tet-hide"} | {"data-z": _f(z + n * .01)})
+                gone = None
+                if bone in self.spec.get("replaces", []):  # a mark of a skirt or robe that is replaced moves to the panel it lies on
+                    x0, _, x1, _ = box(e)
+                    gone = ("tet_hem_b", 54.3) if x0 + x1 < sum(self.torso_box()[::2]) else ("tet_hem_f", 55.3)
+                z = self.tz + .35 if bone == "torso" else gone[1] if gone else self.z(e, bone) + .9
+                ET.SubElement(self.group("outfit", gone[0] if gone else bone, "mark"), e.tag, {k: v for k, v in e.attrib.items() if k != "data-tet-hide"} | {"data-z": _f(z + n * .01)})
 
     def fit(self) -> "Fitter":
         s = self.spec
@@ -945,9 +949,9 @@ def make_anim(fit: Fitter, rise: float, tmp: Path, seated: bool = False, rig: Pa
             hand_b = bone == "tet_hand" and fit.spec["slots"]["hand"].get("bone") == "fore_b"
             v = (BACK_HAND.get(kind, {}).get(clip) if hand_b else None) or MOVE[kind][clip]
             add = fit.spec.get("seat_turn", {}).get(bone, 0) if seated else 0
-            if bone == "tet_hand":  # `turn`: a held item leans further off a long muzzle, degrees per clip
-                add += fit.spec["slots"]["hand"].get("turn", {}).get(clip, 0)
-            tracks[bone] = {"rotate": track([x + add for x in v], one)}
+            turn = fit.spec["slots"]["hand"].get("turn", {}).get(clip, 0) if bone == "tet_hand" else 0
+            turn = turn if isinstance(turn, list) else [turn] * 8  # `turn`: a held item leans off the face, degrees per clip or per frame
+            tracks[bone] = {"rotate": track([x + add + t for x, t in zip(v, turn)], one)}
             if kind == "silk":  # the wave runs down the ribbon once a loop, at half the rate when it hangs
                 n = [i if clip in ("run", "celebrate", "victory") else i // 2 for i in range(8)]
                 tracks[bone]["swap"] = track([f"w{k}" for k in n], one)
