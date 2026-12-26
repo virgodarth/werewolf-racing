@@ -5,7 +5,7 @@ import type { Theme } from '../styles/themes';
 import { burstDots, burstStage, OPEN } from './burst';
 import type { View } from './camera';
 import { settingAt } from './journey';
-import { keptOut } from './market';
+import { FW_KEEP_OUT } from './market';
 
 const W = 1280;
 const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
@@ -21,7 +21,7 @@ export interface SkyBurst {
   ring: boolean;
   alpha: number;
 }
-const RISE = { top: 50, bottom: 98, rMin: 20, rMax: 24, cycle: 4000, cell: 448, lastCell: 336 } as const;
+const RISE = { top: 50, bottom: 98, rMin: 20, rMax: 24, cycle: 2400 } as const;
 const burst = (x: number, y: number, r: number, pair: number, s: number | null): SkyBurst | null => {
   const at = s === null ? OPEN : burstStage(s);
   return at && { x, y: y + at.fall, r, pair, ring: at.scale < 1, alpha: at.alpha };
@@ -29,26 +29,70 @@ const burst = (x: number, y: number, r: number, pair: number, s: number | null):
 /** Under still: fixed on the stage, clear of the FinalStretch panel and Top 10. */
 const STILL: readonly SkyBurst[] = ([[60, 74, 24], [850, 74, 24], [990, 73, 22]] as const).map(([x, y, r], i) => burst(x, y, r, i, null)!);
 
+/** The open sky left of the FinalStretch panel and between it and Top 10, for a burst's centre at the widest radius. */
+const FREE = [
+  { lo: -RISE.rMax, hi: FW_KEEP_OUT[0].x0 - 8 - RISE.rMax },
+  { lo: FW_KEEP_OUT[0].x1 + 8 + RISE.rMax, hi: FW_KEEP_OUT[1].x0 - 8 - RISE.rMax },
+] as const;
 /**
- * FR-312: bursts on cells every 448 px of the far layer (parallax 0.25), so at most 3 show; every 336 px in the last
- * setting, at most 4. Each has its own phase in a 4 s cycle, and shows only 8 px clear of the panel and Top 10. The race
- * cut steps: 4 leaves one, 6 none.
+ * Four launch places, in the order the cut steps keep them: the part of the open sky and the px of it where a burst
+ * begins, wide enough apart for two in one part, and when in the cycle. The fourth is the last setting's.
  */
-export function raceBursts(view: View, scroll: number, phaseMs: number, still: boolean, theme: Theme): readonly SkyBurst[] {
-  const most = theme.suiteCut >= 6 ? 0 : theme.suiteCut >= 4 ? 1 : 4;
-  if (still || most === 0) return STILL.slice(0, most);
-  const cell = settingAt(view.center) === 4 ? RISE.lastCell : RISE.cell;
-  const first = cell / 2 - scroll * 0.25;
-  const out: SkyBurst[] = [];
-  for (let k = Math.ceil((-RISE.rMax - first) / cell); first + k * cell < W + RISE.rMax && out.length < most; k++) {
-    const h = hash(k, 285);
-    const r = RISE.rMin + (h % (RISE.rMax - RISE.rMin + 1));
-    const y = RISE.top + r + ((h >>> 5) % (RISE.bottom - RISE.top - 2 * r + 1));
-    const x = first + k * cell;
-    const b = keptOut(x, y, r) ? null : burst(x, y, r, mod(k, 3), mod(phaseMs + ((h >>> 11) % RISE.cycle), RISE.cycle) / 1000);
-    if (b) out.push(b);
+const PLACES = [
+  { free: 1, from: 885, to: 905, at: 800 },
+  { free: 0, from: 320, to: 459, at: 1600 },
+  { free: 0, from: 110, to: 230, at: 0 },
+  { free: 1, from: 1000, to: 1021, at: 2000 },
+] as const;
+const RING_MS = 300;
+
+/**
+ * FR-312: each place launches a burst every 2.4 s for its 1.8 s life, so 2 or 3 show at a time, 3 or 4 in the last
+ * setting, never more than 2 starts in a second near each other. A burst drifts with the far layer (parallax 0.25) and
+ * stops at the edge of its open sky, 8 px clear of the panels. It always plays from its ring to its end: a change of
+ * setting or of the tint only decides about the next launch. The race cut steps: 4 leaves one place, 6 none.
+ */
+export class RaceShow {
+  private readonly slots = PLACES.map(() => ({ n: NaN, start: 0, x: 0, scroll: 0, y: 0, r: 0, pair: 0, open: false }));
+
+  step(view: View, scroll: number, phaseMs: number, still: boolean, theme: Theme): readonly SkyBurst[] {
+    const most = theme.suiteCut >= 6 ? 0 : theme.suiteCut >= 4 ? 1 : 4;
+    if (still) {
+      this.reset();
+      return STILL.slice(0, most);
+    }
+    const out: SkyBurst[] = [];
+    this.slots.forEach((s, i) => {
+      const p = PLACES[i]!;
+      const n = Math.floor((phaseMs - p.at) / RISE.cycle);
+      if (n !== s.n) {
+        s.n = n;
+        s.start = p.at + n * RISE.cycle;
+        // a launch missed by more than the ring waits for the next one
+        s.open = phaseMs - s.start < RING_MS && i < most && (i < 3 || settingAt(view.center) === 4);
+        const h = hash(n, 285 + i);
+        s.r = RISE.rMin + (h % (RISE.rMax - RISE.rMin + 1));
+        s.y = RISE.top + s.r + ((h >>> 5) % (RISE.bottom - RISE.top - 2 * s.r + 1));
+        s.x = p.from + ((h >>> 11) % (p.to - p.from + 1));
+        s.scroll = scroll;
+        s.pair = mod(n + i, 3);
+      }
+      if (!s.open) return;
+      const { lo, hi } = FREE[p.free];
+      const x = Math.max(lo, Math.min(hi, s.x - (scroll - s.scroll) * 0.25));
+      const b = burst(x, s.y, s.r, s.pair, (phaseMs - s.start) / 1000);
+      if (b) out.push(b);
+    });
+    return out;
   }
-  return out;
+
+  /** While something else holds the sky: the next launch starts afresh. */
+  reset(): void {
+    for (const s of this.slots) {
+      s.n = NaN;
+      s.open = false;
+    }
+  }
 }
 
 export const FINALE_MS = 4000;

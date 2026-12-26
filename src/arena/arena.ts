@@ -18,7 +18,7 @@ import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { nightTrack, SkyTint, tintTarget, wash, FULL, type Wash } from './sky';
-import { burstFrame, finaleAt, FRAMES as SHEET_FRAMES, GLOW_FRAME, glowAlpha, paintSheet, pieceFrame, raceBursts, SHEET } from './sky-show';
+import { burstFrame, finaleAt, FRAMES as SHEET_FRAMES, GLOW_FRAME, glowAlpha, paintSheet, pieceFrame, RaceShow, SHEET } from './sky-show';
 import { passAt, passItems } from './passes';
 import { propBox, propsInView, type Prop } from './props';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
@@ -561,13 +561,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const pool = stamps.get(kind);
     for (let i = from; pool && i < pool.length; i++) pool[i]!.setVisible(false);
   };
+  const raceShow = new RaceShow();
   /** FR-312 to FR-314: the suite's fireworks over image layers, the finale's pieces everywhere; `lamps`: the lanterns drawn. */
   const drawShow = (view: View, scroll: number, phaseMs: number, stillShow: boolean, race: RaceClock, finishX: number, lamps: readonly { x: number; y: number }[]) => {
     if (theme.suite) sheetOf();
     // Verification's still and the screens after it have no finale: a skip or a quick finish cuts it
     const since = suiteOn(theme, 'finale') && theme.suite && still === null && !LABEL_GONE.has(flow) ? race.sinceFirstFinish : null;
     const finale = since === null ? null : finaleAt(since, stillShow, finishX, theme.suiteCut);
-    const bursts = !layeredView ? [] : finale ? finale.bursts : theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0) ? raceBursts(view, scroll, phaseMs, stillShow, theme) : [];
+    const racing = layeredView && !finale && !!theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0);
+    if (!racing) raceShow.reset();
+    const bursts = racing ? raceShow.step(view, scroll, phaseMs, stillShow, theme) : layeredView && finale ? finale.bursts : [];
     bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), Math.round(b.x), Math.round(b.y), b.alpha));
     unstamp('bursts', bursts.length);
     let n = 0;

@@ -259,7 +259,7 @@ export const FW_KEEP_OUT = [
   { x0: 1053, y0: 56, x1: 1269, y1: 300 },
 ] as const;
 /** Whether a circle comes within 8 px of one of those boxes. */
-export const keptOut = (x: number, y: number, r: number): boolean =>
+const keptOut = (x: number, y: number, r: number): boolean =>
   FW_KEEP_OUT.some((b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r + FW.gap);
 export interface Firework {
   x: number;
