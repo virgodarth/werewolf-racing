@@ -104,7 +104,7 @@
 },
 "height": 456,
 "bottom": 550,
-"head_x": 319.5
+"head_x": 319.0
 },
 "run1-S": {
 "ground": [
@@ -129,7 +129,7 @@
 },
 "height": 445,
 "bottom": 579,
-"head_x": 319.9
+"head_x": 320.0
 },
 "run2-S": {
 "ground": [
@@ -154,7 +154,7 @@
 },
 "height": 427,
 "bottom": 549,
-"head_x": 323.1
+"head_x": 323.0
 },
 "run3-S": {
 "ground": [
@@ -179,7 +179,7 @@
 },
 "height": 395,
 "bottom": 515,
-"head_x": 324.8
+"head_x": 325.0
 },
 "run4-S": {
 "ground": [
@@ -204,7 +204,7 @@
 },
 "height": 416,
 "bottom": 534,
-"head_x": 323.2
+"head_x": 323.0
 },
 "run5-S": {
 "ground": [
@@ -229,7 +229,7 @@
 },
 "height": 445,
 "bottom": 579,
-"head_x": 319.5
+"head_x": 319.0
 },
 "run6-S": {
 "ground": [
@@ -254,7 +254,7 @@
 },
 "height": 427,
 "bottom": 549,
-"head_x": 315.7
+"head_x": 316.0
 },
 "run7-S": {
 "ground": [
@@ -279,7 +279,7 @@
 },
 "height": 395,
 "bottom": 515,
-"head_x": 313.9
+"head_x": 314.0
 },
 "run8-S": {
 "ground": [
@@ -304,7 +304,7 @@
 },
 "height": 416,
 "bottom": 534,
-"head_x": 315.7
+"head_x": 316.0
 },
 "walk1-S": {
 "ground": [
@@ -329,7 +329,7 @@
 },
 "height": 470,
 "bottom": 573,
-"head_x": 319.6
+"head_x": 320.0
 },
 "walk2-S": {
 "ground": [
@@ -354,7 +354,7 @@
 },
 "height": 461,
 "bottom": 559,
-"head_x": 320.2
+"head_x": 320.0
 },
 "walk3-S": {
 "ground": [
@@ -379,7 +379,7 @@
 },
 "height": 450,
 "bottom": 544,
-"head_x": 320.4
+"head_x": 320.0
 },
 "walk4-S": {
 "ground": [
@@ -404,7 +404,7 @@
 },
 "height": 465,
 "bottom": 559,
-"head_x": 320.1
+"head_x": 320.0
 },
 "walk5-S": {
 "ground": [
@@ -429,7 +429,7 @@
 },
 "height": 470,
 "bottom": 573,
-"head_x": 319.5
+"head_x": 320.0
 },
 "walk6-S": {
 "ground": [
@@ -454,7 +454,7 @@
 },
 "height": 461,
 "bottom": 559,
-"head_x": 318.8
+"head_x": 319.0
 },
 "walk7-S": {
 "ground": [
@@ -479,7 +479,7 @@
 },
 "height": 450,
 "bottom": 544,
-"head_x": 318.5
+"head_x": 318.0
 },
 "walk8-S": {
 "ground": [
@@ -529,7 +529,7 @@
 },
 "height": 456,
 "bottom": 550,
-"head_x": 319.5
+"head_x": 319.0
 },
 "idle2-S": {
 "ground": [
@@ -579,7 +579,7 @@
 },
 "height": 456,
 "bottom": 550,
-"head_x": 319.5
+"head_x": 319.0
 },
 "idle4-S": {
 "ground": [
@@ -604,7 +604,7 @@
 },
 "height": 444,
 "bottom": 550,
-"head_x": 319.4
+"head_x": 319.0
 },
 "cast1-S": {
 "ground": [
@@ -629,7 +629,7 @@
 },
 "height": 411,
 "bottom": 550,
-"head_x": 319.1
+"head_x": 320.0
 },
 "cast2-S": {
 "ground": [
@@ -654,7 +654,7 @@
 },
 "height": 450,
 "bottom": 550,
-"head_x": 319.5
+"head_x": 320.0
 },
 "cast3-S": {
 "ground": [
@@ -679,7 +679,7 @@
 },
 "height": 471,
 "bottom": 550,
-"head_x": 316.9
+"head_x": 319.0
 },
 "cast4-S": {
 "ground": [
@@ -704,7 +704,7 @@
 },
 "height": 467,
 "bottom": 550,
-"head_x": 318.6
+"head_x": 320.0
 },
 "stand1-SE": {
 "ground": [
@@ -811,7 +811,7 @@
 },
 "height": 468,
 "bottom": 566,
-"head_x": 307.9
+"head_x": 305.0
 },
 "run1-SE": {
 "ground": [
@@ -836,7 +836,7 @@
 },
 "height": 424,
 "bottom": 554,
-"head_x": 336.1
+"head_x": 336.0
 },
 "run2-SE": {
 "ground": [
@@ -861,7 +861,7 @@
 },
 "height": 417,
 "bottom": 533,
-"head_x": 338.3
+"head_x": 338.0
 },
 "run3-SE": {
 "ground": [
@@ -886,7 +886,7 @@
 },
 "height": 397,
 "bottom": 511,
-"head_x": 339.1
+"head_x": 339.0
 },
 "run4-SE": {
 "ground": [
@@ -911,7 +911,7 @@
 },
 "height": 429,
 "bottom": 542,
-"head_x": 338.6
+"head_x": 338.0
 },
 "run5-SE": {
 "ground": [
@@ -936,7 +936,7 @@
 },
 "height": 448,
 "bottom": 578,
-"head_x": 336.8
+"head_x": 336.0
 },
 "run6-SE": {
 "ground": [
@@ -961,7 +961,7 @@
 },
 "height": 437,
 "bottom": 557,
-"head_x": 334.0
+"head_x": 333.0
 },
 "run7-SE": {
 "ground": [
@@ -986,7 +986,7 @@
 },
 "height": 413,
 "bottom": 532,
-"head_x": 332.3
+"head_x": 332.0
 },
 "run8-SE": {
 "ground": [
@@ -1011,7 +1011,7 @@
 },
 "height": 404,
 "bottom": 520,
-"head_x": 333.2
+"head_x": 333.0
 },
 "walk1-SE": {
 "ground": [
@@ -1036,7 +1036,7 @@
 },
 "height": 444,
 "bottom": 549,
-"head_x": 310.6
+"head_x": 309.0
 },
 "walk2-SE": {
 "ground": [
@@ -1061,7 +1061,7 @@
 },
 "height": 440,
 "bottom": 540,
-"head_x": 310.8
+"head_x": 310.0
 },
 "walk3-SE": {
 "ground": [
@@ -1086,7 +1086,7 @@
 },
 "height": 434,
 "bottom": 530,
-"head_x": 310.8
+"head_x": 310.0
 },
 "walk4-SE": {
 "ground": [
@@ -1111,7 +1111,7 @@
 },
 "height": 466,
 "bottom": 562,
-"head_x": 311.9
+"head_x": 310.0
 },
 "walk5-SE": {
 "ground": [
@@ -1136,7 +1136,7 @@
 },
 "height": 468,
 "bottom": 573,
-"head_x": 311.8
+"head_x": 309.0
 },
 "walk6-SE": {
 "ground": [
@@ -1161,7 +1161,7 @@
 },
 "height": 464,
 "bottom": 565,
-"head_x": 311.1
+"head_x": 309.0
 },
 "walk7-SE": {
 "ground": [
@@ -1186,7 +1186,7 @@
 },
 "height": 457,
 "bottom": 554,
-"head_x": 310.6
+"head_x": 309.0
 },
 "walk8-SE": {
 "ground": [
@@ -1211,7 +1211,7 @@
 },
 "height": 443,
 "bottom": 540,
-"head_x": 310.2
+"head_x": 309.0
 },
 "idle1-SE": {
 "ground": [
@@ -1236,7 +1236,7 @@
 },
 "height": 468,
 "bottom": 566,
-"head_x": 307.9
+"head_x": 305.0
 },
 "idle2-SE": {
 "ground": [
@@ -1261,7 +1261,7 @@
 },
 "height": 473,
 "bottom": 566,
-"head_x": 296.6
+"head_x": 293.0
 },
 "idle3-SE": {
 "ground": [
@@ -1286,7 +1286,7 @@
 },
 "height": 468,
 "bottom": 566,
-"head_x": 307.9
+"head_x": 305.0
 },
 "idle4-SE": {
 "ground": [
@@ -1311,7 +1311,7 @@
 },
 "height": 460,
 "bottom": 566,
-"head_x": 320.3
+"head_x": 319.0
 },
 "cast1-SE": {
 "ground": [
@@ -1336,7 +1336,7 @@
 },
 "height": 432,
 "bottom": 565,
-"head_x": 341.6
+"head_x": 342.0
 },
 "cast2-SE": {
 "ground": [
@@ -1361,7 +1361,7 @@
 },
 "height": 463,
 "bottom": 566,
-"head_x": 313.4
+"head_x": 310.0
 },
 "cast3-SE": {
 "ground": [
@@ -1386,7 +1386,7 @@
 },
 "height": 475,
 "bottom": 566,
-"head_x": 281.3
+"head_x": 274.0
 },
 "cast4-SE": {
 "ground": [
@@ -1411,7 +1411,7 @@
 },
 "height": 473,
 "bottom": 566,
-"head_x": 289.1
+"head_x": 283.5
 },
 "stand1-E": {
 "ground": [
@@ -1518,7 +1518,7 @@
 },
 "height": 459,
 "bottom": 566,
-"head_x": 301.2
+"head_x": 299.0
 },
 "run1-E": {
 "ground": [
@@ -1543,7 +1543,7 @@
 },
 "height": 399,
 "bottom": 520,
-"head_x": 342.6
+"head_x": 342.0
 },
 "run2-E": {
 "ground": [
@@ -1568,7 +1568,7 @@
 },
 "height": 413,
 "bottom": 520,
-"head_x": 342.7
+"head_x": 342.0
 },
 "run3-E": {
 "ground": [
@@ -1593,7 +1593,7 @@
 },
 "height": 416,
 "bottom": 521,
-"head_x": 342.7
+"head_x": 342.0
 },
 "run4-E": {
 "ground": [
@@ -1618,7 +1618,7 @@
 },
 "height": 436,
 "bottom": 540,
-"head_x": 343.2
+"head_x": 342.0
 },
 "run5-E": {
 "ground": [
@@ -1643,7 +1643,7 @@
 },
 "height": 432,
 "bottom": 553,
-"head_x": 345.4
+"head_x": 342.0
 },
 "run6-E": {
 "ground": [
@@ -1668,7 +1668,7 @@
 },
 "height": 442,
 "bottom": 554,
-"head_x": 344.6
+"head_x": 342.0
 },
 "run7-E": {
 "ground": [
@@ -1693,7 +1693,7 @@
 },
 "height": 439,
 "bottom": 551,
-"head_x": 342.5
+"head_x": 342.0
 },
 "run8-E": {
 "ground": [
@@ -1718,7 +1718,7 @@
 },
 "height": 425,
 "bottom": 534,
-"head_x": 342.3
+"head_x": 342.0
 },
 "walk1-E": {
 "ground": [
@@ -1743,7 +1743,7 @@
 },
 "height": 440,
 "bottom": 552,
-"head_x": 306.0
+"head_x": 305.0
 },
 "walk2-E": {
 "ground": [
@@ -1768,7 +1768,7 @@
 },
 "height": 428,
 "bottom": 535,
-"head_x": 305.9
+"head_x": 305.0
 },
 "walk3-E": {
 "ground": [
@@ -1793,7 +1793,7 @@
 },
 "height": 443,
 "bottom": 545,
-"head_x": 306.1
+"head_x": 305.0
 },
 "walk4-E": {
 "ground": [
@@ -1818,7 +1818,7 @@
 },
 "height": 445,
 "bottom": 548,
-"head_x": 306.2
+"head_x": 305.0
 },
 "walk5-E": {
 "ground": [
@@ -1843,7 +1843,7 @@
 },
 "height": 439,
 "bottom": 551,
-"head_x": 306.1
+"head_x": 305.0
 },
 "walk6-E": {
 "ground": [
@@ -1868,7 +1868,7 @@
 },
 "height": 448,
 "bottom": 555,
-"head_x": 306.1
+"head_x": 305.0
 },
 "walk7-E": {
 "ground": [
@@ -1893,7 +1893,7 @@
 },
 "height": 450,
 "bottom": 554,
-"head_x": 306.2
+"head_x": 305.0
 },
 "walk8-E": {
 "ground": [
@@ -1918,7 +1918,7 @@
 },
 "height": 450,
 "bottom": 553,
-"head_x": 306.2
+"head_x": 305.0
 },
 "idle1-E": {
 "ground": [
@@ -1943,7 +1943,7 @@
 },
 "height": 459,
 "bottom": 566,
-"head_x": 301.2
+"head_x": 299.0
 },
 "idle2-E": {
 "ground": [
@@ -1968,7 +1968,7 @@
 },
 "height": 456,
 "bottom": 566,
-"head_x": 288.0
+"head_x": 282.0
 },
 "idle3-E": {
 "ground": [
@@ -1993,7 +1993,7 @@
 },
 "height": 459,
 "bottom": 566,
-"head_x": 301.2
+"head_x": 299.0
 },
 "idle4-E": {
 "ground": [
@@ -2018,7 +2018,7 @@
 },
 "height": 459,
 "bottom": 566,
-"head_x": 318.4
+"head_x": 318.0
 },
 "cast1-E": {
 "ground": [
@@ -2043,7 +2043,7 @@
 },
 "height": 446,
 "bottom": 566,
-"head_x": 350.9
+"head_x": 350.0
 },
 "cast2-E": {
 "ground": [
@@ -2068,7 +2068,7 @@
 },
 "height": 457,
 "bottom": 566,
-"head_x": 314.5
+"head_x": 309.0
 },
 "cast3-E": {
 "ground": [
@@ -2093,7 +2093,7 @@
 },
 "height": 451,
 "bottom": 566,
-"head_x": 264.9
+"head_x": 260.0
 },
 "cast4-E": {
 "ground": [
@@ -2118,7 +2118,7 @@
 },
 "height": 451,
 "bottom": 566,
-"head_x": 278.4
+"head_x": 273.0
 },
 "stand1-NE": {
 "ground": [
@@ -2225,7 +2225,7 @@
 },
 "height": 440,
 "bottom": 557,
-"head_x": 304.5
+"head_x": 304.0
 },
 "run1-NE": {
 "ground": [
@@ -2250,7 +2250,7 @@
 },
 "height": 440,
 "bottom": 553,
-"head_x": 334.3
+"head_x": 335.0
 },
 "run2-NE": {
 "ground": [
@@ -2275,7 +2275,7 @@
 },
 "height": 422,
 "bottom": 522,
-"head_x": 332.5
+"head_x": 332.0
 },
 "run3-NE": {
 "ground": [
@@ -2300,7 +2300,7 @@
 },
 "height": 443,
 "bottom": 541,
-"head_x": 331.2
+"head_x": 331.0
 },
 "run4-NE": {
 "ground": [
@@ -2325,7 +2325,7 @@
 },
 "height": 449,
 "bottom": 546,
-"head_x": 332.2
+"head_x": 332.0
 },
 "run5-NE": {
 "ground": [
@@ -2350,7 +2350,7 @@
 },
 "height": 417,
 "bottom": 530,
-"head_x": 335.2
+"head_x": 335.0
 },
 "run6-NE": {
 "ground": [
@@ -2375,7 +2375,7 @@
 },
 "height": 442,
 "bottom": 545,
-"head_x": 336.7
+"head_x": 338.0
 },
 "run7-NE": {
 "ground": [
@@ -2400,7 +2400,7 @@
 },
 "height": 458,
 "bottom": 561,
-"head_x": 337.4
+"head_x": 339.0
 },
 "run8-NE": {
 "ground": [
@@ -2425,7 +2425,7 @@
 },
 "height": 465,
 "bottom": 565,
-"head_x": 335.6
+"head_x": 338.0
 },
 "walk1-NE": {
 "ground": [
@@ -2450,7 +2450,7 @@
 },
 "height": 456,
 "bottom": 575,
-"head_x": 309.2
+"head_x": 309.0
 },
 "walk2-NE": {
 "ground": [
@@ -2475,7 +2475,7 @@
 },
 "height": 451,
 "bottom": 565,
-"head_x": 308.8
+"head_x": 308.0
 },
 "walk3-NE": {
 "ground": [
@@ -2500,7 +2500,7 @@
 },
 "height": 446,
 "bottom": 556,
-"head_x": 308.7
+"head_x": 308.0
 },
 "walk4-NE": {
 "ground": [
@@ -2525,7 +2525,7 @@
 },
 "height": 428,
 "bottom": 538,
-"head_x": 309.0
+"head_x": 308.0
 },
 "walk5-NE": {
 "ground": [
@@ -2550,7 +2550,7 @@
 },
 "height": 433,
 "bottom": 552,
-"head_x": 309.4
+"head_x": 309.0
 },
 "walk6-NE": {
 "ground": [
@@ -2575,7 +2575,7 @@
 },
 "height": 427,
 "bottom": 542,
-"head_x": 309.8
+"head_x": 309.0
 },
 "walk7-NE": {
 "ground": [
@@ -2600,7 +2600,7 @@
 },
 "height": 439,
 "bottom": 550,
-"head_x": 310.0
+"head_x": 309.0
 },
 "walk8-NE": {
 "ground": [
@@ -2625,7 +2625,7 @@
 },
 "height": 449,
 "bottom": 560,
-"head_x": 309.6
+"head_x": 309.0
 },
 "idle1-NE": {
 "ground": [
@@ -2650,7 +2650,7 @@
 },
 "height": 440,
 "bottom": 557,
-"head_x": 304.5
+"head_x": 304.0
 },
 "idle2-NE": {
 "ground": [
@@ -2675,7 +2675,7 @@
 },
 "height": 430,
 "bottom": 557,
-"head_x": 293.0
+"head_x": 292.0
 },
 "idle3-NE": {
 "ground": [
@@ -2700,7 +2700,7 @@
 },
 "height": 440,
 "bottom": 557,
-"head_x": 304.5
+"head_x": 304.0
 },
 "idle4-NE": {
 "ground": [
@@ -2725,7 +2725,7 @@
 },
 "height": 448,
 "bottom": 557,
-"head_x": 317.2
+"head_x": 318.0
 },
 "cast1-NE": {
 "ground": [
@@ -2750,7 +2750,7 @@
 },
 "height": 449,
 "bottom": 556,
-"head_x": 338.6
+"head_x": 341.0
 },
 "cast2-NE": {
 "ground": [
@@ -2775,7 +2775,7 @@
 },
 "height": 441,
 "bottom": 557,
-"head_x": 309.5
+"head_x": 309.0
 },
 "cast3-NE": {
 "ground": [
@@ -2800,7 +2800,7 @@
 },
 "height": 422,
 "bottom": 557,
-"head_x": 280.2
+"head_x": 271.0
 },
 "cast4-NE": {
 "ground": [
@@ -2825,7 +2825,7 @@
 },
 "height": 419,
 "bottom": 557,
-"head_x": 288.2
+"head_x": 281.0
 },
 "stand1-N": {
 "ground": [
@@ -2932,7 +2932,7 @@
 },
 "height": 416,
 "bottom": 537,
-"head_x": 325.1
+"head_x": 319.0
 },
 "run1-N": {
 "ground": [
@@ -2957,7 +2957,7 @@
 },
 "height": 457,
 "bottom": 567,
-"head_x": 321.5
+"head_x": 320.0
 },
 "run2-N": {
 "ground": [
@@ -2982,7 +2982,7 @@
 },
 "height": 435,
 "bottom": 533,
-"head_x": 316.6
+"head_x": 316.0
 },
 "run3-N": {
 "ground": [
@@ -3007,7 +3007,7 @@
 },
 "height": 461,
 "bottom": 558,
-"head_x": 316.0
+"head_x": 314.0
 },
 "run4-N": {
 "ground": [
@@ -3032,7 +3032,7 @@
 },
 "height": 475,
 "bottom": 570,
-"head_x": 317.8
+"head_x": 316.0
 },
 "run5-N": {
 "ground": [
@@ -3057,7 +3057,7 @@
 },
 "height": 457,
 "bottom": 567,
-"head_x": 321.1
+"head_x": 319.0
 },
 "run6-N": {
 "ground": [
@@ -3082,7 +3082,7 @@
 },
 "height": 435,
 "bottom": 533,
-"head_x": 324.1
+"head_x": 323.0
 },
 "run7-N": {
 "ground": [
@@ -3107,7 +3107,7 @@
 },
 "height": 461,
 "bottom": 558,
-"head_x": 326.6
+"head_x": 325.0
 },
 "run8-N": {
 "ground": [
@@ -3132,7 +3132,7 @@
 },
 "height": 475,
 "bottom": 570,
-"head_x": 325.3
+"head_x": 323.0
 },
 "walk1-N": {
 "ground": [
@@ -3157,7 +3157,7 @@
 },
 "height": 454,
 "bottom": 576,
-"head_x": 321.8
+"head_x": 320.0
 },
 "walk2-N": {
 "ground": [
@@ -3182,7 +3182,7 @@
 },
 "height": 450,
 "bottom": 567,
-"head_x": 320.4
+"head_x": 319.0
 },
 "walk3-N": {
 "ground": [
@@ -3207,7 +3207,7 @@
 },
 "height": 438,
 "bottom": 551,
-"head_x": 322.5
+"head_x": 319.0
 },
 "walk4-N": {
 "ground": [
@@ -3232,7 +3232,7 @@
 },
 "height": 443,
 "bottom": 556,
-"head_x": 319.9
+"head_x": 319.0
 },
 "walk5-N": {
 "ground": [
@@ -3257,7 +3257,7 @@
 },
 "height": 454,
 "bottom": 576,
-"head_x": 321.5
+"head_x": 320.0
 },
 "walk6-N": {
 "ground": [
@@ -3282,7 +3282,7 @@
 },
 "height": 450,
 "bottom": 567,
-"head_x": 322.3
+"head_x": 320.0
 },
 "walk7-N": {
 "ground": [
@@ -3307,7 +3307,7 @@
 },
 "height": 438,
 "bottom": 551,
-"head_x": 322.3
+"head_x": 321.0
 },
 "walk8-N": {
 "ground": [
@@ -3332,7 +3332,7 @@
 },
 "height": 443,
 "bottom": 556,
-"head_x": 322.1
+"head_x": 320.0
 },
 "idle1-N": {
 "ground": [
@@ -3357,7 +3357,7 @@
 },
 "height": 416,
 "bottom": 537,
-"head_x": 325.1
+"head_x": 319.0
 },
 "idle2-N": {
 "ground": [
@@ -3382,7 +3382,7 @@
 },
 "height": 403,
 "bottom": 537,
-"head_x": 330.3
+"head_x": 320.0
 },
 "idle3-N": {
 "ground": [
@@ -3407,7 +3407,7 @@
 },
 "height": 416,
 "bottom": 537,
-"head_x": 325.1
+"head_x": 319.0
 },
 "idle4-N": {
 "ground": [
@@ -3432,7 +3432,7 @@
 },
 "height": 428,
 "bottom": 538,
-"head_x": 319.7
+"head_x": 320.0
 },
 "cast1-N": {
 "ground": [
@@ -3457,7 +3457,7 @@
 },
 "height": 436,
 "bottom": 538,
-"head_x": 319.5
+"head_x": 320.0
 },
 "cast2-N": {
 "ground": [
@@ -3482,7 +3482,7 @@
 },
 "height": 419,
 "bottom": 538,
-"head_x": 314.5
+"head_x": 320.0
 },
 "cast3-N": {
 "ground": [
@@ -3507,7 +3507,7 @@
 },
 "height": 378,
 "bottom": 538,
-"head_x": 312.1
+"head_x": 316.0
 },
 "cast4-N": {
 "ground": [
@@ -3532,7 +3532,7 @@
 },
 "height": 390,
 "bottom": 537,
-"head_x": 327.0
+"head_x": 330.0
 },
 "stand1-NW": {
 "ground": [
@@ -3639,7 +3639,7 @@
 },
 "height": 440,
 "bottom": 557,
-"head_x": 333.9
+"head_x": 335.0
 },
 "stand1-W": {
 "ground": [
@@ -3746,7 +3746,7 @@
 },
 "height": 459,
 "bottom": 566,
-"head_x": 330.9
+"head_x": 339.0
 },
 "stand1-SW": {
 "ground": [
@@ -3853,6 +3853,6 @@
 },
 "height": 468,
 "bottom": 566,
-"head_x": 329.4
+"head_x": 334.0
 }
 }

@@ -48,8 +48,8 @@ def names(sheet: str) -> list[tuple[str, int, str]]:
 
 def head_x(alpha: np.ndarray, box: tuple[int, int, int, int]) -> float:
     x0, y0, x1, y1 = box
-    band = alpha[y0:y0 + max(2, round((y1 - y0) * .38)), x0:x1] > 127
-    return x0 + float(np.nonzero(band)[1].mean())
+    band = alpha[y0:y0 + max(2, round((y1 - y0) * .28)), x0:x1] > 127
+    return x0 + float(np.median(np.nonzero(band)[1]))  # the median: a raised fist beside the head must not pull it
 
 
 def cut(im: Image.Image, sheet: str, size: float = 1, smoke: bool = False) -> tuple[dict[str, list[Image.Image]], list[str]]:
