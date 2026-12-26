@@ -151,6 +151,11 @@ def key_out(a: np.ndarray, smoke: bool = False) -> tuple[np.ndarray, np.ndarray]
     spill = np.where(band, (np.minimum(colour[..., 0], colour[..., 2]) - colour[..., 1] - own - 6).clip(0), 0)
     colour[..., 0] -= spill
     colour[..., 2] -= spill
+    if smoke:  # nothing pink of its own: what still leans to magenta is background shut in between hair and cloth
+        left = np.minimum(colour[..., 0], colour[..., 2]) - colour[..., 1]
+        left = np.where(left > 14, left, 0)
+        colour[..., 0] -= left
+        colour[..., 2] -= left
     return np.dstack([colour.clip(0, 255), alpha * 255]), bg
 
 

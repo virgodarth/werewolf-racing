@@ -1,0 +1,6 @@
+{
+ "smoke": true,
+ "order": [5, 6, 7, 8, 5, 6, 7, 8],
+ "air": [0, 0, 0, 0, 0, 0, 0, 10],
+ "why": "draft: land (5), feet pass (6), push off (7), stretch (8), twice a cycle; 1 to 4 repeat 8. N180-8-figures.png and N180-run-8.png are Virgo's N180.webp moved into rows of 4: his 'NE' looks SE, his 'W' and 'NW' look NE, W and NW are E and NE mirrored, the run is enlarged 1.28 times"
+}
