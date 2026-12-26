@@ -76,12 +76,30 @@ export interface ArenaHandle {
   showStill(positions: readonly number[] | null): void;
   /** WI-20261223-02 A-790, FR-280: the still-scenery toggle; every animation of a theme with ornaments takes its still state from the next frame. */
   setStill(on: boolean): void;
+  /** WI-20261224-01 FR-311: the host's Đua đêm option; the arena follows it only while the theme's `nightRace` part is on. */
+  setNight(on: boolean): void;
   /** WI-20261222-01 FR-175: drops the strip textures and draws the scenery with this theme from the next frame. */
   setTheme(theme: Theme): void;
   /** WI-20261223-02 FR-232: after a successful Try again, drops the strip textures so the theme's strips replace the normal ones. */
   resetArt(): void;
   readonly controlsSlot: HTMLElement;
   destroy(): void;
+}
+
+/** WI-20261224-01, harness only: the drawn tints, fireworks, sky pass, props and petals of the last frame. */
+export interface SuiteTrace {
+  /** The far layer's drawn dusk alpha, 0 to 0.4. */
+  dusk: number;
+  /** The drawn night weight, 0 to 1. */
+  night: number;
+  /** Race and finale bursts drawn. */
+  bursts: number;
+  /** Ms since the finale began while it shows, else null. */
+  finaleMs: number | null;
+  pass: { kind: 'dragon' | 'skyLanterns' | 'kites'; x: number } | null;
+  /** Every prop in view: its anchor list, its kind and its box in stage px. */
+  props: { list: 'stall' | 'decor' | 'nearProp' | 'drum'; kind: string; x0: number; y0: number; x1: number; y1: number }[];
+  petals: number;
 }
 
 export class ArenaError extends Error {
@@ -335,6 +353,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     finishShownAt: [] as number[],
     /** Ruling (1): the lion dance's place, the finish burst's start (ms since the race's first finish began) and still. */
     market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false, fireworks: 0 },
+    /** WI-20261224-01: what the suite drew this frame (contracts.md); T-FE-07 to T-FE-09 fill it in. */
+    suite: { dusk: 0, night: 0, bursts: 0, finaleMs: null, pass: null, props: [], petals: 0 } as SuiteTrace,
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
     followed: null as number | null,
     view: { center: 0, span: 0 } as View,
@@ -981,6 +1001,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     setStill(on) {
       stillScenery = on;
     },
+    setNight() {}, // T-FE-07 fills it in
     showStill(p) {
       still = p ? p.map(cap1) : null;
       // RV-UX-SB-04: Verification shows the still and the referee panel only: no name tags, no ranked list (A-179).

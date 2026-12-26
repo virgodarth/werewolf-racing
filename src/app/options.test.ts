@@ -18,7 +18,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
   it('defaults: 60 s and the Rules card on; seven presets, the Marathon last (WI-20261223-03 AC-FE-06)', () => {
     expect(PRESETS).toEqual([30, 60, 90, 120, 180, 300, 600]);
     expect(DEFAULT_CLOCK).toBe(60);
-    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0], theme: 'christmas' });
+    expect(createOptions().get()).toEqual({ clockSeconds: 60, showRules: true, tune: TRACKS[0], theme: 'christmas', nightRace: false });
   });
 
   it('f: kept across races; locked from Start the race until the result or the standings', () => {
@@ -26,7 +26,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     o.set({ clockSeconds: 30, showRules: false });
     o.lock();
     o.set({ clockSeconds: 300 });
-    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0], theme: 'christmas' });
+    expect(o.get()).toEqual({ clockSeconds: 30, showRules: false, tune: TRACKS[0], theme: 'christmas', nightRace: false });
     expect(o.locked).toBe(true);
     o.unlock();
     o.set({ clockSeconds: 300 });
@@ -44,7 +44,7 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     o.set({ clockSeconds: 600 }); // AC-FE-06: the Marathon is a preset
     expect(o.get().clockSeconds).toBe(600);
     o.set({ clockSeconds: 60 });
-    expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'showRules', 'theme', 'tune']);
+    expect(Object.keys(o.get()).sort()).toEqual(['clockSeconds', 'nightRace', 'showRules', 'theme', 'tune']);
   });
 
   it('f: reset on reload: nothing is stored (R-016)', () => {
@@ -84,8 +84,19 @@ describe('rule options (AC-FE-18 e, f; A-152, A-207)', () => {
     for (const bad of ['easter', '', null, 3, undefined]) o.set({ theme: bad as never });
     expect(o.get().theme).toBe('normal');
     o.lock();
-    o.set({ theme: 'christmas' });
+    o.set({ theme: 'christmas', nightRace: false });
     expect(o.get().theme).toBe('normal');
+  });
+
+  it('WI-20261224-01 AC-FE-02 (FR-311): Night race is off at first, takes only a boolean, and is ignored while locked', () => {
+    const o = createOptions();
+    expect(o.get().nightRace).toBe(false);
+    for (const bad of ['true', 1, null, undefined]) o.set({ nightRace: bad as never });
+    expect(o.get().nightRace).toBe(false);
+    o.set({ nightRace: true });
+    o.lock();
+    o.set({ nightRace: false });
+    expect(o.get().nightRace).toBe(true);
   });
 
   it('WI-20261222-01 AC-FE-01 b (NFR-80): a third entry with a folder shows in the picker options and resolves its strip URLs', async () => {

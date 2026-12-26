@@ -10,7 +10,7 @@ import { createGame, type Game, type GameEvent, type GameState, type Role } from
 import { arenaHoldFollow, arenaStats, arenaTrace, arenaViewAt, type ArenaHandle } from './arena';
 import { arenaStrings, createArena, layers, preloadArt, setArtTheme, type ArenaFlow, type Lang } from './index';
 import { setMarks } from './layers';
-import { forcedOn, PART_KEYS, themeById, withoutParts } from '../styles/themes';
+import { forcedOn, PART_KEYS, SUITE_KEYS, themeById, withoutParts } from '../styles/themes';
 import { rankOrder } from './draw';
 import { perfResult, PerfRecorder, type ArenaPerf } from './perf';
 import { fill } from './strings';
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
   const offList = q.get('off')?.split(',') ?? [];
   const switched =
     forced && (only || offList.length)
-      ? { ...forced, parts: { ...forced.parts, ...Object.fromEntries(PART_KEYS.map((k) => [k, (only ? only.includes(k) : forced.parts[k]) && !offList.includes(k)])) } }
+      ? { ...forced, parts: { ...forced.parts, ...Object.fromEntries([...PART_KEYS, ...SUITE_KEYS].map((k) => [k, (only ? only.includes(k) : forced.parts[k]) && !offList.includes(k)])) } }
       : forced;
   if (!switched) {
     status(`Not started. Allowed: ${RANGES} · theme: a theme id`);
@@ -207,6 +207,7 @@ async function main(): Promise<void> {
     handle = createArena(host, arenaOptions);
     handle.setTheme(theme);
     handle.setStill(q.get('still') === '1'); // WI-20261223-02: the still toggle, test only
+    handle.setNight(q.get('night') === '1'); // WI-20261224-01: Night race, test only
   } catch (e) {
     status(`Arena error: ${(e as { code?: string }).code ?? String(e)}`);
     return;

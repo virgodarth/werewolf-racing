@@ -3,13 +3,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import gateRecord from '../../docs/delivery/WI-20261222-01/landscape-gate.md?raw';
 import suiteGate from '../../docs/delivery/WI-20261223-01/suite-gate.md?raw';
 import backgroundGate from '../../docs/delivery/WI-20261223-02/background-gate.md?raw';
+import tetGate from '../../docs/delivery/WI-20261224-01/suite-gate.md?raw';
 import { COLOR } from '../arena/scenery-draw';
 import { SCENE, hex } from './scene';
 import { deltaE2000 } from './ciede2000';
-import { forcedOn, PART_KEYS, pickDefault, SEASONS, THEMES, themeById, withoutParts, type Theme, type Wording } from './themes';
+import { forcedOn, PART_KEYS, pickDefault, SEASONS, SUITE_KEYS, suiteOn, THEMES, themeById, withoutParts, type Theme, type Wording } from './themes';
 import themesSource from './themes.ts?raw';
 
-const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament', 'sceneryNotice'];
+const FIELDS = ['id', 'label', 'folder', 'windows', 'palettes', 'colors', 'decor', 'decorColors', 'tagRim', 'parts', 'greeting', 'wording', 'cutStep', 'locNames', 'ornament', 'sceneryNotice', 'suiteCut', 'screenCut', 'scenes', 'stands', 'suite'];
 const NINE = ['treeDark', 'tree', 'flower', 'fence', 'field', 'road', 'roadDark', 'speck', 'laneLine'] as const;
 
 describe('theme list (WI-20261222-01)', () => {
@@ -43,7 +44,7 @@ describe('theme list (WI-20261222-01)', () => {
 
 /** Every colour a theme entry holds of its own: its track colours and its ornament colours. */
 const ownColours = (t: Theme): string[] =>
-  JSON.stringify([t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine, t.ornament])
+  JSON.stringify([t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine, t.ornament, t.suite])
     .match(/#[0-9A-Fa-f]{6}/g)!
     .filter((c, i, a) => a.indexOf(c) === i);
 
@@ -107,7 +108,7 @@ const unbackedCuts = (record: string, parts: Theme['parts'], cutStep: number, ha
 
 describe('New Year entry (WI-20261223-02 v2)', () => {
   const ny = themeById('newyear')!;
-  const V13 = { sleigh: false, eveSky: false, greeting: true, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
+  const V13 = { sleigh: false, eveSky: false, greeting: true, props: false };
 
   it('AC-FE-02: newyear third, its labels and folder, the Tết track colours, tagRim on, every version 12 switch off, version 13 ones off except greeting', () => {
     expect(THEMES[2]).toBe(ny);
@@ -120,7 +121,7 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
 
   it('AC-FE-02, AC-FE-20: the 11 switches and cutStep equal background-gate.md: a switch is on only when its row is approved', () => {
     expect([...PART_KEYS]).toEqual(['crowd', 'lanterns', 'petals', 'sparkles', 'branches', 'awnings', 'sunClouds', 'lionDance', 'uiIn', 'finishBurst', 'fireworks']);
-    expect(ny.parts).toEqual({ ...V13, ...Object.fromEntries(nyParts.map((r) => [r[1], r[2] === 'approved'])) });
+    expect(Object.fromEntries(Object.entries(ny.parts).filter(([k]) => !(SUITE_KEYS as readonly string[]).includes(k)))).toEqual({ ...V13, ...Object.fromEntries(nyParts.map((r) => [r[1], r[2] === 'approved'])) });
     expect(ny.cutStep).toBe(Number(/^Cut step applied: (\d+)$/m.exec(backgroundGate)![1]));
     for (const t of THEMES) expect(Number.isInteger(t.cutStep) && t.cutStep >= 0 && t.cutStep <= 11, `${t.id}: step 12 is not built (RV-fe-1-07)`).toBe(true);
   });
@@ -156,7 +157,7 @@ describe('New Year entry (WI-20261223-02 v2)', () => {
   });
 });
 
-const PARTS = ['sleigh', 'eveSky', 'greeting', 'props', 'setupDecor', 'podiumDecor', 'resultsDecor', 'wording', ...PART_KEYS];
+const PARTS = ['sleigh', 'eveSky', 'greeting', 'props', 'setupDecor', 'podiumDecor', 'resultsDecor', 'wording', ...PART_KEYS, ...SUITE_KEYS.slice(0, 12)];
 /** The version 12 decoration colours (WI-20261222-01); every other decorColors value is new in WI-20261223-01. */
 const V12 = ['snow', 'star', 'tree', 'trunk', 'lights', 'garland', 'bow'];
 const WORDS = ['new_race', 'deal', 'podium', 'race_again', 'setup_title'];
@@ -175,8 +176,8 @@ describe('parts as data (WI-20261223-01 AC-FE-02)', () => {
     const bad: Wording = { en: { setup_title: '', deal: '', podium: '', race_again: '', new_race: '' }, vi: { setup_title: '', podium: '', race_again: '', new_race: '' } };
     expect(bad).toBeTruthy();
   });
-  it('AC-FE-02 b: Normal has every part off and no greeting or wording', () => {
-    expect(Object.values(normal.parts).some(Boolean)).toBe(false);
+  it('AC-FE-02 b: Normal has every part off but its victory stand (WI-20261224-01), and no greeting or wording', () => {
+    expect(Object.entries(normal.parts).filter(([, on]) => on).map(([k]) => k)).toEqual(['victoryStand']);
     expect(normal.greeting).toBeNull();
     expect(normal.wording).toBeNull();
   });
@@ -272,7 +273,7 @@ describe('suite gate record (WI-20261223-01 AC-FE-22, FR-205)', () => {
   const closed = /^Status: closed$/m.test(suiteGate);
 
   it('AC-FE-22: the record lists the 8 parts once each, approved with a quote, not approved, or pending', () => {
-    expect(rows.map((r) => r[1]).sort()).toEqual(Object.keys(xmas.parts).filter((k) => !(PART_KEYS as readonly string[]).includes(k)).sort()); // the 8; WI-20261223-02's switches have their own record
+    expect(rows.map((r) => r[1]).sort()).toEqual(PARTS.slice(0, 8).sort()); // the 8; later items' switches have their own records
     for (const [part, , status, quote] of rows) expect(status === 'approved' ? quote!.length > 0 : ['not approved', 'pending'].includes(status!), part).toBe(true);
   });
 
@@ -365,5 +366,97 @@ describe('background gate record (WI-20261223-02 AC-FE-20, FR-266, FR-267, FR-28
     const listed = existsSync(index) ? (JSON.parse(text(index)) as string[]) : [];
     const approved = nySettings.filter((r) => r[3] === 'approved').map((r) => r[0]);
     expect(listed.filter((s) => !approved.includes(s))).toEqual([]);
+  });
+});
+
+/** WI-20261224-01: suite-gate.md's rows and cut steps, and what the entries have on without the record allowing it. */
+const RACE_GATED = [3, 6, 7];
+const tetRows = (record: string) => record.split('\n').filter((l) => /^\| (?!Part|Stand|---)/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+function notAllowed(record: string, themes: readonly Theme[], handoff: string): string[] {
+  const closed = /^Status: closed$/m.test(record);
+  const sections = handoff.split(/^### /m).filter((x) => x.startsWith('WI-20261224-01 suite gate'));
+  const words = sections.join('\n');
+  const ny = themes.find((t) => t.suite)!;
+  const bad: string[] = [];
+  const on = (key: string) => (key.includes('/') ? themes.some((t) => t.parts.victoryStand && t.stands.some((x) => key === `${t.id}/${x.id}`)) : ny.parts[key as keyof Theme['parts']]);
+  for (const [, key, status, quote] of tetRows(record)) {
+    const approved = status === 'approved' && !!quote && words.includes(`"${quote}"`);
+    if (status === 'approved' && !approved) bad.push(`${key}: quote`);
+    if (on(key!) && !approved && (closed || status !== 'pending')) bad.push(key!);
+  }
+  const cut = (kind: string) => Number(new RegExp(`^${kind} cut step applied: (\\d+)$`, 'm').exec(record)?.[1]);
+  if (cut('Race') !== ny.suiteCut) bad.push('suiteCut');
+  if (cut('Screen') !== ny.screenCut) bad.push('screenCut');
+  const asked = (kind: string, step: number) => sections.some((x) => new RegExp(`\\b${kind} cut step ${step}\\b`).test(x.split('\n')[0]!));
+  for (const step of RACE_GATED) if (step <= ny.suiteCut && !asked('race', step)) bad.push(`race cut ${step}`);
+  if (ny.screenCut >= 2 && !asked('screen', 2)) bad.push('screen cut 2');
+  return bad;
+}
+
+describe('fireworks and Tết suite (WI-20261224-01 AC-FE-02, AC-FE-20)', () => {
+  const ny = themeById('newyear')!;
+  const xmas = themeById('christmas')!;
+  const normal = themeById('normal')!;
+
+  it('AC-FE-02 (FR-346): 16 switches; of the 12 new ones Normal and Christmas have only victoryStand', () => {
+    expect(SUITE_KEYS).toHaveLength(16);
+    expect(new Set(SUITE_KEYS).size).toBe(16);
+    for (const t of [normal, xmas]) {
+      expect(SUITE_KEYS.slice(0, 12).filter((k) => t.parts[k]), t.id).toEqual(['victoryStand']);
+      expect([t.suite, t.scenes, t.suiteCut, t.screenCut], t.id).toEqual([null, [], 0, 0]);
+    }
+    expect(ny.suiteCut).toBeLessThanOrEqual(7);
+    expect(ny.screenCut).toBeLessThanOrEqual(2);
+    for (const k of SUITE_KEYS) expect(withoutParts(ny, `?parts=-${k}`).parts[k], k).toBe(false);
+  });
+
+  it('AC-FE-02 (FR-346): fireworksAll and nightRace act only with skyTint, glassPanels and sceneMotion only with screenBackground', () => {
+    const all = { ...ny, parts: { ...ny.parts, ...Object.fromEntries(SUITE_KEYS.map((k) => [k, true])) } };
+    expect(SUITE_KEYS.filter((k) => !suiteOn(all, k))).toEqual([]);
+    expect(SUITE_KEYS.filter((k) => !suiteOn(withoutParts(all, '?parts=-skyTint'), k))).toEqual(['skyTint', 'nightRace', 'fireworksAll']);
+    expect(SUITE_KEYS.filter((k) => !suiteOn(withoutParts(all, '?parts=-screenBackground'), k))).toEqual(['screenBackground', 'glassPanels', 'sceneMotion']);
+  });
+
+  it('AC-FE-02 (FR-412, FR-413): scenes and stands as data, each with its picture in place', () => {
+    expect(ny.scenes.map((x) => x.id)).toEqual(['street', 'porch', 'river']);
+    for (const x of ny.scenes) for (const shape of ['wide', 'tall']) expect(existsSync(`public/${ny.folder}/bg/screens/${x.id}-${shape}.webp`), `${x.id}-${shape}`).toBe(true);
+    for (const t of THEMES) for (const x of t.stands) expect(existsSync(`public/${t.folder}/stands/${x.id}.webp`), `${t.id}/${x.id}`).toBe(true);
+    // FR-315: at most 6 on the podium, radius to 40; 3 on Results, radius to 28; each starts inside the 2.4 s loop
+    const lists = ny.scenes.flatMap((x) => [x.podium, ...ny.stands.map((st) => st.bursts?.[x.id] ?? x.podium)]);
+    for (const l of lists) expect(l.length <= 6 && l.every((b) => b.r <= 40 && b.at >= 0 && b.at < 2.4)).toBe(true);
+    for (const x of ny.scenes) expect(x.results.length <= 3 && x.results.every((b) => b.r <= 28)).toBe(true);
+    for (const st of ny.stands) for (const id of Object.keys(st.bursts ?? {})) expect(ny.scenes.some((x) => x.id === id), id).toBe(true);
+  });
+
+  it('AC-FE-02 (FR-334): the five Tết labels in both languages', () => {
+    expect(ny.wording).toEqual({
+      en: { setup_title: 'Tết race setup', deal: 'Deal the Tết roles', podium: 'Tết podium', race_again: 'Race again for Tết', new_race: 'New Tết race' },
+      vi: { setup_title: 'Thiết lập cuộc đua ngày Tết', deal: 'Chia vai ngày Tết', podium: 'Bục trao giải ngày Tết', race_again: 'Đua lại mừng Xuân', new_race: 'Cuộc đua mừng Xuân mới' },
+    });
+  });
+
+  it('AC-FE-20: suite-gate.md lists the 16 switches and every stand once, and allows all that is on', () => {
+    const rows = tetRows(tetGate);
+    expect(rows.slice(0, 16).map((x) => x[1]).sort()).toEqual([...SUITE_KEYS].sort());
+    const stands = rows.slice(16).map((x) => x[1]!);
+    expect(stands).toEqual(['newyear/lacquer', 'newyear/banhchung', 'newyear/dinh', 'christmas/porch', 'normal/plain']);
+    for (const t of THEMES) for (const x of t.stands) expect(stands).toContain(`${t.id}/${x.id}`);
+    for (const [part, , status] of rows) expect(['approved', 'not approved', 'pending'], part).toContain(status);
+    expect(notAllowed(tetGate, THEMES, text(handoffPath()))).toEqual([]);
+  });
+
+  it('AC-FE-20: a closed record allows only what quotes his words from this gate; a stand is refused in its own theme only', () => {
+    const quoted = tetGate.replaceAll('| pending | |', '| approved | All good |').replace('Status: open', 'Status: closed');
+    const said = '### WI-20261224-01 suite gate (Virgo)\n\n"All good"\n';
+    const T = [normal, xmas, { ...ny, parts: { ...ny.parts, ...Object.fromEntries(SUITE_KEYS.map((k) => [k, true])) }, suiteCut: 0, screenCut: 0 }];
+    const all = [...SUITE_KEYS, ...T.flatMap((t) => t.stands.map((x) => `${t.id}/${x.id}`))];
+    expect(notAllowed(quoted, T, said)).toEqual([]);
+    expect(notAllowed(quoted.replaceAll('| approved | All good |', '| pending | |'), T, said).sort()).toEqual(all.sort());
+    expect(notAllowed(quoted, T, said.replace('WI-20261224-01', 'WI-20261223-02'))).toContain('finale: quote');
+    expect(notAllowed(quoted.replace('newyear/dinh | approved | All good', 'newyear/dinh | not approved | '), T, said)).toEqual(['newyear/dinh']);
+    const cut = [normal, xmas, { ...T[2]!, suiteCut: 3 }];
+    expect(notAllowed(quoted.replace('Race cut step applied: 0', 'Race cut step applied: 3'), cut, said)).toEqual(['race cut 3']);
+    expect(notAllowed(quoted.replace('Race cut step applied: 0', 'Race cut step applied: 3'), cut, `${said}### WI-20261224-01 suite gate, race cut step 3\n`)).toEqual([]);
+    expect(notAllowed(quoted, cut, said)).toContain('suiteCut');
   });
 });

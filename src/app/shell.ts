@@ -21,6 +21,7 @@ import { createVerificationScreen } from './screens/verification';
 import { createOptions } from './options';
 import { debugSeed, drawSeed, nextSeed } from './seed';
 import { strings, type AppStrings, type Lang } from './strings';
+import { pickLook } from './scene';
 import { createToggles } from './toggles';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
@@ -356,6 +357,8 @@ export function startApp(root: HTMLElement): void {
     strings: strings[lang],
     roster: { status: 'loading', errors: [] },
     art: { loaded: 0, total: 0, running: false, failed: new Set() },
+    theme: normalTheme(),
+    look: { scene: null, stand: null },
     options,
     musicStatus: 'idle',
     notices: { theme: 'none', scenery: false },
@@ -435,6 +438,7 @@ export function startApp(root: HTMLElement): void {
         tellAudio();
       },
       pickTheme: () => applyTheme(),
+      pickNight: () => arena?.setNight(options.get().nightRace),
       retryTheme: () => {
         showNotices({ theme: 'busy' });
         void retryArtTheme().then((apply) => {
@@ -578,6 +582,8 @@ export function startApp(root: HTMLElement): void {
     root.toggleAttribute('data-ornament', !!t.ornament);
     if (t.ornament) root.style.setProperty('--greeting-ink', t.ornament.ivory);
     else root.style.removeProperty('--greeting-ink');
+    ctx.theme = t;
+    ctx.look = pickLook(t, ctx.look);
     dressScreens(t);
     if (!arena || t.id === artTheme) return;
     artTheme = t.id;

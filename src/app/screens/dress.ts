@@ -3,7 +3,7 @@
 // added. The greeting is theme text set by textContent, never a participant name (R-016). The décor is design
 // direction A, Đêm làng (P3): the arena's holiday-eve village drawn as static inline SVG in stage px on a 4 px grid,
 // built element by element, never parsed from markup. No time or randomness anywhere here (NFR-88): flakes come from a hash.
-import type { DecorColors, Theme } from '../../styles/themes';
+import type { DecorColors, ScreenScene, Theme } from '../../styles/themes';
 import { el } from '../dom';
 import type { Lang } from '../strings';
 
@@ -127,8 +127,9 @@ function decor(kind: DressKind, c: DecorColors): HTMLElement {
 /**
  * Rewrites `host`'s greeting line (after its h1, read once: a plain `<p lang>`) and décor layer for `theme` in `lang`.
  * The setup décor goes inside the header band (its ground); the others are the stage's first child, under everything.
+ * WI-20261224-01: `scene` is the background behind the screen (stalls, or boats on the river); T-FE-14 reads it.
  */
-export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: Lang): void {
+export function dress(host: HTMLElement, kind: DressKind, theme: Theme, lang: Lang, _scene: ScreenScene | null = null): void {
   host.querySelectorAll('[data-testid=greeting-line], [data-testid=screen-decor]').forEach((e) => e.remove());
   const c = theme.decorColors;
   if (theme.parts[PART[kind]] && c) {
