@@ -472,10 +472,11 @@ class Fitter:
             b = self.new_bone("outfit", "hips", name, ((a + b_) / 2, top + 1), kind)
             self.path("outfit", b, "hem", t, z, f"M{_f(a)} {_f(top)} L{_f(b_)} {_f(top)} L{_f(b_+fl[1])} {_f(bot)} L{_f(a+fl[0])} {_f(bot)} Z")
             if band:
-                f = 1 - 1.3 / (bot - top)
+                wide = self.spec["outfit"].get("trim", 1.3)  # 1.3 shows a full row only in some frames, 2.1 in all
+                f = 1 - wide / (bot - top)
                 f2 = 1 - .2 / (bot - top)
                 self.path("outfit", b, "hem", band, z + .1,
-                          f"M{_f(a+fl[0]*f)} {_f(bot-1.3)} L{_f(b_+fl[1]*f)} {_f(bot-1.3)} L{_f(b_+fl[1]*f2)} {_f(bot-.2)} L{_f(a+fl[0]*f2)} {_f(bot-.2)} Z")
+                          f"M{_f(a+fl[0]*f)} {_f(bot-wide)} L{_f(b_+fl[1]*f)} {_f(bot-wide)} L{_f(b_+fl[1]*f2)} {_f(bot-.2)} L{_f(a+fl[0]*f2)} {_f(bot-.2)} Z")
             out.append((b, a + fl[0] * .6, b_ + fl[1] * .6, bot, z))
         return out
 
@@ -952,6 +953,8 @@ def make_anim(fit: Fitter, rise: float, tmp: Path, seated: bool = False, rig: Pa
             turn = fit.spec["slots"]["hand"].get("turn", {}).get(clip, 0) if bone == "tet_hand" else 0
             turn = turn if isinstance(turn, list) else [turn] * 8  # `turn`: a held item leans off the face, degrees per clip or per frame
             tracks[bone] = {"rotate": track([x + add + t for x, t in zip(v, turn)], one)}
+            if bone == "tet_hand" and (tuck := fit.spec["slots"]["hand"].get("tuck", {}).get(clip)):  # frames where it would lie on the face
+                tracks[bone]["scale"] = track([[.02, .02] if i in tuck else [1, 1] for i in range(8)], one)
             if kind == "silk":  # the wave runs down the ribbon once a loop, at half the rate when it hangs
                 n = [i if clip in ("run", "celebrate", "victory") else i // 2 for i in range(8)]
                 tracks[bone]["swap"] = track([f"w{k}" for k in n], one)
