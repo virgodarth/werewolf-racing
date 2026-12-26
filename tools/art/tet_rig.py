@@ -368,8 +368,8 @@ class Fitter:
 
     # ------------------------------------------------------------ small ornaments, one drawing per style
     def motif(self, slot, bone, part, z, x, y):
-        """thọ lozenge, five-petal đào flower or cut stone. On a narrow chest `motif`: false leaves it out: the arm cuts it."""
-        if bone == "torso" and not self.spec["outfit"].get("motif", True):
+        """thọ lozenge, five-petal đào flower or cut stone. `motif`: false leaves it out where the arm cuts it or a hem flips it."""
+        if not self.spec["outfit"].get("motif", True):
             return
         self.path(slot, bone, part, "mot", z, f"M{_f(x)} {_f(y-1)}h1v1h1v1h-1v1h-1v-1h-1v-1h1z", "classic")
         self.path(slot, bone, part, "mot", z, f"M{_f(x)} {_f(y-1)}h1v1h1v1h-1v1h-1v-1h-1v-1h1z", "blossom")
@@ -800,8 +800,9 @@ class Fitter:
             if not shapes:
                 raise ValueError(f"{self.rid}: no c-{cls} on {bone}")
             for e in shapes:
-                z = self.tz + .35 if bone == "torso" else self.z(e, bone) + .9
-                ET.SubElement(self.group("outfit", bone, "mark"), e.tag, dict(e.attrib) | {"data-z": _f(z + n * .01)})
+                gone = bone in self.spec.get("replaces", [])  # a mark of a skirt or robe that is replaced moves to the front panel
+                z = self.tz + .35 if bone == "torso" else 55.3 if gone else self.z(e, bone) + .9
+                ET.SubElement(self.group("outfit", "tet_hem_f" if gone else bone, "mark"), e.tag, {k: v for k, v in e.attrib.items() if k != "data-tet-hide"} | {"data-z": _f(z + n * .01)})
 
     def fit(self) -> "Fitter":
         s = self.spec
