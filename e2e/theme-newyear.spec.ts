@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
+import { flashScanner, type FlashResult } from './flash-scan';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
@@ -298,90 +299,22 @@ test.describe('toggle', () => {
   });
 });
 
-/**
- * NFR-109's flash scan, in the page. Each pixel keeps its last extreme; a transition is a change of 0.1 luminance (darker
- * side below 0.8), or of more than 20 on the saturated-red scale, from that extreme in the opposite direction, however many
- * frames it took, so a pulse that ramps counts like an abrupt one (RV-cr-1-12). Two transitions are a flash. A window (341 x
- * 256 px, every 32 px) has n flashes in a second when 25% of its pixels each had n in the last 60 frames. That does not ask
- * them to flash together, so it can only count too many.
- */
+/** NFR-109's flash scan (flash-scan.ts) in the page, fed with PNG screenshots. */
 const FLASH_SCAN = `(() => {
-  const W = 1280, H = 720, N = W * H, WW = 341, WH = 256, STEP = 32, AREA = 0.25 * WW * WH;
-  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const LUT = new Float32Array(256).map((_, i) => lin(i));
-  const wins = [];
-  for (let y = 0; y + WH <= H; y += STEP) for (let x = 0; x + WW <= W; x += STEP) wins.push([x, y]);
-  let frames = 0;
-  /** count[p]: pixel p's transitions in the last 60 frames. ok(p, darker): whether this change may count. */
-  const track = (limit, ok) => {
-    const lo = new Float32Array(N), hi = new Float32Array(N), dir = new Int8Array(N), count = new Uint8Array(N);
-    const recent = [];
-    const most = wins.map(() => 0);
-    return {
-      most,
-      push(v) {
-        const now = [];
-        for (let p = 0; p < N; p++) {
-          const x = v[p];
-          if (frames === 0) { lo[p] = hi[p] = x; continue; }
-          if (x < lo[p]) lo[p] = x;
-          if (x > hi[p]) hi[p] = x;
-          if (dir[p] !== 1 && x - lo[p] >= limit && ok(p, lo[p])) { dir[p] = 1; hi[p] = x; now.push(p); }
-          else if (dir[p] !== -1 && hi[p] - x >= limit && ok(p, x)) { dir[p] = -1; lo[p] = x; now.push(p); }
-        }
-        for (const p of now) count[p]++;
-        recent.push(now);
-        if (recent.length > 60) for (const p of recent.shift()) count[p]--;
-        // a window's flashes: the largest n for which enough pixels have 2n - 1 transitions or more
-        for (let n = 1; n <= 30; n++) {
-          const I = new Int32Array((W + 1) * (H + 1));
-          let any = 0;
-          for (let y = 0; y < H; y++) {
-            let row = 0;
-            for (let x = 0; x < W; x++) { if (count[y * W + x] >= 2 * n - 1) { row++; any++; } I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; }
-          }
-          if (any < AREA) break;
-          wins.forEach(([x, y], w) => {
-            const s = I[(y + WH) * (W + 1) + x + WW] - I[y * (W + 1) + x + WW] - I[(y + WH) * (W + 1) + x] + I[y * (W + 1) + x];
-            if (s >= AREA && n > most[w]) most[w] = n;
-          });
-        }
-      },
-    };
-  };
-  const general = track(0.1, (_p, darker) => darker < 0.8);
-  /** A change counts as red while the pixel is, or was within the last second, a saturated red. */
-  const redAt = new Int32Array(N).fill(-1000);
-  const red = track(20.0001, (p) => frames - redAt[p] < 60);
+  const scan = (${flashScanner.toString()})();
   window.__flash = {
     async push(b64) {
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-      const g = new OffscreenCanvas(W, H).getContext('2d');
-      g.drawImage(bmp, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data;
-      const lum = new Float32Array(N), r = new Float32Array(N);
-      for (let i = 0, p = 0; p < N; i += 4, p++) {
-        lum[p] = 0.2126 * LUT[d[i]] + 0.7152 * LUT[d[i + 1]] + 0.0722 * LUT[d[i + 2]];
-        const s = d[i] + d[i + 1] + d[i + 2];
-        if (s > 0 && d[i] / s >= 0.8) redAt[p] = frames;
-        r[p] = Math.max(0, (d[i] - d[i + 1] - d[i + 2]) * 320 / 255);
-      }
-      general.push(lum);
-      red.push(r);
-      frames++;
+      const g = new OffscreenCanvas(1280, 720).getContext('2d');
+      g.drawImage(bmp, 0, 0, 1280, 720);
+      scan.push(g.getImageData(0, 0, 1280, 720).data);
       bmp.close();
     },
-    result: () => ({
-      frames,
-      windows: wins.length,
-      over: wins.filter((_, w) => general.most[w] > 3 || red.most[w] > 3).length,
-      max: { general: Math.max(...general.most), red: Math.max(...red.most) },
-    }),
+    result: () => scan.result(),
   };
 })()`;
 
-type FlashResult = { frames: number; windows: number; over: number; max: { general: number; red: number } };
 // RV-cr-1-12: the scan's own check, on plain colour frames: pulses it must fail and changes it must let pass.
 /** The opening of each perf report: what, target, result, and the commit with the state of the app and test files. */
 const opening = (title: string, measured: string, target: string, result: string): string[] => {

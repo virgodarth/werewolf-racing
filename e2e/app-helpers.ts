@@ -155,3 +155,30 @@ export const heapAfterGc = (page: Page) =>
     await new Promise((r) => setTimeout(r, 50));
     return (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null;
   });
+
+/** On one screen: 0 pairs of visible buttons share an accessible name, and each name contains its visible text (NFR-94). */
+export async function namesDistinct(page: Page, kind: ScreenName): Promise<void> {
+  const got = await screen(page, kind)
+    .getByRole('button')
+    .evaluateAll((bs) => bs.filter((b) => (b as HTMLElement).offsetParent !== null).map((b) => ({ acc: b.getAttribute('aria-label') ?? (b.textContent ?? '').trim(), vis: (b as HTMLElement).innerText.trim() })));
+  for (const b of got) expect(b.acc, 'accessible name contains the visible text').toContain(b.vis);
+  expect(new Set(got.map((b) => b.acc)).size, JSON.stringify(got)).toBe(got.length);
+}
+
+/** Visible controls that are not the element hit at their own centre (NFR-95). */
+export const controlMisses = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button, input:not([type=hidden]), select, textarea, a[href], [role=radio]')]
+      .filter((e) => e.offsetParent !== null && e.getBoundingClientRect().width > 0)
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !(hit && (hit === e || e.contains(hit) || (e.tagName === 'INPUT' && hit.tagName === 'LABEL')));
+      })
+      .map((e) => {
+        const r = e.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return `${e.outerHTML.slice(0, 80)} under ${hit?.outerHTML.slice(0, 80) ?? 'nothing'}`;
+      }),
+  );
+export const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
