@@ -47,6 +47,7 @@ WORKERS = 5
 
 SIZE, FEET = 256, 240
 MAX_BYTES = 25_000  # NFR-183, one still
+MAX_ROLE = 75_000   # a role's still and run together
 SS = 1.5            # drawn at 1.5 times the file's size, then reduced
 ZOOM = 8            # rig_animate zoom: 8 px a rig unit
 SHRINK = SS * 4.17 / ZOOM  # 4.17 px of the file a rig unit makes a bareheaded adult 200 px tall
@@ -62,11 +63,14 @@ CORE = LIMBS | {"root", "hips", "torso", "head"}
 POSE = {"thigh_f": -17, "foot_f": 17, "thigh_b": 15, "shin_b": 8, "foot_b": -23,
         "arm_f": -38, "fore_f": -30, "arm_b": 26, "fore_b": -16}
 ITEM = 1.35  # held items over their first size
+STRIDE, LIFT = 2.1, 1.7  # the run's step over today's: short legs need a larger one to be seen
+POSES = 8    # one run cycle in a strip
 
 # Roles changed by hand after looking at the contact sheet.
 # "pose": other angles; "held": items the rig hangs elsewhere; "item": held item's size; "at": held item moved;
 # "head": head's size; "eyes_up": eyes higher; "eyes": "keep" the rig's own; "drop": shapes of the
 # head to leave out, by place in the rig; "add": shapes put on the head, as (kind, z, attributes). Lengths are in the rig's units, angles in degrees.
+# "run": a part's angles over the run cycle, from 0 to 1.
 REACH = {"arm_f": -76, "fore_f": -12}  # arm straight out: a tall item stands clear of the face
 GLASSES = [("circle", 43, {"class": "c-out", "cx": 34.9, "cy": 15, "r": 1.7, "fill": INK}),
            ("circle", 43, {"class": "c-out", "cx": 38.6, "cy": 15, "r": 1.5, "fill": INK}),
@@ -82,6 +86,7 @@ FIX: dict[str, dict] = {
     "I162": {"head": 1.15},  # a giant, not shorter than the others
     "V009": {"eyes_up": 1}, "V016": {"eyes_up": .6}, "V030": {"eyes_up": .8}, "V045": {"eyes_up": 1.7},
     "I166": {"eyes_up": 1},
+    "V001": {"run": {"scarf": [0, 7, 0, -7, 0]}},  # the scarf would leave its cell
     "V031": {"drop": [2]},
     "W085": {"eyes": "keep"},  # its monocle
     "V028": {"pose": REACH, "held": ["staff"], "item": 1, "at": (6.5, 1)},
@@ -128,8 +133,9 @@ def scaled(k_x: float, k_y: float, at: tuple[float, float], to: tuple[float, flo
     return k_x, to[0] - k_x * at[0], k_y, to[1] - k_y * at[1]
 
 
-def chibi(root: ET.Element, fix: dict) -> dict:
-    """Body scaled about the feet, head about the neck, held items about the hand. Returns the pose's tracks."""
+def chibi(root: ET.Element, fix: dict, clip: dict) -> tuple[dict, dict]:
+    """Body scaled about the feet, head about the neck, held items about the hand. Returns the still's tracks and the
+    run made from `clip`, today's run of the role."""
     root.set("data-outline", INK)
     for st in root.iter(f"{NS}style"):
         st.text = re.sub(r"(\.c-out\s*\{[^}]*stroke:)[^;}]+", r"\g<1>" + INK, st.text)
@@ -178,7 +184,30 @@ def chibi(root: ET.Element, fix: dict) -> dict:
             dx, dy = (SHRINK * v for v in fix["at"])
             tracks[i]["translate"] = [[0, [round(dx * math.cos(turn) - dy * math.sin(turn), 3),
                                            round(dx * math.sin(turn) + dy * math.cos(turn), 3)]]]
-    return tracks
+    front = {i for i in held if parent[bones[i]].get("id") != "fore_b"}
+    return tracks, run_clip(clip, tracks, front, fix)
+
+
+def run_clip(clip: dict, still: dict, front: set[str], fix: dict) -> dict:
+    """Today's run at the new proportions, with a longer and higher step. What the front hand holds stays in the still's
+    pose with a small swing, so it neither hides the face nor turns over."""
+    run = json.loads(json.dumps(clip))
+    for t in run["tracks"].values():
+        for key in t.get("translate", []):
+            key[1] = [round(v * SHRINK * BODY, 3) for v in key[1]]
+    for i, angles in fix.get("run", {}).items():
+        run["tracks"][i]["rotate"] = [[k / (len(angles) - 1), a] for k, a in enumerate(angles)]
+    for leg in run["ik"].values():
+        g = leg["gait"]
+        g["lift"] = round(g["lift"] * SHRINK * BODY * LIFT, 3)
+        g["x"] = round(32 + (g["x"] - 32) * SHRINK * BODY * WIDE, 3)
+    run["stride_world_units"] = round(run["stride_world_units"] * SHRINK * BODY * STRIDE, 3)
+    if front:
+        swing = lambda a, d: {"rotate": [[0, a + d], [.5, a - d], [1, a + d]], "ease": "sine"}
+        lean = run["tracks"].get("torso", {}).get("rotate", [[0, 0]])[0][1]  # the item stays upright on a leaning body
+        for i, d in {"arm_f": 7, "fore_f": 4, **dict.fromkeys(front, -8)}.items():
+            run["tracks"][i] = {**still[i], **swing(still[i]["rotate"][0][1] - (lean if i in front else 0), d)}
+    return run
 
 
 def box(e: ET.Element) -> tuple[float, float, float, float] | None:
@@ -363,34 +392,49 @@ def light(im: Image.Image, glow: list[str]) -> Image.Image:
 
 # --- files --------------------------------------------------------------------------------------------------------
 
-def draw(role: str) -> bytes:
-    """The role's stand-in as WebP bytes."""
+def draw(role: str) -> tuple[bytes, bytes]:
+    """The role's stand-in and its run strip as WebP bytes."""
     fix = FIX.get(role, {})
     tree = ET.parse(SPRITES / role / f"{role}.rig.svg")
     root = tree.getroot()
-    tracks = chibi(root, fix)
+    today = json.loads((SPRITES / role / f"{role}.anim.json").read_text(encoding="utf-8"))["clips"]["run"]
+    tracks, run = chibi(root, fix, today)
     glow = accents(root)
     with tempfile.TemporaryDirectory() as tmp:
         rig, anim, out = Path(tmp, f"{role}.rig.svg"), Path(tmp, f"{role}.anim.json"), Path(tmp, "out")
         tree.write(rig)
         anim.write_text(json.dumps({
-            "schema": "codeart2d.rig_anim.v1", "rig": rig.name, "states": {"idle": "still"}, "entry_reference": "still",
-            "clips": {"still": {"frames": 1, "loop": False, "duration_ms": 100, "ease": "linear", "tracks": tracks}}}))
+            "schema": "codeart2d.rig_anim.v1", "rig": rig.name, "states": {"idle": "still", "moving": "run"}, "entry_reference": "still",
+            "clips": {"still": {"frames": 1, "loop": False, "duration_ms": 100, "ease": "linear", "tracks": tracks}, "run": run}}))
         r = subprocess.run([sys.executable, str(RIG_ANIMATE), "--rig", str(rig), "--anim", str(anim), "--route", "vector",
                             "--zoom", str(ZOOM), "--outline", "none", "--output-dir", str(out)], capture_output=True, text=True)
-        frames = sorted(out.glob("frames/*.png"))  # exit 4 publishes the frame with a loop check failed: no loop here
-        if len(frames) != 1:
+        still, poses = sorted(out.glob("frames/still-*.png")), sorted(out.glob("frames/run-*.png"))
+        # exit 4 publishes the frames with a check of the rig's own look failed: ours are below
+        if len(still) != 1 or len(poses) != POSES:
             raise RuntimeError(f"{role}: rig_animate exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}")
-        im = Image.open(frames[0]).convert("RGBA")
-    solid = im.getchannel("A").point(lambda v: 255 * (v > 127)).getbbox()
-    n, feet = round(SIZE * SS), round(FEET * SS)
-    left, top = round(32 * ZOOM - n / 2), solid[3] - feet
-    if solid[0] < left or solid[1] < top or solid[2] > left + n:
-        raise RuntimeError(f"{role}: the figure does not fit: {solid} in x {left} to {left + n}, y from {top}")
-    im = light(im.crop((left, top, left + n, top + n)), glow).resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+        one = finish(role, [Image.open(still[0]).convert("RGBA")], glow)
+        strip = finish(role, [Image.open(f).convert("RGBA") for f in poses], glow)
+    return encode(one, 88), encode(strip, 78)
+
+
+def encode(im: Image.Image, quality: int) -> bytes:
     buf = io.BytesIO()
-    im.save(buf, "WEBP", quality=88, method=6)
+    im.save(buf, "WEBP", quality=quality, method=6)
     return buf.getvalue()
+
+
+def finish(role: str, frames: list[Image.Image], glow: list[str]) -> Image.Image:
+    """The frames lit and side by side, on one ground line: that of the lowest foot."""
+    boxes = [im.getchannel("A").point(lambda v: 255 * (v > 127)).getbbox() for im in frames]
+    n, feet = round(SIZE * SS), round(FEET * SS)
+    left, top = round(32 * ZOOM - n / 2), max(b[3] for b in boxes) - feet
+    out = Image.new("RGBA", (SIZE * len(frames), SIZE))
+    for k, (im, b) in enumerate(zip(frames, boxes)):
+        if b[0] < left or b[1] < top or b[2] > left + n:
+            raise RuntimeError(f"{role}: the figure does not fit in frame {k + 1}: {b} in x {left} to {left + n}, y from {top}")
+        cell = light(im.crop((left, top, left + n, top + n)), glow).resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+        out.paste(cell, (k * SIZE, 0))
+    return out
 
 
 def file_problems(role: str, data: bytes) -> list[str]:
@@ -400,7 +444,7 @@ def file_problems(role: str, data: bytes) -> list[str]:
         return [f"{role}: {im.format} {im.size} {im.mode}, not a {SIZE} x {SIZE} px WebP with transparency"]
     out = []
     a = np.asarray(im.getchannel("A"))
-    if max(a[0].max(), a[-1].max(), a[:, 0].max(), a[:, -1].max()) > 0:
+    if touches(a):
         out.append(f"{role}: something touches the edge")
     rows = np.flatnonzero((a > 127).any(1))
     if not len(rows) or abs(rows[-1] + 1 - FEET) > 2:
@@ -410,21 +454,64 @@ def file_problems(role: str, data: bytes) -> list[str]:
     return out
 
 
+def touches(a: np.ndarray) -> bool:
+    return max(a[0].max(), a[-1].max(), a[:, 0].max(), a[:, -1].max()) > 0
+
+
+def cells(strip: Image.Image) -> list[np.ndarray]:
+    a = np.asarray(strip.convert("RGBA"))
+    return [a[:, k * SIZE:(k + 1) * SIZE] for k in range(POSES)]
+
+
+def strip_problems(role: str, data: bytes) -> list[str]:
+    """The same rule for the eight running poses; a foot is on the ground in at least one, none is under it."""
+    im = Image.open(io.BytesIO(data))
+    if im.format != "WEBP" or im.size != (SIZE * POSES, SIZE) or im.mode != "RGBA":
+        return [f"{role} run: {im.format} {im.size} {im.mode}, not a {SIZE * POSES} x {SIZE} px WebP with transparency"]
+    alphas = [c[..., 3] for c in cells(im)]
+    out = [f"{role} run: pose {k} touches the edge of its cell" for k, a in enumerate(alphas, 1) if touches(a)]
+    lowest = [int(np.flatnonzero((a > 127).any(1)).max(initial=-1)) + 1 for a in alphas]
+    if abs(max(lowest) - FEET) > 2:
+        out.append(f"{role} run: feet on y {max(lowest)}, not {FEET}")
+    for k in range(POSES):  # the legs move from each pose to the next, the last one to the first
+        a, b = (alphas[j][FEET - 45:FEET] > 127 for j in (k, (k + 1) % POSES))
+        if (a ^ b).sum() < .05 * max(1, (a | b).sum()):
+            out.append(f"{role} run: the legs of poses {k + 1} and {(k + 1) % POSES + 1} are the same")
+    if (jump := loop_jump(im)) > 1.25:
+        out.append(f"{role} run: the loop jumps, {jump:.2f} times the largest step inside it")
+    return out
+
+
+def loop_jump(strip: Image.Image) -> float:
+    """The step from the last pose to the first, over the largest step between two other neighbours."""
+    a = [c[..., :3] * (c[..., 3:] / 255) for c in cells(strip)]
+    steps = [np.abs(a[k] - a[(k + 1) % POSES]).mean() for k in range(POSES)]
+    return steps[-1] / max(max(steps[:-1]), 1e-6)
+
+
+def pair_problems(role: str, still: bytes, run: bytes) -> list[str]:
+    out = file_problems(role, still) + strip_problems(role, run)
+    if len(still) + len(run) > MAX_ROLE:
+        out.append(f"{role}: {len(still) + len(run)} B for its still and run, more than {MAX_ROLE}")
+    return out
+
+
 def need_forge() -> None:
     if not RIG_ANIMATE.is_file():
         sys.exit(f"error: agent-sprite-forge {FORGE_VERSION} is missing: no {RIG_ANIMATE}\n"
                  "Install that version of the plugin; another version may draw other bytes.")
 
 
-def draw_all(ids: list[str]) -> dict[str, bytes]:
+def draw_all(ids: list[str]) -> dict[str, tuple[bytes, bytes]]:
     need_forge()
     with ProcessPoolExecutor(WORKERS) as ex:
         return dict(zip(ids, ex.map(draw, ids)))
 
 
-def row(role: str, ids: list[str], data: bytes) -> dict:
+def row(role: str, ids: list[str], still: bytes, run: bytes) -> dict:
+    sha = lambda data: hashlib.sha256(data).hexdigest()
     return {"role_id": role, "source": source(role, ids), "status": "stand-in",
-            "sha256": hashlib.sha256(data).hexdigest(), "open_points": OPEN.get(role, "")}
+            "sha256": sha(still), "run_sha256": sha(run), "open_points": OPEN.get(role, "")}
 
 
 def read_manifest() -> list[dict]:
@@ -434,38 +521,44 @@ def read_manifest() -> list[dict]:
 def make_stand_ins() -> int:
     ids = roles()
     made = draw_all(ids)
-    if bad := [p for i in ids for p in file_problems(i, made[i])]:
+    if bad := [p for i in ids for p in pair_problems(i, *made[i])]:
         print("\n".join(bad), file=sys.stderr)
         return 1
     folder = OUT / "stand-in"
     folder.mkdir(parents=True, exist_ok=True)
-    for i, data in made.items():
-        (folder / f"{i}.webp").write_bytes(data)
+    for i, (still, run) in made.items():
+        (folder / f"{i}.webp").write_bytes(still)
+        (folder / f"{i}-run.webp").write_bytes(run)
     kept = {r["role_id"]: r for r in read_manifest() if r["status"] != "stand-in"}  # a drawn still owns its row
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps([kept.get(i) or row(i, ids, made[i]) for i in ids], indent=1) + "\n", encoding="utf-8")
+    MANIFEST.write_text(json.dumps([kept.get(i) or row(i, ids, *made[i]) for i in ids], indent=1) + "\n", encoding="utf-8")
     if not (OUT / "index.json").exists():
         (OUT / "index.json").write_text("[]\n", encoding="utf-8")
-    print(f"{len(made)} stand-ins, {sum(map(len, made.values())):,} B")
+    print(f"{len(made)} stand-ins, {sum(len(a) for a, _ in made.values()):,} B; their runs, {sum(len(b) for _, b in made.values()):,} B")
     return 0
 
 
 def check_stand_ins() -> int:
-    ids, folder, bad = roles(), OUT / "stand-in", []
-    files = {f.stem: f.read_bytes() for f in sorted(folder.glob("*.webp"))}
-    bad += [f"{i}: no stand-in" for i in ids if i not in files]
-    bad += [f"{f.name}: not a role's stand-in" for f in sorted(folder.glob("*")) if f.suffix != ".webp" or f.stem not in ids]
-    for i, data in files.items():
-        bad += file_problems(i, data)
+    ids, bad = roles(), []
+    files = {f.name: f.read_bytes() for f in sorted((OUT / "stand-in").glob("*"))}
+    wanted = {f"{i}{end}.webp": (i, n) for i in ids for n, end in enumerate(("", "-run"))}
+    bad += [f"{name}: no such stand-in" for name in wanted if name not in files]
+    bad += [f"{name}: not a role's stand-in" for name in files if name not in wanted]
     made = draw_all(ids)
-    bad += [f"{i}: other bytes when made again" for i in ids if i in files and files[i] != made[i]]
+    for name, (i, n) in wanted.items():
+        if name in files and files[name] != made[i][n]:
+            bad.append(f"{name}: other bytes when made again")
+    for i in ids:
+        if f"{i}.webp" in files and f"{i}-run.webp" in files:
+            bad += pair_problems(i, files[f"{i}.webp"], files[f"{i}-run.webp"])
     rows = read_manifest()
     if [r["role_id"] for r in rows] != ids:
         bad.append(f"{MANIFEST.name}: {len(rows)} rows, not one for each of the {len(ids)} roles in roster order")
     for r in rows:
-        if r["status"] == "stand-in" and r["role_id"] in files and r != row(r["role_id"], ids, files[r["role_id"]]):
-            bad.append(f"{r['role_id']}: its manifest row differs from its file")
-    print("\n".join(bad) if bad else f"OK: {len(files)} stand-ins, {sum(map(len, files.values())):,} B, "
+        mine = [files.get(f"{r['role_id']}{end}.webp") for end in ("", "-run")]
+        if r["status"] == "stand-in" and all(mine) and r != row(r["role_id"], ids, *mine):
+            bad.append(f"{r['role_id']}: its manifest row differs from its files")
+    print("\n".join(bad) if bad else f"OK: {len(files)} files for {len(ids)} stand-ins and their runs, {sum(map(len, files.values())):,} B, "
           "same bytes when made again, manifest matches")
     return 1 if bad else 0
 
@@ -500,7 +593,7 @@ def self_test() -> int:
 
     def head(role: str) -> list[ET.Element]:
         root = ET.parse(SPRITES / role / f"{role}.rig.svg").getroot()
-        chibi(root, FIX.get(role, {}))
+        chibi(root, FIX.get(role, {}), json.loads((SPRITES / role / f"{role}.anim.json").read_text())["clips"]["run"])
         return list(next(g for g in root.iter() if g.get("id") == "head"))
     white = lambda role: sum(e.get("fill") == "#ffffff" for e in head(role))
     assert white("V001") == 2, "one side-view eye becomes a pair"
@@ -518,6 +611,15 @@ def self_test() -> int:
     assert "edge" in file_problems("X", file(left=0))[0]
     assert "not a 256" in file_problems("X", file(size=128))[0]
 
+    def strip(feet: list[int]) -> bytes:
+        im = Image.new("RGBA", (SIZE * POSES, SIZE))
+        for k, x in enumerate(feet):
+            im.paste((90, 90, 90, 255), (k * SIZE + 90, 40, k * SIZE + 170, 190))
+            im.paste((90, 90, 90, 255), (k * SIZE + 60 + x, 190, k * SIZE + 80 + x, FEET))
+        return encode(im, 90)
+    assert strip_problems("X", strip([0, 12, 24, 36, 48, 36, 24, 12])) == []
+    assert "the same" in strip_problems("X", strip([0] * 8))[0]
+    assert "jumps" in strip_problems("X", strip([5 * k for k in range(8)]))[0]
     im = Image.new("RGBA", (384, 384))
     im.paste((120, 90, 60, 255), (150, 60, 230, 360))
     grain.cache_clear()
