@@ -3,6 +3,7 @@
 import type { Snapshot } from '../../engine';
 import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
+import { createBackdrop, glass } from './backdrop';
 import { dress } from './dress';
 import { button, el, fitStage, nameEl, Texts } from '../dom';
 import { resultRows, type ResultRow } from '../results-text';
@@ -32,9 +33,11 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
   actions.append(again, newRace);
   const body = el('div', 'results-body');
   body.append(top, rest);
+  glass(body);
   stage.append(controls, title, body, actions);
   parent.append(root);
   fitStage(root, stage);
+  const backdrop = createBackdrop('results', root, stage, ctx);
   let snap: Snapshot | null = null;
   let dressed: Theme | null = null;
 
@@ -65,7 +68,9 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
     show(next) {
       snap = next;
       render();
+      if (dressed) dress(stage, 'results', dressed, ctx.lang, ctx.look.scene); // the scene is this race's
       root.hidden = false;
+      backdrop.show();
       rest.scrollTop = 0;
       again.focus();
     },
@@ -73,16 +78,19 @@ export function createResultsScreen(parent: HTMLElement, ctx: AppContext): Scree
       snap = next;
     },
     hide() {
+      backdrop.hide();
       root.hidden = true;
     },
     setLang(s: AppStrings, lang: Lang) {
       texts.setLang(s, lang);
-      if (dressed) dress(stage, 'results', dressed, lang);
+      if (dressed) dress(stage, 'results', dressed, lang, ctx.look.scene);
+      backdrop.setLang(s, lang);
       render();
     },
     setTheme(t: Theme) {
       dressed = t;
-      dress(stage, 'results', t, ctx.lang);
+      dress(stage, 'results', t, ctx.lang, ctx.look.scene);
+      backdrop.setTheme();
     },
   };
 }
