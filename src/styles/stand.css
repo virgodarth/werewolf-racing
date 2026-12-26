@@ -1,0 +1,156 @@
+/* WI-20261224-01 FR-413, FR-416: the Podium on a drawn stand; [data-on-stand] is on the screen while its drawing shows.
+   Boxes of the runners and the text come from FIGURES in stand.ts. */
+.stand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 540px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+[data-on-stand] .podium-steps {
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+[data-on-stand] .podium-step {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 1fr auto auto auto 1fr / 54px 1fr;
+  column-gap: 10px;
+  padding: 0 8px 0 6px;
+  color: #fff;
+  font: 500 15px/1.2 var(--font-text);
+}
+[data-on-stand] .podium-step p {
+  grid-column: 2;
+  margin: 0;
+  font-size: inherit;
+}
+[data-on-stand] .podium-step .podium-name {
+  grid-row: 2;
+  font: 800 25px/1.06 var(--font-display);
+}
+[data-on-stand] .podium-role {
+  grid-row: 3;
+}
+[data-on-stand] .podium-detail {
+  grid-row: 4;
+}
+[data-on-stand] .podium-step.long {
+  padding-top: 4px; /* two lines clear of a drawn fringe or icicles */
+}
+[data-on-stand] .podium-step.long .podium-name {
+  font-size: 20px;
+  line-height: 1;
+}
+[data-on-stand] .podium-step .podium-block {
+  display: contents;
+}
+[data-on-stand] .podium-block canvas {
+  position: absolute;
+}
+[data-on-stand] .podium-step .podium-no {
+  position: static;
+  grid-area: 1 / 1 / -1;
+  align-self: center;
+  box-sizing: border-box;
+  width: 54px;
+  height: 54px;
+  border: 3px solid #9aa0bc;
+  border-radius: 50%;
+  background: #e6e9f5;
+  color: var(--color-plate);
+  font: 800 40px/48px var(--font-display);
+}
+[data-on-stand] .p3 .podium-no {
+  border-color: #a8603a;
+  background: #e8a070;
+}
+[data-on-stand] .podium-step.p1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  background: var(--color-signal);
+  color: var(--color-plate);
+  font-size: 16px;
+  font-weight: 600;
+}
+[data-on-stand] .podium-step.p1 .podium-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: auto;
+  background: none;
+  position: static;
+  font: 800 24px/1 var(--font-display);
+}
+[data-on-stand] .podium-step.p1 .podium-no {
+  width: 50px;
+  height: 50px;
+  line-height: 44px;
+  border-color: #c8323a;
+  background: var(--color-plate);
+  color: var(--color-signal);
+}
+[data-on-stand] .podium-step.p1 .podium-name {
+  font-size: 35px;
+  line-height: 1.02;
+}
+[data-on-stand] .podium-step.p1.long {
+  line-height: 1.12;
+}
+[data-on-stand] .podium-step.p1.long .podium-name {
+  font-size: 29px;
+  line-height: 1;
+}
+[data-on-stand] .podium-step.p1.long .podium-no {
+  width: 42px;
+  height: 42px;
+  font-size: 32px;
+  line-height: 36px;
+}
+
+/* The lanes of FR-416: nothing in the title row beside the middle, before the winner's text or below y 392 */
+[data-on-stand] .confetti {
+  clip-path: polygon(352px 0, 944px 0, 944px 72px, 1280px 72px, 1280px 392px, 856px 392px, 856px 340px, 424px 340px, 424px 392px, 0 392px, 0 72px, 352px 72px);
+}
+[data-on-stand] .piece {
+  translate: 0 calc(var(--fall) * var(--rest));
+  animation: drop var(--ms) linear 1 both;
+}
+@keyframes drop {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  22% {
+    translate: 8px calc(var(--fall) * 0.13);
+  }
+  67% {
+    translate: -8px calc(var(--fall) * 0.55);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 5px var(--fall);
+    rotate: calc(var(--turn) + 160deg);
+  }
+}
+.confetti[data-still] .piece {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-on-stand] .piece {
+    animation: none;
+  }
+}

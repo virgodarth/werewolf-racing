@@ -21,7 +21,7 @@ import { createVerificationScreen } from './screens/verification';
 import { createOptions } from './options';
 import { debugSeed, drawSeed, nextSeed } from './seed';
 import { strings, type AppStrings, type Lang } from './strings';
-import { picture, pickLook, sceneUrl, shapeOf, type Look } from './scene';
+import { picture, pickLook, sceneUrl, shapeOf, standUrl, type Look } from './scene';
 import { createToggles } from './toggles';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
@@ -506,10 +506,11 @@ export function startApp(root: HTMLElement): void {
   let artTheme = '';
   /** FR-412, FR-413: the last look picked under each theme, so a second pick of that theme on Setup keeps its race's. */
   const looks: Record<string, Look> = {};
-  /** Sets a race's look, fetches its scene before the first screen needs it, and hands the arena the night option. */
+  /** Sets a race's look, fetches its scene and stand before the first screen needs it, and hands the arena the night option. */
   const setLook = (look: Look) => {
     ctx.look = looks[ctx.theme.id] = look;
     if (look.scene) void picture(sceneUrl(ctx.theme, look.scene, shapeOf(innerWidth, innerHeight)));
+    if (look.stand) void picture(standUrl(ctx.theme, look.stand));
     arena?.setNight(options.get().nightRace);
   };
   /** New race and Race again: another scene and another stand than the last race's. */
