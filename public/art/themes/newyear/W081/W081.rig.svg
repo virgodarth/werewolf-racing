@@ -18,7 +18,7 @@
       </g><g id="head" data-pivot="32.75 28.25" data-z="40">
         <g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path class="c-cloak c-out" d="M27 18 C26 10.5 30 7 34.5 7.5 C38.5 8 40.5 10.5 41 13 L39.5 19 C38 20.5 36 21 33.5 21 C30 20.8 27.5 20 27 18 Z" />
         </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path data-z="41" class="c-snout c-out" d="M38.5 13 L45.5 14.2 C46.5 14.6 46.5 16.2 45.5 16.6 L38.8 17.8 Z" />
-        </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><rect data-z="42" class="c-eye" x="36.5" y="12.5" width="2" height="1.5" /></g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path data-z="42" class="c-cloak-sh c-out" d="M29 8.5 L29.5 5 L32 7.5 Z" /></g></g>
+        </g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><rect data-z="42" class="c-eye" x="36.5" y="12.5" width="2" height="1.5" /><g data-part="mount"><rect class="c-eye" x="35.767" y="12.25" width="2.667" height="2" data-z="42.05" /></g></g><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><path data-z="42" class="c-cloak-sh c-out" d="M29 8.5 L29.5 5 L32 7.5 Z" /></g></g>
       <g id="arm_f" data-pivot="32.75 31.25" data-z="60"><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><rect class="c-cloak c-out" x="30.75" y="21.5" width="4.5" height="9" rx="2.25" />
         </g><g id="fore_f" data-pivot="32.75 36.5"><g transform="translate(32 56) scale(0.75) translate(-32 -56)"><rect class="c-fur c-out" x="31" y="29.25" width="4" height="7.5" rx="2" /></g></g></g>
     </g>

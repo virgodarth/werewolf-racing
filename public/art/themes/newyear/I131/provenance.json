@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.513,
+    "value": 0.5126,
     "threshold": [
      0.8,
      1.25
@@ -36,7 +36,7 @@
  "prompts": [
   {
    "file": "I131.rig.svg",
-   "sha256": "05f75a9620a02da269ac90e245d67c6b997751ebb0cff9126fb35cf9c32fd7ab"
+   "sha256": "ee68f7eca32a9a2fb2211bfaff5d8a9678cc3a03e76cec57c7a218573b8279f3"
   },
   {
    "file": "I131.anim.json",
@@ -44,15 +44,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "53594eae068898142ea20fe072e16fabc9a00c601c8ee5bbbe9edcca01c3140d",
-  "idle.png": "917433ed7826354be362dd7db960f21ec7006cd70df58a0e3dc8c391b3e4dbce",
-  "run.webp": "2da59e9013425fc9439a018bd5fde02ad537ef1a66b39ab9c382c08dfe2bd0ad",
-  "run.png": "79a67894962ad50cec50705d5970d1349014dc0caa1d70fb8695b5585678a3aa",
-  "victory.webp": "dfe4af63d05f86bb14955ea1ec817be37f1d1b8a1afdcd4a32f4e5442f1e218e",
-  "victory.png": "de34878bb87811afae67e6aaabd2e9ccaada39e7849abc12b6b25da2597109a5",
-  "defeat.webp": "1e5c4df46ca2cef9279230735765577c9bb7a8c70bcba1d0c4b410477b2bd496",
-  "defeat.png": "93db205990a8f37f9d5e8e013df586836035d0e0ad6bf77becdd9c019f3f7afd",
-  "celebrate.webp": "3d760f41ddc06cb669144d9be58828788f78f376a63fd6098191cc1f07d80015"
+  "idle.webp": "d053d7fee9e6886e9ad72a3c17107a760c40707f809eef3502a7d0ed396323e3",
+  "idle.png": "458d8a8ddd89dc13813ea9ce8413e385aaa1a3aff69a52a9c0f303ec8b942685",
+  "run.webp": "013c4df2a8891bdf7ee5d1beaba64d7a168a99cc0e5ff259633852b70e2a3d58",
+  "run.png": "49c1529825ea8d691eeaaec31f610e88eefae2e186968e5cb832f3fd4b469f37",
+  "victory.webp": "d6f38a8273d51ca707a3961522fb8ac3a866b922b4efd780a69f8508b7eaddf4",
+  "victory.png": "8bff2b6702286f2fa7119c0810b0478540eb5e277ab8a9e9612ee986ed3d9547",
+  "defeat.webp": "1ad35908c7ffa9595652f34624f025091f5fa671fac24a2f52a935b49c1c27f1",
+  "defeat.png": "e20dfd1d8070b4f13ee6a327279e473102358a98fdaf53c7bfcad7b5ca8b4a26",
+  "celebrate.webp": "d160d9acd1ab925e5688935d1e9899857ff355dbe68c03a7059e96e523e2409d"
  },
  "theme": "newyear",
  "source_rig_sha256": "cf8db869cb21e24f7d39ba6b37a3d6042e7fd93a899b735eeee3a9ac484e71e7",

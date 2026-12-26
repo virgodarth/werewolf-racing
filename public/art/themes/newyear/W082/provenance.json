@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.6016,
+    "value": 0.6032,
     "threshold": [
      0.8,
      1.25
@@ -36,7 +36,7 @@
  "prompts": [
   {
    "file": "W082.rig.svg",
-   "sha256": "1b77927a94acf239c793f10425328233ee542f6da4972360201c5bda986fbb0d"
+   "sha256": "3e107624a594fae464f966c654c019c7ee9d4d68f2fc14370c7d84a164b892af"
   },
   {
    "file": "W082.anim.json",
@@ -44,15 +44,15 @@
   }
  ],
  "strips": {
-  "idle.webp": "37e79a40bd3b80a964ea046936bb70121398ae09e2c71b96cb5dcd5d42941d1f",
-  "idle.png": "7566ad51d61597c4baf2b33adeee931df5b31a71ee5b6ec8a14ce16b55e10012",
-  "run.webp": "37d0123190683b85e8f6ead06dc904a830b662209e573177275807e604bf0b64",
-  "run.png": "c2b814a9f70af5c505f96c1d126edc22a6127b6e4b0bd9b5687c4c4c391cd607",
-  "victory.webp": "31e06327e851eb47355301a5700e1f67280ab005b625cdbb2f62b41a6fc48a9c",
-  "victory.png": "c84b65dfc0b9d634d4a948f059d067c70c95d7d0b9a8d79ad9e7052808cbb749",
-  "defeat.webp": "8a340650d99b7c1d7367096820483b7ac455e02ecb1ffb26bd06f0be7f213ff4",
-  "defeat.png": "fff079341f61426b5c5116d92f89f87e1ffc4bf58167f8802f816d2fcb6a9f30",
-  "celebrate.webp": "2f1322fcc1c0443ad5aff5bcec3675b432ed9a76586675a1290e83f6a9296a75"
+  "idle.webp": "7080b2a06617ee94ee5b7ae32f8f5fbea7ed106004b90db72fd789c8cdc960ba",
+  "idle.png": "e0b3d65c2317daaeb306cfe6011ae0a50d340c2053f2aa93e1336df69dd94c13",
+  "run.webp": "4cb15fc0bdbe03b778b73b67a962091ab8280340ba0b9ad53e21d5161ac26c00",
+  "run.png": "579a6c62b56193f2d1fdaaffa4f4a30cb26a9674f92c4ace5599c89fcbe3f520",
+  "victory.webp": "deb33dbb6ba979f811d8238a766fba5cd670551485089492040d4be38536b946",
+  "victory.png": "bcb6421e34f8ba5aec2a2b3d11773f24be6e711285be6b0261bb1eaac4b464c5",
+  "defeat.webp": "2012b1c93a2bf4520ec07744d1be8dc196a304f5bd5c7655dc25eb612dad13ff",
+  "defeat.png": "61c18678831cc3d59e2a04e90d29b471b415c1aee4cc1f0f6d51a7b1a5bb5e99",
+  "celebrate.webp": "6a0d555933ae9d586657224fce78e66b0f5c19338918cc67ba87df4cb660256d"
  },
  "theme": "newyear",
  "source_rig_sha256": "b40bc9623b1a1cc0e19c8f0a078ae6c97f5c4cd1130586cfe0d43f2b69a1ac09",
