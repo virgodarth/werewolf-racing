@@ -30,16 +30,16 @@ ghost = Image.blend(Image.new("RGB", base.size, (176, 216, 232)), base.convert("
 ghost.putalpha(base.getchannel("A"))
 d = ImageDraw.Draw(ghost)
 at = {n: tuple(v * Z for v in S.joint("female", n)) for n in P.JOINTS["female"]}
-at["pelvis"] = tuple(v * Z for v in S.joint("female", "hip"))
-at["head"] = (at["neck"][0] + 18, at["neck"][1] - 200)
+at["pelvis"] = tuple((p + q) / 2 for p, q in zip(at["hip_r"], at["hip_l"]))
+at["head"] = (at["neck"][0] + 6 * Z, at["neck"][1] - 66 * Z)
 at["spine_01"] = tuple((a * .55 + b * .45) for a, b in zip(at["pelvis"], at["neck"]))
 chain = [("pelvis", "spine_01"), ("spine_01", "neck"), ("neck", "head")] + [(f"{a}_{s}", f"{b}_{s}") for s in "rl" for a, b in P.LINES.values()]
 chain += [(q, f"{e}_{s}") for s in "rl" for q, e in (("neck", "shoulder"), ("pelvis", "hip"))]
 for a, b in chain:
-    d.line([at[a], at[b]], fill=(38, 112, 128), width=13)
-    d.line([at[a], at[b]], fill=(196, 240, 244), width=7)
+    d.line([at[a], at[b]], fill=(38, 112, 128), width=9)
+    d.line([at[a], at[b]], fill=(196, 240, 244), width=5)
 for x, y in at.values():
-    d.ellipse([x - 15, y - 15, x + 15, y + 15], fill=(64, 208, 112), outline=(20, 92, 52), width=4)
+    d.ellipse([x - 10, y - 10, x + 10, y + 10], fill=(64, 208, 112), outline=(20, 92, 52), width=3)
 text(330, 40, "1. STANDARD SKELETON", 40)
 put(ghost, 330, 110, 940)
 text(330, 1060, "one skeleton for the woman and the man", 26)
@@ -51,12 +51,12 @@ apart = {"head": (0, -34), "neck": (0, -16), "trunk": (0, 0), "seat": (0, 16)} |
 for k, b in enumerate(("female", "male")):
     loose = Image.new("RGBA", S.figure(b).size)
     for n in P.ORDER:
-        S.lay(loose, c[b, n], (0, 0), (S.PAD[0] + 26 + apart[n][0], S.PAD[1] + 30 + apart[n][1]), .78)
+        S.lay(loose, c[b, n], (0, 0), (S.PAD[0] + 26 + apart[n][0], S.PAD[1] + 30 + apart[n][1]), .78 / P.K)
     put(loose, 900 + 340 * k, 110, 940)
 arms = {f"{n}_{s}" for n in ("upper_arm", "forearm", "hand") for s in "rl"}
 for k, (b, other, what) in enumerate((("female", "male", arms), ("male", "female", {"head"}))):
-    im = Image.new("RGBA", (P.SIZE[0] + 140, P.SIZE[1] + 60))
-    im.alpha_composite(P.build(c, b, swap={n: other for n in what}), S.PAD)
+    im = Image.new("RGBA", loose.size)
+    im.alpha_composite(P.build(c, b, swap={n: other for n in what}), (S.PAD[0] * Z, S.PAD[1] * Z))
     put(im, 1640 + 340 * k, 110, 940)
 text(1070, 1060, "16 loose limbs each, cut at the joints", 26)
 text(1810, 1060, "her body, his arms   |   his body, her head", 26)

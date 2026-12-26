@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Virgo's two painted base bodies cut at the joints into loose limbs, pixel for pixel, plus the hair layers.
+"""Virgo's two painted base bodies cut at the joints into loose limbs, plus the hair of the woman.
 
-Usage: parts.py PICTURE OUT | parts.py PICTURE --self-test
-Writes OUT/<body>/<limb>.png (full-size cells, all on one canvas) and OUT/parts.json (joints, drawing order).
-Put together in their rest place the limbs give the painted figure again, which the self-test checks.
+Usage: parts.py SHEETS OUT | parts.py SHEETS --self-test
+Writes OUT/<body>/<limb>.png (all on one canvas, K px for one px of the assembly picture) and OUT/parts.json.
+The woman comes from the large base figure of V002-equipment.webp, which is the same painting at twice the size; only what
+her hair covers there comes from the small one. The man is painted small only: his hands and feet are hers, turned to his.
 """
 import json
 import math
@@ -15,6 +16,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 AT = {"female": (312, 196), "male": (506, 192)}  # top left of each body's canvas in the picture
 SIZE = (212, 428)
+K = 2
+LARGE = (2.093, -23.0, 2.09, -297.3)  # x, y of the large figure = these times x, y of the assembly picture; measured, 1 to 2 px off at most
+HAIR = [(660, 90), (1020, 90), (1020, 560), (925, 625), (915, 540), (820, 590), (790, 480), (745, 630), (600, 610), (606, 480), (672, 345)]
 JOINTS = {
     "female": {"neck": (411, 342), "shoulder_r": (377, 362), "elbow_r": (359, 411), "wrist_r": (340, 448), "tip_r": (328, 486), "shoulder_l": (444, 362), "elbow_l": (461, 408), "wrist_l": (485, 441),
                "tip_l": (505, 472), "hip_r": (391, 476), "knee_r": (383, 528), "ankle_r": (369, 588), "toe_r": (367, 614), "hip_l": (437, 476), "knee_l": (441, 527), "ankle_l": (440, 580), "toe_l": (462, 598)},
@@ -36,7 +40,6 @@ CORE = {  # head, neck, trunk and shorts by outline; everything else goes to the
              "trunk": [(572, 348), (590, 342), (625, 345), (641, 347), (651, 372), (651, 400), (649, 420), (654, 444), (630, 451), (600, 451), (571, 441), (577, 418), (571, 398), (584, 380), (584, 364)],
              "seat": [(571, 440), (600, 451), (630, 451), (655, 443), (659, 486), (640, 493), (617, 493), (613, 478), (607, 493), (590, 496), (565, 488)]}}
 ORDER = ["foot_l", "shin_l", "thigh_l", "hand_l", "forearm_l", "upper_arm_l", "foot_r", "shin_r", "thigh_r", "upper_arm_r", "neck", "seat", "trunk", "head", "hand_r", "forearm_r"]
-HAIR = {"back": (714, 232, 854, 416), "front": (866, 236, 986, 412)}
 
 
 def key(picture, skin=True):
@@ -52,11 +55,61 @@ def key(picture, skin=True):
     return np.dstack([c, alpha * 255])
 
 
-def cut(picture):
-    rgba = key(picture)
+def big(im, k=K):
+    out = im.convert("RGBa").resize((im.width * k, im.height * k), Image.Resampling.BICUBIC)
+    a = np.asarray(out).copy()
+    a[..., :3] = np.minimum(a[..., :3], a[..., 3:])
+    out = Image.fromarray(a, "RGBa").convert("RGBA")
+    crisp = out.convert("RGB").filter(ImageFilter.UnsharpMask(2, 80, 2))
+    crisp.putalpha(out.getchannel("A"))
+    return crisp
+
+
+def biggest(mask):
+    bits, _ = label(mask)
+    size = np.bincount(bits.ravel())
+    size[0] = 0
+    return bits == size.argmax()
+
+
+def spread(mask, px):
+    return np.asarray(Image.fromarray((mask > 0).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * px + 1))) > 0
+
+
+def large_figure(sheets):
+    """The base figure of the equipment sheet: (all of it, where her hair is), at its own size."""
+    im = Image.open(sheets / "V002-equipment.webp").convert("RGB")
+    a, cool = key(im), key(im, skin=False)
+    m = Image.new("L", im.size)
+    ImageDraw.Draw(m).polygon(HAIR, fill=255)
+    zone = np.asarray(m) > 0
+    c = np.asarray(im).astype(float)
+    grey = zone & (a[..., 3] > 0) & (np.ptp(c, axis=-1) < 36) & (c[..., 2] - c[..., 0] > -20) & (c.min(-1) > 60)
+    hair = biggest(spread(grey, 3) & zone & (a[..., 3] > 0))
+    return a, cool, hair
+
+
+def on_canvas(im, body="female"):
+    sx, ox, sy, oy = LARGE
+    x0, y0 = AT[body]
+    w = im.convert("RGBa").transform((SIZE[0] * K, SIZE[1] * K), Image.Transform.AFFINE, (sx / K, 0, ox + sx * x0, 0, sy / K, oy + sy * y0), Image.Resampling.BICUBIC)
+    a = np.asarray(w).copy()
+    a[..., :3] = np.minimum(a[..., :3], a[..., 3:])
+    return Image.fromarray(a, "RGBa").convert("RGBA")
+
+
+def rgba_image(a):
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def cut(sheets):
+    sheets = Path(sheets)
+    small = key(Image.open(sheets / "V002-assembly.webp").convert("RGB").crop((0, 0, 1344, 710)))
+    whole, cool, hair = large_figure(sheets)
     out = {}
+    size = (SIZE[0] * K, SIZE[1] * K)
     for body, (x0, y0) in AT.items():
-        a = rgba[y0:y0 + SIZE[1], x0:x0 + SIZE[0]].copy()
+        a = small[y0:y0 + SIZE[1], x0:x0 + SIZE[0]].copy()
         yy, xx = np.mgrid[:SIZE[1], :SIZE[0]] + np.array([y0, x0])[:, None, None]
         if body == "female":
             a[(xx < 330) & (yy < 434), 3] = 0  # a label of the drawing
@@ -64,7 +117,19 @@ def cut(picture):
         else:
             a[(xx < 526) | (xx > 698), 3] = 0
         a[yy > 617, 3] = 0
-        owner, near, names = np.full(SIZE[::-1], -1), np.full(SIZE[::-1], 1e9), []
+        yy, xx = np.mgrid[:size[1], :size[0]] / K + np.array([y0, x0])[:, None, None]
+        a = np.asarray(big(rgba_image(a))).astype(float)
+        if body == "female":  # the large painting, but for her head and what the hair covers
+            b = np.asarray(on_canvas(rgba_image(whole))).astype(float)
+            blue = (cool[..., 2] - cool[..., 0] > -8) & (cool[..., :3].max(-1) > 55) & (whole[..., 3] > 0)  # what is left of the hair beside her
+            covered = np.asarray(on_canvas(rgba_image(np.dstack([whole[..., :3], (spread(hair, 4) | spread(blue, 3)) * 255.]))))[..., 3] > 8
+            covered &= yy < 470
+            old = Image.fromarray(((covered | (yy < 350)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))
+            w = np.asarray(old)[..., None] / 255
+            al = a[..., 3:] * w + b[..., 3:] * (1 - w)
+            a = np.dstack([(a[..., :3] * a[..., 3:] * w + b[..., :3] * b[..., 3:] * (1 - w)) / np.maximum(al, 1), al])
+        a[~biggest(a[..., 3] > 60), 3] = 0  # letters and sparks of the drawing
+        owner, near, names = np.full(size[::-1], -1), np.full(size[::-1], 1e9), []
         j = JOINTS[body]
         discs = {}
         for s in "rl":
@@ -76,24 +141,20 @@ def cut(picture):
                 near = np.minimum(near, d)
                 names.append(f"{limb}_{s}")
                 # round under the joint, so that a bent limb shows no gap
-                far = np.hypot(xx - bx, yy - by) < WIDE[limb] * (.9 if "arm" in limb or limb in ("thigh", "shin") else 0)
+                far = np.hypot(xx - bx, yy - by) < WIDE[limb] * (1.5 if body == "male" and limb == "forearm" else 1.1 if limb == "shin" else .9 if "arm" in limb or limb == "thigh" else 0)
                 discs[f"{limb}_{s}"] = far | (np.hypot(xx - ax, yy - ay) < WIDE[limb] * (1.25 if body == "male" and "arm" in limb else .9))
         for name, shape in CORE[body].items():
-            m = Image.new("L", SIZE)
-            ImageDraw.Draw(m).polygon([(x - x0, y - y0) for x, y in shape], fill=255)
+            m = Image.new("L", size)
+            ImageDraw.Draw(m).polygon([((x - x0) * K, (y - y0) * K) for x, y in shape], fill=255)
             owner[np.asarray(m) > 0] = len(names)
             names.append(name)
         ink = (a[..., 3] > 0) & ((a[..., 0] - a[..., 2] < 48) | (a[..., :3].max(-1) < 130))  # the cloth's own outline stays with the cloth
         for name in ("trunk", "seat"):
             k = names.index(name)
-            near_ = np.asarray(Image.fromarray((owner == k).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0
-            owner[near_ & ink & (owner < len(LINES) * 2)] = k
+            owner[spread(owner == k, 3 * K) & ink & (owner < len(LINES) * 2)] = k
         for i in range(len(LINES) * 2):  # crumbs cut off from their limb go to the cloth beside them
-            bits, n = label((owner == i) & (a[..., 3] > 0))
-            if n > 1:
-                size = np.bincount(bits.ravel())
-                size[0] = 0
-                owner[(bits > 0) & (bits != size.argmax())] = names.index("seat" if names[i].startswith(("thigh", "shin")) else "trunk")
+            mine = (owner == i) & (a[..., 3] > 0)
+            owner[mine & ~biggest(mine)] = names.index("seat" if names[i].startswith(("thigh", "shin")) else "trunk")
         core = owner >= len(LINES) * 2
         for i, name in enumerate(names):
             keep = owner == i
@@ -101,32 +162,47 @@ def cut(picture):
             if name in discs:
                 keep |= discs[name] & ~core
                 if name.startswith(("upper_arm", "thigh")):  # goes on under the shirt or the shorts, in plain skin
-                    under = core & (np.hypot(xx - j[name.replace("upper_arm", "shoulder").replace("thigh", "hip")][0], yy - j[name.replace("upper_arm", "shoulder").replace("thigh", "hip")][1]) < 21)
+                    x, y = j[name.replace("upper_arm", "shoulder").replace("thigh", "hip")]
+                    under = core & (np.hypot(xx - x, yy - y) < 21)
                     part[under] = (*SKIN, 255)
                     keep |= under
             part[~keep, 3] = 0
-            out[body, name] = Image.fromarray(part.round().clip(0, 255).astype(np.uint8), "RGBA")
-        out[body, "whole"] = Image.fromarray(a.round().clip(0, 255).astype(np.uint8), "RGBA")
-    grey = key(picture, skin=False)
-    for n, b in HAIR.items():
-        c = grey[b[1]:b[3], b[0]:b[2]].copy()
-        if n == "front":
-            yy, xx = np.mgrid[b[1]:b[3], b[0]:b[2]]
-            c[(yy > 362) & ((xx < 893) | ((xx > 928) & (xx < 952))), 3] = 0  # the two loose hair bands
-        skin = (c[..., 0] > 200) & (c[..., 0] - c[..., 2] > 45)  # the ear he drew in the hair
-        c[skin, 3] = 0
-        out["hair", n] = Image.fromarray(c.round().clip(0, 255).astype(np.uint8), "RGBA")
+            out[body, name] = rgba_image(part)
+        out[body, "whole"] = rgba_image(a)
+    for limb, (p, q) in LINES.items():  # his hands and feet: hers, turned and sized to his
+        for s in "rl" if limb in ("hand", "foot") else "":
+            f, m = (np.array([JOINTS[b][f"{n}_{s}"] for n in (p, q)], float) for b in ("female", "male"))
+            v, u = f[1] - f[0], m[1] - m[0]
+            turn = math.atan2(u[1], u[0]) - math.atan2(v[1], v[0]) if limb == "hand" else 0
+            k = 1.16 if limb == "hand" else 1.04
+            c_, s_ = math.cos(-turn) / k, math.sin(-turn) / k
+            fx, fy = (f[0] - AT["female"]) * K
+            mx, my = (m[0] - AT["male"]) * K
+            im = out["female", f"{limb}_{s}"].convert("RGBa").transform(size, Image.Transform.AFFINE, (c_, -s_, fx - c_ * mx + s_ * my, s_, c_, fy - s_ * mx - c_ * my), Image.Resampling.BICUBIC)
+            a = np.asarray(im).copy()
+            a[..., :3] = np.minimum(a[..., :3], a[..., 3:])
+            out["male", f"{limb}_{s}"] = Image.fromarray(a, "RGBa").convert("RGBA")
+    # her open hair with the face it was painted round
+    yy = np.mgrid[:whole.shape[0], :whole.shape[1]][0]
+    m = Image.new("L", whole.shape[1::-1])
+    ImageDraw.Draw(m).polygon(HAIR, fill=255)
+    head = (np.asarray(m) > 0) & (yy < 414) & (cool[..., 3] > 0)
+    skin = (whole[..., 0] - whole[..., 2] > 34) & (yy < 414)
+    c = np.where(skin[..., None], whole, cool)
+    c[..., 3] *= np.asarray(Image.fromarray((biggest(head | hair) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))) / 255
+    out["female", "hair"] = rgba_image(c)  # at the size of its sheet: it is wider than the body's canvas
     return out
 
 
 CHILD = {"upper_arm": ("forearm", "hand"), "forearm": ("hand",), "hand": (), "thigh": ("shin", "foot"), "shin": ("foot",), "foot": (), "neck": ("head",), "head": ()}
 
 
-def build(parts, body, turns=None, swap=None, scale=1):
+def build(parts, body, turns=None, swap=None, scale=K):
     """The figure from its limbs. turns: limb -> degrees round its joint; swap: limb -> the other body's limb."""
     turns, swap, j = turns or {}, swap or {}, JOINTS[body]
     origin = AT[body]
     size = (SIZE[0] * scale, SIZE[1] * scale)
+    scale = scale / K
     out = Image.new("RGBA", size)
     joint = lambda b, limb: JOINTS[b]["neck"] if limb in ("neck", "head") else JOINTS[b][f"{LINES[limb[:-2]][0]}_{limb[-1]}"]
     for limb in ORDER:
@@ -136,13 +212,13 @@ def build(parts, body, turns=None, swap=None, scale=1):
         for q in chain:
             if q in turns:
                 x, y = joint(body, q)
-                x, y, r = x - origin[0], y - origin[1], math.radians(turns[q])
+                x, y, r = (x - origin[0]) * K, (y - origin[1]) * K, math.radians(turns[q])
                 c, s = math.cos(r), math.sin(r)
                 m = m @ np.array([[c, -s, x - c * x + s * y], [s, c, y - s * x - c * y], [0, 0, 1]])
         if source != body:
             top = next((q for q in chain if swap.get(q) == source), limb)  # a swapped arm hangs together from its own shoulder
             (x, y), (u, v) = joint(body, top), joint(source, top)
-            m = m @ np.array([[1, 0, x - origin[0] - u + AT[source][0]], [0, 1, y - origin[1] - v + AT[source][1]], [0, 0, 1]])
+            m = m @ np.array([[1, 0, (x - origin[0] - u + AT[source][0]) * K], [0, 1, (y - origin[1] - v + AT[source][1]) * K], [0, 0, 1]])
         if np.allclose(m, np.eye(3)) and scale == 1:
             piece = parts[source, limb]
         else:
@@ -154,19 +230,24 @@ def build(parts, body, turns=None, swap=None, scale=1):
 
 
 if __name__ == "__main__":
-    parts = cut(Image.open(sys.argv[1]).convert("RGB").crop((0, 0, 1344, 710)))
+    parts = cut(sys.argv[1])
     for body in AT:
         a, b = (np.asarray(im.convert("RGBa")).astype(int) for im in (build(parts, body), parts[body, "whole"]))
         inside = np.asarray(parts[body, "whole"])[..., 3] == 255
-        assert inside.sum() > 25000 and (a[inside] == b[inside]).all(), f"{body}: the limbs together are not the painted figure"
+        if body == "male":  # without the hands and the feet, which are hers
+            for limb in ("hand", "foot"):
+                for s in "rl":
+                    x, y = np.subtract(JOINTS[body][f"{LINES[limb][0]}_{s}"], AT[body]) * K
+                    inside[int(y) - 16 * K:, max(int(x) - 26 * K, 0):int(x) + (42 if limb == "foot" else 26) * K] &= False
+        assert inside.sum() > 90000 and (a[inside] == b[inside]).all(), f"{body}: the limbs together are not the painted figure"
         assert all(np.asarray(parts[body, n])[..., 3].max() == 255 for n in ORDER), f"{body}: an empty limb"
     if sys.argv[2] == "--self-test":
-        print("self-test OK: both figures come back pixel for pixel")
+        print("self-test OK: the limbs give the painted figures again, pixel for pixel")
     else:
         out = Path(sys.argv[2])
         for (body, name), im in parts.items():
             (out / body).mkdir(parents=True, exist_ok=True)
             im.save(out / body / f"{name}.png")
-        rel = {b: {n: [x - AT[b][0], y - AT[b][1]] for n, (x, y) in js.items()} for b, js in JOINTS.items()}
-        (out / "parts.json").write_text(json.dumps({"cell": SIZE, "draw_order": ORDER, "joints": rel}, indent=1))
+        rel = {b: {n: [(x - AT[b][0]) * K, (y - AT[b][1]) * K] for n, (x, y) in js.items()} for b, js in JOINTS.items()}
+        (out / "parts.json").write_text(json.dumps({"cell": [v * K for v in SIZE], "draw_order": ORDER, "joints": rel}, indent=1))
         print("saved", len(parts), "parts")

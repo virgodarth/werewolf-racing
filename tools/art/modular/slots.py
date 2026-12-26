@@ -3,7 +3,8 @@
 
 Usage: slots.py SHEETS FACE OUT.png | slots.py SHEETS FACE --self-test
 SHEETS: the folder with V002-assembly.webp and V002-equipment.webp; FACE: the folder paint.py wrote its face-*.png to.
-Every piece hangs on a joint of the skeleton, so it fits the woman and the man alike.
+The items come from the large equipped figure of V002-equipment.webp, never enlarged. It stands like the base body, so one
+place (its neck) puts all of them on a body. What another item covers there is filled from the cloth round it.
 """
 import sys
 from functools import lru_cache
@@ -19,45 +20,156 @@ from items import ITEMS  # noqa: E402
 from sheet import key_out  # noqa: E402
 
 SHEETS, FACE = Path(sys.argv[1]), Path(sys.argv[2])
-Z = 3        # px of the result for one px of his body
-PAD = (70, 30)  # room round the body's canvas for a cape and a staff
-BONE = {"neck": "neck", "head": "neck", "shoulder": "shoulder", "elbow": "elbow", "wrist": "wrist", "tip": "tip", "hip": "hip", "ankle": "ankle", "toe": "toe"}
-# slot: the joint it hangs on, and its pieces: (box in the equipment sheet, point in it, offset from the joint, size x, y, layer, mirrored)
-SLOTS = {
-    "back": ("neck", [((1855, 193, 1966, 346), (1910, 205), (4, 6), 2.05, 1.55, "behind", False)]),
-    "legs": ("hip", [((1636, 183, 1728, 346), (1684, 192), (0, -38), 1.72, .98, "legs", False)]),
-    "feet": ("toe_r", [((1739, 226, 1784, 305), (1762, 300), (0, 3), 1.0, .92, "feet", False)]),
-    "feet ": ("toe_l", [((1787, 225, 1852, 294), (1814, 290), (-14, 5), .92, .88, "feet", False)]),
-    "arms": ("elbow_r", [((1409, 216, 1466, 282), (1437, 249), (-9, 20), .74, .80, "arms", False)]),
-    "arms ": ("elbow_l", [((1409, 216, 1466, 282), (1437, 249), (12, 18), .70, .78, "arms", True)]),
-    "chest": ("neck", [((1274, 173, 1406, 356), (1342, 192), (3, 3), 1.58, 1.56, "chest", False)]),
-    "shoulders": ("neck", [((1172, 220, 1271, 296), (1222, 236), (1, 9), 1.32, 1.22, "shoulders", False)]),
-    "waist": ("hip", [((1508, 219, 1626, 332), (1562, 244), (0, -54), 1.18, 1.18, "waist", False)]),
-    "neck": ("neck", [((1530, 553, 1632, 690), (1579, 560), (6, 8), .34, .34, "neck", False)]),
-    "head": ("neck", [((1036, 170, 1173, 356), (1127, 224), (15, -68), 1.92, 1.90, "head", False)]),
+Z = P.K          # px of the result for one px of the assembly picture: the items keep their painted size
+PAD = (80, 44)   # room round the body's canvas for a cape and a staff
+NECK, BODY = (352, 416), .478      # the neck of the equipped figure; its size against the base bodies
+EYE, HEAD = (331, 317), .50        # its nearer eye; the head is painted a little larger
+WIDER = {"female": 1.0, "male": 1.12}  # his shoulders against hers
+ALL = ["back", "legs", "feet", "chest", "waist", "arms", "shoulders", "neck", "head", "belt", "main hand", "off-hand"]
+OUTLINE = {  # in the equipment sheet
+    "hood": [(156, 222), (176, 206), (200, 144), (240, 116), (300, 80), (360, 86), (412, 104), (452, 146), (494, 206), (496, 270), (504, 345), (507, 370), (497, 402), (462, 440), (440, 436), (428, 425), (300, 432), (262, 438), (236, 432), (166, 360), (170, 330), (197, 240), (194, 233), (172, 232)],
+    "opening": [(300, 215), (312, 203), (322, 208), (350, 190), (390, 165), (430, 152), (446, 162), (466, 192), (480, 225), (484, 300), (484, 350), (476, 400), (452, 432), (428, 430), (300, 436), (240, 425), (231, 398), (240, 378), (256, 340), (275, 290), (291, 245), (293, 216)],
+    "shoulders": [(204, 478), (222, 458), (256, 442), (304, 430), (330, 450), (346, 462), (398, 460), (424, 430), (448, 442), (470, 466), (482, 495), (472, 512), (440, 522), (418, 500), (398, 488), (352, 492), (330, 515), (300, 537), (262, 535), (255, 521), (205, 519), (186, 502), (200, 484)],
+    "chest": [(216, 474), (258, 446), (318, 425), (400, 425), (440, 444), (468, 476), (470, 500), (432, 530), (428, 580), (430, 642), (268, 642), (270, 590), (268, 545), (228, 520), (222, 480)],
+    "sleeve_r": [(212, 490), (262, 500), (278, 560), (272, 600), (250, 640), (207, 714), (186, 710), (176, 650), (166, 600), (158, 555), (185, 550), (196, 520)],
+    "sleeve_l": [(430, 490), (468, 480), (480, 505), (517, 488), (520, 540), (547, 552), (544, 604), (530, 650), (495, 632), (470, 612), (440, 590), (424, 560)],
+    "legs": [(262, 628), (430, 626), (450, 650), (486, 790), (490, 830), (472, 850), (488, 872), (482, 892), (450, 905), (400, 918), (370, 917), (340, 927), (290, 927), (240, 908), (198, 897), (186, 870), (192, 820), (184, 790), (212, 700), (232, 640)],
+    "boot_r": [(222, 898), (292, 914), (296, 998), (222, 998)], "boot_l": [(368, 908), (426, 902), (474, 950), (466, 964), (368, 954)],
+    "back": [(225, 445), (200, 520), (150, 630), (62, 790), (58, 850), (85, 875), (118, 908), (120, 815), (145, 832), (200, 828), (250, 806), (330, 826), (410, 806), (480, 794), (515, 792), (520, 872), (550, 808), (546, 790), (530, 742), (512, 700), (492, 640), (474, 560), (462, 445)],
+    "belt_band": [(266, 590), (300, 584), (426, 576), (432, 632), (400, 652), (345, 645), (264, 634)], "pouch": [(222, 706), (230, 640), (250, 630), (302, 650), (298, 690), (286, 738), (238, 732)],
+    "strap_a": [(296, 668), (345, 650), (426, 612), (436, 625), (346, 678), (318, 684)], "strap_b": [(340, 622), (420, 648), (425, 664), (395, 657), (340, 642)], "strap_c": [(286, 655), (306, 622), (318, 628), (300, 664)],
+    "crystal": [(306, 606), (338, 606), (338, 636), (320, 660), (312, 716), (320, 740), (299, 792), (287, 745), (300, 714), (308, 655)],
+    "rune": [(324, 662), (338, 660), (350, 715), (333, 740), (317, 715)], "bone": [(408, 648), (434, 644), (442, 720), (434, 730), (418, 728)],
+    "neck": [(346, 498), (354, 494), (374, 520), (392, 496), (400, 498), (388, 526), (406, 545), (382, 572), (357, 547), (370, 526)],
+    "braid_r": [(240, 425), (300, 418), (322, 440), (326, 480), (326, 520), (338, 566), (322, 582), (300, 540), (304, 505), (276, 470), (252, 450)], "braid_l": [(408, 412), (446, 402), (450, 440), (452, 470), (453, 505), (456, 550), (434, 562), (420, 530), (412, 450)],
+    "lantern": [(422, 574), (432, 574), (458, 636), (478, 640), (499, 655), (497, 668), (513, 714), (515, 722), (500, 745), (490, 766), (476, 758), (448, 743), (445, 735), (436, 690), (430, 672), (440, 655), (446, 640)],
+    "astrolabe": [(504, 405), (518, 378), (545, 362), (570, 360), (583, 355), (580, 338), (598, 328), (612, 340), (606, 356), (596, 364), (612, 390), (617, 430), (614, 458), (592, 462), (574, 470), (566, 498), (530, 500), (512, 480), (502, 440)],
+    "fist_r": [(118, 580), (128, 558), (160, 556), (178, 562), (194, 602), (182, 620), (150, 626), (128, 622)],
+    "hand_l": [(506, 540), (512, 502), (530, 496), (548, 478), (552, 470), (568, 480), (574, 462), (592, 456), (608, 452), (604, 490), (580, 518), (548, 533), (548, 552), (530, 568), (504, 562)],
 }
-HELD = {"main hand": ("aura_staff", "tip_r", (6, -20), 960, "held"), "off-hand": ("astrolabe", "tip_l", (-2, -10), 700, "over"), "belt": ("aura_lantern", "hip_l", (16, -34), 560, "belt")}
-ALL = [s for s in SLOTS if not s.endswith(" ")] + list(HELD)
+LABEL = {"neck": "neck_item", "head": "head_hooded", "hand_l": "hand_l_dressed"}  # items that share a name with a limb
+BELT = ["belt_band", "pouch", "strap_a", "strap_b", "strap_c", "crystal", "rune", "bone"]
 FEATURES = {  # centre from the neck joint, width, for the near and the far side of the face
     "eye": (((-5, -50), 41), ((47, -50), 25)), "brow": (((-3, -75), 32), ((50, -75), 22)), "mouth": (((26, -20), 17),), "sigil": (((27, -86), 32),)}
-HOOD_HOLE = [(1106, 208), (1118, 194), (1137, 188), (1149, 200), (1152, 228), (1140, 246), (1128, 254), (1112, 246), (1101, 236), (1100, 222)]
-
-HOOD_FRONT = [(1036, 170), (1172, 170), (1172, 240), (1158, 282), (1145, 277), (1133, 268), (1121, 266), (1110, 271), (1097, 283), (1084, 278), (1066, 280), (1060, 240)]
 
 
 @lru_cache
-def sheet():
-    return key_out(np.asarray(Image.open(SHEETS / "V002-equipment.webp").convert("RGB")).astype(np.float32), True)[0]
+def sheet(glow=False):
+    im = Image.open(SHEETS / "V002-equipment.webp").convert("RGB")
+    return key_out(np.asarray(im).astype(np.float32), True)[0] if glow else P.key(im, skin=False)
 
 
 @lru_cache
 def bodies():
-    return P.cut(Image.open(SHEETS / "V002-assembly.webp").convert("RGB").crop((0, 0, 1344, 710)))
+    return P.cut(SHEETS)
+
+
+def area(*names, soft=0.0):
+    m = Image.new("L", (2000, 1125))
+    for n in names:
+        ImageDraw.Draw(m).polygon(OUTLINE[n] if isinstance(n, str) else [tuple(q) for q in n], fill=255)
+    return np.asarray(m.filter(ImageFilter.GaussianBlur(soft)) if soft else m) / 255
+
+
+def spread(mask, px):
+    return np.asarray(Image.fromarray((mask > 0).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * px + 1))) > 0
+
+
+@lru_cache
+def light():
+    """Hair and skin: light and not blue, unlike cloth and its stars."""
+    a = sheet()
+    return (a[..., 0] > 112) & (a[..., 2] - a[..., 0] < 22) & (a[..., 3] > 200)
+
+
+def filled(where, gone, solid=False):
+    """The cloth of `where`; its places under `gone` are painted on from the cloth round them, with the cloth's own grain."""
+    a = sheet().copy()
+    ys, xs = np.nonzero(where > 0)
+    box = max(ys.min() - 4, 0), ys.max() + 5, max(xs.min() - 4, 0), xs.max() + 5
+    cut_ = (slice(*box[:2]), slice(*box[2:]))
+    c, w, g = a[cut_], where[cut_], (gone & (where > 0))[cut_]
+    good = (w > 0) & ~g & (c[..., 3] > 250) & (c[..., :3].max(-1) > 34)  # ink lines do not run on
+    colour, known = np.where(good[..., None], c[..., :3], 0), good.astype(float)
+    for r in (4, 8, 16, 32, 64, 128):
+        soft = np.dstack([blur(q, r) for q in (*np.moveaxis(colour * known[..., None], -1, 0), known)])
+        take = (known < .5) & (soft[..., 3] > .10)
+        colour[take] = (soft[..., :3] / np.maximum(soft[..., 3:], .01))[take]
+        known[take] = 1
+    if (known < .5).any():
+        colour[known < .5] = colour[known >= .5].mean(0)
+    smooth_ = np.dstack([blur(colour[..., i], 3) for i in range(3)])
+    rng = np.random.default_rng(2)
+    grain = blur(rng.normal(size=g.shape), 2)
+    folds = blur(np.repeat(rng.normal(size=(1, g.shape[1])), g.shape[0], 0), 3)
+    smooth_ = smooth_ * (1 + .10 * grain / grain.std() * .4 + .03 * folds / folds.std())[..., None]
+    c = c.copy()
+    c[g, :3] = smooth_[g]
+    c[g, 3] = np.where(solid | (blur((c[..., 3] > 128).astype(float), 6)[g] > .25), 255, c[g, 3])  # but not out into the open
+    out = np.zeros_like(a)
+    out[cut_] = c
+    out[..., 3] *= where
+    return out
+
+
+def blur(q, r):
+    """Box blur twice, by running sums."""
+    for axis in (0, 1, 0, 1):
+        n = q.shape[axis]
+        s = np.cumsum(np.concatenate([np.zeros_like(np.take(q, [0], axis)), q], axis), axis)
+        lo, hi = np.maximum(np.arange(n) - r, 0), np.minimum(np.arange(n) + r + 1, n)
+        q = (np.take(s, hi, axis) - np.take(s, lo, axis)) / (2 * r + 1)
+    return q
+
+
+@lru_cache
+def item(name):
+    """One layer, on the canvas of the sheet."""
+    shape = lambda n: area(ITEMS[n]["shape"]) > 0
+    hair = (area("braid_r", "braid_l") > 0) | spread(light(), 4) & (area("opening", "braid_r", "braid_l", [(228, 280), (300, 230), (300, 300), (240, 302)], [(440, 180), (520, 260), (518, 285), (470, 460), (440, 440)]) > 0)
+    belt, staff, lantern = area(*BELT) > 0, spread(shape("aura_staff"), 3), spread(area("lantern"), 2)
+    if name == "hood_back":
+        a = filled(area("hood", soft=.7), area("opening") > 0)
+        a[area("opening") > 0, :3] = (24, 22, 32)
+    elif name == "hood":
+        a = filled(area("hood", soft=.7) * (1 - area("opening", soft=.7)), hair)
+    elif name == "head":  # her face and hair as painted under the hood
+        a = sheet().copy()
+        a[..., 3] *= area("opening", "braid_r", "braid_l", soft=.7) * ((area("braid_r", "braid_l") == 0) | (area("opening") > 0) | spread(light() & (area("braid_r", "braid_l") > 0), 3))
+    elif name == "shoulders":
+        a = filled(area("shoulders", soft=.7), hair, True)
+    elif name == "chest":
+        a = filled(area("chest", soft=.7), (area("shoulders", *BELT, "neck", "sleeve_r", "sleeve_l") > 0) | hair)
+    elif name in ("sleeve_r", "sleeve_l"):
+        a = filled(area(name, soft=.7), (area("shoulders") > 0) | hair | staff | (spread(light(), 2) & (area("fist_r", "hand_l") > 0)))
+    elif name == "legs":
+        a = filled(area("legs", soft=.7), belt | staff | lantern)
+    elif name == "back":
+        rest = area("legs", "chest", "sleeve_r", "sleeve_l", "shoulders", "hood", *BELT) > 0
+        a = filled(area("back", soft=.7), spread(rest, 3) | staff | lantern)
+    elif name == "feet":
+        a = sheet().copy()
+        a[..., 3] *= area("boot_r", "boot_l", soft=.7) * (area("legs") == 0)
+    elif name == "waist":
+        a = sheet().copy()
+        a[..., 3] *= area(*BELT, soft=.7)
+    elif name == "neck":
+        a = sheet().copy()
+        a[..., 3] *= area("neck", soft=.7) * spread((a[..., :3].max(-1) > 112) & (area("neck") > 0), 2)
+    elif name in ("fist_r", "hand_l"):
+        a = sheet().copy()
+        skin = (a[..., 0] > 105) & (a[..., 0] - a[..., 2] > 18) & (area(name) > 0)
+        a[..., 3] *= area(name, soft=.7) * P.biggest(spread(skin, 2))
+    elif name == "hair":  # the open hair of the base figure
+        return bodies()["female", "hair"]
+    else:  # an item with a light in it
+        a = sheet(True).copy()
+        a[..., 3] *= area(name.split("_")[0] if name.endswith("_large") else ITEMS[name]["shape"], soft=.7)
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), "RGBA")
 
 
 def joint(body, name):
-    j = P.JOINTS[body]
-    x, y = [(a + b) / 2 for a, b in zip(j["hip_r"], j["hip_l"])] if name == "hip" else j[name]
+    x, y = P.JOINTS[body][name]
     return x - P.AT[body][0] + PAD[0], y - P.AT[body][1] + PAD[1]
 
 
@@ -72,110 +184,95 @@ def lay(out, piece, point, at, sx, sy=None, flip=False):
     out.alpha_composite(Image.fromarray(layer, "RGBa").convert("RGBA"))
 
 
-@lru_cache
-def cloth(slot, part=""):
-    box = SLOTS[slot][1][0][0]
-    a = P.key(Image.open(SHEETS / "V002-equipment.webp").convert("RGB").crop(box), skin=False)
-    if slot in ("head", "arms", "arms "):  # a corner of the piece beside it
-        bits, _ = P.label(a[..., 3] > 0)
-        size = np.bincount(bits.ravel())
-        size[0] = 0
-        a[bits != size.argmax(), 3] = 0
-    if slot == "head":
-        m = Image.new("L", (a.shape[1], a.shape[0]))
-        ImageDraw.Draw(m).polygon([(x - box[0], y - box[1]) for x, y in HOOD_HOLE], fill=255)
-        hole = np.asarray(m.filter(ImageFilter.GaussianBlur(.6))) / 255
-        if part == "front":  # the rim, the clasp and the short mantle; the rest hangs behind
-            m = Image.new("L", m.size)
-            ImageDraw.Draw(m).polygon([(x - box[0], y - box[1]) for x, y in HOOD_FRONT], fill=255)
-            a[..., 3] *= (1 - hole) * np.asarray(m.filter(ImageFilter.GaussianBlur(.6))) / 255
-    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), "RGBA")
-
-
-@lru_cache
-def held(item):
-    it = ITEMS[item]
-    a = sheet().copy()
-    m = Image.new("L", a.shape[1::-1])
-    ImageDraw.Draw(m).polygon([tuple(q) for q in it["shape"]], fill=255)
-    a[..., 3] *= np.asarray(m) / 255
-    xs, ys = zip(*it["shape"])
-    x0, y0 = int(min(xs)) - 2, int(min(ys)) - 2
-    return Image.fromarray(a[max(y0, 0):int(max(ys)) + 3, max(x0, 0):int(max(xs)) + 3].round().clip(0, 255).astype(np.uint8), "RGBA"), (it["grip"][0] - max(x0, 0), it["grip"][1] - max(y0, 0))
-
-
-def figure(body, wear=(), hair=False, eyes=None, brows=None, mouth=None, sigil=None):
+def figure(body, wear=(), hair=False, eyes=None, brows=None, mouth=None, sigil=None, record=None):
+    """The dressed figure. `record`: a list that gets every layer alone, with its name, for the Blender project."""
     c, wear = bodies(), set(wear)
-    size = ((P.SIZE[0] + 2 * PAD[0]) * Z, (P.SIZE[1] + 2 * PAD[1]) * Z)
-    out = Image.new("RGBA", size)
-
-    def limbs(names, fingers=False):
-        """Put together at the picture's own size first: enlarged one by one, the cuts would show as light lines."""
-        one = Image.new("RGBA", P.SIZE)
-        for n in names:
-            piece = c[body, n]
-            if fingers:  # without the wrist, which stays in the sleeve
-                (x, y), (u, v) = (np.subtract(joint(body, f"{k}_{n[-1]}"), PAD) for k in ("wrist", "tip"))
-                yy, xx = np.mgrid[:P.SIZE[1], :P.SIZE[0]]
-                a = np.asarray(piece).copy()
-                a[..., 3] = a[..., 3] * (((xx - x) * (u - x) + (yy - y) * (v - y)) / np.hypot(u - x, v - y) - 6).clip(0, 3) / 3
-                piece = Image.fromarray(a)
-            one.alpha_composite(piece)
-        lay(out, one, (0, 0), PAD, 1)
+    out = Image.new("RGBA", ((P.SIZE[0] + 2 * PAD[0]) * Z, (P.SIZE[1] + 2 * PAD[1]) * Z))
     nx, ny = joint(body, "neck")
+    near = (nx - 5, ny - 50)  # the nearer eye
 
-    def slot(name, part=""):
-        for n in (name, name + " "):
-            if name in wear and n in SLOTS:
-                bone, pieces = SLOTS[n]
-                x, y = joint(body, bone)
-                for box, p, (dx, dy), sx, sy, _, flip in pieces:
-                    lay(out, cloth(n, part), (p[0] - box[0], p[1] - box[1]), (x + dx, y + dy), sx, sy, flip)
+    def add(name, *how, **more):
+        if record is not None:
+            alone = Image.new("RGBA", out.size)
+            lay(alone, *how, **more)
+            record.append((name, alone))
+        lay(out, *how, **more)
 
-    def hold(name):
-        if name in wear:
-            item, bone, (dx, dy), tall, _ = HELD[name]
-            pic, grip = held(item)
-            x, y = joint(body, bone)
-            lay(out, pic, grip, (x + dx, y + dy), 410 / tall)
+    def limbs(names):
+        for n in names:
+            add(n, c[body, n], (0, 0), PAD, 1 / Z)
+
+    def on(name, move=(0, 0), k=1.0):
+        w = WIDER[body] if name in ("chest", "shoulders", "sleeve_r", "sleeve_l", "neck", "waist", "legs", "back") else 1
+        add(LABEL.get(name, name), item(name), NECK, (nx + move[0], ny + move[1]), BODY * w * k, BODY * k)
+
+    def on_head(name, eye=EYE):
+        add(LABEL.get(name, name), item(name), eye, near, HEAD)
 
     def feature(kind, file, painted=0):
         for i, ((dx, dy), wide) in enumerate(FEATURES[kind]):
             im = Image.open(FACE / f"face-{file}.png").convert("RGBA")
-            lay(out, im, (im.width / 2, im.height / 2), (nx + dx, ny + dy), wide / im.width, FEATURES[kind][0][1] / im.width, flip=(i == 1) != bool(painted))
-    slot("back")
-    slot("head")
-    if hair:
-        lay(out, c["hair", "back"], (811 - 714, 267 - 232), (nx + 34, ny - 102), 1.35)
-    covered = {"chest": ("thigh_r", "thigh_l", "upper_arm_r", "upper_arm_l", "seat"), "feet": ("foot_r", "foot_l")}
-    hide = {n for s, ns in covered.items() if s in wear for n in ns}
+            add(f"{file}_{i}", im, (im.width / 2, im.height / 2), (nx + dx, ny + dy), wide / im.width, FEATURES[kind][0][1] / im.width, flip=(i == 1) != bool(painted))
+    hood = "head" in wear
+    # with the sleeves come her raised arms; without them an item hangs in the hand of the bare arm
+    reach = {s: (0, 0) for s in "rl"}
+    for s, name in (("r", "fist_r"), ("l", "hand_l")):
+        px, py = {"r": (157, 590), "l": (570, 500)}[s]
+        x, y = joint(body, f"wrist_{s}")
+        reach[s] = ((px - NECK[0]) * BODY * (WIDER[body] - 1), 0) if "arms" in wear else (x + (-4 if s == "r" else 6) - nx - (px - NECK[0]) * BODY, y + 11 - ny - (py - NECK[1]) * BODY)
+    held = {"r": "main hand" in wear, "l": "off-hand" in wear}
+    if "back" in wear:
+        on("back")
+    if hood:
+        on_head("hood_back")
+    hide = {f"{n}_{s}" for s in "rl" for n in ("upper_arm", "forearm", "hand") if "arms" in wear and (n != "upper_arm" or wear & {"chest", "shoulders"})} | {f"hand_{s}" for s in "rl" if held[s]}
+    hide |= {f"foot_{s}" for s in "rl" if "feet" in wear} | ({"seat", "thigh_r", "thigh_l"} if "legs" in wear else set()) | ({"trunk"} if "chest" in wear else set()) | ({"shin_r", "shin_l"} if {"legs", "feet"} <= wear else set())
     limbs([n for n in P.ORDER if n not in hide])
-    slot("legs"), slot("feet"), slot("arms"), slot("chest"), slot("shoulders"), slot("waist")
-    hold("belt"), hold("main hand")
-    limbs(["hand_r", "hand_l"], "chest" in wear or "arms" in wear)
-    limbs(["neck", "head"])
-    if eyes or brows or mouth:  # the drawn guide face goes under plain skin first
-        d = Image.new("L", size)
+    for s in ("feet", "legs", "chest"):
+        if s in wear:
+            on(s)
+    if "arms" in wear:
+        on("sleeve_l"), on("sleeve_r")
+    if "waist" in wear:
+        on("waist")
+    if "belt" in wear:
+        on("lantern_large", (((465 - NECK[0]) * BODY * (WIDER[body] - 1)), 0))
+    if "shoulders" in wear:
+        on("shoulders")
+    if "neck" in wear:
+        on("neck", (0, 0) if "chest" in wear or "shoulders" in wear else (0, -14))
+    if held["l"]:
+        on("astrolabe_large", reach["l"])
+    if "arms" in wear or held["l"]:
+        on("hand_l", reach["l"])
+    if held["r"]:
+        on("aura_staff", reach["r"])
+    if "arms" in wear or held["r"]:
+        on("fist_r", reach["r"])
+    limbs(["neck", "head"] if not ("shoulders" in wear or "chest" in wear) else ["head"])
+    if (eyes or brows or mouth) and not hair:  # the drawn guide face goes under plain skin first
+        d = Image.new("L", out.size)
         pen = ImageDraw.Draw(d)
-        for kind, on, h in (("eye", eyes, 14), ("brow", brows, 8), ("mouth", mouth, 4)):
-            for (dx, dy), wide in FEATURES[kind] if on else ():
+        for kind, there, h in (("eye", eyes, 14), ("brow", brows, 8), ("mouth", mouth, 4)):
+            for (dx, dy), wide in FEATURES[kind] if there else ():
                 pen.ellipse([(nx + dx - wide * .56) * Z, (ny + dy - h) * Z, (nx + dx + wide * .56) * Z, (ny + dy + h) * Z], fill=255)
-        skin = Image.new("RGBA", size, (250, 217, 190, 255))
+        skin = Image.new("RGBA", out.size, (250, 217, 190, 255))
         skin.putalpha(Image.fromarray((np.asarray(d.filter(ImageFilter.GaussianBlur(2 * Z))).astype(float) * (np.asarray(out)[..., 3] > 250)).astype(np.uint8)))
         out.alpha_composite(skin)
-    if sigil:
-        feature("sigil", f"sigil-{sigil}")
-    if eyes:
-        feature("eye", f"eye-{eyes}", eyes == "cast")
-    if brows:
-        feature("brow", brows)
-    if mouth:
-        feature("mouth", f"mouth-{mouth}")
-    if hair:
-        lay(out, c["hair", "front"], (944 - 866, 274 - 236), (nx + 34, ny - 102), 1.35)
-    slot("head", "front"), slot("neck"), hold("off-hand")
-    if "off-hand" in wear:
-        limbs(["hand_l"], True)
+        if record is not None:
+            record.append(("skin", skin))
+    if hair:  # her own painted face comes with the hair
+        if hood:
+            on_head("head")
+        else:
+            (sx, ox, sy, oy), (x, y) = P.LARGE, P.JOINTS["female"]["neck"]
+            add("hair", item("hair"), (ox + sx * x, oy + sy * y), (nx, ny), 1 / sx, 1 / sy)
+    else:
+        for kind, file in (("sigil", sigil and f"sigil-{sigil}"), ("eye", eyes and f"eye-{eyes}"), ("brow", brows), ("mouth", mouth and f"mouth-{mouth}")):
+            if file:
+                feature(kind, file, file == "eye-cast")
+    if hood:
+        on_head("hood")
     return out
 
 
@@ -184,12 +281,11 @@ if __name__ == "__main__":
         bare = {b: np.asarray(figure(b)).astype(int) for b in P.AT}
         for b in P.AT:
             for s in ALL:
-                assert (np.abs(np.asarray(figure(b, [s])).astype(int) - bare[b]).max(-1) > 40).sum() > 900, f"{b}: nothing to see in the slot {s}"
-        print(f"self-test OK: {len(ALL)} slots on both bodies")
+                assert (np.abs(np.asarray(figure(b, [s])).astype(int) - bare[b]).max(-1) > 40).sum() > 250, f"{b}: nothing to see in the slot {s}"
+        assert BODY * Z <= 1 and HEAD * Z <= 1, "an item is enlarged, so it would blur"
+        print(f"self-test OK: {len(ALL)} slots on both bodies, no item enlarged")
     else:
-        looks = [("female", (), False, None, None, None, None), ("female", (), True, "neutral", "brow-neutral", None, "violet"), ("female", ALL, True, "neutral", "brow-neutral", None, "violet"),
-                 ("male", (), False, None, None, None, None), ("male", [s for s in ALL if s != "head"], False, None, None, None, None), ("male", ["feet", "legs", "waist", "arms", "back", "main hand"], False, None, None, None, None)]
-        f = [figure(*q) for q in looks]
+        f = [figure("female", ALL, hair=True), figure("female", hair=True), figure("female", ALL), figure("male", [s for s in ALL if s != "head"]), figure("male", ALL)]
         o = Image.new("RGBA", (f[0].width * len(f), f[0].height), (250, 246, 238, 255))
         for i, im in enumerate(f):
             o.alpha_composite(im, (i * im.width, 0))

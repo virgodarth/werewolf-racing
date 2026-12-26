@@ -288,3 +288,11 @@ Asked "Is this skeleton with both bodies right?" (`docs/delivery/WI-20261226-01/
 "improve the detail for: her own face, hair and hood, not the bald head from the guide; two empty fists, with no staff and no astrolabe; both feet visible, and no words or labels on the picture", then "not only Aura Seer, the design will apply for all roles" (2026-12-26). The guide body wears each role's own outline (`tools/art/pilot/roles.json`, `costumes.py`), and the three points stand in every text.
 
 "I need the base skeleton & rig, modular base bodies exactly my image follow: 1. standard skeleton 2. swappable limbs 3. facial sockets 4. multi-slot equipment system" with the assembly picture again (2026-12-26). The bodies are rebuilt from his painting: outline and paint. The locked joints match his picture within 2 to 4%, so the skeleton stays.
+
+"Change something": "2 almost ok; 4. the equipment doesn't fit with body, has a lot of blur" (2026-12-26, the modular board: limbs almost right; the equipment must fit and be sharp). The items are cut from the large equipped figure of V002-equipment.webp instead of its small icons.
+
+"3. the hair doesn't fit the char" and "2. the hand and feed need more detail" (2026-12-26, same board). Body, hands, feet and hair now come from the large base figure of V002-equipment.webp.
+
+"the blender doesn't like the natural char" (2026-12-26): the turnable 3D bodies do not look like his painting. Blender shows his painted parts on the skeleton instead.
+
+"create full project on blender" (2026-12-26): one Blender project of the modular character, from his painted parts.
