@@ -368,7 +368,9 @@ class Fitter:
 
     # ------------------------------------------------------------ small ornaments, one drawing per style
     def motif(self, slot, bone, part, z, x, y):
-        """thọ lozenge, five-petal đào flower or cut stone."""
+        """thọ lozenge, five-petal đào flower or cut stone. On a narrow chest `motif`: false leaves it out: the arm cuts it."""
+        if bone == "torso" and not self.spec["outfit"].get("motif", True):
+            return
         self.path(slot, bone, part, "mot", z, f"M{_f(x)} {_f(y-1)}h1v1h1v1h-1v1h-1v-1h-1v-1h1z", "classic")
         self.path(slot, bone, part, "mot", z, f"M{_f(x)} {_f(y-1)}h1v1h1v1h-1v1h-1v-1h-1v-1h1z", "blossom")
         self.rect(slot, bone, part, "mot_c", z + .01, x, y, 1, 1, "blossom")
@@ -427,13 +429,16 @@ class Fitter:
     def legs(self, tok="under", grow=0.0, flare=0.0, to=0.9, hem=None):
         for s in ("b", "f"):
             t = tok if s == "f" else tok + "_sh"
-            self.clone("outfit", f"thigh_{s}", "leg-thigh", t, self.main(f"thigh_{s}"), grow=grow)
+            knee = self.spec["outfit"].get("knee")  # a bent knee ahead of a long hem is cloth, not fur poking through
+            self.clone("outfit", f"thigh_{s}", "leg-thigh", ("cloth" if s == "f" else "cloth_sh") if knee else t, self.main(f"thigh_{s}"), grow=grow)
             sh = self.main(f"shin_{s}")
             x0, y0, x1, y1 = box(sh)
             y1 = y0 + (y1 - y0) * to
             z = self.z(sh, f"shin_{s}") + .1
             self.path("outfit", f"shin_{s}", "leg-shin", t, z,
                       f"M{_f(x0-grow)} {_f(y0)} L{_f(x1+grow)} {_f(y0)} L{_f(x1+grow+flare*.6)} {_f(y1)} L{_f(x0-grow-flare)} {_f(y1)} Z")
+            if knee:
+                self.rect("outfit", f"shin_{s}", "leg-shin", "cloth" if s == "f" else "cloth_sh", z + .05, x0 - grow, y0, x1 - x0 + 2 * grow, self.hem_y(knee) - y0)
             if hem:
                 self.rect("outfit", f"shin_{s}", "leg-shin", hem, z + .1, x0 - grow - flare, y1 - 1.1, x1 - x0 + 2 * grow + 1.6 * flare, 1.1)
 
@@ -677,7 +682,8 @@ class Fitter:
                 up, lo = [(px, py - w) for px, py, w in pts], [(px, py + w) for px, py, w in reversed(pts)]
                 line = lambda q: "M" + " L".join(f"{_f(px)} {_f(py)}" for px, py in q) + " Z"  # noqa: E731
                 ET.SubElement(g, _q("path"), {"class": "t-sash", "data-z": "2.5", "d": line(up + lo)})
-                ET.SubElement(g, _q("path"), {"class": "t-edge", "data-z": "2.6", "d": line(up[-3:] + lo[:3])})
+                if not self.spec["slots"]["back"].get("plain"):  # beside a tail a pale tip reads as a paw
+                    ET.SubElement(g, _q("path"), {"class": "t-edge", "data-z": "2.6", "d": line(up[-3:] + lo[:3])})
         elif item == "fan":       # a pleated fan worn behind the shoulder
             b = self.new_bone("back", "torso", "tet_fan", (x, y), "fan")
             self.path("back", b, item, "sash", 2.5, f"M{_f(x)} {_f(y)} L{_f(x-9)} {_f(y-3)} L{_f(x-9.4)} {_f(y-8)} L{_f(x-6)} {_f(y-11)} L{_f(x-1)} {_f(y-11.4)} Z")
@@ -692,12 +698,14 @@ class Fitter:
         x0, x1, dy = self.spec.get("waist_box", (x0, x1, 0))
         y = self.pivot("hips")[1] - 3 + dy
         z = 57
-        self.rect("waist", "hips", item, "sash", z, x0 - .6, y, x1 - x0 + 1.2, 2.4, rx=.5)
-        if item != "knot":
+        tall = self.spec["slots"]["waist"].get("tall")  # a belt that shows a full row of colour in every frame
+        self.rect("waist", "hips", item, "sash", z, x0 - .6, y - (.9 if tall else 0), x1 - x0 + 1.2, 3.6 if tall else 2.4, rx=0 if tall else .5)
+        if item != "knot" and not tall:
             self.rect("waist", "hips", item, "edge", z + .1, x0 - .2, y + 1.4, x1 - x0 + .4, .9)
         front = item in ("court", "knot")
         px = x1 - 1.6 if front else x0 + 1.4
         b = self.new_bone("waist", "hips", "tet_sash", (px, y + 1.5), "tie_f" if front else "tie_b")
+        wide = 1.4 if tall else 0  # a tie two pixels wide is all outline: a black slot
         ln = {"court": 7, "folk": 9, "split": 6, "knot": 6}[item]
         if item == "court":
             self.rect("waist", b, item, "sash", z + .2, px - 1.4, y + 2, 3, ln)
@@ -705,10 +713,10 @@ class Fitter:
         elif item == "knot":
             self.path("waist", b, item, "edge", z + .3, f"M{_f(px-2)} {_f(y)}h4v3h-1v1h-2v-1h-1z")
             self.rect("waist", b, item, "sash_sh", z + .4, px - 1, y + 1, 2, 1)
-            self.rect("waist", b, item, "sash", z + .2, px - 1, y + 4, 2, ln - 2)
+            self.rect("waist", b, item, "sash", z + .2, px - 1 - wide / 2, y + 4, 2 + wide, ln - 2)
         else:
-            self.rect("waist", b, item, "sash", z + .2, px - 1.2, y + 2, 2.2, ln)
-            self.rect("waist", b, item, "edge", z + .3, px - 1.2, y + ln + .6, 2.2, 1.2)
+            self.rect("waist", b, item, "sash", z + .2, px - 1.2 - wide / 2, y + 2, 2.2 + wide, ln)
+            self.rect("waist", b, item, "edge", z + .3, px - 1.2 - wide / 2, y + ln + .6, 2.2 + wide, 1.2)
             if item == "folk":
                 b2 = self.new_bone("waist", "hips", "tet_sash2", (px - .8, y + 1.5), "tie_b2")
                 self.rect("waist", b2, item, "sash_sh", z + .1, px - 2.6, y + 2, 2, ln - 2.5)
@@ -784,10 +792,21 @@ class Fitter:
                 g = ET.SubElement(self.bone[body], _q("g"), {"data-tet": "pet", "data-part": item, "data-variant": name})
                 ET.SubElement(g, _q("path"), {"class": f"t-{tok}", "data-z": _f(z + .3), "data-style": st, "d": f"M{x0+col} {y0+top}h2v2h-2z"})
 
+    def marks(self) -> None:
+        """The role's own marks named in `marks` ("bone:class") drawn once more over the new cloth."""
+        for n, (bone, cls) in enumerate(m.split(":") for m in self.spec.get("marks", [])):
+            shapes = [e for e in own_shapes(self.bone[bone]) if (e.get("class") or "").split(" ")[0] == f"c-{cls}"]
+            if not shapes:
+                raise ValueError(f"{self.rid}: no c-{cls} on {bone}")
+            for e in shapes:
+                z = self.tz + .35 if bone == "torso" else self.z(e, bone) + .9
+                ET.SubElement(self.group("outfit", bone, "mark"), e.tag, dict(e.attrib) | {"data-z": _f(z + n * .01)})
+
     def fit(self) -> "Fitter":
         s = self.spec
         self.replace()
         self.CUTS[s["outfit"]["item"]](self)
+        self.marks()
         for slot, it in s["slots"].items():
             i, at = it["item"], it.get("at")
             {"head": lambda: self.crown(i, at, it.get("z", 46.0)), "face": lambda: self.face(i, at), "neck": lambda: self.neck(i, at),

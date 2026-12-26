@@ -1752,7 +1752,7 @@
     "state": "adapted",
     "item": "lion-mail",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Red plates a shade deeper than the fur."
+    "why": "Red plates a shade deeper than the fur; his belt, bronze buckle and iron shoulder lie on top."
    },
    "head": {
     "state": "free",
@@ -1766,9 +1766,8 @@
    },
    "neck": {
     "state": "free",
-    "item": "scarlet",
-    "bone": "torso",
-    "why": "A red collar above the plates."
+    "item": null,
+    "why": "The iron shoulder plate is his."
    },
    "back": {
     "state": "adapted",
@@ -1777,9 +1776,8 @@
    },
    "waist": {
     "state": "adapted",
-    "item": "knot",
-    "bone": "hips",
-    "why": "A knot over his belt."
+    "item": null,
+    "why": "The belt with the bronze buckle is his."
    },
    "wrist": {
     "state": "free",
@@ -1875,9 +1873,8 @@
    },
    "head": {
     "state": "adapted",
-    "item": "hood",
-    "bone": "head",
-    "why": "A lân brow for a giant."
+    "item": null,
+    "why": "The bare ears are his outline."
    },
    "face": {
     "state": "blocked",
@@ -1990,7 +1987,7 @@
     "state": "free",
     "item": "ao-the",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Straight grey cloth under the brown mantle."
+    "why": "Straight grey cloth with gold buttons under his brown mantle."
    },
    "head": {
     "state": "adapted",
@@ -2014,9 +2011,8 @@
    },
    "waist": {
     "state": "free",
-    "item": "folk",
-    "bone": "hips",
-    "why": "Two plain ties."
+    "item": null,
+    "why": "Kept clear for the staff."
    },
    "wrist": {
     "state": "free",
@@ -2487,8 +2483,9 @@
    },
    "back": {
     "state": "adapted",
-    "item": null,
-    "why": "The tail needs the space."
+    "item": "silk",
+    "bone": "torso",
+    "why": "A pink ribbon, like the strings of the bonnet."
    },
    "waist": {
     "state": "free",
@@ -2541,9 +2538,8 @@
    },
    "neck": {
     "state": "free",
-    "item": "scarlet",
-    "bone": "torso",
-    "why": "A warm collar."
+    "item": null,
+    "why": "The jaws hang low over the throat."
    },
    "back": {
     "state": "adapted",
@@ -2610,9 +2606,8 @@
    },
    "waist": {
     "state": "adapted",
-    "item": "knot",
-    "bone": "hips",
-    "why": "A flat knot over his belt."
+    "item": null,
+    "why": "Kept clear for the axe."
    },
    "wrist": {
     "state": "free",
@@ -2645,7 +2640,7 @@
     "state": "free",
     "item": "lion-scout",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Olive plates; the leaves on head and shoulder stay."
+    "why": "Olive plates under his own cape of leaves."
    },
    "head": {
     "state": "blocked",
@@ -2804,9 +2799,9 @@
    },
    "pet": {
     "state": "adapted",
-    "item": "rat",
+    "item": "snake",
     "bone": "root",
-    "why": "A rat, Tý of the zodiac, the hour of midnight."
+    "why": "A snake, Tỵ of the zodiac, as quiet as he is."
    }
   }
  },
@@ -2941,7 +2936,7 @@
     "state": "adapted",
     "item": "ao-tac",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Teal áo tấc in place of the robe, edged in jade."
+    "why": "Teal áo tấc in place of the robe, his own runes on it."
    },
    "head": {
     "state": "adapted",
@@ -3061,7 +3056,7 @@
     "state": "free",
     "item": "ao-the",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Black cloth, gold trim; the bell stays at the throat."
+    "why": "Black cloth, gold trim; the white star and the bell stay on top."
    },
    "head": {
     "state": "adapted",
@@ -3145,9 +3140,9 @@
    },
    "waist": {
     "state": "free",
-    "item": "folk",
+    "item": "court",
     "bone": "hips",
-    "why": "Two ties, village style."
+    "why": "A pink tie at the front."
    },
    "wrist": {
     "state": "free",
@@ -3329,9 +3324,8 @@
    },
    "wrist": {
     "state": "free",
-    "item": "beads",
-    "bone": "fore_f",
-    "why": "Prayer beads, for show."
+    "item": null,
+    "why": "Wide sleeves cover it."
    },
    "hand": {
     "state": "adapted",
@@ -3340,8 +3334,9 @@
    },
    "pet": {
     "state": "adapted",
-    "item": null,
-    "why": "The tail fills the space behind."
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac: this one he did foresee."
    }
   }
  },
@@ -3535,13 +3530,12 @@
     "state": "free",
     "item": "lion-scout",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Near-black plates with jade edges beside the green cracks."
+    "why": "Near-black plates with jade edges; the green cracks glow on top."
    },
    "head": {
     "state": "adapted",
-    "item": "hood",
-    "bone": "head",
-    "why": "A lân brow against evil spirits."
+    "item": null,
+    "why": "The bare ears are his outline."
    },
    "face": {
     "state": "blocked",
@@ -3576,8 +3570,9 @@
    },
    "pet": {
     "state": "adapted",
-    "item": null,
-    "why": "The tail fills the space behind."
+    "item": "rooster",
+    "bone": "root",
+    "why": "A rooster, Dậu of the zodiac: his crow ends the night and its curses."
    }
   }
  },
@@ -3618,9 +3613,9 @@
    },
    "waist": {
     "state": "free",
-    "item": "folk",
+    "item": "knot",
     "bone": "hips",
-    "why": "Two plain ties."
+    "why": "A flat knot."
    },
    "wrist": {
     "state": "free",
@@ -3677,9 +3672,9 @@
    },
    "waist": {
     "state": "free",
-    "item": "knot",
+    "item": "split",
     "bone": "hips",
-    "why": "A knot below the cloak."
+    "why": "Short ties behind."
    },
    "wrist": {
     "state": "free",
@@ -3725,15 +3720,14 @@
    },
    "neck": {
     "state": "free",
-    "item": "jade",
-    "bone": "torso",
-    "why": "A jade stone, round as the moon."
+    "item": null,
+    "why": "Fur shows at the throat."
    },
    "back": {
     "state": "adapted",
     "item": "silk",
     "bone": "torso",
-    "why": "A pale ribbon."
+    "why": "A jade ribbon."
    },
    "waist": {
     "state": "free",
@@ -3763,7 +3757,7 @@
   "faction": "WEREWOLF",
   "build": "wolf, maned",
   "suite": "Lion Dance Warrior",
-  "style": "blossom",
+  "style": "classic",
   "why": "With that mane he was born for the lân dance.",
   "mount": null,
   "slots": {
@@ -3771,7 +3765,7 @@
     "state": "free",
     "item": "lion-mail",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Golden plates under his own orange mane."
+    "why": "Brown plates edged in gold under his own orange mane."
    },
    "head": {
     "state": "adapted",
@@ -4066,13 +4060,12 @@
     "state": "free",
     "item": "lion-mail",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Blue plates with jade edges; the silver cuffs stay."
+    "why": "Blue plates with jade edges; his silver cords and cuff stay on top."
    },
    "head": {
     "state": "adapted",
-    "item": "hood",
-    "bone": "head",
-    "why": "A lân brow ahead of the ears."
+    "item": null,
+    "why": "The bare ears are his outline."
    },
    "face": {
     "state": "blocked",
@@ -4093,7 +4086,7 @@
     "state": "adapted",
     "item": "split",
     "bone": "hips",
-    "why": "Ties instead of the silver cords."
+    "why": "Ties below his silver cords."
    },
    "wrist": {
     "state": "free",
@@ -4177,7 +4170,7 @@
   "faction": "WEREWOLF",
   "build": "wolf, big, gentle",
   "suite": "Folk Festive",
-  "style": "classic",
+  "style": "jade",
   "why": "The vegetarian wolf dresses like a gardener on market day.",
   "mount": null,
   "slots": {
@@ -4494,8 +4487,9 @@
    },
    "neck": {
     "state": "free",
-    "item": null,
-    "why": "The bag strap crosses there."
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A red collar, seen from far off."
    },
    "back": {
     "state": "adapted",
@@ -4621,9 +4615,9 @@
    },
    "waist": {
     "state": "free",
-    "item": "knot",
+    "item": "split",
     "bone": "hips",
-    "why": "A flat knot."
+    "why": "Short ties behind, clear of the wand."
    },
    "wrist": {
     "state": "free",
@@ -4656,7 +4650,7 @@
     "state": "free",
     "item": "ao-the",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Grey cloth; goggles and potion stay."
+    "why": "Grey cloth under his own stained apron; goggles and potion stay."
    },
    "head": {
     "state": "blocked",
@@ -4696,9 +4690,9 @@
    },
    "pet": {
     "state": "adapted",
-    "item": "toad",
+    "item": "carp",
     "bone": "root",
-    "why": "The toad that calls the rain, and knows about potions."
+    "why": "A golden carp: the only gold he ever made."
    }
   }
  },
@@ -4706,16 +4700,16 @@
   "name": "Wolf Puppeteer",
   "faction": "WEREWOLF",
   "build": "wolf, vest",
-  "suite": "Folk Festive",
+  "suite": "Lion Dance Warrior",
   "style": "classic",
-  "why": "The puppeteer's red vest grows into the folk coat of a water puppet show.",
+  "why": "The puppeteer in the red plates of a dance troupe, the colour of his vest.",
   "mount": null,
   "slots": {
    "outfit": {
     "state": "free",
-    "item": "tu-than",
+    "item": "lion-scout",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Red cloth in four panels, as puppets wear it."
+    "why": "Short red plates; the puppet hangs clear against his grey legs."
    },
    "head": {
     "state": "adapted",
@@ -4740,9 +4734,9 @@
    },
    "waist": {
     "state": "free",
-    "item": "folk",
+    "item": "split",
     "bone": "hips",
-    "why": "Two ties that swing like strings."
+    "why": "Two short ties that swing like strings."
    },
    "wrist": {
     "state": "free",
@@ -4774,7 +4768,7 @@
     "state": "adapted",
     "item": "ao-tac",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Indigo cloth in place of the robe, edged in rose."
+    "why": "Indigo cloth in place of the robe, his own stars on the chest."
    },
    "head": {
     "state": "adapted",
@@ -4793,14 +4787,14 @@
    },
    "back": {
     "state": "adapted",
-    "item": "silk",
-    "bone": "torso",
-    "why": "A ribbon out of nowhere."
+    "item": null,
+    "why": "The tail needs the space."
    },
    "waist": {
     "state": "free",
-    "item": null,
-    "why": "The robe falls straight."
+    "item": "court",
+    "bone": "hips",
+    "why": "A pink tie."
    },
    "wrist": {
     "state": "free",
@@ -4923,9 +4917,8 @@
    },
    "wrist": {
     "state": "free",
-    "item": "beads",
-    "bone": "fore_f",
-    "why": "Prayer beads."
+    "item": null,
+    "why": "The cuff ends there."
    },
    "hand": {
     "state": "adapted",
@@ -4934,8 +4927,9 @@
    },
    "pet": {
     "state": "adapted",
-    "item": null,
-    "why": "The tail fills the space behind."
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac, the year he foretold."
    }
   }
  },

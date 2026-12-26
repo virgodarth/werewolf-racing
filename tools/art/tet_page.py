@@ -151,6 +151,21 @@ def page(roles: dict) -> str:
 GRASS = (127, 148, 112, 255)
 
 
+def _wrap(d, text: str, width: int, size: int, lines: int = 3) -> tuple[list[str], int]:
+    """The text broken at spaces into at most `lines` lines no wider than `width`, smaller only when it has to be."""
+    while True:
+        rows = [""]
+        for word in text.split():
+            longer = f"{rows[-1]} {word}".strip()
+            if d.textlength(longer, font=_font(size)) <= width:
+                rows[-1] = longer
+            else:
+                rows.append(word)
+        if size <= 9 or len(rows) <= lines and all(d.textlength(r, font=_font(size)) <= width for r in rows):
+            return rows, size
+        size -= 1
+
+
 def board(n: int, data: dict, sets: Path, out: Path) -> Path:
     """Characters of one board grouped by cut. The first of a group is large, original beside outfit; the rest follow at cell
     size. A gold bar and a line of text mark an odd case: a relaxed limit or the entry's own `odd` note."""
@@ -167,7 +182,7 @@ def board(n: int, data: dict, sets: Path, out: Path) -> Path:
     def draw(rid: str, size: int, shots) -> Image.Image:
         spec, folder = data["roles"].get(rid), sets / rid if (sets / rid / "idle.webp").is_file() and rid in data["roles"] else KITS / rid
         w = len(shots) * (size + 4) - 4
-        im = Image.new("RGB", (w, size + 66), (42, 36, 52))
+        im = Image.new("RGB", (w, size + 92), (42, 36, 52))
         d = ImageDraw.Draw(im)
         for k, (which, clip, f) in enumerate(shots):
             tile = Image.new("RGBA", (size, size), GRASS)
@@ -179,14 +194,16 @@ def board(n: int, data: dict, sets: Path, out: Path) -> Path:
             line = f"{spec['style'].capitalize()}: " + ", ".join(items)
             _fit(d, (4, size + 24), line, w - 8, (194, 182, 204), 14)
             if odd := "; ".join([("Headwear covers more of the head than usual: " if k == "head shapes" else "") + v[1] for k, v in spec.get("may_hide", {}).items()] + ([spec["odd"]] if spec.get("odd") else [])):
-                d.rectangle((0, size + 43, 4, size + 63), fill=(227, 169, 47))
-                _fit(d, (9, size + 43), odd, w - 12, (227, 169, 47), 14)
+                lines, pt = _wrap(d, odd, w - 14, 14)
+                d.rectangle((0, size + 43, 4, size + 42 + 16 * len(lines)), fill=(227, 169, 47))
+                for k, text in enumerate(lines):
+                    d.text((9, size + 43 + 16 * k), text, fill=(227, 169, 47), font=_font(pt))
         return im
     big = (("base", "idle", 0), ("eq", "idle", 0), ("base", "run", 3), ("eq", "run", 3), ("eq", "victory", 2), ("eq", "defeat", 7), ("eq", "celebrate", 3))
     small = (("base", "idle", 0), ("eq", "idle", 0), ("eq", "run", 3), ("eq", "victory", 2))
     for key, members in groups.items():
         blocks.append((key, len(members), draw(members[0], 192, big), [draw(m, 128, small) for m in members[1:]]))
-    lw, lh, sw, sh = blocks[0][2].width + 24, blocks[0][2].height + 14, len(small) * 132 + 20, 208
+    lw, lh, sw, sh = blocks[0][2].width + 24, blocks[0][2].height + 14, len(small) * 132 + 20, 234
     beside, per = (W - 20 - lw) // sw, (W - 20) // sw  # small cards right of the large one, then full rows below
     rows = lambda rest: -(-max(0, len(rest) - beside) // per)  # noqa: E731
     sheet = Image.new("RGB", (W, 60 + sum(44 + lh + rows(rest) * sh for *_, rest in blocks)), (30, 26, 38))
@@ -257,6 +274,10 @@ def self_test() -> int:
     expect("runs give the mask back", np.array_equal(back.reshape(64, 64), m))
     expect("a run never crosses a row", all(s // 64 == (s + n - 1) // 64 for s, n in zip(r[0::2], r[1::2])))
     expect("the page template holds one data slot and no banned word", HTML.read_text(encoding="utf-8").count("/*DATA*/") == 1 and not check_sprites.has_banned(HTML.read_text(encoding="utf-8")))
+    d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    note = "Headwear covers more of the head than usual: plain grey hair; its colour still frames the face"
+    rows, pt = _wrap(d, note, 510, 14)
+    expect("a long gold note is wrapped, whole and inside its card", " ".join(rows) == note and 1 < len(rows) <= 3 and all(d.textlength(r, font=_font(pt)) <= 510 for r in rows))
     expect("the page loads nothing from outside", "http" not in HTML.read_text(encoding="utf-8"))
     f = [np.zeros((64, 64, 4), np.uint8) for _ in range(8)]
     for i, a in enumerate(f):
