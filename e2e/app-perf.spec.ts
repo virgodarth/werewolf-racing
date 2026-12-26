@@ -21,6 +21,8 @@ const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).tri
 /** The work item, AC and NFR the report answers, by the report file PERF_REPORT names. */
 const [ITEM, AC, NFR] = !process.env.PERF_REPORT
   ? ['WI-20261204-05', 'AC-FE-18', 'NFR-01']
+  : process.env.PERF_REPORT.includes('WI-20261225-01')
+    ? ['WI-20261225-01', 'AC-FE-07', 'NFR-203']
   : process.env.PERF_REPORT.includes('WI-20261223-03')
     ? ['WI-20261223-03', 'AC-FE-11', 'NFR-122']
   : process.env.PERF_REPORT.includes('WI-20261223-02')
