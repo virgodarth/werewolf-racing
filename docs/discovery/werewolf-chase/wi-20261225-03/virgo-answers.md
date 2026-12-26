@@ -197,3 +197,7 @@ Asked "Do you approve the Alpha Wolf as he runs here?", Virgo answered: "Yes, ap
 ## The Seer, 2026-12-26 (this session)
 
 Virgo sent "Seer (V001 Tiên Tri)", two sheets on magenta (`reference/sheets/V001.webp`, `V001-run.webp`): an old woman in a violet hood with a crystal-ball staff, where the catalogue figure is blond with a torch. His newer design is used.
+
+Asked "Do you approve the Seer's look and run, with the victory picture to follow?", Virgo answered: "Yes, approve her". He had been told that a tool's star mark lies on her belt in the victory picture, that four of the eight running poses are used, that the braid shows in only one of them, and that the staff changes hands between standing and running. Her new victory picture still needs his look. It approves no other character and no merge.
+
+For information, from the orchestrator session: `main` at `d1a7972c` (New Year) was pushed and released on 2026-12-26 on Virgo's "Release it now" there. That is no approval for the Normal look.

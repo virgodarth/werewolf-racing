@@ -18,8 +18,9 @@
    "sha256": "4d53f565a20e5b949bc50dcc40316a6d6f72b24ac5397f3ba3e124ad549cffe1"
   }
  },
- "files_sha256": "da45af048534bf7b7c6987899ab40cd21dc6087a9e78444c849c9f3414032163",
+ "files_sha256": "8d26a533d71a8a52f0b74878fdb83e4784b140507e635884d1991300559a05de",
  "notes": [
+  "victory shows the standing view until a new picture comes",
   "run: painted poses in the order 5, 3, 4, 7, 5, 3, 4, 7"
  ],
  "measured": {
@@ -65,7 +66,7 @@
    "run": 27104,
    "se": 9286,
    "turn": 50838,
-   "victory": 52846,
+   "victory": 50776,
    "run-large": 98156
   }
  },
@@ -134,8 +135,8 @@
   "3.2": {
    "how": "eye",
    "asks": "small gear compact, no clutter",
-   "result": "fail",
-   "note": "the image tool's star mark lies over her belt in the victory view: a new victory picture is needed (looked at 2026-12-26)"
+   "result": "pass",
+   "note": "belt, pouch and pendant, no mark in any file. The victory picture is to come; the standing view stands in (2026-12-26)"
   },
   "3.3": {
    "how": "tool",

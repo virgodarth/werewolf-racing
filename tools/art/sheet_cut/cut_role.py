@@ -45,6 +45,9 @@ def largest(im: np.ndarray, at: tuple[float, float]) -> float:
 def cut(im: Image.Image, kind: str, height: float, run_sheet: Image.Image | None = None, role: str = "") -> tuple[dict[str, bytes], np.ndarray, list[str]]:
     figures, colour, notes = read_sheet(im, height)
     views, run, won = figures[:6], figures[6], figures[7]
+    if painted.settings(role).get("victory") == "standing":  # its victory picture is to come
+        won = views[0]
+        notes.append("victory shows the standing view until a new picture comes")
     if run_sheet:
         poses, middle, close, info = painted.run_cycle(run_sheet, role, height)
     else:

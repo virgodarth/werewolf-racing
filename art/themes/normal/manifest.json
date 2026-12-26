@@ -1,9 +1,9 @@
 [
  {
   "role_id": "V001",
-  "source": "style-catalogue.webp row 1, place 1",
-  "status": "stand-in",
-  "sha256": "ead8fc14d2642c904ca6600610bede8cfddb5513e6461fca642a31812946100c",
+  "source": "style-catalogue.webp row 1, place 1; sheet V001.webp",
+  "status": "approved",
+  "sha256": "8d26a533d71a8a52f0b74878fdb83e4784b140507e635884d1991300559a05de",
   "open_points": ""
  },
  {

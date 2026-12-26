@@ -1,5 +1,6 @@
 {
  "order": [5, 3, 4, 7, 5, 3, 4, 7],
+ "victory": "standing",
  "air": [0, 0, 4, 0, 5, 0, 12, 0],
  "why": "poses 1, 2 and 8 turn the face to the viewer and 6 is standing, so only the four side views run: land (5), carry (3), push off (4), in the air (7), twice a cycle. Her legs are hidden to the shin, so both steps can share the poses"
 }
