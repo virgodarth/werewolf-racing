@@ -109,3 +109,81 @@ What the options said: (3) names only, as in the picture; the leader's and the f
 Asked "Accept the plan for Normal in your design, so building can start on a separate branch?", with Brief version 1, the design spec and requirements version 17 attached, and these points named: controls stay in the dark style (A-893); the plain progress bar (A-898); 10% marks stay (A-894); gaps drawn up to twice as wide; as few as 174 of 200 runners in view just before the finish; no finish date before the first batch; New Year stays the default look to 20 February. Virgo's answer: "Accept the plan".
 
 It covers requirements version 17 (P2), the design spec (P3) and Brief version 1 (G0), and saving work on the item's own branch. It is not approval of any artwork, a merge or a release.
+
+## Hop and comparison pictures, 2026-12-26 (this session)
+
+Shown: `docs/delivery/WI-20261225-03/review/hop-10-runners.mp4` and `hop-200-runners.mp4` (stand-ins on today's track).
+
+| # | Question | Answer, verbatim |
+|---|---|---|
+| 1 | How does the hop look? | "Stronger (Recommended)" |
+| 2 | May I save new comparison pictures from main as it is now? | "Yes, save new ones (Recommended)" |
+
+What the options said: (1) about twice as high, with more squash on landing. (2) only the saved test pictures change, on this work's branch; the game does not change; they are taken from `main` as it is now (40eb35d5).
+
+## First look at the race, 2026-12-26 (this session)
+
+Shown: `docs/delivery/WI-20261225-03/review/race-first-look.png` and `found-runner-first-look.png`.
+
+| # | Question | Answer, verbatim |
+|---|---|---|
+| 1 | How many name tags should show? | "Top 10 only (Recommended)" |
+| 2 | Should a found runner be drawn in front of everyone? | "Yes, always in front (Recommended)" |
+
+What the options said: (1) tags for the ten front runners, plus the runner you follow. (2) the found runner is always fully visible, with their tag; runners behind them are covered for a moment. Answer 2 is an exception to FR-361's drawing order, for the found runner only.
+
+## Running, not hopping, 2026-12-26 (this session)
+
+Virgo, after seeing the hop clips and the first look: "why it jump? I need it runner?" and "and the character doesn't like my picture". He was told that the characters so far are stand-ins, and that his own are drawn from 27 December, 07:16. Shown: `docs/delivery/WI-20261225-03/review/run-legs.mp4` (old characters with running legs on his road).
+
+| Question | Answer, verbatim |
+|---|---|
+| How should your own characters get their running poses? | "I draw them from your picture (Recommended)" |
+
+What the option said: from 27 December, his first 8 characters, each with 8 running poses, approved before the rest; about 195 pictures instead of 50, roughly four times the image quota and a later finish.
+
+These words replace "Hop and bounce (Recommended)" and "Stronger (Recommended)".
+
+Later the same day Virgo sent the catalogue picture again (1344 x 756, the same picture as `reference/style-catalogue.webp`) with the words "the chars": these are the characters he means. A rough placing of them on his road is in `docs/delivery/WI-20261225-03/review/your-characters-race.png`.
+
+## Target picture and version 2, 2026-12-26 (this session)
+
+Shown: `docs/delivery/WI-20261225-03/review/your-characters-race.png` (a rough cut) and the numbers of Brief version 2.
+
+| # | Question | Answer, verbatim |
+|---|---|---|
+| 1 | Is this the race you want, with these characters drawn sharp, with full legs and running? | "Something is different" |
+| 2 | Accept version 2 of the plan? | "Not yet" |
+| 3 | What is different? | "The characters" |
+
+Version 2 is not accepted. No character is drawn until the characters are agreed.
+
+## Modular characters, 2026-12-26 (this session)
+
+Shown: `docs/delivery/WI-20261225-03/review/your-characters-compare.png`. Instead of answering the two questions, Virgo sent the rotation picture again (`reference/style-rotation.webp`) and wrote: "design one by one follow the image as sample, with more detail and use Modular Character / Equipment System to re-use".
+
+This is the newest instruction for the characters: each one is designed individually at the sample's level of detail, from a shared system of bodies and equipment. It replaces "I draw them from your picture (Recommended)" as the way they are made. Running legs stay.
+
+Shown: `docs/delivery/WI-20261225-03/review/modular-run.mp4`, `modular-compare.png` and `modular-eight.png` (eight modular characters drawn in code). Question: "Are these the characters you want?" Virgo's answer: "No, not this style". No more characters are made in that finish.
+
+Then asked what is wrong and how to go on. Virgo's answers, verbatim: "Looks like a cartoon,Wrong shapes,Not the same characters"; "You paint a test sheet today (Recommended)". He added: "analyze the style before design". The analysis is `docs/discovery/werewolf-chase/design/wi-20261225-03/style-guide.md`, not approved yet. What the second option said: Virgo uses the tool that made his sample; Claude gives him one text to paste, puts the painted parts on the running skeleton and shows the character running.
+
+Virgo then sent his character checklist (`request-5.md`). He did not answer whether the style analysis is right.
+
+## Six directions, 2026-12-26 (this session)
+
+Asked "In the race runners only move right. Should the game use only the E 90° view?", with the recommendation to use six angles as the design sheet and only E 90° in the race. Virgo's answer: "All 6 in the game". This replaces NG-117's "turning characters" and the line "Do not copy the ... rotation layout" for the game's own characters.
+
+## The witch, seven sheets, 2026-12-26 (this session)
+
+Virgo sent seven sheets of the witch made with his own tool (`reference/witch/`), a WebP packing guide and an updated checklist (`request-6.md`), with the words: "analyze and apply". Read as: check the sheets, then use them in the game on this item's branch. It approves no other character and no merge.
+
+Asked "Is this the running witch you want?" after `run.mp4`, `in-race.png` and `board.png`, Virgo answered: "Yes, use her". This approves the look and the run of the witch, used as V018 Phù Thủy as the message said. It approves no other character, not Brief v3 and no merge.
+
+Then, without being asked: "for the next chars, just tell me, I will design and send you what you need". So Virgo makes every character sheet with his own tool. Claude sends him, batch by batch, the text to paste and the reference picture for each role, checks what comes back against the gate, cuts it and puts it in the game. Claude paints no characters. He has not said who paints the scene pieces.
+
+For the record: the message he answered with "Yes, use her" told him that the witch's SW is a mirrored SE, that the staff is missing in idle W and E, that the braids go against "minimal or tucked hair", and that she stands for V018.
+
+## Plan version 3, 2026-12-26 (this session)
+
+Asked "Do you accept plan version 3?", Virgo answered: "Accept the plan". This accepts Brief version 3, revisions 1 and 2 of requirements version 17, the style guide with its six-direction table, the texture limit of 192 MB, and ADR-016 as rewritten. It allows no merge, push or release.
