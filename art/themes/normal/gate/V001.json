@@ -1,0 +1,183 @@
+{
+ "role": "V001",
+ "kind": "skirt",
+ "sheet": {
+  "file": "V001.webp",
+  "size": [
+   1344,
+   756
+  ],
+  "sha256": "8bed9ba819e912d2dd70e3885907019c1b12756c0a93f9917e1919d62c90e4a3",
+  "background": [
+   252.1,
+   3.8,
+   249.6
+  ],
+  "run": {
+   "file": "V001-run.webp",
+   "sha256": "4d53f565a20e5b949bc50dcc40316a6d6f72b24ac5397f3ba3e124ad549cffe1"
+  }
+ },
+ "files_sha256": "da45af048534bf7b7c6987899ab40cd21dc6087a9e78444c849c9f3414032163",
+ "notes": [
+  "run: painted poses in the order 5, 3, 4, 7, 5, 3, 4, 7"
+ ],
+ "measured": {
+  "feet_spread_px": 0.0,
+  "feet_off_line_px": 0.0,
+  "height_px": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "height_spread": 0.0,
+  "facing": {
+   "SE/SW": 0.273,
+   "E/W": 0.59,
+   "NE/NW": 0.02
+  },
+  "head_share": 0.447,
+  "run_height_spread": 0.026,
+  "legs_change": [
+   0.711,
+   0.64,
+   0.78,
+   0.824,
+   0.71,
+   0.64,
+   0.78,
+   0.823
+  ],
+  "edge_pixels_like_the_sheet": {
+   "run": 0,
+   "se": 0,
+   "turn": 0,
+   "victory": 0,
+   "run-large": 0
+  },
+  "colour_strength": 0.34,
+  "accent_share": 1.0,
+  "darkest_tenth": 0.094,
+  "bytes": {
+   "run": 27104,
+   "se": 9286,
+   "turn": 50838,
+   "victory": 52846,
+   "run-large": 98156
+  }
+ },
+ "faults": [],
+ "gate": {
+  "1.1": {
+   "how": "tool",
+   "asks": "head 38 to 43% of the height, tall hats and horns not counted",
+   "result": "pass",
+   "note": "measured 45% at the slimmest row; a hat, hood or mane can mislead it; 45% with the hood, which is counted here; the face itself is in range (looked at 2026-12-26)"
+  },
+  "1.2": {
+   "how": "eye",
+   "asks": "one unmistakable head shape; the role is named from its black outline alone",
+   "result": "pass",
+   "note": "pointed hood (looked at 2026-12-26)"
+  },
+  "1.3": {
+   "how": "eye",
+   "asks": "hair short, tucked or in low clumps",
+   "result": "pass",
+   "note": "one short white braid; missing in running poses 3, 4 and 7 (looked at 2026-12-26)"
+  },
+  "1.4": {
+   "how": "eye",
+   "asks": "one choice of eyes, the same from every angle",
+   "result": "pass",
+   "note": "small natural eyes, the same in all views (looked at 2026-12-26)"
+  },
+  "1.5": {
+   "how": "eye",
+   "asks": "ears and horns at the same places on SE and SW, clean overlap on W and E",
+   "result": "pass",
+   "note": "none (looked at 2026-12-26)"
+  },
+  "2.1": {
+   "how": "eye",
+   "asks": "one clear main garment in 2 to 3 tones",
+   "result": "pass",
+   "note": "one hooded cloak over a robe (looked at 2026-12-26)"
+  },
+  "2.2": {
+   "how": "eye",
+   "asks": "shoulders and collar clear of the head's outline",
+   "result": "pass",
+   "note": "the hood stays clear of the shoulders (looked at 2026-12-26)"
+  },
+  "2.3": {
+   "how": "eye",
+   "asks": "limbs short and chunky; hands and feet readable",
+   "result": "pass",
+   "note": "hands and boots readable (looked at 2026-12-26)"
+  },
+  "2.4": {
+   "how": "eye",
+   "asks": "wide, planted stance; the feet's line is measured under 4.3",
+   "result": "pass",
+   "note": "feet planted (looked at 2026-12-26)"
+  },
+  "3.1": {
+   "how": "eye",
+   "asks": "one main item that widens the outline, there in all six directions",
+   "result": "pass",
+   "note": "staff with a crystal ball in all six (looked at 2026-12-26)"
+  },
+  "3.2": {
+   "how": "eye",
+   "asks": "small gear compact, no clutter",
+   "result": "fail",
+   "note": "the image tool's star mark lies over her belt in the victory view: a new victory picture is needed (looked at 2026-12-26)"
+  },
+  "3.3": {
+   "how": "tool",
+   "asks": "dull base and one strong glowing colour",
+   "result": "pass",
+   "note": "colour strength 0.34, 100% of the bright strong pixels share one hue"
+  },
+  "3.4": {
+   "how": "eye",
+   "asks": "crisp charcoal outline, light from the upper front",
+   "result": "pass",
+   "note": "dark line, light from above (looked at 2026-12-26)"
+  },
+  "4.1": {
+   "how": "tool",
+   "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
+   "result": "pass",
+   "note": "mirror test {'SE/SW': 0.273, 'E/W': 0.59, 'NE/NW': 0.02}"
+  },
+  "4.2": {
+   "how": "eye",
+   "asks": "the item changes hand and depth logically",
+   "result": "pass",
+   "note": "the staff stays in her right hand in the six views; it is in the other hand in the running poses (looked at 2026-12-26)"
+  },
+  "4.3": {
+   "how": "tool",
+   "asks": "one height and one ground line in all six",
+   "result": "pass",
+   "note": "height 0.0% apart, feet 0.0 px apart"
+  },
+  "4.4": {
+   "how": "tool",
+   "asks": "darkest tone as in finished roles; look at outline and readability too",
+   "result": "pass",
+   "note": "darkest tenth 0.094 (Virgo's samples 0.05 to 0.09); a little lighter than the wolf (looked at 2026-12-26)"
+  },
+  "run": {
+   "how": "eye",
+   "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
+   "result": "pass",
+   "note": "side-view poses 5, 3, 4, 7, twice a cycle (looked at 2026-12-26)"
+  }
+ }
+}

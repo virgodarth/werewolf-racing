@@ -193,3 +193,7 @@ Asked "Do you accept plan version 3?", Virgo answered: "Accept the plan". This a
 Virgo sent "Alpha Wolf (W076)", 8 figures on magenta as asked, and then, without being asked, a second sheet, "running action": 8 painted running poses. Both are in `reference/sheets/`. His painted poses replace the run built from parts for this role.
 
 Asked "Do you approve the Alpha Wolf as he runs here?", Virgo answered: "Yes, approve him". He had been told that the fur is grey-brown where the catalogue figure is redder, that his running poses differ 9% in height where the plan allows 4%, and that approving him relaxes that rule for runs he paints himself. It approves no other character and no merge.
+
+## The Seer, 2026-12-26 (this session)
+
+Virgo sent "Seer (V001 Tiên Tri)", two sheets on magenta (`reference/sheets/V001.webp`, `V001-run.webp`): an old woman in a violet hood with a crystal-ball staff, where the catalogue figure is blond with a torch. His newer design is used.

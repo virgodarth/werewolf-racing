@@ -136,6 +136,10 @@ def key_out(a: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     size = np.bincount(parts.ravel(), minlength=n + 1)
     size[0] = 0
     clear = np.isin(parts, np.flatnonzero(size > max(3, h * w / 400_000)))  # smaller spots are noise
+    # a white light painted on magenta leaves a pale pink glow: it goes as far as it hangs on the background
+    pale = clear | ((np.minimum(a[..., 0], a[..., 2]) > 200) & (lean > 30))
+    glow, n = label(pale)
+    clear = np.isin(glow, np.setdiff1d(np.unique(glow[clear]), [0]))
     r = max(2, round(min(h, w) / 220))
     band = grow(clear, r) & ~clear
     core = ~clear & ~band
