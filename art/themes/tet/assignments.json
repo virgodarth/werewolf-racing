@@ -2751,7 +2751,7 @@
   "faction": "WEREWOLF",
   "build": "wolf, stooped",
   "suite": "Lion Dance Warrior",
-  "style": "blossom",
+  "style": "jade",
   "why": "The night stalker moves in light plates of night blue.",
   "mount": null,
   "slots": {
@@ -3731,8 +3731,9 @@
    },
    "waist": {
     "state": "free",
-    "item": null,
-    "why": "The robe falls straight."
+    "item": "court",
+    "bone": "hips",
+    "why": "A jade tie at the waist."
    },
    "wrist": {
     "state": "free",
@@ -4473,7 +4474,7 @@
     "state": "free",
     "item": "lion-scout",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Orange plates; the green cap and the mail bag stay."
+    "why": "Green plates with gold edges, the green of his own cap; the mail bag stays."
    },
    "head": {
     "state": "blocked",
@@ -4487,9 +4488,8 @@
    },
    "neck": {
     "state": "free",
-    "item": "scarlet",
-    "bone": "torso",
-    "why": "A red collar, seen from far off."
+    "item": null,
+    "why": "The bag strap crosses there."
    },
    "back": {
     "state": "adapted",
@@ -4709,7 +4709,7 @@
     "state": "free",
     "item": "lion-scout",
     "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
-    "why": "Short red plates; the puppet hangs clear against his grey legs."
+    "why": "Short red plates, open at the front so that the puppet hangs against his grey legs."
    },
    "head": {
     "state": "adapted",
@@ -4938,7 +4938,7 @@
   "faction": "WEREWOLF",
   "build": "wolf, slim",
   "suite": "Lion Dance Warrior",
-  "style": "blossom",
+  "style": "classic",
   "why": "The assassin in light, dark plates.",
   "mount": null,
   "slots": {
@@ -4962,7 +4962,7 @@
     "state": "free",
     "item": "scarlet",
     "bone": "torso",
-    "why": "A collar that answers the headband."
+    "why": "A red collar that answers the headband."
    },
    "back": {
     "state": "adapted",

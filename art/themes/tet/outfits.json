@@ -554,7 +554,7 @@
    "why": "The white wolf keeps to white: a pale áo tấc under the red scarf.",
    "marks": ["torso:scarf"],
    "replaces": [],
-   "outfit": {"item": "ao-tac", "why": "White court cloth; the scarf still flies behind.", "collar": false, "knee": 0.5},
+   "outfit": {"item": "ao-tac", "why": "White court cloth; the scarf still flies behind.", "collar": false, "knee": 0.68},
    "colours": {
     "all": {"cloth": "#dfe3ec", "cloth_sh": "#b4bccb", "under": "#eef0f2", "under_sh": "#b9bfc8"}
    },
@@ -824,7 +824,7 @@
   "W093": {
    "build": "wolf, stooped",
    "suite": "Lion Dance Warrior",
-   "style": "blossom",
+   "style": "jade",
    "why": "The night stalker moves in light plates of night blue.",
    "replaces": [],
    "outfit": {"item": "lion-scout", "why": "Night blue plates a shade above the fur."},
@@ -964,7 +964,7 @@
    "style": "blossom",
    "why": "The whisperer in soft violet silk.",
    "replaces": [],
-   "outfit": {"item": "ao-tac", "why": "Violet court cloth; the scarf still hides the mouth.", "knee": 0.5},
+   "outfit": {"item": "ao-tac", "why": "Violet court cloth; the scarf still hides the mouth.", "motif": false, "knee": 0.5},
    "colours": {
     "all": {"cloth": "#94809f", "cloth_sh": "#665672", "under": "#7a6a8a", "under_sh": "#564a64"}
    },
@@ -1093,15 +1093,16 @@
    "style": "jade",
    "why": "The moon cursed in a night-blue robe like his torn shirt.",
    "replaces": [],
-   "outfit": {"item": "ao-tac", "why": "Night-blue court cloth.", "motif": false, "knee": 0.5},
+   "outfit": {"item": "ao-tac", "why": "Night-blue court cloth.", "motif": false, "knee": 0.68},
    "colours": {
     "all": {"cloth": "#34427c", "cloth_sh": "#222c56", "under": "#d8dce4", "under_sh": "#a4aab6"}
    },
    "slots": {
     "back": {"item": "silk", "plain": true, "why": "A jade ribbon.", "at": [28.0, 21.9]},
-    "hand": {"item": "mai", "turn": {"victory": 34}, "why": "Yellow mai, the colour of the moon on his brow."}
+    "hand": {"item": "mai", "turn": {"victory": 34}, "why": "Yellow mai, the colour of the moon on his brow."},
+    "waist": {"item": "court", "tall": true, "why": "A jade tie at the waist."}
    },
-   "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "head": "The moon mark and ears are his.", "waist": "The robe falls straight.", "pet": "The tail fills the space behind.", "neck": "Fur shows at the throat."}
+   "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "head": "The moon mark and ears are his.", "pet": "The tail fills the space behind.", "neck": "Fur shows at the throat."}
   },
   "W110": {
    "build": "wolf, maned",
@@ -1174,7 +1175,7 @@
    "style": "jade",
    "why": "The hollow wolf in bone-white cloth with jade edges, so he looks alive.",
    "replaces": [],
-   "outfit": {"item": "ao-the", "why": "Pale cloth over the bare ribs.", "knee": 0.5},
+   "outfit": {"item": "ao-the", "why": "Pale cloth over the bare ribs.", "knee": 0.68},
    "colours": {
     "all": {"cloth": "#d6d0be", "cloth_sh": "#a8a08a", "under": "#ece6d8", "under_sh": "#bcb6a8"}
    },
@@ -1310,15 +1311,14 @@
    "waist_box": [31.8, 36.5, 0],
    "marks": [],
    "replaces": [],
-   "outfit": {"item": "lion-scout", "why": "Orange plates; the green cap and the mail bag stay."},
+   "outfit": {"item": "lion-scout", "why": "Green plates with gold edges, the green of his own cap; the mail bag stays."},
    "colours": {
-    "all": {"cloth": "#e09c60", "cloth_sh": "#a86a3a", "under": "#b4602e", "under_sh": "#86441c"}
+    "all": {"cloth": "#3a8a3a", "cloth_sh": "#286428", "under": "#b4602e", "under_sh": "#86441c"}
    },
    "slots": {
-    "pet": {"item": "horse", "why": "A horse, Ngọ of the zodiac, the fastest post.", "at": [14, 2]},
-    "neck": {"item": "scarlet", "why": "A red collar, seen from far off.", "at": [36.0, 19.5]}
+    "pet": {"item": "horse", "why": "A horse, Ngọ of the zodiac, the fastest post.", "at": [14, 2]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The bag hangs there.", "head": "The feathered cap is his.", "waist": "The bag hangs there.", "hand": "He carries letters; both hands stay free.", "wrist": "The cuff ends there."}
+   "empty": {"face": "The muzzle is the face.", "back": "The bag hangs there.", "head": "The feathered cap is his.", "waist": "The bag hangs there.", "hand": "He carries letters; both hands stay free.", "wrist": "The cuff ends there.", "neck": "The bag strap crosses there."}
   },
   "W123": {
    "build": "wolf, trapper",
@@ -1376,8 +1376,9 @@
    "suite": "Lion Dance Warrior",
    "style": "classic",
    "why": "The puppeteer in the red plates of a dance troupe, the colour of his vest.",
+   "waist_box": [27.4, 33.4, 0],
    "replaces": [],
-   "outfit": {"item": "lion-scout", "why": "Short red plates; the puppet hangs clear against his grey legs."},
+   "outfit": {"item": "lion-scout", "why": "Short red plates, open at the front so that the puppet hangs against his grey legs.", "hem": 0.12},
    "colours": {
     "all": {"cloth": "#b82a30", "cloth_sh": "#821c24", "under": "#8e8a86", "under_sh": "#68645f"}
    },
@@ -1440,7 +1441,7 @@
   "W130": {
    "build": "wolf, slim",
    "suite": "Lion Dance Warrior",
-   "style": "blossom",
+   "style": "classic",
    "why": "The assassin in light, dark plates.",
    "marks": ["torso:red-sh"],
    "replaces": [],
@@ -1449,7 +1450,7 @@
     "all": {"cloth": "#5c5c6a", "cloth_sh": "#3c3c48", "under": "#44444c", "under_sh": "#2e2e34"}
    },
    "slots": {
-    "neck": {"item": "scarlet", "why": "A collar that answers the headband.", "at": [36.0, 19.5]},
+    "neck": {"item": "scarlet", "why": "A red collar that answers the headband.", "at": [36.0, 19.5]},
     "back": {"item": "silk", "plain": true, "why": "One ribbon shows the speed.", "at": [28.0, 21.9]}
    },
    "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "head": "The red headband is his.", "hand": "The dagger is his.", "waist": "The red sash is his.", "pet": "The tail fills the space behind."}

@@ -676,9 +676,10 @@ class Fitter:
         x, y = at
         if item == "silk":        # one ribbon with eight drawn waves: a jointed one shows its joints as ink lines
             b = self.new_bone("back", "torso", "tet_silk", (x, y), "silk")
+            ln = 11 if self.spec["slots"]["back"].get("plain") else 16  # beside a tail: short, or its end shows below the tail as a scrap
             for n in range(8):
                 g = ET.SubElement(self.bone[b], _q("g"), {"data-tet": "back", "data-part": item, "data-variant": f"w{n}"})
-                pts = [(x + 1 - 16 * k / 12, y + 2.1 * (k / 12) ** .7 * math.sin(2 * math.pi * (k / 12 * .9 - n / 8)), 1.5 - .5 * k / 12) for k in range(13)]
+                pts = [(x + 1 - ln * k / 12, y + 2.1 * (k / 12) ** .7 * math.sin(2 * math.pi * (k / 12 * .9 - n / 8)), 1.5 - .5 * k / 12) for k in range(13)]
                 up, lo = [(px, py - w) for px, py, w in pts], [(px, py + w) for px, py, w in reversed(pts)]
                 line = lambda q: "M" + " L".join(f"{_f(px)} {_f(py)}" for px, py in q) + " Z"  # noqa: E731
                 ET.SubElement(g, _q("path"), {"class": "t-sash", "data-z": "2.5", "d": line(up + lo)})
