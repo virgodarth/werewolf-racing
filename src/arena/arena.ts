@@ -563,14 +563,14 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   };
   const raceShow = new RaceShow();
   /** FR-312 to FR-314: the suite's fireworks over image layers, the finale's pieces everywhere; `lamps`: the lanterns drawn. */
-  const drawShow = (view: View, scroll: number, phaseMs: number, stillShow: boolean, race: RaceClock, finishX: number, lamps: readonly { x: number; y: number }[]) => {
+  const drawShow = (view: View, scroll: number, phaseMs: number, stillShow: boolean, race: RaceClock, finishX: number, lamps: readonly { x: number; y: number }[], trees: readonly { x: number; y: number }[]) => {
     if (theme.suite) sheetOf();
     // Verification's still and the screens after it have no finale: a skip or a quick finish cuts it
     const since = suiteOn(theme, 'finale') && theme.suite && still === null && !LABEL_GONE.has(flow) ? race.sinceFirstFinish : null;
     const finale = since === null ? null : finaleAt(since, stillShow, finishX, theme.suiteCut);
     const racing = layeredView && !finale && !!theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0);
     if (!racing) raceShow.reset();
-    const bursts = racing ? raceShow.step(view, scroll, phaseMs, stillShow, theme) : layeredView && finale ? finale.bursts : [];
+    const bursts = racing ? raceShow.step(view, scroll, phaseMs, stillShow, theme, trees) : layeredView && finale ? finale.bursts : [];
     bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), Math.round(b.x), Math.round(b.y), b.alpha));
     unstamp('bursts', bursts.length);
     let n = 0;
@@ -659,7 +659,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // still behind the track, the bridge's chips and the runners (0 and up)
     place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : [], layeredView ? DEPTH.lion : LION_FALLBACK_DEPTH);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
-    const finale = drawShow(view, scroll, phaseMs, still, race, finishX, on ? f.lanterns : []);
+    const finale = drawShow(view, scroll, phaseMs, still, race, finishX, on ? f.lanterns : [], on ? f.branches : []);
     drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll, !finale && !suiteOn(theme, 'fireworksAll'));
     trace.market.fireworks += trace.suite.bursts;
     if (!f || !theme.ornament) {

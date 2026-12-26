@@ -6,25 +6,28 @@ import { themeById } from '../styles/themes';
 import { BURST_LIFE } from './burst';
 import { CameraView, courseK, stretchTightens, viewTarget } from './camera';
 import { settingAt } from './journey';
-import { FW_KEEP_OUT } from './market';
+import anchorsJson from '../../public/art/themes/newyear/bg/s1/anchors.json';
+import type { AnchorPoint } from './layers';
+import { FW_KEEP_OUT, placed } from './market';
 import { burstFrame, FINALE, FINALE_MS, finaleAt, finishWait, FRAMES, GLOW_FRAME, glowAlpha, paintSheet, pieceRects, RaceShow, SHEET, type SkyBurst } from './sky-show';
 import { SkyTint, tintTarget } from './sky';
 import { TrackScroll } from './scenery';
 
 const NY = themeById('newyear')!;
+const anchors = anchorsJson as unknown as { branch: AnchorPoint[] };
 const VIEW = { center: 0.5, span: 0.05 };
 const clear = (b: SkyBurst) => FW_KEEP_OUT.every((k) => Math.hypot(Math.max(k.x0 - b.x, 0, b.x - k.x1), Math.max(k.y0 - b.y, 0, b.y - k.y1)) >= b.r + 8);
 const onScreen = (b: SkyBurst) => b.x + b.r > 0 && b.x - b.r < 1280;
 
 /** A whole race with the game's own pacing, camera, scroll and tint: the bursts of every frame until the leader finishes. */
-function race(clock: number, seed: number, fps: number) {
+function race(clock: number, seed: number, fps: number, avoid = true) {
   const game = createGame(roster.roles as Role[]);
   game.confirmSetup({ names: Array.from({ length: 20 }, (_, i) => `n${i}`), clockSeconds: clock, seed });
   game.revealDone();
   game.startRace(0);
   const [camera, track, tint, show] = [new CameraView(), new TrackScroll(), new SkyTint(), new RaceShow()];
   const k = courseK(clock);
-  const frames: { t: number; last: boolean; list: SkyBurst[] }[] = [];
+  const frames: { t: number; last: boolean; list: SkyBurst[]; seen: number }[] = [];
   for (let f = 0; ; f++) {
     const t = (f * 1000) / fps;
     game.advance(t);
@@ -35,7 +38,12 @@ function race(clock: number, seed: number, fps: number) {
     if (pos[0]! >= 1) return frames;
     // the page's clock runs on its own: any phase
     const phase = 987_654.3 * seed + t;
-    if (tint.step(1000 / fps, tintTarget(view.center, clock, false)).dusk >= 0.1) frames.push({ t, last: settingAt(view.center) === 4, list: show.step(view, track.at(view, 1280), phase, false, NY).map((b) => ({ ...b })) });
+    if (tint.step(1000 / fps, tintTarget(view.center, clock, false)).dusk < 0.1) continue;
+    const scroll = track.at(view, 1280);
+    const trees = placed(anchors.branch, { x: -(((scroll * 0.6) % 2730.67) + 2730.67) % 2730.67, tileW: 2730.67 }, 64, 99);
+    const list = show.step(view, scroll, phase, false, NY, avoid ? trees : []);
+    // seen: more than half of a burst beside every big crown, 62 px either side of its middle (the outer branches: 40)
+    frames.push({ t, last: settingAt(view.center) === 4, list: [...list], seen: list.filter((b) => onScreen(b) && trees.every((a) => a.y > 150 || Math.abs(a.x - b.x) > 40)).length });
   }
 }
 
@@ -77,9 +85,19 @@ describe('fireworks through the race (AC-FE-04)', () => {
     expect(share[2]! + share[3]! + share[4]!, `shares ${share.map((x) => x.toFixed(2))}`).toBeGreaterThan(0.85);
   }, 30_000);
 
+  it('launches look for the gaps between the big trees: 2 or more in full view most of the time, and more than without looking', () => {
+    const share = (avoid: boolean) => {
+      const all = [30, 60, 180].flatMap((clock) => [1, 2, 3].flatMap((seed) => race(clock, seed, 15, avoid)));
+      return all.filter((f) => f.seen >= 2).length / all.length;
+    };
+    const [blind, looking] = [share(false), share(true)];
+    expect(looking).toBeGreaterThan(0.85);
+    expect(looking).toBeGreaterThan(blind + 0.05);
+  }, 30_000);
+
   it('at 80% of the course the fourth place joins with a new burst; behind it an open one plays to its end', () => {
     const show = new RaceShow();
-    const at = (center: number, ph: number) => show.step({ center, span: 0.05 }, 0, ph, false, NY).map((b) => b.x >= 1000);
+    const at = (center: number, ph: number) => show.step({ center, span: 0.05 }, 0, ph, false, NY).map((b) => b.x >= 1000 && b.pair === ((Math.floor((ph - 2000) / 2400) + 3) % 3));
     for (let ph = 0; ph < 4500; ph += 10) expect(at(0.79, ph)).not.toContain(true);
     expect(at(0.81, 5000)).not.toContain(true); // it would have begun at 4.4 s
     for (let ph = 5010; ph < 6800; ph += 10) at(0.81, ph);

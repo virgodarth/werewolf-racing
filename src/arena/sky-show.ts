@@ -39,12 +39,17 @@ const FREE = [
  * begins, wide enough apart for two in one part, and when in the cycle. The fourth is the last setting's.
  */
 const PLACES = [
-  { free: 1, from: 885, to: 905, at: 800 },
+  { free: 1, from: 885, to: 1021, at: 800 }, // to 905 while the fourth launches
   { free: 0, from: 320, to: 459, at: 1600 },
   { free: 0, from: 110, to: 230, at: 0 },
   { free: 1, from: 1000, to: 1021, at: 2000 },
 ] as const;
 const RING_MS = 300;
+/** Crowns pass in front of the bursts, up to 45 px to the left while one is open: how clear of every tree x is, 64 at most. */
+const clearOf = (x: number, trees: Trees): number =>
+  trees.reduce((d, t) => (t.y > 150 ? d : Math.min(d, t.x > x ? Math.max(0, t.x - x - 45) : x - t.x)), 64);
+/** The branches in view, stage px; those above y 150 stand in the big crowns. */
+type Trees = readonly { x: number; y: number }[];
 
 /**
  * FR-312: each place launches a burst every 2.4 s for its 1.8 s life, so 2 or 3 show at a time, 3 or 4 in the last
@@ -55,12 +60,13 @@ const RING_MS = 300;
 export class RaceShow {
   private readonly slots = PLACES.map(() => ({ n: NaN, start: 0, x: 0, scroll: 0, y: 0, r: 0, pair: 0, open: false }));
 
-  step(view: View, scroll: number, phaseMs: number, still: boolean, theme: Theme): readonly SkyBurst[] {
+  step(view: View, scroll: number, phaseMs: number, still: boolean, theme: Theme, trees: Trees = []): readonly SkyBurst[] {
     const most = theme.suiteCut >= 6 ? 0 : theme.suiteCut >= 4 ? 1 : 4;
     if (still) {
       this.reset();
       return STILL.slice(0, most);
     }
+    const last = settingAt(view.center) === 4;
     const out: SkyBurst[] = [];
     this.slots.forEach((s, i) => {
       const p = PLACES[i]!;
@@ -69,11 +75,18 @@ export class RaceShow {
         s.n = n;
         s.start = p.at + n * RISE.cycle;
         // a launch missed by more than the ring waits for the next one
-        s.open = phaseMs - s.start < RING_MS && i < most && (i < 3 || settingAt(view.center) === 4);
+        s.open = phaseMs - s.start < RING_MS && i < most && (i < 3 || last);
         const h = hash(n, 285 + i);
         s.r = RISE.rMin + (h % (RISE.rMax - RISE.rMin + 1));
         s.y = RISE.top + s.r + ((h >>> 5) % (RISE.bottom - RISE.top - 2 * s.r + 1));
-        s.x = p.from + ((h >>> 11) % (p.to - p.from + 1));
+        // from a place by the hash on, the first of the clearest places between the trees
+        const wide = (i === 0 && last ? 905 : p.to) - p.from + 1;
+        let best = -1;
+        for (let step = 0; step < wide && best < 64; step += 7) {
+          const x = p.from + (((h >>> 11) + step) % wide);
+          const clear = clearOf(x, trees);
+          if (clear > best) [best, s.x] = [clear, x];
+        }
         s.scroll = scroll;
         s.pair = mod(n + i, 3);
       }
