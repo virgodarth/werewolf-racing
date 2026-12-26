@@ -1,0 +1,11 @@
+{
+  "ref": "399b8c46",
+  "masks": "#setup-theme: hidden in the setup captures, its left, top and height hashed with them",
+  "takes": 2,
+  "hashes": {
+    "setup-empty-vi": "b1e3dca44b72c65972085a28e7ca4552e9aebd79ada8e37e842ae1a30b4f3fc0",
+    "setup-12-vi": "ea21753de71cc7188498c48d2bf9d4078f8af19ae78901829396d22deeade137",
+    "results-vi": "8146d7b12e07cacc8e60daeb7607bf32e41208187c57bc7ae86d2f41a15ffaf7",
+    "podium-vi": "5ba4af1135b8732d9a294cb3d063d9419997e6c40ba27bc1996be110643e2012"
+  }
+}
