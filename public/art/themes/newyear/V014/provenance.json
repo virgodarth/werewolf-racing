@@ -13,48 +13,32 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 18,
+    "value": 12,
     "threshold": 10
-   },
-   {
-    "id": "seam:idle",
-    "status": "fail",
-    "value": 1.5835,
-    "threshold": [
-     0.8,
-     1.25
-    ]
    }
   ]
  },
  "prompts": [
   {
    "file": "V014.rig.svg",
-   "sha256": "3d56fcd9f5961540a2b62b6a8c27dcb17cb94ceaca970c31f71bd2569a475e14"
+   "sha256": "264c1bb8d18b3d9754a8fc225ffcf95bee212688074c30ad6aad3fefa9018713"
   },
   {
    "file": "V014.anim.json",
-   "sha256": "fac25b0e1c63873e56977cca86da4991bdb595cc8f7809746b9444e976b0a746"
+   "sha256": "0f8036aa6f54a38c5095c18e67a2459e372d62aaf07d726fbcea6a896b1e1f60"
   }
  ],
  "strips": {
-  "idle.webp": "2ea29043cf5115f0a86573a74eda069a751aef685d4693215c6422df06796e23",
-  "idle.png": "c0dd4cbf4000ae0026495f46e72560106c22be6e129d9b3b513d85fbc63f437e",
-  "run.webp": "d901ca38e60167356fe141d238f258ec6635535a67dc3f4a41b81bcde8d7065b",
-  "run.png": "0bd5be75dc400d65556bef2433e7b6bab8198060d35bc86c59b1b2c443922a30",
-  "victory.webp": "c2356ea94469c9f925c217e355fcec05cd847f9871b9f2c19bfb3f59e9703568",
-  "victory.png": "b12664daff286f87b511918947ca320ef71af2c957e7fc0b3df25793a0e80dc1",
-  "defeat.webp": "058755798248336a5990d8362e7a236ae7cb48bcee306a0ec8e4edc93c768952",
-  "defeat.png": "c5cea52b66df9fb256d0c4cdf3bb0fec55aeb1bd8bb7a08fb61daa8829dd3e7d",
-  "celebrate.webp": "2f921b3bc9389f6b035c69648c4fa5bc932ed2ca5032fee518654166dab83106"
+  "idle.webp": "dc1c22dd3004c191b36d18c28c989c2a91d0a873d51a2bd8ebc1713bc0cef7ce",
+  "idle.png": "aa5aea5a93dbbd4961fd5db1e99eeee52f838bbaa92eb6a3c620dcce285b3655",
+  "run.webp": "f37d41f3aa93610d54e0212addfd96d1e027f375f19214299e45d6fff7e392ae",
+  "run.png": "8cbe00c3e5447d835cbbf1fd8cc5ce911ca28b71a98a031dccd2e059b765f659",
+  "victory.webp": "a7401aef9e811c02cb4ede71af39cc0b48666d30b22193ea163687bd3ef7f80c",
+  "victory.png": "8c1727bbbb8e5688479cb65eff729d5411ad3008105f920eeee72923d1cbeec3",
+  "defeat.webp": "207b6b10608147469ea965e2769a9f7f6b9821610ee83f8505ced419974c95cb",
+  "defeat.png": "d23643441544e0bf6fa459f0888faa0f2c03fe732e7d52479345f9e8de00108c",
+  "celebrate.webp": "e3e2155b8eb1af6fb4fb91808e656ed04b77a1d75620fb80c914c67f01e93f1a"
  },
- "theme": "newyear",
- "source_rig_sha256": "b2c354eeb4696e4938a5f7ff5f5b1c0025a7800defea69f1f06ac173d535b2a8",
- "kit_parts": [
-  "hw-nonla",
-  "none",
-  "none",
-  "none"
- ],
- "aura": "au-swirl"
+ "theme": "tet",
+ "source_rig_sha256": "b2c354eeb4696e4938a5f7ff5f5b1c0025a7800defea69f1f06ac173d535b2a8"
 }

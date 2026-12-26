@@ -320,6 +320,27 @@ The check also fails edges that do not tile, a fence off the track line, too lit
 
 The four concept sheets under `art/concept-sheets-newyear/` come from an earlier design. They are unused references and never ship.
 
+## Tết outfits
+
+A full Tết outfit for each role, fitted to its own rig (WI-20261225-01). An outfit replaces the role's New Year kit only after Virgo approves it on a board; until then nothing here is under `public/`.
+
+| File | What it holds |
+|---|---|
+| `art/themes/tet/outfits.json` | The hand-made choices: cut, style, colours, items, positions, a reason for each, and the slots judged by eye |
+| `art/themes/tet/boards/N.txt` | The ids of each review board |
+| `art/themes/tet/assignments.json` | The checked assignment, written by `tet_matrix.py --assign --strict` |
+| `art/work/tet-sets/` | The built sets, git-ignored |
+
+```bash
+.venv-art/bin/python tools/art/tet_draft.py --place IDS
+.venv-art/bin/python tools/art/tet_batch.py --build IDS
+.venv-art/bin/python tools/art/tet_gates.py --check IDS
+.venv-art/bin/python tools/art/tet_page.py --board N --out OUT_DIR
+.venv-art/bin/python tools/art/tet_page.py --out OUT_DIR
+```
+
+`tet_gates.py --help` lists each check and the body regions an outfit may cover. Each of these tools has a `--self-test`; `tet_rig.py`, the library that fits the clothes, is covered by the one of `tet_gates.py`.
+
 ## Christmas concept sheets
 
 One outfit reference sheet per role, in `art/concept-sheets/<id>/` as `sheet.webp` and `provenance.json` (WI-20261221-02). They are design references: the race never loads them, and nothing under `src/` or `public/` changes. An image model makes them, and each provenance file says `image model output`. 75 roles are approved. The other 120 are not made, by Virgo's decision. Numbers, names and known flaws are in the [closing report](../docs/delivery/WI-20261221-02/batches/closing-report.md).

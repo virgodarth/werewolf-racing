@@ -413,11 +413,11 @@ def self_test() -> int:
               and prov["kit_parts"] == ["hw-khandong", "none", "none", "none"])
             cel = np.array(Image.open(r / "stage" / "V028" / "celebrate.webp").convert("RGBA"))[..., 3]
             t("the packed celebrate strip leaves cell rows 0 to 7 empty", not cel[:8].any() and cel.any())
-            for rid in ("I149", "N178"):  # mounted leaders: seated in all five clips, base on y = 120, same rig as placed
+            for rid in ("I149", "N178"):  # mounted leaders: seated in all five clips, base on y = 120, same rig as shipped
                 build(rid, hat_rig.kit_rows()[rid], r / "work", r / "mnt")
-                pub = theme_gates.REPO / "public/art/themes/newyear" / rid
-                t(f"--build makes a seated {rid} that passes --check-mounts, its rig as placed",
-                  (pub / f"{rid}.rig.svg").read_bytes() == (r / "mnt" / rid / f"{rid}.rig.svg").read_bytes())
+                theme_gates.kit_set(rid, r / "shipped" / rid)
+                t(f"--build makes a seated {rid} that passes --check-mounts, its rig as shipped",
+                  (r / "shipped" / rid / f"{rid}.rig.svg").read_bytes() == (r / "mnt" / rid / f"{rid}.rig.svg").read_bytes())
             t(f"--check-mounts passes the rebuilt leaders {theme_gates.check_mounts(r / 'mnt', list(theme_gates.LEADERS))}",
               theme_gates.check_mounts(r / "mnt", list(theme_gates.LEADERS)) == [])
             rise2, _ = build("V028", hat_rig.kit_rows(km)["V028"], r / "work", r / "stage2")

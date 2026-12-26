@@ -35,7 +35,16 @@ def clean_alpha(a: np.ndarray) -> np.ndarray:
     return a
 
 
-def pack(frames: list[np.ndarray]) -> np.ndarray:
+def _bounds(frames: list[np.ndarray]) -> tuple[int, int, int, int]:
+    ys, xs = np.nonzero(np.any([f[..., 3] > 0 for f in frames], axis=0))
+    if ys.size == 0:
+        raise ValueError("every frame is empty")
+    return ys.min(), ys.max(), xs.min(), xs.max()
+
+
+def pack(frames: list[np.ndarray], like: list[np.ndarray] | None = None) -> np.ndarray:
+    """like: frames whose sideways place to use instead of the frames' own, so a dressed figure stands exactly where the
+    original stands in its cell (WI-20261225-01). The soles stay on row 119."""
     if len(frames) != FRAMES:
         raise ValueError(f"need exactly {FRAMES} frames, got {len(frames)}")
     frames = [clean_alpha(f) for f in frames]
@@ -44,17 +53,16 @@ def pack(frames: list[np.ndarray]) -> np.ndarray:
     canvas = [np.zeros((h, w, 4), np.uint8) for _ in frames]
     for c, f in zip(canvas, frames):
         c[:f.shape[0], :f.shape[1]] = f
-    union = np.zeros((h, w), bool)
-    for c in canvas:
-        union |= c[..., 3] > 0
-    ys, xs = np.nonzero(union)
-    if ys.size == 0:
-        raise ValueError("every frame is empty")
-    y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    y0, y1, x0, x1 = _bounds(canvas)
     if y1 - y0 + 1 > BASE - TOP + 1 or x1 - x0 + 1 > CELL:
         raise ValueError(f"frames span {x1 - x0 + 1}x{y1 - y0 + 1} px, cell allows {CELL}x{BASE - TOP + 1}")
     dy = BASE - y1
     dx = int(round(64 - (x0 + x1 + 1) / 2))
+    if like is not None:
+        _, _, ax, bx = _bounds([clean_alpha(f) for f in like])
+        dx = int(round(64 - (ax + bx + 1) / 2))
+        if x0 + dx < 0 or x1 + dx >= CELL:
+            raise ValueError(f"placed like the original, the frames reach x {x0 + dx} to {x1 + dx}; the cell allows 0 to {CELL - 1}")
     strip = np.zeros((CELL, CELL * FRAMES, 4), np.uint8)
     for i, c in enumerate(canvas):
         sub = c[y0:y1 + 1, x0:x1 + 1]
@@ -133,6 +141,20 @@ def self_test() -> int:
         r2 = cs.Result("V001")
         cs.check_strip(r2, "run", s2)
         expect("2x nearest frames pass (b) to (e): " + str(r2.fails), all(r2.clause_ok(c) for c in "bcde"))
+        frames = [np.pad(f, ((0, 0), (60, 60), (0, 0))) for f in frames]
+        hat = [f.copy() for f in frames]
+        for f in hat:
+            f[140:162, 84:96] = (9, 9, 9, 255)  # something new beside the figure
+        a, b = pack(hat, like=frames), pack(frames)
+        expect("like= keeps the original's place when something is added beside it",
+               np.array_equal(a[:120][b[:120, :, 3] > 0], np.where((a != b).any(-1, keepdims=True) & (a[..., :1] == 9), a, b)[:120][b[:120, :, 3] > 0])
+               and not np.array_equal(pack(hat), a))
+        try:
+            far = [np.roll(f, 60, axis=1) for f in frames]
+            pack(far, like=[np.roll(f, -20, axis=1) for f in frames])
+            expect("like= refuses frames that leave the cell", False)
+        except ValueError:
+            expect("like= refuses frames that leave the cell", True)
         big = [np.full((130, 40, 4), 255, np.uint8) for _ in range(FRAMES)]
         try:
             pack(big)

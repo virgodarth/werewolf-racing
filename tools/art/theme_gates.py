@@ -35,6 +35,13 @@ New Year (WI-20261223-02, --theme newyear before the mode):
   --check-ears <dir> [--ears ears.md]
                                 Virgo 2026-12-25, "don't hide ears": every ear ears.md lists shows at least 90% of its
                                 pixels over the 40 frames, and its top half stands clear of the hat in idle and run; a wolf, or a role described with ears, needs a row
+  --check ... [--since COMMIT] [--sets DIR]
+                                outfits (WI-20261225-01): an `outfit N` gate row marks a folder that holds a full outfit. It holds
+                                no PNG; 39 at least are approved; nothing without such a row changed since COMMIT; each equals its
+                                fresh build in DIR. The kit-only checks (kits, unchanged, auras, occlusion, visible, ears) skip
+                                these folders: tet_gates.py covers them
+  --outfit-list <file> [--gates gates.md]
+                                writes the approved outfit ids on one line, comma-separated
   --celebrate-list <dir> [--verify] [--gates gates.md]
                                 writes <dir>/celebrate.json from the celebrate gate rows ("celebrate N"); --verify compares
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
@@ -118,6 +125,7 @@ ACCEPTED = {
     # "Keep the current ones (Recommended)": the fan's rim under the jaw; moved 2 px back it clears the jaw but shows more
     ("W099", "face"): 4, ("W105", "face"): 4, ("W111", "face"): 3,
 }
+MIN_OUTFITS = 39  # A-928: with fewer approved outfits every kit stays
 MIN_VISIBLE = 30  # px of the 64 px render (120 px of a 128 px strip cell): a "clearly visible" item (ruling 2026-12-24)
 
 
@@ -190,9 +198,9 @@ def caps(gates: Path) -> tuple[int, int] | None:
     return None
 
 
-def check_kits(d: Path, kits_md: Path, normal: Path, kits: list[str]) -> list[str]:
+def check_kits(d: Path, kits_md: Path, normal: Path, kits: list[str], skip: frozenset = frozenset()) -> list[str]:
     rows, errs = hat_rig.kit_rows(kits_md), []
-    for p in folders(d):
+    for p in folders(d, skip):
         if p.name not in kits:
             continue
         row = rows.get(p.name)
@@ -343,11 +351,11 @@ def _strip_added(el: ET.Element) -> list[str]:
     return unknown
 
 
-def check_unchanged(d: Path, normal: Path) -> list[str]:
+def check_unchanged(d: Path, normal: Path, skip: frozenset = frozenset()) -> list[str]:
     """FR-290: the New Year rig minus kit, mount and aura and the scale wrappers equals the normal rig, its bones moved
     by one uniform scale about one point (the rig scale times a leader's rider scale); FR-292 bans back pieces."""
     errs = []
-    for p in folders(d):
+    for p in folders(d, skip):
         ny, nm = rig_of(p), (ET.parse(normal / p.name / f"{p.name}.rig.svg").getroot()
                              if (normal / p.name / f"{p.name}.rig.svg").is_file() else None)
         if ny is None or nm is None:
@@ -427,10 +435,10 @@ def _shape_ys(el: ET.Element) -> list[float]:
     return ys
 
 
-def check_auras(d: Path, auras: list[str]) -> list[str]:
+def check_auras(d: Path, auras: list[str], skip: frozenset = frozenset()) -> list[str]:
     """FR-291: exactly the aura roles carry the swirl; its front pieces stay low, behind or below everything else."""
     errs = []
-    for p in folders(d):
+    for p in folders(d, skip):
         root = rig_of(p)
         if root is None:
             continue
@@ -564,11 +572,11 @@ def visible_areas(p: Path, clips: tuple = ("idle",)) -> dict[str, list[int]]:
     return out
 
 
-def check_visible(d: Path, kits_md: Path) -> list[str]:
+def check_visible(d: Path, kits_md: Path, skip: frozenset = frozenset()) -> list[str]:
     """Visible item (ruling 2026-12-24): each set has an item (kit part, the visible item, mount or aura) whose median
     idle area is at least MIN_VISIBLE px; a row left with fewer than 2 parts (mount and aura count) has the Item column."""
     rows, errs = hat_rig.kit_rows(kits_md), []
-    for p in folders(d):
+    for p in folders(d, skip):
         row, rig = rows.get(p.name), rig_of(p)
         if row is None or rig is None:
             errs.append(f"{p.name} needs a kits.md row and a rig")
@@ -649,14 +657,14 @@ def _ear_loss(name: str, shown: dict[str, tuple[int, int]]) -> list[str]:
     return errs
 
 
-def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5) -> list[str]:
+def check_ears(d: Path, ears_md: Path, clips: tuple = CLIPS5, skip: frozenset = frozenset()) -> list[str]:
     """Virgo, 2026-12-25: "don't hide ears". Each listed ear shows at least EAR_MIN of the pixels it shows without the kit,
     in every clip, and EAR_FRAME of them in every frame; without the kit the rig is Normal's (--check-unchanged). A role whose rig describes a wolf or ears
     needs an ears.md row, and the row itself is checked (_ear_row_errs). In idle and run the top half of each ear
     also keeps the background it borders without the kit: a crown behind it turns the ear into part of the hat.
     An ear with a bone of its own hangs down (V012), so only the EAR_MIN rule applies to it."""
     cells, errs = hat_rig.ear_cells(ears_md), []
-    for p in folders(d):
+    for p in folders(d, skip):
         rig = rig_of(p)
         if rig is None:
             errs.append(f"{p.name} rig missing")
@@ -725,14 +733,14 @@ def _accepted(rid: str, part: str, px: int) -> bool:
     return px <= ACCEPTED.get((rid, part), 0)
 
 
-def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5) -> list[str]:
+def check_occlusion(d: Path, kits_md: Path, clips: tuple = CLIPS5, skip: frozenset = frozenset()) -> list[str]:
     """NFR-152: per frame, 0 kit pixels over the face (the head below the eye line) or over any prop of the rig, and no
     two kit parts covering more than 10% of the smaller one's pixels; kit over clothes is allowed (A-854). The row's Prop
     must name every bone that is neither core nor WORN. A prop that Normal shows in a frame must have a guarded pixel there.
     shortcut: what is drawn without a bone of its own cannot be named and is not measured: V071's key, and head pieces under
     Tết headwear such as N177's pushed-up mask and N192's gear. Look at those by eye, or give them a bone when redrawn."""
     rows, errs = hat_rig.kit_rows(kits_md), []
-    for p in folders(d):
+    for p in folders(d, skip):
         row, rig, anim = rows.get(p.name), rig_of(p), p / f"{p.name}.anim.json"
         if row is None or rig is None or not anim.is_file():
             errs.append(f"{p.name} needs a kits.md row, a rig and an anim file")
@@ -860,9 +868,9 @@ def role_lists(closing: Path = CLOSING) -> dict[str, list[str]]:
     return {"outfits": list(dict.fromkeys(ID.findall(text[a:b]))), "hats": hats}
 
 
-def folders(d: Path) -> list[Path]:
+def folders(d: Path, skip: frozenset = frozenset()) -> list[Path]:
     """Role folders only: a theme's bg/ and anim/ hold layers, outside the role checks and the character cap."""
-    return sorted(p for p in d.iterdir() if p.is_dir() and ID.fullmatch(p.name)) if d.is_dir() else []
+    return sorted(p for p in d.iterdir() if p.is_dir() and ID.fullmatch(p.name) and p.name not in skip) if d.is_dir() else []
 
 
 def gate_rows(gates: Path) -> list[dict]:
@@ -876,7 +884,55 @@ def gate_rows(gates: Path) -> list[dict]:
     return rows
 
 
-def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = False) -> list[str]:
+def outfit_ids(gates: Path) -> list[str]:
+    """Roles whose folder holds an approved outfit (WI-20261225-01): the ids of the `outfit N` rows, less what a later one drops."""
+    ids: set[str] = set()
+    for r in gate_rows(gates):
+        if r["gate"].lower().startswith("outfit"):
+            ids = (ids | set(r["ids"])) - set(r["dropped"])
+    return sorted(ids)
+
+
+def is_outfit(p: Path) -> bool:
+    rig = rig_of(p)
+    return rig is not None and rig.get("data-tet-outfit") is not None
+
+
+def outfit_skip(d: Path, gates: Path) -> frozenset:
+    """What the kit-only checks leave to tet_gates.py: a folder that has an outfit row and holds an outfit. A row without
+    the outfit, or an outfit without a row, is still checked as a kit, and --check names it."""
+    ids = set(outfit_ids(gates))
+    return frozenset(p.name for p in folders(d) if p.name in ids and is_outfit(p))
+
+
+def check_outfits(theme: Path, gates: Path, since: str | None = None, sets: Path | None = None) -> list[str]:
+    ids, errs = outfit_ids(gates), []
+    if ids and len(ids) < MIN_OUTFITS:
+        errs.append(f"{len(ids)} outfits approved, under {MIN_OUTFITS}: every kit stays (FR-406)")
+    for p in folders(theme):
+        if is_outfit(p) != (p.name in ids):
+            errs.append(f"{p.name} " + ("has an outfit row but holds a kit" if p.name in ids else "holds an outfit without an outfit row"))
+        if p.name in ids and (pngs := sorted(f.name for f in p.glob("*.png"))):
+            errs.append(f"{p.name} outfit folder holds {', '.join(pngs)}; outfits ship WebP only (NFR-201)")
+    if since:
+        git = lambda *a: subprocess.run(["git", "-C", str(theme), *a], capture_output=True, text=True)  # noqa: E731
+        diff, new = git("diff", "--name-only", "--relative", since, "--", "."), git("ls-files", "--others", "--exclude-standard", "--", ".")
+        if diff.returncode or new.returncode:
+            return [*errs, f"--since {since}: {(diff.stderr or new.stderr).strip()}"]
+        for name in sorted({x.split("/")[0] for x in (diff.stdout + new.stdout).splitlines()} - set(ids)):
+            errs.append(f"{name} changed since {since} and has no outfit row (FR-406)")
+    if sets:
+        read = lambda p: {f.name: f.read_bytes() for f in p.iterdir()} if p.is_dir() else None  # noqa: E731
+        for i in ids:
+            a, b = read(theme / i), read(sets / i)
+            if b is None or a != b:
+                errs.append(f"{i} " + ("has no fresh build in" if b is None else "differs from its fresh build in") + f" {sets}")
+    print(f"{len(ids)} outfits approved")
+    return errs
+
+
+def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = False, since: str | None = None,
+          sets: Path | None = None) -> list[str]:
     errs = []
     folder_cap, role_cap = FOLDER_CAP, ROLE_WEBP_CAP
     if newyear:
@@ -916,7 +972,7 @@ def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = Fal
             errs.append(f"{p.name} webp strips {w} bytes over {role_cap}")
         if newyear:
             errs += colour_errs(p, NORMAL / p.name)
-    return errs
+    return errs + (check_outfits(theme, gates, since, sets) if newyear else [])
 
 
 def provenance(p: Path) -> dict:
@@ -979,6 +1035,17 @@ def expect(kind: str, dirs: list[Path], lists: dict[str, list[str]], gates: Path
     if not have & set(lists[kind]):
         return [f"no {kind} set in {', '.join(map(str, dirs))}"]
     return [f"{i} no {kind} set and not dropped in gates.md" for i in lists[kind] if i not in have and i not in dropped]
+
+
+KIT_COMMIT = "d1a7972c60a90c91c1f5617682b107031b639212"  # on main: the last commit with every role still in its kit
+
+
+def kit_set(rid: str, dst: Path) -> None:
+    """For the self-tests: the kit's rig and anim as shipped, from git, because the theme folder now holds the outfit."""
+    dst.mkdir(parents=True)
+    for f in (f"{rid}.rig.svg", f"{rid}.anim.json"):
+        (dst / f).write_bytes(subprocess.run(["git", "show", f"{KIT_COMMIT}:public/art/themes/newyear/{rid}/{f}"],
+                                             cwd=REPO, capture_output=True, check=True).stdout)
 
 
 def self_test() -> int:
@@ -1300,11 +1367,11 @@ def self_test() -> int:
             t("an accepted touch is for one role and part, up to its pixels", _accepted("W077", "face", 1) and not _accepted("W077", "face", 9)
               and not _accepted("W076", "face", 1))
             shutil.rmtree(po, ignore_errors=True)
-            shutil.copytree(REPO / "public/art/themes/newyear/I144", po / "I144")
+            kit_set("I144", po / "I144")
             e = check_occlusion(po, NY_KITS, ("celebrate",))
             t(f"a leader's cane that only its lân hides is noted, not failed {e}", e == [])
             shutil.rmtree(po)
-            shutil.copytree(REPO / "public/art/themes/newyear/V017", po / "V017")
+            kit_set("V017", po / "V017")
             e = check_occlusion(po, NY_KITS, ("run",))
             t(f"a leader's pendant lost to the rider's 0.75 size is noted, not failed {e}", e == [])
             v046 = "| V046 | none | nk-collar-red | none | none | torso translate(35 28) | 1.00 | none | - | none | 14.2 | spear | none |"
@@ -1396,6 +1463,60 @@ def self_test() -> int:
             t(f"--check-visible fails a set with no item of {MIN_VISIBLE} px {e}", any("clearly visible" in x for x in e))
         else:
             t("rig_animate.py is installed for --check-occlusion", False)
+    # outfits (WI-20261225-01): 40 roles in a git repository, 39 of them outfits, one still a kit
+    with tempfile.TemporaryDirectory() as td:
+        r = Path(td)
+        ids = [f"V{n:03d}" for n in range(1, 41)]
+        theme, fresh, gates = r / "newyear", r / "fresh", r / "gates.md"
+        svg = lambda extra: f'<svg xmlns="http://www.w3.org/2000/svg" {extra}><g id="head" data-pivot="0 0"><rect/></g></svg>'  # noqa: E731
+        for i in ids:
+            (theme / i).mkdir(parents=True)
+            (theme / i / f"{i}.rig.svg").write_text(svg(""))
+        git = lambda *a: subprocess.run(["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, text=True, check=True)  # noqa: E731
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-qm", "kits")
+        for d in (theme, fresh):
+            for i in ids[:39]:
+                (d / i).mkdir(parents=True, exist_ok=True)
+                (d / i / f"{i}.rig.svg").write_text(svg('data-tet-outfit="ao-tac"'))
+        row = lambda x: "| outfit 1 | 2027-01-08 | " + ", ".join(x) + ' | - | "all" |\n'  # noqa: E731
+        gates.write_text(row(ids[:39]))
+        run = lambda **k: check_outfits(theme, gates, **({"since": "HEAD", "sets": fresh} | k))  # noqa: E731
+        t(f"outfits: 39 placed, one kit untouched, passes {run()[:2]}", run() == [])
+        t("outfits: only the kit is left to the kit-only checks", [p.name for p in folders(theme, outfit_skip(theme, gates))] == ["V040"])
+        gates.write_text(row(ids[:38]))
+        e = run()
+        t(f"outfits: 38 approved ids fail, and so does the outfit without a row {e[:3]}", any("38 outfits approved" in x for x in e)
+          and any("V039 holds an outfit without" in x for x in e) and any("V039 changed since" in x for x in e))
+        t("outfits: an outfit without a row is not skipped by the kit checks", "V039" not in outfit_skip(theme, gates))
+        gates.write_text(row(ids))
+        t("outfits: a row whose folder holds a kit fails, and the kit is still checked",
+          any("V040 has an outfit row but holds a kit" in x for x in run()) and "V040" not in outfit_skip(theme, gates))
+        gates.write_text(row(ids[:39]) + '| outfit 2 | 2027-01-14 | - | V039 | "no" |\n')
+        t("outfits: a dropped id is no longer approved", len(outfit_ids(gates)) == 38)
+        gates.write_text(row(ids[:39]))
+        (theme / "V001" / "run.png").write_bytes(b"x")
+        t("outfits: a PNG in an outfit folder fails", any("V001 outfit folder holds run.png" in x for x in run()))
+        (theme / "V001" / "run.png").unlink()
+        (theme / "V040" / "new.txt").write_text("x")
+        t("outfits: a new file in a kit folder fails --since", any("V040 changed since HEAD" in x for x in run()))
+        (theme / "V040" / "new.txt").unlink()
+        (theme / "index.json").write_text("[]")
+        t("outfits: a changed list fails --since", any("index.json changed since" in x for x in run()))
+        (theme / "index.json").unlink()
+        (fresh / "V002" / "V002.rig.svg").write_text(svg('data-tet-outfit="other"'))
+        shutil.rmtree(fresh / "V003")
+        e = run()
+        t("outfits: a placed set that differs from its fresh build, or has none, fails --sets",
+          any("V002 differs" in x for x in e) and any("V003 has no fresh build" in x for x in e))
+        t("outfits: an unknown commit is a failure, not a pass", any("--since nope" in x for x in run(since="nope", sets=None)))
+        out = r / "approved.txt"
+        t("--outfit-list writes the approved ids on one line", main(["--theme", "newyear", "--gates", str(gates), "--outfit-list", str(out)]) == 0
+          and out.read_text() == ",".join(ids[:39]) + "\n")
+        gates.write_text("")
+        t("--outfit-list without a row fails; no outfit at all passes the count", main(["--theme", "newyear", "--gates", str(gates), "--outfit-list", str(out)]) == 1
+          and not any("under 39" in x for x in check_outfits(theme, gates)))
     print("self-test", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
@@ -1418,6 +1539,9 @@ def main(argv=None) -> int:
     ap.add_argument("--ears", type=Path, default=hat_rig.EARS)
     ap.add_argument("--celebrate-list", type=Path, metavar="DIR")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--since", metavar="COMMIT")
+    ap.add_argument("--sets", type=Path, metavar="DIR")
+    ap.add_argument("--outfit-list", type=Path, metavar="FILE")
     ap.add_argument("--theme", choices=("christmas", "newyear"), default="christmas")
     ap.add_argument("--gates", type=Path)
     ap.add_argument("--handoff", type=Path, default=HANDOFF, help="handoff.md holding the gate quotes (default: this checkout's)")
@@ -1439,8 +1563,16 @@ def main(argv=None) -> int:
         return 1
     if sets:
         print(f"{len(folders(sets))} role sets")
+    skip = outfit_skip(sets, gates) if ny and sets else frozenset()
+    if skip:
+        print(f"{len(skip)} of them outfits, left to tet_gates.py by the kit-only checks")
     if a.check:
-        errs = check(*a.check, handoff=a.handoff, newyear=ny)
+        errs = check(*a.check, handoff=a.handoff, newyear=ny, since=a.since, sets=a.sets)
+    elif a.outfit_list and ny:
+        ids = outfit_ids(gates)
+        errs = [] if ids else [f"{gates.name} has no outfit row"]
+        if ids:
+            a.outfit_list.write_text(",".join(ids) + "\n", encoding="utf-8")
     elif a.check_sheets:
         errs = check_sheets(a.check_sheets, lists["outfits"], NY_SHEETS if ny else SHEETS)
         if ny:
@@ -1448,21 +1580,21 @@ def main(argv=None) -> int:
     elif a.check_hats and not ny:
         errs = check_hats(a.check_hats, lists["hats"])
     elif a.check_kits and ny:
-        errs = check_kits(a.check_kits, a.kits, NORMAL, lists["kits"])
+        errs = check_kits(a.check_kits, a.kits, NORMAL, lists["kits"], skip=skip)
     elif a.check_mounts and ny:
         errs = check_mounts(a.check_mounts, lists["mounts"])
     elif a.pilot_report and ny:
         errs = pilot_report(*a.pilot_report, lists)
     elif a.check_unchanged and ny:
-        errs = check_unchanged(a.check_unchanged, NORMAL)
+        errs = check_unchanged(a.check_unchanged, NORMAL, skip=skip)
     elif a.check_auras and ny:
-        errs = check_auras(a.check_auras, lists["auras"])
+        errs = check_auras(a.check_auras, lists["auras"], skip=skip)
     elif a.check_occlusion and ny:
-        errs = check_occlusion(a.check_occlusion, a.kits)
+        errs = check_occlusion(a.check_occlusion, a.kits, skip=skip)
     elif a.check_visible and ny:
-        errs = check_visible(a.check_visible, a.kits)
+        errs = check_visible(a.check_visible, a.kits, skip=skip)
     elif a.check_ears and ny:
-        errs = check_ears(a.check_ears, a.ears)
+        errs = check_ears(a.check_ears, a.ears, skip=skip)
     elif a.celebrate_list and ny:
         errs = celebrate_list(gates, a.celebrate_list, a.verify)
     elif a.expect and a.expect[0] in (("kits", "mounts", "auras", "celebrate") if ny else ("outfits", "hats")) and len(a.expect) > 1:

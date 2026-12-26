@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 23,
+    "value": 22,
     "threshold": 10
    },
    {
     "id": "seam:idle",
     "status": "fail",
-    "value": 1.3514,
+    "value": 1.521,
     "threshold": [
      0.8,
      1.25
@@ -30,31 +30,24 @@
  "prompts": [
   {
    "file": "V018.rig.svg",
-   "sha256": "8c35bfa35bfdb2fbaa7598f8364ff2509eb59405d27bc6d28ab55b32870c3b78"
+   "sha256": "12ac33e34b33dc4174168217549b6039cbf29e6bb6e3ee729106d2fc80b07564"
   },
   {
    "file": "V018.anim.json",
-   "sha256": "ecf5ee4e482276dc799e530b8830c68f85975bd3472fcb6ec4617412fb721fb7"
+   "sha256": "d71abb410e7ac414d3cd8225bc588e2cf6809a6589b7bbead54101d04789bec5"
   }
  ],
  "strips": {
-  "idle.webp": "5df9834297fabc014ed162c579dbe093d43375cea596b57da06bcb8e556b8e86",
-  "idle.png": "09ca73d134e06e2491de6f311f0aa87215b84e3ae745475a501696ae275d2c4f",
-  "run.webp": "e5324217e539e5f13f95c8598b96f2b24064f2b6e4f934c0de7958a0d73928fb",
-  "run.png": "3c23301d6c4134acbdc40fe049edf6a4064e4c1760b464eadda8c743dbba698b",
-  "victory.webp": "43900989f174002783104b419155da4d26ec14b083d3be88180289a9f3eb0a24",
-  "victory.png": "8db278ce285ee666b8393fb5e2ed28ba7f3346956d5ee1577989f571dbbac300",
-  "defeat.webp": "29aef9a04aadc96042ade82d4a3a656c982ab67632a40b9c1017e5453f0764ed",
-  "defeat.png": "738a57daaaf2409e56b5e2d13fe9693905e71ab70575d5fbc0a25c8699cb9152",
-  "celebrate.webp": "f63ec96b30ff7b3fdbde07eeb728932e8d42a771e38beb28a024ae393c95f14c"
+  "idle.webp": "b747469a5c1c528f341ae4e72ba52338dddc767ce018137e590ab75a5b1e700b",
+  "idle.png": "c06aeeb5c6a943e56e556b8d3441b16e280aed36f906075cc5511e8cb19efa86",
+  "run.webp": "35f8266bfaec19baf50766e3f50eced4c26112a478e10fc17812c0c3242311e1",
+  "run.png": "dcf7025973de272a57ba8e895c34090009d97379c4f2ff1bf0f7ce99f3f92706",
+  "victory.webp": "fb463f761b5d7f10de537de5a0b6d5ee1b782a96c9c17450e761876f88ade9f3",
+  "victory.png": "7fee45505a98b699c4356e00182fd835c903b84df37d249d8ae4f0ab6a20e5cd",
+  "defeat.webp": "88ef8b7a1b74b4062f0c639afd0125ce692ee92d443b05941ada0adc2d38960f",
+  "defeat.png": "df031a57f279f2f9353a72090cac1181c3e1c516a987b49367dddd4cbdab7a47",
+  "celebrate.webp": "d694bf21a7ae807b14e950e6eca0404df13ecdc563685d24a9629d13ece97702"
  },
- "theme": "newyear",
- "source_rig_sha256": "0d624ae19c94e8cf9f7a349e69aa7db35e1f05cb63c957826a79e62758ba0506",
- "kit_parts": [
-  "none",
-  "nk-collar-red",
-  "none",
-  "none"
- ],
- "aura": "au-swirl"
+ "theme": "tet",
+ "source_rig_sha256": "0d624ae19c94e8cf9f7a349e69aa7db35e1f05cb63c957826a79e62758ba0506"
 }

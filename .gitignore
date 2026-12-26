@@ -20,3 +20,4 @@ test-results/
 art/work/
 art/pilot/
 .forge/
+art/themes/tet/*.lock

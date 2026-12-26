@@ -19,7 +19,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.669,
+    "value": 0.7556,
     "threshold": [
      0.8,
      1.25
@@ -36,33 +36,24 @@
  "prompts": [
   {
    "file": "W084.rig.svg",
-   "sha256": "c4ba703e3a330b14c851afb0f7866676bb70c6bbe4c289853983f57db7b3d0c8"
+   "sha256": "19219d642138a7fef97103d3a9e7cd1de46e62d17e3bbf074343ed6fe2469321"
   },
   {
    "file": "W084.anim.json",
-   "sha256": "d40e5927c17d33585364e5507fa80f5f907735b4f58343c5b6148b9ba42f284e"
+   "sha256": "18ec5b195323c1008c586ee334ef32c0b5009260f0ee37df8bf2fd1df679ff73"
   }
  ],
  "strips": {
-  "idle.webp": "c9b537afdbefa6c670e29c3e4f8904aad1c30ded7539017e7507699be09a8e27",
-  "idle.png": "8ce6d3d42fa767de006c32bae1cbecf9cc9aad042fa2cbf02fe2b0385222f931",
-  "run.webp": "539c3ebd6a6c89ff8ecba08a271e7ccebcc76ba244fe6535597bda89fd813c36",
-  "run.png": "c32885d109fe1c274a8f88303aa03459c952649d81fb40fa7f7d74c31fb2f9d4",
-  "victory.webp": "f03a960d9a0bd64f9561d1eebbfc8b4ba525f40975c511356244a86d96b14c8e",
-  "victory.png": "8b0166292ca59c38dce278d9c9e5220a49ac1ed47f51d34f33bd11900aa1717b",
-  "defeat.webp": "75069e0933af14c5d5ececf01ee9e7f2b8e1c7f1d0838a4d014a82261c0cd306",
-  "defeat.png": "d7e47fafb853250c8aadbc547109336472f07f2f540e2cfb511dd03ba2d6f057",
-  "celebrate.webp": "90449be22a84e47bf24308264bba713e35a919a0e9de778e6138e50120b0997e"
+  "idle.webp": "44f910510ce3bb1d082fc954846c15086fe6d9c318ed381f7c3920f6a06e5f4f",
+  "idle.png": "7b3d2813b2a576ab25d4f7c239585da10b6c961edacf9da563b71972b07287a6",
+  "run.webp": "d379ea808be8da48a9042c4d60fc00f8b8b34e8bb434562088a513a457ebe044",
+  "run.png": "64063a6921b1b30c39bb5d51b0605ae3850466c11d172699bcb7283d300fbf6c",
+  "victory.webp": "dfd3512382fefd1b3c3ad3f512f93268740b5d7bff997be6679b5556f2fa243e",
+  "victory.png": "53fbd8e17dd29481f0ceb4d83e9cb9f6c0e382141d39409c845a4ebd6ed997e6",
+  "defeat.webp": "5c8a52888c322472734701105d6b956e8f67eb98426b45fc930f4dee59397268",
+  "defeat.png": "8d9e2313cbe3823a1cc273bab9c5f83d7513b5eaba31880893bbfa652d2b1d0d",
+  "celebrate.webp": "7315e59e9047974d37a164b21c7817a616214ed219b9f3276bd522ee8fbf37cb"
  },
- "theme": "newyear",
- "source_rig_sha256": "c9c2ab6a235bf85af8c8690ff6c4c18972ab33913a59dd8fabf3ce759b48bfa4",
- "kit_parts": [
-  "none",
-  "none",
-  "none",
-  "none"
- ],
- "mount": "mt-lan",
- "rider_scale": 0.75,
- "kit_item": "hd-lantern + pt-lantern@float"
+ "theme": "tet",
+ "source_rig_sha256": "c9c2ab6a235bf85af8c8690ff6c4c18972ab33913a59dd8fabf3ce759b48bfa4"
 }

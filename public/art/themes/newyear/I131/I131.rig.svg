@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c1424" data-rig-scale="1.00" data-kit-parts="hw-khanvan nk-collar-navy none none" data-rider-scale="0.75" data-mount="mt-lan">
-  <!-- New Year copy (WI-20261223-02): Tết kit, on mt-lan by tools/art/hat_rig.py; the role keeps its own body and clothes. Code-drawn, no image model. --><!-- I131 Vampire Lord. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" data-codeart="rig.v1" data-anchor="32 61" data-facing="right" data-outline="#1c1424" data-tet-replaces="tails#0 tails#1" data-rider-scale="0.75" data-mount="mt-lan" data-tet-outfit="ao-tac" data-tet-style="classic" data-tet-items="head=turban waist=court hand=lixi">
+  <!-- Tết outfit (WI-20261225-01), ao-tac, classic: a copy of the normal rig by tools/art/tet_rig.py. Code-drawn, no image model. --><!-- I131 Vampire Lord. Code-drawn rig (codeart2d, no image model), hand-written for WI-20261204-04 pilot.
        Elder vampire noble: tall and gaunt, silver-white hair tied back, pale lavender skin, pointed ear,
        violet and gold brocade frock coat with a high stiff collar and tails, no cape,
        gold-capped black cane with a red gem held forward. Facing right. -->
@@ -11,30 +11,28 @@
     .c-gold{fill:#d4ac3e} .c-pants{fill:#2b2233} .c-pants-sh{fill:#1e1826}
     .c-shoe{fill:#141018} .c-cane{fill:#1c1424} .c-gem{fill:#d0283c}
     .c-ink{fill:#1c1424}
-  </style>
+   .t-cloth{fill:#5a3d8a} .t-cloth_sh{fill:#3b2760} .t-edge{fill:#e3a92f} .t-gold{fill:#e3a92f} .t-mot{fill:#e3a92f} .t-navy{fill:#262451} .t-navy_hi{fill:#555185} .t-red{fill:#d63839} .t-sash{fill:#d63839} .t-sash_sh{fill:#87203a} .t-under{fill:#f3e6c4} .t-under_sh{fill:#c9b88e} .t-wine{fill:#87203a}</style>
   <g id="root" data-pivot="32 60.5">
     <g id="hips" data-pivot="32 41">
       <g id="tails" data-pivot="29.75 39.5" data-z="8">
-        <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><path class="c-coat-sh c-out" d="M27 32 L33 32 L31 49 L26.5 47.5 L23.5 49 Z" />
-        </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect data-z="9" class="c-gold" x="24.5" y="46" width="6" height="1" />
-      </g></g>
+        <g transform="translate(32 59) scale(0.75) translate(-32 -59)" /><g transform="translate(32 59) scale(0.75) translate(-32 -59)" /></g>
       <g id="thigh_b" data-pivot="31.25 41" data-z="10">
         <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-pants-sh c-out" x="29" y="33.5" width="4" height="13.5" rx="1.75" />
         </g><g id="shin_b" data-pivot="31.25 49.625">
           <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-pants-sh c-out" x="29.25" y="45.75" width="3.5" height="13.25" rx="1.5" />
           </g><g id="foot_b" data-pivot="31.25 59" data-z="11">
             <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-shoe c-out" x="29" y="57.5" width="7.5" height="3.5" rx="1.25" />
-          </g></g>
-        </g>
-      </g>
+          </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="boot"><rect x="29" y="57.5" width="7.5" height="3.5" rx="1.25" class="t-sash_sh" data-z="11.1" /></g></g></g>
+        <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="leg-shin"><path d="M29.25 45.75 L32.75 45.75 L32.75 57.675 L29.25 57.675 Z" class="t-under_sh" data-z="10.1" /></g></g></g>
+      <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="leg-thigh"><rect x="29" y="33.5" width="4" height="13.5" rx="1.75" class="t-under_sh" data-z="10.1" /></g></g></g>
       <g id="torso" data-pivot="32 41">
         <g id="arm_b" data-pivot="31.625 29.75" data-z="5">
           <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-coat-sh c-out" x="29.75" y="19" width="3.5" height="9.5" rx="1.75" />
           </g><g id="fore_b" data-pivot="31.625 35.75">
             <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-coat-sh c-out" x="29.75" y="27.25" width="3.5" height="6.5" rx="1.75" />
             </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-skin-sh c-out" x="30" y="33.5" width="3" height="2.5" rx="1" />
-          </g></g>
-        </g>
+          </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="sleeve-fore"><path d="M29.35 27.25 L33.65 27.25 L33.65 32.84 L27.35 33.44 Z" class="t-cloth_sh" data-z="5.1" /><path d="M33.65 31.74 L33.65 32.84 L27.35 33.44 L27.75 32.34 Z" class="t-sash_sh" data-z="5.3" /></g></g><g id="tet_hand" data-pivot="32 39.312" data-tet="hand"><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="hand" data-part="lixi"><rect x="30" y="32.75" width="5" height="7" class="t-red" data-z="5.8" /><rect x="30" y="32.75" width="5" height="1.4" class="t-wine" data-z="5.9" /><rect x="31.5" y="35.35" width="2" height="2" class="t-edge" data-z="6" /></g></g></g></g>
+        <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="sleeve-upper"><rect x="29.35" y="19" width="4.3" height="9.5" rx="1.75" class="t-cloth_sh" data-z="5.1" /></g></g></g>
         <g id="ponytail" data-pivot="29 23.75" data-z="20">
           <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><path class="c-hair-sh c-out" d="M28.5 11 C25 12 22.5 15 21.5 20 L23.5 19.5 C24.5 16.5 26.5 14.5 29 13.5 Z" />
         </g></g>
@@ -48,13 +46,8 @@
           </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><path data-z="41" class="c-hair c-out" d="M28.5 13.5 C28 7 31.5 4.5 35 4.8 C38.5 5.2 40 7.5 39.6 9 L33.5 8.5 L31 10.5 L31 14.5 Z" />
           </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><path data-z="42" class="c-skin c-out" d="M31 10.5 L29 7.5 L32.5 10.5 Z" />
           </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect data-z="43" class="c-gem" x="36.5" y="10.5" width="1.5" height="1.5" />
-          <g data-part="mount"><rect class="c-gem" x="36.25" y="9.917" width="2" height="2.667" data-z="43.05" /></g></g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect data-z="43" class="c-ink" x="37" y="15" width="2" height="0.8" />
-        </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g id="kit-hw-khanvan" data-z="49" transform="translate(33.62 6.2) scale(0.85)">
-    <path class="c-out" fill="#b3122e" d="M-5.5 0 C-5.6 -3.2 -3 -4.6 0 -4.6 C3 -4.6 5.6 -3.2 5.5 0 Z" />
-    <rect fill="#c9a227" x="-5.2" y="-2.2" width="10.4" height="0.9" />
-    <path fill="#7e0e22" d="M-5 -0.6 L5 -0.6 L5 0 L-5 0 Z" />
-  </g>
-</g></g>
+          <g data-part="mount" data-big="eye"><rect class="c-gem" x="36.25" y="9.783" width="2" height="2.933" data-z="43.05" /></g></g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect data-z="43" class="c-ink" x="37" y="15" width="2" height="0.8" />
+        </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="head" data-part="turban"><path d="M29.2 9.8 L29.6 6.8 L31.6 5.4 L37.6 5.4 L39.6 7 L39.6 9.2 Z" class="t-navy" data-z="46" /><rect x="30.2" y="6.3" width="8.6" height="1" class="t-navy_hi" data-z="46.1" /><rect x="29.8" y="8.2" width="9.4" height="1" class="t-navy_hi" data-z="46.1" /><rect x="37" y="6.8" width="1.6" height="1.6" class="t-gold" data-z="46.3" data-style="classic" /></g></g></g>
         <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><path data-z="45" class="c-coat-sh c-out" d="M30 18.5 L30.5 12.5 L33 17 Z" />
         </g><g id="arm_f" data-pivot="33.5 29.75" data-z="60">
           <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-coat c-out" x="32.25" y="19" width="3.5" height="9.5" rx="1.75" />
@@ -67,24 +60,19 @@
               </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-gold c-out" x="34.75" y="30" width="2.75" height="2.5" rx="1" />
               </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect data-z="65" class="c-gem" x="35.5" y="30.75" width="1.25" height="1.25" />
             </g></g>
-          </g>
-        </g>
-      <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g id="kit-nk-collar-navy" data-z="38" transform="translate(35 18.5)">
-    <rect class="c-out" fill="#24306a" x="-3" y="0" width="6" height="2.2" rx="0.8" />
-    <path class="c-out" fill="#24306a" d="M0.6 2 L3 2 L2.4 4 L1 4 Z" />
-    <rect fill="#c9a227" x="1.4" y="2.4" width="1" height="1" />
-  </g>
-</g></g>
+          <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="sleeve-fore"><path d="M31.85 27.25 L36.15 27.25 L36.15 32.84 L29.85 33.44 Z" class="t-cloth" data-z="60.1" /><path d="M36.15 31.74 L36.15 32.84 L29.85 33.44 L30.25 32.34 Z" class="t-edge" data-z="60.3" /></g></g></g>
+        <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="sleeve-upper"><rect x="31.85" y="19" width="4.3" height="9.5" rx="1.75" class="t-cloth" data-z="60.1" /></g></g></g>
+      <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="torso"><rect x="28" y="18" width="9" height="18" rx="2.5" class="t-cloth" data-z="32" /><path d="M34 18.6 L35.2 18.6 L31.4 24.6 L30.2 24.6 Z" class="t-edge" data-z="34" /><rect x="30.2" y="24.2" width="1" height="11.4" class="t-edge" data-z="34" /><path d="M33.5 25h1v1h1v1h-1v1h-1v-1h-1v-1h1z" class="t-mot" data-z="34.2" data-style="classic" /></g></g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="collar"><rect x="30.4" y="17.6" width="6" height="1.6" class="t-edge" data-z="37.5" /></g></g></g>
       <g id="thigh_f" data-pivot="32.75 41" data-z="50">
         <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-pants c-out" x="31" y="33.5" width="4" height="13.5" rx="1.75" />
         </g><g id="shin_f" data-pivot="32.75 49.625">
           <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-pants c-out" x="31.25" y="45.75" width="3.5" height="13.25" rx="1.5" />
           </g><g id="foot_f" data-pivot="32.75 59" data-z="51">
             <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><rect class="c-shoe c-out" x="31" y="57.5" width="7.5" height="3.5" rx="1.25" />
-          </g></g>
-        </g>
-      </g>
-    </g>
+          </g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="boot"><rect x="31" y="57.5" width="7.5" height="3.5" rx="1.25" class="t-sash_sh" data-z="51.1" /></g></g></g>
+        <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="leg-shin"><path d="M31.25 45.75 L34.75 45.75 L34.75 57.675 L31.25 57.675 Z" class="t-under" data-z="50.1" /></g></g></g>
+      <g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="leg-thigh"><rect x="31" y="33.5" width="4" height="13.5" rx="1.75" class="t-under" data-z="50.1" /></g></g></g>
+    <g id="tet_hem_b" data-pivot="30.969 36.875" data-tet="outfit"><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="hem"><path d="M28 28.5 L33.25 28.5 L33.25 43.64 L26.8 43.64 Z" class="t-cloth_sh" data-z="57.2" /><path d="M26.903 42.34 L33.25 42.34 L33.25 43.44 L26.816 43.44 Z" class="t-edge" data-z="57.21" /></g></g></g><g id="tet_hem_f" data-pivot="33.594 36.875" data-tet="outfit"><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="outfit" data-part="hem"><path d="M31.25 28.5 L37 28.5 L38.2 43.64 L31.25 43.64 Z" class="t-cloth" data-z="57.3" /><path d="M31.25 42.34 L38.097 42.34 L38.184 43.44 L31.25 43.44 Z" class="t-edge" data-z="57.31" /></g></g></g><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="waist" data-part="court"><rect x="27.4" y="32" width="10.2" height="2.4" rx="0.5" class="t-sash" data-z="57" /><rect x="27.8" y="33.4" width="9.4" height="0.9" class="t-edge" data-z="57.1" /></g></g><g id="tet_sash" data-pivot="34.55 39.875" data-tet="waist"><g transform="translate(32 59) scale(0.75) translate(-32 -59)"><g data-tet="waist" data-part="court"><rect x="34" y="34" width="3" height="7" class="t-sash" data-z="57.2" /><rect x="34" y="39" width="3" height="1" class="t-edge" data-z="57.3" /></g></g></g></g>
   <g id="ln_tail" data-pivot="20 42" data-z="53" data-part="mount"><path class="c-out" fill="#c9a227" d="M20.5 43 C16 42 13.5 38 15 34 C16.5 37 18.5 38 21 38.5 Z" /><path fill="#d62839" d="M15.4 35 L17 37 L15.6 37.4 Z" /></g>
     <g id="ln_l1" data-pivot="23.5 48" data-z="54" data-part="mount"><rect class="c-out" fill="#b8501e" x="22" y="48" width="3" height="10.5" rx="1" /><rect class="c-out" fill="#c9a227" x="21.5" y="58.5" width="4" height="2.5" /></g>
     <g id="ln_l3" data-pivot="38.5 48" data-z="54" data-part="mount"><rect class="c-out" fill="#b8501e" x="37" y="48" width="3" height="10.5" rx="1" /><rect class="c-out" fill="#c9a227" x="36.5" y="58.5" width="4" height="2.5" /></g>

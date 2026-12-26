@@ -13,13 +13,13 @@
    {
     "id": "l_corners",
     "status": "fail",
-    "value": 13,
+    "value": 14,
     "threshold": 10
    },
    {
-    "id": "seam:idle",
+    "id": "seam:run",
     "status": "fail",
-    "value": 0.7294,
+    "value": 0.7963,
     "threshold": [
      0.8,
      1.25
@@ -28,7 +28,7 @@
    {
     "id": "seam:celebrate",
     "status": "fail",
-    "value": 0.7159,
+    "value": 0.5382,
     "threshold": [
      0.8,
      1.25
@@ -39,30 +39,24 @@
  "prompts": [
   {
    "file": "V063.rig.svg",
-   "sha256": "9d36af7c52a1bbe7bc12e861b243b3d6d9d3f0a0452525cdd8056b517ae7d819"
+   "sha256": "1fa0db983f897debbd022379049c3a21505228ef0b64543cc7b582f9c01ed256"
   },
   {
    "file": "V063.anim.json",
-   "sha256": "334a1e88f4f821985122ddfece50464e99ade9bd0346e4f71e27c6b2b48f251b"
+   "sha256": "b6785107f1d568aa88396d289da7ae138e869b8f622ab52d85fbe1fbb910f7df"
   }
  ],
  "strips": {
-  "idle.webp": "5cd9bb5896ab7d55059d7450d0725228e45124508dc2c7dd1e84f66144842628",
-  "idle.png": "8088d5718ca814d055c466d9e5f06e65167fc395bce99a169abdd577383b6a88",
-  "run.webp": "35231bc22ce2e9cfae1e1d796b86870b8b0ea90c7212e822d8ad373c77c1934d",
-  "run.png": "6882ac8a0c9ebf4fb503c88e330df160ce2b44ac9abd03596bd55fc30ba06aed",
-  "victory.webp": "7bfca4e86a1345d67fd76e03ea32ed92609478286657f8eee0872f97c9e2aaf5",
-  "victory.png": "721679e81f3c087163748e46a672a8f0449c253e6aa21eb8eedd57d121608118",
-  "defeat.webp": "699cdc00d0dcd10af23d07be4ab8975fc96a9c17aced186cd166c60ff97acb72",
-  "defeat.png": "3a63d9c097b2b33ed3f481cf13ec40ddcbdf56b808c7347d57978fd655c1d732",
-  "celebrate.webp": "474682defcf18b97bd9886f7b9aa454915f17addb0d2a293d2fe7dfb9b188751"
+  "idle.webp": "1bdbd35492a5806b115db095930e71030fcd2f889461be83cdf24b8f6c6f377f",
+  "idle.png": "02e21dc1a9fa19754aa01b61ce636393c12fdf539a2dfe50774f6a97f36969ad",
+  "run.webp": "26e255576e83fa03a0d9ea63e47c2c90abd935cf0e95992f42962401d3ed1a81",
+  "run.png": "67220614c31b37374f53be5b39757c887a504fc7f243eba4aecdd80ec276d367",
+  "victory.webp": "539bc34bfe41b6c48ca6ae147cd08d711f452c3585c98f468bc8404641f58966",
+  "victory.png": "dc49c8385ec130e9f3e182f683b3d68ae9992ef5ce4d6d470a17b0993d9928b8",
+  "defeat.webp": "890d674883d711815af72272413f2cab84c54e2ce3c31f0c39cf344a067ed21d",
+  "defeat.png": "c68cf9b26f69adf4c6db92b3b854e2f6d6c334f4f82059c19b23a40ebe5ab262",
+  "celebrate.webp": "7e9e86cfc7c69498d4eabecf4b179a61f849c6f723f90b8bccd286bc24b33072"
  },
- "theme": "newyear",
- "source_rig_sha256": "f5e5758ba1f687872bc7e99222d6b89fe9ec983c49f64ba23011b96f86ab5b12",
- "kit_parts": [
-  "hw-khandong",
-  "nk-collar-red",
-  "hd-fan",
-  "none"
- ]
+ "theme": "tet",
+ "source_rig_sha256": "f5e5758ba1f687872bc7e99222d6b89fe9ec983c49f64ba23011b96f86ab5b12"
 }

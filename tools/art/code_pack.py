@@ -30,6 +30,9 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).parent))
 import pack_strips  # noqa: E402
 
@@ -43,7 +46,9 @@ def sha(p: Path) -> str:
 
 
 def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, source_rig: Path | None = None,
-              sheet: Path | None = None) -> dict:
+              sheet: Path | None = None, like: Path | None = None) -> dict:
+    """like: the normal rig's render folder; the strips then keep the normal figure's place in the cell (WI-20261225-01).
+    celebrate, which has no normal strip, keeps idle's place."""
     if (theme is None) != (source_rig is None) or (sheet is not None and theme is None):
         raise ValueError("--theme needs --source-rig, and --sheet needs --theme")
     if out.exists():
@@ -63,6 +68,14 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
         if len(kit) != 4 and not mount:
             raise ValueError(f"{rig} names no four kit parts and no mount; a New Year set needs --sheet, a kit or a mount rig")
         rider = float(root.get("data-rider-scale")) if mount else None
+    like_frames = None
+    if like is not None:
+        lc = json.loads((like / "clips.json").read_text(encoding="utf-8"))
+        lf = {f["name"]: like / f["file"] for f in lc["frames"]}
+
+        def like_frames(anim: str) -> list:
+            return [np.array(Image.open(lf[n]).convert("RGBA").resize((128, 128), Image.Resampling.NEAREST)) for n in lc["clips"][anim]["frames"]]
+    place = lambda anim: like_frames(anim) if like_frames else None  # noqa: E731
     out.parent.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.", dir=out.parent))  # same volume, so the rename below cannot cross filesystems
     try:
@@ -71,13 +84,13 @@ def pack_role(rid: str, render: Path, out: Path, theme: str | None = None, sourc
             with tempfile.TemporaryDirectory() as td:
                 for i, n in enumerate(names):
                     shutil.copy(render / files.get(n, f"frames/{n}.png"), Path(td) / f"{i:02d}.png")
-                pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2)), stage, anim)
+                pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2), place(anim)), stage, anim)
         if "celebrate" in clips["clips"]:  # the fifth clip ships as WebP only (FR-286, A-802)
             names = clips["clips"]["celebrate"]["frames"]
             with tempfile.TemporaryDirectory() as td:
                 for i, n in enumerate(names):
                     shutil.copy(render / files.get(n, f"frames/{n}.png"), Path(td) / f"{i:02d}.png")
-                pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2)), stage, "celebrate")
+                pack_strips.write(pack_strips.pack(pack_strips.load_frames(Path(td), 2), place("idle")), stage, "celebrate")
             (stage / "celebrate.png").unlink()
         for p in specs:
             shutil.copy(p, stage / p.name)
