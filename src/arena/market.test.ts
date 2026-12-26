@@ -1,7 +1,7 @@
 // WI-20261223-02 the market parts (AC-FE-43). Each part's tests force it on, so they pass whatever ships.
 import { describe, expect, it } from 'vitest';
 import { forcedOn, PART_KEYS, themeById, type ThemeParts } from '../styles/themes';
-import { awningFrame, BANDS2, branchAngle, BurstClock, burstAt, crowdFrame, dusk, FW_KEEP_OUT, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, SUN, type MarketInput } from './market';
+import { awningFrame, BANDS2, branchAngle, BurstClock, burstAt, crowdFrame, dusk, FW_KEEP_OUT, fireworks, LION, LION_STILL_FROM_FINISH, lanternAngle, lionAt, marketFrame, MAX, MORE_PETALS, SUN, type MarketInput } from './market';
 import marketSource from './market.ts?raw';
 import { planJourney, settingAt } from './journey';
 import { planScenery } from './scenery';
@@ -105,6 +105,23 @@ describe('market parts (AC-FE-43, FR-270 to FR-276, §4a)', () => {
     expect(at(5).petals).toHaveLength(60);
     expect(at(6).petals).toHaveLength(0);
     expect(at(0).sparkles.length).toBe(40);
+  });
+
+  it('WI-20261224-01 AC-FE-07 (FR-325): 160 petals, half yellow and half pink, in the same fall; none more under a cut; the last frame`s array is written over', () => {
+    const at = (o: Partial<MarketInput> = {}) => marketFrame(input({ phaseMs: 2345, morePetals: true, ...o })).petals;
+    expect(at()).toHaveLength(MORE_PETALS);
+    expect(MORE_PETALS).toBe(160);
+    expect(at().filter((p) => p.gold)).toHaveLength(80);
+    for (const p of at()) expect(p.y >= 48 && p.y < 610 && p.x >= 0 && p.x < 1280).toBe(true);
+    expect(at({ still: true, phaseMs: 1 })).toEqual(at({ still: true, phaseMs: 9999 }));
+    expect(at({ parts: { ...ALL, petals: false } })).toHaveLength(160);
+    expect([5, 6].map((cutStep) => at({ cutStep }).length)).toEqual([60, 0]);
+    const kept = at();
+    const first = kept[0];
+    expect(at({ petalsInto: kept, phaseMs: 3000 })).toBe(kept);
+    expect(kept[0]).toBe(first);
+    expect(kept).toEqual(at({ phaseMs: 3000 }));
+    expect(marketFrame(input({ petalsInto: kept })).petals).toHaveLength(120);
   });
 
   it('AC-FE-43: pure functions of anchor, index and phase: the same input gives the same frame; no Math.random, clock or engine', () => {

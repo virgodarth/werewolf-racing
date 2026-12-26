@@ -42,6 +42,11 @@ export type SettingState = 'approved' | 'fallback' | 'normal';
 
 export const RETRY_MS = 2000;
 
+/** WI-20261224-01 FR-320: the prop sheets of a theme with a suite, by the name `sheet` gives them. */
+const PROP_FILES = { stall: 'stalls', decor: 'decor', nearProp: 'near', drum: 'drum' };
+/** AC-FE-19: parts whose missing file leaves only that part out: never in `failed()`, so Setup shows no notice. */
+const OPTIONAL = new Set(['dragon', 'skyLanterns', 'kites', ...Object.keys(PROP_FILES)]);
+
 /**
  * FE-code-3-05: performance marks around decodes, texture creation, setting changes and the lead banner, so a long task
  * in a race can be laid against them. Off unless the harness asks (`marks=1`): marks pile up in the timeline otherwise.
@@ -90,7 +95,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
   let standin: { set: LayerSet; label: { en: string; vi: string } } | null = null;
 
   /** One attempt and, after RETRY_MS, one more (FR-284); null after the second failure, logged and reported. */
-  async function twice<T>(file: string, g: number, fn: () => Promise<T>): Promise<T | null> {
+  async function twice<T>(file: string, g: number, fn: () => Promise<T>, optional = false): Promise<T | null> {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         return await fn();
@@ -99,7 +104,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
         if (attempt === 0) await deps.sleep(RETRY_MS);
         else {
           deps.warn(`arena: scenery ${file} failed: ${e instanceof Error ? e.message : String(e)}`);
-          failedFiles.push(file);
+          if (!optional) failedFiles.push(file);
         }
       }
       if (g !== gen) return null;
@@ -115,7 +120,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
     if (kind === 'image' && !type.startsWith('image/')) throw new Error(`not an image (${type || 'no content-type'})`);
     return kind === 'json' ? res.json() : res.blob();
   }
-  const decodeImage = (path: string, g: number, blob: Blob) =>
+  const decodeImage = (path: string, g: number, blob: Blob, optional = false) =>
     twice(path, g, async () => {
       // FE-code-3-05: marks so a long task in a race can be laid against decodes (the perf spec reads them)
       nyMark(`decode-start ${path}`);
@@ -123,7 +128,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
       nyMark(`decode-end ${path}`);
       if (g !== gen) bmp.close(); // a later pick: drop the late decode (FAQ Q-02)
       return bmp;
-    });
+    }, optional);
 
   async function fetchSetting(s: SettingKey, g: number): Promise<void> {
     const st = settings.get(s)!;
@@ -164,16 +169,19 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
     return st.decoding;
   }
 
-  async function fetchSheets(g: number): Promise<void> {
+  async function fetchSheets(g: number, props: boolean): Promise<void> {
     const parts = await twice('anim/parts.json', g, () => get('anim/parts.json', 'json'));
     if (!parts || g !== gen) return;
     await Promise.all(
-      Object.entries(parts as Record<string, unknown>).map(async ([part, list]) => {
-        const files = Array.isArray(list) ? list.filter((f): f is string => typeof f === 'string') : [];
+      [
+        ...Object.entries(parts as Record<string, unknown>).map(([part, list]) => [part, Array.isArray(list) ? list.filter((f) => typeof f === 'string').map((f) => `anim/${f}`) : []] as const),
+        ...(props ? Object.entries(PROP_FILES).map(([part, f]) => [part, [`props/${f}.webp`]] as const) : []),
+      ].map(async ([part, files]) => {
+        const optional = OPTIONAL.has(part);
         const bmps = await Promise.all(
           files.map(async (f) => {
-            const blob = (await twice(`anim/${f}`, g, () => get(`anim/${f}`, 'image'))) as Blob | null;
-            return blob ? decodeImage(`anim/${f}`, g, blob) : null;
+            const blob = (await twice(f, g, () => get(f, 'image'), optional)) as Blob | null;
+            return blob ? decodeImage(f, g, blob, optional) : null;
           }),
         );
         if (g !== gen) return bmps.forEach((b) => b?.close());
@@ -228,7 +236,7 @@ export function createLayerLoader(base: string, deps: LayerDeps = browserDeps())
         if (g !== gen) return;
         const listed = Array.isArray(index) ? SETTINGS.filter((s) => index.includes(s)) : [];
         for (const s of listed) settings.get(s)!.listed = true;
-        await Promise.all([fetchSheets(g), ...listed.map((s) => fetchSetting(s, g))]);
+        await Promise.all([fetchSheets(g, !!theme.suite), ...listed.map((s) => fetchSetting(s, g))]);
         if (g !== gen) return;
         // S1 and S2 at the pick; a camera already further on when slow files arrive gets its own settings (RV-fe-1-05)
         await Promise.all([...wanted()].map(decodeSetting));

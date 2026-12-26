@@ -19,11 +19,13 @@ import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { nightTrack, SkyTint, tintTarget, wash, FULL, type Wash } from './sky';
 import { burstFrame, finaleAt, FRAMES as SHEET_FRAMES, GLOW_FRAME, glowAlpha, paintSheet, pieceFrame, raceBursts, SHEET } from './sky-show';
+import { passAt, passItems } from './passes';
+import { propBox, propsInView, type Prop } from './props';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox, type TrackInk } from './scenery-draw';
 import { normalTheme, suiteOn, type Theme } from '../styles/themes';
 import { BANDS, partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
-import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
+import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame, type MarketFrame } from './market';
 import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
@@ -495,11 +497,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const sheetKeys = new Map<ImageBitmap, string>();
   let dots: Phaser.GameObjects.Graphics | null = null;
   /** FR-262 depths: the sun and clouds over the far sky (and the single far), under the far roofs; parts behind the fence. */
-  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5 } as const;
+  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5,
+    // WI-20261224-01: passes over the bursts and far roofs; props behind the lion dance, and before the near layer
+    dragon: -7.5, skyLanterns: -7.5, kites: -7.5, stall: -6.55, decor: -6.55, drum: -6.55, nearProp: 12.1 } as const;
+  type Part = keyof typeof DEPTH;
   const LION_FALLBACK_DEPTH = -0.4;
   /** The wash each part takes; the sun, the lanterns and the passes take none. */
-  const WASH: Partial<Record<keyof typeof DEPTH, Wash>> = { clouds: farWash, branches: sceneWash, awnings: sceneWash, crowd: sceneWash, lion: sceneWash };
-  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames };
+  const WASH: Partial<Record<Part, Wash>> = { clouds: farWash, branches: sceneWash, awnings: sceneWash, crowd: sceneWash, lion: sceneWash, stall: sceneWash, decor: sceneWash, drum: sceneWash, nearProp: sceneWash };
+  /** Where an item's x and y sit in its cell; [0.5, 1], its feet, for the rest. Lanterns swing from the cord top; a prop's feet are 2 stage px above its cell's bottom. */
+  const ORIGIN: Partial<Record<Part, readonly [number, number]>> = { lion: [0, 1], lanterns: [0.5, 0], dragon: [0, 0], skyLanterns: [0.5, 0.5], kites: [0.5, 16 / 60], stall: [0.5, 86 / 88], decor: [0.5, 106 / 108], drum: [0.5, 66 / 68], nearProp: [0.5, 34 / 36] };
+  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames, dragon: 8, skyLanterns: 2, kites: 4, stall: 3, decor: 4, nearProp: 4 };
   const sheetKey = (bmp: ImageBitmap, frames: number): string => {
     let key = sheetKeys.get(bmp);
     if (key) return key;
@@ -511,7 +518,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     sheetKeys.set(bmp, key);
     return key;
   };
-  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[], depth: number = DEPTH[part]) => {
+  const place = (part: Part, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[], depth: number = DEPTH[part]) => {
     const files = layers.sheet(part);
     const pool = sprites.get(part) ?? [];
     sprites.set(part, pool);
@@ -522,8 +529,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const key = sheetKey(bmp, FRAMES[part] ?? 1);
         const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
         img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(depth);
-        // lanterns swing from the cord top; the rest stand on their anchor
-        img.setOrigin(part === 'lion' ? 0 : 0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
+        const [ox, oy] = ORIGIN[part] ?? [0.5, 1];
+        img.setOrigin(ox, oy).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
         tint(img, layeredView ? (WASH[part] ?? null) : null);
         i++;
       }
@@ -606,6 +613,20 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       }
     }
   };
+  /** FR-317, FR-320: the sky pass and the props, over image layers only; a part whose file failed is left out. */
+  const passes = ['dragon', 'skyLanterns', 'kites'] as const;
+  const propLists = ['stall', 'decor', 'drum', 'nearProp'] as const;
+  let shownProps: Prop[] = [];
+  const drawPassAndProps = (on: boolean, ops: readonly LayerOp[], mid: LayerOp | undefined, scroll: number, stillNow: boolean, race: RaceClock) => {
+    const pass = on && suiteOn(theme, 'skyPass') && theme.suiteCut < 3 && race.elapsedMs !== null ? passAt(race.elapsedMs, race.clockSeconds, stillNow) : null;
+    for (const kind of passes) place(kind, pass?.kind === kind ? passItems(pass, race.elapsedMs!) : []);
+    trace.suite.pass = pass && layers.sheet(pass.kind) ? { kind: pass.kind, x: pass.x } : null;
+    const near = ops.find((o) => o.name === 'near');
+    const anchors = mid && layers.layerSet(mid.setting)?.anchors;
+    shownProps = on && suiteOn(theme, 'tetProps') && anchors && mid && near ? propsInView(anchors, mid, near, scroll, theme.suiteCut) : [];
+    for (const list of propLists) place(list, shownProps.filter((p) => p.list === list));
+  };
+  let petalsKept: MarketFrame['petals'] = [];
   const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean, race: RaceClock, finishX: number, view: View) => {
     for (const [bmp, key] of sheetKeys) {
       if (bmp.width > 0) continue; // a closed bitmap (another pick): free its texture
@@ -615,8 +636,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     const mid = ops.find((o) => o.name === 'mid' && o.alpha >= 0.5) ?? ops.find((o) => o.name === 'mid');
     const set = mid ? layers.layerSet(mid.setting) : null;
+    const morePetals = suiteOn(theme, 'petalsMore') && !!theme.suite && theme.suiteCut < 2;
     const f = theme.ornament
-      ? marketFrame({ anchors: set?.anchors ?? {}, mid: mid ? { x: mid.x, tileW: mid.tileW } : { x: 0, tileW: 0 }, scroll, phaseMs, still, parts: partsFor(theme, !layeredView), cutStep: theme.cutStep })
+      ? marketFrame({ anchors: set?.anchors ?? {}, mid: mid ? { x: mid.x, tileW: mid.tileW } : { x: 0, tileW: 0 }, scroll, phaseMs, still, parts: partsFor(theme, !layeredView), cutStep: theme.cutStep, morePetals, petalsInto: petalsKept })
       : null;
     const on = layeredView && f !== null;
     place('crowd', on ? f.crowd : []);
@@ -625,6 +647,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     place('awnings', on ? f.awnings : []);
     place('sun', on && f.sun ? [{ ...f.sun, alpha: f.sun.alpha * (1 - nightW()), k: 0 }] : []);
     place('clouds', on ? f.clouds : []);
+    drawPassAndProps(on, ops, mid, scroll, still, race);
     const parts = partsFor(theme, !layeredView);
     // FR-277: the lion dance from the race clock only; FR-283 step 8 stops it (a gate decision)
     const lion = theme.ornament && parts.lionDance && theme.cutStep < 8 && race.elapsedMs !== null ? lionAt(race.elapsedMs, race.clockSeconds, still) : null;
@@ -638,6 +661,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     trace.market.fireworks += trace.suite.bursts;
     if (!f || !theme.ornament) {
       dots?.clear();
+      trace.suite.petals = 0;
       return;
     }
     if (!dots) {
@@ -647,7 +671,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     dots.clear();
     const peach = hex(theme.ornament.peach);
     const gold = hex(theme.ornament.gold);
-    for (const p of f.petals) dots.fillStyle(p.gold ? gold : peach).fillRect(p.x, p.y, p.size, p.size);
+    petalsKept = f.petals;
+    trace.suite.petals = f.petals.length;
+    const [yellow, pink] = morePetals ? [hex(theme.suite!.mai[1]), hex(theme.suite!.dao[1])] : [gold, peach];
+    for (const p of f.petals) dots.fillStyle(p.gold ? yellow : pink).fillRect(p.x, p.y, p.size, p.size);
     dots.fillStyle(gold);
     for (const s of f.sparkles) dots.fillRect(s.x, s.y, 2, 2);
     // FR-279: the finish burst, below the sprites and tags; lì xì 6 x 8 in red with a gold band (4 x 8 while flipped)
@@ -1144,7 +1171,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       root.remove();
     },
   };
-  traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
+  traceByHandle.set(handle, () => ({ ...trace, suite: { ...trace.suite, props: shownProps.filter((p) => layers.sheet(p.list)).map((p) => ({ list: p.list, kind: p.kind, ...propBox(p) })) }, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
   holdByHandle.set(handle, (lane) => {
     hold = lane;
   });
