@@ -323,8 +323,8 @@ def load_concepts() -> dict:
 
 
 def role_folders(root: Path) -> list[Path]:
-    """Every folder except a theme's layer folders bg/ and anim/ (WI-20261223-02), which hold no role set."""
-    return sorted(p for p in root.iterdir() if p.is_dir() and p.name not in ("bg", "anim")) if root.is_dir() else []
+    """Every folder except the ones that hold no role set: a theme's layers (WI-20261223-02), the Tết suite and the stands."""
+    return sorted(p for p in root.iterdir() if p.is_dir() and p.name not in ("bg", "anim", "props", "ui", "stands")) if root.is_dir() else []
 
 
 def batch_of(batches: dict) -> dict[str, int]:
@@ -785,9 +785,10 @@ def self_test() -> int:
         write_set(pub / ids[0])
         expect("TC-10 gated batch 1 role passes (l)", not check_gates(role_folders(pub), b, text))
         (pub / "bg" / "s1").mkdir(parents=True)
-        (pub / "anim").mkdir()
+        for d in ("anim", "props", "ui", "stands"):
+            (pub / d).mkdir()
         (pub / "X999").mkdir()
-        expect("a theme's bg/ and anim/ layer folders are not role folders; any other folder still is",
+        expect("a theme's bg/, anim/, props/, ui/ and stands/ are not role folders; any other folder still is",
                [f.name for f in role_folders(pub)] == [ids[0], "X999"])
         (pub / "X999").rmdir()
         write_set(pub / ids[30])

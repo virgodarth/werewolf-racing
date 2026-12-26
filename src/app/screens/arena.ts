@@ -10,6 +10,7 @@ import { button, el, focusLost, typing, fitStage, Texts } from '../dom';
 import { timeText } from '../results-text';
 import { fill, type AppStrings, type Lang } from '../strings';
 import { themeById } from '../../styles/themes';
+import { stillSwitch } from './backdrop';
 import { createStopDialog, type StopDialog } from './stop-dialog';
 
 export interface ArenaScreen extends Screen {
@@ -87,45 +88,22 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
   // WI-20261223-02 FR-293, AC-FE-47 (WCAG 2.2.2; design spec 2.1): "Cảnh tĩnh" / "Still scenery", a switch in the top bar
   // between Stop race and VI/EN, only under a theme with ornaments; on, every scenery animation stands still
   // while the race runs on. Session only. Under reduced motion it shows on and disabled, with the device note (V2-N04).
-  let stillOn = false;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const still = texts.bind(
-    button('btn-outline bar-btn still-btn', () => {
-      if (reduced.matches) return; // aria-disabled: activation does nothing
-      stillOn = !stillOn;
-      renderStill();
-    }),
-    'still_scenery',
-  );
-  still.setAttribute('role', 'switch');
-  still.dataset.testid = 'still-toggle';
-  const stillNote = el('span', 'sr-only');
-  stillNote.id = 'still-reduced-note';
+  const { btn: still, note: stillNote, render } = stillSwitch(texts, ctx, 'still-reduced-note', () => renderStill());
   const renderStill = () => {
-    still.setAttribute('aria-checked', String(stillOn || reduced.matches));
-    if (reduced.matches) {
-      still.setAttribute('aria-disabled', 'true');
-      still.title = stillNote.textContent = ctx.strings.still_reduced;
-      still.setAttribute('aria-describedby', stillNote.id);
-    } else {
-      for (const a of ['aria-disabled', 'title', 'aria-describedby']) still.removeAttribute(a);
-      stillNote.textContent = '';
-    }
     const t = themeById(ctx.options.get().theme);
-    still.hidden = stillNote.hidden = !t?.ornament;
-    handle?.setStill(stillOn);
+    render(!t?.ornament);
+    handle?.setStill(ctx.still);
     // FR-281, A-796: the panel's ornaments under an attribute and colours from the entry (never a theme name); FR-278
     // animate-in while uiIn is on and FR-283 step 11 is not applied; data-still holds it at rest under the switch
     const o = t?.ornament ?? null;
     host.toggleAttribute('data-ui-ornament', !!o);
     host.toggleAttribute('data-ui-in', !!o && t!.parts.uiIn && t!.cutStep < 11);
-    host.toggleAttribute('data-still', stillOn);
+    host.toggleAttribute('data-still', ctx.still);
     for (const [k, v] of [['--orn-gold', o?.gold], ['--orn-gold-dark', o?.goldDark], ['--orn-peach', o?.peach]] as const) {
       if (v) host.style.setProperty(k, v);
       else host.style.removeProperty(k);
     }
   };
-  reduced.addEventListener('change', renderStill);
 
   layer.append(stretch, card, countdown.root, dialog.root);
   parent.append(host);
@@ -216,6 +194,8 @@ export function createArenaScreen(parent: HTMLElement, ctx: AppContext): ArenaSc
     hide() {
       countdown.stop();
       dialog.close();
+      still.remove(); // the screen that shows next may have its own
+      stillNote.remove();
       host.hidden = true;
     },
     setLang(s: AppStrings, lang: Lang) {

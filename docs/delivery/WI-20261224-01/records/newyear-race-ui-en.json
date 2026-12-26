@@ -1,0 +1,14 @@
+{
+  "ref": "399b8c46",
+  "masks": "none",
+  "takes": 2,
+  "hashes": {
+    "banner-en": "2287e726d92de2d400e5888a92fcde7e39f914c012d98c426af452a2721c231d",
+    "panel-en": "5ba87ec6eef71ff25337b4a7cf98683d94f700be8bcff3cfe69d8a41c4aabffd",
+    "top10-en": "1b303b0dfb14c9f98fe9ae431b1fd0aee19d3291c3849ce52851794128075336",
+    "race-page-en": "3aa90fb55bee52b24d19a123d4b6d93a7068fd9b42cdac3a010848848c584e9a",
+    "cancelled-en": "6299cbf81aa61f1ac73304b49619ccd89c977e40a17c267824e2074675e483f7",
+    "standings-en": "f71d290b40cf94e95d1f6cb6fbaf58887933cc50126d6f053f34ff96c0636592",
+    "rules-en": "f14d5b83bd7e8036e19fc4b374444f3175c0a92e68e8c761038bc6d05b042475"
+  }
+}
