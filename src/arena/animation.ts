@@ -1,12 +1,13 @@
 // Animations by state (FR-50, FR-21, A-115) and the finish moment. Phaser-free.
 import type { GameState } from '../engine';
 import type { Anim } from './assets';
+import { finishWait } from './sky-show';
 
 /** A-115: ms per frame from the shared motion template (V001.anim.json). */
 export const ANIM_MS: Record<Anim, number> = { idle: 150, run: 80, victory: 120, defeat: 120 };
 export const FRAMES = 8;
-/** A-115: the finish moment lasts 1,500 ms before onFinishShown. */
-export const FINISH_SHOWN_MS = 1500;
+/** A-115: the finish moment lasts 1,500 ms before onFinishShown, longer only for a running finale (sky-show.ts finishWait). */
+export const FINISH_SHOWN_MS = finishWait(null, false);
 
 /** The engine's base speed: the track (length 1.0) in 20 s (A-36), in track per second. */
 export const BASE_SPEED = 1 / 20;
@@ -147,13 +148,14 @@ export function frameAt(anim: Anim, now: number, since: number, reducedMotion: b
 /**
  * The finish beat (A-204): keyed on the snapshot, never on events. onFinishShown fires exactly once per race,
  * 1,500 ms after the first frame whose state is FINISHED, however FINISHED was reached (advance, skip or stop).
- * No camera cut to a picked runner (A-203).
+ * No camera cut to a picked runner (A-203). WI-20261224-01 FR-319: `finaleAt` is when this race's finale began, null for
+ * none, and `skipped` that the host pressed Xem kết quả; both only lengthen the wait.
  */
 export class FinishDirector {
   private finishedAt: number | null = null;
   private shown = false;
 
-  frame(state: GameState, now: number): { finishedAt: number | null; finishShown: boolean } {
+  frame(state: GameState, now: number, finaleAt: number | null = null, skipped = false): { finishedAt: number | null; finishShown: boolean } {
     if (state !== 'FINISHED' && state !== 'WINNER_CELEBRATION') {
       this.finishedAt = null;
       this.shown = false;
@@ -161,7 +163,7 @@ export class FinishDirector {
     }
     if (this.finishedAt === null) this.finishedAt = now;
     let finishShown = false;
-    if (!this.shown && now - this.finishedAt >= FINISH_SHOWN_MS) finishShown = this.shown = true;
+    if (!this.shown && now - this.finishedAt >= finishWait(finaleAt === null ? null : this.finishedAt - finaleAt, skipped)) finishShown = this.shown = true;
     return { finishedAt: this.finishedAt, finishShown };
   }
 

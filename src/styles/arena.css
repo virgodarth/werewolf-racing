@@ -839,6 +839,10 @@
   outline: 1px solid var(--color-muted-on-plate);
   outline-offset: 0;
 }
+/* WI-20261224-01 FR-311: a lighter rim (the theme entry's) from the start line on while Night race is drawn */
+[data-rim][data-night] :is(.ar-tag, .ar-marker, .ar-arch-chip, .ar-find-option) {
+  outline-color: var(--night-rim);
+}
 
 /* WI-20261223-02 FR-302: the dev-only stand-in's label (the element exists only on the dev server) */
 .ar-standin {

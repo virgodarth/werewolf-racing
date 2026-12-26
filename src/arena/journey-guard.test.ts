@@ -16,7 +16,7 @@ const engineImports = (f: string) => scan(src(f)).importSources.filter((s) => /(
 const hits = (f: string, banned: string[]) => scan(src(f)).identifiers.filter((id) => banned.includes(id));
 
 describe('scenery never changes the race: source guard (AC-FE-03 b, d)', () => {
-  it.each(['journey.ts', 'ambient.ts', 'scenery.ts', 'scenery-draw.ts', 'tags.ts'])(
+  it.each(['journey.ts', 'ambient.ts', 'scenery.ts', 'scenery-draw.ts', 'tags.ts', 'sky.ts', 'sky-show.ts', 'passes.ts', 'props.ts'])(
     '%s: no Math.random, crypto, Date.now, seed, engine command or engine import',
     (f) => {
       expect(hits(f, [...ENTROPY, 'seed', ...COMMANDS])).toEqual([]);

@@ -17,11 +17,15 @@ import { BAR_W, BAR_X, BAR_Y, Overlay, type GreetingTrace } from './overlay';
 import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
+import { nightTrack, SkyTint, tintTarget, wash, FULL, type Wash } from './sky';
+import { burstFrame, finaleAt, FRAMES as SHEET_FRAMES, GLOW_FRAME, glowAlpha, paintSheet, pieceFrame, raceBursts, SHEET } from './sky-show';
+import { passAt, passItems } from './passes';
+import { propBox, propsInView, type Prop } from './props';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
-import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox } from './scenery-draw';
-import { normalTheme, type Theme } from '../styles/themes';
+import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox, type TrackInk } from './scenery-draw';
+import { normalTheme, suiteOn, type Theme } from '../styles/themes';
 import { BANDS, partsFor, planLayers, settingKey, withLocNames, type LayerOp } from './layer-draw';
-import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame } from './market';
+import { BurstClock, burstAt, dusk, fireworks, LION, lionAt, marketFrame, type MarketFrame } from './market';
 import { layers, nyMark } from './layers';
 import { hex } from '../styles/scene';
 import { planJourney, settingAt, shownLabel, type JourneyPlan, type Setting } from './journey';
@@ -393,6 +397,43 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   let layeredView = false;
   let lastSetting = '';
   let standinBox: HTMLDivElement | null = null;
+  // WI-20261224-01 FR-310, FR-311: the tint of this frame, as washes over each picture (lanterns, bursts, passes, runners
+  // and HTML never take one), and the track's night colours. Drawn over image layers only: the fallback keeps its look.
+  let nightOn = false;
+  const sky = new SkyTint();
+  const farWash: Wash = { mul: 0, add: 0 };
+  const sceneWash: Wash = { mul: 0, add: 0 };
+  let tinted = false;
+  let ink: TrackInk | null = null;
+  let inkStep = -1;
+  /** The drawn night weight: 0 while the fallback scenery shows. */
+  const nightW = () => (tinted && layeredView ? sky.night : 0);
+  const stepSky = (view: View, dt: number, stillSky: boolean, clockSeconds: number) => {
+    tinted = suiteOn(theme, 'skyTint') && !!theme.suite && !!theme.ornament;
+    const night = nightOn && tinted && suiteOn(theme, 'nightRace');
+    if (tinted) {
+      sky.step(stillSky ? Infinity : dt, tintTarget(view.center, clockSeconds, night));
+      const navy = hex(theme.suite!.night);
+      wash(farWash, hex(theme.ornament!.dusk), sky.dusk * (1 - sky.night), navy, FULL.far * sky.night);
+      wash(sceneWash, 0, 0, navy, FULL.scene * sky.night);
+    }
+    const w = nightW();
+    // the track's colours change in steps of 1/160 of the weight, under one level of an 8-bit channel
+    const step = night || w > 0 ? Math.round(w * 160) : -1;
+    if (step !== inkStep) ink = step < 0 ? null : nightTrack(theme, step / 160);
+    inkStep = step;
+    const flag = !night ? '' : w === 1 ? 'full' : 'on';
+    if ((root.dataset.night ?? '') !== flag) {
+      if (flag) root.dataset.night = flag;
+      else delete root.dataset.night;
+    }
+    trace.suite.dusk = tinted && layeredView ? sky.dusk * (1 - sky.night) : 0;
+    trace.suite.night = w;
+  };
+  const tint = (o: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image, w: Wash | null) => {
+    if (w && tinted) o.setTint(w.mul).setTint2(w.add).setTintMode(Phaser.TintModes.MULTIPLY_ADD);
+    else if (o.tintMode !== Phaser.TintModes.MULTIPLY) o.clearTint();
+  };
   const drawSceneryAndLayers = (view: View, reduced: boolean, look: FinishLook, phaseMs: number, confetti: boolean, race: RaceClock) => {
     const travel = trackScroll.at(view, AREA.w);
     let scroll = travel;
@@ -429,12 +470,13 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const k = o.h / o.bitmap.height;
       t.setTexture(key).setTileScale(k, k).setAlpha(o.alpha).setDepth(o.name === 'near' ? 12 : -10 + o.z).setVisible(true);
       t.tilePositionX = -o.x / k;
+      tint(t, o.name.startsWith('far') ? farWash : sceneWash);
     }
     for (const [slot, t] of tiles) if (!used.has(slot)) t.setVisible(false);
     // RV-fe-1-02, FR-293: the still switch, like reduced motion, draws no confetti and holds the fallback scenery's
     // people, birds and leaves; only under a theme that has the switch, and never as `reduced`, which steps the scroll
     const held = stillScenery && !!theme.ornament;
-    const out = drawScenery(scene.scenery, view, reduced, travel, look, held ? 0 : phaseMs, confetti && !held, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
+    const out = drawScenery(scene.scenery, view, reduced, travel, look, held ? 0 : phaseMs, confetti && !held, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null, ink);
     if (import.meta.env.DEV) {
       // FR-302: the dev-only stand-in's label, a dashed box at the race area's bottom left, while the plate draws
       const label = layeredView ? layers.standinLabel() : null;
@@ -455,9 +497,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const sheetKeys = new Map<ImageBitmap, string>();
   let dots: Phaser.GameObjects.Graphics | null = null;
   /** FR-262 depths: the sun and clouds over the far sky (and the single far), under the far roofs; parts behind the fence. */
-  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5 } as const;
+  const DEPTH = { sun: -8.5, clouds: -8.4, lanterns: -6.9, branches: -6.8, awnings: -6.7, crowd: -6.6, lion: -6.5,
+    // WI-20261224-01: passes over the bursts and far roofs; props behind the lion dance, and before the near layer
+    dragon: -7.5, skyLanterns: -7.5, kites: -7.5, stall: -6.55, decor: -6.55, drum: -6.55, nearProp: 12.1 } as const;
+  type Part = keyof typeof DEPTH;
   const LION_FALLBACK_DEPTH = -0.4;
-  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames };
+  /** The wash each part takes; the sun, the lanterns and the passes take none. */
+  const WASH: Partial<Record<Part, Wash>> = { clouds: farWash, branches: sceneWash, awnings: sceneWash, crowd: sceneWash, lion: sceneWash, stall: sceneWash, decor: sceneWash, drum: sceneWash, nearProp: sceneWash };
+  /** Where an item's x and y sit in its cell; [0.5, 1], its feet, for the rest. Lanterns swing from the cord top; a prop's feet are 2 stage px above its cell's bottom. */
+  const ORIGIN: Partial<Record<Part, readonly [number, number]>> = { lion: [0, 1], lanterns: [0.5, 0], dragon: [0, 0], skyLanterns: [0.5, 0.5], kites: [0.5, 16 / 60], stall: [0.5, 86 / 88], decor: [0.5, 106 / 108], drum: [0.5, 66 / 68], nearProp: [0.5, 34 / 36] };
+  const FRAMES: Record<string, number> = { crowd: 6, awnings: 4, lion: LION.frames, dragon: 8, skyLanterns: 2, kites: 4, stall: 3, decor: 4, nearProp: 4 };
   const sheetKey = (bmp: ImageBitmap, frames: number): string => {
     let key = sheetKeys.get(bmp);
     if (key) return key;
@@ -469,7 +518,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     sheetKeys.set(bmp, key);
     return key;
   };
-  const place = (part: keyof typeof DEPTH, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[], depth: number = DEPTH[part]) => {
+  const place = (part: Part, items: readonly { x: number; y: number; k: number; file?: number; frame?: number; angle?: number; alpha?: number }[], depth: number = DEPTH[part]) => {
     const files = layers.sheet(part);
     const pool = sprites.get(part) ?? [];
     sprites.set(part, pool);
@@ -480,29 +529,75 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const key = sheetKey(bmp, FRAMES[part] ?? 1);
         const img = pool[i] ?? (pool[i] = scene.add.image(0, 0, key));
         img.setTexture(key, FRAMES[part] ? (it.frame ?? 0) : undefined).setScale(H / 1080).setDepth(depth);
-        // lanterns swing from the cord top; the rest stand on their anchor
-        img.setOrigin(part === 'lion' ? 0 : 0.5, part === 'lanterns' ? 0 : 1).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
+        const [ox, oy] = ORIGIN[part] ?? [0.5, 1];
+        img.setOrigin(ox, oy).setPosition(it.x, it.y).setAngle(it.angle ?? 0).setAlpha(it.alpha ?? 1).setVisible(true);
+        tint(img, layeredView ? (WASH[part] ?? null) : null);
         i++;
       }
     }
     for (; i < pool.length; i++) pool[i]!.setVisible(false);
   };
+  // WI-20261224-01: bursts, finale pieces and lantern glows, stamped from one sheet painted at the theme's first frame.
+  const STAMP_DEPTH = { bursts: -8.3, glow: -6.95, pieces: 0.5 } as const;
+  const stamps = new Map<keyof typeof STAMP_DEPTH, Phaser.GameObjects.Image[]>();
+  const sheetOf = (): string => {
+    const key = `suite-${theme.id}`;
+    if (!scene.textures.exists(key)) {
+      const c = Object.assign(document.createElement('canvas'), { width: SHEET.w, height: SHEET.h });
+      paintSheet(c.getContext('2d') as CanvasRenderingContext2D, theme);
+      const t = scene.textures.addCanvas(key, c)!;
+      SHEET_FRAMES.forEach((f, i) => t.add(i, 0, f.x, f.y, f.w, f.h));
+      for (const [kind, n] of [['bursts', 8], ['glow', 30], ['pieces', 96]] as const) {
+        const pool = stamps.get(kind) ?? [];
+        stamps.set(kind, pool);
+        while (pool.length < n) pool.push(scene.add.image(0, 0, key, 0).setDepth(STAMP_DEPTH[kind]).setVisible(false));
+      }
+    }
+    return key;
+  };
+  const stamp = (kind: keyof typeof STAMP_DEPTH, i: number, frame: number, x: number, y: number, alpha: number) =>
+    void stamps.get(kind)![i]?.setFrame(frame).setPosition(x, y).setAlpha(alpha).setVisible(true);
+  const unstamp = (kind: keyof typeof STAMP_DEPTH, from: number) => {
+    const pool = stamps.get(kind);
+    for (let i = from; pool && i < pool.length; i++) pool[i]!.setVisible(false);
+  };
+  /** FR-312 to FR-314: the suite's fireworks over image layers, the finale's pieces everywhere; `lamps`: the lanterns drawn. */
+  const drawShow = (view: View, scroll: number, phaseMs: number, stillShow: boolean, race: RaceClock, finishX: number, lamps: readonly { x: number; y: number }[]) => {
+    if (theme.suite) sheetOf();
+    // Verification's still and the screens after it have no finale: a skip or a quick finish cuts it
+    const since = suiteOn(theme, 'finale') && theme.suite && still === null && !LABEL_GONE.has(flow) ? race.sinceFirstFinish : null;
+    const finale = since === null ? null : finaleAt(since, stillShow, finishX, theme.suiteCut);
+    const bursts = !layeredView ? [] : finale ? finale.bursts : theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0) ? raceBursts(view, scroll, phaseMs, stillShow, theme) : [];
+    bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), Math.round(b.x), Math.round(b.y), b.alpha));
+    unstamp('bursts', bursts.length);
+    let n = 0;
+    // none over the top bar
+    for (const p of finale?.pieces ?? []) if (p.y > 56) stamp('pieces', n++, pieceFrame(p.kind), p.x, p.y, finale!.alpha);
+    unstamp('pieces', n);
+    const glow = tinted ? glowAlpha(sky.dusk, nightW()) : 0;
+    if (glow > 0) lamps.forEach((l, i) => stamp('glow', i, GLOW_FRAME, l.x, l.y + 10, glow));
+    unstamp('glow', glow > 0 ? lamps.length : 0);
+    trace.suite.bursts = bursts.length;
+    trace.suite.finaleMs = finale ? since : null;
+    return finale !== null;
+  };
   // FR-285, A-764: in the last setting, the dusk tint over the far sky (under the sun) and the fireworks between the far
   // sky and the far roofs; off on the Normal-scenery fallback (partsFor) and at cut step 10.
   let skyG: { dusk: Phaser.GameObjects.Graphics; bursts: Phaser.GameObjects.Graphics } | null = null;
-  const drawSky = (view: View | null, phaseMs: number, still: boolean, scroll: number) => {
+  /** `old`: whether the last setting's own bursts show (the suite's replace them). */
+  const drawSky = (view: View | null, phaseMs: number, still: boolean, scroll: number, old: boolean) => {
     if (!view) return void (skyG?.dusk.clear(), skyG?.bursts.clear());
     skyG ??= { dusk: scene.add.graphics().setDepth(-9.5), bursts: scene.add.graphics().setDepth(-8.3) };
     const { dusk: d, bursts: g } = skyG;
     d.clear();
     g.clear();
-    const tint = dusk(planJourney(view, still, k));
+    const rose = tinted ? null : dusk(planJourney(view, still, k)); // FR-310 replaces the last setting's own dusk
     const o = theme.ornament!;
-    if (tint) {
+    if (rose) {
       const { top, bottom } = BANDS.far; // strongest at the far sky's top
-      for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), tint.top + ((tint.bottom - tint.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
+      for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), rose.top + ((rose.bottom - rose.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
     }
-    const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
+    const shown = old ? fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll) : []; // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
     for (const b of shown) {
       const n = b.stage === 'ring' ? 2 : 3;
@@ -518,6 +613,20 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       }
     }
   };
+  /** FR-317, FR-320: the sky pass and the props, over image layers only; a part whose file failed is left out. */
+  const passes = ['dragon', 'skyLanterns', 'kites'] as const;
+  const propLists = ['stall', 'decor', 'drum', 'nearProp'] as const;
+  let shownProps: Prop[] = [];
+  const drawPassAndProps = (on: boolean, ops: readonly LayerOp[], mid: LayerOp | undefined, scroll: number, stillNow: boolean, race: RaceClock) => {
+    const pass = on && suiteOn(theme, 'skyPass') && theme.suiteCut < 3 && race.elapsedMs !== null ? passAt(race.elapsedMs, race.clockSeconds, stillNow) : null;
+    for (const kind of passes) place(kind, pass?.kind === kind ? passItems(pass, race.elapsedMs!) : []);
+    trace.suite.pass = pass && layers.sheet(pass.kind) ? { kind: pass.kind, x: pass.x } : null;
+    const near = ops.find((o) => o.name === 'near');
+    const anchors = mid && layers.layerSet(mid.setting)?.anchors;
+    shownProps = on && suiteOn(theme, 'tetProps') && anchors && mid && near ? propsInView(anchors, mid, near, scroll, theme.suiteCut) : [];
+    for (const list of propLists) place(list, shownProps.filter((p) => p.list === list));
+  };
+  let petalsKept: MarketFrame['petals'] = [];
   const drawMarket = (ops: readonly LayerOp[], scroll: number, phaseMs: number, still: boolean, race: RaceClock, finishX: number, view: View) => {
     for (const [bmp, key] of sheetKeys) {
       if (bmp.width > 0) continue; // a closed bitmap (another pick): free its texture
@@ -527,16 +636,18 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     const mid = ops.find((o) => o.name === 'mid' && o.alpha >= 0.5) ?? ops.find((o) => o.name === 'mid');
     const set = mid ? layers.layerSet(mid.setting) : null;
+    const morePetals = suiteOn(theme, 'petalsMore') && !!theme.suite && theme.suiteCut < 2;
     const f = theme.ornament
-      ? marketFrame({ anchors: set?.anchors ?? {}, mid: mid ? { x: mid.x, tileW: mid.tileW } : { x: 0, tileW: 0 }, scroll, phaseMs, still, parts: partsFor(theme, !layeredView), cutStep: theme.cutStep })
+      ? marketFrame({ anchors: set?.anchors ?? {}, mid: mid ? { x: mid.x, tileW: mid.tileW } : { x: 0, tileW: 0 }, scroll, phaseMs, still, parts: partsFor(theme, !layeredView), cutStep: theme.cutStep, morePetals, petalsInto: petalsKept })
       : null;
     const on = layeredView && f !== null;
     place('crowd', on ? f.crowd : []);
     place('lanterns', on ? f.lanterns : []);
     place('branches', on ? f.branches : []);
     place('awnings', on ? f.awnings : []);
-    place('sun', on && f.sun ? [{ ...f.sun, k: 0 }] : []);
+    place('sun', on && f.sun ? [{ ...f.sun, alpha: f.sun.alpha * (1 - nightW()), k: 0 }] : []);
     place('clouds', on ? f.clouds : []);
+    drawPassAndProps(on, ops, mid, scroll, still, race);
     const parts = partsFor(theme, !layeredView);
     // FR-277: the lion dance from the race clock only; FR-283 step 8 stops it (a gate decision)
     const lion = theme.ornament && parts.lionDance && theme.cutStep < 8 && race.elapsedMs !== null ? lionAt(race.elapsedMs, race.clockSeconds, still) : null;
@@ -545,9 +656,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // still behind the track, the bridge's chips and the runners (0 and up)
     place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : [], layeredView ? DEPTH.lion : LION_FALLBACK_DEPTH);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
-    drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll);
+    const finale = drawShow(view, scroll, phaseMs, still, race, finishX, on ? f.lanterns : []);
+    drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll, !finale && !suiteOn(theme, 'fireworksAll'));
+    trace.market.fireworks += trace.suite.bursts;
     if (!f || !theme.ornament) {
       dots?.clear();
+      trace.suite.petals = 0;
       return;
     }
     if (!dots) {
@@ -557,11 +671,14 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     dots.clear();
     const peach = hex(theme.ornament.peach);
     const gold = hex(theme.ornament.gold);
-    for (const p of f.petals) dots.fillStyle(p.gold ? gold : peach).fillRect(p.x, p.y, p.size, p.size);
+    petalsKept = f.petals;
+    trace.suite.petals = f.petals.length;
+    const [yellow, pink] = morePetals ? [hex(theme.suite!.mai[1]), hex(theme.suite!.dao[1])] : [gold, peach];
+    for (const p of f.petals) dots.fillStyle(p.gold ? yellow : pink).fillRect(p.x, p.y, p.size, p.size);
     dots.fillStyle(gold);
     for (const s of f.sparkles) dots.fillRect(s.x, s.y, 2, 2);
     // FR-279: the finish burst, below the sprites and tags; lì xì 6 x 8 in red with a gold band (4 x 8 while flipped)
-    const burst = parts.finishBurst && race.sinceFirstFinish !== null ? burstAt(race.sinceFirstFinish, still, finishX) : null;
+    const burst = parts.finishBurst && !suiteOn(theme, 'finale') && race.sinceFirstFinish !== null ? burstAt(race.sinceFirstFinish, still, finishX) : null;
     const red = hex(theme.ornament.red);
     for (const b of burst ?? []) {
       if (!b.lixi) {
@@ -645,7 +762,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     prevState = state;
     prevSeed = snap.seed;
 
-    const fin = finish.frame(state, now);
+    // FR-319: a race that ends with time left and runners still out was skipped (Xem kết quả)
+    const skipped = snap.remainingMs > 0 && snap.finishedCount < snap.participants.length;
+    const fin = finish.frame(state, now, suiteOn(theme, 'finale') ? burstClock.firedAt : null, skipped);
     trace.finishedAt = fin.finishedAt;
     if (fin.finishShown) {
       trace.finishShownAt.push(now);
@@ -733,6 +852,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       drawnAnims,
     });
     residency.update(wanted); // also while inactive: READY happens while the shell shows Reveal (AC-FE-14 a)
+    if (!active) sky.reset(); // nobody sees the change to a new race's start line
     if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
 
     if (active && ready && n > 0) {
@@ -741,6 +861,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       // FR-96, A-374, BR-17: confetti from the first snapshot whose winner crossed, until Verification; none after a
       // random pick or a stop. The snapshot is read for the winner's method only (Q-06).
       const confetti = snap.winner?.method === 'finish' && still === null && !LABEL_GONE.has(flow);
+      stepSky(view, dt, reduced || stillScenery, snap.clockSeconds ?? 0);
       const { markers, plan, arches, banners, sleigh } = options.scenery === false
         ? (scene.scenery.clear(), { markers: [], plan: null, arches: [], banners: [], sleigh: null })
         : drawSceneryAndLayers(view, reduced, look, options.scenePhase?.() ?? now, confetti, {
@@ -800,7 +921,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
-        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
+        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, ink?.road ?? road, theme.tagRim, ink ?? COLOR);
         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
         const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
@@ -886,6 +1007,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (options.measure && state === 'RACING' && !still) measure(pick.drawn.map((d) => ({ lane: d.lane, box: figureBox(movedBy.get(d.lane)!.x, footY(d.lane, H, n), d.scale) })), tags, leader, followed, marked, xOf, pos, now);
       phaser.step(now, dt);
     } else if (active && ready) {
+      sky.reset();
       for (const sp of scene.sprites) sp.setVisible(false);
       phaser.step(now, dt);
     }
@@ -1001,7 +1123,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     setStill(on) {
       stillScenery = on;
     },
-    setNight() {}, // T-FE-07 fills it in
+    setNight(on) {
+      nightOn = on;
+    },
     showStill(p) {
       still = p ? p.map(cap1) : null;
       // RV-UX-SB-04: Verification shows the still and the referee panel only: no name tags, no ranked list (A-179).
@@ -1021,12 +1145,15 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (sameArt) return;
       setLoweredTrack(!!t.ornament); // FR-300: the lowered horizon's feet bands, drawing only (BR-60)
       road = hex(t.colors.road);
+      sky.reset();
+      inkStep = -1;
+      ink = null;
       residency.reset();
       root.dataset.sceneTheme = t.id;
       root.toggleAttribute('data-rim', t.tagRim); // FR-188: tags, chips and find-list rows get the CSS rim
       root.toggleAttribute('data-ui-ornament', !!t.ornament); // FR-300, A-796: the banner's lowered-horizon place (arena.css)
       // T-FE-28, A-796: the banner and Top 10 ornament colours from the entry, on the arena's own root (harness too)
-      for (const [k, v] of [['--orn-gold', t.ornament?.gold], ['--orn-gold-dark', t.ornament?.goldDark], ['--orn-peach', t.ornament?.peach]] as const) {
+      for (const [k, v] of [['--orn-gold', t.ornament?.gold], ['--orn-gold-dark', t.ornament?.goldDark], ['--orn-peach', t.ornament?.peach], ['--night-rim', t.suite?.nightRim]] as const) {
         if (v) root.style.setProperty(k, v);
         else root.style.removeProperty(k);
       }
@@ -1044,7 +1171,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       root.remove();
     },
   };
-  traceByHandle.set(handle, () => ({ ...trace, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
+  traceByHandle.set(handle, () => ({ ...trace, suite: { ...trace.suite, props: shownProps.filter((p) => layers.sheet(p.list)).map((p) => ({ list: p.list, kind: p.kind, ...propBox(p) })) }, phaserLoopRunning: phaser.loop.running, spritesCreated: scene.created }));
   holdByHandle.set(handle, (lane) => {
     hold = lane;
   });

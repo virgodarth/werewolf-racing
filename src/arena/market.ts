@@ -15,6 +15,8 @@ const W = 1280;
 
 /** §4a and design spec 2.1: the most of each part on screen. */
 export const MAX = { crowd: 23, lanterns: 30, petals: 120, sparkles: 40, branches: 12, awnings: 8, clouds: 6 } as const;
+/** FR-325's count. */
+export const MORE_PETALS = 160;
 /** Design spec 2.1 at the lowered horizon: the sun between the panel and the Top 10, above the far roofline. */
 export const SUN = { x: 920, y: 104, r: 18 } as const;
 /**
@@ -39,6 +41,10 @@ export interface MarketInput {
   still: boolean;
   parts: ThemeParts;
   cutStep: number;
+  /** WI-20261224-01 FR-325: 160 petals, half of them yellow (`gold`) and half pink. */
+  morePetals?: boolean;
+  /** Last frame's petals, written over. */
+  petalsInto?: MarketFrame['petals'];
 }
 export interface Placed {
   x: number;
@@ -59,10 +65,10 @@ export interface MarketFrame {
   clouds: (Placed & { x: number })[];
 }
 
-/** Each anchor of a kind, repeated across the tiles in view (x within [-pad, W + pad)), at most `max`. */
 /** anim/parts.json's branch files in order (peach, mai, kumquat), for an anchor's `kind`. */
 const BRANCH_KINDS = ['peach', 'mai', 'kumquat'];
-function placed(list: Anchors[string] | undefined, t: Tiling, pad: number, max: number): Placed[] {
+/** Each anchor of a kind, repeated across the tiles in view (x within [-pad, W + pad)), at most `max`. */
+export function placed(list: Anchors[string] | undefined, t: Tiling, pad: number, max: number): Placed[] {
   const out: Placed[] = [];
   if (!Array.isArray(list) || t.tileW <= 0) return out;
   for (let tile = t.x; tile < W + pad; tile += t.tileW) {
@@ -92,8 +98,8 @@ export const awningFrame = (k: number, t: number, move: boolean) => (move ? mod(
  * FR-272, A-772: up to 120 petals over the stage from y 48 to 640, 2 or 3 px, two-thirds peach and one third gold;
  * falling 14 to 30 px/s with a ±6 px sway over 3 s, wrapping at y 640. Still: fixed places. Cut step 5 halves them.
  */
-export function petals(t: number, move: boolean, count: number): MarketFrame['petals'] {
-  const out: MarketFrame['petals'] = [];
+export function petals(t: number, move: boolean, count: number, half = false, out: MarketFrame['petals'] = []): MarketFrame['petals'] {
+  out.length = Math.min(out.length, count);
   const s = move ? t / 1000 : 0;
   for (let i = 0; i < count; i++) {
     const h = hash(i, 272);
@@ -101,7 +107,11 @@ export function petals(t: number, move: boolean, count: number): MarketFrame['pe
     const span = BANDS2.petal[1] - BANDS2.petal[0];
     const y = BANDS2.petal[0] + mod(((h >>> 5) % span) + s * fall, span);
     const x = mod((h >>> 13) % W + 6 * Math.sin((2 * Math.PI * s) / 3 + i), W);
-    out.push({ x, y, size: h % 2 ? 3 : 2, gold: i % 3 === 2 });
+    const p = (out[i] ??= { x: 0, y: 0, size: 0, gold: false });
+    p.x = x;
+    p.y = y;
+    p.size = h % 2 ? 3 : 2;
+    p.gold = half ? i % 2 === 0 : i % 3 === 2;
   }
   return out;
 }
@@ -145,14 +155,15 @@ export function marketFrame(m: MarketInput): MarketFrame {
   const branchMove = moving(p.branches, 2);
   const awningMove = moving(p.awnings, 3);
   const scMove = moving(p.sunClouds, 4);
-  const petalCount = !p.petals || c >= 6 ? 0 : c >= 5 ? MAX.petals / 2 : MAX.petals;
+  const more = !!m.morePetals && c < 5;
+  const petalCount = more ? MORE_PETALS : !p.petals || c >= 6 ? 0 : c >= 5 ? MAX.petals / 2 : MAX.petals;
   return {
     crowd: placed(m.anchors.crowd, m.mid, pad, MAX.crowd).map((a) => ({ ...a, y: BANDS2.crowdFeet, frame: crowdFrame(a.k, t, crowdMove) })),
     lanterns: placed(m.anchors.lantern, m.mid, pad, MAX.lanterns).map((a) => ({ ...a, y: clampY(a.y, BANDS2.lantern), angle: lanternAngle(a.k, t, lanternMove) })),
     branches: placed(m.anchors.branch, m.mid, pad, MAX.branches).map((a) => ({ ...a, angle: branchAngle(a.k, t, branchMove) })),
     awnings: placed(m.anchors.awning, m.mid, pad, MAX.awnings).map((a) => ({ ...a, y: clampY(a.y, BANDS2.awning), frame: awningFrame(a.k, t, awningMove) })),
     // petals hold still under still; switched off they are not drawn (they have no rest place on the scenery)
-    petals: petals(t, !m.still, petalCount),
+    petals: petals(t, !m.still, petalCount, more, m.petalsInto),
     sparkles: p.sparkles && c < 1 ? sparkles(t, !m.still) : [],
     ...sunClouds(m.anchors, m.scroll, t, scMove),
   };
@@ -247,6 +258,9 @@ export const FW_KEEP_OUT = [
   { x0: 491, y0: 52, x1: 789, y1: 116 },
   { x0: 1053, y0: 56, x1: 1269, y1: 300 },
 ] as const;
+/** Whether a circle comes within 8 px of one of those boxes. */
+export const keptOut = (x: number, y: number, r: number): boolean =>
+  FW_KEEP_OUT.some((b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r + FW.gap);
 export interface Firework {
   x: number;
   y: number;
@@ -272,8 +286,7 @@ export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: 
     const x = far + FW.cell / 2 + k * FW.cell;
     const r = FW.rMin + (h % (FW.rMax - FW.rMin + 1));
     const y = FW.top + r + ((h >>> 5) % (FW.roofline - FW.top - 2 * r + 1));
-    const near = (b: (typeof FW_KEEP_OUT)[number]) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r + FW.gap;
-    if (FW_KEEP_OUT.some(near)) continue;
+    if (keptOut(x, y, r)) continue;
     const t = mod(phaseMs + ((h >>> 11) % FW.cycle), FW.cycle);
     const stage = still ? 'open' : t < FW.ring ? 'ring' : t < FW.open ? 'open' : t < FW.fade ? 'fade' : null;
     if (stage) out.push({ x, y, r, colour: colours[(h >>> 3) % 4]!, stage });

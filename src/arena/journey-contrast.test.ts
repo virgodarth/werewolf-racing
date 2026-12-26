@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { SCENE } from '../styles/scene';
 import { THEMES, normalTheme, type Theme } from '../styles/themes';
 import { COLOR } from './scenery-draw';
+import { FULL, mix, nightTrack } from './sky';
 import { deltaE2000 } from '../styles/ciede2000';
 import tokensCss from '../styles/tokens.css?raw';
 import arenaCss from '../styles/arena.css?raw';
@@ -169,6 +170,42 @@ describe('WI-20261223-02 New Year code colours (AC-FE-50, NFR-134, A-778)', () =
 
   it('AC-FE-50: every New Year code colour is at least CIEDE2000 10 from #FFD23F', () => {
     for (const c of CODE) expect(deltaE2000(c, '#FFD23F'), c).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('WI-20261224-01 the night tint (AC-FE-03, NFR-169, §4f)', () => {
+  const ny = THEMES.find((t) => t.suite)!;
+  const o = ny.ornament!;
+  const s = ny.suite!;
+  const RIM = rgb(s.nightRim);
+  const navy = parseInt(s.night.slice(1), 16);
+  const num = (c: string) => parseInt(c.slice(1), 16);
+  const steps = Array.from({ length: 21 }, (_, i) => i / 20);
+  const holds = (g: RGB, what: string) => expect(Math.max(ratio(plate92(g), g), ratio(RIM, g)), what).toBeGreaterThanOrEqual(3);
+
+  it('the plate or the night rim holds 3:1 on every track colour at every 0.05 step, today`s rim does not', () => {
+    let old = 9;
+    for (const w of steps) {
+      const k = nightTrack(ny, w)!;
+      const lane = rgb(k.laneLine);
+      for (const g of [k.road, k.roadDark, k.speck, k.laneLine, k.dash, k.kerb].map(rgb).concat([over(lane, 0.65, rgb(k.road)), over(lane, 0.65, rgb(k.roadDark)), over(lane, 0.7, rgb(k.road))])) {
+        holds(g, `track at ${w}: ${g}`);
+        old = Math.min(old, Math.max(ratio(plate92(g), g), ratio(MUTED, g)));
+      }
+    }
+    expect(old).toBeLessThan(3);
+  });
+
+  it('and on the colours of the props, petals, bursts and lanterns behind the tags, tinted at every step or not at all', () => {
+    const code = [o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, s.lanternGlow, s.burstCore, ...s.bursts.flat(), ...s.mai, ...s.dao, ...s.cake, ...s.cloth];
+    for (const c of code) {
+      for (const w of steps) holds(rgb(mix(num(c), navy, FULL.scene * w)), `${c} at ${w}`);
+      expect(deltaE2000(c, '#FFD23F'), c).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it('arena.css takes the rim from the entry while the arena says night', () => {
+    expect(arenaCss).toMatch(/\[data-rim\]\[data-night\] :is\(\.ar-tag, \.ar-marker, \.ar-arch-chip, \.ar-find-option\) \{\s*outline-color: var\(--night-rim\);/);
   });
 });
 
