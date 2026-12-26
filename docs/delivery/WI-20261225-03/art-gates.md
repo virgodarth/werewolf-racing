@@ -1,0 +1,9 @@
+# Art gates: Virgo's words (WI-20261225-03)
+
+One row for each role, batch (`first-8`, `1` to `4`), place (`s1` to `s5`) or `landmarks` that Virgo approved. The checks accept a row only when the quoted words also stand in `docs/discovery/werewolf-chase/wi-20261225-03/virgo-answers.md`. A report that says "approved" is not a gate (R-007).
+
+| Gate | Date | Virgo's words |
+|---|---|---|
+| V018 | 2026-12-26 | "Yes, use her" |
+
+V018: Virgo answered this to "Is this the running witch you want?". He had been told that SW is a mirrored SE, that the staff is missing in the standing W and E views, and that the braids go against the checklist. The words approve no other character.

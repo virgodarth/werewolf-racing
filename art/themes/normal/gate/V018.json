@@ -1,0 +1,181 @@
+{
+ "role": "V018",
+ "kind": "skirt",
+ "sheet": {
+  "file": "reference/witch/idle, run and victory.webp",
+  "size": [
+   1344,
+   756
+  ],
+  "sha256": "49b726499615130cfc3ad98062ba7ca55d75031b67a5ae44fe0679b3148857f2",
+  "background": [
+   35,
+   39,
+   50
+  ]
+ },
+ "files_sha256": "69c0abff6233fc792c4ff785dd1af386585599d6e53ddc66b1ecac0fe89ac376",
+ "notes": [
+  "cut with outlines traced by hand (sheet_cut/witch)",
+  "SW is SE mirrored",
+  "victory: all six views from her own sheet"
+ ],
+ "measured": {
+  "feet_spread_px": 0.0,
+  "feet_off_line_px": 0.0,
+  "height_px": [
+   224,
+   224,
+   225,
+   221,
+   221,
+   224
+  ],
+  "height_spread": 0.018,
+  "facing": {
+   "SE/SW": 0.469,
+   "E/W": 0.32,
+   "NE/NW": 0.338
+  },
+  "head_share": 0.452,
+  "run_height_spread": 0.036,
+  "legs_change": [
+   0.553,
+   0.487,
+   0.43,
+   0.637,
+   0.56,
+   0.513,
+   0.421,
+   0.627
+  ],
+  "edge_pixels_like_the_sheet": {
+   "run": 0,
+   "se": 0,
+   "turn": 0,
+   "victory": 0,
+   "run-large": 0
+  },
+  "colour_strength": 0.31,
+  "accent_share": 0.94,
+  "darkest_tenth": 0.075,
+  "bytes": {
+   "run": 25470,
+   "se": 9714,
+   "turn": 49404,
+   "victory": 56558,
+   "run-large": 80154
+  }
+ },
+ "faults": [],
+ "gate": {
+  "1.1": {
+   "how": "tool",
+   "asks": "head 38 to 43% of the height, tall hats and horns not counted",
+   "result": "pass",
+   "note": "about 39% by eye: the crown is hidden under the hat, so it cannot be measured exactly. The tool measured 45% with the hat counted"
+  },
+  "1.2": {
+   "how": "eye",
+   "asks": "one unmistakable head shape; the role is named from its black outline alone",
+   "result": "pass",
+   "note": "the pointed hat names the role from its outline"
+  },
+  "1.3": {
+   "how": "eye",
+   "asks": "hair short, tucked or in low clumps",
+   "result": "fail",
+   "note": "long braids; Virgo was told before he approved her"
+  },
+  "1.4": {
+   "how": "eye",
+   "asks": "one choice of eyes, the same from every angle",
+   "result": "pass",
+   "note": "two dark dots in every view that shows the face; closed and laughing in victory"
+  },
+  "1.5": {
+   "how": "eye",
+   "asks": "ears and horns at the same places on SE and SW, clean overlap on W and E",
+   "result": "pass",
+   "note": "no ears or horns; the hat sits the same in SE and SW"
+  },
+  "2.1": {
+   "how": "eye",
+   "asks": "one clear main garment in 2 to 3 tones",
+   "result": "pass",
+   "note": "blue dress with a green skirt and a dark cloak"
+  },
+  "2.2": {
+   "how": "eye",
+   "asks": "shoulders and collar clear of the head's outline",
+   "result": "pass",
+   "note": ""
+  },
+  "2.3": {
+   "how": "eye",
+   "asks": "limbs short and chunky; hands and feet readable",
+   "result": "pass",
+   "note": "boots, cuffs and hands read at 192 px"
+  },
+  "2.4": {
+   "how": "eye",
+   "asks": "wide, planted stance; the feet's line is measured under 4.3",
+   "result": "pass",
+   "note": ""
+  },
+  "3.1": {
+   "how": "eye",
+   "asks": "one main item that widens the outline, there in all six directions",
+   "result": "fail",
+   "note": "the staff is missing in W and E of the standing views; Virgo was told before he approved her"
+  },
+  "3.2": {
+   "how": "eye",
+   "asks": "small gear compact, no clutter",
+   "result": "pass",
+   "note": "one pouch, one flask, one book at the belt"
+  },
+  "3.3": {
+   "how": "tool",
+   "asks": "dull base and one strong glowing colour",
+   "result": "pass",
+   "note": "colour strength 0.31, 94% of the bright strong pixels share one hue"
+  },
+  "3.4": {
+   "how": "eye",
+   "asks": "crisp charcoal outline, light from the upper front",
+   "result": "pass",
+   "note": ""
+  },
+  "4.1": {
+   "how": "tool",
+   "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
+   "result": "fail",
+   "note": "SW is SE mirrored, because her sheets draw SW facing right; Virgo was told before he approved her. The other five face their own way"
+  },
+  "4.2": {
+   "how": "eye",
+   "asks": "the item changes hand and depth logically",
+   "result": "pass",
+   "note": "the staff stays on the side she turns to, so it changes hands between SE and SW and between NW and NE"
+  },
+  "4.3": {
+   "how": "tool",
+   "asks": "one height and one ground line in all six",
+   "result": "pass",
+   "note": "height 1.8% apart, feet 0.0 px apart"
+  },
+  "4.4": {
+   "how": "tool",
+   "asks": "darkest tone as in finished roles; look at outline and readability too",
+   "result": "pass",
+   "note": "darkest tenth 0.075 (Virgo's samples 0.05 to 0.09); she is the first finished role, so there is no other to stand beside"
+  },
+  "run": {
+   "how": "eye",
+   "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
+   "result": "pass",
+   "note": "approved by Virgo as a clip"
+  }
+ }
+}

@@ -120,10 +120,10 @@
  },
  {
   "role_id": "V018",
-  "source": "style-catalogue.webp row 1, place 18",
-  "status": "stand-in",
-  "sha256": "7f8c281ab1a05b58bb77cf9e5c89577af0c64a7ed9f45736960c537b84a274dd",
-  "open_points": ""
+  "source": "style-catalogue.webp row 1, place 18; sheet reference/witch/idle, run and victory.webp",
+  "status": "approved",
+  "sha256": "69c0abff6233fc792c4ff785dd1af386585599d6e53ddc66b1ecac0fe89ac376",
+  "open_points": "no staff in idle W and E; long braids; SW mirrored from SE"
  },
  {
   "role_id": "V019",

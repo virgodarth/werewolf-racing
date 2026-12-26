@@ -58,10 +58,16 @@ def webp(im: Image.Image, quality: int) -> bytes:
     return buf.getvalue()
 
 
-def pack(views: list[np.ndarray], poses: list[np.ndarray], victory: list[np.ndarray]) -> dict[str, bytes]:
-    """The files, in the best quality that fits the limits."""
+def pack(views: list[np.ndarray], poses: list[np.ndarray], victory: list[np.ndarray],
+         sheet_colour: tuple[float, float, float] = (255, 0, 255)) -> dict[str, bytes]:
+    """The files, in the best quality that fits the limits. A soft edge pixel close to the sheet's background goes to ink."""
     ims = {"run": strip(poses, 104), "se": strip(views[:1], 192), "turn": strip(views, 192),
            "victory": strip(victory, 192), "run-large": strip(poses, 256)}
+    for n, im in ims.items():
+        a = np.asarray(im).copy()
+        near = (a[..., 3] > 0) & (a[..., 3] < 250) & (np.abs(a[..., :3].astype(int) - np.array(sheet_colour, int)).max(-1) < 24)
+        a[near, :3] = a[near, :3] // 2
+        ims[n] = Image.fromarray(a, "RGBA")
     for quality in (92, 88, 84, 80, 75, 70):
         out = {n: webp(im, quality) for n, im in ims.items()}
         if sum(len(out[n]) for n in FIRST) <= MAX_FIRST and sum(map(len, out.values())) <= MAX_ROLE:
@@ -129,7 +135,7 @@ def measure(data: dict[str, bytes], sheet_colour: list[float]) -> dict:
     solid = se[se[..., 3] > 200][:, :3] / 255
     value, low = solid.max(1), solid.min(1)
     strength = np.where(value > 0, (value - low) / np.maximum(value, .01), 0)
-    bright = (value > .75) & (strength > .55)
+    bright = (value > .65) & (strength > .45)
     hue = np.asarray(Image.fromarray((solid[bright][None] * 255).astype(np.uint8)).convert("HSV"))[0, :, 0] if bright.any() else np.zeros(0)
     bins = np.bincount((hue // 21).astype(int) % 12, minlength=12) if len(hue) else np.zeros(12)
     lead = max(bins[i] + bins[(i + 1) % 12] for i in range(12)) / max(1, bins.sum())

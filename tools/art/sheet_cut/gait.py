@@ -213,6 +213,9 @@ def run_cycle(im: np.ndarray, kind: str) -> tuple[list[np.ndarray], tuple[float,
         hip = (middle[0], ground - .3 * tall)
         return [straight_alpha(waved(flat, i, k["sway"], hip, tall, True)) for i in range(POSES)], middle, {"legs": "none"}
     split, front, back = legs_of(solid, tall, k["hip"])
+    foot = [np.nonzero(m[np.flatnonzero(m.any(1))[-1] - round(tall * .06):])[1].mean() for m in (front, back)]
+    if foot[0] - foot[1] < .25 * tall:
+        raise SheetError("figure 7 is not running: its feet are too close together. One leg far forward and one far back, please")
     tops = {n: float(np.nonzero(m[split:split + 4])[1].mean()) for n, m in (("front", front), ("back", back))}
     if k.get("cloth"):
         front, back = from_cloth(im, [front, back], split, tall)
@@ -247,7 +250,8 @@ def run_cycle(im: np.ndarray, kind: str) -> tuple[list[np.ndarray], tuple[float,
         n, offset, dx, shade = limb
         i = (pose + offset) % POSES
         thigh, shin, mid, knee = art[n]
-        a, b = math.radians(k["thigh"][i] + bend / 2), math.radians(k["thigh"][i] - k["knee"][i] - bend / 2)
+        lean = k["thigh"][i] + bend / 2
+        a, b = math.radians(lean), math.radians(lean - max(0, k["knee"][i] + bend))
         hip = (own[n] + dx * tall, hip_y + dy)
         joint = (hip[0] + math.sin(a) * knee, hip[1] + math.cos(a) * knee)
         for part, angle, at, to in ((thigh, a, mid, hip), (shin, b, (mid[0], mid[1] + knee), joint)):
@@ -263,15 +267,21 @@ def run_cycle(im: np.ndarray, kind: str) -> tuple[list[np.ndarray], tuple[float,
     lowest = np.array([[low(limb, pose) for pose in range(POSES)] for limb in k["limbs"]])
     drops = ground - lowest.max(0)
     calm = np.median(drops)
-    drops = np.rint(calm + np.clip(drops - calm, -.014 * tall, .014 * tall))
+    drops = np.rint(calm + np.clip(drops - calm, -.013 * tall, .013 * tall))
     bends = np.zeros(lowest.shape)
-    for j, limb in enumerate(k["limbs"]):  # a leg too long for the calm body bends its knee until the foot is on the road
-        for pose in np.flatnonzero(lowest[j] + drops > ground + 1):
-            lo, hi = 0., 80.
-            for _ in range(7):
-                mid_ = (lo + hi) / 2
-                lo, hi = (mid_, hi) if low(limb, pose, mid_) + drops[pose] > ground else (lo, mid_)
-            bends[j, pose] = hi
+
+    def settle(j: int, pose: int, lo: float, hi: float) -> None:
+        """More knee lifts the foot, less lowers it: the bend that puts it on the road."""
+        for _ in range(7):
+            half = (lo + hi) / 2
+            lo, hi = (half, hi) if low(k["limbs"][j], pose, half) + drops[pose] > ground else (lo, half)
+        bends[j, pose] = hi
+
+    for pose in range(POSES):
+        for j in np.flatnonzero(lowest[:, pose] + drops[pose] > ground + 1):
+            settle(int(j), pose, 0, 80)
+        if (lowest[:, pose] + drops[pose]).max() < ground - 1:
+            settle(int(lowest[:, pose].argmax()), pose, -60, 0)
     # both feet leave the road just before each contact
     air = np.array([k["lift"] * tall if pose % 4 == 3 else 0 for pose in range(POSES)])
     base = np.asarray(premultiplied(body)).astype(np.float32)

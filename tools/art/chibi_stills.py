@@ -7,6 +7,10 @@ Usage:
                                       same bytes when made again and match the manifest
   chibi_stills.py --cut-catalogue     cut the 175 figures from Virgo's catalogue picture into art/work/, and draw the
                                       board that shows each beside its role's stand-in
+  chibi_stills.py --approve V001 | first-8 | 1 ...
+                                      once Virgo's words are in art-gates.md: put the cut roles in the game's folder
+  chibi_stills.py --check --approved V018 | first-8 | 1 | all
+                                      AC-FE-13: files, numbers, gate notes, manifest, index and approval
   chibi_stills.py --check-scene s1 | s1,s2 | landmarks | all
                                       AC-FE-14: sizes, kerb lines, loop seams, stone brightness, bytes and approval
   chibi_stills.py --self-test
@@ -604,16 +608,171 @@ def check_scene(groups: list[str]) -> int:
     return 1 if bad else 0
 
 
+# --- the painted characters (AC-FE-13) ------------------------------------------------------------------------------
+# tools/art/sheet_cut makes them; its numpy helpers are loaded only when needed.
+
+GATE_NOTES = REPO / "art/themes/normal/gate"
+DRAFTS = REPO / "art/work/normal-look/roles"
+FIRST_8 = ["V001", "V018", "V050", "W076", "W082", "I131", "I144", "N180"]
+# Faults of the witch that Virgo was told of before he said "Yes, use her".
+KNOWN = {"V018": {"3.1": "no staff in idle W and E", "1.3": "long braids", "4.1": "SW mirrored from SE"}}
+
+
+def batches() -> dict[str, list[str]]:
+    rest = [i for i in roles() if i not in FIRST_8]
+    return {"first-8": FIRST_8, "1": rest[:47], "2": rest[47:94], "3": rest[94:141], "4": rest[141:]}
+
+
+def chosen(text: str) -> list[str]:
+    """Roles named one by one, by batch, or all."""
+    known, ids = batches(), roles()
+    out = set()
+    for part in text.split(","):
+        if part != "all" and part not in known and part not in ids:
+            raise ValueError(f"unknown: {part}; use role ids, {', '.join(known)} or all")
+        out |= set(ids if part == "all" else known.get(part, [part]))
+    return [i for i in ids if i in out]
+
+
+def his_figure(role: str) -> Image.Image:
+    """Virgo's catalogue figure, or today's design for I141 to I160."""
+    if "I141" <= role <= "I160":
+        return Image.open(OUT / "stand-in" / f"{role}.webp")
+    cut = catalogue_cut(role, roles(), Image.open(ITEM_DOCS / "reference/style-catalogue.webp").convert("RGB"))
+    return cut.resize((CUT[0] * 4, CUT[1] * 4), Image.Resampling.LANCZOS)
+
+
+def height_of(role: str) -> int:
+    """The body's height in the 256 px cell, hat included. In the catalogue picture a standing adult is 48 px: 200 here."""
+    if "I141" <= role <= "I160":
+        rows = np.flatnonzero((np.asarray(his_figure(role).getchannel("A")) > 127).any(1))
+        return int(np.clip(rows[-1] + 1 - rows[0], 130, 228))
+    cut = np.asarray(catalogue_cut(role, roles(), Image.open(ITEM_DOCS / "reference/style-catalogue.webp").convert("RGB"))).astype(int)
+    middle = cut[:, 20:46]
+    top = int(np.argmax((np.abs(middle - middle[0].mean(0)).sum(-1) > 70).sum(1) >= 3))
+    return int(np.clip((CUT[1] - 9 - top) * 200 / 48, 130, 228))
+
+
+def sheet_files():
+    folder = str(Path(__file__).parent / "sheet_cut")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import files
+    return files
+
+
+def approved_roles() -> set[str]:
+    yes = approved(GATES.read_text(encoding="utf-8") if GATES.exists() else "", WORDS.read_text(encoding="utf-8"))
+    return {i for i in roles() if i in yes} | {i for b, members in batches().items() if b in yes for i in members}
+
+
+def digest_of(data: dict[str, bytes]) -> str:
+    return hashlib.sha256(b"".join(data[n] for n in sorted(data))).hexdigest()
+
+
+def role_row(role: str, ids: list[str], data: dict[str, bytes], notes: dict) -> dict:
+    return {"role_id": role, "source": f"{source(role, ids)}; sheet {notes['sheet']['file']}", "status": "approved",
+            "sha256": digest_of(data), "open_points": "; ".join(KNOWN.get(role, {}).values())}
+
+
+def role_problems(role: str, data: dict[str, bytes]) -> list[str]:
+    """The numbers read from the files themselves, and every point of the gate settled."""
+    files = sheet_files()
+    path = GATE_NOTES / f"{role}.json"
+    if not path.is_file():
+        return [f"{role}: no gate notes {path.name}"]
+    notes = json.loads(path.read_text(encoding="utf-8"))
+    if notes["files_sha256"] != digest_of(data):
+        return [f"{role}: its gate notes are about other files; cut and look again"]
+    try:
+        bad = files.faults(files.measure(data, notes["sheet"]["background"]))
+        for name in files.FILES:
+            files.frames(data[name], name)
+    except ValueError as e:
+        return [f"{role}: {e}"]
+    for point in files.GATE:
+        result = notes["gate"].get(point, {}).get("result")
+        if result != "pass" and not (result == "fail" and point in KNOWN.get(role, {})):
+            bad.append(f"gate {point} is {result or 'missing'}: {files.GATE[point][1]}")
+    return [f"{role}: {b}" for b in bad]
+
+
+def approve(text: str) -> int:
+    """Nothing reaches the game's folder before Virgo's words are recorded (R-005)."""
+    files, ids, wanted = sheet_files(), roles(), chosen(text)
+    if missing := [i for i in wanted if i not in approved_roles()]:
+        raise RuntimeError(f"{GATES.name} quotes no words of Virgo for {', '.join(missing)} that {WORDS.name} holds")
+    cut = {i: files.read_role(DRAFTS / i) for i in wanted}
+    if bad := [p for i, data in cut.items() for p in role_problems(i, data)]:
+        print("\n".join(bad), file=sys.stderr)
+        return 1
+    rows = {r["role_id"]: r for r in read_manifest()}
+    for i, data in cut.items():
+        for old in (OUT / i).glob("*"):
+            old.unlink()
+        files.write_role(OUT / i, data)
+        rows[i] = role_row(i, ids, data, json.loads((GATE_NOTES / f"{i}.json").read_text(encoding="utf-8")))
+    MANIFEST.write_text(json.dumps([rows[i] for i in ids], indent=1) + "\n", encoding="utf-8")
+    (OUT / "index.json").write_text(json.dumps([i for i in ids if rows[i]["status"] == "approved"]) + "\n", encoding="utf-8")
+    print(f"in the game's folder: {', '.join(wanted)}")
+    return 0
+
+
+def check_roles(wanted: list[str]) -> int:
+    files, ids, yes, bad = sheet_files(), roles(), approved_roles(), []
+    there = {d.name: d for d in sorted(OUT.iterdir()) if d.is_dir() and d.name not in ("stand-in", "scene")}
+    rows = {r["role_id"]: r for r in read_manifest()}
+    bad += [f"{i}: no files in {OUT.name}" for i in wanted if i not in there]
+    first = whole = 0
+    for i, folder in there.items():
+        if i not in ids:
+            bad.append(f"{i}: not a role")
+            continue
+        if i not in yes:
+            bad.append(f"{i}: {GATES.name} quotes no words of Virgo for it or its batch")
+        names = {f.name for f in folder.iterdir()}
+        if names != {f"{n}.webp" for n in files.FILES}:
+            bad.append(f"{i}: holds {', '.join(sorted(names))}, not exactly the five files")
+            continue
+        data = files.read_role(folder)
+        first += sum(len(data[n]) for n in files.FIRST)
+        whole += sum(map(len, data.values()))
+        if i in wanted:
+            bad += role_problems(i, data)
+        if not rows[i]["status"] == "approved" or rows[i]["sha256"] != digest_of(data):
+            bad.append(f"{i}: its manifest row differs from its files")
+        bad += [f"{i}: no {n} in review/{i}" for n in ("board.png", "run.mp4") if not (DOCS / "review" / i / n).is_file()]
+    listed = json.loads((OUT / "index.json").read_text(encoding="utf-8"))
+    if listed != [i for i in ids if i in there]:
+        bad.append("index.json does not list exactly the roles in the folder")
+    if first > files.MAX_FIRST_ALL:
+        bad.append(f"{first:,} B before a race, more than {files.MAX_FIRST_ALL:,}")
+    if whole > files.MAX_ALL:
+        bad.append(f"{whole:,} B for all roles, more than {files.MAX_ALL:,}")
+    known = [f"{i}: known fault, {why}" for i in wanted for why in KNOWN.get(i, {}).values() if i in there]
+    print("\n".join(bad) if bad else "\n".join([*known, f"OK: {len(wanted)} roles checked; {len(there)} in the folder, {first:,} B before a race, {whole:,} B in all"]))
+    return 1 if bad else 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--make-stand-ins", action="store_true")
     what.add_argument("--check-stand-ins", action="store_true")
     what.add_argument("--cut-catalogue", action="store_true")
+    what.add_argument("--approve", metavar="ROLES")
+    what.add_argument("--check", action="store_true")
     what.add_argument("--check-scene", metavar="PLACES")
     what.add_argument("--self-test", action="store_true")
+    ap.add_argument("--approved", metavar="ROLES", help="with --check")
     a = ap.parse_args(argv)
+    if a.check != bool(a.approved):
+        ap.error("--check needs --approved, and --approved needs --check")
     try:
+        if a.approve:
+            return approve(a.approve)
+        if a.check:
+            return check_roles(chosen(a.approved))
         if a.check_scene:
             return check_scene(list(SCENE) if a.check_scene == "all" else a.check_scene.split(","))
         return (self_test if a.self_test else cut_catalogue if a.cut_catalogue else
@@ -683,6 +842,10 @@ def self_test() -> int:
     assert "lightest stones" in scene_problems("road", piece("road", base=130))[0]
     assert "over the kerb" in scene_problems("s1-near", piece("s1-near", over=20))[0]
     assert "multiple of 10" in scene_problems("s1-far", piece("s1-far", w=455))[0]
+    sizes = [len(b) for b in batches().values()]
+    assert sizes == [8, 47, 47, 47, 46] and sorted(sum(batches().values(), [])) == sorted(ids)
+    assert chosen("first-8,I141")[-2:] == ["I144", "N180"] and len(chosen("all")) == 195
+    assert height_of("V050") < height_of("V001"), "a child is shorter"
     words = 'He said: "Yes, use this place"'
     assert approved('| s1 | 2027-01-02 | "Yes, use this place" |', words) == {"s1"}
     assert approved('| s1 | 2027-01-02 | "Yes, all of it" |\n| s2 | 2027-01-02 | approved |', words) == set()
