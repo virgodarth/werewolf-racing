@@ -8,8 +8,8 @@ import '../../styles/stand.css';
 /** A runner's box: centre x, feet y and side, stage px; the feet are at 0.94 of the side. `text`: x, y, w, h of its plaque's plain area. */
 export const FIGURES = [
   { place: 1, cx: 640, feetY: 352, size: 1024 / 3, text: [444, 372, 392, 140] },
-  { place: 2, cx: 272, feetY: 412, size: 256, text: [128, 432, 288, 82] },
-  { place: 3, cx: 1008, feetY: 412, size: 256, text: [864, 432, 288, 82] },
+  { place: 2, cx: 272, feetY: 412, size: 256, text: [128, 432, 288, 85] },
+  { place: 3, cx: 1008, feetY: 412, size: 256, text: [864, 432, 288, 85] },
 ] as const;
 
 /** The picture's rows to draw, in order: left step 0, right step 1, the centre with its back 2. */

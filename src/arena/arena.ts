@@ -622,7 +622,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const propLists = ['stall', 'decor', 'drum', 'nearProp'] as const;
   let shownProps: Prop[] = [];
   const drawPassAndProps = (on: boolean, ops: readonly LayerOp[], mid: LayerOp | undefined, scroll: number, stillNow: boolean, race: RaceClock) => {
-    const pass = on && suiteOn(theme, 'skyPass') && theme.suiteCut < 3 && race.elapsedMs !== null ? passAt(race.elapsedMs, race.clockSeconds, stillNow) : null;
+    const pass = on && suiteOn(theme, 'skyPass') && theme.suiteCut < 3 && race.elapsedMs !== null ? passAt(race.elapsedMs, race.clockSeconds, stillNow, race.sinceFirstFinish !== null) : null;
     for (const kind of passes) place(kind, pass?.kind === kind ? passItems(pass, race.elapsedMs!) : []);
     trace.suite.pass = pass && layers.sheet(pass.kind) ? { kind: pass.kind, x: pass.x } : null;
     const near = ops.find((o) => o.name === 'near');

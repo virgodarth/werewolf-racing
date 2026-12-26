@@ -216,6 +216,57 @@ test.describe('read', () => {
         }).map((e) => `${li.dataset.place}: ${e.textContent}`);
       }),
     );
+  /**
+   * UX-01, UX-03: the plaque's lines that touch, for each [name, role]: every line of name, role, time and label is drawn
+   * alone at its place, in its own font at the screen's size, and the number's disc as a disc; two of them must have a
+   * clear pixel between them, above and below.
+   */
+  const touching = (page: Page, cases: string[][]) =>
+    page.evaluate((all) => {
+      const g = Object.assign(document.createElement('canvas'), { width: 640, height: 260 }).getContext('2d', { willReadFrequently: true })!;
+      const out: string[] = [];
+      for (const [name, role] of all) {
+        const lis = [...document.querySelectorAll<HTMLElement>('[data-testid=podium-place]')];
+        for (const li of lis) (li.querySelector('.podium-name')!.textContent = name!), (li.querySelector('.podium-role')!.textContent = role!);
+        document.fonts.dispatchEvent(new Event('loadingdone'));
+        for (const li of lis) {
+          const box = li.getBoundingClientRect(), scale = box.width / li.offsetWidth, oy = box.top - 30;
+          const inks: { what: string; draw: () => void }[] = [];
+          for (const e of li.querySelectorAll<HTMLElement>('p, span')) {
+            const css = getComputedStyle(e);
+            if (e.classList.contains('podium-no')) {
+              const r = e.getBoundingClientRect();
+              inks.push({ what: 'number', draw: () => (g.beginPath(), g.arc(r.x + r.width / 2 - box.left, r.y + r.height / 2 - oy, r.width / 2, 0, 7), g.fill()) });
+              continue;
+            }
+            const text = e.firstChild as Text, lines: { s: string; x: number; y: number }[] = [];
+            for (let i = 0; i < text.length; i++) {
+              const range = document.createRange();
+              range.setStart(text, i), range.setEnd(text, i + 1);
+              const r = range.getClientRects()[0];
+              if (!r) continue;
+              if (!lines.length || r.top > lines[lines.length - 1]!.y + 2) lines.push({ s: '', x: r.left, y: r.top });
+              lines[lines.length - 1]!.s += text.data[i];
+            }
+            const font = `${css.fontWeight} ${parseFloat(css.fontSize) * scale}px ${css.fontFamily}`;
+            lines.forEach((l, i) => inks.push({ what: `${e.className || 'label'} ${i + 1}`, draw: () => ((g.font = font), g.fillText(l.s, l.x - box.left, l.y - oy + g.measureText('x').fontBoundingBoxAscent)) }));
+          }
+          const masks = inks.map((k) => {
+            g.clearRect(0, 0, 640, 260);
+            k.draw();
+            const d = g.getImageData(0, 0, 640, 260).data;
+            return Uint8Array.from({ length: 640 * 260 }, (_, i) => (d[i * 4 + 3]! > 96 ? 1 : 0));
+          });
+          masks.forEach((a, i) => {
+            if (!a.includes(1)) out.push(`${inks[i]!.what} draws nothing`);
+            masks.slice(i + 1).forEach((b, j) => {
+              if (a.some((v, p) => v && (b[p] || b[p + 640] || b[p - 640]))) out.push(`${li.dataset.place} ${name} / ${role}: ${inks[i]!.what} and ${inks[i + 1 + j]!.what}`);
+            });
+          });
+        }
+      }
+      return out;
+    }, cases);
   const roster = JSON.parse(readFileSync('src/engine/__fixtures__/role-roster-195.json', 'utf8')) as { roles: { name_vi: string; name_en: string }[] };
   // CR-01, CR-04: 15 to 40 characters with wide letters, and every role name, on each stand in the page's own fonts
   const WIDE = ['Nguyễn Thị Hồng Nhung', 'NGUYỄN THỊ MINH HƯƠNG', 'Nguyễn Thị Mỹ Phượng'];
@@ -252,6 +303,12 @@ test.describe('read', () => {
         }, cases);
         expect(bad.slice(0, 20), `${bad.length} of ${cases.length} cases`).toEqual([]);
         expect(await lowContrast(page, '[data-screen=podium]'), 'the longest name in capitals').toEqual([]);
+        // marks above and below, on one line and on two
+        const marked = ['Nguyễn Thị Phượng', 'Vượng An3', 'Quang Ngọc', 'Đặng Quỳnh Nghị', 'ĐẶNG QUỐC VƯỢNG', 'Ngọ Gypsy', LONG_NAME, full, 'Phượng Thị Nguyễn Ngọc Quỵnh Thị Ngọc Hậ', 'QUÝ NGỌ ĐỖ THỊ MỸ HẠNH ẤU ỄNH QUỲNH NHẬT'];
+        const high = ['Kẻ Sống Sót', widest, ...roster.roles.map((r) => r.name_vi).filter((r) => /[ẤẨẢÁÀẠẮ]/.test(r))]; // the roles with a mark over a capital
+        expect(high.length).toBeGreaterThan(10);
+        const met = await touching(page, marked.flatMap((n) => high.map((r) => [n, r])));
+        expect(met.slice(0, 20), `${met.length} touch`).toEqual([]);
       });
     });
 
