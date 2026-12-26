@@ -18,6 +18,7 @@ import { spriteFor } from './placeholder';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, Residency, wantedStrips, type TextureHost } from './residency';
 import { nightTrack, SkyTint, tintTarget, wash, FULL, type Wash } from './sky';
+import { burstFrame, finaleAt, FRAMES as SHEET_FRAMES, GLOW_FRAME, glowAlpha, paintSheet, pieceFrame, raceBursts, SHEET } from './sky-show';
 import { finishLook, planScenery, TrackScroll, SCENERY_TEXTURE_BYTES, type FinishLook } from './scenery';
 import { AREA, BAND_Y, COLOR, drawScenery, elapsedOf, H, LANDSCAPE_SQUASH, W, type StageBox, type TrackInk } from './scenery-draw';
 import { normalTheme, suiteOn, type Theme } from '../styles/themes';
@@ -529,10 +530,55 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     for (; i < pool.length; i++) pool[i]!.setVisible(false);
   };
+  // WI-20261224-01: bursts, finale pieces and lantern glows, stamped from one sheet painted at the theme's first frame.
+  const STAMP_DEPTH = { bursts: -8.3, glow: -6.95, pieces: 0.5 } as const;
+  const stamps = new Map<keyof typeof STAMP_DEPTH, Phaser.GameObjects.Image[]>();
+  const sheetOf = (): string => {
+    const key = `suite-${theme.id}`;
+    if (!scene.textures.exists(key)) {
+      const c = Object.assign(document.createElement('canvas'), { width: SHEET.w, height: SHEET.h });
+      paintSheet(c.getContext('2d') as CanvasRenderingContext2D, theme);
+      const t = scene.textures.addCanvas(key, c)!;
+      SHEET_FRAMES.forEach((f, i) => t.add(i, 0, f.x, f.y, f.w, f.h));
+      for (const [kind, n] of [['bursts', 8], ['glow', 30], ['pieces', 96]] as const) {
+        const pool = stamps.get(kind) ?? [];
+        stamps.set(kind, pool);
+        while (pool.length < n) pool.push(scene.add.image(0, 0, key, 0).setDepth(STAMP_DEPTH[kind]).setVisible(false));
+      }
+    }
+    return key;
+  };
+  const stamp = (kind: keyof typeof STAMP_DEPTH, i: number, frame: number, x: number, y: number, alpha: number) =>
+    void stamps.get(kind)![i]?.setFrame(frame).setPosition(Math.round(x), Math.round(y)).setAlpha(alpha).setVisible(true);
+  const unstamp = (kind: keyof typeof STAMP_DEPTH, from: number) => {
+    const pool = stamps.get(kind);
+    for (let i = from; pool && i < pool.length; i++) pool[i]!.setVisible(false);
+  };
+  /** FR-312 to FR-314: the suite's fireworks over image layers, the finale's pieces everywhere; `lamps`: the lanterns drawn. */
+  const drawShow = (view: View, scroll: number, phaseMs: number, stillShow: boolean, race: RaceClock, finishX: number, lamps: readonly { x: number; y: number }[]) => {
+    if (theme.suite) sheetOf();
+    // Verification's still and the screens after it have no finale: a skip or a quick finish cuts it
+    const since = suiteOn(theme, 'finale') && theme.suite && still === null && !LABEL_GONE.has(flow) ? race.sinceFirstFinish : null;
+    const finale = since === null ? null : finaleAt(since, stillShow, finishX, theme.suiteCut);
+    const bursts = !layeredView ? [] : finale ? finale.bursts : theme.suite && suiteOn(theme, 'fireworksAll') && (sky.dusk >= 0.1 || sky.night > 0) ? raceBursts(view, scroll, phaseMs, stillShow, theme) : [];
+    bursts.forEach((b, i) => stamp('bursts', i, burstFrame(b), b.x, b.y, b.alpha));
+    unstamp('bursts', bursts.length);
+    let n = 0;
+    // none over the top bar
+    for (const p of finale?.pieces ?? []) if (p.y > 56) stamp('pieces', n++, pieceFrame(p.kind), p.x, p.y, finale!.alpha);
+    unstamp('pieces', n);
+    const glow = tinted ? glowAlpha(sky.dusk, nightW()) : 0;
+    if (glow > 0) lamps.forEach((l, i) => stamp('glow', i, GLOW_FRAME, l.x, l.y + 10, glow));
+    unstamp('glow', glow > 0 ? lamps.length : 0);
+    trace.suite.bursts = bursts.length;
+    trace.suite.finaleMs = finale ? since : null;
+    return finale !== null;
+  };
   // FR-285, A-764: in the last setting, the dusk tint over the far sky (under the sun) and the fireworks between the far
   // sky and the far roofs; off on the Normal-scenery fallback (partsFor) and at cut step 10.
   let skyG: { dusk: Phaser.GameObjects.Graphics; bursts: Phaser.GameObjects.Graphics } | null = null;
-  const drawSky = (view: View | null, phaseMs: number, still: boolean, scroll: number) => {
+  /** `old`: whether the last setting's own bursts show (the suite's replace them). */
+  const drawSky = (view: View | null, phaseMs: number, still: boolean, scroll: number, old: boolean) => {
     if (!view) return void (skyG?.dusk.clear(), skyG?.bursts.clear());
     skyG ??= { dusk: scene.add.graphics().setDepth(-9.5), bursts: scene.add.graphics().setDepth(-8.3) };
     const { dusk: d, bursts: g } = skyG;
@@ -544,7 +590,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       const { top, bottom } = BANDS.far; // strongest at the far sky's top
       for (let y = top; y < bottom; y += 4) d.fillStyle(hex(o.dusk), rose.top + ((rose.bottom - rose.top) * (y - top)) / (bottom - top)).fillRect(0, y, W, Math.min(4, bottom - y));
     }
-    const shown = fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll); // the colours journey-contrast.test.ts checks
+    const shown = old ? fireworks(view, phaseMs, still, theme.cutStep, o.burst, scroll) : []; // the colours journey-contrast.test.ts checks
     trace.market.fireworks = shown.length; // AC-FE-46: the flash scan fails when none is drawn
     for (const b of shown) {
       const n = b.stage === 'ring' ? 2 : 3;
@@ -587,7 +633,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     // still behind the track, the bridge's chips and the runners (0 and up)
     place('lion', lion ? [{ x: lionX, y: LION.feetY, k: 0, frame: lion.frame }] : [], layeredView ? DEPTH.lion : LION_FALLBACK_DEPTH);
     trace.market = { lion: lion ? { x: lionX, frame: lion.frame } : null, burstFiredAtMs: burstClock.firedAt, still, fireworks: 0 };
-    drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll);
+    const finale = drawShow(view, scroll, phaseMs, still, race, finishX, on ? f.lanterns : []);
+    drawSky(on && parts.fireworks ? view : null, phaseMs, still, scroll, !finale && !suiteOn(theme, 'fireworksAll'));
+    trace.market.fireworks += trace.suite.bursts;
     if (!f || !theme.ornament) {
       dots?.clear();
       return;
@@ -603,7 +651,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     dots.fillStyle(gold);
     for (const s of f.sparkles) dots.fillRect(s.x, s.y, 2, 2);
     // FR-279: the finish burst, below the sprites and tags; lì xì 6 x 8 in red with a gold band (4 x 8 while flipped)
-    const burst = parts.finishBurst && race.sinceFirstFinish !== null ? burstAt(race.sinceFirstFinish, still, finishX) : null;
+    const burst = parts.finishBurst && !suiteOn(theme, 'finale') && race.sinceFirstFinish !== null ? burstAt(race.sinceFirstFinish, still, finishX) : null;
     const red = hex(theme.ornament.red);
     for (const b of burst ?? []) {
       if (!b.lixi) {
@@ -687,7 +735,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     prevState = state;
     prevSeed = snap.seed;
 
-    const fin = finish.frame(state, now);
+    // FR-319: a race that ends with time left and runners still out was skipped (Xem kết quả)
+    const skipped = snap.remainingMs > 0 && snap.finishedCount < snap.participants.length;
+    const fin = finish.frame(state, now, suiteOn(theme, 'finale') ? burstClock.firedAt : null, skipped);
     trace.finishedAt = fin.finishedAt;
     if (fin.finishShown) {
       trace.finishShownAt.push(now);

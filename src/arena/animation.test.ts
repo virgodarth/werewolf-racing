@@ -217,4 +217,28 @@ describe('finish moment (AC-FE-12 b, c, d)', () => {
     f.frame('FINISHED', 20000);
     expect(f.frame('FINISHED', 21500).finishShown).toBe(true);
   });
+
+  it('WI-20261224-01 AC-FE-05: waits for a running finale; a skip, a clock-decided race and the next race do not', () => {
+    /** Ms from FINISHED to the end of the wait, at 60 frames a second. */
+    const wait = (f: FinishDirector, finaleAt: number | null, skipped = false) => {
+      for (let t = 0; t < 9000; t += 1000 / 60) if (f.frame('FINISHED', 50_000 + t, finaleAt, skipped).finishShown) return t;
+      return null;
+    };
+    const f = new FinishDirector();
+    const race = (finaleAt: number | null, skipped = false) => {
+      f.frame('RACING', 1000, finaleAt);
+      const got = wait(f, finaleAt, skipped);
+      expect(f.frame('WINNER_CELEBRATION', 60_000, finaleAt, skipped).finishShown).toBe(false);
+      return got;
+    };
+    for (const [finaleAt, want] of [[50_000, 4000], [49_900, 3900], [49_000, 3000], [47_500, 1500], [45_000, 1500], [null, 1500], [50_000, 4000]] as const) {
+      expect(Math.abs(race(finaleAt)! - want), `finale at ${finaleAt}`).toBeLessThan(20);
+    }
+    expect(Math.abs(race(49_900, true)! - 1500)).toBeLessThan(20);
+    // one frame may pass before the arena knows that a finale began with FINISHED itself
+    f.frame('RACING', 1000);
+    expect(f.frame('FINISHED', 2000, null).finishShown).toBe(false);
+    expect(f.frame('FINISHED', 5900, 2000).finishShown).toBe(false);
+    expect(f.frame('FINISHED', 6000, 2000).finishShown).toBe(true);
+  });
 });

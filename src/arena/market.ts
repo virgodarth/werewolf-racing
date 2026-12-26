@@ -247,6 +247,9 @@ export const FW_KEEP_OUT = [
   { x0: 491, y0: 52, x1: 789, y1: 116 },
   { x0: 1053, y0: 56, x1: 1269, y1: 300 },
 ] as const;
+/** Whether a circle comes within 8 px of one of those boxes. */
+export const keptOut = (x: number, y: number, r: number): boolean =>
+  FW_KEEP_OUT.some((b) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r + FW.gap);
 export interface Firework {
   x: number;
   y: number;
@@ -272,8 +275,7 @@ export function fireworks(view: View, phaseMs: number, still: boolean, cutStep: 
     const x = far + FW.cell / 2 + k * FW.cell;
     const r = FW.rMin + (h % (FW.rMax - FW.rMin + 1));
     const y = FW.top + r + ((h >>> 5) % (FW.roofline - FW.top - 2 * r + 1));
-    const near = (b: (typeof FW_KEEP_OUT)[number]) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) < r + FW.gap;
-    if (FW_KEEP_OUT.some(near)) continue;
+    if (keptOut(x, y, r)) continue;
     const t = mod(phaseMs + ((h >>> 11) % FW.cycle), FW.cycle);
     const stage = still ? 'open' : t < FW.ring ? 'ring' : t < FW.open ? 'open' : t < FW.fade ? 'fade' : null;
     if (stage) out.push({ x, y, r, colour: colours[(h >>> 3) % 4]!, stage });
