@@ -12,7 +12,7 @@ const SPARE = 0.03;
 export const PAN_MS = 400;
 export const SPAN_EASE_MS = 600;
 /** The span's time constant: three of them make the 600 ms ease (about 95% of a step). */
-const SPAN_TAU_MS = SPAN_EASE_MS / 3;
+export const SPAN_TAU_MS = SPAN_EASE_MS / 3;
 /** Within this track share of the target the span settles on it. */
 const SPAN_SNAP = 0.0005;
 
@@ -37,14 +37,17 @@ export const courseK = (clockSeconds: number): number => 180 / clockSeconds;
 export const stretchTightens = (flowIsFinalStretch: boolean, leaderPos: number): boolean =>
   flowIsFinalStretch && (leaderPos > 1 ? 1 : leaderPos) >= 0.85;
 
-/** FR-241: span = max(MIN × k, min(fit × min(1, k), MAX × k)); at k = 1 the version 5 rule. */
-export function viewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }, k = 1): View {
+/**
+ * FR-241: span = max(MIN × k, min(fit × min(1, k), MAX × k)); at k = 1 the version 5 rule. `at`: the followed runner's
+ * share of the width (road.ts moves it).
+ */
+export function viewTarget(input: { followedPos: number; candidatePositions: readonly number[]; finalStretch: boolean }, k = 1, at = FOLLOW_AT): View {
   // Row 39 (Virgo, 2026-12-11, "Follow to the line"): follow the runner until it reaches the line, then hold there.
   const center = input.followedPos > 1 ? 1 : input.followedPos;
   let fit = 0;
   for (const p of input.candidatePositions) {
     const q = p > 1 ? 1 : p; // displayed distance is capped at the finish (A-195)
-    const need = q < center ? (center - q) / (FOLLOW_AT - SPARE) : (q - center) / (1 - FOLLOW_AT - SPARE);
+    const need = q < center ? (center - q) / (at - SPARE) : (q - center) / (1 - at - SPARE);
     if (need > fit) fit = need;
   }
   const min = (input.finalStretch ? MIN_SPAN_FINAL : MIN_SPAN) * k;
@@ -64,7 +67,7 @@ export function worldAt(x: number, view: View, areaX0: number, areaW: number): n
   return view.center + ((x - areaX0) / areaW - FOLLOW_AT) * view.span;
 }
 
-const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
+export const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 /** The eased camera: steps toward the frame's target view with wall-clock dt. */
 export class CameraView {

@@ -3,7 +3,7 @@
 // specs see a theme folder at work before FE/art's sets are merged. Throttle: 50 Mbps down, 20 Mbps up, 20 ms (G-03).
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { app, dealButton, evidence, fillSetup, names, openApp, stateIs } from './app-helpers';
+import { app, dealButton, evidence, fillSetup, lookOff, names, openApp, stateIs } from './app-helpers';
 
 const LISTED = ['V001', 'V002'];
 const STRIP = /\/art\/(sprites|themes\/[^/]+)\/([A-Z0-9]+)\/(idle|run|victory|defeat)\.webp$/;
@@ -54,7 +54,7 @@ test('AC-FE-03 f: a fresh load draws Christmas (the list default); a pick of Nor
 test('AC-FE-03 d: after Christmas, a pick of Normal requests only art/sprites strips, ≤ 780, ready within 10 s at 50 Mbps', async ({ page }) => {
   test.setTimeout(120_000);
   await themeFolder(page);
-  await openApp(page, { today: '2026-12-20' });
+  await openApp(page, { today: '2026-12-20', query: lookOff() });
   await expect(app(page)).toHaveAttribute('data-strips-ready', 'christmas', { timeout: 60_000 });
   await throttle(page);
   const seen = strips(page);

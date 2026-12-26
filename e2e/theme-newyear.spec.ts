@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
+import { evidence, flowIs, LONG_NAME, lookOff, names, openApp, raceToPodium, setLang, skipWhenOffered, toLineButton, toReady, toReveal } from './app-helpers';
 import { waitFrames } from './helpers';
 import { captureView, distinctColours, openScene, sha256 } from './scene-hash';
 import { png, routeLayers, routeRoleIndex, sceneryDrawn, sourceText } from './layer-fixture';
@@ -573,7 +573,7 @@ test.describe('banner-place', () => {
   for (const [theme, day] of [['newyear', '2027-01-10'], ['normal', '2027-02-21']] as const) {
     test(`banner-place: ${theme}: the lead-change banner's place, in a race and in the final stretch`, async ({ page }) => {
       test.setTimeout(90_000);
-      await openApp(page, { today: day, query: '?seed=3' });
+      await openApp(page, { today: day, query: theme === 'normal' ? lookOff('?seed=3') : '?seed=3' });
       await toReady(page, names(8), 30);
       await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
       await expect(page.locator('.ar-banner')).toBeVisible({ timeout: 20_000 });
@@ -647,7 +647,7 @@ test.describe('race-ui', () => {
 
   test('race-ui: under Normal the panel is as shipped (stacked, no border, no animation)', async ({ page }) => {
     test.setTimeout(90_000);
-    await openApp(page, { today: '2027-02-21', query: '?seed=3' });
+    await openApp(page, { today: '2027-02-21', query: lookOff('?seed=3') });
     await toReady(page, names(8), 30);
     await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
     await flowIs(page, 'FinalStretch', 40_000);
@@ -680,7 +680,7 @@ test.describe('race-ui', () => {
     test(`race-ui: ${theme}: the lead-change banner and the Top 10 (gold border, blossom corners under New Year; as shipped under Normal)`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize({ width: 1920, height: 1080 });
-      await openApp(page, { today: day, query: '?seed=3' });
+      await openApp(page, { today: day, query: theme === 'normal' ? lookOff('?seed=3') : '?seed=3' });
       await toReady(page, names(12), 30);
       await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
       await expect(page.locator('.ar-banner')).toBeVisible({ timeout: 20_000 });
@@ -1225,7 +1225,7 @@ for (const [theme, today] of [['normal', '2027-02-21'], ['christmas', '2026-12-2
   test(`unchanged: under ${theme} no still toggle and no bg/, anim/ or celebrate request from load to the race`, async ({ page }) => {
     const asked: string[] = [];
     page.on('request', (r) => asked.push(new URL(r.url()).pathname));
-    await openApp(page, { today, query: '?seed=3' });
+    await openApp(page, { today, query: theme === 'normal' ? lookOff('?seed=3') : '?seed=3' });
     await toReady(page, names(8), 30);
     await expect(page.getByTestId('arena-root')).toHaveAttribute('data-scene-theme', theme);
     await page.getByRole('button', { name: /^(Bắt đầu đua|Start the race)$/ }).click();
@@ -1252,7 +1252,7 @@ test.describe('loads', () => {
 
   test('loads: a pick of New Year asks at most 780 strips plus 4 per fallback role and every bg/ and anim/ file within 10 s; a pick of Normal then asks only art/sprites', async ({ page }) => {
     test.setTimeout(120_000);
-    await openApp(page, { today: '2027-02-21' });
+    await openApp(page, { today: '2027-02-21', query: lookOff() });
     await expect(page.locator('#app')).toHaveAttribute('data-strips-ready', 'normal', { timeout: 60_000 });
     await ready(page);
     const strips: string[] = [];

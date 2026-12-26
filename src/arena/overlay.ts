@@ -6,9 +6,10 @@ import { findRunners } from './find';
 import { followParts } from './follow-status';
 import { barLabelLefts, barName, type ProgressPlan } from './progress';
 import type { Setting } from './journey';
-import { failedRoles, placeholderUrl, spriteUrl } from './assets';
+import { failedRoles, isStill, placeholderUrl, spriteUrl } from './assets';
 import { LOW_DROP, MARKERS_TOP, type StageBox } from './scenery-draw';
 import { nyMark } from './layers';
+import { ROAD_BAR } from './road-scene';
 import { isLoweredTrack } from './draw';
 import { roleCoverage, RoleLineHold, roleText, TAG_CAP, TagRule, tagText, type PlacedTag, type TagKind } from './tags';
 import { fill, type ArenaStrings, type Lang } from './strings';
@@ -51,7 +52,7 @@ export const TAG_H_TWO = 41 / 1.5;
 export interface OverlayFrame {
   board: BoardRows;
   tags: readonly PlacedTag[];
-  markers: readonly { pct: number; x: number }[];
+  markers: readonly { pct: number; x: number; y?: number }[];
   /** FR-94: the arches' banner boards in view, where their chips hang. */
   arches: readonly { kind: 'start' | 'finish'; x: number; y: number }[];
   /** WI-20261223-01 FR-193: the track banners in view, where their greeting chips hang. */
@@ -231,6 +232,7 @@ export class Overlay {
   private options: number[] = [];
   private active = 0;
   private enabled = false;
+  private road = false;
 
   constructor(
     parent: HTMLElement,
@@ -410,6 +412,7 @@ export class Overlay {
         const roleId = snap?.participants[lane]?.roleId ?? '';
         const sprite = el('span', 'ar-find-sprite');
         sprite.style.backgroundImage = `url("${failedRoles.has(roleId) || !roleId ? placeholderUrl('idle') : spriteUrl(roleId, 'idle')}")`;
+        sprite.classList.toggle('still', !!roleId && isStill(roleId));
         sprite.setAttribute('aria-hidden', 'true');
         const name = el('span', 'ar-find-name', 'find-result-name');
         name.lang = 'vi';
@@ -517,11 +520,20 @@ export class Overlay {
     const key = `${this.shown.pct}|${this.shown.pin}`;
     if (key === this.shown.labels) return;
     this.shown.labels = key;
+    if (this.road) return this.placeRoadLabels(p);
     const lead = p.leader && p.leaderPct !== null && !this.leaderPct.hidden ? BAR_X + p.leader.at * BAR_W : null;
     const pin = p.followed && !this.pinLabel.hidden ? BAR_X + p.followed.at * BAR_W : null;
     const at = barLabelLefts({ x0: BAR_X, x1: BAR_X + BAR_W, leaderX: lead, leaderW: lead === null ? 0 : this.labelWidth(this.leaderPct), pinX: pin, pinW: pin === null ? 0 : this.labelWidth(this.pinLabel) });
     if (at.leader !== null) this.leaderPct.style.left = `${at.leader}px`;
     if (at.pin !== null) this.pinLabel.style.left = `${at.pin}px`;
+  }
+
+  /** FR-370: the percent over the skull and the followed runner's triangle under the bar, each centred on its place; an end's name gives way to a triangle within 80 px. */
+  private placeRoadLabels(p: ProgressPlan): void {
+    const { x: x0, w } = ROAD_BAR;
+    const pin = p.followed ? x0 + p.followed.at * w : null;
+    for (const [e, at] of [[this.leaderPct, p.leader ? x0 + p.leader.at * w : null], [this.pinLabel, pin]] as const) if (at !== null) e.style.left = `${at - this.labelWidth(e) / 2}px`;
+    [x0, x0 + w].forEach((end, i) => ((this.ends.children[i] as HTMLElement).style.visibility = pin !== null && Math.abs(pin - end) <= 80 ? 'hidden' : ''));
   }
 
   private applyStatic(): void {
@@ -539,6 +551,7 @@ export class Overlay {
     this.archEls.finish.textContent = s.arch_finish;
     for (const g of Object.values(this.greetEls)) g.textContent = this.greeting?.[this.lang] ?? '';
     this.findLabel.textContent = s.find_label;
+    this.findInput.placeholder = this.road ? s.find_label : '';
     this.follow.textContent = s.follow;
   }
 
@@ -623,6 +636,7 @@ export class Overlay {
       this.banner.lang = this.lang;
       this.leadLive.textContent = text;
       this.banner.hidden = false;
+      if (this.road) fitBox(this.banner);
       nyMark('banner'); // FE-code-3-05: laid against long tasks by the perf spec
       this.bannerUntil = frame.now + 3000;
     } else if (!this.banner.hidden && (frame.now >= this.bannerUntil || snap.state !== 'RACING' || snap.winner)) {
@@ -715,6 +729,17 @@ export class Overlay {
     this.tagParts.set(t, parts);
   }
 
+  /** WI-20261225-03 FR-370 to FR-372: the slanted road's HUD: no runner number on a tag or over the bar (screen readers still hear it). */
+  setRoad(on: boolean): void {
+    this.road = on;
+    this.tagWidth.clear();
+    // the two labels the design leaves out stay for screen readers; the find field shows its own while empty
+    for (const e of [this.clockLabel, this.findLabel]) e.classList.toggle('ar-sr-only', on);
+    if (!on) this.banner.style.fontSize = '';
+    this.labelWidths.clear();
+    this.setStrings(this.strings, this.lang);
+  }
+
   /** What a tag shows: the runner number (lane + 1, display only, FR-101) and the icons on key tags only. */
   tagContent(snap: Snapshot, lane: number, kind: TagKind, small: boolean, withRole = false): TagContent {
     const s = this.strings;
@@ -725,7 +750,7 @@ export class Overlay {
     // FR-114, A-420: the registry role the arena already holds, by the snapshot's roleId, in the UI language
     const r = withRole && !small ? this.roles.get(snap.participants[lane]?.roleId ?? '') : undefined;
     const role = r ? roleText(this.lang === 'vi' ? r.name_vi : r.name_en) : '';
-    return { kind, small, num: kind === 'plain' ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr, role };
+    return { kind, small, num: kind === 'plain' || this.road ? '' : String(n), name: tagText(snap.participants[lane]?.name ?? ''), sr, role };
   }
 
   private fillTag(t: HTMLElement, c: TagContent): void {
@@ -871,8 +896,8 @@ export class Overlay {
   }
 
   /** Distance labels for the markers every 10% (A-182). */
-  private renderMarkers(markers: readonly { pct: number; x: number }[]): void {
-    const top = `${MARKERS_TOP + (isLoweredTrack() ? LOW_DROP : 0)}px`;
+  private renderMarkers(markers: OverlayFrame['markers']): void {
+    const top = `${this.road ? 0 : MARKERS_TOP + (isLoweredTrack() ? LOW_DROP : 0)}px`;
     if (this.markerLayer.style.top !== top) this.markerLayer.style.top = top;
     this.markerEls.forEach((m, i) => {
       const k = markers[i];
@@ -890,7 +915,8 @@ export class Overlay {
       }
       if (bridge) m.dataset.testid = 'landmark-chip';
       else delete m.dataset.testid;
-      m.style.transform = bridge ? `translate(${Math.round(k.x)}px, 0) translateX(-50%)` : `translate(${Math.round(k.x + 4)}px, 0)`;
+      if (k.y !== undefined) m.style.transform = `translate(${Math.round(k.x)}px, ${Math.round(k.y)}px) translateX(-50%)`;
+      else m.style.transform = bridge ? `translate(${Math.round(k.x)}px, 0) translateX(-50%)` : `translate(${Math.round(k.x + 4)}px, 0)`;
     });
   }
 
@@ -902,7 +928,7 @@ export class Overlay {
       this.leaderPct.hidden = pct === '';
       if (p.leader && p.leaderPct !== null) {
         // "[crown] {n} · {p}%", or "[crown][triangle] {n} · {p}%" for the combined runner (FR-102); the class keys the width cache
-        this.leaderText.textContent = fill(this.strings.leader_label, { n: p.leader.lane + 1, p: p.leaderPct });
+        this.leaderText.textContent = this.road ? `${p.leaderPct}%` : fill(this.strings.leader_label, { n: p.leader.lane + 1, p: p.leaderPct });
         this.leaderTri.style.display = p.combined ? '' : 'none';
         this.leaderPct.classList.toggle('both', p.combined);
       }
@@ -920,6 +946,14 @@ export class Overlay {
 
   destroy(): void {
     this.root.remove();
+  }
+}
+
+/** WI-20261225-03: 16 px on one line or 15 px on two, smaller only for a name of 40 wide letters; the whole text always shows. */
+function fitBox(e: HTMLElement): void {
+  for (let px = 16; px >= 9; px--) {
+    e.style.fontSize = `${px}px`;
+    if (e.scrollHeight <= e.clientHeight) return;
   }
 }
 

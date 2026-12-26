@@ -167,6 +167,10 @@ export interface TagInput {
   avoid?: readonly Box[];
   /** WI-20261223-02 FR-301: the nudge, hide and hold rule (only a theme with ornaments has it); without it a crowded tag hides, as shipped. */
   rule?: TagRule;
+  /** WI-20261225-03 FR-372 (the race picture): every tag centred above the head, with no pointer. */
+  above?: boolean;
+  /** WI-20261225-03: the lane drawn in front of everyone, whose figure no other tag may lie over. */
+  front?: number | null;
 }
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
@@ -184,15 +188,17 @@ interface Spot {
  * Behind (left of) the figure at 55% of its height; above the head if that leaves the area; inside the area. A key
  * tag's pointer adds 8 px at 1080p to the side that faces the figure: the width behind, the height above (FR-111).
  */
-function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean): Spot {
-  const p = ptr ? TAG_POINTER : 0;
+function place(f: TagFigure, w: number, h: number, area: Box, ptr: boolean, above = false): Spot {
+  // with no room above it goes beside the figure, not over its face
+  if (above && f.box.y0 - GAP - h >= area.y0) return { x: clamp((f.box.x0 + f.box.x1 - w) / 2, area.x0, area.x1 - w), y: Math.min(f.box.y0 - GAP - h, area.y1 - h), w, h, pointer: null };
+  const p = ptr && !above ? TAG_POINTER : 0;
   const figH = f.box.y1 - f.box.y0;
   // RV-UX-Sb-01: a figure at or past the right edge keeps its tag inside the area
   const behindX = Math.min(f.box.x0 - GAP - (w + p), area.x1 - (w + p));
-  if (behindX >= area.x0) return { x: behindX, y: clamp(f.box.y1 - figH * AT_HEIGHT - h / 2, area.y0, area.y1 - h), w: w + p, h, pointer: ptr ? 'right' : null };
+  if (behindX >= area.x0) return { x: behindX, y: clamp(f.box.y1 - figH * AT_HEIGHT - h / 2, area.y0, area.y1 - h), w: w + p, h, pointer: p ? 'right' : null };
   // above the head, its right end no further forward than the figure's front
   const x = clamp(f.box.x1 - w, area.x0, area.x1 - w);
-  return { x, y: clamp(f.box.y0 - GAP - (h + p), area.y0, area.y1 - (h + p)), w, h: h + p, pointer: ptr ? 'down' : null };
+  return { x, y: clamp(f.box.y0 - GAP - (h + p), area.y0, area.y1 - (h + p)), w, h: h + p, pointer: p ? 'down' : null };
 }
 
 /** FR-301: a plain tag under the rule: the shipped sizes in turn (role line, name, small) at the rule's offset. */
@@ -224,9 +230,9 @@ function ruled(f: TagFigure, lane: number, role: boolean, input: TagInput, shown
 
 export function layoutTags(input: TagInput): PlacedTag[] {
   const { leader, followed, area } = input;
-  const avoid = input.avoid ?? [];
-  const covered = (b: Box) => avoid.find((a) => hit(a, b));
   const byLane = new Map(input.figures.map((f) => [f.lane, f]));
+  const front = byLane.get(input.front ?? -1);
+  const avoid = [...(input.avoid ?? []), ...(front ? [front.box] : [])];
   const walk: number[] = [];
   for (const l of [followed, leader, ...input.order]) if (l !== null && byLane.has(l) && !walk.includes(l)) walk.push(l);
   const shown: Box[] = [];
@@ -234,6 +240,7 @@ export function layoutTags(input: TagInput): PlacedTag[] {
   let followedTag: Box | null = null;
   for (const lane of walk.slice(0, TAG_CAP)) {
     const f = byLane.get(lane) as TagFigure;
+    const covered = (b: Box) => avoid.find((a) => hit(a, b) && !(lane === front?.lane && a === front.box));
     const kind: TagKind = lane === leader ? (lane === followed ? 'both' : 'leader') : lane === followed ? 'followed' : 'plain';
     const always = kind !== 'plain';
     let small = false;
@@ -245,7 +252,7 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       continue;
     }
     const full = input.size(lane, false, role);
-    let spot = place(f, full.w, full.h, area, always);
+    let spot = place(f, full.w, full.h, area, always, input.above);
     let { x, y, w, h } = spot;
     let box = { x0: x, y0: y, x1: x + w, y1: y + h };
     const under = covered(box);
@@ -273,14 +280,14 @@ export function layoutTags(input: TagInput): PlacedTag[] {
       // FR-116: a crowded plain tag first drops its role line
       role = false;
       const one = input.size(lane, false, false);
-      spot = place(f, one.w, one.h, area, false);
+      spot = place(f, one.w, one.h, area, false, input.above);
       ({ x, y, w, h } = spot);
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
     }
     if (!always && (shown.some((s) => hit(s, box)) || covered(box))) {
       // row 36: where crowded, try the small size before hiding
       const sm = input.size(lane, true, false);
-      spot = place(f, sm.w, sm.h, area, false);
+      spot = place(f, sm.w, sm.h, area, false, input.above);
       ({ x, y, w, h } = spot);
       box = { x0: x, y0: y, x1: x + w, y1: y + h };
       small = true;

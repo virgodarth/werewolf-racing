@@ -100,6 +100,16 @@ export interface PartSwitches {
 export type WordKey = 'setup_title' | 'deal' | 'podium' | 'race_again' | 'new_race';
 export type Wording = Record<'en' | 'vi', Record<WordKey, string>>;
 
+/** WI-20261225-03 (design spec "Tokens"): what the slanted road needs besides its geometry (road.ts). */
+export interface RoadLook {
+  /** The folder of the scene pieces (road-scene.ts). */
+  scene: string;
+  /** The plain road, drawn where a piece is missing, and the posts, shadows and ring edges. */
+  colors: { sky: string; grass: string; stone: string; kerb: string; line: string; ink: string };
+  /** The race HUD in the dark style (FR-370, FR-371): the CSS colours it sets over the race screen's own (tokens.css). */
+  hud: Readonly<Record<`--${string}`, string>>;
+}
+
 export interface Theme {
   id: string;
   label: { en: string; vi: string };
@@ -135,13 +145,17 @@ export interface Theme {
   ornament: Ornament | null;
   /** FR-284, R-026: Setup's line when some of the theme's image scenery fails to load; null for a theme with none. */
   sceneryNotice: { en: string; vi: string } | null;
+  /** WI-20261225-03 FR-350: the folder of one still a role, moved by code (pose.ts); null keeps the strips of 8 frames. */
+  stills: string | null;
+  /** WI-20261225-03 FR-360, FR-365: the slanted road and the folder of its scene pieces; null keeps the level track. */
+  road: RoadLook | null;
 }
 
 export const NORMAL_FOLDER = 'art/sprites';
 const V13_OFF: PartSwitches = { sleigh: false, eveSky: false, greeting: false, props: false, setupDecor: false, podiumDecor: false, resultsDecor: false, wording: false };
 const OFF: DecorSwitches = { snowCaps: false, stars: false, trees: false, lights: false, arch: false, snow: false };
 const PARTS_OFF = { ...V13_OFF, ...(Object.fromEntries(PART_KEYS.map((k) => [k, false])) as unknown as ThemeParts) };
-const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null } as const;
+const NONE = { parts: PARTS_OFF, greeting: null, wording: null, cutStep: 0, locNames: null, ornament: null, sceneryNotice: null, stills: null, road: null } as const;
 const NORMAL: Theme = {
   id: 'normal',
   label: { en: 'Normal', vi: 'Thường' },
@@ -153,6 +167,21 @@ const NORMAL: Theme = {
   decorColors: null,
   tagRim: false,
   ...NONE,
+  // WI-20261225-03 kill switch: null in both draws the old look
+  stills: 'art/themes/normal',
+  road: {
+    scene: 'art/themes/normal/scene',
+    colors: { sky: '#12142A', grass: '#1B2530', stone: '#3A4258', kerb: '#6B7488', line: '#A9B2C6', ink: '#14101C' },
+    // design spec "Tokens": iso.slate, iso.plum, iso.ink and iso.steel
+    hud: {
+      '--color-plate': '#1E2233',
+      '--color-plate-2': '#2A2438',
+      '--color-plate-92': 'rgba(20, 16, 28, 0.92)',
+      '--color-muted-on-plate': '#A3AABB',
+      '--scene-landmark-chip': '#14101C',
+      '--road-steel': '#8C94A6',
+    },
+  },
 };
 
 /** Snowy settings under a night sky (FR-182, FR-183; every sky band at luminance ≤ 0.05, A-567); no #FFD23F (R-019). */
@@ -223,6 +252,8 @@ const NEW_YEAR: Theme = {
     en: 'Some New Year scenery could not load: a simpler scene shows instead.',
     vi: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.',
   },
+  stills: null,
+  road: null,
 };
 
 export const THEMES: readonly Theme[] = [NORMAL, CHRISTMAS, NEW_YEAR];
@@ -265,12 +296,17 @@ export function pickDefault(today: Today): Theme {
   return THEMES.find((t) => t.windows.some(inWindow)) ?? NORMAL;
 }
 
+/** WI-20261225-03 (kill switch): the theme with its stills and road off; the theme itself when it has neither. */
+export const withoutLook = (t: Theme): Theme => (t.stills || t.road ? { ...t, stills: null, road: null } : t);
+
 /**
  * A-614: the debug `?parts=-<key>,…` query for e2e off-cases, read like `?seed=`: each listed part is switched off on a
  * copy of the theme. It can never switch a part on; anything else in the list is ignored (R-016: it writes nothing).
+ * `-look` (WI-20261225-03) is withoutLook.
  */
 export function withoutParts(theme: Theme, search: string): Theme {
   const off = (new URLSearchParams(search).get('parts') ?? '').split(',').map((s) => s.trim());
+  if (off.includes('-look')) theme = withoutLook(theme);
   const keys = off.filter((s) => s.startsWith('-')).map((s) => s.slice(1)).filter((k): k is keyof (PartSwitches & ThemeParts) => Object.hasOwn(theme.parts, k));
   if (keys.length === 0) return theme;
   return { ...theme, parts: { ...theme.parts, ...Object.fromEntries(keys.map((k) => [k, false])) } };

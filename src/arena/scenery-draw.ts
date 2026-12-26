@@ -491,8 +491,8 @@ function drawArch(g: G, x: number, finish: boolean, rim: boolean, top: number, b
 const CONFETTI_REACH = 120 * px * 0.5 + px * 4;
 
 /** Finish confetti (FR-96) at the arch, in the strip and the sky only; wall-clock phase moves it (none when reduced). */
-function drawConfetti(g: G, x: number, phaseMs: number): void {
-  const span = FENCE_TOP - AREA.y0;
+export function drawConfetti(g: G, x: number, phaseMs: number, bottom = FENCE_TOP): void {
+  const span = bottom - AREA.y0;
   for (let i = 0; i < 60; i++) {
     const h = hash(i, 97);
     const fall = ((phaseMs / (2200 + (h % 900)) + (h % 1000) / 1000) % 1) * span;
@@ -538,7 +538,8 @@ export interface StageBox {
   height: number;
 }
 export interface Scenery {
-  markers: { pct: number; x: number }[];
+  /** `y` only on the slanted road (road-scene.ts): the plate's top, `x` its middle. */
+  markers: { pct: number; x: number; y?: number }[];
   plan: JourneyPlan;
   arches: { kind: 'start' | 'finish'; x: number; y: number }[];
   /** WI-20261223-01 AC-FE-04: the sleigh's box this frame, or null. */

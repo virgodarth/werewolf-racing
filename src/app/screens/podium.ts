@@ -1,6 +1,6 @@
 // Podium (FR-59, A-180, design v3 "Podium"): places 2, 1 and 3 with names, role names, the time or "Chọn ngẫu nhiên";
 // the winner's victory pose at 2.0x on a signal block and confetti (static under reduced motion). Kết quả chung cuộc focused.
-import { celebrateListed, celebrateUrl, placeholderUrl, spriteUrl } from '../../arena';
+import { celebrateListed, celebrateUrl, isStill, placeholderUrl, pose, spriteUrl, STILL } from '../../arena';
 import type { Role, Snapshot } from '../../engine';
 import type { Theme } from '../../styles/themes';
 import type { AppContext, Screen } from '../context';
@@ -15,6 +15,8 @@ const FRAME_MS = 120; // the arena's victory timing
 const IDLE_FRAME_MS = 150; // the arena's idle timing
 const SIZE = 256; // 2.0x of the stage cell
 const CONFETTI = 36;
+/** WI-20261225-03: a still is drawn at this share of the canvas, so the highest jump stays inside it. */
+const STILL_FIT = 0.86;
 
 const loadImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -110,6 +112,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, size, size);
     let source: CanvasImageSource | null = null;
+    let still = false;
     let started = performance.now();
     const reduced = ctx.reducedMotion();
     c.dataset.source = 'none';
@@ -124,9 +127,20 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
     };
     const frame = () => {
       if (mine !== token || !source) return;
-      const f = reduced ? 0 : Math.floor((performance.now() - started) / frameMs) % FRAMES;
+      const beat = (performance.now() - started) / frameMs;
+      const f = reduced ? 0 : Math.floor(beat) % FRAMES;
       g.clearRect(0, 0, size, size);
-      g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
+      if (still) {
+        const k = (size / STILL.px) * STILL_FIT;
+        const p = pose(anim, (beat / FRAMES) % 1, reduced);
+        const tall = p.stretch - p.squash;
+        g.save();
+        g.translate(size / 2, (size * STILL.feet) / STILL.px - p.lift * STILL.adult * k);
+        g.rotate((p.lean * Math.PI) / 180);
+        g.scale(k * (1 - tall / 2), k * (1 + tall));
+        g.drawImage(source, 0, 0, STILL.px, STILL.px, -STILL.px / 2, -STILL.feet, STILL.px, STILL.px); // the first cell: a stand-in, or a package's SE view
+        g.restore();
+      } else g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
       c.dataset.frame = String(f);
       if (!reduced) next();
     };
@@ -149,6 +163,8 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
       void loadImage(spriteUrl(role.id, anim)).then((img) => {
         if (mine !== token || c.dataset.clip === 'celebrate') return;
         c.dataset.source = 'role';
+        still = g.imageSmoothingEnabled = isStill(role.id);
+        c.style.imageRendering = still ? 'auto' : '';
         use(img);
       }, () => {});
     // WI-20261223-02 FR-286, AC-FE-49 (A-783): a listed role celebrates where it would play victory, from frame 0 once

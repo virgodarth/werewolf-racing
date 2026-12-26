@@ -2,7 +2,7 @@
 // results, in VI and EN, under Normal picked in #setup-theme, ?seed=7, the 60 s clock, reduced motion, fonts loaded,
 // 1920x1080. Each screen is captured until two captures in a row agree (the podium pose settles); masks are named.
 import { expect, type Page } from '@playwright/test';
-import { app, continueRules, dealButton, flowIs, langFromStartLine, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toLineButton, toReady } from './app-helpers';
+import { app, continueRules, dealButton, flowIs, langFromStartLine, lookOff, names, openApp, presetRadio, screen, setLang, startButton, stateIs, toLineButton, toReady } from './app-helpers';
 import { sha256 } from './scene-hash';
 
 export const SCREENS = ['setup-empty', 'setup-12', 'podium', 'results'] as const;
@@ -46,7 +46,7 @@ async function capture(page: Page, name: string, masks: readonly string[] = MASK
 export async function openNormal(page: Page, lang: 'vi' | 'en', query = '?seed=7', theme = 'normal'): Promise<void> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openApp(page, query);
+  await openApp(page, theme === 'normal' ? lookOff(query) : query);
   if (lang === 'en') await langFromStartLine(page, 'en');
   await page.locator('#setup-theme').selectOption(theme);
 }
@@ -93,7 +93,7 @@ export async function raceUiHashes(page: Page, theme: string, lang: 'vi' | 'en')
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install({ time: new Date('2026-12-20T12:00:00') });
-  await page.goto('./?seed=7');
+  await page.goto(`./${theme === 'normal' ? lookOff('?seed=7') : '?seed=7'}`);
   await expect(app(page)).toHaveAttribute('data-roster', 'ok', { timeout: 30_000 });
   await continueRules(page);
   await page.locator('#setup-theme').selectOption(theme);

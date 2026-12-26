@@ -768,6 +768,10 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.ar-find-sprite.still {
+  background-size: auto 100%; /* WI-20261225-03: the first 256 px cell: a stand-in, or the SE view of an art package */
+  image-rendering: auto;
+}
 .ar-find-text {
   display: flex;
   flex-direction: column;
@@ -854,4 +858,253 @@
 }
 .ar-standin[hidden] {
   display: none;
+}
+
+/*
+ * WI-20261225-03 FR-370, FR-371, FR-373 (design spec "The HUD"): the race HUD on the slanted road, stage px. `data-road` sits
+ * on the element the arena mounts in, with the theme's dark colours in place of tokens.css's; the places are the spec's.
+ */
+[data-road] .ar-top {
+  background: none;
+  padding: 0;
+}
+[data-road] :is(.ar-brand, .ar-clock, .ar-controls) {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  height: 48px;
+  border: 0 solid var(--road-steel);
+  border-bottom-width: 2px;
+  border-radius: 0;
+  background: var(--color-plate);
+}
+[data-road] .ar-brand {
+  left: 0;
+  width: 188px;
+  padding: 0 0 0 14px;
+  color: var(--color-signal);
+  font-size: 25px;
+  line-height: 46px;
+}
+[data-road] .ar-clock {
+  left: 188px;
+  width: 132px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 12px;
+  justify-content: center;
+}
+[data-road] .ar-clock-digits {
+  min-width: 0;
+  font-size: 40px;
+  line-height: 46px;
+}
+[data-road] .ar-controls {
+  right: 0;
+  padding: 0 11px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 12px;
+}
+[data-road] :is(.ar-status, .ar-loc, .stretch-label) {
+  position: absolute;
+  left: 328px;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-plate);
+  font: 600 11px/18px var(--font-text);
+}
+[data-road] :is(.ar-status, .stretch-label) {
+  top: 5px;
+}
+[data-road] .ar-loc {
+  top: 25px;
+}
+[data-road] .ar-loc-name {
+  font: inherit;
+}
+[data-road] .ar-loc-icon {
+  width: 11px;
+  height: 11px;
+}
+/* The final stretch: the clock grows in its own plate and "Nước rút" takes the status's place */
+.arena-host[data-road][data-flow='FinalStretch'] .ar-status {
+  visibility: hidden;
+}
+[data-road] .stretch-panel {
+  inset: 0 auto auto 0;
+  padding: 0;
+  transform: none;
+  background: none;
+}
+[data-road] .stretch-label {
+  width: max-content;
+  text-transform: none;
+}
+[data-road] .stretch-clock {
+  position: absolute;
+  left: 188px;
+  top: 0;
+  box-sizing: border-box;
+  width: 134px;
+  height: 64px;
+  border: 2px solid var(--color-signal);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--color-plate);
+  font-size: 56px;
+  line-height: 62px;
+}
+/* Top 10: a steel frame with a bracket at each corner and a stud at the top */
+[data-road] .ar-board {
+  top: 58px;
+  border: 1px solid var(--road-steel);
+  border-radius: 3px;
+}
+[data-road] .ar-board::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  --s: linear-gradient(var(--road-steel) 0 0);
+  background:
+    var(--s) 0 0 / 18px 3px, var(--s) 0 0 / 3px 18px, var(--s) 100% 0 / 18px 3px, var(--s) 100% 0 / 3px 18px,
+    var(--s) 0 100% / 18px 3px, var(--s) 0 100% / 3px 18px, var(--s) 100% 100% / 18px 3px, var(--s) 100% 100% / 3px 18px;
+  background-repeat: no-repeat;
+}
+[data-road] .ar-board::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--color-plate);
+  background: var(--road-steel);
+  transform: rotate(45deg);
+}
+/* Tags: the leader's glows; crown, triangle and role are the overlay's */
+[data-road] :is(.ar-tag.leader, .ar-tag.both) {
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--color-signal) 60%, transparent);
+}
+[data-road] .ar-tag[data-followed] {
+  z-index: 1; /* the found runner's, in front of every other */
+}
+/* Distance signs and the landmarks' boards */
+[data-road] .ar-marker {
+  box-sizing: border-box;
+  min-width: 34px;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--road-steel);
+  background: var(--color-plate);
+  line-height: 14px;
+  text-align: center;
+}
+[data-road] .ar-marker.bridge {
+  top: 0;
+  height: 18px;
+  font-size: 13.33px;
+  line-height: 16px;
+}
+[data-road] .ar-arch-chip {
+  box-sizing: border-box;
+  border: 1px solid var(--road-steel);
+  line-height: 16px;
+}
+/* The lead message in front of the near kerb, where no runner can stand */
+[data-road] .ar-banner,
+[data-road] .ar-root[data-flow='FinalStretch'] .ar-banner {
+  top: 622px;
+  left: 250px;
+  box-sizing: border-box;
+  width: 270px;
+  height: 40px;
+  padding: 0 8px;
+  transform: none;
+}
+[data-road] .ar-banner:not([hidden]) {
+  display: grid;
+  place-content: center;
+}
+/* The bar's texts, each on its own plate */
+[data-road] .ar-window {
+  display: none;
+}
+[data-road] :is(.ar-leader-pct, .ar-pin, .ar-ends span, .ar-progress .ar-course) {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--color-plate);
+  color: #fff;
+  font: 600 10px/15px var(--font-text);
+}
+[data-road] .ar-leader-pct {
+  top: 7px;
+}
+[data-road] .ar-leader-pct .ar-bar-icon {
+  display: none !important; /* the overlay shows and hides the triangle inline */
+}
+[data-road] .ar-pin {
+  top: 699px;
+}
+[data-road] .ar-progress .ar-ends {
+  top: 43px;
+  left: 243px;
+  width: 861px;
+}
+[data-road] .ar-progress .ar-course {
+  top: 32px;
+  right: auto;
+  left: 1110px;
+}
+/* Follow status, find field and Follow button, stacked on one plate left of the bar */
+[data-road] .ar-find {
+  z-index: 0;
+  top: 652px;
+  left: 16px;
+  width: 220px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+[data-road] .ar-find::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -22px -2px -4px -8px;
+  border: 1px solid var(--road-steel);
+  border-radius: 4px;
+  background: var(--color-plate);
+}
+[data-road] .ar-find-input {
+  box-sizing: border-box;
+  width: 100%;
+}
+[data-road] .ar-find-input::placeholder {
+  color: var(--color-disabled-text);
+  opacity: 1;
+}
+[data-road] .ar-find-live {
+  bottom: calc(100% + 42px);
+  padding: 0 6px;
+  background: var(--color-plate);
+}
+[data-road] .ar-find-list,
+[data-road] .ar-find-live:not(:empty):not(.quiet) ~ .ar-find-list {
+  bottom: calc(100% + 26px);
+}
+[data-road] .ar-follow-status {
+  z-index: 1;
+  top: auto;
+  bottom: 72px;
+  left: 16px;
+  max-width: 220px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: normal; /* an outcome takes a second line, upwards */
+}
+/* The dialog's and the referee's dimming in the same dark, not the plate's old violet */
+[data-road] :is(.scrim, .verify-scrim) {
+  background: color-mix(in srgb, var(--scene-landmark-chip) 50%, transparent);
 }

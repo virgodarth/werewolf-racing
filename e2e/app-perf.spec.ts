@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
-import { app, flowIs, names, openApp, startButton, toReady } from './app-helpers';
+import { app, flowIs, lookOff, names, openApp, startButton, toReady } from './app-helpers';
 import { routeLayers, sceneryDrawn, sourceText, type LayerSource } from './layer-fixture';
 import { audioLoaded, audioState } from './audio-helpers';
 
@@ -21,6 +21,8 @@ const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).tri
 /** The work item, AC and NFR the report answers, by the report file PERF_REPORT names. */
 const [ITEM, AC, NFR] = !process.env.PERF_REPORT
   ? ['WI-20261204-05', 'AC-FE-18', 'NFR-01']
+  : process.env.PERF_REPORT.includes('WI-20261225-03')
+    ? ['WI-20261225-03', 'AC-FE-11', 'NFR-180']
   : process.env.PERF_REPORT.includes('WI-20261223-03')
     ? ['WI-20261223-03', 'AC-FE-11', 'NFR-122']
   : process.env.PERF_REPORT.includes('WI-20261223-02')
@@ -267,7 +269,7 @@ test(`TC-17 NFR-01 with sound on: ${SEEDS.length} seeded 200-runner race(s) at $
     art = new Map();
     warnings = [];
     got.clear();
-    await openApp(page, `?seed=${seed}`);
+    await openApp(page, PILOT_DIR ? lookOff(`?seed=${seed}`) : `?seed=${seed}`); // the pilot serves strips, which only the old look asks for
     await audioLoaded(page);
     if (run.theme) await page.locator('#setup-theme').selectOption(run.theme);
     const theme = await page.locator('#setup-theme').inputValue();
