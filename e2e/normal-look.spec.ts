@@ -1,5 +1,5 @@
 // WI-20261225-03: Normal's look, on. The cases that expect the Normal of the records on `main` open with lookOff()
-// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race, scene, hud.
+// (app-helpers.ts) or without look=1 on the arena page; everything about the look itself is here, by part: stills, canvas, race, scene, hud, off.
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { app, evidence, flowIs, LONG_NAME, names, openApp, raceToPodium, setLang, startButton, toReady } from './app-helpers';
@@ -241,7 +241,7 @@ test.describe('canvas (AC-FE-03, DRV-03)', () => {
 });
 
 interface Shown { lane: number; anim: string; x: number; row: number; bob: number; scale: number; footY: number }
-interface Look { shown: Shown[]; followed: number | null; leaderPos: number; rings: { kind: 'leader' | 'followed'; x: number; y: number }[]; tags: { lane: number; x: number; y: number; w: number; h: number; hidden: boolean; kind: string; role: boolean }[] }
+interface Look { shown: Shown[]; followed: number | null; leaderPos: number; rings: { kind: 'leader' | 'followed'; x: number; y: number; front?: boolean }[]; tags: { lane: number; x: number; y: number; w: number; h: number; hidden: boolean; kind: string; role: boolean }[] }
 interface Race { state: string; positions: number[]; crossedAtMs: (number | null)[]; places: { place: number; lane: number; method: string }[] }
 /** One frame of the arena page: what it drew, and the race it drew. */
 const now = (page: Page) => page.evaluate(() => ({ t: window.__arenaTest!.trace(), r: window.__arenaTest!.race() })) as Promise<{ t: Look; r: Race }>;
@@ -288,7 +288,9 @@ test.describe('race on the road (AC-FE-06)', () => {
       expect(along).toBeLessThan(0.7 + 0.018);
       expect(t.rings).toEqual([{ kind: 'leader', x: me.x, y: me.footY }]);
       const tags = await shownTags(page);
-      expect(tags.length).toBeGreaterThan(10);
+      // Virgo, 2026-12-26: "Top 10 only"; one that has no room hides
+      expect(tags.length).toBeGreaterThan(4);
+      expect(tags.filter((x) => !best(r).slice(0, 10).includes(x.lane))).toEqual([]);
       for (const tag of tags) {
         expect([tag.num, tag.crown, tag.triangle, tag.role !== '']).toEqual(tag.lane === lead ? ['', true, true, true] : ['', false, false, false]);
         const placed = t.tags.find((x) => x.lane === tag.lane)!;
@@ -309,12 +311,21 @@ test.describe('race on the road (AC-FE-06)', () => {
     expect(me.scale).toBe(1);
     expect(t.shown.filter((s) => s.scale === 1)).toHaveLength(1);
     expect(Math.abs((me.x + 45 * (me.row - 2)) / 1280 - 0.5)).toBeLessThanOrEqual(0.1);
-    expect(t.rings).toContainEqual({ kind: 'followed', x: me.x, y: me.footY });
+    expect(t.rings).toContainEqual({ kind: 'followed', x: me.x, y: me.footY, front: true });
     const leader = t.shown.find((s) => s.lane === lead);
     expect(t.rings.filter((x) => x.kind === 'leader')).toEqual(leader ? [{ kind: 'leader', x: leader.x, y: leader.footY }] : []);
     for (const tag of await shownTags(page)) expect([tag.num, tag.crown, tag.triangle, tag.role !== '']).toEqual(['', tag.lane === lead, tag.lane === found, tag.lane === lead || tag.lane === found]);
     await expect(page.getByTestId('strip-pin')).toHaveText(String(found + 1));
     await expect(page.getByTestId('leader-pct')).toContainText('%');
+    // Virgo, 2026-12-26: "Yes, always in front": painted last, its ring over the others too, and no other tag on it
+    expect(t.shown.at(-1)!.lane).toBe(found);
+    const others = t.shown.slice(0, -1).map((x) => x.footY);
+    expect(others, 'the rest keep their order').toEqual([...others].sort((x, y) => x - y));
+    expect(t.rings.find((x) => x.kind === 'followed')!.front).toBe(true);
+    const placed = t.tags.filter((x) => !x.hidden);
+    expect(placed.filter((x) => x.lane !== found && !best(r).slice(0, 10).includes(x.lane)).map((x) => x.lane), 'Top 10 and the found runner').toEqual([]);
+    const body = [me.x - 35, me.footY - 108, me.x + 35, me.footY] as const;
+    expect(placed.filter((x) => x.lane !== found && x.x < body[2] && body[0] < x.x + x.w && x.y < body[3] && body[1] < x.y + x.h)).toEqual([]);
   });
 
   test('race: every runner is on the finish line when it crosses, and has stopped within 15% of the width', async ({ page }) => {
@@ -653,4 +664,37 @@ test.describe('hud (AC-FE-08)', () => {
         expect(await badText(page)).toEqual([]);
         await shot('race-finish-success');
       });
+});
+
+test.describe('look off (AC-FE-09)', () => {
+  test('off: ?parts=-look gives the old Normal in the app: strips from art/sprites, the hard 1280 x 720 canvas, the level track and the old HUD', async ({ page }) => {
+    test.setTimeout(120_000);
+    const seen = requests(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openNormal(page, '?seed=7&parts=-look');
+    expect(seen.filter((p) => p.includes('/art/themes/normal/'))).toEqual([]);
+    expect(seen.filter((p) => p.includes('/art/sprites/')).length).toBeGreaterThan(0);
+    await toReady(page, names(12), 30);
+    await expect(root(page)).toHaveAttribute('data-held', 'false', { timeout: 30_000 });
+    expect(await canvasNow(page)).toEqual(HARD);
+    await expect(page.locator('[data-road]')).toHaveCount(0);
+    expect(await page.locator('.arena-host').evaluate((e) => getComputedStyle(e).getPropertyValue('--color-plate').trim())).toBe('#241b5e');
+    await expect(page.locator('.ar-clock-label')).not.toHaveClass(/ar-sr-only/);
+    await expect(page.getByTestId('find-input')).toHaveAttribute('placeholder', '');
+    await startButton(page).click();
+    await flowIs(page, 'Racing', 15_000);
+    await expect(page.getByTestId('leader-pct')).toHaveText(/^\d+ · \d+%$/, { timeout: 15_000 });
+  });
+
+  test('off: the arena page keeps the look off unless look=1, and draws the level track', async ({ page }) => {
+    const seen = requests(page);
+    await page.goto('arena.html?n=6&seed=3&clock=60&lang=vi&hold=1');
+    await expect(page.getByTestId('harness-status')).toHaveText(/^Racing/, { timeout: 60_000 });
+    expect(seen.filter((p) => p.includes('/art/themes/normal/'))).toEqual([]);
+    expect(await canvasNow(page)).toEqual(HARD);
+    await expect(page.locator('[data-road]')).toHaveCount(0);
+    await harness(page, 'n=6&hold=1');
+    expect(await canvasNow(page)).toEqual({ ...SHARP, size: [1920, 1080] });
+    await expect(page.locator('[data-road]')).toHaveCount(1);
+  });
 });

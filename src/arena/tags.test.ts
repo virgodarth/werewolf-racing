@@ -40,6 +40,22 @@ describe('name tags (AC-FE-10, A-145, A-146, A-173)', () => {
     expect(tags.find((t) => t.lane === 5)!.hidden).toBe(true);
   });
 
+  it('WI-20261225-03 (Virgo, 2026-12-26, "Yes, always in front"): no other tag lies over the found runner: a plain one hides, the leader\'s moves aside; its own stays, beside it where there is no room above', () => {
+    const found = { x0: 380, y0: 200, x1: 450, y1: 308 };
+    const base = { size: () => size, area: AREA, above: true, leader: 1, followed: 3 };
+    const meets = (t: { x: number; y: number; w: number; h: number }, b: typeof found) => t.x < b.x1 && b.x0 < t.x + t.w && t.y < b.y1 && b.y0 < t.y + t.h;
+    const tags = layoutTags({ ...base, figures: [{ lane: 3, box: found }, fig(1, 420, 320), fig(2, 400, 330), fig(4, 900, 330)], order: [1, 2, 4], front: 3 });
+    const of = (lane: number) => tags.find((t) => t.lane === lane)!;
+    expect(tags.filter((t) => t.lane !== 3 && !t.hidden && meets(t, found))).toEqual([]);
+    expect([of(1).hidden, of(2).hidden, of(4).hidden, of(3).hidden]).toEqual([false, true, false, false]);
+    // without `front` they lie over it, as for every other runner
+    expect(layoutTags({ ...base, figures: [{ lane: 3, box: found }, fig(2, 400, 330)], order: [2] }).find((t) => t.lane === 2)!.hidden).toBe(false);
+    const high = { x0: 700, y0: 41, x1: 770, y1: 149 };
+    const [own] = layoutTags({ ...base, leader: null, figures: [{ lane: 3, box: high }], order: [3], front: 3 });
+    expect(meets(own!, high)).toBe(false);
+    expect(own!.y).toBeGreaterThanOrEqual(AREA.y0);
+  });
+
   it('RV-FE-S3-01: no shown tag sits under the ranked list; the leader and followed tags move behind it, plain tags hide', () => {
     const board = { x0: 1053, y0: 56, x1: 1269, y1: 290 };
     const hits = (t: { x: number; y: number; w: number; h: number }) => t.x < board.x1 && board.x0 < t.x + t.w && t.y < board.y1 && board.y0 < t.y + t.h;

@@ -988,6 +988,9 @@
 [data-road] :is(.ar-tag.leader, .ar-tag.both) {
   box-shadow: 0 0 7px 2px color-mix(in srgb, var(--color-signal) 60%, transparent);
 }
+[data-road] .ar-tag[data-followed] {
+  z-index: 1; /* the found runner's, in front of every other */
+}
 /* Distance signs and the landmarks' boards */
 [data-road] .ar-marker {
   box-sizing: border-box;

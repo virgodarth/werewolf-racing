@@ -9,7 +9,7 @@ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, STILL, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
-import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
+import { candidates, coverSpread, drawRing, figureBox, footY, inView, MAX_DRAWN, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
 import { FrameLoop } from './loop';
 import { ANIM_MS, AnimClock, animFor, FinishDirector, frameAt, FRAMES as CYCLE, Motion, type AnimContext } from './animation';
 import { FollowState, raceChange } from './find';
@@ -150,6 +150,8 @@ export const arenaViewAt = (h: ArenaHandle, center: number | null): void => view
 const CELL = 128;
 /** Row 34: every runner in view is drawn, so the sprite pool holds the largest field (FR-03: 200). */
 const POOL = 200;
+/** WI-20261225-03: a found runner's depth on the slanted road: over the pool's 10 to 11, under the scene in front (12). */
+const FRONT = 11.5;
 const FEET_Y = 120; // FR-49: feet on y 120 of the 128 px cell
 const AREA_BOX: Box = { x0: AREA.x0, y0: AREA.y0, x1: AREA.x0 + AREA.w, y1: AREA.y0 + AREA.h };
 
@@ -398,7 +400,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     market: { lion: null as { x: number; frame: number } | null, burstFiredAtMs: null as number | null, still: false, fireworks: 0 },
     shown: [] as { lane: number; anim: Anim; frame: number; scale: number; x: number; row: number; bob: number; runMs: number; footY: number }[],
     /** WI-20261225-03 FR-367: the rings drawn on the slanted road this frame, at the runner's feet. */
-    rings: [] as { kind: 'leader' | 'followed'; x: number; y: number }[],
+    rings: [] as { kind: 'leader' | 'followed'; x: number; y: number; front?: boolean }[],
     /** WI-20261225-03 AC-FE-07: the scene pieces loaded, and each join between two copies in view. */
     scene: { loaded: [] as string[], joins: [] as { piece: string; x: number }[] },
     followed: null as number | null,
@@ -644,15 +646,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   };
   /** FR-367: a golden ring under the leader from GO, a white one under a followed runner who is not the leader; both on an ink edge. */
   const rings = new Map<'leader' | 'followed', Phaser.GameObjects.Image>();
-  const placeRing = (kind: 'leader' | 'followed', x: number, y: number, scale: number) => {
+  const placeRing = (kind: 'leader' | 'followed', x: number, y: number, scale: number, front: boolean) => {
     let ring = rings.get(kind);
     if (!ring) {
       const key = `road-ring-${kind}`;
       if (!scene.textures.exists(key)) scene.textures.addCanvas(key, ringPicture(kind === 'leader' ? COLOR.signal : COLOR.white, theme.road!.colors.ink))?.setFilter(Phaser.Textures.FilterMode.LINEAR);
-      rings.set(kind, (ring = scene.add.image(0, 0, key).setDepth(1.5)));
+      rings.set(kind, (ring = scene.add.image(0, 0, key)));
     }
-    ring.setPosition(x, y).setScale((RING_W * scale) / ring.width).setVisible(true);
-    trace.rings.push({ kind, x, y });
+    // in front: over every other runner (up to 11), just under its own (FRONT)
+    ring.setPosition(x, y).setScale((RING_W * scale) / ring.width).setDepth(front ? FRONT - 0.1 : 1.5).setVisible(true);
+    trace.rings.push(front ? { kind, x, y, front } : { kind, x, y });
   };
 
   /** FR-31: the placeholder set, retried with a growing delay until it loads, so one failed fetch is not fatal (RV-FE-11). */
@@ -800,7 +803,10 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const all = Array.from({ length: n }, (_, l) => l);
     const lanesInView = inView(all, (l) => box(l, l === zoomed ? 1 : 0.5), AREA_BOX);
     const drawnList = pickDrawn({ lanes: lanesInView, leader, followed, zoomed, box });
-    const pick = { drawn: drawnList };
+    // WI-20261225-03 (Virgo, 2026-12-26: "Yes, always in front"): on the slanted road a found runner is painted last, the
+    // one exception to the order by foot height (FR-361)
+    const front = theme.road ? zoomed : null;
+    const pick = { drawn: front === null ? drawnList : [...drawnList.filter((d) => d.lane !== front), ...drawnList.filter((d) => d.lane === front)] };
     // Rank order of the drawn lanes (motion, strip priority); tags only for the camera candidates (A-173, row 34 (4)).
     const drawnSet = new Set(drawnList.map((d) => d.lane));
     const laneRank = atStart ? all : ranked;
@@ -904,8 +910,8 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         if (theme.road) {
           const ink = hex(theme.road.colors.ink);
           under.fillStyle(ink, 0.3).fillEllipse(m.x, baseline, 76 * d.scale, 20 * d.scale).fillStyle(ink, 0.4).fillEllipse(m.x, baseline, 52 * d.scale, 13 * d.scale);
-          if (!atStart && d.lane === leader) placeRing('leader', m.x, baseline, d.scale);
-          else if (d.lane === selected) placeRing('followed', m.x, baseline, d.scale);
+          if (!atStart && d.lane === leader) placeRing('leader', m.x, baseline, d.scale, d.lane === front);
+          else if (d.lane === selected) placeRing('followed', m.x, baseline, d.scale, d.lane === front);
         } else {
           under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
           if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
@@ -915,7 +921,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           sp.setTexture(d.scale === 1 && residency.isReady(full) ? full : stillKey).clearTint().setOrigin(0.5, STILL.feet / STILL.px);
           const size = (STILL_SIDE * d.scale) / sp.width;
           const tall = by.stretch - by.squash;
-          sp.setScale(size * (1 - tall / 2), size * (1 + tall)).setAngle(by.lean).setPosition(m.x, baseline - m.bob).setDepth(10 + i / POOL).setVisible(true);
+          sp.setScale(size * (1 - tall / 2), size * (1 + tall)).setAngle(by.lean).setPosition(m.x, baseline - m.bob).setDepth(d.lane === front ? FRONT : 10 + i / POOL).setVisible(true);
           return;
         }
         if (mode.still) sp.setOrigin(0.5, FEET_Y / CELL).setAngle(0); // the placeholder after a still in the same slot
@@ -949,7 +955,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       if (options.roleLines !== false) for (const k of [tagLeader, tagFollowed]) if (k !== null) roleLines.add(k);
       const tags = layoutTags({
         figures,
-        order: drawnRank, // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it)
+        // row 36: tags for up to 50 drawn runners by rank (layoutTags caps it); on the slanted road the Top 10, or before GO
+        // the ten listed (Virgo, 2026-12-26: "Top 10 only"), beside the leader's and the followed runner's
+        order: theme.road ? laneRank.slice(0, MAX_DRAWN).filter((l) => drawnSet.has(l)) : drawnRank,
         leader: tagLeader,
         followed: tagFollowed,
         size: (l, small, role) => overlay.tagSize(overlay.tagContent(snap, l, small ? 'plain' : kindOf(l), small, role)),
@@ -957,6 +965,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         area: AREA_BOX,
         avoid: board ? [board] : [],
         above: !!theme.road,
+        front,
         rule: theme.ornament ? overlay.tagRule(now) : undefined, // WI-20261223-02 FR-301: only a theme with ornaments
       });
       trace.tags = tags;
