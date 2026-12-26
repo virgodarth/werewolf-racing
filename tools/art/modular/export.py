@@ -34,6 +34,7 @@ def save(body):
     take(wear=S.ALL, hair=True)
     take(wear=S.ALL, only={"hood_back", "hood"})
     take(hair=True, only={"hair"})
+    take(wear=list(S.TWO), only=set(S.ICONS))
     held = {"aura_staff": "staff_bare", "fist_r": "fist_bare", "astrolabe_large": "astrolabe_bare", "hand_l_dressed": "hand_bare"}
     take(wear=["main hand", "off-hand"], only=set(held), rename=held)
     for eyes, brows, mouth in (("neutral", "brow-neutral", None), ("blink", None, None), ("cast", "brow", "smile")):

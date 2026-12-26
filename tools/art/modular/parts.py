@@ -21,9 +21,9 @@ LARGE = (2.093, -23.0, 2.09, -297.3)  # x, y of the large figure = these times x
 HAIR = [(660, 90), (1020, 90), (1020, 560), (925, 625), (915, 540), (820, 590), (790, 480), (745, 630), (600, 610), (606, 480), (672, 345)]
 JOINTS = {
     "female": {"neck": (411, 342), "shoulder_r": (377, 362), "elbow_r": (359, 411), "wrist_r": (340, 448), "tip_r": (328, 486), "shoulder_l": (444, 362), "elbow_l": (461, 408), "wrist_l": (485, 441),
-               "tip_l": (505, 472), "hip_r": (391, 476), "knee_r": (383, 528), "ankle_r": (369, 588), "toe_r": (367, 614), "hip_l": (437, 476), "knee_l": (441, 527), "ankle_l": (440, 580), "toe_l": (462, 598)},
+               "tip_l": (505, 472), "hip_r": (388, 463), "knee_r": (383, 528), "ankle_r": (369, 588), "toe_r": (367, 614), "hip_l": (441, 460), "knee_l": (441, 527), "ankle_l": (440, 580), "toe_l": (462, 598)},
     "male": {"neck": (608, 340), "shoulder_r": (570, 362), "elbow_r": (555, 410), "wrist_r": (543, 455), "tip_r": (541, 495), "shoulder_l": (650, 362), "elbow_l": (660, 408), "wrist_l": (677, 446),
-             "tip_l": (678, 487), "hip_r": (590, 478), "knee_r": (580, 530), "ankle_r": (568, 588), "toe_r": (567, 614), "hip_l": (636, 478), "knee_l": (637, 530), "ankle_l": (637, 580), "toe_l": (662, 598)}}
+             "tip_l": (678, 487), "hip_r": (587, 465), "knee_r": (580, 530), "ankle_r": (568, 588), "toe_r": (567, 614), "hip_l": (640, 462), "knee_l": (637, 530), "ankle_l": (637, 580), "toe_l": (662, 598)}}
 sys.path.insert(0, str(Path(__file__).parents[1] / "sheet_cut"))
 from sheet import label  # noqa: E402
 
@@ -55,14 +55,47 @@ def key(picture, skin=True):
     return np.dstack([c, alpha * 255])
 
 
-def big(im, k=K):
-    out = im.convert("RGBa").resize((im.width * k, im.height * k), Image.Resampling.BICUBIC)
-    a = np.asarray(out).copy()
+def soft(q, r):
+    """A quick even blur of r px, on every channel."""
+    q = np.asarray(q, float)
+    for axis in (0, 1, 0, 1):
+        n = q.shape[axis]
+        s = np.cumsum(np.concatenate([np.zeros_like(np.take(q, [0], axis)), q], axis), axis)
+        lo, hi = np.maximum(np.arange(n) - r, 0), np.minimum(np.arange(n) + r + 1, n)
+        shape = [1] * q.ndim
+        shape[axis] = n
+        q = (np.take(s, hi, axis) - np.take(s, lo, axis)) / (hi - lo).reshape(shape)
+    return q
+
+
+def big(im, k=K, ky=None, pull=2.4):
+    """Enlarged with crisp lines: the pixels beside an edge are drawn towards it, so an ink line stays a line."""
+    out = im.convert("RGBa").resize((round(im.width * k), round(im.height * (ky or k))), Image.Resampling.LANCZOS)
+    a = np.asarray(out).astype(float)
+    tone = a[..., :3].mean(-1) + .5 * a[..., 3]
+    gy, gx = np.gradient(soft(tone, 1))
+    edge = soft(np.minimum(np.hypot(gx, gy), 40) / 40, 1)
+    ey, ex = np.gradient(edge)
+    yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(float)
+    x, y = (xx - ex * pull * 6).clip(0, a.shape[1] - 1.01), (yy - ey * pull * 6).clip(0, a.shape[0] - 1.01)
+    i, j = x.astype(int), y.astype(int)
+    fx, fy = (x - i)[..., None], (y - j)[..., None]
+    i1, j1 = np.minimum(i + 1, a.shape[1] - 1), np.minimum(j + 1, a.shape[0] - 1)
+    a = (a[j, i] * (1 - fx) + a[j, i1] * fx) * (1 - fy) + (a[j1, i] * (1 - fx) + a[j1, i1] * fx) * fy
+    a = a + .35 * (a - soft(a, 2))
+    a = a.clip(0, 255)
     a[..., :3] = np.minimum(a[..., :3], a[..., 3:])
-    out = Image.fromarray(a, "RGBa").convert("RGBA")
-    crisp = out.convert("RGB").filter(ImageFilter.UnsharpMask(2, 80, 2))
-    crisp.putalpha(out.getchannel("A"))
-    return crisp
+    return Image.fromarray(a.round().astype(np.uint8), "RGBa").convert("RGBA")
+
+
+def inked(a, wide=2.2, ink=(20, 16, 24)):
+    """A clean edge: the outline evened out, with an ink line along it like his other lines."""
+    al = soft(np.pad(a[..., 3], 6), 1)[6:-6, 6:-6] / 255
+    al = ((al - .5) * 2.2 + .5).clip(0, 1)
+    solid = np.pad((al > .5) * 255, 8).astype(np.uint8)
+    deep = np.asarray(Image.fromarray(solid).filter(ImageFilter.MinFilter(2 * round(wide) + 1)).filter(ImageFilter.GaussianBlur(.9)))[8:-8, 8:-8] / 255
+    k = (1 - deep)[..., None]
+    return np.dstack([a[..., :3] * (1 - k) + np.array(ink) * k, al * 255])
 
 
 def biggest(mask):
@@ -118,6 +151,8 @@ def cut(sheets):
             a[(xx < 526) | (xx > 698), 3] = 0
         a[yy > 617, 3] = 0
         yy, xx = np.mgrid[:size[1], :size[0]] / K + np.array([y0, x0])[:, None, None]
+        rim = (a[..., 3] > 200) & (np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 10) & ~(np.asarray(Image.fromarray((a[..., 3] > 200).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(9))) > 0)
+        a[..., 2] = np.where(rim, np.minimum(a[..., 2], a[..., 1] * .96), a[..., 2])  # the pink of the background on his rim light
         a = np.asarray(big(rgba_image(a))).astype(float)
         if body == "female":  # the large painting, but for her head and what the hair covers
             b = np.asarray(on_canvas(rgba_image(whole))).astype(float)
@@ -163,7 +198,7 @@ def cut(sheets):
                 keep |= discs[name] & ~core
                 if name.startswith(("upper_arm", "thigh")):  # goes on under the shirt or the shorts, in plain skin
                     x, y = j[name.replace("upper_arm", "shoulder").replace("thigh", "hip")]
-                    under = core & (np.hypot(xx - x, yy - y) < 21)
+                    under = core & (np.hypot(xx - x, yy - y) < (31 if name.startswith("thigh") else 21))
                     part[under] = (*SKIN, 255)
                     keep |= under
             part[~keep, 3] = 0

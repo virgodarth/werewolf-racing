@@ -296,3 +296,11 @@ Asked "Is this skeleton with both bodies right?" (`docs/delivery/WI-20261226-01/
 "the blender doesn't like the natural char" (2026-12-26): the turnable 3D bodies do not look like his painting. Blender shows his painted parts on the skeleton instead.
 
 "create full project on blender" (2026-12-26): one Blender project of the modular character, from his painted parts.
+
+"fix all" (2026-12-26), to the list: 1 the man's shoulders, 2 his sharpness, 3 edges at hood, staff and astrolabe, 4 movements, 5 items with the real shoulder armour, bracers and leggings, 6 switches, camera and layout in Blender.
+
+"research and design an evaluate scores, so that I can evaluate the design and loop until it works" (2026-12-26): a scorecard for the modular character, measured checks and his own scores, repeated until it passes.
+
+"detail step by step and have observable to evaluate" (2026-12-26): each step of the scorecard has its own score and something he can see: a picture or a number.
+
+"dive deep design body so that I can distinguish genders, and action in combat for later" (2026-12-26): the two base bodies must read as woman and man at once; combat actions are designed now and made later.
