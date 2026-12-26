@@ -17,6 +17,7 @@ const vi = {
   music_loading: 'Đang tải nhạc…',
   music_failed: 'Không tải được nhạc, cuộc đua sẽ không có nhạc. Chọn bài khác hoặc tải lại trang để thử lại.', // FR-151
   theme_label: 'Chủ đề', // WI-20261222-01 FR-170: theme names come from the theme list
+  night_race: 'Đua đêm', // WI-20261224-01 FR-311
   names_label: 'Người chạy, mỗi dòng một tên',
   count: '{n} / 200',
   names_help: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.',
@@ -105,6 +106,7 @@ const en: AppStrings = {
   music_loading: 'Loading music…',
   music_failed: "Couldn't load the music; the race will have no music. Pick another track or reload the page to retry.",
   theme_label: 'Theme',
+  night_race: 'Night race',
   names_label: 'Runners, one name per line',
   count: '{n} / 200',
   names_help: 'Blank lines are skipped. Every name different, 40 characters at most.',

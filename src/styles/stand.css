@@ -33,6 +33,15 @@
   grid-row: 2;
   font: 800 25px/1.06 var(--font-display);
 }
+[data-on-stand] .podium-role {
+  grid-row: 3;
+}
+[data-on-stand] .podium-detail {
+  grid-row: 4;
+}
+[data-on-stand] .podium-step.long {
+  padding-top: 4px; /* two lines clear of a drawn fringe or icicles */
+}
 [data-on-stand] .podium-step.long .podium-name {
   font-size: 20px;
   line-height: 1;
