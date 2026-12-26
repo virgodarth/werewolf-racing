@@ -446,7 +446,7 @@ describe('fireworks and Tết suite (WI-20261224-01 AC-FE-02, AC-FE-20)', () => 
   });
 
   it('AC-FE-20: a closed record allows only what quotes his words from this gate; a stand is refused in its own theme only', () => {
-    const quoted = tetGate.replaceAll('| pending | |', '| approved | All good |').replace('Status: open', 'Status: closed');
+    const quoted = tetGate.replace(/\| (?:pending|approved) \| [^|\n]*\|/g, '| approved | All good |').replace(/^Status: .*$/m, 'Status: closed');
     const said = '### WI-20261224-01 suite gate (Virgo)\n\n"All good"\n';
     const T = [normal, xmas, { ...ny, parts: { ...ny.parts, ...Object.fromEntries(SUITE_KEYS.map((k) => [k, true])) }, suiteCut: 0, screenCut: 0 }];
     const all = [...SUITE_KEYS, ...T.flatMap((t) => t.stands.map((x) => `${t.id}/${x.id}`))];
