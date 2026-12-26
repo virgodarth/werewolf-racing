@@ -282,3 +282,5 @@ Virgo sent "Modular character assembly pipeline - Seer (V002)" (`reference/sheet
 "redesign skeleton / then female and male" (2026-12-26): the pose doll is built again on a skeleton with the joints of his assembly picture, as a female and a male body in his proportions. Still a painting guide only.
 
 "design base skeleton & rig" (2026-12-26, while the bodies were being made): the skeleton and its rig are the first deliverable, then the female and the male body.
+
+Asked "Is this skeleton with both bodies right?" (`docs/delivery/WI-20261226-01/rig/base-skeleton.png`), Virgo answered: "Yes, use it" (2026-12-26). He had been told that it stays fixed from then on, because a change would mean new guides for every character. The skeleton is locked.

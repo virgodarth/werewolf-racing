@@ -3,6 +3,7 @@
 The joints and the proportions are those of his assembly picture (reference/sheets/V002-assembly.webp); both bodies share every
 bone, so a pose, an item and a guide fit both. Forward is -Y, her right side is -X, one unit is half a grown figure.
 """
+import hashlib
 import math
 import sys
 from pathlib import Path
@@ -32,6 +33,9 @@ JOINTS = {"head_socket": ("head", .55), "neck": ("neck", 0), "socket_back": ("sp
 for _s in "rl":
     JOINTS |= {f"shoulder_{_s}": (f"upper_arm_{_s}", 0), f"elbow_{_s}": (f"forearm_{_s}", 0), f"wrist_socket_{_s}": (f"hand_{_s}", 0),
                f"hip_{_s}": (f"thigh_{_s}", 0), f"knee_{_s}": (f"shin_{_s}", 0), f"ankle_{_s}": (f"foot_{_s}", 0), f"belt_socket_{_s}": ("pelvis", .6)}
+LOCKED = "48d8587e4e95848f"  # Virgo, 2026-12-26: "Yes, use it". Every guide and every item place hangs on these bones
+if hashlib.sha256(repr(sorted(BONES.items())).encode()).hexdigest()[:16] != LOCKED:
+    raise SystemExit("the skeleton is locked: a change needs Virgo's yes and new guides for every role")
 SOCKET = {}
 FACE = V((0, 0, 1.585))
 SKULL = V((.283, .275, .315))

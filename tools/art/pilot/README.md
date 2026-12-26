@@ -40,6 +40,8 @@ Its poses are in `doll_shapes.py`. Draw it again, then teach the cutter its new 
 
 ## The skeleton and the rig
 
+The skeleton is locked (Virgo, 2026-12-26). `doll_shapes.py` refuses to run when a bone differs. Bodies and poses may still change before a role is started.
+
 | Wanted | Command |
 |---|---|
 | The labelled skeleton sheet | draw `bones`, `female` and `male` with `sheet` instead of `all`, then `PY tools/art/pilot/skeleton_sheet.py BONES FEMALE MALE OUT.png` |
