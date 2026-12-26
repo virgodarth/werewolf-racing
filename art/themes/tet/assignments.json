@@ -1739,6 +1739,185 @@
    }
   }
  },
+ "W076": {
+  "name": "Alpha Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, tall",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The alpha wears the full lân mail in his own red.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Red plates a shade deeper than the fur."
+   },
+   "head": {
+    "state": "free",
+    "item": null,
+    "why": "The white-tipped ears are his mark."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A red collar above the plates."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot over his belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "Bare claws are his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "dragon",
+    "bone": "root",
+    "why": "A small dragon, Thìn of the zodiac, for the king of the pack."
+   }
+  }
+ },
+ "W077": {
+  "name": "White Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Imperial Spring",
+  "style": "classic",
+  "why": "The white wolf keeps to white: a pale áo tấc under the red scarf.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "White court cloth; the scarf still flies behind."
+   },
+   "head": {
+    "state": "free",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "free",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The red scarf is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The scarf flies there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A red tie that answers the scarf."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-daobranch",
+    "bone": "fore_f",
+    "why": "A branch of peach, bright against the white."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W078": {
+  "name": "Dire Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, broad",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The biggest beast gets the biggest coat of scales, in his own brown.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Brown plates below the iron collar and broken chain."
+   },
+   "head": {
+    "state": "adapted",
+    "item": "hood",
+    "bone": "head",
+    "why": "A lân brow for a giant."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The iron collar and chain are his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two ties over the mail skirt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "chung",
+    "bone": "fore_f",
+    "why": "A whole bánh chưng: a snack at his size."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
  "W079": {
   "name": "Blood Alpha",
   "faction": "WEREWOLF",
@@ -1795,6 +1974,65 @@
     "state": "blocked",
     "item": null,
     "why": "The lân is the companion."
+   }
+  }
+ },
+ "W080": {
+  "name": "Elder Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, old, stooped",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The ancient wolf dresses like a village elder.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight grey cloth under the brown mantle."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The white beard and mantle are his."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The mantle lies there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two plain ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The staff is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "saola",
+    "bone": "root",
+    "why": "A saola, the old spirit of the forest."
    }
   }
  },
@@ -1915,6 +2153,65 @@
     "state": "blocked",
     "item": null,
     "why": "The lân is the companion."
+   }
+  }
+ },
+ "W083": {
+  "name": "Iron Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, iron",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "Iron already: his plates become lân scales with jade edges.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The grey of his iron, trimmed in jade."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The brown ears against the iron are his mark."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The iron gorget line stays plain."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot at the belt line."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "chung",
+    "bone": "fore_f",
+    "why": "A square bánh chưng, as solid as he is."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
    }
   }
  },
@@ -2157,6 +2454,243 @@
    }
   }
  },
+ "W088": {
+  "name": "Big Bad Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf in a nightgown",
+  "suite": "Folk Festive",
+  "style": "blossom",
+  "why": "Grandmother's nightgown becomes grandmother's áo tứ thân.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "tu-than",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Four panels in the same pale pink in place of the gown; the bonnet stays."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The bonnet is his disguise."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "Grandmother's jade."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "The two long ties of the áo tứ thân."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "Empty paws, the better to hug you with."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac, and in the tale the wolf always wanted a kid."
+   }
+  }
+ },
+ "W089": {
+  "name": "Rabid Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, thin",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The sick wolf is wrapped up warm in his own grey green.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight cloth over the thin ribs."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A warm collar."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Short ties; he is too thin for a sash."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "His jaws and paws stay clear."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W090": {
+  "name": "Execution Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, hooded",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The executioner in dark lân mail under his red hood.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Charcoal plates edged in gold."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The red hood is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "His hood ends there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A flat knot over his belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The axe is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "rooster",
+    "bone": "root",
+    "why": "A rooster, Dậu of the zodiac: he works at dawn."
+   }
+  }
+ },
+ "W091": {
+  "name": "Ambush Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, stooped, leafy",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The ambusher wears scout plates the colour of undergrowth.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Olive plates; the leaves on head and shoulder stay."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The leaves are his cover."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The leaf cape is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The leaves lie there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Ties like two long leaves."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "The hands stay free to run."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "saola",
+    "bone": "root",
+    "why": "A saola, as hard to see in the forest as he is."
+   }
+  }
+ },
  "W092": {
   "name": "Bone Crusher",
   "faction": "WEREWOLF",
@@ -2214,6 +2748,242 @@
     "state": "adapted",
     "item": null,
     "why": "Broad body, tail and club leave no quiet space."
+   }
+  }
+ },
+ "W093": {
+  "name": "Night Stalker",
+  "faction": "WEREWOLF",
+  "build": "wolf, stooped",
+  "suite": "Lion Dance Warrior",
+  "style": "blossom",
+  "why": "The night stalker moves in light plates of night blue.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Night blue plates a shade above the fur."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The dark scarf is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The scarf ends fly there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A flat knot."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "The hands stay free to run."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "rat",
+    "bone": "root",
+    "why": "A rat, Tý of the zodiac, the hour of midnight."
+   }
+  }
+ },
+ "W094": {
+  "name": "Blood Hunter",
+  "faction": "WEREWOLF",
+  "build": "wolf, coat",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The hunter's leather coat becomes an áo the in the same brown.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight brown cloth in place of the coat tails; the red bandana stays."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The red bandana is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A red tie that answers the bandana."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The knife is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "dog",
+    "bone": "root",
+    "why": "A dog, Tuất of the zodiac, to follow the trail."
+   }
+  }
+ },
+ "W095": {
+  "name": "Siege Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, broad",
+  "suite": "Lion Dance Warrior",
+  "style": "blossom",
+  "why": "The siege wolf in heavy tan mail, the ram on his shoulder.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Tan plates under the leather straps and the log."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The iron helmet is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The iron shoulder is his."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The ram lies there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot over the strap."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "The arms hold the ram."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "buffalo",
+    "bone": "root",
+    "why": "A buffalo, Sửu of the zodiac, to pull the ram."
+   }
+  }
+ },
+ "W096": {
+  "name": "Sorcerer",
+  "faction": "WEREWOLF",
+  "build": "robed wolf",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The sorcerer's teal robe becomes a court robe.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Teal áo tấc in place of the robe, edged in jade."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "free",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A jade ribbon like a trail of magic."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A flat knot."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The orb is his."
+   },
+   "pet": {
+    "state": "free",
+    "item": null,
+    "why": "The orb is company enough."
    }
   }
  },
@@ -2278,6 +3048,1071 @@
    }
   }
  },
+ "W098": {
+  "name": "Black Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The black wolf in a plain black áo the with gold edges.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Black cloth, gold trim; the bell stays at the throat."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The collar and silver bell are his."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A narrow tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "mai",
+    "bone": "fore_f",
+    "why": "A branch of yellow mai, the one bright thing on him."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W099": {
+  "name": "Masked Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, vest",
+  "suite": "Folk Festive",
+  "style": "blossom",
+  "why": "The masked wolf dresses as a villager in his own cream.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "The cream of his vest becomes a whole áo the."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "Ears and mask are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A plain red collar."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two ties, village style."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-daobranch",
+    "bone": "fore_f",
+    "why": "A branch of peach, as a polite guest brings."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W100": {
+  "name": "Mimic Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, patchwork",
+  "suite": "Neo-Áo Dài",
+  "style": "jade",
+  "why": "The mimic copies the newest fashion in his patchwork colours.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "wide-leg",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Grey áo dài over wide trousers; the patches show on head, paws and tail."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The two-coloured ears are his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The patches meet there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Short ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "chung",
+    "bone": "fore_f",
+    "why": "A bánh chưng, copied from a neighbour."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "monkey",
+    "bone": "root",
+    "why": "A monkey, Thân of the zodiac, who copies everything too."
+   }
+  }
+ },
+ "W101": {
+  "name": "Whisper Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Imperial Spring",
+  "style": "blossom",
+  "why": "The whisperer in soft violet silk.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Violet court cloth; the scarf still hides the mouth."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The dark scarf is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The scarf ends fly there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A narrow tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The secret note is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac, who tells no one."
+   }
+  }
+ },
+ "W102": {
+  "name": "False Seer",
+  "faction": "WEREWOLF",
+  "build": "robed wolf",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The false seer puts on a court lady's coat: one more disguise.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "nhat-binh",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Square yoke and wide sleeves in his own purple."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The purple hood is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The yoke is the neck piece."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Ties that catch the light."
+   },
+   "wrist": {
+    "state": "free",
+    "item": "beads",
+    "bone": "fore_f",
+    "why": "Prayer beads, for show."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The cracked ball is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W103": {
+  "name": "Dream Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, sleepy",
+  "suite": "Neo-Áo Dài",
+  "style": "blossom",
+  "why": "The dreamer's Tết clothes are as loose as pyjamas.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "wide-leg",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Lavender áo dài over wide trousers."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The nightcap is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "fur",
+    "bone": "torso",
+    "why": "A soft collar to sleep on."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "Pyjamas have no belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "He sleepwalks with free paws."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac: he counts goats to fall asleep."
+   }
+  }
+ },
+ "W104": {
+  "name": "Veil Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, veiled",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The veiled wolf in a mist-grey court robe.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Dark grey cloth so that the white veil stays the brightest part."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The white veil is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The veil ends there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Ties as thin as mist."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "mai",
+    "bone": "fore_f",
+    "why": "A branch of mai through the mist."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W105": {
+  "name": "Spy Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, coat and hat",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The spy swaps the trench coat for an áo the in the same sand colour.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Straight sand cloth in place of the coat skirt; the hat stays."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The hat is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "His own collar stands up there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A tie in place of the coat belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "chung",
+    "bone": "fore_f",
+    "why": "A bánh chưng. What is inside is his business."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W106": {
+  "name": "Cursed Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, cursed",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The cursed wolf wears the lân to chase the bad luck away.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Near-black plates with jade edges beside the green cracks."
+   },
+   "head": {
+    "state": "adapted",
+    "item": "hood",
+    "bone": "head",
+    "why": "A lân brow against evil spirits."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cracks glow there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Jade ties."
+   },
+   "wrist": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The broken shackle is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W107": {
+  "name": "Wild Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, wild",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The wild wolf comes in from the forest in plain brown cloth.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Brown cloth lighter than the fur; twigs and leaves stay on head and tail."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "Leaves between the ears are his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two plain ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-daobranch",
+    "bone": "fore_f",
+    "why": "A branch he broke off on the way."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W108": {
+  "name": "Shapeshifter Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, cloaked",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The shapeshifter wears a scholar's dark áo the under his cloak.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Slate cloth a shade above the cloak."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cloak closes there."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cloak is his."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot below the cloak."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The white mask is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W109": {
+  "name": "Moon Cursed",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The moon cursed in a night-blue robe like his torn shirt.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Night-blue court cloth."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The moon mark and ears are his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "A jade stone, round as the moon."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A pale ribbon."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The robe falls straight."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "mai",
+    "bone": "fore_f",
+    "why": "Yellow mai, the colour of the moon on his brow."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W110": {
+  "name": "Feral Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, maned",
+  "suite": "Lion Dance Warrior",
+  "style": "blossom",
+  "why": "With that mane he was born for the lân dance.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Golden plates under his own orange mane."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "Mane and ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The orange mane is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two ties over the mail skirt."
+   },
+   "wrist": {
+    "state": "blocked",
+    "item": null,
+    "why": "The leather cuff is his."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "Bare claws are his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac, the same gold as he is."
+   }
+  }
+ },
+ "W111": {
+  "name": "Frost Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, icy",
+  "suite": "Neo-Áo Dài",
+  "style": "blossom",
+  "why": "The frost wolf in ice-blue silk, waiting for spring.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "wide-leg",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Ice-blue áo dài over wide trousers; the icicles stay."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The icicle mane is his."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The icicles hang there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Ties like meltwater."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-daobranch",
+    "bone": "fore_f",
+    "why": "Peach blossom: the frost lets spring through."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W112": {
+  "name": "Ash Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, smoky",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "Ash from the hearth: he sees the Kitchen God off.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Ash-grey cloth; the smoke still curls behind the neck."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The smoke curls there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The smoke curls there."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two plain ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "The sooty paws are his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "carp",
+    "bone": "root",
+    "why": "A carp, which carries the Kitchen God to heaven."
+   }
+  }
+ },
+ "W113": {
+  "name": "Thorn Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, thorny",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The thorn wolf in leaf-green plates.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Green plates a shade above the fur."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Thorny vines wind there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "split",
+    "bone": "hips",
+    "why": "Ties like two vines."
+   },
+   "wrist": {
+    "state": "blocked",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "chung",
+    "bone": "fore_f",
+    "why": "A bánh chưng, wrapped in green like him."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W114": {
+  "name": "Hollow Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, hollow",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The hollow wolf in bone-white cloth with jade edges, so he looks alive.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Pale cloth over the bare ribs."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "Ears and empty eyes are his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A ribbon with more life than he has."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "There is nothing to tie round."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "mai",
+    "bone": "fore_f",
+    "why": "A branch of mai for a new year."
+   },
+   "pet": {
+    "state": "free",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W115": {
+  "name": "Moonbound Wolf",
+  "faction": "WEREWOLF",
+  "build": "wolf, bound",
+  "suite": "Lion Dance Warrior",
+  "style": "jade",
+  "why": "The moonbound wolf in deep blue scales.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Blue plates with jade edges; the silver cuffs stay."
+   },
+   "head": {
+    "state": "adapted",
+    "item": "hood",
+    "bone": "head",
+    "why": "A lân brow ahead of the ears."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "adapted",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "split",
+    "bone": "hips",
+    "why": "Ties instead of the silver cords."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The silver cuff is his."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-banhtet",
+    "bone": "fore_f",
+    "why": "A bánh tét, bound with string as he is."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
  "W116": {
   "name": "Lone Wolf",
   "faction": "WEREWOLF",
@@ -2334,6 +4169,832 @@
     "state": "adapted",
     "item": null,
     "why": "He travels alone."
+   }
+  }
+ },
+ "W117": {
+  "name": "Fruit Brute",
+  "faction": "WEREWOLF",
+  "build": "wolf, big, gentle",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The vegetarian wolf dresses like a gardener on market day.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Warm brown cloth; the leaf crown stays."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The leaf crown is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two plain ties."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The apple is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac: they share the same diet."
+   }
+  }
+ },
+ "W118": {
+  "name": "Pack Healer",
+  "faction": "WEREWOLF",
+  "build": "wolf, healer",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The healer in the light cloth of a village physician.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Cream cloth edged in jade; the herb satchel stays."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "A jade stone, a healer's charm."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": null,
+    "why": "The satchel hangs there."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The bandage is his."
+   },
+   "hand": {
+    "state": "free",
+    "item": "mai",
+    "bone": "fore_f",
+    "why": "A branch of mai, for good health."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W119": {
+  "name": "Pack Guardian",
+  "faction": "WEREWOLF",
+  "build": "wolf, broad, shield",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The guardian's iron vest becomes a guard's lân mail.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Steel plates; the round shield stays on his back."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A red collar above the steel."
+   },
+   "back": {
+    "state": "blocked",
+    "item": null,
+    "why": "The shield is his."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The vest ends in his own band."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-banhtet",
+    "bone": "fore_f",
+    "why": "A bánh tét from the pack he guards."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The shield fills the space behind."
+   }
+  }
+ },
+ "W120": {
+  "name": "Pack Seer",
+  "faction": "WEREWOLF",
+  "build": "wolf, silver",
+  "suite": "Imperial Spring",
+  "style": "blossom",
+  "why": "The pack's seer in the most formal coat, in her own silver.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "nhat-binh",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Square yoke and wide sleeves in silver grey."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "Ears and the violet third eye are hers."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "blocked",
+    "item": null,
+    "why": "The yoke is the neck piece."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A narrow court tie."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The violet amulet is hers."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "Her paws stay free to point."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "goat",
+    "bone": "root",
+    "why": "The Fire Goat, Mùi of the zodiac, the year she sees coming."
+   }
+  }
+ },
+ "W121": {
+  "name": "Wolf Tactician",
+  "faction": "WEREWOLF",
+  "build": "wolf, officer",
+  "suite": "Imperial Spring",
+  "style": "classic",
+  "why": "The tactician's blue uniform becomes a mandarin's robe.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Blue court cloth in place of the coat, gold edges as before."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The gold shoulder line is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "silk",
+    "bone": "torso",
+    "why": "One ribbon, like a signal flag."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A flat knot."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The map is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W122": {
+  "name": "Wolf Messenger",
+  "faction": "WEREWOLF",
+  "build": "wolf, messenger",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The messenger in short plates made for running.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Orange plates; the green cap and the mail bag stay."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The feathered cap is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The bag strap crosses there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bag hangs there."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The bag hangs there."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "He carries letters; both hands stay free."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "horse",
+    "bone": "root",
+    "why": "A horse, Ngọ of the zodiac, the fastest post."
+   }
+  }
+ },
+ "W123": {
+  "name": "Wolf Trapper",
+  "faction": "WEREWOLF",
+  "build": "wolf, trapper",
+  "suite": "Lion Dance Warrior",
+  "style": "classic",
+  "why": "The trapper in tough brown plates.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Leather-brown plates; rope and trap stay on the belt."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "fur",
+    "bone": "torso",
+    "why": "A fur collar, as trappers wear."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The rope hangs there."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": null,
+    "why": "Rope and trap hang there."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "free",
+    "item": null,
+    "why": "The trap needs the front hand clear."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "pig",
+    "bone": "root",
+    "why": "A pig, Hợi of the zodiac: the bait that became a friend."
+   }
+  }
+ },
+ "W124": {
+  "name": "Wolf Necromancer",
+  "faction": "WEREWOLF",
+  "build": "robed wolf",
+  "suite": "Folk Festive",
+  "style": "jade",
+  "why": "The necromancer's green robe, cut as a dark áo the.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Deep green cloth in place of the robe."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The green wisp glows there."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A flat knot."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bone wand is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "snake",
+    "bone": "root",
+    "why": "A snake, Tỵ of the zodiac, that sheds its skin and lives again."
+   }
+  }
+ },
+ "W125": {
+  "name": "Wolf Alchemist",
+  "faction": "WEREWOLF",
+  "build": "wolf, apron",
+  "suite": "Folk Festive",
+  "style": "blossom",
+  "why": "The alchemist in grey work cloth.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-the",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Grey cloth; goggles and potion stay."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "Goggle strap and ears are his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The brass goggles are his."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "adapted",
+    "item": "knot",
+    "bone": "hips",
+    "why": "An apron knot."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The potion is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "toad",
+    "bone": "root",
+    "why": "The toad that calls the rain, and knows about potions."
+   }
+  }
+ },
+ "W126": {
+  "name": "Wolf Puppeteer",
+  "faction": "WEREWOLF",
+  "build": "wolf, vest",
+  "suite": "Folk Festive",
+  "style": "classic",
+  "why": "The puppeteer's red vest grows into the folk coat of a water puppet show.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "tu-than",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Red cloth in four panels, as puppets wear it."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "jade",
+    "bone": "torso",
+    "why": "A jade stone."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "folk",
+    "bone": "hips",
+    "why": "Two ties that swing like strings."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The puppet is his."
+   },
+   "pet": {
+    "state": "blocked",
+    "item": null,
+    "why": "The puppet is his companion."
+   }
+  }
+ },
+ "W127": {
+  "name": "Wolf Illusionist",
+  "faction": "WEREWOLF",
+  "build": "robed wolf",
+  "suite": "Imperial Spring",
+  "style": "blossom",
+  "why": "The illusionist's starry robe becomes a court robe.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Indigo cloth in place of the robe, edged in rose."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "silk",
+    "bone": "torso",
+    "why": "A ribbon out of nowhere."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The robe falls straight."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The wand is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "cat",
+    "bone": "root",
+    "why": "A cat, Mão of the zodiac, in place of the rabbit."
+   }
+  }
+ },
+ "W128": {
+  "name": "Wolf Berserker",
+  "faction": "WEREWOLF",
+  "build": "wolf, broad, helmet",
+  "suite": "Lion Dance Warrior",
+  "style": "blossom",
+  "why": "The berserker in rust-red mail, ready to dance or fight.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "adapted",
+    "item": "lion-mail",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Rust plates below the horned helmet."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The horned helmet is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "Fur shows at the throat."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "knot",
+    "bone": "hips",
+    "why": "A knot at the belt."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The iron cuff is his."
+   },
+   "hand": {
+    "state": "free",
+    "item": "hd-banhtet",
+    "bone": "fore_f",
+    "why": "A bánh tét held like a club."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": "tiger",
+    "bone": "root",
+    "why": "A tiger, Dần of the zodiac, as fierce as he is."
+   }
+  }
+ },
+ "W129": {
+  "name": "Wolf Prophet",
+  "faction": "WEREWOLF",
+  "build": "wolf, bearded",
+  "suite": "Imperial Spring",
+  "style": "jade",
+  "why": "The prophet in a grey court robe under his white beard.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "ao-tac",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Grey cloth with jade edges."
+   },
+   "head": {
+    "state": "adapted",
+    "item": null,
+    "why": "The bare ears are his outline."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": null,
+    "why": "The white beard is his."
+   },
+   "back": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail needs the space."
+   },
+   "waist": {
+    "state": "free",
+    "item": "court",
+    "bone": "hips",
+    "why": "A tie in place of the violet sash."
+   },
+   "wrist": {
+    "state": "free",
+    "item": "beads",
+    "bone": "fore_f",
+    "why": "Prayer beads."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The scroll is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
+   }
+  }
+ },
+ "W130": {
+  "name": "Wolf Assassin",
+  "faction": "WEREWOLF",
+  "build": "wolf, slim",
+  "suite": "Lion Dance Warrior",
+  "style": "blossom",
+  "why": "The assassin in light, dark plates.",
+  "mount": null,
+  "slots": {
+   "outfit": {
+    "state": "free",
+    "item": "lion-scout",
+    "bone": "torso, arm_*, fore_*, thigh_*, shin_*, foot_*, hips (hem)",
+    "why": "Charcoal plates; the red headband stays."
+   },
+   "head": {
+    "state": "blocked",
+    "item": null,
+    "why": "The red headband is his."
+   },
+   "face": {
+    "state": "blocked",
+    "item": null,
+    "why": "The muzzle is the face."
+   },
+   "neck": {
+    "state": "free",
+    "item": "scarlet",
+    "bone": "torso",
+    "why": "A collar that answers the headband."
+   },
+   "back": {
+    "state": "adapted",
+    "item": "silk",
+    "bone": "torso",
+    "why": "One ribbon shows the speed."
+   },
+   "waist": {
+    "state": "free",
+    "item": null,
+    "why": "The red sash is his."
+   },
+   "wrist": {
+    "state": "free",
+    "item": null,
+    "why": "The cuff ends there."
+   },
+   "hand": {
+    "state": "adapted",
+    "item": null,
+    "why": "The dagger is his."
+   },
+   "pet": {
+    "state": "adapted",
+    "item": null,
+    "why": "The tail fills the space behind."
    }
   }
  }

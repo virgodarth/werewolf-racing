@@ -537,15 +537,16 @@
    "style": "classic",
    "why": "The alpha wears the full lân mail in his own red.",
    "replaces": [],
-   "outfit": {"item": "lion-mail", "why": "Red plates a shade deeper than the fur; the iron shoulder and bronze buckle stay on top."},
+   "outfit": {"item": "lion-mail", "why": "Red plates a shade deeper than the fur."},
    "colours": {
     "all": {"cloth": "#8c3338", "cloth_sh": "#642328"}
    },
    "slots": {
-    "head": {"item": "hood", "back": 1.6, "why": "A lân brow ahead of the white-tipped ears.", "at": [36.8, 10.1]},
-    "pet": {"item": "dragon", "why": "A small dragon, Thìn of the zodiac, for the king of the pack.", "at": [14, 2]}
+    "pet": {"item": "dragon", "why": "A small dragon, Thìn of the zodiac, for the king of the pack.", "at": [14, 2]},
+    "neck": {"item": "scarlet", "why": "A red collar above the plates.", "at": [36.0, 19.5]},
+    "waist": {"item": "knot", "why": "A knot over his belt."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "The iron shoulder plate is his.", "hand": "Bare claws are his.", "waist": "The belt with the bronze buckle is his."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "hand": "Bare claws are his.", "head": "The white-tipped ears are his mark."}
   },
   "W077": {
    "build": "wolf, slim",
@@ -576,7 +577,7 @@
    "slots": {
     "head": {"item": "hood", "back": 1.6, "why": "A lân brow for a giant.", "at": [38.3, 10.6]},
     "waist": {"item": "folk", "why": "Two ties over the mail skirt."},
-    "hand": {"item": "hd-banhtet", "turn": {"victory": 36}, "why": "A whole bánh tét: a snack at his size."}
+    "hand": {"item": "chung", "turn": {"victory": 36}, "why": "A whole bánh chưng: a snack at his size."}
    },
    "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "The iron collar and chain are his.", "pet": "The tail fills the space behind."}
   },
@@ -609,11 +610,10 @@
     "all": {"cloth": "#a3a19a", "cloth_sh": "#77756e"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp for the eldest; both ears stay clear.", "at": [38.0, 14.7]},
     "waist": {"item": "folk", "why": "Two plain ties."},
     "pet": {"item": "saola", "why": "A saola, the old spirit of the forest.", "at": [14, 2], "shift": {"run": -2}}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The mantle lies there.", "wrist": "The cuff ends there.", "neck": "The white beard and mantle are his.", "hand": "The staff is his."}
+   "empty": {"face": "The muzzle is the face.", "back": "The mantle lies there.", "wrist": "The cuff ends there.", "neck": "The white beard and mantle are his.", "hand": "The staff is his.", "head": "The bare ears are his outline."}
   },
   "W081": {
    "build": "wolf, rider",
@@ -768,9 +768,9 @@
    },
    "slots": {
     "neck": {"item": "scarlet", "why": "A warm collar.", "at": [38.0, 23.5]},
-    "hand": {"item": "hd-banhtet", "turn": {"victory": 36}, "why": "A bánh tét to put some weight on him."}
+    "waist": {"item": "split", "why": "Short ties; he is too thin for a sash."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The bare ears are his outline.", "waist": "He is too thin for a tie.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The bare ears are his outline.", "pet": "The tail fills the space behind.", "hand": "His jaws and paws stay clear."}
   },
   "W090": {
    "build": "wolf, hooded",
@@ -783,10 +783,10 @@
     "all": {"cloth": "#4c4643", "cloth_sh": "#302c2a"}
    },
    "slots": {
-    "neck": {"item": "guard", "why": "Shoulder guards below the hood."},
-    "pet": {"item": "rooster", "why": "A rooster, Dậu of the zodiac: he works at dawn.", "at": [14, 2]}
+    "pet": {"item": "rooster", "why": "A rooster, Dậu of the zodiac: he works at dawn.", "at": [14, 2]},
+    "waist": {"item": "knot", "why": "A flat knot over his belt."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The red hood is his.", "hand": "The axe is his.", "waist": "His own belt stays."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The red hood is his.", "hand": "The axe is his.", "neck": "His hood ends there."}
   },
   "W091": {
    "build": "wolf, stooped, leafy",
@@ -880,10 +880,10 @@
     "all": {"cloth": "#2a7070", "cloth_sh": "#1a4a4c"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp; both ears stay clear.", "at": [37.0, 11.2]},
-    "back": {"item": "silk", "why": "A jade ribbon like a trail of magic.", "at": [27.5, 22.0]}
+    "back": {"item": "silk", "why": "A jade ribbon like a trail of magic.", "at": [27.5, 22.0]},
+    "waist": {"item": "knot", "why": "A flat knot."}
    },
-   "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "neck": "Fur shows at the throat.", "hand": "The orb is his.", "waist": "The robe falls straight.", "pet": "The orb is company enough."}
+   "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "neck": "Fur shows at the throat.", "hand": "The orb is his.", "pet": "The orb is company enough.", "head": "The bare ears are his outline."}
   },
   "W097": {
    "build": "slim, human minion",
@@ -905,19 +905,19 @@
   },
   "W098": {
    "build": "wolf, slim",
-   "suite": "Imperial Spring",
+   "suite": "Folk Festive",
    "style": "classic",
-   "why": "The black wolf in a black court robe with gold edges.",
+   "why": "The black wolf in a plain black áo the with gold edges.",
    "replaces": [],
-   "outfit": {"item": "ao-tac", "why": "Black cloth, gold trim; the bell stays at the throat."},
+   "outfit": {"item": "ao-the", "why": "Black cloth, gold trim; the bell stays at the throat.", "collar": false},
    "colours": {
     "all": {"cloth": "#3b3b46", "cloth_sh": "#25252d"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp; both ears stay clear.", "at": [38.7, 11.2]},
-    "hand": {"item": "mai", "turn": {"victory": 36}, "why": "A branch of yellow mai, the one bright thing on him."}
+    "hand": {"item": "mai", "turn": {"victory": 36, "defeat": 20}, "why": "A branch of yellow mai, the one bright thing on him."},
+    "waist": {"item": "court", "why": "A narrow tie."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "The collar and silver bell are his.", "waist": "Black stays unbroken.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "The collar and silver bell are his.", "pet": "The tail fills the space behind.", "head": "The bare ears are his outline."}
   },
   "W099": {
    "build": "wolf, vest",
@@ -1012,10 +1012,10 @@
     "all": {"cloth": "#565662", "cloth_sh": "#3a3a44"}
    },
    "slots": {
-    "neck": {"item": "jade", "why": "A jade stone below the veil.", "at": [36.0, 19.5]},
-    "hand": {"item": "mai", "turn": {"victory": 36}, "why": "A branch of mai through the mist."}
+    "hand": {"item": "mai", "turn": {"victory": 36}, "why": "A branch of mai through the mist."},
+    "waist": {"item": "split", "why": "Ties as thin as mist."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The white veil is his.", "waist": "Mist has no belt.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The white veil is his.", "pet": "The tail fills the space behind.", "neck": "The veil ends there."}
   },
   "W105": {
    "build": "wolf, coat and hat",
@@ -1028,11 +1028,10 @@
     "all": {"cloth": "#c8a670", "cloth_sh": "#94764a"}
    },
    "slots": {
-    "neck": {"item": "scarlet", "why": "A turned-up red collar.", "at": [36.0, 19.5]},
     "waist": {"item": "court", "why": "A tie in place of the coat belt."},
     "hand": {"item": "chung", "turn": {"victory": 36}, "why": "A bánh chưng. What is inside is his business."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The hat is his.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The hat is his.", "pet": "The tail fills the space behind.", "neck": "His own collar stands up there."}
   },
   "W106": {
    "build": "wolf, cursed",
@@ -1077,10 +1076,9 @@
     "all": {"cloth": "#4c5c72", "cloth_sh": "#34404e"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp; both ears stay clear.", "at": [36.7, 11.7]},
     "waist": {"item": "knot", "why": "A knot below the cloak."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The cloak is his.", "wrist": "The cuff ends there.", "neck": "The cloak closes there.", "hand": "The white mask is his.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The cloak is his.", "wrist": "The cuff ends there.", "neck": "The cloak closes there.", "hand": "The white mask is his.", "pet": "The tail fills the space behind.", "head": "The bare ears are his outline."}
   },
   "W109": {
    "build": "wolf, slim",
@@ -1095,7 +1093,7 @@
    "slots": {
     "neck": {"item": "jade", "why": "A jade stone, round as the moon.", "at": [36.0, 19.5]},
     "back": {"item": "silk", "why": "A pale ribbon.", "at": [28.0, 21.9]},
-    "hand": {"item": "mai", "turn": {"victory": 36}, "why": "Yellow mai, the colour of the moon on his brow."}
+    "hand": {"item": "mai", "turn": {"victory": 34}, "why": "Yellow mai, the colour of the moon on his brow."}
    },
    "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "head": "The moon mark and ears are his.", "waist": "The robe falls straight.", "pet": "The tail fills the space behind."}
   },
@@ -1105,15 +1103,15 @@
    "style": "blossom",
    "why": "With that mane he was born for the lân dance.",
    "replaces": [],
-   "outfit": {"item": "lion-mail", "why": "Golden plates under his own orange mane."},
+   "outfit": {"item": "lion-mail", "why": "Golden plates under his own orange mane.", "fore": false},
    "colours": {
     "all": {"cloth": "#c08a4c", "cloth_sh": "#8a5e30"}
    },
    "slots": {
     "waist": {"item": "folk", "why": "Two ties over the mail skirt."},
-    "hand": {"item": "lixi", "turn": {"victory": 36}, "why": "A lì xì, a dancer's reward."}
+    "pet": {"item": "goat", "why": "The Fire Goat, Mùi of the zodiac, the same gold as he is.", "at": [14, 2]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The leather cuff is his.", "head": "Mane and ears are his outline.", "neck": "The orange mane is his.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The leather cuff is his.", "head": "Mane and ears are his outline.", "neck": "The orange mane is his.", "hand": "Bare claws are his."}
   },
   "W111": {
    "build": "wolf, icy",
@@ -1152,16 +1150,17 @@
    "suite": "Lion Dance Warrior",
    "style": "jade",
    "why": "The thorn wolf in leaf-green plates.",
+   "may_hide": {"worn on the arm": [0.7, "The vine on the forearm passes behind the bánh chưng when it is raised"]},
    "replaces": [],
-   "outfit": {"item": "lion-scout", "why": "Green plates a shade above the fur."},
+   "outfit": {"item": "lion-scout", "why": "Green plates a shade above the fur.", "fore": false},
    "colours": {
     "all": {"cloth": "#558a50", "cloth_sh": "#376036"}
    },
    "slots": {
-    "neck": {"item": "guard", "why": "Shoulder guards as sharp as thorns."},
-    "hand": {"item": "chung", "turn": {"victory": 36}, "why": "A bánh chưng, wrapped in green like him."}
+    "hand": {"item": "chung", "turn": {"victory": 36}, "why": "A bánh chưng, wrapped in green like him."},
+    "waist": {"item": "split", "why": "Ties like two vines."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The bare ears are his outline.", "waist": "The vines wind there.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "head": "The bare ears are his outline.", "pet": "The tail fills the space behind.", "neck": "Thorny vines wind there."}
   },
   "W114": {
    "build": "wolf, hollow",
@@ -1184,8 +1183,9 @@
    "suite": "Lion Dance Warrior",
    "style": "jade",
    "why": "The moonbound wolf in deep blue scales.",
+   "may_hide": {"worn on the arm": [0.55, "The silver cuff passes behind the bánh tét when it is raised"]},
    "replaces": [],
-   "outfit": {"item": "lion-mail", "why": "Blue plates with jade edges; the silver cuffs stay."},
+   "outfit": {"item": "lion-mail", "why": "Blue plates with jade edges; the silver cuffs stay.", "fore": false},
    "colours": {
     "all": {"cloth": "#3c50a0", "cloth_sh": "#28366e"}
    },
@@ -1233,16 +1233,17 @@
    "suite": "Folk Festive",
    "style": "jade",
    "why": "The healer in the light cloth of a village physician.",
+   "waist_box": [29, 36.5, 0],
    "replaces": [],
    "outfit": {"item": "ao-the", "why": "Cream cloth edged in jade; the herb satchel stays."},
    "colours": {
     "all": {"cloth": "#e0c69c", "cloth_sh": "#ae9468"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp, as a physician wears.", "at": [36.7, 11.7]},
-    "hand": {"item": "mai", "turn": {"victory": 36}, "why": "A branch of mai, for good health."}
+    "hand": {"item": "mai", "turn": {"victory": 36, "run": 10}, "why": "A branch of mai, for good health."},
+    "neck": {"item": "jade", "why": "A jade stone, a healer's charm.", "at": [36.0, 19.5]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The bandage is his.", "neck": "The satchel strap crosses there.", "waist": "The satchel hangs there.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The bandage is his.", "waist": "The satchel hangs there.", "pet": "The tail fills the space behind.", "head": "The bare ears are his outline."}
   },
   "W119": {
    "build": "wolf, broad, shield",
@@ -1255,10 +1256,10 @@
     "all": {"cloth": "#97a1ab", "cloth_sh": "#687280"}
    },
    "slots": {
-    "head": {"item": "hood", "back": 1.6, "why": "A lân brow for the guard at the gate.", "at": [36.3, 10.1]},
-    "hand": {"item": "hd-banhtet", "turn": {"victory": 36}, "why": "A bánh tét from the pack he guards."}
+    "hand": {"item": "hd-banhtet", "turn": {"victory": 36}, "why": "A bánh tét from the pack he guards."},
+    "neck": {"item": "scarlet", "why": "A red collar above the steel.", "at": [36.0, 18.5]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The shield is his.", "wrist": "The cuff ends there.", "neck": "Fur shows at the throat.", "waist": "The vest ends in his own band.", "pet": "The shield fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The shield is his.", "wrist": "The cuff ends there.", "waist": "The vest ends in his own band.", "pet": "The shield fills the space behind.", "head": "The bare ears are his outline."}
   },
   "W120": {
    "build": "wolf, silver",
@@ -1287,33 +1288,33 @@
     "all": {"cloth": "#2f529c", "cloth_sh": "#1f386e"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp; both ears stay clear.", "at": [36.7, 11.7]},
-    "waist": {"item": "knot", "why": "A flat knot."}
+    "waist": {"item": "knot", "why": "A flat knot."},
+    "back": {"item": "silk", "why": "One ribbon, like a signal flag.", "at": [28.0, 21.9]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "The gold shoulder line is his.", "hand": "The map is his.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "wrist": "The cuff ends there.", "neck": "The gold shoulder line is his.", "hand": "The map is his.", "pet": "The tail fills the space behind.", "head": "The bare ears are his outline."}
   },
   "W122": {
    "build": "wolf, messenger",
    "suite": "Lion Dance Warrior",
    "style": "classic",
    "why": "The messenger in short plates made for running.",
+   "waist_box": [31.8, 36.5, 0],
    "replaces": [],
    "outfit": {"item": "lion-scout", "why": "Orange plates; the green cap and the mail bag stay."},
    "colours": {
     "all": {"cloth": "#cc7e48", "cloth_sh": "#94542c"}
    },
    "slots": {
-    "neck": {"item": "scarlet", "why": "A red collar.", "at": [36.0, 19.5]},
-    "hand": {"item": "lixi", "turn": {"victory": 36}, "why": "A lì xì to deliver."},
     "pet": {"item": "horse", "why": "A horse, Ngọ of the zodiac, the fastest post.", "at": [14, 2]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The bag hangs there.", "wrist": "The cuff ends there.", "head": "The feathered cap is his.", "waist": "The bag hangs there."}
+   "empty": {"face": "The muzzle is the face.", "back": "The bag hangs there.", "head": "The feathered cap is his.", "waist": "The bag hangs there.", "neck": "The bag strap crosses there.", "hand": "He carries letters; both hands stay free.", "wrist": "The cuff ends there."}
   },
   "W123": {
    "build": "wolf, trapper",
    "suite": "Lion Dance Warrior",
    "style": "classic",
    "why": "The trapper in tough brown plates.",
+   "waist_box": [30.2, 36.5, 0],
    "replaces": [],
    "outfit": {"item": "lion-scout", "why": "Leather-brown plates; rope and trap stay on the belt."},
    "colours": {
@@ -1321,9 +1322,9 @@
    },
    "slots": {
     "neck": {"item": "fur", "why": "A fur collar, as trappers wear.", "at": [36.0, 19.5]},
-    "hand": {"item": "hd-banhtet", "turn": {"victory": 36}, "why": "A bánh tét, tied as neatly as his ropes."}
+    "pet": {"item": "pig", "why": "A pig, Hợi of the zodiac: the bait that became a friend.", "at": [14, 2], "shift": {"run": -1}}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The rope hangs there.", "wrist": "The cuff ends there.", "head": "The bare ears are his outline.", "waist": "Rope and trap hang there.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The rope hangs there.", "wrist": "The cuff ends there.", "head": "The bare ears are his outline.", "waist": "Rope and trap hang there.", "hand": "The trap needs the front hand clear."}
   },
   "W124": {
    "build": "robed wolf",
@@ -1368,10 +1369,10 @@
     "all": {"cloth": "#b82a30", "cloth_sh": "#821c24"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp; both ears stay clear.", "at": [36.7, 11.7]},
-    "waist": {"item": "folk", "why": "Two ties that swing like strings."}
+    "waist": {"item": "folk", "why": "Two ties that swing like strings."},
+    "neck": {"item": "jade", "why": "A jade stone.", "at": [36.0, 19.5]}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "Fur shows at the throat.", "hand": "The puppet is his.", "pet": "The puppet is his companion."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "hand": "The puppet is his.", "pet": "The puppet is his companion.", "head": "The bare ears are his outline."}
   },
   "W127": {
    "build": "robed wolf",
@@ -1417,10 +1418,10 @@
     "all": {"cloth": "#9a9caa", "cloth_sh": "#6c6e7e"}
    },
    "slots": {
-    "head": {"item": "turban", "why": "A khăn xếp; both ears stay clear.", "at": [37.2, 12.2]},
-    "waist": {"item": "court", "why": "A tie in place of the violet sash."}
+    "waist": {"item": "court", "why": "A tie in place of the violet sash."},
+    "wrist": {"item": "beads", "why": "Prayer beads."}
    },
-   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "wrist": "The cuff ends there.", "neck": "The white beard is his.", "hand": "The scroll is his.", "pet": "The tail fills the space behind."}
+   "empty": {"face": "The muzzle is the face.", "back": "The tail needs the space.", "neck": "The white beard is his.", "hand": "The scroll is his.", "pet": "The tail fills the space behind.", "head": "The bare ears are his outline."}
   },
   "W130": {
    "build": "wolf, slim",
