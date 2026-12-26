@@ -207,3 +207,5 @@ For information, from the orchestrator session: `main` at `d1a7972c` (New Year) 
 Virgo sent three pictures each, with only the words "Vampire Lord (I131)" and "Plague Lord (I144)" (`reference/sheets/I131*`, `I144*`). Both are new designs and are used as sent: a crowned vampire with a red-gem staff, a plague doctor with a lantern staff. Neither is approved.
 
 Later the same day, here: "V001" with the Seer's new victory picture (`V001-victory.webp`); "Vampire Lord (I131)" with two figures (`I131-2-figures.webp`), both looking left; "Plague Lord (I144): SE and victory together, Run, 4 poses" with four figures (`I144-4-figures.webp`): SW, victory, one running pose and a true SE.
+
+"War Chief (W082) design: 1. char 2. poses 3. running frame", three pictures (`reference/sheets/W082*`): a human warrior in a horned helmet with wolf ears and a wolf pelt, where the catalogue figure is a wolf. Used as sent; not approved.
