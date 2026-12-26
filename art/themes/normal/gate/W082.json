@@ -7,7 +7,7 @@
    1344,
    756
   ],
-  "sha256": "f2c4ca4fb15406bea8266f0c77c4eb39bf3a647b290139ba966729e0f677e0b9",
+  "sha256": "bd908563d0e43dc4beec94dcfdecb0311c18db40b7086b70771ef1f27bcebf1e",
   "background": [
    252.6,
    1.5,
@@ -18,10 +18,8 @@
    "sha256": "03f0a0698f6a98dabdaa17a54ae684daa2bd281c71b65c54daedd80cdfbe6d63"
   }
  },
- "files_sha256": "6b577b8e7ae410249c610b72064cc59901f4cafc0a9265a223098d8bf9bdc01b",
+ "files_sha256": "e131cb380e8311f362dc767e656321815ee44a8c33af683991d53ba8b329ffec",
  "notes": [
-  "SE is SW mirrored: the sheet has no view that turns to the right",
-  "victory shows the standing view until a new picture comes",
   "run: painted poses in the order 4, 3, 7, 1, 4, 3, 7, 1"
  ],
  "measured": {
@@ -37,21 +35,21 @@
   ],
   "height_spread": 0.0,
   "facing": {
-   "SE/SW": 0.408,
-   "E/W": 0.473,
-   "NE/NW": 0.444
+   "SE/SW": 0.427,
+   "E/W": 0.47,
+   "NE/NW": 0.455
   },
   "head_share": 0.593,
   "run_height_spread": 0.037,
   "legs_change": [
-   0.675,
-   0.764,
-   0.504,
-   0.84,
-   0.674,
-   0.764,
-   0.504,
-   0.839
+   0.669,
+   0.766,
+   0.508,
+   0.837,
+   0.67,
+   0.766,
+   0.508,
+   0.838
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -61,14 +59,14 @@
    "run-large": 0
   },
   "colour_strength": 0.26,
-  "accent_share": 1.0,
+  "accent_share": 0.0,
   "darkest_tenth": 0.048,
   "bytes": {
-   "run": 22426,
-   "se": 9858,
-   "turn": 52938,
-   "victory": 53044,
-   "run-large": 83782
+   "run": 22344,
+   "se": 9680,
+   "turn": 52488,
+   "victory": 52416,
+   "run-large": 83710
   }
  },
  "faults": [],
@@ -142,8 +140,8 @@
   "3.3": {
    "how": "tool",
    "asks": "dull base and one strong glowing colour",
-   "result": "pass",
-   "note": "colour strength 0.26, 100% of the bright strong pixels share one hue"
+   "result": "open",
+   "note": "colour strength 0.26, 0% of the bright strong pixels share one hue"
   },
   "3.4": {
    "how": "eye",
@@ -155,7 +153,7 @@
    "how": "tool",
    "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
    "result": "pass",
-   "note": "mirror test {'SE/SW': 0.408, 'E/W': 0.473, 'NE/NW': 0.444}"
+   "note": "mirror test {'SE/SW': 0.427, 'E/W': 0.47, 'NE/NW': 0.455}"
   },
   "4.2": {
    "how": "eye",
