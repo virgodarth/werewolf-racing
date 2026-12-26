@@ -85,8 +85,13 @@ const CELL = 60;
 /** The wide picture's strip on each side of the stage, in units. */
 const SIDE = 80;
 
-/** The preview's hash: a fixed place for each part, no random source. */
-const hash = (a: number, b: number) => ((Math.imul(a + 1, 2654435761) ^ Math.imul(b + 7, 40503)) >>> 0) / 2 ** 32;
+/** A fixed place for each part, no random source. Mixed twice: the preview's plain product tied x to y, so parts lay on a diagonal. */
+const hash = (a: number, b: number) => {
+  let h = Math.imul(a + 1, 2654435761) ^ Math.imul(b + 7, 40503);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
+};
 
 type G = CanvasRenderingContext2D;
 function sheet(w: number, h: number): G {

@@ -183,4 +183,29 @@ describe('the backdrop', () => {
       for (const b of list) expect([loopStage(b, b.at + LOOP + 0.01)?.scale, loopStage(b, b.at + 2)]).toEqual([0.6, null]);
     }
   });
+
+  it('petals and ripples lie scattered, never along a line, at any moment', async () => {
+    // how well one straight line fits the places: 0 none, 1 all on it
+    const fit = (at: number[][]) => {
+      const mean = (k: number) => at.reduce((n, p) => n + p[k]!, 0) / at.length;
+      const [mx, my] = [mean(0), mean(1)];
+      const sum = (f: (x: number, y: number) => number) => at.reduce((n, [x, y]) => n + f(x! - mx, y! - my), 0);
+      return sum((x, y) => x * y) ** 2 / (sum((x) => x * x) * sum((_, y) => y * y));
+    };
+    for (const [scene, part, n] of [[0, /^fillRect (\S+?),(\S+?),2\.00,2\.00 /, 26], [1, /^fillRect (\S+?),(\S+?),2\.00,2\.00 /, 34], [2, /^fillRect (\S+?),(\S+?),\d+\.00,1\.00 /, 40]] as const) {
+      made = [];
+      frames.clear();
+      const { b } = open('rules', tet, scene);
+      b.show();
+      await arrive();
+      step(0);
+      for (let t = 0; t <= 120; t += 2) {
+        const at = step(t * 1000).split('\n').flatMap((c) => c.match(part)?.slice(1, 3).map(Number) ?? []);
+        const places = at.flatMap((x, i) => (i % 2 ? [] : [[x, at[i + 1]!]]));
+        expect(places.length).toBeGreaterThanOrEqual(n);
+        expect(fit(places), `scene ${scene} at ${t} s`).toBeLessThan(0.25);
+      }
+      b.hide();
+    }
+  });
 });
