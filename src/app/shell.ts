@@ -21,7 +21,7 @@ import { createVerificationScreen } from './screens/verification';
 import { createOptions } from './options';
 import { debugSeed, drawSeed, nextSeed } from './seed';
 import { strings, type AppStrings, type Lang } from './strings';
-import { pickLook } from './scene';
+import { picture, pickLook, sceneUrl, shapeOf, type Look } from './scene';
 import { createToggles } from './toggles';
 import '../styles/tokens.css';
 import '../styles/fonts.css';
@@ -59,7 +59,9 @@ export const DRESSED = ['setup', 'podium', 'results'] as const satisfies readonl
 /** FR-201, BR-32: `s` with the theme's words in `lang` spread over it while its wording part is on, else `s` itself. */
 export const worded = (s: AppStrings, theme: Theme, lang: Lang): AppStrings => (theme.parts.wording && theme.wording ? { ...s, ...theme.wording[lang] } : s);
 /** A-601: the strings one screen gets: worded on the dressed screens, `s` itself on every other (RV-cr-1-03). */
-export const stringsFor = (name: ScreenName, s: AppStrings, theme: Theme, lang: Lang): AppStrings => ((DRESSED as readonly string[]).includes(name) ? worded(s, theme, lang) : s);
+export const stringsFor = (name: ScreenName, s: AppStrings, theme: Theme, lang: Lang): AppStrings =>
+  // WI-20261224-01 design spec "Cancelled": with the suite its New race button takes the theme's words too
+  (DRESSED as readonly string[]).includes(name) || (name === 'cancelled' && theme.suite) ? worded(s, theme, lang) : s;
 
 /** Screens the shell refreshes every frame (the clock, the count, the timed beats); the others on a change only. */
 const LIVE: ReadonlySet<ScreenName> = new Set(['arena', 'verification', 'cancelled']);
@@ -428,6 +430,7 @@ export function startApp(root: HTMLElement): void {
         shell.sync();
       },
       raceAgain: () => {
+        nextLook();
         resetBeats({ atStartLine: true });
         run((g) => {
           hint = 'raceAgain';
@@ -451,6 +454,7 @@ export function startApp(root: HTMLElement): void {
       newRace: () => {
         ctx.standings = null;
         applyRetried();
+        nextLook();
         toSetupBeats();
         // From the standings the engine is already in SETUP; newRace() then returns [] and the sync shows Rules or Setup.
         run((g) => {
@@ -491,13 +495,23 @@ export function startApp(root: HTMLElement): void {
   /** Q-05: words, greeting and décor follow the pick at once, with or without an arena (FR-198, A-578). */
   const dressScreens = (t: Theme) => {
     dressTheme = t;
-    for (const name of DRESSED) {
+    for (const name of [...DRESSED, 'rules', 'cancelled'] as const) {
       screens[name].setTheme?.(t);
       screens[name].setLang(stringsFor(name, ctx.strings, t, ctx.lang), ctx.lang);
     }
   };
   let rosterRoles: readonly Role[] = [];
   let artTheme = '';
+  /** FR-412, FR-413: the last look picked under each theme, so a second pick of that theme on Setup keeps its race's. */
+  const looks: Record<string, Look> = {};
+  /** Sets a race's look, fetches its scene before the first screen needs it, and hands the arena the night option. */
+  const setLook = (look: Look) => {
+    ctx.look = looks[ctx.theme.id] = look;
+    if (look.scene) void picture(sceneUrl(ctx.theme, look.scene, shapeOf(innerWidth, innerHeight)));
+    arena?.setNight(options.get().nightRace);
+  };
+  /** New race and Race again: another scene and another stand than the last race's. */
+  const nextLook = () => setLook(pickLook(ctx.theme, ctx.look));
   let bootShown: ScreenName | null = null;
   applyTheme(); // setup's first paint already wears the picked theme
   const showBoot = () => {
@@ -583,7 +597,7 @@ export function startApp(root: HTMLElement): void {
     if (t.ornament) root.style.setProperty('--greeting-ink', t.ornament.ivory);
     else root.style.removeProperty('--greeting-ink');
     ctx.theme = t;
-    ctx.look = pickLook(t, ctx.look);
+    setLook(looks[t.id] ?? pickLook(t, ctx.look));
     dressScreens(t);
     if (!arena || t.id === artTheme) return;
     artTheme = t.id;
