@@ -138,7 +138,7 @@ export function createPodiumScreen(parent: HTMLElement, ctx: AppContext): Screen
         g.translate(size / 2, (size * STILL.feet) / STILL.px - p.lift * STILL.adult * k);
         g.rotate((p.lean * Math.PI) / 180);
         g.scale(k * (1 - tall / 2), k * (1 + tall));
-        g.drawImage(source, -STILL.px / 2, -STILL.feet);
+        g.drawImage(source, 0, 0, STILL.px, STILL.px, -STILL.px / 2, -STILL.feet, STILL.px, STILL.px); // the first cell: a stand-in, or a package's SE view
         g.restore();
       } else g.drawImage(source, f * CELL, 0, CELL, CELL, 0, 0, size, size);
       c.dataset.frame = String(f);

@@ -6,7 +6,7 @@ import '../styles/tokens.css';
 import '../styles/fonts.css';
 import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
-import { ANIMS, failedRoles, fetchStrip, placeholderUrl, STILL, stripBlob, type Anim } from './assets';
+import { ANIMS, failedRoles, fetchStrip, placeholderUrl, hasPackage, STILL, stripBlob, viewOf, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
 import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
 import { candidates, coverSpread, drawRing, figureBox, footY, inView, MAX_DRAWN, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
@@ -15,7 +15,7 @@ import { ANIM_MS, AnimClock, animFor, FinishDirector, frameAt, FRAMES as CYCLE, 
 import { FollowState, raceChange } from './find';
 import { BAR_W, BAR_X, BAR_Y, Overlay, type GreetingTrace } from './overlay';
 import { spriteFor } from './placeholder';
-import { pose } from './pose';
+import { pose, REST } from './pose';
 import { planProgress } from './progress';
 import { CAP, fullKeyOf, isFull, keyOf, PLACEHOLDER, Residency, wantedStrips, type TextureHost } from './residency';
 import { bodyBox, FIGURE, lineAcross, RoadCamera, roadPoint, type RoadView } from './road';
@@ -190,10 +190,20 @@ function phaserHost(game: Phaser.Game, mode: () => Mode): TextureHost {
         nyMark(`strip-texture ${key}`); // FE-code-3-05: laid against long tasks by the perf spec
         if (px) {
           const c = document.createElement('canvas');
-          c.width = c.height = isFull(key) ? STILL.px : px;
+          const cycle = img.width === CYCLE * STILL.px;
+          // shortcut: a run cycle's cells are at most 128 px and the residency still counts it as one strip; right for the
+          // first roles, to be settled with real numbers (Brief v3) before all 195 have one
+          c.height = isFull(key) ? STILL.px : cycle ? Math.min(px, 128) : px;
+          c.width = cycle ? c.height * CYCLE : c.height;
           const g2 = c.getContext('2d') as CanvasRenderingContext2D;
           g2.imageSmoothingQuality = 'high';
-          g2.drawImage(img, 0, 0, c.width, c.height);
+          if (cycle) {
+            g2.drawImage(img, 0, 0, c.width, c.height);
+            game.textures.addSpriteSheet(key, c as unknown as HTMLImageElement, { frameWidth: c.height, frameHeight: c.height })?.setFilter(Phaser.Textures.FilterMode.LINEAR);
+            return;
+          }
+          const view = img.width > STILL.px ? viewOf((key.split('/')[1] as string).replace('@1', '') as Anim) : 0;
+          g2.drawImage(img, view * STILL.px, 0, STILL.px, STILL.px, 0, 0, c.width, c.height);
           game.textures.addCanvas(key, c)?.setFilter(Phaser.Textures.FilterMode.LINEAR);
           return;
         }
@@ -332,9 +342,11 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     residency.reset();
     applyMode();
   };
+  /** The texture an animation draws: a stand-in's one still serves them all. */
+  const texAnim = (roleId: string, a: Anim): Anim => (mode.still && !hasPackage(roleId) ? 'idle' : a);
   const runReady = (lane: number) => {
     const p = lastSnap?.participants[lane];
-    return !!p && residency.isReady(keyOf(p.roleId, mode.still ? 'idle' : 'run'));
+    return !!p && residency.isReady(keyOf(p.roleId, texAnim(p.roleId, 'run')));
   };
   const loop = new FrameLoop(options.game, options.onEvents);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -819,7 +831,6 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     const picked = new Set((snap.places ?? []).filter((p) => p.method === 'timeout').map((p) => p.lane));
     const ctx: AnimContext = { crossed, finishWinner: snap.winner?.method === 'finish' ? snap.winner.lane : null, picked };
     const animOf = (l: number) => animFor(state, l, ctx);
-    const texAnim = (a: Anim): Anim => (mode.still ? 'idle' : a); // one still serves every animation
     const drawnAnims = pick.drawn.map((d) => ({ lane: d.lane, anim: animOf(d.lane) }));
 
     const wanted = wantedStrips({
@@ -830,7 +841,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       zoomed,
       target: follow.wantedLane ?? hold,
       drawnAnims,
-      stills: mode.still > 0,
+      still: (id) => mode.still > 0 && !hasPackage(id),
     });
     residency.update(wanted); // also while inactive: READY happens while the shell shows Reveal (AC-FE-14 a)
     if (!active) trace.wantedWhileInactive = Math.max(trace.wantedWhileInactive, wanted.length);
@@ -875,7 +886,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         !residency.allReady(
           pick.drawn.flatMap((d) => {
             const p = snap.participants[d.lane];
-            return p ? [{ roleId: p.roleId, anim: texAnim(animOf(d.lane)) }] : [];
+            return p ? [{ roleId: p.roleId, anim: texAnim(p.roleId, animOf(d.lane)) }] : [];
           }),
           failedRoles,
         );
@@ -898,12 +909,16 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
         const finishChange = anim === 'victory' || anim === 'defeat' || (anim === 'idle' && !atStart);
         // FE2-01: until this animation's strip is resident, the role's own resident strip stands in (frame 0 of it),
         // so a change of animation never shows the placeholder; the placeholder only for a role with nothing resident.
-        const stillKey = mode.still > 0 && residency.isReady(keyOf(role.id, 'idle')) ? keyOf(role.id, 'idle') : null;
+        const own = mode.still > 0 && hasPackage(role.id);
+        const want = keyOf(role.id, texAnim(role.id, anim));
+        const spare = own ? ANIMS.map((a) => keyOf(role.id, a)).find((k) => residency.isReady(k)) : undefined; // FE2-01, as below
+        const stillKey = mode.still > 0 ? (residency.isReady(want) ? want : (spare ?? null)) : null;
         const shownAnim = stillKey || residency.isReady(keyOf(role.id, anim)) ? anim : (ANIMS.find((a) => residency.isReady(keyOf(role.id, a))) ?? anim);
-        shownStrips.push({ roleId: role.id, anim: texAnim(shownAnim), msSinceFinishChange: finishChange ? now - since : null });
+        shownStrips.push({ roleId: role.id, anim: texAnim(role.id, shownAnim), msSinceFinishChange: finishChange ? now - since : null });
         const baseline = footOf(d.lane);
         const beat = (now - since) / (ANIM_MS[anim] * CYCLE); // victory and defeat play from their own start
-        const by = stillKey ? pose(anim, anim === 'victory' ? beat % 1 : anim === 'defeat' ? Math.min(1, beat) : m.phase, reduced) : null;
+        const legs = own && anim === 'run'; // the cycle's own frames carry the stride: no hop
+        const by = stillKey ? legs ? REST : pose(anim, anim === 'victory' ? beat % 1 : anim === 'defeat' ? Math.min(1, beat) : m.phase, reduced) : null;
         if (by) m.bob = by.lift * 2 * FIGURE.h * d.scale;
         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
@@ -917,8 +932,9 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
           if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
         }
         if (by && stillKey) {
-          const full = fullKeyOf(role.id, 'idle');
-          sp.setTexture(d.scale === 1 && residency.isReady(full) ? full : stillKey).clearTint().setOrigin(0.5, STILL.feet / STILL.px);
+          const full = fullKeyOf(role.id, texAnim(role.id, anim));
+          const key = d.scale === 1 && residency.isReady(full) ? full : stillKey;
+          sp.setTexture(key, key.includes('/run') ? m.frame : undefined).clearTint().setOrigin(0.5, STILL.feet / STILL.px);
           const size = (STILL_SIDE * d.scale) / sp.width;
           const tall = by.stretch - by.squash;
           sp.setScale(size * (1 - tall / 2), size * (1 + tall)).setAngle(by.lean).setPosition(m.x, baseline - m.bob).setDepth(d.lane === front ? FRONT : 10 + i / POOL).setVisible(true);

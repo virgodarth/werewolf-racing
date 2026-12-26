@@ -8,7 +8,7 @@ import { routeScene, SCENE_FILE } from './scene-fixture';
 import { waitFrames } from './helpers';
 
 const ROLES = (JSON.parse(readFileSync('docs/discovery/werewolf-chase/role-roster-195.json', 'utf8')) as { roles: { id: string }[] }).roles.map((r) => r.id);
-const LOOK_ART = /\/art\/themes\/normal\/(stand-in\/)?([VWIN]\d{3})\.webp$/;
+const LOOK_ART = /\/art\/themes\/normal\/(stand-in\/)?([VWIN]\d{3})(\/[\w-]+)?\.webp$/;
 const theme = (page: Page) => page.locator('#setup-theme');
 const root = (page: Page) => page.getByTestId('arena-root');
 const artReady = (page: Page, id = 'normal') => expect(app(page)).toHaveAttribute('data-strips-ready', id, { timeout: 60_000 });
@@ -52,8 +52,8 @@ test.describe('stills (AC-FE-02)', () => {
     await evidence(page, 'race-start-line-success');
     await page.getByTestId('find-input').fill('Người chạy 001');
     const sprite = page.getByTestId('find-result').first().locator('.ar-find-sprite');
-    await expect(sprite).toHaveCSS('background-image', /art\/themes\/normal\/(stand-in\/)?[VWIN]\d{3}\.webp/);
-    await expect(sprite).toHaveCSS('background-size', 'contain'); // the whole still, not the first of 8 frames
+    await expect(sprite).toHaveCSS('background-image', /art\/themes\/normal\/(stand-in\/)?[VWIN]\d{3}(\/idle)?\.webp/);
+    await expect(sprite).toHaveCSS('background-size', 'auto 100%'); // one whole 256 px cell, not a frame of 128
     await evidence(page, 'find-list-success');
     await page.getByTestId('find-input').fill('');
     await startButton(page).click();
@@ -90,7 +90,7 @@ test.describe('stills (AC-FE-02)', () => {
   test('stills: a failed still shows the stand-in; when that fails too, the placeholder in the race, the find list and the podium', async ({ page }) => {
     test.setTimeout(120_000);
     await page.route('**/art/themes/normal/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ROLES) }));
-    await page.route(/\/art\/themes\/normal\/[VWIN]\d{3}\.webp$/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.route(/\/art\/themes\/normal\/[VWIN]\d{3}\/[\w-]+\.webp$/, (r) => r.fulfill({ status: 404, body: '' }));
     const seen = requests(page);
     await openNormal(page);
     expect(new Set(seen.filter((p) => p.includes('/stand-in/'))).size).toBe(ROLES.length);

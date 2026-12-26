@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIMS, artGeneration, celebrateListed, celebrateUrl, failedRoles, INDEX_RETRY_MS, isStill, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim } from './assets';
+import { ANIMS, artGeneration, celebrateListed, celebrateUrl, failedRoles, INDEX_RETRY_MS, hasPackage, isStill, onIndexState, preloadArt, retryArtTheme, setArtTheme, spriteUrl, stripBlob, type Anim, viewOf } from './assets';
 import { themeById, withoutLook, type Theme } from '../styles/themes';
 
 /** Normal as the strips draw it: its stills (WI-20261225-03) have their own block below. */
@@ -334,7 +334,10 @@ describe('WI-20261225-03 AC-FE-02: stills (FR-350, FR-353)', () => {
       return new Response(new Blob([wide.includes(file) ? 'wide' : file]), { status: 200, headers: { 'content-type': 'image/webp' } });
     });
     vi.stubGlobal('fetch', f);
-    vi.stubGlobal('createImageBitmap', vi.fn(async (b: Blob) => ({ width: (await b.text()) === 'wide' ? 1024 : 256, height: 256, close: vi.fn() })));
+    vi.stubGlobal('createImageBitmap', vi.fn(async (b: Blob) => {
+      const t = await b.text();
+      return { width: t === 'wide' ? 1024 : t.endsWith('/run-cycle') ? 2048 : /\/(idle|victory)$/.test(t) ? 1536 : 256, height: 256, close: vi.fn() };
+    }));
     return () => f.mock.calls.map((c) => /art\/(.+)$/.exec(String(c[0]))![1]!);
   }
   beforeEach(() => {
@@ -347,20 +350,23 @@ describe('WI-20261225-03 AC-FE-02: stills (FR-350, FR-353)', () => {
     warn.mockRestore();
   });
 
-  it('one file a role for every animation: a listed role its still, any other its stand-in, never a strip', async () => {
+  it('a listed role loads its art package, idle, run cycle and victory; any other role one stand-in for every animation', async () => {
     const asked = serve(['V001']);
     expect(await preloadArt(['V001', 'W076'])).toEqual({ loaded: 2, failed: [] });
-    expect(asked()).toEqual(['themes/normal/index.json', 'themes/normal/V001.webp', 'themes/normal/stand-in/W076.webp']);
-    for (const a of ANIMS) expect(await stripBlob('V001', a)!.text()).toBe('themes/normal/V001');
+    expect(asked()).toEqual(['themes/normal/index.json', ...['idle', 'run-cycle', 'victory'].map((f) => `themes/normal/V001/${f}.webp`), 'themes/normal/stand-in/W076.webp']);
+    const file = { idle: 'idle', run: 'run-cycle', victory: 'victory', defeat: 'idle' };
+    for (const a of ANIMS) expect(await stripBlob('V001', a)!.text()).toBe(`themes/normal/V001/${file[a]}`);
+    expect([hasPackage('V001'), hasPackage('W076')]).toEqual([true, false]);
+    expect([viewOf('idle'), viewOf('victory'), viewOf('defeat')]).toEqual([0, 0, 4]); // SE, SE, NE
     expect(await stripBlob('W076', 'run')!.text()).toBe('themes/normal/stand-in/W076');
-    expect(spriteUrl('V001', 'idle')).toMatch(/art\/themes\/normal\/V001\.webp$/);
+    expect(spriteUrl('V001', 'idle')).toMatch(/art\/themes\/normal\/V001\/idle\.webp$/);
     expect(spriteUrl('W076', 'victory')).toMatch(/art\/themes\/normal\/stand-in\/W076\.webp$/);
     expect([isStill('V001'), isStill('W076')]).toEqual([true, true]);
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it('a listed still that is missing or the wrong size gives the stand-in; when that fails too the role is failed: the placeholder', async () => {
-    serve(['V001', 'V002', 'V003'], ['themes/normal/V001', 'themes/normal/V003', 'themes/normal/stand-in/V003'], ['themes/normal/V002']);
+  it('a listed package with a file missing or the wrong size gives the stand-in; when that fails too the role is failed: the placeholder', async () => {
+    serve(['V001', 'V002', 'V003'], ['themes/normal/V001/run-cycle', 'themes/normal/V003/idle', 'themes/normal/stand-in/V003'], ['themes/normal/V002/victory']);
     expect(await preloadArt(['V001', 'V002', 'V003'])).toEqual({ loaded: 2, failed: ['V003'] });
     for (const id of ['V001', 'V002']) expect(await stripBlob(id, 'run')!.text()).toBe(`themes/normal/stand-in/${id}`);
     expect([...failedRoles]).toEqual(['V003']);

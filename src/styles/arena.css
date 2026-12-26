@@ -769,7 +769,7 @@
   image-rendering: pixelated;
 }
 .ar-find-sprite.still {
-  background-size: contain; /* WI-20261225-03: one still, not 8 frames */
+  background-size: auto 100%; /* WI-20261225-03: the first 256 px cell: a stand-in, or the SE view of an art package */
   image-rendering: auto;
 }
 .ar-find-text {

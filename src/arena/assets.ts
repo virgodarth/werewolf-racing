@@ -9,6 +9,12 @@ const STRIP_W = 1024; // 8 frames of 128 (FR-49, CH-05)
 const STRIP_H = 128;
 /** WI-20261225-03 design spec "The characters": a still's side; its feet stand on y 240, a standing adult is 200 px tall. */
 export const STILL = { px: 256, feet: 240, adult: 200 } as const;
+/**
+ * Virgo's art package (2026-12-26): a finished role's strips of 256 px cells, idle and victory in six directions (SE, SW, W, NW,
+ * NE, E) and one run cycle facing E. The race draws SE to wait and to win, and NE for a runner still on the road at the end.
+ */
+const PACKAGE = { idle: { file: 'idle', cells: 6 }, run: { file: 'run-cycle', cells: 8 }, victory: { file: 'victory', cells: 6 }, defeat: { file: 'idle', cells: 6 } } as const;
+export const viewOf = (anim: Anim): number => (anim === 'defeat' ? 4 : 0);
 const CONCURRENCY = 6;
 
 /** A strip in an art folder (FR-32, FR-172); relative under `base: './'`, so it works under a GitHub Pages project path. */
@@ -21,13 +27,16 @@ const source = new Map<string, string>();
 
 /** The strip from the folder the role's strips came from (AC-FE-03 c); the normal folder until a theme set loaded. */
 export function spriteUrl(roleId: string, anim: Anim): string {
-  if (theme.stills) return stillUrl(source.get(roleId) ?? standIns(theme.stills), roleId);
+  if (theme.stills) return hasPackage(roleId) ? stripUrlOf(theme.stills, roleId, anim) : stillUrl(standIns(theme.stills), roleId);
   return stripUrl(source.get(roleId) ?? NORMAL_FOLDER, roleId, anim);
 }
 
 const stillUrl = (folder: string, roleId: string): string => `${import.meta.env.BASE_URL}${folder}/${roleId}.webp`;
+const stripUrlOf = (stills: string, roleId: string, anim: Anim): string => `${import.meta.env.BASE_URL}${stills}/${roleId}/${PACKAGE[anim].file}.webp`;
 const standIns = (stills: string): string => `${stills}/stand-in`;
-/** WI-20261225-03: spriteUrl gives one still, not a strip of 8 frames, for this role. */
+/** WI-20261225-03: the role runs on its own art package, not on a stand-in moved by code. */
+export const hasPackage = (roleId: string): boolean => !!theme.stills && source.get(roleId) === theme.stills;
+/** WI-20261225-03: spriteUrl gives 256 px art whose first cell faces the viewer, not a strip of 8 frames of 128, for this role. */
 export const isStill = (roleId: string): boolean => !!theme.stills && !failedSet.has(roleId);
 
 /** The FR-31 placeholder set, outside the roster's sprite folder (A-109). */
@@ -175,19 +184,18 @@ const fetchSet = async (folder: string, roleId: string) => {
   return { folder, blobs: { idle: blobs[0], run: blobs[1], victory: blobs[2], defeat: blobs[3] } as Record<Anim, Blob> };
 };
 
-/** WI-20261225-03 FR-353: the role's approved still, else its stand-in; one file serves all four animations. */
+/** WI-20261225-03 FR-353: the role's own art package, else its stand-in: one still for all four animations. */
 async function loadStill(stills: string, roleId: string, approved: boolean): Promise<{ folder: string; blobs: Record<Anim, Blob> }> {
-  const from = async (folder: string) => {
-    const b = await fetchStrip(stillUrl(folder, roleId), STILL.px, STILL.px);
-    return { folder, blobs: { idle: b, run: b, victory: b, defeat: b } };
-  };
   if (approved)
     try {
-      return await from(stills);
+      const [idle, run, victory] = await Promise.all((['idle', 'run', 'victory'] as const).map((a) => fetchStrip(stripUrlOf(stills, roleId, a), PACKAGE[a].cells * STILL.px, STILL.px)));
+      return { folder: stills, blobs: { idle, run, victory, defeat: idle } as Record<Anim, Blob> };
     } catch (e) {
       console.warn(`arena: role ${roleId} uses its stand-in: ${e instanceof Error ? e.message : String(e)}`);
     }
-  return from(standIns(stills));
+  const folder = standIns(stills);
+  const b = await fetchStrip(stillUrl(folder, roleId), STILL.px, STILL.px);
+  return { folder, blobs: { idle: b, run: b, victory: b, defeat: b } };
 }
 
 /** The theme set if listed, else (or on failure) the normal set; logs once when the role is not on its theme set (FR-174). */
