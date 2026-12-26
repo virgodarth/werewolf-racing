@@ -14,11 +14,11 @@
    250.7
   ],
   "run": {
-   "file": "N180-run-8.png",
-   "sha256": "6d709b154c341b0283e78032f07307ac8ff68b6bd60450b5004776aeed2245cc"
+   "file": "N180-run-item.png",
+   "sha256": "62b28d285d11a0b23c674e0cd69afacbb0ac5971737bb3eb1c6c67fe8f445d2c"
   }
  },
- "files_sha256": "e042502d155f3f857df6327bf904de43f35971b9959ab96e77991378e8e0437d",
+ "files_sha256": "4edd8128c8aa60f6606ccc28d627aa67f7e37f65ea782df02a97233e5e3e00b8",
  "notes": [
   "run: painted poses in the order 5, 6, 7, 8, 5, 6, 7, 8"
  ],
@@ -42,14 +42,14 @@
   "head_share": 0.384,
   "run_height_spread": 0.006,
   "legs_change": [
-   0.28,
-   0.24,
-   0.525,
-   0.56,
-   0.28,
-   0.24,
-   0.525,
-   0.559
+   0.265,
+   0.246,
+   0.547,
+   0.579,
+   0.265,
+   0.245,
+   0.547,
+   0.577
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -62,11 +62,11 @@
   "accent_share": 0.0,
   "darkest_tenth": 0.103,
   "bytes": {
-   "run": 20340,
+   "run": 24104,
    "se": 10698,
    "turn": 56496,
    "victory": 57254,
-   "run-large": 66356
+   "run-large": 81300
   }
  },
  "faults": [],

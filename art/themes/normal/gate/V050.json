@@ -14,11 +14,11 @@
    251.5
   ],
   "run": {
-   "file": "V050-run-8.png",
-   "sha256": "ea41c29971e2d8b889aa9b2894b2bcb102537845cbbd73ef23de35fb82f64fba"
+   "file": "V050-run-item.png",
+   "sha256": "f383c0a067a34b1d18c385e296b8724a636114e4a82059926a5f641c1640662d"
   }
  },
- "files_sha256": "828bb8b4130abdc7a91945c6fe45eccf9f43d5ab092e5fcfbc05335dd4a8b56d",
+ "files_sha256": "9b0e0ef491f40c603093c7224653ab3673015a02db6fb886e5e4f5348479805e",
  "notes": [
   "run: painted poses in the order 5, 6, 7, 8, 5, 6, 7, 8"
  ],
@@ -42,14 +42,14 @@
   "head_share": 0.405,
   "run_height_spread": 0.007,
   "legs_change": [
-   0.406,
-   0.303,
-   0.6,
-   0.646,
-   0.405,
-   0.301,
-   0.6,
-   0.648
+   0.399,
+   0.302,
+   0.644,
+   0.665,
+   0.4,
+   0.302,
+   0.645,
+   0.665
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -62,11 +62,11 @@
   "accent_share": 1.0,
   "darkest_tenth": 0.088,
   "bytes": {
-   "run": 16994,
+   "run": 17100,
    "se": 7060,
    "turn": 36092,
    "victory": 36552,
-   "run-large": 55840
+   "run-large": 58234
   }
  },
  "faults": [],

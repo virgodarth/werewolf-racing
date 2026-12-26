@@ -1,6 +1,129 @@
 {
  "smoke": true,
- "order": [5, 6, 7, 8, 5, 6, 7, 8],
- "air": [0, 0, 0, 0, 0, 0, 0, 10],
- "why": "draft: land (5), feet pass (6), push off (7), stretch (8), twice a cycle; 1 to 4 repeat 8. V050-8-figures.png and V050-run-8.png are Virgo's V050.webp moved into rows of 4: his 'NE' looks SE, his 'W' and 'NW' look NE, W and NW are E and NE mirrored, the run is enlarged 1.28 times"
+ "order": [
+  5,
+  6,
+  7,
+  8,
+  5,
+  6,
+  7,
+  8
+ ],
+ "air": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  10
+ ],
+ "why": "draft: land (5), feet pass (6), push off (7), stretch (8), twice a cycle; 1 to 4 repeat 8. V050-8-figures.png and V050-run-8.png are Virgo's V050.webp moved into rows of 4: his 'NE' looks SE, his 'W' and 'NW' look NE, W and NW are E and NE mirrored, the run is enlarged 1.28 times. The item comes from the first standing figure (hold.py): his run was painted without it",
+ "hold": {
+  "item": [
+   [
+    226,
+    200
+   ],
+   [
+    238,
+    196
+   ],
+   [
+    250,
+    200
+   ],
+   [
+    256,
+    196
+   ],
+   [
+    261,
+    199
+   ],
+   [
+    262,
+    215
+   ],
+   [
+    267,
+    245
+   ],
+   [
+    264,
+    283
+   ],
+   [
+    226,
+    283
+   ],
+   [
+    221,
+    262
+   ],
+   [
+    224,
+    222
+   ]
+  ],
+  "grip": [
+   243,
+   203
+  ],
+  "scale": 0.85,
+  "tilt": 0,
+  "fist": 13,
+  "hands": [
+   [
+    231,
+    580
+   ],
+   [
+    531,
+    581
+   ],
+   [
+    830,
+    582
+   ],
+   [
+    1143,
+    575
+   ]
+  ],
+  "wipe": [
+   [
+    214,
+    592,
+    234,
+    628
+   ],
+   [
+    1129,
+    588,
+    1149,
+    626
+   ]
+  ],
+  "mend": [
+   [
+    514,
+    607,
+    532,
+    629,
+    2,
+    22
+   ],
+   [
+    807,
+    609,
+    826,
+    631,
+    2,
+    22
+   ]
+  ]
+ }
 }

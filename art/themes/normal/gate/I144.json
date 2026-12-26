@@ -18,10 +18,10 @@
    "sha256": "d41ecdd7d46f8dde91d3c2d78df6f6ee6cd643728a4f23aaa5a85fe0c92b9453"
   }
  },
- "files_sha256": "a7a41f1ec32b69bfde6d19ed3cf82a1f413138130c908f9e38d3770e33e7e43a",
+ "files_sha256": "7e68431591e5a4d6a59a4c094745758bf43056e8fa497b53c260585f1b57b833",
  "notes": [
   "SW, VICTORY, SE from I144-4-figures.webp",
-  "run: painted poses in the order 5, 5, 6, 6, 5, 5, 6, 6"
+  "run: painted poses in the order 7, 7, 3, 3, 7, 7, 3, 3"
  ],
  "measured": {
   "feet_spread_px": 0.0,
@@ -37,20 +37,20 @@
   "height_spread": 0.006,
   "facing": {
    "SE/SW": -0.162,
-   "E/W": 0.179,
+   "E/W": 0.18,
    "NE/NW": 0.106
   },
   "head_share": 0.325,
-  "run_height_spread": 0.005,
+  "run_height_spread": 0.01,
   "legs_change": [
    0.0,
-   0.619,
+   0.672,
    0.0,
-   0.62,
+   0.67,
    0.0,
-   0.62,
+   0.672,
    0.0,
-   0.62
+   0.672
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -63,11 +63,11 @@
   "accent_share": 1.0,
   "darkest_tenth": 0.068,
   "bytes": {
-   "run": 22628,
-   "se": 10576,
-   "turn": 55414,
-   "victory": 55208,
-   "run-large": 78378
+   "run": 19830,
+   "se": 10564,
+   "turn": 55392,
+   "victory": 55204,
+   "run-large": 68888
   }
  },
  "faults": [
@@ -155,8 +155,8 @@
   "4.1": {
    "how": "tool",
    "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
-   "result": "pass",
-   "note": "SE from the second picture: the beak points right (looked at 2026-12-26)"
+   "result": "fail",
+   "note": "one of each pair faces the wrong way: SE/SW"
   },
   "4.2": {
    "how": "eye",
@@ -179,8 +179,8 @@
   "run": {
    "how": "eye",
    "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
-   "result": "fail",
-   "note": "not a full stride: the 4-pose run is to come (looked at 2026-12-26)"
+   "result": "open",
+   "note": ""
   }
  }
 }

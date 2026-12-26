@@ -190,13 +190,15 @@ def split(rgba: np.ndarray) -> tuple[list[np.ndarray], list[str]]:
         if box[i, 0] <= 1 or box[i, 1] <= 1 or box[i, 2] >= w - 1 or box[i, 3] >= h - 1:
             raise SheetError(f"figure {ORDER.index(name) + 1} ({name}) is cut off at the sheet's edge")
     owner, notes = {i: i for i in big}, []
-    for i in range(1, n + 1):
+    tall, reach = {b: box[b, 3] - box[b, 1] for b in big}, box.copy()  # reach grows: a light floats beside its staff, not the body
+    for i in np.argsort(-size[1:]) + 1:
         if i in owner or size[i] < h * w / 200_000:
             continue
-        gap = [max(box[b, 0] - box[i, 2], box[i, 0] - box[b, 2], box[b, 1] - box[i, 3], box[i, 1] - box[b, 3], 0) for b in big]
+        gap = [max(reach[b, 0] - box[i, 2], box[i, 0] - reach[b, 2], reach[b, 1] - box[i, 3], box[i, 1] - reach[b, 3], 0) for b in big]
         k = int(np.argmin(gap))
-        if gap[k] <= .06 * (box[big[k], 3] - box[big[k], 1]):
-            owner[i] = big[k]
+        if gap[k] <= .06 * tall[big[k]]:
+            owner[i] = b = big[k]
+            reach[b] = [*np.minimum(reach[b, :2], box[i, :2]), *np.maximum(reach[b, 2:], box[i, 2:])]
         else:
             notes.append(f"a loose mark at x {box[i, 0]}, y {box[i, 1]} was left out ({box[i, 2] - box[i, 0]} x {box[i, 3] - box[i, 1]} px)")
     out = []

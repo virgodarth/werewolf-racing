@@ -1,14 +1,14 @@
 {
- "why": "SW, victory and SE come from the second picture. The run is a draft: only two different steps are painted",
+ "why": "SW, victory and SE come from the second picture. The run: flight (7), body over one leg (3), twice a cycle: the two poses with the staff carried low",
  "order": [
-  5,
-  5,
-  6,
-  6,
-  5,
-  5,
-  6,
-  6
+  7,
+  7,
+  3,
+  3,
+  7,
+  7,
+  3,
+  3
  ],
  "smoke": true,
  "again": {
@@ -19,5 +19,15 @@
    "-",
    "SE"
   ]
- }
+ },
+ "air": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  8,
+  0
+ ]
 }

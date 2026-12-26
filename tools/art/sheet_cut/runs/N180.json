@@ -1,6 +1,166 @@
 {
  "smoke": true,
- "order": [5, 6, 7, 8, 5, 6, 7, 8],
- "air": [0, 0, 0, 0, 0, 0, 0, 10],
- "why": "draft: land (5), feet pass (6), push off (7), stretch (8), twice a cycle; 1 to 4 repeat 8. N180-8-figures.png and N180-run-8.png are Virgo's N180.webp moved into rows of 4: his 'NE' looks SE, his 'W' and 'NW' look NE, W and NW are E and NE mirrored, the run is enlarged 1.28 times"
+ "order": [
+  5,
+  6,
+  7,
+  8,
+  5,
+  6,
+  7,
+  8
+ ],
+ "air": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  10
+ ],
+ "why": "draft: land (5), feet pass (6), push off (7), stretch (8), twice a cycle; 1 to 4 repeat 8. N180-8-figures.png and N180-run-8.png are Virgo's N180.webp moved into rows of 4: his 'NE' looks SE, his 'W' and 'NW' look NE, W and NW are E and NE mirrored, the run is enlarged 1.28 times. The item comes from the first standing figure (hold.py): his run was painted without it",
+ "hold": {
+  "item": [
+   [
+    212,
+    156
+   ],
+   [
+    236,
+    154
+   ],
+   [
+    258,
+    170
+   ],
+   [
+    256,
+    198
+   ],
+   [
+    236,
+    204
+   ],
+   [
+    231,
+    222
+   ],
+   [
+    229,
+    241
+   ],
+   [
+    224,
+    254
+   ],
+   [
+    214,
+    300
+   ],
+   [
+    208,
+    347
+   ],
+   [
+    199,
+    347
+   ],
+   [
+    204,
+    300
+   ],
+   [
+    212,
+    254
+   ],
+   [
+    213,
+    241
+   ],
+   [
+    221,
+    222
+   ],
+   [
+    224,
+    202
+   ],
+   [
+    212,
+    192
+   ]
+  ],
+  "grip": [
+   219,
+   248
+  ],
+  "scale": 0.95,
+  "tilt": 28,
+  "fist": 8,
+  "hands": [
+   [
+    223,
+    651
+   ],
+   [
+    557,
+    652
+   ],
+   [
+    891,
+    653
+   ],
+   [
+    1236,
+    648
+   ]
+  ],
+  "wipe": [
+   [
+    212,
+    659,
+    228,
+    684
+   ],
+   [
+    1227,
+    656,
+    1246,
+    682
+   ],
+   [
+    552,
+    660,
+    562,
+    673
+   ],
+   [
+    884,
+    661,
+    896,
+    674
+   ]
+  ],
+  "mend": [
+   [
+    546,
+    673,
+    560,
+    687,
+    2,
+    14
+   ],
+   [
+    874,
+    674,
+    888,
+    688,
+    2,
+    14
+   ]
+  ],
+  "raw": true
+ }
 }
