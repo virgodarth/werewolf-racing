@@ -243,3 +243,34 @@ Asked "Change the next 20 texts to an empty hand and a separate item drawing?", 
 "Aura Seer (V002): 1. Picture 1: base char with equipments 2. actions 3. 8 frame for running", three pictures (`reference/sheets/V002*`) and a table of equipment slots (head to feet, weapons, accessories, pack). All eight directions of the sheet are right. A new design (a silver-haired seer with a star hood) where the catalogue figure is a bald monk; used as sent, not approved. Her staff, astrolabe, dowsing rod and lantern are in the item library.
 
 Asked "Approve the Aura Seer as shown?", Virgo answered: "Yes, approve her" (2026-12-26). He had been told that the soles in NE, E and victory come from his other figures. It approves V002 only, and no merge into main.
+
+Virgo sent "2.5D Isometric & 3D Modular Character Pipeline Specification" and asked for a grilling (2026-12-26). Round 1, asked "Accept my recommended answer to all four questions?": "Accept all four":
+1. The spec standardises the 2.5D painted pipeline we have (slots, names, manifest). It does not replace the paintings with 3D and is not for another game.
+2. Equipment is changed by him before release, as finished pictures; after that by the theme. Not by the host or players, not at random.
+3. A new way may replace a painting only if it matches it side by side at podium size.
+4. He keeps painting the other 19 of the 20 his way.
+No building until the shared understanding is confirmed.
+
+Round 2 (2026-12-26), his words: "Q5: d / Q6:a now, c later / Q7: b / Q8: b, but each char kept on default as now / Q9: don't stick seer_v002, it just sample". Read as:
+5. All his slots can change; a change of clothes is a full new sheet for each outfit.
+6. The Normal theme only for now; a new theme later may reuse the painted characters with other items. Christmas and Tết keep their pixel characters.
+7. 8 directions, a camera of 35 to 45 degrees, and idle, walk, cast, hit and death besides standing, running and victory. Open: this meets the 24-degree road and the nine approved characters; asked in round 3.
+8. Two shared bald base bodies, male and female. Every character keeps the look it has now as its default.
+9. `seer_v002` was only an example, not a fixed name.
+
+Round 3 (2026-12-26), his words: "10a / 11b but will design pilot with 20 roles, not at one time / 12b / 13a / 14 as your recommend". Read as:
+10. New moves one at a time: idle at the start line first, then walk to the podium, then cast as a winner's pose. No hit, no death.
+11. Every move in all 8 directions, painted in a pilot of 20 roles, spread over time.
+12. The steeper camera (35 to 45 degrees): the road and the nine approved characters are painted again. Their designs stay; this replaces the present angle, not the look. The exact angle is open.
+13. All default outfits first, then extra outfits for a few favourites.
+14. The two base bodies are a painting guide only.
+
+Round 4 (2026-12-26), his words: "15a / 16c / 17a / 18a / 19a / 20a". Read as:
+15. The camera is 35 degrees, for every picture.
+16. All 20 pilot characters are painted before the road.
+17. The pilot: the nine approved roles, V003 to V012, and V020. One role is finished completely first: V002.
+18. The 8 MB limit before a race stays; other moves load only when needed; a new total is set after the pilot is measured.
+19. Today's version with nine characters at 24 degrees stays unchanged until the pilot passes; then everything is switched at once.
+20. Names like `V002/default/run-e`; he approves each role once, as a whole, and sees each move when it is ready.
+
+Asked "Is this summary what we agreed?" about `pipeline-summary.md`, Virgo answered: "Yes, that's right" (2026-12-26). The shared understanding is confirmed. It accepts no new Brief yet.
