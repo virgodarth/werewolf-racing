@@ -1,6 +1,6 @@
 # WI-20261224-01: contracts between the build groups
 
-Written by T-FE-02 at the end of wave 0. Each group writes only its own files. A signature marked **exists** is in the branch now; change it only after telling the groups that call it. A signature marked **to write** is an agreed name whose body its owner writes.
+Written by T-FE-02 at the end of wave 0; the race part was brought up to date when the groups were joined (T-FE-16). Each group writes only its own files. A signature marked **exists** is in the branch now; change it only after telling the groups that call it. A signature marked **to write** is an agreed name whose body its owner writes.
 
 | Group | Tasks | Owns |
 |---|---|---|
@@ -45,19 +45,19 @@ In the ring stage, draw `burstDots(Math.round(r * 0.6), …)`. Callers: `sky-sho
 
 | Call | State | Notes |
 |---|---|---|
-| `setNight(on: boolean): void` | exists, empty; T-FE-07 fills it in | The host's option as it is. The arena draws night only while `suiteOn(theme, 'nightRace')`. It must survive `setTheme` and a new race |
-| `arenaTrace(handle).suite: SuiteTrace` | exists with empty values; T-FE-07 to T-FE-09 fill it in each frame | The tests group reads it as `window.__arenaTest.trace().suite` |
-| `data-night` on `.ar-root` | to write, T-FE-07 | `on` while Night race is drawn, `full` once the drawn weight reaches 1, else absent. `arena.css` sets the rim from it; TC-08 reads it in the app |
+| `setNight(on: boolean): void` | exists | The host's option as it is. The arena draws night only while `suiteOn(theme, 'nightRace')`. It must survive `setTheme` and a new race |
+| `arenaTrace(handle).suite: SuiteTrace` | exists | The tests group reads it as `window.__arenaTest.trace().suite` |
+| `data-night` on `.ar-root` | exists | `on` while Night race is drawn, `full` once the drawn weight reaches 1, else absent. `arena.css` sets the rim from it; TC-08 reads it in the app |
 
 Test page: `arena.html?…&night=1` calls `setNight(true)` (exists). `only=` and `off=` take the 16 names too.
 
-### Modules (to write; called only by the race group's own files)
+### Modules (exist; called only by the race group's own files)
 
 | File | Exports | Rules |
 |---|---|---|
-| `sky.ts` | `nightStart(clockSeconds): number`; `tintTarget(center, clockSeconds, night): {dusk, night}`; `class SkyTint { step(dtMs, target): {dusk, night}; reset() }`; `nightTrack(colors, night, w): SceneryColors` | See "Night" |
-| `sky-show.ts` | `raceBursts(view, scroll, phaseMs, still, theme)`; `finaleAt(ms, still, finishX)`: bursts and pieces or null; `finishWait(finaleStartedMs, skipped): number` | 1,500 ms, or to the end of a running 4,000 ms finale. `FinishDirector` in `animation.ts` takes the wait |
-| `passes.ts` | `passStarts(clockSeconds): {atMs, kind}[]`; `passAt(elapsedMs, clockSeconds, still): {kind, x, frame} \| null` | Times of requirements §4d; kinds are the `parts.json` keys |
+| `sky.ts` | `nightStart(clockSeconds): number`; `tintTarget(center, clockSeconds, night): {dusk, night}`; `class SkyTint { step(dtMs, target): {dusk, night}; reset() }`; `nightTrack(theme, w)`: the track's inks and rim, or null | See "Night" |
+| `sky-show.ts` | `class RaceShow { step(view, scroll, phaseMs, still, theme, trees); leave(ms, room); reset() }`: the race's bursts, and their 0.3 s fade when the finale begins; `finaleAt(ms, still, finishX, cut)`: bursts and pieces or null; `finishWait(finaleStartedMs, skipped): number`; `paintSheet` and the frame numbers of its sheet | At most 8 bursts are drawn, the fading ones included. The wait is 1,500 ms, or to the end of a running 4,000 ms finale. `FinishDirector` in `animation.ts` takes it |
+| `passes.ts` | `passStarts(clockSeconds): {atMs, kind}[]`; `passAt(elapsedMs, clockSeconds, still): {kind, x, frame} \| null`; `passItems(pass, elapsedMs)`: its pictures | Times of requirements §4d; kinds are the `parts.json` keys |
 | `props.ts` | `propsInView(anchors, mid, near, scroll, cut): {list, kind, frame, x, y}[]` | At most 14 on a screen |
 
 **Night (final in the design spec).** One weight w rises in a straight line from 0 at the start position to 1 at 60% of the course. The start is **28% on the 30 s clock and 40% on every other clock**. Dusk fades out as 1 − w. Full strengths: far 0.65, mid, fence, near and what stands in them 0.30, track 0.40. No drawn alpha moves faster than 0.10 a second.
