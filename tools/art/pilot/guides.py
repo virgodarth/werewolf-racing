@@ -13,6 +13,8 @@ WAYS = {"E": "exactly to the RIGHT, side view", "SE": "to the FRONT RIGHT, three
         "NE": "AWAY to the BACK RIGHT, seen from behind, no face", "N": "straight AWAY from the viewer, back view, no face"}
 STEPS = {"run": "one running step after the other, a full cycle of 8", "walk": "one calm walking step after the other, a full cycle of 8",
          "idle-cast": "figures 1 to 4 standing and breathing (almost the same pose), figures 5 to 8 casting: crouch, lift, right fist raised, hold"}
+EYES = ("EYES: in figure 3 they are closed, a blink. In figures 7 and 8 they glow in the character's own light colour, "
+        "with no halo and no light on the face. In the other figures they are open and calm.\n")  # from Virgo's assembly picture
 RULES = """
 RULES
 - CAMERA: 35 degrees from above, the same in all 8, as in picture 2. The top of the head and the shoulders can be seen a little.
@@ -57,7 +59,7 @@ Picture 2 shows only the 8 POSES, the camera and the places. Do not copy the dol
 
 Paint exactly 8 full-body figures of the character in 2 rows of 4, all facing {WAYS[where]}.
 The 8 figures are {STEPS[move]}. Copy the legs and arms of each figure from picture 2, in the same order. Hair, cape and cloth move softly with the body.
-{rules}""", encoding="utf-8")
+{EYES if move == "idle-cast" and where in ("E", "SE", "S") else ""}{rules}""", encoding="utf-8")
             rows.append(f"| {n:02} | {move} {where} | your finished turnaround | `{stem}-guide.webp` | `{stem}.txt` |")
     (out / "README.md").write_text(f"""# {role} {name}: 16 sheets at 35 degrees
 
@@ -95,6 +97,8 @@ def self_test() -> int:
         assert len(names) == 33 and sum(n.endswith("-guide.webp") for n in names) == 16, names
         assert Image.open(out / "01-run-e-guide.webp").convert("RGB").getpixel((230, 280)) == (9, 9, 9), "figure 1 of run E is the doll's"
         text = (out / "01-run-e.txt").read_text()
+        eyes = sorted(f.name for f in out.glob("*.txt") if "a blink" in f.read_text())
+        assert eyes == ["03-idle-cast-e.txt", "06-idle-cast-se.txt", "09-idle-cast-s.txt"], eyes
         assert "Seer" in text and "BOTH HANDS ARE CLOSED EMPTY FISTS. No staff." in text, text
     print("self-test OK")
     return 0
