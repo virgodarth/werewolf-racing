@@ -187,3 +187,9 @@ For the record: the message he answered with "Yes, use her" told him that the wi
 ## Plan version 3, 2026-12-26 (this session)
 
 Asked "Do you accept plan version 3?", Virgo answered: "Accept the plan". This accepts Brief version 3, revisions 1 and 2 of requirements version 17, the style guide with its six-direction table, the texture limit of 192 MB, and ADR-016 as rewritten. It allows no merge, push or release.
+
+## The Alpha Wolf, 2026-12-26 (this session)
+
+Virgo sent "Alpha Wolf (W076)", 8 figures on magenta as asked, and then, without being asked, a second sheet, "running action": 8 painted running poses. Both are in `reference/sheets/`. His painted poses replace the run built from parts for this role.
+
+Asked "Do you approve the Alpha Wolf as he runs here?", Virgo answered: "Yes, approve him". He had been told that the fur is grey-brown where the catalogue figure is redder, that his running poses differ 9% in height where the plan allows 4%, and that approving him relaxes that rule for runs he paints himself. It approves no other character and no merge.

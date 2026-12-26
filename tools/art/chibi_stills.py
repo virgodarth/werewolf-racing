@@ -685,7 +685,7 @@ def role_problems(role: str, data: dict[str, bytes]) -> list[str]:
     if notes["files_sha256"] != digest_of(data):
         return [f"{role}: its gate notes are about other files; cut and look again"]
     try:
-        bad = files.faults(files.measure(data, notes["sheet"]["background"]))
+        bad = files.faults(files.measure(data, notes["sheet"]["background"]), "run" in notes["sheet"])
         for name in files.FILES:
             files.frames(data[name], name)
     except ValueError as e:

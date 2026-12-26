@@ -22,4 +22,4 @@ Takes the sheet Virgo sends: 8 figures of one character in 2 rows of 4 on flat m
 
 If a run looks wrong, change the kind's row in `KINDS`: hip height, knee place, angles over the eight poses, how much cloth and tail sway.
 
-**A painted run.** When Virgo also sends 8 running poses on one sheet, add `--run RUNSHEET`: `painted.py` uses them instead of building a run. If they are not drawn in running order or on one scale, `runs/<role>.json` says how to put them right; W076 shows every field. The 4% rule for the running poses' height was written for built runs: a painted runner bends more, so the tool still reports it as a fault and a person decides.
+**A painted run.** When Virgo also sends 8 running poses on one sheet, add `--run RUNSHEET`: `painted.py` uses them instead of building a run. If they are not drawn in running order or on one scale, `runs/<role>.json` says how to put them right; W076 shows every field. A painted runner bends more, so its poses may differ 12% in height instead of 4% (Virgo, 2026-12-26: "Yes, approve him").

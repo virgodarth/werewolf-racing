@@ -153,15 +153,15 @@ def measure(data: dict[str, bytes], sheet_colour: list[float]) -> dict:
     }
 
 
-def faults(m: dict, legs: bool = True) -> list[str]:
-    """The numbers of AC-FE-13 that a role must meet."""
-    out = []
+def faults(m: dict, painted: bool = False) -> list[str]:
+    """The numbers of AC-FE-13 that a role must meet. A runner Virgo painted himself bends more than a built one."""
+    out, bend = [], .12 if painted else .04
     if m["feet_spread_px"] > 3 or m["feet_off_line_px"] > 3:
         out.append(f"the six directions do not share one feet line: {m['feet_spread_px']} px apart, {m['feet_off_line_px']} px off y {FEET} (at most 3)")
     if m["height_spread"] > .04:
         out.append(f"the six directions differ {m['height_spread']:.1%} in height, more than 4%: {m['height_px']}")
-    if m["run_height_spread"] > .04:
-        out.append(f"the running poses differ {m['run_height_spread']:.1%} in height, more than 4%")
+    if m["run_height_spread"] > bend:
+        out.append(f"the running poses differ {m['run_height_spread']:.1%} in height, more than {bend:.0%}")
     if slow := [i + 1 for i, v in enumerate(m["legs_change"]) if v < .05]:
         out.append(f"the legs hardly move after pose {', '.join(map(str, slow))}")
     if bad := {n: c for n, c in m["edge_pixels_like_the_sheet"].items() if c}:

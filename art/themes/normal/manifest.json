@@ -526,9 +526,9 @@
  },
  {
   "role_id": "W076",
-  "source": "style-catalogue.webp row 4, place 16",
-  "status": "stand-in",
-  "sha256": "1bd403839b67d19306c70d754a9c2f293238b7d067caee5286d98897c1e3516b",
+  "source": "style-catalogue.webp row 4, place 16; sheet W076.webp",
+  "status": "approved",
+  "sha256": "864e4fbc76afc2a4d76f06e1f07006625a6bcc10ea46dcc9d10a55c64d5f16c8",
   "open_points": ""
  },
  {

@@ -5,5 +5,6 @@ One row for each role, batch (`first-8`, `1` to `4`), place (`s1` to `s5`) or `l
 | Gate | Date | Virgo's words |
 |---|---|---|
 | V018 | 2026-12-26 | "Yes, use her" |
+| W076 | 2026-12-26 | "Yes, approve him" |
 
 V018: Virgo answered this to "Is this the running witch you want?". He had been told that SW is a mirrored SE, that the staff is missing in the standing W and E views, and that the braids go against the checklist. The words approve no other character.

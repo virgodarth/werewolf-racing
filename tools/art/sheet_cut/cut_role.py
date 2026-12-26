@@ -81,7 +81,7 @@ def cut_role(sheet: Path, role: str, kind: str, height: float | None, run: Path 
 def report(role: str, kind: str, about: dict, data: dict[str, bytes], notes: list[str]) -> int:
     """The drafts, the gate notes, the board and the clip. What a person wrote in the notes stays while the files are the same."""
     m = files.measure(data, about["background"])
-    bad, points, sha = files.faults(m), files.gate(m), stills.digest_of(data)
+    bad, points, sha = files.faults(m, "run" in about), files.gate(m), stills.digest_of(data)
     path = stills.GATE_NOTES / f"{role}.json"
     if path.is_file() and (old := json.loads(path.read_text(encoding="utf-8")))["files_sha256"] == sha:
         points |= {n: p for n, p in old["gate"].items() if n in points}
@@ -174,6 +174,8 @@ def self_test() -> int:
         data, colour, _ = cut(crude_sheet(legs=legs, coat="#3f6a3a" if kind == "skirt" else "#7a4a38"), kind, 210)
         m = files.measure(data, list(colour))
         assert files.faults(m) == [], (kind, files.faults(m))
+        bent = {**m, "run_height_spread": .09}
+        assert files.faults(bent) and not files.faults(bent, painted=True)
         assert m["facing"]["SE/SW"] > 0 and m["facing"]["E/W"] > 0, (kind, m["facing"])
         for name in files.FILES:
             for f in files.frames(data[name], name):
