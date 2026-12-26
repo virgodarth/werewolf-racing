@@ -5,6 +5,10 @@ Usage:
   chibi_stills.py --make-stand-ins    draw the 195 stand-ins and their rows in the manifest
   chibi_stills.py --check-stand-ins   AC-FE-12: exit 0 only when all 195 are there, meet the file rule, are the
                                       same bytes when made again and match the manifest
+  chibi_stills.py --cut-catalogue     cut the 175 figures from Virgo's catalogue picture into art/work/, and draw the
+                                      board that shows each beside its role's stand-in
+  chibi_stills.py --check-scene s1 | s1,s2 | landmarks | all
+                                      AC-FE-14: sizes, kerb lines, loop seams, stone brightness, bytes and approval
   chibi_stills.py --self-test
 
 A stand-in is what a role shows until Virgo approves its drawn still (FR-353). It is today's rig from
@@ -33,7 +37,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
 FORGE_VERSION = "0.6.0"  # another version may draw other bytes
@@ -563,15 +567,150 @@ def check_stand_ins() -> int:
     return 1 if bad else 0
 
 
+# --- Virgo's catalogue picture --------------------------------------------------------------------------------------
+
+DOCS = REPO / "docs/delivery/WI-20261225-03"
+ITEM_DOCS = REPO / "docs/discovery/werewolf-chase/wi-20261225-03"
+CUTS = REPO / "art/work/normal-look/cuts"  # git-ignored
+CELL_X, CELL_Y, CUT = 65.84, 73.0, (66, 61)  # the catalogue's grid, and one figure without its label, px
+
+
+def catalogue_cut(role: str, ids: list[str], catalogue: Image.Image) -> Image.Image:
+    """The figure at the role's place. The printed numbers are often wrong, so only the place counts (A-891)."""
+    line, place = map(int, re.findall(r"\d+", source(role, ids)))
+    x, y = round(47 + CELL_X * (place - 1) - CUT[0] / 2), round(158 + CELL_Y * (line - 1) - 67)
+    return catalogue.crop((x, y, x + CUT[0], y + CUT[1]))
+
+
+def cut_catalogue() -> int:
+    ids = roles()
+    catalogue = Image.open(ITEM_DOCS / "reference/style-catalogue.webp").convert("RGB")
+    drawn = [i for i in ids if not "I141" <= i <= "I160"]
+    CUTS.mkdir(parents=True, exist_ok=True)
+    w, h, columns = 236, 142, 10
+    board = Image.new("RGB", (columns * w, 34 + math.ceil(len(drawn) / columns) * h), "#3b4152")
+    q, font = ImageDraw.Draw(board), ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 14)
+    q.text((8, 8), "WI-20261225-03: each figure of Virgo's catalogue picture beside the stand-in of its role", font=font, fill="#fff")
+    for k, role in enumerate(drawn):
+        cut = catalogue_cut(role, ids, catalogue)
+        cut.resize((CUT[0] * 8, CUT[1] * 8), Image.Resampling.LANCZOS).save(CUTS / f"{role}.png")
+        x, y = k % columns * w, 34 + k // columns * h
+        board.paste(cut.resize((122, 113), Image.Resampling.LANCZOS), (x + 4, y))
+        stand_in = Image.open(OUT / "stand-in" / f"{role}.webp").convert("RGBA").resize((113, 113), Image.Resampling.LANCZOS)
+        board.paste(stand_in, (x + 122, y), stand_in)
+        q.text((x + 118, y + 124), role, font=font, fill="#fff", anchor="mm")
+    out = DOCS / "review/catalogue-cuts.png"
+    board.save(out, optimize=True)
+    print(f"{len(drawn)} cuts in {CUTS}, board {out}")
+    return 0
+
+
+# --- the scene ------------------------------------------------------------------------------------------------------
+# What a piece must be, from src/arena/road-scene.ts. File px, 1.5 for each stage px. The plan of the 16 pieces is
+# docs/delivery/WI-20261225-03/design/scene-plan.md.
+
+SCENE = {"s1": ["road", "s1-far", "s1-near", "fog-road", "fog-near"],
+         **{f"s{n}": [f"s{n}-far", f"s{n}-near"] for n in range(2, 6)},
+         "landmarks": ["arch-start", "bridge", "arch-finish"]}
+SCENE_BYTES = 3_500_000           # NFR-183, all pieces
+KERBS, KERB = 770, 18             # far kerb's upper edge to near kerb's lower edge; one kerb
+ROW_LINES = (160, 259, 362, 464)  # stage px, ROAD.lines in src/arena/road.ts; the far kerb's upper edge is at 54
+STONE = 0x7A                      # the lightest stone, so the golden ring keeps 3:1 on it
+GATES = DOCS / "art-gates.md"
+WORDS = ITEM_DOCS / "virgo-answers.md"  # his answers, word for word
+
+
+def height_rule(piece: str, width: int) -> int:
+    """A repeating piece's height: what shows, plus a tenth of its width for the slope."""
+    return width // 10 + (KERBS if piece in ("road", "fog-road") else 273 if piece.endswith("far") else 230)
+
+
+def seam(a: np.ndarray) -> float:
+    """The mean colour step across a join, over the step between neighbouring columns inside the piece."""
+    c = a.astype(float)
+    c[..., :3] *= c[..., 3:] / 255  # an empty pixel has no colour
+    drop = a.shape[1] // 10
+    step = lambda p, q: np.abs(p - q)[(p[:, 3] > 0) & (q[:, 3] > 0)].mean()
+    inside = np.mean([step(c[:, x], c[:, x + 1]) for x in range(0, a.shape[1] - 1, 7)])
+    return step(c[drop:, -1], c[:-drop, 0]) / max(inside, .05)
+
+
+def scene_problems(piece: str, data: bytes) -> list[str]:
+    im = Image.open(io.BytesIO(data))
+    if im.format != "WEBP":
+        return [f"{piece}: {im.format}, not a WebP"]
+    a = np.asarray(im.convert("RGBA"))
+    h, w = a.shape[:2]
+    if piece in SCENE["landmarks"]:
+        foot = np.flatnonzero((a[-6:, :, 3] > 127).any(0))
+        if len(foot) and abs((foot[0] + foot[-1] + 1) / 2 - w / 2) <= w * .05 and h >= 150:
+            return []
+        return [f"{piece}: {w} x {h} px does not stand on its bottom centre, or is under 150 px high"]
+    least = height_rule(piece, w)
+    if w % 10 or w > 1920 or h < least or (piece in ("road", "fog-road") and h != least):
+        return [f"{piece}: {w} x {h} px; the width is a multiple of 10 up to 1920, the height {least}"]
+    out = []
+    y, x = np.mgrid[0:h, 0:w]
+    r = y - .1 * x  # height below the kerb's line that starts at the top left corner
+    if piece.endswith("far"):
+        if a[..., 3].min() < 255:
+            out.append(f"{piece}: not opaque")
+    elif a[..., 3][r < -2].max() > 8:
+        out.append(f"{piece}: something stands over the kerb's line")
+    if piece == "road":
+        stone = (r > KERB + 3) & (r < KERBS - KERB - 3)
+        for line in ROW_LINES:
+            stone &= np.abs(r - (line - 54) * 1.5) > 9
+        lightest = np.percentile((a[..., :3] @ np.array([.2126, .7152, .0722]))[stone], 99.9)
+        if lightest > STONE:
+            out.append(f"road: its lightest stones are {lightest:.0f} of 255, more than {STONE}")
+    if (ratio := seam(a)) > 1.5:
+        out.append(f"{piece}: a visible seam, {ratio:.2f} times the step inside the piece (at most 1.5)")
+    return out
+
+
+def approved(gates: str, words: str) -> set[str]:
+    """What has a row `| name | YYYY-MM-DD | "his words" |` whose quote stands in Virgo's recorded answers."""
+    out, plain = set(), " ".join(words.split())
+    for line in gates.splitlines():
+        cell = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not line.lstrip().startswith("|") or len(cell) != 3 or not re.fullmatch(r"\d{4}-\d\d-\d\d", cell[1]):
+            continue
+        quote = re.search(r'"(.+?)"', cell[2])
+        if quote and f'"{" ".join(quote[1].split())}"' in plain:
+            out.add(cell[0])
+    return out
+
+
+def check_scene(groups: list[str]) -> int:
+    if unknown := [g for g in groups if g not in SCENE]:
+        raise ValueError(f"unknown: {', '.join(unknown)}; use {', '.join(SCENE)} or all")
+    yes = approved(GATES.read_text(encoding="utf-8") if GATES.exists() else "", WORDS.read_text(encoding="utf-8"))
+    files = {f.stem: f.read_bytes() for f in sorted((OUT / "scene").glob("*.webp"))}
+    bad = [f"{g}: {GATES.name} quotes no words of Virgo for it" for g in groups if g not in yes]
+    for piece in (p for g in groups for p in SCENE[g]):
+        bad += scene_problems(piece, files[piece]) if piece in files else [f"{piece}: no file"]
+    bad += [f"{p}.webp: not a scene piece" for p in files if p not in sum(SCENE.values(), [])]
+    if (total := sum(map(len, files.values()))) > SCENE_BYTES:
+        bad.append(f"{total:,} B, more than {SCENE_BYTES:,}")
+    print("\n".join(bad) if bad else f"OK: {', '.join(groups)}; {len(files)} pieces, {total:,} B")
+    return 1 if bad else 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--make-stand-ins", action="store_true")
     what.add_argument("--check-stand-ins", action="store_true")
+    what.add_argument("--cut-catalogue", action="store_true")
+    what.add_argument("--check-scene", metavar="PLACES")
     what.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     try:
-        return self_test() if a.self_test else make_stand_ins() if a.make_stand_ins else check_stand_ins()
+        if a.check_scene:
+            return check_scene(list(SCENE) if a.check_scene == "all" else a.check_scene.split(","))
+        return (self_test if a.self_test else cut_catalogue if a.cut_catalogue else
+                make_stand_ins if a.make_stand_ins else check_stand_ins)()
     except (RuntimeError, OSError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -626,6 +765,29 @@ def self_test() -> int:
     first = light(im, []).tobytes()
     grain.cache_clear()
     assert first == light(im, []).tobytes(), "the same picture on a second run"
+
+    picture = Image.fromarray(np.arange(1344 * 756, dtype="uint32").view("uint8").reshape(756, 1344, 4)[..., :3].copy())
+    at = lambda role: catalogue_cut(role, ids, picture).getpixel((0, 0))
+    assert at("V001") == picture.getpixel((14, 91)) and at("N195") == picture.getpixel((round(47 + 65.84 * 14 - 33), 675))
+
+    def piece(name: str, w: int = 450, ramp: int = 0, base: int = 60, over: int = 0) -> bytes:
+        """A made-up rough piece that repeats along the slope; with a ramp its two ends differ."""
+        h = height_rule(name, w)
+        y, x = np.mgrid[0:h, 0:w]
+        c = base + np.random.default_rng(1).integers(0, 12, w)[x] + 8 * np.sin((y - .1 * x) / 9) + ramp * x / w
+        clear = (y - .1 * x < -over) & (not name.endswith("far"))
+        buf = io.BytesIO()
+        Image.fromarray(np.dstack([c, c, c, np.where(clear, 0, 255)]).astype("uint8"), "RGBA").save(buf, "WEBP", lossless=True)
+        return buf.getvalue()
+    for name in ("road", "s1-far", "s3-near", "fog-road", "fog-near"):
+        assert scene_problems(name, piece(name)) == [], name
+        assert "seam" in scene_problems(name, piece(name, ramp=40))[-1], name
+    assert "lightest stones" in scene_problems("road", piece("road", base=130))[0]
+    assert "over the kerb" in scene_problems("s1-near", piece("s1-near", over=20))[0]
+    assert "multiple of 10" in scene_problems("s1-far", piece("s1-far", w=455))[0]
+    words = 'He said: "Yes, use this place"'
+    assert approved('| s1 | 2027-01-02 | "Yes, use this place" |', words) == {"s1"}
+    assert approved('| s1 | 2027-01-02 | "Yes, all of it" |\n| s2 | 2027-01-02 | approved |', words) == set()
     print("self-test OK")
     return 0
 
