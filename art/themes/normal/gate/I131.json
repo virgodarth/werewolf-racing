@@ -18,10 +18,10 @@
    "sha256": "cac5a28c77affa2577550ca806c8c67c133004332d91641767b199bdc2d8bd9a"
   }
  },
- "files_sha256": "8c1f37fd92db45502f30d5be952110959101cd159fade5f73b204b1fe56f717c",
+ "files_sha256": "457b23dc6daff739dd3c91a9787c4b169f28f841c0f33cd4e7a76e18425c5a48",
  "notes": [
+  "SW, VICTORY from I131-2-figures.webp",
   "SE is SW mirrored: the sheet has no view that turns to the right",
-  "victory shows the standing view until a new picture comes",
   "run: painted poses in the order 7, 3, 3, 6, 7, 3, 3, 6"
  ],
  "measured": {
@@ -37,21 +37,21 @@
   ],
   "height_spread": 0.0,
   "facing": {
-   "SE/SW": 0.535,
-   "E/W": 0.378,
-   "NE/NW": 0.094
+   "SE/SW": 0.54,
+   "E/W": 0.369,
+   "NE/NW": 0.097
   },
-  "head_share": 0.329,
-  "run_height_spread": 0.038,
+  "head_share": 0.322,
+  "run_height_spread": 0.033,
   "legs_change": [
-   0.798,
+   0.796,
    0.0,
-   0.689,
+   0.69,
    0.739,
-   0.799,
+   0.796,
    0.0,
-   0.689,
-   0.738
+   0.69,
+   0.739
   ],
   "edge_pixels_like_the_sheet": {
    "run": 0,
@@ -60,15 +60,15 @@
    "victory": 0,
    "run-large": 0
   },
-  "colour_strength": 0.28,
+  "colour_strength": 0.26,
   "accent_share": 1.0,
-  "darkest_tenth": 0.063,
+  "darkest_tenth": 0.064,
   "bytes": {
-   "run": 23536,
-   "se": 10776,
-   "turn": 57120,
-   "victory": 57274,
-   "run-large": 87120
+   "run": 23316,
+   "se": 10878,
+   "turn": 56852,
+   "victory": 58036,
+   "run-large": 84480
   }
  },
  "faults": [
@@ -79,7 +79,7 @@
    "how": "tool",
    "asks": "head 38 to 43% of the height, tall hats and horns not counted",
    "result": "open",
-   "note": "measured 33% at the slimmest row; a hat, hood or mane can mislead it"
+   "note": "measured 32% at the slimmest row; a hat, hood or mane can mislead it"
   },
   "1.2": {
    "how": "eye",
@@ -145,7 +145,7 @@
    "how": "tool",
    "asks": "dull base and one strong glowing colour",
    "result": "pass",
-   "note": "colour strength 0.28, 100% of the bright strong pixels share one hue"
+   "note": "colour strength 0.26, 100% of the bright strong pixels share one hue"
   },
   "3.4": {
    "how": "eye",
@@ -157,7 +157,7 @@
    "how": "tool",
    "asks": "SE, SW, W, NW, NE, E in this order, each facing its own way",
    "result": "fail",
-   "note": "the sheet has SW twice and no SE; the draft mirrors SW (looked at 2026-12-26)"
+   "note": "no view turns to the right yet; the draft mirrors SW (looked at 2026-12-26)"
   },
   "4.2": {
    "how": "eye",
@@ -175,13 +175,13 @@
    "how": "tool",
    "asks": "darkest tone as in finished roles; look at outline and readability too",
    "result": "open",
-   "note": "darkest tenth 0.063 (Virgo's samples 0.05 to 0.09)"
+   "note": "darkest tenth 0.064 (Virgo's samples 0.05 to 0.09)"
   },
   "run": {
    "how": "eye",
    "asks": "the eight poses read as this character running: legs, knees and hem without holes or stumps",
    "result": "fail",
-   "note": "only three poses run to the right with the staff level (7, 6 and a mirrored 3), and the staff changes hands between them (looked at 2026-12-26)"
+   "note": "not a full stride: the 4-pose run is to come (looked at 2026-12-26)"
   }
  }
 }

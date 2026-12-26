@@ -132,7 +132,7 @@ def key_out(a: np.ndarray, smoke: bool = False) -> tuple[np.ndarray, np.ndarray]
     h, w = a.shape[:2]
     lean = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]           # how magenta a colour is
     full = np.minimum(bg[..., 0], bg[..., 2]) - bg[..., 1]
-    near = (np.abs(a - bg).max(-1) < KEY_NEAR) | (lean > .55 * full)
+    near = (np.abs(a - bg).max(-1) < KEY_NEAR) | (lean > .45 * full)
     parts, n = label(near)
     size = np.bincount(parts.ravel(), minlength=n + 1)
     size[0] = 0
@@ -227,6 +227,26 @@ def read_sheet(im: Image.Image, target: float, smoke: bool = False) -> tuple[lis
         raise SheetError(f"the figures are {tall:.0f} px tall; the game needs at least {target:.0f}. Ask for the largest size, "
                          "or send the original download")
     return figures, np.median(bg.reshape(-1, 3), 0), notes
+
+
+def read_row(im: Image.Image, count: int, smoke: bool = False) -> list[Figure]:
+    """`count` figures standing side by side on their own picture: views painted again, or a short run."""
+    rgba, _ = key_out(np.asarray(im.convert("RGB")).astype(np.float32), smoke)
+    parts, n = label(rgba[..., 3] > 100)
+    size = np.bincount(parts.ravel(), minlength=n + 1)
+    size[0] = 0
+    big = np.flatnonzero(size > .25 * size.max())
+    if len(big) != count:
+        raise SheetError(f"{len(big)} figures on the picture, not {count}")
+    out = []
+    for i in sorted(big, key=lambda i: np.nonzero(parts == i)[1].min()):
+        ys, xs = np.nonzero(parts == i)
+        y0, y1, x0, x1 = max(ys.min() - 4, 0), ys.max() + 5, max(xs.min() - 4, 0), xs.max() + 5
+        cut = rgba[y0:y1, x0:x1].copy()
+        cut[~grow(parts[y0:y1, x0:x1] == i, 2)] = 0
+        box = body_box(cut[..., 3])
+        out.append(Figure("", cut, box[3] - box[1], (feet_x(cut[..., 3], box), box[3])))
+    return out
 
 
 def to_cell(im: np.ndarray, k: float, at: tuple[float, float], size: int = CELL) -> np.ndarray:

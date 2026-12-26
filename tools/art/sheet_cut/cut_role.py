@@ -42,8 +42,9 @@ def largest(im: np.ndarray, at: tuple[float, float]) -> float:
     return min((CELL / 2 - 4) / side, (FEET - 4) / max(at[1] - ys.min(), 1), (CELL - FEET - 2) / max(ys.max() + 1 - at[1], .1))
 
 
-def cut(im: Image.Image, kind: str, height: float, run_sheet: Image.Image | None = None, role: str = "") -> tuple[dict[str, bytes], np.ndarray, list[str]]:
+def cut(im: Image.Image, kind: str, height: float, run_sheet: Image.Image | None = None, role: str = "", folder: Path = Path()) -> tuple[dict[str, bytes], np.ndarray, list[str]]:
     figures, colour, notes = read_sheet(im, height, painted.settings(role).get("smoke", False))
+    notes += painted.again(role, figures, folder)
     views, run, won = figures[:6], figures[6], figures[7]
     if painted.settings(role).get("SE") == "mirrored":  # drafts only, unless Virgo says yes (Brief Q-08)
         sw, w = views[1], views[1].im.shape[1]
@@ -78,7 +79,7 @@ def cut_role(sheet: Path, role: str, kind: str, height: float | None, run: Path 
         raise ValueError(f"{role} is no role id")
     raw = sheet.read_bytes()
     picture = Image.open(sheet)
-    data, colour, notes = cut(picture, kind, height or stills.height_of(role), Image.open(run) if run else None, role)
+    data, colour, notes = cut(picture, kind, height or stills.height_of(role), Image.open(run) if run else None, role, sheet.parent)
     about = {"file": sheet.name, "size": list(picture.size), "sha256": hashlib.sha256(raw).hexdigest(), "background": [round(float(v), 1) for v in colour]}
     if run:
         about["run"] = {"file": run.name, "sha256": hashlib.sha256(run.read_bytes()).hexdigest()}

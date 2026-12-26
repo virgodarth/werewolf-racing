@@ -1,7 +1,5 @@
 {
- "SE": "mirrored",
- "victory": "standing",
- "why": "draft: the sheet has two SW views and no SE; a tool's mark lies on the victory view",
+ "why": "SW, victory and SE come from the second picture. The run is a draft: only two different steps are painted",
  "order": [
   5,
   5,
@@ -12,5 +10,14 @@
   6,
   6
  ],
- "smoke": true
+ "smoke": true,
+ "again": {
+  "file": "I144-4-figures.webp",
+  "views": [
+   "SW",
+   "VICTORY",
+   "-",
+   "SE"
+  ]
+ }
 }

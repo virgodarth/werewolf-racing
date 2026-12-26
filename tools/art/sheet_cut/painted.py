@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from sheet import body_box, premultiplied, read_sheet, straight
+from sheet import Figure, body_box, premultiplied, read_row, read_sheet, straight
 
 RUNS = Path(__file__).parent / "runs"
 
@@ -25,13 +25,29 @@ def scaled(im: np.ndarray, k: float) -> np.ndarray:
     return straight(premultiplied(im).resize((round(w * k), round(h * k)), Image.Resampling.LANCZOS)).astype(np.float32)
 
 
+def again(role: str, figures: list[Figure], folder: Path) -> list[str]:
+    """Views Virgo painted again on a picture of their own take their place, as tall as the ones they replace."""
+    s = settings(role).get("again")
+    if not s:
+        return []
+    names = [f.name for f in figures]
+    for name, new in zip(s["views"], read_row(Image.open(folder / s["file"]), len(s["views"]), settings(role).get("smoke", False))):
+        if name == "-":  # painted, but not used
+            continue
+        old = figures[names.index("SW" if name == "SE" else name)]
+        k = old.height / new.height
+        figures[names.index(name)] = Figure(name, scaled(new.im, k), new.height * k, (new.foot[0] * k, new.foot[1] * k))
+    return [f"{', '.join(v for v in s['views'] if v != '-')} from {s['file']}"]
+
+
 def run_cycle(im: Image.Image, role: str, height: float) -> tuple[list[np.ndarray], tuple[float, float], float, dict]:
     """Eight canvases of one size in running order, the ground's middle, their scale against the standing sheet, notes."""
     s = settings(role)
-    figures, _, _ = read_sheet(im, height * .8, s.get("smoke", False))  # a runner bends down
+    smoke = s.get("smoke", False)
+    figures = read_row(im, s["poses"], smoke) if "poses" in s else read_sheet(im, height * .8, smoke)[0]  # a runner bends down
     for n in s.get("mirror", []):  # a pose painted running to the left
         figures[n - 1].im = figures[n - 1].im[:, ::-1].copy()
-    sizes, air = s.get("scale", [1] * 8), s.get("air", [0] * 8)
+    sizes, air = s.get("scale", [1] * len(figures)), s.get("air", [0] * len(figures))
     poses = [scaled(f.im, k) for f, k in zip(figures, sizes)]
     boxes = [body_box(p[..., 3]) for p in poses]
     side = round(max(max(p.shape[:2]) for p in poses) * 1.6)
@@ -51,7 +67,7 @@ def run_cycle(im: Image.Image, role: str, height: float) -> tuple[list[np.ndarra
         return (c[..., :3].mean(-1) * (c[..., 3] / 255) + 90 * (1 - c[..., 3] / 255))[top:top + band]
 
     first, reach = head(canvas[0]), round(side * .2)
-    for i in range(1, 8):
+    for i in range(1, len(canvas)):
         other = head(canvas[i])
         far = [np.abs(np.roll(other, d, 1) - first)[:, side // 3:].mean() for d in range(-reach, reach + 1)]
         canvas[i] = np.roll(canvas[i], int(np.argmin(far)) - reach, 1)
