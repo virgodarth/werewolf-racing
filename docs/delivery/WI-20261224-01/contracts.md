@@ -26,7 +26,7 @@ Written by T-FE-02 at the end of wave 0. Each group writes only its own files. A
 
 - Podium fireworks: `stand?.bursts?.[scene.id] ?? scene.podium`. With no scene (plain dark blue), use the first scene of the list for the places.
 - All 16 switches are on now and pending in `suite-gate.md`, so every group sees its part. `?parts=-name,-name` turns parts off.
-- The design's mai yellow `#F9B944` is CIEDE2000 8.6 from the signal yellow, under the limit of 10, so `suite.mai` has `#F8B23F` (10.8). **Drawings must change it too**, in props, passes and décor. The cake centre `#E9B84E` is 7.8.
+- The design's mai yellow `#F9B944` is CIEDE2000 8.6 from the signal yellow, under the limit of 10. `suite.mai` has the `#F9B240` that the drawings use instead.
 - No code outside `themes.ts` and tests names a theme (R-026). Scene and stand ids are data, so they may appear.
 
 ## Fireworks: `src/arena/burst.ts` (exists)

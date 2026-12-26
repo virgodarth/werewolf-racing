@@ -332,8 +332,8 @@ const NEW_YEAR: Theme = {
     night: '#0E1A3A', nightRim: '#DDD9F6',
     bursts: [['#F4A93A', '#FFADBD'], ['#FFADBD', '#F4A93A'], ['#F6E3A8', '#F27A9A']], burstCore: '#FFF6DC',
     lanternGlow: '#FFB04A',
-    // the design's mai base #F9B944 is CIEDE2000 8.6 from the signal yellow; this neighbour is 10.8
-    mai: ['#FFF0B8', '#F8B23F', '#E8902A', '#A83228'], dao: ['#FFE0E8', '#FFADBD', '#F27A9A', '#C22F5A'],
+    // the design's mai base #F9B944 is CIEDE2000 8.6 from the signal yellow; this is the drawings' own
+    mai: ['#FFF0B8', '#F9B240', '#E8902A', '#A83228'], dao: ['#FFE0E8', '#FFADBD', '#F27A9A', '#C22F5A'],
     cake: ['#3E8A46', '#6DB45A', '#27592F', '#F0E4B8', '#17301A'], cloth: ['#C8323A', '#E8564F', '#8E1F2A'],
   },
 };
