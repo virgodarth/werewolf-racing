@@ -869,7 +869,8 @@ def role_lists(closing: Path = CLOSING) -> dict[str, list[str]]:
 
 
 def folders(d: Path, skip: frozenset = frozenset()) -> list[Path]:
-    """Role folders only: a theme's bg/ and anim/ hold layers, outside the role checks and the character cap."""
+    """Role folders only: a theme's bg/, anim/, props/ and ui/ are outside the role checks and the character cap; stands/ is
+    outside the role checks."""
     return sorted(p for p in d.iterdir() if p.is_dir() and ID.fullmatch(p.name) and p.name not in skip) if d.is_dir() else []
 
 
@@ -963,7 +964,7 @@ def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = Fal
     for r in rows:
         if not r["quote"] or r["quote"] not in text:
             errs.append(f"gate {r['gate']} quote not found in {handoff.name}: {r['quote']!r}")
-    total = sum(f.stat().st_size for f in theme.rglob("*") if f.is_file() and f.relative_to(theme).parts[0] not in ("bg", "anim"))
+    total = sum(f.stat().st_size for f in theme.rglob("*") if f.is_file() and f.relative_to(theme).parts[0] not in ("bg", "anim", "props", "ui"))  # stands/ counts (WI-20261224-01 R18)
     if total > folder_cap:
         errs.append(f"folder {total} bytes over {folder_cap}")
     for p in folders(theme):
@@ -1174,6 +1175,14 @@ def self_test() -> int:
         (nyt / "bg" / "s1" / "far.webp").write_bytes(b"x" * 11)
         t("--check of New Year: bg/ is not a role folder and its layers are outside the character cap",
           check(nyt, gy, handoff, newyear=True) == [])
+        for d in ("props", "ui", "stands"):
+            (nyt / d).mkdir()
+            (nyt / d / "a.webp").write_bytes(b"x" * 6)
+        t("--check of New Year: props/ and ui/ are outside the character cap, stands/ is inside it",
+          check(nyt, gy, handoff, newyear=True) == [])
+        (nyt / "stands" / "a.webp").write_bytes(b"x" * 11)
+        t("--check of New Year: a stand over the cap fails", any("over 10" in e for e in check(nyt, gy, handoff, newyear=True)))
+        (nyt / "stands" / "a.webp").unlink()
         # revision 3: every role is a kit role; leaders ride, Q-200 (a)'s 21 roles carry the aura
         import hat_rig
         t("New Year lists v3: 195 kit roles, the 15 leaders, the 21 aura roles of Q-200 (a)",
