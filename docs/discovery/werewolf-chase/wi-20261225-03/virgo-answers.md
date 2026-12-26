@@ -324,3 +324,7 @@ His scores, round 8 of the scorecard (2026-12-26, his own words):
 11. Game size: 5/5
 
 Asked "2.5D or 3D" after his notes of round 8, he chose: "Real 3D, test one character" (2026-12-26): the Aura Seer as a true 3D model, turnable in all directions, with the things of his notes. He was told that it needs a 3D generator he switches on himself, that it may cost money, and that it will look less like his painting at first. This opens again what ADR-017 closed (OPT-2, 3D models rendered to pictures), as a test of one character.
+
+"Stay with 2.5D" (2026-12-26), after the 3D generators had no key: the 3D test is closed; his scores of round 8 are worked off on the painted parts, lowest first.
+
+"give me the full check list, I will paint the images" (2026-12-26): he paints the pictures the modular character needs.

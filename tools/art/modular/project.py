@@ -10,34 +10,39 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Quaternion, Vector as V
+from mathutils import Matrix, Quaternion, Vector as V
 
 LAYERS, OUT = sys.argv[sys.argv.index("--") + 1:][:2]
 LAYERS = Path(LAYERS).resolve()
 DATA = json.loads((LAYERS / "layers.json").read_text())
 UNIT, GROUND, MIDDLE = 214.0, 462.0, 178.0  # px a unit; the canvas's ground line and middle
 SLOTS = ["head", "shoulders", "chest", "arms", "waist", "legs", "feet", "back", "neck", "main_hand", "off_hand", "belt"]
-SWITCHES = SLOTS + ["hair", "sigil", "eyes", "over"]
-LABEL = {"head": "Hood", "shoulders": "Shoulders", "chest": "Tunic", "arms": "Arms", "waist": "Waist belt", "legs": "Legs", "feet": "Boots", "back": "Cape", "neck": "Amulet", "main_hand": "Main hand: staff", "off_hand": "Off-hand: astrolabe",
-         "belt": "Lantern", "hair": "Hair", "sigil": "Forehead sigil", "eyes": "Eyes", "over": "Hand turned over"}
-CHOICES = {"shoulders": "0 none, 1 star mantle, 2 bone pauldrons", "arms": "0 bare, 1 wide sleeves, 2 bracers", "legs": "0 bare, 1 robe skirt, 2 leggings", "eyes": "0 as painted, 1 neutral, 2 blink, 3 casting glow"}
+SWITCHES = SLOTS + ["hair", "sigil", "eyes", "brows", "mouth", "over"]
+LABEL = {"head": "Hood", "shoulders": "Shoulders", "chest": "Tunic", "arms": "Arms", "waist": "Waist belt", "legs": "Legs", "feet": "Boots", "back": "Cape", "neck": "Amulet", "main_hand": "Main hand", "off_hand": "Off-hand: astrolabe",
+         "belt": "Lantern", "hair": "Hair", "sigil": "Forehead sigil", "eyes": "Eyes", "brows": "Brows", "mouth": "Mouth", "over": "Hand turned over"}
+CHOICES = {"main_hand": "0 empty, 1 aura staff, 2 war axe", "shoulders": "0 none, 1 star mantle, 2 bone pauldrons", "arms": "0 bare, 1 wide sleeves, 2 bracers", "legs": "0 bare, 1 robe skirt, 2 leggings", "eyes": "0 as painted, 1 neutral, 2 shut, 3 casting glow, 4 half shut, 5 wide, 6 laughing", "brows": "0 as painted, 1 neutral, 2 angry, 3 raised, 4 sad", "mouth": "0 as painted, 1 smile, 2 open"}
+FACE = {"eyes": 6, "brows": 4, "mouth": 2}
 # piece: (order from back to front, bone, shown when). Names in the rules are the switches.
 PIECES = {
     "back": (1, "cape", "back"), "hood_back": (2, "head", "head"),
-    "foot_l": (4, "foot_l", "not feet"), "shin_l": (5, "shin_l", "legs == 0 or legs == 1 and not feet"), "stocking_l": (5, "shin_l", "feet and legs == 1"), "thigh_l": (6, "thigh_l", "legs == 0"),
-    "foot_r": (7, "foot_r", "not feet"), "shin_r": (8, "shin_r", "legs == 0 or legs == 1 and not feet"), "stocking_r": (8, "shin_r", "feet and legs == 1"), "thigh_r": (9, "thigh_r", "legs == 0"),
-    "hand_l": (10, "hand_l", "arms != 1 and not off_hand"), "forearm_l": (11, "forearm_l", "arms != 1"), "upper_arm_l": (12, "upper_arm_l", "not (arms == 1 and (chest or shoulders))"), "upper_arm_r": (13, "upper_arm_r", "not (arms == 1 and (chest or shoulders))"),
-    "neck": (14, "neck", ""), "seat": (15, "pelvis", "legs != 1"), "trunk": (16, "spine", "not chest"),
-    "feet": (17, "feet", "feet"), "legs": (18, "skirt", "legs == 1"), "chest": (19, "spine", "chest"), "sleeve_l": (20, "arm_l", "arms == 1"), "sleeve_r": (21, "arm_r", "arms == 1"),
-    "waist": (22, "pelvis", "waist"), "lantern_large": (23, "lantern", "belt"), "shoulders": (24, "spine_02", "shoulders == 1"), "pendant": (25, "spine_02", "neck"),
+    "leg_l": (4, "leg_l", "legs == 0 and not feet"), "leg_l_bare": (4, "leg_l", "legs == 0 and feet or legs == 1 and not feet"), "stocking_l": (4, "leg_l", "legs == 1 and feet"), "legging_l": (4.5, "leg_l", "legs == 2"),
+    "arm_l": (6, "arm_l", "arms != 1 and not off_hand"), "arm_l_stump": (6, "arm_l", "arms != 1 and off_hand"), "arm_l_up": (6, "arm_l", "arms == 1 and not chest and shoulders == 0"),
+    "leg_r": (7, "leg_r", "legs == 0 and not feet"), "leg_r_bare": (7, "leg_r", "legs == 0 and feet or legs == 1 and not feet"), "stocking_r": (7, "leg_r", "legs == 1 and feet"), "legging_r": (7.5, "leg_r", "legs == 2"),
+    "arm_r_up": (8, "arm_r", "arms == 1 and not chest and shoulders == 0"),
+    "torso": (10, "torso", ""), "wrap": (11, "skirt", "legs == 2"),
+    "boot_l": (17, "foot_l", "feet"), "boot_r": (17.2, "foot_r", "feet"), "legs": (18, "skirt", "legs == 1"), "chest": (19, "spine", "chest"), "sleeve_l": (20, "sleeve_l", "arms == 1"), "sleeve_r": (21, "sleeve_r", "arms == 1"),
+    "bracer_l": (6.5, "forearm_l", "arms == 2"), "waist": (22, "waist", "waist"), "lantern_large": (23, "lantern", "belt"), "shoulders": (24, "spine_03", "shoulders == 1"), "pauldrons": (24.5, "spine_03", "shoulders == 2"), "neck_item": (25, "spine_03", "neck"),
     "hair": (29, "hair", "hair and not head"), "head": (28, "head", "not hair"), "head_hooded": (30, "head", "hair and head"),
-    "skin_neutral": (31, "head", "eyes == 1"), "skin_blink": (31, "head", "eyes == 2"), "skin_cast": (31, "head", "eyes == 3"), "sigil-violet_0": (32, "head", "sigil and not hair and eyes != 3"), "sigil-cast_0": (33, "head", "sigil and eyes == 3 and not hair"),
-    "eye-neutral": (34, "head", "eyes == 1"), "eye-blink": (35, "head", "eyes == 2"), "eye-cast": (36, "head", "eyes == 3"),
-    "brow-neutral": (37, "head", "eyes == 1"), "brow": (38, "head", "eyes == 3"), "mouth-smile_0": (39, "head", "eyes == 3"), "hood": (40, "head", "head"),
-    "forearm_r": (41, "forearm_r", "arms != 1"), "hand_r": (42, "hand_r", "arms != 1 and not main_hand"),
-    "astrolabe_large": (43, "arm_l", "arms == 1 and off_hand"), "open_hand": (44, "arm_l", "arms == 1"), "astrolabe_bare": (45, "hand_l", "arms != 1 and off_hand"), "hand_bare": (46, "hand_l", "arms != 1 and off_hand"),
-    "aura_staff": (47, "weapon_sleeve", "arms == 1 and main_hand"), "fist_r": (48, "arm_r", "arms == 1"), "staff_bare": (49, "weapon", "arms != 1 and main_hand"), "fist_bare": (50, "hand_r", "arms != 1 and main_hand and not over"), "fist_over": (50, "hand_r", "arms != 1 and main_hand and over"),
-    "legging_r": (16.3, "leg_r", "legs == 2"), "legging_l": (16.2, "leg_l", "legs == 2"), "wrap": (16.5, "skirt", "legs == 2"), "bracer_l": (11.5, "forearm_l", "arms == 2"), "bracer_r": (41.5, "forearm_r", "arms == 2"), "pauldrons": (24.5, "spine_02", "shoulders == 2")}
+    "skin_eyes": (31, "head", "eyes > 0"), "skin_brows": (31.2, "head", "brows > 0"), "skin_mouth": (31.4, "head", "mouth > 0"),
+    "sigil-violet_0": (32, "head", "sigil and not hair and eyes != 3"), "sigil-cast_0": (33, "head", "sigil and eyes == 3 and not hair"),
+    "eye-neutral": (34, "eyes", "eyes == 1"), "eye-blink": (34, "head", "eyes == 2"), "eye-cast": (34, "eyes", "eyes == 3"), "eye-half": (34, "eyes", "eyes == 4"), "eye-wide": (34, "eyes", "eyes == 5"), "eye-smile": (34, "head", "eyes == 6"),
+    "brow-neutral": (37, "head", "brows == 1"), "brow-angry": (37, "head", "brows == 2"), "brow-raised": (37, "head", "brows == 3"), "brow-sad": (37, "head", "brows == 4"),
+    "mouth-smile_0": (39, "jaw", "mouth == 1"), "mouth-open_0": (39, "jaw", "mouth == 2"), "hood": (40, "head", "head"),
+    "astrolabe_large": (43, "sleeve_l", "arms == 1 and off_hand"), "hand_l_dressed": (44, "sleeve_l", "arms == 1 and off_hand"), "hand_open": (19.5, "sleeve_l", "arms == 1 and not off_hand"),
+    "astrolabe_bare": (45, "hand_l", "arms != 1 and off_hand"), "hand_bare": (46, "hand_l", "arms != 1 and off_hand"),
+    "arm_r": (8, "arm_r", "arms != 1 and not main_hand"), "arm_r_stump": (8, "arm_r", "arms != 1 and main_hand"), "arm_r_fore": (41, "arm_r", "arms != 1 and not main_hand"), "arm_r_stumpfore": (41, "arm_r", "arms != 1 and main_hand"), "bracer_r": (41.5, "forearm_r", "arms == 2"),
+    "aura_staff": (47, "weapon_sleeve", "arms == 1 and main_hand == 1"), "axe_sleeve": (47, "weapon_sleeve", "arms == 1 and main_hand == 2"), "axe_bare": (49, "weapon", "arms != 1 and main_hand == 2"), "fist_r": (48, "sleeve_r", "arms == 1"), "staff_bare": (49, "weapon", "arms != 1 and main_hand == 1"),
+    "fist_bare": (50, "hand_r", "arms != 1 and main_hand and not over"), "fist_over": (50, "hand_r", "arms != 1 and main_hand and over")}
 
 
 def spot(p, y=0.0):
@@ -89,18 +94,35 @@ def card(name, path, box, where, order, grid=(1, 1)):
 def skeleton(body, scene, where):
     j = {n: spot(p) for n, p in DATA[body]["joints"].items()}
     hip = (j["hip_r"] + j["hip_l"]) / 2
-    waist, chest, top = hip.lerp(j["neck"], .30), hip.lerp(j["neck"], .62), j["neck"] + V((.02, 0, .62))
-    bones = {"root": (None, V((0, 0, 0)), V((0, 0, .12))), "pelvis": ("root", hip, waist), "spine_01": ("pelvis", waist, chest), "spine_02": ("spine_01", chest, j["neck"]),
-             "neck": ("spine_02", j["neck"], j["neck"] + V((.008, 0, .07))), "head": ("neck", j["neck"] + V((.008, 0, .07)), top)}
+    n, crown = j["neck"], j["neck"] + V((.02, 0, .62))
+    at = [hip.lerp(n, q) for q in (.22, .48, .74)]
+    bones = {"root": (None, V((0, 0, 0)), V((0, 0, .12))), "pelvis": ("root", hip, at[0]), "spine_01": ("pelvis", at[0], at[1]), "spine_02": ("spine_01", at[1], at[2]), "spine_03": ("spine_02", at[2], n),
+             "neck": ("spine_03", n, n + V((.008, 0, .07))), "head": ("neck", n + V((.008, 0, .07)), crown), "jaw": ("head", n + V((.06, 0, .16)), n + V((.12, 0, .07)))}
+    for s, x in (("r", -5), ("l", 47)):
+        e = n + V((x / UNIT, 0, 50 / UNIT))
+        bones[f"eye_{s}"] = ("head", e, e + V((0, 0, .06)))
     for s in "rl":
-        bones |= {f"clavicle_{s}": ("spine_02", j["neck"] - V((0, 0, .03)), j[f"shoulder_{s}"]), f"upper_arm_{s}": (f"clavicle_{s}", j[f"shoulder_{s}"], j[f"elbow_{s}"]), f"forearm_{s}": (f"upper_arm_{s}", j[f"elbow_{s}"], j[f"wrist_{s}"]),
-                  f"hand_{s}": (f"forearm_{s}", j[f"wrist_{s}"], j[f"tip_{s}"]), f"thigh_{s}": ("pelvis", j[f"hip_{s}"], j[f"knee_{s}"]), f"shin_{s}": (f"thigh_{s}", j[f"knee_{s}"], j[f"ankle_{s}"]), f"foot_{s}": (f"shin_{s}", j[f"ankle_{s}"], j[f"toe_{s}"])}
+        sh, el, wr, tip = (j[f"{q}_{s}"] for q in ("shoulder", "elbow", "wrist", "tip"))
+        hp, kn, an, toe = (j[f"{q}_{s}"] for q in ("hip", "knee", "ankle", "toe"))
+        bones |= {f"clavicle_{s}": ("spine_03", n - V((0, 0, .03)), sh), f"upper_arm_{s}": (f"clavicle_{s}", sh, el), f"forearm_{s}": (f"upper_arm_{s}", el, wr), f"hand_{s}": (f"forearm_{s}", wr, wr.lerp(tip, .45)),
+                  f"thigh_{s}": ("pelvis", hp, kn), f"shin_{s}": (f"thigh_{s}", kn, an), f"foot_{s}": (f"shin_{s}", an, an.lerp(toe, .62)), f"toe_{s}": (f"foot_{s}", an.lerp(toe, .62), toe),
+                  f"elbow_twist_{s}": (f"upper_arm_{s}", el, el + (wr - el) * .3), f"wrist_twist_{s}": (f"forearm_{s}", wr, wr + (tip - wr) * .2), f"knee_twist_{s}": (f"thigh_{s}", kn, kn + (an - kn) * .3), f"ankle_twist_{s}": (f"shin_{s}", an, an + (toe - an) * .3)}
+        way = (tip - wr).normalized()
+        side = V((-way.z, 0, way.x)) * (1 if s == "l" else -1)  # towards the thumb
+        for finger, off, start, long in (("thumb", -.030, .22, .058), ("index", -.012, .48, .080), ("fingers", .012, .48, .080)):
+            go = (way - side * .55).normalized() if finger == "thumb" else way
+            a, parent = wr + way * (tip - wr).length * start + side * off, f"hand_{s}"
+            for k, part in enumerate((.42, .32, .26), 1):
+                b = a + go * long * part
+                bones[f"{finger}_0{k}_{s}"] = (parent, a, b)
+                a, parent = b, f"{finger}_0{k}_{s}"
+    # what swings, and the arms in their sleeves, painted raised
     way = (j["wrist_r"] - j["elbow_r"]).normalized()
     grip = j["wrist_r"] + way * 36 * .478 * (1.12 if body == "male" else 1.0) / UNIT  # the middle of the fist
-    n = j["neck"]  # what swings, and the arms in their sleeves, painted raised
-    bones |= {"cape_01": ("spine_02", n - V((0, 0, .1)), hip), "cape_02": ("cape_01", hip, hip - V((0, 0, .5))), "hair_01": ("head", n + V((-.12, 0, .18)), n + V((-.16, 0, -.12))), "hair_02": ("hair_01", n + V((-.16, 0, -.12)), n + V((-.18, 0, -.42))),
-              "arm_r": ("spine_02", n + V((-.24, 0, -.12)), n + V((-.44, 0, -.38))), "arm_l": ("spine_02", n + V((.20, 0, -.10)), n + V((.46, 0, -.20))), "weapon": ("hand_r", grip, grip + V((0, 0, .2))),
-              "weapon_sleeve": ("arm_r", n + V((-.4355 * (1 if body == "female" else 1.18), 0, -.389)), n + V((-.4355 * (1 if body == "female" else 1.18), 0, -.19))), "lantern": ("pelvis", n + V((.17, 0, -.36)), n + V((.25, 0, -.70)))}
+    wide_ = 1 if body == "female" else 1.18
+    bones |= {"cape_01": ("spine_03", n - V((0, 0, .1)), hip), "cape_02": ("cape_01", hip, hip - V((0, 0, .5))), "hair_01": ("head", n + V((-.12, 0, .18)), n + V((-.16, 0, -.12))), "hair_02": ("hair_01", n + V((-.16, 0, -.12)), n + V((-.18, 0, -.42))),
+              "arm_r": ("spine_03", n + V((-.24, 0, -.12)), n + V((-.44, 0, -.38))), "arm_l": ("spine_03", n + V((.20, 0, -.10)), n + V((.46, 0, -.20))), "weapon": ("hand_r", grip, grip + V((0, 0, .2))),
+              "weapon_sleeve": ("arm_r", n + V((-.4355 * wide_, 0, -.389)), n + V((-.4355 * wide_, 0, -.19))), "lantern": ("pelvis", n + V((.17, 0, -.36)), n + V((.25, 0, -.70)))}
     data = bpy.data.armatures.new(f"{body}_skeleton")
     rig = bpy.data.objects.new(f"{body}_rig", data)
     where.objects.link(rig)
@@ -116,15 +138,63 @@ def skeleton(body, scene, where):
     data.display_type, rig.show_in_front = "STICK", True
     for k in SWITCHES:
         if k in CHOICES:
-            rig[LABEL[k]] = 0 if k == "eyes" else 1 if body == "female" else 2
-            rig.id_properties_ui(LABEL[k]).update(min=0, max=3 if k == "eyes" else 2, description=CHOICES[k])
+            rig[LABEL[k]] = 0 if k in FACE else 1 if body == "female" or k == "main_hand" else 2
+            rig.id_properties_ui(LABEL[k]).update(min=0, max=FACE.get(k, 2), description=CHOICES[k])
         else:
             rig[LABEL[k]] = body == "female" and k != "over" or k not in ("head", "hair", "sigil", "chest", "neck", "off_hand", "belt") and k != "over"
-    for name, bone in (("socket_head", "head"), ("socket_back", "spine_02"), ("socket_hand_r", "hand_r"), ("socket_hand_l", "hand_l"), ("socket_belt_l", "lantern"), ("socket_face_eyes", "head")):
-        s = bpy.data.objects.new(f"{body} {name}", None)
-        s.empty_display_type, s.empty_display_size = "CIRCLE", .03
-        where.objects.link(s)
-        s.parent, s.parent_type, s.parent_bone = rig, "BONE", bone
+    B_, mid = data.bones, lambda b, k=.5: data.bones[b].head_local.lerp(data.bones[b].tail_local, k)
+    sockets = {"socket_head": ("head", mid("head", 1)), "socket_face": ("head", n + V((.10, 0, .22))), "socket_neck": ("neck", n), "socket_chest": ("spine_03", mid("spine_03")), "socket_back": ("spine_03", mid("spine_03", .8)), "socket_pelvis": ("pelvis", hip)}
+    for s, x in (("r", -1), ("l", 1)):
+        sockets |= {f"socket_shoulder_{s}": (f"clavicle_{s}", j[f"shoulder_{s}"]), f"socket_forearm_{s}": (f"forearm_{s}", mid(f"forearm_{s}")), f"socket_hand_{s}": (f"hand_{s}", grip if s == "r" else mid("hand_l", 1)),
+                    f"socket_belt_{s}": ("pelvis", hip + V((.17 * x, 0, .04))), f"socket_foot_{s}": (f"foot_{s}", j[f"ankle_{s}"])}
+
+    def empty(name, kind, size, at, bone=None):
+        e = bpy.data.objects.new(f"{body} {name}", None)
+        e.empty_display_type, e.empty_display_size = kind, size
+        where.objects.link(e)
+        e.parent = rig
+        if bone:
+            e.parent_type, e.parent_bone = "BONE", bone
+            e.location = (B_[bone].matrix_local @ Matrix.Translation((0, B_[bone].length, 0))).inverted() @ at
+        else:
+            e.location = at
+        return e
+    for name, (bone, at_) in sockets.items():
+        empty(name, "CIRCLE", .025, at_, bone)
+    # handles to pull, off until "Pull handles" is on: the movements use the bones themselves
+    rig["Pull handles"] = False
+    rig.id_properties_ui("Pull handles").update(description="hands, feet, body and eyes follow the round handles")
+
+    def wired(c, path="influence"):
+        d = c.driver_add(path).driver
+        v = d.variables.new()
+        v.name = "s_on"
+        v.targets[0].id, v.targets[0].data_path = rig, '["Pull handles"]'
+        d.expression = "s_on"
+    for name, bone in (("hand_r", "forearm_r"), ("hand_l", "forearm_l"), ("foot_r", "shin_r"), ("foot_l", "shin_l")):
+        h = empty(f"pull {name}", "SPHERE", .05, B_[bone].tail_local.copy())
+        c = rig.pose.bones[bone].constraints.new("IK")
+        c.target, c.chain_count = h, 2
+        wired(c)
+        for b in (rig.pose.bones[bone], rig.pose.bones[bone].parent):  # bends only in the plane of the picture
+            axes = b.bone.matrix_local.to_3x3()
+            flat = max("xyz", key=lambda q: abs(axes.col["xyz".index(q)].y))
+            for q in "xyz":
+                setattr(b, f"lock_ik_{q}", q != flat)
+    c = rig.pose.bones["pelvis"].constraints.new("COPY_LOCATION")
+    c.target = empty("pull body", "CUBE", .06, hip)
+    wired(c)
+    look = empty("pull eyes", "CIRCLE", .04, n + V((.21, 0, .34)))
+    for s in "rl":
+        c = rig.pose.bones[f"eye_{s}"].constraints.new("DAMPED_TRACK")
+        c.target, c.track_axis = look, "TRACK_Y"
+        wired(c)
+        c.influence = 0
+    for s in "rl":  # half the bend in the middle of a joint, so that it stays round
+        for twist, lower in ((f"elbow_twist_{s}", f"forearm_{s}"), (f"wrist_twist_{s}", f"hand_{s}"), (f"knee_twist_{s}", f"shin_{s}"), (f"ankle_twist_{s}", f"foot_{s}")):
+            c = rig.pose.bones[twist].constraints.new("COPY_ROTATION")
+            c.target, c.subtarget, c.influence = rig, lower, .5
+            c.target_space = c.owner_space = "LOCAL_OWNER_ORIENT" if False else "LOCAL"
     return rig
 
 
@@ -139,33 +209,95 @@ def shown(rig, o, rule):
         d.expression = "not (" + " ".join(f"s_{w}" if w in words else w for w in rule.replace("(", "( ").replace(")", " )").split()) + ")"
 
 
-def weights(o, bone, at):
-    """How a point goes with the bones: cloth and hair bend, the rest is stiff."""
+def along(p, chain, rig):
+    """A bend that stays round: every point goes with the two bones it lies between, and with the half-turned one in the joint."""
+    B_ = rig.data.bones
+    names, joints = chain
+    best = None
+    for i, n in enumerate(names):
+        a, b = B_[n].head_local, B_[n].tail_local
+        u = max(0, min(1, (p - a).dot(b - a) / (b - a).length_squared))
+        d = (p - a - (b - a) * u).length
+        if best is None or d < best[0] - 1e-6:
+            best = (d, i, (p - a).dot((b - a).normalized()), (b - a).length)
+    _, i, down, long = best
+    band, out = .050, {}
+    if i == 0 and names[0].startswith("upper_arm") and down < .075:  # the cap of the shoulder stays with the body
+        k = max(0, min(1, (down + .035) / .11))
+        k = k * k * (3 - 2 * k)
+        s = names[0][-1]
+        return {names[0]: k, f"clavicle_{s}": 1 - k}
+    if i > 0 and down < band:  # just below a joint
+        k = max(0, min(1, .5 + down / (2 * band)))
+        out = {names[i]: max(0, 2 * k - 1), joints[i - 1]: 1 - abs(2 * k - 1), names[i - 1]: max(0, 1 - 2 * k)}
+    elif i < len(names) - 1 and long - down < band:  # just above the next one
+        k = max(0, min(1, .5 - (long - down) / (2 * band)))
+        out = {names[i + 1]: max(0, 2 * k - 1), joints[i]: 1 - abs(2 * k - 1), names[i]: max(0, 1 - 2 * k)}
+    else:
+        out = {names[i]: 1.0}
+    return out
+
+
+def weights(o, bone, at, rig):
+    """How every point goes with the bones: limbs, cloth and hair bend, metal and wood are stiff."""
     left, right = min(v.co.x for v in o.data.vertices), max(v.co.x for v in o.data.vertices)
     lo, hi = min(v.co.z for v in o.data.vertices), max(v.co.z for v in o.data.vertices)
+    B_ = rig.data.bones
     out = []
     for v in o.data.vertices:
+        p = V((v.co.x, 0, v.co.z))
         down = (hi - v.co.z) / max(hi - lo, 1e-6)
         soft = lambda a, b: min(max((down - a) / (b - a), 0), 1)
-        if bone == "spine":
-            out.append({"spine_02": 1 - soft(.35, .75), "spine_01": soft(.35, .75)})
+        if bone in ("arm_r", "arm_l") and "arm" in o.name.split(" ")[1]:
+            s = bone[-1]
+            w = along(p, ([f"upper_arm_{s}", f"forearm_{s}", f"hand_{s}"], [f"elbow_twist_{s}", f"wrist_twist_{s}"]), rig)
+            tip = B_[f"hand_{s}"].tail_local
+            far = (p - tip).dot((tip - B_[f"hand_{s}"].head_local).normalized())
+            if far > -.012 and w.get(f"hand_{s}", 0) > .5:  # the fingers
+                near = min((n for n in ("thumb", "index", "fingers")), key=lambda n: min((p - B_[f"{n}_0{k}_{s}"].tail_local).length for k in (1, 2, 3)))
+                k = 1 if far < .022 else 2 if far < .044 else 3
+                w = {f"{near}_0{k}_{s}": 1.0}
+            out.append(w)
+        elif bone in ("leg_r", "leg_l"):
+            s = bone[-1]
+            w = along(p, ([f"thigh_{s}", f"shin_{s}", f"foot_{s}"], [f"knee_twist_{s}", f"ankle_twist_{s}"]), rig)
+            tip = B_[f"foot_{s}"].tail_local
+            if "bare" not in o.name and (p - tip).dot((tip - B_[f"foot_{s}"].head_local).normalized()) > 0 and w.get(f"foot_{s}", 0) > .5:
+                w = {f"toe_{s}": 1.0}
+            out.append(w)
+        elif bone in ("torso", "spine", "waist"):
+            line = [B_[n].head_local.z for n in ("pelvis", "spine_01", "spine_02", "spine_03", "neck")]
+            names = ["pelvis", "spine_01", "spine_02", "spine_03", "neck"]
+            z, w = p.z, {}
+            if z <= line[0]:
+                w = {"pelvis": 1.0}
+            elif z >= line[4]:
+                w = {"neck": min(1, (z - line[4]) / .06), "spine_03": 1 - min(1, (z - line[4]) / .06)}
+            else:
+                i = max(k for k in range(4) if z >= line[k])
+                k = (z - line[i]) / (line[i + 1] - line[i])
+                w = {names[i]: 1 - k * .5, names[max(i - 1, 0)]: 0.0}
+                w[names[min(i + 1, 3)]] = w.get(names[min(i + 1, 3)], 0) + k * .5
+            if bone == "torso" and z < line[0] - .02:  # the hem of the shorts goes a little with the legs
+                k = min((line[0] - .02 - z) / .12, 1) * .45
+                s = "l" if p.x > at.x else "r"
+                k *= min(abs(p.x - at.x) / .05, 1)
+                w = {"pelvis": 1 - k, f"thigh_{s}": k}
+            out.append(w)
         elif bone == "skirt":
             side = min(max((v.co.x - at.x) / .30 + .5, 0), 1)
             k = soft(.10, .95) * .55
             out.append({"pelvis": 1 - k, "thigh_l": k * side, "thigh_r": k * (1 - side)})
-        elif bone in ("leg_r", "leg_l"):
-            low = soft(.38, .62)
-            out.append({f"thigh_{bone[-1]}": 1 - low, f"shin_{bone[-1]}": low})
         elif bone == "cape":
             a, b = soft(.05, .5), soft(.45, 1)
-            out.append({"spine_02": 1 - a, "cape_01": a * (1 - b), "cape_02": a * b})
+            out.append({"spine_03": 1 - a, "cape_01": a * (1 - b), "cape_02": a * b})
         elif bone == "hair":
             outer = min(max((abs(v.co.x - at.x - .03) - .12) / .14, 0), 1) * soft(.45, .8)
             out.append({"head": 1 - outer, "hair_01": outer * (1 - soft(.7, 1)), "hair_02": outer * soft(.7, 1)})
-        elif bone == "feet":
-            out.append({"foot_l": 1.0} if v.co.x > left + .45 * (right - left) else {"foot_r": 1.0})  # between the boots
+        elif bone == "eyes":
+            out.append({"eye_r" if o.name.endswith("_0") else "eye_l": 1.0})
         else:
-            out.append({bone: 1.0})
+            out.append({bone.replace("sleeve_", "arm_") if bone.startswith("sleeve_") else bone: 1.0})
     return out
 
 
@@ -176,12 +308,12 @@ def character(body, x, scene):
     layers = DATA[body]["layers"]
     parts = collection(f"{body} pieces", scene)
     for name, (order, bone, rule) in PIECES.items():
-        files = {"pendant": ["neck_item"], "open_hand": ["hand_l_dressed"]}.get(name, [name] if name in layers else [f"{name}_0", f"{name}_1"])
+        files = [name] if name in layers else [f"{name}_0", f"{name}_1"]
         for f in files:
             if f not in layers:
                 raise SystemExit(f"{body}: no picture for {f}")
-            o = card(f"{body} {f}", LAYERS / body / f"{f}.png", layers[f], parts, order, {"skirt": (10, 12), "leg_r": (1, 14), "leg_l": (1, 14), "cape": (10, 12), "hair": (12, 12), "spine": (1, 8), "feet": (24, 1)}.get(bone, (1, 1)))
-            for i, w in enumerate(weights(o, bone, at)):
+            o = card(f"{body} {f}", LAYERS / body / f"{f}.png", layers[f], parts, order, {"skirt": (10, 12), "cape": (10, 12), "hair": (12, 12), "spine": (1, 10), "waist": (1, 6), "torso": (14, 40), "arm_r": (14, 44), "arm_l": (14, 44), "leg_r": (12, 48), "leg_l": (12, 48)}.get(bone, (1, 1)))
+            for i, w in enumerate(weights(o, bone, at, rig)):
                 for b, share in w.items():
                     if share > 0:
                         (o.vertex_groups.get(b) or o.vertex_groups.new(name=b)).add([i], share, "ADD")
@@ -204,7 +336,7 @@ def pose(rig, frame, turns, lift=0.0, shift=0.0, **switch):
     turns = dict(turns)
     if "staff" in turns:  # its angle as seen, whatever the arm does
         staff = turns.pop("staff")
-        body = sum(turns.get(b, 0) for b in ("root", "pelvis", "spine_01", "spine_02"))
+        body = sum(turns.get(b, 0) for b in ("root", "pelvis", "spine_01", "spine_02", "spine_03"))
         arm = body + turns.get("upper_arm_r", 0) + turns.get("forearm_r", 0)
         a, b = (rig.data.bones["forearm_r"].head_local, rig.data.bones["forearm_r"].tail_local)
         way = math.degrees(math.atan2(a.x - b.x, a.z - b.z)) + arm  # the forearm as seen: 0 down, 90 to the left
@@ -227,24 +359,27 @@ def pose(rig, frame, turns, lift=0.0, shift=0.0, **switch):
     low = min(rig.pose.bones[f"foot_{s}"].tail.z for s in "rl")
     root.location = (shift, lift + rest - low if lift is not None else .17, 0)  # the lower foot stands on the ground; None: the whole body lies
     root.keyframe_insert("location", frame=frame)
+    if switch.get("eyes") is not None and frame != 1:  # the whole face plays: casting, hurt, or calm again
+        switch |= {3: {"brows": 2, "mouth": 1}, 2: {"brows": 4, "mouth": 2}}.get(switch["eyes"], {"brows": 0, "mouth": 0})
     for k, v in switch.items():
         rig[LABEL[k]] = v
         rig.keyframe_insert(f'["{LABEL[k]}"]', frame=frame)
 
 
-def idle(p):
-    s, c = math.sin(p), math.cos(p)
-    return {"staff": .8 * s, "spine_01": .8 * s, "spine_02": .8 * s, "head": -1.8 * s, "upper_arm_r": 3 + 2 * s, "upper_arm_l": -2 * s, "forearm_r": 40 + 2 * c, "forearm_l": -2 * c, "arm_r": 1.2 * s, "arm_l": -1.8 * s, "cape_01": 1.5 * c, "cape_02": 2.5 * s, "hair_01": 1.5 * c, "hair_02": 3 * s, "lantern": 3 * s}, .004 * s
+def idle(p, who):
+    s, c, soft = math.sin(p), math.cos(p), who == "female"  # she rests on one hip and sways; he stands broad and breathes in the chest
+    return {"pelvis": 2.2 + 1.2 * s if soft else 0, "thigh_r": -3 if soft else 5, "thigh_l": -1 if soft else -5, "shin_l": 3 if soft else 0, "staff": .8 * s, "spine_01": .8 * s, "spine_02": .8 * s, "head": -1.8 * s, "upper_arm_r": 3 + 2 * s, "upper_arm_l": -2 * s, "forearm_r": 40 + 2 * c, "forearm_l": -2 * c, "arm_r": 1.2 * s, "arm_l": -1.8 * s, "cape_01": 1.5 * c, "cape_02": 2.5 * s, "hair_01": 1.5 * c, "hair_02": 3 * s, "lantern": 3 * s}, .004 * s
 
 
-def gait(p, big):
+def gait(p, big, who):
     """big: 1 a walk, 2 a run. He faces front right, so forward is to the right and a little down."""
     s, c, run = math.sin(p), math.cos(p), big - 1
-    swing = 14 + 8 * run
+    soft = who == "female"  # she: narrower steps, hips that sway, arms close; he: wide steps, shoulders that roll, arms out
+    swing = (13 if soft else 15) + 8 * run
     knee = lambda q: max(math.cos(q), 0) ** 1.3 * (16 + 26 * run)  # bent while the leg comes forward
     t = {"thigh_r": swing * -s - 3 * run, "thigh_l": swing * s - 3 * run, "shin_r": knee(p), "shin_l": knee(p + math.pi), "foot_r": -.35 * knee(p) + 4 * s, "foot_l": -.35 * knee(p + math.pi) - 4 * s,
          "upper_arm_r": 3 + (8 + 2 * run) * s, "upper_arm_l": -(13 + 9 * run) * s, "forearm_r": 40 + 4 * s, "forearm_l": -12 - 16 * run - 6 * s, "arm_r": (3 + 3 * run) * s, "arm_l": -(3.5 + 3 * run) * s,
-         "staff": 3 + 9 * run + 3 * s, "pelvis": 1.2 * s, "spine_01": 1.5 + 3 * run, "spine_02": 1.5 + 3.5 * run - 2.2 * s, "head": -2 - 4.5 * run + 1.2 * s + 1.2 * math.sin(2 * p), "cape_01": 4 + 9 * run + 2.5 * math.sin(2 * p - .8), "cape_02": 7 + 14 * run + 4 * math.sin(2 * p - 1.6),
+         "staff": 3 + 9 * run + 3 * s, "pelvis": (3.0 if soft else .8) * s, "spine_01": 1.5 + 3 * run, "spine_02": 1.5 + 3.5 * run - (1.6 if soft else 3.4) * s, "head": -2 - 4.5 * run + 1.2 * s + 1.2 * math.sin(2 * p), "cape_01": 4 + 9 * run + 2.5 * math.sin(2 * p - .8), "cape_02": 7 + 14 * run + 4 * math.sin(2 * p - 1.6),
          "hair_01": 3 + 7 * run + 2 * math.sin(2 * p - .8), "hair_02": 6 + 12 * run + 4 * math.sin(2 * p - 1.6), "lantern": (8 + 6 * run) * math.sin(p - .7)}
     return t, .045 * run * max(math.sin(2 * p + .6), 0) ** 2  # both feet off the ground twice in a running step
 
@@ -310,11 +445,13 @@ COMBAT = {
     "down": (40, 26, [(0, READY, 0, 0, 0), (6, {"staff": -46, "staff_s": -44, "spine_01": -16, "spine_02": -14, "head": -16} | arms(44, 8, -60, -10, 12, -12) | wide(.8), 0, -.05, 2), (16, {"staff": -84, "staff_s": -84, "root": -52, "head": -12, "thigh_l": -26, "shin_l": 26} | arms(34, 6, -46, -10, 6, -8), None, .40, 2),
                      (22, {"staff": -94, "staff_s": -100, "root": -82, "head": 4, "thigh_l": -16, "shin_l": 20} | arms(34, 8, -20, -10, 4, -4), None, .85, 2), (40, {"staff": -94, "staff_s": -100, "root": -84, "head": 6, "thigh_l": -10, "shin_l": 14} | arms(34, 8, -14, -10, 4, -4), None, .85, 2)]),
     "victory": (40, 10, [(0, READY, 0, 0, 0), (5, {"staff": -4, "staff_s": 6, "spine_01": 6, "head": 4, "shin_r": 12, "shin_l": 12} | arms(10, 34, 10, -30, -6, 6), 0, 0, 0), (10, WON | back(-2.5), .16, 0, 3), (16, WON | {"spine_01": -5}, 0, 0, 3), (24, WON | back(-2.7), .07, 0, 3), (40, WON | {"spine_01": -5}, 0, 0, 3)])}
+BEATS = {"attack": (0, 6, 10, 16), "heavy": (0, 12, 17, 26), "block": (0, 7, 14, 22), "dodge": (0, 5, 11, 16), "hit": (0, 2, 5, 11)}  # wind-up, strike, follow-through, back to guard
+BEAT_NAMES = {"block": ("1  BRACE", "2  TAKE THE BLOW", "3  PUSH BACK", "4  BACK TO GUARD"), "dodge": ("1  LOAD THE LEGS", "2  LEAP", "3  LAND", "4  BACK TO GUARD"), "hit": ("1  IMPACT", "2  THROWN BACK", "3  STAGGER", "4  BACK TO GUARD")}
 MOVES |= {n: v[0] for n, v in COMBAT.items()}
 
 
 def movements(rig, scene):
-    start = 1
+    start, who = 1, rig.name.split("_")[0]
     rig.animation_data_create()
     for name, long in MOVES.items():
         a = bpy.data.actions.new(f"{rig.name.split('_')[0]} {name}")
@@ -324,15 +461,21 @@ def movements(rig, scene):
             for f, t, eyes in CASTING:
                 pose(rig, 1 + f, t, eyes=eyes, over=False)
         elif name in COMBAT:
-            for f, t, up, aside, eyes in COMBAT[name][2]:
+            keys = list(COMBAT[name][2])
+            if keys[-1][1] is READY and name != "ready":
+                past = {k: v * 1.35 if k in ("spine_01", "spine_02", "head", "thigh_r", "thigh_l") else v for k, v in READY.items()} | {"cape_01": -7, "cape_02": -10}
+                keys.insert(-1, (keys[-1][0] - 5, past, 0, 0, 0))
+            for f, t, up, aside, eyes in keys:
+                if who == "female":  # the same action, closer to the body
+                    t = t | {k: v * .82 for k, v in t.items() if k.startswith(("thigh", "shin"))}
                 pose(rig, 1 + f, {k: v for k, v in t.items() if k != "over"}, up, aside, eyes=eyes, over=bool(t.get("over")))
             grip(rig, long)
         else:
             step = 6 if name == "idle" else 2 if name == "walk" else 1
             for f in range(0, long + 1, step):
                 p = 2 * math.pi * f / long
-                t, up = idle(p) if name == "idle" else gait(p, 1 if name == "walk" else 2)
-                pose(rig, 1 + f, t, up, over=False)
+                t, up = idle(p, who) if name == "idle" else gait(p, 1 if name == "walk" else 2, who)
+                pose(rig, 1 + f, t, up, (.012 if who == "female" else .007) * math.sin(p) if name != "run" else 0, over=False)  # the weight goes over the standing foot
             for f, e in ((0, 0), (38, 2), (42, 0)) if name == "idle" else ((0, 0),):
                 rig[LABEL["eyes"]] = e
                 rig.keyframe_insert(f'["{LABEL["eyes"]}"]', frame=1 + f)
@@ -340,7 +483,7 @@ def movements(rig, scene):
             for strip in layer.strips:
                 for bag in strip.channelbags:
                     for curve in bag.fcurves:
-                        if curve.data_path in (f'["{LABEL["eyes"]}"]', f'["{LABEL["over"]}"]'):
+                        if curve.data_path in [f'["{LABEL[q]}"]' for q in ("eyes", "brows", "mouth", "over")]:
                             for k in curve.keyframe_points:
                                 k.interpolation = "CONSTANT"
         slot = rig.animation_data.action_slot
@@ -353,9 +496,22 @@ def movements(rig, scene):
         strip.action_frame_start, strip.action_frame_end = 1, 1 + long
         strip.repeat = times
         strip.extrapolation = "NOTHING"
+        if name in ("walk", "run", "cast"):  # begins while the one before still ends, and takes over in 6 frames
+            if name == "cast":
+                strip.action_frame_end = 1 + long + 6
+            else:
+                strip.repeat = times + 6 / long
+            strip.frame_start_ui = start - 6
+            strip.blend_in = 6
         if not scene.timeline_markers.get(name):
             scene.timeline_markers.new(name, frame=start)
             title = words(scene, name.upper(), 0, 2.36, .13)
+            if name in BEATS:
+                for i, a_ in enumerate(BEATS[name]):
+                    b_ = BEATS[name][i + 1] if i < 3 else long
+                    label = words(scene, BEAT_NAMES.get(name, ("1  WIND-UP", "2  STRIKE", "3  FOLLOW-THROUGH", "4  BACK TO GUARD"))[i], 0, 2.22, .075)
+                    for path in ("hide_viewport", "hide_render"):
+                        label.driver_add(path).driver.expression = f"frame < {start + a_} or frame >= {start + b_}"
             for path in ("hide_viewport", "hide_render"):
                 title.driver_add(path).driver.expression = f"frame < {start} or frame >= {start + long * times}"
         start += long * times
@@ -396,10 +552,10 @@ def words(scene, text, x, z, size=.09):
 
 def shelf(scene):
     """Every part on its own, by group, sharing its picture with the character."""
-    groups = {"1 LIMBS, WOMAN": ("female", ["head", "neck", "trunk", "seat"] + [f"{n}_{s}" for n in ("upper_arm", "forearm", "hand", "thigh", "shin", "foot") for s in "rl"]),
-              "2 LIMBS, MAN": ("male", ["head", "neck", "trunk", "seat"] + [f"{n}_{s}" for n in ("upper_arm", "forearm", "hand", "thigh", "shin", "foot") for s in "rl"]),
-              "3 FACE AND HAIR": ("female", ["hair", "eye-neutral_0", "eye-blink_0", "eye-cast_0", "brow-neutral_0", "brow_0", "mouth-smile_0", "sigil-violet_0"]),
-              "4 EQUIPMENT": ("female", ["hood", "shoulders", "chest", "sleeve_r", "sleeve_l", "waist", "legs", "feet", "back", "pauldrons", "bracer_r", "wrap", "legging_r", "legging_l", "neck_item", "aura_staff", "astrolabe_large", "lantern_large"])}
+    groups = {"1 LIMBS, WOMAN": ("female", ["head", "torso", "arm_r", "arm_l", "leg_r", "leg_l"]),
+              "2 LIMBS, MAN": ("male", ["head", "torso", "arm_r", "arm_l", "leg_r", "leg_l"]),
+              "3 FACE AND HAIR": ("female", ["hair", "eye-neutral_0", "eye-half_0", "eye-wide_0", "eye-blink_0", "eye-smile_0", "eye-cast_0", "brow-neutral_0", "brow-angry_0", "brow-raised_0", "brow-sad_0", "mouth-smile_0", "mouth-open_0", "sigil-violet_0"]),
+              "4 EQUIPMENT": ("female", ["hood", "shoulders", "chest", "sleeve_r", "sleeve_l", "waist", "legs", "boot_r", "boot_l", "back", "pauldrons", "bracer_r", "wrap", "legging_r", "legging_l", "neck_item", "aura_staff", "astrolabe_large", "lantern_large"])}
     z, wide = 0, 0
     for title, (body, names) in groups.items():
         c = collection(title, scene)
@@ -442,17 +598,17 @@ if OUT == "--self-test":
         bpy.context.view_layer.update()
         return look()
     full = switch()
-    assert {"head_hooded", "neck_item", "hood", "chest", "aura_staff", "fist_r", "lantern_large"} <= full and not {"trunk", "hand_r", "staff_bare", "hair"} & full, full
+    assert {"head_hooded", "neck_item", "hood", "chest", "aura_staff", "fist_r", "lantern_large"} <= full and not {"arm_r", "staff_bare", "hair"} & full, full
     off = switch(**{s: False for s in SLOTS}, hair=False, sigil=False)
-    assert off == {"head", "neck", "trunk", "seat"} | {f"{n}_{s}" for n in ("upper_arm", "forearm", "hand", "thigh", "shin", "foot") for s in "rl"}, off
+    assert off == {"head", "torso", "arm_r", "arm_r_fore", "arm_l", "leg_r", "leg_l"}, off
     for s in SLOTS:
         assert switch(**{s: True}) != off, f"the switch {s} shows nothing"
         switch(**{s: False})
-    for s in ("shoulders", "arms", "legs"):
+    for s in ("shoulders", "arms", "legs", "main_hand"):
         assert switch(**{s: 2}) != switch(**{s: 1}), f"{s} has no second choice"
         switch(**{s: False})
     held = switch(main_hand=True)
-    assert "staff_bare" in held and "hand_r" not in held
+    assert "staff_bare" in held and "arm_r" not in held
     for name, m in ((m.name, m) for m in stage.timeline_markers if m.name not in COMBAT):
         stage.frame_set(m.frame + 5)
         a = f.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones["thigh_r"].matrix.copy()
@@ -461,7 +617,9 @@ if OUT == "--self-test":
         assert (b.to_translation() - f.data.bones["spine_02"].head_local).length < .2, name
     far = max(WRIST, key=lambda w: abs(w[2]))
     assert abs(far[2]) <= 45, f"a wrist would bend {far[2]:.0f} degrees: {far}, {sorted({(n, f, round(o)) for n, f, o in WRIST if abs(o) > 45})[:12]}"
-    print("self-test OK:", len(SLOTS), "slots switch,", len(MOVES), "movements")
+    assert 50 <= len(f.data.bones) <= 65, len(f.data.bones)
+    assert sum(o.name.startswith("female socket_") for o in bpy.data.objects) == 16
+    print("self-test OK:", len(f.data.bones), "bones, 16 sockets,", len(SLOTS), "slots switch,", len(MOVES), "movements")
 else:
     bpy.ops.file.pack_all()
     for screen in bpy.data.screens:  # opens on the character as the camera sees it, with the switches at hand

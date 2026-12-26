@@ -33,7 +33,7 @@ at = {n: tuple(v * Z for v in S.joint("female", n)) for n in P.JOINTS["female"]}
 at["pelvis"] = tuple((p + q) / 2 for p, q in zip(at["hip_r"], at["hip_l"]))
 at["head"] = (at["neck"][0] + 6 * Z, at["neck"][1] - 66 * Z)
 at["spine_01"] = tuple((a * .55 + b * .45) for a, b in zip(at["pelvis"], at["neck"]))
-chain = [("pelvis", "spine_01"), ("spine_01", "neck"), ("neck", "head")] + [(f"{a}_{s}", f"{b}_{s}") for s in "rl" for a, b in P.LINES.values()]
+chain = [("pelvis", "spine_01"), ("spine_01", "neck"), ("neck", "head")] + [(f"{a}_{s}", f"{b}_{s}") for s in "rl" for q in P.CHAINS.values() for a, b in zip(q, q[1:])]
 chain += [(q, f"{e}_{s}") for s in "rl" for q, e in (("neck", "shoulder"), ("pelvis", "hip"))]
 for a, b in chain:
     d.line([at[a], at[b]], fill=(38, 112, 128), width=9)
@@ -46,19 +46,17 @@ text(330, 1060, "one skeleton for the woman and the man", 26)
 # 2. limbs: loose, bent, exchanged
 text(1500, 40, "2. SWAPPABLE LIMBS", 40)
 c = S.bodies()
-apart = {"head": (0, -34), "neck": (0, -16), "trunk": (0, 0), "seat": (0, 16)} | {f"{n}_{s}": (v * (-1 if s == "r" else 1), w) for s in "rl" for n, (v, w) in
-         {"upper_arm": (16, 0), "forearm": (26, 14), "hand": (34, 30), "thigh": (9, 32), "shin": (12, 48), "foot": (14, 62)}.items()}
+apart = {"head": (0, -30), "torso": (0, 0)} | {f"{n}_{s}": (v * (-1 if s == "r" else 1), w) for s in "rl" for n, (v, w) in {"arm": (24, 6), "leg": (10, 34)}.items()}
 for k, b in enumerate(("female", "male")):
     loose = Image.new("RGBA", S.figure(b).size)
-    for n in P.ORDER:
+    for n in P.PIECES:
         S.lay(loose, c[b, n], (0, 0), (S.PAD[0] + 26 + apart[n][0], S.PAD[1] + 30 + apart[n][1]), .78 / P.K)
     put(loose, 900 + 340 * k, 110, 940)
-arms = {f"{n}_{s}" for n in ("upper_arm", "forearm", "hand") for s in "rl"}
-for k, (b, other, what) in enumerate((("female", "male", arms), ("male", "female", {"head"}))):
+for k, (b, other, what) in enumerate((("female", "male", {"arm_r", "arm_l"}), ("male", "female", {"head"}))):
     im = Image.new("RGBA", loose.size)
     im.alpha_composite(P.build(c, b, swap={n: other for n in what}), (S.PAD[0] * Z, S.PAD[1] * Z))
     put(im, 1640 + 340 * k, 110, 940)
-text(1070, 1060, "16 loose limbs each, cut at the joints", 26)
+text(1070, 1060, "6 whole pieces each, no cuts at the joints", 26)
 text(1810, 1060, "her body, his arms   |   his body, her head", 26)
 # 3. the face
 text(2720, 40, "3. FACIAL SOCKETS", 40)

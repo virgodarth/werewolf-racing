@@ -27,7 +27,7 @@ FONT = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 STEPS = [  # name, what Virgo looks for, what is measured
     ("Skeleton", "Do the joints sit where your drawing has them?", "distance of each joint from the green dots in your step 1, in % of the body's height"),
     ("Base bodies", "Are the woman and the man your painting?", "colour and outline difference from your painted bodies"),
-    ("Swappable limbs", "Can you see a gap or a step where a limb bends or is swapped?", "how closed every joint stays when it bends 20 degrees or gets the other body's limb"),
+    ("Swappable limbs", "Can you see a gap or a step where a limb bends or is swapped?", "cracks and crumbs in the finished bare figures, in 12 frames of the real movements"),
     ("Face and hair", "Does the hair fit the head? Do the eyes look at home?", "colour and outline difference from your painted woman with hair"),
     ("Equipment fit", "Does every item sit on the body as you painted it?", "colour and outline difference from your painted full equipment"),
     ("Sharpness", "Is anything blurry next to your painting?", "how crisp the drawn lines of every piece are, compared with your large painting"),
@@ -185,54 +185,39 @@ def step2():
     return min(g[0] for g in got), "; ".join(f"{b}: colour {c:.1f}% off, outline {o:.0f}% shared" for b, (_, c, o) in zip(("woman", "man"), got)), row(pics, names)
 
 
-@lru_cache
-def rests(body, x, y, r):
-    al = np.asarray(P.build(S.bodies(), body))[..., 3]
-    yy, xx = np.mgrid[:al.shape[0], :al.shape[1]]
-    return max((al[np.hypot(xx - x, yy - y) < r] > 128).mean(), .5)
-
-
 def step3():
+    S.choose("distinct")
+    base, shots, worst = Path(sys.argv[3]), [], []
+    names = ["standing", "walk", "walk", "run", "run", "run", "cast", "wind-up", "strike", "slam", "dodge", "hit"]
+    for i, name in enumerate(names):
+        im = Image.open(base.with_name(f"{base.stem}-bare{i:02d}.png")).convert("RGBA")
+        al = np.asarray(im)[..., 3] > 128
+        bits, _ = P.label(np.asarray(im)[..., 3] > 60)
+        size = np.bincount(bits.ravel())
+        size[0] = 0
+        two = sorted(np.argsort(size)[-2:], key=lambda k: np.nonzero(bits == k)[1].mean())
+        for who, k in zip(("woman", "man"), two):
+            ys, xs = np.nonzero(bits == k)
+            box = (max(xs.min() - 12, 0), max(ys.min() - 12, 0), xs.max() + 12, ys.max() + 12)
+            a = al[box[1]:box[3], box[0]:box[2]]
+            shut = around(around(a * 255., 2), 2, False) > 0  # what a crack of up to 4 px hides
+            crack = shut & ~a
+            loose, n = P.label(a)
+            bitsize = np.bincount(loose.ravel())[1:]
+            crumbs = int((bitsize < 150).sum())
+            part = crack.sum() / a.sum() * 100
+            worst.append(part + crumbs * .2)
+            pic = np.asarray(paper(im.crop(box))).copy()
+            pic[crack] = (224, 28, 40)
+            shots.append((part + crumbs * .2, f"{who} {name}: {part:.2f}%", Image.fromarray(pic)))
+    shots.sort(key=lambda q: -q[0])
     parts = S.bodies()
-    held, shots = {}, []
-    ways = {"upper_arm": 20, "forearm": 20, "hand": 20, "thigh": 14, "shin": 20, "foot": 14}
-    for b, other in (("female", "male"), ("male", "female")):
-        tries = {f"{n}_{s} {'+' if a > 0 else '-'}": ({f"{n}_{s}": a * t}, {}) for n, t in ways.items() for s in "rl" for a in (1, -1)}
-        tries |= {"arms swapped": ({}, {f"{n}_{s}": other for n in ("upper_arm", "forearm", "hand") for s in "rl"}), "legs swapped": ({}, {f"{n}_{s}": other for n in ("thigh", "shin", "foot") for s in "rl"}), "head swapped": ({}, {"head": other})}
-        for name, (turns, swap) in tries.items():
-            im = P.build(parts, b, turns, swap)
-            al = np.asarray(im)[..., 3]
-            yy, xx = np.mgrid[:al.shape[0], :al.shape[1]]
-            limbs = [next(iter(turns))] if turns else [q for q in swap if q != "head"] + (["neck"] if "head" in swap else [])
-            low, spot = 1.0, None
-            for limb in limbs:
-                j = "neck" if limb == "neck" else f"{P.LINES[limb[:-2]][0]}_{limb[-1]}"
-                at = np.array(P.JOINTS[b][j], float)
-                if swap and limb != "neck":  # a swapped arm hangs from this body's shoulder with its own lengths
-                    top = f"{'shoulder' if limb.startswith(('upper', 'fore', 'hand')) else 'hip'}_{limb[-1]}"
-                    at = np.array(P.JOINTS[b][top]) + np.array(P.JOINTS[other][j]) - P.JOINTS[other][top]
-                x, y = (at - P.AT[b]) * P.K
-                r = P.WIDE.get(limb[:-2], 12) * P.K * .62
-                disc = np.hypot(xx - x, yy - y) < r
-                own = other if swap else b  # how much of the ring the limb fills when nothing is bent or swapped
-                u, v = (np.array(P.JOINTS[own][j]) - P.AT[own]) * P.K
-                closed = min((al[disc] > 128).mean() / rests(own, u, v, r), 1.0)
-                if closed <= low:
-                    low, spot = closed, (x, y, r)
-            held[f"{b} {name}"] = low
-            shots.append((low, f"{'woman' if b == 'female' else 'man'}: {name}", im, spot))
-    shots.sort(key=lambda q: q[0])
-    pics, names = [], []
-    for low, name, im, (x, y, r) in shots[:7]:
-        pic = paper(im)
-        ImageDraw.Draw(pic).ellipse([x - r * 2, y - r * 2, x + r * 2, y + r * 2], outline=(224, 28, 40), width=5)
-        pics.append(pic), names.append(f"{low * 100:.0f}%")
-    v = sorted(held.values())
-    weak = float(np.mean(v[:len(v) // 4]))
-    return score(weak, .86, .985), f"{len(v)} bends and swaps; the weakest quarter stays {weak * 100:.1f}% closed; weakest: {shots[0][1]} {shots[0][0] * 100:.0f}%", row(pics, names, 460)
+    swaps = [paper(P.build(parts, "female", {"arm_r": "male", "arm_l": "male"})), paper(P.build(parts, "male", {"leg_r": "female", "leg_l": "female"})), paper(P.build(parts, "male", {"head": "female"}))]
+    return score(max(worst), 1.6, .30), f"24 bare figures in motion: cracks and crumbs cover at most {max(worst):.2f}% ({shots[0][1]})", row([q[2] for q in shots[:6]] + swaps, [q[1] for q in shots[:6]] + ["her body, his arms", "his body, her legs", "his body, her head"], 460)
 
 
 def step4():
+    S.choose("painted")
     ours, his = S.figure("female", hair=True), large_painting(True)
     s, c, o, heat = differ(ours, his)
     y1 = int((S.joint("female", "neck")[1] + 120) * S.Z)
@@ -259,7 +244,7 @@ def step6():
         got = []
         S.figure(body, record=got, **kw)
         for n, im in got:
-            key = n if n in ("hair", "head_hooded") or n not in P.ORDER else ("man " if body == "male" else "woman ") + n
+            key = n if n not in P.PIECES else ("man " if body == "male" else "woman ") + n
             rec.setdefault(key, im)
     fines = {n: fine(im) for n, im in rec.items()}
     # skin is compared with his large painted skin at the same place, cloth and metal with his large equipped figure
@@ -268,7 +253,7 @@ def step6():
     for n, v in fines.items():
         ref = his
         if n.startswith(("woman ", "man ")) and n.split()[1] != "head":
-            mask = np.asarray(rec["woman " + n.split()[1].replace("upper_arm", "forearm")]).copy()  # her hair lies over the upper arms there
+            mask = np.asarray(rec["woman " + n.split()[1]]).copy()
             mask[..., :3] = bare[..., :3]
             mask[..., 3] = np.minimum(mask[..., 3], bare[..., 3])
             ref = fine(Image.fromarray(mask))
@@ -330,7 +315,7 @@ def step8(path):
         lift = np.abs(low).max() if move != "run" else max(-low.min(), 0)
         step = np.linalg.norm(np.diff(b, axis=0), axis=-1).max(1)
         jump = float(np.max(np.abs(np.diff(step))))
-        loop = float(np.linalg.norm(b[-1] - b[0], axis=-1).max() / max(step.max(), .01))
+        loop = float(np.linalg.norm(b[-1] - b[0], axis=-1).max() / max(step.max(), .01)) if move in ("walk", "run") else data["loops"][move] * 4  # idle and cast end in a soft change to the next move
         got = min(score(lift, 3, .4), score(jump, 9, 2.5), score(loop, 4, 1.6))
         marks.append(got)
         facts.append(f"{move}: foot {lift:.1f}% off the ground, biggest jolt {jump:.1f}%, {got:.0f}")
@@ -352,13 +337,13 @@ def step8(path):
 def widths(body):
     """Shoulders and hips in % of the body's height, from the parts themselves."""
     c, k = S.bodies(), P.K
-    solid = lambda *n: np.any([np.asarray(c[body, q])[..., 3] > 128 for q in n], axis=0)
-    whole = solid(*P.ORDER)
-    ys = np.nonzero(whole.any(1))[0]
-    across = lambda m, y: np.ptp(np.nonzero(m[int(y)])[0]) / np.ptp(ys) * 100
+    solid = lambda n: np.asarray(c[body, n])[..., 3] > 128
+    whole, torso = solid("whole"), solid("torso")
+    tall = np.ptp(np.nonzero(whole.any(1))[0])
+    across = lambda m, y: np.ptp(np.nonzero(m[int(y)])[0]) / tall * 100
     y = (P.JOINTS[body]["shoulder_r"][1] - P.AT[body][1]) * k
     hip = (P.JOINTS[body]["hip_r"][1] - P.AT[body][1]) * k
-    return across(solid("trunk", "upper_arm_r", "upper_arm_l"), y), max(across(solid("seat"), hip + d) for d in range(-10, 40, 4))
+    return across(whole, y), max(across(torso, hip + d) for d in range(-10, 34, 4))
 
 
 def shape(im, size=300):
