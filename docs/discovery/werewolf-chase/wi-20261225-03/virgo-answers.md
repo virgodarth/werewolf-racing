@@ -367,3 +367,6 @@ While it was being built Virgo pasted advice on keeping equipment locked to 2.5D
 - On the 3D base: "one male and one female", "standard skeleton", "without any equipment", "but the final result help to exactly what I provide you before", "after complete state 1 and 2, I want to view your design in 3D"
 - Pictures kept in `docs/delivery/WI-20261226-01/paint/from-virgo/`: `base-body-skeleton.webp`, `base-body-concept-pack.webp`, `base-body-turnaround.webp` (8 directions, top and bottom)
 - "Standard skeleton. Here is the combined master skeleton matrix": his tables, kept word for word as `tools/art/modular/standard_skeleton.csv` (100 bones to export, `cog_ctrl` as helper) and `standard_sockets.csv` (50 sockets). They replace the earlier bone names.
+- On the 3D bodies (stage 1 and 2): "Change something". Skeleton: "review two hands,Joints in wrong place,Way it bends,Bones or sockets". Bodies: "Hands and feet,Face and ears,Body shape". Look: the turnaround sheet leads.
+- "after done, add audit and review the result, I need it match 99%"
+- "if you need any design, let me know I will paint to make you clear"

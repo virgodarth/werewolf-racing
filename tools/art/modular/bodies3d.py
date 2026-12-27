@@ -1,5 +1,5 @@
 """Virgo's standard skeleton (standard_skeleton.csv, standard_sockets.csv) in the two 3D base bodies of model3d.py, with 14 limbs to exchange. No equipment.
-Usage: Blender -b --factory-startup -P bodies3d.py -- MODEL OUT.blend PICTURES
+Usage: Blender -b --factory-startup -P bodies3d.py -- MODEL OUT.blend PICTURES [FIT folder of fit3d.py]
 Both bodies stand on the same bones. A limb of the other body is a shape key: the skin itself changes, so no gap can open."""
 import csv
 import json
@@ -11,9 +11,11 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector as V
 
-MODEL, OUT, PICTURES = map(Path, sys.argv[sys.argv.index("--") + 1:][:3])
+MODEL, OUT, PICTURES, *FIT = map(Path, sys.argv[sys.argv.index("--") + 1:])
+VIEWS = ["front", "front-right", "right", "back-right", "back", "back-left", "left", "front-left"]
+FITS = {(w, v): np.load(FIT[0] / f"{w}-{v}.npz") for w in ("woman", "man") for v in VIEWS} if FIT else {}
 INFO, DATA = json.loads((MODEL / "bodies.json").read_text()), np.load(MODEL / "bodies.npz")
-U, SEG, HERE = INFO["unit"], 40, Path(__file__).resolve().parent
+U, HERE = INFO["unit"], Path(__file__).resolve().parent
 J = {k: V(v) for k, v in INFO["joints"].items()}
 PAPER, INK = (249, 246, 238), (58, 26, 28)
 WHO = ("woman", "man")
@@ -64,27 +66,35 @@ def face(x, r, s):
 
 def bones():
     """Where every bone of the table begins and ends; between the two bodies, so that it lies in the middle of both."""
-    both = {p: (get("woman", p, "p") + get("man", p, "p")) / 2 for p in PARTS}
-    ring = lambda p, i: V(both[p][i * SEG:(i + 1) * SEG].mean(0))
     b = {"root": (V((0, 0, 0)), V((0, .2, 0))), "cog_ctrl": (J["hip"], J["hip"] + V((0, -.2, 0))), "pelvis": (J["hip"], J["spine_01"]), "spine_01": (J["spine_01"], J["spine_02"]), "spine_02": (J["spine_02"], J["spine_03"]), "spine_03": (J["spine_03"], J["neck"]),
          "neck_01": (J["neck"], J["skull"]), "head": (J["skull"], J["crown"]), "jaw": (J["jaw"], J["chin"]), "lip_upper": (face(0, 107.5, 101), face(0, 107.5, 105)), "lip_lower": (face(0, 110.5, 100), face(0, 110.5, 104)),
          "tassel_01": (face(16, 232, 87), face(16, 248, 88)), "tassel_02": (face(16, 248, 88), face(16, 264, 88)), "skirt_f": (face(0, 236, 86), face(0, 270, 90)), "skirt_b": (face(0, 236, 28), face(0, 270, 24)), "skirt_l": (face(43, 236, 57), face(48, 270, 57)), "skirt_r": (face(-43, 236, 57), face(-48, 270, 57))}
     b |= {f"hair_{i:02d}": (face(0, r, s), face(0, r2, s2)) for i, ((r, s), (r2, s2)) in enumerate(zip(((60, 0), (90, 2), (120, 14), (150, 20)), ((90, 2), (120, 14), (150, 20), (180, 22))), 1)}
     for s, k in (("r", -1), ("l", 1)):
         sh, el, wr, hp, kn, an, ball, toe = (at(n, s) for n in ("shoulder", "elbow", "wrist", "thigh", "knee", "ankle", "ball", "toe"))
-        tip, here = ring(f"arm_{s}", 51), lambda a, z, q, long=.12: (a.lerp(z, q), a.lerp(z, q + long))
+        tip, here = V(INFO["fingers"][s]["middle"][0]), lambda a, z, q, long=.12: (a.lerp(z, q), a.lerp(z, q + long))
         b |= {f"clavicle_{s}": (J["neck"] + V((.03 * k, -.02, -.05)), sh), f"upperarm_{s}": (sh, el), f"lowerarm_{s}": (el, wr), f"hand_{s}": (wr, tip), f"thigh_{s}": (hp, kn), f"calf_{s}": (kn, an), f"foot_{s}": (an, ball), f"ball_{s}": (ball, toe), f"toe_end_{s}": (toe, toe + (toe - ball) * .3),
               f"upperarm_twist_01_{s}": here(sh, el, .42), f"upperarm_twist_02_{s}": here(sh, el, .66), f"lowerarm_twist_01_{s}": here(el, wr, .62), f"lowerarm_twist_02_{s}": here(el, wr, .25), f"thigh_twist_01_{s}": here(hp, kn, .50), f"thigh_twist_02_{s}": here(hp, kn, .29), f"calf_twist_01_{s}": here(kn, an, .50), f"calf_twist_02_{s}": here(kn, an, .75),
               f"eye_{s}": (face(24 * k, 85, 88), face(24 * k, 85, 100)), f"brow_{s}": (face(24 * k, 64, 98), face(24 * k, 64, 104)), f"cheek_{s}": (face(28 * k, 100, 88), face(28 * k, 100, 94)), f"shoulder_pad_{s}": (sh + V((0, 0, .06)), sh + V((.08 * k, 0, .04))), f"hip_guard_{s}": (face(44 * k, 234, 57), face(48 * k, 256, 57))}
         b |= {f"cape_0{i}_{s}": (face(20 * k, r, 26), face(22 * k, r2, 22)) for i, (r, r2) in enumerate(((140, 185), (185, 230), (230, 275)), 1)}
         for f in ("thumb", "index", "middle", "ring", "pinky"):
-            for i, (x, y) in enumerate(((2, 5), (5, 8), (8, 11)), 1):
-                b[f"{f}_0{i}_{s}"] = ring(f"finger_{f}_{s}", x), ring(f"finger_{f}_{s}", y)
+            line = [V(p) for p in INFO["fingers"][s][f]]
+            for i in range(3):
+                b[f"{f}_0{i + 1}_{s}"] = line[i], line[i + 1]
     assert set(b) == set(SPEC), set(b) ^ set(SPEC)
     return b
 
 
 BONES = bones()
+FRAME = {s: [V(p) for p in INFO["fingers"][s]["frame"]] for s in "rl"}  # the wrist, then towards the fingers, to the thumb, out of the palm
+
+
+def in_hand(s, x, y, z):
+    """A place in the hand, in pixels: towards the fingers, to the thumb, out of the palm."""
+    w, a, b, c = FRAME[s]
+    return w + a * x + b * y + c * z
+
+
 # a twist bone takes a part of a turn about the length of the limb: near the trunk it holds back, near hand and foot it goes along
 TWISTS = {"upperarm_twist_01": ("upperarm", -.5), "upperarm_twist_02": ("upperarm", -.2), "thigh_twist_02": ("thigh", -.6), "thigh_twist_01": ("thigh", -.35), "lowerarm_twist_02": ("hand", .25), "lowerarm_twist_01": ("hand", .62), "calf_twist_01": ("foot", .35), "calf_twist_02": ("foot", .7)}
 
@@ -98,6 +108,10 @@ def skeleton(who, where):
     for name in SPEC:
         e = data.edit_bones.new(name)
         e.head, e.tail = BONES[name]
+        hand = name.startswith(("hand", "thumb", "index", "middle", "ring", "pinky"))
+        front = FRAME[name[-1]][3].normalized() if hand else V((0, -1, 0))
+        if abs((e.tail - e.head).normalized().dot(front)) < .95:
+            e.align_roll(front)  # so a joint bends about its own X, like a hinge
     for name, (parent, _) in SPEC.items():
         if parent:
             data.edit_bones[name].parent = data.edit_bones[parent]
@@ -119,6 +133,8 @@ def skeleton(who, where):
             c.use_x = c.use_z = False
             c.invert_y = much < 0
     data.display_type, rig.show_in_front = "STICK", True
+    rig["View"] = 0
+    rig.id_properties_ui("View").update(min=0, max=8, description="0: the plain 3D body. 1 to 8: fitted to his drawing of front, front-right, right ... front-left")
     for q in LIMBS:
         rig[q] = 0
         rig.id_properties_ui(q).update(min=0, max=1, description=f"0: the {who}'s own, 1: of the other body")
@@ -129,7 +145,7 @@ def skeleton(who, where):
         place[f"pouch_{i:02d}"] = face(x, 238, s_)
     for s, k in (("r", -1), ("l", 1)):
         ankle, ball, toe = at("ankle", s), at("ball", s), at("toe", s)
-        place |= {f"hand_{s}": mid(f"hand_{s}", .5), f"weapon_grip_{s}": mid(f"hand_{s}", .85), f"weapon_off_{s}": mid(f"hand_{s}", .7), f"muzzle_{s}": mid(f"middle_03_{s}", 1), f"wrist_gear_{s}": mid(f"lowerarm_{s}", .85), f"thigh_holster_{s}": mid(f"thigh_{s}", .45) + V((.09 * k, 0, 0)), f"knee_pad_{s}": at("knee", s) + V((0, -.07, 0)),
+        place |= {f"hand_{s}": in_hand(s, 11, 0, 3), f"weapon_grip_{s}": in_hand(s, 19, 0, 7.5), f"weapon_off_{s}": in_hand(s, 14, 0, 7), f"muzzle_{s}": in_hand(s, 38, 0, 5), f"wrist_gear_{s}": mid(f"lowerarm_{s}", .85), f"thigh_holster_{s}": mid(f"thigh_{s}", .45) + V((.09 * k, 0, 0)), f"knee_pad_{s}": at("knee", s) + V((0, -.07, 0)),
                   f"shin_gear_{s}": mid(f"calf_{s}", .45) + V((0, -.06, 0)), f"foot_{s}": ankle, f"foot_sole_{s}": V((ball.x, (ankle.y + ball.y) / 2, 0)), f"toe_pivot_{s}": V((toe.x, toe.y, 0)), f"ik_foot_{s}": V((ankle.x, ankle.y, 0))}
     place = {f"socket_{n}": p for n, p in place.items()}
     assert set(place) == set(SOCKETS), set(place) ^ set(SOCKETS)
@@ -140,6 +156,12 @@ def skeleton(who, where):
         b = data.bones[bone]
         e.parent, e.parent_type, e.parent_bone = rig, "BONE", bone
         e.matrix_local = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted() @ Matrix.Translation(place[n])
+        if bone.startswith("hand"):  # Y lies along a handle and comes out at the thumb, Z out of the palm: a weapon fits without turning
+            _, x, y, z = FRAME[bone[-1]]
+            z = z.normalized()
+            y = (y - z * y.dot(z)).normalized()
+            turned = Matrix((y.cross(z), y, z)).transposed().to_4x4()
+            e.matrix_local = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted() @ Matrix.Translation(place[n]) @ turned
     return rig, len(place)
 
 
@@ -163,8 +185,11 @@ def weights(part, p, t):
         all_ = W[bone]
         W[f"{marks[0][0]}_{s}"], W[f"{marks[1][0]}_{s}"], W[bone] = all_ * k1, all_ * k2, all_ * (1 - k1 - k2)
     W = {}
-    if kind in ("head", "ear"):
-        return {"head": one}, {"Limb: head": one}
+    if kind == "head":  # with the neck, down into the collar
+        up, low = smooth(-.035, .03, p[:, 2] - J["skull"].z), smooth(-.02, .03, p[:, 2] - J["neck"].z)
+        face_ = smooth(.02, .07, -p[:, 1])  # the jaw hangs in front of the neck and goes with the head
+        up = np.maximum(up, face_ * (p[:, 2] > J["skull"].z - .04))
+        return {"head": up, "neck_01": (1 - up) * low, "spine_03": (1 - up) * (1 - low)}, {"Limb: head": one}
     if kind == "torso":
         chain, rest = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01"], one
         for a, b in zip(chain, chain[1:]):
@@ -177,34 +202,36 @@ def weights(part, p, t):
         W["thigh_l"], W["thigh_r"], W["pelvis"] = k * side, k * (1 - side), W["pelvis"] - k
         return W, {"Limb: torso": one}
     side = "left" if s == "l" else "right"
-    if kind in ("leg", "shorts"):
+    if kind in ("leg", "foot", "shorts"):
         th, kn, an, ball = line("thigh", "knee", "ankle", "ball")
         hip, knee, ankle = smooth(-.075, .055, th[2] - p[:, 2]), one * 0, one * 0
-        if kind == "leg":
-            knee, ankle = smooth(-.05, .05, past(th, kn, an)), smooth(-.03, .035, an[2] - p[:, 2])
+        if kind != "shorts":
+            knee, ankle = smooth(-.065, .065, past(th, kn, an)), smooth(-.03, .035, an[2] - p[:, 2])
         W["pelvis"], W[f"thigh_{s}"], W[f"calf_{s}"] = 1 - hip, hip * (1 - knee), hip * knee * (1 - ankle)
         foot, k = hip * knee * ankle, smooth(-.02, .02, ball[1] - p[:, 1])
         W[f"foot_{s}"], W[f"ball_{s}"] = foot * (1 - k), foot * k
         limbs = {"Limb: torso": one} if kind == "shorts" else {f"Limb: {side} thigh": 1 - hip * knee, f"Limb: {side} lower leg": hip * knee * (1 - ankle), f"Limb: {side} foot": foot}
         spread(W, f"thigh_{s}", th, kn, ("thigh_twist_02", .29), ("thigh_twist_01", .50))
-        if kind == "leg":
+        if kind != "shorts":
             spread(W, f"calf_{s}", kn, an, ("calf_twist_01", .50), ("calf_twist_02", .75))
         return W, limbs
-    if kind == "finger":
-        f = part.split("_")[1]
-        a, b, c = smooth(.08, .22, t), smooth(.40, .50, t), smooth(.68, .78, t)
-        return {f"hand_{s}": 1 - a, f"{f}_01_{s}": a - b, f"{f}_02_{s}": b - c, f"{f}_03_{s}": c}, {f"Limb: {side} hand": one}
     sh, el, wr = line("shoulder", "elbow", "wrist")
     tip = np.array(BONES[f"hand_{s}"][1])
-    arm, elbow, hand = smooth(-.05, .05, (p - sh) @ ((el - sh) / np.linalg.norm(el - sh))), smooth(-.045, .045, past(sh, el, wr)), smooth(-.03, .03, past(el, wr, tip))
+    arm, elbow, hand = smooth(-.05, .05, (p - sh) @ ((el - sh) / np.linalg.norm(el - sh))), smooth(-.055, .055, past(sh, el, wr)), smooth(-.03, .03, past(el, wr, tip))
     W = {f"clavicle_{s}": 1 - arm, f"upperarm_{s}": arm * (1 - elbow), f"lowerarm_{s}": arm * elbow * (1 - hand), f"hand_{s}": arm * elbow * hand}
     limbs = {f"Limb: {side} upper arm": 1 - arm * elbow, f"Limb: {side} forearm": W[f"lowerarm_{s}"], f"Limb: {side} hand": W[f"hand_{s}"]}
     spread(W, f"upperarm_{s}", sh, el, ("upperarm_twist_01", .42), ("upperarm_twist_02", .66)), spread(W, f"lowerarm_{s}", el, wr, ("lowerarm_twist_02", .25), ("lowerarm_twist_01", .62))
+    for k in [k for k in DATA.files if k.startswith(f"woman|{part}|W|")]:  # the fingers take their share of the hand
+        name = k.split("|")[3]
+        if name != "hand":
+            W[f"{name}_{s}"] = DATA[k] * W[f"hand_{s}"]
+    if kind == "hand":
+        W[f"hand_{s}"] = DATA[f"woman|{part}|W|hand"] * W[f"hand_{s}"]
     return W, limbs
 
 
 # --- the skin
-PICTURE, MATERIAL = {}, {}
+PICTURE, MATERIAL, LIKE = {}, {}, {"hand": "arm", "foot": "leg"}
 
 
 def picture(name):
@@ -214,9 +241,26 @@ def picture(name):
     return PICTURE[name]
 
 
-def material(who, kind):
+def switched(node, rig, i):
+    """1 while the body shows direction i."""
+    d = node.outputs[0].driver_add("default_value").driver
+    v = d.variables.new()
+    v.name = "v"
+    v.targets[0].id, v.targets[0].data_path = rig, '["View"]'
+    d.expression = f"v == {i}"
+
+
+def drawing(who, view):
+    key = f"drawing {who} {view}"
+    if key not in PICTURE:
+        PICTURE[key] = bpy.data.images.load(str((FIT[0] / "views" / f"{who}-{view}.png").resolve()))
+        PICTURE[key].pack()
+    return PICTURE[key]
+
+
+def material(who, kind, rig):
     """His front, side and back view on one skin; the vertex colour says which of them a point looks at."""
-    key = f"{who} {kind}"
+    key = f"{who} {kind} on {rig.name}"
     if key in MATERIAL:
         return MATERIAL[key]
     m = MATERIAL[key] = bpy.data.materials.new(key)
@@ -228,9 +272,9 @@ def material(who, kind):
     L.new(share.outputs["Color"], split.inputs[0]), L.new(glow.outputs[0], out.inputs["Surface"])
     total = None
     for i, view in enumerate(("front", "side", "back")):
-        file = f"{who}-{'arm' if kind == 'finger' else kind}-{view}"
+        file = f"{who}-{LIKE.get(kind, kind)}-{view}"
         if not (MODEL / f"{file}.png").exists():
-            file = f"{who}-{'arm' if kind == 'finger' else kind}-front"
+            file = f"{who}-{LIKE.get(kind, kind)}-front"
         uv, tex, mul = N.new("ShaderNodeUVMap"), N.new("ShaderNodeTexImage"), N.new("ShaderNodeVectorMath")
         uv.uv_map, tex.image, tex.extension, mul.operation = view, picture(file), "EXTEND", "SCALE"
         L.new(uv.outputs[0], tex.inputs[0]), L.new(tex.outputs["Color"], mul.inputs[0]), L.new(split.outputs[i], mul.inputs["Scale"])
@@ -240,21 +284,50 @@ def material(who, kind):
             add = N.new("ShaderNodeVectorMath")
             L.new(total.outputs[0], add.inputs[0]), L.new(mul.outputs[0], add.inputs[1])
             total = add
-    L.new(total.outputs[0], glow.inputs["Color"])
+    touch, parts = N.new("ShaderNodeAttribute"), N.new("ShaderNodeSeparateColor")  # warm finger tips and toes, and the lines between them
+    touch.attribute_name = "touch"
+    L.new(touch.outputs["Color"], parts.inputs[0])
+    last = total.outputs[0]
+    for i, tone in enumerate(((236, 160, 140), (112, 52, 44))):
+        mix = N.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        L.new(parts.outputs[1 - i], mix.inputs[0]), L.new(last, mix.inputs[6])
+        mix.inputs[7].default_value = (*map(linear, tone), 1)
+        last = mix.outputs[2]
+    for i, view in enumerate(VIEWS if FITS else [], 1):  # in the directions he drew, his drawing itself where it shows the skin
+        look, xyz, tex, on, much, mix = (N.new(f"ShaderNode{k}") for k in ("Attribute", "SeparateXYZ", "TexImage", "Value", "Math", "Mix"))
+        look.attribute_name, tex.image, tex.extension, much.operation, mix.data_type = f"look {view}", drawing(who, view), "EXTEND", "MULTIPLY", "RGBA"
+        switched(on, rig, i)
+        L.new(look.outputs["Vector"], xyz.inputs[0]), L.new(look.outputs["Vector"], tex.inputs[0])
+        L.new(xyz.outputs[2], much.inputs[0]), L.new(on.outputs[0], much.inputs[1]), L.new(much.outputs[0], mix.inputs[0])
+        L.new(last, mix.inputs[6]), L.new(tex.outputs["Color"], mix.inputs[7])
+        last = mix.outputs[2]
+    L.new(last, glow.inputs["Color"])
     return m
 
 
-def ink():
-    if "ink line" not in MATERIAL:
-        m = MATERIAL["ink line"] = bpy.data.materials.new("ink line")
+def ink(rig, who):
+    key = f"ink line {who} on {rig.name}"
+    if key not in MATERIAL:
+        m = MATERIAL[key] = bpy.data.materials.new(key)
         m.use_nodes = True
         N = m.node_tree.nodes
         N.clear()
         glow, out = N.new("ShaderNodeEmission"), N.new("ShaderNodeOutputMaterial")
         glow.inputs["Color"].default_value = (*map(linear, INK), 1)
-        m.node_tree.links.new(glow.outputs[0], out.inputs["Surface"])
+        L, last = m.node_tree.links, glow.outputs[0]
+        for i, view in enumerate(VIEWS if FITS else [], 1):  # in his directions only round the whole body; the lines inside are his own
+            look, on, much, rim, tex, his, mix = (N.new(f"ShaderNode{k}") for k in ("Attribute", "Value", "Math", "Attribute", "TexImage", "Emission", "MixShader"))
+            rim.attribute_name, tex.image, tex.extension = f"rim {view}", drawing(who, view), "EXTEND"
+            L.new(rim.outputs["Vector"], tex.inputs[0]), L.new(tex.outputs["Color"], his.inputs["Color"])
+            look.attribute_name, much.operation = f"look {view}", "MULTIPLY"
+            switched(on, rig, i)
+            L.new(look.outputs["Alpha"], much.inputs[0]), L.new(on.outputs[0], much.inputs[1]), L.new(much.outputs[0], mix.inputs[0])
+            L.new(last, mix.inputs[1]), L.new(his.outputs[0], mix.inputs[2])
+            last = mix.outputs[0]
+        L.new(last, out.inputs["Surface"])
         m.use_backface_culling = True
-    return MATERIAL["ink line"]
+    return MATERIAL[key]
 
 
 def driver(owner, path, rig, prop, words):
@@ -269,13 +342,18 @@ def flesh(rig, wearer, who, part, where):
     p, f = get(who, part, "p"), get(who, part, "f")
     me = bpy.data.meshes.new(f"{wearer} {part}" + ("" if who == wearer else f" of the {who}"))
     me.from_pydata(p.tolist(), [], [q[:3] if q[2] == q[3] else q for q in f.tolist()])
-    me.materials.append(material(who, part.split("_")[0])), me.materials.append(ink())
+    me.materials.append(material(who, part.split("_")[0], rig)), me.materials.append(ink(rig, who))
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
     corner = np.array([l.vertex_index for l in me.loops])
     for view in ("front", "side", "back"):
         me.uv_layers.new(name=view).data.foreach_set("uv", get(who, part, view)[corner].astype(np.float32).ravel())
     share = me.attributes.new("share", "FLOAT_COLOR", "POINT")
     share.data.foreach_set("color", np.concatenate([get(who, part, "share"), np.ones((len(p), 1))], 1).astype(np.float32).ravel())
+    touch = me.attributes.new("touch", "FLOAT_COLOR", "POINT")
+    touch.data.foreach_set("color", np.stack([get(who, part, "line"), get(who, part, "warm"), 0 * p[:, 0], 0 * p[:, 0] + 1], 1).astype(np.float32).ravel())
+    for view in VIEWS if FITS else []:
+        me.attributes.new(f"look {view}", "FLOAT_COLOR", "POINT").data.foreach_set("color", FITS[who, view][f"{who}|{view}|{who} {part}|look"].astype(np.float32).ravel())
+        me.attributes.new(f"rim {view}", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", FITS[who, view][f"{who}|{view}|{who} {part}|rim"].astype(np.float32).ravel())
     o = bpy.data.objects.new(me.name, me)
     where.objects.link(o)
     W, limbs = weights(part, p, get(who, part, "t"))
@@ -286,9 +364,12 @@ def flesh(rig, wearer, who, part, where):
             g = o.vertex_groups.new(name=b)
             for i in np.nonzero(k > .001)[0].tolist():
                 g.add([i], float(k[i]), "REPLACE")
+    g = o.vertex_groups.new(name="ink line")
+    for i, k in enumerate(get(who, part, "ink").tolist()):
+        g.add([i], k, "REPLACE")
     o.parent = rig
     own = who == wearer
-    if part.startswith(("head", "ear", "torso", "shorts")):  # with their own face and clothes: a second piece, shown or not
+    if part.startswith(("head", "torso", "shorts")):  # with their own face and clothes: a second piece, shown or not
         for path in ("hide_viewport", "hide_render"):
             driver(o, path, rig, next(iter(limbs)), "v != 0" if own else "v == 0")
     else:
@@ -299,10 +380,18 @@ def flesh(rig, wearer, who, part, where):
             key = o.shape_key_add(name=f"{limb} of the other")
             key.data.foreach_set("co", (p + (other - p) * k[:, None]).astype(np.float32).ravel())
             driver(key, "value", rig, limb, "v")
+    if FITS:  # the small correction for each direction he drew
+        if not o.data.shape_keys:
+            o.shape_key_add(name="own")
+        for i, view in enumerate(VIEWS, 1):
+            key = o.shape_key_add(name=f"view {view}")
+            key.data.foreach_set("co", (p + FITS[who, view][f"{who}|{view}|{who} {part}"]).astype(np.float32).ravel())
+            driver(key, "value", rig, "View", f"v == {i}")
     bend = o.modifiers.new("skeleton", "ARMATURE")
     bend.object, bend.use_deform_preserve_volume = rig, True
     line = o.modifiers.new("ink line", "SOLIDIFY")
-    line.thickness, line.offset, line.use_flip_normals, line.use_rim, line.material_offset = INFO["line"] * U * (.55 if part.startswith("finger") else 1), 1, True, False, 1
+    line.thickness, line.offset, line.use_flip_normals, line.use_rim, line.material_offset = INFO["line"] * U * (.9 if part.startswith("hand") else 1), 1, True, False, 1
+    line.vertex_group = "ink line"
     return o
 
 
@@ -327,7 +416,7 @@ for who, x in (("woman", -.62), ("man", .62)):
     rig, count = skeleton(who, where)
     for part in PARTS:
         flesh(rig, who, who, part, where)
-        if part.startswith(("head", "ear", "torso", "shorts")):
+        if part.startswith(("head", "torso", "shorts")):
             flesh(rig, who, WHO[1 - WHO.index(who)], part, where)
     rig.location.x = x
     rigs[who] = rig
@@ -349,6 +438,23 @@ POSES = {
     "limbs exchanged": (45, {}), "limbs exchanged, running": None}
 POSES["limbs exchanged, running"] = POSES["running"]
 POSES["game view"] = (25, {})  # his three-quarter drawing fits the bodies best at 25 degrees, not at 45
+# his stance in each of the 8 directions, found by fit3d.py: (bone, axis) in the order of its knobs
+KNOBS = [("spine_01", SIDE), ("head", SIDE), ("head", UP)] + [(f"{b}_{s}", a) for s in "rl" for b, a in (("upperarm", AHEAD), ("upperarm", SIDE), ("lowerarm", AHEAD), ("lowerarm", SIDE), ("hand", AHEAD), ("hand", SIDE), ("thigh", SIDE), ("thigh", AHEAD), ("calf", SIDE), ("foot", UP), ("foot", SIDE))]
+
+
+def stand_as_drawn(rig, who, view):
+    x, shift = FITS[who, view][f"{who}|{view}|knobs"], FITS[who, view][f"{who}|{view}|shift"]
+    turns = {}
+    for (b, axis), k in zip(KNOBS, x[1:]):
+        turns[b] = Quaternion(axis, math.radians(k)) @ turns.get(b, Quaternion())
+    for b in rig.pose.bones:
+        r = b.bone.matrix_local.to_quaternion()
+        b.rotation_quaternion = r.inverted() @ turns.get(b.name, Quaternion()) @ r
+    rig.rotation_euler.z = math.radians(x[0])
+    rig.location.x, rig.location.z = PLACE[who] + shift[0] * U, -shift[1] * U
+
+
+PLACE = {"woman": -.62, "man": .62}
 for i, (name, (yaw, pose)) in enumerate(POSES.items()):
     f = 1 + 12 * i
     scene.timeline_markers.new(name, frame=f)
@@ -358,13 +464,23 @@ for i, (name, (yaw, pose)) in enumerate(POSES.items()):
         for b, (k, axis) in pose.items():
             turn(rig, b, k, axis)
         for finger in ("index", "middle", "ring", "pinky") if pose else ():
-            for s, k in (("r", 1), ("l", -1)):
-                for q in (1, 2, 3):
-                    turn(rig, f"{finger}_0{q}_{s}", 40 * k, AHEAD)
+            for s in "rl":
+                hinge = FRAME[s][1].cross(FRAME[s][3]).normalized()
+                for q, k in ((1, 62), (2, 72), (3, 40)):
+                    turn(rig, f"{finger}_0{q}_{s}", k, hinge)
+        for s in "rl" if pose else ():
+            for q, k, axis in ((1, 20, FRAME[s][1].cross(FRAME[s][3])), (2, -38, FRAME[s][3]), (3, -40, FRAME[s][3])):
+                turn(rig, f"thumb_0{q}_{s}", k * (1 if q == 1 or s == "l" else -1), axis.normalized())
         rig.rotation_euler.z = math.radians(yaw)
         rig.location.z = 0
         bpy.context.view_layer.update()
+        rig.location.x = PLACE[rig.name.split("_")[0]]
         rig.location.z = -min(min(rig.pose.bones[f"{n}_{s}"].tail.z, rig.pose.bones[f"{n}_{s}"].head.z - (.0 if n == "ball" else .11)) for n in ("ball", "foot") for s in "rl") + J["toe"].z if pose else 0  # the lower foot on the ground
+        rig["View"] = 0
+        if FITS and name in VIEWS:
+            stand_as_drawn(rig, rig.name.split("_")[0], name)
+            rig["View"] = VIEWS.index(name) + 1
+        rig.keyframe_insert('["View"]', frame=f)
         for b in rig.pose.bones:
             b.keyframe_insert("rotation_quaternion", frame=f)
         for path in ("rotation_euler", "location"):

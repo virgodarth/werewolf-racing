@@ -75,19 +75,22 @@ One 3D figure solves the poses; the paintings follow its joints. The game still 
 - `follow3d.py` needs a project built with the current `project.py` (107 bones).
 - Not done: the 12 movements still come from `project.py`, clothes are not held by the 3D figure, and hands need a painted view for a level shaft.
 
-## The two base bodies in 3D (stage 1 and 2, 2026-12-27)
+## The two base bodies in 3D (stage 1 and 2)
 
 A woman and a man without equipment, measured from Virgo's turnaround sheet, on his standard skeleton. This is the base for all roles.
 
-```bash
-.venv-art/bin/python tools/art/modular/model3d.py $SHEETS/../base-body-turnaround.webp art/work/modular/model3d
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/modular/bodies3d.py -- art/work/modular/model3d $OUT/3d-base/masoi_base_bodies.blend art/work/modular/pictures
-.venv-art/bin/python tools/art/modular/bodies3d_check.py $SHEETS/../base-body-turnaround.webp art/work/modular/pictures
-```
+| Step | File | What it does |
+|---|---|---|
+| 1 | `outlines.py SHEET OUT.npz` | his outline and his colours for each of the 8 directions |
+| 2 | `model3d.py SHEET MODEL` | the bodies from his front, side and back view; `shape3d.py` sculpts hand, foot and head |
+| 3 | `bodies3d.py -- MODEL BASE.blend PICTURES` (Blender) | standard skeleton, weights, 14 limbs to exchange |
+| 4 | `fit3d.py -- OUT.npz FIT/WHO-VIEW.npz WHO VIEW` (Blender, once per body and direction, about 35 s each) | the stance he drew and a small smooth correction |
+| 5 | `bodies3d.py -- MODEL FINAL.blend PICTURES FIT` (Blender) | the same again with the corrections; `FIT/views` holds the colours of step 1 |
+| 6 | `audit3d_shots.py -- SHOTS` (Blender), then `audit3d.py SHEET OUT.npz SHOTS AUDIT` | the audit |
 
-- `standard_skeleton.csv` and `standard_sockets.csv` are Virgo's tables. The build reads them and stops when a bone, a socket or a parent differs.
-- Woman and man have the same points in the same order. A limb of the other body is a shape key, so no gap can open. The 14 switches are custom properties of the skeleton ("Limb: right forearm").
-- The ink line is a shell round the body, so it is right from every side. The colours come from his front, side and back view.
-- Checked: front, back and both sides agree with his outlines for 88 to 95 %. His slanting views are drawn at about 25 degrees, not 45, so they agree less (72 to 84 %). The game view uses 25 degrees.
-- The bones for cape, hair, tassel, skirt, pads and guards are there, and no skin hangs on them yet.
+- `standard_skeleton.csv` and `standard_sockets.csv` are his tables. The build stops when a bone, a socket or a parent differs.
+- Woman and man have the same points in the same order. A limb of the other body is a shape key, so no gap can open. The switches are custom properties of the skeleton ("Limb: right forearm").
+- His eight drawings do not show one and the same rigid body (front against back 88 to 90 %, front-right against back-left 72 to 77 %). "View" 0 is the plain 3D body. "View" 1 to 8 adds the correction and his own colours for one direction. Use 0 for poses that turn the body.
+- Weapon sockets lie in the closed hand: Y along the handle towards the thumb, Z out of the palm.
+- Look at every picture as well as at the audit. On 2026-12-27 a correction reached 99 % outline while the skin was torn.
 - `base3d.py` is the earlier test of weapons held by both hands. It has its own small skeleton and must move to this one.
