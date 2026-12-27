@@ -105,7 +105,7 @@ for n, a, z, low, high in (("upperarm_twist_01", "upperarm", "lowerarm", .33, .5
     judge("Skeleton", f"{n} along the limb", f"{k * 100:.0f} %", low - 1e-6 <= k <= high + 1e-6, f"his table: {low * 100:.0f} to {high * 100:.0f} %")
 even = max(np.abs(at(n) * (-1, 1, 1) - at(n[:-1] + "r")).max() for n in bones if n.endswith("_l"))
 judge("Skeleton", "left and right are mirror images", f"{even / (1.955 / 381.5):.2f} px apart", even < .003)
-out = {k: v for k, v in data["depth"].items() if v > -.8}
+out = {k: v for k, v in data["depth"].items() if v > -.5}  # a finger is only 2.6 px thick
 judge("Skeleton", "joints lie inside the body", f"{len(data['depth']) - len(out)} of {len(data['depth'])}", not out, ", ".join(f"{k} {v:+.1f} px" for k, v in out.items()))
 
 # 3. bends and exchanged limbs
@@ -116,6 +116,11 @@ for swap, words in (("none", "own limbs"), ("all", "all limbs exchanged"), ("rig
     judge("Seams", f"wrists and ankles closed, {words}", f"{g[k]:.2f} px more than standing", g[k] < .8, f"{len(g)} seams in 4 poses; worst: {k.replace('|', ', ')}")
 low, high = min(data["stretch"].items(), key=lambda q: q[1][0]), max(data["stretch"].items(), key=lambda q: q[1][1])
 judge("Bends", "skin stretch at joints", f"{low[1][0]:.2f} to {high[1][1]:.2f} times", high[1][1] < 2.2, f"most: {high[0].replace('|', ', ')}; least: {low[0].replace('|', ', ')}")
+
+# 4. the hands beside his hand sheet
+if (OUT / "hands.json").exists():
+    for who, pose, side, v, own in json.loads((OUT / "hands.json").read_text()):
+        judge("Hand sheet", f"{who}, {pose}, {side}", f"{v:.0f} %", v >= 99, f"his own back and palm view of this hand agree {own:.0f} %" if own and side != "thumb side" else "")
 
 OUT.mkdir(parents=True, exist_ok=True)
 page.save(OUT / "audit-his-and-3d.png"), wrong.save(OUT / "audit-differences.png")

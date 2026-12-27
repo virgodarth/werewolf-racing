@@ -168,6 +168,13 @@ def push(e, want, go):
     have = mask(e)
     a, b = edge(have), edge(want)
     d = nearest(a, b) - a
+    inside = smaller(want, 2 * K)[a[:, 1].astype(int), a[:, 0].astype(int)]  # an edge in the middle of his drawing is the rim of a gap: close it
+    if inside.any():
+        empty = (want & ~have).astype(float)
+        yy, xx = np.mgrid[:want.shape[0], :want.shape[1]]
+        n_ = blur(empty, 5) + 1e-9
+        i = a[inside].astype(int)
+        d[inside] = np.stack([(blur(empty * q, 5) / n_)[i[:, 1], i[:, 0]] for q in (xx, yy)], 1) - a[inside]
     back = nearest(b, a)  # his narrow places pull too
     at = np.concatenate([a, back])
     d = np.concatenate([d, b - back])
@@ -239,8 +246,16 @@ for name in WANT:
         local = np.zeros_like(world)
         for k in range(bone.shape[1]):  # back into the rest
             local += much[:, k:k + 1] * np.einsum("nji,nj->ni", R[bone[:, k]], world)
-        move = together(move + local, 5 if go < 20 else 2)
+        move = together(move + local, 5 if go < 20 else 3)
     fits, move = best
+    if not kept:  # an even line: small waves of the fitting go
+        for _ in range(3):
+            calm = together(move, 4)
+            _, now_ = push(flat(posed(rest + calm, R, T), x[0]) + [dx, dy], want, 40)
+            if now_ < fits - .0012:
+                break
+            move = calm
+        fits = push(flat(posed(rest + move, R, T), x[0]) + [dx, dy], want, 40)[1]
     # his drawing on the skin: where every point lies in it, and whether it can be seen
     p = posed(rest + move, R, T)
     e = flat(p, x[0]) + [dx, dy]
@@ -252,13 +267,7 @@ for name in WANT:
         np.add.at(normal, quads[:, k], n)
     normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-12)[:, None]
     facing = -(normal[:, 0] * s + normal[:, 1] * c)
-    q = (e[sample] * share[:, :, None]).sum(1).astype(int)
-    z = (deep[sample] * share).sum(1)
-    ok = (q[:, 0] >= 0) & (q[:, 0] < W * K) & (q[:, 1] >= 0) & (q[:, 1] < H * K)
-    front = np.full((H * K, W * K), 9.0)
-    np.minimum.at(front, (q[ok, 1], q[ok, 0]), z[ok])
-    i = np.clip(e.astype(int), 0, [W * K - 1, H * K - 1])
-    seen = (deep < front[i[:, 1], i[:, 0]] + 4.5 * U) * np.clip((facing - .02) / .22, 0, 1)
+    seen = np.clip((facing + .10) / .12, 0, 1)  # all that looks this way takes his drawing, up to its edge; made for this direction only
     seen = np.clip(together(seen[:, None], 3)[:, 0], 0, 1)
     side_way = np.stack([normal[:, 0] * c - normal[:, 1] * s, -normal[:, 2]], 1)  # the line round a part is only wanted where the paper begins
     side_way /= np.maximum(np.linalg.norm(side_way, axis=1), 1e-9)[:, None]
@@ -268,11 +277,9 @@ for name in WANT:
         i = np.clip(((e + side_way * far * K) * big.shape[0] / (H * K)).astype(int), 0, [big.shape[1] - 1, big.shape[0] - 1])
         inner *= big[i[:, 1], i[:, 0]]
     look = np.stack([e[:, 0] / (W * K), 1 - e[:, 1] / (H * K), seen, inner], 1)
-    beside = e + side_way * 1.0 * K  # under the line round a part: his drawing there
-    rim_ = np.stack([beside[:, 0] / (W * K), 1 - beside[:, 1] / (H * K), 0 * e[:, 0]], 1)
     size = np.linalg.norm(move, axis=1) / U
     print(f"FIT {WHO} {name:12s} as built {first * 100:5.1f}%  his stance {now * 100:5.1f}%  corrected {fits * 100:5.1f}%  body turned {x[0]:.0f}, skin moved {np.median(size):.1f} px in the middle, {np.percentile(size, 99):.1f} px at most", flush=True)
     store[f"{WHO}|{name}|knobs"], store[f"{WHO}|{name}|shift"] = x, np.array([dx / K, dy / K])
     for n, (a, b) in start.items():
-        store[f"{WHO}|{name}|{n}"], store[f"{WHO}|{name}|{n}|look"], store[f"{WHO}|{name}|{n}|rim"] = (q[a:b].astype(np.float32) for q in (move, look, rim_))
+        store[f"{WHO}|{name}|{n}"], store[f"{WHO}|{name}|{n}|look"] = (q[a:b].astype(np.float32) for q in (move, look))
 np.savez_compressed(FIT, **store)

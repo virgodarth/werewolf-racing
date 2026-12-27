@@ -54,7 +54,6 @@ def seam(w, part, end, near, side):
     """The widest gap between the edge of one part and the skin of the part it goes into."""
     now = bpy.context.evaluated_depsgraph_get()
     a, b = s.objects[f"{w} {part}_{side}"], s.objects[f"{w} {end}_{side}"]
-    ink = {o.name: o.modifiers["ink line"].show_viewport for o in (a, b)}
     A, B = a.evaluated_get(now), b.evaluated_get(now)
     rest = np.array([v.co for v in a.data.vertices])
     pick = near(rest)
@@ -68,7 +67,10 @@ def seam(w, part, end, near, side):
 
 for o in s.objects:
     if o.type == "MESH":
-        o.modifiers["ink line"].show_viewport = False
+        for m in o.modifiers:
+            if m.type == "SOLIDIFY":
+                m.driver_remove("show_viewport")
+                m.show_viewport = False
 LIMBS = [k for k in rigs["woman"].keys() if k.startswith("Limb: ")]
 gaps = {}
 for pose in ("game view", "running", "arms up", "crouch"):
@@ -104,9 +106,6 @@ for pose in ("running", "arms up", "crouch"):
             k = np.linalg.norm(b[e[:, 0]] - b[e[:, 1]], axis=1) / np.maximum(np.linalg.norm(a[e[:, 0]] - a[e[:, 1]], axis=1), 1e-5)
             stretch[f"{pose}|{o.name}"] = [float(np.percentile(k, 1)), float(np.percentile(k, 99))]
 data["stretch"] = stretch
-for o in s.objects:
-    if o.type == "MESH":
-        o.modifiers["ink line"].show_viewport = True
 
 # 5. one picture of each body from each direction, on nothing, in the size of the masks
 s.render.film_transparent = True

@@ -82,7 +82,7 @@ A woman and a man without equipment, measured from Virgo's turnaround sheet, on 
 | Step | File | What it does |
 |---|---|---|
 | 1 | `outlines.py SHEET OUT.npz` | his outline and his colours for each of the 8 directions |
-| 2 | `model3d.py SHEET MODEL` | the bodies from his front, side and back view; `shape3d.py` sculpts hand, foot and head |
+| 2 | `model3d.py SHEET HAND_SHEET MODEL` | the bodies from his front, side and back view; `shape3d.py` sculpts foot and head, `hand3d.py` the hand, its poses and his painted hand on the skin |
 | 3 | `bodies3d.py -- MODEL BASE.blend PICTURES` (Blender) | standard skeleton, weights, 14 limbs to exchange |
 | 4 | `fit3d.py -- OUT.npz FIT/WHO-VIEW.npz WHO VIEW` (Blender, once per body and direction, about 35 s each) | the stance he drew and a small smooth correction |
 | 5 | `bodies3d.py -- MODEL FINAL.blend PICTURES FIT` (Blender) | the same again with the corrections; `FIT/views` holds the colours of step 1 |
@@ -92,5 +92,9 @@ A woman and a man without equipment, measured from Virgo's turnaround sheet, on 
 - Woman and man have the same points in the same order. A limb of the other body is a shape key, so no gap can open. The switches are custom properties of the skeleton ("Limb: right forearm").
 - His eight drawings do not show one and the same rigid body (front against back 88 to 90 %, front-right against back-left 72 to 77 %). "View" 0 is the plain 3D body. "View" 1 to 8 adds the correction and his own colours for one direction. Use 0 for poses that turn the body.
 - Weapon sockets lie in the closed hand: Y along the handle towards the thumb, Z out of the palm.
+- Lines are his: neckline, armholes and shirt hem are read off his drawing (`NECKLINE`, `ARMHOLE`, `HEM`), palm creases, nails, collar bones and folds are his own pixels. Nothing is drawn anew and nothing is blurred. No drawing shows the back edge of the armhole behind the arm and the sides of the fingers: there it is a plain guess, marked in the code.
+- The shoulder is a ball in the armhole: the arm turns whole. When an arm goes up, turn `clavicle` by about a third of it (`shoulder_shots.py` shows the ends of the movement).
+- "Right hand" and "Left hand" on the skeleton: 0 relaxed, 1 open, 2 fist, 3 round a handle, 4 pointing. In pose 3 every finger bone touches a handle of 6 px at `socket_weapon_grip` (`python hand3d.py` checks it).
+- `hand_shots.py` (Blender) and `hand_check.py HAND_SHEET OUT.png PICTURES` compare the hands with his hand sheet; copy OUT.json to AUDIT/hands.json to have it in the audit.
 - Look at every picture as well as at the audit. On 2026-12-27 a correction reached 99 % outline while the skin was torn.
 - `base3d.py` is the earlier test of weapons held by both hands. It has its own small skeleton and must move to this one.

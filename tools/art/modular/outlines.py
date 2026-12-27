@@ -64,6 +64,8 @@ def masks(sheet, pictures=None):
                 hand = np.zeros_like(core)
                 hand[232 * K:275 * K] = True  # thinner round the fingers
                 core |= hand & (np.asarray(Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(2 * round(1.4 * K) + 1))) > 0)
+                sure = np.asarray(Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0
+                Image.fromarray(np.where(sure[..., None], a, (58, 26, 28)).clip(0, 255).astype(np.uint8)).save(f"{pictures}/{who}-{name}-line.png")  # with his line, for the line of the 3D body
                 Image.fromarray(filled(a, core).clip(0, 255).astype(np.uint8)).save(f"{pictures}/{who}-{name}.png")
     return got
 

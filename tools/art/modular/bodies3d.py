@@ -16,6 +16,8 @@ VIEWS = ["front", "front-right", "right", "back-right", "back", "back-left", "le
 FITS = {(w, v): np.load(FIT[0] / f"{w}-{v}.npz") for w in ("woman", "man") for v in VIEWS} if FIT else {}
 INFO, DATA = json.loads((MODEL / "bodies.json").read_text()), np.load(MODEL / "bodies.npz")
 U, HERE = INFO["unit"], Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hand3d  # noqa: E402
 J = {k: V(v) for k, v in INFO["joints"].items()}
 PAPER, INK = (249, 246, 238), (58, 26, 28)
 WHO = ("woman", "man")
@@ -115,6 +117,8 @@ def skeleton(who, where):
     for name, (parent, _) in SPEC.items():
         if parent:
             data.edit_bones[name].parent = data.edit_bones[parent]
+            if name.startswith(("thumb", "index", "middle", "ring", "pinky")):
+                data.edit_bones[name].inherit_scale = "NONE"  # a fuller finger must not skew the next bone
     bpy.ops.object.mode_set(mode="OBJECT")
     groups = {}
     for row in csv.DictReader((HERE / "standard_skeleton.csv").open(encoding="utf-8")):
@@ -135,6 +139,9 @@ def skeleton(who, where):
     data.display_type, rig.show_in_front = "STICK", True
     rig["View"] = 0
     rig.id_properties_ui("View").update(min=0, max=8, description="0: the plain 3D body. 1 to 8: fitted to his drawing of front, front-right, right ... front-left")
+    for side in ("Right", "Left"):
+        rig[f"{side} hand"] = 0.0
+        rig.id_properties_ui(f"{side} hand").update(min=0, max=len(hand3d.POSES) - 1, description="0 relaxed, 1 open, 2 fist, 3 round a handle, 4 pointing; values between are on the way")
     for q in LIMBS:
         rig[q] = 0
         rig.id_properties_ui(q).update(min=0, max=1, description=f"0: the {who}'s own, 1: of the other body")
@@ -145,7 +152,7 @@ def skeleton(who, where):
         place[f"pouch_{i:02d}"] = face(x, 238, s_)
     for s, k in (("r", -1), ("l", 1)):
         ankle, ball, toe = at("ankle", s), at("ball", s), at("toe", s)
-        place |= {f"hand_{s}": in_hand(s, 11, 0, 3), f"weapon_grip_{s}": in_hand(s, 19, 0, 7.5), f"weapon_off_{s}": in_hand(s, 14, 0, 7), f"muzzle_{s}": in_hand(s, 38, 0, 5), f"wrist_gear_{s}": mid(f"lowerarm_{s}", .85), f"thigh_holster_{s}": mid(f"thigh_{s}", .45) + V((.09 * k, 0, 0)), f"knee_pad_{s}": at("knee", s) + V((0, -.07, 0)),
+        place |= {f"hand_{s}": in_hand(s, 11, 0, 3), f"weapon_grip_{s}": in_hand(s, *hand3d.HANDLE[0]), f"weapon_off_{s}": in_hand(s, *hand3d.HANDLE[0]), f"muzzle_{s}": in_hand(s, 38, 0, 5), f"wrist_gear_{s}": mid(f"lowerarm_{s}", .85), f"thigh_holster_{s}": mid(f"thigh_{s}", .45) + V((.09 * k, 0, 0)), f"knee_pad_{s}": at("knee", s) + V((0, -.07, 0)),
                   f"shin_gear_{s}": mid(f"calf_{s}", .45) + V((0, -.06, 0)), f"foot_{s}": ankle, f"foot_sole_{s}": V((ball.x, (ankle.y + ball.y) / 2, 0)), f"toe_pivot_{s}": V((toe.x, toe.y, 0)), f"ik_foot_{s}": V((ankle.x, ankle.y, 0))}
     place = {f"socket_{n}": p for n, p in place.items()}
     assert set(place) == set(SOCKETS), set(place) ^ set(SOCKETS)
@@ -197,6 +204,11 @@ def weights(part, p, t):
             W[a], rest = rest * (1 - k), rest * k
         k = smooth(.0, .05, p[:, 2] - J["skull"].z)
         W["neck_01"], W["head"] = rest * (1 - k), rest * k
+        for s_, k_ in (("r", -1), ("l", 1)):  # straps and armholes go a little with the collar bone
+            k = .55 * smooth(.06, .15, p[:, 0] * k_) * smooth(J["shoulder"].z - .13, J["shoulder"].z + .03, p[:, 2])
+            for n in ("spine_02", "spine_03", "neck_01"):
+                W[f"clavicle_{s_}"] = W.get(f"clavicle_{s_}", 0) + W[n] * k
+                W[n] = W[n] * (1 - k)
         side = smooth(-.03, .03, p[:, 0])  # the seat goes a little with the thighs
         k = (1 - smooth(at("thigh", "l").z - .03, at("thigh", "l").z + .09, p[:, 2])) * .3 * W["pelvis"]
         W["thigh_l"], W["thigh_r"], W["pelvis"] = k * side, k * (1 - side), W["pelvis"] - k
@@ -215,9 +227,9 @@ def weights(part, p, t):
         if kind != "shorts":
             spread(W, f"calf_{s}", kn, an, ("calf_twist_01", .50), ("calf_twist_02", .75))
         return W, limbs
-    sh, el, wr = line("shoulder", "elbow", "wrist")
+    sh, el, wr = line("shoulder", "elbow", "wrist")  # the shoulder is a ball in the armhole: it turns whole, so nothing folds
     tip = np.array(BONES[f"hand_{s}"][1])
-    arm, elbow, hand = smooth(-.05, .05, (p - sh) @ ((el - sh) / np.linalg.norm(el - sh))), smooth(-.055, .055, past(sh, el, wr)), smooth(-.03, .03, past(el, wr, tip))
+    arm, elbow, hand = one, smooth(-.055, .055, past(sh, el, wr)), smooth(-.03, .03, past(el, wr, tip))
     W = {f"clavicle_{s}": 1 - arm, f"upperarm_{s}": arm * (1 - elbow), f"lowerarm_{s}": arm * elbow * (1 - hand), f"hand_{s}": arm * elbow * hand}
     limbs = {f"Limb: {side} upper arm": 1 - arm * elbow, f"Limb: {side} forearm": W[f"lowerarm_{s}"], f"Limb: {side} hand": W[f"hand_{s}"]}
     spread(W, f"upperarm_{s}", sh, el, ("upperarm_twist_01", .42), ("upperarm_twist_02", .66)), spread(W, f"lowerarm_{s}", el, wr, ("lowerarm_twist_02", .25), ("lowerarm_twist_01", .62))
@@ -231,7 +243,7 @@ def weights(part, p, t):
 
 
 # --- the skin
-PICTURE, MATERIAL, LIKE = {}, {}, {"hand": "arm", "foot": "leg"}
+PICTURE, MATERIAL, LIKE = {}, {}, {"foot": "leg"}
 
 
 def picture(name):
@@ -250,12 +262,36 @@ def switched(node, rig, i):
     d.expression = f"v == {i}"
 
 
-def drawing(who, view):
-    key = f"drawing {who} {view}"
+def drawing(who, view, line=""):
+    key = f"drawing {who} {view}{line}"
     if key not in PICTURE:
-        PICTURE[key] = bpy.data.images.load(str((FIT[0] / "views" / f"{who}-{view}.png").resolve()))
+        PICTURE[key] = bpy.data.images.load(str((FIT[0] / "views" / f"{who}-{view}{line}.png").resolve()))
         PICTURE[key].pack()
     return PICTURE[key]
+
+
+LINE_ = tuple(map(linear, INK))
+SEAM = ((.0, (*LINE_, 0)), (.445, (*LINE_, 0)), (.465, (*LINE_, 1)), (.545, (*LINE_, 1)), (.565, (*LINE_, 0)), (.665, (*LINE_, 0)), (.68, (*LINE_, .42)), (.70, (*LINE_, .42)), (.715, (*LINE_, 0)))
+
+
+def ramp(N, stops):
+    """A value turned into a colour and how much of it."""
+    r = N.new("ShaderNodeValToRGB")
+    e = r.color_ramp.elements
+    while len(e) < len(stops):
+        e.new(1)
+    for q, (at_, colour) in zip(e, stops):
+        q.position = at_
+    for q, (_, colour) in zip(e, stops):
+        q.color = colour
+    return r
+
+
+def blend(N, L, a, b, much):
+    mix = N.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    L.new(much, mix.inputs[0]), L.new(a, mix.inputs[6]), L.new(b, mix.inputs[7])
+    return mix.outputs[2]
 
 
 def material(who, kind, rig):
@@ -284,16 +320,41 @@ def material(who, kind, rig):
             add = N.new("ShaderNodeVectorMath")
             L.new(total.outputs[0], add.inputs[0]), L.new(mul.outputs[0], add.inputs[1])
             total = add
+    if kind == "torso":  # the tank top: cloth inside its edge, skin outside, his line on the edge and a thin seam beside it
+        edge, on, seam_, skin_ = N.new("ShaderNodeAttribute"), ramp(N, ((.495, (0, 0, 0, 1)), (.505, (1, 1, 1, 1)))), ramp(N, SEAM), None
+        edge.attribute_name = "cloth"
+        L.new(edge.outputs["Fac"], on.inputs[0]), L.new(edge.outputs["Fac"], seam_.inputs[0])
+        for i, view in enumerate(("front", "side", "back")):
+            file = f"{who}-skin-{view}" if (MODEL / f"{who}-skin-{view}.png").exists() else f"{who}-skin-front"
+            uv, tex, mul = N.new("ShaderNodeUVMap"), N.new("ShaderNodeTexImage"), N.new("ShaderNodeVectorMath")
+            uv.uv_map, tex.image, tex.extension, mul.operation = view, picture(file), "EXTEND", "SCALE"
+            L.new(uv.outputs[0], tex.inputs[0]), L.new(tex.outputs["Color"], mul.inputs[0]), L.new(split.outputs[i], mul.inputs["Scale"])
+            if skin_ is None:
+                skin_ = mul
+            else:
+                add = N.new("ShaderNodeVectorMath")
+                L.new(skin_.outputs[0], add.inputs[0]), L.new(mul.outputs[0], add.inputs[1])
+                skin_ = add
+        tone, own = N.new("ShaderNodeRGB"), N.new("ShaderNodeAttribute")  # the armpit is on no drawing: the tone of the arm
+        tone.outputs[0].default_value, own.attribute_name = (*map(linear, INFO["tone"][who]), 1), "touch"
+        split_ = N.new("ShaderNodeSeparateColor")
+        L.new(own.outputs["Color"], split_.inputs[0])
+        skin_ = blend(N, L, skin_.outputs[0], tone.outputs[0], split_.outputs[2]).node
+        total = blend(N, L, blend(N, L, skin_.outputs[2], total.outputs[0], on.outputs[0]), seam_.outputs[0], seam_.outputs[1]).node
     touch, parts = N.new("ShaderNodeAttribute"), N.new("ShaderNodeSeparateColor")  # warm finger tips and toes, and the lines between them
     touch.attribute_name = "touch"
     L.new(touch.outputs["Color"], parts.inputs[0])
-    last = total.outputs[0]
+    last = total.outputs[2 if total.type == "MIX" else 0]
     for i, tone in enumerate(((236, 160, 140), (112, 52, 44))):
         mix = N.new("ShaderNodeMix")
         mix.data_type = "RGBA"
         L.new(parts.outputs[1 - i], mix.inputs[0]), L.new(last, mix.inputs[6])
         mix.inputs[7].default_value = (*map(linear, tone), 1)
         last = mix.outputs[2]
+    if kind == "hand":
+        tone = N.new("ShaderNodeRGB")
+        tone.outputs[0].default_value = (*map(linear, INFO["tone"][who]), 1)
+        last = blend(N, L, last, tone.outputs[0], parts.outputs[2])
     for i, view in enumerate(VIEWS if FITS else [], 1):  # in the directions he drew, his drawing itself where it shows the skin
         look, xyz, tex, on, much, mix = (N.new(f"ShaderNode{k}") for k in ("Attribute", "SeparateXYZ", "TexImage", "Value", "Math", "Mix"))
         look.attribute_name, tex.image, tex.extension, much.operation, mix.data_type = f"look {view}", drawing(who, view), "EXTEND", "MULTIPLY", "RGBA"
@@ -317,9 +378,14 @@ def ink(rig, who):
         glow.inputs["Color"].default_value = (*map(linear, INK), 1)
         L, last = m.node_tree.links, glow.outputs[0]
         for i, view in enumerate(VIEWS if FITS else [], 1):  # in his directions only round the whole body; the lines inside are his own
-            look, on, much, rim, tex, his, mix = (N.new(f"ShaderNode{k}") for k in ("Attribute", "Value", "Math", "Attribute", "TexImage", "Emission", "MixShader"))
-            rim.attribute_name, tex.image, tex.extension = f"rim {view}", drawing(who, view), "EXTEND"
-            L.new(rim.outputs["Vector"], tex.inputs[0]), L.new(tex.outputs["Color"], his.inputs["Color"])
+            look, on, much, place, across, up, both, tex, his, mix = (N.new(f"ShaderNode{k}") for k in ("Attribute", "Value", "Math", "TexCoord", "VectorMath", "VectorMath", "CombineXYZ", "TexImage", "Emission", "MixShader"))
+            tex.image, tex.extension, place.object = drawing(who, view, "-line"), "EXTEND", rig
+            turned, (right, down) = math.radians(FITS[who, view][f"{who}|{view}|knobs"][0]), FITS[who, view][f"{who}|{view}|shift"]
+            for node, way, start, slot in ((across, V((math.cos(turned), -math.sin(turned), 0)) / (U * 220), .5 + right / 220, 0), (up, V((0, 0, 1)) / (U * 392), 1 - (385.5 + down) / 392, 1)):  # every point of the line takes his drawing at its own place
+                add = N.new("ShaderNodeMath")
+                node.operation, node.inputs[1].default_value, add.inputs[1].default_value = "DOT_PRODUCT", way, start
+                L.new(place.outputs["Object"], node.inputs[0]), L.new(node.outputs["Value"], add.inputs[0]), L.new(add.outputs[0], both.inputs[slot])
+            L.new(both.outputs[0], tex.inputs[0]), L.new(tex.outputs["Color"], his.inputs["Color"])
             look.attribute_name, much.operation = f"look {view}", "MULTIPLY"
             switched(on, rig, i)
             L.new(look.outputs["Alpha"], much.inputs[0]), L.new(on.outputs[0], much.inputs[1]), L.new(much.outputs[0], mix.inputs[0])
@@ -350,10 +416,11 @@ def flesh(rig, wearer, who, part, where):
     share = me.attributes.new("share", "FLOAT_COLOR", "POINT")
     share.data.foreach_set("color", np.concatenate([get(who, part, "share"), np.ones((len(p), 1))], 1).astype(np.float32).ravel())
     touch = me.attributes.new("touch", "FLOAT_COLOR", "POINT")
-    touch.data.foreach_set("color", np.stack([get(who, part, "line"), get(who, part, "warm"), 0 * p[:, 0], 0 * p[:, 0] + 1], 1).astype(np.float32).ravel())
+    touch.data.foreach_set("color", np.stack([get(who, part, "line"), get(who, part, "warm"), get(who, part, "plain"), 0 * p[:, 0] + 1], 1).astype(np.float32).ravel())
     for view in VIEWS if FITS else []:
         me.attributes.new(f"look {view}", "FLOAT_COLOR", "POINT").data.foreach_set("color", FITS[who, view][f"{who}|{view}|{who} {part}|look"].astype(np.float32).ravel())
-        me.attributes.new(f"rim {view}", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", FITS[who, view][f"{who}|{view}|{who} {part}|rim"].astype(np.float32).ravel())
+    if part == "torso":
+        me.attributes.new("cloth", "FLOAT", "POINT").data.foreach_set("value", (.5 + get(who, part, "cloth") / 16).astype(np.float32))
     o = bpy.data.objects.new(me.name, me)
     where.objects.link(o)
     W, limbs = weights(part, p, get(who, part, "t"))
@@ -393,8 +460,19 @@ def flesh(rig, wearer, who, part, where):
     bend = o.modifiers.new("skeleton", "ARMATURE")
     bend.object, bend.use_deform_preserve_volume = rig, True
     line = o.modifiers.new("ink line", "SOLIDIFY")
-    line.thickness, line.offset, line.use_flip_normals, line.use_rim, line.material_offset = INFO["line"] * U * (.9 if part.startswith("hand") else 1), 1, True, False, 1
+    line.thickness, line.offset, line.use_flip_normals, line.use_rim, line.material_offset = INFO["line"] * U, 1, True, False, 1
     line.vertex_group = "ink line"
+    if part.startswith(("arm", "hand")):  # in the directions he drew as thick as in his drawing, in poses finer towards the fingers, as on his hand sheet
+        thin = o.modifiers.new("fine ink line", "SOLIDIFY")
+        for k in ("thickness", "offset", "use_flip_normals", "use_rim", "material_offset"):
+            setattr(thin, k, getattr(line, k))
+        g = o.vertex_groups.new(name="fine ink line")
+        for i, k in enumerate(get(who, part, "thin").tolist()):
+            g.add([i], k, "REPLACE")
+        thin.vertex_group = "fine ink line"
+        for m, words in ((line, "v != 0"), (thin, "v == 0")):
+            for path in ("show_viewport", "show_render"):
+                driver(m, path, rig, "View", words)
     return o
 
 
@@ -402,6 +480,37 @@ def turn(rig, name, degrees, axis):
     b = rig.pose.bones[name]
     r = b.bone.matrix_local.to_quaternion()
     b.rotation_quaternion = r.inverted() @ Quaternion(axis, math.radians(degrees)) @ r
+
+
+def hand_poses(rig):
+    """The poses of his hand sheet as one short action; the property "Right hand" or "Left hand" picks the pose, and fingers can still be turned by hand."""
+    act = bpy.data.actions.new(f"{rig.name} hand poses")
+    act.use_fake_user = True
+    rig.animation_data_create().action = act
+    fingers = [f"{n}_0{i}" for n in hand3d.NAMES for i in (1, 2, 3)]
+    for k, pose in enumerate(hand3d.POSES):
+        turns = hand3d.from_relaxed(pose)
+        for s in "rl":
+            F = np.stack([np.array(v.normalized()) for v in FRAME[s][1:]], 1)
+            for name in fingers:
+                b = rig.pose.bones[f"{name}_{s}"]
+                rest, was = b.bone.matrix_local.to_quaternion(), b.rotation_quaternion.copy()
+                q = rest.inverted() @ Matrix((F @ turns[name] @ F.T).tolist()).to_quaternion() @ rest
+                b.rotation_quaternion = q if k == 0 or q.dot(was) >= 0 else -q
+                b.keyframe_insert("rotation_quaternion", frame=1 + k)
+                much = hand3d.FULLER[pose] if not name.startswith("thumb") and not (pose == "pointing" and name.startswith("index")) else 1
+                b.scale = (much, 1, much)
+                b.keyframe_insert("scale", frame=1 + k)
+    slot = rig.animation_data.action_slot
+    rig.animation_data.action = None
+    for s, side in (("r", "Right"), ("l", "Left")):
+        for name in fingers:
+            b = rig.pose.bones[f"{name}_{s}"]
+            b.rotation_quaternion, b.scale = (1, 0, 0, 0), (1, 1, 1)
+            c = b.constraints.new("ACTION")
+            c.name, c.action, c.action_slot = "hand pose", act, slot
+            c.use_eval_time, c.frame_start, c.frame_end, c.mix_mode = True, 1, len(hand3d.POSES), "BEFORE_SPLIT"
+            driver(c, "eval_time", rig, f"{side} hand", f"v / {len(hand3d.POSES) - 1}")
 
 
 # --- the scene
@@ -422,6 +531,7 @@ for who, x in (("woman", -.62), ("man", .62)):
         if part.startswith(("head", "torso", "shorts")):
             flesh(rig, who, WHO[1 - WHO.index(who)], part, where)
     rig.location.x = x
+    hand_poses(rig)
     rigs[who] = rig
 one, two = ({b.name: (*b.head_local, *b.tail_local) for b in r.data.bones} for r in rigs.values())
 assert one == two, "the woman and the man must have the same skeleton"
@@ -436,7 +546,7 @@ POSES = {
     "front": (0, {}), "front-right": (45, {}), "right": (90, {}), "back-right": (135, {}), "back": (180, {}), "back-left": (225, {}), "left": (270, {}), "front-left": (315, {}),
     "running": (55, {"pelvis": (12, SIDE), "spine_02": (6, SIDE), "head": (-10, SIDE), "thigh_r": (-62, SIDE), "calf_r": (62, SIDE), "foot_r": (-8, SIDE), "thigh_l": (34, SIDE), "calf_l": (62, SIDE), "foot_l": (22, SIDE),
                      "upperarm_r": (48, SIDE), "lowerarm_r": (-78, SIDE), "upperarm_l": (-46, SIDE), "lowerarm_l": (-82, SIDE)}),
-    "arms up": (30, {"upperarm_r": (-105, AHEAD), "upperarm_l": (105, AHEAD), "lowerarm_r": (-20, AHEAD), "lowerarm_l": (20, AHEAD), "thigh_l": (-40, SIDE), "calf_l": (70, SIDE), "thigh_r": (14, SIDE), "calf_r": (12, SIDE), "head": (-6, SIDE)}),
+    "arms up": (30, {"clavicle_r": (-26, AHEAD), "clavicle_l": (26, AHEAD), "upperarm_r": (-80, AHEAD), "upperarm_l": (80, AHEAD), "lowerarm_r": (-20, AHEAD), "lowerarm_l": (20, AHEAD), "thigh_l": (-40, SIDE), "calf_l": (70, SIDE), "thigh_r": (14, SIDE), "calf_r": (12, SIDE), "head": (-6, SIDE)}),
     "crouch": (35, {"pelvis": (22, SIDE), "spine_02": (10, SIDE), "head": (-24, SIDE), "thigh_r": (-105, SIDE), "calf_r": (112, SIDE), "thigh_l": (-70, SIDE), "calf_l": (118, SIDE), "foot_l": (10, SIDE), "foot_r": (-22, SIDE), "upperarm_r": (-38, SIDE), "lowerarm_r": (-26, SIDE), "upperarm_l": (-20, SIDE), "lowerarm_l": (-70, SIDE)}),
     "limbs exchanged": (45, {}), "limbs exchanged, running": None}
 POSES["limbs exchanged, running"] = POSES["running"]
@@ -466,14 +576,6 @@ for i, (name, (yaw, pose)) in enumerate(POSES.items()):
             turn(rig, b.name, 0, UP)
         for b, (k, axis) in pose.items():
             turn(rig, b, k, axis)
-        for finger in ("index", "middle", "ring", "pinky") if pose else ():
-            for s in "rl":
-                hinge = FRAME[s][1].cross(FRAME[s][3]).normalized()
-                for q, k in ((1, 62), (2, 72), (3, 40)):
-                    turn(rig, f"{finger}_0{q}_{s}", k, hinge)
-        for s in "rl" if pose else ():
-            for q, k, axis in ((1, 20, FRAME[s][1].cross(FRAME[s][3])), (2, -38, FRAME[s][3]), (3, -40, FRAME[s][3])):
-                turn(rig, f"thumb_0{q}_{s}", k * (1 if q == 1 or s == "l" else -1), axis.normalized())
         rig.rotation_euler.z = math.radians(yaw)
         rig.location.z = 0
         bpy.context.view_layer.update()
@@ -483,6 +585,9 @@ for i, (name, (yaw, pose)) in enumerate(POSES.items()):
         if FITS and name in VIEWS:
             stand_as_drawn(rig, rig.name.split("_")[0], name)
             rig["View"] = VIEWS.index(name) + 1
+        for side in ("Right", "Left"):
+            rig[f"{side} hand"] = 2.0 if pose else 0.0
+            rig.keyframe_insert(f'["{side} hand"]', frame=f)
         rig.keyframe_insert('["View"]', frame=f)
         for b in rig.pose.bones:
             b.keyframe_insert("rotation_quaternion", frame=f)

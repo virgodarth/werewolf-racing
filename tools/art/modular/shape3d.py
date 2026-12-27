@@ -1,5 +1,5 @@
-"""Sculpted parts for model3d.py: hand, foot and head with neck and ears, each one smooth skin. Units: pixels of Virgo's sheet.
-A part is a field (negative inside); `skin` lays points on its surface. Hands and feet are the same shape for woman and man, only
+"""Sculpted parts for model3d.py: foot and head with neck and ears, each one smooth skin. Units: pixels of Virgo's sheet.
+A part is a field (negative inside); `skin` lays points on its surface. Hands (hand3d.py) and feet are the same shape for woman and man, only
 placed and sized differently, so they can be exchanged."""
 import numpy as np
 
@@ -88,72 +88,6 @@ def skin(field, low, high, step):
     return points, faces
 
 
-# --- the hand: x from the wrist to the fingers, y to the side of the thumb, z out of the palm
-FINGERS = {"index": (7.6, 18.6, 14.6, 2.55, (6, 10, 8)), "middle": (2.5, 19.6, 16.4, 2.6, (9, 14, 10)), "ring": (-2.6, 19.0, 15.2, 2.5, (13, 18, 12)), "pinky": (-7.4, 17.4, 12.2, 2.25, (18, 22, 14))}
-THUMB = [(4.6, 5.0, 1.6), (10.6, 10.6, 3.6), (16.2, 13.4, 4.6), (21.2, 14.2, 5.0)]
-
-
-def chains():
-    """The joints of every finger, relaxed as he draws them: each a little more bent than the one before."""
-    got = {"thumb": np.array(THUMB, float)}
-    for name, (y, x, long, _, bends) in FINGERS.items():
-        p, a, line = np.array([x, y, 0.0]), 0.0, []
-        line.append(p)
-        for part, bend in zip((.44, .31, .25), bends):
-            a += np.radians(bend)
-            p = p + long * part * np.array([np.cos(a), (y * .008), np.sin(a)])
-            line.append(p)
-        got[name] = np.array(line)
-    return got
-
-
-def hand(step=.72):
-    line = chains()
-
-    def palm(p):
-        f = egg(p, (-1, 0, 0), (7.5, 6.1, 5.6))
-        for name, (y, x, *_) in FINGERS.items():
-            d, _ = rod(p, (1.5, y * .45, 0), (x - .6, y, -.1), 4.7, 3.5)
-            f = join(f, d, 2.6)
-        ball, _ = rod(p, (4, 3.6, 1.6), (10.5, 8.0, 3.0), 4.6, 4.0)
-        heel, _ = rod(p, (4, -4, 1.4), (12, -6.2, 1.2), 3.8, 3.4)
-        return join(join(f, ball, 2.6), heel, 2.2)
-
-    def finger(p, name):
-        thick = (4.0, 3.5, 3.05, 2.5) if name == "thumb" else tuple(FINGERS[name][3] * k for k in (1.08, 1.0, .94, .80))
-        q = line[name]
-        d = np.stack([rod(p, q[i], q[i + 1], thick[i], thick[i + 1])[0] for i in range(3)])
-        return d.min(0)
-
-    def field(p):
-        f = np.minimum.reduce([finger(p, n) for n in FINGERS])
-        return join(join(palm(p), f, 2.0), finger(p, "thumb"), 2.0) + .5
-    p, f = skin(field, (-9.5, -14, -9), (40, 20, 18), step)
-    # which finger, and how far along it
-    d = {n: finger(p, n) for n in line}
-    names = list(FINGERS)
-    rank = np.stack([d[n] for n in names])
-    nearest = rank.argmin(0)
-    two = np.sort(rank, 0)
-    crease = np.where(p[:, 0] > 19, 1 - smooth(.10, .75, two[1] - two[0]), 0) * smooth(19, 22, p[:, 0])  # the line between two fingers
-    W = {"hand": np.ones(len(p))}
-    for n, q in line.items():
-        way = [(q[i + 1] - q[i]) / np.linalg.norm(q[i + 1] - q[i]) for i in range(3)]
-        root = (p - q[0]) @ way[0]
-        if n == "thumb":
-            mine = smooth(-1.4, 1.4, palm(p) - d[n]) * smooth(0, 5, root)
-        else:
-            mine = (nearest == names.index(n)) * smooth(-2.2, 2.2, root) * (d["thumb"] > rank.min(0))
-        k1 = smooth(-1.8, 1.8, (p - q[1]) @ ((way[0] + way[1]) / np.linalg.norm(way[0] + way[1])))
-        k2 = smooth(-1.6, 1.6, (p - q[2]) @ ((way[1] + way[2]) / np.linalg.norm(way[1] + way[2])))
-        W["hand"] = W["hand"] - mine
-        W[f"{n}_01"], W[f"{n}_02"], W[f"{n}_03"] = mine * (1 - k1), mine * k1 * (1 - k2), mine * k1 * k2
-    W["hand"] = np.clip(W["hand"], 0, 1)
-    total = sum(W.values())
-    warm = smooth(.55, 1, W["index_03"] + W["middle_03"] + W["ring_03"] + W["pinky_03"] + W["thumb_03"]) * .5
-    return {"p": p, "f": f, "W": {k: v / total for k, v in W.items()}, "ink": smooth(-5.5, -2.5, p[:, 0]), "line": crease, "warm": warm, "joints": line}
-
-
 # --- the foot: x outwards, y forward, z down, from the ankle; measured on his side and front view
 TOES = [(-6.6, 33.2, 3.9), (-1.1, 33.4, 2.95), (3.4, 31.8, 2.75), (7.4, 29.4, 2.6), (10.9, 26.2, 2.45)]
 SOLE_ = 29.4  # the sole under the ankle joint
@@ -217,7 +151,7 @@ def head(rows, step=1.5):
 
 
 if __name__ == "__main__":
-    for name, s in (("hand", hand()), ("foot", foot())):
+    for name, s in (("foot", foot()),):
         edges = np.sort(np.concatenate([s["f"][:, [i, (i + 1) % 4]] for i in range(4)]), 1)
         _, n = np.unique(edges, axis=0, return_counts=True)
         assert (n % 2 == 0).all(), f"{name}: the skin has a hole"
