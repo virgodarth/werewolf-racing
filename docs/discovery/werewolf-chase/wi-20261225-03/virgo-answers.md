@@ -342,3 +342,7 @@ Then a large picture of the Aura Seer alone: "fix the handle of female" (read as
 Then a large picture of the ranger: "the jacket is incorrect at shoulder". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/ranger-by-virgo.webp`.
 
 Then a large picture of the fighter: "I sent". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/fighter-by-virgo.webp`. He is about 5 heads tall there, the other two about 3; open question to Virgo.
+
+"Yes, chibi, build them": the fighter keeps the shared chibi head and legs, and all three are built in Blender in the almost level view Virgo painted (27 December 2026).
+
+While it was being built Virgo pasted advice on keeping equipment locked to 2.5D animation (slots and skins, draw-order keys, weighted cloth, foreshortening, weapon tilt, second hand on the weapon, socket data per frame). Applied for the one painted direction; smear frames and further directions are open.

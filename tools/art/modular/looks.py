@@ -103,8 +103,9 @@ def his(who, shape, *holes, dark=None):
     im = Image.open(path).convert("RGB")
     x0, y0, x1, y1 = (int(f(q[i] for q in shape)) + d for f, i, d in ((min, 0, -4), (min, 1, -4), (max, 0, 5), (max, 1, 5)))
     a = np.asarray(im.crop((x0, y0, x1, y1))).astype(float)
-    paper = Image.fromarray(np.pad(((a.min(-1) > 205) & (np.ptp(a, axis=-1) < 32)).astype(np.uint8) * 255, 1, constant_values=255))
+    paper = Image.fromarray(np.pad(((a.min(-1) > 205) & (np.ptp(a, axis=-1) < 32)).astype(np.uint8) * 255, 1, constant_values=255)).copy()  # a copy: the fill cannot write into the array
     ImageDraw.floodfill(paper, (0, 0), 128)
+    assert paper.getpixel((0, 0)) == 128
     paper = Image.fromarray((np.asarray(paper) == 128).astype(np.uint8) * 255)
     near = np.asarray(paper.filter(ImageFilter.MaxFilter(7)))[1:-1, 1:-1] > 0
     paper = np.asarray(paper)[1:-1, 1:-1] > 0

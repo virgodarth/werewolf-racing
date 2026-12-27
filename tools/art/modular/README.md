@@ -7,7 +7,9 @@ Virgo's assembly picture (`V002-assembly.webp`) as working parts: one skeleton, 
 | `parts.py` | cuts the two painted bodies into six whole pieces each (head, torso, arms, legs), and the woman's hair; `build()` swaps a piece with the other body's |
 | `slots.py` | puts hair, eyes, brows, mouth, forehead sigil and the 12 slots on either body, cut from the large equipped figure, never enlarged |
 | `board.py` | draws the board with the four steps |
-| `export.py`, `project.py` | every layer as a picture, and the Blender project made of them: 61 bones, 16 sockets, handles to pull, switches, 12 movements, a page with all parts |
+| `painted.py`, `looks.py` | his large paintings off their background, and the three characters put together as still pictures |
+| `cast.py`, `project.py` | **the current project (27 December 2026):** the three characters as bendable parts, and the Blender project made of them: 64 bones, 16 sockets, switches, 12 movements, `sockets.json` |
+| `export.py` | the layers of the first project, from the small paintings. `project.py` no longer reads them |
 | `bodies.py` | the body design: width profiles that set woman and man apart; `slots.choose("painted")` gives his bodies as they are |
 | `moves.py`, `score.py` | the scorecard: eleven steps, each with a number, a pass mark and a picture, and the sheet where Virgo scores |
 | `guide35.py`, `checklist.py` | the paint checklist for Virgo: 27 pictures, each with a design picture, a guide at 35 degrees and a text |
@@ -19,11 +21,13 @@ SHEETS=docs/discovery/werewolf-chase/wi-20261225-03/reference/sheets
 OUT=docs/delivery/WI-20261226-01/modular
 .venv-art/bin/python tools/art/modular/paint.py $SHEETS/V002-assembly.webp art/work/modular
 .venv-art/bin/python tools/art/modular/board.py $SHEETS art/work/modular $OUT/modular-system.png
-.venv-art/bin/python tools/art/modular/export.py $SHEETS art/work/modular art/work/modular/layers
-/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/modular/project.py -- art/work/modular/layers $OUT/masoi_character.blend
+FROM=docs/delivery/WI-20261226-01/paint/from-virgo/V002_Aura_Seer
+.venv-art/bin/python tools/art/modular/looks.py $FROM first-look.png
+.venv-art/bin/python tools/art/modular/cast.py $FROM art/work/modular/cast
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/modular/project.py -- art/work/modular/cast $OUT/masoi_character.blend
 ```
 
-The scorecard, after the project is built:
+The scorecard measured the first project. `moves.py` and `score.py` do not know the new parts yet:
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b $OUT/masoi_character.blend -P tools/art/modular/moves.py -- art/work/modular/moves.json
@@ -32,7 +36,9 @@ The scorecard, after the project is built:
 
 A step is done with 80 or more measured and 4 or 5 of 5 from Virgo. The numbers can only fail a step. The pass marks are Claude's proposal. Look at every picture as well: on 2026-12-26 a round measured 100 for sharpness while the ink lines had vanished.
 
-In Blender: click a skeleton (`female_rig` or `male_rig`), open Object Properties > Custom Properties, and tick a slot on or off. `Eyes`, `Brows` and `Mouth` have 12 shapes; the movements set them too. `Pull handles` on: hands, feet, body and eyes follow the round handles. In a flat picture a limb cannot twist: the twist bones keep a bent joint round. Press space to play; the markers show where idle, walk, run and cast begin.
+In Blender: click a skeleton (`seer_rig`, `ranger_rig` or `fighter_rig`), open Object Properties > Custom Properties, and change a slot. The two men share all clothes, weapons and the shield.
+
+`sockets.json` holds, for the game, the place and angle of all 16 sockets in every frame of every movement, the draw order, and when the weapon goes behind the head.
 
 Checks: `parts.py SHEETS --self-test`, `slots.py SHEETS FACE --self-test`, `project.py -- LAYERS --self-test`.
 
