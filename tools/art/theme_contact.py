@@ -4,7 +4,12 @@
 Usage:
   theme_contact.py <set dir> --out <sheet.png> [--normal public/art/sprites] [--sheets art/concept-sheets]
   theme_contact.py --theme newyear <set dir> --out <sheet.png>
+  theme_contact.py --theme <id> [<set dir>] [--out <sheet.png>]
   theme_contact.py --self-test
+
+--theme takes any id with an art/themes/<id>/gates.md (WI-20261227-02). A theme after Christmas and New Year shows Normal's
+idle beside its own idle, run, victory, defeat and, where there is one, celebrate; no concept sheets. With --theme the set
+dir defaults to public/art/themes/<id> and the sheet to art/work/<id>-contact.png.
 
 --theme newyear (WI-20261223-02 FR-220): outfit roles are the 75 of art/themes/newyear/extras.md, shown beside
 their sheet in art/concept-sheets-newyear/; every other role is a kit role, listed with its four part ids.
@@ -19,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -32,12 +38,17 @@ import theme_gates  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 CELL, BIG, LABEL, ROW = 128, 256, 240, 288
 ROW_NY = 16 + 4 * CELL + 16  # New Year rows: idle, run, victory and celebrate (FR-286)
+ROW_ADDED = 16 + 5 * CELL + 16  # any later theme: all five clips
 SHEET_W = 384  # concept sheets are 3:2, shown 384 x 256
 BG, FG, PANEL = (88, 104, 132, 255), (245, 245, 245, 255), (70, 84, 108, 255)
 
 
 def cell0(strip: Path, size: int) -> Image.Image:
     return Image.open(strip).convert("RGBA").crop((0, 0, CELL, CELL)).resize((size, size), Image.Resampling.NEAREST)
+
+
+def strip_of(f: Path, anim: str) -> Path | None:
+    return next((p for e in ("png", "webp") if (p := f / f"{anim}.{e}").is_file()), None)
 
 
 def rig_scale(folder: Path) -> float:
@@ -80,14 +91,15 @@ def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str],
     roles = theme_gates.folders(sets)
     if not roles:
         raise ValueError(f"no role folders in {sets}")
-    ny = kind_other == "kit"
-    row_h = ROW_NY if ny else ROW
-    width = LABEL + 2 * BIG + 8 * CELL + SHEET_W + 5 * 8
+    ny, added = kind_other == "kit", kind_other == "theme"
+    clips = ("idle", "run", "victory", "celebrate") if ny else theme_gates.CLIPS5 if added else ("idle", "run")
+    row_h = ROW_NY if ny else ROW_ADDED if added else ROW
+    width = LABEL + 2 * BIG + 8 * CELL + (0 if added else SHEET_W) + 5 * 8
     im = Image.new("RGBA", (width, 32 + row_h * len(roles) + 24 * (len(roles) + 2)), BG)
     d = ImageDraw.Draw(im)
     x0 = [8, LABEL + 8, LABEL + BIG + 16, LABEL + 2 * BIG + 24, LABEL + 2 * BIG + 8 * CELL + 32]
-    strips = "theme idle, run, victory, celebrate 2x" if ny else "theme idle and run 2x"
-    for x, h in zip(x0, ("role", "normal idle 4x", "theme idle 4x", strips, "concept sheet")):
+    strips = f"theme {', '.join(clips)} 2x" if ny or added else "theme idle and run 2x"
+    for x, h in zip(x0, ("role", "normal idle 4x", "theme idle 4x", strips, *(() if added else ("concept sheet",)))):
         d.text((x, 10), h, fill=FG)
     notes = []
     for n, f in enumerate(roles):
@@ -101,13 +113,15 @@ def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str],
         d.multiline_text((x0[0], y + 12), "\n".join(label), fill=FG, spacing=6)
         if (normal / f.name / "idle.png").is_file():
             im.alpha_composite(cell0(normal / f.name / "idle.png", BIG), (x0[1], y + 16))
-        im.alpha_composite(cell0(f / "idle.png", BIG), (x0[2], y + 16))
-        for k, anim in enumerate(("idle", "run", "victory", "celebrate") if ny else ("idle", "run")):
-            strip = next((f / f"{anim}.{e}" for e in ("png", "webp") if (f / f"{anim}.{e}").is_file()), None)
+        im.alpha_composite(cell0(strip_of(f, "idle") or f / "idle.png", BIG), (x0[2], y + 16))
+        for k, anim in enumerate(clips):
+            strip = strip_of(f, anim)
             if strip is not None:
                 im.alpha_composite(Image.open(strip).convert("RGBA"), (x0[3], y + 16 + k * CELL))
             elif anim == "celebrate":
                 d.text((x0[3] + 8, y + 16 + k * CELL + 56), "no celebrate clip: the podium plays victory", fill=FG)
+            elif added:
+                d.text((x0[3] + 8, y + 16 + k * CELL + 56), f"{anim} strip missing", fill=FG)
         sheet = sheets / f.name / "sheet.webp"
         if kind == "outfit" and sheet.is_file():
             sh = Image.open(sheet).convert("RGBA")
@@ -115,7 +129,8 @@ def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str],
             im.alpha_composite(sh, (x0[4], y + 16))
     y = 32 + row_h * len(roles) + 8
     d.text((8, y), "Rig scale below 1.00: " + (", ".join(notes) or "none"), fill=FG)
-    d.text((8, y + 24), "Code-drawn, no image model. Concept sheets are design references, never loaded by the game.", fill=FG)
+    if not added:
+        d.text((8, y + 24), "Code-drawn, no image model. Concept sheets are design references, never loaded by the game.", fill=FG)
     out.parent.mkdir(parents=True, exist_ok=True)
     im.convert("RGB").save(out)
     return notes
@@ -124,6 +139,7 @@ def build(sets: Path, out: Path, normal: Path, sheets: Path, outfits: list[str],
 def self_test() -> int:
     import check_sprites as cs
 
+    global REPO
     ok = True
 
     def t(name, cond):
@@ -184,6 +200,29 @@ def self_test() -> int:
         x3, y46 = LABEL + 2 * BIG + 24, 32 + ROW_NY  # V046 is the second row
         t("the celebrate strip is drawn beside victory, in the fourth strip row", im.getpixel((x3 + 60, y46 + 16 + 3 * CELL + 80))
           == (30, 200, 60))
+        # any other theme (WI-20261227-02 AC-FE-06): WebP only, as it ships; V046 has a celebrate clip, V001 none
+        for rid in ("V001", "V046"):
+            for png in (r / "sets" / rid).glob("*.png"):
+                png.unlink()
+        for k, anim in enumerate(theme_gates.CLIPS5):
+            block = Image.new("RGBA", (8 * CELL, CELL), (0, 0, 0, 0))
+            block.paste((40 * k + 20, 200, 60, 255), (40, 40, 90, 119))
+            block.save(r / "sets" / "V046" / f"{anim}.webp", lossless=True)
+        build(r / "sets", r / "new.png", r / "normal", r / "none", [], kind_other="theme")
+        im = Image.open(r / "new.png").convert("RGB")
+        y46 = 32 + ROW_ADDED
+        t("a new theme shows idle, run, victory, defeat and celebrate, top to bottom, with Normal's idle beside them",
+          im.size == (LABEL + 2 * BIG + 8 * CELL + 40, 32 + 2 * ROW_ADDED + 24 * 4)
+          and [im.getpixel((x3 + 60, y46 + 16 + k * CELL + 80)) for k in range(5)] == [(40 * k + 20, 200, 60) for k in range(5)]
+          and im.crop((LABEL + 8, y46 + 16, LABEL + 8 + BIG, y46 + 16 + BIG)).getcolors(1) is None)
+        t("a new theme without a celebrate clip says so", im.crop((x3, 32 + 16 + 4 * CELL, x3 + 300, 32 + 16 + 5 * CELL)).getcolors(1) is None)
+        repo, REPO = REPO, r / "repo"
+        shutil.copytree(r / "sets", REPO / "public/art/themes/made")
+        (REPO / "art/themes/made").mkdir(parents=True)
+        t("an id with no gates.md is refused", main(["--theme", "made"]) == 2)
+        (REPO / "art/themes/made/gates.md").write_text("")
+        t("--theme <new id> alone writes art/work/<id>-contact.png", main(["--theme", "made"]) == 0 and (REPO / "art/work/made-contact.png").is_file())
+        REPO = repo
         try:
             build(r / "empty", r / "x.png", r / "normal", r / "sheets", [])
             t("refuses an empty set dir", False)
@@ -197,19 +236,27 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sets", nargs="?", type=Path)
     ap.add_argument("--out", type=Path)
-    ap.add_argument("--normal", type=Path, default=REPO / "public/art/sprites")
+    ap.add_argument("--normal", type=Path, default=theme_gates.NORMAL)
     ap.add_argument("--sheets", type=Path)
-    ap.add_argument("--theme", choices=("christmas", "newyear"), default="christmas")
+    ap.add_argument("--theme", help="any id with an art/themes/<id>/gates.md (default: christmas)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    if a.theme:
+        gates = REPO / "art/themes" / a.theme / "gates.md"
+        if not gates.is_file():
+            print(f"error: --theme {a.theme}: no {gates}", file=sys.stderr)
+            return 2
+        a.sets, a.out = a.sets or REPO / "public/art/themes" / a.theme, a.out or REPO / "art/work" / f"{a.theme}-contact.png"
     if not (a.sets and a.out):
         ap.print_usage(sys.stderr)
         return 2
     try:
         if a.theme == "newyear":
             notes = build(a.sets, a.out, a.normal, a.sheets or theme_gates.NY_SHEETS, theme_gates.ny_lists()["outfits"], "kit")
+        elif a.theme not in (None, "christmas"):
+            notes = build(a.sets, a.out, a.normal, a.normal, [], "theme")
         else:
             notes = build(a.sets, a.out, a.normal, a.sheets or REPO / "art/concept-sheets", theme_gates.role_lists()["outfits"])
     except (ValueError, OSError) as e:
