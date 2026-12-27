@@ -122,6 +122,11 @@ if (OUT / "hands.json").exists():
     for who, pose, side, v, own in json.loads((OUT / "hands.json").read_text()):
         judge("Hand sheet", f"{who}, {pose}, {side}", f"{v:.0f} %", v >= 99, f"his own back and palm view of this hand agree {own:.0f} %" if own and side != "thumb side" else "")
 
+# 5. the moved shoulder beside his sheet of it
+if (OUT / "shoulders.json").exists():
+    for what, (arm, shirt, painting) in json.loads((OUT / "shoulders.json").read_text()).items():
+        judge("Shoulder", f"{what}: outline of arm and armpit", f"{arm:.0f} %", arm >= 99, f"his painting is laid on this skin with an error of {100 - painting:.1f} %; partly because his arms are longer and stronger here than in the turnaround")
+
 OUT.mkdir(parents=True, exist_ok=True)
 page.save(OUT / "audit-his-and-3d.png"), wrong.save(OUT / "audit-differences.png")
 fitted, plain = ([numbers[w, v, p][0] for w in WHO for v in VIEWS] for p in (False, True))

@@ -1,5 +1,5 @@
 """Virgo's standard skeleton (standard_skeleton.csv, standard_sockets.csv) in the two 3D base bodies of model3d.py, with 14 limbs to exchange. No equipment.
-Usage: Blender -b --factory-startup -P bodies3d.py -- MODEL OUT.blend PICTURES [FIT folder of fit3d.py]
+Usage: Blender -b --factory-startup -P bodies3d.py -- MODEL OUT.blend PICTURES [FIT folder of fit3d.py or "-" [POSES folder of pose3d.py]]
 Both bodies stand on the same bones. A limb of the other body is a shape key: the skin itself changes, so no gap can open."""
 import csv
 import json
@@ -12,8 +12,11 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector as V
 
 MODEL, OUT, PICTURES, *FIT = map(Path, sys.argv[sys.argv.index("--") + 1:])
+POSED, FIT = FIT[1:], [f for f in FIT[:1] if str(f) != "-"]
 VIEWS = ["front", "front-right", "right", "back-right", "back", "back-left", "left", "front-left"]
 FITS = {(w, v): np.load(FIT[0] / f"{w}-{v}.npz") for w in ("woman", "man") for v in VIEWS} if FIT else {}
+MOVES = {(w, p, v): np.load(POSED[0] / f"{w}-{p}-{v}.npz") for w in ("woman", "man") for p in ("up", "back") for v in ("front", "back")} if POSED else {}  # his paintings of a raised arm and of one swung back
+MOVE_TONE = np.load(POSED[0] / "poses.npz") if POSED else {}
 INFO, DATA = json.loads((MODEL / "bodies.json").read_text()), np.load(MODEL / "bodies.npz")
 U, HERE = INFO["unit"], Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -173,7 +176,36 @@ def skeleton(who, where):
 
 
 # --- which bones move a point, and to which limb it belongs
-def weights(part, p, t):
+def armpit(who, p, s):
+    """The bare skin inside an armhole swells towards the raised arm, so that it runs into it without a gap (shoulder-movement.webp)."""
+    k = 1 if s == "l" else -1
+    hole = smooth(0, 8, -DATA[f"{who}|torso|cloth"]) * (p[:, 0] * k > .1)
+    high = np.clip((p[:, 2] - face(0, 174, 0).z) / (25 * U), 0, 1)
+    # and the shirt's edge opens a little to the front and the back, or the thick of the arm would cover it
+    edge = np.exp(-(DATA[f"{who}|torso|cloth"] / 5) ** 2) * smooth(21.5 * U, 24.5 * U, p[:, 0] * k) * smooth(face(0, 172, 0).z, face(0, 160, 0).z, p[:, 2]) * smooth(.01, .05, abs(p[:, 1] - face(0, 0, 53).y))
+    return p + (hole * high * 8.5 * U)[:, None] * np.array([k, 0, .25]) + (edge * np.sign(p[:, 1] - face(0, 0, 53).y) * (4 if who == "man" else 2) * U)[:, None] * np.array([0, 1, 0])
+
+
+# how far an arm is lifted (0 hanging, 1 up) and swung back, from the bone itself: true in every pose, however it was made
+def lifted(owner, path, rig, s, low, high, back=False):
+    d = owner.driver_add(path).driver
+
+    def read(name, bone, end, axis):
+        v = d.variables.new()
+        v.name = name
+        v.targets[0].id, v.targets[0].data_path = rig, f'pose.bones["{bone}"].{end}[{axis}]'
+    long = (BONES[f"upperarm_{s}"][1] - BONES[f"upperarm_{s}"][0]).length
+    if back:  # against the line from shoulder to shoulder, so a turned chest does not count
+        for n, bone, end in (("a", f"upperarm_{s}", "tail"), ("b", f"upperarm_{s}", "head"), ("l", "upperarm_l", "head"), ("r", "upperarm_r", "head")):
+            read(f"{n}x", bone, end, 0), read(f"{n}y", bone, end, 1)
+        much = f"((ay - by) * (lx - rx) - (ax - bx) * (ly - ry)) / sqrt((lx - rx) ** 2 + (ly - ry) ** 2) / {long:.4f}"
+    else:
+        read("a", f"upperarm_{s}", "tail", 2), read("b", f"upperarm_{s}", "head", 2)
+        much = f"(a - b) / {long:.4f}"
+    d.expression = f"min(1, max(0, ({much} - {low}) / {high - low:.3f}))"
+
+
+def weights(who, part, p, t):
     kind, s = part.split("_")[0], part[-1]
     line = lambda *names: [np.array(at(n, s)) for n in names]
     one = np.ones(len(p))
@@ -294,9 +326,49 @@ def blend(N, L, a, b, much):
     return mix.outputs[2]
 
 
-def material(who, kind, rig):
+def painted_move(N, L, last, who, rig, sides):
+    """His painting of the moved shoulder over the plain skin: front or back view, whichever a point looks at; only while that arm is raised or swung back."""
+    for move in ("up", "back") if MOVES else ():
+        colours, much = [], []
+        for view in ("front", "back"):
+            look, cut, tex, tint = (N.new(f"ShaderNode{k}") for k in ("Attribute", "SeparateXYZ", "TexImage", "Mix"))
+            key = f"move {who} {move} {view}"
+            if key not in PICTURE:
+                PICTURE[key] = bpy.data.images.load(str((POSED[0] / f"{who}-{move}-{view}.png").resolve()))
+                PICTURE[key].pack()
+            look.attribute_name, tex.image, tex.extension = f"{move} {view}", PICTURE[key], "EXTEND"
+            tint.data_type, tint.blend_type, tint.inputs[0].default_value = "RGBA", "MULTIPLY", 1  # in the skin tone of his turnaround
+            tint.inputs[7].default_value = (*(linear(a) / linear(b) for a, b in zip(INFO["tone"][who], MOVE_TONE[f"{who}|{move}|{view}|tone"])), 1)
+            L.new(look.outputs["Vector"], cut.inputs[0]), L.new(look.outputs["Vector"], tex.inputs[0]), L.new(tex.outputs["Color"], tint.inputs[6])
+            colours.append(tint.outputs[2]), much.append(cut.outputs[2])
+        front, more, near, on = (N.new("ShaderNodeMath") for _ in range(4))
+        front.operation, more.operation, near.operation, on.operation = "SUBTRACT", "MAXIMUM", "MULTIPLY", "MULTIPLY"
+        for a in (front, more):
+            L.new(much[0], a.inputs[0]), L.new(much[1], a.inputs[1])
+        near.inputs[1].default_value, near.use_clamp = 3, True
+        L.new(more.outputs[0], near.inputs[0]), L.new(near.outputs[0], on.inputs[0])
+        half = N.new("ShaderNodeMath")
+        half.operation, half.use_clamp = "MULTIPLY_ADD", True
+        half.inputs[1].default_value, half.inputs[2].default_value = 8, .5
+        L.new(front.outputs[0], half.inputs[0])
+        values = []
+        for s in sides:
+            v = N.new("ShaderNodeValue")
+            lifted(v.outputs[0], "default_value", rig, s, *((.12, .22) if move == "up" else (.30, .38)), back=move == "back")
+            values.append(v.outputs[0])
+        if len(sides) == 2:  # the trunk: which of the two arms a point belongs to
+            side, pick = N.new("ShaderNodeAttribute"), N.new("ShaderNodeMix")
+            side.attribute_name = "left"
+            L.new(side.outputs["Fac"], pick.inputs[0]), L.new(values[0], pick.inputs[2]), L.new(values[1], pick.inputs[3])
+            values = [pick.outputs[0]]
+        L.new(values[0], on.inputs[1])
+        last = blend(N, L, last, blend(N, L, colours[1], colours[0], half.outputs[0]), on.outputs[0])
+    return last
+
+
+def material(who, kind, rig, part=""):
     """His front, side and back view on one skin; the vertex colour says which of them a point looks at."""
-    key = f"{who} {kind} on {rig.name}"
+    key = f"{who} {part if kind == 'arm' else kind} on {rig.name}"
     if key in MATERIAL:
         return MATERIAL[key]
     m = MATERIAL[key] = bpy.data.materials.new(key)
@@ -339,8 +411,8 @@ def material(who, kind, rig):
         tone.outputs[0].default_value, own.attribute_name = (*map(linear, INFO["tone"][who]), 1), "touch"
         split_ = N.new("ShaderNodeSeparateColor")
         L.new(own.outputs["Color"], split_.inputs[0])
-        skin_ = blend(N, L, skin_.outputs[0], tone.outputs[0], split_.outputs[2]).node
-        total = blend(N, L, blend(N, L, skin_.outputs[2], total.outputs[0], on.outputs[0]), seam_.outputs[0], seam_.outputs[1]).node
+        skin_ = painted_move(N, L, blend(N, L, skin_.outputs[0], tone.outputs[0], split_.outputs[2]), who, rig, "rl")
+        total = blend(N, L, blend(N, L, skin_, total.outputs[0], on.outputs[0]), seam_.outputs[0], seam_.outputs[1]).node
     touch, parts = N.new("ShaderNodeAttribute"), N.new("ShaderNodeSeparateColor")  # warm finger tips and toes, and the lines between them
     touch.attribute_name = "touch"
     L.new(touch.outputs["Color"], parts.inputs[0])
@@ -351,6 +423,8 @@ def material(who, kind, rig):
         L.new(parts.outputs[1 - i], mix.inputs[0]), L.new(last, mix.inputs[6])
         mix.inputs[7].default_value = (*map(linear, tone), 1)
         last = mix.outputs[2]
+    if kind == "arm":
+        last = painted_move(N, L, last, who, rig, part[-1])
     if kind == "hand":
         tone = N.new("ShaderNodeRGB")
         tone.outputs[0].default_value = (*map(linear, INFO["tone"][who]), 1)
@@ -408,7 +482,7 @@ def flesh(rig, wearer, who, part, where):
     p, f = get(who, part, "p"), get(who, part, "f")
     me = bpy.data.meshes.new(f"{wearer} {part}" + ("" if who == wearer else f" of the {who}"))
     me.from_pydata(p.tolist(), [], [q[:3] if q[2] == q[3] else q for q in f.tolist()])
-    me.materials.append(material(who, part.split("_")[0], rig)), me.materials.append(ink(rig, who))
+    me.materials.append(material(who, part.split("_")[0], rig, part)), me.materials.append(ink(rig, who))
     me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
     corner = np.array([l.vertex_index for l in me.loops])
     for view in ("front", "side", "back"):
@@ -419,11 +493,23 @@ def flesh(rig, wearer, who, part, where):
     touch.data.foreach_set("color", np.stack([get(who, part, "line"), get(who, part, "warm"), get(who, part, "plain"), 0 * p[:, 0] + 1], 1).astype(np.float32).ravel())
     for view in VIEWS if FITS else []:
         me.attributes.new(f"look {view}", "FLOAT_COLOR", "POINT").data.foreach_set("color", FITS[who, view][f"{who}|{view}|{who} {part}|look"].astype(np.float32).ravel())
+    if MOVES and part.startswith(("torso", "arm")):  # where each point lies in his paintings of the moved shoulder; the right side mirrors the left
+        twin = np.arange(len(p))
+        if part == "torso":
+            left, right = np.nonzero(p[:, 0] >= 0)[0], np.nonzero(p[:, 0] < 0)[0]
+            for q in np.array_split(right, 40):
+                twin[q] = left[(((p[q] * (-1, 1, 1))[:, None] - p[left][None]) ** 2).sum(-1).argmin(1)]
+            me.attributes.new("left", "FLOAT", "POINT").data.foreach_set("value", (p[:, 0] >= 0).astype(np.float32))
+        for (w_, move, view), got in MOVES.items():
+            if w_ == who:
+                q = got["torso" if part == "torso" else "arm_l"][twin].copy()
+                q[:, 2] = np.clip((q[:, 2] - .5) / .42, 0, 1) * (1 if part == "torso" else 1 - smooth(*((.36, .50) if move == "up" else (.62, .84)), get(who, part, "t")))  # a raised forearm twists, there his lines would slide; and not where he saw the skin only from the side: it would be stretched
+                me.attributes.new(f"{move} {view}", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", q.astype(np.float32).ravel())
     if part == "torso":
         me.attributes.new("cloth", "FLOAT", "POINT").data.foreach_set("value", (.5 + get(who, part, "cloth") / 16).astype(np.float32))
     o = bpy.data.objects.new(me.name, me)
     where.objects.link(o)
-    W, limbs = weights(part, p, get(who, part, "t"))
+    W, limbs = weights(who, part, p, get(who, part, "t"))
     total = sum(W.values())
     assert abs(total - 1).max() < 1e-6 and min(k.min() for k in W.values()) > -1e-9, (part, "weights do not add up")
     for b, k in W.items():
@@ -450,6 +536,12 @@ def flesh(rig, wearer, who, part, where):
             key = o.shape_key_add(name=f"{limb} of the other")
             key.data.foreach_set("co", (p + (other - p) * k[:, None]).astype(np.float32).ravel())
             driver(key, "value", rig, limb, "v")
+    if part == "torso":
+        o.shape_key_add(name="own")
+        for s_ in "rl":
+            key = o.shape_key_add(name=f"armpit {s_}")
+            key.data.foreach_set("co", armpit(who, p, s_).astype(np.float32).ravel())
+            lifted(key, "value", rig, s_, -.55, .35)
     if FITS:  # the small correction for each direction he drew
         if not o.data.shape_keys:
             o.shape_key_add(name="own")
@@ -463,16 +555,26 @@ def flesh(rig, wearer, who, part, where):
     line.thickness, line.offset, line.use_flip_normals, line.use_rim, line.material_offset = INFO["line"] * U, 1, True, False, 1
     line.vertex_group = "ink line"
     if part.startswith(("arm", "hand")):  # in the directions he drew as thick as in his drawing, in poses finer towards the fingers, as on his hand sheet
-        thin = o.modifiers.new("fine ink line", "SOLIDIFY")
-        for k in ("thickness", "offset", "use_flip_normals", "use_rim", "material_offset"):
-            setattr(thin, k, getattr(line, k))
-        g = o.vertex_groups.new(name="fine ink line")
-        for i, k in enumerate(get(who, part, "thin").tolist()):
-            g.add([i], k, "REPLACE")
-        thin.vertex_group = "fine ink line"
-        for m, words in ((line, "v != 0"), (thin, "v == 0")):
+        for path in ("show_viewport", "show_render"):
+            driver(line, path, rig, "View", "v != 0")
+        for name, what in (("fine ink line", "thin"), ("raised ink line", "raised")) if part.startswith("arm") else (("fine ink line", "thin"),):
+            thin = o.modifiers.new(name, "SOLIDIFY")  # an arm lifted above level shows its underside: there the line runs on up to the armpit
+            for k in ("thickness", "offset", "use_flip_normals", "use_rim", "material_offset"):
+                setattr(thin, k, getattr(line, k))
+            g = o.vertex_groups.new(name=name)
+            for i, k in enumerate(get(who, part, what).tolist()):
+                g.add([i], k, "REPLACE")
+            thin.vertex_group = name
             for path in ("show_viewport", "show_render"):
-                driver(m, path, rig, "View", words)
+                if part.startswith("hand"):
+                    driver(thin, path, rig, "View", "v == 0")
+                    continue
+                lifted(thin, path, rig, part[-1], -.1, 0)
+                d = thin.id_data.animation_data.drivers.find(f'modifiers["{name}"].{path}').driver
+                v = d.variables.new()
+                v.name = "v"
+                v.targets[0].id, v.targets[0].data_path = rig, '["View"]'
+                d.expression = f"v == 0 and {d.expression} {'>=' if what == 'raised' else '<'} .5"
     return o
 
 

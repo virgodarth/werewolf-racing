@@ -134,7 +134,7 @@ def build(who):
     p, f, t = stack([(r, w, -w, b, s) for r, w, b, s in q["torso"]], 130, 2.25, seg=112)
     bx, br, much, wx, wr = q["bust"]
     p[:, 1] += (p[:, 1] > 62) * much * (np.exp(-((p[:, 0] - bx) / wx) ** 2) + np.exp(-((p[:, 0] + bx) / wx) ** 2)) * np.exp(-((p[:, 2] - br) / wr) ** 2)
-    parts["torso"] = {"p": p, "f": f, "t": t, "cloth": shirt(who, p), "plain": shape3d.smooth(ARMHOLE[who][0] - 4, ARMHOLE[who][0] - 2, np.abs(p[:, 0]))}
+    parts["torso"] = {"p": p, "f": f, "t": t, "cloth": shirt(who, p), "plain": np.maximum(shape3d.smooth(ARMHOLE[who][0] - 4, ARMHOLE[who][0] - 2, np.abs(p[:, 0])), (who == "man") * (1 - shape3d.smooth(50, 56, p[:, 1])))}
     for s, side in (("l", 1), ("r", -1)):
         new = {"shorts": stack(q["shorts"], 16, 2.2, (True, False)), "leg": stack(q["leg"], 72, 2.1)}
         arm = curve(q["arm"], 46)
@@ -189,9 +189,10 @@ def build(who):
             np.add.at(normal, f[:, k], n)
         t = made.get("t", np.zeros(len(p)))
         round_ = shape3d.smooth(-1, 4, np.abs(p[:, 0]) / tall - np.interp(p[:, 2] / tall, *zip(*[(r, x) for x, _, r, _, _ in BODY[who]["arm"]])))
-        ink = {"arm": (1 - shape3d.smooth(.955, .985, t)) * np.maximum(round_, .7 + .3 * shape3d.smooth(158, 170, p[:, 2] / tall)), "leg": 1 - shape3d.smooth(352, 356, p[:, 2] / tall), "torso": shape3d.smooth(*((131, 134) if who == "woman" else (127.8, 129.6)), p[:, 2])}.get(kind, np.ones(len(p)))
+        ink = {"arm": (1 - shape3d.smooth(.955, .985, t)) * np.maximum(round_, shape3d.smooth(157, 167, p[:, 2] / tall)), "leg": 1 - shape3d.smooth(352, 356, p[:, 2] / tall), "torso": shape3d.smooth(*((131, 134) if who == "woman" else (127.8, 129.6)), p[:, 2]) * (1 - shape3d.smooth(0, 3, -made.get("cloth", np.ones(len(p)))) * (np.abs(p[:, 0]) > 20) * (1 - shape3d.smooth(152, 160, p[:, 2])))}.get(kind, np.ones(len(p)))
         if kind == "arm":
-            made["thin"] = ink * (1 - .38 * shape3d.smooth(.78, .95, t))
+            fine = (1 - shape3d.smooth(.955, .985, t)) * (1 - .38 * shape3d.smooth(.78, .95, t))
+            made["thin"], made["raised"] = ink * (1 - .38 * shape3d.smooth(.78, .95, t)), fine * np.maximum(round_, shape3d.smooth(147, 155, p[:, 2] / tall))
         out[name] = {"line": np.zeros(len(p)), "warm": np.zeros(len(p)), "ink": ink} | made | {"f": f, "t": t, "n": normal / np.maximum(np.linalg.norm(normal, axis=1), 1e-9)[:, None]}
     return out
 
@@ -305,13 +306,19 @@ def paintings(who, parts):
             if q == "arm":
                 soft = np.ones_like(soft)
             if q == "head":
-                soft = np.maximum(1 - shape3d.smooth(48, 58, down), shape3d.smooth(112, 118, down)) * (who == "woman" or view == "back") + shape3d.smooth(112, 118, down) * (who == "man" and view != "back")
+                soft = np.maximum(soft, 1 - shape3d.smooth(48, 58, down)) * (who == "woman" or view == "back")  # his crown has a shine that would sit in the wrong place once the head turns; the neck stays as he painted it
             if soft.any():
                 was = got[f"{q}-{view}"].astype(float)
                 calm = np.asarray(Image.fromarray(was.astype(np.uint8)).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(5 * K))).astype(float)
                 if q == "arm":  # or his shading looks like a bruise once the arm turns
                     calm = calm * .35 + np.median(was[mine], 0) * .65
                 got[f"{q}-{view}"] = (was * (1 - soft[..., None]) + calm * soft[..., None]).astype(np.uint8)
+            if q == "head" and view != "side":  # the neck: his own pixels between chin and shirt, carried on to where the shirt covers it
+                rows = np.arange(round((124 + 8) * K), h * K)
+                neck = a[np.minimum(rows, round((133 + 8) * K))][:, np.clip(np.arange(w * K), round(90.5 * K), round(109.5 * K))]
+                if view == "front":  # his shadow under the chin as one tone: enlarged, its few pixels turn into blocks
+                    neck = np.broadcast_to(np.median(neck[:9 * K].reshape(-1, 3), 0), neck.shape)
+                got[f"{q}-{view}"][rows] = neck.clip(0, 255).astype(np.uint8)
             if q == "torso":  # the cloth by itself and the skin by itself; where one ends is told by `shirt`
                 away = lambda on, n: np.asarray(Image.fromarray((on * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(n))) > 0
                 calm = np.asarray(Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.MedianFilter(5))).astype(int)
@@ -325,7 +332,7 @@ def paintings(who, parts):
                 clear[yy, xx] = outside(np.stack([np.abs(xx / K - 100), yy / K - 8], 1), [*line, *[(-c, e) for c, e in line[::-1][1:]]]) > 5
                 clear &= (down > 172) | (x_ < ARMHOLE[who][0] - 5)  # his own pixels up to the lines of the edges, which the skin draws itself
                 for on in (down < hem - 1.6, down > hem + 1.6):
-                    cloth_ = on & clear & (olive_ < 50) & (calm.max(-1) < 180) & (down > 134) & ((down < 253) | (x_ > 7) & (down < 265)) & away(np.asarray(cloth) > 0, 25)
+                    cloth_ = on & clear & (olive_ < 50) & (calm.max(-1) < 180) & (down > 141) & ((down < 253) | (x_ > 7) & (down < 265)) & away(np.asarray(cloth) > 0, 25)
                     parts_.append(filled(a, cloth_))
                 below = shape3d.smooth(hem - .15, hem + .15, down)[..., None]
                 line_ = (np.clip(1.25 - np.abs(down - hem) / .8, 0, 1) * .92)[..., None]
@@ -391,6 +398,8 @@ if __name__ == "__main__":
             data |= {f"{who}|{name}|p": np.stack([p[:, 0] * U, (55 - p[:, 1]) * U, (SOLE - p[:, 2]) * U], 1), f"{who}|{name}|f": s["f"], f"{who}|{name}|t": s["t"], f"{who}|{name}|share": s["share"] if "share" in s else shares(name, s)}
             data |= {f"{who}|{name}|{k}": s.get(k, np.zeros(len(p))) for k in ("ink", "line", "warm", "cloth", "plain")}
             data[f"{who}|{name}|thin"] = s.get("thin", s["ink"])
+            if "raised" in s:
+                data[f"{who}|{name}|raised"] = s["raised"]
             data |= {f"{who}|{name}|W|{k}": v for k, v in s.get("W", {}).items()}
             for view, size in SIZE.items():
                 e = flat(round_the_cheek(p) if name == "head" and view == "front" else p, view) / size
