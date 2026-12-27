@@ -1,5 +1,5 @@
 """The audit of the two base bodies against Virgo's sheet and tables. Usage: python audit3d.py SHEET OUTLINES.npz SHOTS OUT
-It measures the finished pictures of Blender, not the numbers of the fitting. Pass marks: outline 99 % overlap, colour 95 % close."""
+It measures the finished pictures of Blender, not the numbers of the fitting. Pass marks: outline 99 % overlap for the body and for the hands alone, colour 95 % close."""
 import csv
 import json
 import sys
@@ -63,7 +63,14 @@ for j, who in enumerate(WHO):
             far = np.abs(a - b).max(-1)[both]
             colour = (far <= 32).mean() * 100
             judge("Outline", f"{who}, {view}: overlap with his drawing", f"{best * 100:.1f} %", best >= .99, f"his outline within 1 px for {line * 100:.0f} %; plain 3D body {0:.0f}")
-            judge("Colour", f"{who}, {view}: colours close to his", f"{colour:.0f} %", colour >= 95, f"mean difference {far.mean():.0f} of 255")
+            judge("Colour", f"{who}, {view}: his own colours sit in the right place", f"{colour:.0f} %", colour >= 95, "his drawing itself is laid on the body here, so this proves the place, not the painting")
+            if view not in ("right", "left"):  # the hands by themselves: in the whole body they hardly count
+                band = np.zeros_like(his)
+                band[238 * K:278 * K] = True
+                cols = np.nonzero(his[262 * K:264 * K].any(0) & his[272 * K:276 * K].any(0))[0]  # shorts and thighs
+                band[:, cols.min() - 4 * K:cols.max() + 4 * K] = False
+                a_, b_ = his & band, m & band
+                judge("Hands", f"{who}, {view}: overlap of the hands alone", f"{(a_ & b_).sum() / (a_ | b_).sum() * 100:.0f} %", (a_ & b_).sum() / (a_ | b_).sum() >= .99)
             page.paste(pic.resize((W * 2, H * 2)), (i * W * 2, 2 * j * H * 2)), page.paste(paper.convert("RGB").resize((W * 2, H * 2)), (i * W * 2, (2 * j + 1) * H * 2))
             draw.text((i * W * 2 + 8, 2 * j * H * 2 + 4), f"his {view}", (90, 70, 60), font), draw.text((i * W * 2 + 8, (2 * j + 1) * H * 2 + 4), f"3D {best * 100:.1f} %", (90, 70, 60), font)
             d = np.full((*his.shape, 3), 255, np.uint8)

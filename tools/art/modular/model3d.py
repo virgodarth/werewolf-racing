@@ -267,6 +267,13 @@ def paintings(who, parts):
                 was = got[f"{q}-{view}"].astype(float)
                 calm = np.asarray(Image.fromarray(was.astype(np.uint8)).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(5 * K))).astype(float)
                 got[f"{q}-{view}"] = (was * (1 - soft[..., None]) + calm * soft[..., None]).astype(np.uint8)
+            if q == "torso" and view == "front":  # the shadow of the chin belongs to the neck, not to the shirt
+                im_ = got[f"{q}-{view}"].astype(float)
+                flesh = im_[..., 0] - im_[..., 2] > 50
+                x_ = np.abs(np.arange(w * K)[None] / K - 100)
+                tone = np.median(im_[flesh & (down > 143) & (down < 150) & (x_ < 10)], 0)
+                k_ = (np.asarray(Image.fromarray((flesh * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))) / 255 * (1 - shape3d.smooth(138, 146, down)) * .85)[..., None]
+                got[f"{q}-{view}"] = (im_ * (1 - k_) + tone * k_).astype(np.uint8)
             if q == "shorts":  # the hem
                 hem = BODY[who]["shorts"][-1][0] * TALL[who]
                 got[f"{q}-{view}"][round((hem + 8 - 1.5) * K):] = (58, 34, 30)

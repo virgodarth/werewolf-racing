@@ -375,6 +375,9 @@ def flesh(rig, wearer, who, part, where):
     else:
         other = get(WHO[1 - WHO.index(who)], part, "p")
         assert abs(sum(limbs.values()) - 1).max() < 1e-6, part
+        if part.startswith("leg"):  # inside the shorts the thigh stays his own, or it would come through the cloth
+            hem = (INFO["sole"] - 268) * U
+            limbs = {q: k * (1 - smooth(hem - .05, hem + .005, p[:, 2])) for q, k in limbs.items()}
         o.shape_key_add(name="own")
         for limb, k in limbs.items():
             key = o.shape_key_add(name=f"{limb} of the other")

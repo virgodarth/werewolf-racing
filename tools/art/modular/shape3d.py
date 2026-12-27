@@ -211,7 +211,7 @@ def head(rows, step=1.5):
     skull, neck = field(p, True)
     low = smooth(58, 66, p[:, 1]) * (p[:, 2] > 108)
     jaw = (1 - smooth(.5, 1.7, np.abs(skull - neck - 1.2))) * low  # the line and the shadow under the chin
-    under = smooth(-.5, 1.5, skull - neck) * (p[:, 2] > 104) * (1 - .6 * smooth(122, 136, p[:, 2])) * .75
+    under = smooth(-.5, 1.5, skull - neck) * (p[:, 2] > 104) * (1 - smooth(120, 132, p[:, 2])) * .75
     inner = smooth(1, .5, np.hypot((p[:, 1] - 46) / 6.5, (p[:, 2] - 85) / 9.5)) * smooth(46, 48.5, np.abs(p[:, 0])) * smooth(43.5, 45, p[:, 1]) * .6
     return {"p": p, "f": f, "ink": 1 - smooth(133, 137, p[:, 2]), "line": jaw, "warm": np.maximum(inner, under)}
 
