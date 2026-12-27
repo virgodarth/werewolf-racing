@@ -148,60 +148,80 @@ describe('WI-20261222-01 tag rim contrast (AC-FE-08 b, NFR-85 b, FR-188)', () =>
   });
 });
 
-describe('WI-20261223-02 New Year code colours (AC-FE-50, NFR-134, A-778)', () => {
-  const ny = THEMES.find((t) => t.ornament)!;
-  const o = ny.ornament!;
-  /** Every colour the New Year code draws: the track, lane lines and specks, the ornaments, the burst and fireworks, the dusk. */
-  const CODE = [ny.colors.road, ny.colors.roadDark, ny.colors.speck, ny.colors.laneLine, o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, ...o.burst, o.dusk];
+/** WI-20261227-02 AC-FE-02: the rules hold for every theme with the data, so each is a function that names its faults. */
+describe('WI-20261223-02 ornament colours (AC-FE-50, NFR-134, A-778; WI-20261227-02 AC-FE-02)', () => {
+  const themes = THEMES.filter((t) => t.ornament);
+  const faults = (t: Theme): string[] => {
+    const o = t.ornament!;
+    /** Every colour the code of a theme with ornaments draws: the track, lane lines and specks, the ornaments, the burst and fireworks, the dusk. */
+    const code = [t.colors.road, t.colors.roadDark, t.colors.speck, t.colors.laneLine, o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, ...o.burst, o.dusk];
+    const text: [string, RGB, RGB][] = [
+      ['ivory on the plate', rgb(o.ivory), PLATE], // the greeting line
+      ['gold on the plate', rgb(o.gold), PLATE], // the gold ornament line beside plate text
+      ['white on the chip', WHITE, rgb(o.chip)], // FR-224: the greeting chips' white text on ornament.chip
+    ];
+    return [
+      ...code.filter((c) => Math.max(ratio(plate92(rgb(c)), rgb(c)), t.tagRim ? ratio(MUTED, rgb(c)) : 0) < 3).map((c) => `${c}: tag under 3:1`),
+      ...code.filter((c) => deltaE2000(c, '#FFD23F') < 10).map((c) => `${c}: close to #FFD23F`),
+      ...text.filter(([, a, b]) => ratio(a, b) < 4.5).map(([what]) => `${what}: under 4.5:1`),
+    ];
+  };
 
-  it('AC-FE-50: the 92% tag plate or the 1 px rim reaches 3:1 against every New Year code colour', () => {
-    for (const c of CODE) {
-      const g = rgb(c);
-      expect(Math.max(ratio(plate92(g), g), ratio(MUTED, g)), c).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it('AC-FE-50: UI text on its plate ≥ 4.5:1: white and the ivory greeting line on the plate, white on the lì xì red chip colour', () => {
+  it('AC-FE-50: for every theme with ornaments: tag plate or rim ≥ 3:1 on each code colour, none near #FFD23F, its texts ≥ 4.5:1', () => {
+    expect(themes.map((t) => t.id)).toContain('newyear');
+    for (const t of themes) expect(faults(t), t.id).toEqual([]);
     expect(ratio(WHITE, PLATE)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(rgb(o.ivory), PLATE)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(rgb(o.gold), PLATE)).toBeGreaterThanOrEqual(4.5); // the gold ornament line beside plate text
-    expect(ratio(WHITE, rgb(o.chip))).toBeGreaterThanOrEqual(4.5); // FR-224: the greeting chips' white text on ny.chip
   });
 
-  it('AC-FE-50: every New Year code colour is at least CIEDE2000 10 from #FFD23F', () => {
-    for (const c of CODE) expect(deltaE2000(c, '#FFD23F'), c).toBeGreaterThanOrEqual(10);
+  it('AC-FE-02: planted faults: a yellow track, a pale chip, a dark ivory and gold, a mid tone without the rim', () => {
+    const t = themes[0]!;
+    const orn = (o: Partial<NonNullable<Theme['ornament']>>): Theme => ({ ...t, ornament: { ...t.ornament!, ...o } });
+    expect(faults({ ...t, colors: { ...t.colors, road: '#FFD23F' } })).toEqual(['#FFD23F: close to #FFD23F']);
+    expect(faults(orn({ chip: '#F4F8FF' }))).toEqual(['white on the chip: under 4.5:1']);
+    expect(faults(orn({ ivory: '#241B5E', gold: '#241B5E' }))).toEqual(['ivory on the plate: under 4.5:1', 'gold on the plate: under 4.5:1']);
+    expect(faults({ ...orn({ red: '#3E4A66' }), tagRim: false })).toContain('#3E4A66: tag under 3:1');
   });
 });
 
-describe('WI-20261224-01 the night tint (AC-FE-03, NFR-169, §4f)', () => {
-  const ny = THEMES.find((t) => t.suite)!;
-  const o = ny.ornament!;
-  const s = ny.suite!;
-  const RIM = rgb(s.nightRim);
-  const navy = parseInt(s.night.slice(1), 16);
+describe('WI-20261224-01 the night tint (AC-FE-03, NFR-169, §4f; WI-20261227-02 AC-FE-02)', () => {
+  const themes = THEMES.filter((t) => t.ornament && t.suite);
   const num = (c: string) => parseInt(c.slice(1), 16);
   const steps = Array.from({ length: 21 }, (_, i) => i / 20);
-  const holds = (g: RGB, what: string) => expect(Math.max(ratio(plate92(g), g), ratio(RIM, g)), what).toBeGreaterThanOrEqual(3);
+  const track = (t: Theme, w: number): RGB[] => {
+    const k = nightTrack(t, w)!;
+    const lane = rgb(k.laneLine);
+    return [k.road, k.roadDark, k.speck, k.laneLine, k.dash, k.kerb].map(rgb).concat([over(lane, 0.65, rgb(k.road)), over(lane, 0.65, rgb(k.roadDark)), over(lane, 0.7, rgb(k.road))]);
+  };
+  const best = (g: RGB, rim: RGB) => Math.max(ratio(plate92(g), g), ratio(rim, g));
+  const faults = (t: Theme): string[] => {
+    const o = t.ornament!;
+    const s = t.suite!;
+    const rim = t.tagRim ? rgb(s.nightRim) : PLATE; // arena.css shows the rim under [data-rim] only
+    const code = [o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, s.lanternGlow, s.burstCore, ...s.bursts.flat(), ...s.mai, ...s.dao, ...s.cake, ...s.cloth];
+    return [
+      ...steps.flatMap((w) => track(t, w).filter((g) => best(g, rim) < 3).map((g) => `track at ${w}: ${g}`)),
+      // the colours of the props, petals, bursts and lanterns behind the tags, tinted at every step or not at all
+      ...code.flatMap((c) => steps.filter((w) => best(rgb(mix(num(c), num(s.night), FULL.scene * w)), rim) < 3).map((w) => `${c} at ${w}`)),
+      ...code.filter((c) => deltaE2000(c, '#FFD23F') < 10).map((c) => `${c}: close to #FFD23F`),
+    ];
+  };
 
-  it('the plate or the night rim holds 3:1 on every track colour at every 0.05 step, today`s rim does not', () => {
-    let old = 9;
-    for (const w of steps) {
-      const k = nightTrack(ny, w)!;
-      const lane = rgb(k.laneLine);
-      for (const g of [k.road, k.roadDark, k.speck, k.laneLine, k.dash, k.kerb].map(rgb).concat([over(lane, 0.65, rgb(k.road)), over(lane, 0.65, rgb(k.roadDark)), over(lane, 0.7, rgb(k.road))])) {
-        holds(g, `track at ${w}: ${g}`);
-        old = Math.min(old, Math.max(ratio(plate92(g), g), ratio(MUTED, g)));
-      }
-    }
-    expect(old).toBeLessThan(3);
+  it('for every theme with ornaments and a suite: the plate or the night rim holds 3:1 on every track and prop colour at every 0.05 step', () => {
+    expect(themes.map((t) => t.id)).toContain('newyear');
+    for (const t of themes) expect(faults(t), t.id).toEqual([]);
   });
 
-  it('and on the colours of the props, petals, bursts and lanterns behind the tags, tinted at every step or not at all', () => {
-    const code = [o.gold, o.goldDark, o.peach, o.red, o.ivory, o.outline, o.chip, s.lanternGlow, s.burstCore, ...s.bursts.flat(), ...s.mai, ...s.dao, ...s.cake, ...s.cloth];
-    for (const c of code) {
-      for (const w of steps) holds(rgb(mix(num(c), navy, FULL.scene * w)), `${c} at ${w}`);
-      expect(deltaE2000(c, '#FFD23F'), c).toBeGreaterThanOrEqual(10);
-    }
+  it("New Year's day rim would not hold it", () => {
+    const ny = themes.find((t) => t.id === 'newyear')!;
+    expect(Math.min(...steps.flatMap((w) => track(ny, w).map((g) => best(g, MUTED))))).toBeLessThan(3);
+  });
+
+  it('AC-FE-02: planted faults: a dark night rim, no rim at all, a yellow lantern glow', () => {
+    const t = themes[0]!;
+    const suite = (s: Partial<NonNullable<Theme['suite']>>): Theme => ({ ...t, suite: { ...t.suite!, ...s } });
+    expect(faults(suite({ nightRim: t.suite!.night })).some((f) => f.startsWith('track at'))).toBe(true);
+    expect(faults({ ...t, tagRim: false }).length).toBeGreaterThan(0);
+    expect(faults(suite({ lanternGlow: '#FFD23F' }))).toEqual(['#FFD23F: close to #FFD23F']);
   });
 
   it('arena.css takes the rim from the entry while the arena says night', () => {
