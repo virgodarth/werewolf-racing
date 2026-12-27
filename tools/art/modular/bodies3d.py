@@ -380,9 +380,9 @@ for i, (name, (yaw, pose)) in enumerate(POSES.items()):
                             k.interpolation = "CONSTANT"
 scene.frame_end = 12 * len(POSES)
 scene.frame_set(1)
+scene.render.resolution_x, scene.render.resolution_y, scene.render.filter_size = 1200, 1000, 1.2
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT.resolve()), compress=True)
 PICTURES.mkdir(parents=True, exist_ok=True)
-scene.render.resolution_x, scene.render.resolution_y, scene.render.filter_size = 1200, 1000, 1.2
 told = {}
 for i, name in enumerate(POSES):
     scene.frame_set(1 + 12 * i)
