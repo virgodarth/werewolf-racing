@@ -1,5 +1,15 @@
 # The modular character
 
+**One command for everything:** `role.py docs/delivery/WI-20261226-01/paint/from-virgo docs/delivery/WI-20261226-01/modular --video`. It runs every step, skips what did not change, measures, takes the check pictures and writes `checklist.html` (what to look at in each step, with Virgo's mark) and `rig-review.md` (the audit). Order of work for every role: stage 1 the standard skeleton, stage 2 the swappable limbs, and only then clothes, movements and more.
+
+## Rules of rig and movement (Virgo, 27 December 2026)
+
+- Never write an offset of a limb outside the sockets of the shared skeleton. All characters rest in the same skeleton; how one stands with a staff or a sword is a pose (`POSES`, `STANCE` in `cast.py`).
+- A change of limb or item keeps the time of the movement, the side it faces and the draw order.
+- Every movement can be interrupted: hit window off at once, hands free, then blend from the pose on screen (`rules` in `sockets.json`).
+- After every change: `role.py`, then look at the snapshots. Numbers alone do not see everything.
+
+
 Virgo's assembly picture (`V002-assembly.webp`) as working parts: one skeleton, swappable limbs, facial sockets, twelve equipment slots. All paint is his own.
 
 | File | What it does |
@@ -8,7 +18,8 @@ Virgo's assembly picture (`V002-assembly.webp`) as working parts: one skeleton, 
 | `slots.py` | puts hair, eyes, brows, mouth, forehead sigil and the 12 slots on either body, cut from the large equipped figure, never enlarged |
 | `board.py` | draws the board with the four steps |
 | `painted.py`, `looks.py` | his large paintings off their background, and the three characters put together as still pictures |
-| `cast.py`, `project.py` | **the current project (27 December 2026):** the three characters as bendable parts, and the Blender project made of them: 64 bones, 16 sockets, switches, 12 movements, `sockets.json` |
+| `role.py`, `runs.py`, `shots.py`, `rig_audit.py` | the one command; his painted running frames with 25 traced points; pictures; the audit of every movement in four states |
+| `cast.py`, `project.py` | **the current project (27 December 2026):** the three characters as bendable parts, and the Blender project made of them: 71 bones, 26 sockets, switches, 12 movements, `sockets.json` |
 | `export.py` | the layers of the first project, from the small paintings. `project.py` no longer reads them |
 | `bodies.py` | the body design: width profiles that set woman and man apart; `slots.choose("painted")` gives his bodies as they are |
 | `moves.py`, `score.py` | the scorecard: eleven steps, each with a number, a pass mark and a picture, and the sheet where Virgo scores |
@@ -38,7 +49,7 @@ A step is done with 80 or more measured and 4 or 5 of 5 from Virgo. The numbers 
 
 In Blender: click a skeleton (`seer_rig`, `ranger_rig` or `fighter_rig`), open Object Properties > Custom Properties, and change a slot. The two men share all clothes, weapons and the shield.
 
-`sockets.json` holds, for the game, the place and angle of all 16 sockets in every frame of every movement, the draw order, and when the weapon goes behind the head.
+`sockets.json` holds, for the game, the place and angle of all 26 sockets in every frame of every movement, the draw order, and when the weapon goes behind the head.
 
 Checks: `parts.py SHEETS --self-test`, `slots.py SHEETS FACE --self-test`, `project.py -- LAYERS --self-test`.
 

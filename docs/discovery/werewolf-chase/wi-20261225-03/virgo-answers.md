@@ -346,3 +346,12 @@ Then a large picture of the fighter: "I sent". Kept as `docs/delivery/WI-2026122
 "Yes, chibi, build them": the fighter keeps the shared chibi head and legs, and all three are built in Blender in the almost level view Virgo painted (27 December 2026).
 
 While it was being built Virgo pasted advice on keeping equipment locked to 2.5D animation (slots and skins, draw-order keys, weighted cloth, foreshortening, weapon tilt, second hand on the weapon, socket data per frame). Applied for the one painted direction; smear frames and further directions are open.
+
+### 27 December 2026: running frames, skeleton first, audit
+
+- Sheet with 8 painted running frames for each of the three: "all action move is incorrect, but at now, please fix the running action with exactly 8 running frames which I paint". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/run-cycles-by-virgo.webp`.
+- "dive deep learning and focus on hand and feed"; "remember at more points on skeleton"
+- "always take observable all step we discuss and update the checklist, so that we will use this flow for the others roles"
+- "you can create script to optimize your action"
+- "2 stages: the standard skeleton and swappable limbs are very important before extend and improve next"
+- A pasted audit order for rig, action and limb swap (findings with file and line, matrix of base, swapped, interrupted, flipped), three rules for rig and movement, and "Pair Code Review with a Snapshot Test". Done in `modular/rig-review.md`; the rules are in the README of `tools/art/modular`.

@@ -17,9 +17,9 @@ LAYERS = Path(LAYERS).resolve()
 DATA = json.loads((LAYERS / "layers.json").read_text())
 UNIT, GROUND, MIDDLE = 1166.0, 2400.0, 850.0  # px a unit; the ground line and the middle of the painted bodies
 SLOTS = ["head", "shoulders", "chest", "arms", "waist", "legs", "feet", "back", "neck", "main_hand", "off_hand", "belt"]
-SWITCHES = SLOTS + ["hair", "eyes", "brows", "mouth"]
+SWITCHES = SLOTS + ["hair", "eyes", "brows", "mouth", "frame"] + [f"limb_{n}" for n in ("head", "torso", "arm_r", "arm_l", "leg_r", "leg_l")]
 LABEL = {"head": "Hood", "shoulders": "Shoulders", "chest": "Chest", "arms": "Arms", "waist": "Waist belt", "legs": "Legs", "feet": "Boots", "back": "Cape", "neck": "Amulet", "main_hand": "Main hand", "off_hand": "Off-hand",
-         "belt": "Lantern", "hair": "Hair", "eyes": "Eyes", "brows": "Brows", "mouth": "Mouth"}
+         "belt": "Lantern", "hair": "Hair", "eyes": "Eyes", "brows": "Brows", "mouth": "Mouth", "frame": "Painted run frame", "limb_head": "Limb: head", "limb_torso": "Limb: torso", "limb_arm_r": "Limb: right arm", "limb_arm_l": "Limb: left arm", "limb_leg_r": "Limb: right leg", "limb_leg_l": "Limb: left leg"}
 BEHIND, TWO = "Weapon behind the head", "Two hands on the shaft"
 NAMES = {"seer": "AURA SEER", "ranger": "RANGER", "fighter": "FIGHTER"}
 
@@ -73,10 +73,40 @@ def card(name, path, box, where, order, grid=(1, 1)):
     return o
 
 
+stance_side = lambda stance: "l" if stance.endswith("_l") else "r"
+
+
+def arm_line(stance):
+    return [spot(p) for p in DATA["poses"][stance]]
+
+
+def around(v, q):
+    """A direction turned clockwise as seen."""
+    return V((v.x * math.cos(q) + v.z * math.sin(q), 0, -v.x * math.sin(q) + v.z * math.cos(q)))
+
+
+def bends(stance):
+    """How far upper arm, forearm and hand of a painted pose are turned from the rest."""
+    way = lambda line, i: math.atan2(line[i + 1].x - line[i].x, line[i + 1].z - line[i].z)
+    a, rest = arm_line(stance), arm_line(f"bare_{stance_side(stance)}")
+    return [(way(a, i) - way(rest, i) + math.pi) % (2 * math.pi) - math.pi for i in range(3)]
+
+
+def standing(who):
+    """The pose a character is painted in, for its arms: (turns in degrees, small shifts of elbow and wrist)."""
+    turns, shifts = {}, {}
+    for stance in DATA["who"][who]["stance"]:
+        s, a, rest, b = stance_side(stance), arm_line(stance), arm_line(f"bare_{stance_side(stance)}"), bends(stance)
+        turns |= {f"upper_arm_{s}": math.degrees(b[0]), f"forearm_{s}": math.degrees(b[1] - b[0]), f"hand_{s}": math.degrees(b[2] - b[1])}
+        for i, n in ((1, f"forearm_{s}"), (2, f"hand_{s}")):
+            shifts[n] = around(a[i] - a[i - 1], -b[i - 1]) - (rest[i] - rest[i - 1])
+    return turns, shifts
+
+
 def skeleton(body, scene, where):
     j = {n: spot(p) for n, p in DATA["legs"].items()} | {"neck": spot(DATA["who"][body]["neck"])}
-    for s, stance in zip("rl", DATA["who"][body]["stance"]):
-        j |= {f"{q}_{s}": spot(p) for q, p in zip(("shoulder", "elbow", "wrist", "tip"), DATA["poses"][stance])}
+    for s in "rl":  # the same rest for everybody; how one stands with a staff or a sword is a pose
+        j |= {f"{q}_{s}": p for q, p in zip(("shoulder", "elbow", "wrist", "tip"), arm_line(f"bare_{s}"))}
     hip = (j["hip_r"] + j["hip_l"]) / 2
     n, crown = j["neck"], j["neck"] + V((.02, 0, .62))
     at = [hip.lerp(n, q) for q in (.22, .48, .74)]
@@ -91,6 +121,8 @@ def skeleton(body, scene, where):
         bones |= {f"clavicle_{s}": ("spine_03", n - V((0, 0, .03)), sh), f"upper_arm_{s}": (f"clavicle_{s}", sh, el), f"stance_{s}": (f"upper_arm_{s}", el, el.lerp(wr, .2)), f"forearm_{s}": (f"stance_{s}", el, wr), f"hand_{s}": (f"forearm_{s}", wr, wr.lerp(tip, .45)),
                   f"thigh_{s}": ("pelvis", hp, kn), f"shin_{s}": (f"thigh_{s}", kn, an), f"foot_{s}": (f"shin_{s}", an, an.lerp(toe, .62)), f"toe_{s}": (f"foot_{s}", an.lerp(toe, .62), toe),
                   f"elbow_twist_{s}": (f"upper_arm_{s}", el, el + (wr - el) * .3), f"wrist_twist_{s}": (f"forearm_{s}", wr, wr + (tip - wr) * .2), f"knee_twist_{s}": (f"thigh_{s}", kn, kn + (an - kn) * .3), f"ankle_twist_{s}": (f"shin_{s}", an, an + (toe - an) * .3)}
+        ball, heel, knuckle = an.lerp(toe, .62), j[f"heel_{s}"], wr.lerp(tip, .45)
+        bones |= {f"heel_{s}": (f"foot_{s}", an, heel), f"sole_{s}": (f"heel_{s}", heel, ball), f"palm_{s}": (f"hand_{s}", wr, wr.lerp(tip, .62))}
         way = (tip - wr).normalized()
         side = V((-way.z, 0, way.x)) * (1 if s == "l" else -1)  # towards the thumb
         for finger, off, start, long in (("thumb", -.030, .22, .058), ("index", -.012, .48, .080), ("fingers", .012, .48, .080)):
@@ -102,9 +134,12 @@ def skeleton(body, scene, where):
                 a, parent = b, f"{finger}_0{k}_{s}"
     # what swings, what covers the shoulders and what is held
     grip = j["wrist_r"].lerp(j["tip_r"], .62)  # the middle of the fist
-    ring, boss, lamp = spot((1318, 1592)), spot(DATA["shield"]), spot((1092, 1400))
+    lamp, turned = spot((1092, 1400)), lambda v, stance, i: around(v, -bends(stance)[i])
+    held = lambda p, stance, i: j[("elbow", "wrist")[i - 1] + "_" + stance_side(stance)] + turned(p - arm_line(stance)[i], stance, i)  # from the pose it is painted in to the rest
+    ring, boss = held(spot((1318, 1592)), "seer_l", 2), held(spot(DATA["shield"]), "low_l", 1)
+    shaft, edge = turned(V((-.016, 0, .2)), "raised", 2), turned(V((-.09, 0, -.18)), "sword", 2)
     bones |= {"cape_01": ("spine_03", n - V((0, 0, .1)), hip), "cape_02": ("cape_01", hip, hip - V((0, 0, .5))), "hair_01": ("head", n + V((-.12, 0, .18)), n + V((-.16, 0, -.12))), "hair_02": ("hair_01", n + V((-.16, 0, -.12)), n + V((-.18, 0, -.42))),
-              "weapon": ("hand_r", grip, grip + V((-.09, 0, -.18) if body == "fighter" else (-.016, 0, .2))), "lantern": ("pelvis", lamp, lamp - V((0, 0, .32))), "held": ("hand_l", ring, ring - V((0, 0, .25))), "shield": ("forearm_l", boss, boss + V((0, 0, .2)))}
+              "weapon": ("hand_r", grip, grip + shaft), "blade": ("hand_r", grip, grip + edge), "lantern": ("pelvis", lamp, lamp - V((0, 0, .32))), "held": ("hand_l", ring, ring + turned(V((0, 0, -.25)), "seer_l", 2)), "shield": ("forearm_l", boss, boss + turned(V((0, 0, .2)), "low_l", 1))}
     for s in "rl":
         bones[f"pad_{s}"] = ("spine_03", j[f"shoulder_{s}"].lerp(n, .35), j[f"shoulder_{s}"].lerp(j[f"elbow_{s}"], .5))
     data = bpy.data.armatures.new(f"{body}_skeleton")
@@ -122,14 +157,15 @@ def skeleton(body, scene, where):
     data.display_type, rig.show_in_front = "STICK", True
     for k, (now, most, text) in DATA["who"][body]["switches"].items():
         rig[LABEL[k]] = now
-        rig.id_properties_ui(LABEL[k]).update(min=0, max=most, description=text)
+        rig.id_properties_ui(LABEL[k]).update(min=0, max=most, default=now, description=text)
     rig[BEHIND] = 0
     rig.id_properties_ui(BEHIND).update(min=0, max=1, description="for spear and staff in a strike")
     B_, mid = data.bones, lambda b, k=.5: data.bones[b].head_local.lerp(data.bones[b].tail_local, k)
     sockets = {"socket_head": ("head", mid("head", 1)), "socket_face": ("head", n + V((.10, 0, .22))), "socket_neck": ("neck", n), "socket_chest": ("spine_03", mid("spine_03")), "socket_back": ("spine_03", mid("spine_03", .8)), "socket_pelvis": ("pelvis", hip)}
     for s, x in (("r", -1), ("l", 1)):
         sockets |= {f"socket_shoulder_{s}": (f"clavicle_{s}", j[f"shoulder_{s}"]), f"socket_forearm_{s}": (f"forearm_{s}", mid(f"forearm_{s}")), f"socket_hand_{s}": (f"hand_{s}", grip if s == "r" else mid("hand_l", 1)),
-                    f"socket_belt_{s}": ("pelvis", hip + V((.17 * x, 0, .04))), f"socket_foot_{s}": (f"foot_{s}", j[f"ankle_{s}"])}
+                    f"socket_belt_{s}": ("pelvis", hip + V((.17 * x, 0, .04))), f"socket_foot_{s}": (f"foot_{s}", j[f"ankle_{s}"]), f"socket_heel_{s}": (f"heel_{s}", mid(f"heel_{s}", 1)), f"socket_ball_{s}": (f"foot_{s}", mid(f"foot_{s}", 1)), f"socket_toe_{s}": (f"toe_{s}", mid(f"toe_{s}", 1)),
+                    f"socket_wrist_{s}": (f"forearm_{s}", mid(f"forearm_{s}", 1)), f"socket_knuckle_{s}": (f"hand_{s}", mid(f"hand_{s}", 1))}
 
     def empty(name, kind, size, at, bone=None):
         e = bpy.data.objects.new(f"{body} {name}", None)
@@ -181,12 +217,16 @@ def skeleton(body, scene, where):
     rig[TWO] = 0.0
     rig.id_properties_ui(TWO).update(min=0.0, max=1.0, description="the left hand follows the shaft, for new poses")
     c = rig.pose.bones["forearm_l"].constraints.new("IK")
-    c.target, c.chain_count = empty("grip of the second hand", "SPHERE", .03, grip - V((-.019, 0, .22)), "weapon"), 3
+    c.target, c.chain_count = empty("grip of the second hand", "SPHERE", .03, grip - shaft * 1.1, "weapon"), 3
     wired(c, prop=TWO)
     for s in "rl":  # half the bend in the middle of a joint, so that it stays round
+        c = rig.pose.bones[f"elbow_twist_{s}"].constraints.new("COPY_ROTATION")  # and of the other bend for another weapon
+        c.target, c.subtarget, c.influence, c.mix_mode = rig, f"stance_{s}", .5, "ADD"
+        c.target_space = c.owner_space = "LOCAL"
         for twist, lower in ((f"elbow_twist_{s}", f"forearm_{s}"), (f"wrist_twist_{s}", f"hand_{s}"), (f"knee_twist_{s}", f"shin_{s}"), (f"ankle_twist_{s}", f"foot_{s}")):
             c = rig.pose.bones[twist].constraints.new("COPY_ROTATION")
             c.target, c.subtarget, c.influence = rig, lower, .5
+            c.mix_mode = "ADD" if "elbow" in twist else "REPLACE"
             c.target_space = c.owner_space = "LOCAL"
     # another weapon than his own wants another bend of the elbow: spear and staff upright, sword and empty hand hanging
     turn = {"ranger": "0 if s in (1, 3) else -82", "fighter": "90 if s in (1, 3) else 0"}.get(body)
@@ -238,14 +278,13 @@ def along(p, names, joints, line):
     return {names[i]: 1.0}
 
 
-def arm(o, kind, stance, rig, body):
-    """Weights of a painted arm, and the arm itself bent from the pose it was painted in to the stance of this skeleton."""
-    s = "l" if stance.endswith("_l") else "r"
-    mine, his = ([spot(p) for p in DATA["poses"][n]] for n in (stance, DATA["who"][body]["stance"]["rl".index(s)]))
+def arm(o, kind, stance):
+    """Weights of a painted arm, and its points taken from the pose it is painted in to the rest: standing like that, it is his painting again."""
+    s = stance_side(stance)
+    mine, rest, turn = arm_line(stance), arm_line(f"bare_{s}"), bends(stance)
     names, twists = [f"upper_arm_{s}", f"forearm_{s}", f"hand_{s}"], [f"elbow_twist_{s}", f"wrist_twist_{s}"]
-    way = lambda line, i: math.atan2(line[i + 1].x - line[i].x, line[i + 1].z - line[i].z)
-    turn = [(way(his, i) - way(mine, i) + math.pi) % (2 * math.pi) - math.pi for i in range(3)]
-    moves = {names[i]: (mine[i], his[i], turn[i]) for i in range(3)} | {twists[i]: (mine[i + 1], his[i + 1], (turn[i] + turn[i + 1]) / 2) for i in range(2)} | {f"clavicle_{s}": (mine[0], his[0], 0), "weapon": (mine[2], his[2], turn[2])}
+    moves = {names[i]: (rest[i], mine[i], turn[i]) for i in range(3)} | {twists[i]: (rest[i + 1], mine[i + 1], (turn[i] + turn[i + 1]) / 2) for i in range(2)} | {f"clavicle_{s}": (rest[0], mine[0], 0)}
+    moves |= {n: moves[names[2]] for n in ("weapon", "blade", "held")} | {"shield": moves[names[1]]}
     handle, blade = ([spot(p) for p in DATA[n]] for n in ("handle", "blade"))
 
     def inside(p, line):
@@ -257,8 +296,10 @@ def arm(o, kind, stance, rig, body):
     out = []
     for v in o.data.vertices:
         p = V((v.co.x, 0, v.co.z))
-        if kind == "weapon" or o.name.endswith("arm_sword") and inside(p, blade):
-            w = {"weapon": 1.0}  # it goes with the hand and can stretch in a blow
+        if kind in ("weapon", "held", "shield"):
+            w = {kind: 1.0}  # it goes with the hand and can stretch in a blow
+        elif o.name.endswith("arm_sword") and inside(p, blade):
+            w = {"blade": 1.0}
         elif kind == "hand" or o.name.endswith("arm_sword") and inside(p, handle):
             w = {names[2]: 1.0}
         elif kind == "short":
@@ -267,21 +308,25 @@ def arm(o, kind, stance, rig, body):
             w = along(p, names, twists, mine)
             if kind == "sleeve":  # a sleeve ends at the wrist
                 w = {names[1]: sum(k for n, k in w.items() if n in (names[2], twists[1], names[1]))} | {n: k for n, k in w.items() if n not in (names[2], twists[1], names[1])}
-        at = V((0, 0, 0))
+        # the bones together turn and shift the point: undo exactly that
+        c = sum(k * math.cos(moves[n][2]) for n, k in w.items())
+        q = sum(k * math.sin(moves[n][2]) for n, k in w.items())
+        shift = V((0, 0, 0))
         for n, k in w.items():
-            a, b, q = moves[n]
-            d = p - a
-            at += (b + V((d.x * math.cos(q) + d.z * math.sin(q), 0, -d.x * math.sin(q) + d.z * math.cos(q)))) * k
-        out.append((w, at))
+            a, b, t = moves[n]
+            shift += (b - around(a, t)) * k
+        d, size = p - shift, c * c + q * q
+        out.append((w, ((c * d.x - q * d.z) / size, (q * d.x + c * d.z) / size)))
     for v, (_, at) in zip(o.data.vertices, out):
-        v.co.x, v.co.z = at.x, at.z
+        v.co.x, v.co.z = at
     return [w for w, _ in out]
 
 
 def weights(o, bone, at, rig, body):
     """How every point goes with the bones: limbs, cloth and hair bend, metal and wood are stiff."""
+    bone = {"held": "held:seer_l", "shield": "shield:low_l"}.get(bone, bone)
     if ":" in bone:
-        return arm(o, *bone.split(":"), rig, body)
+        return arm(o, *bone.split(":"))
     lo, hi = min(v.co.z for v in o.data.vertices), max(v.co.z for v in o.data.vertices)
     B_ = rig.data.bones
     out = []
@@ -330,7 +375,7 @@ def weights(o, bone, at, rig, body):
         elif bone == "eyes":
             out.append({"eye_r" if o.name.endswith("_0") else "eye_l": 1.0})
         else:
-            out.append({bone: 1.0})
+            out.append({"root" if bone == "painted" else bone: 1.0})
     return out
 
 
@@ -341,10 +386,11 @@ def character(body, x, scene):
     who = DATA["who"][body]
     parts = collection(f"{body} pieces", scene)
     for name, (order, bone, rule) in who["pieces"].items():
-        box = DATA["boxes"][who["art"]][name]
-        stiff = bone.split(":")[0] in ("head", "jaw", "eyes", "held", "shield", "lantern", "hand", "weapon", "spine_03", "pad_r", "pad_l")
+        art, file = name.split("/") if "/" in name else (who["art"], name)
+        box = DATA["boxes"][art][file]
+        stiff = bone.split(":")[0] in ("head", "jaw", "eyes", "held", "shield", "lantern", "hand", "weapon", "spine_03", "pad_r", "pad_l", "painted")
         grid = (1, 1) if stiff else tuple(max(4, round((box[q + 2] - box[q]) / 34)) for q in (0, 1))
-        o = card(f"{body} {name}", LAYERS / who["art"] / f"{name}.png", box, parts, order, grid)
+        o = card(f"{body} {name}", LAYERS / art / f"{file}.png", box, parts, order, grid)
         for i, w in enumerate(weights(o, bone, at, rig, body)):
             for b, share in w.items():
                 if share > 0:
@@ -353,8 +399,7 @@ def character(body, x, scene):
         mod.object = rig
         o.parent = rig
         o.hide_select = True
-        if rule:
-            shown(rig, o, rule)
+        shown(rig, o, rule if bone == "painted" else f"frame == 0 and ({rule})" if rule else "frame == 0")
         if name in ("staff", "spear", "fist"):  # in a strike the shaft goes behind the head: the face stays free
             d = o.driver_add("location", 1).driver
             v = d.variables.new()
@@ -394,7 +439,11 @@ def arms_of(who, turns):
 
 def pose(rig, frame, turns, lift=0.0, shift=0.0, **switch):
     """turns: bone -> degrees in the plane of the picture, clockwise as he sees it."""
-    turns = arms_of(rig.name.split("_")[0], turns)
+    who = rig.name.split("_")[0]
+    turns = arms_of(who, turns)
+    stand, shifts = standing(who)
+    for n, v in stand.items():
+        turns[n] = turns.get(n, 0) + v
     for b in rig.pose.bones:
         if b.name.startswith("stance"):
             continue
@@ -405,6 +454,14 @@ def pose(rig, frame, turns, lift=0.0, shift=0.0, **switch):
             q.make_compatible(LAST[b.name])  # the short way round
         LAST[b.name] = b.rotation_quaternion = q
         b.keyframe_insert("rotation_quaternion", frame=frame)
+    if frame == 1:  # nothing of the painted run stays behind
+        rig[LABEL["frame"]] = 0
+        rig.keyframe_insert(f'["{LABEL["frame"]}"]', frame=1)
+        for b in rig.pose.bones:
+            if not b.name.startswith("stance") and b.name != "root":
+                b.location, b.scale = b.bone.matrix_local.to_3x3().inverted() @ shifts.get(b.name, V((0, 0, 0))), (1, 1, 1)
+                b.keyframe_insert("location", frame=1)
+                b.keyframe_insert("scale", frame=1)
     root = rig.pose.bones["root"]
     root.location = (0, 0, 0)
     bpy.context.view_layer.update()
@@ -445,7 +502,53 @@ CASTING = [(0, HOLD | {"staff": 0}, 0), (8, {"staff": 6, "spine_01": 2, "spine_0
            (34, {"staff": -6, "spine_01": -2, "spine_02": -3, "head": -4, "arm_l": -12, "arm_r": -4, "upper_arm_l": -27, "forearm_l": -38, "upper_arm_r": 14, "forearm_r": 40, "cape_01": 4, "cape_02": 7, "hair_01": 4, "hair_02": 6, "lantern": 5}, 3), (47, HOLD | {"staff": 0}, 0)]
 
 
-MOVES = {"idle": 48, "walk": 32, "run": 20, "cast": 48}
+def painted(rig, who):
+    """The run is his: 8 painted frames, each for 2 of the 24 pictures a second. The skeleton stands on his paintings, point by point."""
+    B_ = rig.data.bones
+    for b in B_:
+        b.inherit_scale = "NONE"
+    deep = lambda b: 0 if b.parent is None else 1 + deep(b.parent)
+    for i, row in enumerate(DATA["who"][who]["run"]):
+        q = {n: spot(p) for n, p in row.items()}
+        up = q["neck"] - q["pelvis"]
+        line = {"root": (V((0, 0, 0)), V((0, 0, .12)))}
+        for k, n in enumerate(("pelvis", "spine_01", "spine_02", "spine_03")):
+            line[n] = (q["pelvis"] + up * (0, .22, .48, .74)[k], q["pelvis"] + up * (.22, .48, .74, 1)[k])
+        shaft = (q["point"] - q["butt"]).normalized()
+        for s in "rl":
+            line |= {f"clavicle_{s}": (q["neck"], q[f"shoulder_{s}"]), f"upper_arm_{s}": (q[f"shoulder_{s}"], q[f"elbow_{s}"]), f"forearm_{s}": (q[f"elbow_{s}"], q[f"wrist_{s}"]), f"hand_{s}": (q[f"wrist_{s}"], q[f"knuckle_{s}"]), f"palm_{s}": (q[f"wrist_{s}"], q[f"knuckle_{s}"]),
+                     f"thigh_{s}": (q[f"hip_{s}"], q[f"knee_{s}"]), f"shin_{s}": (q[f"knee_{s}"], q[f"ankle_{s}"]), f"foot_{s}": (q[f"ankle_{s}"], q[f"ball_{s}"]), f"toe_{s}": (q[f"ball_{s}"], q[f"toe_{s}"]), f"heel_{s}": (q[f"ankle_{s}"], q[f"heel_{s}"]), f"sole_{s}": (q[f"heel_{s}"], q[f"ball_{s}"])}
+        line |= {"weapon": (q["knuckle_r"], q["knuckle_r"] + shaft * B_["weapon"].length), "held": (q["held"], q["held"] - V((0, 0, B_["held"].length))), "shield": (q["held"], q["held"] + V((0, 0, B_["shield"].length)))}
+        for b in rig.pose.bones:
+            if not b.name.startswith("stance"):
+                b.rotation_mode = "QUATERNION"
+                b.matrix_basis.identity()
+        bpy.context.view_layer.update()
+        rows = sorted(line, key=lambda n: deep(B_[n]))
+        for level in range(12):
+            for n in (n for n in rows if deep(B_[n]) == level):
+                a, b, rest = *line[n], B_[n]
+                was, way = rest.tail_local - rest.head_local, b - a
+                turn = math.atan2(way.x, way.z) - math.atan2(was.x, was.z)
+                rig.pose.bones[n].matrix = Matrix.Translation(a) @ Matrix.Rotation(turn, 4, "Y") @ rest.matrix_local.to_3x3().to_4x4() @ Matrix.Diagonal((1, max(way.length, .004) / rest.length, 1, 1))
+            bpy.context.view_layer.update()
+        for b in rig.pose.bones:
+            if not b.name.startswith("stance"):
+                for path in ("location", "rotation_quaternion", "scale") if b.name in line else ("rotation_quaternion",):
+                    b.keyframe_insert(path, frame=1 + 2 * i)
+        rig[LABEL["frame"]] = i + 1
+        rig.keyframe_insert(f'["{LABEL["frame"]}"]', frame=1 + 2 * i)
+        for n in ("head", *line):  # does every bone end where the painting has the point?
+            if n in line:
+                p = rig.pose.bones[n]
+                OFF.append(((p.head - line[n][0]).length + (p.tail - line[n][1]).length, who, i + 1, n))
+    rig[LABEL["frame"]] = 0
+    for b in rig.pose.bones:
+        b.location, b.scale = (0, 0, 0), (1, 1, 1)
+
+
+OFF = []
+MOVES = {"idle": 48, "walk": 32, "run": 16, "cast": 48}
 # Combat, designed for later. Each: frames at 24 a second; the frame that must read as a black shape; (frame, turns, lift, shift, eyes)
 # right arm: upper, forearm; left arm: upper, forearm; the right and the left arm in her sleeves
 arms = lambda r, fr, l, fl, sr=0, sl=0: {"upper_arm_r": r, "forearm_r": fr, "upper_arm_l": l, "forearm_l": fl, "arm_r": sr, "arm_l": sl}
@@ -493,7 +596,9 @@ def movements(rig, scene):
         a = bpy.data.actions.new(f"{rig.name.split('_')[0]} {name}")
         a.use_fake_user = True
         rig.animation_data.action = a
-        if name == "cast":
+        if name == "run":
+            painted(rig, who)
+        elif name == "cast":
             for (f, t, eyes), s in zip(CASTING, SWORD[name] if who == "fighter" else [{}] * len(CASTING)):
                 pose(rig, 1 + f, t | s, eyes=eyes)
         elif name in COMBAT:
@@ -507,9 +612,9 @@ def movements(rig, scene):
                     t = t | {k: v * .82 for k, v in t.items() if k.startswith(("thigh", "shin"))}
                 pose(rig, 1 + f, t, up, aside, eyes=eyes)
                 rig[BEHIND] = int(name in ("attack", "heavy") and 0 < f < long)
-                b = rig.pose.bones["weapon"]
-                b.scale = (1, STRETCH.get(name, {}).get(f, 1), 1)  # drawn back it looks shorter, in the blow longer
-                b.keyframe_insert("scale", frame=1 + f)
+                for b in (rig.pose.bones["weapon"], rig.pose.bones["blade"]):
+                    b.scale = (1, STRETCH.get(name, {}).get(f, 1), 1)  # drawn back it looks shorter, in the blow longer
+                    b.keyframe_insert("scale", frame=1 + f)
                 rig.keyframe_insert(f'["{BEHIND}"]', frame=1 + f)
         else:
             step = 6 if name == "idle" else 2 if name == "walk" else 1
@@ -524,24 +629,21 @@ def movements(rig, scene):
             for strip in layer.strips:
                 for bag in strip.channelbags:
                     for curve in bag.fcurves:
-                        if curve.data_path in [f'["{LABEL[q]}"]' for q in ("eyes", "brows", "mouth")] + [f'["{BEHIND}"]']:
+                        if name == "run" or curve.data_path in [f'["{LABEL[q]}"]' for q in ("eyes", "brows", "mouth")] + [f'["{q}"]' for q in (BEHIND, LABEL["frame"])]:
                             for k in curve.keyframe_points:
                                 k.interpolation = "CONSTANT"
         slot = rig.animation_data.action_slot
         rig.animation_data.action = None
         track = rig.animation_data.nla_tracks.new()
         track.name = name
-        times = 1 if name in ("idle", "cast", *COMBAT) else 2 if name == "walk" else 3
+        times = 1 if name in ("idle", "cast", *COMBAT) else 2 if name == "walk" else 4
         strip = track.strips.new(name, start, a)
         strip.action_slot = slot
         strip.action_frame_start, strip.action_frame_end = 1, 1 + long
         strip.repeat = times
         strip.extrapolation = "NOTHING"
-        if name in ("walk", "run", "cast"):  # begins while the one before still ends, and takes over in 6 frames
-            if name == "cast":
-                strip.action_frame_end = 1 + long + 6
-            else:
-                strip.repeat = times + 6 / long
+        if name == "walk":  # begins while the one before still ends, and takes over in 6 frames
+            strip.repeat = times + 6 / long
             strip.frame_start_ui = start - 6
             strip.blend_in = 6
         if not scene.timeline_markers.get(name):
@@ -640,24 +742,34 @@ if OUT == "--self-test":
         rig.update_tag()
         bpy.context.view_layer.update()
         return look(rig)
+    same = [[(b.name, b.parent.name if b.parent else None, *[round(v, 5) for p in (b.head_local, b.tail_local) for v in p]) for b in r.data.bones] for r in rigs]
+    assert same[0] == same[1] == same[2], "the three skeletons are not the same"
     assert {"hood", "cape", "staff", "fist", "astrolabe"} <= look(rigs[0]) and {"wrap", "spear", "shirt"} <= look(rigs[1]) and {"armour", "pad_r", "arm_sword", "shield"} <= look(rigs[2])
     for rig in rigs:
         have = DATA["who"][rig.name.split("_")[0]]["switches"]
         off = switch(rig, **{s: 0 for s in have})
-        assert off >= {"head", "bare_r", "bare_l", "leg_r", "leg_l"} and len(off) <= 7, off
+        assert off >= {"head", "bare_r", "bare_l", "leg_r", "leg_l"} and len(off) <= 9, off
         for s in have:
             seen = [off] + [switch(rig, **{s: k}) for k in range(1, have[s][1] + 1)]
             assert all(a != b for i, a in enumerate(seen) for b in seen[:i]), f"{rig.name}: two choices of {s} look the same"
             switch(rig, **{s: 0})
-        assert 50 <= len(rig.data.bones) <= 68, len(rig.data.bones)
+        assert 50 <= len(rig.data.bones) <= 72, len(rig.data.bones)
     far = max(WRIST, key=lambda w: abs(w[1]))
     print("the wrist that bends most:", far)
     assert abs(far[1]) <= 60, sorted({w for w in WRIST if abs(w[1]) > 60})
-    assert sum(o.name.startswith("seer socket_") for o in bpy.data.objects) == 16
-    print("self-test OK:", len(rigs[0].data.bones), "bones, 16 sockets,", [len(v["switches"]) for v in DATA["who"].values()], "switches,", len(MOVES), "movements")
+    assert sum(o.name.startswith("seer socket_") for o in bpy.data.objects) == 26
+    worst = max(OFF)
+    print("self-test: furthest from a painted point:", sorted(OFF, reverse=True)[:6])
+    assert worst[0] < .004
+    print("self-test OK:", len(rigs[0].data.bones), "bones, 26 sockets,", [len(v["switches"]) for v in DATA["who"].values()], "switches,", len(MOVES), "movements")
 else:
     # for the game: where every socket is in every frame, in body heights from the ground, and what is drawn in which order
-    data = {"unit": "1 = 1166 pixels of the painted bodies; x to the right, y up, angle clockwise in degrees", "view": "front right; mirror it for front left", "frames_a_second": 24, "characters": {}}
+    bones = {}
+    for r in rigs:
+        bones[r.name.split("_")[0]] = {b.name: [b.parent.name if b.parent else None, [round(v, 4) for p in (b.head_local, b.tail_local) for v in (p.x, p.z)]] for b in r.data.bones}
+    data = {"skeleton": bones, "unit": "1 = 1166 pixels of the painted bodies; x to the right, y up, angle clockwise in degrees", "view": "front right; mirror it for front left", "frames_a_second": 24, "characters": {},
+            "rules": {"blend_frames": {"default": 4, "hit": 2, "down": 2, "into run": 0, "out of run": 0}, "start": "blend from the pose that is on screen, never from the rest", "swap": "a new limb or item keeps movement, time, side and draw order",
+                      "on_interrupt": ["hit window off at once", "both hands free", "painted_frame 0: a painted run is cut, never blended", "blend to the new movement", "weapon_behind_head stays as it is until the blend is over, then false"], "hit_window": {n: [BEATS[n][1] - 1, BEATS[n][2] + 2] for n in ("attack", "heavy")}}}
     marks = sorted((m.frame, m.name) for m in stage.timeline_markers)
     for r in rigs:
         who = r.name.split("_")[0]
@@ -670,7 +782,7 @@ else:
             now = bpy.context.evaluated_depsgraph_get()
             for r in rigs:
                 who = r.name.split("_")[0]
-                row = {"weapon_behind_head": bool(r.evaluated_get(now)[BEHIND])}
+                row = {"root": [round(v, 4) for v in (r.evaluated_get(now).pose.bones["root"].head.x, r.evaluated_get(now).pose.bones["root"].head.z)], "weapon_behind_head": bool(r.evaluated_get(now)[BEHIND]), "painted_frame": int(r.evaluated_get(now)[LABEL["frame"]])}
                 for o in r.children:
                     if "socket_" in o.name:
                         m, b = o.evaluated_get(now).matrix_world, r.evaluated_get(now).pose.bones[o.parent_bone]
