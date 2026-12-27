@@ -140,9 +140,9 @@ Built once in [WI-20261227-02](delivery/WI-20261227-02/solution-brief.md). Every
 - [ ] C3 **C** Draw the rest in boards of 30 to 50, original beside new.
 - [ ] C4 **C** Run the art checks, then have someone who didn't draw them look at every frame. *Done:* a list of every known fault.
 - [ ] C5 **V** Approve each board, with that list in front of you, or name the ids to change.
-- [ ] C6 **C** Write **V**'s exact words in `docs/discovery/werewolf-chase/handoff.md`, then the same words in `art/themes/<id>/gates.md` with the approved ids and the size limit. *Done:* `theme_gates.py --theme <id> --check` passes.
+- [ ] C6 **C** Write **V**'s exact words in `docs/discovery/werewolf-chase/handoff.md`, then the same words in `art/themes/<id>/gates.md` with the approved ids and the size limit. *Done:* `theme_gates.py --theme <id> --check` passes. It refuses a theme with no runner pictures at all, so skip it for size S.
 - [ ] C7 **C** Put approved roles in `public/art/themes/<id>/<role>/` and list them in `index.json`. A role that isn't listed keeps its Normal look, so you can release with part of the roles.
-- [ ] C8 **C** If you use `celebrate`: those clips need their own approval row, and `celebrate.json` is generated, never typed.
+- [ ] C8 **C** If you use `celebrate`: those clips need their own approval row, and `celebrate.json` lists exactly the roles in those rows. The gate check compares them.
 
 Files for each role: `idle`, `run`, `victory` and `defeat` as `.webp`, plus `provenance.json`, which says how the pictures were made. No publisher art is copied, and no text calls a role official.
 
