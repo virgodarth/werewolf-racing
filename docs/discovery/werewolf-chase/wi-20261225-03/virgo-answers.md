@@ -340,3 +340,5 @@ The marked picture came a second time with one more red circle, on the fighter's
 Then a large picture of the Aura Seer alone: "fix the handle of female" (read as: her hands and how they hold). Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/seer-by-virgo.webp`.
 
 Then a large picture of the ranger: "the jacket is incorrect at shoulder". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/ranger-by-virgo.webp`.
+
+Then a large picture of the fighter: "I sent". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/fighter-by-virgo.webp`. He is about 5 heads tall there, the other two about 3; open question to Virgo.
