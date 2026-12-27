@@ -9,16 +9,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { SUITE_KEYS } from '../src/styles/themes';
 import { buttonNamed, continueRules, flowIs, names, screen, toReady } from './app-helpers';
 import { flashScanner, type FlashResult, type FlashScanner } from './flash-scan';
-import { decodePng, FRAME, go, openRace, openTheme, PAIRS, raceTo, release, SCENES, STANDS, stopRace, type RaceTrace, type ThemeId } from './tet-helpers';
+import { FRAME, go, openRace, openTheme, PAIRS, quiet, raceTo, release, report, scanScreen, SCENES, STANDS, stopRace, type RaceTrace, type ThemeId } from './tet-helpers';
 
 test.describe.configure({ mode: 'parallel' });
 test.use({ viewport: { width: 1280, height: 720 }, actionTimeout: 20_000 });
-
-const report = (what: string, r: FlashResult) => test.info().annotations.push({ type: 'flashes', description: `${what}: ${r.frames} frames, at most ${r.max.general} general and ${r.max.red} red in 1 s, ${r.over} of ${r.windows} windows over 3` });
-const quiet = (what: string, r: FlashResult) => {
-  report(what, r);
-  expect(r.over, `${what}: windows with more than 3 flashes in 1 s (at most ${r.max.general} general, ${r.max.red} red)`).toBe(0);
-};
 
 interface RaceScan {
   whole: FlashResult;
@@ -144,22 +138,6 @@ test('reduced motion: a runner at the back is found and left: no flash in the sk
   expect(added(on.whole, off.whole), 'windows over the limit only with the suite').toBe(0);
 });
 
-/** Scans `ms` of a screen as the browser puts it together: scene, fireworks, stand, confetti, runners, glass and text. */
-async function scanScreen(page: Page, ms: number): Promise<FlashResult> {
-  const cdp = await page.context().newCDPSession(page);
-  const scan = flashScanner();
-  const capture = () => cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
-  let next = capture();
-  for (let left = Math.round(ms / FRAME); left > 0; left--) {
-    const { data } = await next;
-    await cdp.send('Runtime.evaluate', { expression: `__steps.step(${FRAME}), __steps.turn()`, awaitPromise: true });
-    next = capture(); // the browser draws the next frame while this one is read
-    scan.push(decodePng(Buffer.from(data, 'base64')).rgba);
-  }
-  await next;
-  await cdp.detach();
-  return scan.result();
-}
 /** The podium's first frame, right after the referee's screen, with the time held. */
 async function podium(page: Page, theme: ThemeId, query: string): Promise<void> {
   await openTheme(page, theme, query);

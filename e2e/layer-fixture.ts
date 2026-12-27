@@ -74,8 +74,8 @@ export async function routeRoleIndex(page: Page): Promise<void> {
 }
 
 const PLACED = 'public/art/themes/newyear';
-/** The settings the placed bg/index.json lists; none when this checkout has no placed art. */
-const placedSettings = (): string[] => (existsSync(join(PLACED, 'bg/index.json')) ? (JSON.parse(readFileSync(join(PLACED, 'bg/index.json'), 'utf8')) as string[]) : []);
+/** The settings the placed bg/index.json of a theme's folder lists; none when this checkout has no placed art. */
+export const placedSettings = (folder = PLACED): string[] => (existsSync(join(folder, 'bg/index.json')) ? (JSON.parse(readFileSync(join(folder, 'bg/index.json'), 'utf8')) as string[]) : []);
 export type LayerSource = 'placed' | 'LAYER_DIR' | 'stand-ins';
 /** The source as a report names it. */
 export const sourceText = (s: LayerSource): string => (s === 'placed' ? `the placed art (\`${PLACED}/bg\`, settings ${placedSettings().join(', ')}, and \`anim\`)` : s === 'LAYER_DIR' ? `LAYER_DIR \`${process.env.LAYER_DIR}\`` : 'flat generated stand-ins (not the shipped art)');
@@ -106,12 +106,12 @@ export async function routeLayers(page: Page, standIns?: readonly string[]): Pro
 }
 
 /**
- * On the harness page: New Year's scenery is what draws. S1 is approved and decoded, no layer, anchor list or sheet
+ * On the harness page: the theme's own scenery is what draws. S1 is approved and decoded, no layer, anchor list or sheet
  * failed, and bitmaps are resident. A spec that measures New Year calls this, so a fall-back to Normal can't pass as it.
  */
 export async function sceneryDrawn(page: Page): Promise<void> {
   const read = () => page.evaluate(() => (window.__arenaTest?.trace() ?? null) as { layers: Record<string, { state: string; decoded: boolean }>; layersFailed: string[]; layerBytes: number } | null); // null until the harness page has mounted
-  await expect.poll(async () => (await read())?.layers.s1, { message: 'New Year S1 layers approved and decoded', timeout: 30_000 }).toEqual({ state: 'approved', decoded: true });
+  await expect.poll(async () => (await read())?.layers.s1, { message: 'S1 layers approved and decoded', timeout: 30_000 }).toEqual({ state: 'approved', decoded: true });
   const t = (await read())!;
   expect(t.layersFailed, 'no layer, anchor list or sheet failed').toEqual([]);
   expect(t.layerBytes, 'layer bitmaps resident').toBeGreaterThan(1_000_000);
