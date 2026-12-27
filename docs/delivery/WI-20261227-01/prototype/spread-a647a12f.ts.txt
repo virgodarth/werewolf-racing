@@ -1,0 +1,33 @@
+// Draws the pack wider than it is, so 200 runners do not pile up. Reads positions only; never changes an order.
+import { FOLLOW_AT } from './camera';
+
+export const SPREAD_AT = 0.65;
+export const SPREAD_FROM = 50;
+export const SPREAD_MAX_CLOCK = 180;
+const WIDEST = 1.5;
+const FALL_BACK = 0.5;
+const SETTLE_MS = 1000;
+const SWITCH_MS = 400;
+const smooth = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+
+export class PackSpread {
+  private drawn = 0;
+  private lead = 0;
+  private on = 1;
+  reset(): void { this.drawn = 0; this.lead = 0; this.on = 1; }
+
+  step(p: { positions: readonly number[]; leader: number; span: number; k: number; dt: number; follows: boolean; cut: boolean }): { at: number; widen: number } {
+    const moved = Math.max(0, p.leader - this.lead);
+    this.lead = p.leader;
+    const step = p.cut ? 1 : p.dt / SWITCH_MS;
+    this.on = p.follows ? Math.min(1, this.on + step) : Math.max(0, this.on - step);
+    const share = smooth(this.on) * (1 - smooth((p.leader - 0.85) / 0.12));
+    const at = FOLLOW_AT + (SPREAD_AT - FOLLOW_AT) * share;
+    const tail = [...p.positions].sort((a, b) => a - b)[Math.floor(p.positions.length * 0.05)] ?? 0;
+    const gap = Math.max(1e-6, p.leader - Math.max(0, tail));
+    const want = Math.max(1, Math.min(WIDEST * p.k, ((SPREAD_AT - 0.02) * p.span) / gap)) * gap;
+    if (this.on === 0) this.drawn = gap;
+    this.drawn = Math.max(gap, Math.min(this.drawn + (want - this.drawn) * (1 - Math.exp(-p.dt / SETTLE_MS)), this.drawn + FALL_BACK * moved));
+    return { at, widen: 1 + (this.drawn / gap - 1) * share };
+  }
+}

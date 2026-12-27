@@ -78,6 +78,9 @@ describe('journey plan (AC-FE-02, FR-90 to FR-92, NFR-43)', () => {
     expect(planJourney({ center: 0.45, span: 0.1 }, false).landmarks).toEqual(['bridge']);
     expect(planJourney({ center: 0.53, span: 0.1 }, false).landmarks).toEqual(['bridge']);
     expect(planJourney({ center: 0.3, span: 0.15 }, false).landmarks).toEqual([]);
+    // WI-20261227-01 AC-FE-01: with the leader at 65%, 65% behind and 35% ahead
+    expect(planJourney({ center: 0.45, span: 0.1, at: 0.65 }, false).landmarks).toEqual([]);
+    expect(planJourney({ center: 0.56, span: 0.1, at: 0.65 }, false).landmarks).toEqual(['bridge']);
   });
 
   it('AC-FE-02 d: the shown label changes only past a boundary by more than 0.5% in the direction of travel', () => {

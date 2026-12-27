@@ -1,6 +1,6 @@
 // Scenery (FR-62, A-155, A-182): the race area's backdrop, code-drawn into the arena's one canvas with Phaser
 // graphics, so it adds no texture and no image file. Reads only the camera view, never the engine.
-import { FOLLOW_AT, screenX, type View } from './camera';
+import { atOf, screenX, type View } from './camera';
 
 /** One scenery pixel is 4 screen px at 1080p: 8/3 stage px on the 1280x720 stage. */
 export const SCENERY_PX = (4 * 720) / 1080;
@@ -40,11 +40,11 @@ export interface SceneryPlan {
 const inside = (x: number, a: Area) => x >= a.x0 - 8 && x <= a.x0 + a.w + 8;
 
 /** World x of the area's left edge at the current zoom. */
-const leftEdgePx = (view: View, w: number) => (view.center - view.span * FOLLOW_AT) * (w / view.span);
+const leftEdgePx = (view: View, w: number) => (view.center - view.span * atOf(view)) * (w / view.span);
 
 /**
  * Track scroll that follows camera travel at the current zoom but does not move when only the span changes, so the
- * dither and the layers stay world-fixed through a span ease (RV-FE-S2-04).
+ * dither and the layers stay world-fixed through a span ease (RV-FE-S2-04). A change of `at` slides the whole view, so it counts.
  */
 export class TrackScroll {
   private last: View | null = null;
@@ -54,7 +54,7 @@ export class TrackScroll {
     const prev = this.last;
     // A jump wider than the view (a new race, the Verification still) starts afresh.
     if (!prev || Math.abs(view.center - prev.center) > view.span) this.px = leftEdgePx(view, w);
-    else this.px += ((view.center - prev.center) * w) / view.span;
+    else this.px += ((view.center - prev.center) * w) / view.span - (atOf(view) - atOf(prev)) * w;
     this.last = view;
     return this.px;
   }

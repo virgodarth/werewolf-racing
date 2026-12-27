@@ -1,6 +1,6 @@
 // WI-20261223-03 NFR-120 (AC-FE-01, AC-FE-07, TC-01, A-723): the on-screen scroll rate at every preset against the
 // 180 s rate R(N). Steps the engine at 60 Hz and follows the leader through the arena's own camera pieces (candidates,
-// viewTarget with k = courseK(clock), stretchTightens, CameraView, TrackScroll at the race-area width), with the
+// viewTarget with k = courseK(clock), stretchTightens, CameraView, PackSpread, TrackScroll at the race-area width), with the
 // FinalStretch flow from finalStretchDue as the shell fires it. Rate = TrackScroll px per second, from the gun to the leader at 85% of the course, and from there to
 // the first finish.
 //   SPEED_RECORD=1: the 180 s figures only, printed as one `SPEED_BASE <json>` line (T-FE-01, at the merge base).
@@ -14,6 +14,7 @@ import { CameraView, courseK, stretchTightens, viewTarget } from './camera';
 import { candidates, rankOrder } from './draw';
 import { TrackScroll } from './scenery';
 import { AREA } from './scenery-draw';
+import { PackSpread, spreads } from './spread';
 
 const ROLES = (roster as { roles: Role[] }).roles;
 const PRESETS = [30, 60, 90, 120, 180, 300, 600];
@@ -38,6 +39,7 @@ function run(clockSeconds: number, n: number, seed: number): Run {
   game.startRace(0);
   const k = courseK(clockSeconds);
   const camera = new CameraView();
+  const spread = new PackSpread();
   const scroll = new TrackScroll();
   let stretch = false;
   let leaderAtStretch: number | null = null;
@@ -62,7 +64,10 @@ function run(clockSeconds: number, n: number, seed: number): Run {
     const cands = candidates(s.state, atStart ? Array.from({ length: n }, (_, l) => l) : rankOrder(s.top10, s.positions), null);
     const finalStretch = stretchTightens(stretch && !s.winner, leaderPos);
     const target = viewTarget({ followedPos: pos(leader), candidatePositions: cands.map(pos), finalStretch }, k);
-    const px = scroll.at(camera.step(target, leader, DT, false, k), AREA.w);
+    const view = camera.step(target, leader, DT, false, k);
+    // WI-20261227-01 AC-FE-05: a race of 50 or more names spreads, as in the arena
+    const at = spreads(n, clockSeconds) ? spread.step({ positions: s.positions, leader: leaderPos, span: view.span, k, dt: DT, follows: true, cut: false }).at : undefined;
+    const px = scroll.at({ ...view, at }, AREA.w);
     if (s.state !== 'RACING' && gun === null) continue;
     gun ??= { t: now, px };
     if (at85 === null && leaderPos >= AT) at85 = { t: now, px };

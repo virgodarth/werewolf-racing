@@ -1,0 +1,47 @@
+import { test } from 'vitest'; import { appendFileSync } from 'node:fs';
+import roster from '../docs/discovery/werewolf-chase/role-roster-195.json';
+import { createGame } from './engine';
+import { CameraView, courseK, screenX, stretchTightens, viewTarget } from './arena/camera';
+import { candidates, figureBox, footY, overlapShare, rankOrder, setLoweredTrack } from './arena/draw';
+import { AREA, H } from './arena/scenery-draw';
+const ramp = (x: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const N = 200, C = Number(process.env.C);
+test('sim2', () => {
+  for (const mode of (process.env.M ?? 'leader').split(',')) for (const spec of process.env.P!.split(' ')) { const [R, CAP] = spec.split('/').map(Number) as [number, number]; const spread = R > 0; const s3: number[][] = [[], []]; const s6: number[][] = [[], []];
+    const cr: number[][] = [[], []]; const seen: number[] = []; const lx: number[] = [];
+    const back: Record<string, [number, number, number]> = {}; const scr: Record<string, number[]> = {};
+    for (const seed of [1, 2, 3]) for (const f of mode === 'found' ? [40, 121] : [null]) {
+      const game = createGame(roster.roles as never);
+      game.confirmSetup({ names: Array.from({ length: N }, (_, i) => `R${i}`), clockSeconds: C, seed }); game.revealDone(); game.startRace(0);
+      const cam = new CameraView(); let final = false, go = -1, G = 1, T = 0, sec = 0, pl = 0, prev: number[] | null = null, mi = 1, pv: { c: number; at: number; s: number } | null = null; const k = courseK(C);
+      for (let ms = 0; ms < (C + 10) * 1000; ms += 1000 / 60) {
+        game.advance(ms); const s = game.snapshot(); if (s.state !== 'RACING' && go >= 0) break; if (s.state === 'RACING' && go < 0) go = ms;
+        const L = s.top10[0] ?? 0; const p = (l: number) => Math.min(Math.max(s.positions[l] ?? 0, 0), 1.05); const lead = Math.min(p(L), 1);
+        if (go >= 0 && (s.remainingMs <= 10_000 || lead >= 0.85)) final = true;
+        const fol = f ?? L; const ranked = go < 0 ? s.positions.map((_, l) => l) : rankOrder(s.top10, s.positions);
+        const view = cam.step(viewTarget({ followedPos: p(fol), candidatePositions: candidates(s.state, ranked, f).map(p), finalStretch: stretchTightens(final, lead) }, k), fol, 1000 / 60, false, k);
+        if (go < 0) continue; const rel = 1 - ramp(lead, 0.85, 0.97); const at = f === null && spread ? 0.4 + 0.25 * rel : 0.4;
+        const c = view.center; const b5 = [...s.positions].sort((a, b) => a - b)[10]!;
+        const want = Math.min(1.5 * k, (at - 0.02) * view.span / Math.max(1e-6, c - b5), (0.98 - at) * view.span / Math.max(1e-6, lead - c));
+        const gap = Math.max(1e-6, c - b5); const w = Math.max(1, Math.min(want, CAP)); const vL = Math.max(0, lead - pl); pl = lead;
+        if (R >= 9) { G = lead < 0.002 ? w : G + (w - G) * (1 - Math.exp(-1 / 60)); } else { // the tail falls back on screen at most R x the ground's speed
+          const goal = w * gap; const nx = T + (goal - T) * (1 - Math.exp(-1 / 60)); T = Math.max(gap, Math.min(nx, T + R * vL)); G = Math.max(1, T / gap); }
+        const g = spread ? 1 + (G - 1) * rel : 1;
+        const px = (l: number) => AREA.w * (at + (p(l) - c) * g / view.span);
+        // ground speed: runner screen motion minus the ground's, px/frame
+        const xs = s.positions.map((_, l) => px(l)); const t = (ms - go) / 1000;
+        const ph = t < 1 ? '0-1s' : t < 3 ? '1-3s' : t < 6 ? '3-6s' : lead < 0.85 ? '6s-85%' : lead < 0.97 ? '85-97%' : 'end';
+        if (prev && pv) { const gr = AREA.w * ((at - pv.at) - (c - pv.c) / view.span); const e = (back[ph] ??= [0, 0, 0]); (scr[ph] ??= []).push(-gr * 60);
+          xs.forEach((x, l) => { if (x > 0 && x < AREA.w && p(l) < 1) { e[0]++; const v = (x - prev![l]! - gr) * 60; if (v < -10) { e[1]++; e[2] = Math.min(e[2], v); } } }); }
+        const crowd = (low: boolean) => { setLoweredTrack(low); const bs = s.positions.map((_, l) => figureBox(px(l), footY(l, H, N), l === f ? 1 : 0.5)).filter((b) => b.x1 > 0 && b.x0 < AREA.w); return 100 * bs.filter((b, a) => bs.some((o, j) => j !== a && overlapShare(b, o) > 0.5)).length / bs.length; };
+        if (sec === 0 && t >= 3) { sec = 1; [false, true].forEach((x, i) => s3[i]!.push(crowd(x))); } if (sec === 1 && t >= 6) { sec = 2; [false, true].forEach((x, i) => s6[i]!.push(crowd(x))); }
+        prev = xs; pv = { c, at, s: view.span };
+        if (mi <= 8 && lead >= mi / 10) { mi++; [false, true].forEach((low, i) => { setLoweredTrack(low);
+          const bs = s.positions.map((_, l) => figureBox(px(l), footY(l, H, N), l === f ? 1 : 0.5)).filter((b) => b.x1 > 0 && b.x0 < AREA.w); if (!i) seen.push(bs.length);
+          cr[i]!.push(100 * bs.filter((b, a) => bs.some((o, j) => j !== a && overlapShare(b, o) > 0.5)).length / bs.length); }); lx.push(px(L) / AREA.w); }
+      }
+    }
+    const m = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+    appendFileSync(process.env.OUT!, `${String(C).padStart(3)}s ${mode} r${R} cap${CAP}`.padEnd(26) + ` | 3s ${m(s3[0]!).toFixed(0)}/${m(s3[1]!).toFixed(0)} 6s ${m(s6[0]!).toFixed(0)}/${m(s6[1]!).toFixed(0)} mean ${m(cr[0]!).toFixed(0)}/${m(cr[1]!).toFixed(0)} seen ${Math.min(...seen)} | back ` + Object.entries(back).map(([a, e]) => `${a} ${(100 * e[1] / e[0]).toFixed(0)}%`).join(' ') + '\n');
+  }
+}, 600_000);

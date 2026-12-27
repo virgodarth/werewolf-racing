@@ -1,0 +1,165 @@
+diff -ru -x * src/arena/arena.ts src/arena/arena.ts
+--- src/arena/arena.ts	2026-12-27 09:26:08
++++ src/arena/arena.ts	2026-12-27 09:31:26
+@@ -8,7 +8,8 @@
+ import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
+ import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
+ import { boardRows, LeadAnnouncer } from './board';
+-import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
++import { PackSpread, SPREAD_FROM, SPREAD_MAX_CLOCK } from './spread';
++import { atOf, CameraView, courseK, screenX, stretchTightens, viewTarget, type View } from './camera';
+ import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
+ import { FrameLoop } from './loop';
+ import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
+@@ -312,6 +313,7 @@
+   let flow: ArenaFlow = 'Ready';
+   let still: number[] | null = null;
+   let hold: number | null = null;
++  const spread = new PackSpread();
+   let viewAt: number | null = null;
+   /** FR-98: the header's setting, held with 0.5% hysteresis in the direction of travel (A-333). */
+   let label: Setting = 0;
+@@ -751,6 +753,7 @@
+       motion.reset();
+       animClock.reset();
+       camera.reset();
++      spread.reset();
+       trackScroll.reset();
+       lead.reset();
+       measuredLeader = null;
+@@ -810,7 +813,11 @@
+       ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, frameK).span }
+       : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, frameK);
+     const stepped = camera.step(target, followed, dt, reduced, k);
+-    const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
++    const PQ = new URLSearchParams(location.search);
++    const spreads = PQ.get('spread') !== '0' && viewAt === null && still === null && n >= SPREAD_FROM && (snap.clockSeconds ?? Infinity) <= SPREAD_MAX_CLOCK;
++    const sp0 = spreads ? spread.step({ positions: snap.positions, leader: leaderPos, span: stepped.span, k, dt, follows: found === null, cut: reduced }) : null;
++    const view: View = viewAt !== null ? { center: viewAt, span: stepped.span } : sp0 ? { ...stepped, at: sp0.at } : stepped;
++    const widen = sp0?.widen ?? 1;
+     trace.view = view;
+     trace.k = k;
+     trace.leaderPos = leaderPos;
+@@ -823,7 +830,7 @@
+       stats.longestPanMs = Math.max(stats.longestPanMs, now - panStart.at - dt);
+       panStart.at = -1;
+     }
+-    const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
++    const xOf = (l: number) => screenX(leaderPos + (pos(l) - leaderPos) * widen, view, AREA.x0, AREA.w);
+     const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H, n), scale);
+     // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
+     // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
+@@ -1071,7 +1078,7 @@
+     if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 1) {
+       stats.xShareFrames++;
+       const share = xOf(followed) / W;
+-      if (share >= FOLLOW_AT - 0.05 && share <= FOLLOW_AT + 0.05) stats.xShareInside++;
++      if (Math.abs(share - atOf(trace.view)) <= 0.05) stats.xShareInside++;
+     }
+   };
+ 
+diff -ru -x * src/arena/camera.ts src/arena/camera.ts
+--- src/arena/camera.ts	2026-12-25 19:23:29
++++ src/arena/camera.ts	2026-12-27 09:27:28
+@@ -21,8 +21,12 @@
+   center: number;
+   /** Track share across the race-area width. */
+   span: number;
++  /** Where `center` is drawn, as a share of the width; FOLLOW_AT when absent. */
++  at?: number;
+ }
+ 
++export const atOf = (view: View): number => view.at ?? FOLLOW_AT;
++
+ /**
+  * WI-20261223-03 FR-240, A-721: the course factor, 180 ÷ clock. The camera's span limits, the blend, the label switch and
+  * the snow drift scale by it, so runners cross the screen at the 180 s speed at every preset. The one place the clock
+@@ -56,12 +60,12 @@
+ 
+ /** Screen x of a track position: monotone in position, so the span never reorders x. */
+ export function screenX(pos: number, view: View, areaX0: number, areaW: number): number {
+-  return areaX0 + areaW * (FOLLOW_AT + (pos - view.center) / view.span);
++  return areaX0 + areaW * (atOf(view) + (pos - view.center) / view.span);
+ }
+ 
+ /** The track position at screen x: screenX's inverse (RV-FE-S1-06). */
+ export function worldAt(x: number, view: View, areaX0: number, areaW: number): number {
+-  return view.center + ((x - areaX0) / areaW - FOLLOW_AT) * view.span;
++  return view.center + ((x - areaX0) / areaW - atOf(view)) * view.span;
+ }
+ 
+ const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
+diff -ru -x * src/arena/journey.ts src/arena/journey.ts
+--- src/arena/journey.ts	2026-12-25 19:23:29
++++ src/arena/journey.ts	2026-12-27 09:27:28
+@@ -1,7 +1,7 @@
+ // The journey plan (FR-90 to FR-92, FR-94, FR-98, NFR-43, A-333, A-334, A-372): which of the five settings the camera
+ // is in, how far it has blended into the next, which landmarks are in view and which label the header offers.
+ // A pure function of the camera view: it reads no race state, no time and no randomness (BR-15).
+-import { FOLLOW_AT, type View } from './camera';
++import { atOf, type View } from './camera';
+ 
+ /** S1 Quảng trường làng to S5 Lễ hội đèn lồng, by course position. */
+ export type Setting = 0 | 1 | 2 | 3 | 4;
+@@ -58,8 +58,8 @@
+       past = c > b; // read from the boundary, not from w, so float rounding at exactly 40% keeps S2
+     }
+   }
+-  const lo = c - view.span * FOLLOW_AT;
+-  const hi = c + view.span * (1 - FOLLOW_AT);
++  const lo = c - view.span * atOf(view);
++  const hi = c + view.span * (1 - atOf(view));
+   return {
+     from,
+     to,
+diff -ru -x * src/arena/progress.ts src/arena/progress.ts
+--- src/arena/progress.ts	2026-12-25 19:23:28
++++ src/arena/progress.ts	2026-12-27 09:27:28
+@@ -1,7 +1,7 @@
+ // Progress bar (FR-25, A-190, A-202; WI-20261211-01 FR-102, FR-103): every runner as a tick, the leader's crown, the
+ // followed runner's triangle, the camera window, the halfway bridge and the finish flag. Reads positions and ranks only.
+ import type { GameState } from '../engine';
+-import { FOLLOW_AT, type View } from './camera';
++import { atOf, type View } from './camera';
+ import { fill, type ArenaStrings } from './strings';
+ 
+ const cap = (p: number) => (p < 0 ? 0 : p > 1 ? 1 : p);
+@@ -36,7 +36,7 @@
+     leaderPct: leader ? Math.floor(leader.at * 100) : null,
+     followed: followed !== null && followed < snap.positions.length && (followed !== lead || !leader) ? { lane: followed, at: at(followed) } : null,
+     combined: leader !== null && followed === lead,
+-    window: { start: cap(view.center - view.span * FOLLOW_AT), end: cap(view.center + view.span * (1 - FOLLOW_AT)) }, // RV-FE-S3-03
++    window: { start: cap(view.center - view.span * atOf(view)), end: cap(view.center + view.span * (1 - atOf(view))) }, // RV-FE-S3-03
+     count: snap.positions.length,
+   };
+ }
+diff -ru -x * src/arena/scenery.ts src/arena/scenery.ts
+--- src/arena/scenery.ts	2026-12-25 19:23:28
++++ src/arena/scenery.ts	2026-12-27 09:27:28
+@@ -1,6 +1,6 @@
+ // Scenery (FR-62, A-155, A-182): the race area's backdrop, code-drawn into the arena's one canvas with Phaser
+ // graphics, so it adds no texture and no image file. Reads only the camera view, never the engine.
+-import { FOLLOW_AT, screenX, type View } from './camera';
++import { atOf, screenX, type View } from './camera';
+ 
+ /** One scenery pixel is 4 screen px at 1080p: 8/3 stage px on the 1280x720 stage. */
+ export const SCENERY_PX = (4 * 720) / 1080;
+@@ -40,7 +40,7 @@
+ const inside = (x: number, a: Area) => x >= a.x0 - 8 && x <= a.x0 + a.w + 8;
+ 
+ /** World x of the area's left edge at the current zoom. */
+-const leftEdgePx = (view: View, w: number) => (view.center - view.span * FOLLOW_AT) * (w / view.span);
++const leftEdgePx = (view: View, w: number) => (view.center - view.span * atOf(view)) * (w / view.span);
+ 
+ /**
+  * Track scroll that follows camera travel at the current zoom but does not move when only the span changes, so the
+@@ -54,7 +54,7 @@
+     const prev = this.last;
+     // A jump wider than the view (a new race, the Verification still) starts afresh.
+     if (!prev || Math.abs(view.center - prev.center) > view.span) this.px = leftEdgePx(view, w);
+-    else this.px += ((view.center - prev.center) * w) / view.span;
++    else this.px += ((view.center - prev.center) / view.span - (atOf(view) - atOf(prev))) * w;
+     this.last = view;
+     return this.px;
+   }
+Only in src/arena: spread.ts

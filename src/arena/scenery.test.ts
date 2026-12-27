@@ -89,6 +89,20 @@ describe('scenery (AC-FE-13, A-155, A-182)', () => {
     expect(planScenery({ center: 0.5, span: 0.1 }, AREA, true, 1000).scroll % REDUCED_STEP).toBe(0);
   });
 
+  it('WI-20261227-01 AC-FE-01, Q-263: the ground moves with the markers while the leader goes from 65% to 40%', () => {
+    const t = new TrackScroll();
+    const marker = (v: { center: number; span: number; at: number }) => planScenery(v, AREA, false, 0).markers.find((m) => m.pct === 90)!.x;
+    let v = { center: 0.88, span: 0.1, at: 0.65 };
+    let scroll = t.at(v, AREA.w);
+    expect(scroll).toBeCloseTo(((0.88 - 0.065) * AREA.w) / 0.1, 6);
+    for (let i = 0; i < 10; i++) {
+      const next = { center: v.center + 0.002, span: 0.1, at: v.at - 0.025 };
+      const s = t.at(next, AREA.w);
+      expect(s - scroll).toBeCloseTo(marker(v) - marker(next), 6);
+      [v, scroll] = [next, s];
+    }
+  });
+
   it('RV-FE-S5-02, RV-UX-SB-04: the race draws the checkered line; Verification a signal line, or none when every place is random', () => {
     expect(finishLook(false, undefined)).toBe('checker');
     expect(finishLook(true, [{ method: 'finish' }, { method: 'timeout' }])).toBe('signal');
