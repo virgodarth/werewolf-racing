@@ -1,7 +1,7 @@
 // WI-20261227-02: what every theme must keep, whoever adds it. Each rule is a function that names the faults of one entry, so
 // the tests can plant a fault in a made-up entry; the list itself must have none. The records of Christmas and New Year have
 // their own tests in themes.test.ts.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import backdropSource from '../app/screens/backdrop.ts?raw';
 import { LAYER_FILES, type SettingKey } from '../arena/layers';
@@ -156,5 +156,74 @@ describe("a theme's folder holds every file the game asks for (AC-FE-04)", () =>
     expect(askedFiles(t, folder()).sort()).toEqual([...files].sort());
     expect(missing(t, folder())).toEqual([]);
     for (const f of files) expect(missing(t, folder(f)), f).toEqual([f]);
+  });
+});
+
+/** Their approvals are in earlier records, which themes.test.ts checks. */
+const BEFORE = ['normal', 'christmas', 'newyear'];
+/**
+ * AC-FE-05, R-007: every part, landscape part and stand that is on has one row in the theme's parts-gate.md (A-01: `| Part |
+ * Switch | Status | Quote |`, a stand as `<theme>/<stand>`), approved in words that handoff.md holds between double quotes.
+ */
+function gateFaults(t: Theme, record: string | null, handoff: string): string[] {
+  if (BEFORE.includes(t.id)) return [];
+  if (record === null) return [`art/themes/${t.id}/parts-gate.md: missing`];
+  const rows = record.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const on = [...Object.entries({ ...t.parts, ...t.decor }).filter(([, v]) => v).map(([k]) => k), ...(t.parts.victoryStand ? t.stands.map((x) => `${t.id}/${x.id}`) : [])];
+  return on.flatMap((key) => {
+    const own = rows.filter((r) => r[1] === key);
+    const [, , status, quote] = own[0] ?? [];
+    if (own.length !== 1 || status !== 'approved') return [`${key}: no approved row`];
+    return quote && handoff.includes(`"${quote}"`) ? [] : [`${key}: words not in handoff.md`];
+  });
+}
+declare const process: { env: Record<string, string | undefined> };
+/** handoff.md where Virgo's gates are recorded, found as themes.test.ts finds it: HANDOFF, else the main checkout's, else this one's. */
+function handoffText(): string {
+  const rel = 'docs/discovery/werewolf-chase/handoff.md';
+  let main: string | undefined;
+  try {
+    main = /^gitdir:\s*(.+?)\/\.git\/worktrees\//m.exec(text('.git'))?.[1];
+  } catch {
+    // the main checkout: .git is a directory
+  }
+  return text(process.env.HANDOFF ?? (main && existsSync(`${main}/${rel}`) ? `${main}/${rel}` : rel));
+}
+
+describe('approval of the parts of a new theme (AC-FE-05)', () => {
+  it('AC-FE-05: every theme but the first three has its parts-gate.md, and nothing on without approval', () => {
+    for (const id of BEFORE) expect(themeById(id), id).toBeDefined();
+    const handoff = handoffText();
+    expect(handoff.length).toBeGreaterThan(1000);
+    for (const t of THEMES) {
+      const file = `art/themes/${t.id}/parts-gate.md`;
+      expect(gateFaults(t, existsSync(file) ? text(file) : null, handoff), t.id).toEqual([]);
+    }
+  });
+
+  const off = Object.fromEntries(Object.keys(ny.parts).map((k) => [k, false]));
+  const made: Theme = { ...withParts(ny, { ...off, lanterns: true, victoryStand: true }), id: 'made-up', decor: { ...ny.decor, snow: true }, stands: [{ id: 'boat', plaque: '#3A0F1C' }] };
+  const row = (key: string, status = 'approved', quote = 'All good') => `| A name | ${key} | ${status} | ${quote} |`;
+  const KEYS = ['lanterns', 'victoryStand', 'snow', 'made-up/boat'];
+  const record = (rows: string[]) => ['| Part | Switch | Status | Quote |', '|---|---|---|---|', ...rows].join('\n');
+  const said = '### Made-up theme gate (Virgo)\n\n"All good"\n';
+  const all = KEYS.map((k) => row(k));
+
+  it('AC-FE-05: made-up records: all approved passes; no file fails, and so does each part or stand left out, not approved, pending, listed twice or without his words', () => {
+    expect(gateFaults(made, record(all), said)).toEqual([]);
+    expect(gateFaults(made, null, said)).toEqual(['art/themes/made-up/parts-gate.md: missing']);
+    for (const [i, k] of KEYS.entries()) {
+      const instead = (...rows: string[]) => gateFaults(made, record([...all.slice(0, i), ...rows, ...all.slice(i + 1)]), said);
+      expect(instead(), k).toEqual([`${k}: no approved row`]);
+      expect(instead(row(k, 'not approved', '')), k).toEqual([`${k}: no approved row`]);
+      expect(instead(row(k, 'pending', '')), k).toEqual([`${k}: no approved row`]);
+      expect(instead(row(k), row(k, 'not approved', '')), k).toEqual([`${k}: no approved row`]);
+      expect(instead(row(k, 'approved', '')), k).toEqual([`${k}: words not in handoff.md`]);
+      expect(instead(row(k, 'approved', 'All fine')), k).toEqual([`${k}: words not in handoff.md`]);
+    }
+  });
+
+  it('AC-FE-05: a part that is off needs no row', () => {
+    expect(gateFaults(withParts({ ...made, decor: ny.decor }, { lanterns: false, victoryStand: false }), record([]), said)).toEqual([]);
   });
 });
