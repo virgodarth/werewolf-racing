@@ -1,7 +1,7 @@
 // Progress bar (FR-25, A-190, A-202; WI-20261211-01 FR-102, FR-103): every runner as a tick, the leader's crown, the
 // followed runner's triangle, the camera window, the halfway bridge and the finish flag. Reads positions and ranks only.
 import type { GameState } from '../engine';
-import { FOLLOW_AT, type View } from './camera';
+import { atOf, type View } from './camera';
 import { fill, type ArenaStrings } from './strings';
 
 const cap = (p: number) => (p < 0 ? 0 : p > 1 ? 1 : p);
@@ -36,7 +36,7 @@ export function planProgress(
     leaderPct: leader ? Math.floor(leader.at * 100) : null,
     followed: followed !== null && followed < snap.positions.length && (followed !== lead || !leader) ? { lane: followed, at: at(followed) } : null,
     combined: leader !== null && followed === lead,
-    window: { start: cap(view.center - view.span * FOLLOW_AT), end: cap(view.center + view.span * (1 - FOLLOW_AT)) }, // RV-FE-S3-03
+    window: { start: cap(view.center - view.span * atOf(view)), end: cap(view.center + view.span * (1 - atOf(view))) }, // RV-FE-S3-03
     count: snap.positions.length,
   };
 }

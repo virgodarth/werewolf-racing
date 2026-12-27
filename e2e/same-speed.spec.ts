@@ -112,7 +112,7 @@ test.describe('readability at short clocks (WI-20261223-03 AC-FE-10)', () => {
           expect(p.tagCollisionFrames).toBe(0);
           expect(p.keyTagMissingFrames).toBe(0);
           expect(p.visibleTagsMax).toBeLessThanOrEqual(50);
-          // NFR-46: the followed runner at 35% to 45% of the width in ≥ 95% of frames; a pan within 400 ms
+          // NFR-46: the followed runner within 5 points of its place (65% for the leader of a spread race, else 40%) in ≥ 95% of frames; a pan within 400 ms
           expect(p.followedXShare).toBeGreaterThanOrEqual(0.95);
           expect(p.longestPanMs).toBeLessThanOrEqual(400);
         });

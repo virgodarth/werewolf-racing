@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { hex, SCENE } from '../styles/scene';
-import { COLOR, drawScenery, FENCE_TOP, LANDSCAPE_SQUASH, LOW_TRACK_TOP, LANES_TOP, ROW_PITCH, TRACK_END, TRACK_TOP, W } from './scenery-draw';
+import { blendFront, COLOR, drawScenery, FENCE_TOP, LANDSCAPE_SQUASH, LOW_TRACK_TOP, LANES_TOP, ROW_PITCH, TRACK_END, TRACK_TOP, W } from './scenery-draw';
 import { normalTheme, themeById } from '../styles/themes';
 import arenaSource from './arena.ts?raw';
 import { SCENERY_PX } from './scenery';
@@ -92,6 +92,27 @@ describe('props and landmarks leave the screen smoothly (RV-FE-S1-02, RV-FE-S1-0
         for (const f of out) expect(f.x + f.w, `centre ${center} travel ${t}`).toBeLessThanOrEqual(hi);
       }
     }
+  });
+
+  it('FR-91, WI-20261227-01: the front stands at the followed runner at the 0.5 point and is off the screen at both ends', () => {
+    const half = (SCENERY_PX * 48) / 2;
+    for (const at of [0.4, 0.5, 0.65]) {
+      expect(blendFront(0.5, at)).toBeCloseTo(at * W, 9);
+      expect(blendFront(0, at) - half, `at ${at}, w 0: left end of the edge`).toBeGreaterThanOrEqual(W);
+      expect(blendFront(1, at) + half, `at ${at}, w 1: right end of the edge`).toBeLessThanOrEqual(0);
+    }
+    // a view at 40% is drawn as before, to the last bit
+    for (let i = 0; i <= 1000; i++) {
+      const w = i / 1000;
+      expect(blendFront(w, 0.4)).toBe((0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * (SCENERY_PX * 48));
+    }
+    // and the scenery follows the view's `at`: S1's props reach past 40%, up to the leader
+    const { g, fills } = recorder();
+    drawScenery(g, { center: 0.2, span: 0.05, at: 0.65 }, false, 0, 'checker', 0, false, normalTheme(), null, 180);
+    const going = [SCENE.s1.props[5], SCENE.s1.props[0]].map(hex);
+    const right = Math.max(...fills.filter((f) => going.includes(f.c) && f.y + f.h < TRACK_TOP).map((f) => f.x + f.w));
+    expect(right).toBeGreaterThan(0.4 * W + half); // S1 still stands between 40% and the leader
+    expect(right).toBeLessThanOrEqual(0.65 * W + half + 1e-6);
   });
 
   it('the bridge deck and the finish board shrink smoothly as they cross the screen edges', () => {

@@ -1,7 +1,7 @@
 // The journey plan (FR-90 to FR-92, FR-94, FR-98, NFR-43, A-333, A-334, A-372): which of the five settings the camera
 // is in, how far it has blended into the next, which landmarks are in view and which label the header offers.
 // A pure function of the camera view: it reads no race state, no time and no randomness (BR-15).
-import { FOLLOW_AT, type View } from './camera';
+import { atOf, type View } from './camera';
 
 /** S1 Quảng trường làng to S5 Lễ hội đèn lồng, by course position. */
 export type Setting = 0 | 1 | 2 | 3 | 4;
@@ -58,8 +58,8 @@ export function planJourney(view: View, reduced: boolean, k = 1): JourneyPlan {
       past = c > b; // read from the boundary, not from w, so float rounding at exactly 40% keeps S2
     }
   }
-  const lo = c - view.span * FOLLOW_AT;
-  const hi = c + view.span * (1 - FOLLOW_AT);
+  const lo = c - view.span * atOf(view);
+  const hi = c + view.span * (1 - atOf(view));
   return {
     from,
     to,
