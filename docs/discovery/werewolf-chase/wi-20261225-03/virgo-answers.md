@@ -336,3 +336,5 @@ He sent 26 of the 27 pictures of the checklist and 4 samples (2026-12-27): paint
 ### 27 December 2026: corrected picture
 
 The marked picture came a second time with one more red circle, on the fighter's shield (no text). After our correction Virgo sent his own repainted picture of the three characters: "I fixed them, please view and learn from it". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/first-look-fixed-by-virgo.webp`; the rules drawn from it are in `docs/delivery/WI-20261226-01/modular/lessons-from-virgo.md`.
+
+Then a large picture of the Aura Seer alone: "fix the handle of female" (read as: her hands and how they hold). Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/seer-by-virgo.webp`.
