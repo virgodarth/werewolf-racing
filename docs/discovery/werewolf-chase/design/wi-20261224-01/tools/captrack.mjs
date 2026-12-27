@@ -1,0 +1,11 @@
+import {boot,setup,toLine,go} from './shot.mjs';import fs from 'fs';const O='../cap/track/';fs.mkdirSync(O,{recursive:true});
+const {b,p}=await boot(0,{w:1280,h:720});await setup(p,180);for(const f of['art','final'])await p.addScriptTag({path:f+'.js'});await toLine(p);await p.waitForTimeout(400);
+const S=async(m,n)=>{await p.evaluate(m=>{window.__m=m;},m);await p.waitForTimeout(450);await p.screenshot({path:O+n+'.png'});const c=await p.evaluate(()=>window.__cnt);const w={pair:2,feast:3,garden:3};console.log(n,'props',c.reduce((a,k)=>a+(w[k]??1),0),c.join(' '));};
+const meas=async(m,n,rim)=>{await p.evaluate(m=>{window.__m={...m,bare:1};document.documentElement.classList.add('bare');},m);await p.waitForTimeout(350);const png=(await p.locator('.ar-stage canvas').first().screenshot()).toString('base64');const r=await p.evaluate(([png,rim])=>{window.__png='data:image/png;base64,'+png;return window.__contrast(rim);},[png,rim]);console.log('CONTRAST',n,rim,JSON.stringify(r));await p.evaluate(()=>document.documentElement.classList.remove('bare'));};
+await S({dusk:0,view:'ready'},'ready');await p.evaluate(()=>{window.__m={off:1}});await go(p);
+for(const[k,off]of process.argv[2]==='x'?[['P',840]]:[['A',840],['B',2190]]){const at=await p.evaluate(off=>new Promise(r=>{const t=setInterval(()=>{const s=window.__snap;if(!s||s.state!=='RACING'||s.positions[s.top10[0]]<.6)return;const m=window.__scroll?.[2]?.find(o=>o[0]==='mid');if(!m)return;const q=((-m[1])%2730.67+2730.67)%2730.67;if(Math.abs(q-off)<14&&document.querySelector('.ar-banner').hidden){window.__fz={};clearInterval(t);r([s.positions[s.top10[0]],s.remainingMs,q]);}},15);}),off);console.log(k,at);
+ const B=[[350,74,24],[640,73,22],[966,74,24]];const d={view:'race',bursts:B},n={...d,night:1};
+ await S({...d,extra:0},k+'-dusk-before');await S(d,k+'-dusk-after');await S({...n,extra:0},k+'-night-before');await S(n,k+'-night-after');
+ await meas({...d,extra:0},k+' dusk before','#C9C3EE');await meas(d,k+' dusk after','#C9C3EE');await meas(n,k+' night after','#DDD9F6');for(const t of[.1,.2,.3])await meas({...n,track:t},k+' night track '+t,'#DDD9F6');
+ await p.evaluate(()=>{window.__m={off:1};window.__fz=null;});}
+await b.close();

@@ -1,0 +1,24 @@
+**Observer report: requirements-delta.md (revision 2, Tết market), Gate 2** · 15 findings: 2 Critical, 7 Major, 6 Minor · Verdict: fix then ship
+
+| ID | Severity | Location | Check | Problem | Fix |
+|---|---|---|---|---|---|
+| C-01 | Critical | §4 FR-263 "the mid layer's fence line SHALL meet the track's top edge" vs §2 Image layer and FR-262 (separate fence layer drawn over the crowd) | F3, R2 | The fence is on two different layers. A mid layer generated with a fence gives a double fence, or one the crowd covers. | Name the fence layer in FR-263. |
+| C-02 | Critical | §7 A-740 "the lion-dance lane scrolls with the fence" vs FR-277 (edge-to-edge pass, position a pure function of the clock), NFR-138 and Gherkin "The lion dance follows the race clock only" | R4 | If the troupe scrolls with the fence, its stage position depends on the camera, which differs by seed. The requirement and scenario then fail. | Say the lane fixes only the height and x is in stage coordinates, or change FR-277. |
+| M-01 | Major | §4 FR-216, Source "Coordinator brief" | S2, D2 | Revision 1's accepted FR-216 required at least 4 headwear, 3 neck pieces, 6 held items and 3 pets. It is now 3, 1 collar in 3 colours, 2 and 1: 36 looks at most for 120 roles. §0 says only "Tết kit parts". "khăn vấn" and the source are in none of Virgo's answers or prompt. | State the cut and ask Virgo, or keep the minimum counts with Tết items. |
+| M-02 | Major | §0 Retired; §5 NG-90; §8 | S2, F5 | Fireworks, countdown clock and champagne, which Virgo picked in round 1, are retired on "Replace A with the mockup". His later prompt §2 asks for "colorful fireworks". Nothing Western remains for 31 Dec despite "Both in one theme". No question asks him. | Add a question on fireworks and the Western New Year content. |
+| M-03 | Major | §5 NG-94; §8 Q-180 | F5, S2 | Jump, celebration and squash-and-stretch are excluded, citing the prompt §7 that asks for them. Virgo also asked for "more animation". Q-180 offers only scenery and UI animations. | Ask him whether runners stay on the four clips. |
+| M-04 | Major | FR-283 "Steps 1 and 2 need no approval ... (Q-163 answer carried, Q-180)" | S2 | His Q-163 consent covered cutting fireworks and mist. It is applied to sparkles and to petals (which the mockup shows), and Q-180 does not ask about cuts. | Put the new cut order to Virgo as a question. |
+| M-05 | Major | NFR-135; §4a lion dance and finish burst rows | R5 | "Median frame time with the switch on minus off" over 60 s cannot see a 1.5 s burst, or lion passes covering 20 s of 60. Those budgets always pass. | Measure those two over their active windows. |
+| M-06 | Major | §3 "As-is (8f6256a and the run so far)" | F2 | It omits the revision 1 work already built: `feat/WI-20261223-02-code` (date default with season row, night sky, props), 8 staged pilot sets, kit parts, kirin and cloud carriage, and the pilot frame run (62.5 median, 55.6 1% low, about 60 Hz cap). Nothing says what is kept or discarded, although FR-212 now drops the season row. | Add one row per built piece: keep, redo or drop. |
+| M-07 | Major | §3 "§3a of revision 1 stands" | F3, F4 | Revision 1 §3a lists "its own 14 switches" and "New decoration kinds (FR-223 to FR-227)", all retired here. A Brief writer following it would build them. | Restate the themes.ts and decor rows for revision 2. |
+| m-01 | Minor | §1 Cost and Decisions; NFR-102, NFR-113; §6 Task 12.b | R2 | "M1" and "M2" are never defined. | Define them as the 30 Dec and 4 Feb merges. |
+| m-02 | Minor | §8 Q-186 (b) "alongside 75 sheet redraws" | R4 | Only 4 sheets exist (§1: "the 4 gate-1 sheets redrawn"); 71 are first drawings. | "75 sheets". |
+| m-03 | Minor | NFR-134; FR-281 gold borders; FR-260 Golden Prosperity | F5 | His prompt's Golden Yellow #FFCA3A is very close to #FFD23F and would break the ΔE 10 rule. Virgo is not told that his palette gold will be shifted. | Say so in §1 or the risk RK-85. |
+| m-04 | Minor | §0, before §1 | F1, R1 | The first screen is ID bookkeeping; a reader meets the ask and goal only after it. | Move §0 below the Summary. |
+| m-05 | Minor | FR-262, FR-267, FR-280, FR-281 | R5 | Each packs several testable statements into one ID. FR-281 also holds an untestable "the design check may add". | Split, or move notes out of the requirement. |
+| m-06 | Minor | §6 Story 12.1 and 12.8 "— unchanged" | S1 | Em dashes. | Use a comma or full stop. |
+
+**Fix first:** M-02 with M-03 and M-04: three scope choices are made for Virgo without a question, and they should be asked at this P2.
+**Open for the owner:**
+- Virgo: keep fireworks or any 31 Dec Western content? Jump or celebration clips for runners? May petals be cut without asking? Is a smaller kit set acceptable?
+- Virgo: his prompt asks for hand-drawn flat cartoon art and his mockup is pixel art. The document follows the mockup (A-742); Q-184 asks only about chibi proportions.

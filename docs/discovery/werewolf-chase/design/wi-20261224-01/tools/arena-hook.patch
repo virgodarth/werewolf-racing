@@ -1,0 +1,55 @@
+--- a/src/arena/arena.ts
++++ b/src/arena/arena.ts
+@@ -414,7 +414,7 @@
+     // RV-fe-1-02, FR-293: the still switch, like reduced motion, draws no confetti and holds the fallback scenery's
+     // people, birds and leaves; only under a theme that has the switch, and never as `reduced`, which steps the scroll
+     const held = stillScenery && !!theme.ornament;
+-    const out = drawScenery(scene.scenery, view, reduced, travel, look, held ? 0 : phaseMs, confetti && !held, theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
++    const out = drawScenery(scene.scenery, view, reduced, travel, look, held ? 0 : phaseMs, confetti && !held, (window as any).__theme?.(theme) ?? theme, race.elapsedMs, race.clockSeconds, layeredView, theme.ornament ? scene.land : null);
+     if (import.meta.env.DEV) {
+       // FR-302: the dev-only stand-in's label, a dashed box at the race area's bottom left, while the plate draws
+       const label = layeredView ? layers.standinLabel() : null;
+@@ -426,6 +426,7 @@
+     }
+     // FR-280, A-790: still = reduced motion or the toggle; the race itself runs on
+     drawMarket(ops, scroll, phaseMs, reduced || stillScenery, race, screenX(1, view, AREA.x0, AREA.w), view);
++    (window as any).__mock?.({ scene, Phaser, view, scroll, ops, race, finishX: screenX(1, view, AREA.x0, AREA.w), tiles, skyG, dots, sprites });
+     return out;
+   };
+ 
+@@ -590,10 +591,12 @@
+   const frame = () => {
+     if (destroyed) return;
+     raf = requestAnimationFrame(frame);
+-    const now = performance.now();
+-    const dt = now - lastNow;
++    const fz = (window as any).__fz;
++    const now = fz ? (fz.now ??= lastNow) : performance.now();
++    const dt = fz ? 0 : now - lastNow;
+     lastNow = now;
+-    const snap = loop.tick();
++    const snap = fz && lastSnap ? lastSnap : loop.tick();
++    (window as any).__snap = snap;
+     if (destroyed) return; // the host destroyed the arena from onEvents (RV-FE-10)
+     trace.ticks++;
+     lastSnap = snap;
+@@ -780,7 +783,7 @@
+         trace.shown.push({ lane: d.lane, anim, frame: frameNo, scale: d.scale, x: m.x, row: d.row, bob: m.bob, runMs: motion.runFrameMsOf(d.lane), footY: baseline });
+         // A plate-tinted shadow under each figure; the followed runner's white ring with a plate edge (FR-52, SC 1.4.1).
+         under.fillStyle(COLOR.plate, 0.35).fillEllipse(m.x, baseline, 40 * d.scale, 8 * d.scale);
+-        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, road, theme.tagRim, COLOR);
++        if (d.lane === marked) drawRing(under, m.x, baseline, d.scale, (window as any).__road ?? road, theme.tagRim, { ...COLOR, muted: (window as any).__rim ?? COLOR.muted });
+         // A found runner at 1.0x uses its full strip once resident; cell strips are half size, so they draw at 2 x scale.
+         const full = d.scale === 1 && shownAnim === anim && residency.isReady(fullKeyOf(role.id, anim));
+         const pickTex = full ? { key: fullKeyOf(role.id, anim), tint: null } : spriteFor(role, shownAnim, (k) => residency.isReady(k));
+--- a/src/arena/scenery-draw.ts
++++ b/src/arena/scenery-draw.ts
+@@ -672,7 +672,7 @@
+   for (let r = 0; r <= ROWS; r++) {
+     const y = laneTop + r * pitch;
+     g.fillStyle(C.laneLine, 0.65).fillRect(0, y - 1, W, 2);
+-    g.fillStyle(COLOR.white);
++    g.fillStyle((theme as any).dash ?? COLOR.white);
+     for (let x = shift - 144; x < W; x += 144) g.fillRect(x, y - 1, 36, 2);
+   }
+   // foreground below the rows (row 34), world-fixed: grass, a low rail and bushes with flowers (the near layer when layered)

@@ -1,0 +1,31 @@
+<!doctype html><body style="margin:0"><script src="phaser.min.js"></script><script src="svgs.js"></script><script>
+const CELL=+(new URLSearchParams(location.search).get('cell')||96), F=8, ROLES=195;
+const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+(async()=>{
+ const t0=performance.now(), strips=[]; let worst=0;
+ for(let k=0;k<ROLES;k++){ const a=performance.now();
+  const c=document.createElement('canvas');c.width=CELL*F;c.height=CELL;const g=c.getContext('2d');
+  // each frame is its own drawing, so 8 decodes per role, plus a moonlit rim pass as in the samples
+  for(let f=0;f<F;f++){ const s=SVGS[k%5].replaceAll('SZ',CELL).replace('<svg ',`<svg data-k="${k}-${f}" `);
+   const im=await load('data:image/svg+xml,'+encodeURIComponent(s));
+   const o=new OffscreenCanvas(CELL,CELL),q=o.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#cde4ff';q.fillRect(0,0,CELL,CELL);
+   q.globalCompositeOperation='destination-out';q.drawImage(im,2,2);
+   g.save();g.translate(f*CELL,0);g.rotate(0);g.drawImage(im,0,0);g.globalAlpha=.85;g.drawImage(o,0,0);g.restore(); }
+  strips.push(c); worst=Math.max(worst,performance.now()-a);
+  if(k%10==9) await new Promise(r=>setTimeout(r));
+ }
+ const makeMs=performance.now()-t0; const bg=await load('bg.png');
+ class S extends Phaser.Scene{create(){
+  this.textures.addImage('bg',bg);this.add.image(960,540,'bg');
+  strips.forEach((c,k)=>{const t=this.textures.addCanvas('r'+k,c);for(let f=0;f<F;f++)t.add(f,0,f*CELL,0,CELL,CELL)});
+  this.g=this.add.graphics();this.sp=[];for(let i=0;i<200;i++)this.sp.push(this.add.image(0,0,'r'+i%ROLES,0).setOrigin(.5,.95));
+  this.mist=[];for(let i=0;i<20;i++)this.mist.push(this.add.ellipse(i*100,300+i*35,900,140,0xbed0f5,.06).setDepth(9999));
+ } update(t){this.g.clear();this.sp.forEach((s,i)=>{const x=200+(i*37%1000)+30*Math.sin(t/900+i),y=180+(i*71%720);s.setPosition(x,y).setFrame(((t/80+i)|0)%F).setDepth(y);this.g.fillStyle(0x060614,.45).fillEllipse(x,y,60,16)});this.mist.forEach((m,i)=>m.x=(i*140+t*.02)%2200)}}
+ const game=new Phaser.Game({type:Phaser.WEBGL,width:1920,height:1080,scene:S,banner:false});
+ await new Promise(r=>setTimeout(r,2500));
+ const d=[];let p=performance.now();const end=p+15000;
+ await new Promise(r=>{const f=n=>{d.push(n-p);p=n;n<end?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
+ d.shift();d.sort((a,b)=>a-b);const gl=game.renderer.gl,e=gl.getExtension('WEBGL_debug_renderer_info');
+ window.RESULT={cell:CELL,gpu:e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL),frames:d.length,medianFps:1000/d[d.length>>1],low1Fps:1000/d[Math.floor(d.length*.99)],makeAllMs:Math.round(makeMs),perRoleMs:makeMs/ROLES,worstRoleMs:worst,textureMB:ROLES*CELL*CELL*F*4/1e6};
+})();
+</script></body>

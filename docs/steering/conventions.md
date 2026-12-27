@@ -29,6 +29,7 @@ The house way. An agent departs from one only with a stated reason. Maintained w
 | ID | Rule | Scope | Status | Since | Evidence | Approved by |
 |---|---|---|---|---|---|---|
 | R-009 | Build only what an accepted Solution Brief's acceptance criteria and task list name, through the delivery-orchestrator ledger. | whole project | active | 2026-12-09 | CLAUDE.md; docs/delivery/WI-20261204-02/run-ledger.md | Virgo, 2026-12-09 |
+| R-026 | Express every theme difference as data in the theme's entry in src/styles/themes.ts, so that no other non-test file under src names a specific theme. | src (non-test files) | active | 2026-12-24 | ADR-011; ADR-012; WI-20261223-01 AC-FE-02; RV-fe-1-01; RV-cr-2-01 | Virgo, 2026-12-25 |
 
 ## Database
 
@@ -59,9 +60,9 @@ The house way. An agent departs from one only with a stated reason. Maintained w
 
 | ID | Rule | Scope | Status | Since | Evidence | Approved by |
 |---|---|---|---|---|---|---|
-| R-012 | Keep unit tests beside the module as *.test.ts; slow statistical checks are *.stat.test.ts and run only through npm run test:stat. | src | proposed | 2026-12-09 | vite.config.ts:6-8; package.json:11 | |
+| R-012 | Keep unit tests beside the module as *.test.ts; slow statistical checks are *.stat.test.ts and run only through npm run test:stat. | src | active | 2026-12-09 | vite.config.ts:6-8; package.json:11 | Virgo, 2026-12-25 |
 | R-013 | Run art checks with tools/art/check_sprites.py before any role set enters public/art/sprites, and copy a batch only after Virgo approves its contact sheet. | art/, public/art/sprites | active | 2026-12-09 | art/README.md; ADR-002 | Virgo, 2026-12-09 |
-| R-022 | Gate on one full pnpm e2e run that exits 0 on the lane head, run with no other lane's e2e or build on the machine; a re-run of only the stalled tests does not stand in. | e2e, delivery gates | proposed | 2026-12-16 | WI-20261204-05 run-ledger.md:22; WI-20261204-05 delivery-report.md:87; WI-20261210-01 run-ledger.md:30,32,36; WI-20261204-03 envelopes/FE-2.md, FE-3.md | |
+| R-022 | Gate on one full pnpm e2e run that exits 0 on the lane head, run with no other lane's e2e or build on the machine; a re-run of only the stalled tests does not stand in. | e2e, delivery gates | active | 2026-12-16 | WI-20261204-05 run-ledger.md:22; WI-20261204-05 delivery-report.md:87; WI-20261210-01 run-ledger.md:30,32,36; WI-20261204-03 envelopes/FE-2.md, FE-3.md | Virgo, 2026-12-25 |
 
 ## DevOps and deployment
 

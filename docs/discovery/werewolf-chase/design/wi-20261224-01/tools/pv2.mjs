@@ -1,0 +1,7 @@
+import { chromium } from '@playwright/test';import fs from 'fs';const O='../cap/pairs/';fs.mkdirSync(O,{recursive:true});const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu']});const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('file://'+process.cwd()+'/preview.html');await p.waitForSelector('body[data-ready]');await p.evaluate(()=>{document.body.dataset.bare=1;dispatchEvent(new Event('resize'));});
+const S=async(n,o,t,w=1920,h=1080)=>{await p.setViewportSize({width:w,height:h});await p.evaluate(([o,t])=>{window.__T=0;Object.assign(PV.S,{screen:'rules',blur:false,still:false,glass:'B'},{});PV.sync();window.__T=0;Object.assign(PV.S,o);PV.sync();dispatchEvent(new Event('resize'));window.__T=t;},[o,t]);await p.waitForTimeout(300);await p.screenshot({path:O+n+'.png'});};
+for(const s of'123')for(const d of'123')await S(`pair-${s}${d}`,{screen:'podium',scene:s,stand:d},4.1);
+await S('confetti',{screen:'podium',scene:'1',stand:'1'},1.1);await S('confetti-still',{screen:'podium',scene:'1',stand:'1',still:true},1);
+for(const s of'123'){await S(`phone-podium-${s}`,{screen:'podium',scene:s,stand:s},4.1,375,812);await S(`phone-results-${s}`,{screen:'results',scene:s},4.1,375,812);await S(`side-podium-${s}`,{screen:'podium',scene:s,stand:s},4.1,812,375);}await S('phone-rules-1',{screen:'rules',scene:'1'},4.1,375,812);await S('side-rules-3',{screen:'rules',scene:'3'},4.1,812,375);
+await b.close();
