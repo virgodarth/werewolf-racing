@@ -11,13 +11,15 @@ import { normalTheme, PART_KEYS, THEMES, themeById, type PartKey, type Theme } f
 const ny = themeById('newyear')!;
 const withParts = (t: Theme, parts: Partial<Theme['parts']>): Theme => ({ ...t, parts: { ...t.parts, ...parts } });
 
+/** The fields that hold colours, whatever is written in them. */
+const COLOUR_FIELD = /^(?:colors|palettes|ornament|suite|decorColors)\.|^scenes\.\d+\.edge\.|^stands\.\d+\.plaque$/;
 /**
  * Every colour under `v` with its path, but those Normal's entry has in the same place: a theme that keeps Normal's scenery
  * (FR-187) keeps its #FFD23F flower.
  */
 const colours = (v: unknown, normal: unknown, path = ''): [path: string, colour: string][] =>
   typeof v === 'string'
-    ? v.startsWith('#') && v !== normal ? [[path, v]] : []
+    ? (COLOUR_FIELD.test(path) || v.startsWith('#')) && v !== normal ? [[path, v]] : []
     : Object.entries(v ?? {}).flatMap(([k, x]) => colours(x, (normal as Record<string, unknown> | null | undefined)?.[k], path ? `${path}.${k}` : k));
 const ownColours = (t: Theme) => colours(t, normalTheme());
 /** AC-FE-02, R-019; a colour that is not #RRGGBB cannot be measured, so it fails too. */
@@ -40,7 +42,17 @@ describe('colours of every theme (AC-FE-02)', () => {
     expect(yellowFaults({ ...ny, stands: [{ id: 'x', plaque: '#FFD23F' }] })).toEqual(['stands.0.plaque #FFD23F']);
     const [s1, ...rest] = ny.palettes;
     expect(yellowFaults({ ...ny, palettes: [{ ...s1, sky: ['#FFD23F', s1.sky[1], s1.sky[2]] }, ...rest] as unknown as Theme['palettes'] })).toEqual(['palettes.0.sky.0 #FFD23F']);
-    expect(yellowFaults({ ...ny, colors: { ...ny.colors, tree: '#FD3' } })).toEqual(['colors.tree #FD3']);
+    for (const c of ['#FD3', 'rgb(255, 210, 63)', 'gold', 'FFD23F', ' #FFD23F', '']) {
+      expect(yellowFaults({ ...ny, colors: { ...ny.colors, road: c } }), c).toEqual([`colors.road ${c}`]);
+      expect(yellowFaults({ ...ny, stands: [{ id: 'x', plaque: c }] }), c).toEqual([`stands.0.plaque ${c}`]);
+    }
+    for (const [field, t] of Object.entries({
+      ornament: { ...ny, ornament: { ...ny.ornament!, gold: 'gold' } },
+      suite: { ...ny, suite: { ...ny.suite!, night: 'gold' } },
+      decorColors: { ...themeById('christmas')!, decorColors: { ...themeById('christmas')!.decorColors!, lights: ['gold'] } },
+      palettes: { ...ny, palettes: [{ ...s1, fence: 'gold' }, ...rest] as unknown as Theme['palettes'] },
+      scenes: { ...ny, scenes: [{ ...ny.scenes[0]!, edge: ['gold', '#2F172C'] as const }] },
+    } satisfies Record<string, Theme>)) expect(yellowFaults(t), field).toEqual([expect.stringMatching(new RegExp(`^${field}\\..* gold$`))]);
   });
 });
 
@@ -48,9 +60,18 @@ describe('colours of every theme (AC-FE-02)', () => {
 const NEEDS_SUITE = ['screenBackground', 'screenFireworks', 'finale', 'tetProps', 'petalsMore', 'skyTint'] as const satisfies readonly PartKey[];
 /** The scenes backdrop.ts has places for (Q-02). */
 const MOVING = ['street', 'porch', 'river'];
+/** Drawn with `decorColors` alone (scenery-draw.ts); the screens' décor is drawn with those or with the suite (dress.ts). */
+const NEEDS_DECOR_COLOURS = ['sleigh', 'eveSky', 'props'] as const satisfies readonly PartKey[];
+const SCREEN_DECOR = ['setupDecor', 'podiumDecor', 'resultsDecor'] as const satisfies readonly PartKey[];
+/** The list or text a switch shows. */
+const NEEDS_DATA = [['victoryStand', 'stands'], ['screenBackground', 'scenes'], ['screenFireworks', 'scenes'], ['greeting', 'greeting'], ['wording', 'wording']] as const satisfies readonly (readonly [PartKey, keyof Theme])[];
+const LANDSCAPE = Object.keys(ny.decor) as (keyof Theme['decor'])[];
 const needFaults = (t: Theme, all: readonly Theme[]): string[] => [
   ...NEEDS_SUITE.filter((k) => t.parts[k] && !t.suite).map((k) => `${k}: no suite`),
   ...PART_KEYS.filter((k) => t.parts[k] && !t.ornament).map((k) => `${k}: no ornament`),
+  ...[...LANDSCAPE.filter((k) => t.decor[k]), ...NEEDS_DECOR_COLOURS.filter((k) => t.parts[k])].filter(() => !t.decorColors).map((k) => `${k}: no decorColors`),
+  ...SCREEN_DECOR.filter((k) => t.parts[k] && !t.decorColors && !t.suite).map((k) => `${k}: no decorColors or suite`),
+  ...NEEDS_DATA.filter(([k, field]) => t.parts[k] && !(Array.isArray(t[field]) ? t[field].length : t[field])).map(([k, field]) => `${k}: no ${field}`),
   // sky-show.ts draws the suite's pieces with the ornament's gold
   ...(t.suite && !t.ornament ? ['suite: no ornament'] : []),
   ...(t.parts.sceneMotion ? t.scenes.filter((x) => !MOVING.includes(x.id)).map((x) => `sceneMotion: ${x.id} cannot move`) : []),
@@ -80,6 +101,20 @@ describe('what a switch or scene needs (AC-FE-03)', () => {
   it.each(PART_KEYS)('AC-FE-03: planted fault: %s without ornaments', (k) => {
     expect(needFaults(withParts(plain, { [k]: true }), THEMES)).toEqual([`${k}: no ornament`]);
   });
+  it.each([...LANDSCAPE, ...NEEDS_DECOR_COLOURS])('AC-FE-03: planted fault: %s without decorColors', (k) => {
+    const t: Theme = k in plain.decor ? { ...plain, decor: { ...plain.decor, [k]: true } } : withParts(plain, { [k]: true });
+    expect(needFaults(t, THEMES)).toEqual([`${k}: no decorColors`]);
+    expect(needFaults({ ...t, decorColors: themeById('christmas')!.decorColors }, THEMES)).toEqual([]);
+  });
+  it.each(SCREEN_DECOR)('AC-FE-03: planted fault: %s with neither decorColors nor a suite', (k) => {
+    expect(needFaults(withParts(plain, { [k]: true }), THEMES)).toEqual([`${k}: no decorColors or suite`]);
+    expect(needFaults(withParts({ ...plain, suite: ny.suite, ornament: ny.ornament }, { [k]: true }), THEMES)).toEqual([]);
+  });
+  it.each(NEEDS_DATA)('AC-FE-03: planted fault: %s with empty %s', (k, field) => {
+    const t = withParts({ ...plain, suite: ny.suite, ornament: ny.ornament }, { [k]: true });
+    expect(needFaults(t, THEMES)).toEqual([]);
+    expect(needFaults({ ...t, [field]: Array.isArray(t[field]) ? [] : null }, THEMES)).toEqual([`${k}: no ${field}`]);
+  });
   it('AC-FE-03: planted faults: a suite without ornaments, a scene that cannot move, a notice in the words of another theme', () => {
     expect(needFaults({ ...plain, suite: ny.suite }, THEMES)).toEqual(['suite: no ornament']);
     const beach = { ...ny.scenes[0]!, id: 'beach' };
@@ -100,6 +135,18 @@ const filesIn = (dir: string): string[] => readdirSync(dir, { withFileTypes: tru
 const placed = (t: Theme): Folder => {
   const files = new Set(filesIn(`public/${t.folder}`));
   return { has: (f) => files.has(f), text: (f) => text(`public/${t.folder}/${f}`) };
+};
+
+/** themes.ts: `art/themes/<id>` for all but Normal. Two entries with one id would share its records. */
+const placeFaults = (all: readonly Theme[]): string[] => [
+  ...all.filter((t) => t !== normalTheme() && t.folder !== `art/themes/${t.id}`).map((t) => `${t.id}: folder ${t.folder}`),
+  ...all.filter((t, i) => all.findIndex((o) => o.id === t.id) !== i).map((t) => `${t.id}: listed twice`),
+];
+/** Drawn over painted scenery only (arena.ts, partsFor); each other setting falls back to s1 (FR-267). */
+const NEEDS_S1 = ['crowd', 'lanterns', 'branches', 'awnings', 'sunClouds', 'fireworks', 'skyTint', 'nightRace', 'fireworksAll', 'skyPass', 'tetProps'] as const satisfies readonly PartKey[];
+const paintedFaults = (t: Theme, folder: Folder): string[] => {
+  const s1 = folder.has('bg/index.json') && (JSON.parse(folder.text('bg/index.json')) as string[]).includes('s1');
+  return s1 ? [] : NEEDS_S1.filter((k) => t.parts[k]).map((k) => `${k}: no painted s1`);
 };
 
 /** Every file the game asks for under a theme (AC-FE-04), with those its own lists name. Normal's folder has no lists. */
@@ -131,7 +178,15 @@ describe("a theme's folder holds every file the game asks for (AC-FE-04)", () =>
       const folder = placed(t);
       expect(askedFiles(t, folder).length, `${t.id}: files asked for`).toBeGreaterThan(0);
       expect(missing(t, folder), t.id).toEqual([]);
+      expect(paintedFaults(t, folder), t.id).toEqual([]);
     }
+  });
+
+  it("AC-FE-04: every theme has its own folder and its own id; planted faults: New Year's folder left in a copy, a second newyear", () => {
+    expect(placeFaults(THEMES)).toEqual([]);
+    expect(placeFaults([...THEMES, { ...ny, id: 'mid' }])).toEqual(['mid: folder art/themes/newyear']);
+    expect(placeFaults([...THEMES, { ...ny, id: 'mid', folder: 'art/sprites' }])).toEqual(['mid: folder art/sprites']);
+    expect(placeFaults([...THEMES, { ...ny }])).toEqual(['newyear: listed twice']);
   });
 
   /** A made-up folder that holds what its lists name and all the entry asks for, less `gone`. */
@@ -144,6 +199,18 @@ describe("a theme's folder holds every file the game asks for (AC-FE-04)", () =>
   const DECOR = ['ui/setup.webp', 'ui/screens.webp', 'bg/screens/stalls.webp'];
   const STANDS = ['stands/lacquer.webp', 'stands/banhchung.webp', 'stands/dinh.webp'];
   const off = withParts({ ...ny, id: 'made-up', folder: 'art/themes/made-up', ornament: null, suite: null }, { screenBackground: false, setupDecor: false, podiumDecor: false, resultsDecor: false, victoryStand: false });
+
+  it.each(NEEDS_S1)('AC-FE-04: planted fault: %s while bg/index.json lists no s1, or is not there', (k) => {
+    const t = withParts(ny, { ...Object.fromEntries(Object.keys(ny.parts).map((x) => [x, false])), [k]: true });
+    expect(paintedFaults(t, folder())).toEqual([]);
+    expect(paintedFaults(t, { ...folder(), text: () => '["s2"]' })).toEqual([`${k}: no painted s1`]);
+    expect(paintedFaults(t, folder('bg/index.json'))).toEqual([`${k}: no painted s1`]);
+  });
+  it('AC-FE-04: the smallest theme is legal: an index.json with no role, no picture and every switch off', () => {
+    const t = { ...withParts(ny, Object.fromEntries(Object.keys(ny.parts).map((k) => [k, false]))), id: 'small', folder: 'art/themes/small', ornament: null, suite: null, sceneryNotice: null, greeting: null, wording: null, scenes: [], stands: [] };
+    const small: Folder = { has: (f) => f === 'index.json', text: () => '[]' };
+    expect([...missing(t, small), ...paintedFaults(t, small), ...needFaults(t, THEMES), ...placeFaults([...THEMES, t])]).toEqual([]);
+  });
 
   it.each<[string, Theme, string[]]>([
     ['always', off, ALWAYS],
