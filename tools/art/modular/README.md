@@ -74,3 +74,20 @@ One 3D figure solves the poses; the paintings follow its joints. The game still 
 - `base3d_poses.py` holds the poses. `follow3d.py` puts the painted figures on the joints and shortens a limb that points towards us.
 - `follow3d.py` needs a project built with the current `project.py` (107 bones).
 - Not done: the 12 movements still come from `project.py`, clothes are not held by the 3D figure, and hands need a painted view for a level shaft.
+
+## The two base bodies in 3D (stage 1 and 2, 2026-12-27)
+
+A woman and a man without equipment, measured from Virgo's turnaround sheet, on his standard skeleton. This is the base for all roles.
+
+```bash
+.venv-art/bin/python tools/art/modular/model3d.py $SHEETS/../base-body-turnaround.webp art/work/modular/model3d
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/modular/bodies3d.py -- art/work/modular/model3d $OUT/3d-base/masoi_base_bodies.blend art/work/modular/pictures
+.venv-art/bin/python tools/art/modular/bodies3d_check.py $SHEETS/../base-body-turnaround.webp art/work/modular/pictures
+```
+
+- `standard_skeleton.csv` and `standard_sockets.csv` are Virgo's tables. The build reads them and stops when a bone, a socket or a parent differs.
+- Woman and man have the same points in the same order. A limb of the other body is a shape key, so no gap can open. The 14 switches are custom properties of the skeleton ("Limb: right forearm").
+- The ink line is a shell round the body, so it is right from every side. The colours come from his front, side and back view.
+- Checked: front, back and both sides agree with his outlines for 88 to 95 %. His slanting views are drawn at about 25 degrees, not 45, so they agree less (72 to 84 %). The game view uses 25 degrees.
+- The bones for cape, hair, tassel, skirt, pads and guards are there, and no skin hangs on them yet.
+- `base3d.py` is the earlier test of weapons held by both hands. It has its own small skeleton and must move to this one.

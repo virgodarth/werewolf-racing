@@ -364,3 +364,6 @@ While it was being built Virgo pasted advice on keeping equipment locked to 2.5D
 - "should research documents and improve the rig review, I see has a lot of risk on your delivery"
 - "all the weapon, dress is equipment, should fix with behavior of the the two hands, add more joint points on handle to handle them"
 - "not only cut/ drag and drop as what you are doing"; "design via blender first"; "can base on 3D to improve the 2.75D Isometric"
+- On the 3D base: "one male and one female", "standard skeleton", "without any equipment", "but the final result help to exactly what I provide you before", "after complete state 1 and 2, I want to view your design in 3D"
+- Pictures kept in `docs/delivery/WI-20261226-01/paint/from-virgo/`: `base-body-skeleton.webp`, `base-body-concept-pack.webp`, `base-body-turnaround.webp` (8 directions, top and bottom)
+- "Standard skeleton. Here is the combined master skeleton matrix": his tables, kept word for word as `tools/art/modular/standard_skeleton.csv` (100 bones to export, `cog_ctrl` as helper) and `standard_sockets.csv` (50 sockets). They replace the earlier bone names.

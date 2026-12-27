@@ -1,0 +1,31 @@
+#,Socket Name,Parent,Group,Attachment / Purpose
+1–2,"socket_hand_l, socket_hand_r",hand_l/r,Hands,Base palm anchor
+3–4,"socket_weapon_grip_l, socket_weapon_grip_r",hand_l/r,Hands,Primary melee/rifle grip
+5–6,"socket_weapon_off_l, socket_weapon_off_r",hand_l/r,Hands,Foregrip / shield boss
+7–8,"socket_muzzle_l, socket_muzzle_r",hand_l/r,Hands,Barrel / spell VFX origin
+9–10,"socket_wrist_gear_l, socket_wrist_gear_r",lowerarm_l/r,Arms,Bracers / gauntlets / HUD
+11,socket_back_weapon,spine_03,Torso,Legacy/general back mount
+12,socket_back_primary,spine_03,Torso,Main slung rifle/greatsword
+13,socket_back_secondary,spine_03,Torso,Secondary bow/launcher
+14,socket_backpack,spine_03,Torso,Pack / wings / thrusters
+15,socket_cape_root,spine_03,Torso,Cloak mount & wind volume
+16,socket_chest_rig,spine_03,Torso,Medkit / radio / armor plate
+17,socket_neck_collar,neck_01,Neck,Gorget / amulet physics
+18–20,"socket_belt_l, socket_belt_r, socket_belt_back",pelvis,Waist,Holsters / scabbards
+21,socket_belt_f,pelvis,Waist,Front buckle / clasp
+22–27,socket_pouch_01..socket_pouch_06,pelvis,Waist,Ammo / potions / cells
+28,socket_head_hat,head,Head,Crown / hat mount
+29,socket_head_crown,head,Head,Helmet / horns / tiara
+30,socket_visor_brow,head,Head,Visor / NVG hinge
+31–32,"socket_ear_l, socket_ear_r",head,Head,Headset / sensors / earrings
+33,socket_face_mask,head,Head,Respirator / jaw guard
+34,socket_eyes_camera,head,Head,First-person aim ray
+35,socket_eye_cam,head,Head,Eyeline camera offset
+36,socket_mouth_fx,head,Head,Breath / speech / projectile
+37–38,"socket_thigh_holster_l, socket_thigh_holster_r",thigh_l/r,Legs,Drop-leg sidearms/knives
+39–40,"socket_knee_pad_l, socket_knee_pad_r",calf_l/r,Legs,Knee guards / vents
+41–42,"socket_shin_gear_l, socket_shin_gear_r",calf_l/r,Legs,Greaves / cuffs
+43–44,"socket_foot_l, socket_foot_r",foot_l/r,Feet,Base foot anchor
+45–46,"socket_foot_sole_l, socket_foot_sole_r",foot_l/r,Feet,Ground decals / mud / snow
+47–48,"socket_toe_pivot_l, socket_toe_pivot_r",ball_l/r,Feet,Ledge / toe-plant check
+49–50,"socket_ik_foot_l, socket_ik_foot_r",root,World/IK,Grounded IK snap targets

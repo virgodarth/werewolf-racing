@@ -1,0 +1,53 @@
+#,ID / Name,Parent,Category,Placement / Pivot,Export?
+1,root,World,Anchor,"(0, 0, 0) on floor between feet",Yes
+2,pelvis,root,Core,Center of mass / hip interior,Yes
+—,cog_ctrl,root,Helper,CoM balance handle (non-export),No
+3,spine_01,pelvis,Spine,Lower lumbar,Yes
+4,spine_02,spine_01,Spine,Mid-torso,Yes
+5,spine_03,spine_02,Spine,Upper ribcage / chest,Yes
+6,neck_01,spine_03,Head/Neck,Base of neck,Yes
+7,head,neck_01,Head/Neck,Atlanto-occipital pivot,Yes
+8–9,"clavicle_l, clavicle_r",spine_03,Shoulder,Sternoclavicular notch,Yes
+10–11,"upperarm_l, upperarm_r",clavicle_l/r,Arm,Glenohumeral ball center,Yes
+12–13,"upperarm_twist_01_l, upperarm_twist_01_r",upperarm_l/r,Twist,~33–50% along humerus,Yes
+14–15,"lowerarm_l, lowerarm_r",upperarm_l/r,Arm,Elbow hinge center,Yes
+16–17,"lowerarm_twist_01_l, lowerarm_twist_01_r",lowerarm_l/r,Twist,~50–75% toward wrist,Yes
+18–19,"hand_l, hand_r",lowerarm_l/r,Hand,Carpal wrist joint,Yes
+20–21,"thumb_01_l, thumb_01_r",hand_l/r,Thumb,CMC base of palm,Yes
+22–23,"thumb_02_l, thumb_02_r",thumb_01_l/r,Thumb,MCP palm-pad knuckle,Yes
+24–25,"thumb_03_l, thumb_03_r",thumb_02_l/r,Thumb,IP mid-thumb crease,Yes
+26–27,"index_01_l, index_01_r",hand_l/r,Index,MCP knuckle,Yes
+28–29,"index_02_l, index_02_r",index_01_l/r,Index,PIP crease,Yes
+30–31,"index_03_l, index_03_r",index_02_l/r,Index,DIP crease,Yes
+32–33,"middle_01_l, middle_01_r",hand_l/r,Middle,MCP knuckle,Yes
+34–35,"middle_02_l, middle_02_r",middle_01_l/r,Middle,PIP crease,Yes
+36–37,"middle_03_l, middle_03_r",middle_02_l/r,Middle,DIP crease,Yes
+38–39,"ring_01_l, ring_01_r",hand_l/r,Ring,MCP knuckle,Yes
+40–41,"ring_02_l, ring_02_r",ring_01_l/r,Ring,PIP crease,Yes
+42–43,"ring_03_l, ring_03_r",ring_02_l/r,Ring,DIP crease,Yes
+44–45,"pinky_01_l, pinky_01_r",hand_l/r,Pinky,MCP knuckle,Yes
+46–47,"pinky_02_l, pinky_02_r",pinky_01_l/r,Pinky,PIP crease,Yes
+48–49,"pinky_03_l, pinky_03_r",pinky_02_l/r,Pinky,DIP crease,Yes
+50–51,"thigh_l, thigh_r",pelvis,Leg,Hip socket center,Yes
+52–53,"thigh_twist_01_l, thigh_twist_01_r",thigh_l/r,Twist,~50% along femur,Yes
+54–55,"calf_l, calf_r",thigh_l/r,Leg,Knee hinge center,Yes
+56–57,"calf_twist_01_l, calf_twist_01_r",calf_l/r,Twist,~50% along tibia,Yes
+58–59,"foot_l, foot_r",calf_l/r,Foot,Ankle joint,Yes
+60–61,"ball_l, ball_r",foot_l/r,Foot,Metatarsal heads,Yes
+62–63,"toe_end_l, toe_end_r",ball_l/r,Tip,Front tip of toes,Yes
+64–65,"upperarm_twist_02_l, upperarm_twist_02_r",upperarm_l/r,Twist 2,~66% along humerus,Yes
+66–67,"lowerarm_twist_02_l, lowerarm_twist_02_r",lowerarm_l/r,Twist 2,~25% from elbow,Yes
+68–69,"thigh_twist_02_l, thigh_twist_02_r",thigh_l/r,Twist 2,~25–33% along femur,Yes
+70–71,"calf_twist_02_l, calf_twist_02_r",calf_l/r,Twist 2,~75% toward ankle,Yes
+72,jaw,head,Face,Mandible hinge,Yes
+73–74,"eye_l, eye_r",head,Face,Eyeball centers,Yes
+75–76,"brow_l, brow_r",head,Face,Inner/mid brow anchors,Yes
+77–78,"cheek_l, cheek_r",head,Face,Zygomatic puff anchors,Yes
+79–80,"lip_upper, lip_lower",head / jaw,Face,Upper/lower lip centers,Yes
+81–83,"cape_01_l, cape_02_l, cape_03_l",spine_03,Dynamic,Left cloak chain,Yes
+84–86,"cape_01_r, cape_02_r, cape_03_r",spine_03,Dynamic,Right cloak chain,Yes
+87–90,hair_01..hair_04,head,Dynamic,Ponytail / braid chain,Yes
+91–92,"tassel_01, tassel_02",pelvis,Dynamic,Belt sash / pendant chain,Yes
+93–94,"shoulder_pad_l, shoulder_pad_r",clavicle_l/r,Armor,Pauldron follow pivots,Yes
+95–96,"hip_guard_l, hip_guard_r",pelvis,Armor,Side tassets / hip plates,Yes
+97–100,"skirt_f, skirt_b, skirt_l, skirt_r",pelvis,Cloth,4-way hem clearance,Yes
