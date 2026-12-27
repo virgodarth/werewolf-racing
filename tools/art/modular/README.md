@@ -49,7 +49,7 @@ A step is done with 80 or more measured and 4 or 5 of 5 from Virgo. The numbers 
 
 In Blender: click a skeleton (`seer_rig`, `ranger_rig` or `fighter_rig`), open Object Properties > Custom Properties, and change a slot. The two men share all clothes, weapons and the shield.
 
-`sockets.json` holds, for the game, the place and angle of all 26 sockets in every frame of every movement, the draw order, and when the weapon goes behind the head.
+`sockets.json` holds, for the game, the place and angle of all 60 sockets in every frame of every movement, the draw order, and when the weapon goes behind the head.
 
 Checks: `parts.py SHEETS --self-test`, `slots.py SHEETS FACE --self-test`, `project.py -- LAYERS --self-test`.
 
@@ -60,3 +60,17 @@ Limits:
 - What one item covers on another is filled in from the cloth round it: the middle of the cape, the mantle under the braids, the skirt behind the lantern.
 - The man is painted small only. His forearms, hands, legs and feet are formed from the woman's large painting; his head, shirt and upper arms are the small painting enlarged.
 - Shoulders, arms and legs have a second choice: the pauldrons, bracers and leggings. They exist only as small pictures: their lines are drawn crisp again, but they hold less detail.
+
+## 3D base (first design, 2026-12-27)
+
+One 3D figure solves the poses; the paintings follow its joints. The game still shows the paintings.
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/art/modular/base3d.py -- $OUT/3d-base/masoi_3d_base.blend art/work/modular/points.json
+/Applications/Blender.app/Contents/MacOS/Blender -b $OUT/masoi_character.blend -P tools/art/modular/follow3d.py -- art/work/modular/cast art/work/modular/points.json art/work/modular
+```
+
+- Weapons have joint points along the handle (`HANDLE` in `base3d.py`). Move `item_ctrl` and the holding arms follow. The build stops when a fist is more than .012 off its handle.
+- `base3d_poses.py` holds the poses. `follow3d.py` puts the painted figures on the joints and shortens a limb that points towards us.
+- `follow3d.py` needs a project built with the current `project.py` (107 bones).
+- Not done: the 12 movements still come from `project.py`, clothes are not held by the 3D figure, and hands need a painted view for a level shaft.

@@ -20,8 +20,12 @@ OUT, DENSE = Path(sys.argv[2]), .75  # texture pixels for a body pixel
 # shoulder, elbow, wrist, fingertips. The skeleton rests in bare_r and bare_l for everybody; the others are poses
 POSES = {"bare_r": [(650, 988), (533, 1264), (433, 1486), (380, 1655)], "bare_l": [(1052, 988), (1136, 1275), (1267, 1463), (1345, 1575)],
          "raised": [(650, 988), (517, 1220), (323, 1225), (184, 1200)], "sword": [(650, 988), (516, 1262), (437, 1560), (452, 1690)], "low_r": [(650, 988), (593, 1275), (458, 1423), (393, 1571)],
-         "low_l": [(1052, 988), (1123, 1275), (1258, 1423), (1323, 1571)], "seer_r": [(650, 988), (575, 1270), (339, 1245), (172, 1186)], "seer_l": [(1052, 988), (1119, 1264), (1253, 1440), (1331, 1538)]}
+         "low_l": [(1052, 988), (1123, 1275), (1258, 1423), (1323, 1571)], "seer_r": [(650, 988), (575, 1270), (339, 1245), (172, 1186)], "raised_l": [(1052, 988), (1199, 1220), (1393, 1225), (1532, 1200)], "seer_l": [(1052, 988), (1119, 1264), (1253, 1440), (1331, 1538)]}
 LEGS = {"hip_r": (722, 1590), "knee_r": (668, 1902), "ankle_r": (605, 2195), "toe_r": (600, 2370), "heel_r": (622, 2300), "hip_l": (992, 1590), "knee_l": (991, 1890), "ankle_l": (995, 2144), "toe_l": (1115, 2285), "heel_l": (958, 2262)}
+# Every item has joint points of its own, on the painting as it is held (pixels of the painted bodies). Hands take hold at the grips.
+HANDLES = {"weapon": {"butt": (312, 2256), "shoe": (302, 2140), "low": (265, 1720), "grip": (221, 1200), "high": (190, 850), "neck": (162, 530), "tip": (119, 44)},
+           "blade": {"pommel": (558, 1470), "handle": (522, 1532), "grip": (489, 1592), "guard": (435, 1720), "middle": (254, 2039), "tip": (48, 2441)},
+           "shield": {"grip": (1290, 1470), "strap": (1190, 1330), "boss": (1298, 1498), "top": (1300, 1134), "low": (1304, 1864)}, "held": {"ring": (1318, 1592), "middle": (1312, 1804)}}
 STANCE = {"seer": ("seer_r", "seer_l"), "ranger": ("raised", "low_l"), "fighter": ("sword", "low_l")}
 WHOLE = [(0, 0), (1664, 0), (1664, 2496), (0, 2496)]
 HAND = [(722, 834), (740, 826), (756, 821), (769, 821), (790, 843), (805, 868), (809, 885), (800, 905), (790, 912), (770, 916), (745, 912), (735, 895), (744, 880), (722, 850)]  # of the ranger's left arm, below the bracer
@@ -310,13 +314,18 @@ def seer():
         r = Look("02-body-man", 1)
         r.his(HAND)
         k.out = r.out
+    def flipped_fist(k):
+        r = Look("01-body-woman", 0)
+        r.his(L.SEER_FIST)
+        layer = r.out.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        k.out.alpha_composite(layer.transform(SIZE, Image.Transform.AFFINE, (1, 0, SIZE[0] - 2 * (858 + AT[0]), 0, 1, 0)))
     hood = dict(scale=.74, frm=(745, 1180), to=(925, 625), flip=True)
     boots = whole("15-seer-boots")
     paint = bare("01-body-woman", "woman") | face("woman", "01-body-woman") | {
         "back": lambda k: k.lay("16-seer-cape", 1.02, (822, 916), (850, 940)), "hood_back": lambda k: k.lay("09-seer-hood", **hood), "hood": lambda k: k.lay(front("09-seer-hood"), **hood, ink=0),
         "hair_back": lambda k: k.lay("07-hair-back-seer", ink=0), "hair": lambda k: k.lay("08-hair-front-seer", ink=0),
         "skirt": lambda k: k.lay("14-seer-skirt"), "boot_r": lambda k: k.lay(cut(boots, [(0, 0), (830, 0), (830, 2496), (0, 2496)])), "boot_l": lambda k: k.lay(cut(boots, left)), "chest": chest, "cape": cape,
-        "sleeve_l": lambda k: k.lay(cut(sleeves, left)), "cuff_l": lambda k: k.lay(cut(front("12-seer-sleeves"), left), ink=0), "hand_ring": lambda k: k.his(L.SEER_HAND, L.RING_HOLE), "closed_l": hand,
+        "sleeve_l": lambda k: k.lay(cut(sleeves, left)), "cuff_l": lambda k: k.lay(cut(front("12-seer-sleeves"), left), ink=0), "hand_ring": lambda k: k.his(L.SEER_HAND, L.RING_HOLE), "closed_l": hand, "fist_two": lambda k: flipped_fist(k),
         "astrolabe": lambda k: k.lay(cut(globe, [(0, 0), (1664, 0), (1664, 700), (897, 700), (890, 612), (780, 612), (780, 700), (0, 700)], without=True), .268, (826, 1391), k.spot(1226, 1460)),
         "belt": lambda k: k.lay("13-runic-belt", .56, (884, 945), (850, 1370)), "lantern": lambda k: k.lay("20-seer-lantern", .30, (833, 1200), (1090, 1480)), "amulet": lambda k: k.lay("17-seer-amulet", .2, (916, 493), (850, 965)),
         "sleeve_top_r": lambda k: limb(k, (672, 1050), (600, 1215), 150, (40, 42, 68)), "sleeve_r": lambda k: k.his(L.SEER_SLEEVE, dark=L.SEER_OPENING), "palm": lambda k: limb(k, (205, 1165), (235, 1235), 74, (168, 98, 84)), "fist": lambda k: k.his(L.SEER_FIST),
@@ -325,7 +334,7 @@ def seer():
     pieces = FACES | {
         "back": (1, "cape", "back"), "hood_back": (2, "head", "head"), "hair_back": (2.5, "hair", "hair and not head"), "thigh_l": (4, "leg_l", "not (legs and feet)"), "shin_l": (4.01, "leg_l", "not (legs and feet)"), "foot_l": (4.02, "leg_l", "feet == 0"), "thigh_r": (4.2, "leg_r", "not (legs and feet)"), "shin_r": (4.21, "leg_r", "not (legs and feet)"), "foot_r": (4.22, "leg_r", "feet == 0"), "stocking_l": (4, "leg_l", "legs and feet"), "stocking_r": (4.2, "leg_r", "legs and feet"), "boot_l": (5, "leg_l", "feet"), "boot_r": (5.2, "leg_r", "feet"),
         "upper_l": (6, "arm:bare_l", "arms == 0"), "fore_l": (12, "arm:bare_l", "arms == 0"), "hand_l": (12.1, "arm:bare_l", "arms == 0 and off_hand == 0"), "torso": (8, "torso", ""), "under": (3.9, "torso", ""), "skirt": (10, "skirt", "legs"), "chest": (11, "spine", "chest"),
-        "sleeve_l": (12, "sleeve:seer_l", "arms"), "hand_ring": (12.2, "hand:seer_l", "off_hand"), "closed_l": (12.2, "hand:seer_l", "arms and not off_hand"), "cuff_l": (12.4, "sleeve:seer_l", "arms"), "astrolabe": (12.6, "held", "off_hand"),
+        "sleeve_l": (12, "sleeve:seer_l", "arms"), "hand_ring": (12.2, "hand:seer_l", "off_hand"), "closed_l": (12.2, "hand:seer_l", "arms and not off_hand and two == 0"), "fist_two": (48.1, "hand:raised_l", "two == 1 and off_hand == 0"), "cuff_l": (12.4, "sleeve:seer_l", "arms"), "astrolabe": (12.6, "held", "off_hand"),
         "belt": (13, "waist", "waist"), "lantern": (14, "lantern", "belt"), "sleeve_top_r": (14.5, "arm:seer_r", "arms"), "upper_r": (6.5, "arm:bare_r", "arms == 0"), "fore_r": (15, "arm:bare_r", "arms == 0"), "hand_r": (15.1, "arm:bare_r", "arms == 0 and main_hand == 0"), "sleeve_r": (15, "sleeve:seer_r", "arms"), "cape": (20, "cover", "shoulders"), "amulet": (21, "spine_03", "neck"),
         "head": (28, "head", ""), "hair": (35, "hair", "hair"), "hood": (40, "head", "head"), "palm": (46, "hand:seer_r", "arms and main_hand == 0"), "staff": (47, "weapon:seer_r", "main_hand == 1"), "spear": (47, "weapon:seer_r", "main_hand == 2"), "fist": (48, "hand:seer_r", "arms or main_hand > 0")}
     on = lambda n, text: [n, 1, text]
@@ -371,7 +380,7 @@ def men(who):
     paint = bare("02-body-man", "man") | face("man", "02-body-man") | {
         "back": lambda k: k.lay(cut(cloak, [(570, 720), (1170, 720), (1290, 1080), (1664, 1420), (1664, 2496), (0, 2496), (0, 1420), (400, 1080)]), .788, (206, 421), (326, 811)), "hair": lambda k: k.lay("27-man-hair", ink=0), "neck": lambda k: k.lay(k.part(L.NECK_M), ink=0),
         "shirt": chest, "armour": armour, "wrap": of(1, L.RANGER_CLOAK, holes=[[(598, 500), (620, 498), (621, 516), (610, 516), (600, 511)]]), "pad_r": of(2, PAD_R), "pad_l": of(2, PAD_L), "short_r": cloth(of(1, L.RANGER_SLEEVES[0])), "short_l": cloth(of(1, L.RANGER_SLEEVES[1])),
-        "closed_l": of(1, HAND), "closed_r": lambda k: flipped(k, HAND), "arm_l": of(1, L.RANGER_L), "arm_spear": of(1, L.RANGER_R), "arm_sword": of(2, L.SWORD_ARM), "arm_empty": flipped, "shield": of(2, L.SHIELD), "fist": of(1, [(x, y) for x, y in L.RANGER_R if x < 238]),
+        "closed_l": of(1, HAND), "closed_r": lambda k: flipped(k, HAND), "arm_l": of(1, L.RANGER_L), "arm_spear": of(1, L.RANGER_R), "arm_sword": of(2, L.SWORD_ARM), "arm_empty": flipped, "arm_two": lambda k: flipped(k, L.RANGER_R), "fist_two": lambda k: flipped(k, [(x, y) for x, y in L.RANGER_R if x < 238]), "shield": of(2, L.SHIELD), "fist": of(1, [(x, y) for x, y in L.RANGER_R if x < 238]),
         "staff": lambda k: staff(k, 3, 9), "spear": spear}
     for s in "rl":
         paint[f"legging_{s}"] = one(lambda k, s=s: k.lay(cut(cut(boots, side[s]), CUFF, without=True), **legs))
@@ -385,7 +394,7 @@ def men(who):
     pieces = FACES | {
         "back": (1, "cape", "back"), "thigh_l": (4, "leg_l", "legs == 0"), "shin_l": (4.01, "leg_l", "legs == 0 or feet == 0"), "foot_l": (4.02, "leg_l", "feet == 0"), "thigh_r": (4.2, "leg_r", "legs == 0"), "shin_r": (4.21, "leg_r", "legs == 0 or feet == 0"), "foot_r": (4.22, "leg_r", "feet == 0"), "boot_l": (5, "leg_l", "feet"), "boot_r": (5.2, "leg_r", "feet"), "legging_l": (6, "leg_l", "legs"), "legging_r": (6.2, "leg_r", "legs"),
         "torso": (8, "torso", "chest == 0"), "under": (3.9, "torso", "chest == 0"), "upper_l": (7, "arm:bare_l", "chest == 0 or arms == 0"), "upper_r": (7.2, "arm:bare_r", "chest == 0 or arms == 0"), "neck": (9, "spine", "chest"), "shirt": (11, "spine", "chest == 1"), "armour": (11, "spine", "chest == 2"),
-        "fore_l": (12, "arm:bare_l", "arms == 0"), "hand_l": (12.1, "arm:bare_l", "arms == 0"), "sleeve_top_l_green": (12, "arm:low_l", "chest == 1 and arms"), "sleeve_top_l_olive": (12, "arm:low_l", "chest == 2 and arms"), "short_l": (13.6, "short:low_l", "chest == 1"), "arm_l": (13, "arm:low_l", "arms"), "pad_l": (14.5, "pad_l", "shoulders == 2"), "shield": (16, "shield", "off_hand"),
+        "fore_l": (12, "arm:bare_l", "arms == 0 and two == 0"), "hand_l": (12.1, "arm:bare_l", "arms == 0 and two == 0"), "sleeve_top_l_green": (12, "arm:low_l", "chest == 1 and arms"), "sleeve_top_l_olive": (12, "arm:low_l", "chest == 2 and arms"), "short_l": (13.6, "short:low_l", "chest == 1"), "arm_l": (13, "arm:low_l", "arms and two == 0"), "arm_two": (17.2, "arm:raised_l", "two == 1 and off_hand == 0"), "fist_two": (48.1, "hand:raised_l", "two == 1 and off_hand == 0"), "pad_l": (14.5, "pad_l", "shoulders == 2"), "shield": (16, "shield", "off_hand"),
         "fore_r": (17, "arm:bare_r", "arms == 0 and main_hand == 0"), "hand_r": (17.1, "arm:bare_r", "arms == 0 and main_hand == 0"), "sleeve_top_r_green": (16.5, "arm:raised", "chest == 1 and arms"), "sleeve_top_r_olive": (16.5, "arm:raised", "chest == 2 and arms"), "short_r": (16.8, "short:raised", "chest == 1 and main_hand != 2"),
         "arm_spear": (17, "arm:raised", "main_hand == 1 or main_hand == 3"), "arm_sword": (17, "arm:sword", "main_hand == 2"), "arm_empty": (17, "arm:low_r", "arms and main_hand == 0"), "wrap": (20, "cover", "shoulders == 1"), "pad_r": (20, "pad_r", "shoulders == 2"),
         "head": (28, "head", ""), "hair": (35, "head", "hair"), "spear": (47, "weapon:raised", "main_hand == 1"), "staff": (47, "weapon:raised", "main_hand == 3"), "fist": (48, "hand:raised", "main_hand == 1 or main_hand == 3")}
@@ -443,7 +452,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(6) as pool:
         for who, boxes in pool.map(save, jobs):
             old[who] |= boxes
-    data = {"boxes": old, "poses": POSES, "legs": LEGS, "handle": [(x * 1.25 - 96, y * 1.25 + 264) for x, y in HANDLE], "blade": [(x * 1.25 - 96, y * 1.25 + 264) for x, y in BLADE], "shield": (1115 * 1.25 - 96, 987 * 1.25 + 264), "who": {}}
+    data = {"boxes": old, "poses": POSES, "handles": HANDLES, "legs": LEGS, "handle": [(x * 1.25 - 96, y * 1.25 + 264) for x, y in HANDLE], "blade": [(x * 1.25 - 96, y * 1.25 + 264) for x, y in BLADE], "shield": (1115 * 1.25 - 96, 987 * 1.25 + 264), "who": {}}
     for who in STANCE:
         _, pieces, switches = seer() if who == "seer" else men(who)
         swappable(who, pieces, switches)
@@ -451,6 +460,7 @@ if __name__ == "__main__":
             order, bone, rule = pieces[n]
             pieces[n] = (order, bone, f"({rule}) and side == 0" if rule else "side == 0")
             pieces[n[:-1] + "l@r"] = (order, "leg_l@r", f"({rule}) and side == 1" if rule else "side == 1")
+        switches["two"] = [0, 1, "the second hand: 0 free or with its own item, 1 on the handle of spear or staff"]
         switches["side"] = [0, 1, "the near leg: 0 from the front, 1 from the side"]
         data["who"][who] = {"art": "seer" if who == "seer" else "man", "pieces": pieces, "switches": switches, "stance": STANCE[who], "neck": (850, 900)}
     (OUT / "layers.json").write_text(json.dumps(data))

@@ -355,3 +355,12 @@ While it was being built Virgo pasted advice on keeping equipment locked to 2.5D
 - "you can create script to optimize your action"
 - "2 stages: the standard skeleton and swappable limbs are very important before extend and improve next"
 - A pasted audit order for rig, action and limb swap (findings with file and line, matrix of base, swapped, interrupted, flipped), three rules for rig and movement, and "Pair Code Review with a Snapshot Test". Done in `modular/rig-review.md`; the rules are in the README of `tools/art/modular`.
+
+### 27 December 2026: change something, then 3D base
+
+- "Change something". Stage 1, skeleton: "increase the bones and sockets amount, to make it smooths, the base skeleton move should the same for all, because I will re-use and apply for the rest 195 roles, Joints in wrong place, More points, Body proportions"
+- Stage 2, limbs: "has a lot of game when swap actions, both arms are still too static, especially the fighter. make both arms swing forward and backward opposite to the legs for all 3 chars, keep the same equipment in each hand for all 8 frames, Seams at the joints, Smaller limb pieces, Hands and feet"
+- Picture of a run with a glowing skeleton (`run-motion-example.webp`): "example only, don't change the design of existing chars"
+- "should research documents and improve the rig review, I see has a lot of risk on your delivery"
+- "all the weapon, dress is equipment, should fix with behavior of the the two hands, add more joint points on handle to handle them"
+- "not only cut/ drag and drop as what you are doing"; "design via blender first"; "can base on 3D to improve the 2.75D Isometric"

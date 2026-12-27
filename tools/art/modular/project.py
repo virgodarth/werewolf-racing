@@ -18,10 +18,10 @@ DATA = json.loads((LAYERS / "layers.json").read_text())
 UNIT, GROUND, MIDDLE = 1166.0, 2400.0, 850.0  # px a unit; the ground line and the middle of the painted bodies
 SLOTS = ["head", "shoulders", "chest", "arms", "waist", "legs", "feet", "back", "neck", "main_hand", "off_hand", "belt"]
 LIMBS = ["limb_head", "limb_torso"] + [f"limb_{n}_{s}" for n in ("upper", "fore", "hand", "thigh", "shin", "foot") for s in "rl"]
-SWITCHES = SLOTS + ["hair", "eyes", "brows", "mouth", "frame", "side"] + LIMBS
-LABEL = {"head": "Hood", "shoulders": "Shoulders", "chest": "Chest", "arms": "Arms", "waist": "Waist belt", "legs": "Legs", "feet": "Boots", "back": "Cape", "neck": "Amulet", "main_hand": "Main hand", "off_hand": "Off-hand",
+SWITCHES = SLOTS + ["hair", "eyes", "brows", "mouth", "frame", "side", "two"] + LIMBS
+LABEL = {"two": "Second hand on the handle", "head": "Hood", "shoulders": "Shoulders", "chest": "Chest", "arms": "Arms", "waist": "Waist belt", "legs": "Legs", "feet": "Boots", "back": "Cape", "neck": "Amulet", "main_hand": "Main hand", "off_hand": "Off-hand",
          "belt": "Lantern", "hair": "Hair", "eyes": "Eyes", "brows": "Brows", "mouth": "Mouth", "frame": "Painted run frame", "side": "Near leg from the side"} | {n: "Limb: " + {"r": "right ", "l": "left "}.get(n[-1] if n[-2] == "_" else "", "") + {"head": "head", "torso": "torso", "upper": "upper arm", "fore": "forearm", "hand": "hand", "thigh": "thigh", "shin": "lower leg", "foot": "foot"}[n.split("_")[1]] for n in LIMBS}
-BEHIND, TWO, FAR = "Weapon behind the head", "Two hands on the shaft", "Far arm behind the body"
+BEHIND, FAR = "Weapon behind the head", "Far arm behind the body"
 NAMES = {"seer": "AURA SEER", "ranger": "RANGER", "fighter": "FIGHTER"}
 
 
@@ -230,11 +230,6 @@ def skeleton(body, scene, where):
         c.target, c.track_axis = look, "TRACK_Y"
         wired(c)
         c.influence = 0
-    rig[TWO] = 0.0
-    rig.id_properties_ui(TWO).update(min=0.0, max=1.0, description="the left hand follows the shaft, for new poses")
-    c = rig.pose.bones["forearm_l"].constraints.new("IK")
-    c.target, c.chain_count = empty("grip of the second hand", "SPHERE", .03, grip - shaft * 1.1, "weapon"), 3
-    wired(c, prop=TWO)
     for s in "rl":  # half the bend in the middle of a joint, so that it stays round
         c = rig.pose.bones[f"elbow_twist_{s}"].constraints.new("COPY_ROTATION")  # and of the other bend for another weapon
         c.target, c.subtarget, c.influence, c.mix_mode = rig, f"stance_{s}", .5, "ADD"
