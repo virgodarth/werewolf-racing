@@ -1,11 +1,15 @@
 // WI-20261227-02: what every theme must keep, whoever adds it. Each rule is a function that names the faults of one entry, so
 // the tests can plant a fault in a made-up entry; the list itself must have none. The records of Christmas and New Year have
 // their own tests in themes.test.ts.
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import backdropSource from '../app/screens/backdrop.ts?raw';
+import { LAYER_FILES, type SettingKey } from '../arena/layers';
 import { deltaE2000 } from './ciede2000';
-import { normalTheme, THEMES, themeById, type Theme } from './themes';
+import { normalTheme, PART_KEYS, THEMES, themeById, type PartKey, type Theme } from './themes';
 
 const ny = themeById('newyear')!;
+const withParts = (t: Theme, parts: Partial<Theme['parts']>): Theme => ({ ...t, parts: { ...t.parts, ...parts } });
 
 /**
  * Every colour under `v` with its path, but those Normal's entry has in the same place: a theme that keeps Normal's scenery
@@ -37,5 +41,120 @@ describe('colours of every theme (AC-FE-02)', () => {
     const [s1, ...rest] = ny.palettes;
     expect(yellowFaults({ ...ny, palettes: [{ ...s1, sky: ['#FFD23F', s1.sky[1], s1.sky[2]] }, ...rest] as unknown as Theme['palettes'] })).toEqual(['palettes.0.sky.0 #FFD23F']);
     expect(yellowFaults({ ...ny, colors: { ...ny.colors, tree: '#FD3' } })).toEqual(['colors.tree #FD3']);
+  });
+});
+
+/** Drawn with the suite's colours (AC-FE-03). */
+const NEEDS_SUITE = ['screenBackground', 'screenFireworks', 'finale', 'tetProps', 'petalsMore', 'skyTint'] as const satisfies readonly PartKey[];
+/** The scenes backdrop.ts has places for (Q-02). */
+const MOVING = ['street', 'porch', 'river'];
+const needFaults = (t: Theme, all: readonly Theme[]): string[] => [
+  ...NEEDS_SUITE.filter((k) => t.parts[k] && !t.suite).map((k) => `${k}: no suite`),
+  ...PART_KEYS.filter((k) => t.parts[k] && !t.ornament).map((k) => `${k}: no ornament`),
+  // sky-show.ts draws the suite's pieces with the ornament's gold
+  ...(t.suite && !t.ornament ? ['suite: no ornament'] : []),
+  ...(t.parts.sceneMotion ? t.scenes.filter((x) => !MOVING.includes(x.id)).map((x) => `sceneMotion: ${x.id} cannot move`) : []),
+  ...(['en', 'vi'] as const).flatMap((l) => all.filter((o) => o.id !== t.id && t.sceneryNotice && o.sceneryNotice?.[l] === t.sceneryNotice[l]).map((o) => `sceneryNotice.${l}: ${o.id}'s words`)),
+];
+
+describe('what a switch or scene needs (AC-FE-03)', () => {
+  it('AC-FE-03: no theme has a switch or scene on that lacks what it needs', () => {
+    expect(THEMES.length).toBeGreaterThanOrEqual(3);
+    for (const t of THEMES) expect(needFaults(t, THEMES), t.id).toEqual([]);
+  });
+
+  it('AC-FE-03 (Q-02): the scenes that can move are those with places in backdrop.ts', () => {
+    const places = [...backdropSource.matchAll(/^const (?:HUNG|AFLOAT|PETALS)\b.*= \{\n([\s\S]*?)^\};/gm)];
+    expect(places).toHaveLength(3);
+    const ids = places.flatMap((m) => [...m[1]!.matchAll(/^ {2}(\w+):/gm)].map((x) => x[1]!));
+    expect([...new Set(ids)].sort()).toEqual([...MOVING].sort());
+  });
+
+  const plain: Theme = { ...withParts(ny, Object.fromEntries(Object.keys(ny.parts).map((k) => [k, false]))), id: 'made-up', suite: null, ornament: null, sceneryNotice: null };
+  it('AC-FE-03: the made-up entry with nothing on has no fault', () => {
+    expect(needFaults(plain, THEMES)).toEqual([]);
+  });
+  it.each(NEEDS_SUITE)('AC-FE-03: planted fault: %s without a suite', (k) => {
+    expect(needFaults(withParts(plain, { [k]: true }), THEMES)).toEqual([`${k}: no suite`]);
+  });
+  it.each(PART_KEYS)('AC-FE-03: planted fault: %s without ornaments', (k) => {
+    expect(needFaults(withParts(plain, { [k]: true }), THEMES)).toEqual([`${k}: no ornament`]);
+  });
+  it('AC-FE-03: planted faults: a suite without ornaments, a scene that cannot move, a notice in the words of another theme', () => {
+    expect(needFaults({ ...plain, suite: ny.suite }, THEMES)).toEqual(['suite: no ornament']);
+    const beach = { ...ny.scenes[0]!, id: 'beach' };
+    expect(needFaults({ ...withParts(plain, { sceneMotion: true }), scenes: [ny.scenes[0]!, beach] }, THEMES)).toEqual(['sceneMotion: beach cannot move']);
+    expect(needFaults({ ...plain, sceneryNotice: { en: ny.sceneryNotice!.en, vi: 'x' } }, THEMES)).toEqual(["sceneryNotice.en: newyear's words"]);
+    expect(needFaults({ ...plain, sceneryNotice: { en: 'x', vi: ny.sceneryNotice!.vi } }, THEMES)).toEqual(["sceneryNotice.vi: newyear's words"]);
+  });
+});
+
+/** A theme's folder: whether it holds a file, and a file's text. */
+interface Folder {
+  has(file: string): boolean;
+  text(file: string): string;
+}
+const text = (p: string) => new TextDecoder().decode(readFileSync(p));
+/** By the names on disk: this Mac finds `Porch.webp` when asked for `porch.webp`, the web server does not. */
+const filesIn = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isFile() ? [d.name] : filesIn(`${dir}/${d.name}`).map((f) => `${d.name}/${f}`)));
+const placed = (t: Theme): Folder => {
+  const files = new Set(filesIn(`public/${t.folder}`));
+  return { has: (f) => files.has(f), text: (f) => text(`public/${t.folder}/${f}`) };
+};
+
+/** Every file the game asks for under a theme (AC-FE-04), with those its own lists name. Normal's folder has no lists. */
+function askedFiles(t: Theme, folder: Folder): string[] {
+  const list = (f: string): string[] => (folder.has(f) ? (JSON.parse(folder.text(f)) as string[]) : []);
+  const sheets = (f: string): string[] => (folder.has(f) ? Object.values(JSON.parse(folder.text(f)) as Record<string, string[]>).flat() : []);
+  const decor = t.suite && !t.decorColors && (t.parts.setupDecor || t.parts.podiumDecor || t.parts.resultsDecor);
+  return [
+    ...(t === normalTheme() ? [] : ['index.json', ...list('index.json').flatMap((id) => ['idle', 'run', 'victory', 'defeat'].map((a) => `${id}/${a}.webp`))]),
+    ...(t.ornament
+      ? [
+          ...['bg/index.json', 'anim/parts.json', 'celebrate.json'],
+          ...list('bg/index.json').flatMap((s) => ['anchors.json', ...(LAYER_FILES[s as SettingKey] ?? []).map((l) => `${l}.webp`)].map((f) => `bg/${s}/${f}`)),
+          ...sheets('anim/parts.json').map((f) => `anim/${f}`),
+          ...list('celebrate.json').map((id) => `${id}/celebrate.webp`),
+        ]
+      : []),
+    ...(t.ornament && t.suite ? ['stalls', 'decor', 'near', 'drum'].map((f) => `props/${f}.webp`) : []),
+    ...(t.parts.screenBackground ? ['bg/screens/parts.webp', 'bg/screens/stalls.webp', ...t.scenes.flatMap((x) => [`bg/screens/${x.id}-wide.webp`, `bg/screens/${x.id}-tall.webp`])] : []),
+    ...(decor ? ['ui/setup.webp', 'ui/screens.webp', 'bg/screens/stalls.webp'] : []),
+    ...(t.parts.victoryStand ? t.stands.map((x) => `stands/${x.id}.webp`) : []),
+  ].filter((f, i, a) => a.indexOf(f) === i);
+}
+const missing = (t: Theme, folder: Folder) => askedFiles(t, folder).filter((f) => !folder.has(f));
+
+describe("a theme's folder holds every file the game asks for (AC-FE-04)", () => {
+  it('AC-FE-04: nothing is missing for any theme in the list', () => {
+    for (const t of THEMES) {
+      const folder = placed(t);
+      expect(askedFiles(t, folder).length, `${t.id}: files asked for`).toBeGreaterThan(0);
+      expect(missing(t, folder), t.id).toEqual([]);
+    }
+  });
+
+  /** A made-up folder that holds what its lists name and all the entry asks for, less `gone`. */
+  const LISTS: Record<string, string> = { 'index.json': '["V001"]', 'celebrate.json': '["V001"]', 'bg/index.json': '["s1"]', 'anim/parts.json': '{"sun":["sun.webp"]}' };
+  const folder = (gone?: string): Folder => ({ has: (f) => f !== gone, text: (f) => LISTS[f]! });
+  const ALWAYS = ['index.json', ...['idle', 'run', 'victory', 'defeat'].map((a) => `V001/${a}.webp`)];
+  const ORNAMENT = ['bg/index.json', 'anim/parts.json', 'celebrate.json', ...['anchors.json', 'far-sky.webp', 'far-roofs.webp', 'mid.webp', 'fence.webp', 'near.webp'].map((f) => `bg/s1/${f}`), 'anim/sun.webp', 'V001/celebrate.webp'];
+  const PROPS = ['props/stalls.webp', 'props/decor.webp', 'props/near.webp', 'props/drum.webp'];
+  const SCREENS = ['bg/screens/parts.webp', 'bg/screens/stalls.webp', ...['street', 'porch', 'river'].flatMap((x) => [`bg/screens/${x}-wide.webp`, `bg/screens/${x}-tall.webp`])];
+  const DECOR = ['ui/setup.webp', 'ui/screens.webp', 'bg/screens/stalls.webp'];
+  const STANDS = ['stands/lacquer.webp', 'stands/banhchung.webp', 'stands/dinh.webp'];
+  const off = withParts({ ...ny, id: 'made-up', folder: 'art/themes/made-up', ornament: null, suite: null }, { screenBackground: false, setupDecor: false, podiumDecor: false, resultsDecor: false, victoryStand: false });
+
+  it.each<[string, Theme, string[]]>([
+    ['always', off, ALWAYS],
+    ['ornament', { ...off, ornament: ny.ornament }, [...ALWAYS, ...ORNAMENT]],
+    ['ornament and suite', { ...off, ornament: ny.ornament, suite: ny.suite }, [...ALWAYS, ...ORNAMENT, ...PROPS]],
+    ['screenBackground', withParts(off, { screenBackground: true }), [...ALWAYS, ...SCREENS]],
+    ['drawn décor', withParts({ ...off, suite: ny.suite }, { resultsDecor: true }), [...ALWAYS, ...DECOR]],
+    ['victoryStand', withParts(off, { victoryStand: true }), [...ALWAYS, ...STANDS]],
+  ])('AC-FE-04: with %s exactly these files are asked for, and each one planted missing fails and is named', (_what, t, files) => {
+    expect(askedFiles(t, folder()).sort()).toEqual([...files].sort());
+    expect(missing(t, folder())).toEqual([]);
+    for (const f of files) expect(missing(t, folder(f)), f).toEqual([f]);
   });
 });
