@@ -332,3 +332,7 @@ Asked "2.5D or 3D" after his notes of round 8, he chose: "Real 3D, test one char
 He sent 26 of the 27 pictures of the checklist and 4 samples (2026-12-27): paint/from-virgo/V002_Aura_Seer ("V002 Aura Seer Design").
 
 "has some problem", with red circles on the first look (2026-12-27): both hands of the Seer, the spear hand, the necks of both men, the wrist at the bracer.
+
+### 27 December 2026: corrected picture
+
+The marked picture came a second time with one more red circle, on the fighter's shield (no text). After our correction Virgo sent his own repainted picture of the three characters: "I fixed them, please view and learn from it". Kept as `docs/delivery/WI-20261226-01/paint/from-virgo/first-look-fixed-by-virgo.webp`; the rules drawn from it are in `docs/delivery/WI-20261226-01/modular/lessons-from-virgo.md`.

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Whole characters from Virgo's large painted parts (2026-12-27). Usage: looks.py FOLDER OUT.png
-Clothes are open: each has a back and a front, and the neck, the wrist or the hand comes out between them. A hand that holds
-a staff is in two layers as well: the palm behind the staff, thumb and fingers in front of it."""
+Clothes are open: each has a back and a front, and the neck, the wrist or the hand comes out between them.
+Virgo corrected the first picture himself (first-look-fixed-by-virgo.webp): his closed hands, the drawn sword, the scabbard and the
+fighter's belt are cut from it, and the other pieces stand where he put them. One scale fits all three figures."""
 import math
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +17,9 @@ sys.path.insert(0, str(HERE))
 from painted import P, off, put  # noqa: E402
 
 FOLDER = Path(sys.argv[1])
+FIXED = FOLDER.parent / "first-look-fixed-by-virgo.webp"
+HIS, SHIFT = 3.425, ((-421.9, -199.7), (-2715.3, -199.7), (-5013.3, -199.7))  # his picture to body pixels, measured on the heads
+INK = 4  # his outline is this much stronger than the painted parts
 SIZE, AT = (2300, 2840), (440, 220)
 px = lambda points, box, k: [(box[0] + x / k, box[1] + y / k) for x, y in points]
 V = lambda points, x0=0: [((x - x0) * 1.861, (y - 20) * 1.861) for x, y in points]  # from the overview sheet of the two bodies
@@ -30,9 +35,16 @@ HOLES = {
     "10-seer-mantle": [px([(92, 100), (130, 62), (250, 40), (380, 45), (480, 80), (548, 140), (540, 185), (470, 245), (430, 380), (410, 378), (370, 255), (340, 240), (200, 200), (120, 150)], (640, 760), 1.524)],
     "09-seer-hood": [[((x - 1040) * 3.237, (y - 20) * 3.237) for x, y in [(1190, 228), (1240, 240), (1300, 270), (1335, 296), (1348, 330), (1362, 372), (1380, 378), (1412, 460), (1395, 492), (1330, 520), (1258, 556), (1200, 505), (1135, 480), (1112, 440), (1125, 320), (1145, 260)]]],
 }
-GRIP = {  # the first hand of each sheet: thumb and fingers; where the wrist ends; which way the hand points; how the staff leans in it
-    "man": ("03-hands-man", px([(72, 165), (100, 112), (150, 106), (208, 118), (208, 165), (260, 158), (320, 138), (358, 165), (342, 230), (325, 265), (297, 275), (302, 360), (287, 445), (257, 482), (240, 527), (90, 527), (58, 480), (36, 440), (26, 380), (42, 290), (48, 240), (92, 215)], (80, 440), 1.185), (492, 992), 147, 5, (240, 735), False),
-    "woman": ("03-hands-woman", px([(290, 150), (370, 128), (430, 84), (500, 80), (540, 130), (530, 185), (580, 200), (572, 268), (604, 300), (595, 365), (562, 490), (545, 505), (400, 500), (356, 445), (340, 380), (340, 345), (362, 240), (318, 215)], (80, 440), 1.3333), (188, 975), 148, 8, (440, 690), True)}
+CLOAK_NECK = [(695, 452), (735, 490), (790, 545), (830, 572), (890, 583), (955, 592), (985, 552), (1000, 510), (985, 462), (960, 447), (890, 452), (800, 442), (745, 425), (700, 440)]
+CLOAK_WRAP = [(300, 300), (1300, 300), (1300, 900), (1212, 930), (1195, 905), (1150, 850), (1090, 790), (1040, 740), (1003, 692), (960, 722), (900, 782), (830, 838), (802, 838), (796, 806), (750, 872), (650, 900), (560, 905), (480, 868), (430, 880), (300, 880)]
+# from his corrected picture, in its own pixels
+SEER_FIST = [(164.5, 386), (167, 382.5), (172, 381), (180, 383), (187, 386), (191, 382), (195, 379), (202, 381), (209, 385.5), (213, 393), (219, 404), (222.5, 408), (222, 414), (219, 423), (215, 430), (208, 427), (201, 426), (200, 415), (199.5, 405), (197, 395), (191, 397.5), (194, 401), (195, 405), (193, 408), (195, 411), (193.5, 415), (191, 417), (191.5, 420), (189, 423), (178, 427.5), (172, 425), (169, 417), (167, 410), (165, 405), (164.5, 400), (166.5, 396), (164.5, 391)]
+SEER_HAND = [(493, 470), (506, 478.5), (517, 487), (521, 497), (524, 506), (520.5, 512), (521, 518), (518, 524), (511, 529), (504, 529), (498, 525), (495, 518), (486, 509.5), (485, 504), (489, 500), (484, 496), (480, 488), (479.5, 480), (485, 474)]
+RING_HOLE = [(501, 517.3), (514, 517.3), (513, 522), (510, 524.5), (504, 524.5), (501.5, 521)]
+RANGER_R = [(835.5, 392), (842, 386.5), (850, 386.5), (857, 389.5), (863, 381.5), (870, 382), (878, 384), (885, 395.5), (889, 396.5), (900, 397.5), (912, 396), (921, 396), (929, 390), (937, 391), (945, 397), (953, 406), (959.5, 417), (950, 428), (942, 441), (938, 443.5), (928, 443.5), (925, 445.5), (915, 443.5), (905, 441), (890, 437.5), (881, 436.5), (878, 434), (871, 434.5), (870.5, 420), (870, 405), (868, 399), (862, 401), (866, 404), (867, 409), (865.5, 411.5), (867, 415), (866, 420), (864, 422), (864.5, 427), (862, 431), (850, 434.5), (846, 434.5), (841.5, 428), (837.5, 420), (837.5, 414), (835.5, 408), (836.5, 400), (835.5, 396)]
+RANGER_L = [(1105, 416), (1118, 411), (1130, 403), (1138, 413.5), (1145, 413.5), (1150, 420), (1160, 439), (1170, 459), (1174.5, 466), (1174.5, 471), (1188.5, 485), (1193.5, 497), (1195, 505), (1190.5, 515), (1186, 521.5), (1182, 520.5), (1174, 524.5), (1170, 522), (1164, 522), (1161.5, 517), (1156.5, 515), (1155.5, 509), (1160, 508), (1159, 502), (1149.5, 493), (1147.5, 484.5), (1143, 481.5), (1138, 474.5), (1120, 457.5), (1112.5, 448), (1111.5, 440), (1104.5, 424)]
+SWORD_ARM = [(1588, 418), (1600, 420), (1612, 427), (1618, 434), (1622, 444), (1633, 447), (1628, 458), (1620, 466), (1631, 467), (1641, 478), (1639, 489), (1622, 494), (1612, 503), (1613.5, 513), (1608, 524), (1601, 534), (1592, 540), (1588, 538), (1602, 559), (1594, 569), (1585, 569), (1577, 554), (1570, 551), (1563, 567), (1550, 575), (1455, 674), (1440, 685), (1420, 695), (1396, 704), (1408, 678), (1420, 661), (1537, 545), (1539, 537), (1550, 535), (1557, 527), (1555, 520), (1545, 512), (1539, 509), (1541, 499), (1550, 495), (1557, 499), (1565, 510), (1568, 492), (1567, 487), (1573, 470), (1579, 450), (1583, 430)]
+SCABBARD = [(1650, 460), (1665, 463), (1700, 465), (1760, 464), (1760, 492), (1742, 509.5), (1735, 508.5), (1712, 502.5), (1690, 514), (1680, 516), (1668, 520), (1661, 535), (1645, 562), (1633, 580), (1624, 594), (1612, 612), (1600, 633), (1585, 651), (1568, 657), (1561, 650), (1564, 630), (1574, 612), (1599, 560), (1616, 535), (1636, 505), (1639, 494), (1649, 475)]
 JOINT = lambda x, y: (847 + 5.45 * (x - 411), 900 + 5.52 * (y - 342))
 ELBOW, WRIST = JOINT(359, 411), JOINT(340, 448)
 FORE = math.degrees(math.atan2(ELBOW[0] - WRIST[0], WRIST[1] - ELBOW[1]))  # 0 down, 90 to the left
@@ -54,10 +66,16 @@ def keep(im, m):
 @lru_cache
 def whole(name):
     im = off(FOLDER / f"{name}.png")
-    if name == "03-hands-man":  # the pink scrap where the stick goes through
-        a = np.asarray(im).astype(int).copy()
-        a[(np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 12) & (a[..., 0] - a[..., 1] > 70), 3] = 0
-        im = Image.fromarray(a.astype(np.uint8), "RGBA")
+    if "-body-" in name or "-hair-" in name:  # the lines round the skin are crimson, his are dark
+        a = np.asarray(im).astype(float).copy()
+        t = ((95 - a[..., :3].mean(-1)) / 30).clip(0, 1)
+        for i, more in ((0, 32), (2, 10)):
+            a[..., i] = a[..., i] * (1 - t) + np.minimum(a[..., i], a[..., 1] + more) * t
+        im = Image.fromarray(a.round().astype(np.uint8), "RGBA")
+    if name == "sample_01":  # magenta left in the small holes of the hem
+        a = np.asarray(im).copy()
+        a[np.minimum(a[..., 0], a[..., 2]).astype(int) - a[..., 1] > 25, 3] = 0
+        im = Image.fromarray(a, "RGBA")
     if name == "18-seer-staff":  # the light round the orb, without the magenta in it
         a = np.asarray(im).astype(float).copy()
         yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]
@@ -76,6 +94,26 @@ def front(name):
     # the far edge of an opening lies behind the neck or the hand as well, so it goes with the back
     shapes = [[(x + dx * i / 8, y + dy * i / 8) for x, y in q] for q, (dx, dy) in zip(HOLES[name], ways) for i in range(9)]
     return keep(im, 1 - mask(im.size, *shapes))
+
+
+def his(who, shape, *holes):
+    """A piece of his corrected picture, in body pixels: (picture, the place of its corner)."""
+    im = Image.open(FIXED).convert("RGB")
+    x0, y0, x1, y1 = (int(f(q[i] for q in shape)) + d for f, i, d in ((min, 0, -4), (min, 1, -4), (max, 0, 5), (max, 1, 5)))
+    a = np.asarray(im.crop((x0, y0, x1, y1))).astype(float)
+    paper = Image.fromarray(np.pad(((a.min(-1) > 212) & (np.ptp(a, axis=-1) < 32)).astype(np.uint8) * 255, 1, constant_values=255))
+    ImageDraw.floodfill(paper, (0, 0), 128)
+    paper = Image.fromarray((np.asarray(paper) == 128).astype(np.uint8) * 255)
+    near = np.asarray(paper.filter(ImageFilter.MaxFilter(3)))[1:-1, 1:-1] > 0
+    paper = np.asarray(paper)[1:-1, 1:-1] > 0
+    alpha = np.where(paper, 0, np.where(near, ((245 - a.mean(-1)) / 200).clip(0, 1), 1))
+    a = np.where((near & ~paper)[..., None], np.minimum(a, 60), a)
+    out = P.big(Image.fromarray(np.dstack([a, alpha * 255]).astype(np.uint8), "RGBA"), HIS)
+    to = lambda q: [((x - x0) * HIS, (y - y0) * HIS) for x, y in q]
+    m = mask(out.size, to(shape))
+    if holes:
+        m = m * (1 - mask(out.size, *map(to, holes)))
+    return keep(out, m), (x0 * HIS + SHIFT[who][0], y0 * HIS + SHIFT[who][1])
 
 
 def bent(im, turn, band=70):
@@ -99,31 +137,40 @@ def bent(im, turn, band=70):
 
 
 class Look:
-    def __init__(self, body):
-        self.out, self.body = Image.new("RGBA", SIZE), body
-        self.turn = 0
+    def __init__(self, body, who):
+        self.out, self.body, self.who = Image.new("RGBA", SIZE), body, who
 
-    def lay(self, im, scale=1.0, frm=(0, 0), to=(0, 0), **k):
-        put(self.out, whole(im) if isinstance(im, str) else im, scale, frm, (to[0] + AT[0], to[1] + AT[1]), **k)
+    def lay(self, im, scale=1.0, frm=(0, 0), to=(0, 0), ink=INK, **k):
+        layer = Image.new("RGBA", SIZE)
+        put(layer, whole(im) if isinstance(im, str) else im, scale, frm, (to[0] + AT[0], to[1] + AT[1]), **k)
+        if ink:
+            line = Image.new("RGBA", SIZE, (30, 20, 24, 255))
+            line.putalpha(layer.getchannel("A").filter(ImageFilter.MaxFilter(2 * ink + 1)).filter(ImageFilter.GaussianBlur(1)))
+            self.out.alpha_composite(line)
+        self.out.alpha_composite(layer)
 
     def part(self, *polygons, without=False):
         im = whole(self.body)
         m = mask(im.size, *polygons)
         return keep(im, 1 - m if without else m)
 
-    def hand(self, who, forearm, tilt, item, grip, scale=.42):
-        """(palm, item, fingers): call each when its layer is due."""
-        sheet, fingers, wrist, points, leans, stick, flip = GRIP[who]
-        im = whole(sheet)
-        only = mask(im.size, [(0, 380), (600, 380), (600, 1110), (0, 1110)], soft=0)
-        hand = forearm + 24  # the wrist bends a little
-        turn = hand - points
-        end = (ELBOW[0] - math.sin(math.radians(forearm)) * math.dist(ELBOW, WRIST) * .88, ELBOW[1] + math.cos(math.radians(forearm)) * math.dist(ELBOW, WRIST) * .88)
-        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-        dx, dy = (stick[0] - wrist[0]) * (-1 if flip else 1), stick[1] - wrist[1]
-        hold = (end[0] + scale * (c * dx - s * dy), end[1] + scale * (s * dx + c * dy))
-        place = dict(scale=scale, frm=wrist, to=end, flip=flip, turn=turn)
-        return (lambda: self.lay(keep(im, only), **place), lambda: self.lay(item, 1.0, grip, hold, turn=tilt), lambda: self.lay(keep(im, only * mask(im.size, fingers)), **place))
+    def spot(self, x, y):
+        return x * HIS + SHIFT[self.who][0], y * HIS + SHIFT[self.who][1]
+
+    def his(self, shape, *holes):
+        im, to = his(self.who, shape, *holes)
+        self.lay(im, to=to, ink=0)
+
+    def line(self, im, a, b, his_a, his_b, **k):
+        """A long thing: its points a and b where his picture has them."""
+        p, q = self.spot(*his_a), self.spot(*his_b)
+        turn = math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]) - math.atan2(b[1] - a[1], b[0] - a[0]))
+        self.lay(im, math.dist(p, q) / math.dist(a, b), a, p, turn=turn, **k)
+
+    def wide(self, im, like, left, right, top, **k):
+        """As wide as in his picture; `like` is the piece that is measured."""
+        box = whole(like).getchannel("A").point(lambda v: 255 * (v > 128)).getbbox()
+        self.lay(im, (right - left) * HIS / (box[2] - box[0]), box[:2], self.spot(left, top), **k)
 
 
 NECK_M = V([(1296, 430), (1402, 430), (1402, 498), (1424, 505), (1424, 545), (1398, 568), (1350, 566), (1308, 545), (1282, 498), (1300, 488)], 900)
@@ -135,7 +182,7 @@ LOW_R = [(150, 700), (330, 700), (330, 780), (300, 940), (140, 950)]
 
 
 def seer():
-    k = Look("01-body-woman")
+    k = Look("01-body-woman", 0)
     bend = 70
     sleeves = whole("12-seer-sleeves")
     half = lambda im, right: keep(im, mask(im.size, [(0, 0), (830, 0), (830, 2496), (0, 2496)] if right else [(830, 0), (1664, 0), (1664, 2496), (830, 2496)], soft=0))
@@ -143,57 +190,59 @@ def seer():
     front_r, _ = bent(half(front("12-seer-sleeves"), True), bend, 110)
     k.lay("16-seer-cape", 1.02, (822, 916), (850, 940))
     k.lay("09-seer-hood", .74, (745, 1180), (925, 625), flip=True)
-    k.lay(k.part(V(LOW_R), without=True))
-    k.lay("15-seer-boots"), k.lay("14-seer-skirt"), k.lay("11-seer-tunic"), k.lay(k.part(NECK_W)), k.lay(front("11-seer-tunic"))
-    k.lay(half(sleeves, False))
-    k.lay("19-seer-astrolabe", .27, (836, 480), (1318, 1560))
-    k.lay(k.part(V(ARM_L))), k.lay(half(front("12-seer-sleeves"), False))
+    k.lay(k.part(V(LOW_R), V(ARM_L), without=True))
+    k.lay("15-seer-boots"), k.lay("14-seer-skirt"), k.lay("11-seer-tunic"), k.lay(k.part(NECK_W), ink=0), k.lay(front("11-seer-tunic"), ink=0)
+    k.lay(half(sleeves, False)), k.his(SEER_HAND, RING_HOLE), k.lay(half(front("12-seer-sleeves"), False), ink=0)
+    globe = whole("19-seer-astrolabe")  # the ring is the one in her hand
+    k.lay(keep(globe, 1 - mask(globe.size, [(0, 0), (1664, 0), (1664, 700), (897, 700), (890, 612), (780, 612), (780, 700), (0, 700)])), .265, (826, 1391), k.spot(508, 584))
     k.lay("13-runic-belt", .56, (884, 945), (850, 1370)), k.lay("20-seer-lantern", .30, (833, 1200), (1090, 1480))
-    palm, staff, fingers = k.hand("woman", FORE + bend, -5, "18-seer-staff", (832, 1330), .40)
-    k.lay(back_r, frm=o), palm(), k.lay(front_r, frm=o)
-    k.lay("10-seer-mantle", .68, (848, 870), (850, 925)), k.lay(k.part(NECK_W)), k.lay(front("10-seer-mantle"), .68, (848, 870), (850, 925))
+    k.lay(back_r, frm=o), k.his(SEER_FIST), k.lay(front_r, frm=o, ink=0)
+    k.lay("10-seer-mantle", .68, (848, 870), (850, 925)), k.lay(k.part(NECK_W), ink=0), k.lay(front("10-seer-mantle"), .68, (848, 870), (850, 925), ink=0)
     k.lay("17-seer-amulet", .2, (916, 493), (850, 965))
-    k.lay(k.part(V([(270, 60), (650, 60), (650, 380), (600, 440), (510, 482), (420, 462), (270, 420)]))), k.lay("08-hair-front-seer")
-    k.lay(front("09-seer-hood"), .74, (745, 1180), (925, 625), flip=True)
-    staff(), fingers()
+    k.lay(k.part(V([(270, 60), (650, 60), (650, 380), (600, 440), (510, 482), (420, 462), (270, 420)])), ink=0), k.lay("08-hair-front-seer", ink=0)
+    k.lay(front("09-seer-hood"), .74, (745, 1180), (925, 625), flip=True, ink=0)
+    k.line("18-seer-staff", (868, 420), (820, 2393), (172, 143), (219, 745), ink=0)
+    k.his([(x, y) for x, y in SEER_FIST if x < 212.5 and y < 427.6])
     return k.out
 
 
-def man(top, pads, cloak, weapon):
-    k = Look("02-body-man")
-    bend = 70 if weapon else 0
-    fit = ("23-man-leggings", .66, (860, 880), (832, 905)) if top == "shirt" else ("sample_03", .60, (855, 890), (832, 935))
-    if cloak:
-        k.lay("sample_01", .98, (870, 480), (828, 935))
-    arm_r, arm_l = k.part(V([(x + 897, y) for x, y in ARM_R], 900)), k.part(V([(x + 900, y) for x, y in ARM_L], 900))
-    low = V([(x + 897, y) for x, y in LOW_R], 900)
-    k.lay(k.part([(490, 1640), (1240, 1640), (1240, 2496), (490, 2496)], *([low] if weapon else []), without=True))
+def man(who):
+    k = Look("02-body-man", who)
+    arms = V([(x + 897, y) for x, y in ARM_R], 900), V([(x + 900, y) for x, y in ARM_L], 900)
+    legs = [(490, 1640), (1240, 1640), (1240, 2496), (490, 2496)]
+    if who == 1:
+        k.wide("sample_01", "sample_01", 888, 1176, 295)
+    rest = [[(150, 1200), (520, 1200), (520, 1900), (150, 1900)], [(1230, 1200), (1664, 1200), (1664, 1900), (1180, 1900)], [(1010, 860), (1400, 860), (1400, 1300), (1060, 1300)]]
+    k.lay(k.part(legs, *arms, *rest[:2 if who == 1 else 3], without=True))
     k.lay("24-man-boots", .735, (846, 905), (832, 1345))
-    brace = whole("22-man-bracers")
-    side = lambda im, right: keep(im, mask(im.size, [(0, 0), (830, 0), (830, 2496), (0, 2496)] if right else [(830, 0), (1664, 0), (1664, 2496), (830, 2496)], soft=0))
-    if weapon:
-        # the arm up to the wrist, bent
-        no_hand = keep(arm_r, 1 - mask(arm_r.size, [(200, 1470), (620, 1530), (620, 1800), (200, 1800)]))
-        a, o = bent(no_hand, bend)
-        k.lay(a, frm=o)
-    k.lay(*fit), k.lay(k.part(NECK_M)), k.lay(front(fit[0]), *fit[1:])
-    if pads:
-        k.lay(front("21-man-pauldrons"), .66, (930, 874), (832, 935))
-    if weapon:
-        palm, item, fingers = k.hand("man", FORE + bend, -5, weapon, (832, 1300))
-        turned = dict(frm=ELBOW, to=ELBOW, turn=bend)
-        k.lay(side(brace, True), **turned), palm(), k.lay(side(front("22-man-bracers"), True), **turned), item(), fingers()
+    if who == 1:
+        fit = "23-man-leggings", .66, (860, 880), (832, 905)
+        k.lay(fit[0], *fit[1:]), k.lay(k.part(NECK_M), ink=0), k.lay(front(fit[0]), *fit[1:], ink=0)
+        k.his(RANGER_R), k.his(RANGER_L)
+        cloak = whole("sample_01")
+        neck = [[(x, y - 14 * i) for x, y in CLOAK_NECK] for i in range(9)]
+        k.wide(keep(cloak, mask(cloak.size, CLOAK_WRAP) * (1 - mask(cloak.size, *neck))), "sample_01", 888, 1176, 295)
+        k.line("25-man-war-axe", (832, 125), (832, 2363), (827.5, 71), (884, 717))
+        k.his([(x, y) for x, y in RANGER_R if x < 886])
     else:
-        k.lay(side(brace, True)), k.lay(keep(arm_r, mask(arm_r.size, [(0, 1380), (700, 1380), (700, 1900), (0, 1900)]))), k.lay(side(front("22-man-bracers"), True))
-    k.lay(side(brace, False)), k.lay(keep(arm_l, mask(arm_l.size, [(1000, 1360), (1664, 1360), (1664, 1900), (1000, 1900)]))), k.lay(side(front("22-man-bracers"), False))
-    if not weapon:  # strapped to the forearm: it hides forearm and hand
-        k.lay("sample_02", .56, (840, 1270), (1235, 1450))
-    k.lay(k.part(HEAD)), k.lay("27-man-hair")
+        fit = "sample_03", .60, (855, 890), (832, 935)
+        bare = k.part(arms[0])
+        k.lay(keep(bare, 1 - mask(bare.size, [(0, 1350), (900, 1350), (900, 1900), (0, 1900)])))
+        k.lay(fit[0], *fit[1:]), k.lay(k.part(NECK_M), ink=0), k.lay(front(fit[0]), *fit[1:], ink=0)
+        k.his(SCABBARD), k.his(SWORD_ARM)
+        k.wide(front("21-man-pauldrons"), "21-man-pauldrons", 1580, 1804, 316)
+        k.wide("sample_02", "sample_02", 1742, 1907, 387)
+    k.lay(k.part(HEAD), ink=0), k.lay("27-man-hair", ink=0)
     return k.out
+
+
+def one(who):
+    return man(who) if who else seer()
 
 
 if __name__ == "__main__":
-    ims = [seer(), man("shirt", False, True, "25-man-war-axe"), man("armour", True, False, None)]
+    with ProcessPoolExecutor(3) as pool:
+        ims = list(pool.map(one, range(3)))
     out = Image.new("RGBA", (SIZE[0] * 3, SIZE[1]), (250, 246, 238, 255))
     for i, im in enumerate(ims):
         out.alpha_composite(im, (i * SIZE[0], 0))
