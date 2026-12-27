@@ -338,9 +338,12 @@ The Podium shows a drawn stand under every theme: a plain one under Normal, a sn
 `src/styles/themes.ts` holds the list, and the picker is built from it ([ADR-011](docs/architecture/adr/ADR-011-themes-as-data-with-theme-art-folders.md)).
 
 1. Add a `Theme` entry to `THEMES` with every field of the `Theme` interface. A theme without image scenery sets `ornament`, `locNames`, `sceneryNotice` and `suite` to `null`, `cutStep`, `suiteCut` and `screenCut` to `0`, and `scenes` and `stands` to `[]`. Use no `#FFD23F`, which marks active and selected items.
-2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). Without `index.json` every role races in its normal look.
-3. Update the tests that name the themes: `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
-4. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
+2. Put the gated sets and their `index.json` in `public/art/themes/ID/`, as in ["Theme sets"](art/README.md#theme-sets). `index.json` must exist, even as `[]`: without it Setup shows a "could not load" notice.
+3. Record the approvals. Every part, landscape switch and stand that is on needs one row in `art/themes/ID/parts-gate.md` (`| Part | Switch | Status | Quote |`, a stand as `ID/<stand>`), with status `approved` and Virgo's words, which must also stand between double quotes in `docs/discovery/werewolf-chase/handoff.md`.
+4. Update the lists in `src/styles/themes.test.ts`, `src/app/options.test.ts` and `e2e/app-setup.spec.ts`.
+5. Run `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e`.
+
+The tests check every theme in the list. `src/styles/theme-rules.test.ts` names a colour too close to `#FFD23F`, a switch without the data it needs, a missing file and a part without approval. `src/arena/journey-contrast.test.ts` checks the name tags. `e2e/theme-every.spec.ts` runs a whole race, a switch to another theme, a fairness race and a Podium flash scan. The [new theme checklist](docs/new-theme-checklist.md) covers design, art and release.
 
 The existing decorations are reused by switching them on and picking their colours. A new kind of decoration needs code.
 
