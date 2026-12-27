@@ -48,7 +48,9 @@ New Year (WI-20261223-02, --theme newyear before the mode):
 Any other theme with an art/themes/<id>/gates.md (WI-20261227-02), the form of that file as New Year's:
   --theme <id> --check [<theme dir> <gates.md>]
                                 folders = index.json ids = gate-row ids; quotes in handoff.md; the cap row exists and is kept;
-                                the strip colour rule. No role list, hats, mounts or concept sheets are asked for. The two
+                                the strip colour rule; every strip 1024 x 128; no folder but role ids, bg, anim, props, ui and
+                                stands; a celebrate row for each role with a celebrate clip, and celebrate.json as those rows
+                                give it. No role list, hats, mounts or concept sheets are asked for. The two
                                 paths default to public/art/themes/<id> and art/themes/<id>/gates.md, for the first two too
 
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
@@ -466,10 +468,15 @@ def check_auras(d: Path, auras: list[str], skip: frozenset = frozenset()) -> lis
     return errs
 
 
-def celebrate_list(gates: Path, d: Path, verify: bool) -> list[str]:
-    """celebrate.json: the ids of the celebrate gate rows (Gate cell 'celebrate N'), less their dropped ids (A-821)."""
+def celebrate_ids(gates: Path) -> list[str]:
+    """The ids of the celebrate gate rows (Gate cell 'celebrate N'), less their dropped ids (A-821)."""
     rows = [r for r in gate_rows(gates) if r["gate"].lower().startswith("celebrate")]
-    ids = sorted({i for r in rows for i in r["ids"]} - {i for r in rows for i in r["dropped"]})
+    return sorted({i for r in rows for i in r["ids"]} - {i for r in rows for i in r["dropped"]})
+
+
+def celebrate_list(gates: Path, d: Path, verify: bool) -> list[str]:
+    """celebrate.json: celebrate_ids, written, or compared with `verify`."""
+    ids = celebrate_ids(gates)
     path = d / "celebrate.json"
     if verify:
         try:
@@ -939,9 +946,35 @@ def check_outfits(theme: Path, gates: Path, since: str | None = None, sets: Path
     return errs
 
 
+def added_errs(theme: Path, gates: Path, normal: Path) -> list[str]:
+    """What --check adds for a theme after Christmas and New Year; its celebrate clips are optional."""
+    errs = [f"{d.name}/ is neither a role id nor bg, anim, props, ui or stands" for d in sorted(theme.iterdir())
+            if d.is_dir() and not ID.fullmatch(d.name) and d.name not in ("bg", "anim", "props", "ui", "stands")] if theme.is_dir() else []
+    clips, approved = {p.name for p in folders(theme) if (p / "celebrate.webp").is_file()}, set(celebrate_ids(gates))
+    errs += [f"{i} celebrate.webp has no celebrate row in {gates.name}" for i in sorted(clips - approved)]
+    errs += [f"{i} has a celebrate row in {gates.name} but no celebrate.webp" for i in sorted(approved - clips)]
+    if approved or (theme / "celebrate.json").exists():
+        errs += celebrate_list(gates, theme, True)
+    for p in folders(theme):
+        if not (normal / p.name).is_dir():
+            errs.append(f"{p.name} is no role: it has no set in {normal}")
+            continue
+        bad = []
+        for f in sorted(p.glob("*.webp")):
+            try:
+                with Image.open(f) as im:
+                    im.load()
+                    if im.size != (1024, 128):
+                        bad.append(f"{p.name} {f.name} is {im.size[0]}x{im.size[1]}, want 1024x128")
+            except (OSError, ValueError, SyntaxError) as e:
+                bad.append(f"{p.name} {f.name} unreadable: {e}")
+        errs += bad or colour_errs(p, normal / p.name, CLIPS5 if p.name in clips else ANIMS)
+    return errs
+
+
 def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = False, since: str | None = None,
           sets: Path | None = None, added: bool = False, normal: Path = NORMAL) -> list[str]:
-    """`added`: a theme after Christmas and New Year; its celebrate clips are optional."""
+    """`added`: a theme after Christmas and New Year (added_errs)."""
     errs = []
     folder_cap, role_cap = FOLDER_CAP, ROLE_WEBP_CAP
     if added and not folders(theme):  # nothing to check is a failure, not a pass
@@ -982,10 +1015,8 @@ def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = Fal
         if w > role_cap:
             errs.append(f"{p.name} webp strips {w} bytes over {role_cap}")
         if newyear:
-            errs += colour_errs(p, normal / p.name)
-        elif added:
-            errs += colour_errs(p, normal / p.name, CLIPS5 if (p / "celebrate.webp").is_file() else ANIMS)
-    return errs + (check_outfits(theme, gates, since, sets) if newyear else [])
+            errs += colour_errs(p, NORMAL / p.name)
+    return errs + (check_outfits(theme, gates, since, sets) if newyear else []) + (added_errs(theme, gates, normal) if added else [])
 
 
 def provenance(p: Path) -> dict:
@@ -1222,7 +1253,35 @@ def self_test() -> int:
         made_gates()
         strip(made / "V001" / "celebrate.webp", [(255, 214, 70)])
         t("a new theme: a colour near the yellow fails, in a celebrate clip too", any("V001 celebrate.webp colour" in e for e in made_errs()))
+        strip(made / "V001" / "celebrate.webp", [(10, 10, 10)])
+        t("a new theme: a celebrate clip with no celebrate row fails", any("V001 celebrate.webp has no celebrate row" in e for e in made_errs()))
+        mg.write_text(mg.read_text() + '| celebrate 1 | 2026-12-28 | V001 | - | "Approve all eight" |\n')
+        t("a new theme: a celebrate row with no celebrate.json fails", any("celebrate.json holds None" in e for e in made_errs()))
+        (made / "celebrate.json").write_text('["V001", "V009"]')
+        t("a new theme: a celebrate.json that names more than the rows fails", any("celebrate.json holds" in e for e in made_errs()))
+        (made / "celebrate.json").write_text('["V001"]')
+        t("a new theme: clip, row and celebrate.json agree: passes", made_errs() == [])
         (made / "V001" / "celebrate.webp").unlink()
+        t("a new theme: a celebrate row without its clip fails", made_errs() == ["V001 has a celebrate row in gates.md but no celebrate.webp"])
+        made_gates()
+        (made / "celebrate.json").write_text("[]")
+        for d in ("bg", "anim", "props", "ui", "stands"):
+            (made / d).mkdir()
+        t("a new theme: an empty celebrate.json and the five picture folders are legal", made_errs() == [])
+        for d in ("X001", "V03", "v003", "junk"):
+            (made / d).mkdir()
+            t(f"a new theme: the folder {d} fails", made_errs() == [f"{d}/ is neither a role id nor bg, anim, props, ui or stands"])
+            (made / d).rmdir()
+        Image.new("RGBA", (640, 128)).save(made / "V046" / "run.webp", lossless=True)
+        t("a new theme: a strip of the wrong size fails", made_errs() == ["V046 run.webp is 640x128, want 1024x128"])
+        whole = (made / "V046" / "idle.webp").read_bytes()
+        for what, broken in (("text", b"not a picture"), ("half a file", whole[:len(whole) // 2])):
+            (made / "V046" / "run.webp").write_bytes(broken)
+            t(f"a new theme: a broken strip ({what}) is one line that names it", len(made_errs()) == 1 and made_errs()[0].startswith("V046 run.webp unreadable: "))
+        strip(made / "V046" / "run.webp", [(10, 10, 10)])
+        shutil.copytree(made / "V046", made / "W999")
+        t("a new theme: a folder of a role that is not in the game is named", any(e.startswith("W999 is no role") for e in made_errs()))
+        shutil.rmtree(made / "W999")
         (made / "V046" / "defeat.webp").unlink()
         t("a new theme: a missing strip fails", any("V046 defeat.webp missing" in e for e in made_errs()))
         t("a new theme: an empty or missing folder fails", any("holds no role set" in e for e in check(r / "none", mg, handoff, added=True)))
