@@ -1,0 +1,44 @@
+# Impact: ux
+
+graphify impact: unavailable (fill with `graphify affected <symbol>` per changed symbol when the repo has a graph)
+
+- src/app/context.ts
+- src/app/dist-plate.test.ts
+- src/app/options.test.ts
+- src/app/options.ts
+- src/app/records.test.ts
+- src/app/screens/arena.ts
+- src/app/screens/podium.ts
+- src/app/screens/setup.ts
+- src/app/seam.test.ts
+- src/app/shell.ts
+- src/app/strings.ts
+- src/arena/arena.ts
+- src/arena/assets.test.ts
+- src/arena/assets.ts
+- src/arena/decor.test.ts
+- src/arena/decor.ts
+- src/arena/draw.test.ts
+- src/arena/draw.ts
+- src/arena/harness.ts
+- src/arena/index.ts
+- src/arena/journey-contrast.test.ts
+- src/arena/layer-draw.test.ts
+- src/arena/layer-draw.ts
+- src/arena/layers.test.ts
+- src/arena/layers.ts
+- src/arena/loop.test.ts
+- src/arena/market.test.ts
+- src/arena/market.ts
+- src/arena/overlay-tags.test.ts
+- src/arena/overlay.ts
+- src/arena/scenery-draw.test.ts
+- src/arena/scenery-draw.ts
+- src/arena/standin.test.ts
+- src/arena/standin.ts
+- src/arena/tags.ts
+- src/styles/app.css
+- src/styles/arena.css
+- src/styles/ciede2000.ts
+- src/styles/themes.test.ts
+- src/styles/themes.ts

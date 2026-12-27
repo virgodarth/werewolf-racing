@@ -1,0 +1,592 @@
+[
+ {
+  "round": 1,
+  "note": "First round",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 84.2,
+    "facts": "13 joints, 2.4% off on average, worst hip_r 11.5%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 97.9,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 3.1% off, outline 97% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 0.0,
+    "facts": "54 bends and swaps; the weakest quarter stays 84.8% closed; weakest: woman: arms swapped 2%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.4% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 0.0,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 38%; softest: woman upper_arm_l 31%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 90.6,
+    "facts": "2 loose specks in 6 looks; haze at most 0.42%"
+   },
+   {
+    "name": "Movement",
+    "score": 92.2,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.0% off the ground, biggest jolt 1.3%, 100; run: foot 0.6% off the ground, biggest jolt 2.6%, 92; cast: foot 0.0% off the ground, biggest jolt 2.9%, 94"
+   },
+   {
+    "name": "Game size",
+    "score": 49.2,
+    "facts": "at 120 px, 42% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 2,
+  "note": "Hips moved to your green dots, a light edge at game size; my measuring of swapped limbs and of skin corrected",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 90.5,
+    "facts": "13 joints, 2.0% off on average, worst hip_r 9.6%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 95.8,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 3.1% off, outline 96% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 98.2,
+    "facts": "54 bends and swaps; the weakest quarter stays 98.3% closed; weakest: man: arms swapped 96%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.5% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 0.0,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 43%; softest: man thigh_r 30%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 90.5,
+    "facts": "2 loose specks in 6 looks; haze at most 0.42%"
+   },
+   {
+    "name": "Movement",
+    "score": 92.2,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.0% off the ground, biggest jolt 1.3%, 100; run: foot 0.6% off the ground, biggest jolt 2.6%, 92; cast: foot 0.0% off the ground, biggest jolt 2.9%, 94"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 72% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 3,
+  "note": "Woman and man redesigned, his limbs from the large painting, combat poses, the staff has its own joint",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 90.5,
+    "facts": "13 joints, 2.0% off on average, worst hip_r 9.6%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 97.0,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 3.1% off, outline 97% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 97.4,
+    "facts": "54 bends and swaps; the weakest quarter stays 98.2% closed; weakest: man: arms swapped 93%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.4% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 12.7,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 50%; softest: woman upper_arm_l 35%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 90.5,
+    "facts": "2 loose specks in 6 looks; haze at most 0.42%"
+   },
+   {
+    "name": "Movement",
+    "score": 91.5,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.0% off the ground, biggest jolt 1.3%, 100; run: foot 0.6% off the ground, biggest jolt 2.8%, 92; cast: foot 0.0% off the ground, biggest jolt 2.9%, 94"
+   },
+   {
+    "name": "Woman or man",
+    "score": 99.3,
+    "facts": "shoulders against hips: man 0.50 above the woman (your painting 0.25); black shapes 23% different (your painting 21%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 86.2,
+    "facts": "8 actions; the four hardest to tell apart differ by 31%; hardest: woman victory against block (30%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 72% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 4,
+  "note": "Her face stays free in every combat pose; the hidden top of the thigh closed again",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 90.5,
+    "facts": "13 joints, 2.0% off on average, worst hip_r 9.6%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 95.5,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 3.1% off, outline 96% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 97.4,
+    "facts": "54 bends and swaps; the weakest quarter stays 98.2% closed; weakest: man: arms swapped 93%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.5% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 33.2,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 58%; softest: woman upper_arm_r 39%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 90.5,
+    "facts": "2 loose specks in 6 looks; haze at most 0.42%"
+   },
+   {
+    "name": "Movement",
+    "score": 91.5,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.0% off the ground, biggest jolt 1.3%, 100; run: foot 0.6% off the ground, biggest jolt 2.8%, 92; cast: foot 0.0% off the ground, biggest jolt 2.9%, 94"
+   },
+   {
+    "name": "Woman or man",
+    "score": 99.3,
+    "facts": "shoulders against hips: man 0.50 above the woman (your painting 0.25); black shapes 23% different (your painting 21%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 77.1,
+    "facts": "8 actions; the four hardest to tell apart differ by 28%; hardest: woman victory against heavy (28%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 72% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 5,
+  "note": "The heavy hit swings far back; upper arms compared with painted skin instead of hair",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 90.5,
+    "facts": "13 joints, 2.0% off on average, worst hip_r 9.6%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 95.5,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 3.1% off, outline 96% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 97.4,
+    "facts": "54 bends and swaps; the weakest quarter stays 98.2% closed; weakest: man: arms swapped 93%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.5% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 43.2,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 62%; softest: woman upper_arm_r 49%, man upper_arm_l 53%, man upper_arm_r 56%, legging_r 62%, legging_l 62%, woman upper_arm_l 64%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 90.5,
+    "facts": "2 loose specks in 6 looks; haze at most 0.42%"
+   },
+   {
+    "name": "Movement",
+    "score": 91.5,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.0% off the ground, biggest jolt 1.3%, 100; run: foot 0.6% off the ground, biggest jolt 2.8%, 92; cast: foot 0.0% off the ground, biggest jolt 2.9%, 94"
+   },
+   {
+    "name": "Woman or man",
+    "score": 99.3,
+    "facts": "shoulders against hips: man 0.50 above the woman (your painting 0.25); black shapes 23% different (your painting 21%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 82.2,
+    "facts": "8 actions; the four hardest to tell apart differ by 30%; hardest: woman hit against dodge (29%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 71% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 6,
+  "note": "The man holds the staff higher up, so it no longer goes into the ground",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 90.5,
+    "facts": "13 joints, 2.0% off on average, worst hip_r 9.6%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 95.5,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 3.1% off, outline 96% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 97.4,
+    "facts": "54 bends and swaps; the weakest quarter stays 98.2% closed; weakest: man: arms swapped 93%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.5% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 43.2,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 62%; softest: woman upper_arm_r 49%, man upper_arm_l 53%, man upper_arm_r 56%, legging_r 62%, legging_l 62%, woman upper_arm_l 64%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 90.5,
+    "facts": "2 loose specks in 6 looks; haze at most 0.42%"
+   },
+   {
+    "name": "Movement",
+    "score": 91.5,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.0% off the ground, biggest jolt 1.3%, 100; run: foot 0.6% off the ground, biggest jolt 2.8%, 92; cast: foot 0.0% off the ground, biggest jolt 2.9%, 94"
+   },
+   {
+    "name": "Woman or man",
+    "score": 99.3,
+    "facts": "shoulders against hips: man 0.50 above the woman (your painting 0.25); black shapes 23% different (your painting 21%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 82.2,
+    "facts": "8 actions; the four hardest to tell apart differ by 30%; hardest: woman hit against dodge (29%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 71% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 7,
+  "note": "Bodies reshaped in one piece, crisp ink lines, a natural staff hand in every frame, poses that differ more",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 100.0,
+    "facts": "13 joints, 1.0% off on average, worst hip_r 8.2%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 100.0,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 1.6% off, outline 99% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 100.0,
+    "facts": "54 bends and swaps; the weakest quarter stays 99.8% closed; weakest: man: arms swapped 97%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 99.7,
+    "facts": "colour 1.7% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 100.0,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 96%; softest: bracer_l 89%, woman thigh_l 92%, sleeve_r 94%, bracer_r 95%, back 95%, waist 97%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 100,
+    "facts": "0 loose specks in 6 looks; haze at most 0.02%"
+   },
+   {
+    "name": "Movement",
+    "score": 100.0,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.1% off the ground, biggest jolt 1.3%, 100; run: foot 0.0% off the ground, biggest jolt 2.2%, 100; cast: foot 0.0% off the ground, biggest jolt 1.5%, 100; the wrist that holds the staff bends at most 44 degrees (man block)"
+   },
+   {
+    "name": "Woman or man",
+    "score": 100.0,
+    "facts": "shoulders against hips: man 0.51 above the woman (your painting 0.22); black shapes 23% different (your painting 15%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 100.0,
+    "facts": "8 actions; the four hardest to tell apart differ by 36%; hardest: woman ready against block (35%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 71% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 8,
+  "note": "Final version of this loop: bodies in one piece, crisp ink lines, a natural staff hand in every frame, clean bracers",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 100.0,
+    "facts": "13 joints, 1.0% off on average, worst hip_r 8.2%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 100.0,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 1.6% off, outline 99% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 100.0,
+    "facts": "54 bends and swaps; the weakest quarter stays 99.8% closed; weakest: man: arms swapped 97%"
+   },
+   {
+    "name": "Face and hair",
+    "score": 99.7,
+    "facts": "colour 1.7% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.5% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 100.0,
+    "facts": "55 pieces against your painting (100%); the softest fifth has 96%; softest: bracer_l 89%, woman thigh_l 92%, bracer_r 93%, sleeve_r 94%, back 95%, waist 97%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 100,
+    "facts": "0 loose specks in 6 looks; haze at most 0.02%"
+   },
+   {
+    "name": "Movement",
+    "score": 100.0,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.1%, 100; walk: foot 0.1% off the ground, biggest jolt 1.3%, 100; run: foot 0.0% off the ground, biggest jolt 2.2%, 100; cast: foot 0.0% off the ground, biggest jolt 1.5%, 100; the wrist that holds the staff bends at most 44 degrees (man block)"
+   },
+   {
+    "name": "Woman or man",
+    "score": 100.0,
+    "facts": "shoulders against hips: man 0.51 above the woman (your painting 0.22); black shapes 23% different (your painting 15%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 100.0,
+    "facts": "8 actions; the four hardest to tell apart differ by 36%; hardest: woman ready against block (35%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 71% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 9,
+  "note": "After your scores of round 8: whole limbs without cuts, clothes fitted to the man, twice the resolution, 61 bones, 16 sockets, pull handles, 4-beat combat, she and he move differently, 12 face shapes",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 100.0,
+    "facts": "13 joints, 1.0% off on average, worst hip_r 8.2%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 100.0,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 1.5% off, outline 100% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 80.7,
+    "facts": "24 bare figures in motion: cracks and crumbs cover at most 0.55% (man run: 0.55%)"
+   },
+   {
+    "name": "Face and hair",
+    "score": 79.9,
+    "facts": "colour 4.4% off, outline 94% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.9% off, outline 97% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 100.0,
+    "facts": "38 pieces against your painting (100%); the softest fifth has 91%; softest: axe_sleeve 76%, man leg_r 90%, man leg_l 94%, bracer_l 94%, sleeve_r 94%, back 95%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 96,
+    "facts": "1 loose specks in 6 looks; haze at most 0.01%"
+   },
+   {
+    "name": "Movement",
+    "score": 26.7,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.9%, 27; walk: foot 0.1% off the ground, biggest jolt 1.2%, 100; run: foot 0.0% off the ground, biggest jolt 2.0%, 100; cast: foot 0.0% off the ground, biggest jolt 1.5%, 100; the wrist that holds the staff bends at most 44 degrees (man attack)"
+   },
+   {
+    "name": "Woman or man",
+    "score": 100.0,
+    "facts": "shoulders against hips: man 0.52 above the woman (your painting 0.23); black shapes 22% different (your painting 16%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 100.0,
+    "facts": "8 actions; the four hardest to tell apart differ by 37%; hardest: woman ready against block (35%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 72% of the outline stands out on the worst road"
+   }
+  ]
+ },
+ {
+  "round": 10,
+  "note": "Answers to your scores of round 8: whole limbs without cuts, clothes fitted to the man, twice the resolution, 61 bones, 16 sockets, pull handles, 4-beat combat, she and he move differently, 12 face shapes, a war axe",
+  "steps": [
+   {
+    "name": "Skeleton",
+    "score": 100.0,
+    "facts": "13 joints, 1.0% off on average, worst hip_r 8.2%"
+   },
+   {
+    "name": "Base bodies",
+    "score": 100.0,
+    "facts": "woman: colour 2.1% off, outline 99% shared; man: colour 1.5% off, outline 100% shared"
+   },
+   {
+    "name": "Swappable limbs",
+    "score": 80.7,
+    "facts": "24 bare figures in motion: cracks and crumbs cover at most 0.55% (man run: 0.55%)"
+   },
+   {
+    "name": "Face and hair",
+    "score": 100.0,
+    "facts": "colour 1.4% off, outline 97% shared"
+   },
+   {
+    "name": "Equipment fit",
+    "score": 100.0,
+    "facts": "colour 2.9% off, outline 98% shared"
+   },
+   {
+    "name": "Sharpness",
+    "score": 100.0,
+    "facts": "38 pieces against your painting (100%); the softest fifth has 93%; softest: axe_sleeve 76%, bracer_l 94%, sleeve_r 94%, back 95%, shoulders 95%, bracer_r 96%"
+   },
+   {
+    "name": "Clean edges",
+    "score": 100,
+    "facts": "0 loose specks in 6 looks; haze at most 0.09%"
+   },
+   {
+    "name": "Movement",
+    "score": 100.0,
+    "facts": "idle: foot 0.2% off the ground, biggest jolt 0.9%, 100; walk: foot 0.1% off the ground, biggest jolt 1.2%, 100; run: foot 0.0% off the ground, biggest jolt 2.0%, 100; cast: foot 0.0% off the ground, biggest jolt 1.5%, 100; the wrist that holds the staff bends at most 44 degrees (man attack)"
+   },
+   {
+    "name": "Woman or man",
+    "score": 100.0,
+    "facts": "shoulders against hips: man 0.52 above the woman (your painting 0.23); black shapes 22% different (your painting 16%)"
+   },
+   {
+    "name": "Combat poses",
+    "score": 100.0,
+    "facts": "8 actions; the four hardest to tell apart differ by 37%; hardest: woman ready against block (35%)"
+   },
+   {
+    "name": "Game size",
+    "score": 100.0,
+    "facts": "at 120 px, 72% of the outline stands out on the worst road"
+   }
+  ]
+ }
+]

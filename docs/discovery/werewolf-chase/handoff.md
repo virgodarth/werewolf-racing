@@ -1089,3 +1089,205 @@ It covers: S1's taller sky and lower street (5e41729c), five lanes of 119 px und
 ### WI-20261223-02, testing cut to a smoke test (Virgo, 2026-12-25)
 
 Typed by Virgo in the MaSoi Racing session. Before the merge: "just smoke test, you have 10 mins to test before merge". Asked there "Run the full tests between the merge and the 30 December release?": "No, skip them". This is Virgo's exception to R-022 for this work item, for the merge and the release. The skipped checks are "not tested", never passed. Not a merge or release approval.
+
+### WI-20261223-02 G4 merge approval and Brief version 5 (Virgo, 2026-12-25, AskUserQuestion, verbatim)
+
+Shown: the smoke results on dd6bded9, the checks not tested, 27 of 46 requirements proven, the merge gate not passed.
+
+- Merge New Year (commit dd6bded9) into main on this Mac only: "Merge it"
+- Virgo's own uncommitted track changes in the main folder: "Replace with merged version (Recommended)"; the originals stay in the safe copy
+- Accept version 5 of the plan: "Accept version 5 (Recommended)"
+- Has anyone read the 19 core files: "No, not read"
+
+Not a release approval. The push of main, planned for the evening of 30 December, is asked separately.
+
+### WI-20261225-03, chibi characters and the angled view: scope and direction (Virgo, 2026-12-25)
+
+All answers, verbatim, are in `wi-20261225-03/virgo-answers.md`. In short: "Replace everything"; "Whole race (Recommended)"; "Small pilot first (Recommended)"; "This Mac only"; "Pilot Jan, rest later (Recommended)"; camera "B. Wide road (Recommended)"; characters "In code, this style (Recommended)"; the Tết outfit pilot (WI-20261225-01) and the runner spreading (WI-20261225-02): "Pause both (Recommended)". Not a gate approval, and no effect on the 30 December release.
+
+Later the same day: "apply for normal first"; "Chibi, big heads (Recommended)"; "Build now, merge later (Recommended)"; "Redraw from your picture (Recommended)"; "Hop and bounce (Recommended)"; "Yes, use them"; "use exactly my design". These replace "Replace everything" and "Small pilot first". The Tết outfits are resumed: "Draw all 195 now" (relayed by the New Year session).
+
+### WI-20261225-01 pilot gate (Virgo, 2026-12-25)
+
+Direction of the 12-character outfit pilot (3d87179b), with the coordinator's suggestions for the three choices: "Approve with those". Details in `wi-20261225-01/virgo-answers.md`. Not an accepted Brief.
+
+After "Pause both" in WI-20261225-03, asked again here about the Tết outfits for today's 195 characters: "Draw all 195 now" (plan to be accepted first; release before Tết on 6 February 2027). The pause of the runner spreading is not changed by this.
+
+### WI-20261225-01 G0, Brief version 1 (Virgo, 2026-12-25, AskUserQuestion, verbatim)
+
+- D-1, hand items of WI-20261224-01: "Draw them with the outfits (Recommended)" (no new hand items on 20 January)
+- D-3, the foot swirl (aura) of 21 characters: "Leave it out (Recommended)"
+- Testing for the release: "Short set (Recommended)" (Virgo's exception to R-022 for this item)
+- The plan: "Accept the plan (Recommended)" (boards 8, 14, 19, 25, 27 January; release 3 February with a separate yes; unapproved characters keep their kit; at least 39 approved; Eastern dragon, Qilin, Dawn rooster, Fortune cat and Muntjac may be dropped)
+
+Not a merge or release approval; every board needs its own answer.
+
+### WI-20261225-03 P2, P3 and G0, Normal in his chibi dark-fantasy design (Virgo, 2026-12-26)
+
+Asked "Accept the plan for Normal in your design, so building can start on a separate branch?" Verbatim: "Accept the plan". It covers requirements version 17, the design spec and Brief version 1. The points named to him are in `wi-20261225-03/virgo-answers.md`, "Acceptance". Not approval of artwork, a merge or a release.
+
+### WI-20261225-01 outfit board 1 (Virgo, 2026-12-26)
+
+Asked "Do you approve all 39 outfits on board 1?", with the board picture (commit e8e19090), the review page and the weak spots named to him. Verbatim: "Approve all 39".
+
+Ids: V001,V002,V004,V016,V017,V018,V029,V031,V032,V046,V049,V050,V053,V054,W079,W081,W082,W084,W085,W086,W087,W092,W097,W116,I131,I132,I133,I141,I142,I144,I145,I149,I151,I167,N171,N173,N178,N180,N187
+
+Covers placing these 39 on the branch `feat/WI-20261225-01`. Not a merge or release approval.
+
+### WI-20261223-02 rider eyes (Virgo, 2026-12-26)
+
+Told that 11 of the 15 New Year riders (I131, I133, I141, I142, I149, W079, W081, W082, W084, N178, N180) lose their eyes in most frames of the 30 December version, with the picture `docs/delivery/WI-20261223-02/review/rider-eyes.png`. Asked "Should the 11 riders' eyes be fixed before the 30 December release?" Verbatim: "Fix the eyes". Only the eyes of these 11 change. The merge and the release each need their own yes.
+
+Asked "Do you approve the fixed eyes and merging them into your local main?", with `rider-eyes-fixed.png`. Verbatim: "Approve and merge" (2026-12-26). Merged into local `main` as `d1a7972c`. Not a release approval; nothing pushed.
+
+### WI-20261225-01 outfit board 2 (Virgo, 2026-12-26)
+
+Asked "Do you approve the 45 outfits, with or without a clearer bánh chưng?", with the board picture, the review page, a close-up and the weak spots. Verbatim: "without a clearer bánh chưng". Read as: the 45 are approved as shown, and the shared bánh chưng drawing stays as it is on every board. The goat stays too.
+
+Ids: W076,W077,W078,W080,W083,W088,W089,W090,W091,W093,W094,W095,W096,W098,W099,W100,W101,W102,W103,W104,W105,W106,W107,W108,W109,W110,W111,W112,W113,W114,W115,W117,W118,W119,W120,W121,W122,W123,W124,W125,W126,W127,W128,W129,W130
+
+Covers placing these 45 on the branch `feat/WI-20261225-01`. Not a merge or release approval.
+
+### 2026-12-26: New Year released early (WI-20261223-02)
+
+Relayed by the MaSoi Racing session. Asked there "When should the Happy New Year theme go live?" with "Keep 30 December" and "Release it now". Verbatim: "Release it now". This covers one push of `main` (`250d4496..d1a7972c`), done the same day. It closes no launch row, and any later push of `main` needs Virgo's own yes.
+
+### WI-20261225-01 outfit board 3 (Virgo, 2026-12-26)
+
+Asked "Do you approve all 50 Tết outfits on board 3?", with the board picture, the animated page, two race screenshots and the weak spots (nine plain outfits, 31 small open points). Verbatim: "Approve all 50".
+
+Ids: I134,I135,I136,I137,I138,I139,I140,I143,I146,I147,I148,I150,I152,I153,I154,I155,I156,I157,I158,I159,I160,I161,I162,I163,I164,I165,I166,I168,I169,I170,N172,N174,N175,N176,N177,N179,N181,N182,N183,N184,N185,N186,N188,N189,N190,N191,N192,N193,N194,N195
+
+Covers placing these 50 on the branch `feat/WI-20261225-01`. Not a merge or release approval.
+
+### WI-20261225-01 outfit board 4 (Virgo, 2026-12-26)
+
+Asked "Do you approve all 31 Tết outfits on board 4?", with the board picture, the animated page and the weak spots (five plain outfits, 17 small open points, the wrong "Red collar" label on V008, V012 and V022). Verbatim: "Approve all 31".
+
+Ids: V003,V005,V006,V007,V008,V009,V010,V011,V012,V013,V014,V015,V019,V020,V021,V022,V023,V024,V025,V026,V027,V028,V030,V033,V034,V035,V036,V037,V038,V039,V040
+
+Covers placing these 31 on the branch `feat/WI-20261225-01`. Not a merge or release approval.
+
+### WI-20261225-01 outfit board 5 (Virgo, 2026-12-26)
+
+Asked "Do you approve all 30 Tết outfits on board 5?", with the board picture, the animated page and the weak spots (V043, V052, V059, V061, V062, V067, V071, V073 named; 14 small open points; the "Red collar" label of the blossom style). Verbatim: "Approve all 30".
+
+Ids: V041,V042,V043,V044,V045,V047,V048,V051,V052,V055,V056,V057,V058,V059,V060,V061,V062,V063,V064,V065,V066,V067,V068,V069,V070,V071,V072,V073,V074,V075
+
+All 195 outfits are now approved. Covers placing these 30 on the branch `feat/WI-20261225-01`. Not a merge or release approval.
+
+### WI-20261225-01 seven board 1 outfits called faults (Virgo, 2026-12-26)
+
+Told that a reader had called seven approved board 1 outfits faults and that he had not been told so at the approval: V004, V017, V031, I131, I133, N178, N180. Shown `wi-20261225-01/boards/board-1-seven-faults.png` with each fault. Asked "Which of the seven board 1 outfits should be redrawn?", with "Fix V004, N178, N180" and "Keep all seven" as the choices. Verbatim: "Fix V004, N178, N180".
+
+V017, V031, I131 and I133 stay as approved, with their faults known. The three redraws need his own approval before they are placed. Not a merge or release approval.
+
+### WI-20261225-01 redraws, speed race and merge (Virgo, 2026-12-26, about 16:25)
+
+Virgo first set a limit: "you have maximum 30 mins next to finish this task, you are take a long time". Then three questions, shown `wi-20261225-01/boards/board-redraw.png`:
+
+- "Do you approve the three redraws (V004, N178, N180)?", told the reader verdicts (one "clean", five "minor") and what is still visible. Verbatim: "Approve all three (Recommended)".
+- "Should I run the 60-second speed race on this Mac now?", told that other work is running. Verbatim: "Run it now (Recommended)".
+- "If the final checks and one more 30-second race pass, may I merge the outfits into main on this Mac today?", told that nothing goes live, that any later push of main would also release the outfits, and that nobody has independently reviewed the art tool scripts. Verbatim: "Merge today (Recommended)".
+
+The merge depends on the checks and the race passing. Not a release approval: a push of main needs his own yes.
+
+### 2026-12-26: Tết outfits merged into local main (WI-20261225-01)
+
+Merged as `399b8c46` at 16:44, after the checks Virgo asked for passed. Not pushed, not live. Any push of `main` now releases the outfits and needs Virgo's own yes.
+
+### 2026-12-26: Tết outfits released (WI-20261225-01)
+
+Asked "When should the Tết outfits go live?" with "Release now" and "Keep 3 February". Verbatim: "Release now". This covers one push of `main` (`d1a7972c..399b8c46`), done at 16:58. Any later push of `main` needs Virgo's own yes.
+
+### WI-20261224-01 design direction, P3 (Virgo, 2026-12-26, AskUserQuestion)
+
+Shown `design/wi-20261224-01/board-directions.png` and `shots/direction-a.png`, `-b`, `-c`. Verbatim:
+
+- Look: "C with A's fireworks (Recommended)" (red stalls with bánh chưng and bánh tét, glowing lanterns, round fireworks spread across the sky)
+- Fireworks size: "Bigger (Recommended)" (radius 24 in the race and up to 40 on the podium; must still pass the flash scan)
+- Night race: "Darken the track too (Recommended)" (runners and name tags keep their brightness)
+- Timing: "Change both (Recommended)" (the dragon starts earlier on short races; the 4 s hold goes back to 1.5 s)
+
+These change the accepted requirements version 16 (FR-311, FR-317, FR-319, NFR-165, NFR-172, NFR-174, NFR-175). Not an acceptance of a Brief, a merge or a release.
+
+### WI-20261224-01 new request: Tết background for the dark blue screens (Virgo, 2026-12-26)
+
+Verbatim: "design a new background for Tết , instead of dark blue background color only". Sent right after the direction pick. Read as: under New Year, the screens that are plain dark blue today (Podium and any others) get a Tết background. The options are shown to him in pictures before one is specified.
+
+### WI-20261224-01 background, finish wait and dragon (Virgo, 2026-12-26, AskUserQuestion)
+
+Shown `design/wi-20261224-01/board-backgrounds.png` and `shots/background-1.png`, `-2`, `-3`.
+
+- Q-254, which Tết background (choices 1, 2, 3): "random" (typed). Read as: all three ship and the game picks one at random; this reading was told back to him.
+- Q-255, may the finish wait for a running show: "Let the show finish (Recommended)"
+- Q-256, the dragon on a 30 s clock: "Fly at the start (Recommended)"
+
+### WI-20261224-01 new request: the victory stand (Virgo, 2026-12-26)
+
+Verbatim: "redesign Victory podium / Victory stand". Read as: the three plain blocks on the Podium screen become a real drawn stand, under Happy New Year in this item. Options in pictures come first. Whether Normal and Christmas get one too is asked with the pictures.
+
+### WI-20261224-01 new request: glass panels and moving backgrounds (Virgo, 2026-12-26)
+
+Verbatim: "and the others, can apply glass or a small transparent, so that I can see the background with background animation". Read as: the other panels on the Tết screens (the results list, the rules card, the cancelled notice, place blocks 2 and 3, buttons where it works) become glass or slightly see-through, and the Tết background behind them moves gently. Told back to him; shown in pictures and a moving preview first.
+
+### WI-20261224-01 victory stand picks (Virgo, 2026-12-26, AskUserQuestion)
+
+Shown `design/wi-20261224-01/board-stand.png` and `shots/stand-1.png`, `-2`, `-3`. Verbatim:
+
+- Q-257, which stand: "Random, all three" (New Year: the game picks one for each race, like the backgrounds)
+- Q-258, the other themes: "All three themes" (Normal gets the plain version, and a Christmas stand is designed as well). This is his decision to change the live Normal and Christmas Podium (rule R-025).
+- Second and third place: "Yes, let them celebrate (Recommended)"
+
+### WI-20261224-01 glass, movement, final art and tests (Virgo, 2026-12-26, AskUserQuestion)
+
+Shown `design/wi-20261224-01/board-glass.png` and `preview.html` (moving). Verbatim:
+
+- Q-259, glass: "Clearer, no blur (Recommended)"
+- Movement: "Good as it is (Recommended)"
+- Final art drawn by the designer's code instead of Claude Design: "Yes, the same way (Recommended)" (changes FR-322, FR-323, BR-67)
+- Tests before the merge: "Short set (Recommended)" (his exception to rule R-022 for this item)
+
+Not an acceptance of the requirements or the Brief, and not a merge or release approval.
+
+### WI-20261224-01 Christmas victory stand (Virgo, 2026-12-26)
+
+Shown `design/wi-20261224-01/board-stand-themes.png`. Asked "Which Christmas victory stand do you want?" Verbatim: "1. Snowy porch" (Hiên gỗ phủ tuyết).
+
+### WI-20261224-01 G0: Brief version 1 accepted (Virgo, 2026-12-26, AskUserQuestion)
+
+Asked "Do you accept the build plan for the fireworks and Tết suite?", told that it includes the updated requirements (16.1), the code limit of 15,360 B (about 3% above today's size) and this item before the chibi characters. Verbatim: "Accept and start (Recommended)".
+
+Asked about the details settled for him, he ticked every option; asked again "Which of these changes do you want made?" Verbatim: "Add track décor,Night comes sooner". So:
+
+- câu đối, firecracker strings and more mai and đào trees stand along the track (reverses ruling R3 and D-4 of the design spec);
+- in a 30-second night race, full night arrives at about 60% of the course (reverses ruling R5);
+- the white cards become dark glass, and the roofs' fewer fireworks stay, as designed.
+
+Not a merge or release approval; each part still needs his approval at the suite gate.
+
+### WI-20261224-01 speed race (Virgo, 2026-12-26)
+
+Asked "May I run the speed race on this Mac tonight, as soon as the fixes are in?" Verbatim: "Yes, tonight".
+
+### WI-20261224-01 suite gate (Virgo, 2026-12-26)
+
+Shown the review page with films and pictures of all 16 parts, the five victory stands and a playable build (d316d655, then faa53eaf), the test results, the flash finding (25.02% against 24.99% in today's game, limit 25%, in one extra race; the finale adds flicker around the arch where today's game is already over the limit; "approving includes it") and what is not tested. Asked "Do you approve all 16 parts of the Tết suite?" Verbatim: "Approve all 16".
+
+Not a merge or release approval.
+
+### WI-20261224-01 merge into local main (Virgo, 2026-12-26)
+
+Told the test results, that no person has read the code, that the speed was measured shortly before the last small fixes, and what is not tested. Asked "May I merge the Tết suite into main on this Mac?" Verbatim: "Merge it". Merged as `a647a12f`. Not a release approval: a push of `main` needs his own yes.
+
+### WI-20261224-01 release (Virgo, 2026-12-26)
+
+Asked "When should the Tết suite go live?" with "Release now" and "Not yet", and advised to try it on the event machine first. Verbatim: "Release now". This covers one push of `main` (`399b8c46..a647a12f`), done at 23:50. Any later push needs Virgo's own yes.
+
+### Testing on the live site (Virgo, 2026-12-27)
+
+Verbatim: "don't test on the release link". From now on no session or agent runs tests or test races on https://werewolf-racing.vercel.app; after a push only the deployment status is read.
+
+### Commit, PR and cleanup (Virgo, 2026-12-27)
+
+"commit all, create PR then close the done session". Then: commit "text only, remove unuse pictures, films"; the 34 missing old reports "Delete them in git too"; sessions "This one, keep the paused one (Recommended)". Done as https://github.com/virgodarth/werewolf-racing/pull/6 (not merged).

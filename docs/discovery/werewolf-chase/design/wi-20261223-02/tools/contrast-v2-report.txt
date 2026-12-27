@@ -1,0 +1,35 @@
+Track colours: 92% tag plate or rim >= 3:1, and the leader tag (signal, plate edge) >= 3:1 by its better side; dE from signal >= 10
+  track        #C8704F  tag 3.88  leader mark 4.22  dE 36.1
+  track 2      #C06A4A  tag 3.61  leader mark 3.88  dE 37.5
+  track speck  #B5603F  tag 3.14  leader mark 3.38  dE 39.8
+  lane line    #FFF2D5  tag 11.02  leader mark 13.57  dE 20.3
+
+Colours New Year adds in code: dE from signal >= 10 (NFR-134)
+  ny.gold (Golden Yellow shifted from #FFCA3A)   #F4A93A  dE  13.4
+  mai corner dark                                #E8902A  dE  20.7
+  ny.peach                                       #FFADBD  dE  43.7
+  peach dark                                     #F27A9A  dE  52.2
+  ny.red (lì xì)                                 #E63946  dE  51.8
+  ny.ivory                                       #FFF2D5  dE  20.3
+  ny.outline                                     #603B32  dE  59.1
+  burst gold                                     #EBA94A  dE  13.5
+  burst crimson                                  #C8323A  dE  53.8
+  burst jade                                     #4FCB95  dE  35.6
+  burst silver                                   #E6E9F5  dE  34.7
+  ny.chip                                        #8E1F2A  dE  63.5
+  dusk tint                                      #2A1A5E  dE  91.4
+  (prompt Golden Yellow #FFCA3A is dE 2.7: not used)
+
+Text and UI pairs (text >= 4.5:1, borders >= 3:1)
+  panel label white on plate                                     15.07
+  panel clock signal on plate                                    10.44
+  banner text white on plate                                     15.07
+  Top 10 rows white on 92% plate over track                      13.84
+  Top 10 title signal on 92% plate over wall #F8A334             9.21
+  gold border on plate (inner edge)                              7.59
+  gold border vs wall #F8A334 (outer edge; plate side carries it) 1.03
+  greeting chip white on #8E1F2A                                 8.83
+  setup greeting #FFF2D5 on plate                                13.57
+  scenery notice #9E1B12 on #FFF1EE                              7.28
+
+FAILS: 0

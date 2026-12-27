@@ -1,0 +1,7 @@
+v21-race-s1-en {"share":"98.06","panel":"","bannerBox":"526,122-754,155","top10":"1053,56-1269,300","banner":"229x33","ready":"1"} 
+v21-race-finish-dusk-en {"share":"97.77","panel":"491,52-789,116","bannerBox":"526,122-754,155","top10":"1053,56-1269,300","banner":"229x33","ready":"1"} 
+v21-ui-states-en {"banner":"229x33","ready":"1"} 
+v21-race-s1-vi {"share":"98.06","panel":"","bannerBox":"516,122-764,155","top10":"1053,56-1269,300","banner":"247x33","ready":"1"} 
+v21-race-finish-dusk-vi {"share":"97.77","panel":"514,52-766,116","bannerBox":"516,122-764,155","top10":"1053,56-1269,300","banner":"247x33","ready":"1"} 
+v21-ui-states-vi {"banner":"247x33","ready":"1"} 
+v21-race-finish-still-en {"share":"97.77","panel":"491,52-789,116","bannerBox":"526,122-754,155","top10":"1053,56-1269,300","banner":"229x33","ready":"1"} 

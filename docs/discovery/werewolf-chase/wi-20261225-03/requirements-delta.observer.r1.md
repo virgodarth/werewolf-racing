@@ -1,0 +1,25 @@
+**Observer report: requirements-delta.md — FAIL**
+
+**Observer report: requirements-delta.md, Gate 2** · 11 findings: 1 Critical, 4 Major, 6 Minor · Verdict: fix then ship
+
+| ID | Severity | Location | Check | Problem | Fix |
+|---|---|---|---|---|---|
+| C-01 | Critical | § 4.3 FR-370 and FR-371, against § 7 A-894 and A-895 | F3, R4 | FR-370 says "every text SHALL stay as it is in both languages" and FR-371 keeps "every control and message" that the picture lacks. A-894 removes the place name and the percent marks, and A-895 removes role names from most tags. A builder can't meet both, and the removals exist only as assumptions | State the removals in FR-370 as exceptions, and limit "every text" and "every message" to what stays |
+| M-01 | Major | § 11, "Everything else in version 16 stands" | F3, D2 | Accepted rules that this design changes are missing from the list: FR-62 (distance markers every 10%), FR-94, FR-95 (landmarks and moving details of the five settings), FR-98 (place name by the clock), FR-99 to FR-102 (crown, triangle, number, one combined tag, crown on the progress bar, now a skull marker) and NFR-46 (followed runner at 35 to 45%). R-025 (Normal stays pixel-identical on a theme change) is not named as excepted either, though "Normal's hash records change by design" | List each as changed, replaced or kept under Normal |
+| M-02 | Major | § 7 A-892; § 8 Q-230; § 1 Recommendation | O4, F5 | Virgo answered "Characters first", which chose "the new road is planned later as separate work". A-892 reverses that from "use exactly my design", and the draft builds road and characters as one work item. This is the largest scope reading in the document, but Q-230 asks only about A-893 to A-895. `request-4.md` is also headed for WI-20261225-04, which the draft never mentions | Put A-892 in a question to Virgo, show it in § 1, and say what happens to WI-20261225-04 |
+| M-03 | Major | § 7 A-890; § 4.2 FR-365 | S2 | "Yes, use them" answered a question about "these two pictures" and "the characters in them", asked before the race view and the empty scene were sent. A-890 stretches it to "the pictures" and is tied to FR-351 only. FR-365 ships pieces cut from `race-background.webp` with no recorded permission of that kind | Limit A-890 to the first two pictures; record a separate assumption or question for the scene, used by FR-365 |
+| M-04 | Major | § 4.2 FR-362 and FR-363 | R5 | FR-362 sets the gap factor only "WHILE the leader is followed", so nothing says how gaps are drawn while a found runner is followed. FR-363 then puts the found runner's position under the same "leader is followed" condition, which can't be true for that runner | Split FR-363 into two requirements with their own conditions; state the gap rule for a found runner |
+| N-01 | Minor | § 3, Texture memory row, against § 2 "Still" | R4 | A still is defined as 256 x 256 px, but memory is calculated at 192 px (about 29 MB). At 256 px it is about 51 MB. No text explains the 192 | Use one size, or say where stills are reduced to 192 px |
+| N-02 | Minor | § 3, Frame rate row; § 4.4 NFR-180 | S2 | The 59.9 fps test had a still background and today's HUD (`samples/README.md`: "Name tags, HUD and crowd position were not adapted"). The row doesn't say so, so it reads as proof for the finished scene with fog and moving pieces | Add what the copy did not include |
+| N-03 | Minor | § 4.2 FR-365 | R5 | `race-background.webp` has the same star-shaped generator mark, at the lower right, that FR-351 excludes from characters. FR-365 doesn't exclude it from the scene pieces | Exclude the mark in FR-365 |
+| N-04 | Minor | § 5 NG-119, against FR-350 | R4 | NG-119 says the setup, reveal, podium and results screens "show the new characters". FR-350 names only the race, the find list and the podium, and `src/app/screens/reveal.ts` uses placeholder portraits | Name only the screens that draw characters |
+| N-05 | Minor | § 7 A-897 | F5 | It names WI-20261224-01 only. WI-20261225-01 (full Tết outfits, plan accepted, release 3 February 2027) also lands before this work can merge and will change New Year's pictures, which NFR-186 compares | Add it, and say which New Year records NFR-186 uses |
+| N-06 | Minor | § 6, scenario "The scene and HUD match the design"; § 11, D2 to D20 lines | R5, R2, S3 | "Stand where they are in Virgo's picture" has no tolerance or judge, so it can't pass or fail as written. The D-codes are never defined, and most of their lines only say "not applicable" | Point the scenario to Virgo's look gate; define the codes or cut the lines |
+
+**Fix first:** C-01. The HUD can't be built or tested while FR-370 and the assumptions disagree.
+**Open for the owner:**
+
+- Virgo: do the road and scenery belong in this work item, or in later work as "Characters first" chose? (M-02)
+- Virgo: did you make `race-view.webp` and `race-background.webp`, and may their scenery ship in the public game? (M-03)
+- Virgo: is Normal's changed look an accepted exception to R-025? (M-01)
+- Virgo: should the leader's crown, the triangle and the runner number go, as in the picture, or stay? (M-01)

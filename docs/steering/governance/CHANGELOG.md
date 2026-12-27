@@ -53,3 +53,9 @@
 | 2026-12-20 | R-024 | clause (2) amended, approved | Virgo | Q-108 "Approve wording"; BR-24; AC-DC-02; Virgo's message of 2026-12-20, "Yes, I approve all I add" |
 | 2026-12-21 | R-024 | proposed amendment, clauses (1) and (3); clause (2) loses "Exception:" | governance agent | WI-20261221-01 requirements-delta.md §9; SB-WI-20261221-01-v1; ADR-010 |
 | 2026-12-21 | R-024 | clauses (1) and (3) amended, approved | Virgo | Q-114 "Accept delta and R-024"; BR-25; AC-DC-02; Virgo's message of 2026-12-21, "remove the noise, audio only play the mp3 file" |
+| 2026-12-24 | R-025 | ready for approval | governance agent | ADR-011; ADR-012; WI-20261223-01 AC-FE-11; WI-20261223-01 run-ledger.md ruling 14:19Z |
+| 2026-12-24 | R-026 | ready for approval | governance agent | ADR-011; ADR-012; WI-20261223-01 AC-FE-02; RV-fe-1-01; RV-cr-2-01 |
+| 2026-12-25 | R-012 | approved, active | Virgo |  |
+| 2026-12-25 | R-022 | approved, active | Virgo |  |
+| 2026-12-25 | R-025 | approved, active | Virgo |  |
+| 2026-12-25 | R-026 | approved, active | Virgo |  |

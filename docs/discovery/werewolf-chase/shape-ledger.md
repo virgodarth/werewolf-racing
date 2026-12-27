@@ -182,3 +182,81 @@
 | 2026-12-22T14:23Z | P2 | PASS | requirements-delta.md | backlog items: Epic-10, Story 10.1, Story 10.2, Story 10.3, Story 10.4, Story 10.5, Story 10.6 |
 | 2026-12-22T14:23Z | P2 observer | PASS | requirements-delta.observer.r8.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
 | 2026-12-22T15:39Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-23T09:13Z | P2 | PASS | requirements-delta.md | backlog items: Epic-11, Story 11.1, Story 11.2, Story 11.3, Story 11.4, Story 11.5 |
+| 2026-12-23T11:10Z | P2 | PASS | requirements-delta.md | backlog items: Epic-11, Story 11.1, Story 11.2, Story 11.3, Story 11.4, Story 11.5 |
+| 2026-12-23T11:10Z | P2 observer | PASS | requirements-delta.observer.r5.md | observer: ship, 0 Critical |
+| 2026-12-23T11:11Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-23T11:31Z | P2 | PASS | requirements-delta.md | backlog items: Epic-12, Story 12.1, Story 12.2, Story 12.3, Story 12.4, Story 12.5, Story 12.6 |
+| 2026-12-23T11:31Z | P2 observer | FAIL | requirements-delta.observer.md | skill observer refused: 4 open Critical/Major finding row(s); re-run the skill's Gate 2 on requirements-delta.md |
+| 2026-12-23T11:35Z | P3 | FAIL | design-spec.md | 'Screens and states' doesn't cover: loading, empty, error; 'Accessibility' must state the WCAG 2.2 AA target |
+| 2026-12-23T11:35Z | P3 | FAIL | design-spec.md | 'Screens and states' doesn't cover: loading, empty, error |
+| 2026-12-23T11:36Z | P3 | FAIL | design-spec.md | 'Screens and states' doesn't cover: loading, empty, error |
+| 2026-12-23T11:36Z | P3 observer | FAIL | design-spec.observer.md | no 'Verdict: ship | fix then ship | rework' line in the observer report |
+| 2026-12-23T11:36Z | P3 | FAIL | design-spec.md | 'Screens and states' doesn't cover: loading, empty, error |
+| 2026-12-23T11:36Z | P3 | PASS | design-spec.md | directions considered: 7 |
+| 2026-12-23T11:36Z | P3 observer | PASS | design-spec.observer.md | observer: ship, 0 Critical |
+| 2026-12-23T11:37Z | P2 | PASS | requirements-delta.md | backlog items: Epic-12, Story 12.1, Story 12.2, Story 12.3, Story 12.4, Story 12.5, Story 12.6 |
+| 2026-12-23T11:37Z | P2 observer | PASS | requirements-delta.observer.r6.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-23T11:42Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-23T11:44Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-23T11:54Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T11:57Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:03Z | P3 | FAIL | design-spec.md | 'Screens and states' doesn't cover: loading, empty, error |
+| 2026-12-23T12:03Z | P3 observer | FAIL | design-spec.observer.md | skill observer refused: 2 open Critical/Major finding row(s); re-run the skill's Gate 2 on design-spec.md |
+| 2026-12-23T12:04Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:05Z | P3 | PASS | design-spec.md | directions considered: 7 |
+| 2026-12-23T12:05Z | P3 observer | PASS | design-spec.observer.md | skill's own Gate 2 on design-spec.md: PASS, no second observer |
+| 2026-12-23T12:15Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-23T12:16Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:20Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:20Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:22Z | P2 observer | PASS | requirements-delta.observer.r5.md | observer: ship, 0 Critical |
+| 2026-12-23T12:28Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:28Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:30Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:30Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3 |
+| 2026-12-23T12:32Z | P2 observer | PASS | requirements-delta.observer.r7.md | observer: ship, 0 Critical |
+| 2026-12-23T12:32Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-23T14:52Z | P2 | FAIL | requirements-delta.md | not in EARS (no SHALL): FR-270, FR-271, FR-272, FR-273, FR-274, FR-275, FR-276, FR-277, FR-278, FR-279; rewrite as 'WHEN <trigger>, THE SYSTEM SHALL <response>' or another EARS pattern |
+| 2026-12-23T14:52Z | P2 | PASS | requirements-delta.md | backlog items: Epic-12, Story 12.1, Story 12.2, Story 12.3, Story 12.4, Story 12.5, Story 12.6, Story 12.7, Story 12.8 |
+| 2026-12-23T15:16Z | P2 | PASS | requirements-delta.md | backlog items: Epic-12, Story 12.1, Story 12.2, Story 12.3, Story 12.4, Story 12.5, Story 12.6, Story 12.7, Story 12.8 |
+| 2026-12-23T15:16Z | P2 observer | PASS | requirements-delta.observer.r10.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-23T15:16Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-23T15:31Z | P3 | PASS | design-spec.md | directions considered: 4 |
+| 2026-12-23T15:31Z | P3 observer | PASS | design-spec.observer.md | skill's own Gate 2 on design-spec.md: PASS, no second observer |
+| 2026-12-23T15:38Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-23T16:16Z | P2 | PASS | requirements-delta.md | backlog items: Epic-12, Story 12.1, Story 12.2, Story 12.3, Story 12.4, Story 12.5, Story 12.6, Story 12.7, Story 12.8 |
+| 2026-12-23T16:16Z | P2 observer | FAIL | requirements-delta.observer.r13.md | skill observer refused: it is older than requirements-delta.md, which changed after the observer ran; re-run the skill's Gate 2 on requirements-delta.md |
+| 2026-12-23T16:39Z | P2 observer | PASS | requirements-delta.observer.r13.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-23T16:39Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-24T02:34Z | P2 | PASS | requirements-delta.md | backlog items: Epic-12, Story 12.1, Story 12.2, Story 12.3, Story 12.4, Story 12.5, Story 12.6, Story 12.7, Story 12.8, Story 12.9 |
+| 2026-12-24T02:34Z | P2 observer | PASS | requirements-delta.observer.r18.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-24T02:42Z | P3 | PASS | design-spec.md | directions considered: 5 |
+| 2026-12-24T02:42Z | P3 observer | PASS | design-spec.observer.md | skill's own Gate 2 on design-spec.md: PASS, no second observer |
+| 2026-12-24T04:12Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-24T04:12Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-24T14:32Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3, Story 13.4, Story 13.5, Story 13.6 |
+| 2026-12-24T15:55Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Story 13.1, Story 13.2, Story 13.3, Story 13.4, Story 13.5, Story 13.6 |
+| 2026-12-24T15:55Z | P2 observer | PASS | requirements-delta.observer.r3.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-24T15:55Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-25T15:58Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5, Story 14.6, Story 14.7 |
+| 2026-12-25T15:59Z | P2 | PASS | requirements-delta.md | backlog items: Epic-13, Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5, Story 14.6, Story 14.7 |
+| 2026-12-25T15:59Z | P3 | PASS | design-spec.md | directions considered: 3 |
+| 2026-12-25T16:52Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |
+| 2026-12-25T16:52Z | P3 | PASS | design-spec.md | directions considered: 3 |
+| 2026-12-25T17:01Z | P2 | FAIL | requirements-delta.md | not in EARS (no SHALL): FR-16, FR-49; rewrite as 'WHEN <trigger>, THE SYSTEM SHALL <response>' or another EARS pattern |
+| 2026-12-25T17:01Z | P3 | PASS | design-spec.md | directions considered: 3 |
+| 2026-12-25T17:01Z | P2 | FAIL | requirements-delta.md | not in EARS (no SHALL): FR-16, FR-49; rewrite as 'WHEN <trigger>, THE SYSTEM SHALL <response>' or another EARS pattern |
+| 2026-12-25T17:01Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |
+| 2026-12-25T17:03Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |
+| 2026-12-25T17:03Z | P3 | PASS | design-spec.md | directions considered: 3 |
+| 2026-12-25T17:05Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |
+| 2026-12-25T17:05Z | P3 | PASS | design-spec.md | directions considered: 3 |
+| 2026-12-25T17:07Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |
+| 2026-12-25T17:07Z | P3 | PASS | design-spec.md | directions considered: 3 |
+| 2026-12-25T17:08Z | P2 observer | PASS | requirements-delta.observer.md | skill's own Gate 2 on requirements-delta.md: PASS, no second observer |
+| 2026-12-25T17:08Z | P3 observer | PASS | design-spec.observer.md | skill's own Gate 2 on design-spec.md: PASS, no second observer |
+| 2026-12-25T17:09Z | P2 approval | PASS | - | approved by Virgo |
+| 2026-12-25T17:09Z | P3 approval | PASS | - | approved by Virgo |
+| 2026-12-26T01:13Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |
+| 2026-12-26T01:14Z | P2 | PASS | requirements-delta.md | backlog items: Epic-14, Story 14.1, Story 14.2, Story 14.3, Story 14.4, Story 14.5 |

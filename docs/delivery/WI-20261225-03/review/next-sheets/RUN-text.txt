@@ -1,0 +1,24 @@
+Use picture 1 for WHO the character is and how it is painted: same face, clothes, colours, item and finish.
+Use picture 2 only for the 8 POSES, in the same order. Do not copy the wolf.
+
+THE SHEET: 8 full-body figures of the character from picture 1, running to the RIGHT, exact side view, in 2 rows of 4, with a wide empty gap around each figure. Together they are one running loop:
+1. the NEAR leg lands in front, the far leg stretched back
+2. body over the NEAR leg, knee bent, far foot lifted behind
+3. standing tall on the NEAR leg, far foot still lifted behind
+4. the NEAR leg pushes off behind, far knee comes forward
+5. both feet in the air, NEAR leg stretched back, far leg reaching forward
+6. the FAR leg lands in front, near leg behind
+7. body over the FAR leg, near knee swinging forward
+8. the FAR leg pushes off behind, near knee high in front
+
+RULES
+- The face looks to the RIGHT in exact side view in all 8 figures, never toward the viewer. No figure stands still.
+- Hair, braids and jewellery are the same in all 8.
+- The arms swing against the legs. A held item stays in the RIGHT hand in all 8 figures and is never missing.
+- Exactly two arms, two hands and two legs in every figure.
+- Same head size and body size in all 8. The head stays at nearly the same height.
+- Background: one flat pure magenta, #FF00FF, with nothing else on it.
+- No ground, no shadow, no dust, no speed lines, no glow around the light, no text, no numbers, no frame, no watermark.
+- Keep the right eighth of the picture completely empty: no part of any figure there.
+- NO words and NO labels anywhere in the picture.
+- Largest picture size available, landscape.

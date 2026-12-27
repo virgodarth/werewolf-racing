@@ -1,0 +1,126 @@
+
+Direction A: plate or rim >= 3:1, and dE2000 from #FFD23F >= 10 (NFR-107)
+  crimson        #C8323A  weakest plate-or-rim 3.15  dE  53.8
+  crimson deep   #8E1F2A  weakest plate-or-rim 5.26  dE  63.5
+  gold           #E0A548  weakest plate-or-rim 3.43  dE  13.6
+  jade           #4FCB95  weakest plate-or-rim 3.66  dE  35.6
+  jade deep      #1E6B52  weakest plate-or-rim 3.82  dE  50.7
+  glow           #F2A54A  weakest plate-or-rim 3.64  dE  16.1
+  đào            #F2A0B8  weakest plate-or-rim 3.73  dE  47.0
+  mai            #F0A33A  weakest plate-or-rim 3.55  dE  15.2
+  bronze         #7A5226  weakest plate-or-rim 4.09  dE  43.7
+  goat           #E8E2D2  weakest plate-or-rim 5.77  dE  23.1
+  burst gold     #EBA94A  weakest plate-or-rim 3.66  dE  13.5
+  burst crimson  #C8323A  weakest plate-or-rim 3.15  dE  53.8
+  burst jade     #4FCB95  weakest plate-or-rim 3.66  dE  35.6
+  burst silver   #E6E9F5  weakest plate-or-rim 6.16  dE  34.7
+  sky1           #0B0E2A  weakest plate-or-rim 11.28  dE  89.5
+  sky2           #10143A  weakest plate-or-rim 10.59  dE  90.9
+  sky3           #171C4A  weakest plate-or-rim 9.62  dE  89.9
+  moon           #F1EBD4  weakest plate-or-rim 6.24  dE  21.9
+  far            #2B2F55  weakest plate-or-rim 7.63  dE  79.7
+  far2           #20244A  weakest plate-or-rim 8.87  dE  85.4
+  strip          #3A4066  weakest plate-or-rim 5.95  dE  71.3
+  strip frost    #AEB6D2  weakest plate-or-rim 3.70  dE  42.2
+  fence          #4A3226  weakest plate-or-rim 7.05  dE  64.5
+  track          #A6AEC6  weakest plate-or-rim 3.37  dE  41.3
+  track2         #A0A8C0  weakest plate-or-rim 3.15  dE  41.8
+  lane line      #B9C2D8  weakest plate-or-rim 4.18  dE  39.2
+  frost          #C8D0E4  weakest plate-or-rim 4.83  dE  38.0
+  sheen          #C0C8DC  weakest plate-or-rim 4.45  dE  38.2
+  fore           #5A6286  weakest plate-or-rim 3.55  dE  58.5
+  mist           #C9CCE6  weakest plate-or-rim 4.71  dE  40.9
+  ink            #16121E  weakest plate-or-rim 10.99  dE  85.3
+  wood           #6A4430  weakest plate-or-rim 5.05  dE  52.8
+  stone          #545B80  weakest plate-or-rim 3.93  dE  60.9
+  paper          #EFE6D2  weakest plate-or-rim 6.01  dE  22.0
+  pond           #1A2244  weakest plate-or-rim 9.23  dE  85.9
+  sky luminance max 0.0151 (<= 0.05, as A-567)
+
+Direction B: plate or rim >= 3:1, and dE2000 from #FFD23F >= 10 (NFR-107)
+  crimson        #C8323A  weakest plate-or-rim 3.15  dE  53.8
+  crimson deep   #8E1F2A  weakest plate-or-rim 5.26  dE  63.5
+  gold           #E0A548  weakest plate-or-rim 3.43  dE  13.6
+  jade           #4FCB95  weakest plate-or-rim 3.66  dE  35.6
+  jade deep      #1E6B52  weakest plate-or-rim 3.82  dE  50.7
+  glow           #F2A54A  weakest plate-or-rim 3.64  dE  16.1
+  đào            #F2A0B8  weakest plate-or-rim 3.73  dE  47.0
+  mai            #F0A33A  weakest plate-or-rim 3.55  dE  15.2
+  bronze         #7A5226  weakest plate-or-rim 4.09  dE  43.7
+  goat           #E8E2D2  weakest plate-or-rim 5.77  dE  23.1
+  burst gold     #EBA94A  weakest plate-or-rim 3.66  dE  13.5
+  burst crimson  #C8323A  weakest plate-or-rim 3.15  dE  53.8
+  burst jade     #4FCB95  weakest plate-or-rim 3.66  dE  35.6
+  burst silver   #E6E9F5  weakest plate-or-rim 6.16  dE  34.7
+  sky1           #081426  weakest plate-or-rim 11.00  dE  86.5
+  sky2           #0C1C33  weakest plate-or-rim 10.19  dE  86.0
+  sky3           #122640  weakest plate-or-rim 9.10  dE  83.1
+  moon           #EEF2F6  weakest plate-or-rim 6.63  dE  31.6
+  far            #24344E  weakest plate-or-rim 7.47  dE  75.5
+  far2           #1A2840  weakest plate-or-rim 8.81  dE  81.5
+  strip          #2E3E58  weakest plate-or-rim 6.44  dE  70.2
+  strip frost    #A8B8CE  weakest plate-or-rim 3.70  dE  43.5
+  fence          #3E3A3A  weakest plate-or-rim 6.69  dE  64.1
+  track          #A2B0C4  weakest plate-or-rim 3.39  dE  43.0
+  track2         #9AA8BC  weakest plate-or-rim 3.09  dE  43.7
+  lane line      #AEBBD0  weakest plate-or-rim 3.84  dE  39.0
+  frost          #C4D0E0  weakest plate-or-rim 4.78  dE  39.3
+  sheen          #BCCADA  weakest plate-or-rim 4.48  dE  39.4
+  fore           #233248  weakest plate-or-rim 7.72  dE  75.7
+  mist           #BFD0E2  weakest plate-or-rim 4.74  dE  40.4
+  water          #0F2238  weakest plate-or-rim 9.59  dE  84.0
+  ink            #101822  weakest plate-or-rim 10.65  dE  85.0
+  wood           #5A4030  weakest plate-or-rim 5.67  dE  56.2
+  stone          #4A5A74  weakest plate-or-rim 4.17  dE  58.5
+  paper          #EAE6DA  weakest plate-or-rim 5.98  dE  24.4
+  sky luminance max 0.0188 (<= 0.05, as A-567)
+
+Direction C: plate or rim >= 3:1, and dE2000 from #FFD23F >= 10 (NFR-107)
+  crimson        #C8323A  weakest plate-or-rim 3.15  dE  53.8
+  crimson deep   #8E1F2A  weakest plate-or-rim 5.26  dE  63.5
+  gold           #E0A548  weakest plate-or-rim 3.43  dE  13.6
+  jade           #4FCB95  weakest plate-or-rim 3.66  dE  35.6
+  jade deep      #1E6B52  weakest plate-or-rim 3.82  dE  50.7
+  glow           #F2A54A  weakest plate-or-rim 3.64  dE  16.1
+  đào            #F2A0B8  weakest plate-or-rim 3.73  dE  47.0
+  mai            #F0A33A  weakest plate-or-rim 3.55  dE  15.2
+  bronze         #7A5226  weakest plate-or-rim 4.09  dE  43.7
+  goat           #E8E2D2  weakest plate-or-rim 5.77  dE  23.1
+  burst gold     #EBA94A  weakest plate-or-rim 3.66  dE  13.5
+  burst crimson  #C8323A  weakest plate-or-rim 3.15  dE  53.8
+  burst jade     #4FCB95  weakest plate-or-rim 3.66  dE  35.6
+  burst silver   #E6E9F5  weakest plate-or-rim 6.16  dE  34.7
+  sky            #15131C  weakest plate-or-rim 10.97  dE  84.3
+  moon           #EDE4D0  weakest plate-or-rim 5.90  dE  21.9
+  far            #221E2C  weakest plate-or-rim 9.71  dE  83.0
+  far2           #1B1824  weakest plate-or-rim 10.41  dE  84.3
+  strip          #26222F  weakest plate-or-rim 9.26  dE  81.2
+  track          #6E6878  weakest plate-or-rim 3.20  dE  50.9
+  track2         #676170  weakest plate-or-rim 3.56  dE  52.7
+  lane line      #BDB6C8  weakest plate-or-rim 3.80  dE  39.3
+  stone          #3A3546  weakest plate-or-rim 7.05  dE  71.7
+  paper          #EDE4D0  weakest plate-or-rim 5.90  dE  21.9
+  pond           #1A2244  weakest plate-or-rim 9.23  dE  85.9
+  wood C         #5A3A2A  weakest plate-or-rim 6.04  dE  58.8
+  sky luminance max 0.0071 (<= 0.05, as A-567)
+
+Text pairs (>= 4.5:1)
+  greeting line A #F1EBD4 on plate       12.61
+  greeting line B #EEF2F6 on plate       13.40
+  greeting line C #EDE4D0 on plate       11.92
+  white on 92% tag plate over A track    13.14
+  white on greeting chip #8E1F2A         8.83
+  notice #9E1B12 on #FFF1EE              7.28
+  Try again #241B5E on white             15.07
+  Trying again #3D3754 on #E6E3EF        8.86
+  year sign #EFE6D2 on crimson deep      7.11
+
+Non-text: notice border #9E1B12 on #FFD9B0 (>= 3:1, SC 1.4.11) 6.03
+
+Red-flash share R/(R+G+B) per burst colour (WCAG saturated red at >= 0.8)
+  burst gold     #EBA94A 0.49
+  burst crimson  #C8323A 0.65
+  burst jade     #4FCB95 0.18
+  burst silver   #E6E9F5 0.32
+
+FAILS: 0
