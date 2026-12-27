@@ -1287,3 +1287,7 @@ Asked "When should the Tết suite go live?" with "Release now" and "Not yet", a
 ### Testing on the live site (Virgo, 2026-12-27)
 
 Verbatim: "don't test on the release link". From now on no session or agent runs tests or test races on https://werewolf-racing.vercel.app; after a push only the deployment status is read.
+
+### Commit, PR and cleanup (Virgo, 2026-12-27)
+
+"commit all, create PR then close the done session". Then: commit "text only, remove unuse pictures, films"; the 34 missing old reports "Delete them in git too"; sessions "This one, keep the paused one (Recommended)". Done as https://github.com/virgodarth/werewolf-racing/pull/6 (not merged).
