@@ -17,6 +17,20 @@ const STILL = 'still-toggle';
 const DECOR = { setup: 'setupDecor', podium: 'podiumDecor', results: 'resultsDecor' } as const;
 const TITLE = { setup: 'setup_title', podium: 'podium' } as const satisfies Record<string, WordKey>;
 
+/**
+ * Errors, and files of the art folders that did not come. A missing one is no error to the page: `vite preview` answers it with
+ * its HTML page and status 200, and the game draws Normal instead and warns.
+ */
+function watchArt(page: Page): string[] {
+  const errors = watchErrors(page);
+  page.on('response', (r) => {
+    const html = r.url().includes('/art/') && (r.headers()['content-type'] ?? '').startsWith('text/html');
+    if (html || r.status() >= 400) errors.push(`${html ? 'missing' : r.status()}: ${new URL(r.url()).pathname}`);
+  });
+  page.on('console', (m) => m.type() === 'warning' && /^arena: .*(failed|placeholder)/.test(m.text()) && errors.push(m.text()));
+  return errors;
+}
+
 async function pick(page: Page, t: Theme): Promise<void> {
   await page.locator('#setup-theme').selectOption(t.id);
   await expect(app(page)).toHaveAttribute('data-strips-ready', t.id, { timeout: 60_000 });
@@ -45,8 +59,7 @@ async function wears(page: Page, kind: 'setup' | 'podium' | 'results', t: Theme)
 for (const t of THEMES) {
   const next = t === NORMAL ? themeById('christmas')! : NORMAL;
   test(`every: ${t.id}: a whole race with 200 names, then ${next.id} with nothing of it left behind`, async ({ page }) => {
-    const errors = watchErrors(page);
-    page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()}: ${r.url()}`));
+    const errors = watchArt(page);
     await openUnder(page, t);
     await wears(page, 'setup', t);
     await toReady(page, names(200), 30);
@@ -105,6 +118,7 @@ for (const t of THEMES) {
   });
 
   test(`every: ${t.id}: 10 s of the Podium from its first frame, confetti and all: no flash`, async ({ page }) => {
+    const errors = watchArt(page);
     await openUnder(page, t);
     await toReady(page, names(12), 30);
     await raceTo(page, 'Podium');
@@ -112,8 +126,24 @@ for (const t of THEMES) {
     expect(r.frames).toBe(600);
     if (t.parts.victoryStand && t.stands[0]) await expect(page.getByTestId('stand'), 'the stand was in the frames').toHaveAttribute('data-stand', t.stands[0].id, { timeout: 1_000 });
     quiet(t.id, r);
+    expect(errors).toEqual([]);
   });
 }
+
+test('every: the watch sees a strip and a screen picture that are missing, and a strip of the wrong size', async ({ page }) => {
+  const html = (url: string) => page.route(url, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+  await html('**/newyear/V001/run.webp');
+  await html('**/newyear/ui/setup.webp');
+  await page.route('**/newyear/V002/run.webp', (r) => r.fulfill({ path: 'public/art/themes/newyear/ui/setup.webp' }));
+  const errors = watchArt(page);
+  await openUnder(page, themeById('newyear')!);
+  expect([...new Set(errors)].sort()).toEqual([
+    'arena: role V001 theme newyear uses normal (failed)',
+    'arena: role V002 theme newyear uses normal (failed)',
+    'missing: /art/themes/newyear/V001/run.webp',
+    'missing: /art/themes/newyear/ui/setup.webp',
+  ]);
+});
 
 test('every: a 200-runner race under each theme, at night where it has one, is the Normal race: engine calls, answers and places', async ({ page }) => {
   const race = async (t: Theme, extra = '') => {
