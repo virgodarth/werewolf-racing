@@ -9,8 +9,8 @@ s.render.resolution_x, s.render.resolution_y = int(wide), int(wide) // 2
 start = {m.name: m.frame for m in s.timeline_markers}
 # still pictures of stage 1 and 2: the bare bodies, and limbs of the one on the other
 BARE = ["Hood", "Shoulders", "Chest", "Arms", "Waist belt", "Legs", "Boots", "Cape", "Amulet", "Main hand", "Off-hand", "Lantern", "Hair"]
-LIMB = ["Limb: head", "Limb: torso", "Limb: right arm", "Limb: left arm", "Limb: right leg", "Limb: left leg"]
-SETS = {"bare": [], "arms": LIMB[2:4], "legs": LIMB[4:], "torso": LIMB[1:2], "head": LIMB[:1], "all": LIMB}
+LIMB = ["Limb: head", "Limb: torso"] + [f"Limb: {s} {n}" for n in ("upper arm", "forearm", "hand", "thigh", "lower leg", "foot") for s in ("right", "left")]
+SETS = {"bare": [], "arms": LIMB[2:8], "legs": LIMB[8:], "torso": LIMB[1:2], "head": LIMB[:1], "all": LIMB, "forearms": LIMB[4:6], "hands": LIMB[6:8], "lower": LIMB[10:12], "feet": LIMB[12:], "closed": []}
 if want[0].startswith("set:"):
     rigs = [o for o in s.objects if o.type == "ARMATURE"]
     for r in rigs:
@@ -33,7 +33,7 @@ if want[0].startswith("set:"):
         name = w[4:]
         for r in rigs:
             for n in LIMB:
-                r[n] = int(n in SETS[name.split("-")[0]])
+                r[n] = 2 if name.startswith("closed") and n.endswith("hand") else int(n in SETS[name.split("-")[0]])
             for b, turn in ({"forearm_l": -70, "upper_arm_l": -25, "thigh_r": 24, "shin_r": 40, "head": 10, "spine_02": 8} if name.endswith("-bent") else {}).items():
                 from math import radians
 

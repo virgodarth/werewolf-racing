@@ -13,7 +13,7 @@ S = bpy.data.scenes["Character"]
 RIGS = [o for o in S.objects if o.type == "ARMATURE"]
 MARKS = sorted((m.frame, m.name) for m in S.timeline_markers)
 SPAN = {n: (f, (MARKS[i + 1][0] if i + 1 < len(MARKS) else S.frame_end + 1) - 1) for i, (f, n) in enumerate(MARKS)}
-LIMB = ["Limb: head", "Limb: torso", "Limb: right arm", "Limb: left arm", "Limb: right leg", "Limb: left leg"]
+LIMB = ["Limb: head", "Limb: torso"] + [f"Limb: {s} {n}" for n in ("upper arm", "forearm", "hand", "thigh", "lower leg", "foot") for s in ("right", "left")]
 WEAR = ["Hood", "Shoulders", "Chest", "Arms", "Waist belt", "Legs", "Boots", "Cape", "Amulet", "Lantern"]
 PEAK = {"idle": 12, "walk": 34, "run": 4, "cast": 18, "ready": 9, "attack": 9, "heavy": 16, "block": 6, "dodge": 8, "hit": 4, "down": 26, "victory": 10}
 JOINTS = ["head", "upper_arm_r", "forearm_r", "hand_r", "upper_arm_l", "forearm_l", "hand_l", "thigh_r", "shin_r", "foot_r", "thigh_l", "shin_l", "foot_l", "spine_03"]
@@ -60,7 +60,7 @@ if PART == 0:
         who = r.name.split("_")[0]
         for o in S.objects:
             if o.name.startswith(who + " ") and "/" in o.name:
-                own = S.objects.get(f"{who} {o.name.split('/')[1]}")
+                own = S.objects.get(f"{who} {o.name.split('/')[1].replace('lent_', '').replace('closed_', 'hand_')}")
                 trunk = o.name.endswith(("torso", "under"))  # wider or longer, so it may touch one bone of the spine more
                 same = own and (trunk or {g.name for g in own.vertex_groups} == {g.name for g in o.vertex_groups}) and abs(own.location.y - o.location.y) < 1e-6 and own.parent == o.parent
                 if not same:

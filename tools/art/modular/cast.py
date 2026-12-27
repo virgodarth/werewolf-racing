@@ -7,6 +7,7 @@ shown and, for an arm, in which pose it was painted: project.py bends it from th
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -17,10 +18,10 @@ from looks import AT, SIZE, Look, front, keep, mask, whole
 
 OUT, DENSE = Path(sys.argv[2]), .75  # texture pixels for a body pixel
 # shoulder, elbow, wrist, fingertips. The skeleton rests in bare_r and bare_l for everybody; the others are poses
-POSES = {"bare_r": [(650, 988), (530, 1262), (420, 1480), (372, 1655)], "bare_l": [(1052, 988), (1182, 1250), (1290, 1450), (1360, 1570)],
+POSES = {"bare_r": [(650, 988), (533, 1264), (433, 1486), (380, 1655)], "bare_l": [(1052, 988), (1136, 1275), (1267, 1463), (1345, 1575)],
          "raised": [(650, 988), (517, 1220), (323, 1225), (184, 1200)], "sword": [(650, 988), (516, 1262), (437, 1560), (452, 1690)], "low_r": [(650, 988), (593, 1275), (458, 1423), (393, 1571)],
          "low_l": [(1052, 988), (1123, 1275), (1258, 1423), (1323, 1571)], "seer_r": [(650, 988), (575, 1270), (339, 1245), (172, 1186)], "seer_l": [(1052, 988), (1119, 1264), (1253, 1440), (1331, 1538)]}
-LEGS = {"hip_r": (722, 1590), "knee_r": (662, 1900), "ankle_r": (612, 2195), "toe_r": (600, 2370), "heel_r": (622, 2300), "hip_l": (1000, 1590), "knee_l": (1000, 1890), "ankle_l": (975, 2150), "toe_l": (1115, 2285), "heel_l": (958, 2262)}
+LEGS = {"hip_r": (722, 1590), "knee_r": (668, 1902), "ankle_r": (605, 2195), "toe_r": (600, 2370), "heel_r": (622, 2300), "hip_l": (992, 1590), "knee_l": (991, 1890), "ankle_l": (995, 2144), "toe_l": (1115, 2285), "heel_l": (958, 2262)}
 STANCE = {"seer": ("seer_r", "seer_l"), "ranger": ("raised", "low_l"), "fighter": ("sword", "low_l")}
 WHOLE = [(0, 0), (1664, 0), (1664, 2496), (0, 2496)]
 HAND = [(722, 834), (740, 826), (756, 821), (769, 821), (790, 843), (805, 868), (809, 885), (800, 905), (790, 912), (770, 916), (745, 912), (735, 895), (744, 880), (722, 850)]  # of the ranger's left arm, below the bracer
@@ -38,7 +39,7 @@ FACE = {"woman": ((818, 585), (1092, 585), (826, 440), (1098, 440), (945, 763)),
 def canvas(who, paint):
     k = Look("01-body-woman" if who == "seer" else "02-body-man", {"seer": 0, "ranger": 1, "fighter": 2}[who])
     paint(k)
-    return k.out
+    return k.out, getattr(k, "box", None)
 
 
 def limb(k, a, b, wide, colour):
@@ -147,6 +148,49 @@ CAPS = {"woman": {"r": 62, "l": 0}, "man": {"r": 80, "l": 48}}  # how round the 
 SKIN, SHADE, INK = (246, 208, 178), (214, 144, 132), (62, 22, 28)
 
 
+@lru_cache
+def across(who, limb, i):
+    """Middle and width of a painted limb at a joint, measured across it, as distances from the joint of the skeleton."""
+    line = limb_line(limb)
+    ink = np.asarray(cut(whole("01-body-woman" if who == "woman" else "02-body-man"), JAW, TORSO[who], without=True).getchannel("A")) > 128
+    dx, dy = np.subtract(line[i + 1], line[i - 1])
+    size = (dx * dx + dy * dy) ** .5
+    t = np.arange(-170, 171)
+    x, y = (line[i][0] - dy / size * t).round().astype(int), (line[i][1] + dx / size * t).round().astype(int)
+    on = t[ink[y.clip(0, 2495), x.clip(0, 1663)]]
+    runs = np.split(on, np.where(np.diff(on) > 3)[0] + 1)
+    best = min(runs, key=lambda r: abs(r.mean()))
+    return best.mean(), len(best)
+
+
+def limb_line(limb):
+    s = limb[-1]
+    return POSES[f"bare_{s}"] if limb.startswith("arm") else [LEGS[f"{q}_{s}"] for q in ("hip", "knee", "ankle", "toe")]
+
+
+def lent(paint, who, limb):
+    """The limb as the other body borrows it: at both joints as wide as the borrower is there, between them as painted."""
+    other = "man" if who == "woman" else "woman"
+
+    def painted(k):
+        paint(k)
+        a = L.P.bled(np.asarray(k.out).astype(float))
+        yy, xx = np.mgrid[:SIZE[1], :SIZE[0]].astype(float)
+        line, sx, sy = limb_line(limb), xx.copy(), yy.copy()
+        for i in (1, 2):
+            (mine, wide), (his, his_wide) = across(who, limb, i), across(other, limb, i)
+            dx, dy = np.subtract(line[i + 1], line[i - 1])
+            size = (dx * dx + dy * dy) ** .5
+            x, y = xx - AT[0] - line[i][0], yy - AT[1] - line[i][1]
+            down, side = (x * dx + y * dy) / size, (-x * dy + y * dx) / size
+            g = (1 - np.abs(down) / 105).clip(0, 1)
+            g = g * g * (3 - 2 * g) * (np.abs(side) < 170)
+            more = g * (mine + (side - his) * wide / his_wide - side)
+            sx, sy = sx - dy / size * more, sy + dx / size * more
+        k.out = L.P.rgba_image(L.P.at(a, sx, sy))
+    return painted
+
+
 def bare(body, who):
     """The six swappable limbs. Each one goes on, round, under the shirt or the shorts, so a joint can turn without a gap."""
     base, torso = whole(body), TORSO[who]
@@ -189,23 +233,19 @@ def bare(body, who):
             k.lay(cut(rest, side), ink=0)
         return one(paint)
 
-    def fore(s):  # elbow to fingers once more, to lie in front of the body
+    def part(whole_limb, line, i):
+        """One of the three pieces of a limb. All three keep the frame of the whole limb, so they bend as one and overlap without a seam."""
         def paint(k):
-            arm(s)(k)
+            whole_limb(k)
             a = np.asarray(k.out).copy()
-            e = POSES[f"bare_{s}"]
-            m = mask(SIZE, [(x + AT[0], y + AT[1]) for x, y in ([(0, e[1][1] - 30), (864, e[1][1] + 60), (864, 2000), (0, 2000)] if s == "r" else [(864, e[1][1] + 60), (1664, e[1][1] - 30), (1664, 2000), (864, 2000)])], soft=0)
-            a[..., 3] = a[..., 3] * m
-            k.out = Image.fromarray(a)
-        return paint
-
-    def top(s):  # shoulder to elbow: what a painted forearm with bracer or weapon needs above it when nothing is worn
-        def paint(k):
-            arm(s)(k)
-            a = np.asarray(k.out).copy()
-            e = POSES[f"bare_{s}"]
-            m = mask(SIZE, [(x + AT[0], y + AT[1]) for x, y in [(0, 0), (1664, 0), (1664, e[1][1] + 26), (0, e[1][1] + 26)]], soft=0)
-            a[..., 3] = a[..., 3] * m
+            k.box = Image.fromarray(a).getchannel("A").point(lambda v: 255 * (v > 6)).getbbox()
+            yy, xx = np.mgrid[:SIZE[1], :SIZE[0]]
+            for joint, sign in ((i, -1), (i + 1, 1)):
+                if 0 < joint < 3:  # past the joint by a little, on both sides
+                    (px, py), (x, y), (qx, qy) = line[joint - 1], line[joint], line[joint + 1]
+                    dx, dy = qx - px, qy - py
+                    along = ((xx - AT[0] - x) * dx + (yy - AT[1] - y) * dy) / (dx * dx + dy * dy) ** .5
+                    a[..., 3] = a[..., 3] * (along * sign < 20)
             k.out = Image.fromarray(a)
         return paint
 
@@ -217,7 +257,13 @@ def bare(body, who):
                 round_(k, (LEGS[f"hip_{s}"][0] + aside, 1592), 110, SHADE)
             k.lay(cut(rest, side), ink=0)
         return one(paint)
-    return {"head": lambda k: k.lay(cut(base, JAW), ink=0), "torso": one(trunk), "under": under, "bare_r": arm("r"), "bare_l": arm("l"), "fore_r": fore("r"), "fore_l": fore("l"), "top_r": top("r"), "top_l": top("l"), "leg_r": leg("r"), "leg_l": leg("l")}
+    got = {"head": lambda k: k.lay(cut(base, JAW), ink=0), "torso": one(trunk), "under": under, "leg_r": leg("r"), "leg_l": leg("l")}
+    for s in "rl":
+        got |= {f"{n}_{s}": part(arm(s), POSES[f"bare_{s}"], i) for i, n in enumerate(("upper", "fore", "hand"))}
+        got |= {f"lent_{n}_{s}": part(lent(arm(s), who, f"arm_{s}"), POSES[f"bare_{s}"], i) for i, n in enumerate(("upper", "fore", "hand"))}
+        got |= {f"lent_{n}_{s}": part(lent(leg(s), who, f"leg_{s}"), limb_line(f"leg_{s}"), i) for i, n in enumerate(("thigh", "shin", "foot"))}
+        got |= {f"{n}_{s}": part(leg(s), [LEGS[f"{q}_{s}"] for q in ("hip", "knee", "ankle", "toe")], i) for i, n in enumerate(("thigh", "shin", "foot"))}
+    return got
 
 
 def stocking(paint):
@@ -270,24 +316,17 @@ def seer():
         "back": lambda k: k.lay("16-seer-cape", 1.02, (822, 916), (850, 940)), "hood_back": lambda k: k.lay("09-seer-hood", **hood), "hood": lambda k: k.lay(front("09-seer-hood"), **hood, ink=0),
         "hair_back": lambda k: k.lay("07-hair-back-seer", ink=0), "hair": lambda k: k.lay("08-hair-front-seer", ink=0),
         "skirt": lambda k: k.lay("14-seer-skirt"), "boot_r": lambda k: k.lay(cut(boots, [(0, 0), (830, 0), (830, 2496), (0, 2496)])), "boot_l": lambda k: k.lay(cut(boots, left)), "chest": chest, "cape": cape,
-        "sleeve_l": lambda k: k.lay(cut(sleeves, left)), "cuff_l": lambda k: k.lay(cut(front("12-seer-sleeves"), left), ink=0), "hand_ring": lambda k: k.his(L.SEER_HAND, L.RING_HOLE), "hand_l": hand,
+        "sleeve_l": lambda k: k.lay(cut(sleeves, left)), "cuff_l": lambda k: k.lay(cut(front("12-seer-sleeves"), left), ink=0), "hand_ring": lambda k: k.his(L.SEER_HAND, L.RING_HOLE), "closed_l": hand,
         "astrolabe": lambda k: k.lay(cut(globe, [(0, 0), (1664, 0), (1664, 700), (897, 700), (890, 612), (780, 612), (780, 700), (0, 700)], without=True), .268, (826, 1391), k.spot(1226, 1460)),
         "belt": lambda k: k.lay("13-runic-belt", .56, (884, 945), (850, 1370)), "lantern": lambda k: k.lay("20-seer-lantern", .30, (833, 1200), (1090, 1480)), "amulet": lambda k: k.lay("17-seer-amulet", .2, (916, 493), (850, 965)),
-        "upper_r": lambda k: limb(k, (672, 1050), (600, 1215), 150, (40, 42, 68)), "sleeve_r": lambda k: k.his(L.SEER_SLEEVE, dark=L.SEER_OPENING), "palm": lambda k: limb(k, (205, 1165), (235, 1235), 74, (168, 98, 84)), "fist": lambda k: k.his(L.SEER_FIST),
+        "sleeve_top_r": lambda k: limb(k, (672, 1050), (600, 1215), 150, (40, 42, 68)), "sleeve_r": lambda k: k.his(L.SEER_SLEEVE, dark=L.SEER_OPENING), "palm": lambda k: limb(k, (205, 1165), (235, 1235), 74, (168, 98, 84)), "fist": lambda k: k.his(L.SEER_FIST),
         "staff": staff, "spear": lambda k: spear(k, -3, -9)}
-
-    def bracer(k):  # her bare forearm up to the wrist: the fist on the shaft goes on from there
-        paint["fore_r"](k)
-        a = np.asarray(k.out).copy()
-        a[..., 3] = a[..., 3] * (1 - mask(SIZE, [(x + AT[0], y + AT[1]) for x, y in [(300, 1475), (470, 1530), (560, 1800), (200, 1800)]], soft=0))
-        k.out = Image.fromarray(a)
-    paint["bracer_r"] = bracer
     paint |= {f"stocking_{s}": stocking(paint[f"leg_{s}"]) for s in "rl"}
     pieces = FACES | {
-        "back": (1, "cape", "back"), "hood_back": (2, "head", "head"), "hair_back": (2.5, "hair", "hair and not head"), "leg_l": (4, "leg_l", "not (legs and feet)"), "leg_r": (4.2, "leg_r", "not (legs and feet)"), "stocking_l": (4, "leg_l", "legs and feet"), "stocking_r": (4.2, "leg_r", "legs and feet"), "boot_l": (5, "leg_l", "feet"), "boot_r": (5.2, "leg_r", "feet"),
-        "bare_l": (6, "arm:bare_l", "arms == 0"), "fore_l": (12, "arm:bare_l", "arms == 0"), "torso": (8, "torso", ""), "under": (3.9, "torso", ""), "top_r": (6.5, "arm:bare_r", "arms == 0 and main_hand"), "skirt": (10, "skirt", "legs"), "chest": (11, "spine", "chest"),
-        "sleeve_l": (12, "sleeve:seer_l", "arms"), "hand_ring": (12.2, "hand:seer_l", "arms and off_hand"), "hand_l": (12.2, "hand:seer_l", "arms and not off_hand"), "cuff_l": (12.4, "sleeve:seer_l", "arms"), "astrolabe": (12.6, "held", "off_hand"),
-        "belt": (13, "waist", "waist"), "lantern": (14, "lantern", "belt"), "upper_r": (14.5, "arm:seer_r", "arms"), "bare_r": (6.5, "arm:bare_r", "arms == 0 and main_hand == 0"), "fore_r": (15, "arm:bare_r", "arms == 0 and main_hand == 0"), "bracer_r": (15.5, "arm:bare_r", "arms == 0 and main_hand"), "sleeve_r": (15, "sleeve:seer_r", "arms"), "cape": (20, "cover", "shoulders"), "amulet": (21, "spine_03", "neck"),
+        "back": (1, "cape", "back"), "hood_back": (2, "head", "head"), "hair_back": (2.5, "hair", "hair and not head"), "thigh_l": (4, "leg_l", "not (legs and feet)"), "shin_l": (4.01, "leg_l", "not (legs and feet)"), "foot_l": (4.02, "leg_l", "feet == 0"), "thigh_r": (4.2, "leg_r", "not (legs and feet)"), "shin_r": (4.21, "leg_r", "not (legs and feet)"), "foot_r": (4.22, "leg_r", "feet == 0"), "stocking_l": (4, "leg_l", "legs and feet"), "stocking_r": (4.2, "leg_r", "legs and feet"), "boot_l": (5, "leg_l", "feet"), "boot_r": (5.2, "leg_r", "feet"),
+        "upper_l": (6, "arm:bare_l", "arms == 0"), "fore_l": (12, "arm:bare_l", "arms == 0"), "hand_l": (12.1, "arm:bare_l", "arms == 0 and off_hand == 0"), "torso": (8, "torso", ""), "under": (3.9, "torso", ""), "skirt": (10, "skirt", "legs"), "chest": (11, "spine", "chest"),
+        "sleeve_l": (12, "sleeve:seer_l", "arms"), "hand_ring": (12.2, "hand:seer_l", "off_hand"), "closed_l": (12.2, "hand:seer_l", "arms and not off_hand"), "cuff_l": (12.4, "sleeve:seer_l", "arms"), "astrolabe": (12.6, "held", "off_hand"),
+        "belt": (13, "waist", "waist"), "lantern": (14, "lantern", "belt"), "sleeve_top_r": (14.5, "arm:seer_r", "arms"), "upper_r": (6.5, "arm:bare_r", "arms == 0"), "fore_r": (15, "arm:bare_r", "arms == 0"), "hand_r": (15.1, "arm:bare_r", "arms == 0 and main_hand == 0"), "sleeve_r": (15, "sleeve:seer_r", "arms"), "cape": (20, "cover", "shoulders"), "amulet": (21, "spine_03", "neck"),
         "head": (28, "head", ""), "hair": (35, "hair", "hair"), "hood": (40, "head", "head"), "palm": (46, "hand:seer_r", "arms and main_hand == 0"), "staff": (47, "weapon:seer_r", "main_hand == 1"), "spear": (47, "weapon:seer_r", "main_hand == 2"), "fist": (48, "hand:seer_r", "arms or main_hand > 0")}
     on = lambda n, text: [n, 1, text]
     switches = SEEN | {"head": on(1, "hood"), "shoulders": on(1, "star mantle"), "chest": on(1, "tunic"), "arms": on(1, "0 bare, 1 wide sleeves"), "waist": on(1, "runic belt with pouch"), "legs": on(1, "robe skirt"), "feet": on(1, "boots"), "back": on(1, "cape"),
@@ -311,9 +350,9 @@ def men(who):
             k.out = r.out
         return paint
 
-    def flipped(k):
+    def flipped(k, shape=L.RANGER_L):
         r = Look(k.body, 1)
-        r.his(L.RANGER_L)
+        r.his(shape)
         layer = r.out.transpose(Image.Transpose.FLIP_LEFT_RIGHT)  # mirrored about the middle of the body, x = 858
         k.out.alpha_composite(layer.transform(SIZE, Image.Transform.AFFINE, (1, 0, SIZE[0] - 2 * (858 + AT[0]), 0, 1, 0)))
 
@@ -332,23 +371,22 @@ def men(who):
     paint = bare("02-body-man", "man") | face("man", "02-body-man") | {
         "back": lambda k: k.lay(cut(cloak, [(570, 720), (1170, 720), (1290, 1080), (1664, 1420), (1664, 2496), (0, 2496), (0, 1420), (400, 1080)]), .788, (206, 421), (326, 811)), "hair": lambda k: k.lay("27-man-hair", ink=0), "neck": lambda k: k.lay(k.part(L.NECK_M), ink=0),
         "shirt": chest, "armour": armour, "wrap": of(1, L.RANGER_CLOAK, holes=[[(598, 500), (620, 498), (621, 516), (610, 516), (600, 511)]]), "pad_r": of(2, PAD_R), "pad_l": of(2, PAD_L), "short_r": cloth(of(1, L.RANGER_SLEEVES[0])), "short_l": cloth(of(1, L.RANGER_SLEEVES[1])),
-        "arm_l": of(1, L.RANGER_L), "arm_spear": of(1, L.RANGER_R), "arm_sword": of(2, L.SWORD_ARM), "arm_empty": flipped, "shield": of(2, L.SHIELD), "fist": of(1, [(x, y) for x, y in L.RANGER_R if x < 238]),
+        "closed_l": of(1, HAND), "closed_r": lambda k: flipped(k, HAND), "arm_l": of(1, L.RANGER_L), "arm_spear": of(1, L.RANGER_R), "arm_sword": of(2, L.SWORD_ARM), "arm_empty": flipped, "shield": of(2, L.SHIELD), "fist": of(1, [(x, y) for x, y in L.RANGER_R if x < 238]),
         "staff": lambda k: staff(k, 3, 9), "spear": spear}
-    for s, a, b in (("r", 480, 868), ("l", 868, 1240)):
-        paint[f"calf_{s}"] = lambda k, a=a, b=b: k.lay(cut(whole("02-body-man"), [(a, 1640), (b, 1640), (b, 2020), (a, 2020)]))  # his boots are shorter than the bare foot
+    for s in "rl":
         paint[f"legging_{s}"] = one(lambda k, s=s: k.lay(cut(cut(boots, side[s]), CUFF, without=True), **legs))
         paint[f"boot_{s}"] = one(lambda k, s=s: k.lay(cut(cut(boots, side[s]), CUFF), **legs))
     a, b = POSES["raised"][:2], POSES["low_l"][:2]
     down = lambda p, q, u: (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)
     for n, colour in (("green", (40, 47, 33)), ("olive", (66, 62, 48))):
-        paint[f"upper_r_{n}"] = lambda k, c=colour: limb(k, down(*a, .15), down(*a, .72), 150, c)
-        paint[f"upper_l_{n}"] = lambda k, c=colour: limb(k, down(*b, .12), down(*b, .62), 140, c)
+        paint[f"sleeve_top_r_{n}"] = lambda k, c=colour: limb(k, down(*a, .15), down(*a, .72), 150, c)
+        paint[f"sleeve_top_l_{n}"] = lambda k, c=colour: limb(k, down(*b, .12), down(*b, .62), 140, c)
     long = "main_hand in (1, 3)"
     pieces = FACES | {
-        "back": (1, "cape", "back"), "leg_l": (4, "leg_l", "not feet"), "leg_r": (4.2, "leg_r", "not feet"), "calf_l": (4, "leg_l", "feet and not legs"), "calf_r": (4.2, "leg_r", "feet and not legs"), "boot_l": (5, "leg_l", "feet"), "boot_r": (5.2, "leg_r", "feet"), "legging_l": (6, "leg_l", "legs"), "legging_r": (6.2, "leg_r", "legs"),
-        "torso": (8, "torso", "chest == 0"), "under": (3.9, "torso", "chest == 0"), "top_l": (7, "arm:bare_l", "chest == 0 and arms"), "top_r": (7.2, "arm:bare_r", "chest == 0 and (arms or main_hand)"), "neck": (9, "spine", "chest"), "shirt": (11, "spine", "chest == 1"), "armour": (11, "spine", "chest == 2"),
-        "bare_l": (7, "arm:bare_l", "arms == 0"), "fore_l": (12, "arm:bare_l", "arms == 0"), "upper_l_green": (12, "arm:low_l", "chest == 1 and arms"), "upper_l_olive": (12, "arm:low_l", "chest == 2 and arms"), "short_l": (13.6, "short:low_l", "chest == 1"), "arm_l": (13, "arm:low_l", "arms"), "pad_l": (14.5, "pad_l", "shoulders == 2"), "shield": (16, "shield", "off_hand"),
-        "bare_r": (7.2, "arm:bare_r", "arms == 0 and main_hand == 0"), "fore_r": (17, "arm:bare_r", "arms == 0 and main_hand == 0"), "upper_r_green": (16.5, "arm:raised", "chest == 1 and arms"), "upper_r_olive": (16.5, "arm:raised", "chest == 2 and arms"), "short_r": (16.8, "short:raised", "chest == 1 and main_hand != 2"),
+        "back": (1, "cape", "back"), "thigh_l": (4, "leg_l", "legs == 0"), "shin_l": (4.01, "leg_l", "legs == 0 or feet == 0"), "foot_l": (4.02, "leg_l", "feet == 0"), "thigh_r": (4.2, "leg_r", "legs == 0"), "shin_r": (4.21, "leg_r", "legs == 0 or feet == 0"), "foot_r": (4.22, "leg_r", "feet == 0"), "boot_l": (5, "leg_l", "feet"), "boot_r": (5.2, "leg_r", "feet"), "legging_l": (6, "leg_l", "legs"), "legging_r": (6.2, "leg_r", "legs"),
+        "torso": (8, "torso", "chest == 0"), "under": (3.9, "torso", "chest == 0"), "upper_l": (7, "arm:bare_l", "chest == 0 or arms == 0"), "upper_r": (7.2, "arm:bare_r", "chest == 0 or arms == 0"), "neck": (9, "spine", "chest"), "shirt": (11, "spine", "chest == 1"), "armour": (11, "spine", "chest == 2"),
+        "fore_l": (12, "arm:bare_l", "arms == 0"), "hand_l": (12.1, "arm:bare_l", "arms == 0"), "sleeve_top_l_green": (12, "arm:low_l", "chest == 1 and arms"), "sleeve_top_l_olive": (12, "arm:low_l", "chest == 2 and arms"), "short_l": (13.6, "short:low_l", "chest == 1"), "arm_l": (13, "arm:low_l", "arms"), "pad_l": (14.5, "pad_l", "shoulders == 2"), "shield": (16, "shield", "off_hand"),
+        "fore_r": (17, "arm:bare_r", "arms == 0 and main_hand == 0"), "hand_r": (17.1, "arm:bare_r", "arms == 0 and main_hand == 0"), "sleeve_top_r_green": (16.5, "arm:raised", "chest == 1 and arms"), "sleeve_top_r_olive": (16.5, "arm:raised", "chest == 2 and arms"), "short_r": (16.8, "short:raised", "chest == 1 and main_hand != 2"),
         "arm_spear": (17, "arm:raised", "main_hand == 1 or main_hand == 3"), "arm_sword": (17, "arm:sword", "main_hand == 2"), "arm_empty": (17, "arm:low_r", "arms and main_hand == 0"), "wrap": (20, "cover", "shoulders == 1"), "pad_r": (20, "pad_r", "shoulders == 2"),
         "head": (28, "head", ""), "hair": (35, "head", "hair"), "spear": (47, "weapon:raised", "main_hand == 1"), "staff": (47, "weapon:raised", "main_hand == 3"), "fist": (48, "hand:raised", "main_hand == 1 or main_hand == 3")}
     k = 1 if who == "ranger" else 2
@@ -357,7 +395,7 @@ def men(who):
     return paint, pieces, switches
 
 
-LIMBS = {"head": ("head",), "torso": ("torso", "under"), "arm_r": ("bare_r", "fore_r", "top_r"), "arm_l": ("bare_l", "fore_l", "top_l"), "leg_r": ("leg_r",), "leg_l": ("leg_l",)}  # the six swappable limbs
+LIMBS = {"head": ("head",), "torso": ("torso", "under")} | {f"{n}_{s}": (f"{n}_{s}",) for n in ("upper", "fore", "hand", "thigh", "shin", "foot") for s in "rl"}  # the 14 swappable limbs
 
 
 def swappable(who, pieces, switches):
@@ -368,8 +406,13 @@ def swappable(who, pieces, switches):
             order, bone, rule = pieces[n]
             both = f"({rule}) and " if rule else ""
             pieces[n] = (order, bone, f"{both}limb_{limb} == 0")
-            pieces[f"{other}/{n}"] = (order, bone, f"{both}limb_{limb} == 1")
+            pieces[f"{other}/{'lent_' if n[-2] == '_' else ''}{n}"] = (order, bone, f"{both}limb_{limb} == 1")
         switches[f"limb_{limb}"] = [0, 1, f"0 own, 1 {sex}"]
+        if limb.startswith("hand"):  # his closed hand, half open as he likes a hand at rest
+            order, bone, rule = pieces[limb]
+            rule = rule.replace("== 0", "== 2") if rule.endswith(f"limb_{limb} == 0") and rule.count("== 0") == 1 else rule[:-1] + "2"
+            pieces[("man/" if who == "seer" else "") + f"closed_{limb[-1]}"] = (order + .01, f"hand:low_{limb[-1]}", rule)
+            switches[f"limb_{limb}"] = [0, 2, f"0 own, 1 {sex}, 2 closed"]
 
 
 def save(job):
@@ -378,8 +421,8 @@ def save(job):
     folder.mkdir(parents=True, exist_ok=True)
     paint = (seer() if who == "seer" else men("ranger"))[0]
     for n in names:
-        im = canvas("seer" if who == "seer" else "ranger", paint[n])
-        x0, y0, x1, y1 = im.getchannel("A").point(lambda v: 255 * (v > 6)).getbbox()
+        im, box = canvas("seer" if who == "seer" else "ranger", paint[n])
+        x0, y0, x1, y1 = box or im.getchannel("A").point(lambda v: 255 * (v > 6)).getbbox()
         x0, y0, x1, y1 = max(x0 - 6, 0), max(y0 - 6, 0), min(x1 + 6, SIZE[0]), min(y1 + 6, SIZE[1])
         im = im.crop((x0, y0, x1, y1))
         b = L.P.bled(np.asarray(im).astype(float))  # the ink carried outwards: no pale edge when Blender mixes the pixels
@@ -395,7 +438,7 @@ if __name__ == "__main__":
     jobs = []
     for who, all_ in (("seer", seer()[1]), ("man", men("ranger")[1])):
         limbs = [n for names in LIMBS.values() for n in names]  # both bodies need all of them: each can lend
-        names = [n for n in dict.fromkeys([*all_, *limbs]) if not only or n in only]
+        names = [n for n in dict.fromkeys([*all_, *limbs, *(f"lent_{n}" for n in limbs if n[-2] == "_"), *(("closed_r", "closed_l") if who == "man" else ())]) if not only or n in only]
         jobs += [(who, names[i::3]) for i in range(3) if names[i::3]]
     with ProcessPoolExecutor(6) as pool:
         for who, boxes in pool.map(save, jobs):
@@ -404,6 +447,11 @@ if __name__ == "__main__":
     for who in STANCE:
         _, pieces, switches = seer() if who == "seer" else men(who)
         swappable(who, pieces, switches)
+        for n in [n for n, v in pieces.items() if v[1] == "leg_r"]:  # the near leg is painted from the front: running, it is the side view of the other
+            order, bone, rule = pieces[n]
+            pieces[n] = (order, bone, f"({rule}) and side == 0" if rule else "side == 0")
+            pieces[n[:-1] + "l@r"] = (order, "leg_l@r", f"({rule}) and side == 1" if rule else "side == 1")
+        switches["side"] = [0, 1, "the near leg: 0 from the front, 1 from the side"]
         data["who"][who] = {"art": "seer" if who == "seer" else "man", "pieces": pieces, "switches": switches, "stance": STANCE[who], "neck": (850, 900)}
     (OUT / "layers.json").write_text(json.dumps(data))
     print({k: len(v) for k, v in old.items()})
