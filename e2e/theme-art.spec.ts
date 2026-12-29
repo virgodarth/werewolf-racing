@@ -11,7 +11,8 @@ const STRIP = /\/art\/(sprites|themes\/[^/]+)\/([A-Z0-9]+)\/(idle|run|victory|de
 async function themeFolder(page: Page): Promise<void> {
   await page.route('**/art/themes/christmas/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(LISTED) }));
   await page.route('**/art/themes/christmas/*/*.webp', (r) => {
-    const m = STRIP.exec(new URL(r.request().url()).pathname)!;
+    const m = STRIP.exec(new URL(r.request().url()).pathname);
+    if (!m) return r.fallback(); // not a role strip: the suite's stands/porch.webp
     return r.fulfill({ status: 200, contentType: 'image/webp', body: readFileSync(`public/art/sprites/${m[2]}/${m[3]}.webp`) });
   });
 }
