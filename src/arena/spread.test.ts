@@ -18,10 +18,9 @@ function run(spread: PackSpread, from: number, to: number, each: (r: { at: numbe
 }
 
 describe('which races spread (WI-20261227-01 AC-FE-04, FR-422, A-971)', () => {
-  it('50 or more names and a clock of 180 s or less', () => {
-    expect([49, 50, 200].map((n) => spreads(n, 180))).toEqual([false, true, true]);
-    expect([30, 180, 181, 300, 600].map((c) => spreads(200, c))).toEqual([true, true, false, false, false]);
-    expect(spreads(200, null)).toBe(false);
+  // on again: 50 or more names and a clock of 180 s or less
+  it('none: the spread is switched off until the flash check passes with it', () => {
+    for (const n of [2, 49, 50, 200]) for (const c of [30, 180, 181, 600, null]) expect(spreads(n, c)).toBe(false);
   });
 
   it('arena.ts spreads neither the Verification still nor a view placed by viewAt, and starts every race afresh', () => {

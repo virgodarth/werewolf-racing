@@ -25,7 +25,7 @@ Run browser tests on a local build only, never the live site, with no other brow
 ## Good to know
 
 - To resume the delivery run: `run_ledger.py next docs/delivery/WI-20261227-01`. Four rulings are in `run-ledger.md`. The build lane has not filed its report.
-- To switch the spread off: set `SPREAD_FROM` to `Infinity` in `src/arena/spread.ts`.
+- **Switched off on 2026-12-29** (Virgo: "Switch off, release"): PR 7 was merged and live before item 2 was solved, and seeds 1 and 2 failed on the live code. `SPREAD_FROM` in `src/arena/spread.ts` is `Infinity`. To switch it on again, set it to 50 and restore the 50-names case in `spread.test.ts`, but only once item 2 passes.
 - WI-20261225-03 (slanted road) changes the same `arena.ts` and `camera.ts`. Whether its road spreads is for its own plan.
 - Pictures and films are not in git. They are on the build Mac in the shared session notes, folder `WI-20261227-01-pictures`.
 - The first shape work used the number WI-20261225-02, which belongs to the five-lane track.

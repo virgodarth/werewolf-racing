@@ -2,8 +2,8 @@
 // pile up. Reads positions only and returns two numbers a frame; it never changes an order (NFR-212).
 import { FOLLOW_AT } from './camera';
 
-/** A-971: fewer names are drawn as before. Kill switch: Infinity. */
-export const SPREAD_FROM = 50;
+/** A-971: fewer names are drawn as before. Switched off (Infinity; was 50) until the flash check passes with it: docs/delivery/WI-20261227-01/TODO.md. */
+export const SPREAD_FROM = Infinity;
 export const SPREAD_MAX_CLOCK = 180;
 /** FR-417: where the leader stands. */
 export const SPREAD_AT = 0.65;
