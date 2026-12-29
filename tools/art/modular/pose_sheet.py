@@ -14,7 +14,9 @@ K = 2  # points for one pixel of the sheet
 PICTURES = {("woman", "up", "front"): ((140, 95, 450, 545), (385, 320), (285, 470), 347, 512), ("woman", "up", "back"): ((605, 95, 915, 545), (690, 340), (770, 450), 346, 512),
             ("woman", "back", "front"): ((1100, 330, 1410, 550), (1320, 420), (1215, 470), 350, 505), ("woman", "back", "back"): ((1545, 335, 1840, 550), (1620, 430), (1700, 470), 352, 500),
             ("man", "up", "front"): ((130, 590, 455, 1065), (395, 830), (285, 980), 848, 1030), ("man", "up", "back"): ((605, 590, 925, 1065), (675, 860), (770, 980), 850, 1030),
-            ("man", "back", "front"): ((1105, 840, 1430, 1065), (1330, 930), (1220, 990), 853, 1020), ("man", "back", "back"): ((1520, 840, 1840, 1065), (1610, 920), (1690, 990), 853, 1020)}
+            ("man", "back", "front"): ((1105, 840, 1430, 1065), (1330, 930), (1220, 990), 853, 1020), ("man", "back", "back"): ((1520, 840, 1840, 1065), (1610, 920), (1690, 990), 853, 1020),
+            # the man's other arm hangs in the same pictures: muscular too, and Virgo wants the muscles always (2026-12-27). It is the right arm, so the picture is mirrored
+            ("man", "rest", "front"): ((130, 590, 455, 1065), (185, 960), (285, 980), 848, 1030), ("man", "rest", "back"): ((605, 590, 925, 1065), (868, 960), (770, 980), 850, 1030)}
 
 
 def grown(m, r):
@@ -29,15 +31,21 @@ def piece(m, at):
     return many == many[y[i], x[i]]
 
 
+def crop(sheet, key):
+    """One of his pictures, enlarged, with the arm in question as the left arm."""
+    im = sheet.crop(PICTURES[key][0])
+    im = im.resize((im.width * K, im.height * K), Image.Resampling.BICUBIC)
+    return im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if key[1] == "rest" else im
+
+
 if __name__ == "__main__":
     sheet, out = Image.open(sys.argv[1]).convert("RGB"), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    masks, page = {}, Image.new("RGB", (4 * 680, 2 * 980), "white")
+    masks, page = {}, Image.new("RGB", (4 * 680, 3 * 980), "white")
     for k, ((who, pose, side), (box, arm, shirt, top, low)) in enumerate(PICTURES.items()):
-        im = sheet.crop(box)
-        im = im.resize((im.width * K, im.height * K), Image.Resampling.BICUBIC)
+        im = crop(sheet, (who, pose, side))
         a = np.asarray(im).astype(int)
-        spot = lambda p: ((p[0] - box[0]) * K, (p[1] - box[1]) * K)
+        spot = lambda p: ((box[2] - p[0] if pose == "rest" else p[0] - box[0]) * K, (p[1] - box[1]) * K)
         warm = a[..., 0] - a[..., 2]
         light = a.max(-1)
         skin = piece(grown((warm > 57) & (light > 135), -1), spot(arm))

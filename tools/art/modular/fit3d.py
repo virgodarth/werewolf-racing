@@ -155,19 +155,31 @@ for name in WANT:
     kept = f"{WHO}|{name}|knobs" in old
     if kept:
         x = old[f"{WHO}|{name}|knobs"]
-    for step in () if kept else (1.0, .5, .25, .12):
-        for _ in range(2):
-            for i, (_, _, _, reach) in enumerate(KNOBS):
-                for sign in (1, -1):
-                    y = x.copy()
-                    y[i] += sign * step * reach * .6
-                    limit = 25 if i == 0 else reach * 1.6
-                    if abs(y[i] - (YAW[name] if i == 0 else 0)) > limit:
-                        continue
-                    v = score(y)
-                    if v > now:
-                        x, now = y, v
-                        break
+    def search(x, now, steps):
+        for step in steps:
+            for _ in range(2):
+                for i, (_, _, _, reach) in enumerate(KNOBS):
+                    for sign in (1, -1):
+                        y = x.copy()
+                        y[i] += sign * step * reach * .6
+                        limit = 25 if i == 0 else reach * 1.6
+                        if abs(y[i] - (YAW[name] if i == 0 else 0)) > limit:
+                            continue
+                        v = score(y)
+                        if v > now:
+                            x, now = y, v
+                            break
+        return x, now
+    if not kept:
+        x, now = search(x, now, (1.0, .5, .25, .12))
+        for i in (13, 24):  # a far foot turned the wrong way fills his outline almost as well: try the other way too
+            if abs(x[i]) > 12:
+                y = x.copy()
+                y[i] *= -1
+                y, v = search(y, score(y), (.5, .25, .12))
+                print(f"OTHER WAY {KNOBS[i][0]} {x[i]:.0f}: {now * 100:.2f}, {y[i]:.0f}: {v * 100:.2f}")
+                if v > now:
+                    x, now = y, v
     _, dx, dy = score(x, 7, True)
     # the skin: moves in the plane of the picture only
     R, T, turned = frames(x)

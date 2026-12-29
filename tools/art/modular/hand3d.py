@@ -11,9 +11,9 @@ FINGERS = {  # knuckle, two joints and the end of the tip, open; how thick
     "ring": ([(16.2, -3.3, -.8), (24.2, -4.0, -.9), (29.7, -4.4, .1), (35.1, -4.7, 1.5)], 1.62), "pinky": ([(14.5, -6.7, -1.0), (20.5, -8.2, -.3), (24.5, -9.2, .7), (28.9, -9.9, 2.0)], 1.46)}
 THUMB = [(3.0, 4.0, 1.8), (9.4, 8.9, 3.4), (15.2, 11.4, 4.8), (20.6, 14.9, 6.2)]
 WIDE = {"woman": (1.0, 1.0, 1.0), "man": (1.17, 1.10, 1.06)}  # at the wrist, the knuckles, the finger tips
-HANDLE = np.array([15.2, 0, 4.9]), 3.0  # the middle of a level handle in the closed hand, and how thick it is
+HANDLE = np.array([13.9, 0, 4.7]), 3.2  # measured on fist-and-grip.webp, seen from its end: the middle of a level handle in the closed hand, and how thick it is
 NAMES = [*FINGERS, "thumb"]
-FULLER = {"relaxed": 1, "open": 1, "fist": 1.24, "grip": 1.18, "pointing": 1.24}  # bent fingers press together and get broader, as in his fists
+FULLER = {"relaxed": 1, "open": 1, "fist": 1.36, "grip": 1.28, "pointing": 1.36}  # bent fingers press together and get broader, as in his fists
 
 
 def open_line():
@@ -108,7 +108,7 @@ WRIST = {"relaxed": 7, "open": 0, "fist": 17, "grip": 15, "pointing": 10}  # deg
 CLOSED = {"index": (50, 86, 66), "middle": (54, 88, 66), "ring": (56, 90, 66), "pinky": (58, 90, 62)}
 GRIP = {n: round_handle(n) for n in FINGERS}
 STILL = [np.eye(3)] * 3
-FIST_THUMB, GRIP_THUMB = pointed([(11.0, 8.7, 2.0), (16.0, 8.4, 6.4), (17.6, 3.2, 11.2)], (.3, .3, 1)), pointed([(9.4, 9.2, 5.6), (13.6, 9.6, 10.2), (18.4, 5.4, 12.2)], (.2, .3, 1))
+FIST_THUMB, GRIP_THUMB = pointed([(10.6, 8.9, 3.0), (15.2, 8.8, 7.4), (17.6, 3.3, 11.2)], (.3, .3, 1)), pointed([(9.0, 9.2, 5.8), (13.6, 9.3, 10.6), (17.6, 4.7, 13.0)], (.2, .3, 1))
 POSES = {"relaxed": {n: bent(n, k, LEAN[n]) for n, k in RELAXED.items()} | {"thumb": pointed([(9.4, 9.0, 3.8), (15.4, 10.6, 5.4), (21.0, 12.6, 7.0)])},
          "open": {n: STILL for n in NAMES},
          "fist": {n: bent(n, k, 1) for n, k in CLOSED.items()} | {"thumb": FIST_THUMB},
@@ -116,13 +116,17 @@ POSES = {"relaxed": {n: bent(n, k, LEAN[n]) for n, k in RELAXED.items()} | {"thu
          "pointing": {n: bent(n, k, 1) for n, k in CLOSED.items()} | {"index": bent("index", (4, 2, 2), 1), "thumb": pointed([(10.8, 8.4, 2.6), (15.4, 6.0, 7.0), (17.0, 1.2, 11.0)], (.2, .2, 1))}}
 
 
-def bend(p, W, turns):
-    """The skin in another pose, from the open hand."""
+def bend(p, W, turns, fuller=1.0):
+    """The skin in another pose, from the open hand; fuller: how much broader the fingers get."""
     out = W["hand"][:, None] * p
     for n in NAMES:
         line = chain(n, turns[n])
         for i in range(3):
-            out = out + W[f"{n}_0{i + 1}"][:, None] * ((p - OPEN[n][i]) @ turns[n][i].T + line[i])
+            q, way = p - OPEN[n][i], (OPEN[n][i + 1] - OPEN[n][i]) / np.linalg.norm(OPEN[n][i + 1] - OPEN[n][i])
+            if n != "thumb" and fuller != 1:
+                along = (q @ way)[:, None] * way
+                q = along + (q - along) * fuller
+            out = out + W[f"{n}_0{i + 1}"][:, None] * (q @ turns[n][i].T + line[i])
     return out
 
 

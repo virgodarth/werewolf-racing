@@ -1,5 +1,5 @@
 """The two base bodies as 3D models, measured from Virgo's turnaround sheet (base-body-turnaround.webp). Plain numbers and pictures, no Blender.
-Usage: python model3d.py SHEET HAND_SHEET OUT
+Usage: python model3d.py SHEET HAND_SHEET OUT LARGE_FOLDER   (LARGE_FOLDER: the sharper pictures of large.py)
 All measures are pixels of the sheet: x from the middle of the front view (his picture's right is +), s from the back of the head in the
 right view (forward is +), r down from the crown. Woman and man have the same number of points in the same order, so any limb of one can
 become the limb of the other."""
@@ -14,7 +14,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import hand3d
 import shape3d
 
-SHEET, HANDS, OUT = map(Path, sys.argv[1:4])
+SHEET, HANDS, OUT, SHARP = map(Path, sys.argv[1:5])
 K, LINE, SOLE, U = 4, 1.8, 381.5, 1.955 / 381.5  # enlargement of the pictures; his ink line; the ground; one pixel in Blender units
 VIEWS = {"woman": {"top": 153, "front": 191.5, "side": 507, "back": 927}, "man": {"top": 649, "front": 191.5, "side": 506, "back": 927}}
 TALL = {"woman": 1, "man": 381.5 / 386}  # he drew the man a hair taller; one skeleton wants one height
@@ -26,7 +26,7 @@ HEAD = np.array([  # r, half width, back, front (without the nose)
 BODY = {
     "woman": {
         "torso": [(131, 8, 42, 60), (133, 15, 38, 64.5), (134.6, 22, 35.4, 67.5), (137, 26.8, 33.8, 69.6), (140, 28.2, 32.5, 71.5), (144, 28.3, 31, 75), (152, 28.5, 29.6, 80), (160, 29.6, 29.6, 83.5), (168, 31.6, 30.4, 85), (176, 31.8, 31.4, 85.5), (184, 30.8, 32, 87),
-                  (192, 28.7, 32, 88), (200, 29.5, 31.6, 88.6), (208, 32.7, 31, 88.7), (216, 36.8, 30, 89.4), (224, 40, 28.8, 89.4), (228, 41.6, 28, 88.2), (236, 44, 26.8, 86.6), (244, 46, 26.8, 86), (251.4, 47.4, 28, 86), (256, 38, 36, 78), (262, 22, 44, 70)],
+                  (192, 28.7, 32, 88), (200, 29.5, 31.6, 88.6), (208, 32.7, 31, 88.7), (216, 36.8, 30, 89.4), (224, 40, 28.8, 89.4), (228, 41.6, 28, 88.2), (236, 44, 26.8, 86.6), (244, 46, 26.8, 86), (251.4, 47.4, 28, 86), (255, 44.6, 29.6, 84), (258.4, 37, 34, 80), (261, 24, 42, 73), (262.4, 8, 50, 65)],
         "bust": (13, 169, 8.5, 9.0, 9.5),
         "shorts": [(238, 38, 4, 34, 78), (246, 42.4, 1.6, 31, 82), (251, 45.6, 1.8, 30.2, 84), (256, 47.4, 2.6, 31, 84), (262, 46.4, 3.4, 33, 82.4), (268, 45, 4.4, 34.2, 81)],
         "leg": [(246, 40, 5, 35, 78), (256, 42.5, 5, 35.2, 77.5), (264, 43.6, 5.2, 35.6, 76.4), (272, 44.4, 6, 36, 74.6), (280, 43, 8, 36.6, 72), (288, 41.6, 10, 37.5, 69), (296, 40.6, 12, 38.2, 66), (304, 40.9, 13.9, 37.2, 63), (312, 42.9, 16, 34.8, 60.4), (320, 44.4, 17.2, 33, 58.6), (328, 43.9, 18.3, 32.6, 57.6), (336, 42.6, 20.4, 33.5, 56.8),
@@ -35,7 +35,7 @@ BODY = {
         "hand": (.40, .16, .90), "size": 1.0, "foot": (32.0, 46, 4, 1.0)},
     "man": {
         "torso": [(127.6, 10, 42, 61), (129.8, 19, 36.6, 66), (132.6, 26, 33.4, 69), (136.4, 30.4, 32, 70.8), (140, 31, 30.6, 73.8), (144, 31.3, 29.4, 77.2), (152, 31.9, 28, 82.6), (160, 32.6, 27.8, 86.4), (168, 33.2, 28.4, 88.6), (176, 33.6, 29, 89), (184, 34.6, 29.2, 89.2),
-                  (192, 34, 29.2, 89.8), (200, 34.4, 29.2, 90), (208, 35.8, 29.6, 90.2), (216, 37.8, 29.6, 90.7), (224, 39.4, 29.2, 90.7), (228, 40.4, 29, 90), (236, 41, 28.8, 88.4), (244, 42.6, 29, 87.8), (253.4, 44.6, 29.4, 87.6), (259, 36, 38, 80), (264, 22, 46, 72)],
+                  (192, 34, 29.2, 89.8), (200, 34.4, 29.2, 90), (208, 35.8, 29.6, 90.2), (216, 37.8, 29.6, 90.7), (224, 39.4, 29.2, 90.7), (228, 40.4, 29, 90), (236, 41, 28.8, 88.4), (244, 42.6, 29, 87.8), (253.4, 44.6, 29.4, 87.6), (256.6, 41.6, 31, 85.4), (260, 34, 36, 81), (262.6, 22, 44, 74), (264, 8, 52, 66)],
         "bust": (13, 164, 0, 9.0, 9.5),
         "shorts": [(240, 35, 4, 36, 80), (248, 39.6, 1.6, 33.4, 83.6), (253, 42.8, 1.8, 32, 85.8), (258, 44.6, 2.2, 32.4, 86), (265, 43.8, 2.8, 33.4, 85), (271.5, 43, 3.8, 34.4, 84)],
         "leg": [(246, 38, 5, 35, 81), (256, 40.5, 5, 35.6, 80), (264, 42.4, 5.4, 36.2, 79), (272, 43.2, 6.2, 37, 76.6), (280, 42.8, 7.9, 37.8, 74), (288, 42.2, 10, 38.2, 71), (296, 41.6, 12, 39, 68), (304, 41.6, 13.9, 38.3, 65), (312, 42.7, 15.6, 35.6, 62), (320, 44, 16, 33.3, 60), (328, 44.5, 16.8, 32.8, 59), (336, 43.7, 19, 33.8, 58),
@@ -136,7 +136,8 @@ def build(who):
     p[:, 1] += (p[:, 1] > 62) * much * (np.exp(-((p[:, 0] - bx) / wx) ** 2) + np.exp(-((p[:, 0] + bx) / wx) ** 2)) * np.exp(-((p[:, 2] - br) / wr) ** 2)
     parts["torso"] = {"p": p, "f": f, "t": t, "cloth": shirt(who, p), "plain": np.maximum(shape3d.smooth(ARMHOLE[who][0] - 4, ARMHOLE[who][0] - 2, np.abs(p[:, 0])), (who == "man") * (1 - shape3d.smooth(50, 56, p[:, 1])))}
     for s, side in (("l", 1), ("r", -1)):
-        new = {"shorts": stack(q["shorts"], 16, 2.2, (True, False)), "leg": stack(q["leg"], 72, 2.1)}
+        new = {"shorts": stack(q["shorts"], 34, 2.2, seg=64), "leg": stack(q["leg"], 72, 2.1)}
+        new["shorts"][0][-1, 2] -= 14  # closed below by cloth turned in, so the opening round the thigh is never empty and the hem keeps its line all round
         arm = curve(q["arm"], 46)
         way = np.array(q["hand"]) / np.linalg.norm(q["hand"])
         end = np.array([71.0, 49.9, 232.4]) / TALL[who]  # one skeleton: both bodies have the wrist in the same place
@@ -190,6 +191,8 @@ def build(who):
         t = made.get("t", np.zeros(len(p)))
         round_ = shape3d.smooth(-1, 4, np.abs(p[:, 0]) / tall - np.interp(p[:, 2] / tall, *zip(*[(r, x) for x, _, r, _, _ in BODY[who]["arm"]])))
         ink = {"arm": (1 - shape3d.smooth(.955, .985, t)) * np.maximum(round_, shape3d.smooth(157, 167, p[:, 2] / tall)), "leg": 1 - shape3d.smooth(352, 356, p[:, 2] / tall), "torso": shape3d.smooth(*((131, 134) if who == "woman" else (127.8, 129.6)), p[:, 2]) * (1 - shape3d.smooth(0, 3, -made.get("cloth", np.ones(len(p)))) * (np.abs(p[:, 0]) > 20) * (1 - shape3d.smooth(152, 160, p[:, 2])))}.get(kind, np.ones(len(p)))
+        if kind == "shorts":  # at the hem his own painted line; the line round the body only closes the corner
+            ink = np.where(t > .985, .25, ink)
         if kind == "arm":
             fine = (1 - shape3d.smooth(.955, .985, t)) * (1 - .38 * shape3d.smooth(.78, .95, t))
             made["thin"], made["raised"] = ink * (1 - .38 * shape3d.smooth(.78, .95, t)), fine * np.maximum(round_, shape3d.smooth(147, 155, p[:, 2] / tall))
@@ -245,13 +248,17 @@ HEM = {"woman": {"front": 229.4, "back": 226.6}, "man": {"front": 228.2, "back":
 
 
 def paintings(who, parts):
-    im, v = Image.open(SHEET).convert("RGB"), VIEWS[who]
+    v = VIEWS[who]
     kind = lambda n: n.split("_")[0]
     kinds = {kind(n) for n in parts}
     got = {}
     for view, (w, h) in SIZE.items():
-        x0 = v[view] - (10 if view == "side" else 100)
-        a = np.asarray(im.transform((w * K, h * K), Image.Transform.AFFINE, (1 / K / TALL[who], 0, v[view] - (v[view] - x0) / TALL[who], 0, 1 / K / TALL[who], v["top"] - 8 / TALL[who]), Image.Resampling.BICUBIC).filter(ImageFilter.UnsharpMask(3, 90, 0))).astype(float)
+        # his large painting in the shape of the turnaround: 8 points for one pixel, the middle of the view at 110, the crown at row 4
+        sharp = Image.open(SHARP / f"{who}-{'right' if view == 'side' else view}.png").convert("RGB")
+        paper = Image.new("RGB", (sharp.width + 160, sharp.height + 160), sharp.getpixel((4, 4)))
+        paper.paste(sharp, (80, 80))
+        mid = {"front": 192, "side": 562, "back": 927}[view]
+        a = np.asarray(paper.transform((w * K, h * K), Image.Transform.AFFINE, (8 / K, 0, 80 + ((v[view] - mid) * TALL[who] - (10 if view == "side" else 100) + 110) * 8, 0, 8 / K, 80 - 32), Image.Resampling.BICUBIC)).astype(float)
         seen = {}
         for q in kinds:
             m = Image.new("L", (w * K, h * K))
@@ -341,7 +348,7 @@ def paintings(who, parts):
                 yy, xx = np.nonzero((down > 135) & (down < 160) & (x_ < 24))
                 line = NECKLINE[who][view == "back"]
                 flesh[yy, xx] = outside(np.stack([np.abs(xx / K - 100), yy / K - 8], 1), [*line, *[(-c, e) for c, e in line[::-1][1:]]]) < -1.5
-                flesh &= (olive_ > 45) & (calm.max(-1) > 150)
+                flesh = away(flesh & (olive_ > 45) & (calm.max(-1) > 150), 11 if view == "back" else 1)  # not the soft edge of his line
                 if view != "side" and flesh.sum() > 40 * K * K:
                     got[f"skin-{view}"] = filled(a, flesh).clip(0, 255).astype(np.uint8)
             if q == "shorts":  # the hem

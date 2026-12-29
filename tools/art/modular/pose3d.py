@@ -1,5 +1,5 @@
 """Lays Virgo's paintings of a moved shoulder (pose_sheet.py) on the left arm and armpit of a base body; the right side is its mirror image.
-Usage: Blender -b BODIES.blend -P pose3d.py -- POSES_FOLDER OUT.npz WHO POSE SIDE
+Usage: Blender -b BODIES.blend -P pose3d.py -- POSES_FOLDER OUT.npz WHO POSE SIDE   (POSE: up, back or rest)
 First the pose he drew (arm, collar bone, turn of the body, size of the picture), then every point of the skin looks for its place in his painting."""
 import math
 import os
@@ -51,11 +51,12 @@ kind = np.zeros(count, int)  # 1 the skin of the moved arm, 2 shirt, 3 other
 kind[start["torso"][0]:start["torso"][1]] = np.where(hem > .5, 2, np.where(rest[:, 0] > .1, 1, 3))
 kind[start["arm_l"][0]:start["hand_l"][1]], kind[start["arm_r"][0]:] = 1, 3
 SIDE, AHEAD, UP = (1, 0, 0), (0, -1, 0), (0, 0, 1)
-yaw = {("up", "front"): 0, ("up", "back"): 180, ("back", "front"): -30, ("back", "back"): 145}[POSE, SIDE_]
+yaw = {("up", "front"): 0, ("up", "back"): 180, ("back", "front"): -30, ("back", "back"): 145, ("rest", "front"): 0, ("rest", "back"): 180}[POSE, SIDE_]
 size = 2 * 2.1  # points of the picture for one pixel of the body
 ys, xs = np.nonzero(cloth)
 KNOBS = [("size", None, size, .2), ("x", None, float(np.median(xs)), 14), ("y", None, float(ys.min()), 14), ("yaw", None, yaw, 9), ("spine_02", SIDE, 0, 5), ("spine_02", UP, 0, 8), ("longer", None, 1.12, .1)]
 KNOBS += [("clavicle_l", AHEAD, 25, 12), ("upperarm_l", AHEAD, 88, 18), ("upperarm_l", SIDE, 0, 16), ("lowerarm_l", AHEAD, 26, 18), ("lowerarm_l", SIDE, 0, 14), ("hand_l", AHEAD, 14, 12), ("upperarm_l", "own", -40, 20), ("hand_l", "own", -50, 20)] if POSE == "up" else [
+    ("clavicle_l", AHEAD, 0, 6), ("upperarm_l", AHEAD, 0, 10), ("upperarm_l", SIDE, 0, 12), ("lowerarm_l", AHEAD, 0, 12), ("lowerarm_l", SIDE, 0, 12)] if POSE == "rest" else [
     ("clavicle_l", AHEAD, 4, 8), ("upperarm_l", AHEAD, 14, 14), ("upperarm_l", SIDE, 38, 16), ("lowerarm_l", AHEAD, 0, 12), ("lowerarm_l", SIDE, -8, 14), ("upperarm_r", SIDE, 0, 14), ("upperarm_r", AHEAD, 0, 10)]
 
 

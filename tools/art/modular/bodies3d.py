@@ -15,7 +15,8 @@ MODEL, OUT, PICTURES, *FIT = map(Path, sys.argv[sys.argv.index("--") + 1:])
 POSED, FIT = FIT[1:], [f for f in FIT[:1] if str(f) != "-"]
 VIEWS = ["front", "front-right", "right", "back-right", "back", "back-left", "left", "front-left"]
 FITS = {(w, v): np.load(FIT[0] / f"{w}-{v}.npz") for w in ("woman", "man") for v in VIEWS} if FIT else {}
-MOVES = {(w, p, v): np.load(POSED[0] / f"{w}-{p}-{v}.npz") for w in ("woman", "man") for p in ("up", "back") for v in ("front", "back")} if POSED else {}  # his paintings of a raised arm and of one swung back
+MOVES = {(w, p, v): np.load(POSED[0] / f"{w}-{p}-{v}.npz") for w in ("woman", "man") for p in ("rest", "up", "back") for v in ("front", "back") if (POSED[0] / f"{w}-{p}-{v}.npz").exists()} if POSED else {}  # his paintings of a hanging arm (the man), a raised arm and one swung back
+FISTS = np.load(POSED[0] / "hands.npz") if POSED and (POSED[0] / "hands.npz").exists() else {}  # his painted fist and grip (hand_paint.py)
 MOVE_TONE = np.load(POSED[0] / "poses.npz") if POSED else {}
 INFO, DATA = json.loads((MODEL / "bodies.json").read_text()), np.load(MODEL / "bodies.npz")
 U, HERE = INFO["unit"], Path(__file__).resolve().parent
@@ -176,6 +177,18 @@ def skeleton(who, where):
 
 
 # --- which bones move a point, and to which limb it belongs
+def leg_turned(owner, path, rig, s, way):
+    """How far a thigh points forward or out, 0 hanging to 1 level, measured against the pelvis."""
+    d = owner.driver_add(path).driver
+    for name, bone, end, axis in (("ay", f"thigh_{s}", "tail", 1), ("by", f"thigh_{s}", "head", 1), ("ax", f"thigh_{s}", "tail", 0), ("bx", f"thigh_{s}", "head", 0)):
+        v = d.variables.new()
+        v.name = name
+        v.targets[0].id, v.targets[0].data_path = rig, f'pose.bones["{bone}"].{end}[{axis}]'
+    long = (BONES[f"thigh_{s}"][1] - BONES[f"thigh_{s}"][0]).length
+    k = 1 if s == "l" else -1
+    d.expression = f"min(1, max(0, (by - ay) / {long:.4f} * 1.1 - .1))" if way == "ahead" else f"min(1, max(0, (ax - bx) * {k} / {long:.4f} * 1.25 - .25))"
+
+
 def armpit(who, p, s):
     """The bare skin inside an armhole swells towards the raised arm, so that it runs into it without a gap (shoulder-movement.webp)."""
     k = 1 if s == "l" else -1
@@ -203,6 +216,26 @@ def lifted(owner, path, rig, s, low, high, back=False):
         read("a", f"upperarm_{s}", "tail", 2), read("b", f"upperarm_{s}", "head", 2)
         much = f"(a - b) / {long:.4f}"
     d.expression = f"min(1, max(0, ({much} - {low}) / {high - low:.3f}))"
+
+
+LONGER = 10  # points the hem of a lifted leg moves along the thigh
+
+
+def shorts_give(p, s, way, cloth):
+    """What the cloth of a leg does while the leg turns forward ("ahead") or out ("aside"): the part above the hip goes in under the shirt. The hem of a lifted leg
+    reaches further along the thigh, to the front of the belly as in lifted-leg.webp. The skin under it goes in as well, or it would come through."""
+    k = 1 if s == "l" else -1
+    hip = np.array(at("thigh", s))
+    q = p - hip
+    if way == "ahead":  # the front above the hip turns up and back: it goes in; the seat behind stays full
+        top = smooth(.055, -.02, -q[:, 2]) * smooth(-.02, .08, -q[:, 1])
+        low = smooth(0, .05, -q[:, 2])
+        in_ = low if cloth else 1 - smooth(.066, .088, -q[:, 2])  # the skin also above the hip
+        move = np.stack([-k * .034 * top * (q[:, 0] * k > 0) - (0 if cloth else k * 10 * U * in_ * smooth(-.01, .03, q[:, 0] * k)), .02 * top + 6 * U * in_ * smooth(-.02, .06, -q[:, 1]), -LONGER * U * low * cloth], 1)
+    else:  # the outer side above the hip turns up and in
+        top = smooth(-.02, .06, q[:, 0] * k) * smooth(-.05, .02, q[:, 2])
+        move = np.stack([-k * .03 * top, 0 * top, -.012 * top], 1)
+    return p + move
 
 
 def weights(who, part, p, t):
@@ -241,14 +274,11 @@ def weights(who, part, p, t):
             for n in ("spine_02", "spine_03", "neck_01"):
                 W[f"clavicle_{s_}"] = W.get(f"clavicle_{s_}", 0) + W[n] * k
                 W[n] = W[n] * (1 - k)
-        side = smooth(-.03, .03, p[:, 0])  # the seat goes a little with the thighs
-        k = (1 - smooth(at("thigh", "l").z - .03, at("thigh", "l").z + .09, p[:, 2])) * .3 * W["pelvis"]
-        W["thigh_l"], W["thigh_r"], W["pelvis"] = k * side, k * (1 - side), W["pelvis"] - k
         return W, {"Limb: torso": one}
     side = "left" if s == "l" else "right"
     if kind in ("leg", "foot", "shorts"):
         th, kn, an, ball = line("thigh", "knee", "ankle", "ball")
-        hip, knee, ankle = smooth(-.075, .055, th[2] - p[:, 2]), one * 0, one * 0
+        hip, knee, ankle = one, one * 0, one * 0  # like the shoulder: thigh and leg of the shorts turn whole about the hip, inside a pelvis of their own, so nothing folds
         if kind != "shorts":
             knee, ankle = smooth(-.065, .065, past(th, kn, an)), smooth(-.03, .035, an[2] - p[:, 2])
         W["pelvis"], W[f"thigh_{s}"], W[f"calf_{s}"] = 1 - hip, hip * (1 - knee), hip * knee * (1 - ankle)
@@ -326,9 +356,29 @@ def blend(N, L, a, b, much):
     return mix.outputs[2]
 
 
+def painted_hand(N, L, last, who, rig, side):
+    """His painted fist or grip over the open hand, while the hand is in that pose; from the back, the thumb side and the palm, the best seen on top."""
+    for pose, number in (("fist", 2), ("grip", 3)) if FISTS else ():
+        on = N.new("ShaderNodeValue")
+        driver(on.outputs[0], "default_value", rig, f"{'Right' if side == 'r' else 'Left'} hand", f"max(0, 1 - abs(v - {number}) * 4)")
+        for view in ("back", "thumb", "palm"):
+            look, cut, tex, tint, much = (N.new(f"ShaderNode{k}") for k in ("Attribute", "SeparateXYZ", "TexImage", "Mix", "Math"))
+            key = f"hand {who} {pose} {view}"
+            if key not in PICTURE:
+                PICTURE[key] = bpy.data.images.load(str((POSED[0] / "hands" / f"{who}-{pose}-{view}.png").resolve()))
+                PICTURE[key].pack()
+            look.attribute_name, tex.image, tex.extension, much.operation = f"{pose} {view}", PICTURE[key], "EXTEND", "MULTIPLY"
+            tint.data_type, tint.blend_type, tint.inputs[0].default_value = "RGBA", "MULTIPLY", 1
+            tint.inputs[7].default_value = (*(linear(a) / linear(b) for a, b in zip(INFO["tone"][who], FISTS[f"{who}|{pose}|{view}|tone"])), 1)
+            L.new(look.outputs["Vector"], cut.inputs[0]), L.new(look.outputs["Vector"], tex.inputs[0]), L.new(tex.outputs["Color"], tint.inputs[6])
+            L.new(cut.outputs[2], much.inputs[0]), L.new(on.outputs[0], much.inputs[1])
+            last = blend(N, L, last, tint.outputs[2], much.outputs[0])
+    return last
+
+
 def painted_move(N, L, last, who, rig, sides):
     """His painting of the moved shoulder over the plain skin: front or back view, whichever a point looks at; only while that arm is raised or swung back."""
-    for move in ("up", "back") if MOVES else ():
+    for move in [m for m in ("rest", "up", "back") if (who, m, "front") in MOVES]:  # the man's muscles always, the others over them
         colours, much = [], []
         for view in ("front", "back"):
             look, cut, tex, tint = (N.new(f"ShaderNode{k}") for k in ("Attribute", "SeparateXYZ", "TexImage", "Mix"))
@@ -354,7 +404,9 @@ def painted_move(N, L, last, who, rig, sides):
         values = []
         for s in sides:
             v = N.new("ShaderNodeValue")
-            lifted(v.outputs[0], "default_value", rig, s, *((.12, .22) if move == "up" else (.30, .38)), back=move == "back")
+            v.outputs[0].default_value = 1
+            if move != "rest":
+                lifted(v.outputs[0], "default_value", rig, s, *((.12, .22) if move == "up" else (.30, .38)), back=move == "back")
             values.append(v.outputs[0])
         if len(sides) == 2:  # the trunk: which of the two arms a point belongs to
             side, pick = N.new("ShaderNodeAttribute"), N.new("ShaderNodeMix")
@@ -368,7 +420,7 @@ def painted_move(N, L, last, who, rig, sides):
 
 def material(who, kind, rig, part=""):
     """His front, side and back view on one skin; the vertex colour says which of them a point looks at."""
-    key = f"{who} {part if kind == 'arm' else kind} on {rig.name}"
+    key = f"{who} {part if kind in ("arm", "hand") else kind} on {rig.name}"
     if key in MATERIAL:
         return MATERIAL[key]
     m = MATERIAL[key] = bpy.data.materials.new(key)
@@ -429,6 +481,7 @@ def material(who, kind, rig, part=""):
         tone = N.new("ShaderNodeRGB")
         tone.outputs[0].default_value = (*map(linear, INFO["tone"][who]), 1)
         last = blend(N, L, last, tone.outputs[0], parts.outputs[2])
+        last = painted_hand(N, L, last, who, rig, part[-1])
     for i, view in enumerate(VIEWS if FITS else [], 1):  # in the directions he drew, his drawing itself where it shows the skin
         look, xyz, tex, on, much, mix = (N.new(f"ShaderNode{k}") for k in ("Attribute", "SeparateXYZ", "TexImage", "Value", "Math", "Mix"))
         look.attribute_name, tex.image, tex.extension, much.operation, mix.data_type = f"look {view}", drawing(who, view), "EXTEND", "MULTIPLY", "RGBA"
@@ -492,7 +545,15 @@ def flesh(rig, wearer, who, part, where):
     touch = me.attributes.new("touch", "FLOAT_COLOR", "POINT")
     touch.data.foreach_set("color", np.stack([get(who, part, "line"), get(who, part, "warm"), get(who, part, "plain"), 0 * p[:, 0] + 1], 1).astype(np.float32).ravel())
     for view in VIEWS if FITS else []:
-        me.attributes.new(f"look {view}", "FLOAT_COLOR", "POINT").data.foreach_set("color", FITS[who, view][f"{who}|{view}|{who} {part}|look"].astype(np.float32).ravel())
+        look = FITS[who, view][f"{who}|{view}|{who} {part}|look"].astype(np.float32)
+        if part.startswith("shorts"):  # his hem lies a little higher in some directions: no second line under it
+            hem = get(who, part, "t") > .9
+            look[hem, 3], look[hem, 2] = 1, np.clip(look[hem, 2] * 3, 0, 1)
+        me.attributes.new(f"look {view}", "FLOAT_COLOR", "POINT").data.foreach_set("color", look.ravel())
+    if FISTS and part.startswith("hand"):
+        for pose in ("fist", "grip"):
+            for view in ("back", "thumb", "palm"):
+                me.attributes.new(f"{pose} {view}", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", FISTS[f"{who}|{pose}|{view}"].ravel())
     if MOVES and part.startswith(("torso", "arm")):  # where each point lies in his paintings of the moved shoulder; the right side mirrors the left
         twin = np.arange(len(p))
         if part == "torso":
@@ -503,7 +564,7 @@ def flesh(rig, wearer, who, part, where):
         for (w_, move, view), got in MOVES.items():
             if w_ == who:
                 q = got["torso" if part == "torso" else "arm_l"][twin].copy()
-                q[:, 2] = np.clip((q[:, 2] - .5) / .42, 0, 1) * (1 if part == "torso" else 1 - smooth(*((.36, .50) if move == "up" else (.62, .84)), get(who, part, "t")))  # a raised forearm twists, there his lines would slide; and not where he saw the skin only from the side: it would be stretched
+                q[:, 2] = np.clip((q[:, 2] - .5) / .42, 0, 1) * (1 if part == "torso" else 1 - smooth(*{"up": (.36, .50), "back": (.62, .84), "rest": (.50, .62)}[move], get(who, part, "t")))  # a raised forearm twists, there his lines would slide; and not where he saw the skin only from the side: it would be stretched
                 me.attributes.new(f"{move} {view}", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", q.astype(np.float32).ravel())
     if part == "torso":
         me.attributes.new("cloth", "FLOAT", "POINT").data.foreach_set("value", (.5 + get(who, part, "cloth") / 16).astype(np.float32))
@@ -542,6 +603,13 @@ def flesh(rig, wearer, who, part, where):
             key = o.shape_key_add(name=f"armpit {s_}")
             key.data.foreach_set("co", armpit(who, p, s_).astype(np.float32).ravel())
             lifted(key, "value", rig, s_, -.55, .35)
+    if part.startswith(("shorts", "leg")):
+        if not o.data.shape_keys:
+            o.shape_key_add(name="own")
+        for way in ("ahead", "aside"):
+            key = o.shape_key_add(name=f"leg {way}")
+            key.data.foreach_set("co", shorts_give(p, part[-1], way, part.startswith("shorts")).astype(np.float32).ravel())
+            leg_turned(key, "value", rig, part[-1], way)
     if FITS:  # the small correction for each direction he drew
         if not o.data.shape_keys:
             o.shape_key_add(name="own")
@@ -569,7 +637,7 @@ def flesh(rig, wearer, who, part, where):
                 if part.startswith("hand"):
                     driver(thin, path, rig, "View", "v == 0")
                     continue
-                lifted(thin, path, rig, part[-1], -.1, 0)
+                lifted(thin, path, rig, part[-1], -.5, -.4)  # from half-way up
                 d = thin.id_data.animation_data.drivers.find(f'modifiers["{name}"].{path}').driver
                 v = d.variables.new()
                 v.name = "v"

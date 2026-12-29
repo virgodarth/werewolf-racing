@@ -19,8 +19,10 @@ for o in s.objects:
 rig.animation_data.action = None
 rig["View"] = 0
 rig.location = (0, 0, 0)
-for move in ("up", "back"):
+for move in ("up", "back", "rest"):
     for view in ("front", "back"):
+        if not (Path(FOLDER) / f"{WHO}-{move}-{view}.npz").exists():
+            continue
         got = np.load(Path(FOLDER) / f"{WHO}-{move}-{view}.npz")
         x, turns = got["knobs"], {}
         for b in rig.pose.bones:

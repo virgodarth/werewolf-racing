@@ -1,4 +1,4 @@
-"""Virgo's outlines from the turnaround sheet, one clean mask per body and direction, for fit3d.py and the audit. Usage: python outlines.py SHEET OUT.npz"""
+"""Virgo's outlines from the turnaround sheet, one clean mask per body and direction, for fit3d.py and the audit. Usage: python outlines.py SHEET OUT.npz [LARGE_FOLDER of large.py [PREVIEW.png]]"""
 import os
 import sys
 
@@ -32,7 +32,22 @@ TOP = {"woman": (153, 381.5), "man": (649, 386)}
 SPAN = {"front": (97, 287), "front-right": (299, 482), "right": (501, 623), "back-right": (663, 815), "back": (834, 1020), "back-left": (1038, 1190), "left": (1228, 1350), "front-left": (1364, 1549)}
 
 
-def masks(sheet, pictures=None):
+def blue(im):
+    """The woman's eyes: grey in his front-left view, blue in all others. Virgo wants them blue (2026-12-27): his grey takes the blue of his front view."""
+    a = np.asarray(im).astype(float)
+    y, x = np.mgrid[:a.shape[0], :a.shape[1]] / K
+    light, tint = a.max(-1), a.max(-1) - a.min(-1)
+    eye = (y > 70) & (y < 102) & (tint < 42) & (light > 45) & (light < 215) & (np.abs(a[..., 0] - a[..., 1]) < 26)
+    air = P.label(np.pad(a.min(-1) > 225, 1, constant_values=True))[0]
+    air = (air == air[0, 0])[1:-1, 1:-1]  # not at the edge of the head
+    eye &= ~(np.asarray(Image.fromarray((air * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(25))) > 0)
+    eye = np.asarray(Image.fromarray((eye * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1.2))) / 255.0
+    ramp = np.array([(40, 30, 74), (72, 62, 160), (78, 120, 222), (120, 196, 248), (232, 246, 255)], float)  # dark to light, from his front view
+    new = np.stack([np.interp(light, (40, 90, 135, 180, 225), ramp[:, i]) for i in range(3)], -1)
+    return Image.fromarray((a * (1 - eye[..., None]) + new * eye[..., None]).clip(0, 255).astype(np.uint8))
+
+
+def masks(sheet, pictures=None, large=None):
     got = {}
     for who, (top, tall) in TOP.items():
         f = tall / 381.5
@@ -59,6 +74,12 @@ def masks(sheet, pictures=None):
                 if spot.sum() > 60 and a[spot].min(-1).mean() > 225 and (a[spot].max(-1) - a[spot].min(-1)).mean() < 22:
                     inside &= ~((np.asarray(Image.fromarray((spot * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0) & paper)
             got[f"{who}|{name}"] = inside
+            if pictures and large and os.path.exists(f"{large}/{who}-{name}.png"):  # his large painting in this shape: sharper
+                im = Image.open(f"{large}/{who}-{name}.png").convert("RGB").resize(im.size, Image.Resampling.LANCZOS)
+                a = np.asarray(im).astype(int)
+            elif pictures and who == "woman" and name == "front-left":
+                im = blue(im)
+                a = np.asarray(im).astype(int)
             if pictures:  # his colours, without the line round the body: the 3D body draws that itself
                 core = np.asarray(Image.fromarray((inside * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(2 * round(2.3 * K) + 1))) > 0
                 hand = np.zeros_like(core)
@@ -73,11 +94,11 @@ def masks(sheet, pictures=None):
 if __name__ == "__main__":
     folder = sys.argv[2].rsplit("/", 1)[0] + "/views"
     os.makedirs(folder, exist_ok=True)
-    got = masks(Image.open(sys.argv[1]).convert("RGB"), folder)
+    got = masks(Image.open(sys.argv[1]).convert("RGB"), folder, sys.argv[3] if len(sys.argv) > 3 else None)
     np.savez_compressed(sys.argv[2], **got)
     print(len(got), "outlines", {k: round(v.mean(), 3) for k, v in got.items()})
-    if len(sys.argv) > 3:
+    if len(sys.argv) > 4:
         page = Image.new("L", (8 * W * 2, 2 * H * 2))
         for i, m in enumerate(got.values()):
             page.paste(Image.fromarray((m * 255).astype(np.uint8)).resize((W * 2, H * 2)), ((i % 8) * W * 2, i // 8 * H * 2))
-        page.save(sys.argv[3])
+        page.save(sys.argv[4])

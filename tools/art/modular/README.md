@@ -81,10 +81,11 @@ A woman and a man without equipment, measured from Virgo's turnaround sheet, on 
 
 | Step | File | What it does |
 |---|---|---|
-| 1 | `outlines.py SHEET OUT.npz` | his outline and his colours for each of the 8 directions |
-| 2 | `model3d.py SHEET HAND_SHEET MODEL` | the bodies from his front, side and back view; `shape3d.py` sculpts foot and head, `hand3d.py` the hand, its poses and his painted hand on the skin |
+| 0 | `large.py SHEET LARGE_SHEET LARGE` | his large front, side and back figures brought into the shape of the turnaround: the proportions of the turnaround, the finer painting of base-body-large.webp |
+| 1 | `outlines.py SHEET OUT.npz LARGE` | his outline and his colours for each of the 8 directions; the woman's eyes blue in all of them. `views` lands beside OUT.npz: copy it to `FIT/views` |
+| 2 | `model3d.py SHEET HAND_SHEET MODEL LARGE` | the bodies from his front, side and back view; `shape3d.py` sculpts foot and head, `hand3d.py` the hand, its poses and his painted hand on the skin |
 | 3 | `bodies3d.py -- MODEL BASE.blend PICTURES` (Blender) | standard skeleton, weights, 14 limbs to exchange |
-| 4 | `fit3d.py -- OUT.npz FIT/WHO-VIEW.npz WHO VIEW` (Blender, once per body and direction, about 35 s each) | the stance he drew and a small smooth correction |
+| 4 | `fit3d.py -- OUT.npz FIT/WHO-VIEW.npz WHO VIEW` (Blender, once per body and direction, about 50 s each) | the stance he drew and a small smooth correction |
 | 5 | `bodies3d.py -- MODEL FINAL.blend PICTURES FIT` (Blender) | the same again with the corrections; `FIT/views` holds the colours of step 1 |
 | 6 | `audit3d_shots.py -- SHOTS` (Blender), then `audit3d.py SHEET OUT.npz SHOTS AUDIT` | the audit |
 
@@ -95,6 +96,10 @@ A woman and a man without equipment, measured from Virgo's turnaround sheet, on 
 - Lines are his: neckline, armholes and shirt hem are read off his drawing (`NECKLINE`, `ARMHOLE`, `HEM`), palm creases, nails, collar bones and folds are his own pixels. Nothing is drawn anew and nothing is blurred. No drawing shows the back edge of the armhole behind the arm and the sides of the fingers: there it is a plain guess, marked in the code.
 - The shoulder is a ball in the armhole: the arm turns whole. When an arm goes up, turn `clavicle` by about a third of it (`shoulder_shots.py` shows the ends of the movement).
 - Raised or swung-back arm (shoulder-movement.webp): `pose_sheet.py SHEET POSES` cuts his arms out, `pose3d.py -- POSES POSES/WHO-MOVE-SIDE.npz WHO MOVE SIDE` (Blender, MOVE up or back, SIDE front or back, about 25 s) finds his pose and lays his painting on the skin, `bodies3d.py -- MODEL OUT PICTURES FIT POSES` puts it in the material. It appears by itself when the bone `upperarm` is lifted above level or swung back; the armpit swells with it (shape keys "armpit r", "armpit l"). `pose_shots.py` and `pose_check.py` show his eight pictures beside the 3D; copy its .json to AUDIT/shoulders.json.
+- The man's muscles: the move "rest" (SIDE front or back, man only) is his hanging arm of the same sheet and always on, under the other moves.
+- Painted fist and grip (fist-and-grip.webp, hand-pack.webp): `hand_shots.py` on a body without paintings, then `hand_paint.py FIST_AND_GRIP HAND_SHEET HAND_SHOTS POSES/hands`. In the palm view every finger takes his drawing of the same finger (`FINGERS`).
+- The leg of the shorts turns whole with the thigh inside a closed pelvis. Two shape keys, "leg ahead" and "leg aside", follow the thigh by themselves: cloth above the hip goes in, the hem of a lifted leg reaches 10 px further along the thigh.
+- To look at: `leg_shots.py -- OUT` (leg forward, out, back), `arm_shots.py -- OUT WHO` (the arm from hanging to raised in seven steps, to see that no painting jumps).
 - "Right hand" and "Left hand" on the skeleton: 0 relaxed, 1 open, 2 fist, 3 round a handle, 4 pointing. In pose 3 every finger bone touches a handle of 6 px at `socket_weapon_grip` (`python hand3d.py` checks it).
 - `hand_shots.py` (Blender) and `hand_check.py HAND_SHEET OUT.png PICTURES` compare the hands with his hand sheet; copy OUT.json to AUDIT/hands.json to have it in the audit.
 - Look at every picture as well as at the audit. On 2026-12-27 a correction reached 99 % outline while the skin was torn.
