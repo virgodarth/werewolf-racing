@@ -18,7 +18,9 @@ for who in ("woman", "man"):
     r.animation_data.action = None
     r["View"] = 0
     r.rotation_euler, r.location = (0, 0, 0), (3 if who == "woman" else -3, 0, 0)
-    s.objects["man_base" if who == "woman" else "woman_base"].location.y = 6  # out of the side views
+    other = s.objects["man_base" if who == "woman" else "woman_base"]
+    other.animation_data.action = None  # its frames would bring it back
+    other.location.y = 6  # out of the side views
     for pose, turns in POSES.items():
         for b in r.pose.bones:
             b.matrix_basis.identity()

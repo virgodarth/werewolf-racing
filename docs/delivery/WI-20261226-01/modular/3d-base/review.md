@@ -41,7 +41,7 @@ By a reviewer that only saw the pictures. Verdict: standing still, a close match
 | # | Finding | Weight | State |
 |---|---|---|---|
 | 1 | Shorts leg with the lifted thigh sits too low, a point at 45 degrees | must fix | open. At 90 degrees the sleeve is square as in lifted-leg.webp, but his lifted thigh starts higher at the hip than our joint. To solve as movement: the thigh rises while it lifts |
-| 2 | Side views: second body in the picture | must fix | fault of the test picture, corrected. Streaked shading at the woman's side is real and open |
+| 2 | Side views: second body in the picture | must fix | fault of the test picture: the man stood in front of the woman. Corrected and looked at, her side view is clean |
 | 3 | Raised arm: notch and skin flap where the arm meets the ribs | must fix | open |
 | 4 | Man's arm: hard-edged biceps, blotches behind, shading ends above the elbow | must fix | open. The forearm has no painted muscles in the 3D body |
 | 5 | Swung-back armpit: torn patch (man), black spikes (both), strap broken at the shoulder top | must fix | open. A softer edge was tried: no gain, and it cut the biceps, so it was taken out |
