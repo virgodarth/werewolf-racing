@@ -1,0 +1,960 @@
+{
+  "grid": 64,
+  "origin": [
+    0,
+    0
+  ],
+  "drawOrder": [
+    "back",
+    "base",
+    "outfit",
+    "waist",
+    "neck",
+    "head",
+    "face",
+    "wrist",
+    "hand",
+    "pet"
+  ],
+  "styles": {
+    "classic": "Classic",
+    "blossom": "Blossom",
+    "jade": "Jade"
+  },
+  "components": [
+    {
+      "id": "fan",
+      "slot": "back",
+      "label": "Pleated fan",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/fan.svg",
+      "files": {
+        "classic": "parts/fan.svg",
+        "blossom": "parts/fan-blossom.svg",
+        "jade": "parts/fan-jade.svg"
+      }
+    },
+    {
+      "id": "silk",
+      "slot": "back",
+      "label": "Flying silk",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/silk.svg",
+      "files": {
+        "classic": "parts/silk.svg",
+        "blossom": "parts/silk-blossom.svg",
+        "jade": "parts/silk-jade.svg"
+      }
+    },
+    {
+      "id": "court",
+      "slot": "waist",
+      "label": "Wave brocade",
+      "scope": "study",
+      "excludes": [],
+      "parent": "hips",
+      "file": "parts/court.svg",
+      "files": {
+        "classic": "parts/court.svg",
+        "blossom": "parts/court-blossom.svg",
+        "jade": "parts/court-jade.svg"
+      }
+    },
+    {
+      "id": "split",
+      "slot": "waist",
+      "label": "Short split tails",
+      "scope": "study",
+      "excludes": [],
+      "parent": "hips",
+      "file": "parts/split.svg",
+      "files": {
+        "classic": "parts/split.svg",
+        "blossom": "parts/split-blossom.svg",
+        "jade": "parts/split-jade.svg"
+      }
+    },
+    {
+      "id": "folk",
+      "slot": "waist",
+      "label": "Four-panel ties",
+      "scope": "study",
+      "excludes": [],
+      "parent": "hips",
+      "file": "parts/folk.svg",
+      "files": {
+        "classic": "parts/folk.svg",
+        "blossom": "parts/folk-blossom.svg",
+        "jade": "parts/folk-jade.svg"
+      }
+    },
+    {
+      "id": "knot",
+      "slot": "waist",
+      "label": "Endless knot",
+      "scope": "study",
+      "excludes": [],
+      "parent": "hips",
+      "file": "parts/knot.svg",
+      "files": {
+        "classic": "parts/knot.svg",
+        "blossom": "parts/knot-blossom.svg",
+        "jade": "parts/knot-jade.svg"
+      }
+    },
+    {
+      "id": "square",
+      "slot": "neck",
+      "label": "Nhật Bình edging",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/square.svg",
+      "files": {
+        "classic": "parts/square.svg",
+        "blossom": "parts/square-blossom.svg",
+        "jade": "parts/square-jade.svg"
+      }
+    },
+    {
+      "id": "fur",
+      "slot": "neck",
+      "label": "Faux-fur trim",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/fur.svg",
+      "files": {
+        "classic": "parts/fur.svg",
+        "blossom": "parts/fur-blossom.svg",
+        "jade": "parts/fur-jade.svg"
+      }
+    },
+    {
+      "id": "jade",
+      "slot": "neck",
+      "label": "Jade pendant",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/jade.svg",
+      "files": {
+        "classic": "parts/jade.svg",
+        "blossom": "parts/jade-blossom.svg",
+        "jade": "parts/jade-jade.svg"
+      }
+    },
+    {
+      "id": "guard",
+      "slot": "neck",
+      "label": "Lân pauldrons",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/guard.svg",
+      "files": {
+        "classic": "parts/guard.svg",
+        "blossom": "parts/guard-blossom.svg",
+        "jade": "parts/guard-jade.svg"
+      }
+    },
+    {
+      "id": "scarlet",
+      "slot": "neck",
+      "label": "Red áo dài collar",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/scarlet.svg",
+      "files": {
+        "classic": "parts/scarlet.svg",
+        "blossom": "parts/scarlet-blossom.svg",
+        "jade": "parts/scarlet-jade.svg"
+      }
+    },
+    {
+      "id": "man",
+      "slot": "head",
+      "label": "Jade mấn",
+      "scope": "study",
+      "excludes": [],
+      "parent": "head",
+      "file": "parts/man.svg",
+      "files": {
+        "classic": "parts/man.svg",
+        "blossom": "parts/man-blossom.svg",
+        "jade": "parts/man-jade.svg"
+      }
+    },
+    {
+      "id": "turban",
+      "slot": "head",
+      "label": "Khăn xếp",
+      "scope": "study",
+      "excludes": [],
+      "parent": "head",
+      "file": "parts/turban.svg",
+      "files": {
+        "classic": "parts/turban.svg",
+        "blossom": "parts/turban-blossom.svg",
+        "jade": "parts/turban-jade.svg"
+      }
+    },
+    {
+      "id": "hat",
+      "slot": "head",
+      "label": "Nón quai thao",
+      "scope": "study",
+      "excludes": [],
+      "parent": "head",
+      "file": "parts/hat.svg",
+      "files": {
+        "classic": "parts/hat.svg",
+        "blossom": "parts/hat-blossom.svg",
+        "jade": "parts/hat-jade.svg"
+      }
+    },
+    {
+      "id": "hood",
+      "slot": "head",
+      "label": "Mini lân hood",
+      "scope": "study",
+      "excludes": [
+        "face"
+      ],
+      "parent": "head",
+      "file": "parts/hood.svg",
+      "files": {
+        "classic": "parts/hood.svg",
+        "blossom": "parts/hood-blossom.svg",
+        "jade": "parts/hood-jade.svg"
+      }
+    },
+    {
+      "id": "pin",
+      "slot": "head",
+      "label": "Peach hairpin",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "head",
+      "file": "parts/pin.svg",
+      "files": {
+        "classic": "parts/pin.svg",
+        "blossom": "parts/pin-blossom.svg",
+        "jade": "parts/pin-jade.svg"
+      }
+    },
+    {
+      "id": "shades",
+      "slot": "face",
+      "label": "Round glasses",
+      "scope": "study",
+      "excludes": [],
+      "parent": "head",
+      "file": "parts/shades.svg",
+      "files": {
+        "classic": "parts/shades.svg",
+        "blossom": "parts/shades-blossom.svg",
+        "jade": "parts/shades-jade.svg"
+      }
+    },
+    {
+      "id": "beads",
+      "slot": "wrist",
+      "label": "Agarwood beads",
+      "scope": "study",
+      "excludes": [],
+      "parent": "fore_f",
+      "file": "parts/beads.svg",
+      "files": {
+        "classic": "parts/beads.svg",
+        "blossom": "parts/beads-blossom.svg",
+        "jade": "parts/beads-jade.svg"
+      }
+    },
+    {
+      "id": "mai",
+      "slot": "hand",
+      "label": "Hoa mai",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "fore_f",
+      "file": "parts/mai.svg",
+      "files": {
+        "classic": "parts/mai.svg",
+        "blossom": "parts/mai-blossom.svg",
+        "jade": "parts/mai-jade.svg"
+      }
+    },
+    {
+      "id": "hd-daobranch",
+      "slot": "hand",
+      "label": "Hoa đào",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "fore_f",
+      "file": "parts/hd-daobranch.svg",
+      "files": {
+        "classic": "parts/hd-daobranch.svg",
+        "blossom": "parts/hd-daobranch-blossom.svg",
+        "jade": "parts/hd-daobranch-jade.svg"
+      }
+    },
+    {
+      "id": "chung",
+      "slot": "hand",
+      "label": "Bánh chưng",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "fore_f",
+      "file": "parts/chung.svg",
+      "files": {
+        "classic": "parts/chung.svg",
+        "blossom": "parts/chung-blossom.svg",
+        "jade": "parts/chung-jade.svg"
+      }
+    },
+    {
+      "id": "hd-banhtet",
+      "slot": "hand",
+      "label": "Bánh tét",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "fore_f",
+      "file": "parts/hd-banhtet.svg",
+      "files": {
+        "classic": "parts/hd-banhtet.svg",
+        "blossom": "parts/hd-banhtet-blossom.svg",
+        "jade": "parts/hd-banhtet-jade.svg"
+      }
+    },
+    {
+      "id": "lixi",
+      "slot": "hand",
+      "label": "Lì xì",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "fore_f",
+      "file": "parts/lixi.svg",
+      "files": {
+        "classic": "parts/lixi.svg",
+        "blossom": "parts/lixi-blossom.svg",
+        "jade": "parts/lixi-jade.svg"
+      }
+    },
+    {
+      "id": "lantern",
+      "slot": "pet",
+      "label": "Lantern spirit",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/lantern.svg",
+      "files": {
+        "classic": "parts/lantern.svg",
+        "blossom": "parts/lantern-blossom.svg",
+        "jade": "parts/lantern-jade.svg"
+      }
+    },
+    {
+      "id": "lan",
+      "slot": "pet",
+      "label": "Little lân",
+      "scope": "kit",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/lan.svg",
+      "files": {
+        "classic": "parts/lan.svg",
+        "blossom": "parts/lan-blossom.svg",
+        "jade": "parts/lan-jade.svg"
+      }
+    },
+    {
+      "id": "nhat-binh",
+      "slot": "outfit",
+      "label": "Áo Nhật Bình",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/nhat-binh.svg",
+      "files": {
+        "classic": "parts/nhat-binh.svg",
+        "blossom": "parts/nhat-binh-blossom.svg",
+        "jade": "parts/nhat-binh-jade.svg"
+      }
+    },
+    {
+      "id": "ao-tac",
+      "slot": "outfit",
+      "label": "Áo Tấc",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/ao-tac.svg",
+      "files": {
+        "classic": "parts/ao-tac.svg",
+        "blossom": "parts/ao-tac-blossom.svg",
+        "jade": "parts/ao-tac-jade.svg"
+      }
+    },
+    {
+      "id": "wide-leg",
+      "slot": "outfit",
+      "label": "Wide-leg áo dài",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/wide-leg.svg",
+      "files": {
+        "classic": "parts/wide-leg.svg",
+        "blossom": "parts/wide-leg-blossom.svg",
+        "jade": "parts/wide-leg-jade.svg"
+      }
+    },
+    {
+      "id": "pleats",
+      "slot": "outfit",
+      "label": "Pleated áo dài",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/pleats.svg",
+      "files": {
+        "classic": "parts/pleats.svg",
+        "blossom": "parts/pleats-blossom.svg",
+        "jade": "parts/pleats-jade.svg"
+      }
+    },
+    {
+      "id": "tu-than",
+      "slot": "outfit",
+      "label": "Áo tứ thân",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/tu-than.svg",
+      "files": {
+        "classic": "parts/tu-than.svg",
+        "blossom": "parts/tu-than-blossom.svg",
+        "jade": "parts/tu-than-jade.svg"
+      }
+    },
+    {
+      "id": "ao-the",
+      "slot": "outfit",
+      "label": "Áo the",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/ao-the.svg",
+      "files": {
+        "classic": "parts/ao-the.svg",
+        "blossom": "parts/ao-the-blossom.svg",
+        "jade": "parts/ao-the-jade.svg"
+      }
+    },
+    {
+      "id": "lion-mail",
+      "slot": "outfit",
+      "label": "Lion plate",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/lion-mail.svg",
+      "files": {
+        "classic": "parts/lion-mail.svg",
+        "blossom": "parts/lion-mail-blossom.svg",
+        "jade": "parts/lion-mail-jade.svg"
+      }
+    },
+    {
+      "id": "lion-scout",
+      "slot": "outfit",
+      "label": "Lion scout",
+      "scope": "study",
+      "excludes": [],
+      "parent": "torso",
+      "file": "parts/lion-scout.svg",
+      "files": {
+        "classic": "parts/lion-scout.svg",
+        "blossom": "parts/lion-scout-blossom.svg",
+        "jade": "parts/lion-scout-jade.svg"
+      }
+    },
+    {
+      "id": "rat",
+      "slot": "pet",
+      "label": "Rat",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/rat.svg",
+      "files": {
+        "classic": "parts/rat.svg",
+        "blossom": "parts/rat-blossom.svg",
+        "jade": "parts/rat-jade.svg"
+      }
+    },
+    {
+      "id": "buffalo",
+      "slot": "pet",
+      "label": "Water buffalo",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/buffalo.svg",
+      "files": {
+        "classic": "parts/buffalo.svg",
+        "blossom": "parts/buffalo-blossom.svg",
+        "jade": "parts/buffalo-jade.svg"
+      }
+    },
+    {
+      "id": "tiger",
+      "slot": "pet",
+      "label": "Tiger",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/tiger.svg",
+      "files": {
+        "classic": "parts/tiger.svg",
+        "blossom": "parts/tiger-blossom.svg",
+        "jade": "parts/tiger-jade.svg"
+      }
+    },
+    {
+      "id": "cat",
+      "slot": "pet",
+      "label": "Cat",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/cat.svg",
+      "files": {
+        "classic": "parts/cat.svg",
+        "blossom": "parts/cat-blossom.svg",
+        "jade": "parts/cat-jade.svg"
+      }
+    },
+    {
+      "id": "dragon",
+      "slot": "pet",
+      "label": "Dragon",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/dragon.svg",
+      "files": {
+        "classic": "parts/dragon.svg",
+        "blossom": "parts/dragon-blossom.svg",
+        "jade": "parts/dragon-jade.svg"
+      }
+    },
+    {
+      "id": "snake",
+      "slot": "pet",
+      "label": "Snake",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/snake.svg",
+      "files": {
+        "classic": "parts/snake.svg",
+        "blossom": "parts/snake-blossom.svg",
+        "jade": "parts/snake-jade.svg"
+      }
+    },
+    {
+      "id": "horse",
+      "slot": "pet",
+      "label": "Horse",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/horse.svg",
+      "files": {
+        "classic": "parts/horse.svg",
+        "blossom": "parts/horse-blossom.svg",
+        "jade": "parts/horse-jade.svg"
+      }
+    },
+    {
+      "id": "goat",
+      "slot": "pet",
+      "label": "Fire Goat · 2027",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/goat.svg",
+      "files": {
+        "classic": "parts/goat.svg",
+        "blossom": "parts/goat-blossom.svg",
+        "jade": "parts/goat-jade.svg"
+      }
+    },
+    {
+      "id": "monkey",
+      "slot": "pet",
+      "label": "Monkey",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/monkey.svg",
+      "files": {
+        "classic": "parts/monkey.svg",
+        "blossom": "parts/monkey-blossom.svg",
+        "jade": "parts/monkey-jade.svg"
+      }
+    },
+    {
+      "id": "rooster",
+      "slot": "pet",
+      "label": "Rooster",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/rooster.svg",
+      "files": {
+        "classic": "parts/rooster.svg",
+        "blossom": "parts/rooster-blossom.svg",
+        "jade": "parts/rooster-jade.svg"
+      }
+    },
+    {
+      "id": "dog",
+      "slot": "pet",
+      "label": "Dog",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/dog.svg",
+      "files": {
+        "classic": "parts/dog.svg",
+        "blossom": "parts/dog-blossom.svg",
+        "jade": "parts/dog-jade.svg"
+      }
+    },
+    {
+      "id": "pig",
+      "slot": "pet",
+      "label": "Pig",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/pig.svg",
+      "files": {
+        "classic": "parts/pig.svg",
+        "blossom": "parts/pig-blossom.svg",
+        "jade": "parts/pig-jade.svg"
+      }
+    },
+    {
+      "id": "long",
+      "slot": "pet",
+      "label": "Eastern dragon",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/long.svg",
+      "files": {
+        "classic": "parts/long.svg",
+        "blossom": "parts/long-blossom.svg",
+        "jade": "parts/long-jade.svg"
+      }
+    },
+    {
+      "id": "qilin",
+      "slot": "pet",
+      "label": "Qilin",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/qilin.svg",
+      "files": {
+        "classic": "parts/qilin.svg",
+        "blossom": "parts/qilin-blossom.svg",
+        "jade": "parts/qilin-jade.svg"
+      }
+    },
+    {
+      "id": "carp",
+      "slot": "pet",
+      "label": "Golden carp",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/carp.svg",
+      "files": {
+        "classic": "parts/carp.svg",
+        "blossom": "parts/carp-blossom.svg",
+        "jade": "parts/carp-jade.svg"
+      }
+    },
+    {
+      "id": "toad",
+      "slot": "pet",
+      "label": "Money toad",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/toad.svg",
+      "files": {
+        "classic": "parts/toad.svg",
+        "blossom": "parts/toad-blossom.svg",
+        "jade": "parts/toad-jade.svg"
+      }
+    },
+    {
+      "id": "dawn",
+      "slot": "pet",
+      "label": "Dawn rooster",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/dawn.svg",
+      "files": {
+        "classic": "parts/dawn.svg",
+        "blossom": "parts/dawn-blossom.svg",
+        "jade": "parts/dawn-jade.svg"
+      }
+    },
+    {
+      "id": "fortune",
+      "slot": "pet",
+      "label": "Fortune cat",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/fortune.svg",
+      "files": {
+        "classic": "parts/fortune.svg",
+        "blossom": "parts/fortune-blossom.svg",
+        "jade": "parts/fortune-jade.svg"
+      }
+    },
+    {
+      "id": "prosperity",
+      "slot": "pet",
+      "label": "Prosperity pig",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/prosperity.svg",
+      "files": {
+        "classic": "parts/prosperity.svg",
+        "blossom": "parts/prosperity-blossom.svg",
+        "jade": "parts/prosperity-jade.svg"
+      }
+    },
+    {
+      "id": "saola",
+      "slot": "pet",
+      "label": "Saola",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/saola.svg",
+      "files": {
+        "classic": "parts/saola.svg",
+        "blossom": "parts/saola-blossom.svg",
+        "jade": "parts/saola-jade.svg"
+      }
+    },
+    {
+      "id": "muntjac",
+      "slot": "pet",
+      "label": "Muntjac",
+      "scope": "study",
+      "excludes": [],
+      "parent": "root",
+      "file": "parts/muntjac.svg",
+      "files": {
+        "classic": "parts/muntjac.svg",
+        "blossom": "parts/muntjac-blossom.svg",
+        "jade": "parts/muntjac-jade.svg"
+      }
+    }
+  ],
+  "presets": {
+    "Imperial Spring": [
+      "nhat-binh",
+      "fan",
+      "court",
+      "square",
+      "man",
+      "beads",
+      "lixi"
+    ],
+    "Neo-Áo Dài": [
+      "wide-leg",
+      "split",
+      "fur",
+      "pin",
+      "shades",
+      "hd-daobranch"
+    ],
+    "Folk Festive": [
+      "tu-than",
+      "folk",
+      "jade",
+      "hat",
+      "chung",
+      "lantern"
+    ],
+    "Lion Dance Warrior": [
+      "lion-mail",
+      "silk",
+      "knot",
+      "guard",
+      "hood",
+      "lan"
+    ]
+  },
+  "suites": [
+    [
+      "Imperial Spring",
+      "Ngự Xuân Cung Đình",
+      "nhat-binh",
+      "ao-tac"
+    ],
+    [
+      "Neo-Áo Dài",
+      "Du Xuân Tân Thời",
+      "wide-leg",
+      "pleats"
+    ],
+    [
+      "Folk Festive",
+      "Dân Gian Hội Làng",
+      "tu-than",
+      "ao-the"
+    ],
+    [
+      "Lion Dance Warrior",
+      "Lân Sư Thần Tướng",
+      "lion-mail",
+      "lion-scout"
+    ]
+  ],
+  "guardians": {
+    "Zodiac Guardians": [
+      [
+        "rat",
+        "Rat",
+        "Tý"
+      ],
+      [
+        "buffalo",
+        "Water buffalo",
+        "Sửu"
+      ],
+      [
+        "tiger",
+        "Tiger",
+        "Dần"
+      ],
+      [
+        "cat",
+        "Cat",
+        "Mão"
+      ],
+      [
+        "dragon",
+        "Dragon",
+        "Thìn"
+      ],
+      [
+        "snake",
+        "Snake",
+        "Tỵ"
+      ],
+      [
+        "horse",
+        "Horse",
+        "Ngọ"
+      ],
+      [
+        "goat",
+        "Fire Goat · 2027",
+        "Mùi"
+      ],
+      [
+        "monkey",
+        "Monkey",
+        "Thân"
+      ],
+      [
+        "rooster",
+        "Rooster",
+        "Dậu"
+      ],
+      [
+        "dog",
+        "Dog",
+        "Tuất"
+      ],
+      [
+        "pig",
+        "Pig",
+        "Hợi"
+      ]
+    ],
+    "Auspicious beasts": [
+      [
+        "long",
+        "Eastern dragon",
+        "Long"
+      ],
+      [
+        "qilin",
+        "Qilin",
+        "Kỳ Lân"
+      ],
+      [
+        "carp",
+        "Golden carp",
+        "Cá chép"
+      ],
+      [
+        "toad",
+        "Money toad",
+        "Thiềm thừ"
+      ]
+    ],
+    "Folk companions": [
+      [
+        "dawn",
+        "Dawn rooster",
+        "Gà trống"
+      ],
+      [
+        "fortune",
+        "Fortune cat",
+        "Mèo thần tài"
+      ],
+      [
+        "prosperity",
+        "Prosperity pig",
+        "Lợn Đông Hồ"
+      ]
+    ],
+    "Forest spirits": [
+      [
+        "saola",
+        "Saola",
+        "Sao la"
+      ],
+      [
+        "muntjac",
+        "Muntjac",
+        "Mang rừng"
+      ]
+    ]
+  }
+}

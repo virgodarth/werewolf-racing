@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Glass panels</title>
+<link rel="stylesheet" href="../../../../../node_modules/@fontsource/barlow-condensed/800.css"><link rel="stylesheet" href="../../../../../node_modules/@fontsource/be-vietnam-pro/500.css">
+<style>*{box-sizing:border-box;margin:0}body{background:#120E24;color:#fff;font:500 33px/1.35 "Be Vietnam Pro";padding:48px;width:max-content}img{display:block}h1{font:800 88px/1.05 "Barlow Condensed"}h2{font:800 58px/1.1 "Barlow Condensed";margin:44px 0 12px}h2 i{font-style:normal;color:#FFD9A0;font-size:38px}.mut{color:#C9C3EE}.a{display:grid;grid-template-columns:repeat(3,1100px);gap:16px 26px}.a img{width:1100px}.c{font:800 40px/1.1 "Barlow Condensed"}</style><body><script>
+const S='shots/glass/',im=f=>`<img src="${S+f}.png">`;
+document.body.innerHTML=`<h1>Glass panels over the moving background</h1><p class="mut">The white and dark blue panels become dark glass with white text. Open preview.html to see it move.</p>
+<h2>Light glass <i>calmer, the scene is faint</i></h2><div class="a">${['results-1-A','rules-1-A','cancelled-1-A'].map(im).join('')}</div>
+<h2>Clearer glass <i>recommended: the scene keeps its own colours</i></h2><div class="a">${['results-1-B','rules-1-B','cancelled-1-B'].map(im).join('')}</div>
+<h2>Clearer glass on the other two scenes</h2><div class="a">${['results-2-B','rules-2-B','cancelled-2-B','results-3-B','rules-3-B','cancelled-3-B'].map(im).join('')}</div>
+<h2>The "race stopped" notice <i>light, clearer, clearer on the river</i></h2><div class="a">${['notice-1-A','notice-1-B','notice-3-B'].map(im).join('')}</div>`;</script>

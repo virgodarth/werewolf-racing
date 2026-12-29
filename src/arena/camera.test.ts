@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CameraView, courseK, MAX_SPAN, MIN_SPAN, MIN_SPAN_FINAL, screenX, stretchTightens, viewTarget, type View } from './camera';
+import { atOf, CameraView, courseK, MAX_SPAN, MIN_SPAN, MIN_SPAN_FINAL, screenX, stretchTightens, viewTarget, worldAt, type View } from './camera';
 
 describe('version 5 camera view (AC-FE-11, A-171, A-172, A-160)', () => {
   const AREA = { x0: 0, w: 1280 };
@@ -203,5 +203,24 @@ describe('WI-20261223-03 same speed at every clock (AC-FE-03, FR-240, FR-241, FR
     expect(stretchTightens(true, 1)).toBe(true);
     expect(stretchTightens(true, 1.2)).toBe(true); // min(leaderPos, 1)
     expect(stretchTightens(false, 1.2)).toBe(false);
+  });
+});
+
+describe('where the followed runner stands (WI-20261227-01 AC-FE-01)', () => {
+  const v: View = { center: 0.5, span: 0.1 };
+
+  it('a view without `at` is drawn as before, at 40%', () => {
+    expect(atOf(v)).toBe(0.4);
+    for (const p of [0.45, 0.5, 0.55]) expect(screenX(p, v, 0, 1280)).toBe(1280 * (0.4 + (p - 0.5) / 0.1));
+  });
+
+  it('`at` places the centre; worldAt stays the inverse of screenX', () => {
+    const wide = { ...v, at: 0.65 };
+    expect(screenX(0.5, wide, 0, 1280)).toBeCloseTo(0.65 * 1280, 9);
+    for (const p of [0.45, 0.5, 0.55]) expect(worldAt(screenX(p, wide, 0, 1280), wide, 0, 1280)).toBeCloseTo(p, 12);
+  });
+
+  it('the zoom does not depend on it: viewTarget gives no `at`', () => {
+    expect(viewTarget({ followedPos: 0.5, candidatePositions: [0.5, 0.45], finalStretch: false })).not.toHaveProperty('at');
   });
 });

@@ -17,11 +17,15 @@ const SPAN_TAU_MS = SPAN_EASE_MS / 3;
 const SPAN_SNAP = 0.0005;
 
 export interface View {
-  /** The track position drawn at 40% of the race-area width. */
+  /** The track position drawn at `at` of the race-area width. */
   center: number;
   /** Track share across the race-area width. */
   span: number;
+  /** WI-20261227-01 FR-417: where `center` is drawn, as a share of the race-area width; FOLLOW_AT when absent. */
+  at?: number;
 }
+
+export const atOf = (view: View): number => view.at ?? FOLLOW_AT;
 
 /**
  * WI-20261223-03 FR-240, A-721: the course factor, 180 ÷ clock. The camera's span limits, the blend, the label switch and
@@ -56,12 +60,12 @@ export function viewTarget(input: { followedPos: number; candidatePositions: rea
 
 /** Screen x of a track position: monotone in position, so the span never reorders x. */
 export function screenX(pos: number, view: View, areaX0: number, areaW: number): number {
-  return areaX0 + areaW * (FOLLOW_AT + (pos - view.center) / view.span);
+  return areaX0 + areaW * (atOf(view) + (pos - view.center) / view.span);
 }
 
 /** The track position at screen x: screenX's inverse (RV-FE-S1-06). */
 export function worldAt(x: number, view: View, areaX0: number, areaW: number): number {
-  return view.center + ((x - areaX0) / areaW - FOLLOW_AT) * view.span;
+  return view.center + ((x - areaX0) / areaW - atOf(view)) * view.span;
 }
 
 const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));

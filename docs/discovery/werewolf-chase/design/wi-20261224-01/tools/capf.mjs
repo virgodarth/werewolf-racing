@@ -1,0 +1,14 @@
+import {boot,setup,toLine,go} from './shot.mjs';import fs from 'fs';const O='../cap/final/';fs.mkdirSync(O,{recursive:true});
+const until=(p,f)=>p.evaluate(src=>new Promise(r=>{const f=eval(src);const t=setInterval(()=>{const s=window.__snap;if(s&&f(s)){window.__fz={};clearInterval(t);r();}},8);}),f);
+const {b,p}=await boot(0,{w:+(process.env.W||1280),h:+(process.env.H||720)});const S=async(m,n)=>{await p.evaluate(m=>{window.__m=m;},m);await p.waitForTimeout(500);await p.screenshot({path:O+n+'.png'});console.log(n,await p.evaluate(()=>[window.__cnt?.length,window.__cnt?.join(' ')].join(' | ')));};
+const meas=async(m,n,rim)=>{await p.evaluate(m=>{window.__m={...m,bare:1};document.documentElement.classList.add('bare');},m);await p.waitForTimeout(400);const png=(await p.locator('.ar-stage canvas').first().screenshot()).toString('base64');const r=await p.evaluate(([png,rim])=>{window.__png='data:image/png;base64,'+png;return window.__contrast(rim);},[png,rim]);console.log('CONTRAST',n,rim,JSON.stringify(r));await p.evaluate(()=>{document.documentElement.classList.remove('bare');});};
+const clock=+process.argv[2]||30;await setup(p,clock);for(const f of['art','final'])await p.addScriptTag({path:f+'.js'});await toLine(p);
+if(clock===30){await p.waitForTimeout(500);await S({dusk:0,view:'ready'},'ready');console.log(JSON.stringify(await p.evaluate(()=>window.__scroll)));await p.evaluate(()=>{window.__m={off:1}});await go(p);
+ await until(p,"s=>s.state==='RACING'&&(s.positions[s.top10[0]]>=.6&&document.querySelector('.ar-banner').hidden||s.remainingMs<13100)");
+ const race={view:'race',bursts:[[350,74,24],[640,73,22],[966,74,24]]};
+ await S({off:1},'race-today');await S(race,'race');await S({...race,night:1},'night');await S({...race,night:1,track:.3},'night-30');await S({...race,night:1,track:.5},'night-50');
+ await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Cảnh tĩnh').click());await S({view:'still',pass:'dragon',px:160},'still');await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Cảnh tĩnh').click());
+ await meas({off:1},'today','#C9C3EE');await meas(race,'dusk','#C9C3EE');for(const t of[0,.1,.15,.2,.25,.3,.4,.5])await meas({...race,night:1,track:t},'night '+t,'#DDD9F6');await meas({...race,night:1},'night .4 old rim','#C9C3EE');
+ await p.evaluate(()=>{window.__m={off:1};window.__fz=null;});await until(p,"s=>{if(s.finishedCount>0){window.__t??=performance.now();return performance.now()-window.__t>600}return false}");await S({view:'finale'},'finale');await S({view:'finale',night:1},'finale-night');}
+else{await p.evaluate(()=>{window.__m={off:1}});await go(p);await until(p,"s=>s.state==='RACING'&&s.remainingMs<=180000-23000&&document.querySelector('.ar-banner').hidden");await S({view:'pass',pass:'dragon',px:620,bursts:[[200,74,24]]},'pass');}
+await b.close();

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tết · Equipment atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#24182a;color:#fff2d5;font:16px/1.45 system-ui}
+main{max-width:1120px;margin:auto;padding:32px 5%}header,.actions,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #624054;padding-bottom:18px}
+h1{font:normal clamp(36px,5vw,62px) Georgia;margin:0;letter-spacing:-2px}
+small,summary{color:#ffc666;font:bold 12px/1.6 monospace;letter-spacing:2px;text-transform:uppercase}
+button,select{font:inherit;background:#38253d;color:inherit;border:1px solid #775165;border-radius:6px;padding:9px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#ffc666}button[aria-pressed=true],.cta{background:#ffc666;color:#34162a}
+
+h2{font:normal 30px Georgia;margin:24px 0 6px}
+nav,.beasts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 24px}
+nav article{background:#39263e;border-radius:10px;padding:10px;text-align:center}
+nav h3{font:normal 19px Georgia;margin:3px 0}
+nav span{font-size:13px;color:#f3c19f}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+.pair button,.beasts button{padding:4px;font-size:12px;line-height:1.25}
+.pair svg,.beasts svg{display:block;width:100%;background:#f6c299;border-radius:4px;margin-bottom:5px;image-rendering:pixelated}
+.pair svg{aspect-ratio:47/68}
+.beasts{grid-template-columns:repeat(6,minmax(0,1fr))}
+.beasts svg{aspect-ratio:1.35}
+.beasts span{display:block;font-weight:bold}
+a{color:#ffc666}
+@media(max-width:900px){nav{grid-template-columns:1fr 1fr}.beasts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){nav article{padding:5px}nav h3{font-size:16px}.pair button{font-size:11px;padding:2px}nav span{font-size:11px}}
+section{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+#stage{width:100%;display:block;border-radius:10px;background:#ffd399}
+#stage image{image-rendering:pixelated}
+.actions{margin:12px 0}.actions select{flex:1}
+p{color:#e4c5bf;font-size:14px}
+.row{display:grid;grid-template-columns:16% minmax(0,1fr) 27% 38px;align-items:center;gap:8px;padding:6px 0}
+.row label{text-transform:capitalize}.row select{width:100%;font-size:14px;padding:9px 3px}
+.row button{padding:8px 0}button:disabled{opacity:.3;cursor:default}
+#catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#catalog button{padding:6px;font-size:13px;display:grid;justify-items:center;align-content:start}
+#catalog svg{width:100%;max-width:124px;height:105px}#catalog small{font-size:10px;letter-spacing:1px;color:inherit}
+details{margin-top:20px;border-top:1px solid #624054;padding:16px 0}summary{cursor:pointer}
+@media(max-width:750px){section{grid-template-columns:1fr;gap:8px}#stage{max-height:370px}main{padding:18px 4%}}
+</style>
+<main>
+<header><div><small>Ma Sói Race &nbsp; / &nbsp; Art study 04</small><h1>Tết equipment atelier</h1></div><a href="#fitting">Run preview ↓</a></header>
+<h2>Outfits &amp; Costume Suites</h2>
+<p>Choose a complete look below or swap just the outfit in the fitting room. <a href="#spirits">Browse guardian companions ↓</a></p>
+<nav aria-label="Costume suites"></nav>
+<h2 id="fitting">Fitting room</h2>
+<section>
+<div>
+<div class="actions" id="transport">
+<button id="motion" aria-pressed="true">Run</button><button id="still">Idle</button>
+<button id="play">Pause</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option><option value="1.5">1.5× speed</option></select>
+</div>
+<svg id="stage" viewBox="0 -3 96 79" role="img" aria-label="Equipped runner in right profile" shape-rendering="crispEdges">
+<rect y="-3" width="96" height="79" fill="#ffb586"/><circle cx="49" cy="33" r="29" fill="#ffe1a5"/>
+<path fill="#e6906e" d="M0 31h5v-4h8v4h5v3h7v28h47V37h6v-5h5v-4h8v4h5v44H0Z"/>
+<path fill="#b75650" d="M0 48h7v-4h9v4h7v4h8v16h38V54h9v-6h8v-4h10v32H0Z"/>
+<path fill="#78354b" d="M0 65h96v11H0Z"/><path fill="#4c2641" d="M25 66h43v2H25Z"/>
+<g id="road"></g><g id="model" transform="translate(16 6)"></g>
+</svg>
+<div class="actions" id="timeline">
+<button id="prev" aria-label="Previous frame">‹</button>
+<input type="range" min="0" max="7" value="0" aria-label="Run frame" id="scrub" style="flex:1;min-width:50px;accent-color:#ffc666">
+<button id="next" aria-label="Next frame">›</button><small id="counter"></small>
+</div>
+<div class="actions"><select id="role" aria-label="Base runner"></select><button id="compare">Show base</button></div>
+<p id="note" aria-live="polite"></p>
+</div>
+<div>
+<small>Equipment · Style · ↓ SVG</small>
+<div class="actions"><label for="allStyles">Full look</label><select id="allStyles"><option disabled value="">Mixed</option></select></div>
+<div id="rows"></div>
+<div class="actions"><button class="cta" id="save">Export loadout JSON</button><button id="clear">Unequip all</button></div>
+<p>Concept preview only. Kit marks a part family in the brief. Study marks an expansion. The run preview uses approximate joints. Exports retain idle anchors.</p>
+</div>
+</section>
+<h2 id="spirits">Guardian companions</h2>
+<p>Fire Goat · Mùi is the 2027 mascot. Choose any spirit to replace the current pet. <a href="#fitting">Return to fitting room ↑</a></p>
+<div id="families"></div>
+<details><summary>All 54 items · 162 designs · select to equip</summary><div id="catalog"></div></details>
+</main>
+<script src="equipment.js"></script>
+<script src="run.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const roles = {
+  I131: ['Vampire Lord',35,6,38,14,37,33,31,28,[]],
+  V001: ['Seer',38,8,42,16,39,36,35,34,['head','hand']],
+  N171: ['Cursed Villager',32,8,36,17,34,36,30,33,['head']],
+  W081: ['Shadow Alpha',35,9,39,14,36,35,31,34,['head']]
+};
+let kit = {}, bare = false;
+const choices = {};
+const selected = id => choices[id] || 'classic';
+const artwork = id => parts[id].designs[selected(id)];
+for(const [key,name] of Object.entries(styles)) $('allStyles').add(new Option(name,key));
+$('allStyles').onchange=()=>{
+  for(const id in parts) choices[id]=$('allStyles').value;
+  bare=false; render();
+};
+const runner = () => roles[$('role').value];
+function anchors() {
+  const [,x,y,ex,ey,hx,hy,wx,wy] = runner();
+  return {outfit:[x-2,20],head:[x,y],face:[ex,ey],neck:[x-1,ey+5],hand:[hx,hy],wrist:[hx-2,hy-3],
+    waist:[wx,wy],back:[wx-5,ey+8],pet:[12,60]};
+}
+function svg(art,view='-20 -18 36 36') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" shape-rendering="crispEdges">${art}</svg>`;
+}
+function download(name,data,type) {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type})); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function equip(id,slot=parts[id].slot) {
+  delete kit[slot];
+  if(!id || runner()[9].includes(slot)) return;
+  for(const [s,p] of Object.entries(kit)) {
+    if(parts[p].excludes.includes(slot)||parts[id].excludes.includes(s)) delete kit[s];
+  }
+  kit[slot]=id;
+}
+function figure(set) {
+  const role=$('role').value, points=anchors();
+  const layer=s=>set[s]?move(...points[s],artwork(set[s])):'';
+  const crop=(x,y,w,h)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${2*x} ${2*y} ${2*w} ${2*h}" overflow="hidden"><image href="../../../../../public/art/sprites/${role}/idle.png" width="1024" height="128"/></svg>`;
+  const base=set.outfit?crop(0,0,64,21):crop(0,0,64,64);
+  const prop=set.outfit && role==='V001'?crop(36,35,8,9):'';
+  return layer('back')+base+Object.keys(slots).slice(1).map(layer).join('')+prop;
+}
+function suit(name,id) {
+  const set={outfit:id};
+  for(const item of presets[name].slice(1)) {
+    const slot=parts[item].slot;
+    if(!runner()[9].includes(slot)) set[slot]=item;
+  }
+  if(id==='ao-tac' && set.head) set.head='turban';
+  if(id==='ao-the' && set.head) set.head='turban';
+  return set;
+}
+let running=true, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let frame=0, timer;
+function drawFrame() {
+  for(const [n,g] of Array.from($('model').children).entries()) g.style.display=n===frame?'':'none';
+  $('road').setAttribute('transform',`translate(${-3*frame} 0)`);
+  $('scrub').value=frame;
+  $('counter').textContent=running?`${frame+1} / 8`:'Idle';
+}
+function rebuildPreview() {
+  const set=bare?{}:kit;
+  $('stage').setAttribute('aria-label',running?'Running preview in right profile':'Idle preview in right profile');
+  $('model').setAttribute('transform',running?'translate(21 6)':'translate(16 6)');
+  const frames=running?Array.from({length:8},(_,i)=>runFrame($('role').value,set,i)):[figure(set)];
+  $('model').innerHTML=frames.map((art,i)=>`<g style="display:${i===frame?'inline':'none'}">${art}</g>`).join('');
+  $('road').innerHTML=running?Array.from({length:6},(_,n)=>box(n*24,70,8,1,'#dc8267')+box(n*24+13,73,4,1,'#ad5360')).join(''):'';
+  drawFrame();
+}
+function playback(run,play,index=frame) {
+  clearInterval(timer);
+  const changed=running!==run;
+  running=run; playing=play; frame=(index+8)%8;
+  $('motion').setAttribute('aria-pressed',running);
+  $('still').setAttribute('aria-pressed',!running);
+  $('play').textContent=playing?'Pause':'Play';
+  if(changed) rebuildPreview(); else drawFrame();
+  if(playing) timer=setInterval(()=>{frame=(frame+1)%8; drawFrame()},80/Number($('speed').value));
+}
+$('motion').onclick=()=>playback(true,true);
+$('still').onclick=()=>playback(false,false,0);
+$('play').onclick=()=>playback(true,!playing);
+$('prev').onclick=()=>playback(true,false,frame-1);
+$('next').onclick=()=>playback(true,false,frame+1);
+$('scrub').oninput=e=>playback(true,false,Number(e.target.value));
+$('speed').onchange=()=>playback(running,playing);
+function render() {
+  const locked=runner()[9];
+  rebuildPreview();
+  $('compare').textContent=bare?'Show equipment':'Show base';
+  $('note').textContent=locked.length?'Reserved for original gear · '+locked.join(', '):'All slots open for exploration. Check face and prop clearance before rigging.';
+  const active = new Set(Object.values(kit).map(selected));
+  $('allStyles').value=active.size===1?[...active][0]:'';
+  $('allStyles').disabled=!active.size;
+  for(const s in slots) {
+    $('style-'+s).value=kit[s]?selected(kit[s]):'';
+    $('style-'+s).disabled=!kit[s];
+    $(s).value=kit[s]||''; $(s).disabled=locked.includes(s);
+    $('export-'+s).disabled=!kit[s];
+  }
+  for(const b of document.querySelectorAll('[data-id]')) {
+    const s=parts[b.dataset.id].slot;
+    b.disabled=locked.includes(s); b.setAttribute('aria-pressed',kit[s]===b.dataset.id && selected(kit[s])===b.dataset.style);
+  }
+  for(const b of document.querySelectorAll('nav button')) {
+    const id=b.dataset.cut;
+    const set=suit(b.dataset.suite,id);
+    b.innerHTML=svg(figure({...set,pet:null}),'8 -4 47 68')+cuts[id][0];
+    b.setAttribute('aria-pressed',kit.outfit===id);
+  }
+  for(const b of document.querySelectorAll('[data-pet]')) {
+    b.setAttribute('aria-pressed',kit.pet===b.dataset.pet);
+    b.querySelector('svg').innerHTML=artwork(b.dataset.pet);
+  }
+}
+for(const [id,[name]] of Object.entries(roles)) $('role').add(new Option(id+' · '+name,id));
+$('role').onchange=()=>{for(const s of runner()[9]) delete kit[s]; bare=false; render()};
+for(const [name,vi,...ids] of suites) {
+  const card=document.createElement('article');
+  card.innerHTML=`<h3>${name}</h3><span>${vi}</span><div class="pair"></div>`;
+  for(const id of ids) {
+    const b=document.createElement('button');
+    b.dataset.cut=id; b.dataset.suite=name;
+    b.onclick=()=>{const pet=kit.pet; kit=suit(name,id); if(pet && beasts[pet]) kit.pet=pet; bare=false; render(); $('fitting').scrollIntoView()};
+    card.lastElementChild.append(b);
+  }
+  document.querySelector('nav').append(card);
+}
+for(const [family,list] of Object.entries(guardians)) {
+  const group=document.createElement('div');
+  group.innerHTML=`<small>${family}</small><div class="beasts"></div>`;
+  for(const [id,en,vi] of list) {
+    const b=document.createElement('button');
+    b.dataset.pet=id;
+    b.innerHTML=svg(artwork(id),'-13 -19 26 20')+`<span>${en}</span>${vi}`;
+    b.onclick=()=>{equip(id); bare=false; render(); $('fitting').scrollIntoView()};
+    group.lastElementChild.append(b);
+  }
+  $('families').append(group);
+}
+for(const s in slots) {
+  const row=document.createElement('div'); row.className='row';
+  row.innerHTML=`<label for="${s}">${s}</label><select id="${s}"><option value="">None</option></select><select aria-label="${s} style" id="style-${s}"><option disabled value="">—</option></select><button id="export-${s}" aria-label="Download ${s} SVG">↓</button>`;
+  $('rows').append(row);
+  const selector=$('style-'+s);
+  for(const [key,name] of Object.entries(styles)) selector.add(new Option(name,key));
+  selector.onchange=()=>{choices[kit[s]]=selector.value; bare=false; render()};
+  $(s).onchange=e=>{equip(e.target.value,s); bare=false; render()};
+  $('export-'+s).onclick=()=>download(filename(kit[s],selected(kit[s])),svg(artwork(kit[s]),viewFor(s)),'image/svg+xml');
+  for(const p of Object.values(parts).filter(p=>p.slot===s)) {
+    $(s).add(new Option(p.label+' · '+p.scope,p.id));
+    for(const [key,name] of Object.entries(styles)) {
+      const b=document.createElement('button');
+      b.dataset.id=p.id; b.dataset.style=key;
+      b.innerHTML=svg(p.designs[key],viewFor(s))+`<small>${name}</small>${p.label}<small>${s} / ${p.scope}</small>`;
+      b.onclick=()=>{choices[p.id]=key; equip(p.id); bare=false; render(); $('fitting').scrollIntoView()};
+      $('catalog').append(b);
+    }
+  }
+}
+$('compare').onclick=()=>{bare=!bare; render()};
+$('clear').onclick=()=>{kit={}; bare=false; render()};
+$('save').onclick=()=>{
+  const role=$('role').value;
+  const equipment=Object.keys(slots).filter(s=>kit[s]).map(s=>{
+    const {art,designs,...meta}=parts[kit[s]];
+    const style=selected(meta.id);
+    return {...meta,parent:slots[s],anchor:anchors()[s],style,file:filename(meta.id,style)};
+  });
+  download(role+'-tet.json',JSON.stringify({role,frame:'idle-0',grid:64,equipment},null,2),'application/json');
+};
+kit=suit(suites[0][0],suites[0][2]); equip('goat'); render(); playback(running,playing);
+</script>
+</html>

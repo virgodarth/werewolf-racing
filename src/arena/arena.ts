@@ -8,9 +8,10 @@ import '../styles/arena.css';
 import type { Game, GameEvent, GameState, Role, Snapshot } from '../engine';
 import { ANIMS, failedRoles, fetchStrip, placeholderUrl, stripBlob, type Anim } from './assets';
 import { boardRows, LeadAnnouncer } from './board';
-import { CameraView, courseK, FOLLOW_AT, screenX, stretchTightens, viewTarget, type View } from './camera';
+import { atOf, CameraView, courseK, screenX, stretchTightens, viewTarget, type View } from './camera';
 import { candidates, coverSpread, drawRing, figureBox, footY, inView, mostCovered, overlapShare, pickDrawn, rankOrder, rowOf, setLoweredTrack, type Box } from './draw';
 import { FrameLoop } from './loop';
+import { drawnPos, PackSpread, spreads } from './spread';
 import { AnimClock, animFor, FinishDirector, frameAt, Motion, type AnimContext } from './animation';
 import { FollowState, raceChange } from './find';
 import { BAR_W, BAR_X, BAR_Y, Overlay, type GreetingTrace } from './overlay';
@@ -307,6 +308,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
   const motion = new Motion();
   const animClock = new AnimClock();
   const camera = new CameraView();
+  const spread = new PackSpread();
   const trackScroll = new TrackScroll();
   const lead = new LeadAnnouncer();
   let flow: ArenaFlow = 'Ready';
@@ -751,6 +753,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       motion.reset();
       animClock.reset();
       camera.reset();
+      spread.reset();
       trackScroll.reset();
       lead.reset();
       measuredLeader = null;
@@ -810,7 +813,12 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       ? { center: 1, span: viewTarget({ followedPos: 1, candidatePositions: cands.map(pos), finalStretch: false }, frameK).span }
       : viewTarget({ followedPos: pos(followed), candidatePositions: cands.map(pos), finalStretch: stretchTightens(flow === 'FinalStretch', leaderPos) }, frameK);
     const stepped = camera.step(target, followed, dt, reduced, k);
-    const view = viewAt === null ? stepped : { center: viewAt, span: stepped.span };
+    // WI-20261227-01 FR-417 to FR-422: only the runners are widened; the scenery and the progress bar follow the view's `at`
+    const spreading = still === null && viewAt === null && spreads(n, snap.clockSeconds);
+    const { at, widen } = spreading
+      ? spread.step({ positions: snap.positions, leader: leaderPos, span: stepped.span, k, dt, follows: found === null, cut: reduced })
+      : { at: undefined, widen: 1 };
+    const view: View = viewAt === null ? { ...stepped, at } : { center: viewAt, span: stepped.span };
     trace.view = view;
     trace.k = k;
     trace.leaderPos = leaderPos;
@@ -823,7 +831,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
       stats.longestPanMs = Math.max(stats.longestPanMs, now - panStart.at - dt);
       panStart.at = -1;
     }
-    const xOf = (l: number) => screenX(pos(l), view, AREA.x0, AREA.w);
+    const xOf = (l: number) => screenX(drawnPos(pos(l), leaderPos, widen), view, AREA.x0, AREA.w);
     const box = (l: number, scale: number) => figureBox(xOf(l), footY(l, H, n), scale);
     // Row 34 (Virgo, 2026-12-11, "Everyone in view"): every runner whose box meets the race area is drawn, the leader
     // and the followed runner always; nothing is hidden for overlap or for art still loading (strips are preloaded).
@@ -1070,8 +1078,7 @@ export function createArena(parent: HTMLElement, options: ArenaOptions): ArenaHa
     }
     if (racingSince !== null && now - racingSince >= 2000 && pos(followed) < 1) {
       stats.xShareFrames++;
-      const share = xOf(followed) / W;
-      if (share >= FOLLOW_AT - 0.05 && share <= FOLLOW_AT + 0.05) stats.xShareInside++;
+      if (Math.abs(xOf(followed) / W - atOf(trace.view)) <= 0.05) stats.xShareInside++; // NFR-46
     }
   };
 

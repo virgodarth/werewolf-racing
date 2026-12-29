@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WI-20261223-02 design revision 2.1: Chợ Tết, lowered horizon</title>
+<!-- Design mockup only, not application code. 1280 x 720 stage px.
+     ?v=race &scene=s1|finish &lang=en|vi &rm=1 · ?v=ui &lang · ?v=layers · ?v=celebrate · ?v=setup &lang &err=1|2|both
+     STAND-IN: the race views paint Virgo's plate (reference/virgo-tet-market-plate.webp) as the far, mid, fence and near
+     layers. The plate is a style reference only (FR-265): it is never shipped, never an edit base, never traced. The real
+     layers are generated per FR-262 from the guidance in design-spec.md. Everything else here is drawn by code. -->
+<style>
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-700-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-800-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  :root { --plate: #241B5E; --plate-92: rgba(36, 27, 94, 0.92); --signal: #FFD23F; --rim: #C9C3EE; --ny-gold: #F4A93A; --ny-peach: #FFADBD; --ny-red: #E63946; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; font-family: 'Be Vietnam Pro', sans-serif; }
+  #stage > canvas { position: absolute; inset: 0; }
+  .d { font-family: 'Barlow Condensed', sans-serif; }
+  /* shipped top bar and bottom band (approximate), unchanged under New Year (A-750) */
+  .top { position: absolute; left: 0; top: 0; right: 0; height: 48px; background: var(--plate); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 11px; box-sizing: border-box; }
+  .brand { background: var(--signal); color: var(--plate); font: 800 17px/1 'Barlow Condensed'; padding: 4px 7px; border-radius: 5px; }
+  .tl { font: 400 11px 'Be Vietnam Pro'; color: var(--rim); }
+  .clk { font: 800 40px/1 'Barlow Condensed'; }
+  .pill { background: #3A2F7A; border-radius: 11px; padding: 3px 10px; font: 600 11px 'Be Vietnam Pro'; }
+  .loc { font: 600 15px 'Be Vietnam Pro'; }
+  .ctrls { margin-left: auto; display: flex; gap: 6px; }
+  .ctrls span { border: 2px solid #fff; border-radius: 9px; padding: 5px 10px; font: 700 15px 'Barlow Condensed'; }
+  .ctrls .on { background: var(--signal); color: var(--plate); border-color: var(--signal); }
+  .band { position: absolute; left: 0; right: 0; top: 656px; height: 64px; background: var(--plate); color: #fff; font: 400 10.5px 'Be Vietnam Pro'; }
+  /* New Year race UI (FR-281, FR-282): CSS and inline SVG only */
+  .stretch { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); padding: 2px 24px; border-radius: 14px; background: var(--plate); border: 2px solid var(--ny-gold); display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .stretch .lab { font: 800 22.67px/1.05 'Barlow Condensed'; color: #fff; text-transform: uppercase; }
+  .stretch .num { font: 800 56px/1 'Barlow Condensed'; color: var(--signal); font-variant-numeric: tabular-nums; }
+  .corner { position: absolute; pointer-events: none; }
+  .banner { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); max-width: 620px; width: max-content; padding: 4px 14px; background: var(--plate); color: #fff; border: 2px solid var(--ny-gold); font: 800 18px/1.15 'Barlow Condensed'; text-align: center; overflow-wrap: anywhere; border-radius: 7px; box-sizing: border-box; }
+  .board { position: absolute; top: 56px; right: 11px; width: 216px; padding: 6px 8px 8px; box-sizing: border-box; background: var(--plate-92); border: 2px solid var(--ny-gold); border-radius: 10px; color: #fff; }
+  .board h2 { margin: 0 0 4px; color: var(--signal); font: 700 15px/1.15 'Barlow Condensed'; }
+  .board ol { margin: 0; padding: 0; list-style: none; font: 600 10.5px/1.95 'Be Vietnam Pro'; }
+  .board b { display: inline-block; width: 18px; text-align: right; margin-right: 8px; color: var(--signal); font: 700 11px 'Barlow Condensed'; }
+  .tag { position: absolute; background: var(--plate-92); outline: 1px solid var(--rim); border-radius: 4px; padding: 2px 6px 3px; color: #fff; font: 600 9.5px/1.15 'Be Vietnam Pro'; white-space: nowrap; transform: translateX(-50%); }
+  .tag i { display: block; font: 400 7.5px/1.1 'Be Vietnam Pro'; font-style: normal; color: var(--rim); }
+  .tag.lead { background: var(--signal); color: var(--plate); outline-color: var(--plate); }
+  .tag.lead i { color: var(--plate); }
+  .chip { position: absolute; transform: translateX(-50%); padding: 0 6px; border-radius: 2px; color: #fff; font: 700 13.33px/18px 'Barlow Condensed'; outline: 1px solid var(--rim); white-space: nowrap; }
+  .stand { position: absolute; left: 8px; bottom: 70px; background: #000c; color: #fff; font: 600 10px/1.3 system-ui; padding: 3px 6px; border: 1px dashed #fff; }
+  .note { position: absolute; color: #fff; font: 600 11px/1.3 system-ui; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  /* setup mock (as revision 1, shipped values) */
+  .su { position: absolute; inset: 0; background: #ffd9b0; color: #2a2233; }
+  .su header { position: absolute; left: 0; top: 0; right: 0; height: 64px; background: var(--plate); display: flex; align-items: center; gap: 16px; padding: 0 16px; color: #fff; }
+  .su .brand { font-size: 24px; padding: 4px 10px; border-radius: 7px; }
+  .su h1 { margin: 0; font: 700 28px/1.15 'Barlow Condensed'; }
+  .su .greet { margin: 0 0 0 auto; font: 700 24px/1.15 'Barlow Condensed'; padding-right: 16px; color: #FFF2D5; }
+  .su form { position: absolute; left: 32px; top: 76px; width: 640px; height: 594px; overflow: hidden; padding: 4px 8px 8px 4px; box-sizing: border-box; }
+  .su .lab { font: 700 18px/1.2 'Barlow Condensed'; color: var(--plate); margin: 0 0 6px; }
+  .su .row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .su .preset { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 64px; padding: 0 12px; border: 2px solid var(--plate); border-radius: 12px; background: #fff; color: var(--plate); font: 700 18px 'Barlow Condensed'; box-sizing: border-box; }
+  .su .preset.on { background: var(--plate); color: #fff; }
+  .su .help { margin: 4px 0 10px; font-size: 14px; }
+  .su select { height: 44px; border: 2px solid var(--plate); border-radius: 12px; background: #fff; color: var(--plate); font: 600 16px 'Be Vietnam Pro'; padding: 0 12px; }
+  .su .notice { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 10px 14px; border-radius: 14px; background: #fff1ee; border: 2px solid #9e1b12; color: #9e1b12; font: 600 15px/1.45 'Be Vietnam Pro'; min-height: 44px; }
+  .su .notice p { margin: 0; flex: 1; }
+  .su .btn2 { min-height: 44px; border: 2px solid var(--plate); background: #fff; color: var(--plate); font: 700 17px 'Barlow Condensed'; padding: 0 14px; border-radius: 12px; white-space: nowrap; }
+  .su textarea { width: 100%; box-sizing: border-box; border: 2px solid var(--plate); border-radius: 12px; background: #fff; padding: 8px 12px; font: 400 15px/1.45 'Be Vietnam Pro'; resize: none; color: #2a2233; }
+  .su .deal { min-height: 64px; border: 0; background: var(--plate); color: #fff; font: 700 30px/1.15 'Barlow Condensed'; padding: 0 36px; border-radius: 12px; margin-top: 10px; }
+  .su .right { position: absolute; left: 696px; top: 76px; width: 552px; }
+  .su .right h2 { margin: 0; font: 700 24px/1.15 'Barlow Condensed'; color: var(--plate); }
+  .su .right p { margin: 2px 0 10px; font-size: 14px; }
+  .su .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .su .chip2 { background: #fff; border-radius: 6px; height: 40px; display: flex; align-items: center; gap: 22px; padding: 0 10px; font: 700 18px 'Barlow Condensed'; color: var(--plate); }
+  .su .chip2 b { color: #4a3f8f; font-size: 15px; width: 16px; }
+  .su .credit { position: absolute; left: 32px; top: 690px; font-size: 14px; margin: 0; }
+  /* ui board */
+  .cell { position: absolute; }
+  .cap { position: absolute; color: #fff; font: 600 11px/1.3 system-ui; }
+  .ui .stretch, .ui .banner { position: relative; top: 0; left: 0; transform: none; display: inline-block; }
+  .ui .stretch { display: inline-flex; }
+  .ui .board { position: relative; top: 0; right: 0; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" width="1280" height="720"></canvas><div id="ov"></div></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const V = Q.get('v') || 'race', SCENE = Q.get('scene') || 's1', LANG = Q.get('lang') || 'en', RM = Q.get('rm') === '1', ERR = Q.get('err');
+const T = {
+  en: { brand: 'MA SÓI RACE', left: 'Time left', racing: 'In progress', final: 'Final stretch', loc: 'Tết market', stop: 'Stop race', find: 'Find a participant', follow: 'Follow the leader', parts: '200 participants', start: 'Start', fin: 'Finish', finish: 'FINISH', greet: 'Happy New Year', lead: (n) => `${n} takes the lead`,
+        title: 'Race setup', clock: 'Race clock', music: 'Race music', theme: 'Theme', ny: 'Happy New Year', first: 'First finish expected at 26 to 28 s', prizes: 'Three prizes: 1st, 2nd and 3rd. Pace is set by the clock, the same for everyone.', runners: 'Runners, one name per line', blank: 'Blank lines are skipped. Every name different, 40 characters at most.', deal: 'Deal the roles', line: 'On the start line', lineSub: 'The number is the start position. Roles are dealt on the next screen.', credit: 'Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.',
+        err: 'Theme pictures could not load: runners show their normal look.', err2: 'Some New Year scenery could not load: a simpler scene shows instead.', retry: 'Try again', stand: "Stand-in: Virgo's reference plate, not shipped", still: 'Still scenery' },
+  vi: { brand: 'MA SÓI RACE', left: 'Thời gian còn lại', racing: 'Đang diễn ra', final: 'Nước rút', loc: 'Chợ Tết', stop: 'Dừng đua', find: 'Tìm người chơi', follow: 'Theo dõi dẫn đầu', parts: '200 người tham gia', start: 'Xuất phát', fin: 'Đích', finish: 'ĐÍCH', greet: 'Chúc Mừng Năm Mới', lead: (n) => `${n} vươn lên dẫn đầu`,
+        title: 'Thiết lập cuộc đua', clock: 'Đồng hồ cuộc đua', music: 'Nhạc cuộc đua', theme: 'Chủ đề', ny: 'Chúc Mừng Năm Mới', first: 'Người đầu về đích khoảng 26 đến 28 giây', prizes: 'Ba giải: nhất, nhì và ba. Nhịp đua do đồng hồ đặt, như nhau cho mọi người.', runners: 'Người chạy, mỗi dòng một tên', blank: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.', deal: 'Chia vai', line: 'Trên vạch xuất phát', lineSub: 'Số là vị trí xuất phát. Vai được chia ở màn hình sau.', credit: 'Bộ vai: Ma Sói: The Grand Grimoire, bộ vai gốc không chính thức, lấy cảm hứng từ Ultimate Deluxe.',
+        err: 'Không tải được hình chủ đề: nhân vật hiện dáng thường.', err2: 'Không tải được một phần cảnh Tết: cảnh đơn giản hơn sẽ hiện thay.', retry: 'Thử lại', stand: 'Ảnh tạm: ảnh tham khảo của Virgo, không phát hành', still: 'Cảnh tĩnh' },
+}[LANG];
+// Tokens (design-spec.md ## Tokens). Golden Yellow #FFCA3A is shifted to ny.gold #F4A93A (dE 13.4 from #FFD23F, NFR-134).
+const K = { plate: '#241B5E', rim: '#C9C3EE', signal: '#FFD23F', gold: '#F4A93A', red: '#E63946', redDeep: '#8E1F2A', peach: '#FFADBD', leaf: '#62B66E', ivory: '#FFF2D5', outline: '#603B32',
+  track: ['#C8704F', '#C06A4A'], lane: '#FFF2D5', dusk: '#2A1A5E', burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], chip: '#8E1F2A', archPost: '#7A3328', archBoard: '#C0503F', archEdge: '#E8B04A', archChip: '#8E3B2E' };
+const W = 1280, FENCE_TOP = 168, TRACK0 = 181.3, TRACK1 = 619, NEAR1 = 656, ARCH_TOP = 74.67;
+// FR-300: feet span 216.7 to 613.3 stage px in 5 bands of 79.33; 16 depths per band
+const EDGE = [216.7, 296, 375.3, 454.7, 534, 613.3], depth = (band, k) => EDGE[band] + 79.33 * (k + 0.5) / 16;
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), ov = document.getElementById('ov');
+const R = (x, y, w, h, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); g.globalAlpha = 1; };
+const G = (x, y, u, cells, c, a = 1) => cells.forEach(([p, q, w = 1, h = 1]) => R(x + p * u, y + q * u, w * u, h * u, c, a));
+const hash = (a, b) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
+const html = (s) => ov.insertAdjacentHTML('beforeend', s);
+const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+// ---------- stand-in layers from the plate: far+mid (plate rows 0..300), fence (300..335), near (885..941) ----------
+let PLATE;
+// FR-302 stand-in as FR-300 sets it (A-790): the plate at stage width (0.7656), cropped at the top, its fence line on the
+// track top (181.3); rows above about 161 fall under the top bar, so the stand-in shows no sky
+const PS = 1280 / 1672, TILE = 1280;
+const py = (row) => TRACK0 - (335 - row) * PS;
+function farMid() { for (let x = 0; x < W; x += TILE) g.drawImage(PLATE, 0, 0, 1672, 300, x, py(0), TILE, 300 * PS); }
+function fence() { for (let x = 0; x < W; x += TILE) g.drawImage(PLATE, 0, 300, 1672, 35, x, py(300), TILE, 35 * PS); }
+function near() { g.drawImage(PLATE, 0, 885, 1672, 56, 0, TRACK1, 1280, NEAR1 - TRACK1); }
+function track() {
+  R(0, TRACK0, W, TRACK1 - TRACK0, K.track[0]);
+  for (let i = 0; i < 5; i++) R(0, EDGE[i], W, EDGE[i + 1] - EDGE[i], K.track[i % 2]);
+  for (let i = 1; i < 5; i++) R(0, EDGE[i] - 1, W, 2, K.lane); // lane lines at the inner band edges (FR-300)
+  for (let k = 0; k < 200; k++) { const q = hash(k, 3); R(q % W, TRACK0 + (q >>> 10) % 437, 2, 1, '#B5603F', 0.6); }
+}
+// sky mask from the stand-in: sky pixels are the ones with blue > 90 above y 170 (the real far layer comes as a sky and roofs pair, A-755)
+function skyMask() {
+  const m = document.createElement('canvas'); m.width = W; m.height = 720; const mg = m.getContext('2d');
+  const d = g.getImageData(0, 48, W, 66), o = mg.createImageData(W, 66);
+  for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 2] > 90) { o.data[i + 3] = 255; }
+  mg.putImageData(o, 0, 48); return m;
+}
+function burst(cx, cy, r, col, st) { // 12 rays x 3 sparks of 2 x 2 px, as revision 1's geometry
+  if (RM) st = 'open'; const k = st === 'ring' ? 2 : 3, rr = st === 'ring' ? r * 0.6 : r, a = st === 'fade' ? 0.45 : 1;
+  R(cx - 1.5, cy - 1.5, 3, 3, '#FFFFFF', a);
+  for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2; for (let j = 1; j <= k; j++) { const d = rr * j / k; R(cx + Math.cos(t) * d - 1, cy + Math.sin(t) * d - 1 + (st === 'fade' ? j * 1.5 : 0), 2, 2, j === 1 ? '#FFFFFF' : col, a); } }
+}
+function petals(n, y0, y1, seed) { for (let i = 0; i < n; i++) { const q = hash(i, seed); const s = q % 4 ? 2 : 3; R(q % W, y0 + (q >>> 11) % (y1 - y0), s, s, q % 3 ? K.peach : K.gold, 0.95); } }
+// the lion dance troupe (FR-277): a two-dancer lân and a drummer, facing right; scenery behind the fence
+function lion(x, base, f = 0) {
+  const u = 1.8, y = base - 40;
+  G(x, y, u, [[2, 4, 22, 9]], '#C8323A'); G(x, y, u, [[2, 6, 22, 1], [2, 9, 22, 1]], K.gold); // body cloth with gold bands
+  G(x, y, u, [[22, 0, 12, 12]], '#C8323A'); G(x, y, u, [[22, 0, 12, 2], [33, 2, 1, 8]], K.gold); G(x, y, u, [[29, 3, 3, 3]], '#FFFFFF'); G(x, y, u, [[30, 4, 2, 2]], '#16121E'); G(x, y, u, [[23, 9, 11, 3]], '#4FCB95'); G(x, y, u, [[22, -2, 3, 3], [26, -3, 3, 3], [30, -2, 3, 3]], K.peach);
+  G(x, y, u, f % 2 ? [[4, 13, 2, 8], [9, 13, 2, 7], [16, 13, 2, 8], [21, 13, 2, 7]] : [[5, 13, 2, 7], [8, 13, 2, 8], [17, 13, 2, 7], [20, 13, 2, 8]], '#F2EBD9');
+  G(x - 22, y, u, [[2, 3, 4, 4]], '#E8B48A'); G(x - 22, y, u, [[1, 2, 6, 2]], '#C8323A'); G(x - 22, y, u, [[1, 7, 6, 8]], '#E8C030'); G(x - 22, y, u, [[1, 7, 6, 8]], K.gold); G(x - 22, y, u, [[6, 10, 5, 5]], '#C8323A'); G(x - 22, y, u, [[6, 10, 5, 1]], K.gold); G(x - 22, y, u, [[2, 15, 2, 6], [5, 15, 2, 6]], '#16121E');
+}
+// rough runners in Tết dress (32-grid on the 128 px cell; here u = 2, a 64 px runner). Silhouettes only: real sets come from sheets.
+const SK = '#E8B48A', INK = '#16121E';
+function body(x, y, u, c) { G(x, y, u, [[11, 22, 3, 6], [18, 21, 3, 6]], c.leg); G(x, y, u, [[9, 28, 5, 2], [18, 27, 5, 2]], INK); G(x, y, u, [[9, 14, 2, 7], [21, 14, 2, 6]], c.top); G(x, y, u, [[11, 13, 10, 9]], c.top); G(x, y, u, [[12, 6, 8, 7]], c.skin || SK); G(x, y, u, [[12, 5, 8, 2], [12, 7, 1, 3]], c.hair || INK); G(x, y, u, [[18, 9, 1, 1]], INK); }
+// rough runners in their OWN clothes with Tết kit (FR-290, FR-216); leaders seated on a mount (FR-218); an aura (FR-291)
+const KIT = {
+  khan: (x, y, u) => { G(x, y, u, [[12, 3, 8, 3]], '#C8323A'); G(x, y, u, [[12, 5, 8, 1], [13, 3, 1, 1], [16, 3, 1, 1]], K.gold); },
+  non: (x, y, u) => G(x, y, u, [[9, 5, 14, 2], [11, 3, 10, 2], [13, 1, 6, 2], [15, 0, 2, 1]], '#E8D6A8'),
+  collar: (x, y, u, c) => G(x, y, u, [[13, 13, 6, 2]], c),
+  lixi: (x, y, u) => { G(x, y, u, [[22, 18, 4, 5]], '#E63946'); G(x, y, u, [[22, 19, 4, 1]], K.gold); },
+  lantern: (x, y, u) => { G(x, y, u, [[23, 13, 1, 4]], INK); G(x, y, u, [[21, 17, 5, 5]], '#C8323A'); G(x, y, u, [[21, 17, 5, 1], [21, 21, 5, 1]], K.gold); },
+  mai: (x, y, u) => { G(x, y, u, [[23, 10, 1, 10]], '#603B32'); G(x, y, u, [[21, 9, 2, 2], [24, 11, 2, 2], [22, 13, 2, 2]], '#F4A93A'); },
+  goat: (x, y, u) => { G(x, y, u, [[2, 24, 5, 3], [6, 22, 2, 3]], '#F2EBD9'); G(x, y, u, [[6, 21, 1, 1], [8, 21, 1, 1]], '#B89A68'); G(x, y, u, [[2, 27, 1, 2], [5, 27, 1, 2]], INK); },
+  aura: (x, y, u) => { [[4, 27], [8, 29], [24, 28], [27, 26], [14, 29], [19, 29]].forEach(([p, q], i) => G(x, y, u, [[p, q, 1.5, 1.5]], i % 2 ? '#E63946' : K.peach)); },
+};
+const DRESS = { // each role's own clothes (sample colours), then its fixed kit row
+  vill: (x, y, u) => { body(x, y, u, { leg: '#5A3A26', top: '#4F7F3A' }); KIT.khan(x, y, u); KIT.collar(x, y, u, '#C8323A'); KIT.lixi(x, y, u); },
+  wolf: (x, y, u) => { body(x, y, u, { leg: '#3A2A22', top: '#6A4A3A', skin: '#7E7A8E', hair: '#5E5A6E' }); G(x, y, u, [[12, 3, 2, 3], [18, 3, 2, 3]], '#7E7A8E'); G(x, y, u, [[20, 9, 3, 3]], '#7E7A8E'); KIT.collar(x, y, u, '#1E2A5E'); KIT.lantern(x, y, u); },
+  witch: (x, y, u) => { body(x, y, u, { leg: '#2A1E3A', top: '#5A2A6A' }); G(x, y, u, [[11, 13, 10, 14]], '#5A2A6A'); G(x, y, u, [[10, 4, 12, 2], [13, 0, 6, 4]], '#2A1E3A'); KIT.collar(x, y, u, '#FFADBD'); KIT.mai(x, y, u); KIT.aura(x, y, u); },
+  seer: (x, y, u) => { body(x, y, u, { leg: '#2A3A5A', top: '#3A5A8A' }); G(x, y, u, [[11, 4, 10, 4], [10, 6, 2, 8], [20, 6, 2, 8]], '#3A5A8A'); KIT.lixi(x, y, u); KIT.goat(x, y, u); },
+  guard: (x, y, u) => { body(x, y, u, { leg: '#4A4A52', top: '#8A8A96' }); KIT.non(x, y, u); KIT.collar(x, y, u, '#1E2A5E'); KIT.lantern(x, y, u); },
+  kieu: (x, y, u) => { G(x, y, u, [[2, 26, 26, 4], [0, 27, 3, 2], [27, 27, 3, 2]], '#FFF2F4'); G(x, y, u, [[4, 25, 22, 1]], K.peach); G(x, y, u, [[6, 9, 18, 16]], '#C8323A'); G(x, y, u, [[4, 6, 22, 3], [8, 4, 14, 2], [14, 2, 2, 2]], K.gold); G(x, y, u, [[9, 12, 12, 9]], '#5A1A22'); G(x, y, u, [[12, 13, 5, 5]], '#D8C8E0'); G(x, y, u, [[12, 12, 5, 2]], INK); G(x, y, u, [[11, 18, 7, 3]], '#3A1A4A'); G(x, y, u, [[6, 9, 1, 16], [23, 9, 1, 16]], K.gold); },
+  lan: (x, y, u) => { G(x, y, u, [[3, 17, 19, 7]], '#C8323A'); G(x, y, u, [[3, 19, 19, 1]], K.gold); G(x, y, u, [[20, 11, 9, 9]], '#E8B04A'); G(x, y, u, [[21, 13, 3, 3]], '#FFFFFF'); G(x, y, u, [[22, 14, 1, 1]], INK); G(x, y, u, [[20, 18, 9, 2]], '#4FCB95'); G(x, y, u, [[5, 24, 2, 5], [10, 24, 2, 4], [16, 24, 2, 5], [20, 24, 2, 4]], '#F2EBD9'); G(x, y, u, [[9, 8, 6, 9]], '#1E1A3C'); G(x, y, u, [[10, 3, 5, 5]], SK); G(x, y, u, [[10, 2, 5, 2]], INK); G(x, y, u, [[10, 0, 5, 2], [10, -1, 1, 1], [12, -1, 1, 1], [14, -1, 1, 1]], '#C9A24A'); },
+};
+function runner(kind, x, feet, u = 2) { DRESS[kind](x, feet - 30 * u, u); }
+function tag(cx, top, name, role, lead = false) { html(`<div class="tag${lead ? ' lead' : ''}" style="left:${cx}px;top:${top}px">${name}<i>${role}</i></div>`); }
+
+// ---------- New Year race UI (HTML + inline SVG) ----------
+const blossom = (cols, pts) => pts.map(([x, y], i) => `<rect x="${x}" y="${y}" width="8" height="8" fill="${cols[i % 2]}"/><rect x="${x - 2}" y="${y + 2}" width="12" height="4" fill="${cols[i % 2]}"/><rect x="${x + 2}" y="${y - 2}" width="4" height="12" fill="${cols[i % 2]}"/><rect x="${x + 3}" y="${y + 3}" width="2" height="2" fill="#FFF2D5"/>`).join('');
+const peachCorner = `<svg class="corner" width="52" height="46" viewBox="0 0 52 46" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 44 L18 28 L40 16" stroke="#603B32" stroke-width="3" fill="none"/>${blossom(['#FFADBD', '#F27A9A'], [[6, 22], [18, 10], [30, 18], [38, 4], [14, 32]])}</svg>`;
+const maiCorner = `<svg class="corner" width="52" height="46" viewBox="0 0 52 46" aria-hidden="true" shape-rendering="crispEdges"><path d="M50 2 L32 18 L12 28" stroke="#603B32" stroke-width="3" fill="none"/>${blossom(['#F4A93A', '#E8902A'], [[36, 8], [24, 20], [10, 24], [4, 36], [30, 32]])}</svg>`;
+const fret = (r) => `<svg class="corner" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" style="transform:rotate(${r}deg)"><path d="M2 2 H20 V8 H8 V14 H14 M2 2 V20" stroke="#F4A93A" stroke-width="1.5" fill="none"/></svg>`;
+// place an ornament svg by its own box (A-766)
+const corner = (svg, pos) => svg.replace('class="corner"', `class="corner" style="position:absolute;${pos}"`);
+const peachSmall = peachCorner.replace('width="52" height="46"', 'width="36" height="32"');
+const maiSmall = maiCorner.replace('width="52" height="46"', 'width="36" height="32"');
+function stretchHTML(sec = '0:12', anim = '') {
+  return `<div class="stretch" style="${anim}"><div class="lab">${T.final}</div><div class="num" role="timer">${sec}</div>` +
+    corner(peachSmall, 'left:-14px;top:-4px') + corner(maiSmall, 'right:-14px;bottom:-4px') + `</div>`;
+}
+const bannerHTML = (name, anim = '') => `<div class="banner" role="status" style="${anim}">${T.lead(name)}</div>`;
+function boardHTML(names) {
+  return `<section class="board"><h2>Top 10</h2><ol>${names.map((n, i) => `<li><b>${i + 1}</b>${n}</li>`).join('')}</ol>` +
+    corner(peachSmall, 'left:-30px;top:-8px') + corner(maiSmall, 'right:-8px;top:-8px') + `</section>`;
+}
+const NAMES = ['Người chạy 093', 'Người chạy 139', 'Người chạy 132', 'Người chạy 190', 'Người chạy 044', 'Người chạy 026', 'Người chạy 145', 'Người chạy 158', 'Người chạy 134', 'Người chạy 130'];
+const LONG = 'Nguyễn Thị Phương Thảo Hoàng Minh Khuê Ý'; // 40 code points, the name limit
+
+function chrome(stretch) {
+  html(`<div class="top"><span class="brand">${T.brand}</span>${stretch ? '' : `<span class="tl">${T.left}</span><span class="clk">0:41</span>`}<span class="pill">${stretch ? T.final : T.racing}</span><span class="loc">◉ ${T.loc}</span><span class="ctrls"><span>${T.stop}</span><span class="${RM ? 'on' : ''}" role="switch" aria-checked="${RM}">${T.still}</span><span class="${LANG === 'vi' ? 'on' : ''}">VI</span><span class="${LANG === 'en' ? 'on' : ''}">EN</span><span>♪</span><span>⛶</span></span></div>`);
+  html(`<div class="band"><span style="position:absolute;left:12px;top:20px">${T.find}</span><span style="position:absolute;left:112px;top:13px;width:158px;height:26px;border-radius:13px;background:#fff"></span><span style="position:absolute;left:282px;top:13px;padding:4px 10px;border:2px solid var(--signal);border-radius:13px;font:700 11px 'Barlow Condensed'">${T.follow}</span><span style="position:absolute;left:396px;top:8px;color:var(--rim)">${T.parts}</span><span style="position:absolute;left:412px;top:28px;color:var(--rim)">${T.start}</span><span style="position:absolute;left:470px;top:32px;width:770px;height:2px;background:#8F86D6"></span><span style="position:absolute;right:16px;top:28px;color:var(--rim)">${T.fin}</span></div>`);
+  html(`<div class="stand">${T.stand}</div>`);
+}
+
+async function race() {
+  PLATE = await load('reference/virgo-tet-market-plate.webp');
+  const fin = SCENE === 'finish';
+  farMid();
+  if (fin) { // dusk on the sky only, then fireworks left and right of the panel, masked to the stand-in's sky pixels
+    const mask = skyMask();
+    const gr = g.createLinearGradient(0, 48, 0, 140); gr.addColorStop(0, 'rgba(42,26,94,0.4)'); gr.addColorStop(1, 'rgba(42,26,94,0.15)');
+    const tint = document.createElement('canvas'); tint.width = W; tint.height = 720; const tg = tint.getContext('2d'); tg.fillStyle = gr; tg.fillRect(0, 48, W, 92); g.drawImage(tint, 0, 0); // stand-in: no sky image, so the tint shows over its top band
+    const fw = document.createElement('canvas'); fw.width = W; fw.height = 720; const fg = fw.getContext('2d');
+    const Rfw = (x, y, w, h, c, a = 1) => { fg.globalAlpha = a; fg.fillStyle = c; fg.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+    const B = [[150, 66, 14, 0, 'open'], [486, 62, 12, 2, 'fade'], [822, 66, 14, 3, 'open'], [1158, 70, 12, 1, 'ring']].filter(([x, , r]) => x + r + 8 < (LANG === 'vi' ? 514 : 491) || (x - r - 8 > (LANG === 'vi' ? 766 : 789) && x + r + 8 < 1053)); // cells every 336 px from x 150 (A-763, A-788)
+    for (const [x, y, r, c, st0] of B) { const st = RM ? 'open' : st0, k = st === 'ring' ? 2 : 3, rr = st === 'ring' ? r * 0.6 : r, a = st === 'fade' ? 0.45 : 1; Rfw(x - 1.5, y - 1.5, 3, 3, '#FFFFFF', a); for (let i = 0; i < 12; i++) { const t = i / 12 * Math.PI * 2; for (let j = 1; j <= k; j++) { const d = rr * j / k; Rfw(x + Math.cos(t) * d - 1, y + Math.sin(t) * d - 1 + (st === 'fade' ? j * 1.5 : 0), 2, 2, j === 1 ? '#FFFFFF' : K.burst[c], a); } } }
+    fg.globalAlpha = 1; g.drawImage(fw, 0, 0); // unmasked: the stand-in has no sky; on the real layers they sit behind the roofs
+    html(`<div class="note" style="left:150px;top:92px">fireworks: real layers put them in the sky behind the roofs</div>`);
+  }
+  const lx = fin ? (RM ? 380 : 300) : 380; lion(lx, 170, 0); // lane: feet y 170, behind the fence (FR-277); RM: world x finish - 520
+  fence(); document.body.dataset.share = tagBandShare(); track();
+  petals(70, 100, 610, fin ? 11 : 7);
+  if (fin) {
+    const AX = 900; for (let y = TRACK0; y < TRACK1; y += 6) { R(AX - 2, y, 4, 3, '#FFFFFF'); R(AX - 2, y + 3, 4, 3, K.plate); }
+    R(AX - 3, ARCH_TOP + 8, 6, TRACK0 - ARCH_TOP - 8, K.archPost); R(AX - 40, ARCH_TOP - 8, 80, 18, K.archBoard); R(AX - 40, ARCH_TOP - 9, 80, 2, K.archEdge);
+    html(`<div class="chip" style="left:${AX}px;top:${ARCH_TOP - 8}px;background:${K.archChip}">${T.finish}</div>`);
+    html(`<div class="chip" style="left:${AX}px;top:${ARCH_TOP + 12}px;background:${K.chip}">${T.greet}</div>`); // directly below FINISH (FR-194)
+    for (let i = 0; i < 60; i++) { const q = hash(i, 77), a = -Math.PI * (0.15 + 0.7 * ((q % 1000) / 1000)), v = 60 + (q >>> 10) % 100, t = 0.6; const x = AX + Math.cos(a) * v * t, y = 175 + Math.sin(a) * v * t + 110 * t * t; if (i < 40) { R(x, y, 6, 8, K.red); R(x, y + 3, 6, 1.5, K.gold); } else R(x, y, 3, 3, K.peach); }
+  }
+  // runners: feet on FR-300 depths (band, k); a crowd at 1.6x and four samples at 2x with tags
+  const kinds = ['vill', 'wolf', 'witch', 'seer', 'guard'];
+  const crowd = []; for (let i = 0; i < 26; i++) { const q = hash(i, fin ? 5 : 3); crowd.push([kinds[(q >>> 8) % 5], 40 + (q >>> 5) % 1000, depth(q % 5, (q >>> 3) % 16)]); }
+  crowd.sort((a, b) => a[2] - b[2]); for (const [k, x, f] of crowd) runner(k, x, f, 1.6);
+  const S = fin ? [['kieu', 800, depth(1, 6), 'Người chạy 093', 'Ma Cà Rồng Chúa', true], ['vill', 700, depth(2, 4), 'Người chạy 139', 'Kẻ Đối Đầu'], ['wolf', 560, depth(0, 9), 'Người chạy 145', 'Sói Đại'], ['witch', 380, depth(3, 2), 'Người chạy 158', 'Phù Thủy']] :
+    [['lan', 760, depth(1, 6), 'Người chạy 093', 'Vua Bóng Tối', true], ['vill', 620, depth(2, 4), 'Người chạy 139', 'Kẻ Đối Đầu'], ['wolf', 430, depth(0, 9), 'Người chạy 145', 'Sói Đại'], ['witch', 300, depth(3, 2), 'Người chạy 158', 'Phù Thủy']];
+  for (const [k, x, f, n, r, l] of S) { runner(k, x, f, 2); tag(x + 32, f - 82, (l ? '♛ ▲ 93 ' : '') + n, r, l); }
+  near();
+  chrome(fin);
+  html(boardHTML(NAMES));
+  if (fin) html(stretchHTML('0:12'));
+  html(bannerHTML('Người chạy 139'));
+  if (RM) html(`<div class="note" style="left:560px;top:600px">${LANG === 'vi' ? 'Cảnh tĩnh / giảm chuyển động' : 'Still scenery / reduced motion'}: bursts open and still, lion dance still at finish − 520, petals fixed</div>`);
+  await document.fonts.ready;
+  const box = (sel) => { const e = document.querySelector(sel); if (!e) return ''; const b = e.getBoundingClientRect(); return `${Math.round(b.left)},${Math.round(b.top)}-${Math.round(b.right)},${Math.round(b.bottom)}`; };
+  document.body.dataset.panel = box('.stretch'); document.body.dataset.bannerBox = box('.banner'); document.body.dataset.top10 = box('.board');
+}
+
+function ui() { // the race UI pieces, EN and VI, with the longest name, and the animate-in frames
+  g.fillStyle = '#3A2F4A'; g.fillRect(0, 0, W, 720);
+  ov.classList.add('ui');
+  const cap = (x, y, s) => html(`<div class="cap" style="left:${x}px;top:${y}px">${s}</div>`);
+  html(`<div class="cell" style="left:40px;top:40px">${stretchHTML('0:12')}</div>`); cap(40, 18, `FinalStretch panel (${LANG.toUpperCase()}), at rest`);
+  const steps = [['0 ms', 'transform:scale(0.92);opacity:0'], ['150 ms', 'transform:scale(0.97);opacity:0.7'], ['300 ms (done)', '']];
+  steps.forEach(([t, s], i) => { html(`<div class="cell" style="left:${330 + i * 150}px;top:60px;transform:scale(0.55);transform-origin:0 0">${stretchHTML('0:12', s)}</div>`); cap(330 + i * 150, 18, `animate-in ${t}`); });
+  html(`<div class="cell" style="left:40px;top:250px">${bannerHTML('Người chạy 139')}</div>`); cap(40, 228, 'Lead-change banner');
+  html(`<div class="cell" style="left:40px;top:330px;width:620px">${bannerHTML(LONG)}</div>`); cap(40, 308, 'Longest message: 40-code-point name; fits inside the 620 px maximum (it would wrap, never be cut)');
+  ['-8px, opacity 0', '-3px, opacity 0.7', '0, done'].forEach((s, i) => { const [y, o] = [[-8, 0.15], [-3, 0.7], [0, 1]][i]; html(`<div class="cell" style="left:${40 + i * 210}px;top:${450 + y}px;opacity:${o};transform:scale(0.7);transform-origin:0 0">${bannerHTML('Người chạy 139')}</div>`); cap(40 + i * 210, 430, `banner slide-in: ${s}`); });
+  html(`<div class="cell" style="left:1020px;top:40px">${boardHTML(NAMES)}</div>`); cap(1020, 18, 'Top 10, navy, gold border, blossom corners');
+  cap(700, 540, 'Reduced motion: every piece appears at rest, no scale or slide.<br>Normal and Christmas keep today\'s pieces exactly (NFR-136).');
+}
+
+function layers() { // the four-layer composition, parallax and anchors, drawn as a diagram
+  g.fillStyle = '#14121E'; g.fillRect(0, 0, W, 720);
+  const band = (y0, y1, c, lab) => { R(40, y0, 820, y1 - y0, c, 0.85); g.fillStyle = '#fff'; g.font = "600 12px system-ui"; g.fillText(lab, 48, y0 + 15); };
+  band(48, 196, '#5A3A7A', 'FAR · sky + roofs (S1, S5 as a sky / roofs pair) · parallax 0.25 · dusk tint ≤ 40% in the last setting');
+  band(96, 248, '#8A5A2A', 'MID · houses, stalls, trees; leaves the crowd strip y 196 to 246 for the crowd sprites · parallax 0.6');
+  band(218, 261, '#6B2A23', 'FENCE · bottom edge meets the track at y 261 · parallax 1.0');
+  band(261, 619, '#C8704F', 'TRACK · code-drawn terracotta, ivory lane lines (no image covers a track row)');
+  band(619, 656, '#445E17', 'NEAR · flowers, bánh chưng, watermelon · parallax 1.0');
+  const dot = (x, y, c, s) => { R(x - 3, y - 3, 6, 6, c); g.fillStyle = '#fff'; g.font = "11px system-ui"; g.fillText(s, x + 6, y + 4); };
+  dot(640, 84, '#FFE798', 'sun (fixed on stage)'); dot(330, 84, '#fff', 'clouds ≤ 6, y 52 to 84, 0.1'); dot(160, 132, '#E63946', 'lantern pivots y 112 to 150'); dot(470, 170, '#F27A9A', 'branch pivots (off at M1)'); dot(700, 160, '#F4A93A', 'awnings y 150 to 166 (off)');
+  dot(200, 196, '#62B66E', 'crowd groups, feet y 246'); dot(560, 240, '#FFF2D5', 'lion lane: feet y 258, head above the rail (y 232)'); dot(560, 120, '#4FCB95', 'fireworks y 70 to 104 (last setting)');
+  dot(400, 300, '#FFADBD', 'petals spawn y 48, fall to 640'); dot(600, 330, '#FFD9B0', 'lì xì burst origin: arch x, y 250');
+  const S = [['S1 Chợ Tết / Tết market', 'stalls, crowd, lanterns, peach and mai (the mockup)'], ['S2 Chợ hoa / Flower market', 'peach, mai, kumquat pots on stands, flower carts'], ['S3 Bến sông / Riverside', 'bamboo bridge, flower boats, river in the mid layer'], ['S4 Làng quê / Village fields', 'rice fields, terracotta houses, bamboo'], ['S5 Phố đèn lồng / Lantern street', 'lantern-lined eaves, crowd at the finish, dusk']];
+  S.forEach(([a, b], i) => { const y = 60 + i * 120; R(890, y, 360, 100, '#2A2440'); g.fillStyle = '#F4A93A'; g.font = '700 14px system-ui'; g.fillText(a, 900, y + 22); g.fillStyle = '#fff'; g.font = '12px system-ui'; g.fillText(b, 900, y + 44); g.fillStyle = '#C9C3EE'; g.fillText(i ? 'M2 (4 Feb): own four layers' : 'M1 (30 Dec): used by all five settings', 900, y + 66); g.fillText(i === 4 ? 'far as sky / roofs pair, dusk + fireworks' : i === 0 ? 'far as sky / roofs pair (fireworks at M1)' : 'far as one image', 900, y + 86); });
+  g.fillStyle = '#fff'; g.font = '12px system-ui'; g.fillText('Draw order (FR-262): S1/S5 far sky, dusk tint, sun, clouds, fireworks, far roofs (S2-S4: far, sun, clouds); then mid … runners, near, panels', 40, 690);
+}
+
+function celebrate() { // the celebrate clip: 8 frames of the 128 px cell at 1.2x; rows 0 to 7 shaded; feet stay on y 120
+  g.fillStyle = '#2A2440'; g.fillRect(0, 0, W, 720);
+  const head = 12, rise = Math.min(12, head - 8) >= 4 ? Math.min(12, head - 8) : 4, scale = Math.min(12, head - 8) >= 4 ? 1 : 0.9; // FR-286 floor
+  const frac = [0, 0.25, 0.75, 1, 1, 0.5, 0, 0], squash = [0.94, 1, 1, 1, 1, 1, 0.94, 0.98], arms = [0, 1, 1, 2, 2, 1, 0, 0];
+  let breach = 0;
+  for (let f = 0; f < 8; f++) {
+    const x = 20 + f * 156, y = 200, s = 1.2; R(x, y, 128 * s, 128 * s, '#3A3450');
+    g.save(); g.translate(x, y + 120 * s - frac[f] * rise * s); g.scale(scale, squash[f] * scale); g.translate(0, -120 * s); // feet line is the origin
+    DRESS.kit(0, 0, 4 * s); if (arms[f]) G(0, 0, 4 * s, arms[f] > 1 ? [[9, 8, 2, 6], [21, 8, 2, 6]] : [[8, 11, 2, 4], [22, 11, 2, 4]], '#4F7F3A');
+    g.restore();
+    const d = g.getImageData(x, y, 128 * s, 8 * s).data; for (let k = 0; k < d.length; k += 4) if (d[k] !== 0x3A || d[k + 1] !== 0x34 || d[k + 2] !== 0x50) { breach++; break; }
+    R(x, y, 128 * s, 8 * s, '#E63946', 0.35); R(x, y + 120 * s, 128 * s, 1, '#FFF2D5');
+    g.fillStyle = '#fff'; g.font = '12px system-ui'; g.fillText(`frame ${f}: ${['crouch (squash)', 'rise', 'stretch', 'apex, arms up', 'cheer hold', 'fall', 'land (squash)', 'settle'][f]}`, x, y + 170);
+    g.fillText(`rise ${frac[f]} × ${rise} px · height ×${squash[f]}`, x, y + 186);
+  }
+  document.body.dataset.rowsBreached = breach;
+  g.fillStyle = '#fff'; g.font = '13px system-ui';
+  g.fillText('Celebrate clip (FR-286): 8 frames at 100 ms, looped on the podium where victory plays today. Red band: rows 0 to 7, kept empty; feet stay on y 120.', 20, 150);
+  g.fillText(`This kit role has ${head} px above its hat: rise = min(12, ${head} − 8) = ${rise} px. Under 4 px: rise 4 px with the rig at 0.90 (A-768). Rough silhouette.`, 20, 170);
+}
+
+function setup() {
+  const n = ['Nguyễn Thị Phương Thảo', 'Trần Minh Khuê', 'Lê Văn Đức', 'Phạm Hoàng Yến', 'Võ Thành Long', 'Đặng Mỹ Linh', 'Bùi Quốc Anh', 'Hồ Ngọc Hà', 'Ngô Bảo Châu', 'Dương Tú Anh', 'Lý Gia Hân', 'Mai Phương'];
+  const icon = `<svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true" style="flex:none"><path d="M11 1 L21 19 L1 19Z" fill="#9e1b12"/><rect x="10" y="7" width="2" height="6" fill="#fff"/><rect x="10" y="15" width="2" height="2" fill="#fff"/></svg>`;
+  const n1 = ERR === '1' || ERR === 'both' ? `<div class="notice" role="alert">${icon}<p>${T.err}</p><button type="button" class="btn2">${T.retry}</button></div>` : '';
+  const n2 = ERR === '2' || ERR === 'both' ? `<div class="notice" role="alert" style="padding:6px 14px;min-height:0">${icon}<p>${T.err2}</p></div>` : '';
+  const taH = n1 && n2 ? 85 : n1 ? 110 : n2 ? 130 : 170; // at least 3 lines (A-776)
+  ov.innerHTML = `<div class="su" lang="${LANG}"><header><span class="brand">MA SÓI RACE</span><h1>${T.title}</h1><p class="greet">${T.greet}</p></header><form>
+  <p class="lab">${T.clock}</p><div class="row">${['30 s', '60 s', '90 s', '120 s', '180 s', '300 s'].map((p, i) => `<span class="preset${i ? '' : ' on'}">${i ? '' : '✓'}${p}</span>`).join('')}</div>
+  <p class="help" style="margin-top:-6px">${T.first}</p>
+  <div class="row"><span class="lab" style="margin:0">${T.music}</span><select><option>North Pole GP</option></select></div>
+  <div class="row" style="margin-bottom:6px"><span class="lab" style="margin:0">${T.theme}</span><select><option>${T.ny}</option></select></div>
+  ${n1}${n2}<p class="help" style="margin-top:0">${T.prizes}</p>
+  <p class="lab" style="display:flex;justify-content:space-between"><span>${T.runners}</span><span>12 / 200</span></p>
+  <textarea style="height:${taH}px">${n.slice(4).join('\n')}</textarea><p class="help">${T.blank}</p><button class="deal" type="button" id="deal">${T.deal}</button></form>
+  <div class="right"><h2>${T.line}</h2><p>${T.lineSub}</p><div class="grid">${n.map((x, i) => `<div class="chip2"><b>${i + 1}</b>${x}</div>`).join('')}</div></div><p class="credit">${T.credit}</p></div>`;
+}
+
+// contrast on the stand-in (NFR-134): share of pixels in the tag band (y 100 to 181, revision 2.1) where the 92% tag plate or the rim reaches 3:1
+function tagBandShare() {
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = (r, gg, b) => 0.2126 * lin(r) + 0.7152 * lin(gg) + 0.0722 * lin(b);
+  const cr = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), rim = L(0xC9, 0xC3, 0xEE);
+  const d = g.getImageData(0, 100, W, 81).data; let ok = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2]; const l = L(r, gg, b); const p = L(36 * 0.92 + r * 0.08, 27 * 0.92 + gg * 0.08, 94 * 0.92 + b * 0.08); n++; if (cr(p, l) >= 3 || cr(rim, l) >= 3) ok++; }
+  return (100 * ok / n).toFixed(2);
+}
+
+(async () => {
+  await document.fonts.ready;
+  if (V === 'race') await race();
+  else if (V === 'ui') ui(); else if (V === 'layers') layers(); else if (V === 'celebrate') celebrate(); else setup();
+  await document.fonts.ready;
+  const deal = document.getElementById('deal'); if (deal) document.body.dataset.dealBottom = Math.round(deal.getBoundingClientRect().bottom);
+  const ban = document.querySelector('.banner'); if (ban) document.body.dataset.banner = `${Math.round(ban.getBoundingClientRect().width)}x${Math.round(ban.getBoundingClientRect().height)}`;
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>

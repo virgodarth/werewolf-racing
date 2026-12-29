@@ -8,7 +8,7 @@ import { normalTheme, type Theme } from '../styles/themes';
 import { BANNER_W, dressArch, drawBackProps, drawBanner, drawBigTree, drawEveSky, drawForeProps, drawFlakes, drawLights, drawSleigh, drawStars, drawTrees, sleighAt, SLEIGH_H, SLEIGH_W, type Geo } from './decor';
 import { ambientAt, anchorsIn, type Ambient } from './ambient';
 import { baselineY, LOWERED, ROWS } from './draw';
-import { courseK, screenX, worldAt, type View } from './camera';
+import { atOf, courseK, screenX, worldAt, type View } from './camera';
 import { planJourney, settingAt, type JourneyPlan, type Setting } from './journey';
 import { ditherSpecks, type FinishLook, planScenery, SCENERY_PX, type SceneryPlan } from './scenery';
 
@@ -68,6 +68,12 @@ const px = SCENERY_PX;
 export const FENCE_TOP = TRACK_TOP - px * 5;
 /** Blend front edge: 48 scenery px of 2 x 2 blocks (FR-91). */
 const EDGE = px * 48;
+/**
+ * The front's centre at blend weight `w`: at the followed runner (`at` of the width) when w = 0.5 (FR-91), and fully off
+ * the screen at w = 0 and 1, wherever that runner stands (WI-20261227-01), so the edge enters from the right and leaves at
+ * the left (RV-FE-S1-04).
+ */
+export const blendFront = (w: number, at: number): number => (at + (0.5 - w) * (2 * Math.max(at, 1 - at))) * W + (0.5 - w) * EDGE;
 const BLOCK = px * 2;
 const hash = (a: number, b: number) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
 const mod = (v: number, m: number) => ((v % m) + m) % m;
@@ -616,9 +622,7 @@ export function drawScenery(
     }
     if (on('stars')) drawStars(Lg, p.far, GEO, D!);
     if (part('eveSky')) drawEveSky(Lg, D!); // FR-191: fixed on the stage, behind the far layers
-    // the next setting's front: at the followed runner (40%) when w = 0.5 (FR-91); fully off-screen at w = 0 and 1, so
-    // the dithered edge enters from the right and leaves at the left (RV-FE-S1-04)
-    const front = plan.from === plan.to ? W + EDGE : (0.4 + (0.5 - w) * 1.2) * W + (0.5 - w) * EDGE;
+    const front = plan.from === plan.to ? W + EDGE : blendFront(w, atOf(view)); // the next setting's front
     const lo = front - EDGE / 2;
     const hi = front + EDGE / 2;
     drawUpper(Lg, plan.from, p, 0, Math.min(lo, W));

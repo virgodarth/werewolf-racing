@@ -1,0 +1,17 @@
+Use the first image for WHO the character is. Use the second image for the PAINTING STYLE and the LAYOUT of one row.
+
+Paint one character as a 6-directional rotation sheet: the witch of the first image. Purple floppy witch hat with an orange band, blonde hair, light blue sleeves, brown gloves, green apron over a dark blue dress, wooden staff with a round knot at the top.
+
+Head: the hat is the one unmistakable shape, with chunky folds and a worn band. Head to body about 1:1.3 to 1:1.6. Blonde hair short and tucked under the hat, only short bangs and sideburns, no ponytail. Eyes are two small tall dark ovals, no white in the eyes, the same from every angle.
+
+Body: compact and wide, short chunky arms and legs, readable brown gloves and boots. Dress and apron in 3 tones: shadow, midtone, highlight. Collar stays clear of the head. Wide planted feet.
+
+Equipment: exactly one main item, the wooden staff. Small extras only: one belt pouch and one vial. One glowing accent only: a small violet light in the knot of the staff, with a little violet light on the nearest cloth and stone.
+
+Style, exactly as in the second image: hand-painted dark fantasy chibi, many small brush strokes, worn cloth and leather, thin crisp charcoal outlines, dull slate and charcoal base colours, light from the upper front. No smooth gradients, no white edge line, no sticker look.
+
+Layout: one row, 6 large views of the same character in this exact order: SE 150, SW 210, W 270, NW 330, NE 30, E 90. Same height, same stone tile, same ground line in every view. The staff stays in the same hand and moves in front of or behind the body as she turns. Soft contact shadow on the tile.
+
+Background: flat dark slate blue. No text, no labels, no compass, no frame, no watermark.
+
+Make the picture as large and as wide as possible.

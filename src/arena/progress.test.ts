@@ -26,6 +26,13 @@ describe('progress bar (AC-FE-12 a, b)', () => {
     expect([both.followed, both.combined]).toEqual([null, true]);
   });
 
+  it('WI-20261227-01 AC-FE-01, FR-423: with the leader at 65% the window marks the track the scenery shows; the ticks stay true', () => {
+    const p = planProgress({ state: 'RACING', positions: [0.2, 0.5], top10: [1, 0] }, null, { ...view, at: 0.65 });
+    expect(p.window.start).toBeCloseTo(0.435, 9);
+    expect(p.window.end).toBeCloseTo(0.535, 9);
+    expect([p.ticks, p.leader]).toEqual([[0.2, 0.5], { lane: 1, at: 0.5 }]);
+  });
+
   it('bar: a runner followed on the start line has its triangle; no crown there', () => {
     const p = planProgress({ state: 'READY', positions: [0, 0, 0], top10: [0, 1, 2] }, 0, { center: 0, span: 0.05 });
     expect([p.leader, p.followed, p.combined]).toEqual([null, { lane: 0, at: 0 }, false]);

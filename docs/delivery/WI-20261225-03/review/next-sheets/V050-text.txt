@@ -1,0 +1,27 @@
+Use picture 1 for WHO the character is. Use picture 2 (the witch) for HOW it is painted: the same hand-painted finish, dark ink outline, big head, short body and amount of detail.
+
+CHARACTER: a small, curious village girl, clearly a child and shorter than the others. Brown hair in one short bun-like tuft at the back, two small dark dot eyes. Worn mustard-yellow dress to the knee over a cream shirt, dark brown stockings and small dark boots, a little leather bag on a strap. Carries a small lantern with a warm yellow light.
+
+THE SHEET: 8 full-body figures of this one character, in 2 rows of 4, with a wide empty gap around each figure. Same size and same proportions in all 8.
+Row 1, standing calmly:
+1. SE: turned halfway to the right, the nose points toward the RIGHT edge of the picture
+2. SW: the opposite direction, turned halfway to the left, the nose points toward the LEFT edge. Figures 1 and 2 must NOT look the same way
+3. W: exact side view, looking LEFT
+4. NW: seen from behind, turned to the left
+Row 2:
+5. NE: seen from behind, turned to the right
+6. E: standing, exact side view, looking RIGHT
+7. RUN: exact side view, running to the RIGHT, one leg far forward and one far back, both boots fully visible
+8. VICTORY: turned toward the viewer's RIGHT, celebrating, jumping with joy, lantern raised
+
+RULES
+- The lantern is held in the RIGHT hand in every figure and is never missing.
+- Exactly two arms, two hands and two legs in every figure.
+- Same face, eyes, clothes and colours in every figure.
+- Camera slightly above, as in picture 2. All feet in a row stand on the same line.
+- Background: one flat pure magenta, #FF00FF, with nothing else on it.
+- No stone tile, no ground, no shadow, no dust, no speed lines, no sparkles, no glow around the light.
+- No title, no labels, no numbers, no frame, no watermark.
+- Keep the right eighth of the picture completely empty: no part of any figure there.
+- NO words and NO labels anywhere in the picture.
+- Largest picture size available, landscape.

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WI-20261223-02 New Year direction board</title>
+<!-- Design mockup only, not application code. Everything is drawn in SVG and HTML from code: no image file is loaded.
+     1280 x 720 stage px. ?d=A|B|C &v=race|course|cast|setup &lang=en|vi &rm=1 (reduced-motion still) &err=1|retry (CR-02 notice).
+     The build draws the arena parts on the Phaser scenery graphics (FR-229); this board only shows the look. -->
+<style>
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-700-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('../../../../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-800-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 400; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Be Vietnam Pro'; font-weight: 600; src: url('../../../../../node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-600-normal.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  #stage > svg { position: absolute; inset: 0; }
+  text { font-family: 'Be Vietnam Pro', sans-serif; }
+  .d { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+  /* Setup mock: the shipped setup values (src/styles/app.css, tokens.css), with the New Year greeting line and the CR-02 notice */
+  .su { position: absolute; inset: 0; background: #ffd9b0; font-family: 'Be Vietnam Pro', sans-serif; color: #2a2233; }
+  .su header { position: absolute; left: 0; top: 0; right: 0; height: 64px; background: #241b5e; display: flex; align-items: center; gap: 16px; padding: 0 16px; color: #fff; }
+  .su .brand { background: #ffd23f; color: #241b5e; font: 800 24px/1 'Barlow Condensed'; padding: 4px 10px; border-radius: 7px; }
+  .su h1 { margin: 0; font: 700 28px/1.15 'Barlow Condensed'; }
+  .su .greet { margin: 0 0 0 auto; font: 700 24px/1.15 'Barlow Condensed'; padding-right: 16px; }
+  .su form { position: absolute; left: 32px; top: 76px; width: 640px; height: 594px; overflow: hidden; padding: 4px 8px 8px 4px; box-sizing: border-box; }
+  .su .lab { font: 700 18px/1.2 'Barlow Condensed'; color: #241b5e; margin: 0 0 6px; }
+  .su .row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .su .preset { display: inline-flex; align-items: center; min-height: 44px; min-width: 64px; padding: 0 12px; border: 2px solid #241b5e; border-radius: 12px; background: #fff; color: #241b5e; font: 700 18px/1.15 'Barlow Condensed'; box-sizing: border-box; justify-content: center; }
+  .su .preset.on { background: #241b5e; color: #fff; }
+  .su .help { margin: 4px 0 10px; font-size: 14px; }
+  .su select { height: 44px; border: 2px solid #241b5e; border-radius: 12px; background: #fff; color: #241b5e; font: 600 16px 'Be Vietnam Pro'; padding: 0 12px; }
+  .su .notice { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: #fff1ee; border: 2px solid #9e1b12; color: #9e1b12; font: 600 15px/1.45 'Be Vietnam Pro'; }
+  .su .notice p { margin: 0; flex: 1; }
+  .su .btn2 { min-height: 44px; border: 2px solid #241b5e; background: #fff; color: #241b5e; font: 700 17px/1.15 'Barlow Condensed'; padding: 0 14px; border-radius: 12px; white-space: nowrap; }
+  .su .btn2[aria-disabled='true'] { background: #e6e3ef; color: #3d3754; border-style: dashed; border-color: #3d3754; }
+  .su textarea { width: 100%; box-sizing: border-box; border: 2px solid #241b5e; border-radius: 12px; background: #fff; padding: 8px 12px; font: 400 15px/1.45 'Be Vietnam Pro'; resize: none; color: #2a2233; }
+  .su .deal { min-height: 64px; border: 0; background: #241b5e; color: #fff; font: 700 30px/1.15 'Barlow Condensed'; padding: 0 36px; border-radius: 12px; margin-top: 10px; }
+  .su .right { position: absolute; left: 696px; top: 76px; width: 552px; }
+  .su .right h2 { margin: 0; font: 700 24px/1.15 'Barlow Condensed'; color: #241b5e; }
+  .su .right p { margin: 2px 0 10px; font-size: 14px; }
+  .su .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .su .chip { background: #fff; border-radius: 6px; height: 40px; display: flex; align-items: center; gap: 22px; padding: 0 10px; font: 700 18px 'Barlow Condensed'; color: #241b5e; }
+  .su .chip b { font-weight: 700; color: #4a3f8f; font-size: 15px; width: 16px; }
+  .su .credit { position: absolute; left: 32px; top: 690px; font-size: 14px; margin: 0; }
+  .su .icon { flex: none; }
+  .note { font: 600 11px/1.2 system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const D = Q.get('d') || 'A', V = Q.get('v') || 'race', LANG = Q.get('lang') || 'en', RM = Q.get('rm') === '1', ERR = Q.get('err');
+const T = {
+  en: { greet: 'Happy New Year', finish: 'FINISH', left: 'Time left', racing: 'Racing', s: ['Village square', 'Rice fields', 'Riverbank', 'Bamboo forest', 'Lantern festival'], top: 'Top 10', find: 'Find a participant', follow: 'Follow the leader', parts: '200 participants', start: 'Start', fin: 'Finish', title: 'Race setup', clock: 'Race clock', music: 'Race music', theme: 'Theme', ny: 'Happy New Year', first: 'First finish expected at 26 to 28 s', prizes: 'Three prizes: 1st, 2nd and 3rd. Pace is set by the clock, the same for everyone.', runners: 'Runners, one name per line', blank: 'Blank lines are skipped. Every name different, 40 characters at most.', deal: 'Deal the roles', line: 'On the start line', lineSub: 'The number is the start position. Roles are dealt on the next screen.', credit: 'Roles: Ma Sói: The Grand Grimoire, an original unofficial roster inspired by Ultimate Deluxe.', err: 'Theme pictures could not load: runners show their normal look.', retry: 'Try again', retrying: 'Trying again…' },
+  vi: { greet: 'Chúc Mừng Năm Mới', finish: 'ĐÍCH', left: 'Còn lại', racing: 'Đang đua', s: ['Quảng trường làng', 'Cánh đồng lúa', 'Bờ sông', 'Rừng tre', 'Lễ hội đèn lồng'], top: 'Top 10', find: 'Tìm người chơi', follow: 'Theo người dẫn đầu', parts: '200 người chơi', start: 'Xuất phát', fin: 'Đích', title: 'Thiết lập cuộc đua', clock: 'Đồng hồ cuộc đua', music: 'Nhạc cuộc đua', theme: 'Chủ đề', ny: 'Chúc Mừng Năm Mới', first: 'Người đầu về đích khoảng 26 đến 28 giây', prizes: 'Ba giải: nhất, nhì và ba. Nhịp đua do đồng hồ đặt, như nhau cho mọi người.', runners: 'Người chạy, mỗi dòng một tên', blank: 'Dòng trống được bỏ qua. Mỗi tên khác nhau, tối đa 40 ký tự.', deal: 'Chia vai', line: 'Trên vạch xuất phát', lineSub: 'Số là vị trí xuất phát. Vai được chia ở màn hình sau.', credit: 'Vai: Ma Sói: The Grand Grimoire, bộ vai tự soạn, không chính thức, lấy cảm hứng từ Ultimate Deluxe.', err: 'Không tải được hình chủ đề: nhân vật hiện dáng thường.', retry: 'Thử lại', retrying: 'Đang thử lại…' },
+}[LANG];
+
+// ---------- stage geometry (shipped arena, stage px) ----------
+const W = 1280, px = 8 / 3, SKY0 = 48, SKY1 = 133, FENCE = 248, TRACK0 = 261, TRACK1 = 619, BAND = 656, ARCH_TOP = 74.67;
+const LIST = { x: 1053, y: 56, w: 216, h: 300 };
+const PLATE = '#241B5E', RIM = '#C9C3EE', SIGNAL = '#FFD23F';
+
+// ---------- the three palettes (tokens; see design-spec.md ## Tokens) ----------
+const PAL = {
+  A: { sky: ['#0B0E2A', '#10143A', '#171C4A'], star: '#E9E6F5', moon: '#F1EBD4', moonShade: '#D6CFB4', far: ['#2B2F55', '#20244A'], strip: '#3A4066', stripFrost: '#AEB6D2', fence: '#4A3226',
+        track: ['#A6AEC6', '#A0A8C0'], laneLine: '#B9C2D8', frost: '#C8D0E4', sheen: '#C0C8DC', fore: '#5A6286', mist: '#C9CCE6',
+        crimson: '#C8323A', crimsonDeep: '#8E1F2A', gold: '#E0A548', jade: '#4FCB95', jadeDeep: '#1E6B52', ink: '#16121E', wood: '#6A4430', glow: '#F2A54A',
+        dao: '#F2A0B8', mai: '#F0A33A', bronze: '#7A5226', stone: '#545B80', pond: '#1A2244', paper: '#EFE6D2',
+        burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], greet: '#F1EBD4' },
+  B: { sky: ['#081426', '#0C1C33', '#122640'], star: '#DCE8F2', moon: '#EEF2F6', moonShade: '#C9D3DD', far: ['#24344E', '#1A2840'], strip: '#2E3E58', stripFrost: '#A8B8CE', fence: '#3E3A3A',
+        track: ['#A2B0C4', '#9AA8BC'], laneLine: '#AEBBD0', frost: '#C4D0E0', sheen: '#BCCADA', fore: '#233248', mist: '#BFD0E2', water: '#0F2238',
+        crimson: '#C8323A', crimsonDeep: '#8E1F2A', gold: '#E0A548', jade: '#4FCB95', jadeDeep: '#1E6B52', ink: '#101822', wood: '#5A4030', glow: '#F2A54A',
+        dao: '#F2A0B8', mai: '#F0A33A', bronze: '#7A5226', stone: '#4A5A74', paper: '#EAE6DA',
+        burst: ['#EBA94A', '#C8323A', '#4FCB95', '#E6E9F5'], greet: '#EEF2F6' },
+  C: { sky: ['#15131C', '#15131C', '#15131C'], star: '#E0A548', moon: '#EDE4D0', moonShade: '#C9BFA8', far: ['#221E2C', '#1B1824'], strip: '#26222F', stripFrost: '#E0A548', fence: '#15131C',
+        track: ['#6E6878', '#676170'], laneLine: '#BDB6C8', frost: '#E0A548', fore: '#221E2C', mist: '#EDE4D0',
+        crimson: '#C8323A', crimsonDeep: '#8E1F2A', gold: '#E0A548', jade: '#4FCB95', jadeDeep: '#1E6B52', ink: '#15131C', wood: '#5A3A2A', glow: '#F2A54A',
+        dao: '#F2A0B8', mai: '#F0A33A', bronze: '#7A5226', stone: '#3A3546', paper: '#EDE4D0', pond: '#1A2244',
+        burst: ['#E0A548', '#C8323A', '#4FCB95', '#EDE4D0'], greet: '#EDE4D0' },
+};
+const C = PAL[D];
+
+// ---------- primitives ----------
+const R = (x, y, w, h, f, o = 1) => `<rect x="${(+x).toFixed(2)}" y="${(+y).toFixed(2)}" width="${(+w).toFixed(2)}" height="${(+h).toFixed(2)}" fill="${f}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+const G = (gx, gy, u, cells, f, o = 1) => cells.map(([a, b, w = 1, h = 1]) => R(gx + a * u, gy + b * u, w * u, h * u, f, o)).join('');
+const hash = (a, b) => (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
+const txt = (x, y, s, size, fill, cls = '', anchor = 'start', weight = 600) => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" class="${cls}" text-anchor="${anchor}" font-weight="${weight}">${s}</text>`;
+// woodblock (C): every prop gets a 1 px gold cut line on its top edge
+const CUT = D === 'C';
+
+// ---------- sky ----------
+function sky(y0 = SKY0, y1 = SKY1, seed = 1) {
+  const h = (y1 - y0) / 3;
+  let s = C.sky.map((c, i) => R(0, y0 + i * h, W, h + 0.5, c)).join('');
+  for (let k = 0; k < 64; k++) { const q = hash(k, seed * 97); if (q % 3 === 0) continue; s += R(q % W, y0 + 3 + ((q >>> 9) % 1000) / 1000 * (y1 - y0 - 10), q % 7 ? px * 0.5 : px, q % 7 ? px * 0.5 : px, C.star, D === 'C' ? 0.8 : 1); }
+  return s;
+}
+function moon(cx, cy, r = 16) {
+  if (D === 'C') return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.moon}"/><circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="none" stroke="${C.gold}" stroke-width="1.5"/>` + R(cx - 7, cy - 4, 6, 3, C.moonShade) + R(cx + 2, cy + 5, 6, 3, C.moonShade);
+  return `<circle cx="${cx}" cy="${cy}" r="${r * 1.6}" fill="${C.moon}" opacity="0.08"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.moon}"/>` + R(cx - 9, cy - 6, px * 2, px * 2, C.moonShade) + R(cx + 3, cy + 4, px * 3, px * 2, C.moonShade);
+}
+// one firework: 12 rays of 3 sparks (2 x 2 px), radius at most 24; stage: 'ring' (opening), 'open', 'fade' (drooping, dim).
+// Lit area at full open is about 150 px, far under the 21,824 px flash area of NFR-109, so no burst can count as a flash.
+function burst(cx, cy, r, col, st = 'open') {
+  if (RM) st = 'open';
+  if (D === 'C') return stamp(cx, cy, r, col, st);
+  const n = 12, k = st === 'ring' ? 2 : 3, rr = st === 'ring' ? r * 0.6 : r, o = st === 'fade' ? 0.45 : 1;
+  let s = R(cx - 1.5, cy - 1.5, 3, 3, '#FFFFFF', o);
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2;
+    for (let j = 1; j <= k; j++) { const d = (rr * j) / k; s += R(cx + Math.cos(a) * d - 1, cy + Math.sin(a) * d - 1 + (st === 'fade' ? j * 1.5 : 0), 2, 2, j === k ? col : (j === 1 ? '#FFFFFF' : col), o); } }
+  return s;
+}
+// C: a woodblock chrysanthemum stamp printed in 3 steps (no fade, no glow): 8 crimson or jade petals, gold ring, ink eye
+function stamp(cx, cy, r, col, st) {
+  const k = st === 'ring' ? 0.5 : 1; let s = '';
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; s += `<ellipse cx="${(cx + Math.cos(a) * r * 0.55 * k).toFixed(1)}" cy="${(cy + Math.sin(a) * r * 0.55 * k).toFixed(1)}" rx="${(r * 0.34 * k).toFixed(1)}" ry="${(r * 0.16 * k).toFixed(1)}" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} ${(cx + Math.cos(a) * r * 0.55 * k).toFixed(1)} ${(cy + Math.sin(a) * r * 0.55 * k).toFixed(1)})" fill="${col}"/>`; }
+  if (st !== 'ring') s += `<circle cx="${cx}" cy="${cy}" r="${r * 0.28}" fill="none" stroke="${C.gold}" stroke-width="2"/>`;
+  return s + `<circle cx="${cx}" cy="${cy}" r="${r * 0.14}" fill="${C.paper}"/>`;
+}
+const mist = (y, h, o = 0.16) => D === 'C' ? [0, 1, 2].map((i) => R(0, y + i * (h / 3), W, 1.2, C.mist, 0.35)).join('') : R(0, y, W, h, C.mist, o) + R(0, y + h * 0.3, W, h * 0.4, C.mist, o * 0.8);
+
+// ---------- props (all on the scenery layer, behind the fence or in the foreground strip) ----------
+function lantern(x, y, s = 1) { // round red lantern on a cord, gold caps
+  return R(x - 0.5, y - 6 * s, 1, 6 * s, C.ink) + R(x - 3 * s, y, 6 * s, 1.5 * s, C.gold) + R(x - 4 * s, y + 1.5 * s, 8 * s, 6 * s, C.crimson) + R(x - 3 * s, y + 7.5 * s, 6 * s, 1.5 * s, C.gold) + R(x - 0.5, y + 9 * s, 1, 3 * s, C.crimson) + (D !== 'C' ? R(x - 2 * s, y + 3 * s, 1.5 * s, 3 * s, C.glow, 0.7) : R(x - 4 * s, y + 4 * s, 8 * s, 0.8, C.gold));
+}
+function lanternString(x0, x1, y, step = 26) { let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + 10} ${x1} ${y}" stroke="${C.ink}" stroke-width="1" fill="none"/>`; for (let x = x0 + step / 2; x < x1; x += step) { const t = (x - x0) / (x1 - x0); s += lantern(x, y + 4 * Math.sin(Math.PI * t) * 2.2 + 2, 0.8); } return s; }
+function blossomTree(x, base, kind = 'dao', env = true) { // hoa đào (pink) or hoa mai (amber) with red envelopes
+  const bl = kind === 'dao' ? C.dao : C.mai; let s = R(x - 2, base - 26, 4, 26, C.wood) + R(x - 10, base - 22, 9, 2, C.wood) + R(x + 2, base - 18, 9, 2, C.wood);
+  for (let i = 0; i < 26; i++) { const q = hash(i, x | 0); s += R(x - 18 + (q % 36), base - 44 + ((q >>> 7) % 24), 3, 3, bl); }
+  if (env) for (const [dx, dy] of [[-12, -22], [8, -26], [-3, -34]]) s += R(x + dx, base + dy, 4, 5, C.crimson) + R(x + dx + 1, base + dy + 1.5, 2, 1, C.gold);
+  return s + (CUT ? R(x - 18, base - 45, 36, 1, C.gold) : '');
+}
+function goat(x, base) { // Đinh Mùi 2027: a sitting goat, cream with curled horns, a red scarf
+  const u = 2; const c = D === 'C' ? C.paper : '#E8E2D2';
+  return G(x, base - 24, u, [[2, 4, 8, 5], [9, 1, 4, 4], [1, 9, 2, 3], [8, 9, 2, 3], [0, 5, 2, 2]], c) + G(x, base - 24, u, [[10, -1, 3, 1], [12, 0, 1, 2], [9, -1, 1, 1]], C.gold) + G(x, base - 24, u, [[8, 5, 3, 1]], C.crimson) + G(x, base - 24, u, [[12, 2, 1, 1], [11, 5, 1, 2]], C.ink);
+}
+function clockFace(cx, cy, r) { // midnight: both hands at 12; no digits run (A-636); "2027" sign under it
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r + 2}" fill="${C.gold}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.paper}"/>`;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s += R(cx + Math.sin(a) * (r - 3) - 0.75, cy - Math.cos(a) * (r - 3) - 0.75, 1.5, 1.5, C.ink); }
+  return s + R(cx - 1, cy - r + 3, 2, r - 3, C.ink) + R(cx - 1.5, cy - r * 0.6, 3, r * 0.6, C.ink) + R(cx - 1.5, cy - 1.5, 3, 3, C.crimson);
+}
+function yearSign(cx, y) { return R(cx - 17, y, 34, 12, C.crimsonDeep) + R(cx - 17, y, 34, 1, C.gold) + txt(cx, y + 10, '2027', 11, C.paper, 'd', 'middle', 700); }
+function clocktower(x, base, top) { // Western: tower with a midnight dial and a "2027" sign
+  const w = 34; let s = R(x - w / 2, top + 26, w, base - top - 26, C.stone) + R(x - w / 2 - 3, top + 22, w + 6, 4, C.far[0]) + `<path d="M${x - w / 2 - 2} ${top + 22} L${x} ${top} L${x + w / 2 + 2} ${top + 22}Z" fill="${C.crimsonDeep}"/>` + R(x - 1, top - 8, 2, 8, C.gold);
+  for (let y = top + 52; y < base - 8; y += 14) s += R(x - 4, y, 8, 6, C.glow);
+  return s + clockFace(x, top + 38, 11) + (CUT ? R(x - w / 2, top + 26, 1, base - top - 26, C.gold) + R(x + w / 2 - 1, top + 26, 1, base - top - 26, C.gold) : '');
+}
+function bellPavilion(x, base) { // B: bronze bell pavilion, the midnight dial on its gable
+  let s = R(x - 30, base - 44, 4, 44, C.crimsonDeep) + R(x + 26, base - 44, 4, 44, C.crimsonDeep) + `<path d="M${x - 40} ${base - 44} Q ${x} ${base - 64} ${x + 40} ${base - 44}Z" fill="${C.jadeDeep}"/>` + R(x - 40, base - 46, 80, 3, C.gold);
+  s += `<path d="M${x - 10} ${base - 38} Q ${x} ${base - 44} ${x + 10} ${base - 38} L${x + 13} ${base - 16} L${x - 13} ${base - 16}Z" fill="${C.bronze}"/>` + R(x - 13, base - 18, 26, 2, C.gold);
+  return s + clockFace(x, base - 62, 8);
+}
+function champagne(x, base) { // a coupe tower on a draped table, two bottles
+  let s = R(x - 16, base - 10, 32, 10, C.crimson) + R(x - 16, base - 11, 32, 2, C.paper) + R(x - 14, base - 2, 28, 2, C.gold);
+  const glass = (gx, gy) => R(gx - 3, gy, 6, 2, C.gold) + R(gx - 0.5, gy + 2, 1, 2, C.paper);
+  for (const [gx, gy] of [[-9, -15], [-3, -15], [3, -15], [9, -15], [-6, -19], [0, -19], [6, -19], [-3, -23], [3, -23], [0, -27]]) s += glass(x + gx, base + gy);
+  for (const bx of [-24, 22]) s += R(x + bx, base - 16, 4, 16, C.jadeDeep) + R(x + bx + 1, base - 20, 2, 4, C.jadeDeep) + R(x + bx, base - 21, 4, 2, C.gold) + R(x + bx, base - 10, 4, 3, C.paper);
+  return s;
+}
+function stall(x, base) { // market booth: red banner, scroll, glowing jars
+  return R(x - 20, base - 30, 40, 4, C.crimson) + R(x - 20, base - 26, 40, 2, C.gold) + R(x - 18, base - 26, 2, 26, C.wood) + R(x + 16, base - 26, 2, 26, C.wood) + R(x - 16, base - 10, 32, 10, C.wood) + R(x - 12, base - 15, 4, 5, C.glow) + R(x - 4, base - 15, 4, 5, C.jade) + R(x + 4, base - 15, 4, 5, C.glow) + R(x - 6, base - 25, 4, 10, C.paper) + R(x - 5, base - 23, 2, 1, C.ink) + R(x - 5, base - 20, 2, 1, C.ink);
+}
+function pine(x, base) { let s = R(x - 1.5, base - 4, 3, 4, C.wood); for (let i = 0; i < 4; i++) { const w = 22 - i * 5; s += R(x - w / 2, base - 9 - i * 7, w, 7, C.jadeDeep) + R(x - w / 2, base - 9 - i * 7, w, 1.5, C.frost); } return s; }
+function brazier(x, base) { return R(x - 6, base - 8, 12, 8, C.bronze) + R(x - 8, base - 10, 16, 2, C.gold) + R(x - 3, base - 14, 6, 4, C.glow) + R(x - 4, base - 26, 8, 8, C.paper, 0.9) + R(x - 3, base - 22, 6, 3, C.glow, 0.8); }
+function wishTree(x, base) { let s = R(x - 2, base - 30, 4, 30, C.wood) + `<circle cx="${x}" cy="${base - 38}" r="16" fill="${C.jadeDeep}"/>`; for (let i = 0; i < 9; i++) { const q = hash(i, 77); s += R(x - 13 + (q % 26), base - 46 + ((q >>> 5) % 18), 2, 5, i % 2 ? C.crimson : C.paper); } return s; }
+function crates(x, base) { return R(x - 14, base - 10, 12, 10, C.wood) + R(x, base - 10, 12, 10, C.wood) + R(x - 7, base - 19, 12, 9, C.wood) + R(x - 12, base - 6, 8, 2, C.crimson) + R(x + 2, base - 6, 8, 2, C.crimson) + R(x - 5, base - 15, 8, 2, C.gold) + R(x - 10, base - 13, 2, 3, C.ink) + R(x + 4, base - 13, 2, 3, C.ink); }
+function drumStage(x, base) { return R(x - 22, base - 6, 44, 6, C.wood) + R(x - 22, base - 7, 44, 1.5, C.gold) + `<ellipse cx="${x}" cy="${base - 16}" rx="11" ry="10" fill="${C.crimson}"/>` + R(x - 11, base - 17, 22, 2, C.gold) + R(x - 9, base - 27, 18, 2, C.paper) + R(x + 12, base - 20, 1.5, 12, C.wood); }
+function koiBridge(x, base) { // koi pond with an arched stone bridge
+  let s = `<ellipse cx="${x}" cy="${base - 4}" rx="44" ry="6" fill="${C.water || C.pond}"/>` + R(x - 20, base - 6, 4, 2, C.glow) + R(x + 14, base - 4, 4, 2, C.crimson);
+  return s + `<path d="M${x - 40} ${base - 2} Q ${x} ${base - 30} ${x + 40} ${base - 2}" stroke="${C.stone}" stroke-width="6" fill="none"/>` + `<path d="M${x - 40} ${base - 6} Q ${x} ${base - 34} ${x + 40} ${base - 6}" stroke="${C.frost}" stroke-width="1" fill="none"/>`;
+}
+
+// ---------- silhouettes (rough, 32-cell grid on the 128 px cell; feet on row 30) ----------
+const SK = '#E8B48A';
+function body(x, y, u, cl) { // base runner, facing right, one stride
+  return G(x, y, u, [[11, 22, 3, 6], [18, 21, 3, 6]], cl.leg) + G(x, y, u, [[9, 28, 5, 2], [18, 27, 5, 2]], cl.shoe || C.ink) + G(x, y, u, [[9, 14, 2, 7]], cl.arm || cl.top) + G(x, y, u, [[11, 13, 10, 9]], cl.top) + G(x, y, u, [[12, 6, 8, 7]], cl.skin || SK) + G(x, y, u, [[12, 5, 8, 2], [12, 7, 1, 3]], cl.hair || C.ink) + G(x, y, u, [[18, 9, 1, 1]], C.ink) + G(x, y, u, [[21, 14, 2, 6]], cl.arm || cl.top) + G(x, y, u, [[21, 20, 2, 1]], cl.skin || SK);
+}
+function eastern(x, y, u, aura = true) { // Village/Special family: vermilion brocade robe, ink sash, gold thread, mask pushed up, jade pendant, tassel
+  let s = body(x, y, u, { leg: C.ink, top: '#B8282E', hair: C.ink });
+  s += G(x, y, u, [[10, 13, 12, 14]], '#B8282E') + G(x, y, u, [[7, 14, 4, 8], [21, 14, 3, 6]], '#B8282E') + G(x, y, u, [[15, 13, 2, 6], [10, 19, 12, 2]], C.ink) + G(x, y, u, [[10, 26, 12, 1], [7, 21, 4, 1], [11, 15, 1, 1], [20, 16, 1, 1], [12, 23, 1, 1], [19, 24, 1, 1]], C.gold);
+  s += G(x, y, u, [[12, 2, 8, 4]], C.wood) + G(x, y, u, [[13, 3, 2, 1], [17, 3, 2, 1]], C.crimson) + G(x, y, u, [[14, 4, 1, 1], [17, 4, 1, 1]], C.gold);
+  s += G(x, y, u, [[16, 18, 1, 2]], C.jade) + G(x, y, u, [[22, 21, 1, 1]], C.gold) + G(x, y, u, [[22, 22, 1, 4]], C.crimson);
+  if (aura) for (const [ax, ay] of [[2, 9], [27, 6], [4, 22]]) s += G(x, y, u, [[ax, ay, 2, 1], [ax, ay + 4, 2, 1]], C.gold) + G(x, y, u, [[ax - 0.5, ay + 1, 3, 3]], C.crimson);
+  return s;
+}
+function western(x, y, u) { // Werewolf/Independent family: wolf in a midnight velvet coat, brass gear trim, starlight cape, hourglass monocle, ribboned champagne saber
+  let s = G(x, y, u, [[6, 12, 6, 17]], '#2A2560') + G(x, y, u, [[7, 15, 1, 1], [9, 19, 1, 1], [7, 24, 1, 1], [10, 26, 1, 1]], C.paper);
+  s += body(x, y, u, { leg: '#1E1A3C', top: '#1E1A3C', skin: '#6E6A7E', hair: '#55516A' });
+  s += G(x, y, u, [[12, 3, 2, 3], [18, 3, 2, 3]], '#6E6A7E') + G(x, y, u, [[20, 9, 3, 3]], '#6E6A7E') + G(x, y, u, [[22, 9, 1, 1]], C.ink);
+  s += G(x, y, u, [[11, 13, 1, 10], [11, 22, 10, 1]], C.gold) + G(x, y, u, [[14, 15, 1, 1], [14, 18, 1, 1]], C.gold) + G(x, y, u, [[17, 8, 3, 3]], C.gold) + G(x, y, u, [[18, 9, 1, 1]], '#F2E8C0');
+  s += G(x, y, u, [[23, 15, 8, 1]], '#CFD6E0') + G(x, y, u, [[22, 13, 1, 4]], C.gold) + G(x, y, u, [[25, 16, 1, 2], [26, 17, 1, 1]], C.crimson);
+  return s;
+}
+function kit(x, y, u, pet = true) { // a normal-look role (green tunic) wearing the kit: red khăn vấn with gold band, coin necklace, sparkler, lantern pet
+  let s = body(x, y, u, { leg: '#5A3A26', top: '#4F7F3A' });
+  s += G(x, y, u, [[11, 3, 10, 3]], C.crimson) + G(x, y, u, [[11, 5, 10, 1]], C.gold) + G(x, y, u, [[13, 13, 6, 1]], C.gold) + G(x, y, u, [[16, 14, 1, 1]], C.jade);
+  s += G(x, y, u, [[23, 11, 1, 9]], '#8A8398') + G(x, y, u, [[22, 9, 3, 1], [23, 8, 1, 3]], C.gold) + G(x, y, u, [[21, 8, 1, 1], [25, 10, 1, 1], [21, 11, 1, 1]], '#E6E9F5');
+  if (pet) s += G(x, y, u, [[2, 23, 4, 1], [2, 28, 4, 1]], C.gold) + G(x, y, u, [[1, 24, 6, 4]], C.crimson) + G(x, y, u, [[3, 25, 1, 1], [5, 25, 1, 1]], C.ink) + G(x, y, u, [[2, 29, 1, 1], [5, 29, 1, 1]], C.ink);
+  return s;
+}
+function mounted(x, y, u) { // a leader on a kirin (jade with gold mane, trailing smoke); rider at 0.75 height
+  let s = G(x, y, u, [[0, 15, 4, 2], [1, 13, 3, 1], [0, 18, 2, 1]], '#BDB7E6', 0.6);
+  s += G(x, y, u, [[4, 17, 19, 7]], C.jade) + G(x, y, u, [[21, 12, 7, 6], [26, 15, 3, 2]], C.jade) + G(x, y, u, [[19, 11, 3, 7], [4, 16, 3, 2]], C.gold) + G(x, y, u, [[25, 9, 1, 3]], C.gold) + G(x, y, u, [[26, 13, 1, 1]], C.crimson);
+  s += G(x, y, u, [[6, 24, 2, 5], [10, 24, 2, 4], [17, 24, 2, 5], [21, 24, 2, 4]], C.jadeDeep) + G(x, y, u, [[6, 29, 2, 1], [10, 28, 2, 1], [17, 29, 2, 1], [21, 28, 2, 1]], C.gold) + G(x, y, u, [[8, 22, 12, 1]], C.crimson);
+  s += G(x, y, u, [[9, 10, 6, 7]], '#5A2A6A') + G(x, y, u, [[8, 11, 2, 8]], C.crimson) + G(x, y, u, [[10, 5, 5, 5]], '#D8C8E0') + G(x, y, u, [[10, 4, 5, 2]], C.ink) + G(x, y, u, [[10, 3, 5, 1], [11, 2, 1, 1], [13, 2, 1, 1]], C.gold) + G(x, y, u, [[14, 7, 1, 1]], C.ink) + G(x, y, u, [[15, 12, 3, 2]], '#5A2A6A');
+  return s;
+}
+function tag(cx, top, name, role) { // the shipped name tag: plate, 1 px rim (tagRim), white name, role line
+  const w = Math.max(56, name.length * 5.6 + 12);
+  return `<rect x="${cx - w / 2}" y="${top}" width="${w}" height="24" rx="4" fill="${PLATE}" opacity="0.92" stroke="${RIM}" stroke-width="1"/>` + txt(cx - w / 2 + 6, top + 11, name, 9.5, '#FFFFFF', '', 'start', 600) + txt(cx - w / 2 + 6, top + 21, role, 7.5, RIM, '', 'start', 400);
+}
+
+// ---------- the stage chrome (shipped) ----------
+function chrome() {
+  let s = R(0, 0, W, 48, PLATE) + `<rect x="11" y="11" width="86" height="26" rx="5" fill="${SIGNAL}"/>` + txt(54, 31, 'MA SÓI RACE', 17, PLATE, 'd', 'middle', 800);
+  s += txt(112, 40, T.left, 11, RIM) + txt(172, 42, '0:07', 40, '#FFFFFF', 'd', 'start', 800) + `<rect x="278" y="13" width="56" height="22" rx="11" fill="#3A2F7A"/>` + txt(306, 28, T.racing, 11, '#FFFFFF', '', 'middle', 600) + txt(362, 29, '◉ ' + T.s[4], 15, '#FFFFFF', '', 'start', 600);
+  s += R(0, BAND, W, 64, PLATE) + txt(12, 680, T.find, 10.5, '#FFFFFF') + `<rect x="112" y="666" width="158" height="26" rx="13" fill="#FFFFFF"/>` + `<rect x="282" y="666" width="96" height="26" rx="13" fill="#E6E3EF" stroke="#3D3754" stroke-dasharray="3 2"/>` + txt(330, 683, T.follow, 10.5, PLATE, 'd', 'middle', 700);
+  s += txt(396, 668, T.parts, 9.5, RIM) + txt(412, 686, T.start, 9.5, RIM) + R(470, 683, 770, 1.5, '#8F86D6') + `<rect x="1196" y="672" width="28" height="22" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>` + txt(1262, 686, T.fin, 9.5, RIM, '', 'end');
+  s += `<rect x="${LIST.x}" y="${LIST.y}" width="${LIST.w}" height="${LIST.h}" rx="10" fill="${PLATE}" opacity="0.92"/>` + txt(LIST.x + 10, LIST.y + 20, T.top, 15, SIGNAL, 'd', 'start', 700);
+  const names = ['Nguyễn Thị Phương Thảo', 'Trần Minh Khuê', 'Lê Văn Đức', 'Phạm Hoàng Yến', 'Võ Thành Long', 'Đặng Mỹ Linh', 'Bùi Quốc Anh', 'Hồ Ngọc Hà', 'Ngô Bảo Châu', 'Dương Tú Anh'];
+  names.forEach((n, i) => { s += txt(LIST.x + 10, LIST.y + 44 + i * 25, `${i + 1}  ${n}`, 10.5, '#FFFFFF', '', 'start', 600); });
+  return s;
+}
+function track(y0 = TRACK0, y1 = TRACK1) {
+  let s = ''; const h = (y1 - y0) / 5;
+  for (let i = 0; i < 5; i++) s += R(0, y0 + i * h, W, h + 0.5, C.track[i % 2]);
+  for (let i = 1; i < 5; i++) s += R(0, y0 + i * h, W, 1, C.laneLine, 0.6);
+  for (let k = 0; k < 260; k++) { const q = hash(k, 5); s += R(q % W, y0 + ((q >>> 10) % 1000) / 1000 * (y1 - y0), px * 0.5, px * 0.5, C.frost, 0.7); }
+  if (D !== 'C') for (let k = 0; k < 40; k++) { const q = hash(k, 9); s += R(q % W, y0 + ((q >>> 10) % 1000) / 1000 * (y1 - y0), 14 + q % 20, 1, C.sheen, 0.5); } // wet-stone moon sheen
+  else for (let k = 0; k < 30; k++) { const q = hash(k, 9); s += R(q % W, y0 + ((q >>> 10) % 1000) / 1000 * (y1 - y0), 6, 1, C.gold, 0.5); } // gold frost ticks
+  return s;
+}
+function fence(y = FENCE) { let s = R(0, y, W, 3, C.fence) + R(0, y + 8, W, 2, C.fence); for (let x = 4; x < W; x += 20) s += R(x, y, 2.5, 13, C.fence); for (let x = 14; x < W; x += 40) s += R(x - 1.5, y + 3, 3, 4, (x / 40 | 0) % 2 ? C.crimson : C.gold); return s; }
+
+// ---------- per-direction composition ----------
+// Course placement (S1 to S5): which parts stand where. The race view is the finish, in S5.
+const PLACE = {
+  A: [['lanterns', 'stalls', 'dao'], ['braziers', 'pines', 'wish'], ['koi', 'mist', 'mai'], ['drum', 'crates', 'pines'], ['lanterns', 'mai', 'crates', 'dao']],
+  B: [['stalls', 'lanterns', 'puddles'], ['flooded', 'braziers', 'mai'], ['koi', 'mist', 'reflect'], ['pines', 'drum', 'wish'], ['bell', 'champagne', 'goat', 'crates']],
+  C: [['dao', 'stalls', 'lanterns'], ['koiPrint', 'pines', 'braziers'], ['koi', 'mist', 'mai'], ['wish', 'drum', 'crates'], ['clock', 'champagne', 'goat']],
+};
+function far(setting, y0, y1, seed = 3) { // simplified silhouettes of the shipped setting's far layer
+  let s = '';
+  if (setting === 4) { for (let x = -10; x < W; x += 46) { const h = 14 + hash(x, seed) % 16; s += `<path d="M${x} ${y1} L${x} ${y1 - h} L${x + 20} ${y1 - h - 10} L${x + 42} ${y1 - h} L${x + 42} ${y1}Z" fill="${C.far[(x / 46 | 0) % 2]}"/>`; if (hash(x, 1) % 3) s += R(x + 16, y1 - h + 4, 4, 4, C.glow); } }
+  else if (setting === 0) { for (let x = 0; x < W; x += 110) s += R(x + 10, y1 - 22, 60, 22, C.far[1]) + `<path d="M${x + 4} ${y1 - 22} L${x + 40} ${y1 - 36} L${x + 76} ${y1 - 22}Z" fill="${C.far[0]}"/>` + R(x + 22, y1 - 14, 5, 5, C.glow) + R(x + 52, y1 - 14, 5, 5, C.glow); }
+  else if (setting === 3) { for (let x = 0; x < W; x += 9) { const h = 30 + hash(x, 4) % 30; s += R(x, y1 - h, 3, h, C.far[(x / 9 | 0) % 2]); } }
+  else { s += `<path d="M0 ${y1} ${Array.from({ length: 14 }, (_, i) => `L${i * 100} ${y1 - 10 - hash(i, setting) % 22}`).join(' ')} L${W} ${y1}Z" fill="${C.far[0]}"/>`; }
+  if (CUT) s += R(0, y1 - 1, W, 1, C.gold, 0.5);
+  return s;
+}
+function propsFor(list, base, x0, span, setting) { // places a setting's parts across one screen width
+  let s = ''; const at = (i, n) => x0 + span * (i + 0.5) / n;
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const kind = list[i % list.length], x = at(i, n);
+    if (kind === 'lanterns') s += lanternString(x - 90, x + 90, base - 58);
+    if (kind === 'stalls') s += stall(x, base);
+    if (kind === 'dao') s += blossomTree(x, base, 'dao');
+    if (kind === 'mai') s += blossomTree(x, base, 'mai');
+    if (kind === 'braziers') s += brazier(x, base);
+    if (kind === 'pines') s += pine(x, base);
+    if (kind === 'wish') s += wishTree(x, base);
+    if (kind === 'koi' && i === list.indexOf('koi')) s += koiBridge(x, base);
+    if (kind === 'koiPrint') s += G(x - 12, base - 14, 2, [[0, 2, 10, 4], [10, 1, 3, 6], [2, 1, 2, 1], [5, 6, 2, 1]], C.crimson) + G(x - 12, base - 14, 2, [[2, 3, 2, 1], [6, 3, 2, 1]], C.gold);
+    if (kind === 'drum') s += drumStage(x, base);
+    if (kind === 'crates') s += crates(x, base);
+    if (kind === 'flooded') s += R(x - 70, base - 8, 140, 6, C.water || C.far[1]) + R(x - 20, base - 6, 3, 1, C.burst[0], 0.6) + R(x + 30, base - 7, 3, 1, C.burst[1], 0.6);
+    if (kind === 'puddles') s += `<ellipse cx="${x}" cy="${base - 3}" rx="22" ry="3" fill="${C.water || C.far[1]}"/>` + R(x - 6, base - 4, 4, 1, C.glow, 0.7);
+    if (kind === 'reflect' && i === list.indexOf('reflect')) s += R(0, base - 12, W, 10, C.water || C.far[1]) + R(300, base - 10, 2, 6, C.burst[0], 0.4) + R(700, base - 9, 2, 5, C.burst[2], 0.4);
+  }
+  if (list.includes('mist')) s += mist(base - 18, 18, 0.18);
+  return s;
+}
+
+function raceView() {
+  let s = sky(SKY0, SKY1, 7) + moon(236, 76);
+  // fireworks: at most 6 on screen, sky band only, kept clear of the arch board and the greeting chip (keep-out x 840 to 950)
+  const B = [[120, 96, 22, 0, 'open'], [420, 82, 20, 2, 'fade'], [560, 104, 18, 1, 'ring'], [700, 78, 24, 3, 'open'], [470, 114, 14, 2, 'open'], [330, 112, 14, 1, 'open']];
+  if (D === 'B') B.length = 5;
+  for (const [x, y, r, c, st] of B) s += burst(x, y, r, C.burst[c], st);
+  s += far(4, SKY1, 205);
+  s += R(0, 205, W, FENCE - 205, C.strip);
+  for (let k = 0; k < 70; k++) { const q = hash(k, 21); s += R(q % W, 207 + (q >>> 9) % 38, px * 0.5, px * 0.5, C.stripFrost, 0.6); }
+  // S5 street: lantern strings between poles
+  for (let x = 0; x < W; x += 180) s += R(x, 150, 2, 98, C.ink) + lanternString(x, x + 180, 152, 30);
+  const AX = 893; // finish line on screen
+  if (D === 'A') {
+    s += blossomTree(140, FENCE, 'dao') + crates(300, FENCE) + blossomTree(470, FENCE, 'mai') + blossomTree(780, FENCE, 'dao') + goat(720, FENCE) + champagne(969, FENCE) + clocktower(1018, FENCE, 84) + yearSign(1018, 186);
+  } else if (D === 'B') {
+    const Q = 234; // B: props stand on a stone quay; below it a canal mirrors the lanterns and the bursts
+    s += R(0, Q, W, FENCE - Q, C.water) + R(0, Q, W, 1.5, C.frost, 0.8);
+    for (let x = 15; x < W; x += 30) s += R(x - 2, Q + 4, 4, 3, C.crimson, 0.5) + R(x - 1, Q + 8, 2, 2, C.glow, 0.35);
+    for (const x of [120, 420, 560, 700, 330]) s += R(x - 1, Q + 3, 2, 9, '#E6E9F5', 0.3);
+    s += brazier(150, Q) + blossomTree(330, Q, 'mai') + crates(520, Q) + goat(730, Q) + blossomTree(790, Q, 'dao') + champagne(965, Q) + bellPavilion(1010, Q) + yearSign(1010, Q - 26);
+  } else {
+    s += blossomTree(150, FENCE, 'dao') + stall(330, FENCE) + crates(520, FENCE) + goat(730, FENCE) + champagne(950, FENCE) + clocktower(1000, FENCE, 84) + yearSign(1000, 186);
+  }
+  s += mist(FENCE - 16, 16, 0.14);
+  s += fence();
+  s += track();
+  // finish line and arch
+  for (let y = TRACK0; y < TRACK1; y += 6) s += R(AX - 2, y, 4, 3, '#FFFFFF') + R(AX - 2, y + 3, 4, 3, PLATE);
+  s += arch(AX);
+  // runners: the four samples with tags, plus a crowd
+  const crowd = [[120, 330, 'e'], [210, 420, 'k'], [260, 560, 'w'], [360, 300, 'k'], [430, 470, 'e'], [520, 380, 'k'], [600, 590, 'w'], [640, 330, 'k'], [180, 510, 'k'], [760, 540, 'k'], [470, 600, 'k']];
+  for (const [x, y, k] of crowd) s += runner(x, y, k, 1.6);
+  s += runner(820, 400, 'm', 2) + tag(852, 334, 'Trần Minh Khuê', 'Shadow King');
+  s += runner(700, 470, 'w', 2) + tag(732, 404, 'Lê Văn Đức', 'Alpha Wolf');
+  s += runner(560, 300, 'e', 2) + tag(592, 236, 'Nguyễn Thị Phương Thảo', 'Seer');
+  s += runner(330, 560, 'k', 2) + tag(362, 494, 'Phạm Hoàng Yến', 'Villager');
+  // foreground strip: frosted curb with mai and đào pots
+  s += R(0, TRACK1, W, BAND - TRACK1, C.fore) + R(0, TRACK1, W, 2, C.frost, 0.7);
+  for (let x = 60; x < W; x += 150) s += R(x - 5, BAND - 10, 10, 8, C.crimsonDeep) + R(x - 5, BAND - 10, 10, 1, C.gold) + G(x - 9, BAND - 24, 3, [[0, 1, 2, 2], [2, 0, 2, 2], [4, 1, 2, 2], [1, 3, 4, 1]], (x / 150 | 0) % 2 ? C.dao : C.mai);
+  if (D === 'B') { s += R(0, TRACK1 + 4, W, BAND - TRACK1 - 4, C.water); for (const [x, , r, c] of B) for (let j = 0; j < 4; j++) s += R(x - r * 0.5 + j * r / 3, TRACK1 + 8 + (j % 2) * 6, 2, 14 - j * 2, C.burst[c], 0.45); for (let x = 30; x < W; x += 30) s += R(x - 2, TRACK1 + 26, 4, 3, C.crimson, 0.5); } // B's signature: the wet stone mirrors each burst and the lantern string
+  s += chrome();
+  if (RM) s += txt(640, 712, 'Reduced motion: every burst fully open and still', 10, '#FFFFFF', 'note', 'middle');
+  return s;
+}
+function runner(x, feet, k, u) { const y = feet - 30 * u; return k === 'e' ? eastern(x, y, u, false) : k === 'w' ? western(x, y, u) : k === 'm' ? mounted(x, y, u) : kit(x, y, u, false); }
+function arch(x) { // the finish arch per direction; FINISH chip at ARCH_TOP, greeting chip on the post at y 128 to 146 (version 13)
+  let s = '';
+  if (D === 'A') { // cổng chào: red pillars, gold caps, crimson board, two big lanterns
+    s += R(x - 46, ARCH_TOP + 6, 6, TRACK0 - ARCH_TOP - 6, C.crimson) + R(x + 40, ARCH_TOP + 6, 6, TRACK0 - ARCH_TOP - 6, C.crimson) + R(x - 48, ARCH_TOP + 4, 10, 4, C.gold) + R(x + 38, ARCH_TOP + 4, 10, 4, C.gold);
+    s += R(x - 56, ARCH_TOP - 8, 112, 20, C.crimsonDeep) + R(x - 56, ARCH_TOP - 9, 112, 2, C.gold) + R(x - 56, ARCH_TOP + 11, 112, 2, C.gold) + lantern(x - 36, ARCH_TOP + 22, 1.3) + lantern(x + 36, ARCH_TOP + 22, 1.3);
+  } else if (D === 'B') { // wet-stone gate with bronze lanterns
+    s += R(x - 46, ARCH_TOP + 4, 8, TRACK0 - ARCH_TOP - 4, C.stone) + R(x + 38, ARCH_TOP + 4, 8, TRACK0 - ARCH_TOP - 4, C.stone) + R(x - 56, ARCH_TOP - 8, 112, 20, C.stone) + R(x - 56, ARCH_TOP - 9, 112, 2, C.frost) + R(x - 40, ARCH_TOP + 18, 6, 10, C.bronze) + R(x + 34, ARCH_TOP + 18, 6, 10, C.bronze) + R(x - 39, ARCH_TOP + 21, 4, 4, C.glow) + R(x + 35, ARCH_TOP + 21, 4, 4, C.glow);
+  } else { // flat ink gate with gold cut lines and crimson roof
+    s += R(x - 46, ARCH_TOP + 6, 6, TRACK0 - ARCH_TOP - 6, C.ink) + R(x + 40, ARCH_TOP + 6, 6, TRACK0 - ARCH_TOP - 6, C.ink) + R(x - 46, ARCH_TOP + 6, 1, TRACK0 - ARCH_TOP - 6, C.gold) + R(x + 45, ARCH_TOP + 6, 1, TRACK0 - ARCH_TOP - 6, C.gold);
+    s += `<path d="M${x - 64} ${ARCH_TOP - 4} Q ${x} ${ARCH_TOP - 20} ${x + 64} ${ARCH_TOP - 4} L${x + 56} ${ARCH_TOP + 12} L${x - 56} ${ARCH_TOP + 12}Z" fill="${C.crimson}" stroke="${C.gold}" stroke-width="1.5"/>`;
+  }
+  s += `<rect x="${x - 26}" y="${ARCH_TOP - 7}" width="52" height="18" rx="2" fill="#8E3B2E" stroke="${RIM}" stroke-width="1"/>` + txt(x, ARCH_TOP + 7, T.finish, 13.33, '#FFFFFF', 'd', 'middle', 700);
+  const gw = LANG === 'vi' ? 112 : 96, gp = '#8E1F2A';
+  s += `<rect x="${x - gw / 2}" y="128" width="${gw}" height="18" rx="2" fill="${gp}" stroke="${RIM}" stroke-width="1"/>` + txt(x, 141.5, T.greet, 13.33, '#FFFFFF', 'd', 'middle', 700);
+  return s;
+}
+
+function courseView() { // S1 to S5 as five bands: where each part stands (A-640 reworked per direction)
+  let s = R(0, 0, W, 720, '#0A0A12');
+  const NAMES = PLACE[D];
+  for (let i = 0; i < 5; i++) {
+    const y0 = i * 144, base = y0 + 118;
+    s += sky(y0, y0 + 58, i + 2) + moon(120 + i * 230, y0 + 22, 9);
+    const nb = i === 4 ? 4 : i === 0 ? 1 : 2;
+    for (let b = 0; b < nb; b++) s += burst(300 + b * 260 + i * 37, y0 + 26, 14, C.burst[(b + i) % 4], b % 2 ? 'fade' : 'open');
+    s += far(i, y0 + 58, y0 + 92, i) + R(0, y0 + 92, W, 26, C.strip) + propsFor(NAMES[i], base, 0, W, i);
+    if (i === 4) s += D === 'B' ? bellPavilion(980, base) + champagne(900, base) + goat(820, base) : clocktower(980, base, y0 + 34) + champagne(900, base) + goat(820, base);
+    s += fence(base) + R(0, base + 13, W, 13, C.track[0]);
+    s += `<rect x="8" y="${y0 + 6}" width="${330}" height="20" rx="3" fill="${PLATE}" stroke="${RIM}"/>` + txt(16, y0 + 20, `S${i + 1} ${T.s[i]} · ${NAMES[i].join(', ')}`, 10.5, '#FFFFFF', '', 'start', 600);
+  }
+  return s;
+}
+function castView() { // the four sample silhouettes at 2.5x of the 128 px cell, on the direction's ground
+  let s = sky(0, 430, 11) + moon(1180, 70, 24) + burst(260, 90, 24, C.burst[0]) + burst(900, 120, 22, C.burst[2], 'fade');
+  s += R(0, 430, W, 120, C.strip) + R(0, 550, W, 170, C.track[0]);
+  const u = 10, cells = [['e', 'Eastern festival · Village and Special', 'robe, mask pushed up, jade, tassel, lantern aura'], ['w', 'Western gala · Werewolf and Independent', 'velvet coat, brass gears, starlight cape, monocle, saber'], ['k', 'Kit role · 120 roles', 'headwear, neck piece, held item, pet'], ['m', 'Mounted · at most 15 leaders', 'kirin, rider at 0.75 height']];
+  cells.forEach(([k, a, b], i) => {
+    const x = 20 + i * 315, y = 290;
+    s += `<rect x="${x}" y="${y - 30}" width="300" height="340" fill="none" stroke="${RIM}" stroke-dasharray="4 3" opacity="0.5"/>`;
+    s += (k === 'e' ? eastern(x + 10, y, u) : k === 'w' ? western(x + 10, y, u) : k === 'k' ? kit(x + 10, y, u) : mounted(x + 10, y, u));
+    s += R(x, y + 30 * u, 300, 1, '#FFFFFF', 0.4);
+    s += txt(x + 150, y + 300 + 26, a, 14, '#FFFFFF', 'd', 'middle', 700) + txt(x + 150, y + 300 + 44, b, 11, RIM, '', 'middle', 400);
+  });
+  s += txt(640, 30, 'Rough silhouettes only: the real sets come from approved concept sheets (FR-213). Sample roles, sample names.', 12, '#FFFFFF', 'note', 'middle');
+  return s;
+}
+
+function setupView() {
+  const names = ['Nguyễn Thị Phương Thảo', 'Trần Minh Khuê', 'Lê Văn Đức', 'Phạm Hoàng Yến', 'Võ Thành Long', 'Đặng Mỹ Linh', 'Bùi Quốc Anh', 'Hồ Ngọc Hà', 'Ngô Bảo Châu', 'Dương Tú Anh', 'Lý Gia Hân', 'Mai Phương'];
+  const notice = ERR ? `<div class="notice" role="alert" id="cr02"><svg class="icon" width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M11 1 L21 19 L1 19Z" fill="#9e1b12"/><rect x="10" y="7" width="2" height="6" fill="#fff"/><rect x="10" y="15" width="2" height="2" fill="#fff"/></svg><p>${T.err}</p><button type="button" class="btn2"${ERR === 'retry' ? ' aria-disabled="true"' : ''}>${ERR === 'retry' ? T.retrying : T.retry}</button></div>` : '';
+  const taH = ERR ? 110 : 170; // A-656: the names box gives up the notice's height, so Deal stays in view
+  return `<div class="su" lang="${LANG}"><header><span class="brand">MA SÓI RACE</span><h1>${T.title}</h1><p class="greet" lang="${LANG}" style="color:${C.greet}">${T.greet}</p></header>
+  <form>
+    <p class="lab">${T.clock}</p><div class="row">${['30 s', '60 s', '90 s', '120 s', '180 s', '300 s'].map((p, i) => `<span class="preset${i ? '' : ' on'}">${i ? '' : '✓'}${p}</span>`).join('')}</div>
+    <p class="help" style="margin-top:-6px">${T.first}</p>
+    <div class="row"><span class="lab" style="margin:0">${T.music}</span><select><option>North Pole GP</option></select></div>
+    <div class="row" style="margin-bottom:6px"><span class="lab" style="margin:0">${T.theme}</span><select id="setup-theme"><option>${T.ny}</option></select></div>
+    ${notice}
+    <p class="help" style="margin-top:0">${T.prizes}</p>
+    <p class="lab" style="display:flex;justify-content:space-between"><span>${T.runners}</span><span>12 / 200</span></p>
+    <textarea style="height:${taH}px">${names.slice(4).join('\n')}</textarea>
+    <p class="help">${T.blank}</p>
+    <button class="deal" type="button" id="deal">${T.deal}</button>
+  </form>
+  <div class="right"><h2>${T.line}</h2><p>${T.lineSub}</p><div class="grid">${names.map((n, i) => `<div class="chip"><b>${i + 1}</b>${n}</div>`).join('')}</div></div>
+  <p class="credit">${T.credit}</p></div>`;
+}
+
+const st = document.getElementById('stage');
+if (V === 'setup') st.innerHTML = setupView();
+else st.innerHTML = `<svg viewBox="0 0 1280 720" width="1280" height="720" shape-rendering="crispEdges">${V === 'course' ? courseView() : V === 'cast' ? castView() : raceView()}</svg>`;
+document.fonts.ready.then(() => {
+  const deal = document.getElementById('deal');
+  if (deal) { const r = deal.getBoundingClientRect(); document.body.dataset.dealBottom = Math.round(r.bottom); }
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

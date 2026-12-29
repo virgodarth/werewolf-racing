@@ -1,0 +1,40 @@
+import { test } from 'vitest'; import { appendFileSync } from 'node:fs';
+import roster from '../docs/discovery/werewolf-chase/role-roster-195.json';
+import { createGame } from './engine';
+import { CameraView, courseK, screenX, stretchTightens, viewTarget, type View } from './arena/camera';
+import { candidates, figureBox, footY, overlapShare, rankOrder, setLoweredTrack } from './arena/draw';
+import { AREA, H } from './arena/scenery-draw';
+import { TrackScroll } from './arena/scenery';
+import { PackSpread, SPREAD_FROM } from './arena/spread';
+const C = Number(process.env.C), N = Number(process.env.N ?? 200), F = process.env.F === '1';
+test('sim', () => {
+  for (const on of [false, true]) {
+    const cr: number[][] = [[], []], s3: number[][] = [[], []], s6: number[][] = [[], []]; let seen = N, inside = 0, frames = 0, order = 0, jump = 0; const back: Record<string, [number, number]> = {};
+    for (const seed of [1, 2, 3]) {
+      const g = createGame(roster.roles as never); g.confirmSetup({ names: Array.from({ length: N }, (_, i) => `R${i}`), clockSeconds: C, seed }); g.revealDone(); g.startRace(0);
+      const cam = new CameraView(), sp = new PackSpread(), ts = new TrackScroll(), k = courseK(C); let final = false, go = -1, sec = 0, mi = 1, prev: number[] | null = null, ps = 0;
+      for (let ms = 0; ms < (C + 10) * 1000; ms += 1000 / 60) {
+        g.advance(ms); const s = g.snapshot(); if (s.state !== 'RACING' && go >= 0) break; if (s.state === 'RACING' && go < 0) go = ms;
+        const L = s.top10[0] ?? 0, t = (ms - go) / 1000; const fnd = F && go >= 0 && ((t > 4 && t < 7) || (t > 12 && t < 15)) ? 121 : null; const fol = fnd ?? L;
+        const p = (l: number) => Math.min(Math.max(s.positions[l] ?? 0, 0), 1.05), lead = Math.min(p(L), 1);
+        if (go >= 0 && (s.remainingMs <= 10_000 || lead >= 0.85)) final = true;
+        const ranked = go < 0 ? s.positions.map((_, l) => l) : rankOrder(s.top10, s.positions);
+        const st = cam.step(viewTarget({ followedPos: p(fol), candidatePositions: candidates(s.state, ranked, fnd).map(p), finalStretch: stretchTightens(final, lead) }, k), fol, 1000 / 60, false, k);
+        const a = on && N >= SPREAD_FROM ? sp.step({ positions: s.positions, leader: lead, span: st.span, k, dt: 1000 / 60, follows: fnd === null, cut: false }) : { at: 0.4, widen: 1 };
+        const v: View = { ...st, at: a.at }; const scroll = ts.at(v, AREA.w);
+        if (go < 0) continue;
+        const xs = s.positions.map((_, l) => screenX(lead + (p(l) - lead) * a.widen, v, AREA.x0, AREA.w));
+        if (t > 2 && p(fol) < 1) { frames++; if (Math.abs(xs[fol]! / AREA.w - a.at) <= 0.05) inside++; }
+        const ph = t < 1 ? '0-1' : t < 3 ? '1-3' : t < 6 ? '3-6' : lead < 0.85 ? '6-85%' : lead < 0.97 ? '85-97%' : 'end';
+        if (prev) { const gr = -(scroll - ps); const e = (back[ph] ??= [0, 0]); xs.forEach((x, l) => { if (x > 0 && x < AREA.w && p(l) < 1) { e[0]++; if ((x - prev![l]! - gr) * 60 < -10) e[1]++; if (!F) jump = Math.max(jump, Math.abs(x - prev![l]!)); } }); }
+        if (ms % 500 < 17) { const o = s.positions.map((_, l) => l).sort((x, y) => p(x) - p(y)); for (let i = 1; i < N; i++) if (xs[o[i]!]! < xs[o[i - 1]!]! - 1e-6) order++; }
+        const crowd = (low: boolean) => { setLoweredTrack(low); const bs = xs.map((x, l) => figureBox(x, footY(l, H, N), l === fnd ? 1 : 0.5)).filter((b) => b.x1 > 0 && b.x0 < AREA.w); return [100 * bs.filter((b, i) => bs.some((q, j) => j !== i && overlapShare(b, q) > 0.5)).length / bs.length, bs.length] as const; };
+        if (!sec && t >= 3) { sec = 1; [false, true].forEach((x, i) => s3[i]!.push(crowd(x)[0])); } if (sec === 1 && t >= 6) { sec = 2; [false, true].forEach((x, i) => s6[i]!.push(crowd(x)[0])); }
+        if (mi <= 8 && lead >= mi / 10) { mi++; [false, true].forEach((x, i) => { const [c, q] = crowd(x); cr[i]!.push(c); if (!F) seen = Math.min(seen, q); }); }
+        prev = xs; ps = scroll;
+      }
+    }
+    const m = (a: number[]) => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(0);
+    appendFileSync(process.env.OUT!, `${C}s N${N}${F ? ' find' : ''} ${on ? 'NEW' : 'today'} | 3s ${m(s3[0]!)}/${m(s3[1]!)} 6s ${m(s6[0]!)}/${m(s6[1]!)} mean ${m(cr[0]!)}/${m(cr[1]!)} seen ${seen} inside ${(100 * inside / frames).toFixed(1)}% order ${order} jump ${jump.toFixed(0)}px | back ` + Object.entries(back).map(([a, e]) => `${a} ${(100 * e[1] / Math.max(1, e[0])).toFixed(0)}%`).join(' ') + '\n');
+  }
+}, 600_000);

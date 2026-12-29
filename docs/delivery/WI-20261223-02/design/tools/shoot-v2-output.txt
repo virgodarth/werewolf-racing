@@ -1,0 +1,14 @@
+v2-race-s1-en {"share":"98.10","banner":"254x39","ready":"1"} 
+v2-race-finish-dusk-en {"share":"97.94","banner":"254x39","ready":"1"} 
+v2-ui-states-en {"banner":"254x39","ready":"1"} 
+v2-setup-en {"dealBottom":"627","ready":"1"} 
+v2-setup-errors-en {"dealBottom":"664","ready":"1"} 
+v2-race-s1-vi {"share":"98.10","banner":"275x39","ready":"1"} 
+v2-race-finish-dusk-vi {"share":"97.94","banner":"275x39","ready":"1"} 
+v2-ui-states-vi {"banner":"275x39","ready":"1"} 
+v2-setup-vi {"dealBottom":"627","ready":"1"} 
+v2-setup-errors-vi {"dealBottom":"664","ready":"1"} 
+v2-race-finish-still-en {"share":"97.94","banner":"254x39","ready":"1"} 
+v2-layers {"ready":"1"} 
+v2-celebrate {"rowsBreached":"0","ready":"1"} 
+v2-setup-scenery-en {"dealBottom":"633","ready":"1"} 
