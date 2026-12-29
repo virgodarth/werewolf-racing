@@ -2,7 +2,7 @@
 
 How to make a new theme for MA SÓI RACE, taken from the two that exist: **Christmas** and **Happy New Year** (Tết).
 
-**Version 2, 27 December 2026.** Audited against `main` at `a647a12f`: a made-up third theme was added in a throwaway copy by following version 1, and an independent reader checked the facts. [What the audit found](#audit-record) is at the end.
+**Version 2, 27 December 2026; corrected 29 December in Part 0, the "Needs" note in Part 2, C6, and steps F and G.** Audited against `main` at `a647a12f`: a made-up third theme was added in a throwaway copy by following version 1, and an independent reader checked the facts. [What the audit found](#audit-record) is at the end.
 
 **How to use it:** copy this file for your theme. Fill in Part 1, choose in Part 2, then do Part 3 in order. **V** is Virgo, **C** is Claude. Tick a task only when its "done" is true.
 
@@ -18,12 +18,16 @@ Built once in [WI-20261227-02](delivery/WI-20261227-02/solution-brief.md). Every
 | A part switched on without the colours or files it needs, such as background scenes without `suite` | `pnpm test` |
 | A picture or list missing from the theme's folder | `pnpm test` |
 | A part or stand that is on without **V**'s approval | `pnpm test` |
-| Runner art that isn't listed, isn't approved or is too large | `theme_gates.py --theme <id> --check` |
+| Runner art that isn't listed, isn't approved or is too large | `.venv-art/bin/python tools/art/theme_gates.py --theme <id> --check` |
 | An error in a whole race, an unfair result, flashing on the Podium, leftovers after switching themes | `pnpm e2e` |
+
+For your own eyes, `.venv-art/bin/python tools/art/theme_contact.py --theme <id>` makes one picture with every themed runner beside its Normal look. Like the gate check, it needs runner pictures and `gates.md` (C6).
 
 **Not checked by itself:** speed, flashing in the race and with every scene and stand, the colours inside painted scenery and stands, and how it looks. Steps F, G and Part 5 cover those.
 
-- [ ] P5 **C** Only if you want more than one painted setting: fix the blend between two different sets of painted layers. This is still open.
+**Still to build, task P5:** the blend between two different painted settings. Only a theme with a second painted setting needs it, and it must be done after Step B and before Step D.
+
+- [ ] P5 **C** Fix that blend, if your theme needs it.
 
 ## Part 1. Theme brief (fill in first)
 
@@ -69,7 +73,7 @@ Built once in [WI-20261227-02](delivery/WI-20261227-02/solution-brief.md). Every
 - **Art:** draw new files with the same names, sizes and cells.
 - **Code:** new shapes or behaviour must be programmed.
 
-**Needs** names what must also be there. `ornament` and `suite` are two blocks of colours in the theme's entry; "painted" means painted scenery.
+**Needs** names what must also be there. `ornament` and `suite` are two blocks of colours in the theme's entry; "painted" means painted scenery. **`suite` always needs `ornament` too**, with everything `ornament` brings.
 
 | Part | Xmas | Tết | Reuse | Needs | Yours? |
 |---|---|---|---|---|---|
@@ -140,7 +144,7 @@ Built once in [WI-20261227-02](delivery/WI-20261227-02/solution-brief.md). Every
 - [ ] C3 **C** Draw the rest in boards of 30 to 50, original beside new.
 - [ ] C4 **C** Run the art checks, then have someone who didn't draw them look at every frame. *Done:* a list of every known fault.
 - [ ] C5 **V** Approve each board, with that list in front of you, or name the ids to change.
-- [ ] C6 **C** Write **V**'s exact words in `docs/discovery/werewolf-chase/handoff.md`, then the same words in `art/themes/<id>/gates.md` with the approved ids and the size limit. *Done:* `theme_gates.py --theme <id> --check` passes. It refuses a theme with no runner pictures at all, so skip it for size S.
+- [ ] C6 **C** Write **V**'s exact words in `docs/discovery/werewolf-chase/handoff.md`, then the same words in `art/themes/<id>/gates.md` with the approved ids and the size limit. *Done:* the gate check in Part 0 passes. It refuses a theme with no runner pictures at all, so skip it for size S.
 - [ ] C7 **C** Put approved roles in `public/art/themes/<id>/<role>/` and list them in `index.json`. A role that isn't listed keeps its Normal look, so you can release with part of the roles.
 - [ ] C8 **C** If you use `celebrate`: those clips need their own approval row, and `celebrate.json` lists exactly the roles in those rows. The gate check compares them.
 
@@ -176,22 +180,22 @@ Without `index.json`, the host sees a red "could not load" message on Setup.
 
 ### Step F. Tests, on a local build only
 
-- [ ] F1 **C** Update the three lists of themes: `src/styles/themes.test.ts` (list and dates), `src/app/options.test.ts` and `e2e/app-setup.spec.ts`. Set the new size base in `e2e/journey-budget.spec.ts`. Everything in Part 0 then runs for the new theme without more work.
-- [ ] F2 **C** `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- [ ] F1 **C** Update the three lists of themes: `src/styles/themes.test.ts` (list and dates), `src/app/options.test.ts` and `e2e/app-setup.spec.ts`. In `e2e/journey-budget.spec.ts`, point `BASE` at the size record from B3. The tests in Part 0 then cover the new theme. Two things are still done by hand: the approvals (G3) and the gate check (C6).
+- [ ] F2 **C** `pnpm typecheck` and `pnpm build` pass. `pnpm test` fails only on approvals still missing from `parts-gate.md`, which G3 adds; every other test passes.
 - [ ] F3 **C** One full `pnpm e2e` run passes, with nothing else running (rule R-022). If not, **V** agrees to a named shorter set, and everything left out is listed as **not tested** in the merge question.
 - [ ] F4 **C** Same winners, order and times with every part on and off, for 10 seeds.
 - [ ] F5 **C** The other themes equal Step B, pixel for pixel.
-- [ ] F6 **C** Flash scan of the finish, finale, night, every sky event and the Podium, compared with the same race with the new parts off. *Done:* the new parts add nothing over the limit, or **V** has seen the number and decided. Today's live race already exceeds the limit in places near the finish arch.
-- [ ] F7 **C** Speed: 200 names, 60 seconds, everything on, three races, plus Podium and Results. The Mac is left alone.
-- [ ] F8 **C** A whole race from Setup to Results, 200 names: no console error, no failed file.
+- [ ] F6 **C** Flash scan of the finish, finale, night, every sky event and the Podium, compared with the same race with the new parts off. *Done:* the new parts add nothing over the limit, or **V** has seen the number and decided. The limit is "Flashing" in Part 4. Today's live race already exceeds the limit in places near the finish arch.
+- [ ] F7 **C** Speed: 200 names, 60 seconds, everything on, three races, plus Podium and Results. The Mac is left alone. *Done:* "Speed" in Part 4 is met.
+- [ ] F8 **C** Watch one whole race yourself, from Setup to Results, with 200 names. F3 already checks it for errors and failed files; this is for faults only an eye sees.
 - [ ] F9 **C** One picture of each kind blocked on purpose: the race still runs.
 - [ ] F10 **C** A code review and a design review by someone who didn't build it.
 
 ### Step G. Your look check
 
-- [ ] G1 **C** Prepare pictures, short films and a **preview you can play**.
-- [ ] G2 **V** Go through Part 5 and answer for each part: approve, change or leave off.
-- [ ] G3 **C** Record the exact words in `handoff.md`, between double quotes, and in `art/themes/<id>/parts-gate.md`: one row for every part, landscape switch and stand that is on. *Done:* `pnpm test` passes. A part without your yes ships switched off.
+- [ ] G1 **C** Prepare pictures, short films and a **preview you can play**. Add the **approval list**: every part, scenery switch and stand that is on, one line each. Scenery switches are the drawn extras such as falling snow, snow caps, firs and string lights.
+- [ ] G2 **V** Answer each line of the approval list: approve, change or leave off. Part 5 says what to look for.
+- [ ] G3 **C** Record the exact words in `handoff.md`, between double quotes, and in `art/themes/<id>/parts-gate.md`: one row for every line **V** approved. The file is needed even when nothing is on. [README.md](../README.md#themes), "Add a theme", shows the row. *Done:* `pnpm test` passes. A part without **V**'s yes ships switched off.
 
 ### Step H. Merge and release
 
