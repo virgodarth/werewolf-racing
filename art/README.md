@@ -221,7 +221,16 @@ D=public/art/themes/christmas
 
 `--check` reads this checkout's `handoff.md`. Pass `--handoff PATH` when the quotes are in another copy.
 
-These tools are partly Christmas-only. `hat_rig.py` places only the Santa hat, `theme_gates.py` takes its outfit and hat lists from the WI-20261221-02 closing report, and `--expect` reads the Christmas `gates.md` unless you pass `--gates`. Adding the theme to the game is in the [README](../README.md#themes).
+For any later theme, two commands take its id. The theme needs `art/themes/ID/gates.md` with a size-limit row, `| cap | date | folder N | - | "words" |`:
+
+```bash
+.venv-art/bin/python tools/art/theme_gates.py --theme ID --check
+.venv-art/bin/python tools/art/theme_contact.py --theme ID
+```
+
+The first checks that folders, `index.json` and approved ids agree, that Virgo's words are in `handoff.md`, that the size limit is kept and that no strip adds a colour close to the reserved yellow. It doesn't read painted scenery or stands. The second writes `art/work/ID-contact.png`: Normal beside idle, run, victory, defeat and, where there is one, `celebrate`. Ship the `.webp` strips only; the image test refuses added `.png` files.
+
+To put a shared item on a rig, use `hat_rig.py --part BONE=PART.svg@TRANSFORM`. `--at` places the Santa hat only. `--check-sheets`, `--check-hats` and `--expect` belong to Christmas and New Year: the outfit and hat lists come from the WI-20261221-02 closing report, and `--expect` reads the Christmas `gates.md` unless you pass `--gates`. Adding the theme to the game is in the [README](../README.md#themes).
 
 ### New Year kit sets
 

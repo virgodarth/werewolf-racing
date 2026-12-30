@@ -1,10 +1,12 @@
 // WI-20261224-01: what the Tết suite's specs share. Every race here runs on stepped time (stepped.ts), so it takes
 // under a second to play and shows the same pictures each time; TC-04, TC-08 and TC-11 use real time.
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { inflateSync } from 'node:zlib';
 import type { SuiteTrace } from '../src/arena/arena';
 import { app, buttonNamed, continueRules, flowIs, names, openApp, screen, setLang, startButton, toReady, type ScreenName } from './app-helpers';
-import { sceneryDrawn } from './layer-fixture';
+import { flashScanner, type FlashResult } from './flash-scan';
+import { themeById } from '../src/styles/themes';
+import { placedSettings, sceneryDrawn } from './layer-fixture';
 import { installSteps } from './stepped';
 
 export const DAY = { newyear: '2027-01-10', normal: '2027-02-21', christmas: '2026-12-20' } as const;
@@ -115,7 +117,7 @@ export async function openRace(page: Page, query: string, theme = 'newyear'): Pr
   await installSteps(page);
   await page.goto(`arena.html?lang=vi&hold=1&theme=${theme}${query}`);
   await fonts(page); // before the arena is made: it keeps each tag's width as first measured
-  if (theme === 'newyear') await sceneryDrawn(page);
+  if (theme === 'newyear' || placedSettings(`public/${themeById(theme)!.folder}`).includes('s1')) await sceneryDrawn(page);
   await page.waitForFunction(() => !!window.__arenaTest?.start, null, { timeout: 60_000 });
   await hold(page, START);
   // the runners' legs moved in real time until now: hiding and showing the arena starts them afresh, so that two runs of
@@ -232,3 +234,26 @@ export async function lowContrast(page: Page, root: string, least = 4.5): Promis
   return low;
 }
 export const meets = (a: Box, b: Box) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
+
+export const report = (what: string, r: FlashResult) => test.info().annotations.push({ type: 'flashes', description: `${what}: ${r.frames} frames, at most ${r.max.general} general and ${r.max.red} red in 1 s, ${r.over} of ${r.windows} windows over 3` });
+export const quiet = (what: string, r: FlashResult) => {
+  report(what, r);
+  expect(r.over, `${what}: windows with more than 3 flashes in 1 s (at most ${r.max.general} general, ${r.max.red} red)`).toBe(0);
+};
+
+/** Scans `ms` of a screen as the browser puts it together: scene, fireworks, stand, confetti, runners, glass and text. */
+export async function scanScreen(page: Page, ms: number): Promise<FlashResult> {
+  const cdp = await page.context().newCDPSession(page);
+  const scan = flashScanner();
+  const capture = () => cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
+  let next = capture();
+  for (let left = Math.round(ms / FRAME); left > 0; left--) {
+    const { data } = await next;
+    await cdp.send('Runtime.evaluate', { expression: `__steps.step(${FRAME}), __steps.turn()`, awaitPromise: true });
+    next = capture(); // the browser draws the next frame while this one is read
+    scan.push(decodePng(Buffer.from(data, 'base64')).rgba);
+  }
+  await next;
+  await cdp.detach();
+  return scan.result();
+}

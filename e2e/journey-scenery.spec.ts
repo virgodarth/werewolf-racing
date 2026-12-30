@@ -95,7 +95,9 @@ async function foreignOnTrack(page: Page): Promise<number> {
   }, png.toString('base64'));
   const base = RUN_SURFACE.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
   const mix = (a: number[], b: number[], w: number) => a.map((v, i) => v * w + (b[i] as number) * (1 - w));
-  const allowed = [...base, ...base.slice(0, 3).map((r) => mix(base[3] as number[], r, 0.7))];
+  // the dark strip between the fence and the first lane (Virgo's track, 2ec79931): the plate at 24% over roadDark
+  const strip = mix(base[5] as number[], base[1] as number[], 0.24);
+  const allowed = [...base, strip, ...[...base.slice(0, 3), strip].map((r) => mix(base[3] as number[], r, 0.7))];
   let bad = 0;
   for (let i = 0; i < rgb.length; i += 4) {
     const p = [rgb[i]!, rgb[i + 1]!, rgb[i + 2]!];

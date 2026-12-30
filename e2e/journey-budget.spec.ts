@@ -2,6 +2,7 @@
 // gzipped JavaScript is at most 15,360 B and the gzipped CSS at most 4,096 B over records/budget-base.md's commit (it
 // replaces WI-20261223-02's base and 10,240 B). An image added under public/ or src/ since the merge base fails unless it
 // is that item's Tết art (New Year's bg/, anim/, props/, ui/ and stands/) or the one stand of Normal or Christmas (Q-15),
+// or in a new theme's own folders (WI-20261227-02),
 // and so does a data:image/ URL in src/ and any plate or mockup file. Node-side: it reads the production build in dist/
 // that the e2e web server just built.
 import { expect, test } from '@playwright/test';
@@ -19,13 +20,21 @@ const IMAGE = /\.(png|webp|jpe?g|gif|svg|avif|bmp|ico)$/i;
 /** WI-20261224-01's own art, by the design spec's file list; no role folder: this item draws no character. */
 const SUITE_ART = /^public\/art\/(themes\/newyear\/(bg|anim|props|ui|stands)\/.+|sprites\/stands\/plain\.webp|themes\/christmas\/stands\/porch\.webp)$/;
 
-const strayImages = (files: string[]) => files.filter((f) => IMAGE.test(f) && !SUITE_ART.test(f));
+/** WI-20261227-02 AC-FE-07: where a theme after Normal, Christmas and New Year may add pictures. No .png: the game loads none. */
+const NEW_THEME_ART = /^public\/art\/themes\/(?!(?:christmas|newyear)\/)[a-z0-9-]+\/(?:([VWIN]\d{3})\/(?:[a-z]+\.webp|\1\.rig\.svg)|(?:bg|anim|props|ui|stands)\/.+\.webp)$/;
+
+const strayImages = (files: string[]) => files.filter((f) => IMAGE.test(f) && !SUITE_ART.test(f) && !NEW_THEME_ART.test(f));
 
 test('budget: images: none added under public/ or src/ since the merge base, and no data:image/ in src/ (NFR-91)', () => {
   expect(strayImages(['public/art/themes/christmas/index.json', 'src/arena/decor.ts'])).toEqual([]);
   expect(strayImages(['public/art/snow.png', 'src/arena/tree.svg', 'public/art/themes/christmas/V001/run.webp', 'public/art/themes/newyear/board.png', 'public/art/themes/newyear/V001/run.webp', 'public/art/sprites/stands/other.webp'])).toHaveLength(6);
   const suite = ['bg/screens/street-wide', 'anim/dragon', 'props/stalls', 'ui/setup', 'stands/dinh'].map((f) => `public/art/themes/newyear/${f}.webp`);
   expect(strayImages([...suite, 'public/art/sprites/stands/plain.webp', 'public/art/themes/christmas/stands/porch.webp'])).toEqual([]);
+  const added = (id: string, files: string[]) => files.map((f) => `public/art/themes/${id}/${f}`);
+  const allowed = ['V001/run.webp', 'N195/celebrate.webp', 'V001/V001.rig.svg', 'bg/s1/mid.webp', 'bg/screens/street-wide.webp', 'anim/sun.webp', 'props/drum.webp', 'ui/setup.webp', 'stands/boat.webp'];
+  expect(strayImages(added('mid-autumn', allowed))).toEqual([]);
+  const refused = [...added('mid-autumn', ['V001/run.png', 'V001/W076.rig.svg', 'V001/V001.svg', 'V001/old/run.webp', 'X001/run.webp', 'board.webp', 'bg/s1/mid.png', 'ui/icon.svg', 'stands/boat.jpg', 'photos/a.webp']), ...added('christmas', ['V001/run.webp', 'bg/s1/mid.webp', 'ui/setup.webp']), ...added('newyear', ['V001/run.webp', 'V001/V001.rig.svg']), 'public/art/sprites/V001/run.webp', 'src/themes/mid-autumn/V001/run.webp'];
+  expect(strayImages(refused)).toEqual(refused);
   const base = git('merge-base', 'HEAD', 'main').slice(0, 7);
   const committed = git('diff', '--name-only', '--diff-filter=A', base, '--', 'public/', 'src/').split('\n');
   const untracked = git('ls-files', '--others', '--exclude-standard', '--', 'public/', 'src/').split('\n');

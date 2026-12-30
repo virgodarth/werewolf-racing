@@ -44,6 +44,15 @@ New Year (WI-20261223-02, --theme newyear before the mode):
                                 writes the approved outfit ids on one line, comma-separated
   --celebrate-list <dir> [--verify] [--gates gates.md]
                                 writes <dir>/celebrate.json from the celebrate gate rows ("celebrate N"); --verify compares
+
+Any other theme with an art/themes/<id>/gates.md (WI-20261227-02), the form of that file as New Year's:
+  --theme <id> --check [<theme dir> <gates.md>]
+                                folders = index.json ids = gate-row ids; quotes in handoff.md; the cap row exists and is kept;
+                                the strip colour rule; every strip 1024 x 128; no folder but role ids, bg, anim, props, ui and
+                                stands; a celebrate row for each role with a celebrate clip, and celebrate.json as those rows
+                                give it. No role list, hats, mounts or concept sheets are asked for. The two
+                                paths default to public/art/themes/<id> and art/themes/<id>/gates.md, for the first two too
+
 Revision 3: every role is a kit role (195); the 15 leaders (delta §2) ride; Q-200 (a)'s 21 roles carry the aura.
 --check, --check-kits and --check-sheets also apply the strip colour rule (NFR-107): no opaque colour within
 CIEDE2000 10 of #FFD23F, in any of the five WebP strips, that the role's normal strips do not already use.
@@ -177,10 +186,10 @@ def colours(strip: Path) -> set[tuple[int, int, int]]:
     return {c[1][:3] for c in Image.open(strip).convert("RGBA").getcolors(1 << 24) if c[1][3] > 0}
 
 
-def colour_errs(set_dir: Path, normal_dir: Path) -> list[str]:
+def colour_errs(set_dir: Path, normal_dir: Path, clips: tuple = CLIPS5) -> list[str]:
     own = set().union(*(colours(normal_dir / f"{a}.webp") for a in ANIMS))
     sig, errs = lab(SIGNAL), []
-    for a in CLIPS5:
+    for a in clips:
         if not (set_dir / f"{a}.webp").is_file():
             errs.append(f"{set_dir.name} {a}.webp missing, its colours are not checked")
             continue
@@ -459,10 +468,15 @@ def check_auras(d: Path, auras: list[str], skip: frozenset = frozenset()) -> lis
     return errs
 
 
-def celebrate_list(gates: Path, d: Path, verify: bool) -> list[str]:
-    """celebrate.json: the ids of the celebrate gate rows (Gate cell 'celebrate N'), less their dropped ids (A-821)."""
+def celebrate_ids(gates: Path) -> list[str]:
+    """The ids of the celebrate gate rows (Gate cell 'celebrate N'), less their dropped ids (A-821)."""
     rows = [r for r in gate_rows(gates) if r["gate"].lower().startswith("celebrate")]
-    ids = sorted({i for r in rows for i in r["ids"]} - {i for r in rows for i in r["dropped"]})
+    return sorted({i for r in rows for i in r["ids"]} - {i for r in rows for i in r["dropped"]})
+
+
+def celebrate_list(gates: Path, d: Path, verify: bool) -> list[str]:
+    """celebrate.json: celebrate_ids, written, or compared with `verify`."""
+    ids = celebrate_ids(gates)
     path = d / "celebrate.json"
     if verify:
         try:
@@ -932,11 +946,40 @@ def check_outfits(theme: Path, gates: Path, since: str | None = None, sets: Path
     return errs
 
 
+def added_errs(theme: Path, gates: Path, normal: Path) -> list[str]:
+    """What --check adds for a theme after Christmas and New Year; its celebrate clips are optional."""
+    errs = [f"{d.name}/ is neither a role id nor bg, anim, props, ui or stands" for d in sorted(theme.iterdir())
+            if d.is_dir() and not ID.fullmatch(d.name) and d.name not in ("bg", "anim", "props", "ui", "stands")] if theme.is_dir() else []
+    clips, approved = {p.name for p in folders(theme) if (p / "celebrate.webp").is_file()}, set(celebrate_ids(gates))
+    errs += [f"{i} celebrate.webp has no celebrate row in {gates.name}" for i in sorted(clips - approved)]
+    errs += [f"{i} has a celebrate row in {gates.name} but no celebrate.webp" for i in sorted(approved - clips)]
+    if approved or (theme / "celebrate.json").exists():
+        errs += celebrate_list(gates, theme, True)
+    for p in folders(theme):
+        if not (normal / p.name).is_dir():
+            errs.append(f"{p.name} is no role: it has no set in {normal}")
+            continue
+        bad = []
+        for f in sorted(p.glob("*.webp")):
+            try:
+                with Image.open(f) as im:
+                    im.load()
+                    if im.size != (1024, 128):
+                        bad.append(f"{p.name} {f.name} is {im.size[0]}x{im.size[1]}, want 1024x128")
+            except (OSError, ValueError, SyntaxError) as e:
+                bad.append(f"{p.name} {f.name} unreadable: {e}")
+        errs += bad or colour_errs(p, normal / p.name, CLIPS5 if p.name in clips else ANIMS)
+    return errs
+
+
 def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = False, since: str | None = None,
-          sets: Path | None = None) -> list[str]:
+          sets: Path | None = None, added: bool = False, normal: Path = NORMAL) -> list[str]:
+    """`added`: a theme after Christmas and New Year (added_errs)."""
     errs = []
     folder_cap, role_cap = FOLDER_CAP, ROLE_WEBP_CAP
-    if newyear:
+    if added and not folders(theme):  # nothing to check is a failure, not a pass
+        errs.append(f"{theme} is missing or holds no role set")
+    if newyear or added:
         if (cap := caps(gates)) is None:
             errs.append(f"{gates.name} has no cap row (A-707)")
         else:
@@ -973,7 +1016,7 @@ def check(theme: Path, gates: Path, handoff: Path = HANDOFF, newyear: bool = Fal
             errs.append(f"{p.name} webp strips {w} bytes over {role_cap}")
         if newyear:
             errs += colour_errs(p, NORMAL / p.name)
-    return errs + (check_outfits(theme, gates, since, sets) if newyear else [])
+    return errs + (check_outfits(theme, gates, since, sets) if newyear else []) + (added_errs(theme, gates, normal) if added else [])
 
 
 def provenance(p: Path) -> dict:
@@ -1170,6 +1213,82 @@ def self_test() -> int:
         (nyt / "x.bin").write_bytes(b"x" * 11)
         t("--check of New Year uses the cap row's folder cap", any("over 10" in e for e in check(nyt, gy, handoff, newyear=True)))
         (nyt / "x.bin").unlink()
+        # any other theme (WI-20261227-02 AC-FE-06), through the command line, in a made-up repository
+        global REPO
+        repo, REPO = REPO, r / "repo"
+        made, mg, mn = REPO / "public/art/themes/made", REPO / "art/themes/made/gates.md", r / "made-normal"
+        mg.parent.mkdir(parents=True)
+        for rid in ("V001", "V046"):
+            for d_ in (made / rid, mn / rid):
+                d_.mkdir(parents=True)
+                for a in ANIMS:
+                    strip(d_ / f"{a}.webp", [(10, 10, 10)])
+        def made_gates(cap="folder 9000000", quote="Approve all eight"):
+            mg.write_text(head + f'| cap | 2026-12-28 | {cap} | - | "Approve all eight" |\n| 1 | 2026-12-28 | V001, V046 | - | "{quote}" |\n')
+        def made_errs():
+            return check(made, mg, handoff, added=True, normal=mn)
+        def code(*argv):
+            try:
+                return main(["--handoff", str(handoff), *argv])
+            except SystemExit as e:
+                return e.code
+        made_gates()
+        (made / "index.json").write_text('["V001", "V046"]')
+        t("a new theme passes with folders, index.json, gate rows, words and cap; no celebrate clip is asked for", made_errs() == [])
+        t("--theme <new id> --check alone finds the theme's folder and gates.md", code("--theme", "made", "--check") == 0)
+        (made / "index.json").write_text('["V001"]')
+        t("a new theme: a folder not in index.json fails, by the command too", any("V046 folder not listed in index.json" in e for e in made_errs())
+          and code("--theme", "made", "--check") == 1)
+        (made / "index.json").write_text('["V001", "V046", "W076"]')
+        t("a new theme: a listed id with no folder fails", any("W076 listed in index.json but no folder" in e for e in made_errs()))
+        (made / "index.json").write_text('["V001", "V046"]')
+        made_gates(quote="Approve them all")
+        t("a new theme: words not in handoff.md fail", any("quote not found" in e for e in made_errs()))
+        made_gates(cap="none")
+        t("a new theme: no size limit row fails", any("has no cap row" in e for e in made_errs()))
+        made_gates(cap="folder 100")
+        t("a new theme: over its folder limit fails", any("over 100" in e for e in made_errs()))
+        made_gates(cap="folder 9000000; role 10")
+        t("a new theme: a role over its limit fails", any("V001 webp strips" in e for e in made_errs()))
+        made_gates()
+        strip(made / "V001" / "celebrate.webp", [(255, 214, 70)])
+        t("a new theme: a colour near the yellow fails, in a celebrate clip too", any("V001 celebrate.webp colour" in e for e in made_errs()))
+        strip(made / "V001" / "celebrate.webp", [(10, 10, 10)])
+        t("a new theme: a celebrate clip with no celebrate row fails", any("V001 celebrate.webp has no celebrate row" in e for e in made_errs()))
+        mg.write_text(mg.read_text() + '| celebrate 1 | 2026-12-28 | V001 | - | "Approve all eight" |\n')
+        t("a new theme: a celebrate row with no celebrate.json fails", any("celebrate.json holds None" in e for e in made_errs()))
+        (made / "celebrate.json").write_text('["V001", "V009"]')
+        t("a new theme: a celebrate.json that names more than the rows fails", any("celebrate.json holds" in e for e in made_errs()))
+        (made / "celebrate.json").write_text('["V001"]')
+        t("a new theme: clip, row and celebrate.json agree: passes", made_errs() == [])
+        (made / "V001" / "celebrate.webp").unlink()
+        t("a new theme: a celebrate row without its clip fails", made_errs() == ["V001 has a celebrate row in gates.md but no celebrate.webp"])
+        made_gates()
+        (made / "celebrate.json").write_text("[]")
+        for d in ("bg", "anim", "props", "ui", "stands"):
+            (made / d).mkdir()
+        t("a new theme: an empty celebrate.json and the five picture folders are legal", made_errs() == [])
+        for d in ("X001", "V03", "v003", "junk"):
+            (made / d).mkdir()
+            t(f"a new theme: the folder {d} fails", made_errs() == [f"{d}/ is neither a role id nor bg, anim, props, ui or stands"])
+            (made / d).rmdir()
+        Image.new("RGBA", (640, 128)).save(made / "V046" / "run.webp", lossless=True)
+        t("a new theme: a strip of the wrong size fails", made_errs() == ["V046 run.webp is 640x128, want 1024x128"])
+        whole = (made / "V046" / "idle.webp").read_bytes()
+        for what, broken in (("text", b"not a picture"), ("half a file", whole[:len(whole) // 2])):
+            (made / "V046" / "run.webp").write_bytes(broken)
+            t(f"a new theme: a broken strip ({what}) is one line that names it", len(made_errs()) == 1 and made_errs()[0].startswith("V046 run.webp unreadable: "))
+        strip(made / "V046" / "run.webp", [(10, 10, 10)])
+        shutil.copytree(made / "V046", made / "W999")
+        t("a new theme: a folder of a role that is not in the game is named", any(e.startswith("W999 is no role") for e in made_errs()))
+        shutil.rmtree(made / "W999")
+        (made / "V046" / "defeat.webp").unlink()
+        t("a new theme: a missing strip fails", any("V046 defeat.webp missing" in e for e in made_errs()))
+        t("a new theme: an empty or missing folder fails", any("holds no role set" in e for e in check(r / "none", mg, handoff, added=True)))
+        t("an id with no gates.md is refused", code("--theme", "nope", "--check") == 2)
+        t("a new theme has no hats, sheets, kits or role list to check", all(code("--theme", "made", *m) == 2 for m in
+          (("--check-hats", str(made)), ("--check-sheets", str(made)), ("--check-kits", str(made)), ("--expect", "hats", str(made)))))
+        REPO = repo
         (nyt / "bg" / "s1").mkdir(parents=True)
         (nyt / "bg" / "index.json").write_text("[]")
         (nyt / "bg" / "s1" / "far.webp").write_bytes(b"x" * 11)
@@ -1532,7 +1651,7 @@ def self_test() -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--check", nargs=2, type=Path, metavar=("THEME_DIR", "GATES_MD"))
+    ap.add_argument("--check", nargs="*", type=Path, metavar="THEME_DIR GATES_MD")
     ap.add_argument("--check-sheets", type=Path)
     ap.add_argument("--check-hats", type=Path)
     ap.add_argument("--expect", nargs="+", metavar="KIND DIR")
@@ -1551,7 +1670,7 @@ def main(argv=None) -> int:
     ap.add_argument("--since", metavar="COMMIT")
     ap.add_argument("--sets", type=Path, metavar="DIR")
     ap.add_argument("--outfit-list", type=Path, metavar="FILE")
-    ap.add_argument("--theme", choices=("christmas", "newyear"), default="christmas")
+    ap.add_argument("--theme", default="christmas", help="any id with an art/themes/<id>/gates.md")
     ap.add_argument("--gates", type=Path)
     ap.add_argument("--handoff", type=Path, default=HANDOFF, help="handoff.md holding the gate quotes (default: this checkout's)")
     ap.add_argument("--self-test", action="store_true")
@@ -1562,6 +1681,20 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    own_gates = REPO / "art/themes" / a.theme / "gates.md"
+    if not own_gates.is_file():
+        ap.error(f"--theme {a.theme}: no {own_gates}")
+    if a.check is not None and len(a.check) not in (0, 2):
+        ap.error("--check takes a theme dir and a gates.md, or neither")
+    if a.check == []:
+        a.check = [REPO / "public/art/themes" / a.theme, a.gates or own_gates]
+    if a.theme not in ("christmas", "newyear"):
+        if not a.check:
+            ap.error(f"--theme {a.theme} has --check only")
+        print(f"{len(folders(a.check[0]))} role sets")
+        errs = check(*a.check, handoff=a.handoff, added=True)
+        print("\n".join([*errs, f"FAIL {len(errs)}" if errs else "PASS"]))
+        return 1 if errs else 0
     ny = a.theme == "newyear"
     lists = ny_lists() if ny else role_lists()
     gates = a.gates or (NY_GATES if ny else GATES)
